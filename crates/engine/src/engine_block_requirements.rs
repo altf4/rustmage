@@ -188,8 +188,9 @@ fn augment(graph: &mut [Vec<Edge>], sink: usize) -> Option<Score> {
 impl Game {
     pub(super) fn has_creature_block_requirements(&self) -> bool {
         self.state.static_sources.iter().any(|&id| {
-            self.state.objects[id as usize].controller == self.state.active.other()
-                && self.intrinsic_block_requirements(id) != 0
+            let attacking = self.state.objects[id as usize].controller == self.state.active;
+            self.intrinsic_block_requirements(id, attacking) != 0
+                && (!attacking || self.state.attackers.iter().any(|attack| attack.card == id))
         }) || self.state.combat_rules.as_ref().is_some_and(|rules| {
             self.state.attackers.iter().any(|attack| {
                 rules
@@ -212,8 +213,9 @@ impl Game {
         })
     }
 
-    fn intrinsic_block_requirements(&self, blocker: CardId) -> usize {
-        let object = &self.state.objects[blocker as usize];
+    fn intrinsic_block_requirements(&self, id: CardId, attacking: bool) -> usize {
+        use crate::cards::StaticAbilityFragment;
+        let object = &self.state.objects[id as usize];
         if object.zone != Zone::Battlefield {
             return 0;
         }
@@ -226,12 +228,13 @@ impl Game {
             .filter(|(index, group)| {
                 group.fragments.iter().any(|fragment| {
                     matches!(
-                        fragment,
-                        crate::cards::StaticAbilityFragment::BlocksEachCombat
+                        (attacking, fragment),
+                        (false, StaticAbilityFragment::BlocksEachCombat)
+                            | (true, StaticAbilityFragment::MustBeBlockedByAll)
                     )
                 }) && query
                     .get_or_init(|| self.characteristic_query())
-                    .continuous_group_available(self.object_ref(blocker), *index, group)
+                    .continuous_group_available(self.object_ref(id), *index, group)
             })
             .count()
     }
@@ -241,7 +244,8 @@ impl Game {
         blocker: CardId,
         attacker: CardId,
     ) -> usize {
-        self.intrinsic_block_requirements(blocker)
+        self.intrinsic_block_requirements(blocker, false)
+            + self.intrinsic_block_requirements(attacker, true)
             + self.state.combat_rules.as_ref().map_or(0, |rules| {
                 let blocker = self.object_ref(blocker);
                 let attacker = self.object_ref(attacker);

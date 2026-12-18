@@ -12462,6 +12462,8 @@ pub enum TriggerCondition {
     SelfBlocksCreature,
     /// One event for each opposing creature paired with this source by a block.
     SelfBlocksOrBecomesBlockedByCreature,
+    /// Test the opposing creature's keyword at the moment this pair forms.
+    SelfBlocksOrBecomesBlockedByCreatureWithKeyword(Keywords),
     /// One event for each creature that blocks this attacker.
     SelfBecomesBlockedByCreature,
     /// One trigger when this attacker becomes blocked, regardless of blocker count.

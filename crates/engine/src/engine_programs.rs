@@ -1702,6 +1702,7 @@ impl Game {
                     | TriggerCondition::SelfBlocksCreatureWithKeyword(_)
                     | TriggerCondition::SelfBlocksCreature
                     | TriggerCondition::SelfBlocksOrBecomesBlockedByCreature
+                    | TriggerCondition::SelfBlocksOrBecomesBlockedByCreatureWithKeyword(_)
                     | TriggerCondition::SelfBecomesBlockedByCreature
                     | TriggerCondition::SelfBecomesBlocked
                     | TriggerCondition::SourceOrEquippedCreatureBecomesBlocked
@@ -4730,6 +4731,23 @@ impl Game {
         first_new_block: usize,
         newly_blocked: &[CardId],
     ) {
+        // An attachment grants the creature the trigger. Its controller, source
+        // and multiplicity belong to that creature even if the grantor later leaves.
+        let providers: Vec<_> =
+            self.state
+                .attachment_sources
+                .iter()
+                .copied()
+                .filter(|&id| {
+                    self.on_battlefield(id)
+                        && self.has_trigger(id, |ability| {
+                            ability.condition.is_granted()
+                                && matches!(ability.condition.event(),
+                    TriggerCondition::SelfBlocksOrBecomesBlockedByCreatureWithKeyword(_))
+                        })
+                })
+                .collect();
+        let grants = self.indexed_trigger_sources(&providers);
         for pair in first_new_block..self.state.blocks.len() {
             let (blocker, attacker) = self.state.blocks[pair];
             self.block_subject_triggers(blocker, attacker, TriggerCondition::SelfBlocksCreature);
@@ -4744,6 +4762,29 @@ impl Game {
                     other,
                     TriggerCondition::SelfBlocksOrBecomesBlockedByCreature,
                 );
+                for (source, grant) in &grants {
+                    let Some(grant) = grant else {
+                        continue;
+                    };
+                    if source.id != id {
+                        continue;
+                    }
+                    for (index, ability) in source.trigger_templates_from(Some(grant)) {
+                        if let TriggerCondition::SelfBlocksOrBecomesBlockedByCreatureWithKeyword(
+                            keyword,
+                        ) = ability.condition.event()
+                            && self.keywords(other).contains(keyword)
+                        {
+                            self.queue_block_subject(
+                                source,
+                                index,
+                                other,
+                                ability.program,
+                                Some(*grant),
+                            );
+                        }
+                    }
+                }
             }
         }
         if newly_blocked.is_empty() {
@@ -4816,7 +4857,7 @@ impl Game {
                         && keyword.is_none_or(|keyword| self.keywords(id).contains(keyword))
                         && subtype.is_none_or(|subtype| self.has_subtype(id, subtype))
                     {
-                        self.queue_block_subject(&source, index, id, ability.program);
+                        self.queue_block_subject(&source, index, id, ability.program, None);
                     }
                 }
             }
@@ -4824,15 +4865,26 @@ impl Game {
     }
 
     fn block_subject_triggers(&mut self, source: CardId, other: CardId, event: TriggerCondition) {
-        let observes =
-            |ability: &crate::cards::TriggeredAbility| ability.condition.event() == event;
+        let observes = |ability: &crate::cards::TriggeredAbility| {
+            !ability.condition.is_granted()
+                && (ability.condition.event() == event
+                    || (event == TriggerCondition::SelfBlocksOrBecomesBlockedByCreature
+                        && matches!(
+                            ability.condition.event(),
+                            TriggerCondition::SelfBlocksOrBecomesBlockedByCreatureWithKeyword(_)
+                        )))
+        };
         if !self.has_trigger(source, observes) {
             return;
         }
         let source = self.object_view(source);
         for (index, ability) in source.trigger_templates() {
-            if observes(ability) {
-                self.queue_block_subject(&source, index, other, ability.program);
+            if observes(ability)
+                && !matches!(ability.condition.event(),
+                TriggerCondition::SelfBlocksOrBecomesBlockedByCreatureWithKeyword(keyword)
+                    if !self.keywords(other).contains(keyword))
+            {
+                self.queue_block_subject(&source, index, other, ability.program, None);
             }
         }
     }
@@ -4843,8 +4895,9 @@ impl Game {
         index: usize,
         id: CardId,
         program: &[Instruction],
+        grant: Option<AttachmentTriggerView>,
     ) {
-        if self.queue_trigger(source, index) {
+        if self.queue_trigger_from(source, index, grant.map(Box::new)) {
             let object = self.object_ref(id);
             let controller = program
                 .iter()
@@ -4852,6 +4905,7 @@ impl Game {
                     matches!(
                         instruction,
                         Instruction::LoseLife(PlayerSet::EventObjectController, _)
+                            | Instruction::Draw(PlayerSet::EventObjectController, _)
                     )
                 })
                 .then(|| self.state.objects[id as usize].controller);

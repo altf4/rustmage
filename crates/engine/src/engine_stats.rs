@@ -664,6 +664,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::ControlledLegendaryCreatureEntryCounter(_)
                             | crate::cards::StaticAbilityFragment::AttacksEachCombat
                             | crate::cards::StaticAbilityFragment::BlocksEachCombat
+                            | crate::cards::StaticAbilityFragment::MustBeBlockedByAll
                             | crate::cards::StaticAbilityFragment::ControlledSubtypeAttacksEachCombat(_)
                             | crate::cards::StaticAbilityFragment::ControlledCreaturesAttackEachCombat
                             | crate::cards::StaticAbilityFragment::CantAttackOrBlockAlone
