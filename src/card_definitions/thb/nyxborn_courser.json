@@ -4,7 +4,7 @@
   "oracle_id": "a9b345ea-3e34-48cf-8ab8-887c2b67df9c",
   "facts_sha256": "bc310e387b4cbb582c249a3eb738fd08259dcb447d29ae7b18d5191202cdd896",
   "physical_metadata_sha256": "96bfa82095e24b2b85c46b77921f27a10b0b5f0188959e9e5877f0afc9f7d084",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/n/NyxbornCourser.java",
   "java_sha256": "ad67dc4b640abfdd6b84968df471fa129cdd623ca47fac373544422b6e25a946",
@@ -36,7 +36,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/a_creatures.rs",
   "scryfall_reference": {
     "scryfall_id": "0fd32240-c003-4e18-adf1-e2e992c702b1",
     "set": "thb",

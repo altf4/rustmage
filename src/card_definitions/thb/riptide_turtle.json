@@ -4,7 +4,7 @@
   "oracle_id": "cb7e076c-a695-4c79-9f20-498370c81380",
   "facts_sha256": "a1e5c1578a18dec31b6eeb6f115298967fdbadb1dd68253615252c01d6eb8bba",
   "physical_metadata_sha256": "e61d68cc49514c6c77525e1b5844a84b982879c45b43c1100c638401aef7025d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RiptideTurtle.java",
   "java_sha256": "7e40f83a3ea1cb5b17b7568ec7ded2757a1bae5040f971214bcd36cbe444ea77",
@@ -46,7 +46,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/a_creatures.rs",
   "scryfall_reference": {
     "scryfall_id": "cc4ba296-950c-4e39-ab5e-06be07e4a190",
     "set": "thb",

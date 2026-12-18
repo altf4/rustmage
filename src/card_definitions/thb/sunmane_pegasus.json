@@ -4,7 +4,7 @@
   "oracle_id": "4f7e7c59-e0a9-4b32-96b9-b1abf52f5ef7",
   "facts_sha256": "f60365dcc7f60cd0e8a50d20a09d17f23e0c566f8b27974f2ed762daacb09ae1",
   "physical_metadata_sha256": "ba5870c71b18a970b466d4696c7990fc3047dd4e11e3dd427276ad06167d7a36",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SunmanePegasus.java",
   "java_sha256": "0ecdf5b7f43846fb5d3538a8a6b30a59f2904e3c41e0cdb3697220b2bcb7690a",
@@ -76,7 +76,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/a_creatures.rs",
   "scryfall_reference": {
     "scryfall_id": "52e28f5a-55ee-4fcc-bc16-e59944592fcd",
     "set": "thb",

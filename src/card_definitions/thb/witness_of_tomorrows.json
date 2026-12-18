@@ -4,7 +4,7 @@
   "oracle_id": "b46adfcd-fd7a-40c5-85f4-1cfee43a4c48",
   "facts_sha256": "314a7b8556f8c98ef8d5057a69c533c599df33a46daf0dc25343b2f79c438ac1",
   "physical_metadata_sha256": "6fc5f02f1e3ee37f0cd14d173618f051464d58d0b8dd2db536acca23293ea9a6",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WitnessOfTomorrows.java",
   "java_sha256": "a8cc4c431e12f16aa9e758bf2d9487c26484cdabf8d739d228a0216c0b869c95",
@@ -56,7 +56,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/a_creatures.rs",
   "scryfall_reference": {
     "scryfall_id": "64cd9d60-826c-4b35-9684-dccb0880399e",
     "set": "thb",

@@ -4,7 +4,7 @@
   "oracle_id": "1a36d2a8-6117-4828-bbe2-bc63212d29d8",
   "facts_sha256": "d5594545519bc7313651df22f3d9733d8c9c1428ea3a26f619cb7d2275a38763",
   "physical_metadata_sha256": "f67f8e1b71de0f558bdf4f8979bd106306abeb464f5c0bc3d0f931ddaf625974",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/VexingGull.java",
   "java_sha256": "846cdec6855d84d56878d6bbf8152c8970f0b3c1d71b91b2be46e84e3cbb9ac2",
@@ -46,7 +46,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/a_creatures.rs",
   "scryfall_reference": {
     "scryfall_id": "869fee23-df75-448d-9fca-6ba6713d459f",
     "set": "thb",
