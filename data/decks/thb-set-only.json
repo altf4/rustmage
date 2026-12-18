@@ -500,12 +500,27 @@
         {
           "name": "Forest",
           "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
-          "count": 15
+          "count": 12
         },
         {
           "name": "Island",
           "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
-          "count": 9
+          "count": 12
+        },
+        {
+          "name": "Elite Instructor",
+          "oracle_id": "6536f72e-ff4e-4cda-bc7d-909145adf829",
+          "count": 4
+        },
+        {
+          "name": "Omen of the Sea",
+          "oracle_id": "41960d32-ddb5-42be-94b2-3a2e77ca148d",
+          "count": 4
+        },
+        {
+          "name": "Thirst for Meaning",
+          "oracle_id": "70e58068-90d2-4720-a11c-5d243046b4a3",
+          "count": 4
         },
         {
           "name": "The Binding of the Titans",
@@ -518,8 +533,8 @@
           "count": 4
         },
         {
-          "name": "Mantle of the Wolf",
-          "oracle_id": "cd69b2c7-2be7-4915-9d17-4fd400ace6b8",
+          "name": "Omen of the Hunt",
+          "oracle_id": "53295b03-717d-481d-9d5c-212c5f30bbbf",
           "count": 4
         },
         {
@@ -533,23 +548,8 @@
           "count": 4
         },
         {
-          "name": "Voracious Typhon",
-          "oracle_id": "f62784c0-9c67-4a05-a09b-aabf03a9390f",
-          "count": 4
-        },
-        {
-          "name": "Eutropia the Twice-Favored",
-          "oracle_id": "4de1319f-b3c7-42d4-9342-3e9c4f526ee0",
-          "count": 4
-        },
-        {
           "name": "Uro, Titan of Nature's Wrath",
           "oracle_id": "ee302659-59ed-4eef-babe-451b9ccf7f14",
-          "count": 4
-        },
-        {
-          "name": "Omen of the Sea",
-          "oracle_id": "41960d32-ddb5-42be-94b2-3a2e77ca148d",
           "count": 4
         }
       ]
@@ -561,16 +561,31 @@
         {
           "name": "Mountain",
           "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
-          "count": 24
+          "count": 12
         },
         {
-          "name": "Anax, Hardened in the Forge",
-          "oracle_id": "e23cd06d-1360-4e5d-aecc-adf902bede69",
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 8
+        },
+        {
+          "name": "Temple of Abandon",
+          "oracle_id": "3baa8e38-ef93-435d-b63e-f781d5bfcc68",
           "count": 4
         },
         {
-          "name": "Escape Velocity",
-          "oracle_id": "2db4c197-982b-4c23-88e7-6ddf17378bb4",
+          "name": "Careless Celebrant",
+          "oracle_id": "56afad48-c5e5-4fbe-8889-15bcab234c31",
+          "count": 4
+        },
+        {
+          "name": "Fateful End",
+          "oracle_id": "a5495ab6-081a-42be-b50c-f89f15a587c8",
+          "count": 4
+        },
+        {
+          "name": "Infuriate",
+          "oracle_id": "d23119ca-73d1-4a48-a8d0-dab8919d891f",
           "count": 4
         },
         {
@@ -579,18 +594,8 @@
           "count": 4
         },
         {
-          "name": "Ox of Agonas",
-          "oracle_id": "22113051-c971-4108-953b-95356d21323a",
-          "count": 4
-        },
-        {
-          "name": "Phoenix of Ash",
-          "oracle_id": "0ad557fc-6b7e-4f7e-b060-e3c8ec8acf6d",
-          "count": 4
-        },
-        {
-          "name": "Satyr's Cunning",
-          "oracle_id": "46fd9b9e-ef8f-41d6-9f1d-040bb7fe74c1",
+          "name": "Oread of Mountain's Blaze",
+          "oracle_id": "ebbcbaa4-9dc2-4098-b6a2-393375d86f16",
           "count": 4
         },
         {
@@ -604,8 +609,13 @@
           "count": 4
         },
         {
-          "name": "Underworld Rage-Hound",
-          "oracle_id": "a1418e8d-dea5-43e1-b041-3f6a88f9a6d7",
+          "name": "The Binding of the Titans",
+          "oracle_id": "f0435065-a8ca-4b4d-a7da-0ef41749118f",
+          "count": 4
+        },
+        {
+          "name": "Relentless Pursuit",
+          "oracle_id": "d39c378b-f0a2-400f-af40-a632e24b6d72",
           "count": 4
         }
       ]
@@ -917,21 +927,16 @@
         {
           "name": "Island",
           "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
-          "count": 15
+          "count": 13
         },
         {
           "name": "Mountain",
           "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
-          "count": 9
+          "count": 11
         },
         {
-          "name": "Elite Instructor",
-          "oracle_id": "6536f72e-ff4e-4cda-bc7d-909145adf829",
-          "count": 4
-        },
-        {
-          "name": "Nadir Kraken",
-          "oracle_id": "5a73d439-bd78-42e1-90ae-eedd30536881",
+          "name": "Chain to Memory",
+          "oracle_id": "a3805bb3-544c-4142-a6df-c60fa38d625a",
           "count": 4
         },
         {
@@ -942,6 +947,11 @@
         {
           "name": "Vexing Gull",
           "oracle_id": "1a36d2a8-6117-4828-bbe2-bc63212d29d8",
+          "count": 4
+        },
+        {
+          "name": "Fateful End",
+          "oracle_id": "a5495ab6-081a-42be-b50c-f89f15a587c8",
           "count": 4
         },
         {
