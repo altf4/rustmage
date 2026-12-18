@@ -4,7 +4,7 @@
   "oracle_id": "9d3c7c96-056f-408e-a834-fa45a430d3d4",
   "facts_sha256": "f98ee2267e19a0055d0ccd85f07e3af1bc4c2f790693ae357b4bc697ad9cb159",
   "physical_metadata_sha256": "3029061debce98156d617d41b815695eeac4b0dc5905ab609f6611e6d4fc02d5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DaxosBlessedByTheSun.java",
   "java_sha256": "600c8089e7f010c751a0c9edfcc9915f0ec52b00de3ce27b1e4836c894358122",
@@ -96,7 +96,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/a_devotion.rs",
   "scryfall_reference": {
     "scryfall_id": "0fd2adb3-a6f4-448e-af2a-15ca92b1de63",
     "set": "thb",

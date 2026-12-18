@@ -4,7 +4,7 @@
   "oracle_id": "faf081dc-1fb2-47ac-a9c7-8001b4904120",
   "facts_sha256": "1ae6993eecc704287be18abdd80ab34d208b10f15a97fdabdc7f8dee6dba6f24",
   "physical_metadata_sha256": "876f2c0b45609d949ee46ddeaf60c84fa4587863858ac82b7afb2016ab8b265a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CallapheBelovedOfTheSea.java",
   "java_sha256": "8101227d674965bd6d3567433aaeadd9fe436e644144cec421685742886f81de",
@@ -106,7 +106,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/a_devotion.rs",
   "scryfall_reference": {
     "scryfall_id": "c5d433f2-0a3b-4f45-83a3-ed600a6d10b1",
     "set": "thb",

@@ -4,7 +4,7 @@
   "oracle_id": "38b4798d-47cc-4ffd-8b0b-e90b5da2ee2d",
   "facts_sha256": "e68a5103cff089397c717e77c4afe782a494c9ecd92883649088ffa5e44b61a6",
   "physical_metadata_sha256": "ca64785fd84edf9b8f62d476918747a1ce5212e60a96eb582724a25b844f5f56",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/n/NaiadOfHiddenCoves.java",
   "java_sha256": "b410b86a7ad62652b37d7b3ec3fba1ba6d9e8be6a458e8e30410037faa9b96ee",
@@ -66,7 +66,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/a_devotion.rs",
   "scryfall_reference": {
     "scryfall_id": "dc6ae489-658b-4c12-b204-f7b58ce84375",
     "set": "thb",

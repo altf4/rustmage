@@ -4,7 +4,7 @@
   "oracle_id": "2396299a-c031-4020-b13e-1f9bf9d64511",
   "facts_sha256": "1424435ee6f1f9886a7fcea7d7d481bddd41688c0025e9322c93bd36a060cbdb",
   "physical_metadata_sha256": "fe648c183deab3367bf6746c9a16054dd29f6e541edf7b0541529af6f42cac43",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/ThassaDeepDwelling.java",
   "java_sha256": "67db90a7e991980963f2d9c14b58359cde5e6dd2ffbe8ef6b4874b55a5ec9bc6",
@@ -121,7 +121,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/a_devotion.rs",
   "scryfall_reference": {
     "scryfall_id": "c83ed3e0-82d0-4410-a6ca-b0f923eadf83",
     "set": "thb",

@@ -4,7 +4,7 @@
   "oracle_id": "8cb6dbb5-9ea2-4c19-8173-148080fb898e",
   "facts_sha256": "f1113a4362404a1c5fb51ff2eccf7bdaaa9b4c87a235261360b2369469d594fd",
   "physical_metadata_sha256": "5e16d928636db1bd908a3573d355fca679586c033af5c9a87187d986d9dfa8b2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/ReverentHoplite.java",
   "java_sha256": "e90e43c626835361de04f14a0bed4fa96af65682c137b842991e08021ce82eda",
@@ -56,7 +56,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/a_devotion.rs",
   "scryfall_reference": {
     "scryfall_id": "54153b9c-483e-4e5c-a1ab-b1c8a7a657d4",
     "set": "thb",

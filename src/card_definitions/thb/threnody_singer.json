@@ -4,7 +4,7 @@
   "oracle_id": "2c0816bd-8ce2-4ddf-845a-bcdaf929fe28",
   "facts_sha256": "70419d12fb647ad4264310b776f52dcd913ad1ec63f5728bb167bf4e88c2692d",
   "physical_metadata_sha256": "5b979e6edb652a4f919b06ac219baaa149d79fe5bdf6e3b395ed723cd029b31e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/ThrenodySinger.java",
   "java_sha256": "72a2b9c11b0a4e7b33beb97654a8e3e8ec2f8b4d0643de665e087400d8f01ca1",
@@ -91,7 +91,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/a_devotion.rs",
   "scryfall_reference": {
     "scryfall_id": "242cdffb-5037-4d49-b194-4b60274a8758",
     "set": "thb",

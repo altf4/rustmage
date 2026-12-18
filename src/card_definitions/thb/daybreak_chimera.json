@@ -4,7 +4,7 @@
   "oracle_id": "a2ea435c-5a61-4c98-bb76-8ff4ef0a0da9",
   "facts_sha256": "9f220e6025431ba174e55d96a8b67fab6561fec25003e6cda9c424e07e65c756",
   "physical_metadata_sha256": "f237a0a3079a3fb536b633f290157ac5893fb6520459c0e0280c4fcecb315641",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DaybreakChimera.java",
   "java_sha256": "745dde40fd35ba94b5f13d4a06b572cf4364611ea785cbf0494754b2623080bd",
@@ -61,7 +61,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/a_devotion.rs",
   "scryfall_reference": {
     "scryfall_id": "f9c1de31-73d4-4c32-9f99-e15df48638e9",
     "set": "thb",

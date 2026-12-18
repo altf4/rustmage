@@ -4,7 +4,7 @@
   "oracle_id": "f08f7814-4585-41dd-b82e-ed2ef5e24242",
   "facts_sha256": "780440227342fcddc37790e646dfd91635f783871f91f3fe55bab79a074c08a2",
   "physical_metadata_sha256": "2ac224504d852a4ff1c46590dfe326f69b3d853839bed864bdcdd7ac06b5ed39",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TranscendentEnvoy.java",
   "java_sha256": "18d606a1d77cbbcf839fd5b55d1e3d286159d61c5310f14cc1c6da200a42a61c",
@@ -56,7 +56,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/a_devotion.rs",
   "scryfall_reference": {
     "scryfall_id": "a9241289-28d2-4827-970e-81bdecbb5c16",
     "set": "thb",
