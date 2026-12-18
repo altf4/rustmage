@@ -38,6 +38,8 @@ pub(super) struct EntryMove {
     pub delayed_return_exile: Option<Box<SpellView>>,
     /// A resolved replacement effect on the exact entrant, independent of its abilities.
     pub exile_on_exit: bool,
+    /// Entry-only requirement in addition to the Aura's own enchant restrictions.
+    pub attach_to_controlled_creature: bool,
     /// Only a successful entry consumes the controller’s one-shot entry bonus.
     pub uses_next_enchantment_creature_counters: bool,
     pub choice: Option<EntryChoiceValue>,
@@ -273,7 +275,8 @@ pub(super) enum EntryCleanup {
         cleanup: temporary_tokens::TokenCleanup,
         death_trigger: Option<u16>,
     },
-    ReturnToHandAtNextEndStep {
+    NextEndStep {
+        relation: CastRelation,
         ability: u16,
     },
     WatchDeath {
@@ -611,6 +614,7 @@ impl EntryMove {
             copy_preparation: None,
             delayed_return_exile: None,
             exile_on_exit: false,
+            attach_to_controlled_creature: false,
             uses_next_enchantment_creature_counters: false,
             choice: None,
             gift: None,
@@ -2437,10 +2441,10 @@ impl Game {
                 EntryCleanup::WatchDeath { ability } => {
                     self.watch_entered_creatures_dying(&packet.item, ability, recipients)
                 }
-                EntryCleanup::ReturnToHandAtNextEndStep { ability } => self.schedule_delayed_step(
+                EntryCleanup::NextEndStep { relation, ability } => self.schedule_delayed_step(
                     &packet.item,
                     TriggerStep::End,
-                    CastRelation::Any,
+                    relation,
                     ability,
                     recipients,
                     None,
@@ -2953,6 +2957,23 @@ impl Game {
         })
     }
 
+    pub(super) fn can_offer_aura_for_controlled_creature(
+        &self,
+        id: CardId,
+        controller: Player,
+    ) -> bool {
+        let card = self.state.objects[id as usize].card;
+        if card.aura().is_none()
+            || ability_world::CharacteristicWorld::direct_entry_prohibited(self, id)
+        {
+            return false;
+        }
+        let mut movement = self.entry_move(id, Zone::Battlefield, false);
+        movement.controller = controller;
+        movement.attach_to_controlled_creature = true;
+        (0..self.state.objects.len())
+            .any(|id| self.aura_entry_can_enchant(&movement, self.object_ref(id as CardId)))
+    }
     /// A resolving optional return cannot choose an impossible entry. Include
     /// the prospective controller when checking an Aura's enchant restriction.
     pub(super) fn can_offer_permanent_entry(&self, id: CardId, controller: Player) -> bool {

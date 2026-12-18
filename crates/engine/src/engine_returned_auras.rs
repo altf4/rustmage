@@ -172,6 +172,13 @@ impl entries::EntryMove {
         target: ObjectRef,
         preview: impl FnOnce() -> Option<ObjectView>,
     ) -> bool {
+        if self.attach_to_controlled_creature
+            && (world.object(target.card).zone != Zone::Battlefield
+                || world.object(target.card).controller != self.controller
+                || world.kinds(target.card) & 1 == 0)
+        {
+            return false;
+        }
         if let Some((_, spec)) = self.returned_aura {
             if world.object(target.card).zone != Zone::Battlefield
                 || world.reference(target.card) != target

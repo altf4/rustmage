@@ -358,7 +358,10 @@ impl Game {
                 self.stage_entries_with_cleanup(
                     moves,
                     &item,
-                    entries::EntryCleanup::ReturnToHandAtNextEndStep { ability },
+                    entries::EntryCleanup::NextEndStep {
+                        relation: CastRelation::Any,
+                        ability,
+                    },
                 );
             } else {
                 self.stage_entries(moves, None);

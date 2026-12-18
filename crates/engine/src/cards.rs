@@ -6246,6 +6246,11 @@ pub enum Instruction {
         controller: PlayerSet,
         skip: usize,
     },
+    /// Choose any number of Auras for controlled creatures. Each returned Aura
+    /// is exiled on leaving, and all share one trigger at your next end step.
+    ReturnGraveyardAurasToControlledCreatures {
+        end_step_ability: u16,
+    },
     /// Choose up to this many creature cards with a combined mana-value limit.
     ChooseGraveyardReturn {
         maximum: u16,

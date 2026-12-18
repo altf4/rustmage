@@ -191,3 +191,117 @@ fn no_legal_creature_means_no_return_and_losing_the_enchant_ability_ends_the_aur
     assert_eq!(legal.object_view(id).zone, Zone::Graveyard);
     assert!(legal.object_view(id).has_subtype("Bear"));
 }
+
+const TEMPORARY_AURAS: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    triggers: &[
+        TriggeredAbility {
+            condition: TriggerCondition::SelfEnters,
+            targets: TargetPlan::NONE,
+            program: &[Instruction::ReturnGraveyardAurasToControlledCreatures {
+                end_step_ability: 1,
+            }],
+        },
+        TriggeredAbility {
+            condition: TriggerCondition::Reflexive,
+            targets: TargetPlan::NONE,
+            program: &[Instruction::ExileDelayedBattlefieldObjects],
+        },
+    ],
+    ..CardRules::EMPTY
+};
+
+fn order_timestamps(g: &mut Game) {
+    while matches!(g.state.pending, Pending::EntryTimestamp { .. }) {
+        choose(g, |a| matches!(a, Action::ChooseEntryTimestamp { .. }));
+    }
+}
+#[test]
+fn temporary_aura_batch_rejects_invalid_hosts_and_marks_only_actual_entrants() {
+    let _scope = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &TEMPORARY_AURAS),
+        (Card::GoblinPiker, &PROTECTED),
+        (Card::HillGiant, &HIDDEN),
+    ]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let protected = spawn(&mut g, p, Card::GoblinPiker, Zone::Battlefield);
+    let other = put(&mut g, p.other(), "Bear Cub", Zone::Battlefield);
+    let land = put(&mut g, p, "Forest", Zone::Battlefield);
+    let wrong = put(&mut g, p, "Glittering Frost", Zone::Graveyard);
+    let foreign = put(&mut g, p.other(), "Pacifism", Zone::Graveyard);
+    let [a, b, c] = [0, 1, 2].map(|_| put(&mut g, p, "Pacifism", Zone::Graveyard));
+    let effect = spawn(&mut g, p, Card::GrizzlyBears, Zone::Hand);
+    cast(&mut g, effect, None);
+    act(&mut g, Action::Pass);
+    act(&mut g, Action::Pass);
+    g.move_object(effect, Zone::Graveyard);
+    let mut none = g.clone();
+    settle(&mut none);
+    assert_eq!(none.object_view(a).zone, Zone::Graveyard);
+    let host = spawn(&mut g, p, Card::HillGiant, Zone::Battlefield);
+    act(&mut g, Action::Pass);
+    act(&mut g, Action::Pass);
+    let pick = |g: &Game, id| Action::SelectGraveyardReturn {
+        object: g.object_ref(id),
+    };
+    for id in [foreign, wrong, effect] {
+        let action = pick(&g, id);
+        reject(&mut g, action);
+    }
+    let mut declined = g.clone();
+    branch(&mut declined, Action::FinishGraveyardReturn);
+    settle(&mut declined);
+    assert_eq!(declined.object_view(a).zone, Zone::Graveyard);
+    for id in [a, b] {
+        let action = pick(&g, id);
+        branch(&mut g, action.clone());
+        reject(&mut g, action);
+    }
+    branch(&mut g, Action::FinishGraveyardReturn);
+    for _ in 0..2 {
+        order_timestamps(&mut g);
+        assert_eq!(g.object_view(a).zone, Zone::Graveyard);
+        assert_eq!(g.object_view(b).zone, Zone::Graveyard);
+        for id in [other, protected, land] {
+            let object = g.object_ref(id);
+            reject(&mut g, Action::ChooseAuraAttachment { object });
+        }
+        let object = g.object_ref(host);
+        branch(&mut g, Action::ChooseAuraAttachment { object });
+    }
+    order_timestamps(&mut g);
+    settle(&mut g);
+    for id in [a, b] {
+        assert_eq!(g.object_view(id).attached_to, Some(g.object_ref(host)));
+        assert!(g.object_view(id).exile_on_exit);
+    }
+    assert_eq!(g.object_view(c).zone, Zone::Graveyard);
+    assert!(!g.object_view(c).exile_on_exit);
+    let mut death = g.clone();
+    death.move_object(host, Zone::Graveyard);
+    death.give_priority();
+    settle(&mut death);
+    for id in [a, b] {
+        assert_eq!(death.object_view(id).zone, Zone::Exile);
+    }
+    g.move_object(a, Zone::Hand);
+    assert_eq!(g.object_view(a).zone, Zone::Exile);
+    g.move_object(a, Zone::Hand);
+    cast(&mut g, a, Some(Target::Card(other)));
+    settle(&mut g);
+    assert!(!g.object_view(a).exile_on_exit);
+    g.state.active = p.other();
+    g.begin_step(Step::End);
+    g.prepare_triggers();
+    assert!(g.state.stack.is_empty());
+    g.state.active = p;
+    g.begin_step(Step::End);
+    g.prepare_triggers();
+    assert_eq!(g.state.stack.len(), 1);
+    branch(&mut g, Action::Pass);
+    settle(&mut g);
+    assert_eq!(g.object_view(a).zone, Zone::Battlefield);
+    assert_eq!(g.object_view(b).zone, Zone::Exile);
+    assert_eq!(g.object_view(c).zone, Zone::Graveyard);
+}

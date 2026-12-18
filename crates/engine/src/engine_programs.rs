@@ -9741,6 +9741,11 @@ impl Game {
                     }
                 }
                 Instruction::UnattachEventObject => self.unattach_event_object(&item),
+                Instruction::ReturnGraveyardAurasToControlledCreatures { .. } => {
+                    if self.start_graveyard_aura_return(&item) {
+                        return;
+                    }
+                }
                 Instruction::ChooseGraveyardReturn {
                     maximum,
                     total_mana_value,
