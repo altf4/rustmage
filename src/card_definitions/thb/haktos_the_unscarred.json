@@ -4,7 +4,7 @@
   "oracle_id": "932a86e5-9640-4ef5-8264-2ce97bde33e2",
   "facts_sha256": "dbdf732f984babba993ba8af34e4b8dcf7e9199836065f8fe6a5d87bef8c0883",
   "physical_metadata_sha256": "e2e0da8bcef3679b062597f46f775375dd6c0756d47a6a37ac98c40ccba947cf",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HaktosTheUnscarred.java",
   "java_sha256": "f08aafd4b08a28f5f463df5d1d91b28fc2d65b07559acb0889c31e472dfba237",
@@ -131,7 +131,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/d_divine.rs",
   "scryfall_reference": {
     "scryfall_id": "6fe5cbef-0f4e-4d05-9a94-4739e09d7a9c",
     "set": "thb",

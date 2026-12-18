@@ -4,7 +4,7 @@
   "oracle_id": "9aacc1ce-8d0d-4a24-9a15-74635f2f127d",
   "facts_sha256": "58149032be643dd0a9d028d177ba7f0d2dae730484120d2ec41e1f6cebc31349",
   "physical_metadata_sha256": "72b0338d4e31028426e2d3d624e4a723397db8f8ec829d044a3bcf7925dddc36",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AthreosShroudVeiled.java",
   "java_sha256": "fef680f937857f022f41fe89f5b446e22b5c76d97e7e29bc84eb24b54a6eabc0",
@@ -156,7 +156,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/d_divine.rs",
   "scryfall_reference": {
     "scryfall_id": "871c19fc-7d99-4022-9e13-d679a9e3547e",
     "set": "thb",
