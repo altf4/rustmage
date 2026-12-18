@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "4eaab1bb6fadc323bb2b09797216b7c53bf7b50e7788ed2f76bb71ae02727b5e",
+  "catalogue_version": "63d34725a26a730114874dc8fcf54f9abe5a4f32d9b7a64dc6f3835c1abb006b",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 9375,
+  "implemented_total": 9379,
   "token_definitions": 364,
   "emblem_definitions": 37,
   "adventure_definitions": 75,
@@ -74906,8 +74906,8 @@
     {
       "name": "Dream Trawler",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/dream_trawler.rs",
       "set": "thb"
     },
@@ -74922,8 +74922,8 @@
     {
       "name": "Eutropia the Twice-Favored",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/eutropia_the_twice_favored.rs",
       "set": "thb"
     },
@@ -74946,8 +74946,8 @@
     {
       "name": "Hero of the Nyxborn",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/hero_of_the_nyxborn.rs",
       "set": "thb"
     },
@@ -74978,8 +74978,8 @@
     {
       "name": "Mischievous Chimera",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/mischievous_chimera.rs",
       "set": "thb"
     },
