@@ -5346,6 +5346,8 @@ pub enum Instruction {
     },
     /// The exact source permanent fights its targeted creature without targeting itself.
     FightSource,
+    /// The exact source fights the exact creature referred to by its event, without targeting.
+    FightEventCreature,
     /// The currently enchanted creature fights the targeted creature.
     FightAttached,
     DiscardScaled(PlayerSet, AmountValue),
@@ -9095,6 +9097,10 @@ pub enum Instruction {
         zone: TargetZone,
         skip: usize,
     },
+    /// Offer this block only while the source and the event object are both creatures.
+    MayIfSourceCanFightEventCreature {
+        skip: usize,
+    },
     MayIfEventPermanentOnBattlefield {
         skip: usize,
     },
@@ -11860,6 +11866,10 @@ pub enum TriggerCondition {
     NoncreaturePermanentsReturnedToHand,
     /// Global target acquisition, not a cast-completion or self-target event.
     ControlledAbilityTargetsPlayerOrPermanent,
+    /// Each other creature acquired as a target of an ability of a specified land you control.
+    OtherCreatureTargetedByControlledLandAbility {
+        name: &'static str,
+    },
     ControlledCreatureTargetedByBackup,
     /// Any spell acquires a creature permanent controlled by this observer.
     ControlledCreatureTargetedBySpell,

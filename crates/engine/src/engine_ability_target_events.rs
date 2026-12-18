@@ -80,6 +80,7 @@ impl Game {
                         event,
                         TriggerCondition::CommittedCrime
                             | TriggerCondition::ControlledAbilityTargetsPlayerOrPermanent
+                            | TriggerCondition::OtherCreatureTargetedByControlledLandAbility { .. }
                             | TriggerCondition::SelfEntersOrTargetedByAuraSpell {
                                 enchanted_creature: true
                             }
@@ -157,7 +158,8 @@ impl Game {
         item: &SpellView,
         bound: BoundTarget,
     ) {
-        if item.kind == StackKind::Spell
+        if self.state.ability_target_sources.is_none()
+            || item.kind == StackKind::Spell
             || item
                 .targets
                 .iter()
@@ -175,6 +177,27 @@ impl Game {
         if !qualified {
             return;
         }
+        // Copies can have a different controller from their source. A change of targets
+        // observes the land's current characteristics, or its last known facts if it left.
+        let land = item.source.and_then(|source| {
+            let (name, controller) = if self.object_ref(source.id) == source.object {
+                if !self.on_battlefield(source.id) || self.current_kinds(source.id) & 2 == 0 {
+                    return None;
+                }
+                (
+                    self.object_name(source.id),
+                    self.state.objects[source.id as usize].controller,
+                )
+            } else if source.facts.battlefield && source.facts.kinds & 2 != 0 {
+                (source.facts.name, source.facts.controller)
+            } else {
+                return None;
+            };
+            bound
+                .object
+                .filter(|object| self.is_creature(object.card))
+                .map(|target| (name, controller, target))
+        });
         let sources: Vec<_> = self
             .state
             .ability_target_sources
@@ -182,15 +205,31 @@ impl Game {
             .into_iter()
             .flat_map(|rows| rows.iter())
             .filter(|&&id| {
+                let controller = self.state.objects[id as usize].controller;
                 self.on_battlefield(id)
-                    && self.state.objects[id as usize].controller == item.controller
+                    && (controller == item.controller
+                        || land
+                            .is_some_and(|(_, land_controller, _)| controller == land_controller))
             })
             .map(|&id| self.object_view(id))
             .collect();
         for source in sources {
             for (index, ability) in source.trigger_templates() {
-                if ability.condition.event()
-                    == TriggerCondition::ControlledAbilityTargetsPlayerOrPermanent
+                let event = ability.condition.event();
+                if let TriggerCondition::OtherCreatureTargetedByControlledLandAbility { name } =
+                    event
+                    && let Some((current_name, controller, target)) = land
+                    && name == current_name
+                    && controller == source.controller
+                    && target != source.reference
+                    && self.queue_trigger(&source, index)
+                {
+                    let packet = self.state.pending_triggers.last_mut().unwrap();
+                    packet.refer_objects([target]);
+                    packet.refer_sources(item.semantic_stack_reference());
+                }
+                if event == TriggerCondition::ControlledAbilityTargetsPlayerOrPermanent
+                    && source.controller == item.controller
                     && self.queue_trigger(&source, index)
                 {
                     let packet = self.state.pending_triggers.last_mut().unwrap();

@@ -262,6 +262,23 @@ impl Game {
             preventable: true,
         }]);
     }
+    pub(super) fn source_and_event_fighters(&self, item: &SpellView) -> Option<(CardId, CardId)> {
+        let source = item.source?.object;
+        let other = item.event_object.as_ref()?.object;
+        [source, other]
+            .into_iter()
+            .all(|object| {
+                self.on_battlefield(object.card)
+                    && self.object_ref(object.card) == object
+                    && self.is_creature(object.card)
+            })
+            .then_some((source.card, other.card))
+    }
+    pub(super) fn fight_event_creature(&mut self, item: &SpellView) {
+        if let Some((source, other)) = self.source_and_event_fighters(item) {
+            self.creatures_deal_power_damage(source, other, true, 1);
+        }
+    }
     pub(super) fn source_fight(&mut self, item: &SpellView) {
         let Some(source) = item.source else {
             return;

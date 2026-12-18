@@ -1467,6 +1467,7 @@ impl Game {
                     | TriggerCondition::OpponentTargetsControlledPermanent
                     | TriggerCondition::OpponentTargetsControllerOrOtherPermanent
                     | TriggerCondition::ControlledAbilityTargetsPlayerOrPermanent
+                    | TriggerCondition::OtherCreatureTargetedByControlledLandAbility { .. }
                     | TriggerCondition::ControlledCreatureTargetedByBackup
                     | TriggerCondition::ControlledCreatureTargetedBySpell
                     | TriggerCondition::CommittedCrime
@@ -7318,6 +7319,7 @@ impl Game {
                     }
                 }
                 Instruction::FightSource => self.source_fight(&item),
+                Instruction::FightEventCreature => self.fight_event_creature(&item),
                 Instruction::FightAttached => self.attached_fight(&item),
                 Instruction::IfTargetPlayerLife { life, skip } => {
                     let holds = item.targets.iter().any(|bound| {
@@ -16861,6 +16863,7 @@ impl Game {
                 | Instruction::MayIfSourceOnBattlefield { skip }
                 | Instruction::MayTransformSource { skip }
                 | Instruction::MayIfSourceInZone { skip, .. }
+                | Instruction::MayIfSourceCanFightEventCreature { skip }
                 | Instruction::MayIfEventPermanentOnBattlefield { skip }
                 | Instruction::MayIfEventCardCanReturnFromGraveyard { skip }
                 | Instruction::MayIfEventEquipmentCanAttach { skip }
@@ -16887,6 +16890,9 @@ impl Game {
                         }
                         Instruction::MayIfSourceInZone { zone, .. } => {
                             self.exact_source_in_zone(&item, zone).is_some()
+                        }
+                        Instruction::MayIfSourceCanFightEventCreature { .. } => {
+                            self.source_and_event_fighters(&item).is_some()
                         }
                         Instruction::MayIfEventPermanentOnBattlefield { .. } => {
                             self.entering_subject(&item).is_some()
