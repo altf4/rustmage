@@ -4,7 +4,7 @@
   "oracle_id": "17d41bbf-6a84-48c4-baac-e45f8ed86b78",
   "facts_sha256": "6e7b4c6dda05d1e61a7c1b65dacfa87788b8162145c443deecd5b3680003a0d8",
   "physical_metadata_sha256": "aefe4c19c0d0c1ea6de3fe49e095717b5d0b259ecde17a35fff278ccf7d8233a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AltarOfThePantheon.java",
   "java_sha256": "5e971374006f20d59479f7755c55c8961de6ea235692f0c09973a2ab205a2732",
@@ -111,7 +111,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/c_mana.rs",
   "scryfall_reference": {
     "scryfall_id": "e1f2a587-443d-4626-a6f6-9a26838a42b1",
     "set": "thb",

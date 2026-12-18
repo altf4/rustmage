@@ -4,7 +4,7 @@
   "oracle_id": "5f2be3c2-060a-43e1-b63b-9cd3c78ffcb0",
   "facts_sha256": "c9b260909c07516daf4160e3cc568933bbe0810655c824188bfa2b3a125aa4e9",
   "physical_metadata_sha256": "4c2236a63a8a3f14d4fa526862fb1aed74de4e9bb4b38deb1484bed3c090ec72",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/IlysianCaryatid.java",
   "java_sha256": "6e1a9f862ea6cd134e5f417a923cfe82cfa86b4d33cb5ab324524f98807e049e",
@@ -81,7 +81,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/c_mana.rs",
   "scryfall_reference": {
     "scryfall_id": "7cdf8ab8-f221-4f7b-9af9-3849cad1f596",
     "set": "thb",
