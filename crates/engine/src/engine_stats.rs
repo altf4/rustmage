@@ -595,6 +595,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::OpponentSpellsTargetingSourceLifeCost(_)
                             | crate::cards::StaticAbilityFragment::OpponentSpellsTargetingSourceGenericCost(_)
                             | crate::cards::StaticAbilityFragment::OpposingSpellTaxPerControlledKeywordCreature { .. }
+                            | crate::cards::StaticAbilityFragment::ControlledPermanentTargetTax { .. }
                             | crate::cards::StaticAbilityFragment::SpellCostPerTarget { .. }
                             | crate::cards::StaticAbilityFragment::ControlledSpellsTargetingCreatureReduction(_)
                             | crate::cards::StaticAbilityFragment::ChosenCardTypeSpellTax(_)

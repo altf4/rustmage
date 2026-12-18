@@ -407,6 +407,12 @@ pub enum StaticAbilityFragment {
         keyword: Keywords,
         generic: u32,
     },
+    /// Grant each controlled permanent of any indicated type an opposing
+    /// spell cost increase for targeting that individual permanent.
+    ControlledPermanentTargetTax {
+        kinds: u16,
+        generic: u32,
+    },
     /// Reduce a controlled spell's generic cost once if any target is a creature permanent.
     ControlledSpellsTargetingCreatureReduction(u32),
     /// Signed change in the spell's generic cost for every distinct target chosen.

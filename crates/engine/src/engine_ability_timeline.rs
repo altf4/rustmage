@@ -170,7 +170,8 @@ impl Card {
                             | StaticAbilityFragment::ControlledSubtypeActivation { .. }
                             | StaticAbilityFragment::ControlledNontokenCreatureActivation(_)
                             | StaticAbilityFragment::ControlledFaceDownCreatureActivation(_)
-                            | StaticAbilityFragment::ControlledPlaneswalkerAttackLimit
+                            | StaticAbilityFragment::ControlledPermanentTargetTax { .. }
+                        | StaticAbilityFragment::ControlledPlaneswalkerAttackLimit
                             | StaticAbilityFragment::ControlledSubtypeKeywords { .. }
                             | StaticAbilityFragment::ControlledKindAndSubtypeKeywords { .. }
                         | StaticAbilityFragment::ControlledSubtypeUnionKeywords { .. }

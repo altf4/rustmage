@@ -60,12 +60,14 @@ impl Game {
         targets_source: impl Fn(ObjectRef) -> bool,
     ) -> (i64, u64, u64) {
         use crate::cards::StaticAbilityFragment::{
-            ControlledSpellsTargetingCreatureReduction, OpponentSpellsTargetingSourceGenericCost,
-            OpposingSpellTaxPerControlledKeywordCreature, SpellCostPerTarget,
+            ControlledPermanentTargetTax, ControlledSpellsTargetingCreatureReduction,
+            OpponentSpellsTargetingSourceGenericCost, OpposingSpellTaxPerControlledKeywordCreature,
+            SpellCostPerTarget,
         };
         let mut per_target = 0i64;
         let mut creature_discount = 0u64;
         let mut source_increase = 0u64;
+        let mut counted_grants = false;
         let mut query = None;
         for &id in &self.state.static_sources {
             let object = &self.state.objects[id as usize];
@@ -87,6 +89,27 @@ impl Game {
                                 && targets_source(self.object_ref(id)) =>
                         {
                             (0, 0, u64::from(amount))
+                        }
+                        ControlledPermanentTargetTax { .. }
+                            if !counted_grants
+                                && object.controller != actor
+                                && object.zone == Zone::Battlefield =>
+                        {
+                            // The layer-six result includes every surviving grant. Visit
+                            // each exact target once, even across distinct target groups.
+                            counted_grants = true;
+                            let query = query.get_or_insert_with(|| self.characteristic_query());
+                            for (target, recipient) in self.state.objects.iter().enumerate() {
+                                let target = target as CardId;
+                                if recipient.zone == Zone::Battlefield
+                                    && recipient.controller != actor
+                                    && targets_source(self.object_ref(target))
+                                {
+                                    source_increase = source_increase
+                                        .saturating_add(query.granted_target_tax(target));
+                                }
+                            }
+                            continue;
                         }
                         OpposingSpellTaxPerControlledKeywordCreature { keyword, generic }
                             if object.controller != actor && object.zone == Zone::Battlefield =>

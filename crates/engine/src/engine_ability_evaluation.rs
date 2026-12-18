@@ -681,6 +681,19 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
                 mana: Vec::new(),
             });
         }
+        StaticAbilityFragment::ControlledPermanentTargetTax { kinds, generic } => {
+            if !own || world.kinds(id) & kinds == 0 {
+                return None;
+            }
+            return Some(LayerSixGrant {
+                recipient: id,
+                toxic: 0,
+                condition: GrantCondition::Always,
+                keywords: Keywords::NONE,
+                abilities: vec![key(GrantedAbilityKind::TargetTax(generic))],
+                mana: Vec::new(),
+            });
+        }
         StaticAbilityFragment::ControlledPlaneswalkerAttackLimit => {
             if !own || world.kinds(id) & 64 == 0 {
                 return None;
@@ -1150,7 +1163,8 @@ pub(super) fn evaluate_if_needed<W: CharacteristicWorld + ?Sized>(
                             | StaticAbilityFragment::ControlledNontokenCreatureActivation(_)
                             | StaticAbilityFragment::ControlledFaceDownCreatureActivation(_)
                             | StaticAbilityFragment::OtherControlledSubtypeTapManaActivation { .. }
-                            | StaticAbilityFragment::ControlledPlaneswalkerAttackLimit
+                            | StaticAbilityFragment::ControlledPermanentTargetTax { .. }
+                        | StaticAbilityFragment::ControlledPlaneswalkerAttackLimit
                             | StaticAbilityFragment::OpponentPlayerAttackerKeywords(_) | StaticAbilityFragment::EnchantedPlayerAttackerKeywords(_)
                     ) || (matches!(fragment, StaticAbilityFragment::EntryMode(_)) && source.card.has_layer6_provider())
                         || (matches!(fragment, StaticAbilityFragment::SourceCelebrationCreatureForm { .. })
@@ -1487,6 +1501,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         | StaticAbilityFragment::ControlledSubtypeActivation { .. }
                         | StaticAbilityFragment::ControlledNontokenCreatureActivation(_)
                         | StaticAbilityFragment::ControlledFaceDownCreatureActivation(_)
+                        | StaticAbilityFragment::ControlledPermanentTargetTax { .. }
                         | StaticAbilityFragment::ControlledPlaneswalkerAttackLimit
                         | StaticAbilityFragment::ControlledSubtypeKeywords { .. }
                         | StaticAbilityFragment::ControlledKindAndSubtypeKeywords { .. }
@@ -1998,6 +2013,7 @@ pub enum GrantedStaticRule {
     EquippedCreatureBonus,
     UntappedSelfKeywords(Keywords),
     LookAtLibraryTop,
+    TargetTax(u32),
     ProtectionFromSubtype(&'static str),
     ProtectionFromCreatureSubtype(&'static str),
 }

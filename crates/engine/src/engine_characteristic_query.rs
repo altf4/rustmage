@@ -1715,6 +1715,18 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                     .contains(&timestamp)
             })
     }
+    pub(super) fn granted_target_tax(&self, id: CardId) -> u64 {
+        self.evaluation.as_ref().map_or(0, |evaluation| {
+            evaluation.result.objects[id as usize]
+                .grants
+                .iter()
+                .filter_map(|grant| match grant.kind {
+                    ability_order::GrantedAbilityKind::TargetTax(amount) => Some(u64::from(amount)),
+                    _ => None,
+                })
+                .fold(0, u64::saturating_add)
+        })
+    }
     pub(super) fn equipped_death_multiplier_available(
         &self,
         bearer: CardId,
@@ -1799,6 +1811,9 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         ),
                         ability_order::GrantedAbilityKind::PlaneswalkerAttackLimit => {
                             Some(ability_evaluation::GrantedStaticRule::PlaneswalkerAttackLimit)
+                        }
+                        ability_order::GrantedAbilityKind::TargetTax(amount) => {
+                            Some(ability_evaluation::GrantedStaticRule::TargetTax(amount))
                         }
                         ability_order::GrantedAbilityKind::LookAtLibraryTop => {
                             Some(ability_evaluation::GrantedStaticRule::LookAtLibraryTop)
