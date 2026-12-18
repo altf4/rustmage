@@ -1972,6 +1972,17 @@ pub(super) trait CharacteristicWorld {
                     current & 1 != 0 && current & kinds != 0
                 }))
     }
+    fn controls_any_permanent_matching(
+        &self,
+        controller: Player,
+        filters: &[crate::cards::ControlledPermanentFilter],
+    ) -> bool {
+        (0..self.game().state.objects.len()).any(|id| {
+            filters
+                .iter()
+                .any(|&filter| self.controlled_permanent_matches(id as CardId, controller, filter))
+        })
+    }
     fn controlled_permanent_matches(
         &self,
         id: CardId,

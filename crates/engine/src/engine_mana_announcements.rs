@@ -112,6 +112,13 @@ impl Game {
                         self.begin_cast_mana_damage();
                         self.apply_mana_damage(event);
                     }
+                    ManaFollowup::GainLifeIfControlsAny { filters, amount } => {
+                        use ability_world::CharacteristicWorld;
+                        if self.controls_any_permanent_matching(item.controller, filters) {
+                            self.record_mana_gain_followup(amount);
+                            self.gain_life(item.controller, i128::from(amount));
+                        }
+                    }
                     ManaFollowup::RemoveTime => {
                         if self.remove_mana_time_counter(source.object) {
                             self.record_cast_mana_time_removal(source.object);

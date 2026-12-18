@@ -9003,6 +9003,11 @@ pub enum Instruction {
     MemoryVessel,
     ExileAndBorrowActivatedAbilities,
     GainLife(PlayerSet, u16),
+    /// A single gain if any controlled permanent matches at resolution.
+    GainLifeIfControlsAny {
+        filters: &'static [ControlledPermanentFilter],
+        amount: u8,
+    },
     GainLifeScaled(PlayerSet, AmountValue),
     /// Both the ability controller and the damaged player gain the event amount.
     /// If they coincide, there is one double-sized life gain.
@@ -13173,8 +13178,15 @@ pub struct ActivatedAbility {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum ManaFollowup {
     DamageController(i32),
+    GainLifeIfControlsAny {
+        filters: &'static [ControlledPermanentFilter],
+        amount: u8,
+    },
     RemoveTime,
-    Place { kind: CounterKind, amount: u32 },
+    Place {
+        kind: CounterKind,
+        amount: u32,
+    },
 }
 impl ManaFollowup {
     pub(crate) fn from_program(program: &[Instruction]) -> Option<Self> {
@@ -13183,6 +13195,13 @@ impl ManaFollowup {
                 Instruction::AddMana(_),
                 Instruction::DamagePlayers(PlayerSet::Controller, amount),
             ] if *amount > 0 => Some(Self::DamageController(*amount)),
+            [
+                Instruction::AddMana(_),
+                Instruction::GainLifeIfControlsAny { filters, amount },
+            ] if *amount > 0 => Some(Self::GainLifeIfControlsAny {
+                filters,
+                amount: *amount,
+            }),
             [
                 Instruction::AddMana(production),
                 Instruction::RemoveSourceCounterIfAny {

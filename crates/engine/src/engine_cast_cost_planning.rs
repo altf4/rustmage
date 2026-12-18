@@ -1245,7 +1245,7 @@ impl FundingState<'_> {
             world.refresh_control_projection();
             world.prune_source_linked_projection();
             world.refresh_enduring_projection();
-            world.visit_death_exile_gains(gains, &mut |next| next.visit_linked_returns(emit))
+            world.visit_projected_life_gains(gains, &mut |next| next.visit_linked_returns(emit))
         })
     }
     pub(super) fn project_nonbattlefield_move(
@@ -1414,7 +1414,7 @@ impl FundingState<'_> {
         }
         after
     }
-    fn visit_death_exile_gains(
+    pub(super) fn visit_projected_life_gains(
         &self,
         gains: &[(Player, u8)],
         emit: &mut dyn FnMut(&Self) -> bool,
@@ -1441,7 +1441,7 @@ impl FundingState<'_> {
                         .capacity("life gained this turn representation exhausted");
                     next.power_sensitive = true;
                 }
-                next.visit_death_exile_gains(later, emit)
+                next.visit_projected_life_gains(later, emit)
             })
     }
     pub(super) fn set_cost_counter_prefix(&mut self, selected: &[(ObjectRef, CounterKind)]) {

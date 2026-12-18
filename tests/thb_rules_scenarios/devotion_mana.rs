@@ -174,3 +174,133 @@ fn stacked_replacements_multiply_only_the_base_mana_from_an_actual_tap() {
     branch(&mut g, Action::TapMana { card: land });
     assert_eq!(g.state.players[P.index()].mana, [9, 0, 0, 0, 2, 0]);
 }
+
+const ALTAR: CardRules = CardRules {
+    effect: Effect::Permanent,
+    activated: &[ActivatedAbility {
+        program: &[
+            Instruction::AddMana(ManaProduction::any_color(1)),
+            Instruction::GainLifeIfControlsAny {
+                amount: 1,
+                filters: &[
+                    ControlledPermanentFilter {
+                        subtype: Some("God"),
+                        ..ControlledPermanentFilter::ANY
+                    },
+                    ControlledPermanentFilter {
+                        subtype: Some("Demigod"),
+                        ..ControlledPermanentFilter::ANY
+                    },
+                    ControlledPermanentFilter {
+                        legendary: true,
+                        all_kinds: 32,
+                        ..ControlledPermanentFilter::ANY
+                    },
+                ],
+            },
+        ],
+        ..TAP
+    }],
+    ..CardRules::EMPTY
+};
+const GUARDED: CardRules = CardRules {
+    effect: Effect::Permanent,
+    activated: &[ActivatedAbility {
+        program: &[Instruction::AddMana(ManaProduction::Fixed(GREEN))],
+        guard: ActivationGuard::LifeAboveStarting(1),
+        ..TAP
+    }],
+    ..CardRules::EMPTY
+};
+const DOUBLE: CardRules = CardRules {
+    effect: Effect::Permanent,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::LifeGainDouble],
+    }],
+    ..CardRules::EMPTY
+};
+const BLANK: CardRules = CardRules {
+    effect: Effect::Creature(1, 1),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn conditional_gain_unlocks_another_producer_and_is_retained_only_with_its_source() {
+    let altar = named("Soul-Guide Lantern");
+    let other = named("Swiftfoot Boots");
+    let legend = named("Shigeki, Jukai Visionary");
+    let _scope = fixture_rules::activate(&[(altar, &ALTAR), (other, &GUARDED), (legend, &BLANK)]);
+    let mut g = scenario(P);
+    let first = spawn(&mut g, P, altar, Zone::Battlefield);
+    let second = spawn(&mut g, P, other, Zone::Battlefield);
+    spawn(&mut g, P.other(), legend, Zone::Battlefield);
+    let spell = put(&mut g, P, "Grizzly Bears", Zone::Hand);
+    g.state.players[P.index()].mana = [0; 6];
+    reject(&mut g, Action::AnnounceCast { card: spell });
+    let mut alone = g.clone();
+    branch(&mut alone, tap(first, GREEN));
+    assert_eq!(alone.state.players[P.index()].life, 20);
+    spawn(&mut g, P, legend, Zone::Battlefield);
+    let mut prevented = g.clone();
+    prevented.state.players[P.index()].cannot_gain_life_until_cleanup = true;
+    reject(&mut prevented, Action::AnnounceCast { card: spell });
+    g.state.cast_rollback = Some(Box::new(cast_rollback::CastRollback::new(
+        g.state.clone(),
+        P,
+        spell,
+    )));
+    act(&mut g, Action::AnnounceCast { card: spell });
+    reject(&mut g, tap(second, GREEN));
+    branch(&mut g, tap(first, GREEN));
+    assert_eq!(g.state.players[P.index()].life, 21);
+    let mut rollback = g.clone();
+    branch(&mut g, tap(second, GREEN));
+    pay(&mut g);
+    settle(&mut g);
+    assert_eq!(g.object_view(spell).zone, Zone::Battlefield);
+    rollback.finish_cast_rollback(false);
+    for keep in [false, true] {
+        let mut child = rollback.clone();
+        branch(&mut child, Action::ChooseManaRollback { keep });
+        assert_eq!(child.state.players[P.index()].life, 20 + i128::from(keep));
+        assert_eq!(
+            child.state.players[P.index()].life_gain_events_this_turn,
+            u64::from(keep)
+        );
+        assert_eq!(child.object_view(first).tapped, keep);
+        assert_eq!(
+            child.state.players[P.index()].mana,
+            if keep { GREEN } else { [0; 6] }
+        );
+        assert_eq!(child.object_view(spell).zone, Zone::Hand);
+    }
+}
+
+#[test]
+fn mana_gain_is_one_replaceable_event_and_the_decision_is_private() {
+    let altar = named("Soul-Guide Lantern");
+    let other = named("Swiftfoot Boots");
+    let legend = named("Shigeki, Jukai Visionary");
+    let _scope = fixture_rules::activate(&[(altar, &ALTAR), (other, &DOUBLE), (legend, &BLANK)]);
+    let mut g = scenario(P);
+    let first = spawn(&mut g, P, altar, Zone::Battlefield);
+    let double = spawn(&mut g, P, other, Zone::Battlefield);
+    let add = put(&mut g, P, "Angel of Vitality", Zone::Battlefield);
+    spawn(&mut g, P, legend, Zone::Battlefield);
+    spawn(&mut g, P, legend, Zone::Battlefield);
+    g.state.players[P.index()].mana = [0; 6];
+    branch(&mut g, tap(first, GREEN));
+    assert_eq!(g.state.pending, Pending::LifeGainReplacement { player: P });
+    assert!(g.observe(P.other()).life_gain_replacement_choice.is_none());
+    for (source, expected) in [(add, 24), (double, 23)] {
+        let mut child = g.clone();
+        let choice=child.legal_actions().into_iter().find(|action|
+            matches!(action,Action::ChooseReplacement{source:object,..} if object.card==source)).unwrap();
+        branch(&mut child, choice);
+        assert_eq!(child.state.players[P.index()].life, expected);
+        assert_eq!(child.state.players[P.index()].life_gain_events_this_turn, 1);
+        assert_eq!(child.state.players[P.index()].mana, GREEN);
+    }
+}

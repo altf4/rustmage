@@ -1576,7 +1576,11 @@ impl<'g> FundingState<'g> {
                                 | ManaProduction::ChoiceStat { .. }
                                 | ManaProduction::Devotion
                                 | ManaProduction::AnyColorChangingSource(_)
-                        ) || matches!(ability.guard, ActivationGuard::ControlColorsAtLeast(_));
+                        ) || matches!(ability.guard, ActivationGuard::ControlColorsAtLeast(_))
+                            || matches!(
+                                ability.mana_followup(),
+                                Some(ManaFollowup::GainLifeIfControlsAny { .. })
+                            );
                     loyalty_threshold_sensitive |= matches!(
                         ability.guard,
                         ActivationGuard::ControlledPlaneswalkerSubtypeLoyaltyAtLeast { .. }
@@ -3898,6 +3902,13 @@ impl<'g> FundingState<'g> {
             Some((source, ManaFollowup::DamageController(amount), last_known)) => {
                 self.visit_mana_damage(source, last_known, amount, emit)
             }
+            Some((_, ManaFollowup::GainLifeIfControlsAny { filters, amount }, _)) => {
+                if self.controls_any_permanent_matching(self.actor, filters) {
+                    self.visit_projected_life_gains(&[(self.actor, amount)], emit)
+                } else {
+                    emit(&self)
+                }
+            }
             Some((source, ManaFollowup::RemoveTime, _)) => {
                 self.project_mana_time_removal(source);
                 emit(&self)
@@ -5432,6 +5443,7 @@ impl<'g> FundingState<'g> {
                                     Some(
                                         ManaFollowup::Place { amount: 1.., .. }
                                             | ManaFollowup::DamageController(_)
+                                            | ManaFollowup::GainLifeIfControlsAny { .. }
                                     )
                                 ))
                     })

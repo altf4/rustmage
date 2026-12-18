@@ -17527,6 +17527,11 @@ impl Game {
                         std::cmp::Ordering::Equal => {}
                     }
                 }
+                Instruction::GainLifeIfControlsAny { filters, amount } => {
+                    if self.controls_any_permanent_matching(item.controller, filters) {
+                        self.gain_life(item.controller, i128::from(amount));
+                    }
+                }
                 Instruction::GainLife(set, _) | Instruction::GainLifeScaled(set, _) => {
                     let amount = match instruction {
                         Instruction::GainLife(_, amount) => i128::from(amount),

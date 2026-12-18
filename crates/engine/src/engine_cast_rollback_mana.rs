@@ -102,6 +102,8 @@ pub(super) struct ManaEvent {
     pub entries: Vec<entries::EntryBatch>,
     pub life_payments: Vec<LifePaymentReceipt>,
     pub life_gains: Vec<LifeGainReceipt>,
+    /// The actual post-production gain, before applying the recorded replacements.
+    pub gain_followup: u8,
     pub moves: Vec<FrozenZoneMove>,
     pub allocations: Vec<(CardId, u64)>,
     pub triggers: Vec<SpellView>,
@@ -840,6 +842,10 @@ impl Game {
             .is_some_and(|source| !self.remove_mana_time_counter(source))
         {
             return false;
+        }
+        if event.gain_followup != 0 {
+            // Retaining a mana ability retains its original condition and replacement order.
+            self.gain_life(event.actor, i128::from(event.gain_followup));
         }
         if let Some(steps) = &event.damage {
             for step in steps.iter() {
