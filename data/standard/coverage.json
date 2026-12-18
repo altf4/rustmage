@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "ebeb7bb10aff1cbcdb477f3ef20edada07f86ef27c0121733a33afd7d79f2269",
+  "catalogue_version": "a3fffb408c63c389325a6cd6f12eb32b6fba0cf6d0ed4ed7130067dfb699ba5b",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 9310,
+  "implemented_total": 9332,
   "token_definitions": 364,
   "emblem_definitions": 37,
   "adventure_definitions": 75,
@@ -73514,8 +73514,8 @@
     {
       "name": "Revoke Existence",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/revoke_existence.rs",
       "set": "thb"
     },
@@ -73610,16 +73610,16 @@
     {
       "name": "Chain to Memory",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/chain_to_memory.rs",
       "set": "thb"
     },
     {
       "name": "Deny the Divine",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/deny_the_divine.rs",
       "set": "thb"
     },
@@ -73642,8 +73642,8 @@
     {
       "name": "Glimpse of Freedom",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/glimpse_of_freedom.rs",
       "set": "thb"
     },
@@ -73674,8 +73674,8 @@
     {
       "name": "Memory Drain",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/memory_drain.rs",
       "set": "thb"
     },
@@ -73746,8 +73746,8 @@
     {
       "name": "Sea God's Scorn",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/sea_god_s_scorn.rs",
       "set": "thb"
     },
@@ -73770,8 +73770,8 @@
     {
       "name": "Sleep of the Dead",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/sleep_of_the_dead.rs",
       "set": "thb"
     },
@@ -73786,8 +73786,8 @@
     {
       "name": "Stern Dismissal",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/stern_dismissal.rs",
       "set": "thb"
     },
@@ -73802,8 +73802,8 @@
     {
       "name": "Sweet Oblivion",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/sweet_oblivion.rs",
       "set": "thb"
     },
@@ -73834,8 +73834,8 @@
     {
       "name": "Thirst for Meaning",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/thirst_for_meaning.rs",
       "set": "thb"
     },
@@ -73858,8 +73858,8 @@
     {
       "name": "Towering-Wave Mystic",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/towering_wave_mystic.rs",
       "set": "thb"
     },
@@ -74554,8 +74554,8 @@
     {
       "name": "The Binding of the Titans",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/the_binding_of_the_titans.rs",
       "set": "thb"
     },
@@ -74586,8 +74586,8 @@
     {
       "name": "The First Iroan Games",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/the_first_iroan_games.rs",
       "set": "thb"
     },
@@ -74722,8 +74722,8 @@
     {
       "name": "Nylea's Intervention",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/nylea_s_intervention.rs",
       "set": "thb"
     },
@@ -74754,8 +74754,8 @@
     {
       "name": "Omen of the Hunt",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/omen_of_the_hunt.rs",
       "set": "thb"
     },
@@ -74770,8 +74770,8 @@
     {
       "name": "Relentless Pursuit",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/relentless_pursuit.rs",
       "set": "thb"
     },
@@ -74874,16 +74874,16 @@
     {
       "name": "Bronzehide Lion",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/bronzehide_lion.rs",
       "set": "thb"
     },
     {
       "name": "Calix, Destiny's Hand",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/calix_destiny_s_hand.rs",
       "set": "thb"
     },
@@ -74994,16 +74994,16 @@
     {
       "name": "Rise to Glory",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/rise_to_glory.rs",
       "set": "thb"
     },
     {
       "name": "Siona, Captain of the Pyleas",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/siona_captain_of_the_pyleas.rs",
       "set": "thb"
     },
@@ -75018,8 +75018,8 @@
     {
       "name": "Staggering Insight",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/staggering_insight.rs",
       "set": "thb"
     },
@@ -75106,8 +75106,8 @@
     {
       "name": "Traveler's Amulet",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/traveler_s_amulet.rs",
       "set": "thb"
     },
