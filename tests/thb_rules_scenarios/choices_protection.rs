@@ -296,10 +296,22 @@ fn a_departing_ability_source_preserves_changed_mana_value_for_targeting_and_dam
         if changed {
             // Both values are even. Neither event-time parity nor the Archer's
             // original characteristics suffice for the resolution checks.
-            pending.apply_temporary_copy(
-                old,
-                CopyRecipe::new(Card::from_name("Bear Cub").unwrap()),
-                CopyDeadline::EndOfTurn,
+            let mut recipe = CopyRecipe::new(Card::from_name("Bear Cub").unwrap());
+            if phased {
+                // With the same name, the mana value alone requires a snapshot.
+                recipe.overrides = Some(CopyOverrides {
+                    name: Some("Skeleton Archer"),
+                    ..CopyOverrides::NONE
+                });
+            }
+            pending.apply_temporary_copy(old, recipe, CopyDeadline::EndOfTurn);
+            assert_eq!(
+                pending.object_view(archer).name,
+                if phased {
+                    "Skeleton Archer"
+                } else {
+                    "Bear Cub"
+                }
             );
         }
         if phased {
