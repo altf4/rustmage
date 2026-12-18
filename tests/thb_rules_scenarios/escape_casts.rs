@@ -1070,3 +1070,49 @@ fn escape_shortfall_skips_inert_taps_but_accepts_a_mana_sacrifice_as_the_last_ca
     assert!(g.object_view(spell).escaped && g.on_battlefield(spell));
     assert_eq!(g.object_view(hound).zone, Zone::Exile);
 }
+
+#[test]
+fn escape_preserves_a_portal_life_payment_replaced_by_ashiok() {
+    use rustmage_core::engine::funding::FundingState;
+    let _scope = fixture_rules::activate(&[(Card::GrizzlyBears, &PRINTED)]);
+    let p = Player::P1;
+    let mut g = scenario(p);
+    let ashiok = put(&mut g, p, "Ashiok, Wicked Manipulator", Zone::Battlefield);
+    g.add_counter(ashiok, CounterKind::Loyalty, 5);
+    let portal = put(&mut g, p, "Thran Portal", Zone::Hand);
+    act(&mut g, Action::PlayLand { card: portal });
+    act(
+        &mut g,
+        Action::ChooseEntryValue {
+            value: EntryChoiceValue::BasicLandType(BasicLandType::Mountain),
+        },
+    );
+    let spell = put(&mut g, p, "Grizzly Bears", Zone::Graveyard);
+    let one = put(&mut g, p, "Island", Zone::Graveyard);
+    let top = put(&mut g, p, "Opt", Zone::Library);
+    g.state.players[p.index()].mana = [0, 0, 0, 0, 0, 3];
+    let escape = route(&g, spell, None);
+    reject(&mut g, escape.clone());
+    let two = put(&mut g, p, "Swamp", Zone::Graveyard);
+    branch(&mut g, escape);
+
+    // A life replacement during a tap can move cards. The funding planner
+    // must inspect the actual outcome before ruling out this shortfall.
+    let mut short = g.clone();
+    short.move_object(two, Zone::Exile);
+    let goal = short.funding_goal(short.state.announcing.as_ref().unwrap());
+    let mut visited = std::collections::HashSet::new();
+    assert!(!FundingState::from_game(&short, &goal).reachable(&goal, &mut visited));
+    assert!(!visited.is_empty());
+
+    choose(
+        &mut g,
+        |a| matches!(a, Action::ActivateMana { card, production, .. } if *card == portal && *production == [0,0,0,1,0,0]),
+    );
+    assert!(g.object_view(portal).tapped);
+    assert_eq!(g.state.players[p.index()].life, 20);
+    assert_eq!(g.object_view(top).zone, Zone::Exile);
+    pay_escape(&mut g, &[one, two]);
+    settle(&mut g);
+    assert!(g.object_view(spell).escaped && g.on_battlefield(spell));
+}
