@@ -49,6 +49,7 @@ name = "rustmage-actions"
 version = "0.1.0"
 dependencies = [
  "rustmage-card-types",
+ "rustmage-test-access",
  "serde",
  "serde_json",
 ]

@@ -874,6 +874,8 @@ pub enum Step {
     Cleanup,
 }
 
+#[cfg(feature = "test-support")]
+pub use rustmage_actions::deserialize_damage_amount;
 pub use rustmage_actions::{Action, Target};
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]

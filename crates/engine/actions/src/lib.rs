@@ -220,6 +220,7 @@ pub enum ConvokeContribution {
 }
 
 #[doc(hidden)]
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl ConvokeContribution {
     fn color(self) -> Option<usize> {
         match self {
@@ -442,6 +443,7 @@ pub enum Selection {
 
 // Internally tagged Serde enums buffer through Content, which does not expose
 // deserialize_i128. Number's visitor preserves both small and large JSON integers.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 fn deserialize_damage_amount<'de, D: serde::Deserializer<'de>>(
     deserializer: D,
 ) -> Result<i128, D::Error> {

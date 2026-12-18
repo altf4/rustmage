@@ -334,6 +334,8 @@ class ValidatorTests(unittest.TestCase):
                                  ['core_set_2021_complete_games_shrines_and_fliers', m21_seconds])
                 self.assertLess(sum(self.command_timeouts[first_command:]), report['timeout_seconds'])
                 self.assertFalse(any(command[:2] == ['cargo', 'build'] for command, _ in commands))
+                self.assertIn(['cargo', 'test', '-p', 'rustmage-test-access', '--test', 'fixture'],
+                              [command for command, _ in commands])
                 debug = Path(report['target'])/'debug'
                 binary = str(debug/validate.executable_name('benchmark'))
                 self.assertEqual([command for command, _ in commands if command[0] == binary],
