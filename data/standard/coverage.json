@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "bede6adc6d258cff740bdb9fda15ffacf42e40582e0b08cd703018fc9803d7d3",
+  "catalogue_version": "24c45b84d0c8269afc189787e63e5a76825ea23bc76caa88788dacf196f40b26",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 9252,
+  "implemented_total": 9267,
   "token_definitions": 364,
   "emblem_definitions": 37,
   "adventure_definitions": 75,
@@ -74026,8 +74026,8 @@
     {
       "name": "Gravebreaker Lamia",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/gravebreaker_lamia.rs",
       "set": "thb"
     },
@@ -74042,8 +74042,8 @@
     {
       "name": "Grim Physician",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/grim_physician.rs",
       "set": "thb"
     },
@@ -74082,8 +74082,8 @@
     {
       "name": "Mire Triton",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/mire_triton.rs",
       "set": "thb"
     },
@@ -74122,8 +74122,8 @@
     {
       "name": "Omen of the Dead",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/omen_of_the_dead.rs",
       "set": "thb"
     },
@@ -74146,16 +74146,16 @@
     {
       "name": "Rage-Scarred Berserker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/rage_scarred_berserker.rs",
       "set": "thb"
     },
     {
       "name": "Scavenging Harpy",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/scavenging_harpy.rs",
       "set": "thb"
     },
@@ -74218,8 +74218,8 @@
     {
       "name": "Venomous Hierophant",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/venomous_hierophant.rs",
       "set": "thb"
     },
@@ -74274,8 +74274,8 @@
     {
       "name": "Careless Celebrant",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/careless_celebrant.rs",
       "set": "thb"
     },
@@ -74378,8 +74378,8 @@
     {
       "name": "Irreverent Revelers",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/irreverent_revelers.rs",
       "set": "thb"
     },
@@ -74394,8 +74394,8 @@
     {
       "name": "Omen of the Forge",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/omen_of_the_forge.rs",
       "set": "thb"
     },
@@ -74602,8 +74602,8 @@
     {
       "name": "Hydra's Growth",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/hydra_s_growth.rs",
       "set": "thb"
     },
@@ -74626,8 +74626,8 @@
     {
       "name": "Inspire Awe",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/inspire_awe.rs",
       "set": "thb"
     },
@@ -74650,8 +74650,8 @@
     {
       "name": "Mantle of the Wolf",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/mantle_of_the_wolf.rs",
       "set": "thb"
     },
@@ -74826,16 +74826,16 @@
     {
       "name": "Warbriar Blessing",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/warbriar_blessing.rs",
       "set": "thb"
     },
     {
       "name": "Wolfwillow Haven",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/wolfwillow_haven.rs",
       "set": "thb"
     },
