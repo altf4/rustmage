@@ -2409,6 +2409,20 @@ pub(super) trait CharacteristicWorld {
     fn equipment_attached_to(&self, source: CardId, recipient: ObjectRef) -> bool {
         self.attachment_link(self.reference(source), recipient) && self.is_equipment(source)
     }
+    /// CR 303.4b counts an Aura of either controller, even before attachment SBAs.
+    fn enchanted(&self, id: CardId) -> bool {
+        self.object(id).zone == Zone::Battlefield
+            && self.attachment_sources().iter().any(|&aura| {
+                let source = self.object(aura);
+                source.zone == Zone::Battlefield
+                    && source.attached_to == Some(self.reference(id))
+                    && self.is_aura(aura)
+            })
+    }
+    fn enchanted_or_enchantment(&self, id: CardId) -> bool {
+        self.object(id).zone == Zone::Battlefield
+            && (self.kinds(id) & 32 != 0 || self.enchanted(id))
+    }
     fn equipped(&self, id: CardId) -> bool {
         self.object(id).zone == Zone::Battlefield
             && self

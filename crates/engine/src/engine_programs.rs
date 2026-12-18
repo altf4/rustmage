@@ -1489,6 +1489,7 @@ impl Game {
                     | TriggerCondition::DelayedTargetControlLostWhileAttached
                     | TriggerCondition::OpponentTakesPermanent
                     | TriggerCondition::ControlledAuraAttachesToOpponentNonland
+                    | TriggerCondition::ControlledAuraAttachesToControlledCreature
                     | TriggerCondition::SelfBecomesAttachedToCreature
                     | TriggerCondition::LoyaltyAbilityActivated
                     | TriggerCondition::LoyaltyAbilityActivatedOfPlaneswalkerSubtype(_)
@@ -8310,6 +8311,9 @@ impl Game {
                             return false;
                         }
                         match predicate {
+                            crate::cards::LiveTargetPredicate::EnchantedOrEnchantment => {
+                                self.is_enchanted_or_enchantment(id)
+                            }
                             crate::cards::LiveTargetPredicate::KindsOrLegendary(kinds) => {
                                 self.current_kinds(id) & kinds != 0
                                     || ability_world::CharacteristicWorld::legendary(self, id)

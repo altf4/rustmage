@@ -23,13 +23,11 @@ impl Game {
     /// CR303.4b: attachment, irrespective of Aura controller or pending SBA,
     /// defines enchanted. Equipment and stale recipient incarnations do not.
     pub(super) fn is_enchanted(&self, id: CardId) -> bool {
-        self.on_battlefield(id)
-            && self.state.attachment_sources.iter().any(|&aura| {
-                let object = &self.state.objects[aura as usize];
-                object.zone == Zone::Battlefield
-                    && ability_world::CharacteristicWorld::is_aura(self, aura)
-                    && object.attached_to == Some(self.object_ref(id))
-            })
+        ability_world::CharacteristicWorld::enchanted(self, id)
+    }
+
+    pub(super) fn is_enchanted_or_enchantment(&self, id: CardId) -> bool {
+        ability_world::CharacteristicWorld::enchanted_or_enchantment(self, id)
     }
 
     pub(super) fn live_attachments_with<'a>(
@@ -445,8 +443,11 @@ impl Game {
                 object.zone == Zone::Battlefield
                     && object.controller == aura.controller
                     && self.has_trigger(*id as CardId, |ability| {
-                        ability.condition.event()
-                            == TriggerCondition::ControlledAuraAttachesToOpponentNonland
+                        matches!(
+                            ability.condition.event(),
+                            TriggerCondition::ControlledAuraAttachesToOpponentNonland
+                                | TriggerCondition::ControlledAuraAttachesToControlledCreature
+                        )
                     })
             })
             .map(|(id, _)| self.object_view(id as CardId))

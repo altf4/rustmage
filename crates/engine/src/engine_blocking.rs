@@ -24,6 +24,9 @@ impl Game {
                         active()
                             && ability_world::CharacteristicWorld::name(self, blocker).is_empty()
                     }
+                    StaticAbilityFragment::CannotBeBlockedByEnchantedOrEnchantmentCreatures => {
+                        active() && self.is_enchanted_or_enchantment(blocker)
+                    }
                     StaticAbilityFragment::CannotBeBlockedByArtifactCreatures => {
                         active() && self.current_kinds(blocker) & 16 != 0
                     }

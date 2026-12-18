@@ -300,24 +300,33 @@ impl Game {
         {
             return;
         }
-        let mut qualifies = None;
+        let mut opposing_nonland = None;
+        let mut controlled_creature = None;
         for source in sources.iter().filter(|source| {
             source.zone == Zone::Battlefield && source.controller == aura.controller
         }) {
             for (index, ability) in source.trigger_templates() {
-                if ability.condition.event()
-                    != TriggerCondition::ControlledAuraAttachesToOpponentNonland
-                {
-                    continue;
+                let qualifies = match ability.condition.event() {
+                    TriggerCondition::ControlledAuraAttachesToOpponentNonland => *opposing_nonland
+                        .get_or_insert_with(|| {
+                            self.current_kinds(recipient.card) & 2 == 0
+                                && self.state.objects[recipient.card as usize].controller
+                                    != aura.controller
+                                && self.object_mana_value(recipient.card)
+                                    <= self.object_mana_value(aura.id)
+                        }),
+                    TriggerCondition::ControlledAuraAttachesToControlledCreature => {
+                        *controlled_creature.get_or_insert_with(|| {
+                            self.is_creature(recipient.card)
+                                && self.state.objects[recipient.card as usize].controller
+                                    == aura.controller
+                        })
+                    }
+                    _ => false,
+                };
+                if qualifies {
+                    self.queue_attachment_trigger(source, index, aura, recipient);
                 }
-                if !*qualifies.get_or_insert_with(|| {
-                    self.current_kinds(recipient.card) & 2 == 0
-                        && self.state.objects[recipient.card as usize].controller != aura.controller
-                        && self.object_mana_value(recipient.card) <= self.object_mana_value(aura.id)
-                }) {
-                    return;
-                }
-                self.queue_attachment_trigger(source, index, aura, recipient);
             }
         }
     }

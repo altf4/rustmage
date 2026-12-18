@@ -671,6 +671,8 @@ pub enum ActivationManaCondition {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum LiveTargetPredicate {
+    /// Condition sampled when the instruction runs, after targets were rechecked.
+    EnchantedOrEnchantment,
     Blocking,
     ToughnessAtLeast(i32),
     /// The permanent is legendary or has at least one of these card types.
@@ -755,6 +757,8 @@ pub enum TargetPredicate {
     EquipmentAttachedToSource,
     /// A live Aura, regardless of its controller, is attached to this object.
     Enchanted,
+    /// The battlefield permanent has an Aura attached or is itself an enchantment.
+    EnchantedOrEnchantment,
     /// This Aura or Equipment is attached to a creature the ability's controller controls.
     AuraOrEquipmentAttachedToControlledCreature,
     /// Exclude a target sharing a rules name with another controlled permanent.
@@ -11773,6 +11777,8 @@ pub enum TriggerCondition {
     OpponentTakesPermanent,
     /// A controlled Aura attaches to an opposing nonland with at most the Aura's mana value.
     ControlledAuraAttachesToOpponentNonland,
+    /// The observer controls both the Aura and its creature recipient.
+    ControlledAuraAttachesToControlledCreature,
     /// This permanent becomes attached to the exact event creature.
     SelfBecomesAttachedToCreature,
     /// The controller committed an activation of a loyalty ability.

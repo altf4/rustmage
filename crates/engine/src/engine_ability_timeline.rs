@@ -560,7 +560,9 @@ impl Game {
                         .into_iter()
                         .collect()
                 } else {
-                    self.attached_subject(item).into_iter().collect()
+                    // "Enchanted creature" still identifies the last exact permanent
+                    // if it ceased to be a creature and the Aura fell off.
+                    self.attached_permanent(item).into_iter().collect()
                 }
             }
             Subject::Source => item

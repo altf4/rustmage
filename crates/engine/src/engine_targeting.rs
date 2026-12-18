@@ -3922,16 +3922,8 @@ impl Game {
                                     && world.object(bearer.card).controller == controller
                             })
                     }
-                    TargetPredicate::Enchanted => {
-                        let recipient = world.reference(id);
-                        object.zone == Zone::Battlefield
-                            && world.attachment_sources().iter().any(|&aura| {
-                                let source = world.object(aura);
-                                source.zone == Zone::Battlefield
-                                    && source.attached_to == Some(recipient)
-                                    && world.is_aura(aura)
-                            })
-                    }
+                    TargetPredicate::Enchanted => world.enchanted(id),
+                    TargetPredicate::EnchantedOrEnchantment => world.enchanted_or_enchantment(id),
                     TargetPredicate::NoOtherControlledSameName { tokens_only } => {
                         let name = world.name(id);
                         name.is_empty()
