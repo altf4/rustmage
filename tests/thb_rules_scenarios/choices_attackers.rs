@@ -32,7 +32,9 @@ fn only_group_members_can_block_the_controllers_matching_attackers() {
         assert!(g.can_block_pair(defender, attacker));
         assert!(g.can_block_pair(changeling, attacker));
     }
-    assert!(g.can_block_pair(outsider, defender));
+    let mut reversed = g.clone();
+    reversed.state.active = p.other();
+    assert!(reversed.can_block_pair(outsider, defender));
     let mut suppressed = g.clone();
     let aura = put(&mut suppressed, p, "Witness Protection", Zone::Hand);
     cast(&mut suppressed, aura, Some(Target::Card(provider)));

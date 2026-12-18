@@ -347,3 +347,83 @@ fn sacrificing_a_colored_source_before_tapping_lotus_can_strand_the_announced_sp
     assert_eq!(g.object_view(spell).zone, Zone::Battlefield);
     assert_eq!(g.state.players[P.index()].mana, [0; 6]);
 }
+
+#[test]
+fn only_replacement_orders_which_fund_a_locked_payment_are_available() {
+    const THRESHOLD: CardRules = CardRules {
+        effect: Effect::Permanent,
+        activated: &[ActivatedAbility {
+            guard: ActivationGuard::LifeAboveStarting(4),
+            program: &[Instruction::AddMana(ManaProduction::Fixed(GREEN))],
+            ..TAP
+        }],
+        ..CardRules::EMPTY
+    };
+    const TAX: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[Instruction::CounterOpponentsUnlessPayEach(4)],
+        ),
+        ..CardRules::EMPTY
+    };
+    let altar = named("Soul-Guide Lantern");
+    let threshold = named("Short Bow");
+    let legend = named("Shigeki, Jukai Visionary");
+    let other = named("Swiftfoot Boots");
+    let _scope = fixture_rules::activate(&[
+        (altar, &ALTAR),
+        (threshold, &THRESHOLD),
+        (other, &DOUBLE),
+        (legend, &BLANK),
+        (Card::Shock, &TAX),
+    ]);
+    for on_stack in [false, true] {
+        let mut g = scenario(P);
+        let first = spawn(&mut g, P, altar, Zone::Battlefield);
+        let second = spawn(&mut g, P, threshold, Zone::Battlefield);
+        let double = spawn(&mut g, P, other, Zone::Battlefield);
+        let add = put(&mut g, P, "Angel of Vitality", Zone::Battlefield);
+        spawn(&mut g, P, legend, Zone::Battlefield);
+        let spell = put(&mut g, P, "Grizzly Bears", Zone::Hand);
+        let mut free = g.clone();
+        act(&mut free, tap(first, GREEN));
+        let choice = |id| {
+            free.legal_actions().into_iter().find(|action|matches!(action, Action::ChooseReplacement{source,..} if source.card==id)).unwrap()
+        };
+        let bad = choice(double);
+        let good = choice(add);
+        if on_stack {
+            cast(&mut g, spell, None);
+            let id = g.state.stack.last().unwrap().id;
+            act(&mut g, Action::Pass);
+            let denial = put(&mut g, P.other(), "Shock", Zone::Hand);
+            cast(&mut g, denial, None);
+            g.state.players[P.index()].mana = TWO_GREEN;
+            act(&mut g, Action::Pass);
+            act(&mut g, Action::Pass);
+            act(&mut g, Action::SelectStackPayment { id });
+            act(&mut g, Action::ConfirmStackPayments);
+        } else {
+            g.state.players[P.index()].mana = [0; 6];
+            act(&mut g, Action::AnnounceCast { card: spell });
+        }
+        branch(&mut g, tap(first, GREEN));
+        assert!(g.observe(P.other()).life_gain_replacement_choice.is_none());
+        reject(&mut g, bad);
+        branch(&mut g, good);
+        assert_eq!(g.state.players[P.index()].life, 24);
+        branch(&mut g, tap(second, GREEN));
+        if on_stack {
+            branch(
+                &mut g,
+                Action::PayResolutionMana {
+                    payment: [0, 0, 0, 0, 4, 0],
+                },
+            );
+        } else {
+            pay(&mut g);
+        }
+        settle(&mut g);
+        assert_eq!(g.object_view(spell).zone, Zone::Battlefield);
+    }
+}

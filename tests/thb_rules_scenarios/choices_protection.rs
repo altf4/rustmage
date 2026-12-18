@@ -187,3 +187,41 @@ fn a_single_interior_x_is_fundable_and_legal_with_an_exact_protection_exception(
     settle(&mut g);
     assert_eq!(g.object_view(id).damage, 1);
 }
+
+#[test]
+fn a_simultaneous_entry_projects_distinct_rolls_in_active_player_order() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &PROTECTED)]);
+    let p = Player::P1;
+    let mut g = scenario(p);
+    g.state.rng.0 = 0;
+    let foreign = put(&mut g, p.other(), "Grizzly Bears", Zone::Hand);
+    let own = put(&mut g, p, "Grizzly Bears", Zone::Hand);
+    let moves = [foreign, own]
+        .map(|card| g.entry_move(card, Zone::Battlefield, false))
+        .to_vec();
+    let goal = FundingGoal {
+        actor: p,
+        required: [0; 6],
+        generic: 0,
+        reserve: None,
+        source: None,
+    };
+    let before = g.snapshot();
+    let mut projected = Vec::new();
+    FundingState::from_game(&g, &goal).visit_entry_moves(moves.clone(), true, None, &mut |world| {
+        projected.push([own, foreign].map(|id| world.protection_exception(id)));
+        false
+    });
+    assert_eq!(g.snapshot(), before);
+    let mut future = g.state.rng;
+    let expected = [Some(future.below(3) + 2), Some(future.below(3) + 2)];
+    assert_ne!(expected[0], expected[1]);
+    g.stage_entries(moves, None);
+    assert!(!g.advance_entries());
+    assert_eq!(g.state.rng, future);
+    assert_eq!(
+        [own, foreign].map(|id| g.protection_exception(id)),
+        expected
+    );
+    assert_eq!(projected, [expected]);
+}
