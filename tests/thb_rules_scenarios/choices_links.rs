@@ -159,6 +159,7 @@ fn a_blocker_is_exiled_without_targeting_and_stays_if_the_attacker_leaves_early(
     settle(&mut g);
     assert_eq!(g.object_view(blocker).zone, Zone::Exile);
     assert!(g.state.attackers[0].blocked);
+    g.state.players[p.index()].mana = [0, 0, 2, 0, 0, 1];
     let remove = put(&mut g, p, "Murder", Zone::Hand);
     cast(&mut g, remove, Some(Target::Card(attacker)));
     settle(&mut g);
