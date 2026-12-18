@@ -4,7 +4,7 @@
   "oracle_id": "20004398-bd04-4583-8378-9df743246a32",
   "facts_sha256": "e95bd57f52a7f070c5b7a9c866afb221b87e6777077c3a93aac079fe5fba4c9e",
   "physical_metadata_sha256": "bbc85e1a205e82afc469fe3074474c7d4333fcdfa445f05d6fae4644c63165e2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/ThryxTheSuddenStorm.java",
   "java_sha256": "2207af6978bb6cd15ede890de45b57ab5bde97bf411d72f03034ceb5718a99a6",
@@ -101,7 +101,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/a_interventions.rs",
   "scryfall_reference": {
     "scryfall_id": "4238b089-c6d8-4e4b-b6a1-a0f89e3b4968",
     "set": "thb",
