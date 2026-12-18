@@ -25,7 +25,7 @@ const STORM: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[
             StaticAbilityFragment::CostReduction(0, DISCOUNT),
-            StaticAbilityFragment::ControlledSpellsUncounterableAtLeast(5),
+            StaticAbilityFragment::SpellsCastByControllerUncounterableAtLeast(5),
         ],
     }],
     extras: &CardExtras {

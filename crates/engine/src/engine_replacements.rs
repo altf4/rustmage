@@ -1766,16 +1766,20 @@ impl Game {
     ) -> bool {
         use crate::cards::StaticAbilityFragment;
         self.state.static_sources.iter().any(|&id| {
-            self.state.objects[id as usize].controller == spell.controller
+            let provider = self.state.objects[id as usize].controller;
+            let controlled = provider == spell.controller;
+            let cast_here =
+                !spell.is_copy && spell.cast.is_some_and(|cast| cast.caster == provider);
+            (controlled || cast_here)
                 && self.active_rule_fragment(id, |fragment| match *fragment {
-                    StaticAbilityFragment::ControlledSpellsUncounterable(kinds) => {
-                        self.current_kinds(source) & kinds != 0
+                    StaticAbilityFragment::SpellsCastByControllerUncounterableAtLeast(minimum) => {
+                        cast_here && spell.mana_value() >= minimum
                     }
-                    StaticAbilityFragment::ControlledSpellsUncounterableAtLeast(minimum) => {
-                        spell.mana_value() >= minimum
+                    StaticAbilityFragment::ControlledSpellsUncounterable(kinds) => {
+                        controlled && self.current_kinds(source) & kinds != 0
                     }
                     StaticAbilityFragment::ControlledNoncreatureSpellsCannotBeCountered => {
-                        self.current_kinds(source) & 1 == 0
+                        controlled && self.current_kinds(source) & 1 == 0
                     }
                     _ => false,
                 })
