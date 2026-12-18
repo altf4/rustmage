@@ -6432,6 +6432,19 @@ impl Game {
                         return;
                     }
                 }
+                Instruction::OpponentPartitionsHiddenLibraryPiles(maximum) => {
+                    if self
+                        .program_players(PlayerSet::Targeted, &item)
+                        .any(|p| p == item.controller.other())
+                        && self.start_library_piles(
+                            item.controller,
+                            u128::from(maximum),
+                            linked_choices::PilePartition::HiddenByOpponent,
+                        )
+                    {
+                        return;
+                    }
+                }
                 Instruction::OpponentPartitionsRevealedLibraryPiles(amount) => {
                     let amount = self.item_amount(amount, &item);
                     if self.start_library_piles(

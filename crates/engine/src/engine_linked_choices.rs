@@ -46,6 +46,7 @@ pub(super) struct Piles {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum PilePartition {
     Hidden,
+    HiddenByOpponent,
     Revealed,
     RevealedByOpponent,
     Battlefield { target: Player },
@@ -59,7 +60,10 @@ enum PileStep {
 }
 impl Piles {
     fn splitter(&self) -> Player {
-        if self.partition == PilePartition::RevealedByOpponent {
+        if matches!(
+            self.partition,
+            PilePartition::HiddenByOpponent | PilePartition::RevealedByOpponent
+        ) {
             self.controller.other()
         } else {
             self.controller
@@ -75,7 +79,10 @@ impl Piles {
     }
 
     fn both_revealed(&self) -> bool {
-        self.partition != PilePartition::Hidden
+        !matches!(
+            self.partition,
+            PilePartition::Hidden | PilePartition::HiddenByOpponent
+        )
     }
 
     fn labels(&self) -> [LibraryPile; 2] {
@@ -303,10 +310,15 @@ impl Game {
         partition: PilePartition,
     ) -> bool {
         let cards = exile::top_library_cards(self, player, maximum);
+        if cards.is_empty()
+            && matches!(
+                partition,
+                PilePartition::HiddenByOpponent | PilePartition::RevealedByOpponent
+            )
+        {
+            return false;
+        }
         if partition == PilePartition::RevealedByOpponent {
-            if cards.is_empty() {
-                return false;
-            }
             for &id in &cards {
                 self.record_zone_reveal(
                     self.state.objects[id as usize].card,
@@ -453,7 +465,10 @@ impl Game {
         {
             self.forget_library_top(piles.controller);
         }
-        let both_revealed = piles.both_revealed();
+        // In a two-player game the opponent who privately made both piles
+        // already knows the cards now entering the controller's hand.
+        let both_known =
+            piles.both_revealed() || piles.partition == PilePartition::HiddenByOpponent;
         let moves = piles
             .separated
             .into_iter()
@@ -466,7 +481,7 @@ impl Game {
                     Zone::Graveyard
                 };
                 let mut movement = self.entry_move(object.card, destination, false);
-                movement.reveal_hand = both_revealed
+                movement.reveal_hand = both_known
                     || (side == LibraryPile::FaceUp.index() && destination == Zone::Hand);
                 movement
             })
@@ -484,7 +499,7 @@ impl Game {
             return None;
         }
         let both_revealed = p.both_revealed();
-        let sees_all = both_revealed || self.shares_information(viewer, p.controller);
+        let sees_all = both_revealed || self.shares_information(viewer, p.splitter());
         // A split with a hidden pile is private until both piles have been made.
         if !sees_all && p.step == PileStep::Partition {
             return None;

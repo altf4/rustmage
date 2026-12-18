@@ -4294,6 +4294,9 @@ pub enum Instruction {
     /// Reveal this many of the controller's top cards. Their opponent splits
     /// them between two piles, then the controller chooses the hand pile.
     OpponentPartitionsRevealedLibraryPiles(AmountValue),
+    /// The targeted opponent privately divides the top cards of your library
+    /// into face-up and face-down piles. You choose which goes into your hand.
+    OpponentPartitionsHiddenLibraryPiles(u16),
     /// Split the targeted player's permanents into public piles. They sacrifice their chosen pile.
     PartitionTargetPlayersPermanents,
     KeepOneOfEachPermanentType,
