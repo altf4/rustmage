@@ -145,7 +145,14 @@ fn locked_stack_payments_keep_nested_contributor_choices_fundable() {
     branch(&mut g, select(id));
     branch(&mut g, Action::ConfirmStackPayments);
     let green = [0, 0, 0, 0, 1, 0];
-    let activate=g.legal_actions().into_iter().find(|a|matches!(a, Action::AnnounceMana{card,production,..} if *card==drum && (*production==green || *production==[0;6]))).unwrap();
+    let activate = g
+        .legal_actions()
+        .into_iter()
+        .find(|action| {
+            matches!(action, Action::AnnounceMana {card, production, ..}
+            if *card == drum && (*production == green || *production == [0;6]))
+        })
+        .unwrap();
     branch(&mut g, activate);
     let object = g.object_ref(elf);
     reject(&mut g, Action::ChooseAdditionalCost { object });
@@ -155,10 +162,7 @@ fn locked_stack_payments_keep_nested_contributor_choices_fundable() {
     if matches!(g.state.pending, Pending::EffectMana { .. }) {
         branch(&mut g, Action::ChooseMana { production: green });
     }
-    choose(
-        &mut g,
-        |a| matches!(a,Action::ActivateMana{card,..} if *card==elf),
-    );
+    branch(&mut g, Action::TapMana { card: elf });
     branch(
         &mut g,
         Action::PayResolutionMana {
