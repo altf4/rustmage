@@ -353,3 +353,28 @@ fn mystic_mills_the_actual_damage_once_even_when_a_single_event_hits_two_recipie
     settle(&mut g);
     assert_eq!(g.state.players[p.other().index()].library.len(), 6);
 }
+
+#[test]
+fn thirst_discards_as_many_as_possible_after_empty_draws_are_skipped() {
+    let p = Player::P1;
+    let mut g = scenario(p);
+    put(&mut g, p, "Living Conundrum", Zone::Battlefield);
+    let cards = g.state.players[p.index()].library.clone();
+    for &id in &cards[1..] {
+        g.move_object(id, Zone::Exile);
+    }
+    play(&mut g, p, "Thirst for Meaning");
+    assert_eq!(g.state.players[p.index()].cards_drawn_this_turn, 1);
+    if g.legal_actions().contains(&Action::DeclineEffectPayment) {
+        act(&mut g, Action::DeclineEffectPayment);
+    }
+    if g.legal_actions()
+        .contains(&Action::Discard { card: cards[0] })
+    {
+        branch(&mut g, Action::Discard { card: cards[0] });
+    }
+    settle(&mut g);
+    assert_eq!(g.hand_count(p), 0);
+    assert_eq!(g.object_view(cards[0]).zone, Zone::Graveyard);
+    assert_eq!(g.outcome(), None);
+}

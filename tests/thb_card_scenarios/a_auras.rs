@@ -327,3 +327,25 @@ fn stars_preserves_abilities_colors_and_enchantment_subtypes_and_drops_illegal_a
     assert!(g.is_creature(host) && g.has_subtype(host, "Pegasus"));
     assert_eq!(stats(&g, host), (2, 3));
 }
+
+#[test]
+fn stars_keeps_an_animated_land_enchanted_after_the_animation_expires() {
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let foundry = put(&mut g, p, "Mishra's Foundry", Zone::Battlefield);
+    act(&mut g, activation(foundry, 1));
+    pay(&mut g);
+    settle(&mut g);
+    assert_eq!(g.object_view(foundry).kinds, 1 | 2 | 16);
+    let stars = attach(&mut g, p, "One with the Stars", foundry);
+    assert_eq!(g.object_view(foundry).kinds, 32);
+    assert!(!g.has_subtype(foundry, "Assembly-Worker"));
+    cleanup(&mut g);
+    assert_eq!(g.object_view(foundry).kinds, 32);
+    assert_eq!(
+        g.object_view(stars).attached_to,
+        Some(g.object_ref(foundry))
+    );
+    g.move_object(stars, Zone::Hand);
+    assert_eq!(g.object_view(foundry).kinds, 2);
+}

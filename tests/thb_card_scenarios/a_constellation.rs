@@ -196,6 +196,16 @@ fn sage_mills_only_the_chosen_player_even_when_it_is_its_controller() {
     let mut g = scenario(p);
     put(&mut g, p, "Sage of Mysteries", Zone::Battlefield);
     constellation(&mut g, p);
+    let mut short = g.clone();
+    let cards = short.state.players[p.index()].library.clone();
+    for &id in &cards[1..] {
+        short.move_object(id, Zone::Exile);
+    }
+    aim(&mut short, Target::Player(p));
+    settle(&mut short);
+    assert_eq!(short.object_view(cards[0]).zone, Zone::Graveyard);
+    assert!(short.state.players[p.index()].library.is_empty());
+    assert_eq!(short.outcome(), None);
     for player in [p, p.other()] {
         let mut child = g.clone();
         let cards = child.state.players[player.index()].library.clone();

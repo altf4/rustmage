@@ -319,3 +319,38 @@ fn oracle_looks_privately_can_keep_one_or_none_and_wins_even_at_zero_equal_zero(
         assert_eq!(g.outcome(), (amount != 2).then_some(Outcome::Winner(p)));
     }
 }
+
+#[test]
+fn envoy_discounts_a_disturbed_aura_and_giant_counts_both_that_aura_and_a_role_token() {
+    let p = Player::P1;
+    let mut g = scenario(p);
+    let envoy = put(&mut g, p, "Transcendent Envoy", Zone::Battlefield);
+    let spirit = put(&mut g, p, "Drogskol Infantry", Zone::Graveyard);
+    let object = g.object_ref(spirit);
+    g.state.players[p.index()].mana = [1, 0, 0, 0, 0, 2];
+    branch(
+        &mut g,
+        Action::AnnounceDisturb {
+            object,
+            flash_surcharge: false,
+        },
+    );
+    aim(&mut g, Target::Card(envoy));
+    pay(&mut g);
+    settle(&mut g);
+    assert_eq!(g.state.players[p.index()].mana, [0; 6]);
+    assert!(g.has_subtype(spirit, "Aura"));
+    assert_eq!(stats(&g, envoy), (3, 4));
+
+    g.state.players[p.index()].mana = [0, 0, 0, 1, 0, 0];
+    let rage = put(&mut g, p, "Monstrous Rage", Zone::Hand);
+    cast(&mut g, rage, Some(Target::Card(envoy)));
+    settle(&mut g);
+    assert_eq!(super::a_constellation::tokens(&g, p, 5330).len(), 1);
+    let giant = put(&mut g, p, "Brine Giant", Zone::Hand);
+    g.state.players[p.index()].mana = [0, 1, 0, 0, 0, 3];
+    cast(&mut g, giant, None);
+    assert_eq!(g.state.players[p.index()].mana, [0; 6]);
+    settle(&mut g);
+    assert!(g.on_battlefield(giant));
+}
