@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "97a4dfaa65d9b832d89504772e2f98694aa5a99bc2a374963d25074b4584343f",
+  "catalogue_version": "7438de3baa8b70ebf0aa986414492fc2759f6097e351e0ee39421cb24f1b33b3",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 9152,
+  "implemented_total": 9169,
   "token_definitions": 364,
   "emblem_definitions": 37,
   "adventure_definitions": 75,
@@ -73274,8 +73274,8 @@
     {
       "name": "Archon of Sun's Grace",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/archon_of_sun_s_grace.rs",
       "set": "thb"
     },
@@ -73290,8 +73290,8 @@
     {
       "name": "Captivating Unicorn",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/captivating_unicorn.rs",
       "set": "thb"
     },
@@ -73362,8 +73362,8 @@
     {
       "name": "Favored of Iroas",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/favored_of_iroas.rs",
       "set": "thb"
     },
@@ -73482,8 +73482,8 @@
     {
       "name": "Omen of the Sun",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/omen_of_the_sun.rs",
       "set": "thb"
     },
@@ -73498,8 +73498,8 @@
     {
       "name": "Pious Wayfarer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/pious_wayfarer.rs",
       "set": "thb"
     },
@@ -73634,8 +73634,8 @@
     {
       "name": "Elite Instructor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/elite_instructor.rs",
       "set": "thb"
     },
@@ -73706,8 +73706,8 @@
     {
       "name": "Omen of the Sea",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/omen_of_the_sea.rs",
       "set": "thb"
     },
@@ -73722,8 +73722,8 @@
     {
       "name": "Protean Thaumaturge",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/protean_thaumaturge.rs",
       "set": "thb"
     },
@@ -73738,8 +73738,8 @@
     {
       "name": "Sage of Mysteries",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/sage_of_mysteries.rs",
       "set": "thb"
     },
@@ -73762,8 +73762,8 @@
     {
       "name": "Shoal Kraken",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/shoal_kraken.rs",
       "set": "thb"
     },
@@ -73866,8 +73866,8 @@
     {
       "name": "Triton Waverider",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/triton_waverider.rs",
       "set": "thb"
     },
@@ -74594,8 +74594,8 @@
     {
       "name": "Gift of Strength",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/gift_of_strength.rs",
       "set": "thb"
     },
@@ -74610,8 +74610,8 @@
     {
       "name": "Hyrax Tower Scout",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/hyrax_tower_scout.rs",
       "set": "thb"
     },
@@ -74666,8 +74666,8 @@
     {
       "name": "Mystic Repeal",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/mystic_repeal.rs",
       "set": "thb"
     },
@@ -74706,8 +74706,8 @@
     {
       "name": "Nylea's Forerunner",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/nylea_s_forerunner.rs",
       "set": "thb"
     },
@@ -74762,8 +74762,8 @@
     {
       "name": "Pheres-Band Brawler",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/pheres_band_brawler.rs",
       "set": "thb"
     },
@@ -75090,8 +75090,8 @@
     {
       "name": "Thaumaturge's Familiar",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/thaumaturge_s_familiar.rs",
       "set": "thb"
     },
