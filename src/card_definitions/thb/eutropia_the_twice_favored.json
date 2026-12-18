@@ -4,7 +4,7 @@
   "oracle_id": "4de1319f-b3c7-42d4-9342-3e9c4f526ee0",
   "facts_sha256": "b1f518356cd3da737e51ad549dd04b330f5bdc00cef2426bce03b5ae50ec668c",
   "physical_metadata_sha256": "4ec520295a1c1e65423e076886fe121dc3640ba47c1c0e2263af3870bc13e883",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EutropiaTheTwiceFavored.java",
   "java_sha256": "46da55c387ca32e7f65f6aed18d2254ca7b381cd84e20cccad3fe6c104c1f522",
@@ -81,7 +81,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/d_heroic.rs",
   "scryfall_reference": {
     "scryfall_id": "c2159949-3d21-448d-bc34-a3dbaf219476",
     "set": "thb",
