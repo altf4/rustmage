@@ -4,7 +4,7 @@
   "oracle_id": "c023538d-2feb-4af5-a44e-b355a190f081",
   "facts_sha256": "08a8b89d89bc31ac8bac30a95b43e0ca8d83d68892e4c4f833a82003010f38cf",
   "physical_metadata_sha256": "7ac97c9e3ca654b16ff93e65b1f81079ce5bf293482089e4d3daa54aa367ccc4",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SweetOblivion.java",
   "java_sha256": "293ef9eca9223d39e3d63ca66edbdc98bd6f25600db0df1d03deba13dd4c3834",
@@ -61,7 +61,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/a_spells.rs",
   "scryfall_reference": {
     "scryfall_id": "51ac77d4-f918-4bbc-b023-8117a8c401ee",
     "set": "thb",

@@ -4,7 +4,7 @@
   "oracle_id": "5e1b400f-ec5c-4703-bf30-65bb16bd3ca6",
   "facts_sha256": "feff33504ecfc10ff0d65bd41b111de9b5a849f0121b0364987a110a6ce20f0d",
   "physical_metadata_sha256": "3347c9a44058d0da0ecca079981ffdf3c7d1fb079b6927ff0d1abbd4cbd90400",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SleepOfTheDead.java",
   "java_sha256": "06a75265ae6a0721dc96c33da17d6929e2ce4fd4526a5b26fd2adb36f22b91dc",
@@ -66,7 +66,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/a_spells.rs",
   "scryfall_reference": {
     "scryfall_id": "4007572b-a6c8-4a56-b1a7-ff099189c9c0",
     "set": "thb",

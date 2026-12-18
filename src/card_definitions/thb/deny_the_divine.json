@@ -4,7 +4,7 @@
   "oracle_id": "0146de73-29bf-415a-b450-11074553f715",
   "facts_sha256": "a3a88571d653bb60a6b791afd48297e6117cf066e7b00978885331026f03d628",
   "physical_metadata_sha256": "a77e6742df20d7f442d41120f947841e74692fdb48e1de10b23aa36c65d2c099",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DenyTheDivine.java",
   "java_sha256": "654053a69957dcbb37dbd6b1232caeb7561c9cc120ae70ed822853d2b58c6278",
@@ -51,7 +51,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/a_spells.rs",
   "scryfall_reference": {
     "scryfall_id": "1200f68a-a8ea-4777-b6b0-de48b2203fd1",
     "set": "thb",

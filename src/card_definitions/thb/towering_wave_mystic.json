@@ -4,7 +4,7 @@
   "oracle_id": "121a1efa-03f2-4b5f-8e72-539de028457e",
   "facts_sha256": "6ff1c07dc003e701136d83ae4d9f63070dfc8940237059b36c6fefb908d93951",
   "physical_metadata_sha256": "348085b57ecb3673021d07efb6f7d2674af5b66e1599f6864c3654f37c0b33b7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/ToweringWaveMystic.java",
   "java_sha256": "a06938c40a7f3539775100a026c330f297a1bcaf9f6571ed67824ef43f139995",
@@ -61,7 +61,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/a_spells.rs",
   "scryfall_reference": {
     "scryfall_id": "8c2b4ffc-b1e1-4b16-9a51-1a12f8256a27",
     "set": "thb",

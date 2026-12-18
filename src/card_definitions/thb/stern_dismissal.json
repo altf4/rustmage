@@ -4,7 +4,7 @@
   "oracle_id": "319d5cf8-ab72-401e-b04e-c13a7a6c1aac",
   "facts_sha256": "fa44bdc54c93c21301a7ae998862fe79d203cd5af098cf92380b64fd71151217",
   "physical_metadata_sha256": "55149af3822531481e7412034bbff9831611b8b788f976aecd101afb2df9345a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SternDismissal.java",
   "java_sha256": "4287355e7edcca48b7c5f8e24dfdb9d75cdfb05c186af8bbe32c8c04e9b42a6f",
@@ -51,7 +51,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/a_spells.rs",
   "scryfall_reference": {
     "scryfall_id": "0aec4d0f-ba1e-45f8-9764-9bcc3fa50e51",
     "set": "thb",

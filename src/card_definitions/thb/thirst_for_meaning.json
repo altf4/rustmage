@@ -4,7 +4,7 @@
   "oracle_id": "70e58068-90d2-4720-a11c-5d243046b4a3",
   "facts_sha256": "fabfa4b37a3716e7305eed5e2853bcd20c190405acc1310b04b2b3f6f102d813",
   "physical_metadata_sha256": "5ef27c8375fad05bf73b2c47b9037936ca53d475432cb96f127e90dbe766155e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/ThirstForMeaning.java",
   "java_sha256": "06ecd58285fa9cac9f839a583026931d102e010f0cafd1478b24e06195632714",
@@ -61,7 +61,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/a_spells.rs",
   "scryfall_reference": {
     "scryfall_id": "2422973d-36ee-4b8c-9a47-fcd160aa9f63",
     "set": "thb",

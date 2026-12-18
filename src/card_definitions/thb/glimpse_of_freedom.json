@@ -4,7 +4,7 @@
   "oracle_id": "02d78e76-8151-4851-bb4e-e0a1fa98756f",
   "facts_sha256": "a2554885f6ecb8ec634068de7458d94043a8396afea55ee444f75fc2a04d53e7",
   "physical_metadata_sha256": "cc006489abf17589f4d18cbeb48c9e1924401d72b7636cf61666ad4441bef0cf",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GlimpseOfFreedom.java",
   "java_sha256": "5e2c41240a8eb190bcbd7f7a4e1bfe2cd30b30b0e2c5431f355064bf8a108de5",
@@ -56,7 +56,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/a_spells.rs",
   "scryfall_reference": {
     "scryfall_id": "c1e9c025-1cdb-4da8-8d28-14ad5efb512d",
     "set": "thb",

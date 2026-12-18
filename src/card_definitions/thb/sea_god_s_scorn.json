@@ -4,7 +4,7 @@
   "oracle_id": "d2497a5e-ff2b-4024-9b14-634304d583fe",
   "facts_sha256": "4003561503e1a4fbe5de1a759b4685ac2b7b2ba683b8d96fff93542ecfb1350a",
   "physical_metadata_sha256": "176ee5e8755df408c03b0ad9c2bb4c8cf575a5235161f011ca194ce430e8baae",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SeaGodsScorn.java",
   "java_sha256": "8c8c136e775a50efd9b01c0b99fb82ab39623e14f7b69d3b2426347522b3cdc0",
@@ -46,7 +46,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/a_spells.rs",
   "scryfall_reference": {
     "scryfall_id": "9504dc26-f5d8-4b9d-9eb1-51a12b893beb",
     "set": "thb",
