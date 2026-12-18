@@ -4,7 +4,7 @@
   "oracle_id": "53295b03-717d-481d-9d5c-212c5f30bbbf",
   "facts_sha256": "e35e12524e9a412af8feab9ea0387eb8e0df4e2971b4935d3d67163267f9725f",
   "physical_metadata_sha256": "77c0e4ce29a15ffa4ce51d4768b0281d9ac1027f440a5caa18d7e63a9c0c8949",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/OmenOfTheHunt.java",
   "java_sha256": "e94e554f5dcd842dfbc429f3e456489e1079b6716d7fd62216a9af9f52158a8c",
@@ -76,7 +76,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/c_library.rs",
   "scryfall_reference": {
     "scryfall_id": "7d4ebdea-78d4-4034-921b-735bdb11a716",
     "set": "thb",

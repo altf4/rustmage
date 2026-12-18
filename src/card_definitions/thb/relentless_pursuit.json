@@ -4,7 +4,7 @@
   "oracle_id": "d39c378b-f0a2-400f-af40-a632e24b6d72",
   "facts_sha256": "3b5d1b7dbc137948c7ae4eda724ddabe0c7289f66c736a3e178dedc9def630c8",
   "physical_metadata_sha256": "d375a5ca9a6b36e31a0a3001c92718596d87f0e3201ba5b0484264f178b51671",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RelentlessPursuit.java",
   "java_sha256": "468d703afd58d987d9a5e75a7f8411617351768e3c682a66c0a89f393489b678",
@@ -81,7 +81,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/c_library.rs",
   "scryfall_reference": {
     "scryfall_id": "752b9560-b1d6-441c-8bc8-bf6988112d25",
     "set": "thb",

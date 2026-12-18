@@ -4,7 +4,7 @@
   "oracle_id": "48b561dd-f23d-409a-87c8-e49902b2477b",
   "facts_sha256": "b6821e08f5e89da3da43cfd0a30b94c369928107dbda5579603137d99d14b01c",
   "physical_metadata_sha256": "19a221937e568f94599af7f24f222f9bfd2fe8e5cfe6a3b3211370e7b15a4449",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TravelersAmulet.java",
   "java_sha256": "66f171093ce7eca578e17a4766968336c3386678b0a54a4ffcce3fff00757fdc",
@@ -66,7 +66,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/c_library.rs",
   "scryfall_reference": {
     "scryfall_id": "590926db-279c-494a-b92d-680b8abf9699",
     "set": "thb",
