@@ -5006,6 +5006,7 @@ impl<'g> FundingState<'g> {
         let mut tap_contributors = 0u64;
         let mut tap_contributors_without_mana = 0u64;
         let mut filters = false;
+        let mut filter_taps = 0u128;
         // Treasure-only spells can exclude even untagged floating mana.
         // A filter may spend that mana, so compare the actual pools.
         let mut excluded_mana = upper != self.mana;
@@ -5084,6 +5085,7 @@ impl<'g> FundingState<'g> {
             }
             let mut tap_colors = [0u128; 6];
             let mut tap_quantity = 0;
+            let mut can_filter = false;
             if object.controller == goal.actor && !object.tapped {
                 if let Some(color) =
                     ability_world::CharacteristicWorld::intrinsic_mana_color(self, id)
@@ -5149,6 +5151,7 @@ impl<'g> FundingState<'g> {
                     if object.controller == goal.actor && !object.tapped {
                         // Count the gross output, but credit a specific color
                         // only when charging for that selected activation.
+                        can_filter = true;
                         tap_quantity = tap_quantity.max(1);
                         if let Some((source, slot, output)) = committed
                             && source == self.reference(id)
@@ -5228,6 +5231,8 @@ impl<'g> FundingState<'g> {
             for (bound, amount) in upper.iter_mut().zip(tap_colors) {
                 *bound = bound.saturating_add(amount);
             }
+            // Several filtering abilities on one permanent still share its tap.
+            filter_taps += u128::from(can_filter);
             quantity = quantity.saturating_add(tap_quantity);
         }
         if filters || committed.is_some() {
@@ -5251,7 +5256,8 @@ impl<'g> FundingState<'g> {
                 .zip(upper)
                 .map(|(need, free)| u128::from(need).saturating_sub(free))
                 .sum::<u128>();
-            return quantity < goal.mana_total() + committed_input + missing;
+            let conversions = committed_input + missing;
+            return conversions > filter_taps || quantity < goal.mana_total() + conversions;
         }
         // These fixed routes can tap only noncreatures, and the pending
         // return cannot itself make its missing creature tapped.

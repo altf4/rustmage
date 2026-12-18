@@ -737,3 +737,52 @@ fn filters_with_just_enough_taps_keep_only_green_or_an_open_color_choice() {
         }
     }
 }
+
+#[test]
+fn filters_cannot_use_one_land_for_two_missing_symbols() {
+    use rustmage_core::engine::funding::FundingState;
+    for (p, spare) in [(Player::P0, false), (Player::P1, true)] {
+        let mut g = scenario(p);
+        g.state.players[p.index()].mana = [0; 6];
+        for _ in 0..7 {
+            put(&mut g, p, "Swamp", Zone::Battlefield);
+        }
+        let shores = [(); 3].map(|_| put(&mut g, p, "Unknown Shores", Zone::Battlefield));
+        if spare {
+            put(&mut g, p, "Unknown Shores", Zone::Battlefield);
+        }
+        let card = put(&mut g, p, "Nyxborn Colossus", Zone::Hand);
+        act(&mut g, Action::AnnounceCast { card });
+        let filter = |card, production| Action::AnnounceMana {
+            card,
+            ability: 1,
+            counter_payment: Counters::default(),
+            production,
+        };
+        let blue = [0, 1, 0, 0, 0, 0];
+        if !spare {
+            // There is enough total mana for four conversions. The three
+            // Shores must all make green, even with a Swamp left over.
+            let goal = g.funding_goal(g.state.announcing.as_ref().unwrap());
+            let world = FundingState::from_game(&g, &goal);
+            let step = world
+                .action_moves(&goal)
+                .into_iter()
+                .find(|step| world.action(step) == filter(shores[0], blue))
+                .unwrap();
+            let mut explored = 0;
+            world.visit_applied_for(&step, Some(&goal), &mut |_| {
+                explored += 1;
+                true
+            });
+            assert_eq!(explored, 0, "a fourth conversion needs a fourth source");
+        }
+        let legal = g.legal_actions();
+        for shore in shores {
+            assert!(legal.contains(&filter(shore, GREEN)));
+            assert!(legal.contains(&filter(shore, [0; 6])));
+            assert_eq!(legal.contains(&filter(shore, blue)), spare);
+            assert_eq!(legal.contains(&tap(shore, [0, 0, 0, 0, 0, 1])), spare);
+        }
+    }
+}
