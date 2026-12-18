@@ -450,3 +450,41 @@ fn sequential_return_modes_can_enchant_the_earlier_creature_or_retain_one_legal_
         }
     }
 }
+
+#[test]
+fn returning_as_a_blank_aura_suppresses_the_physical_cards_entry_copy() {
+    let _scope = fixture_rules::activate(&[(Card::GrizzlyBears, &RETURN_AS_AURA)]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let host = spawn(&mut g, p, Card::GrizzlyBears, Zone::Battlefield);
+    let mimic = put(&mut g, p, "Glasspool Mimic // Glasspool Shore", Zone::Hand);
+    cast(&mut g, mimic, None);
+    act(&mut g, Action::Pass);
+    act(&mut g, Action::Pass);
+    let object = g.object_ref(host);
+    branch(
+        &mut g,
+        Action::ChooseEntryCopy {
+            object: Some(object),
+        },
+    );
+    settle(&mut g);
+    assert_eq!(g.object_view(mimic).name, g.object_view(host).name);
+    murder(&mut g, p, mimic);
+    let physical = g.object_view(mimic);
+    assert_ne!(physical.colors, g.object_view(host).colors);
+    act(&mut g, Action::Pass);
+    act(&mut g, Action::Pass);
+    let attach = Action::ChooseAuraAttachment { object };
+    assert_eq!(g.legal_actions(), vec![attach.clone()]);
+    branch(&mut g, attach);
+    settle(&mut g);
+    let aura = g.object_view(mimic);
+    assert_eq!((aura.name, aura.colors), (physical.name, physical.colors));
+    assert_eq!((aura.kinds, aura.attached_to), (32, Some(object)));
+    assert!(aura.has_subtype("Aura"));
+    assert!(!aura.keywords.contains(Keywords::TRAMPLE));
+    assert!(g.legal_actions().iter().any(|action| {
+        matches!(action, Action::AnnounceSelfGrantedAbility { source, .. } if *source == aura.reference)
+    }));
+}
