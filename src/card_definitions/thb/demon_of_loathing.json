@@ -4,7 +4,7 @@
   "oracle_id": "2e55fc03-779c-4a71-beb7-aa0ade738c24",
   "facts_sha256": "34d390d709237ce96eaecff0a89f0117770fbe8acc459521a316af9329a3791f",
   "physical_metadata_sha256": "c21634725b360762d671ce0522724f1691098e17e23d6dec01e9889d7525de6b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DemonOfLoathing.java",
   "java_sha256": "aedaadd4b7df044e7f85eb6a5a550d6aba3817f85d0efde996751e925e55bc3e",
@@ -61,7 +61,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/d_combat.rs",
   "scryfall_reference": {
     "scryfall_id": "57564f6f-7c99-4325-8a0e-22342e73767b",
     "set": "thb",

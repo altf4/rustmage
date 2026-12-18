@@ -4,7 +4,7 @@
   "oracle_id": "d2f33d3a-afc6-4d15-9049-ecd33f85eb94",
   "facts_sha256": "57a3524eafaca5a97e349ca635719ba88135b1f901bf5329e2931be7d20f5de0",
   "physical_metadata_sha256": "fe62c9bd35bfee33f302f569d5727f292c0ba03b4e154fa7f69ae6db06875aa9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WardenOfTheChained.java",
   "java_sha256": "8ca8c58baee655e237bdc2ff90187f413dfbb09dc4bdbe62069c12da30f60cd4",
@@ -96,7 +96,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/d_combat.rs",
   "scryfall_reference": {
     "scryfall_id": "ff48d55e-aa8b-4061-9c77-fd7e696fd7ba",
     "set": "thb",

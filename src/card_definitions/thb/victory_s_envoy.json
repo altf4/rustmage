@@ -4,7 +4,7 @@
   "oracle_id": "fbdff913-8f86-4fcb-87c3-de2011fd036d",
   "facts_sha256": "e3f302bd1dbc5d99df47b2ef91837116ac16e585db9f5475dd3d3f0e50f4f935",
   "physical_metadata_sha256": "75d2546f0e28aaaa9730f1feccf0ed25f34c6cee1c4687312b35f0ae093f2961",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/VictorysEnvoy.java",
   "java_sha256": "b31c4bfcf3161f3a936ac63fa952654875e82ec187db88440b8e780e7c56e425",
@@ -56,7 +56,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/d_combat.rs",
   "scryfall_reference": {
     "scryfall_id": "7e7fa9e2-4c16-4e94-9b0e-09657303132c",
     "set": "thb",

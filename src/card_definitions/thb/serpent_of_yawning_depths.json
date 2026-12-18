@@ -4,7 +4,7 @@
   "oracle_id": "d31c6043-e005-4efe-9aa7-d82cb122eebe",
   "facts_sha256": "065fef308798b1bd79914af5b5f784a3cc601a6eac68e76d2d97036990229656",
   "physical_metadata_sha256": "1195b14e46b3ee2b5ee6ec009422098dd46c3f1d9de3aa7a3b989766935a8f68",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SerpentOfYawningDepths.java",
   "java_sha256": "4c91214d976f7812f78f4632b2ff6002a0ffaef872dbf5cbb12209ea27b2b124",
@@ -81,7 +81,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/d_combat.rs",
   "scryfall_reference": {
     "scryfall_id": "a4ac18ae-0d1e-43f5-9cc9-722fa6e36fe5",
     "set": "thb",

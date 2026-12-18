@@ -4,7 +4,7 @@
   "oracle_id": "d601a28d-a02f-45eb-9dab-a3cf50a87ca4",
   "facts_sha256": "17651d520fb1f71b3cf9a0c2849e14451a2b89c3c1c1283ec3a3c0c50799ea8c",
   "physical_metadata_sha256": "aefdc0bfe3f9a7ec07d6f0b3d4e0217b9ae4050d51d95829ddc4007f94a340f8",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GraspingGiant.java",
   "java_sha256": "a82bed6aae39fb52c5613d718f2a3667b2357139be0f68fada5cb14c3c614a1d",
@@ -56,7 +56,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/d_combat.rs",
   "scryfall_reference": {
     "scryfall_id": "a238aa9c-661e-449a-8f05-70b7954e544f",
     "set": "thb",
