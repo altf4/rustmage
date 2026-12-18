@@ -549,6 +549,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::AttachmentManaBonus(_)
                             | crate::cards::StaticAbilityFragment::BasicLandTapManaBonus(_)
                             | crate::cards::StaticAbilityFragment::ControlledBasicLandManaMultiplier(_)
+                            | crate::cards::StaticAbilityFragment::ControlledTapManaMultiplier(_)
                             | crate::cards::StaticAbilityFragment::DoubleDrawExceptFirst
                             | crate::cards::StaticAbilityFragment::DoubleDraw
                             | crate::cards::StaticAbilityFragment::ScryBeforeControlledCreatureExplores

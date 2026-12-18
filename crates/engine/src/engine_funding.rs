@@ -1251,6 +1251,16 @@ impl<'g> FundingState<'g> {
                     amount: u32::MAX,
                 }
             }
+            ManaProduction::Devotion => ManaProduction::any_color(u32::MAX),
+            ManaProduction::TapChoiceAtCreaturePowerThreshold {
+                colors,
+                below,
+                at_least,
+                ..
+            } => ManaProduction::Choice {
+                mask: colors,
+                amount: u32::from(below.max(at_least)),
+            },
             ManaProduction::TapManaAtCreaturePowerThreshold {
                 color,
                 below,
@@ -1564,6 +1574,7 @@ impl<'g> FundingState<'g> {
                                 | ManaProduction::TapLegendaryPermanentColor
                                 | ManaProduction::MonocoloredPermanentColors
                                 | ManaProduction::ChoiceStat { .. }
+                                | ManaProduction::Devotion
                                 | ManaProduction::AnyColorChangingSource(_)
                         ) || matches!(ability.guard, ActivationGuard::ControlColorsAtLeast(_));
                     loyalty_threshold_sensitive |= matches!(
@@ -1577,6 +1588,7 @@ impl<'g> FundingState<'g> {
                             | ManaProduction::TapSourcePowerChoice { .. }
                             | ManaProduction::TapGreatestControlledCreaturePower { .. }
                             | ManaProduction::TapManaAtCreaturePowerThreshold { .. }
+                            | ManaProduction::TapChoiceAtCreaturePowerThreshold { .. }
                             | ManaProduction::DistinctCreaturePowers
                     );
                     sacrifice_mana_cost |= ability.cost.additional.is_some_and(|cost| {
@@ -1725,6 +1737,7 @@ impl<'g> FundingState<'g> {
                                         | StaticAbilityFragment::ControlledEquippedSubtypeKeywords { .. }
                                         | StaticAbilityFragment::ControlledNonlandTapManaBonus
                                         | StaticAbilityFragment::ControlledBasicLandManaMultiplier(_)
+                                        | StaticAbilityFragment::ControlledTapManaMultiplier(_)
                                         | StaticAbilityFragment::ControlledLandsAllBasicTypes
                                         | StaticAbilityFragment::ControlledNontokenArtifactsAreLands
                                         | StaticAbilityFragment::ControlledNontokenCreaturesGainLandType(_)
@@ -4458,6 +4471,7 @@ impl<'g> FundingState<'g> {
             {
                 match *fragment {
                     ControlledBasicLandManaMultiplier(factor)
+                    | ControlledTapManaMultiplier(factor)
                         if !fixed_control || self.object(id).controller == self.actor =>
                     {
                         multiplier = multiplier.saturating_mul(u128::from(factor.max(1)));
@@ -5082,7 +5096,8 @@ impl<'g> FundingState<'g> {
                 let fixed = match recipe {
                     ManaProduction::ColorsAmongControlledPermanents
                     | ManaProduction::TapLegendaryPermanentColor => recipe.in_world(self, id),
-                    ManaProduction::TapManaAtCreaturePowerThreshold { .. } => {
+                    ManaProduction::TapChoiceAtCreaturePowerThreshold { .. }
+                    | ManaProduction::TapManaAtCreaturePowerThreshold { .. } => {
                         self.production_upper(recipe)
                     }
                     _ => recipe,

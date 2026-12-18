@@ -91,7 +91,13 @@ impl ManaOutput {
             recipe.base()
         };
         let choice = match recipe {
+            ManaProduction::Devotion | ManaProduction::ColorAmounts(_) if selected == [0; 6] => {
+                Some(ManaOutputChoice::Allocation(selected))
+            }
             ManaProduction::Choice { .. }
+            | ManaProduction::Devotion
+            | ManaProduction::ColorAmounts(_)
+            | ManaProduction::TapChoiceAtCreaturePowerThreshold { .. }
             | ManaProduction::AnyColorChangingSource(_)
             | ManaProduction::ChoiceStat { .. }
             | ManaProduction::TapSourcePowerChoice { .. }
@@ -249,6 +255,11 @@ impl ManaOutput {
                     mana[usize::from(color)] = amount;
                     emit(mana)
                 }
+                ManaProduction::ColorAmounts(amounts) if color < 5 => {
+                    let mut mana = [0; 6];
+                    mana[usize::from(color)] = amounts[usize::from(color)];
+                    emit(mana)
+                }
                 ManaProduction::Fixed(mana) if mana == [0; 6] => emit(mana),
                 _ => false,
             },
@@ -303,6 +314,7 @@ impl ManaProduction {
                 | Self::Split(_)
                 | Self::TapSourcePowerChoice { .. }
                 | Self::TapGreatestControlledCreaturePower { .. }
+                | Self::TapChoiceAtCreaturePowerThreshold { .. }
                 | Self::DistinctCreaturePowers
                 | Self::LinkedExileCardColor
                 | Self::SourceColorsWithOtherActivation
@@ -333,6 +345,7 @@ impl ManaProduction {
             self.base(),
             Self::TapSourcePowerChoice { .. }
                 | Self::TapGreatestControlledCreaturePower { .. }
+                | Self::TapChoiceAtCreaturePowerThreshold { .. }
                 | Self::DistinctCreaturePowers
                 | Self::ChoiceStat { .. }
         );
@@ -596,6 +609,7 @@ impl Game {
             && matches!(
                 domain,
                 ManaProduction::Choice { .. }
+                    | ManaProduction::ColorAmounts(_)
                     | ManaProduction::Combination { .. }
                     | ManaProduction::DistinctColorPair { .. }
                     | ManaProduction::Split(_)

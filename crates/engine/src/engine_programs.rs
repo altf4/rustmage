@@ -14007,11 +14007,14 @@ impl Game {
                         | ManaProduction::TapSourcePowerChoice { .. }
                         | ManaProduction::TapGreatestControlledCreaturePower { .. }
                         | ManaProduction::TapManaAtCreaturePowerThreshold { .. }
+                        | ManaProduction::TapChoiceAtCreaturePowerThreshold { .. }
+                        | ManaProduction::Devotion
                         | ManaProduction::Tagged { .. } => unreachable!("resolved production"),
                         ManaProduction::Fixed(mana) => {
                             self.add_quality_mana(item.controller, mana, quality)
                         }
                         production @ (ManaProduction::Choice { .. }
+                        | ManaProduction::ColorAmounts(_)
                         | ManaProduction::Combination { .. }
                         | ManaProduction::DistinctColorPair { .. }
                         | ManaProduction::Split(_)) => {

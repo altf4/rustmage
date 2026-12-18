@@ -1542,6 +1542,13 @@ pub enum ManaProduction {
     TapGreatestControlledCreaturePower {
         colors: u8,
     },
+    /// Choose one color, testing the power threshold after tapping the source.
+    TapChoiceAtCreaturePowerThreshold {
+        colors: u8,
+        power: i16,
+        below: u16,
+        at_least: u16,
+    },
     /// Produce the higher fixed amount if a controlled creature has the minimum power after the tap.
     TapManaAtCreaturePowerThreshold {
         color: u8,
@@ -1556,6 +1563,10 @@ pub enum ManaProduction {
     LinkedExileCardColor,
     /// Choose one color and produce one mana per distinct controlled creature power.
     DistinctCreaturePowers,
+    /// Choose one color and add that controller's devotion to the color.
+    Devotion,
+    /// A resolved one-color choice, with a separate output for each WUBRG color.
+    ColorAmounts([u32; 5]),
     Fixed(Mana),
     CountSubtype {
         color: u8,
@@ -1672,6 +1683,8 @@ impl ManaProduction {
             | Self::TapSourcePowerChoice { .. }
             | Self::TapGreatestControlledCreaturePower { .. }
             | Self::TapManaAtCreaturePowerThreshold { .. }
+            | Self::TapChoiceAtCreaturePowerThreshold { .. }
+            | Self::Devotion
             | Self::MonocoloredPermanentColors
             | Self::CraftMaterialColors
             | Self::LinkedExileCardColor
@@ -1680,6 +1693,21 @@ impl ManaProduction {
                 panic!("dynamic mana requires a characteristic world")
             }
             Self::Fixed(mana) => emit(mana),
+            Self::ColorAmounts(amounts) => {
+                // Distinct zero-output colors have the same unobserved result.
+                let mut offered_zero = false;
+                for (color, amount) in amounts.into_iter().enumerate() {
+                    if amount == 0 && std::mem::replace(&mut offered_zero, true) {
+                        continue;
+                    }
+                    let mut mana = [0; 6];
+                    mana[color] = amount;
+                    if emit(mana) {
+                        return true;
+                    }
+                }
+                false
+            }
             Self::DistinctColorPair { amount } => {
                 if amount == 0 {
                     return emit([0; 6]);

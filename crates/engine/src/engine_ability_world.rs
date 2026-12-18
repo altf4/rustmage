@@ -2905,6 +2905,32 @@ impl ManaProduction {
                     }
                 }
             }
+            Self::Devotion => Self::ColorAmounts(std::array::from_fn(|color| {
+                u32::try_from(stat_values::devotion_in_world(
+                    world,
+                    controller,
+                    1 << color,
+                ))
+                .capacity("mana representation exhausted")
+            })),
+            Self::TapChoiceAtCreaturePowerThreshold {
+                colors,
+                power,
+                below,
+                at_least,
+            } => {
+                let meets_threshold = greatest_creature_power_after_tap(world, source, controller)
+                    .is_some_and(|greatest| greatest >= i128::from(power));
+                let amount = u32::from(if meets_threshold { at_least } else { below });
+                if amount == 0 {
+                    Self::Fixed([0; 6])
+                } else {
+                    Self::Choice {
+                        mask: colors,
+                        amount,
+                    }
+                }
+            }
             Self::TapManaAtCreaturePowerThreshold {
                 color,
                 power,

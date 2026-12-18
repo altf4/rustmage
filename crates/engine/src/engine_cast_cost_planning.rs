@@ -681,6 +681,7 @@ impl FundingState<'_> {
                                 | AttachedChosenColor
                                 | BasicLandTapManaBonus(_)
                                 | ControlledBasicLandManaMultiplier(_)
+                                | ControlledTapManaMultiplier(_)
                                 | ControlledLandTapManaBonus(_)
                                 | ControlledCreatureTapManaBonus(_)
                                 | ControlledLandColorlessTapManaBonus
