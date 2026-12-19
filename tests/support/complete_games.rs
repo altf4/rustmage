@@ -281,20 +281,21 @@ fn check_privacy(view: &Observation, actor_view: &Observation) {
     );
 }
 
-fn prove_owned_branch(game: &Game, before: &Observation, index: usize) -> bool {
+fn prove_owned_branch(
+    game: &Game,
+    before: &Observation,
+    index: usize,
+    private: bool,
+    coverage: &mut Coverage,
+) -> Snapshot {
     let action = &before.actions[index];
-    let Some(alternative) = before
+    let alternative = before
         .actions
         .iter()
-        .find(|candidate| *candidate != action && !matches!(candidate, Action::Concede))
-    else {
-        return false;
-    };
+        .find(|candidate| *candidate != action && !matches!(candidate, Action::Concede));
     let parent = game.clone();
     let snapshot = parent.snapshot();
-    let revision = parent.revision();
     let mut raw = parent.clone();
-    let mut indexed = parent.clone();
     let mut sibling = parent.clone();
     drop(parent);
     let actor = before.viewer;
@@ -303,27 +304,54 @@ fn prove_owned_branch(game: &Game, before: &Observation, index: usize) -> bool {
         Err(Error::WrongActor)
     );
     assert_eq!(raw.snapshot(), snapshot);
+    assert_eq!(raw.revision(), before.revision);
     raw.apply(actor, action.clone()).unwrap();
-    indexed.apply_index(actor, revision, index).unwrap();
-    assert_eq!(indexed.snapshot(), raw.snapshot());
-    assert_eq!(normalized_views(&indexed), normalized_views(&raw));
+    let successor = raw.snapshot();
     assert_eq!(sibling.snapshot(), snapshot);
-    sibling.apply(actor, alternative.clone()).unwrap();
-    assert_eq!(game.snapshot(), snapshot, "child changed the live game");
-    if sibling.snapshot() == raw.snapshot() {
-        return false;
-    }
-    sibling.restore(&snapshot).unwrap();
-    assert_eq!(sibling.snapshot(), snapshot);
-    assert_eq!(
-        sibling.apply_index(actor, revision, index),
-        Err(Error::StaleRevision)
-    );
+    assert_eq!(sibling.revision(), before.revision);
+
+    // A forced choice still has two independent continuations. Repeating it
+    // must agree exactly, but cannot establish coverage of divergent siblings.
     sibling
-        .apply_index(actor, sibling.revision(), index)
+        .apply(actor, alternative.unwrap_or(action).clone())
         .unwrap();
-    assert_eq!(sibling.snapshot(), raw.snapshot());
-    true
+    let distinct = sibling.snapshot() != successor;
+    if alternative.is_none() {
+        assert!(!distinct, "forced action diverged across siblings");
+        coverage.singleton_branches += 1;
+    }
+    let abandoned = sibling.revision();
+    sibling.restore(&snapshot).unwrap();
+    let restored = sibling.revision();
+    assert!(restored > abandoned);
+    assert_eq!(sibling.snapshot(), snapshot);
+    for stale in [before.revision, abandoned] {
+        assert_eq!(
+            sibling.apply_index(actor, stale, index),
+            Err(Error::StaleRevision)
+        );
+        assert_eq!(sibling.revision(), restored);
+        assert_eq!(sibling.snapshot(), snapshot);
+    }
+    sibling.apply_index(actor, restored, index).unwrap();
+    assert_eq!(sibling.snapshot(), successor);
+    assert_eq!(raw.snapshot(), successor, "sibling changed the raw branch");
+    assert_eq!(game.snapshot(), snapshot, "child changed the live game");
+    assert_eq!(game.revision(), before.revision);
+
+    // Check exact state at every revision. Also compare serialized views on
+    // the first occurrence of each kind and until distinct branches are proven.
+    let kind = game.decision_kind().expect("nonterminal decision");
+    let visits = coverage.forked_decisions.entry(kind).or_default();
+    if *visits == 0 || !coverage.owned_branch || (private && !coverage.private_branch) {
+        assert_eq!(normalized_views(&sibling), normalized_views(&raw));
+    }
+    *visits += 1;
+    if distinct && !matches!(action, Action::Pass | Action::Keep) {
+        coverage.owned_branch = true;
+        coverage.private_branch |= private;
+    }
+    successor
 }
 
 #[derive(Default)]
@@ -332,6 +360,8 @@ pub(super) struct Coverage {
     cast_names: BTreeSet<&'static str>,
     cast_colors: u8,
     private_choices: usize,
+    forked_decisions: BTreeMap<DecisionKind, usize>,
+    singleton_branches: usize,
     owned_branch: bool,
     private_branch: bool,
     pub(super) events: BTreeMap<&'static str, usize>,
@@ -402,6 +432,9 @@ pub(super) fn run_pair<M: Mechanics>(
         assert_eq!((seats[0].starting_player, seats[1].starting_player), (0, 1));
     }
     let evidence = evidence_directory(set);
+    // Exhaustive branch verification deliberately plays several additional
+    // continuations at every decision. Keep timed gameplay workloads comparable.
+    let audit_all = std::env::var("RUSTMAGE_VERIFY_ALL_FORKS").is_ok_and(|v| v == "1");
     let tag = set.to_ascii_uppercase();
     for run in &pairing.runs {
         let [left, right] = if run.swap_decks {
@@ -505,13 +538,16 @@ pub(super) fn run_pair<M: Mechanics>(
                     }
                     _ => {}
                 }
-                if (!coverage.owned_branch || (private && !coverage.private_branch))
-                    && !matches!(action, Action::Pass | Action::Keep)
-                    && prove_owned_branch(&game, &before, index)
-                {
-                    coverage.owned_branch = true;
-                    coverage.private_branch |= private;
-                }
+                let first_forced = coverage.singleton_branches == 0
+                    && before
+                        .actions
+                        .iter()
+                        .all(|a| a == action || *a == Action::Concede);
+                let need_distinct = (!coverage.owned_branch
+                    || (private && !coverage.private_branch))
+                    && !matches!(action, Action::Pass | Action::Keep);
+                let successor = (audit_all || first_forced || need_distinct)
+                    .then(|| prove_owned_branch(&game, &before, index, private, &mut coverage));
                 if private || journal.len().is_multiple_of(64) {
                     let saved = game.snapshot();
                     assert_eq!(
@@ -523,6 +559,9 @@ pub(super) fn run_pair<M: Mechanics>(
                 }
                 journal.push((actor, action.clone()));
                 game.apply_index(actor, before.revision, index).unwrap();
+                if let Some(expected) = successor {
+                    assert_eq!(game.snapshot(), expected, "live indexed play diverged");
+                }
                 let after = game.observe(game.actor().unwrap_or(actor));
                 coverage.record_casts(&after);
                 mechanics.record(&mut coverage, &before, &after, action);
@@ -533,8 +572,14 @@ pub(super) fn run_pair<M: Mechanics>(
             );
             assert!(
                 coverage.owned_branch,
-                "{label} never exercised an owned branch"
+                "{label} never exercised distinct owned branches"
             );
+            if audit_all {
+                assert_eq!(
+                    coverage.forked_decisions.values().sum::<usize>(),
+                    journal.len()
+                );
+            }
             assert!(!coverage.casts.is_empty(), "{label} cast no spells");
         }));
         let gameplay_seconds = started.elapsed().as_secs_f64();
@@ -588,6 +633,8 @@ pub(super) fn run_pair<M: Mechanics>(
             "cast_names": coverage.cast_names,
             "cast_colors": coverage.cast_colors,
             "private_choices": coverage.private_choices,
+            "forked_decisions": coverage.forked_decisions,
+            "singleton_branches": coverage.singleton_branches,
             "owned_branch": coverage.owned_branch,
             "private_branch": coverage.private_branch,
             "mechanics": coverage.events,

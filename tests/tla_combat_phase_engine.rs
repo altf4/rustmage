@@ -278,3 +278,103 @@ fn ending_a_turn_discards_inserted_phases_before_cleanup_choices() {
     assert!(view.after_combat_phases.is_none());
     assert!(!view.land_creature_attackers_only);
 }
+
+#[test]
+fn player_fork_uses_external_controller_and_keeps_the_outside_pool_private() {
+    use Player::{P0, P1};
+    let control = named("Opt");
+    let _rules = fixture_rules::activate(&[(control, &COMBAT_CONTROL)]);
+    let mut decks = [vec![Card::Island; 8], vec![Card::Plains; 8]];
+    decks[0][0] = control;
+    let pool = |secret| OutsideGameConfig {
+        mode: OutsideGameMode::CasualCollection,
+        pools: [vec![], vec![secret]],
+    };
+    let mut live = SearchGame::new_with_outside(
+        Config {
+            decks: decks.clone(),
+            seed: 7,
+            starting_player: P0,
+            deck_rules: DeckRules::Freeform,
+        },
+        pool(Card::Swamp),
+    )
+    .unwrap();
+    // Any ordering which deals the seven observed cards is compatible.
+    let opening = live.game().observe(P0);
+    let mut order: Vec<usize> = (0..8).collect();
+    order.sort_by_key(|id| opening.objects.iter().any(|o| o.id as usize == *id));
+    assert!(opening.objects.iter().any(|o| o.card == control));
+    for _ in 0..100 {
+        let game = live.game();
+        if game.actor() == Some(P0) && game.semantic_actor() == Some(P1) {
+            break;
+        }
+        let menu = game.legal_actions();
+        let idx = menu
+            .iter()
+            .position(|a| {
+                matches!(
+                    a,
+                    Action::ChooseTarget {
+                        target: Target::Player(P1)
+                    }
+                )
+            })
+            .or_else(|| {
+                menu.iter()
+                    .position(|a| matches!(a, Action::AnnounceCast { card: 0 }))
+            })
+            .unwrap_or_else(|| rustmage::policy::smoke_index(game, &menu));
+        live.apply_index(game.actor().unwrap(), game.revision(), idx)
+            .unwrap();
+    }
+    let rev = live.game().revision();
+    assert_eq!(live.game().semantic_actor(), Some(P1));
+    assert_eq!(live.search_position(P1, rev), Err(ForkError::WrongActor));
+    let root = live.search_position(P0, rev).unwrap();
+    let before = live.snapshot();
+    let proposal = Hypothesis::new(decks, 29, vec![])
+        .with_opening_order([order, (0..8).collect()])
+        .with_outside(pool(Card::Mountain))
+        .infer_opponent_actions();
+    let mut branch = SearchGame::from_hypothesis(&root, proposal.clone(), 97).unwrap();
+    let view = branch.game().observe(P0);
+    assert!(
+        view.objects
+            .iter()
+            .any(|o| o.owner == P1 && o.zone == Zone::Hand)
+    );
+    assert!(view.owned_outside.is_none());
+    assert_eq!(
+        branch.game().observe(P1).owned_outside.unwrap()[1],
+        Some(vec![Card::Mountain])
+    );
+    assert_eq!(branch.apply(P1, Action::Pass), Err(Error::WrongActor));
+    let mut concession = branch.clone();
+    concession.apply(P1, Action::Concede).unwrap();
+    assert_eq!(concession.game().outcome(), Some(Outcome::Winner(P0)));
+    branch.apply_at(&root, Action::Pass).unwrap();
+    for _ in 0..32 {
+        let g = branch.game();
+        if g.actor() == Some(P1) && g.state.step == Step::Main2 {
+            break;
+        }
+        let actions = g.legal_actions();
+        let idx = rustmage::policy::smoke_index(g, &actions);
+        branch
+            .apply_index(g.actor().unwrap(), g.revision(), idx)
+            .unwrap();
+    }
+    assert_eq!(branch.game().actor(), Some(P1));
+    assert_eq!(branch.game().state.step, Step::Main2);
+    assert!(
+        !branch
+            .game()
+            .observe(P0)
+            .objects
+            .iter()
+            .any(|o| o.owner == P1 && o.zone == Zone::Hand)
+    );
+    assert_eq!(live.snapshot(), before);
+}

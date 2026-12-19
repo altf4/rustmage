@@ -1,0 +1,132 @@
+use super::*;
+use HandChoiceKind as H;
+use Instruction::*;
+use std::num::NonZeroU32;
+
+// Exercise each public hand-choice form, including the decisions that pass
+// control to the other player after a private subset has been revealed.
+macro_rules! hand_cases {
+    ($($kind:ident($($field:tt),*) => [$($instruction:expr),+ $(,)?]),+ $(,)?) => {
+        fn label(form:H)->&'static str {
+            match form {
+                $(H::$kind { $($field: _,)* }=>stringify!($kind),)+
+                H::DiscardRevealed=>"DiscardRevealed",
+                H::ExileRevealedForControlledCast=>"ExileRevealedForControlledCast",
+                H::ExileRevealedNonlandCast=>"ExileRevealedNonlandCast",
+                H::Behold=>"Behold",
+            }
+        }
+
+        pub(super) fn exercise(audit:&mut Audit) {
+            $({
+                const SOURCE:CardRules=CardRules{
+                    activated:&[ActivatedAbility{
+                        targets:TargetPlan::Single(TargetSpec::one(TargetRule::Player{opponent_only:true})),
+                        ..ability(&[$($instruction,)+])
+                    }],
+                    triggers:&[TriggeredAbility{condition:TriggerCondition::Reflexive,targets:TargetPlan::NONE,program:&[GainLife(PlayerSet::Controller,1)]}],
+                    ..opener(2,2)
+                };
+                single(audit,&SOURCE,stringify!($kind));
+            })+
+            gift(audit);
+            behold(audit);
+        }
+    }
+}
+hand_cases! {
+    LookOnly()=>[LookTargetHand],
+    LookDiscardDraw()=>[LookTargetHandMayDiscardThenDraw],
+    LookDiscardNonland()=>[LookTargetHandMayDiscardNonland],
+    DiscardRevealedNonlandOrMoveExile()=>[RevealTargetHandDiscardOrMoveExileToGraveyard],
+    LookMayExileUntilSourceLeaves()=>[LookTargetHandMayExileUntilSourceLeaves],
+    ExileOwn()=>[TargetPlayerExilesHandCard],
+    ExileOwnWithCountdown(kinds,counter,amount,generic_reduction)=>[MayExileHandCardWithCountdown{kinds:1,counter:CounterKind::PlusOne,amount:2,generic_reduction:1}],
+    RevealOptional(subtype)=>[MayRevealHandSubtype{subtype:"Bear",skip:0}],
+    RevealSubtypeReflexive(subtype,ability)=>[RevealHandSubtypeThenReflexive{subtype:"Bear",ability:0}],
+    DeployCreatures()=>[DeployHandCreaturesEach],
+    DeployPermanents()=>[DeployHandPermanents],
+    RevealSubset()=>[RevealTargetHandSubsetDiscard(AmountValue::Fixed(2))],
+    RevealSubsetForControlledCast()=>[RevealHandForControlledCast(AmountValue::Fixed(2))],
+    DiscardRevealedKinds(kinds)=>[RevealTargetHandChoose{kinds:1,exile:false}],
+    MayDiscardRevealedNonland()=>[RevealTargetHandMayDiscardNonland{skip_if_chosen:0}],
+    MayDiscardRevealedKinds(kinds)=>[RevealTargetHandMayDiscard{kinds:1,skip_if_chosen:0}],
+    ExileRevealedKinds(kinds)=>[RevealTargetHandChoose{kinds:1,exile:true}],
+    ExileRevealedKindsUntilSourceLeaves(kinds)=>[RevealOpponentHandExileUntilSourceLeaves{kinds:1}],
+    ExileRevealedExceptKindsUntilSourceLeaves(excluded)=>[RevealTargetHandExileExceptKindsUntilSourceLeaves{excluded:2}],
+    ExileHandThenGraveyard(kinds,zone)=>[Mill(PlayerSet::Opponent,MillAmount::Fixed(1)),ExileFromRevealedHandAndGraveyard{kinds:1|2}],
+    ExileRevealedNonland()=>[RevealTargetHandExileNonland],
+    ExileNonlandFromHandOrGraveyard()=>[ExileNonlandFromRevealedHandOrGraveyard],
+    ExileRevealedNonlandOrAnyGraveyardCard()=>[ExileRevealedNonlandOrAnyGraveyardCard],
+    ExileRevealedNonlandRemember()=>[RevealTargetHandExileNonlandRemember],
+    LookMayExileNonlandWithPlaySurcharge(0)=>[LookTargetHandMayExileNonlandWithPlaySurcharge(NonZeroU32::MIN)],
+    LookMayExileNonlandThenVictimDraw()=>[LookTargetHandMayExileNonlandThenVictimDraw],
+    ExileRevealedNonlandReward(maximum,token)=>[RevealTargetHandExileNonlandReward{maximum:4,token:Card::DrakeToken}],
+    ExileRevealedOrCreature()=>[RevealTargetHandExileUntilSourceLeaves],
+    ExileRevealedLinked()=>[RevealTargetHandExileLinked],
+    ExileRevealedLinkedOptional()=>[RevealTargetHandMayExileLinked],
+    DiscardNonlandReflexive(ability)=>[MayDiscardNonlandReflexive(0)],
+    DiscardAnyReflexive(ability)=>[MayDiscardAnyReflexive(0)],
+    BeholdOptional(subtype)=>[MayBehold{subtype:"Bear",skip:0}],
+}
+
+fn respond(t: &mut Trial, expected: &str) {
+    let actor = t.game().actor().unwrap();
+    assert_eq!(t.kind(), K::HandCardChoice, "{expected}");
+    let view = t.game().observe(actor).hand_choice.unwrap();
+    assert_eq!(label(view.kind), expected);
+    t.first(K::HandCardChoice);
+}
+
+fn single(audit: &mut Audit, rules: &'static CardRules, expected: &str) {
+    let mut t = Deal::new(&["Hill Giant", "Grizzly Bears", "Shock"])
+        .other(&["Bear Cub", "Divination", "Shock"])
+        .rules("Hill Giant", rules)
+        .start(audit);
+    t.activate("Hill Giant", 0);
+    t.pass();
+    respond(&mut t, expected);
+    match expected {
+        "RevealSubset" | "RevealSubsetForControlledCast" => {
+            respond(&mut t, expected);
+            respond(
+                &mut t,
+                if expected == "RevealSubset" {
+                    "DiscardRevealed"
+                } else {
+                    "ExileRevealedForControlledCast"
+                },
+            );
+        }
+        "ExileHandThenGraveyard" | "DeployCreatures" => respond(&mut t, expected),
+        _ => {}
+    }
+}
+
+fn gift(audit: &mut Audit) {
+    let mut t = Deal::new(&["Cruelclaw's Heist"])
+        .other(&["Bear Cub", "Shock"])
+        .start(audit);
+    t.announce("Cruelclaw's Heist");
+    t.act(Action::ChooseGift {
+        beneficiary: Some(P1),
+    });
+    t.act(Action::ChooseTarget {
+        target: Target::Player(P1),
+    });
+    t.finish_payment();
+    t.pass();
+    respond(&mut t, "ExileRevealedNonlandCast");
+}
+
+fn behold(audit: &mut Audit) {
+    let mut t = Deal::new(&["Elven Passage", "Llanowar Elves"]).start(audit);
+    t.land("Elven Passage");
+    t.activate("Elven Passage", 0);
+    t.pass();
+    t.pick(|a| matches!(a, Action::ChooseSearch { .. }));
+    if t.game().legal_actions().contains(&Action::FinishSearch) {
+        t.act(Action::FinishSearch);
+    }
+    respond(&mut t, "Behold");
+}

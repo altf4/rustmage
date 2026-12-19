@@ -6,7 +6,7 @@ use cast_rollback_mana::{LifeGainReceipt, LifePaymentReceipt, ManaEvent, ManaEve
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct ManaCapture {
-    before: State,
+    pub(super) before: State,
     before_bytes: usize,
     event: ManaEvent,
     produced: bool,

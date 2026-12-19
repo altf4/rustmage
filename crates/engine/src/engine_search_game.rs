@@ -1,0 +1,670 @@
+//! Opt-in, player-safe branching. A position contains only one seat's evidence.
+//! A world is a fresh playthrough of a proposed history compatible with that
+//! evidence. This also reconstructs suspended programs and their rollback states.
+//! No live Game, Snapshot, unobserved action or random stream enters a position.
+
+use super::{
+    Action, Card, CardId, Config, DeckRules, Error, Game, OutsideGameConfig, OutsideGameMode,
+    Player, Rng, SharedVec, Snapshot,
+};
+use std::sync::Arc;
+
+pub const SEARCH_POSITION_VERSION: u32 = 1;
+const SEATS: [Player; 2] = [Player::P0, Player::P1];
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum ForkError {
+    GameOver,
+    WrongActor,
+    StaleRevision,
+    InvalidSetup(Error),
+    RegistrationMismatch,
+    InvalidOrder,
+    InvalidSeedFrame,
+    WrongActionCount,
+    IncompatibleHistory { frame: usize },
+    InferenceLimit { frame: usize },
+}
+
+impl std::fmt::Display for ForkError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{self:?}")
+    }
+}
+impl std::error::Error for ForkError {}
+
+/// The serialized player view deliberately excludes internal witnesses carried
+/// by typed object and stack views. The revision is normalized across restores.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DecisionEvidence {
+    actor: Option<Player>,
+    observation: Box<[u8]>,
+    space: Option<Box<[u8]>>,
+    action: Option<Action>,
+    shuffles: [usize; 2],
+}
+
+impl DecisionEvidence {
+    fn capture(game: &Game, viewer: Player) -> Self {
+        let mut view = game.observe(viewer);
+        view.revision = 0;
+        let observation = serde_json::to_vec(&view)
+            .expect("observation wire format")
+            .into_boxed_slice();
+        let space = (view.actor == Some(viewer)).then(|| {
+            serde_json::to_vec(&game.action_space_with_choices(view.actions))
+                .expect("legal action wire format")
+                .into_boxed_slice()
+        });
+        Self {
+            actor: view.actor,
+            observation,
+            space,
+            action: None,
+            shuffles: SearchChance::evidence(game).counts,
+        }
+    }
+
+    pub fn observation(&self) -> &[u8] {
+        &self.observation
+    }
+    pub fn actor(&self) -> Option<Player> {
+        self.actor
+    }
+    /// Only actions actually taken by this viewer, including raw numeric choices.
+    pub fn action(&self) -> Option<&Action> {
+        self.action.as_ref()
+    }
+    /// JSON for the full legal domains and ordered menu on this seat's turns.
+    pub fn legal_action_space(&self) -> Option<&[u8]> {
+        self.space.as_deref()
+    }
+    /// Public library shuffles of at least two cards since dealing,
+    /// including mulligans. Held cards are excluded from that count.
+    pub fn shuffles(&self) -> [usize; 2] {
+        self.shuffles
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct Registration {
+    viewer: Player,
+    starting: Player,
+    rules: DeckRules,
+    companions: bool,
+    sizes: [usize; 2],
+    main: Vec<Card>,
+    outside: Vec<Card>,
+    mode: OutsideGameMode,
+}
+
+impl Registration {
+    fn new(
+        config: &Config,
+        outside: Option<&OutsideGameConfig>,
+        companions: bool,
+        viewer: Player,
+    ) -> Self {
+        let mut main = config.decks[viewer.index()].clone();
+        main.sort_unstable_by_key(|c| c.index());
+        Self {
+            viewer,
+            starting: config.starting_player,
+            rules: config.deck_rules,
+            companions,
+            sizes: config.decks.each_ref().map(Vec::len),
+            main,
+            outside: outside.map_or_else(Vec::new, |o| o.pools[viewer.index()].clone()),
+            // An absent pool and an empty private collection look identical.
+            mode: outside.map_or(OutsideGameMode::CasualCollection, |o| o.mode),
+        }
+    }
+}
+
+type Frames = SharedVec<Arc<DecisionEvidence>>;
+
+/// Owned, immutable evidence for a particular external decision maker.
+/// Safe to retain after the original host is dropped.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SearchPosition {
+    registration: Arc<Registration>,
+    revision: u64,
+    history: Frames,
+    current: DecisionEvidence,
+}
+
+impl SearchPosition {
+    pub fn viewer(&self) -> Player {
+        self.registration.viewer
+    }
+    pub fn revision(&self) -> u64 {
+        self.revision
+    }
+    pub fn starting_player(&self) -> Player {
+        self.registration.starting
+    }
+    pub fn deck_rules(&self) -> DeckRules {
+        self.registration.rules
+    }
+    pub fn companions(&self) -> bool {
+        self.registration.companions
+    }
+    pub fn deck_sizes(&self) -> [usize; 2] {
+        self.registration.sizes
+    }
+    /// Own main as a multiset, with no physical slot assignment.
+    pub fn main(&self) -> &[Card] {
+        &self.registration.main
+    }
+    pub fn outside(&self) -> &[Card] {
+        &self.registration.outside
+    }
+    pub fn outside_mode(&self) -> OutsideGameMode {
+        self.registration.mode
+    }
+    pub fn current(&self) -> &DecisionEvidence {
+        &self.current
+    }
+    /// Oldest first, including the as-yet unanswered current decision.
+    pub fn frames(&self) -> impl DoubleEndedIterator<Item = &DecisionEvidence> {
+        self.history
+            .iter()
+            .map(Arc::as_ref)
+            .chain(std::iter::once(&self.current))
+    }
+}
+
+/// A sampler's proposed deal and history. All identities, chance and opponent
+/// choices are synthetic. Past actions of the viewer come from the evidence.
+#[derive(Clone, Debug)]
+pub struct Hypothesis {
+    decks: [Vec<Card>; 2],
+    outside: Option<OutsideGameConfig>,
+    history_seed: u64,
+    opponent_actions: Vec<Action>,
+    inference_limit: Option<usize>,
+    reseeds: std::collections::BTreeMap<usize, u64>,
+    opening: Option<[Vec<usize>; 2]>,
+    shuffles: [Vec<Vec<CardId>>; 2],
+}
+
+impl Hypothesis {
+    /// Deck slots determine physical IDs. The history seed generates past
+    /// randomness only. Use an independently sampled seed, never a live deal seed.
+    pub fn new(decks: [Vec<Card>; 2], history_seed: u64, opponent_actions: Vec<Action>) -> Self {
+        Self {
+            decks,
+            outside: None,
+            history_seed,
+            opponent_actions,
+            inference_limit: None,
+            reseeds: Default::default(),
+            opening: None,
+            shuffles: Default::default(),
+        }
+    }
+    pub fn with_outside(mut self, outside: OutsideGameConfig) -> Self {
+        self.outside = Some(outside);
+        self
+    }
+    /// Start an independent sampled chance stream just before a historical
+    /// action. This can represent a game that itself branched one or more
+    /// times, including events other than shuffles (dice, coins, discards).
+    pub fn with_history_seed(mut self, frame: usize, seed: u64) -> Self {
+        self.reseeds.insert(frame, seed);
+        self
+    }
+    /// Per-seat permutations of zero-based deck slots, bottom to top.
+    pub fn with_opening_order(mut self, order: [Vec<usize>; 2]) -> Self {
+        self.opening = Some(order);
+        self
+    }
+    /// Per-seat historical nontrivial shuffle results, bottom to top. Each
+    /// must be a permutation of exactly the physical card IDs being shuffled.
+    /// Unspecified later shuffles use the sampled stream.
+    pub fn with_shuffles(mut self, orders: [Vec<Vec<CardId>>; 2]) -> Self {
+        self.shuffles = orders;
+        self
+    }
+    /// Infer a compatible path through indexed opponent actions in engine order.
+    /// Supply explicit actions for non-indexed numeric actions or to choose a
+    /// particular indistinguishable private history.
+    pub fn infer_opponent_actions(self) -> Self {
+        self.with_inference_limit(100_000)
+    }
+    pub fn with_inference_limit(mut self, attempts: usize) -> Self {
+        self.inference_limit = Some(attempts);
+        self
+    }
+}
+
+// Stored alongside the RNG so nested transaction replays see the same chance
+// events. Ordinary games have no allocation. Never projected except for counts.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub(super) struct SearchChance {
+    counts: [usize; 2],
+    opening: [Option<Vec<CardId>>; 2],
+    orders: [Arc<[Vec<CardId>]>; 2],
+    invalid: bool,
+}
+
+impl SearchChance {
+    // During mana reversal the board is replayed from the pre-cast state.
+    // Irreversible library events have already happened, and the state that
+    // owns them will be restored when the reversal choices finish.
+    fn evidence(game: &Game) -> &Self {
+        let state = &game.state;
+        let committed = state
+            .cast_rollback
+            .as_ref()
+            .and_then(|cast| cast.replay.as_ref())
+            .map_or(state, |replay| &replay.current);
+        committed.search_chance.as_deref().expect("recorded game")
+    }
+
+    pub(super) fn bytes(&self) -> usize {
+        std::mem::size_of::<Self>()
+            + self
+                .opening
+                .iter()
+                .flatten()
+                .map(|v| std::mem::size_of_val(v.as_slice()))
+                .sum::<usize>()
+            + self
+                .orders
+                .iter()
+                .map(|a| {
+                    std::mem::size_of_val(a.as_ref())
+                        + a.iter()
+                            .map(|v| std::mem::size_of_val(v.as_slice()))
+                            .sum::<usize>()
+                })
+                .sum::<usize>()
+    }
+
+    fn permute(&mut self, cards: &mut [CardId], order: &[CardId]) {
+        let mut expected = cards.to_vec();
+        let mut supplied = order.to_vec();
+        expected.sort_unstable();
+        supplied.sort_unstable();
+        if expected == supplied {
+            cards.copy_from_slice(order);
+        } else {
+            self.invalid = true;
+        }
+    }
+
+    pub(super) fn opening(&mut self, seat: usize, cards: &mut [CardId]) {
+        if let Some(order) = self.opening[seat].take() {
+            self.permute(cards, &order);
+        }
+    }
+
+    pub(super) fn shuffled(&mut self, player: Player, cards: &mut [CardId]) {
+        // As in shuffle_library_cards, a singleton has no hidden permutation.
+        // The held-card path may supply zero or one remaining physical card.
+        if cards.len() < 2 {
+            return;
+        }
+        let seat = player.index();
+        let n = self.counts[seat];
+        self.counts[seat] += 1;
+        if n < self.orders[seat].len() {
+            let orders = self.orders[seat].clone();
+            self.permute(cards, &orders[n]);
+        }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct Evidence {
+    registrations: [Arc<Registration>; 2],
+    histories: [Frames; 2],
+}
+
+/// Trusted checkpoint. Keep this with the match host, never the sampler.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SearchSnapshot {
+    snapshot: Snapshot,
+    evidence: Evidence,
+}
+
+/// Match host with immutable access to the underlying game. Mutations go
+/// through the recorder so a successful action cannot create a history gap.
+#[derive(Clone)]
+pub struct SearchGame {
+    game: Game,
+    evidence: Evidence,
+}
+
+impl SearchGame {
+    pub fn new(config: Config) -> Result<Self, Error> {
+        Self::start(config, None, false, SearchChance::default())
+    }
+    pub fn new_with_outside(config: Config, outside: OutsideGameConfig) -> Result<Self, Error> {
+        Self::start(config, Some(outside), false, SearchChance::default())
+    }
+    pub fn new_with_companions(config: Config, outside: OutsideGameConfig) -> Result<Self, Error> {
+        Self::start(config, Some(outside), true, SearchChance::default())
+    }
+
+    fn start(
+        config: Config,
+        outside: Option<OutsideGameConfig>,
+        companions: bool,
+        chance: SearchChance,
+    ) -> Result<Self, Error> {
+        let registrations = SEATS.map(|viewer| {
+            Arc::new(Registration::new(
+                &config,
+                outside.as_ref(),
+                companions,
+                viewer,
+            ))
+        });
+        let chance = Some(Box::new(chance));
+        let game = match outside {
+            Some(outside) => Game::new_with_outside_setup(config, outside, companions, chance)?,
+            None if companions => return Err(Error::InvalidDeck("missing companion setup".into())),
+            None => Game::new_inner(config, None, false, chance)?,
+        };
+        Ok(Self {
+            game,
+            evidence: Evidence {
+                registrations,
+                histories: Default::default(),
+            },
+        })
+    }
+    pub fn game(&self) -> &Game {
+        &self.game
+    }
+    pub fn into_game(self) -> Game {
+        self.game
+    }
+    pub fn snapshot(&self) -> SearchSnapshot {
+        SearchSnapshot {
+            snapshot: self.game.snapshot(),
+            evidence: self.evidence.clone(),
+        }
+    }
+    pub fn restore(&mut self, snapshot: &SearchSnapshot) -> Result<(), Error> {
+        self.game.restore(&snapshot.snapshot)?;
+        self.evidence.clone_from(&snapshot.evidence);
+        Ok(())
+    }
+
+    pub fn apply(&mut self, actor: Player, action: Action) -> Result<(), Error> {
+        let mut frames = SEATS.map(|viewer| DecisionEvidence::capture(&self.game, viewer));
+        self.game.apply(actor, action.clone())?;
+        frames[actor.index()].action = Some(action);
+        for (history, frame) in self.evidence.histories.iter_mut().zip(frames) {
+            history.push(Arc::new(frame));
+        }
+        Ok(())
+    }
+
+    pub fn apply_index(&mut self, actor: Player, revision: u64, index: usize) -> Result<(), Error> {
+        let action = self.game.indexed_action(actor, revision, index)?;
+        self.apply(actor, action)
+    }
+
+    /// Validate a search result against the exact seat, revision and evidence
+    /// before submitting its raw action to the authoritative game.
+    pub fn apply_at(&mut self, position: &SearchPosition, action: Action) -> Result<(), Error> {
+        let now = self
+            .search_position(position.viewer(), position.revision())
+            .map_err(|_| Error::StaleRevision)?;
+        if now != *position {
+            return Err(Error::StaleRevision);
+        }
+        self.apply(position.viewer(), action)
+    }
+
+    pub fn search_position(
+        &self,
+        viewer: Player,
+        revision: u64,
+    ) -> Result<SearchPosition, ForkError> {
+        if self.game.revision() != revision {
+            return Err(ForkError::StaleRevision);
+        }
+        if self.game.actor().ok_or(ForkError::GameOver)? != viewer {
+            return Err(ForkError::WrongActor);
+        }
+        Ok(SearchPosition {
+            registration: self.evidence.registrations[viewer.index()].clone(),
+            revision,
+            history: self.evidence.histories[viewer.index()].clone(),
+            current: DecisionEvidence::capture(&self.game, viewer),
+        })
+    }
+
+    /// Construct from one seat's immutable constraints and a proposed *synthetic*
+    /// history. In particular this function has no access to the match host.
+    pub fn from_hypothesis(
+        position: &SearchPosition,
+        proposal: Hypothesis,
+        simulation_seed: u64,
+    ) -> Result<Self, ForkError> {
+        let Hypothesis {
+            decks,
+            outside,
+            history_seed,
+            opponent_actions,
+            inference_limit,
+            reseeds,
+            opening,
+            shuffles,
+        } = proposal;
+        let sizes = position.deck_sizes();
+        if decks.each_ref().map(Vec::len) != sizes {
+            return Err(ForkError::RegistrationMismatch);
+        }
+        let mut chance = SearchChance {
+            orders: shuffles.map(Arc::from),
+            ..Default::default()
+        };
+        if let Some(orders) = opening {
+            for (seat, order) in orders.into_iter().enumerate() {
+                if order.len() != sizes[seat] || order.iter().any(|&id| id >= sizes[seat]) {
+                    return Err(ForkError::InvalidOrder);
+                }
+                let base = if seat == 0 { 0 } else { sizes[0] };
+                chance.opening[seat] =
+                    Some(order.into_iter().map(|id| (base + id) as CardId).collect());
+            }
+        }
+        let config = Config {
+            decks,
+            seed: history_seed,
+            starting_player: position.starting_player(),
+            deck_rules: position.deck_rules(),
+        };
+        let viewer = position.viewer();
+        let mut world = Self::start(config, outside, position.companions(), chance)
+            .map_err(ForkError::InvalidSetup)?;
+        if world.evidence.registrations[viewer.index()] != position.registration {
+            return Err(ForkError::RegistrationMismatch);
+        }
+        let opponent_count = position
+            .history
+            .iter()
+            .filter(|frame| frame.actor == Some(viewer.other()))
+            .count();
+        if opponent_actions.len()
+            != if inference_limit.is_some() {
+                0
+            } else {
+                opponent_count
+            }
+        {
+            return Err(ForkError::WrongActionCount);
+        }
+        if reseeds.keys().any(|&frame| frame >= position.history.len()) {
+            return Err(ForkError::InvalidSeedFrame);
+        }
+        world.replay(position, opponent_actions, inference_limit, &reseeds)?;
+        let chance = SearchChance::evidence(&world.game);
+        if chance.invalid
+            || chance.opening.iter().any(Option::is_some)
+            || (0..2).any(|i| chance.counts[i] < chance.orders[i].len())
+        {
+            return Err(ForkError::InvalidOrder);
+        }
+        // A past permutation may still be needed by a suspended transaction's
+        // checkpoint. No sampler-specified future permutations survive at the root.
+        world.game.revision = position.revision;
+        world.game.state.change_stream(StreamChange {
+            seed: simulation_seed,
+            final_root: true,
+        });
+        // A new stream must not change the legal funding paths at this node.
+        if DecisionEvidence::capture(&world.game, viewer) != position.current {
+            return Err(ForkError::IncompatibleHistory {
+                frame: position.history.len(),
+            });
+        }
+        Ok(world)
+    }
+
+    // Iterative so long games cannot consume one Rust stack frame per decision.
+    // Only inferred forks with untried alternatives require a saved game.
+    fn replay(
+        &mut self,
+        position: &SearchPosition,
+        opponent: Vec<Action>,
+        mut limit: Option<usize>,
+        reseeds: &std::collections::BTreeMap<usize, u64>,
+    ) -> Result<(), ForkError> {
+        struct Alternative {
+            frame: usize,
+            before: Box<Game>,
+            remaining: std::vec::IntoIter<Action>,
+        }
+        let viewer = position.viewer();
+        let mut opponent = opponent.into_iter();
+        let mut alternatives = Vec::<Alternative>::new();
+        let mut deepest = 0;
+        let mut i = 0;
+        loop {
+            deepest = deepest.max(i);
+            let expected = position
+                .history
+                .get(i)
+                .map_or(&position.current, Arc::as_ref);
+            if let Some(&seed) = reseeds.get(&i) {
+                self.game.state.change_stream(StreamChange {
+                    seed,
+                    final_root: false,
+                });
+            }
+            let mut actual = DecisionEvidence::capture(&self.game, viewer);
+            actual.action.clone_from(&expected.action);
+            let valid = !SearchChance::evidence(&self.game).invalid;
+            let mut next = None;
+            if valid && &actual == expected {
+                if i == position.history.len() {
+                    return Ok(());
+                }
+                if let Some(action) = &expected.action {
+                    next = Some(action.clone());
+                } else if limit.is_none() {
+                    next = opponent.next();
+                } else {
+                    let mut choices = self
+                        .game
+                        .legal_actions()
+                        .into_iter()
+                        .filter(|a| *a != Action::Concede)
+                        .collect::<Vec<_>>()
+                        .into_iter();
+                    next = choices.next();
+                    if !choices.as_slice().is_empty() {
+                        alternatives.push(Alternative {
+                            frame: i,
+                            before: Box::new(self.game.clone()),
+                            remaining: choices,
+                        });
+                    }
+                }
+            } else if !valid && alternatives.is_empty() {
+                return Err(ForkError::InvalidOrder);
+            }
+
+            loop {
+                if let Some(action) = next {
+                    let actor = self.game.actor().expect("historical decision");
+                    if actor != viewer
+                        && let Some(left) = &mut limit
+                    {
+                        *left = left
+                            .checked_sub(1)
+                            .ok_or(ForkError::InferenceLimit { frame: i })?;
+                    }
+                    let mut other = DecisionEvidence::capture(&self.game, viewer.other());
+                    if self.game.apply(actor, action.clone()).is_ok() {
+                        if actor != viewer {
+                            other.action = Some(action);
+                        }
+                        self.evidence.histories[viewer.other().index()].push(Arc::new(other));
+                        self.evidence.histories[viewer.index()].push(position.history[i].clone());
+                        i += 1;
+                        break;
+                    }
+                }
+                let Some(choice) = alternatives.last_mut() else {
+                    return Err(ForkError::IncompatibleHistory { frame: deepest });
+                };
+                i = choice.frame;
+                self.game.clone_from(&choice.before);
+                for history in &mut self.evidence.histories {
+                    history.truncate(i);
+                }
+                next = choice.remaining.next();
+                if choice.remaining.as_slice().is_empty() {
+                    alternatives.pop();
+                }
+            }
+        }
+    }
+}
+
+/// A historical checkpoint must retain all chance results *before* the fork.
+/// Replaying a transaction switches streams only when it reaches that choice.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) struct StreamChange {
+    seed: u64,
+    final_root: bool,
+}
+
+impl super::State {
+    pub(super) fn change_stream(&mut self, change: StreamChange) {
+        self.rng = Rng(change.seed);
+        if change.final_root
+            && let Some(chance) = &mut self.search_chance
+        {
+            chance.orders = Default::default();
+        }
+        if let Some(cast) = &mut self.cast_rollback {
+            cast.before.change_stream(change);
+            if let Some(capture) = &mut cast.capture {
+                capture.before.change_stream(change);
+            }
+            if let Some(replay) = &mut cast.replay {
+                replay.current.change_stream(change);
+            }
+        }
+        let mut batch = self.entry_batch.as_deref_mut();
+        while let Some(entry) = batch {
+            if let Some(cost) = &mut entry.atomic_cost {
+                cost.before.change_stream(change);
+            }
+            batch = entry.resume_entry.as_deref_mut();
+        }
+        if let Some(zones) = &mut self.zone_rules {
+            zones.change_stream_at_choice(change);
+        }
+    }
+}

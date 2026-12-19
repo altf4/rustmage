@@ -1,0 +1,149 @@
+use super::*;
+
+pub(super) fn exercise(audit: &mut Audit) {
+    let mut t = Deal::new(&[]).seven().begin(audit);
+    t.act(Action::Mulligan);
+    t.act(Action::Keep);
+    t.first(K::Bottom);
+    drop(t);
+
+    let mut t = Deal::new(&[])
+        .companion("Keruga, the Macrosage")
+        .begin(audit);
+    t.act(Action::ChooseCompanion { index: Some(0) });
+    t.act(Action::ChooseCompanion { index: None });
+    t.open();
+    t.mana();
+    t.act(Action::BeginCompanion);
+    t.pick(|a| matches!(a, Action::PayCompanion { .. }));
+    drop(t);
+
+    let name = "Dire-Strain Rampage";
+    let mut t = Deal::new(&[name]).start(audit);
+    t.cast(name, Some(t.target(STARTER)));
+    t.pass();
+    t.act(Action::ChooseOptional { accept: true });
+    t.act(Action::FinishSearch);
+    drop(t);
+
+    outside(audit);
+    other_outside_choices(audit);
+    legendary(audit);
+}
+
+fn outside(audit: &mut Audit) {
+    let mut t = Deal::new(&["Wish"]).pool(&["Mountain"]).start(audit);
+    t.resolve("Wish");
+    let select = Action::SelectGrantedOutsidePlay {
+        selection: outside_choices::Selection::Pool(0),
+    };
+    t.act(select.clone());
+    t.act(Action::CancelOutsideSourcePlay);
+    t.act(select);
+    t.act(Action::PlaySelectedOutsideLand);
+    drop(t);
+
+    use OutsideEntryEffectDestination::*;
+    const SELF_REPLACEMENT: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[Instruction::RevealTwoOutsideCardsWithSelf(&[
+                SelfOutsideEntryTemplate {
+                    from: Hand,
+                    to: Prevent,
+                },
+                SelfOutsideEntryTemplate {
+                    from: Hand,
+                    to: Exile,
+                },
+            ])],
+        ),
+        ..CardRules::EMPTY
+    };
+    for name in ["Extrapolate the Impossible", "Opt"] {
+        let mut t = Deal::new(&[name])
+            .rules("Opt", &SELF_REPLACEMENT)
+            .pool(&["Island", "Forest"])
+            .start(audit);
+        t.resolve(name);
+        t.act(Action::ChooseOutsideCard { index: 0 });
+        t.act(Action::ChooseOutsideCard { index: 1 });
+        t.act(Action::ChooseOutsideRevealed { index: 0 });
+        if name == "Opt" {
+            t.act(Action::ChooseOutsideSelfReplacement { effect: 1 });
+        }
+    }
+}
+
+fn legendary(audit: &mut Audit) {
+    let name = "Turtles Forever";
+    let mut t = Deal::new(&[name])
+        .top(&["Krenko, Mob Boss"])
+        .pool(&["Muldrotha, the Gravetide", "Kellan, Planar Trailblazer"])
+        .start(audit);
+    t.resolve(name);
+    t.act(Action::ChooseLegendarySearchZones {
+        library: true,
+        outside: true,
+    });
+    t.pick(|a| matches!(a, Action::ChooseSearch { .. }));
+    for index in [0, 1] {
+        t.act(Action::ChooseOutsideCard { index })
+    }
+    t.act(Action::FinishSearch);
+    for index in [0, 1] {
+        t.act(Action::ChooseLegendaryFound { index })
+    }
+    t.act(Action::FinishSearch);
+}
+
+fn other_outside_choices(audit: &mut Audit) {
+    for (name, request) in [
+        ("North Wind Avatar", "Bear Cub"),
+        ("Legion Angel", "Legion Angel"),
+    ] {
+        let mut t = Deal::new(&[name]).pool(&[request]).start(audit);
+        t.resolve(name);
+        t.pass();
+        t.act(Action::ChooseOutsideCard { index: 0 });
+        t.act(Action::Pass);
+    }
+    {
+        const TOP: CardRules = spell(&[Instruction::ChooseOutsideCardToLibraryTop]);
+        let mut t = Deal::new(&["Opt"])
+            .pool(&["Island"])
+            .rules("Opt", &TOP)
+            .start(audit);
+        t.resolve("Opt");
+        t.act(Action::ChooseOutsideCard { index: 0 });
+        t.act(Action::Pass);
+    }
+    {
+        const OUTSIDE: CardRules = spell(&[Instruction::SearchLibraryGraveyardOrOutsideToHand(
+            SearchFilter::Creature,
+        )]);
+        let mut t = Deal::new(&["Opt"])
+            .rules("Opt", &OUTSIDE)
+            .pool(&["Bear Cub"])
+            .start(audit);
+        t.resolve("Opt");
+        t.act(Action::OpenCombinedSearchSource {
+            source: CombinedSearchSource::Outside,
+        });
+        t.act(Action::ChooseCombinedOutsideCard { index: 0 });
+        t.act(Action::FinishSearch);
+    }
+    for discard in [false, true] {
+        let mut t = Deal::new(&["Hunt for Specimens"])
+            .pool(&["Airbending Lesson"])
+            .start(audit);
+        t.resolve("Hunt for Specimens");
+        assert_eq!(t.game().observe(P0).decision, "learn");
+        if discard {
+            t.pick(|a| matches!(a, Action::Discard { .. }));
+        } else {
+            t.act(Action::ChooseOutsideCard { index: 0 });
+        }
+        t.act(Action::Pass);
+    }
+}

@@ -1,0 +1,137 @@
+use super::*;
+use Instruction::*;
+use rustmage_core::PermanentType;
+
+pub(super) fn exercise(audit: &mut Audit) {
+    costs(audit);
+    types(audit);
+    connive(audit);
+    let name = "Transmutation Font";
+    let mut t = Deal::new(&[name]).start(audit);
+    t.resolve(name);
+    t.activate(name, 0);
+    t.pass();
+    t.first(K::TokenChoice);
+}
+
+fn costs(audit: &mut Audit) {
+    const PAY: CardRules = spell(&[
+        May { skip: 1 },
+        GainLife(PlayerSet::Controller, 1),
+        MayPayGenericX {
+            maximum: Some(AmountValue::Fixed(4)),
+            skip: 1,
+        },
+        GainLife(PlayerSet::Controller, 1),
+        MayPayCosts {
+            costs: &[ResolutionCost {
+                life: Some(AmountValue::Fixed(2)),
+                ..ResolutionCost::FREE
+            }],
+            skip: 1,
+        },
+        Draw(PlayerSet::Controller, 1),
+    ]);
+    let mut t = Deal::new(&["Opt"]).rules("Opt", &PAY).start(audit);
+    t.resolve("Opt");
+    t.act(Action::ChooseOptional { accept: true });
+    t.act(Action::ChooseX { value: 3 });
+    t.pick(|a| matches!(a, Action::PayResolutionMana { .. }));
+    t.act(Action::PayResolutionLife);
+}
+
+fn types(audit: &mut Audit) {
+    const NAME: CardRules = spell(&[
+        ChooseColor,
+        ChooseCardType,
+        ChooseCreatureType,
+        ChooseNumberEachPlayerSacrificesCreatures {
+            minimum: 0,
+            maximum: 13,
+        },
+        ChooseNumberDestroyPowerAtLeast {
+            minimum: 0,
+            maximum: 10,
+        },
+        ChooseManaValueParityDestroyCreatures,
+        DestroyAllOfChosenPermanentType(&[PermanentType::Artifact, PermanentType::Enchantment]),
+        ChooseCardName { nonland: true },
+    ]);
+    const LAND: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::Object {
+                zone: TargetZone::Battlefield,
+                kinds: 2,
+                relation: 0,
+                other: false,
+                nonland: false,
+                tapped: false,
+                min_mana: 0,
+                max_mana: u32::MAX,
+            })),
+            &[SetTargetBasicLandTypeUntilCleanup],
+        ),
+        ..CardRules::EMPTY
+    };
+    let mut t = Deal::new(&["Opt", "Petrified Hamlet", "Shock"])
+        .rules("Opt", &NAME)
+        .rules("Shock", &LAND)
+        .start(audit);
+    t.land("Petrified Hamlet");
+    t.pass();
+    t.first(K::LandCardName);
+    t.cast("Shock", Some(t.target("Petrified Hamlet")));
+    t.pass();
+    t.first(K::ResolutionBasicLandType);
+    t.resolve("Opt");
+    for kind in [
+        K::ResolutionColor,
+        K::ResolutionCardType,
+        K::CreatureTypeChoice,
+        K::SacrificeNumber,
+        K::PowerThreshold,
+        K::ManaValueParity,
+        K::ResolutionPermanentType,
+        K::CardName,
+    ] {
+        t.first(kind);
+    }
+}
+
+fn connive(audit: &mut Audit) {
+    const CHOOSE: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec {
+                rule: TargetRule::Creature,
+                min: 2,
+                max: 2,
+            }),
+            &[
+                ChooseGrantKeywords {
+                    subject: Subject::Targets,
+                    choices: &[Keywords::FLYING, Keywords::TRAMPLE],
+                },
+                Connive {
+                    subject: Subject::Targets,
+                    amount: 1,
+                },
+            ],
+        ),
+        ..CardRules::EMPTY
+    };
+    const BODY: CardRules = opener(2, 2);
+    let mut t = Deal::new(&["Opt", "Grizzly Bears", "Hill Giant"])
+        .rules("Opt", &CHOOSE)
+        .rules("Grizzly Bears", &BODY)
+        .rules("Hill Giant", &BODY)
+        .start(audit);
+    t.announce("Opt");
+    t.target_card("Grizzly Bears");
+    t.target_card("Hill Giant");
+    t.pay();
+    t.pass();
+    t.first(K::KeywordChoice);
+    t.first(K::ConniveOrder);
+    t.first(K::EffectDiscard);
+    t.first(K::EffectDiscard);
+}

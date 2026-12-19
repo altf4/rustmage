@@ -62,6 +62,9 @@ fn two_different_damage_budgets_survive_serialization_and_respect_the_counter_re
         if game.legal_actions().contains(&Action::FinishTargets) {
             act(&mut game, Action::FinishTargets);
         }
+        let domain = game.legal_action_space().target_amount.unwrap();
+        assert_eq!(game.observe(player).target_amount, Some(domain));
+        assert_eq!((domain.minimum, domain.maximum), (1, total - 1));
         reject(&mut game, Action::AllocateTargetAmount { amount: total });
         replay_observed_choice(&mut game, Action::AllocateTargetAmount { amount: 1 });
         act(
