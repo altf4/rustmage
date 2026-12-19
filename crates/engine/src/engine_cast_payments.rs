@@ -1,10 +1,10 @@
 //! Actual cast payments and complete coupled numeric allocation domains.
 use super::*;
 
-/// Every six-vector `payment` satisfying these constraints is a legal PayCosts
-/// allocation. The sum pays all fixed symbols and the generic cost. Snow
+/// Six-component allocations that cover the immediate mana cost. Snow
 /// constraints can reserve snow-produced units or let them cover color deficits.
-/// Numeric representatives in legal_actions do not restrict this complete space.
+/// The indexed menu may list only a subset. For a nested mana ability, applying
+/// the action also checks that the enclosing spell can still be paid for.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub struct ManaPaymentDomain {

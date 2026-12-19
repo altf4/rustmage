@@ -166,6 +166,19 @@ simulation randomness. Check each journal's length against both the sum of
 `forked_decisions` and the sum of `recorded_forks_by_seat`. Never supply a
 live deal seed or private journal to a search policy.
 
+To run all 368 scheduled games that use this helper in one guarded invocation,
+select the 15 corresponding suites together.
+
+```sh
+set --
+for set_code in afr bro dmu iko khm m21 mid mom neo one snc stx thb vow znr
+do
+  set -- "$@" --test "${set_code}_complete_games"
+done
+RUSTMAGE_VERIFY_ALL_FORKS=1 RUSTMAGE_TDM_EVIDENCE_DIR="$HOME/.cache/rustmage-forks" \
+  python3 scripts/resource_guard.py -- cargo test --no-fail-fast "$@"
+```
+
 ## Measuring cost
 
 ```sh
