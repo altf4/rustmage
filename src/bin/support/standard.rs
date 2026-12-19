@@ -1,6 +1,6 @@
 use rustmage::{Card, Config, DeckRules, Game, Player};
 
-pub fn run(games: usize) -> Result<(), Box<dyn std::error::Error>> {
+pub(super) fn decks() -> [Vec<Card>; 2] {
     let mut white = vec![Card::Plains; 28];
     for name in [
         "Savannah Lions",
@@ -28,6 +28,11 @@ pub fn run(games: usize) -> Result<(), Box<dyn std::error::Error>> {
     ] {
         green.extend([Card::from_name(name).unwrap(); 4]);
     }
+    [white, green]
+}
+
+pub fn run(games: usize) -> Result<(), Box<dyn std::error::Error>> {
+    let [white, green] = decks();
     let mut total_decisions = 0;
     for seed in 0..games {
         let mut game = Game::new(Config {

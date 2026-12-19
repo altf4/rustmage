@@ -16,7 +16,7 @@ pub(super) fn exercise(audit: &mut Audit) {
         // Play the land while Spelunking is in effect, through its ETB choice.
         t.pass();
         let mesa = t.id("Mirage Mesa");
-        t.pick(|a| matches!(a,Action::PutHandLand{object} if object.card==mesa));
+        t.pick(|a| matches!(a, Action::PutHandLand { object } if object.card == mesa));
         t.first(K::EntryReplacement);
     }
     {

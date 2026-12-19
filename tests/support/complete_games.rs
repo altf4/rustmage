@@ -281,6 +281,74 @@ fn check_privacy(view: &Observation, actor_view: &Observation) {
     );
 }
 
+// Offline conformance check. Everything here, including both decks and the
+// complete action script, is predetermined test data. Never send the journal
+// or the host's random stream to a player policy. A separate replay for each
+// seat must match independent play after *every* action, even forced moves.
+fn verify_recorded_forks(
+    setup: &Config,
+    outside: Option<&OutsideGameConfig>,
+    companions: bool,
+    journal: &[(Player, Action)],
+    outcome: Option<Outcome>,
+) -> [usize; 2] {
+    use rustmage_core::engine::search_game::StreamChange;
+    let mut host = match outside {
+        Some(pool) if companions => SearchGame::new_with_companions(setup.clone(), pool.clone()),
+        Some(pool) => SearchGame::new_with_outside(setup.clone(), pool.clone()),
+        None => SearchGame::new(setup.clone()),
+    }
+    .unwrap();
+    let mut replays: [Option<SearchReplay>; 2] = [None, None];
+    let mut suffixes: [Vec<Action>; 2] = Default::default();
+    let mut counts = [0; 2];
+    for (i, (actor, action)) in journal.iter().enumerate() {
+        let seat = actor.index();
+        let root = host
+            .search_position(*actor, host.game().revision())
+            .unwrap();
+        assert_eq!(root.history_len(), i);
+        let moves = std::mem::take(&mut suffixes[seat]);
+        let replay = match &mut replays[seat] {
+            Some(replay) => {
+                replay.advance(&root, moves).unwrap();
+                replay
+            }
+            slot @ None => {
+                let mut proposal = Hypothesis::new(setup.decks.clone(), setup.seed, moves);
+                if let Some(pool) = outside {
+                    proposal = proposal.with_outside(pool.clone());
+                }
+                slot.insert(SearchReplay::new(&root, proposal).unwrap())
+            }
+        };
+        // Match explicit *simulation* chance on two independent continuations.
+        let seed = (i as u64).wrapping_add(0xdec1_5100);
+        let mut branch = replay.fork(seed).unwrap();
+        let mut reference = host.clone().into_game();
+        reference.state.change_stream(StreamChange {
+            seed,
+            final_root: true,
+        });
+        assert!(
+            branch.game().snapshot() == reference.snapshot(),
+            "fork before {i} {actor:?}"
+        );
+        reference.apply(*actor, action.clone()).unwrap();
+        branch.apply_at(&root, action.clone()).unwrap();
+        assert!(
+            branch.game().snapshot() == reference.snapshot(),
+            "fork after {i} {actor:?}"
+        );
+        counts[seat] += 1;
+        suffixes[actor.other().index()].push(action.clone());
+        host.apply(*actor, action.clone()).unwrap();
+    }
+    assert_eq!(host.game().outcome(), outcome);
+    assert_eq!(counts.iter().sum::<usize>(), journal.len());
+    counts
+}
+
 fn prove_owned_branch(
     game: &Game,
     before: &Observation,
@@ -615,6 +683,15 @@ pub(super) fn run_pair<M: Mechanics>(
             "{label} deterministic observations"
         );
         let replay_seconds = started.elapsed().as_secs_f64();
+        let recorded_forks = audit_all.then(|| {
+            verify_recorded_forks(
+                &config,
+                outside.as_ref(),
+                workload.companions,
+                &journal,
+                game.outcome(),
+            )
+        });
         overall.games += 1;
         overall.cast_colors |= coverage.cast_colors;
         overall.private_branches += usize::from(coverage.private_branch);
@@ -642,6 +719,9 @@ pub(super) fn run_pair<M: Mechanics>(
             "instrumented_decisions_per_second": journal.len() as f64 / gameplay_seconds,
             "replay_seconds": replay_seconds,
         });
+        if let Some(counts) = recorded_forks {
+            summary["recorded_forks_by_seat"] = json!(counts);
+        }
         if let Some(receipts) = mechanics.receipts() {
             summary["mechanic_receipts"] = json!(receipts);
         }

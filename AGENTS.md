@@ -70,6 +70,14 @@ Catalogue entries or partial card implementations do not satisfy it.
 - Extend the shared legal-action generator in `Game::visit_unfiltered_actions`.
   Keep its callback non-generic so listing, legality checks and indexed lookup
   share one compiled traversal. Preserve emission order and early exit.
+- For a new player decision or a new form of an existing decision, extend the
+  [fork audit](tests/decision_fork_audit/main.rs). Reach the choice through
+  play, including forced steps, and continue it in a reconstructed world.
+  Register new `Pending` variants in `engine_decision_kind.rs` and the audit.
+  Classify new state and checkpoint fields in the audit's `layout.rs`.
+  If a mechanic changes visibility, randomness or rollback, test the relevant
+  [player evidence and checkpoints](docs/decision-forks.md) too. Cards that
+  reuse unchanged decisions can rely on the shared fork coverage.
 - Before implementing a set, audit all its cards and identify every engine fix,
   shared mechanic and necessary engine improvement. Implement, test and review
   those changes first; then regenerate linkage, warm a stable guarded test cache,

@@ -3,6 +3,24 @@ use Instruction::*;
 
 pub(super) fn exercise(audit: &mut Audit) {
     {
+        // Returning from night to day during resolution requires a new
+        // attachment, independent of the Aura's original target.
+        const CYCLE: CardRules = spell(&[
+            BecomeDayNight(DayNight::Night),
+            BecomeDayNight(DayNight::Day),
+        ]);
+        let name = "Curse of Leeches";
+        let mut t = Deal::new(&[name, "Opt"]).rules("Opt", &CYCLE).start(audit);
+        let curse = t.id(name);
+        t.cast(name, Some(Target::Player(P1)));
+        t.pass();
+        assert_eq!(t.game().object_view(curse).attached_to_player, Some(P1));
+        t.resolve("Opt");
+        assert_eq!(t.kind(), K::AsTransform);
+        t.act(Action::ChooseAuraPlayerAttachment { player: P0 });
+        assert_eq!(t.game().object_view(curse).attached_to_player, Some(P0));
+    }
+    {
         const MILL: CardRules = spell(&[Mill(PlayerSet::Controller, MillAmount::Fixed(2))]);
         let name = "Ludevic, Necrogenius";
         let mut t = Deal::new(&["Opt", name])

@@ -1,0 +1,305 @@
+//! Compile-time review of the records that span a choice. These are field
+//! names only. Nothing here copies a value from the host into a simulation.
+//! A new field must be classified before the decision audit builds. For any
+//! new checkpoint, check stream switching on success, cancel and replay.
+use super::*;
+
+// Frozen zone transactions re-execute their earlier chance first. Other
+// restorable states switch immediately. All remaining values, including
+// hidden information, are computed by playing the proposed history.
+macro_rules! check_record {
+    ($record:path, switch [$($switch:ident),*], replay [$($field:ident),*]) => {
+        const _: fn(&$record) = |record| {
+            let $record { $($switch: _,)* $($field: _,)* } = record;
+        };
+    };
+}
+
+check_record!(
+    State,
+    switch [rng, search_chance, cast_rollback, entry_batch, transform_choices, zone_rules],
+    replay [
+        outside_game, library_top, paradigm, linked_choices, combat_rules, combat_payment,
+        attack_enlist, ending_turn, turn_skips, player_control, turn_schedule, day_night,
+        dungeons, bound_sources, mana_lots, controls, temporary_controls, casting_prohibited,
+        noncreature_casting_prohibited, player_casting_prohibited, damage_prevention_prohibited,
+        life_gain_prohibited, temporary_abilities, self_granted_abilities, suspected,
+        solved_cases, death_exile_replacements, roles, hand_size, replacements,
+        activation_payment, delayed_sacrifices, delayed_returns, earthbend_returns, mobilize,
+        exertions, saddle_history, saddle_payment, crew, objects, named_counters,
+        battle_protectors, battle_combat_types, combat_defender_types, permanent_damage_history,
+        excess_damage_controllers, turn_event_history, tap_history, counter_placement_history,
+        first_counter_kind_events, cast_entry_counters, entry_values, noted_life,
+        entered_this_turn, entered_creature_types, creature_entry_history, power_up_uses,
+        copy_recipes, temporary_copies, copy_grant_origins, graveyard_entries, mayhem_discards,
+        battlefield_graveyard_entries, nightmare_cull, stack_copy_data, delayed_artifact_copies,
+        delayed_attack_this_turn, declared_attack_history, delayed_target_events,
+        delayed_opponent_attack_until_next_turn, delayed_main_mana, delayed_upkeep_tokens,
+        modal_history, cycling_history, face_changes, room_state, ability_resolutions,
+        activation_ordinals, attacked_this_turn, cards_exiled_this_turn, void_active_this_turn,
+        creatures_died_this_turn, nontoken_creatures_died_this_turn,
+        non_zombie_creature_died_this_turn, free_tokens, static_sources, cast_sources,
+        expend_sources, bend_sources, activation_observers, attack_sources, tap_sources,
+        damage_sources, discard_sources, draw_sources, cleanup_discards, triggered_this_turn,
+        counted_resolutions, creature_type_casts, step_sources, life_sources, scry_sources,
+        counter_sources, death_sources, ability_target_sources, attachment_sources, exile_links,
+        exile_permissions, hand_play_bans, borrowed_links, graveyard_borrowing, borrowed_slots,
+        borrowed_uses, granted_exhaust_uses, used_free_hand_permissions,
+        graveyard_cast_permissions, embalm_abilities, turn_cast_grants, uncounterable_spell_ids,
+        graveyard_type_uses, source_play_uses, outside_play, exiled_copy_grants,
+        resolution_free_casts, suspend, miracle, preparations, adventures, plot, warp,
+        known_hand, explore_data, last_dice_roll, copied_trigger_groups, manifest,
+        evidence_data, last_target_library_move, players, active, priority, starting, turn,
+        step, pending, sba_batch, mulligan_round, stack, resolving, announcing,
+        mana_announcement_stack, pending_triggers, trigger_multiplicity, ordering_triggers,
+        next_stack_id, passes, land_played, continuous_land_plays_used, attack_declared,
+        attackers, blocking, blocks, selected_attackers, selected_blocks, hits, damage_choices,
+        first_strikers, outcome
+    ]
+);
+
+check_record!(
+    cast_rollback::CastRollback,
+    switch [before, replay, capture],
+    replay [
+        player, spell, foreign_choice, bytes, events, public_hand_cards, obscured_hand_cards,
+        public_face_down, obscured_face_down
+    ]
+);
+
+check_record!(
+    cast_mana_recording::ManaCapture,
+    switch [before],
+    replay [
+        before_bytes, event, produced
+    ]
+);
+
+check_record!(
+    cast_rollback_mana::ManaReplay,
+    switch [current],
+    replay [
+        current_bytes, index, active
+    ]
+);
+
+check_record!(
+    cast_rollback_mana::ManaEvent,
+    switch [],
+    replay [
+        id, actor, kind, artifact_activation, production, tap_bonus, tap_bonus_lots, recolor,
+        time_removal, damage, quality, spent_lots, counter_costs, counter_effect, entries,
+        life_payments, life_gains, gain_followup, shuffles, moves, allocations, triggers,
+        delayed_stack_triggers, irreversible
+    ]
+);
+
+check_record!(
+    cast_rollback_mana::ActiveManaReplay,
+    switch [],
+    replay [
+        counter_costs, entries, life_payments, life_gains, entries_seen, shuffles, moves,
+        allocations, failed
+    ]
+);
+
+check_record!(
+    entries::EntryBatch,
+    switch [atomic_cost, resume_entry],
+    replay [
+        temporary_copy, completion, captures_result, copying, discard_context, moves, choices,
+        next, counter_next, entry_bonuses_ready, counter_order, timestamp_order,
+        timestamps_ready, resume, shuffle_after, replacement_resume, tap_events, tap_next, riot
+    ]
+);
+
+check_record!(
+    entries::AtomicCostCheckpoint,
+    switch [before],
+    replay [
+        bytes, failure_pc, components
+    ]
+);
+
+check_record!(
+    faces::TransformBatch,
+    switch [resume],
+    replay [
+        choices, objects, watch, previous, day_changed
+    ]
+);
+
+check_record!(
+    zone_replacements::ZoneState,
+    switch [choice],
+    replay [
+        dream_exiles, replay, reveals, exile_on_exit, graveyard_exile_spells,
+        graveyard_bottom_spells, plot_spells
+    ]
+);
+
+check_record!(zone_replacements::Choice, switch[base], replay[request]);
+check_record!(zone_replacements::Replay, switch[base], replay[next]);
+
+check_record!(
+    replacements::ReplacementState,
+    switch [],
+    replay [work, active, attachment, resume, mode]
+);
+
+// Pair new domains with a raw probe in Trial::raw if an indexed menu cannot
+// enumerate all legal actions. Both projection and replay must see the domain.
+check_record!(
+    LegalActionSpace,
+    switch [],
+    replay [
+        choices, target_amount, counter_removal, source_counter_choice, mana_lot_spend,
+        mana_payment, mana_split, x_choice, damage_assignment
+    ]
+);
+
+check_record!(
+    zone_replacements::Base,
+    switch [state, stream_changes],
+    replay [
+        bytes, actor, action, picks
+    ]
+);
+
+check_record!(
+    PlayerState,
+    switch [],
+    replay [
+        turns_started, has_begun_extra_turn_this_game, enduring_story,
+        cannot_gain_life_for_game, cannot_gain_life_until_cleanup, speed,
+        speed_triggered_this_turn, turn_facts, hexproof_until_end_turn,
+        token_creation_attempted_this_turn, mountain_mana_bonus, jace_loyalty_anytime,
+        planeswalker_loyalty_prohibited, library_top_life_play, library_top_play,
+        opposing_library_top_play, exile_opposing_creature_deaths, no_maximum_hand_size,
+        extra_land_plays_remaining, extra_land_plays_granted,
+        nonland_permanents_entered_this_turn, lands_entered_this_turn,
+        mount_or_vehicle_entries_this_turn, spells_cast_this_turn, dilemmas_faced_this_turn,
+        has_cast_spell_this_game, spell_mana_spent_this_turn, instant_sorcery_cast_this_turn,
+        multicolored_cast_count, creature_spells_cast_this_turn, equip_activated_this_turn,
+        cards_drawn_this_turn, scried_or_surveilled_this_turn, committed_crime_this_turn,
+        loyalty_ability_activated_this_turn, legend_rule_ignored_this_turn,
+        damage_received_this_turn, noncombat_damage_last_turn,
+        combat_damage_since_last_own_turn, noncombat_damage_dealt_by_color_this_turn,
+        drew_in_own_draw_step, cards_discarded_this_turn, permanents_sacrificed_this_turn,
+        cards_library_to_graveyard_this_turn, descended_this_turn,
+        cards_left_graveyard_this_turn, food_sacrificed_this_turn,
+        controlled_creature_died_this_turn, controlled_creatures_died_this_turn,
+        controlled_creature_departures_this_turn, controlled_creatures_exiled_this_turn,
+        life_gain_events_this_turn, life_gained_this_turn, life_lost_this_turn,
+        attacked_this_turn, greatest_declared_attack_power_this_turn, life, poison_counters,
+        poison_counters_prohibited_until_cleanup, other_player_counters, mana, library,
+        mulligans, kept, attempted_empty_draw, combat_red_mana
+    ]
+);
+
+check_record!(
+    Object,
+    switch [],
+    replay [
+        card, copy_kind, owner, controller, zone, generation, phased_out_under,
+        phased_out_indirectly, tapped, summoning_sick, flashback, entered_from_cast_spell,
+        cast_marker, damage, damaged_this_turn, dealt_damage_this_turn, targeted_this_turn_by,
+        dealt_damage_this_incarnation, dealt_combat_damage_this_incarnation,
+        deathtouch_since_sba, growth, gained_keywords, counters, used_abilities, loyalty_usage,
+        class_level, attached_to, attached_to_player
+    ]
+);
+
+check_record!(
+    SpellView,
+    switch [],
+    replay [
+        source, source_less_rule, additional_triggers, loyalty_counters_paid,
+        mana_activation_life_increase, source_counter_payment, exiled_symbol_cards,
+        craft_materials, paid_additional_cost, exiled_trigger_cards, proposed_play_links,
+        target_controller_lki, targeting_lki, target_type_slots, gift, reflexive_subject,
+        source_move, borrowed_slot, acquired_link_cohort, self_granted_activation, crew,
+        cast_event, cast_creature_subjects, copy_event, source_copy_recipe,
+        source_ability_origin, backup, captured_artifact_copy, target_allocations,
+        announced_division, mana_copy_sources, mana_provenance, activation_mana_payment,
+        activation_began_as_artifact, is_copy, ninjutsu_defender, delayed_sacrifice,
+        delayed_warp_exile, return_link, x, loyalty_x, modal_choice_limit,
+        reflexive_target_limit, attachment_trigger, acquired_trigger_definition, cast,
+        entering_object, entry_kicker_count, entering_explorer, evidence_collected, id, kind,
+        source_transform, split_second, source_keywords, source_tapped, mana_tap_bonus,
+        source_attachment, source_attached_player, damage_event, damage_received,
+        creature_combat_event, discard_event, draw_event, life_event, scried_to_bottom,
+        dice_event, event_player, counter_placement, source_counter_lki, source_quantity_lki,
+        event_object, manifest_event, sacrificed_toughness, sacrificed_mana_value,
+        sacrificed_power, related_stack, targets, mode, controller
+    ]
+);
+
+check_record!(
+    programs::Resolution,
+    switch [],
+    replay [
+        pending_assimilated_form, power_difference, chosen_color, chosen_card_name,
+        chosen_creature_type, target_counter_removal, linked_copy, blight_copy, cascade, facts,
+        exile_continuation, exiled_type_replacements, repeated_instruction_remaining, connive,
+        proliferate, explore, manifest_sequence, evidence, item, mana_payment, forage,
+        repeated_life_choice, target_library, program, pc, target_group,
+        original_single_spell_card_target, moved_count, exiled_library_land,
+        exiled_library_nonland, remembered_draws, remembered_objects, remembered_copy_recipes,
+        sacrificed_power, sacrificed_mana_value, discard_after, optional_wheel, color_sequence,
+        discards, selected_discards, milled, discarded_card, discarded_kinds, milled_selection,
+        library, selection, return_attachment, search, deferred_search_shuffle, search_result,
+        exile_name_search, optional_searches, choice
+    ]
+);
+
+check_record!(
+    targeting::Announcement,
+    switch [],
+    replay [
+        behold_required, maximum_timing_x, origin_alternative_cost, item, spec, plan, group,
+        trigger, payment, cost, equip_zero_available, exhaust_reuse_authorized,
+        activation_cost_route, total_cost, activation_discount, activation_generic_increase,
+        activation_choice, activation_reductions, spell_order_costs, foretold_face,
+        limited_cast_permission, origin_counter_cost, origin_additional_cost, counter_payment,
+        pay_window, production, mana_output, additional, additional_life, defiler_selection,
+        additional_group_complete, additional_group, creature_counter_cost, forage, casualty,
+        conspire, cast_costs, evidence, convoke, harmonizer, harmonize_discount, additional_paid
+    ]
+);
+
+check_record!(
+    OutsideGameState,
+    switch [],
+    replay [
+        companions, mode, pools, choice, pending_entry, pool_versions, plays_remaining,
+        next_choice_id, known
+    ]
+);
+
+check_record!(
+    outside_choices::Choice,
+    switch [],
+    replay [
+        id, owner, first, pair, kind, self_origin, self_effects
+    ]
+);
+
+check_record!(
+    linked_choices::ChoiceState,
+    switch [],
+    replay [
+        hand, hand_library_search, zone_search, library_cast, deployment, piles, keep_types,
+        sacrifice, links, card_names, entry_emblems, evidence_links, craft_links,
+        free_cast_uses, free_cast_approvals, exile_zero_uses, graveyard_paid_permissions,
+        paid_exile_allowances, collected_exiles, linked_exile_mode, linked_exile_selected,
+        legendary_search, delayed_steps, play_grants, play_approvals, library_entry_counter,
+        null_cast_links, secret_creature_types, hidden, last_public_exile_marker
+    ]
+);
+
+check_record!(
+    search_game::SearchChance,
+    switch [orders],
+    replay [counts, opening, invalid]
+);

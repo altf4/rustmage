@@ -155,3 +155,42 @@ fn north_wind_avatar_allows_a_different_private_admission_in_the_opponents_fork(
         assert!(!world.game().observe(P1).objects.iter().any(hand_card));
     }
 }
+
+#[test]
+fn avatar_private_selections_cannot_steer_the_opponents_simulation() {
+    let choose = |pool: &[Card], index| {
+        let mut host = resolve_to_choice(AVATAR, Some(pool));
+        host.apply(P0, Action::ChooseOutsideCard { index }).unwrap();
+        host.apply(P0, Action::Pass).unwrap();
+        host
+    };
+    let a = choose(&[Card::Forest, Card::Island], 0);
+    let b = choose(&[Card::Mountain, Card::Swamp], 1);
+    let before = [a.snapshot(), b.snapshot()];
+    assert!(before[0] != before[1]);
+    let root = |host: &SearchGame| host.search_position(P1, host.game().revision()).unwrap();
+    assert_eq!(root(&a), root(&b));
+
+    let sample = [Card::Plains, Card::Forest];
+    let mut left = fork(&a, AVATAR, Some(&sample));
+    let mut right = fork(&b, AVATAR, Some(&sample));
+    for _ in 0..300 {
+        assert!(left.snapshot() == right.snapshot());
+        let Some(actor) = left.game().actor() else {
+            break;
+        };
+        let step = |world: &mut SearchGame| {
+            let view = world.game().observe(actor);
+            let choice = policy::smoke_index_from_observation(&view, &view.actions);
+            let score = view.players[1].life - view.players[0].life;
+            world
+                .apply_index(actor, world.game().revision(), choice)
+                .unwrap();
+            (choice, score)
+        };
+        assert_eq!(step(&mut left), step(&mut right));
+    }
+    assert!(left.game().outcome().is_some());
+    assert_eq!(left.game().outcome(), right.game().outcome());
+    assert!([a.snapshot(), b.snapshot()] == before);
+}

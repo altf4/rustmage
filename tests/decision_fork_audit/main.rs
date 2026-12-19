@@ -19,16 +19,20 @@ mod combat;
 mod components;
 mod counters;
 mod departures;
+mod effect_forms;
 mod entrants;
+mod entry_forms;
 mod fixture;
 mod funding;
 mod hands;
 mod interruptions;
+mod layout;
 mod library;
 mod links;
 mod mana;
 mod piles;
 mod pregame;
+mod replacement_forms;
 mod resolution;
 mod routes;
 mod searches;
@@ -40,6 +44,7 @@ struct Audit {
     visits: BTreeMap<K, usize>,
     forced: usize,
     actors: [usize; 2],
+    timings: bool,
 }
 
 impl Audit {
@@ -69,15 +74,20 @@ macro_rules! families {
         $(
             #[test]
             fn $group() {
-                let mut audit=Audit::default();
+                let mut audit = Audit {
+                    timings: std::env::var("RUSTMAGE_FORK_TIMINGS").is_ok_and(|v| v == "1"),
+                    ..Audit::default()
+                };
                 $group::exercise(&mut audit);
                 audit.check(&[$(K::$kind),+]);
             }
         )+
         #[test]
         fn every_kind_has_a_fixture() {
-            let covered=BTreeSet::from([$($(K::$kind,)+)+]);
-            let all=BTreeSet::from_iter(K::ALL.iter().copied());
+            let assigned = [$($(K::$kind,)+)+];
+            let covered = BTreeSet::from(assigned);
+            assert_eq!(covered.len(), assigned.len(), "duplicate decision assignment");
+            let all = BTreeSet::from_iter(K::ALL.iter().copied());
             assert_eq!(covered, all);
         }
     }
@@ -110,17 +120,17 @@ families! {
         EntryCopy,
         EntryExile,
         EntryRiot,
-        EntryValue,
         EntryLife,
         EntryBehold,
         EntryReplacement,
     ],
+    entry_forms: [EntryValue],
+    replacement_forms: [Replacement],
     tokens: [
         CreatedToken,
         CopiedSagaLore,
         Endure,
         EquipmentAttachment,
-        Replacement,
         Role,
         Dungeon,
         DungeonRoom,
@@ -132,6 +142,7 @@ families! {
         LifeGainReplacement,
         ZoneReplacement,
     ],
+    effect_forms: [EffectChoice],
     departures: [
         SneakReturnCost,
         WebSlingingReturnCost,
@@ -140,7 +151,6 @@ families! {
         HandDefender,
         EntryAttackingDefender,
         OrderTriggers,
-        EffectChoice,
     ],
     routes: [
         PlotX,

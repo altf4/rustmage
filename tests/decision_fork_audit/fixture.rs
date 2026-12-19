@@ -1,4 +1,5 @@
 use super::*;
+use std::time::Instant;
 
 // Fixed freeform deals. The streams deal identical sets of physical IDs and
 // ordered libraries, but do not share future chance. Nothing in a proposal is
@@ -109,6 +110,10 @@ impl Deal {
         }
         .unwrap()
     }
+    fn proposal(&self, opponent_moves: Vec<Action>) -> Hypothesis {
+        Hypothesis::new(self.decks.clone(), SAMPLE, opponent_moves)
+            .with_outside(self.outside.clone())
+    }
     pub fn begin(mut self, audit: &mut Audit) -> Trial<'_> {
         let rules = fixture_rules::activate(&self.rules);
         // Only the owner's inventory is authorized. Use one extra private
@@ -128,6 +133,7 @@ impl Deal {
             reference,
             live,
             actions: Default::default(),
+            cursors: Default::default(),
             _rules: rules,
         }
     }
@@ -175,6 +181,7 @@ pub(super) struct Trial<'a> {
     live: [SearchGame; 2],
     // Played in the independent reference only.
     actions: [Vec<Action>; 2],
+    cursors: [Option<(SearchReplay, usize)>; 2],
     _rules: fixture_rules::Guard,
 }
 
@@ -186,12 +193,8 @@ impl Trial<'_> {
         self.game().decision_kind().expect("game ended")
     }
     fn proposal(&self, viewer: Player) -> Hypothesis {
-        Hypothesis::new(
-            self.setup.decks.clone(),
-            SAMPLE,
-            self.actions[viewer.other().index()].clone(),
-        )
-        .with_outside(self.setup.outside.clone())
+        self.setup
+            .proposal(self.actions[viewer.other().index()].clone())
     }
     pub fn id(&self, name: &str) -> CardId {
         self.game()
@@ -222,10 +225,32 @@ impl Trial<'_> {
         assert_ne!(action, Action::Concede);
         let host = &self.live[p.index()];
         let before = host.snapshot();
-        let root = host.search_position(p, rev).unwrap();
         let seed = self.game().state.rng.0;
-        let world = SearchGame::from_hypothesis(&root, self.proposal(p), seed)
+        let start = Instant::now();
+        let root = host.search_position(p, rev).unwrap();
+        let projection = start.elapsed();
+        let proposal = self.proposal(p);
+        let completed = start.elapsed();
+        let world = SearchGame::from_hypothesis(&root, proposal, seed)
             .unwrap_or_else(|e| panic!("{p:?} {kind:?} {rev} {action:?} {e}"));
+        let cold = start.elapsed();
+        let opponent = &self.actions[p.other().index()];
+        let cursor = &mut self.cursors[p.index()];
+        if let Some((replay, used)) = cursor {
+            replay.advance(&root, opponent[*used..].to_vec()).unwrap();
+            *used = opponent.len();
+        } else {
+            let first = self.setup.proposal(opponent.clone());
+            *cursor = Some((SearchReplay::new(&root, first).unwrap(), opponent.len()));
+        }
+        let updated = start.elapsed();
+        let cached = cursor.as_ref().unwrap().0.fork(seed).unwrap();
+        let forked = start.elapsed();
+        assert!(
+            cached.snapshot() == world.snapshot(),
+            "cached and cold worlds disagree at {kind:?} {rev}"
+        );
+        drop(cached);
         assert_eq!(world.game().decision_kind(), Some(kind));
         assert_reference(&world, &self.reference);
         assert_eq!(world.search_position(p, rev).unwrap(), root);
@@ -239,7 +264,9 @@ impl Trial<'_> {
             Err(Error::IllegalAction)
         );
         assert!(raw.snapshot() == snap);
+        let dispatch = Instant::now();
         raw.apply_at(&root, action.clone()).unwrap();
+        let dispatched = dispatch.elapsed();
         assert!(sibling.snapshot() == snap);
         if let Some(other) = menu
             .iter()
@@ -285,6 +312,22 @@ impl Trial<'_> {
         }
         self.audit.actors[p.index()] += 1;
         *self.audit.visits.entry(kind).or_default() += 1;
+        if self.audit.timings {
+            eprintln!(
+                "fork-timing {}",
+                serde_json::json!({
+                    "kind":kind, "actor":p, "revision":rev,
+                    "projection_ns":projection.as_nanos(),
+                    "completion_ns":(completed-projection).as_nanos(),
+                    "cold_ns":(cold-completed).as_nanos(),
+                    "advance_ns":(updated-cold).as_nanos(),
+                    "fork_ns":(forked-updated).as_nanos(),
+                    "dispatch_ns":dispatched.as_nanos(),
+                    "state_bytes":raw.game().state_bytes(),
+                    "view_bytes":raw.recorded_view_bytes(),
+                })
+            );
+        }
     }
 
     #[track_caller]
@@ -312,16 +355,13 @@ impl Trial<'_> {
     }
     pub fn mana(&mut self) {
         let fuel = self.id(STARTER);
-        self.pick(|a| matches!(a,Action::ActivateMana{card,..} if *card==fuel));
+        self.pick(|a| matches!(a, Action::ActivateMana { card, .. } if *card == fuel));
     }
     pub fn cast(&mut self, name: &str, target: Option<Target>) {
         let id = self.id(name);
-        if let Some(a) = self
-            .game()
-            .legal_actions()
-            .into_iter()
-            .find(|a| matches!(a,Action::Cast {card,target:t,..} if *card==id && *t==target))
-        {
+        if let Some(a) = self.game().legal_actions().into_iter().find(
+            |a| matches!(a, Action::Cast { card, target: t, .. } if *card == id && *t == target),
+        ) {
             self.act(a);
         } else {
             self.announce(name);
@@ -400,13 +440,57 @@ impl Trial<'_> {
                 .unwrap();
         let saved = branch.snapshot();
         assert!(!branch.game().legal_actions().contains(&action));
+        let field = match action {
+            Action::ChooseMana { .. } => "mana_split",
+            Action::ChooseX { .. } => "x_choice",
+            Action::PayCosts { .. } => "mana_payment",
+            Action::ChooseManaLotSpend { .. } => "mana_lot_spend",
+            Action::ChooseCounterRemoval { .. } => "counter_removal",
+            Action::AssignDamage { .. } => "damage_assignment",
+            Action::ChooseSourceCounterAmount { .. } => "source_counter_choice",
+            Action::AllocateTargetAmount { .. } => "target_amount",
+            _ => panic!("missing numeric domain check for {action:?}"),
+        };
+        let evidence: serde_json::Value =
+            serde_json::from_slice(root.current().legal_action_space().unwrap()).unwrap();
+        assert!(
+            !evidence[field].is_null(),
+            "missing {field} in legal action space"
+        );
         assert_eq!(branch.apply_at(&root, invalid), Err(Error::IllegalAction));
         assert!(branch.snapshot() == saved);
         let mut expected = self.reference.clone();
         expected.apply(actor, action.clone()).unwrap();
-        branch.apply_at(&root, action).unwrap();
+        branch.apply_at(&root, action.clone()).unwrap();
         assert!(branch.snapshot() == expected.snapshot());
+        if let Some(next) = branch.game().actor() {
+            let child = branch
+                .search_position(next, branch.game().revision())
+                .unwrap();
+            let mut moves = self.actions[next.other().index()].clone();
+            if actor != next {
+                moves.push(action);
+            }
+            let replayed = SearchGame::from_hypothesis(
+                &child,
+                self.setup.proposal(moves),
+                expected.game().state.rng.0,
+            )
+            .unwrap();
+            assert_reference(&replayed, &expected);
+        }
         assert!(host.snapshot() == before);
+    }
+    pub fn reject(&self, action: Action) {
+        let p = self.game().actor().unwrap();
+        let host = &self.live[p.index()];
+        let root = host.search_position(p, self.game().revision()).unwrap();
+        let mut branch =
+            SearchGame::from_hypothesis(&root, self.proposal(p), self.game().state.rng.0).unwrap();
+        assert!(!branch.game().legal_actions().contains(&action));
+        let saved = branch.snapshot();
+        assert_eq!(branch.apply_at(&root, action), Err(Error::IllegalAction));
+        assert!(branch.snapshot() == saved);
     }
     pub fn land(&mut self, name: &str) {
         self.act(Action::PlayLand {
@@ -420,7 +504,7 @@ impl Trial<'_> {
     }
     pub fn activate(&mut self, name: &str, ability: u16) {
         let id = self.id(name);
-        self.pick(|a| matches!(a,Action::Activate{card,ability:i,..} if id==*card&&ability==*i));
+        self.pick(|a| matches!(a, Action::Activate { card, ability: i, .. } if id == *card && ability == *i));
     }
     pub fn announce_ability(&mut self, name: &str, ability: u16) {
         self.act(Action::AnnounceActivate {
@@ -441,6 +525,7 @@ impl Trial<'_> {
                     a,
                     Action::BeginOrderedCosts
                         | Action::ChooseCastCost { .. }
+                        | Action::ChooseSpellCost { .. }
                         | Action::PayCosts { .. }
                         | Action::PaySneakReturn { .. }
                         | Action::PayWebSlingingReturn { .. }

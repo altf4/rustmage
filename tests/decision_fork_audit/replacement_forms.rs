@@ -1,0 +1,217 @@
+//! The one Replacement decision carries several different menus and continuations.
+use super::*;
+use Instruction::*;
+
+// Two independent replacement sources make the ordering a real choice.
+macro_rules! provider {
+    ($spec:expr) => {{
+        const SPEC: ReplacementSpec = $spec;
+        const RULES: CardRules = CardRules {
+            static_groups: &[StaticAbilityGroup {
+                line: 0,
+                first_layer: AbilityLayer::Rule,
+                fragments: &[StaticAbilityFragment::Replacement(0, SPEC)],
+            }],
+            extras: &CardExtras {
+                opening_hand_battlefield: true,
+                replacement_effects: &[SPEC],
+                ..CardExtras::EMPTY
+            },
+            ..opener(2, 4)
+        };
+        &RULES
+    }};
+}
+
+fn pair<'a>(
+    audit: &'a mut Audit,
+    rules: &'static CardRules,
+    effect: &'static CardRules,
+) -> Trial<'a> {
+    Deal::new(&["Grizzly Bears", "Bear Cub", "Opt"])
+        .rules("Grizzly Bears", rules)
+        .rules("Bear Cub", rules)
+        .rules("Opt", effect)
+        .start(audit)
+}
+
+#[track_caller]
+fn view(t: &Trial<'_>, kind: &str) -> ReplacementChoiceView {
+    assert_eq!(t.kind(), K::Replacement);
+    assert_eq!(t.game().actor(), Some(P0));
+    let view = t.game().observe(P0).replacement_choice.unwrap();
+    assert_eq!(view.kind, kind);
+    view
+}
+
+#[track_caller]
+fn choose_second(t: &mut Trial<'_>, kind: &str) {
+    let choices = view(t, kind).effects;
+    assert_eq!(choices.len(), 2);
+    assert_ne!(choices[0].source, choices[1].source);
+    t.act(Action::ChooseReplacement {
+        source: choices[1].source,
+        ability: choices[1].ability,
+    });
+}
+
+pub(super) fn exercise(audit: &mut Audit) {
+    counters(audit);
+    player_counters(audit);
+    proliferate(audit);
+    connive(audit);
+    tokens(audit);
+    optional_tokens(audit);
+    combat_damage(audit);
+}
+
+fn counters(audit: &mut Audit) {
+    const PUT: CardRules = on_creature(&[PutCounters {
+        subject: Subject::Targets,
+        kind: CounterKind::PlusOne,
+        amount: 1,
+    }]);
+    let double =
+        provider!(ReplacementSpec::ControlledCreatureCountersPlacedByController { factor: 2 });
+    let mut t = pair(audit, double, &PUT);
+    let id = t.id("Grizzly Bears");
+    t.cast("Opt", Some(Target::Card(id)));
+    t.pass();
+    choose_second(&mut t, "Counters");
+    assert_eq!(t.game().counter_count(id, CounterKind::PlusOne), 4);
+}
+
+fn player_counters(audit: &mut Audit) {
+    const POISON: CardRules = spell(&[AddPoison(PlayerSet::Controller, 1)]);
+    let double = provider!(ReplacementSpec::PlayerCounters {
+        kind: PlayerCounterKind::Poison,
+        relation: CastRelation::You,
+        placed_by: None,
+        effects_only: false,
+        factor: 2,
+        add: 0,
+    });
+    let mut t = pair(audit, double, &POISON);
+    t.resolve("Opt");
+    choose_second(&mut t, "PlayerCounters");
+    assert_eq!(t.game().observe(P0).players[0].poison_counters, 4);
+}
+
+fn proliferate(audit: &mut Audit) {
+    const SPREAD: CardRules = spell(&[
+        AddPoison(PlayerSet::Controller, 1),
+        Proliferate(AmountValue::Fixed(1)),
+    ]);
+    let double = provider!(ReplacementSpec::Proliferate {
+        relation: CastRelation::You,
+        factor: 2,
+        add: 0,
+    });
+    let mut t = pair(audit, double, &SPREAD);
+    t.resolve("Opt");
+    choose_second(&mut t, "Proliferate");
+    for _ in 0..4 {
+        assert_eq!(t.kind(), K::Proliferate);
+        t.act(Action::FinishProliferate);
+    }
+    assert_eq!(t.kind(), K::Priority);
+}
+
+fn connive(audit: &mut Audit) {
+    const LOOT: CardRules = on_creature(&[Connive {
+        subject: Subject::Targets,
+        amount: 1,
+    }]);
+    let mut t = pair(audit, provider!(ReplacementSpec::ConniveDraw), &LOOT);
+    t.cast("Opt", Some(t.target("Grizzly Bears")));
+    let before = t.game().observe(P0).players[0].library_count;
+    t.pass();
+    choose_second(&mut t, "Connive");
+    assert_eq!(t.game().observe(P0).players[0].library_count, before - 3);
+    t.first(K::EffectDiscard);
+}
+
+fn tokens(audit: &mut Audit) {
+    const CREATE: CardRules = spell(&[CreateTokens {
+        token: Card::DrakeToken,
+        amount: 1,
+        tapped: false,
+    }]);
+    let double = provider!(ReplacementSpec::DoubleTokens { effects_only: true });
+    let mut t = pair(audit, double, &CREATE);
+    t.resolve("Opt");
+    choose_second(&mut t, "Tokens");
+    assert_eq!(t.game().controlled_token_ids(P0).count(), 4);
+}
+
+fn optional_tokens(audit: &mut Audit) {
+    let name = "Jinnie Fay, Jetmir's Second";
+    let mut t = Deal::new(&[name, "Stimulus Package"]).start(audit);
+    t.announce(name);
+    t.finish_payment();
+    t.pass();
+    t.resolve("Stimulus Package");
+    t.pass();
+    assert!(!view(&t, "TokensOptional").tokens.is_empty());
+    assert!(
+        t.game()
+            .legal_actions()
+            .contains(&Action::ChooseOptional { accept: false })
+    );
+    t.pick(|a| matches!(a, Action::ChooseToken { .. }));
+    assert_eq!(t.game().controlled_token_ids(P0).count(), 2);
+}
+
+// Two blockers hit the same shielded attacker simultaneously. The controller
+// first orders the events, then chooses between the shield and the permanent's
+// own prevention effect. Using the shield prevents both hits together.
+fn combat_damage(audit: &mut Audit) {
+    const BLOCKER: CardRules = opener(1, 4);
+    const SHIELD: CardRules = on_creature(&[PutCounters {
+        subject: Subject::Targets,
+        kind: CounterKind::Shield,
+        amount: 1,
+    }]);
+    let mut t = Deal::new(&["Grizzly Bears", "Opt"])
+        .other(&["Hill Giant", "Bear Cub"])
+        .rules(
+            "Grizzly Bears",
+            provider!(ReplacementSpec::PreventAllDamageToSelf),
+        )
+        .rules("Hill Giant", &BLOCKER)
+        .rules("Bear Cub", &BLOCKER)
+        .rules("Opt", &SHIELD)
+        .start(audit);
+    let attacker = t.id("Grizzly Bears");
+    t.cast("Opt", Some(Target::Card(attacker)));
+    t.pass();
+    assert_eq!(t.game().counter_count(attacker, CounterKind::Shield), 1);
+    t.until(K::Attackers);
+    t.act(Action::Attack { card: attacker });
+    t.act(Action::FinishAttackers);
+    t.until(K::Blockers);
+    for name in ["Hill Giant", "Bear Cub"] {
+        t.act(Action::Block {
+            blocker: t.id(name),
+            attacker,
+        });
+    }
+    t.act(Action::FinishBlockers);
+    t.until(K::Damage);
+    t.first(K::Damage);
+    let order = view(&t, "DamageEvent").damage_event_order;
+    assert_eq!(order.len(), 2);
+    t.act(Action::ChooseDamageEvent {
+        index: order[1].index,
+    });
+    assert_eq!(
+        view(&t, "Damage").damage.unwrap().target,
+        Target::Card(attacker)
+    );
+    t.act(Action::ChooseDamagePrevention {
+        source: t.game().object_ref(attacker),
+        prevention: DamagePreventionKind::ShieldCounter,
+    });
+    assert_eq!(t.game().counter_count(attacker, CounterKind::Shield), 0);
+    assert_eq!(t.game().object_view(attacker).damage, 0);
+}

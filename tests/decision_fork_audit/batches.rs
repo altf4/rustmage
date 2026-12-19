@@ -36,7 +36,7 @@ pub(super) fn exercise(audit: &mut Audit) {
         t.resolve("Opt");
         let devour = t.id("Famished Worldsire");
         t.pick(
-            |a| matches!(a,Action::ChooseEntryReplacementEntrant{object} if object.card==devour),
+            |a| matches!(a, Action::ChooseEntryReplacementEntrant { object } if object.card == devour),
         );
         t.pick(|a| {
             matches!(

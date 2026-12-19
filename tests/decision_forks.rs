@@ -2,7 +2,7 @@ use rustmage::{
     Action, Card, Config, DecisionKind, DeckRules, Error, ForkError, Hypothesis, OutsideGameConfig,
     OutsideGameMode,
     Player::{self, P0, P1},
-    SearchGame, SearchPosition, policy,
+    SearchGame, SearchPosition, SearchReplay, policy,
 };
 
 fn decks(hidden: Card) -> [Vec<Card>; 2] {
@@ -280,15 +280,98 @@ fn a_reshuffle_cannot_erase_what_the_actor_saw_before_mulliganing() {
     };
     // The same identities are out of sight at the root. Changing their
     // assignments would silently contradict the player's first hand.
+    let root = position(&host);
+    let correct = Hypothesis::new(setup.decks.clone(), 7, vec![Action::Keep]);
+    let mut replay = SearchReplay::new(&root, correct).unwrap();
     setup.decks[0].swap(old(Card::Forest), old(Card::Island));
     let mut candidate = SearchGame::new(setup.clone()).unwrap();
     candidate.apply(P0, Action::Mulligan).unwrap();
     candidate.apply(P1, Action::Keep).unwrap();
     assert_eq!(position(&candidate).current(), position(&host).current());
     assert_ne!(position(&candidate), position(&host));
+    assert_eq!(
+        replay.advance(&position(&candidate), vec![]),
+        Err(ForkError::IncompatibleHistory { frame: 0 })
+    );
+    assert_eq!(replay.position(), &root);
+    assert_eq!(position(&replay.fork(17).unwrap()), root);
     let wrong = Hypothesis::new(setup.decks, 7, vec![Action::Keep]);
     assert!(matches!(
         SearchGame::from_hypothesis(&position(&host), wrong, 17),
         Err(ForkError::IncompatibleHistory { frame: 0 })
     ));
+}
+
+#[test]
+fn replay_advances_only_through_compatible_history_and_stays_usable_after_rejection() {
+    let mut host = SearchGame::new(config(Card::Island, 5)).unwrap();
+    let opening = position(&host);
+    let initial = host.snapshot();
+    let proposal = |opponent| Hypothesis::new(decks(Card::Swamp), 41, opponent);
+    let mut replay = SearchReplay::new(&opening, proposal(vec![])).unwrap();
+    assert_eq!(opening.history_len(), 0);
+
+    host.apply(P0, Action::Keep).unwrap();
+    assert_eq!(
+        replay.advance(&position(&host), vec![]),
+        Err(ForkError::WrongActor)
+    );
+    host.apply(P1, Action::Keep).unwrap();
+    let next = position(&host);
+    assert_eq!(next.history_len(), 2);
+    assert_eq!(
+        replay.advance(&next, vec![]),
+        Err(ForkError::WrongActionCount)
+    );
+    assert!(matches!(
+        replay.advance(&next, vec![Action::Mulligan]),
+        Err(ForkError::IncompatibleHistory { .. })
+    ));
+    let different = SearchGame::new_with_outside(
+        config(Card::Island, 5),
+        OutsideGameConfig {
+            mode: OutsideGameMode::CasualCollection,
+            pools: [vec![Card::Shock], vec![]],
+        },
+    )
+    .unwrap();
+    assert_eq!(
+        replay.advance(&position(&different), vec![]),
+        Err(ForkError::RegistrationMismatch)
+    );
+    assert_eq!(replay.position(), &opening);
+
+    replay.advance(&next, vec![Action::Keep]).unwrap();
+    let saved = host.snapshot();
+    let mut rollout = replay.fork(101).unwrap();
+    let direct = SearchGame::from_hypothesis(&next, proposal(vec![Action::Keep]), 101).unwrap();
+    assert_eq!(rollout.snapshot(), direct.snapshot());
+    rollout.apply(P0, Action::Concede).unwrap();
+    assert_eq!(replay.fork(101).unwrap().snapshot(), direct.snapshot());
+    assert_ne!(
+        replay.fork(202).unwrap().game().state.rng,
+        direct.game().state.rng
+    );
+    assert_eq!(host.snapshot(), saved);
+
+    // A restore can yield a newer revision with exactly the same history.
+    host.restore(&saved).unwrap();
+    let restored = position(&host);
+    assert!(restored.revision() > next.revision());
+    replay.advance(&restored, vec![]).unwrap();
+    assert_eq!(position(&replay.fork(101).unwrap()), restored);
+    host.restore(&initial).unwrap();
+    assert_eq!(
+        replay.advance(&position(&host), vec![]),
+        Err(ForkError::IncompatibleHistory { frame: 0 })
+    );
+    host.apply(P0, Action::Mulligan).unwrap();
+    host.apply(P1, Action::Keep).unwrap();
+    // The length matches again, but the viewer made a different choice.
+    assert_eq!(
+        replay.advance(&position(&host), vec![]),
+        Err(ForkError::IncompatibleHistory { frame: 0 })
+    );
+    assert_eq!(replay.position(), &restored);
+    assert_eq!(replay.fork(101).unwrap().snapshot(), direct.snapshot());
 }

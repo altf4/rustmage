@@ -157,3 +157,48 @@ fn surveil_replacement_replays_the_forked_library_choice_and_hidden_hand() {
         assert_eq!(live.snapshot(), suspended);
     }
 }
+
+// This is a structural checkpoint test, separate from the played decision
+// fixtures. Suspend a staged payment as the enclosing entry of a transform.
+#[test]
+fn stream_changes_reach_a_payment_suspended_by_an_entry_transform() {
+    use rustmage_core::engine::{faces::TransformResume, search_game::StreamChange};
+    let mut deck = vec![Card::Forest; 7];
+    deck[0] = Card::from_name("Watery Grave").unwrap();
+    let mut game = SearchGame::new(Config {
+        decks: [deck, vec![Card::Island; 7]],
+        seed: 19,
+        starting_player: P0,
+        deck_rules: DeckRules::Freeform,
+    })
+    .unwrap()
+    .into_game();
+    let payment = game.atomic_zone_cost_checkpoint(None);
+    let movement = game.entry_move(0, Zone::Battlefield, false);
+    game.stage_atomic_cost_entries(vec![movement], payment);
+    let outer = game.state.entry_batch.take().unwrap();
+    game.stage_transform_choices(vec![], vec![], game.freeze_control_watch());
+    game.state.transform_choices.as_mut().unwrap().resume = TransformResume::Entry {
+        completes_manifest: false,
+        enclosing_entry: Some(outer),
+        enclosing_replacement: None,
+    };
+    let old = game.clone();
+    let seed = 321;
+    game.state.change_stream(StreamChange {
+        seed,
+        final_root: true,
+    });
+    let checkpoint_seed = |game: &rustmage::Game| {
+        let TransformResume::Entry {
+            enclosing_entry: Some(entry),
+            ..
+        } = &game.state.transform_choices.as_ref().unwrap().resume
+        else {
+            panic!("lost enclosing cost")
+        };
+        entry.atomic_cost.as_ref().unwrap().before.rng.0
+    };
+    assert_ne!(checkpoint_seed(&old), seed);
+    assert_eq!(checkpoint_seed(&game), seed);
+}

@@ -2,6 +2,7 @@ use super::*;
 use Instruction::*;
 
 pub(super) fn exercise(audit: &mut Audit) {
+    controlled_search(audit);
     const NAMES: CardRules = spell(&[SearchGraveyardHandLibraryForNames([
         "Short Bow",
         "Swiftfoot Boots",
@@ -88,4 +89,67 @@ pub(super) fn exercise(audit: &mut Audit) {
         assert_eq!(t.game().observe(P1).decision, "library_search_destination");
         t.pick(|a| matches!(a, Action::ChooseSearchHand { .. }));
     }
+}
+
+fn controlled_search(audit: &mut Audit) {
+    const CONTROL: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::Player {
+                opponent_only: true,
+            })),
+            &[ControlTargetPlayerNextTurn],
+        ),
+        ..CardRules::EMPTY
+    };
+    const TUTOR: CardRules = CardRules {
+        activated: &[ability(&[Search(SearchSpec {
+            filter: SearchFilter::Any,
+            maximum: 1,
+            destination: SearchDestination::Hand,
+            tapped: false,
+            reveal: false,
+        })])],
+        ..opener(2, 2)
+    };
+    let mut t = Deal::new(&["Opt"])
+        .other(&["Hill Giant"])
+        .rules("Opt", &CONTROL)
+        .rules("Hill Giant", &TUTOR)
+        .start(audit);
+    t.cast("Opt", Some(Target::Player(P1)));
+    t.pass();
+    t.main_phase(2);
+    t.activate("Hill Giant", 0);
+    t.pass();
+    assert_eq!(t.kind(), K::EffectSearch);
+    assert_eq!(t.game().semantic_actor(), Some(P1));
+    assert_eq!(t.game().actor(), Some(P0));
+    let view = t.game().observe(P0);
+    assert!(view.owned_outside.unwrap()[1].is_none());
+    let search = view.search_choice.unwrap();
+    assert!(!search.cards.is_empty());
+    assert!(
+        search
+            .cards
+            .iter()
+            .all(|c| c.owner == P1 && c.zone == Zone::Library)
+    );
+    let card = search.cards[0].id;
+    t.act(Action::ChooseSearch { card });
+    if t.game().legal_actions().contains(&Action::FinishSearch) {
+        t.act(Action::FinishSearch);
+    }
+    let can_see = |t: &Trial<'_>| {
+        t.game()
+            .observe(P0)
+            .objects
+            .iter()
+            .any(|o| o.id == card && o.zone == Zone::Hand)
+    };
+    assert!(can_see(&t));
+    t.main_phase(3);
+    assert!(!can_see(&t));
+    // The current view has lost access. Replay still has to explain the
+    // private search and the card previously seen in the controlled hand.
+    t.act(Action::Pass);
 }

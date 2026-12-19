@@ -1,3 +1,5 @@
+#[path = "support/decision_forks.rs"]
+mod decision_forks;
 #[path = "support/standard.rs"]
 mod standard;
 
@@ -41,6 +43,15 @@ fn named_decks(path: &str) -> Vec<(String, Vec<Card>)> {
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut args = std::env::args().skip(1);
     let first = args.next();
+    if first.as_deref() == Some("--decision-forks") {
+        let runs = args.next().as_deref().unwrap_or("1").parse()?;
+        let details = match args.next().as_deref() {
+            None => false,
+            Some("--details") if args.next().is_none() => true,
+            _ => return Err("expected --decision-forks [runs [--details]]".into()),
+        };
+        return decision_forks::run(runs, details);
+    }
     if first.as_deref() == Some("--standard-smoke") {
         let games = args.next().as_deref().unwrap_or("1").parse()?;
         return standard::run(games);

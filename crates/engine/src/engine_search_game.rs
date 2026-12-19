@@ -130,7 +130,7 @@ pub struct SearchPosition {
     registration: Arc<Registration>,
     revision: u64,
     history: Frames,
-    current: DecisionEvidence,
+    current: Arc<DecisionEvidence>,
 }
 
 impl SearchPosition {
@@ -170,7 +170,12 @@ impl SearchPosition {
         self.history
             .iter()
             .map(Arc::as_ref)
-            .chain(std::iter::once(&self.current))
+            .chain(std::iter::once(self.current()))
+    }
+    /// Number of completed actions. Restoring a checkpoint changes the revision
+    /// without appending a frame, so use this for historical seed offsets.
+    pub fn history_len(&self) -> usize {
+        self.history.len()
     }
 }
 
@@ -240,6 +245,7 @@ impl Hypothesis {
 
 // Stored alongside the RNG so nested transaction replays see the same chance
 // events. Ordinary games have no allocation. Never projected except for counts.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct SearchChance {
     counts: [usize; 2],
@@ -337,6 +343,71 @@ pub struct SearchGame {
     evidence: Evidence,
 }
 
+/// A validated synthetic history for one seat. Retain this between decisions
+/// to replay just the proposed suffix. Rollouts receive their own random stream
+/// and never change this history or determine its subsequent chance events.
+///
+/// A proposal that no longer explains the seat's evidence must be replaced.
+/// It is always safe to discard this optimization and reconstruct from setup.
+#[derive(Clone)]
+pub struct SearchReplay {
+    world: SearchGame,
+    position: SearchPosition,
+}
+
+impl SearchReplay {
+    pub fn new(position: &SearchPosition, proposal: Hypothesis) -> Result<Self, ForkError> {
+        Ok(Self {
+            world: SearchGame::reconstruct(position, proposal)?,
+            position: position.clone(),
+        })
+    }
+
+    pub fn position(&self) -> &SearchPosition {
+        &self.position
+    }
+
+    /// Continue this deal with synthetic moves for the other seat since the
+    /// previous position. The viewer's own moves come from the new evidence.
+    /// A changed prefix, rewind or failed continuation leaves this cache intact.
+    pub fn advance(
+        &mut self,
+        position: &SearchPosition,
+        opponent_actions: Vec<Action>,
+    ) -> Result<(), ForkError> {
+        if position.viewer() != self.position.viewer() {
+            return Err(ForkError::WrongActor);
+        }
+        if position.registration != self.position.registration {
+            return Err(ForkError::RegistrationMismatch);
+        }
+        // A revision and a matching board alone do not prove that this seat
+        // saw the same private choices before a restore. Shared frames compare
+        // by identity in the common case, with full equality for other hosts.
+        for (frame, expected) in self.position.history.iter().enumerate() {
+            if !position
+                .history
+                .get(frame)
+                .is_some_and(|actual| Arc::ptr_eq(actual, expected) || actual == expected)
+            {
+                return Err(ForkError::IncompatibleHistory { frame });
+            }
+        }
+        let mut next = self.world.clone();
+        next.replay(position, opponent_actions, None, &Default::default())?;
+        self.world = next;
+        self.position = position.clone();
+        Ok(())
+    }
+
+    /// Start a rollout, leaving the history stream untouched for future updates.
+    pub fn fork(&self, simulation_seed: u64) -> Result<SearchGame, ForkError> {
+        self.world
+            .clone()
+            .start_simulation(&self.position, simulation_seed)
+    }
+}
+
 impl SearchGame {
     pub fn new(config: Config) -> Result<Self, Error> {
         Self::start(config, None, false, SearchChance::default())
@@ -379,6 +450,19 @@ impl SearchGame {
     pub fn game(&self) -> &Game {
         &self.game
     }
+    /// Logical bytes in the recorded observations and action spaces of both
+    /// seats. Histories share these buffers across snapshots and worlds. This
+    /// excludes registrations, typed actions, allocation overhead and the
+    /// rules state measured separately by `Game::state_bytes`.
+    pub fn recorded_view_bytes(&self) -> usize {
+        self.evidence
+            .histories
+            .iter()
+            .flat_map(|frames| frames.iter())
+            .map(|frame| frame.observation.len() + frame.space.as_ref().map_or(0, |s| s.len()))
+            .sum()
+    }
+
     pub fn into_game(self) -> Game {
         self.game
     }
@@ -395,7 +479,16 @@ impl SearchGame {
     }
 
     pub fn apply(&mut self, actor: Player, action: Action) -> Result<(), Error> {
-        let mut frames = SEATS.map(|viewer| DecisionEvidence::capture(&self.game, viewer));
+        let frames = SEATS.map(|viewer| DecisionEvidence::capture(&self.game, viewer));
+        self.apply_recorded(actor, action, frames)
+    }
+
+    fn apply_recorded(
+        &mut self,
+        actor: Player,
+        action: Action,
+        mut frames: [DecisionEvidence; 2],
+    ) -> Result<(), Error> {
         self.game.apply(actor, action.clone())?;
         frames[actor.index()].action = Some(action);
         for (history, frame) in self.evidence.histories.iter_mut().zip(frames) {
@@ -418,7 +511,16 @@ impl SearchGame {
         if now != *position {
             return Err(Error::StaleRevision);
         }
-        self.apply(position.viewer(), action)
+        // The revision check just generated this seat's complete evidence.
+        // Keep it for the journal instead of serializing the same menu again.
+        let actor = position.viewer();
+        let current = Arc::unwrap_or_clone(now.current);
+        let other = DecisionEvidence::capture(&self.game, actor.other());
+        let frames = match actor {
+            Player::P0 => [current, other],
+            Player::P1 => [other, current],
+        };
+        self.apply_recorded(actor, action, frames)
     }
 
     pub fn search_position(
@@ -436,7 +538,7 @@ impl SearchGame {
             registration: self.evidence.registrations[viewer.index()].clone(),
             revision,
             history: self.evidence.histories[viewer.index()].clone(),
-            current: DecisionEvidence::capture(&self.game, viewer),
+            current: Arc::new(DecisionEvidence::capture(&self.game, viewer)),
         })
     }
 
@@ -447,6 +549,10 @@ impl SearchGame {
         proposal: Hypothesis,
         simulation_seed: u64,
     ) -> Result<Self, ForkError> {
+        Self::reconstruct(position, proposal)?.start_simulation(position, simulation_seed)
+    }
+
+    fn reconstruct(position: &SearchPosition, proposal: Hypothesis) -> Result<Self, ForkError> {
         let Hypothesis {
             decks,
             outside,
@@ -487,20 +593,6 @@ impl SearchGame {
         if world.evidence.registrations[viewer.index()] != position.registration {
             return Err(ForkError::RegistrationMismatch);
         }
-        let opponent_count = position
-            .history
-            .iter()
-            .filter(|frame| frame.actor == Some(viewer.other()))
-            .count();
-        if opponent_actions.len()
-            != if inference_limit.is_some() {
-                0
-            } else {
-                opponent_count
-            }
-        {
-            return Err(ForkError::WrongActionCount);
-        }
         if reseeds.keys().any(|&frame| frame >= position.history.len()) {
             return Err(ForkError::InvalidSeedFrame);
         }
@@ -512,20 +604,28 @@ impl SearchGame {
         {
             return Err(ForkError::InvalidOrder);
         }
+        Ok(world)
+    }
+
+    fn start_simulation(
+        mut self,
+        position: &SearchPosition,
+        simulation_seed: u64,
+    ) -> Result<Self, ForkError> {
         // A past permutation may still be needed by a suspended transaction's
         // checkpoint. No sampler-specified future permutations survive at the root.
-        world.game.revision = position.revision;
-        world.game.state.change_stream(StreamChange {
+        self.game.revision = position.revision;
+        self.game.state.change_stream(StreamChange {
             seed: simulation_seed,
             final_root: true,
         });
         // A new stream must not change the legal funding paths at this node.
-        if DecisionEvidence::capture(&world.game, viewer) != position.current {
+        if DecisionEvidence::capture(&self.game, position.viewer()) != *position.current {
             return Err(ForkError::IncompatibleHistory {
                 frame: position.history.len(),
             });
         }
-        Ok(world)
+        Ok(self)
     }
 
     // Iterative so long games cannot consume one Rust stack frame per decision.
@@ -543,16 +643,27 @@ impl SearchGame {
             remaining: std::vec::IntoIter<Action>,
         }
         let viewer = position.viewer();
+        let mut i = self.evidence.histories[viewer.index()].len();
+        let moves_needed = if limit.is_some() {
+            0
+        } else {
+            position.history[i..]
+                .iter()
+                .filter(|frame| frame.actor == Some(viewer.other()))
+                .count()
+        };
+        if opponent.len() != moves_needed {
+            return Err(ForkError::WrongActionCount);
+        }
         let mut opponent = opponent.into_iter();
         let mut alternatives = Vec::<Alternative>::new();
-        let mut deepest = 0;
-        let mut i = 0;
+        let mut deepest = i;
         loop {
             deepest = deepest.max(i);
             let expected = position
                 .history
                 .get(i)
-                .map_or(&position.current, Arc::as_ref);
+                .map_or_else(|| position.current(), Arc::as_ref);
             if let Some(&seed) = reseeds.get(&i) {
                 self.game.state.change_stream(StreamChange {
                     seed,
@@ -639,6 +750,7 @@ pub(super) struct StreamChange {
     final_root: bool,
 }
 
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl super::State {
     pub(super) fn change_stream(&mut self, change: StreamChange) {
         self.rng = Rng(change.seed);
@@ -656,15 +768,36 @@ impl super::State {
                 replay.current.change_stream(change);
             }
         }
-        let mut batch = self.entry_batch.as_deref_mut();
-        while let Some(entry) = batch {
-            if let Some(cost) = &mut entry.atomic_cost {
-                cost.before.change_stream(change);
+        change_entry_stream(self.entry_batch.as_deref_mut(), change);
+        if let Some(batch) = &mut self.transform_choices {
+            use super::faces::TransformResume;
+            match &mut batch.resume {
+                TransformResume::Entry {
+                    enclosing_entry,
+                    enclosing_replacement: _,
+                    completes_manifest: _,
+                } => {
+                    change_entry_stream(enclosing_entry.as_deref_mut(), change);
+                }
+                TransformResume::Caller
+                | TransformResume::Program
+                | TransformResume::UntapDesignation(_)
+                | TransformResume::UntapPermanents => {}
             }
-            batch = entry.resume_entry.as_deref_mut();
         }
         if let Some(zones) = &mut self.zone_rules {
             zones.change_stream_at_choice(change);
         }
+    }
+}
+
+// A devour sacrifice can stage another entry. While a transformation is
+// pending, the enclosing batch is held by the transform continuation instead.
+fn change_entry_stream(mut batch: Option<&mut super::entries::EntryBatch>, change: StreamChange) {
+    while let Some(entry) = batch {
+        if let Some(cost) = &mut entry.atomic_cost {
+            cost.before.change_stream(change);
+        }
+        batch = entry.resume_entry.as_deref_mut();
     }
 }

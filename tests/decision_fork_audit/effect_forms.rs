@@ -1,0 +1,228 @@
+//! Distinct ways a resolving effect can pause, transfer or hide a selection.
+use super::*;
+use Instruction::*;
+
+pub(super) fn exercise(audit: &mut Audit) {
+    private_discards(audit);
+    inspect_opponent(audit);
+    private_hand(audit);
+    mixed_zones(audit);
+    divide_and_pay(audit);
+}
+
+fn private_discards(audit: &mut Audit) {
+    const BOTH: CardRules = spell(&[DiscardAnyDraw {
+        players: PlayerSet::Each,
+        bonus: 0,
+        required_all: false,
+    }]);
+    const PAYMENT: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::Player {
+                opponent_only: true,
+            })),
+            &[TargetSacrificeDiscardOrLoseLife(3)],
+        ),
+        ..CardRules::EMPTY
+    };
+    const BODY: CardRules = opener(3, 3);
+    let mut t = Deal::new(&["Opt", "Shock", "Bear Cub"])
+        .other(&["Hill Giant", "Divination"])
+        .rules("Hill Giant", &BODY)
+        .rules("Opt", &BOTH)
+        .rules("Shock", &PAYMENT)
+        .start(audit);
+    t.resolve("Opt");
+    let cards = [t.id("Bear Cub"), t.id("Divination")];
+    for (seat, card) in [P0, P1].into_iter().zip(cards) {
+        assert_eq!(t.kind(), K::EffectChoice);
+        assert_eq!(t.game().actor(), Some(seat));
+        let view = t.game().observe(seat).effect_choice.unwrap();
+        assert_eq!(view.kind, EffectChoiceKind::Discard);
+        assert!(view.selected[seat.other().index()].is_empty());
+        assert!(t.game().observe(seat.other()).effect_choice.is_none());
+        t.act(Action::Discard { card });
+        // The cards move together only after both players finish.
+        assert!(
+            cards
+                .iter()
+                .all(|&id| t.game().object_view(id).zone == Zone::Hand)
+        );
+        t.act(Action::DeclineEffectPayment);
+    }
+    assert!(
+        cards
+            .iter()
+            .all(|&id| t.game().object_view(id).zone == Zone::Graveyard)
+    );
+
+    // A private payment can combine public and hidden alternatives.
+    t.cast("Shock", Some(Target::Player(P1)));
+    t.pass();
+    assert_eq!(t.game().actor(), Some(P1));
+    assert_eq!(t.kind(), K::EffectChoice);
+    assert!(t.game().observe(P0).effect_choice.is_none());
+    assert!(
+        t.game()
+            .legal_actions()
+            .iter()
+            .any(|a| matches!(a, Action::Discard { .. }))
+    );
+    t.pick(|a| matches!(a, Action::Sacrifice { .. }));
+}
+
+fn inspect_opponent(audit: &mut Audit) {
+    let mut t = Deal::new(&["Ancient Vendetta"])
+        .other(&["Shock"])
+        .start(audit);
+    t.cast("Ancient Vendetta", Some(Target::Player(P1)));
+    t.pass();
+    t.act(Action::ChooseEntryValue {
+        value: EntryChoiceValue::CardName(rustmage::CardName::from_name("Island").unwrap()),
+    });
+    for zone in [Zone::Hand, Zone::Library] {
+        assert_eq!(t.kind(), K::EffectChoice);
+        assert!(t.game().observe(P1).effect_choice.is_none());
+        let view = t.game().observe(P0).effect_choice.unwrap();
+        let inspected = view.inspected_cards.unwrap();
+        assert!(inspected.iter().any(|c| c.card == Card::Shock));
+        let object = inspected
+            .iter()
+            .find(|c| c.card == Card::Island && c.zone == zone)
+            .unwrap()
+            .reference;
+        t.act(Action::SelectResolutionExile { object });
+    }
+    t.act(Action::FinishSearch);
+    assert!(t.game().observe(P0).effect_choice.is_none());
+    t.act(Action::Pass);
+}
+
+fn private_hand(audit: &mut Audit) {
+    const PAIR: CardRules = spell(&[PutHandCreatureAndLand]);
+    let wheel = "Valakut Awakening // Valakut Stoneforge";
+    let mut t = Deal::new(&["Opt", wheel, "Bear Cub", "Hill Giant"])
+        .rules("Opt", &PAIR)
+        .start(audit);
+    t.resolve("Opt");
+    let creature = t.id("Bear Cub");
+    t.act(Action::PutHandPermanent {
+        object: t.game().object_ref(creature),
+    });
+    assert_eq!(t.kind(), K::EffectChoice);
+    assert!(t.game().observe(P1).effect_choice.is_none());
+    assert_eq!(t.game().object_view(creature).zone, Zone::Hand);
+    t.act(Action::FinishHandSelection);
+    assert_eq!(t.game().object_view(creature).zone, Zone::Battlefield);
+
+    t.resolve(wheel);
+    for name in ["Hill Giant", "Forest"] {
+        assert_eq!(t.kind(), K::EffectChoice);
+        assert!(t.game().observe(P1).effect_choice.is_none());
+        t.act(Action::BottomHandCard {
+            object: t.game().object_ref(t.id(name)),
+        });
+    }
+    t.act(Action::FinishEffectChoice);
+    assert_eq!(t.game().observe(P0).players[0].cards_drawn_this_turn, 3);
+}
+
+fn mixed_zones(audit: &mut Audit) {
+    const LANDS: CardRules = spell(&[PutLandCards {
+        maximum: AmountValue::Fixed(3),
+        tapped: true,
+    }]);
+    let mut t = Deal::new(&["Unseal the Necropolis", "Opt"])
+        .top(&["Bear Cub", "Grizzly Bears", "Plains"])
+        .rules("Opt", &LANDS)
+        .start(audit);
+    t.resolve("Unseal the Necropolis");
+    t.pick(|a| matches!(a, Action::SelectGraveyardReturn { .. }));
+    t.act(Action::FinishGraveyardReturn);
+
+    t.resolve("Opt");
+    let hidden = t.game().object_ref(t.id("Forest"));
+    let public = t.game().object_ref(t.id("Plains"));
+    t.act(Action::SelectLand { object: hidden });
+    let other = t.game().observe(P1).effect_choice.unwrap();
+    assert!(other.selected[0].is_empty());
+    assert_eq!(other.candidates, [public]);
+    t.act(Action::SelectLand { object: public });
+    assert_eq!(
+        t.game().observe(P1).effect_choice.unwrap().selected[0],
+        [public]
+    );
+    t.act(Action::FinishLandSelection);
+}
+
+fn divide_and_pay(audit: &mut Audit) {
+    const BODY: CardRules = opener(2, 2);
+    const DIVIDE: CardRules = spell(&[
+        DistributeCountersAmongPermanentsScaled {
+            total: AmountValue::Fixed(2),
+            kind: CounterKind::PlusOne,
+            allow_zero: true,
+            filter: BattlefieldFilter {
+                kinds: 1,
+                relation: 0,
+                nonland: false,
+                tapped: None,
+                without: Keywords::NONE,
+                subtype: None,
+                max_mana: u32::MAX,
+            },
+        },
+        MayRemoveCounterFromControlledPermanent {
+            bearer_kinds: 1,
+            skip: 1,
+        },
+        GainLife(PlayerSet::Controller, 1),
+    ]);
+    let mut t = Deal::new(&[
+        "Opt",
+        "Hill Giant",
+        "Bear Cub",
+        "Spry and Mighty",
+        "Winnowing",
+    ])
+    .other(&["Grizzly Bears"])
+    .rules("Opt", &DIVIDE)
+    .rules("Hill Giant", &BODY)
+    .rules("Bear Cub", &BODY)
+    .rules("Grizzly Bears", &BODY)
+    .start(audit);
+    t.resolve("Opt");
+    let object = t.game().object_ref(t.id("Bear Cub"));
+    for first in [true, false] {
+        assert_eq!(t.kind(), K::EffectChoice);
+        assert_eq!(
+            t.game()
+                .legal_actions()
+                .contains(&Action::ChooseOptional { accept: false }),
+            first
+        );
+        t.act(Action::ChooseEffectObject { object });
+    }
+    assert_eq!(t.game().counter_count(object.card, CounterKind::PlusOne), 2);
+    assert!(
+        t.game()
+            .legal_actions()
+            .contains(&Action::DeclineEffectPayment)
+    );
+    t.act(Action::ChooseCreatureCounterCost {
+        object,
+        counter: CounterKind::PlusOne,
+    });
+    assert_eq!(t.game().counter_count(object.card, CounterKind::PlusOne), 1);
+    assert_eq!(t.game().observe(P0).players[0].life, 21);
+    t.resolve("Spry and Mighty");
+    for _ in 0..2 {
+        t.pick(|a| matches!(a, Action::ChoosePowerDifferenceCreature { .. }));
+    }
+    t.resolve("Winnowing");
+    // The same player chooses an anchor for both sides.
+    for _ in 0..2 {
+        assert_eq!(t.game().actor(), Some(P0));
+        t.pick(|a| matches!(a, Action::ChooseSharedCreature { .. }));
+    }
+}

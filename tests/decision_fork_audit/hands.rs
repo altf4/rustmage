@@ -7,27 +7,33 @@ use std::num::NonZeroU32;
 // control to the other player after a private subset has been revealed.
 macro_rules! hand_cases {
     ($($kind:ident($($field:tt),*) => [$($instruction:expr),+ $(,)?]),+ $(,)?) => {
-        fn label(form:H)->&'static str {
+        fn label(form: H) -> &'static str {
             match form {
-                $(H::$kind { $($field: _,)* }=>stringify!($kind),)+
-                H::DiscardRevealed=>"DiscardRevealed",
-                H::ExileRevealedForControlledCast=>"ExileRevealedForControlledCast",
-                H::ExileRevealedNonlandCast=>"ExileRevealedNonlandCast",
-                H::Behold=>"Behold",
+                $(H::$kind { $($field: _,)* } => stringify!($kind),)+
+                H::DiscardRevealed => "DiscardRevealed",
+                H::ExileRevealedForControlledCast => "ExileRevealedForControlledCast",
+                H::ExileRevealedNonlandCast => "ExileRevealedNonlandCast",
+                H::Behold => "Behold",
             }
         }
 
-        pub(super) fn exercise(audit:&mut Audit) {
+        pub(super) fn exercise(audit: &mut Audit) {
             $({
-                const SOURCE:CardRules=CardRules{
-                    activated:&[ActivatedAbility{
-                        targets:TargetPlan::Single(TargetSpec::one(TargetRule::Player{opponent_only:true})),
+                const SOURCE: CardRules = CardRules {
+                    activated: &[ActivatedAbility {
+                        targets: TargetPlan::Single(TargetSpec::one(
+                            TargetRule::Player { opponent_only: true },
+                        )),
                         ..ability(&[$($instruction,)+])
                     }],
-                    triggers:&[TriggeredAbility{condition:TriggerCondition::Reflexive,targets:TargetPlan::NONE,program:&[GainLife(PlayerSet::Controller,1)]}],
-                    ..opener(2,2)
+                    triggers: &[TriggeredAbility {
+                        condition: TriggerCondition::Reflexive,
+                        targets: TargetPlan::NONE,
+                        program: &[GainLife(PlayerSet::Controller, 1)],
+                    }],
+                    ..opener(2, 2)
                 };
-                single(audit,&SOURCE,stringify!($kind));
+                single(audit, &SOURCE, stringify!($kind));
             })+
             gift(audit);
             behold(audit);
@@ -35,39 +41,59 @@ macro_rules! hand_cases {
     }
 }
 hand_cases! {
-    LookOnly()=>[LookTargetHand],
-    LookDiscardDraw()=>[LookTargetHandMayDiscardThenDraw],
-    LookDiscardNonland()=>[LookTargetHandMayDiscardNonland],
-    DiscardRevealedNonlandOrMoveExile()=>[RevealTargetHandDiscardOrMoveExileToGraveyard],
-    LookMayExileUntilSourceLeaves()=>[LookTargetHandMayExileUntilSourceLeaves],
-    ExileOwn()=>[TargetPlayerExilesHandCard],
-    ExileOwnWithCountdown(kinds,counter,amount,generic_reduction)=>[MayExileHandCardWithCountdown{kinds:1,counter:CounterKind::PlusOne,amount:2,generic_reduction:1}],
-    RevealOptional(subtype)=>[MayRevealHandSubtype{subtype:"Bear",skip:0}],
-    RevealSubtypeReflexive(subtype,ability)=>[RevealHandSubtypeThenReflexive{subtype:"Bear",ability:0}],
-    DeployCreatures()=>[DeployHandCreaturesEach],
-    DeployPermanents()=>[DeployHandPermanents],
-    RevealSubset()=>[RevealTargetHandSubsetDiscard(AmountValue::Fixed(2))],
-    RevealSubsetForControlledCast()=>[RevealHandForControlledCast(AmountValue::Fixed(2))],
-    DiscardRevealedKinds(kinds)=>[RevealTargetHandChoose{kinds:1,exile:false}],
-    MayDiscardRevealedNonland()=>[RevealTargetHandMayDiscardNonland{skip_if_chosen:0}],
-    MayDiscardRevealedKinds(kinds)=>[RevealTargetHandMayDiscard{kinds:1,skip_if_chosen:0}],
-    ExileRevealedKinds(kinds)=>[RevealTargetHandChoose{kinds:1,exile:true}],
-    ExileRevealedKindsUntilSourceLeaves(kinds)=>[RevealOpponentHandExileUntilSourceLeaves{kinds:1}],
-    ExileRevealedExceptKindsUntilSourceLeaves(excluded)=>[RevealTargetHandExileExceptKindsUntilSourceLeaves{excluded:2}],
-    ExileHandThenGraveyard(kinds,zone)=>[Mill(PlayerSet::Opponent,MillAmount::Fixed(1)),ExileFromRevealedHandAndGraveyard{kinds:1|2}],
-    ExileRevealedNonland()=>[RevealTargetHandExileNonland],
-    ExileNonlandFromHandOrGraveyard()=>[ExileNonlandFromRevealedHandOrGraveyard],
-    ExileRevealedNonlandOrAnyGraveyardCard()=>[ExileRevealedNonlandOrAnyGraveyardCard],
-    ExileRevealedNonlandRemember()=>[RevealTargetHandExileNonlandRemember],
-    LookMayExileNonlandWithPlaySurcharge(0)=>[LookTargetHandMayExileNonlandWithPlaySurcharge(NonZeroU32::MIN)],
-    LookMayExileNonlandThenVictimDraw()=>[LookTargetHandMayExileNonlandThenVictimDraw],
-    ExileRevealedNonlandReward(maximum,token)=>[RevealTargetHandExileNonlandReward{maximum:4,token:Card::DrakeToken}],
-    ExileRevealedOrCreature()=>[RevealTargetHandExileUntilSourceLeaves],
-    ExileRevealedLinked()=>[RevealTargetHandExileLinked],
-    ExileRevealedLinkedOptional()=>[RevealTargetHandMayExileLinked],
-    DiscardNonlandReflexive(ability)=>[MayDiscardNonlandReflexive(0)],
-    DiscardAnyReflexive(ability)=>[MayDiscardAnyReflexive(0)],
-    BeholdOptional(subtype)=>[MayBehold{subtype:"Bear",skip:0}],
+    LookOnly() => [LookTargetHand],
+    LookDiscardDraw() => [LookTargetHandMayDiscardThenDraw],
+    LookDiscardNonland() => [LookTargetHandMayDiscardNonland],
+    DiscardRevealedNonlandOrMoveExile() => [RevealTargetHandDiscardOrMoveExileToGraveyard],
+    LookMayExileUntilSourceLeaves() => [LookTargetHandMayExileUntilSourceLeaves],
+    ExileOwn() => [TargetPlayerExilesHandCard],
+    ExileOwnWithCountdown(kinds, counter, amount, generic_reduction) => [
+        MayExileHandCardWithCountdown {
+            kinds: 1,
+            counter: CounterKind::PlusOne,
+            amount: 2,
+            generic_reduction: 1,
+        },
+    ],
+    RevealOptional(subtype) => [MayRevealHandSubtype { subtype: "Bear", skip: 0 }],
+    RevealSubtypeReflexive(subtype, ability) => [
+        RevealHandSubtypeThenReflexive { subtype: "Bear", ability: 0 },
+    ],
+    DeployCreatures() => [DeployHandCreaturesEach],
+    DeployPermanents() => [DeployHandPermanents],
+    RevealSubset() => [RevealTargetHandSubsetDiscard(AmountValue::Fixed(2))],
+    RevealSubsetForControlledCast() => [RevealHandForControlledCast(AmountValue::Fixed(2))],
+    DiscardRevealedKinds(kinds) => [RevealTargetHandChoose { kinds: 1, exile: false }],
+    MayDiscardRevealedNonland() => [RevealTargetHandMayDiscardNonland { skip_if_chosen: 0 }],
+    MayDiscardRevealedKinds(kinds) => [RevealTargetHandMayDiscard { kinds: 1, skip_if_chosen: 0 }],
+    ExileRevealedKinds(kinds) => [RevealTargetHandChoose { kinds: 1, exile: true }],
+    ExileRevealedKindsUntilSourceLeaves(kinds) => [
+        RevealOpponentHandExileUntilSourceLeaves { kinds: 1 },
+    ],
+    ExileRevealedExceptKindsUntilSourceLeaves(excluded) => [
+        RevealTargetHandExileExceptKindsUntilSourceLeaves { excluded: 2 },
+    ],
+    ExileHandThenGraveyard(kinds, zone) => [
+        Mill(PlayerSet::Opponent, MillAmount::Fixed(1)),
+        ExileFromRevealedHandAndGraveyard { kinds: 1 | 2 },
+    ],
+    ExileRevealedNonland() => [RevealTargetHandExileNonland],
+    ExileNonlandFromHandOrGraveyard() => [ExileNonlandFromRevealedHandOrGraveyard],
+    ExileRevealedNonlandOrAnyGraveyardCard() => [ExileRevealedNonlandOrAnyGraveyardCard],
+    ExileRevealedNonlandRemember() => [RevealTargetHandExileNonlandRemember],
+    LookMayExileNonlandWithPlaySurcharge(0) => [
+        LookTargetHandMayExileNonlandWithPlaySurcharge(NonZeroU32::MIN),
+    ],
+    LookMayExileNonlandThenVictimDraw() => [LookTargetHandMayExileNonlandThenVictimDraw],
+    ExileRevealedNonlandReward(maximum, token) => [
+        RevealTargetHandExileNonlandReward { maximum: 4, token: Card::DrakeToken },
+    ],
+    ExileRevealedOrCreature() => [RevealTargetHandExileUntilSourceLeaves],
+    ExileRevealedLinked() => [RevealTargetHandExileLinked],
+    ExileRevealedLinkedOptional() => [RevealTargetHandMayExileLinked],
+    DiscardNonlandReflexive(ability) => [MayDiscardNonlandReflexive(0)],
+    DiscardAnyReflexive(ability) => [MayDiscardAnyReflexive(0)],
+    BeholdOptional(subtype) => [MayBehold { subtype: "Bear", skip: 0 }],
 }
 
 fn respond(t: &mut Trial, expected: &str) {

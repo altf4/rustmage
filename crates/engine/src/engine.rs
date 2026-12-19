@@ -5,7 +5,7 @@ pub use decision_kind::DecisionKind;
 pub mod search_game;
 pub use search_game::{
     DecisionEvidence, ForkError, Hypothesis, SEARCH_POSITION_VERSION, SearchGame, SearchPosition,
-    SearchSnapshot,
+    SearchReplay, SearchSnapshot,
 };
 #[doc(hidden)]
 #[path = "engine_creature_type_tokens.rs"]
@@ -11698,6 +11698,9 @@ impl Game {
         } else {
             self.library_top_changed(p);
         }
+        if self.replay_frozen_mana_shuffle(p) {
+            return;
+        }
         let library = &self.state.players[p.index()].library;
         if held.is_empty()
             && library
@@ -11710,6 +11713,7 @@ impl Game {
             if let Some(chance) = &mut self.state.search_chance {
                 chance.shuffled(p, &mut self.state.players[p.index()].library);
             }
+            self.record_cast_mana_shuffle(p);
             return;
         }
         let positions: Vec<_> = library
@@ -11728,6 +11732,7 @@ impl Game {
         for (position, card) in positions.into_iter().zip(cards) {
             library[position] = card;
         }
+        self.record_cast_mana_shuffle(p);
     }
     fn library_card_count(&self, p: Player) -> usize {
         self.state.players[p.index()]

@@ -112,7 +112,7 @@ pub use rustmage_core::engine::{
 };
 pub use rustmage_core::engine::{
     DecisionEvidence, DecisionKind, ForkError, Hypothesis, SEARCH_POSITION_VERSION, SearchGame,
-    SearchPosition, SearchSnapshot,
+    SearchPosition, SearchReplay, SearchSnapshot,
 };
 pub use rustmage_core::engine::{
     ExileZeroOrigin, ExileZeroUseView, PaidCastOrigin, PaidExileAllowance,

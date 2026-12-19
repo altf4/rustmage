@@ -5,6 +5,251 @@ use rustmage::{
     SearchGame, Zone, policy,
 };
 
+use rustmage_core::cards::{
+    authored::{CardExtras, CardRules},
+    *,
+};
+
+const SELF_SHUFFLER: CardRules = CardRules {
+    effect: Effect::Creature(3, 3),
+    extras: &CardExtras {
+        opening_hand_battlefield: true,
+        zone_replacement: Some(ZoneReplacementRule::RevealShuffleSelf),
+        ..CardExtras::EMPTY
+    },
+    activated: &[ActivatedAbility {
+        exhaust: false,
+        guard: ActivationGuard::Always,
+        origin: ActivationOrigin::Battlefield,
+        cycling: false,
+        cost: ActivationCost {
+            sacrifice: true,
+            ..ActivationCost::ZERO
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::AddMana(ManaProduction::Fixed([
+            0, 0, 0, 0, 0, 3,
+        ]))],
+        sorcery: false,
+        once_per_turn: false,
+    }],
+    ..CardRules::EMPTY
+};
+
+// A library cast leaves a gap. Its rollback must restore that spell above the
+// shuffled cards, even when only the sacrificed permanent was shuffled.
+#[test]
+fn retained_shuffle_restores_a_reversed_library_spell_at_the_top() {
+    use crate::support::{put, scenario};
+    use rustmage_core::engine::{cast_rollback::CastRollback, search_game::StreamChange};
+    const TOP: &[StaticAbilityGroup] = &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::CastFromLibraryTop(
+            CastFilter::InstantSorcery,
+        )],
+    }];
+    const PROVIDER: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        static_groups: TOP,
+        extras: &CardExtras {
+            static_ability_groups: TOP,
+            ..CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[
+        (Card::HillGiant, &SELF_SHUFFLER),
+        (Card::GrizzlyBears, &PROVIDER),
+    ]);
+    for (remaining, pay_life) in [(1, false), (0, false), (2, true)] {
+        let mut game = scenario(P0);
+        while game.state.players[0].library.len() > remaining {
+            let top = *game.state.players[0].library.last().unwrap();
+            game.move_object(top, Zone::Hand);
+        }
+        put(&mut game, P0, "Grizzly Bears", Zone::Battlefield);
+        let source = put(&mut game, P0, "Hill Giant", Zone::Battlefield);
+        let town = pay_life.then(|| {
+            let ashiok = put(
+                &mut game,
+                P0,
+                "Ashiok, Wicked Manipulator",
+                Zone::Battlefield,
+            );
+            game.add_counter(ashiok, CounterKind::Loyalty, 5);
+            put(&mut game, P0, "Starting Town", Zone::Battlefield)
+        });
+        let spell = put(&mut game, P0, "Introduction to Prophecy", Zone::Library);
+        let seen = game.object_ref(spell);
+        if pay_life {
+            game.remember_private_library_top(P0, P1, seen);
+        } else if remaining == 1 {
+            game.remember_library_top(P0, seen);
+        }
+        let known = game.observe(P1).known_library_top[0];
+        game.state.players[0].mana = [0; 6];
+        // Scope the fixture to the foreign-choice failure checkpoint, as in
+        // fin_mana_engine. Announcement, sacrifice and reversal use real actions.
+        game.state.cast_rollback = Some(Box::new(CastRollback::new(game.state.clone(), P0, spell)));
+        game.apply(P0, Action::AnnounceCast { card: spell })
+            .unwrap();
+        let mana = game
+            .legal_actions()
+            .into_iter()
+            .find(|a| matches!(a, Action::ActivateMana { card, .. } if *card == source))
+            .unwrap();
+        game.apply(P0, mana).unwrap();
+        let mut expected = game.state.players[0].library.to_vec();
+        assert!(expected.contains(&source) && !expected.contains(&spell));
+        let exiled = if let Some(town) = town {
+            // Paying life for the next mana ability exiles the shuffled
+            // library's actual top card, while the spell is still on the stack.
+            let top = *expected.last().unwrap();
+            game.apply(
+                P0,
+                Action::ActivateMana {
+                    card: town,
+                    ability: 1,
+                    payment: [0; 6],
+                    counter_payment: Counters::default(),
+                    production: [0, 1, 0, 0, 0, 0],
+                },
+            )
+            .unwrap();
+            assert_eq!(game.object_view(top).zone, Zone::Exile);
+            Some(top)
+        } else {
+            None
+        };
+        expected.push(spell);
+        game.finish_cast_rollback(false);
+        game.state.change_stream(StreamChange {
+            seed: 456,
+            final_root: true,
+        });
+        assert_eq!(game.decision_kind(), Some(DecisionKind::ManaRollback));
+        assert!(game.observe(P0).mana_rollback.unwrap().can_keep);
+        game.apply(P0, Action::ChooseManaRollback { keep: true })
+            .unwrap();
+        assert_eq!(game.state.players[0].library.as_slice(), expected);
+        if let Some(top) = exiled {
+            assert_eq!(game.decision_kind(), Some(DecisionKind::ManaRollback));
+            assert_eq!(game.private_library_top(P1, P0), Some(seen));
+            game.apply(P0, Action::ChooseManaRollback { keep: true })
+                .unwrap();
+            assert_eq!(game.object_view(top).zone, Zone::Exile);
+            assert_eq!(game.state.players[0].library.last(), Some(&spell));
+        }
+        assert_eq!(game.decision_kind(), Some(DecisionKind::Priority));
+        assert_eq!(game.state.rng.0, 456);
+        if pay_life {
+            assert_eq!(game.private_library_top(P1, P0), Some(seen));
+        } else if remaining == 1 {
+            assert_eq!(game.public_library_top(P0), Some(seen));
+            assert!(known.is_some());
+            assert_eq!(game.observe(P1).known_library_top[0], known);
+        }
+    }
+}
+
+#[test]
+fn retaining_irreversible_mana_does_not_reshuffle_or_spend_the_fork_stream() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &SELF_SHUFFLER)]);
+    let companion = Card::from_name("Keruga, the Macrosage").unwrap();
+    let outside = OutsideGameConfig {
+        mode: OutsideGameMode::CasualCollection,
+        pools: [vec![companion], vec![]],
+    };
+    let mut decks = [vec![Card::Forest; 8], vec![Card::Island; 8]];
+    decks[0][0] = Card::HillGiant;
+    let mut host = SearchGame::new_with_companions(
+        Config {
+            decks: decks.clone(),
+            seed: 7,
+            starting_player: P0,
+            deck_rules: DeckRules::Freeform,
+        },
+        outside.clone(),
+    )
+    .unwrap();
+    let mut opponent = Vec::new();
+    let land = loop {
+        let game = host.game();
+        assert!(game.revision() < 30);
+        let actor = game.actor().unwrap();
+        let menu = game.legal_actions();
+        let action = menu[policy::smoke_index(game, &menu)].clone();
+        if actor == P1 {
+            opponent.push(action.clone());
+        }
+        host.apply(actor, action.clone()).unwrap();
+        if let Action::PlayLand { card } = action {
+            break card;
+        }
+    };
+    host.apply(P0, Action::BeginCompanion).unwrap();
+    let activate = host
+        .game()
+        .legal_actions()
+        .into_iter()
+        .find(|a| matches!(a, Action::ActivateMana { card: 0, .. }))
+        .unwrap();
+    host.apply(P0, activate).unwrap();
+    host.apply(P0, Action::TapMana { card: land }).unwrap();
+    host.apply(P0, Action::AbortCompanion).unwrap();
+    let root = host.search_position(P0, host.game().revision()).unwrap();
+    assert_eq!(root.current().shuffles(), [1, 0]);
+    let before = host.snapshot();
+    // The independent history uses a two-card library after the sacrifice.
+    // Different simulation seeds would produce both permutations if the
+    // completed shuffle were performed a second time.
+    let opening = crate::decision_forks::opening_order(&root);
+    let other = opening[0][0] as rustmage::CardId;
+    let hypothesis = Hypothesis::new(decks, 111, opponent)
+        .with_outside(outside)
+        .with_opening_order(opening);
+    for order in [vec![0, other], vec![other, 0]] {
+        let proposal = hypothesis
+            .clone()
+            .with_shuffles([vec![order.clone()], vec![]]);
+        let replay = rustmage::SearchReplay::new(&root, proposal).unwrap();
+        for seed in 0..8 {
+            let mut world = replay.fork(seed).unwrap();
+            let rollback = world.game().state.cast_rollback.as_ref().unwrap();
+            let committed = rollback.replay.as_ref().unwrap().current.players[0]
+                .library
+                .clone();
+            assert_eq!(committed.as_slice(), order);
+            assert!(world.game().observe(P0).mana_rollback.unwrap().irreversible);
+            world
+                .apply_at(&root, Action::ChooseManaRollback { keep: true })
+                .unwrap();
+            assert_eq!(
+                world.game().decision_kind(),
+                Some(DecisionKind::ManaRollback)
+            );
+            assert_eq!(world.game().state.players[0].library, committed);
+            assert_eq!(world.game().state.rng.0, seed);
+            world
+                .apply(P0, Action::ChooseManaRollback { keep: false })
+                .unwrap();
+            assert_eq!(world.game().decision_kind(), Some(DecisionKind::Priority));
+            assert_eq!(world.game().state.players[0].library, committed);
+            assert_eq!(world.game().state.rng.0, seed);
+            assert_eq!(
+                world
+                    .search_position(P0, world.game().revision())
+                    .unwrap()
+                    .current()
+                    .shuffles(),
+                [1, 0]
+            );
+        }
+    }
+    assert!(host.snapshot() == before);
+}
+
 #[test]
 fn companion_abort_forks_inside_a_mana_ability_and_between_dependent_reversals() {
     let companion = Card::from_name("Keruga, the Macrosage").unwrap();
