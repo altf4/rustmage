@@ -4083,7 +4083,7 @@ impl FundingState<'_> {
                     .find(|r| r.id == subject.card)
                     .unwrap();
                 resource.object.counters = counters.hot();
-                live_counters::set(&mut next.named_counters, subject, counters.named);
+                live_counters::set(&mut next.named_counters, subject, counters.into_named());
                 emit(&next)
             },
         )

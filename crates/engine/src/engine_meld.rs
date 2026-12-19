@@ -3,12 +3,10 @@ use super::ability_world::CharacteristicWorld;
 use super::*;
 use crate::cards::{MeldCondition, MeldPair};
 
-impl MeldCondition {
-    fn partner_type(self) -> PermanentType {
-        match self {
-            Self::OwnedPair(kind) => kind,
-            Self::AttackingPair => PermanentType::Creature,
-        }
+fn partner_type(condition: MeldCondition) -> PermanentType {
+    match condition {
+        MeldCondition::OwnedPair(kind) => kind,
+        MeldCondition::AttackingPair => PermanentType::Creature,
     }
 }
 
@@ -86,7 +84,7 @@ pub(super) fn matching_partner<W: CharacteristicWorld + ?Sized>(
 ) -> bool {
     source != partner
         && owned_permanent(world, partner, player)
-        && world.kinds(partner.card) & condition.partner_type().mask() != 0
+        && world.kinds(partner.card) & partner_type(condition).mask() != 0
         && (condition != MeldCondition::AttackingPair || world.attacking(partner.card))
         && crate::card_names::same_name(world.name(partner.card), name)
 }

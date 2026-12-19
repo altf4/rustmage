@@ -1,9 +1,12 @@
 //! Storm belongs to the actual cast spell and counts every player's earlier spells.
 use super::*;
 use crate::cards::{CastFilter, StaticAbilityFragment};
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-impl Card {
-    pub(super) fn has_storm_grant(self) -> bool {
+pub(super) trait StormGrant {
+    fn has_storm_grant(self) -> bool;
+}
+
+impl StormGrant for Card {
+    fn has_storm_grant(self) -> bool {
         self.static_ability_groups().iter().any(|group| {
             group
                 .fragments

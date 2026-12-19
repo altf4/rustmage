@@ -85,15 +85,6 @@ impl PowerSum {
     }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-impl ActivatedAbility {
-    pub(super) fn saddle_minimum(&self) -> Option<u16> {
-        match self.program {
-            [Instruction::BecomeSaddled { minimum }] => Some(*minimum),
-            _ => None,
-        }
-    }
-}
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     #[cfg(feature = "test-support")]
     pub(super) fn crew_saddle_power(&self, card: CardId, subject: CardId, subtype: &str) -> i128 {

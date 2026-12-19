@@ -37,10 +37,8 @@ pub(super) fn bytes(rows: &Option<Box<Vec<CasualtyDeclaration>>>) -> usize {
             + v.len() * std::mem::size_of::<CasualtyDeclaration>()
     })
 }
-impl Card {
-    fn printed_casualty(self) -> Option<CasualtySpec> {
-        crate::cards::authored::rules(self)?.extras.casualty
-    }
+fn printed_casualty(card: Card) -> Option<CasualtySpec> {
+    crate::cards::authored::rules(card)?.extras.casualty
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -94,7 +92,7 @@ impl Game {
         spell: ObjectRef,
     ) -> Vec<CasualtyDeclaration> {
         let mut rows = Vec::new();
-        if let Some(spec) = card.printed_casualty() {
+        if let Some(spec) = printed_casualty(card) {
             let (minimum, variable) = match spec {
                 CasualtySpec::Fixed(minimum) => (minimum, false),
                 CasualtySpec::VariableNonlegendaryLoyalty => (0, true),
@@ -142,7 +140,7 @@ impl Game {
         rows
     }
     pub(super) fn has_casualty(&self, player: Player, card: Card) -> bool {
-        card.printed_casualty().is_some() || self.has_granted_casualty(player, card)
+        printed_casualty(card).is_some() || self.has_granted_casualty(player, card)
     }
 
     fn has_granted_casualty(&self, player: Player, card: Card) -> bool {

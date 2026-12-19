@@ -151,15 +151,6 @@ impl DamageFacts {
     }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-impl ActivatedAbility {
-    pub(super) fn crew_minimum(&self) -> Option<u16> {
-        match self.program {
-            [Instruction::Crew { minimum }] => Some(*minimum),
-            _ => None,
-        }
-    }
-}
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn contributor_source_facts(&self, source: ObjectRef) -> Option<DamageFacts> {
         self.state

@@ -450,7 +450,11 @@ pub(super) fn original_kinds<W: CharacteristicWorld + ?Sized>(
     } else {
         object.card
     };
-    let mut recipe = world.recipe(id);
+    // An absent recipe has neither exceptions nor overrides. Use the effective
+    // definition directly, including the selected face on the stack.
+    let Some(mut recipe) = world.stored_recipe(id) else {
+        return definition.kind_mask();
+    };
     if recipe.exceptions != CopyExceptions::NONE || recipe.overrides.is_some() {
         if object.zone == Zone::Stack {
             recipe.definition = definition;

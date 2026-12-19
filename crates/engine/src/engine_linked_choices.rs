@@ -3,35 +3,8 @@ use super::*;
 use crate::PermanentType;
 use std::collections::BTreeMap;
 
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub enum LibraryPile {
-    FaceDown,
-    FaceUp,
-    First,
-    Second,
-}
-impl LibraryPile {
-    pub(crate) fn index(self) -> usize {
-        match self {
-            Self::FaceDown | Self::First => 0,
-            Self::FaceUp | Self::Second => 1,
-        }
-    }
-}
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub enum BattlefieldPile {
-    First,
-    Second,
-}
-impl BattlefieldPile {
-    const ALL: [Self; 2] = [Self::First, Self::Second];
-
-    pub(crate) fn index(self) -> usize {
-        self as usize
-    }
-}
+pub use rustmage_actions::BattlefieldPile;
+pub use rustmage_actions::LibraryPile;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]

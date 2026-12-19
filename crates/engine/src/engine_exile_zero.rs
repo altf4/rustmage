@@ -1,19 +1,8 @@
 //! Optional zero mana base for an independently authorized spell cast from exile.
 use super::*;
 use crate::cards::StaticAbilityFragment;
-use std::num::NonZeroU32;
 
-/// The independently granted permission used to cast the spell from exile.
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub enum ExileZeroOrigin {
-    Ordinary,
-    Taxed { surcharge: NonZeroU32 },
-    LinkedPaid { source: ObjectRef },
-    Allowance { allowance: u64 },
-    LinkedCounters { source: ObjectRef },
-    PaidResolution,
-}
+pub use rustmage_actions::ExileZeroOrigin;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]

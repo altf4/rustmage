@@ -69,44 +69,7 @@ pub(super) fn opponent_graveyard_card_matches(
         }
 }
 
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub enum ZoneReplacementKind {
-    RevealShuffle,
-    DreamExile,
-    Rebound,
-    Plot,
-    AdventureExile,
-    OmenShuffle,
-    LibraryBottom,
-    /// The event is prevented; the object remains in its original zone.
-    Prevent,
-    /// Consume a shield counter instead of destroying a permanent.
-    DestructionShield,
-    /// Remove +1/+1 counters and heal damage instead of destruction.
-    DestructionHeal,
-    /// Sacrifice this exact attached permanent and grant its host indestructible.
-    SacrificeAttachment {
-        source: ObjectRef,
-    },
-    Exile,
-    /// Distinct replacement identity; only the selected source creates a reflexive packet.
-    ExileReflexive {
-        source: ObjectRef,
-        ability: u16,
-    },
-    /// Distinct from other exile replacements: this source receives the link.
-    ExileLinked {
-        source: ObjectRef,
-    },
-    ExileWithCounter {
-        source: ObjectRef,
-        counter: CounterKind,
-    },
-    Battlefield,
-    Shuffle,
-    Madness,
-}
+pub use rustmage_actions::ZoneReplacementKind;
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub struct ZoneRevealView {

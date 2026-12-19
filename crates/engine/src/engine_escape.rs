@@ -3,17 +3,13 @@
 use super::*;
 use crate::cards::StaticAbilityFragment;
 
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-impl Card {
-    pub(super) fn escape_cost(self) -> Option<(ManaCost, u16)> {
-        crate::cards::authored::rules(self)?.extras.escape_cost
-    }
+pub(super) trait EscapeCard {
+    fn escape_cost(self) -> Option<(ManaCost, u16)>;
 }
 
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-impl CastMethod {
-    pub(super) fn is_escape(self) -> bool {
-        matches!(self, Self::Escape | Self::GrantedEscape(_))
+impl EscapeCard for Card {
+    fn escape_cost(self) -> Option<(ManaCost, u16)> {
+        crate::cards::authored::rules(self)?.extras.escape_cost
     }
 }
 

@@ -21,9 +21,12 @@ impl EntryTriggerRules {
     }
 }
 
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-impl Card {
-    pub(super) fn has_opponent_entry_trigger_prohibition(self) -> bool {
+pub(super) trait EntryProhibition {
+    fn has_opponent_entry_trigger_prohibition(self) -> bool;
+}
+
+impl EntryProhibition for Card {
+    fn has_opponent_entry_trigger_prohibition(self) -> bool {
         self.static_ability_groups()
             .iter()
             .flat_map(|group| group.fragments.iter())

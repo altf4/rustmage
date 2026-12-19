@@ -2,43 +2,7 @@
 use super::*;
 use crate::cards::StaticAbilityFragment;
 
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub enum ConvokeContribution {
-    Generic,
-    White,
-    Blue,
-    Black,
-    Red,
-    Green,
-}
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-impl ConvokeContribution {
-    fn color(self) -> Option<usize> {
-        match self {
-            Self::Generic => None,
-            Self::White => Some(0),
-            Self::Blue => Some(1),
-            Self::Black => Some(2),
-            Self::Red => Some(3),
-            Self::Green => Some(4),
-        }
-    }
-    pub(super) fn apply(self, colors: u8, cost: &mut ManaCost) -> bool {
-        if let Some(i) = self.color() {
-            if colors & (1 << i) == 0 || cost.colored[i] == 0 {
-                return false;
-            }
-            cost.colored[i] -= 1;
-        } else {
-            if cost.generic == 0 {
-                return false;
-            }
-            cost.generic -= 1;
-        }
-        true
-    }
-}
+pub use rustmage_actions::ConvokeContribution;
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn contributions() -> [ConvokeContribution; 6] {
     [
@@ -110,44 +74,9 @@ pub struct ConvokeChoiceView {
     pub can_pay: bool,
 }
 
-/// Hall's theorem on the five-color bipartite matching problem. Only 32 masks
-/// exist, so neither creature subsets nor numeric mana units are enumerated.
-/// Real mana covers matching requirements first; exchanges preserve feasibility.
-/// Colorless creatures pay generic only; required {C} always consumes real mana.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn payable(pool: [u128; 6], required: Mana, generic: u32, masks: &[u64; 32]) -> bool {
-    if pool[5] < u128::from(required[5]) {
-        return false;
-    }
-    let deficits: [u64; 5] = std::array::from_fn(|i| {
-        u64::try_from(u128::from(required[i]).saturating_sub(pool[i])).unwrap()
-    });
-    let mut subset = *masks;
-    for bit in 0..5 {
-        for mask in 0..32 {
-            if mask & (1 << bit) != 0 {
-                subset[mask] += subset[mask ^ (1 << bit)];
-            }
-        }
-    }
-    let total = subset[31];
-    let mut needs = [0u64; 32];
-    for mask in 1usize..32 {
-        let i = mask.trailing_zeros() as usize;
-        needs[mask] = needs[mask ^ (1 << i)] + deficits[i];
-        if needs[mask] > total - subset[31 ^ mask] {
-            return false;
-        }
-    }
-    let mut left = u128::from(generic).saturating_sub(u128::from(total - needs[31]));
-    for i in 0..6 {
-        let spare = pool[i].saturating_sub(u128::from(required[i]));
-        if spare >= left {
-            return true;
-        }
-        left -= spare;
-    }
-    left == 0
+    (funding::planner::linked_planner().convoke_payable)(pool, required, generic, masks)
 }
 /// Mana-type substitution applies to mana, never to a creature's convoke color.
 /// Treat actual mana as universal matching resources; Hall deficits still enforce

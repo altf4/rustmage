@@ -297,6 +297,20 @@ impl GrantedSubtypes {
             card.has_subtype(subtype) || self.contains(subtype)
         }
     }
+    /// Iterate the basic land types of this one layer-four result in mana order.
+    pub(super) fn basic_land_colors(&self, card: Card) -> impl Iterator<Item = usize> {
+        let printed_only = *self == Self::default();
+        crate::cards::BasicLandType::ALL
+            .into_iter()
+            .filter(move |kind| {
+                if printed_only {
+                    card.has_subtype(kind.name())
+                } else {
+                    self.has(card, kind.name())
+                }
+            })
+            .map(crate::cards::BasicLandType::index)
+    }
     pub(super) fn creature_type_set(self, card: Card) -> CreatureTypeSet {
         let mut result = CreatureTypeSet::default();
         if self == Self::default() && !card.keywords().contains(Keywords::CHANGELING) {
@@ -581,106 +595,14 @@ impl Serialize for GrantedSubtypes {
     }
 }
 
-// Complete pinned XMage SubType.PlaneswalkerType inventory, revision
-// 492369c7844b8d76479f0393ff9eb6b0b0cf30d7, SubType.java SHA256
-// be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2.
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-pub(crate) const PLANESWALKER_TYPES: &[&str] = &[
-    "Ajani",
-    "Aminatou",
-    "Angrath",
-    "Arlinn",
-    "Arzakon",
-    "Ashiok",
-    "Aurra",
-    "Bahamut",
-    "Basri",
-    "Bolas",
-    "Calix",
-    "Chandra",
-    "Comet",
-    "Dack",
-    "Dakkon",
-    "Daretti",
-    "Davriel",
-    "Dellian",
-    "Dihada",
-    "Domri",
-    "Dooku",
-    "Dovin",
-    "Dyfed",
-    "Ellywick",
-    "Elminster",
-    "Elspeth",
-    "Estrid",
-    "Feroz",
-    "Freyalise",
-    "Garruk",
-    "Gideon",
-    "Greensleeves",
-    "Grist",
-    "Guff",
-    "Huatli",
-    "Inzerva",
-    "Jace",
-    "Jared",
-    "Jaya",
-    "Jeska",
-    "Kaito",
-    "Karn",
-    "Kasmina",
-    "Kaya",
-    "Kiora",
-    "Koth",
-    "Liliana",
-    "Lolth",
-    "Luke",
-    "Lukka",
-    "Minsc",
-    "Mordenkainen",
-    "Nahiri",
-    "Narset",
-    "Niko",
-    "Nissa",
-    "Nixilis",
-    "Obi-Wan",
-    "Oko",
-    "Quintorius",
-    "Ral",
-    "Rey",
-    "Rowan",
-    "Saheeli",
-    "Samut",
-    "Sarkhan",
-    "Serra",
-    "Sidious",
-    "Sivitri",
-    "Snoke",
-    "Sorin",
-    "Szat",
-    "Tamiyo",
-    "Tasha",
-    "Teferi",
-    "Teyo",
-    "Tezzeret",
-    "Tibalt",
-    "Tyvar",
-    "Ugin",
-    "Urza",
-    "Venser",
-    "Vivien",
-    "Vraska",
-    "Vronos",
-    "Will",
-    "Windgrace",
-    "Worzel",
-    "Wrenn",
-    "Xenagos",
-    "Yanggu",
-    "Yanling",
-    "Yoda",
-    "Zariel",
-];
+pub use rustmage_card_types::engine::PLANESWALKER_TYPES;
+
+impl rustmage_card_types::engine::SubtypeQuery for GrantedSubtypes {
+    #[inline]
+    fn has(self, card: Card, name: &str) -> bool {
+        self.has(card, name)
+    }
+}
 
 // CR205.3g-k,m,q. Creature names come from the pinned complete type inventory.
 // Any remaining printed subtype in this permanent pool is a planeswalker type.
@@ -1049,9 +971,7 @@ pub(super) fn in_world<W: super::ability_world::CharacteristicWorld + ?Sized>(
         }
         return mask;
     }
-    let lookup = |source| Some(world.object(source));
     let counter_count = |source, kind| world.counter_count(source, kind);
-    let kinds = |id, _: &Object| world.kinds(id);
     let mut changes = characteristic_layers::subtype_changes(world, id);
     let reference = world.reference(id);
     if let Some(state) = world.roles() {
@@ -1086,10 +1006,13 @@ pub(super) fn in_world<W: super::ability_world::CharacteristicWorld + ?Sized>(
                 }),
         );
     }
+    // All changes below contribute to a local subtype mask. The target's
+    // card types in this borrowed world are fixed for the entire query.
+    let target_kinds = world.kinds(id);
     // This battlefield-only conditional effect starts in layer four. It is
     // neither a changeling CDA nor a layer-six ability grant; later removal of
     // its printed ability does not undo a type effect that already started.
-    if kinds(id, target) & CREATURE_OR_KINDRED != 0 {
+    if target_kinds & CREATURE_OR_KINDRED != 0 {
         for group in target.card.static_ability_groups() {
             for fragment in group.fragments {
                 if let crate::cards::StaticAbilityFragment::SourceGraveyardAllTypes {
@@ -1119,7 +1042,7 @@ pub(super) fn in_world<W: super::ability_world::CharacteristicWorld + ?Sized>(
         }
     }
     // The chosen type starts in layer four and retains the source's timestamp.
-    if kinds(id, target) & 2 != 0
+    if target_kinds & 2 != 0
         && let Some(additive) = chosen_basic_land_type_additive(target.card)
         && let Some(EntryChoiceValue::BasicLandType(kind)) = world.entry_value(reference)
     {
@@ -1152,7 +1075,7 @@ pub(super) fn in_world<W: super::ability_world::CharacteristicWorld + ?Sized>(
             .map(|row| row.timestamp)
             .expect("registered layer-four provider timestamp")
     };
-    if kinds(id, target) & CREATURE_OR_KINDRED != 0 {
+    if target_kinds & CREATURE_OR_KINDRED != 0 {
         for &source in world.static_sources() {
             let origin = world.reference(source);
             if world.attached(origin, id)
@@ -1177,7 +1100,7 @@ pub(super) fn in_world<W: super::ability_world::CharacteristicWorld + ?Sized>(
             }
         }
     }
-    if kinds(id, target) & 1 != 0 {
+    if target_kinds & 1 != 0 {
         let mut dependency_time = None;
         if target.card.static_ability_groups().iter().any(|g| {
             g.fragments
@@ -1282,7 +1205,7 @@ pub(super) fn in_world<W: super::ability_world::CharacteristicWorld + ?Sized>(
     for (_, change) in changes {
         match change {
             characteristic_layers::SubtypeChange::Add(types) => {
-                if kinds(id, target) & CREATURE_OR_KINDRED != 0 {
+                if target_kinds & CREATURE_OR_KINDRED != 0 {
                     for typ in types {
                         mask.insert(typ);
                     }
@@ -1293,7 +1216,7 @@ pub(super) fn in_world<W: super::ability_world::CharacteristicWorld + ?Sized>(
                 mask.set_flag(ALL_CREATURE_TYPES, false);
             }
             characteristic_layers::SubtypeChange::FilterByEffectiveCardTypes => {
-                mask.card_types = Some(kinds(id, target));
+                mask.card_types = Some(target_kinds);
             }
             characteristic_layers::SubtypeChange::Chosen(typ) => {
                 mask.chosen = Some(typ);
@@ -1308,7 +1231,7 @@ pub(super) fn in_world<W: super::ability_world::CharacteristicWorld + ?Sized>(
                 mask.added_basic_lands = 0;
             }
             characteristic_layers::SubtypeChange::AddBasicLand(kind) => {
-                if kinds(id, target) & 2 != 0 {
+                if target_kinds & 2 != 0 {
                     mask.added_basic_lands |= 1 << kind.index();
                 }
             }
@@ -1321,7 +1244,7 @@ pub(super) fn in_world<W: super::ability_world::CharacteristicWorld + ?Sized>(
             characteristic_layers::SubtypeChange::FoodArtifact => {
                 mask.replace_creature_types(&[]);
                 mask.set_flag(ALL_CREATURE_TYPES | LAND_ONLY, false);
-                mask.card_types = Some(kinds(id, target));
+                mask.card_types = Some(target_kinds);
                 mask.set_flag(ADDED_FOOD, true);
             }
             characteristic_layers::SubtypeChange::AddFood => {
@@ -1391,12 +1314,12 @@ pub(super) fn in_world<W: super::ability_world::CharacteristicWorld + ?Sized>(
             })
         })
     {
-        mask.card_types = Some(kinds(id, target));
+        mask.card_types = Some(target_kinds);
     }
-    if mask.added_cave && kinds(id, target) & 2 == 0 {
+    if mask.added_cave && target_kinds & 2 == 0 {
         mask.added_cave = false;
     }
-    if kinds(id, target) & 16 == 0 {
+    if target_kinds & 16 == 0 {
         mask.set_flag(ADDED_ARTIFACT_SUBTYPES, false);
         mask.added_vehicle = false;
     } else if world.roles().is_some_and(|roles| {
@@ -1417,7 +1340,7 @@ pub(super) fn in_world<W: super::ability_world::CharacteristicWorld + ?Sized>(
         // printed abilities in layer six does not undo its layer-four work.
         mask.set_flag(ADDED_FOOD, true);
     }
-    if kinds(id, target) & 1 == 0 {
+    if target_kinds & 1 == 0 {
         return mask;
     }
     let newer = |source| replacement_time.is_none_or(|time| source_time(source) > time);
@@ -1438,11 +1361,9 @@ pub(super) fn in_world<W: super::ability_world::CharacteristicWorld + ?Sized>(
         }
     }
     for &source in world.attachment_sources() {
-        let Some(o) = lookup(source) else {
-            continue;
-        };
+        let o = world.object(source);
         if o.zone == Zone::Battlefield
-            && kinds(source, o) & 1 == 0
+            && world.kinds(source) & 1 == 0
             && o.attached_to == Some(reference)
             && let Some(subtype) = o.card.attached_subtype()
             && newer(ObjectRef {
@@ -1485,10 +1406,8 @@ pub(super) fn native_basic_lands<W: super::ability_world::CharacteristicWorld + 
 ) -> u8 {
     let mut mask = GrantedSubtypes::default();
     mask.apply_copy_subtypes(Some(world.recipe(id)));
-    crate::cards::BasicLandType::ALL
-        .into_iter()
-        .filter(|kind| mask.has(world.definition(id), kind.name()))
-        .fold(0, |bits, kind| bits | (1 << kind.index()))
+    mask.basic_land_colors(world.definition(id))
+        .fold(0, |bits, color| bits | (1 << color))
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]

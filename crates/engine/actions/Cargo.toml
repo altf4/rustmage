@@ -1,0 +1,19 @@
+[package]
+name = "rustmage-actions"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[lib]
+test = false
+doctest = false
+
+[features]
+test-support = ["dep:rustmage-test-access"]
+
+[dependencies]
+rustmage-card-types = { path = "../card-types", version = "=0.1.0" }
+rustmage-test-access = { path = "../../test-access", version = "=0.1.0", optional = true }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["arbitrary_precision"] }

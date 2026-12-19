@@ -29,7 +29,7 @@ pub mod activation_slots;
 
 use crate::PermanentType;
 use crate::capacity::CapacityExt;
-use crate::engine::{GrantedSubtypes, ObjectRef, Player, Zone};
+use crate::engine::{ObjectRef, Player, SubtypeQuery, Zone};
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
 /// An immutable activated template retained as a copiable layer-one exception.
@@ -334,9 +334,11 @@ pub enum RoomDoor {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl RoomDoor {
-    pub(crate) const ALL: [Self; 2] = [Self::Left, Self::Right];
+    #[doc(hidden)]
+    pub const ALL: [Self; 2] = [Self::Left, Self::Right];
 
-    pub(crate) const fn index(self) -> usize {
+    #[doc(hidden)]
+    pub const fn index(self) -> usize {
         match self {
             Self::Left => 0,
             Self::Right => 1,
@@ -594,7 +596,8 @@ pub enum TargetRule {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl TargetRule {
     /// Group relationships still apply when an outer rule narrows each individual target.
-    pub(crate) fn group_constraint(self) -> Option<TargetGroupConstraint> {
+    #[doc(hidden)]
+    pub fn group_constraint(self) -> Option<TargetGroupConstraint> {
         match self {
             Self::Grouped { constraint, .. } => Some(constraint),
             Self::Filtered { base, .. }
@@ -692,7 +695,8 @@ pub enum LiveTargetPredicate {
 }
 
 impl ColorCount {
-    pub(crate) fn matches(self, colors: u8) -> bool {
+    #[doc(hidden)]
+    pub fn matches(self, colors: u8) -> bool {
         match self {
             Self::Exactly(count) => colors.count_ones() == u32::from(count),
             Self::OtherThan(count) => colors.count_ones() != u32::from(count),
@@ -824,14 +828,15 @@ pub enum TargetPredicate {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum GraveyardActivationScope {
+pub enum GraveyardActivationScope {
     OwnedSubtype(&'static str),
     AllLands,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl GraveyardActivationScope {
-    pub(crate) fn from_fragment(fragment: StaticAbilityFragment) -> Option<Self> {
+    #[doc(hidden)]
+    pub fn from_fragment(fragment: StaticAbilityFragment) -> Option<Self> {
         match fragment {
             StaticAbilityFragment::BorrowGraveyardActivations(subtype) => {
                 Some(Self::OwnedSubtype(subtype))
@@ -885,17 +890,20 @@ pub enum TargetPlan {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl TargetPlan {
-    pub(crate) fn reads_source_creature_type(self) -> bool {
+    #[doc(hidden)]
+    pub fn reads_source_creature_type(self) -> bool {
         self.visit_target_predicates(|predicate| {
             predicate == TargetPredicate::SourceChosenCreatureType
         })
     }
-    pub(crate) fn reads_event_mana_value(self) -> bool {
+    #[doc(hidden)]
+    pub fn reads_event_mana_value(self) -> bool {
         self.visit_target_predicates(|predicate| {
             matches!(predicate, TargetPredicate::ManaValueLessThanEvent { .. })
         })
     }
-    pub(crate) fn reads_source_power(self) -> bool {
+    #[doc(hidden)]
+    pub fn reads_source_power(self) -> bool {
         self.visit_target_predicates(|predicate| {
             matches!(
                 predicate,
@@ -906,10 +914,8 @@ impl TargetPlan {
             )
         })
     }
-    pub(crate) fn visit_target_predicates(
-        self,
-        mut visit: impl FnMut(TargetPredicate) -> bool,
-    ) -> bool {
+    #[doc(hidden)]
+    pub fn visit_target_predicates(self, mut visit: impl FnMut(TargetPredicate) -> bool) -> bool {
         fn reads(rule: TargetRule, visit: &mut impl FnMut(TargetPredicate) -> bool) -> bool {
             match rule {
                 TargetRule::Filtered { base, predicate } => {
@@ -950,7 +956,8 @@ impl TargetPlan {
         }
     }
 
-    pub(crate) fn chosen_x_exact_mana_value(self) -> Option<(TargetSpec, &'static TargetRule)> {
+    #[doc(hidden)]
+    pub fn chosen_x_exact_mana_value(self) -> Option<(TargetSpec, &'static TargetRule)> {
         let spec = self.single()?;
         match spec.rule {
             TargetRule::ManaValueExactly {
@@ -962,11 +969,13 @@ impl TargetPlan {
         }
     }
 
-    pub(crate) fn has_chosen_x_target_value(self) -> bool {
+    #[doc(hidden)]
+    pub fn has_chosen_x_target_value(self) -> bool {
         self.chosen_x_target_ceiling().is_some() || self.chosen_x_exact_mana_value().is_some()
     }
 
-    pub(crate) fn bind_chosen_x_target_value(self, x: u32) -> Self {
+    #[doc(hidden)]
+    pub fn bind_chosen_x_target_value(self, x: u32) -> Self {
         if let Some((mut spec, base)) = self.chosen_x_exact_mana_value() {
             spec.rule = TargetRule::ManaValueExactly {
                 base,
@@ -979,7 +988,8 @@ impl TargetPlan {
         }
     }
 
-    pub(crate) fn chosen_x_target_ceiling(self) -> Option<(TargetSpec, &'static TargetRule)> {
+    #[doc(hidden)]
+    pub fn chosen_x_target_ceiling(self) -> Option<(TargetSpec, &'static TargetRule)> {
         let spec = self.single()?;
         match spec.rule {
             TargetRule::ManaValueAtMost {
@@ -993,7 +1003,8 @@ impl TargetPlan {
         }
     }
 
-    pub(crate) fn bind_chosen_x_target_ceiling(self, value: u32) -> Self {
+    #[doc(hidden)]
+    pub fn bind_chosen_x_target_ceiling(self, value: u32) -> Self {
         let Some((mut spec, base)) = self.chosen_x_target_ceiling() else {
             return self;
         };
@@ -1077,7 +1088,8 @@ pub enum PhyrexianSymbol {
 }
 
 impl PhyrexianSymbol {
-    pub(crate) const fn colors(self) -> (ChoiceColor, Option<ChoiceColor>) {
+    #[doc(hidden)]
+    pub const fn colors(self) -> (ChoiceColor, Option<ChoiceColor>) {
         match self {
             Self::Mono(color) => (color, None),
             Self::Hybrid { primary, secondary } => (primary, Some(secondary)),
@@ -1087,7 +1099,8 @@ impl PhyrexianSymbol {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl ChoiceColor {
     pub const ALL: [Self; 5] = [Self::White, Self::Blue, Self::Black, Self::Red, Self::Green];
-    pub(crate) const fn index(self) -> usize {
+    #[doc(hidden)]
+    pub const fn index(self) -> usize {
         self as usize
     }
 }
@@ -1107,7 +1120,8 @@ impl CreatureType {
     pub fn name(self) -> &'static str {
         CREATURE_TYPES[self.index()]
     }
-    pub(crate) const fn index(self) -> usize {
+    #[doc(hidden)]
+    pub const fn index(self) -> usize {
         self.0 as usize
     }
 }
@@ -1131,14 +1145,14 @@ pub struct PlaneswalkerType(u16);
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl PlaneswalkerType {
     pub fn all() -> impl Iterator<Item = Self> {
-        (0..crate::engine::subtypes::PLANESWALKER_TYPES.len())
+        (0..crate::engine::PLANESWALKER_TYPES.len())
             .map(|index| Self(u16::try_from(index).expect("planeswalker taxonomy fits u16")))
     }
     pub fn from_name(name: &str) -> Option<Self> {
         Self::all().find(|kind| kind.name() == name)
     }
     pub fn name(self) -> &'static str {
-        crate::engine::subtypes::PLANESWALKER_TYPES[usize::from(self.0)]
+        crate::engine::PLANESWALKER_TYPES[usize::from(self.0)]
     }
 }
 impl Serialize for PlaneswalkerType {
@@ -1171,7 +1185,8 @@ impl BasicLandType {
         Self::Mountain,
         Self::Forest,
     ];
-    pub(crate) const fn name(self) -> &'static str {
+    #[doc(hidden)]
+    pub const fn name(self) -> &'static str {
         match self {
             Self::Plains => "Plains",
             Self::Island => "Island",
@@ -1180,7 +1195,8 @@ impl BasicLandType {
             Self::Forest => "Forest",
         }
     }
-    pub(crate) const fn index(self) -> usize {
+    #[doc(hidden)]
+    pub const fn index(self) -> usize {
         self as usize
     }
 }
@@ -1203,7 +1219,8 @@ pub enum EntryChoiceValue {
 }
 
 impl EntryChoiceValue {
-    pub(crate) fn chosen_spell_type_matches(self, kinds: u16, definition: Card) -> bool {
+    #[doc(hidden)]
+    pub fn chosen_spell_type_matches(self, kinds: u16, definition: Card) -> bool {
         match self {
             Self::CardType(kind) => kind.spell_mask() & kinds != 0,
             Self::AnyCardType(kind) => kind.matches(kinds, definition),
@@ -1240,12 +1257,14 @@ pub enum CardTypeChoice {
 }
 
 impl CardTypeChoice {
-    pub(crate) fn all() -> impl Iterator<Item = Self> {
+    #[doc(hidden)]
+    pub fn all() -> impl Iterator<Item = Self> {
         std::iter::once(Self::Creature)
             .chain(NoncreatureCardType::ALL.into_iter().map(Self::Noncreature))
     }
 
-    pub(crate) fn matches(self, kinds: u16, card: Card) -> bool {
+    #[doc(hidden)]
+    pub fn matches(self, kinds: u16, card: Card) -> bool {
         match self {
             Self::Creature => kinds & 1 != 0,
             Self::Noncreature(NoncreatureCardType::Land) => kinds & 2 != 0,
@@ -1273,7 +1292,8 @@ impl NoncreatureCardType {
         Self::Vanguard,
     ];
 
-    pub(crate) const fn spell_mask(self) -> u16 {
+    #[doc(hidden)]
+    pub const fn spell_mask(self) -> u16 {
         match self {
             Self::Artifact => 16,
             Self::Battle => BATTLE_KIND,
@@ -1326,20 +1346,23 @@ pub enum EntryChoiceKind {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl EntryChoiceKind {
-    pub(crate) const fn looks_at_opponent_hand(self) -> bool {
+    #[doc(hidden)]
+    pub const fn looks_at_opponent_hand(self) -> bool {
         matches!(
             self,
             Self::CardNameAfterOpponentHand | Self::NoncreatureCardTypeAfterOpponentHand
         )
     }
 
-    pub(crate) fn card_type_choices(self) -> impl Iterator<Item = NoncreatureCardType> {
+    #[doc(hidden)]
+    pub fn card_type_choices(self) -> impl Iterator<Item = NoncreatureCardType> {
         NoncreatureCardType::ALL
             .into_iter()
             .filter(move |&kind| self.matches(EntryChoiceValue::CardType(kind)))
     }
 
-    pub(crate) const fn creature_type_names(self) -> Option<&'static [&'static str]> {
+    #[doc(hidden)]
+    pub const fn creature_type_names(self) -> Option<&'static [&'static str]> {
         match self {
             Self::CreatureType => Some(crate::CREATURE_TYPES),
             Self::CreatureTypes(names) => Some(names),
@@ -1347,7 +1370,8 @@ impl EntryChoiceKind {
         }
     }
 
-    pub(crate) fn matches(self, value: EntryChoiceValue) -> bool {
+    #[doc(hidden)]
+    pub fn matches(self, value: EntryChoiceValue) -> bool {
         if let Self::NamedModes(names) = self {
             return matches!(value, EntryChoiceValue::NamedMode(index) if usize::from(index) < names.len());
         }
@@ -1608,14 +1632,15 @@ pub enum ManaProduction {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ManaSplit {
-    pub(crate) first: ChoiceColor,
-    pub(crate) second: ChoiceColor,
-    pub(crate) total: u64,
+    pub first: ChoiceColor,
+    pub second: ChoiceColor,
+    pub total: u64,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl ManaSplit {
-    pub(crate) fn bounds(self, available: Mana) -> Option<(u32, u32)> {
+    #[doc(hidden)]
+    pub fn bounds(self, available: Mana) -> Option<(u32, u32)> {
         let maximum = self.total.min(u64::from(available[self.first.index()])) as u32;
         let minimum = self
             .total
@@ -1623,7 +1648,8 @@ impl ManaSplit {
         (minimum <= u64::from(maximum)).then_some((minimum as u32, maximum))
     }
 
-    pub(crate) fn contains(self, production: Mana) -> bool {
+    #[doc(hidden)]
+    pub fn contains(self, production: Mana) -> bool {
         let first = self.first.index();
         let second = self.second.index();
         first != second
@@ -1634,7 +1660,8 @@ impl ManaSplit {
                 .all(|(index, amount)| index == first || index == second || amount == 0)
     }
 
-    pub(crate) fn production(self, first_amount: u32) -> Mana {
+    #[doc(hidden)]
+    pub fn production(self, first_amount: u32) -> Mana {
         let mut production = [0; 6];
         production[self.first.index()] = first_amount;
         production[self.second.index()] = u32::try_from(self.total - u64::from(first_amount))
@@ -1655,20 +1682,23 @@ impl ManaProduction {
             amount,
         }
     }
-    pub(crate) fn chosen_color_amount(self) -> Option<u32> {
+    #[doc(hidden)]
+    pub fn chosen_color_amount(self) -> Option<u32> {
         match self.base() {
             Self::ChosenColor => Some(1),
             Self::ChosenColorAmount(amount) => Some(amount),
             _ => None,
         }
     }
-    pub(crate) fn base(self) -> Self {
+    #[doc(hidden)]
+    pub fn base(self) -> Self {
         match self {
             Self::Tagged { production, .. } => production.base(),
             value => value,
         }
     }
-    pub(crate) fn split_for_power(first: ChoiceColor, second: ChoiceColor, power: i128) -> Self {
+    #[doc(hidden)]
+    pub fn split_for_power(first: ChoiceColor, second: ChoiceColor, power: i128) -> Self {
         let total = u64::try_from(power.max(0)).unwrap_or(u64::MAX);
         if total == 0 {
             return Self::Fixed([0; 6]);
@@ -1685,7 +1715,8 @@ impl ManaProduction {
         })
     }
 
-    pub(crate) fn visit(self, mut emit: impl FnMut(Mana) -> bool) -> bool {
+    #[doc(hidden)]
+    pub fn visit(self, mut emit: impl FnMut(Mana) -> bool) -> bool {
         match self {
             Self::Tagged { production, .. } => production.visit(emit),
             Self::AnyColorChangingSource(amount) => Self::any_color(amount).visit(emit),
@@ -1977,7 +2008,8 @@ pub struct LibrarySelectionEffect {
 }
 
 impl LibrarySelectionEffect {
-    pub(crate) fn sampled_amounts(self) -> impl Iterator<Item = AmountValue> {
+    #[doc(hidden)]
+    pub fn sampled_amounts(self) -> impl Iterator<Item = AmountValue> {
         let look = match self.look {
             LibraryLook::Amount(amount)
             | LibraryLook::UntilNonlandCount(amount)
@@ -2061,11 +2093,13 @@ pub enum SearchFilter {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl SearchFilter {
-    pub(crate) fn matches(self, card: Card) -> bool {
+    #[doc(hidden)]
+    pub fn matches(self, card: Card) -> bool {
         self.matches_with_kinds(card, || card.kind_mask())
     }
 
-    pub(crate) fn matches_with_kinds(self, card: Card, kinds: impl Fn() -> u16 + Copy) -> bool {
+    #[doc(hidden)]
+    pub fn matches_with_kinds(self, card: Card, kinds: impl Fn() -> u16 + Copy) -> bool {
         match self {
             Self::Any => true,
             Self::Snow => card.is_snow(),
@@ -2825,7 +2859,7 @@ pub enum EffectChoiceKind {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) struct CounterCostRequirement {
+pub struct CounterCostRequirement {
     pub amount: u32,
     pub kind: Option<CounterKind>,
     pub bearer_kinds: u16,
@@ -2845,25 +2879,29 @@ pub enum CraftMaterials {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CraftMaterials {
-    pub(crate) fn minimum(self) -> usize {
+    #[doc(hidden)]
+    pub fn minimum(self) -> usize {
         match self {
             Self::Count { minimum, .. } => usize::from(minimum),
             Self::DistinctSubtypes(slots) => slots.len(),
         }
     }
-    pub(crate) fn maximum(self) -> Option<usize> {
+    #[doc(hidden)]
+    pub fn maximum(self) -> Option<usize> {
         match self {
             Self::Count { maximum, .. } => maximum.map(usize::from),
             Self::DistinctSubtypes(slots) => Some(slots.len()),
         }
     }
-    pub(crate) fn accepts(self, count: usize) -> bool {
+    #[doc(hidden)]
+    pub fn accepts(self, count: usize) -> bool {
         count >= self.minimum() && self.maximum().is_none_or(|maximum| count <= maximum)
     }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl EffectChoiceKind {
-    pub(crate) fn chooses_cost_creature(self) -> bool {
+    #[doc(hidden)]
+    pub fn chooses_cost_creature(self) -> bool {
         matches!(
             self,
             Self::ChooseControlledOrWarpedCreature
@@ -2871,7 +2909,8 @@ impl EffectChoiceKind {
                 | Self::RevealCreatureCard
         )
     }
-    pub(crate) fn craft_materials(self) -> Option<CraftMaterials> {
+    #[doc(hidden)]
+    pub fn craft_materials(self) -> Option<CraftMaterials> {
         match self {
             Self::ExileControlledOrGraveyard => Some(CraftMaterials::Count {
                 minimum: 1,
@@ -2885,21 +2924,24 @@ impl EffectChoiceKind {
             _ => None,
         }
     }
-    pub(crate) fn is_attached_sacrifice(self) -> bool {
+    #[doc(hidden)]
+    pub fn is_attached_sacrifice(self) -> bool {
         matches!(
             self,
             Self::SacrificeAttachedEquipment | Self::SacrificeAttachedPermanent
         )
     }
 
-    pub(crate) fn ordered_permanent_choice(self) -> bool {
+    #[doc(hidden)]
+    pub fn ordered_permanent_choice(self) -> bool {
         matches!(
             self,
             Self::KeepCreaturesWithinTotalPower(_) | Self::ExileOpposingPermanentsByEachPlayer(_)
         )
     }
 
-    pub(crate) fn chooses_one_creature_per_controller(self) -> bool {
+    #[doc(hidden)]
+    pub fn chooses_one_creature_per_controller(self) -> bool {
         matches!(
             self,
             Self::KeepCreaturesByPowerForEachPlayer(_)
@@ -2907,7 +2949,8 @@ impl EffectChoiceKind {
         )
     }
 
-    pub(crate) fn hand_or_graveyard_deployment(
+    #[doc(hidden)]
+    pub fn hand_or_graveyard_deployment(
         self,
     ) -> Option<(SearchFilter, Option<u64>, (CounterKind, u64))> {
         match self {
@@ -2923,7 +2966,8 @@ impl EffectChoiceKind {
         }
     }
 
-    pub(crate) fn any_number_selection(self) -> bool {
+    #[doc(hidden)]
+    pub fn any_number_selection(self) -> bool {
         matches!(
             self,
             Self::RemoveLoreForSourceCounters(_)
@@ -2948,10 +2992,8 @@ impl EffectChoiceKind {
                 | Self::PhaseOutControlledPermanents { .. }
         )
     }
-    pub(crate) fn counter_requirement(
-        self,
-        source: Option<ObjectRef>,
-    ) -> Option<CounterCostRequirement> {
+    #[doc(hidden)]
+    pub fn counter_requirement(self, source: Option<ObjectRef>) -> Option<CounterCostRequirement> {
         let (amount, kind, bearer_kinds, excluded_source) = match self {
             Self::RemoveCreatureCounters(amount) => (u32::from(amount), None, 1, None),
             Self::RemoveCreatureCounter(kind) => (1, Some(kind), 1, None),
@@ -2978,7 +3020,8 @@ impl EffectChoiceKind {
             excluded_source,
         })
     }
-    pub(crate) fn additional_life_payment(self) -> Option<u32> {
+    #[doc(hidden)]
+    pub fn additional_life_payment(self) -> Option<u32> {
         match self {
             Self::DiscardOrLife(amount)
             | Self::SacrificeDiscardOrLife(amount)
@@ -2987,7 +3030,8 @@ impl EffectChoiceKind {
         }
     }
 
-    pub(crate) fn alternative_object_payment(self) -> Option<Self> {
+    #[doc(hidden)]
+    pub fn alternative_object_payment(self) -> Option<Self> {
         match self {
             Self::DiscardOrLife(_) => Some(Self::Discard),
             Self::SacrificeDiscardOrLife(_) => Some(Self::SacrificeOrDiscard { nonland: false }),
@@ -2995,7 +3039,8 @@ impl EffectChoiceKind {
         }
     }
 
-    pub(crate) fn resolution_counter_kinds(self) -> Option<u16> {
+    #[doc(hidden)]
+    pub fn resolution_counter_kinds(self) -> Option<u16> {
         match self {
             Self::RemoveCreatureCounters(1) => Some(1),
             Self::RemoveOnePermanentCounter { bearer_kinds } => Some(bearer_kinds),
@@ -3003,7 +3048,8 @@ impl EffectChoiceKind {
         }
     }
 
-    pub(crate) fn generic_reduction_per_card(self) -> Option<u32> {
+    #[doc(hidden)]
+    pub fn generic_reduction_per_card(self) -> Option<u32> {
         match self {
             Self::SacrificeForGenericReduction | Self::TapForGenericReduction => Some(1),
             Self::SacrificeForGenericReductionBy(amount) => Some(amount),
@@ -3012,7 +3058,8 @@ impl EffectChoiceKind {
         }
     }
 
-    pub(crate) fn declared_discount_cost(self, count: u32) -> Option<Self> {
+    #[doc(hidden)]
+    pub fn declared_discount_cost(self, count: u32) -> Option<Self> {
         if count == 0 {
             return None;
         }
@@ -3028,14 +3075,16 @@ impl EffectChoiceKind {
         }
     }
 
-    pub(crate) fn discard_group_size(self) -> Option<usize> {
+    #[doc(hidden)]
+    pub fn discard_group_size(self) -> Option<usize> {
         match self {
             Self::DiscardCards(n) => Some(usize::from(n.get())),
             Self::DiscardXCards(Some(n)) => Some(n.get() as usize),
             _ => None,
         }
     }
-    pub(crate) fn sacrifices_permanent_as_cost(self) -> bool {
+    #[doc(hidden)]
+    pub fn sacrifices_permanent_as_cost(self) -> bool {
         matches!(
             self.payment_kind(),
             Self::Sacrifice
@@ -3047,7 +3096,8 @@ impl EffectChoiceKind {
         )
     }
 
-    pub(crate) fn payment_kind(self) -> Self {
+    #[doc(hidden)]
+    pub fn payment_kind(self) -> Self {
         match self {
             Self::BlightXCost => Self::BlightCost(0),
             Self::SacrificeAndDiscardCard => Self::Sacrifice,
@@ -3127,7 +3177,8 @@ impl EffectChoiceKind {
             other => other,
         }
     }
-    pub(crate) fn variable_cost_minimum(self) -> Option<u16> {
+    #[doc(hidden)]
+    pub fn variable_cost_minimum(self) -> Option<u16> {
         match self.payment_kind() {
             Self::SacrificeRange { minimum } | Self::ExileGraveyardRange { minimum } => {
                 Some(minimum)
@@ -3136,15 +3187,17 @@ impl EffectChoiceKind {
             _ => None,
         }
     }
-    pub(crate) fn uses_target_mana_value(self) -> bool {
+    #[doc(hidden)]
+    pub fn uses_target_mana_value(self) -> bool {
         matches!(self, Self::ExilePermanentsForTargetManaValue { .. })
     }
     #[allow(clippy::too_many_arguments)]
-    pub(crate) fn cost_matches_any(
+    #[doc(hidden)]
+    pub fn cost_matches_any(
         self,
         card: Card,
         kinds: u16,
-        subtypes: GrantedSubtypes,
+        subtypes: impl SubtypeQuery,
         token: bool,
         is_source: bool,
         dealt_damage_this_turn: bool,
@@ -3192,7 +3245,8 @@ pub struct SacrificeFilter {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl SacrificeFilter {
-    pub(crate) fn matches_kinds_and_token(self, kinds: u16, token: bool) -> bool {
+    #[doc(hidden)]
+    pub fn matches_kinds_and_token(self, kinds: u16, token: bool) -> bool {
         (!self.artifact_enchantment_or_token || kinds & (16 | 32) != 0 || token)
             && (self.kinds == 0 || kinds & u16::from(self.kinds) != 0)
             && (!self.nonland || kinds & 2 == 0)
@@ -3218,7 +3272,8 @@ pub struct AdditionalCost {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl AdditionalCost {
-    pub(crate) const RETURN_UNBLOCKED_ATTACKER: Self = Self {
+    #[doc(hidden)]
+    pub const RETURN_UNBLOCKED_ATTACKER: Self = Self {
         kind: EffectChoiceKind::ReturnUnblockedAttacker,
         filter: SacrificeFilter {
             keywords: Keywords::NONE,
@@ -3235,7 +3290,8 @@ impl AdditionalCost {
     /// A union cost selects exactly one route using the selected object's zone.
     /// The hand route has its own printed restriction; the permanent filter
     /// applies only to the sacrifice route.
-    pub(crate) fn in_zone(mut self, zone: Zone) -> Self {
+    #[doc(hidden)]
+    pub fn in_zone(mut self, zone: Zone) -> Self {
         if self.kind.craft_materials().is_some() {
             match zone {
                 Zone::Battlefield => self.kind = EffectChoiceKind::ExileControlled,
@@ -9161,7 +9217,8 @@ pub enum Instruction {
 
 impl Instruction {
     /// The number of additional legal targets each unit of X unlocks.
-    pub(crate) fn x_target_factor(&self) -> Option<u16> {
+    #[doc(hidden)]
+    pub fn x_target_factor(&self) -> Option<u16> {
         match *self {
             Self::UpToTargets(AmountValue::ChosenX) => Some(1),
             Self::UpToTargets(AmountValue::Multiple {
@@ -9172,13 +9229,15 @@ impl Instruction {
         }
     }
 
-    pub(crate) fn reads_sacrificed_toughness(&self) -> bool {
+    #[doc(hidden)]
+    pub fn reads_sacrificed_toughness(&self) -> bool {
         matches!(self, Self::CreateTokenSizedFromSacrificedToughness { .. })
             || matches!(self, Self::GainLifeScaled(_, value) | Self::LoseLifeScaled(_, value)
                 if value.any_leaf(|amount| amount == AmountValue::SacrificedToughness))
     }
 
-    pub(crate) fn can_transform_source(self) -> bool {
+    #[doc(hidden)]
+    pub fn can_transform_source(self) -> bool {
         matches!(
             self,
             Self::TransformSource
@@ -9191,7 +9250,8 @@ impl Instruction {
         )
     }
 
-    pub(crate) fn reads_token_entry_counter_amount(
+    #[doc(hidden)]
+    pub fn reads_token_entry_counter_amount(
         self,
         predicate: impl Fn(AmountValue) -> bool + Copy,
     ) -> bool {
@@ -9576,7 +9636,8 @@ pub enum AmountValue {
 }
 
 impl AmountValue {
-    pub(crate) fn any_leaf(self, predicate: impl Fn(Self) -> bool + Copy) -> bool {
+    #[doc(hidden)]
+    pub fn any_leaf(self, predicate: impl Fn(Self) -> bool + Copy) -> bool {
         match self {
             Self::Multiple { value, .. } | Self::Divided { value, .. } => value.any_leaf(predicate),
             Self::Sum(values) => values.iter().any(|value| value.any_leaf(predicate)),
@@ -10023,12 +10084,13 @@ pub struct CreatureFilter {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CreatureFilter {
     #[allow(clippy::too_many_arguments)]
-    pub(crate) fn matches_characteristics(
+    #[doc(hidden)]
+    pub fn matches_characteristics(
         self,
         card: Card,
         token: bool,
         kinds: u16,
-        added: GrantedSubtypes,
+        added: impl SubtypeQuery,
         yours: bool,
         same: bool,
         attacking: bool,
@@ -10061,12 +10123,13 @@ pub struct KeywordGrant {
 impl KeywordGrant {
     // Borrowed actual/virtual characteristics are passed without allocating a view.
     #[allow(clippy::too_many_arguments)]
-    pub(crate) fn matches_characteristics(
+    #[doc(hidden)]
+    pub fn matches_characteristics(
         self,
         card: Card,
         token: bool,
         kinds: u16,
-        added: GrantedSubtypes,
+        added: impl SubtypeQuery,
         yours: bool,
         same: bool,
         attacking: bool,
@@ -10161,7 +10224,8 @@ pub enum EntryPaymentCount {
 }
 
 impl EntryPaymentCount {
-    pub(crate) fn counters(self, payment: Option<Mana>) -> u64 {
+    #[doc(hidden)]
+    pub fn counters(self, payment: Option<Mana>) -> u64 {
         let paid = payment.unwrap_or([0; 6]);
         match self {
             Self::PerColorPair { color, counters } => {
@@ -10425,14 +10489,16 @@ pub enum ReplacementSpec {
 }
 
 impl ReplacementSpec {
-    pub(crate) fn optional_token_replacement(self) -> bool {
+    #[doc(hidden)]
+    pub fn optional_token_replacement(self) -> bool {
         matches!(
             self,
             Self::FirstTokensCopyAttached | Self::MayReplaceTokensWithOneOf(_)
         )
     }
 
-    pub(crate) fn replaces_permanent_counters(self) -> bool {
+    #[doc(hidden)]
+    pub fn replaces_permanent_counters(self) -> bool {
         matches!(
             self,
             Self::Counters { .. }
@@ -10508,18 +10574,19 @@ impl PlayerCounterKind {
         Self::Rad,
         Self::Ticket,
     ];
-    pub(crate) fn index(self) -> usize {
+    #[doc(hidden)]
+    pub fn index(self) -> usize {
         self as usize
     }
 }
 
 /// Card-type bit reserved for battles.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-pub(crate) const BATTLE_KIND: u16 = 256;
+pub const BATTLE_KIND: u16 = 256;
 
-pub(crate) const PLANESWALKER_KIND: u16 = 64;
+pub const PLANESWALKER_KIND: u16 = 64;
 
-pub(crate) const PERMANENT_KINDS: u16 = 1 | 2 | 16 | 32 | PLANESWALKER_KIND | BATTLE_KIND;
+pub const PERMANENT_KINDS: u16 = 1 | 2 | 16 | 32 | PLANESWALKER_KIND | BATTLE_KIND;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
@@ -10714,11 +10781,13 @@ impl CounterKind {
         Self::Bounty,
         Self::Task,
     ];
-    pub(crate) const fn history_bit(self) -> u128 {
+    #[doc(hidden)]
+    pub const fn history_bit(self) -> u128 {
         1u128 << (self as u32)
     }
 
-    pub(crate) fn is_named(self) -> bool {
+    #[doc(hidden)]
+    pub fn is_named(self) -> bool {
         matches!(
             self,
             Self::Incubation
@@ -10830,7 +10899,13 @@ pub struct InitialCounters {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq, Hash, Serialize)]
 #[serde(transparent)]
-pub struct NamedCounters(pub(crate) Vec<(CounterKind, u64)>);
+pub struct NamedCounters(Vec<(CounterKind, u64)>);
+
+impl NamedCounters {
+    pub fn entries(&self) -> &[(CounterKind, u64)] {
+        &self.0
+    }
+}
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl<'de> Deserialize<'de> for NamedCounters {
     fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
@@ -10865,7 +10940,7 @@ pub struct Counters {
     pub(crate) named: Option<Box<NamedCounters>>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-pub(crate) fn is_zero_counter(value: &u64) -> bool {
+pub fn is_zero_counter(value: &u64) -> bool {
     *value == 0
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -10890,6 +10965,7 @@ pub struct CounterAmounts<'a> {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl<'a> From<&'a Counters> for CounterAmounts<'a> {
+    #[inline]
     fn from(value: &'a Counters) -> Self {
         Self {
             hot: value.hot(),
@@ -10899,7 +10975,8 @@ impl<'a> From<&'a Counters> for CounterAmounts<'a> {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CounterAmounts<'_> {
-    pub(crate) fn get(self, kind: CounterKind) -> u64 {
+    #[doc(hidden)]
+    pub fn get(self, kind: CounterKind) -> u64 {
         match kind {
             CounterKind::PlusOne => self.hot.plus_one,
             CounterKind::MinusOne => self.hot.minus_one,
@@ -10916,7 +10993,8 @@ impl CounterAmounts<'_> {
                 .unwrap_or(0),
         }
     }
-    pub(crate) fn total(self) -> u128 {
+    #[doc(hidden)]
+    pub fn total(self) -> u128 {
         u128::from(self.hot.plus_one)
             + u128::from(self.hot.minus_one)
             + u128::from(self.hot.stun)
@@ -10926,15 +11004,18 @@ impl CounterAmounts<'_> {
                 .named
                 .map_or(0, |v| v.0.iter().map(|(_, n)| u128::from(*n)).sum())
     }
-    pub(crate) fn has_any(self) -> bool {
+    #[doc(hidden)]
+    pub fn has_any(self) -> bool {
         (self.hot.plus_one | self.hot.minus_one | self.hot.stun | self.hot.loyalty | self.hot.lore)
             != 0
             || self.named.is_some()
     }
-    pub(crate) fn available(self, kind: Option<CounterKind>) -> u128 {
+    #[doc(hidden)]
+    pub fn available(self, kind: Option<CounterKind>) -> u128 {
         kind.map_or_else(|| self.total(), |kind| u128::from(self.get(kind)))
     }
-    pub(crate) fn named_mask(self) -> u128 {
+    #[doc(hidden)]
+    pub fn named_mask(self) -> u128 {
         self.named.map_or(0, |rows| {
             rows.0
                 .iter()
@@ -10942,12 +11023,14 @@ impl CounterAmounts<'_> {
         })
     }
 
-    pub(crate) fn contains(self, payment: &Counters) -> bool {
+    #[doc(hidden)]
+    pub fn contains(self, payment: &Counters) -> bool {
         CounterKind::ALL
             .into_iter()
             .all(|kind| self.get(kind) >= payment.get(kind))
     }
-    pub(crate) fn to_owned(self) -> Counters {
+    #[doc(hidden)]
+    pub fn to_owned(self) -> Counters {
         let mut result: Counters = self.hot.into();
         result.named = self.named.map(|v| Box::new(v.clone()));
         result
@@ -10955,7 +11038,12 @@ impl CounterAmounts<'_> {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Counters {
-    pub(crate) fn hot(&self) -> InitialCounters {
+    #[doc(hidden)]
+    pub fn into_named(self) -> Option<Box<NamedCounters>> {
+        self.named
+    }
+    #[doc(hidden)]
+    pub fn hot(&self) -> InitialCounters {
         InitialCounters {
             lore: self.lore,
             plus_one: self.plus_one,
@@ -11015,7 +11103,8 @@ impl Counters {
         self.set(kind, amount);
         self
     }
-    pub(crate) fn set(&mut self, kind: CounterKind, amount: u64) {
+    #[doc(hidden)]
+    pub fn set(&mut self, kind: CounterKind, amount: u64) {
         match kind {
             CounterKind::PlusOne => self.plus_one = amount,
             CounterKind::MinusOne => self.minus_one = amount,
@@ -11044,7 +11133,8 @@ impl Counters {
             }
         }
     }
-    pub(crate) fn add(&mut self, kind: CounterKind, amount: u64) {
+    #[doc(hidden)]
+    pub fn add(&mut self, kind: CounterKind, amount: u64) {
         if amount > 0 {
             self.set(
                 kind,
@@ -11054,7 +11144,8 @@ impl Counters {
             );
         }
     }
-    pub(crate) fn remove(&mut self, kind: CounterKind, amount: u64) {
+    #[doc(hidden)]
+    pub fn remove(&mut self, kind: CounterKind, amount: u64) {
         if amount > 0 {
             self.set(
                 kind,
@@ -11064,13 +11155,15 @@ impl Counters {
             );
         }
     }
-    pub(crate) fn owned_bytes(&self) -> usize {
+    #[doc(hidden)]
+    pub fn owned_bytes(&self) -> usize {
         self.named.as_ref().map_or(0, |v| {
             std::mem::size_of::<NamedCounters>()
                 + v.0.len() * std::mem::size_of::<(CounterKind, u64)>()
         })
     }
-    pub(crate) fn pay(&mut self, payment: &Self) {
+    #[doc(hidden)]
+    pub fn pay(&mut self, payment: &Self) {
         self.plus_one -= payment.plus_one;
         self.minus_one -= payment.minus_one;
         self.stun -= payment.stun;
@@ -11107,13 +11200,16 @@ pub enum CreatureCastQualifier {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CreatureCastQualifier {
-    pub(crate) const ALL: [Self; 3] = [Self::Human, Self::Legendary, Self::FlyingNonLemur];
+    #[doc(hidden)]
+    pub const ALL: [Self; 3] = [Self::Human, Self::Legendary, Self::FlyingNonLemur];
 
-    pub(crate) const fn index(self) -> usize {
+    #[doc(hidden)]
+    pub const fn index(self) -> usize {
         self as usize
     }
 
-    pub(crate) fn matches(
+    #[doc(hidden)]
+    pub fn matches(
         self,
         card: Card,
         keywords: impl FnOnce() -> Keywords,
@@ -11259,7 +11355,8 @@ impl CastFilter {
         )
     }
 
-    pub(crate) fn matches_characteristics(
+    #[doc(hidden)]
+    pub fn matches_characteristics(
         self,
         card: Card,
         mana_value: u64,
@@ -11461,7 +11558,8 @@ pub enum CastRelation {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CastRelation {
-    pub(crate) fn matches(self, controller: Player, actor: Player) -> bool {
+    #[doc(hidden)]
+    pub fn matches(self, controller: Player, actor: Player) -> bool {
         match self {
             Self::You => controller == actor,
             Self::Opponent => controller != actor,
@@ -12749,7 +12847,7 @@ pub enum TriggerCondition {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum TriggerLimit {
+pub enum TriggerLimit {
     Turn,
     Incarnation,
 }
@@ -12767,34 +12865,40 @@ impl TriggerCondition {
         },
     };
 
-    pub(crate) fn without_incarnation_limit(self) -> Self {
+    #[doc(hidden)]
+    pub fn without_incarnation_limit(self) -> Self {
         match self {
             Self::OncePerIncarnation(event) => event.without_incarnation_limit(),
             condition => condition,
         }
     }
 
-    pub(crate) fn requires_mana_spent_below_value(self) -> bool {
+    #[doc(hidden)]
+    pub fn requires_mana_spent_below_value(self) -> bool {
         self.find_cast_condition(|condition| matches!(condition, Self::ManaSpentBelowValue(_)))
             .is_some()
     }
-    pub(crate) fn requires_mana_spent_above_source_power(self) -> bool {
+    #[doc(hidden)]
+    pub fn requires_mana_spent_above_source_power(self) -> bool {
         self.find_cast_condition(|condition| {
             matches!(condition, Self::ManaSpentAboveSourcePower(_))
         })
         .is_some()
     }
-    pub(crate) fn requires_treasure_mana(self) -> bool {
+    #[doc(hidden)]
+    pub fn requires_treasure_mana(self) -> bool {
         self.find_cast_condition(|condition| matches!(condition, Self::TreasureManaSpent(_)))
             .is_some()
     }
-    pub(crate) fn requires_snow_mana_matching_spell_color(self) -> bool {
+    #[doc(hidden)]
+    pub fn requires_snow_mana_matching_spell_color(self) -> bool {
         self.find_cast_condition(|condition| {
             matches!(condition, Self::SnowManaMatchingSpellColor(_))
         })
         .is_some()
     }
-    pub(crate) fn cast_mana_value_source_counter(self) -> Option<(CounterKind, u64)> {
+    #[doc(hidden)]
+    pub fn cast_mana_value_source_counter(self) -> Option<(CounterKind, u64)> {
         let Self::SpellCastMatchingSourceCounters { kind, offset, .. } =
             self.find_cast_condition(|condition| {
                 matches!(condition, Self::SpellCastMatchingSourceCounters { .. })
@@ -12832,7 +12936,8 @@ impl TriggerCondition {
             }
         }
     }
-    pub(crate) fn creature_mana_spent_minimum(self) -> Option<std::num::NonZeroU64> {
+    #[doc(hidden)]
+    pub fn creature_mana_spent_minimum(self) -> Option<std::num::NonZeroU64> {
         match self {
             Self::CreatureManaSpent { minimum, event } => Some(
                 event
@@ -12860,7 +12965,8 @@ impl TriggerCondition {
         }
     }
     /// The ownership bit distinguishes the actor's own hand from another hand.
-    pub(crate) fn matches_play_origin(self, origin: Option<(Zone, bool)>) -> bool {
+    #[doc(hidden)]
+    pub fn matches_play_origin(self, origin: Option<(Zone, bool)>) -> bool {
         match self {
             Self::CastFromHand(event) => {
                 origin == Some((Zone::Hand, true)) && event.matches_play_origin(origin)
@@ -12893,14 +12999,16 @@ impl TriggerCondition {
             _ => true,
         }
     }
-    pub(crate) fn minimum_dealt_damage(self) -> Option<u128> {
+    #[doc(hidden)]
+    pub fn minimum_dealt_damage(self) -> Option<u128> {
         match self.event() {
             Self::SourceDealtDamage => Some(1),
             Self::SourceDealtDamageAtLeast(minimum) => Some(minimum),
             _ => None,
         }
     }
-    pub(crate) fn origin(self) -> Option<TargetZone> {
+    #[doc(hidden)]
+    pub fn origin(self) -> Option<TargetZone> {
         match self {
             Self::InZone { zone, .. } => Some(zone),
             Self::Granted(event)
@@ -12923,7 +13031,8 @@ impl TriggerCondition {
             _ => None,
         }
     }
-    pub(crate) fn mana_spent_rule(self) -> Option<(u64, bool)> {
+    #[doc(hidden)]
+    pub fn mana_spent_rule(self) -> Option<(u64, bool)> {
         match self {
             Self::ManaSpent {
                 minimum, increment, ..
@@ -12949,7 +13058,8 @@ impl TriggerCondition {
         }
     }
 
-    pub(crate) fn is_granted(self) -> bool {
+    #[doc(hidden)]
+    pub fn is_granted(self) -> bool {
         match self {
             Self::Granted(_) | Self::GrantedAttacks => true,
             Self::InZone { event: e, .. }
@@ -12971,7 +13081,8 @@ impl TriggerCondition {
             _ => false,
         }
     }
-    pub(crate) fn requires_opponents_turn(self) -> bool {
+    #[doc(hidden)]
+    pub fn requires_opponents_turn(self) -> bool {
         match self {
             Self::DuringOpponentsTurn(_) => true,
             Self::InZone { event, .. }
@@ -12994,7 +13105,8 @@ impl TriggerCondition {
             _ => false,
         }
     }
-    pub(crate) fn event(self) -> Self {
+    #[doc(hidden)]
+    pub fn event(self) -> Self {
         match self {
             Self::SelfDiesWithCounters | Self::SelfDiesWithCounterAtLeast { .. } => Self::SelfDies,
             Self::SpellCastMatchingSourceCounters { relation, .. } => Self::SpellCast {
@@ -13023,7 +13135,8 @@ impl TriggerCondition {
             event => event,
         }
     }
-    pub(crate) fn trigger_limit(self) -> Option<TriggerLimit> {
+    #[doc(hidden)]
+    pub fn trigger_limit(self) -> Option<TriggerLimit> {
         match self {
             Self::OncePerIncarnation(_) => Some(TriggerLimit::Incarnation),
             Self::OncePerTurn(event) => event.trigger_limit().or(Some(TriggerLimit::Turn)),
@@ -13096,7 +13209,8 @@ impl ActivationCost {
         remove: None,
         loyalty: None,
     };
-    pub(crate) fn mana_options(self) -> ManaCostOptions {
+    #[doc(hidden)]
+    pub fn mana_options(self) -> ManaCostOptions {
         std::iter::once(ManaCost {
             colored: self.colored,
             generic: self.generic,
@@ -13176,14 +13290,16 @@ pub enum ActivationGuard {
 }
 
 impl ActivationGuard {
-    pub(crate) fn allows_hand_size(self, count: usize) -> bool {
+    #[doc(hidden)]
+    pub fn allows_hand_size(self, count: usize) -> bool {
         match self {
             Self::HandSizeAtLeast(minimum) => count >= usize::from(minimum),
             Self::HandSizeEither(a, b) => count == usize::from(a) || count == usize::from(b),
             _ => unreachable!("expected a hand-size activation guard"),
         }
     }
-    pub(crate) fn reveals_secret_creature_type(self) -> bool {
+    #[doc(hidden)]
+    pub fn reveals_secret_creature_type(self) -> bool {
         match self {
             Self::OncePerIncarnation(guard) => guard.reveals_secret_creature_type(),
             Self::RevealChosenSecretCreatureType => true,
@@ -13193,11 +13309,13 @@ impl ActivationGuard {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl ActivationGuard {
-    pub(crate) fn once_per_incarnation(self) -> bool {
+    #[doc(hidden)]
+    pub fn once_per_incarnation(self) -> bool {
         matches!(self, Self::OncePerIncarnation(_))
     }
 
-    pub(crate) fn subtypes(self) -> &'static [&'static str] {
+    #[doc(hidden)]
+    pub fn subtypes(self) -> &'static [&'static str] {
         match self {
             Self::OncePerIncarnation(guard) => guard.subtypes(),
             Self::SourcePowerAtLeast(_)
@@ -13270,7 +13388,7 @@ pub struct ActivatedAbility {
 /// Immediate effects after a mana ability produces mana.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum ManaFollowup {
+pub enum ManaFollowup {
     DamageController(i32),
     GainLifeIfControlsAny {
         filters: &'static [ControlledPermanentFilter],
@@ -13283,7 +13401,8 @@ pub(crate) enum ManaFollowup {
     },
 }
 impl ManaFollowup {
-    pub(crate) fn from_program(program: &[Instruction]) -> Option<Self> {
+    #[doc(hidden)]
+    pub fn from_program(program: &[Instruction]) -> Option<Self> {
         match program {
             [
                 Instruction::AddMana(_),
@@ -13377,7 +13496,8 @@ impl ActivatedAbility {
         }
     }
 
-    pub(crate) fn is_ninjutsu(&self) -> bool {
+    #[doc(hidden)]
+    pub fn is_ninjutsu(&self) -> bool {
         self.origin == ActivationOrigin::Hand
             && self
                 .cost
@@ -13405,15 +13525,18 @@ impl ActivatedAbility {
         }
     }
 
-    pub(crate) fn lifetime_use_limit(&self) -> bool {
+    #[doc(hidden)]
+    pub fn lifetime_use_limit(&self) -> bool {
         self.exhaust || self.guard.once_per_incarnation()
     }
 
-    pub(crate) fn has_use_limit(&self) -> bool {
+    #[doc(hidden)]
+    pub fn has_use_limit(&self) -> bool {
         self.once_per_turn || self.lifetime_use_limit()
     }
 
-    pub(crate) fn modes(&self) -> Option<&'static [SpellMode]> {
+    #[doc(hidden)]
+    pub fn modes(&self) -> Option<&'static [SpellMode]> {
         match self.program.first() {
             Some(
                 Instruction::Modal(modes)
@@ -13423,10 +13546,12 @@ impl ActivatedAbility {
             _ => None,
         }
     }
-    pub(crate) fn life_x_cost(&self) -> bool {
+    #[doc(hidden)]
+    pub fn life_x_cost(&self) -> bool {
         self.program.contains(&Instruction::ActivationLifeX)
     }
-    pub(crate) fn equip_discard_alternative(&self) -> bool {
+    #[doc(hidden)]
+    pub fn equip_discard_alternative(&self) -> bool {
         self.origin == ActivationOrigin::Battlefield
             && self.program
                 == [
@@ -13434,12 +13559,14 @@ impl ActivatedAbility {
                     Instruction::AttachSource,
                 ]
     }
-    pub(crate) fn equip_pays_life_for_hand(&self) -> bool {
+    #[doc(hidden)]
+    pub fn equip_pays_life_for_hand(&self) -> bool {
         self.origin == ActivationOrigin::Battlefield
             && self.program == [Instruction::EquipPayLifeForHand, Instruction::AttachSource]
     }
     /// Entry attachments, channel and animation programs are different abilities.
-    pub(crate) fn is_equip(&self) -> bool {
+    #[doc(hidden)]
+    pub fn is_equip(&self) -> bool {
         self.equip_discard_alternative()
             || self.equip_pays_life_for_hand()
             || self.origin == ActivationOrigin::Battlefield
@@ -13448,7 +13575,8 @@ impl ActivatedAbility {
                     [Instruction::AttachSource | Instruction::EquipPlaneswalker]
                 )
     }
-    pub(crate) fn exerts(&self) -> bool {
+    #[doc(hidden)]
+    pub fn exerts(&self) -> bool {
         let exerts = self
             .program
             .iter()
@@ -13459,7 +13587,8 @@ impl ActivatedAbility {
         );
         exerts
     }
-    pub(crate) fn source_counter_cost(&self) -> Option<CounterKind> {
+    #[doc(hidden)]
+    pub fn source_counter_cost(&self) -> Option<CounterKind> {
         match self.program.first() {
             Some(Instruction::SourceCounterCost { kind }) => {
                 // Compact domains reserve the source tap for this payment; it
@@ -13476,21 +13605,24 @@ impl ActivatedAbility {
             _ => None,
         }
     }
-    pub(crate) fn all_source_counter_cost(&self) -> Option<CounterKind> {
+    #[doc(hidden)]
+    pub fn all_source_counter_cost(&self) -> Option<CounterKind> {
         match self.program.first()? {
             Instruction::AllSourceCounterCost { kind } => Some(*kind),
             _ => None,
         }
     }
 
-    pub(crate) fn has_phyrexian_activation_cost(&self) -> bool {
+    #[doc(hidden)]
+    pub fn has_phyrexian_activation_cost(&self) -> bool {
         matches!(
             self.program.first(),
             Some(Instruction::PhyrexianActivationCost(_))
         )
     }
 
-    pub(crate) fn phyrexian_activation_costs(&self) -> Vec<(ManaCost, u16)> {
+    #[doc(hidden)]
+    pub fn phyrexian_activation_costs(&self) -> Vec<(ManaCost, u16)> {
         if !self.has_phyrexian_activation_cost() {
             return Vec::new();
         }
@@ -13530,14 +13662,17 @@ impl ActivatedAbility {
             .strip_prefix(&[Instruction::ExertCost])
             .unwrap_or(program)
     }
-    pub(crate) fn mana_followup(&self) -> Option<ManaFollowup> {
+    #[doc(hidden)]
+    pub fn mana_followup(&self) -> Option<ManaFollowup> {
         ManaFollowup::from_program(self.mana_program())
     }
     /// A Time counter is removed after production if the same permanent is still present.
-    pub(crate) fn mana_removes_time_counter(&self) -> bool {
+    #[doc(hidden)]
+    pub fn mana_removes_time_counter(&self) -> bool {
         self.mana_followup() == Some(ManaFollowup::RemoveTime)
     }
-    pub(crate) fn mana_production(&self) -> Option<ManaProduction> {
+    #[doc(hidden)]
+    pub fn mana_production(&self) -> Option<ManaProduction> {
         // Moving a card into a library as a cost makes this a stack ability (CR 605.1a).
         if self.cost.loyalty.is_some() || self.origin == ActivationOrigin::GraveyardBottomLibrary {
             return None;
@@ -13710,7 +13845,8 @@ impl Keywords {
     pub const fn hexproof_from_color(color: ChoiceColor) -> Self {
         Self(1u64 << (Self::HEXPROOF_COLOR_SHIFT + color.index() as u32))
     }
-    pub(crate) const fn hexproof_colors(self) -> u8 {
+    #[doc(hidden)]
+    pub const fn hexproof_colors(self) -> u8 {
         ((self.0 >> Self::HEXPROOF_COLOR_SHIFT) & 31) as u8
     }
     pub const fn protection_from_color(color: ChoiceColor) -> Self {
@@ -13722,10 +13858,12 @@ impl Keywords {
             ChoiceColor::Green => Self::PROTECTION_GREEN,
         }
     }
-    pub(crate) const fn protection_colors(self) -> u8 {
+    #[doc(hidden)]
+    pub const fn protection_colors(self) -> u8 {
         ((self.0 >> 32) & 31) as u8
     }
-    pub(crate) fn has_qualified_protection(self) -> bool {
+    #[doc(hidden)]
+    pub fn has_qualified_protection(self) -> bool {
         self.protection_colors() != 0
             || self.intersects(
                 Self::PROTECTION_INSTANT_SORCERY
@@ -13735,7 +13873,8 @@ impl Keywords {
             )
     }
     /// CR702.16 checks the source's qualities, independently of its controller.
-    pub(crate) fn protects_from(self, colors: u8, kinds: u16) -> bool {
+    #[doc(hidden)]
+    pub fn protects_from(self, colors: u8, kinds: u16) -> bool {
         self.contains(Self::PROTECTION_EVERYTHING)
             || self.protection_colors() & colors != 0
             || (self.contains(Self::PROTECTION_COLORLESS) && colors == 0)
@@ -13743,7 +13882,8 @@ impl Keywords {
             || (self.contains(Self::PROTECTION_INSTANT_SORCERY) && kinds & (4 | 8) != 0)
             || (self.contains(Self::PROTECTION_PLANESWALKERS) && kinds & 64 != 0)
     }
-    pub(crate) fn protects_from_parity(self, source_odd: impl FnOnce() -> Option<bool>) -> bool {
+    #[doc(hidden)]
+    pub fn protects_from_parity(self, source_odd: impl FnOnce() -> Option<bool>) -> bool {
         let both = Self::PROTECTION_ODD.union(Self::PROTECTION_EVEN);
         self.intersects(both)
             && self.contains(match source_odd() {
@@ -13753,7 +13893,8 @@ impl Keywords {
                 None => both,
             })
     }
-    pub(crate) fn protects_from_controller(
+    #[doc(hidden)]
+    pub fn protects_from_controller(
         self,
         colors: u8,
         kinds: u16,
@@ -13773,12 +13914,14 @@ impl Keywords {
     pub const fn union(self, other: Self) -> Self {
         Self(self.0 | other.0)
     }
-    pub(crate) const fn intersection(self, other: Self) -> Self {
+    #[doc(hidden)]
+    pub const fn intersection(self, other: Self) -> Self {
         Self(self.0 & other.0)
     }
     /// Default resolving grants use these bits for direct rule restrictions.
     /// Explicit ability grants keep these bits in the removable ability set.
-    pub(crate) const fn resolution_rules(self) -> Self {
+    #[doc(hidden)]
+    pub const fn resolution_rules(self) -> Self {
         Self(
             self.0
                 & (2048
@@ -13795,7 +13938,8 @@ impl Keywords {
                     | Self::ONLY_FLYING_OR_REACH_BLOCKERS.0),
         )
     }
-    pub(crate) const fn without(self, other: Self) -> Self {
+    #[doc(hidden)]
+    pub const fn without(self, other: Self) -> Self {
         Self(self.0 & !other.0)
     }
 }
@@ -13943,28 +14087,34 @@ impl Card {
     pub const ALL: generated::SupportedCards = generated::SupportedCards;
 
     #[cfg(feature = "test-support")]
-    pub(crate) const fn test_index(index: u16) -> Self {
+    #[doc(hidden)]
+    pub const fn test_index(index: u16) -> Self {
         Self(index)
     }
 
     /// Intrinsic colors (W=1, U=2, B=4, R=8, G=16), including both hybrid halves
     /// and token colors. Unsupported multiple-face identities describe the front.
-    pub(crate) fn combat_restriction(self) -> Option<CombatRestriction> {
+    #[doc(hidden)]
+    pub fn combat_restriction(self) -> Option<CombatRestriction> {
         generated::combat_restriction(self)
     }
-    pub(crate) fn attached_turn_keywords(self) -> Keywords {
+    #[doc(hidden)]
+    pub fn attached_turn_keywords(self) -> Keywords {
         generated::attached_turn_keywords(self)
     }
-    pub(crate) fn attached_subtype(self) -> Option<&'static str> {
+    #[doc(hidden)]
+    pub fn attached_subtype(self) -> Option<&'static str> {
         generated::attached_subtype(self)
     }
-    pub(crate) fn replacement_effects(self) -> &'static [ReplacementSpec] {
+    #[doc(hidden)]
+    pub fn replacement_effects(self) -> &'static [ReplacementSpec] {
         #[cfg(feature = "test-support")]
         if let Some((_, replacements)) = test_counter_providers::provider(self) {
             return replacements;
         }
         generated::replacement_effects(self)
     }
+    #[inline]
     pub fn colors(self) -> u8 {
         generated::catalogue().colors[self.index()]
     }
@@ -13978,7 +14128,8 @@ impl Card {
                     .intrinsic_creature_subtype_bundles()
                     .any(|types| types.contains(&subtype)))
     }
-    pub(crate) fn intrinsic_creature_subtype_bundles(
+    #[doc(hidden)]
+    pub fn intrinsic_creature_subtype_bundles(
         self,
     ) -> impl Iterator<Item = &'static [&'static str]> {
         self.static_ability_groups()
@@ -14013,6 +14164,7 @@ impl Card {
     pub fn catalogue_len() -> usize {
         generated::catalogue().definitions.len()
     }
+    #[inline]
     pub fn info(self) -> &'static CardInfo {
         &generated::catalogue().definitions[self.0 as usize].info
     }
@@ -14059,7 +14211,8 @@ impl Card {
         self.emblem_info().is_some()
     }
     /// Closed battlefield casting restrictions; unsupported bodies emit no rule.
-    pub(crate) fn static_cast_restriction(self) -> u8 {
+    #[doc(hidden)]
+    pub fn static_cast_restriction(self) -> u8 {
         generated::static_cast_restriction(self)
     }
     /// Executable prohibition for this card's own spell while on the stack.
@@ -14067,10 +14220,12 @@ impl Card {
     pub fn cannot_be_countered(self) -> bool {
         generated::uncounterable(self)
     }
-    pub(crate) fn exhaust_mask(self) -> u64 {
+    #[doc(hidden)]
+    pub fn exhaust_mask(self) -> u64 {
         generated::exhaust_mask(self)
     }
-    pub(crate) fn retain_lifetime_activation_uses(self, used: u64) -> u64 {
+    #[doc(hidden)]
+    pub fn retain_lifetime_activation_uses(self, used: u64) -> u64 {
         if used == 0 {
             return 0;
         }
@@ -14097,22 +14252,27 @@ impl Card {
         generated::vehicle_stats(self).map(|s| (s.power, s.toughness))
     }
     /// Immutable inset spell definition; never a second physical deck card.
-    pub(crate) fn transforming_double_face(self) -> bool {
+    #[doc(hidden)]
+    pub fn transforming_double_face(self) -> bool {
         authored::rules(self)
             .unwrap()
             .extras
             .transforming_double_face
     }
-    pub(crate) fn bound_face(self) -> Option<DayNight> {
+    #[doc(hidden)]
+    pub fn bound_face(self) -> Option<DayNight> {
         authored::rules(self).and_then(|rules| rules.extras.bound_face)
     }
-    pub(crate) fn linked_exile_emblem_as_enters(self) -> Option<Card> {
+    #[doc(hidden)]
+    pub fn linked_exile_emblem_as_enters(self) -> Option<Card> {
         authored::rules(self)?.extras.linked_exile_emblem_as_enters
     }
-    pub(crate) fn establishes_day_as_enters(self) -> bool {
+    #[doc(hidden)]
+    pub fn establishes_day_as_enters(self) -> bool {
         authored::rules(self).is_some_and(|rules| rules.extras.establishes_day_as_enters)
     }
-    pub(crate) fn as_transform_effect(self) -> Option<AsTransformEffect> {
+    #[doc(hidden)]
+    pub fn as_transform_effect(self) -> Option<AsTransformEffect> {
         authored::rules(self).and_then(|rules| rules.extras.as_transform)
     }
     pub fn is_dungeon(self) -> bool {
@@ -14127,10 +14287,12 @@ impl Card {
     pub fn split_faces(self) -> Option<[Card; 2]> {
         authored::rules(self).and_then(|rules| rules.extras.split_faces)
     }
-    pub(crate) fn split_parent(self) -> Option<Card> {
+    #[doc(hidden)]
+    pub fn split_parent(self) -> Option<Card> {
         authored::rules(self).and_then(|rules| rules.extras.split_parent)
     }
-    pub(crate) fn has_conditional_static_groups(self) -> bool {
+    #[doc(hidden)]
+    pub fn has_conditional_static_groups(self) -> bool {
         authored::rules(self).is_some_and(|rules| {
             let extras = rules.extras;
             extras.room.is_some()
@@ -14138,10 +14300,12 @@ impl Card {
                 || !extras.solved_static_groups.is_empty()
         })
     }
-    pub(crate) fn room_parent(self) -> Option<Card> {
+    #[doc(hidden)]
+    pub fn room_parent(self) -> Option<Card> {
         authored::rules(self).and_then(|rules| rules.extras.room_parent)
     }
-    pub(crate) fn room_half(self) -> Option<(Card, RoomDoor)> {
+    #[doc(hidden)]
+    pub fn room_half(self) -> Option<(Card, RoomDoor)> {
         let room = self.room_parent()?;
         let spec = room.room()?;
         RoomDoor::ALL
@@ -14177,38 +14341,48 @@ impl Card {
     pub fn is_meld_face(self) -> bool {
         authored::rules(self).is_some_and(|rules| rules.extras.meld_face)
     }
-    pub(crate) fn other_face(self) -> Option<Card> {
+    #[doc(hidden)]
+    pub fn other_face(self) -> Option<Card> {
         self.back_face().or_else(|| self.face_parent())
     }
     pub fn adventure_spell(self) -> Option<Card> {
         generated::adventure_spell(self)
     }
     /// Homogeneous optional target group whose maximum is the chosen X.
-    pub(crate) fn life_x_cost(self) -> bool {
+    #[doc(hidden)]
+    pub fn life_x_cost(self) -> bool {
         authored::rules(self).is_some_and(|r| r.extras.life_x_cost)
     }
-    pub(crate) fn targets_up_to_x(self) -> bool {
+    #[doc(hidden)]
+    pub fn targets_up_to_x(self) -> bool {
         authored::rules(self).is_some_and(|rules| rules.extras.targets_up_to_x)
     }
-    pub(crate) fn spell_cannot_be_copied(self) -> bool {
+    #[doc(hidden)]
+    pub fn spell_cannot_be_copied(self) -> bool {
         authored::rules(self).is_some_and(|r| r.extras.spell_cannot_be_copied)
     }
-    pub(crate) fn records_modified_creatures_at_cast(self) -> bool {
+    #[doc(hidden)]
+    pub fn records_modified_creatures_at_cast(self) -> bool {
         authored::rules(self).is_some_and(|rules| rules.extras.record_modified_creatures_at_cast)
     }
-    pub(crate) fn cast_controlled_subtype(self) -> Option<&'static str> {
+    #[doc(hidden)]
+    pub fn cast_controlled_subtype(self) -> Option<&'static str> {
         authored::rules(self).and_then(|rules| rules.extras.cast_controlled_subtype)
     }
-    pub(crate) fn is_prepared_face(self) -> bool {
+    #[doc(hidden)]
+    pub fn is_prepared_face(self) -> bool {
         authored::rules(self).is_some_and(|rules| rules.extras.prepared_identity.is_some())
     }
-    pub(crate) fn prepared_spell(self) -> Option<Card> {
+    #[doc(hidden)]
+    pub fn prepared_spell(self) -> Option<Card> {
         authored::rules(self).and_then(|rules| rules.extras.prepared_spell)
     }
-    pub(crate) fn x_complement_entry_counters(self) -> Option<(CounterKind, u32)> {
+    #[doc(hidden)]
+    pub fn x_complement_entry_counters(self) -> Option<(CounterKind, u32)> {
         authored::rules(self).and_then(|rules| rules.extras.x_complement_entry_counters)
     }
-    pub(crate) fn enters_prepared(self) -> bool {
+    #[doc(hidden)]
+    pub fn enters_prepared(self) -> bool {
         authored::rules(self).is_some_and(|rules| rules.extras.enters_prepared)
     }
     pub fn adventure_parent(self) -> Option<Card> {
@@ -14224,23 +14398,28 @@ impl Card {
     pub fn inset_parent(self) -> Option<Card> {
         self.adventure_parent().or_else(|| self.omen_parent())
     }
-    pub(crate) fn mayhem_cost_options(self) -> Option<ManaCostOptions> {
+    #[doc(hidden)]
+    pub fn mayhem_cost_options(self) -> Option<ManaCostOptions> {
         let extras = authored::rules(self)?.extras;
         Some(
             std::iter::once(extras.mayhem_cost?)
                 .chain(extras.mayhem_cost_alternatives.iter().copied()),
         )
     }
-    pub(crate) fn has_mayhem_land(self) -> bool {
+    #[doc(hidden)]
+    pub fn has_mayhem_land(self) -> bool {
         authored::rules(self).is_some_and(|rules| rules.extras.mayhem_land)
     }
-    pub(crate) fn harmonize_cost(self) -> Option<ManaCost> {
+    #[doc(hidden)]
+    pub fn harmonize_cost(self) -> Option<ManaCost> {
         authored::rules(self).and_then(|r| r.extras.harmonize_cost)
     }
-    pub(crate) fn harmonize_x_symbols(self) -> u8 {
+    #[doc(hidden)]
+    pub fn harmonize_x_symbols(self) -> u8 {
         authored::rules(self).map_or(0, |r| r.extras.harmonize_x_symbols)
     }
-    pub(crate) fn sneak_cost_options(self) -> impl Iterator<Item = ManaCost> {
+    #[doc(hidden)]
+    pub fn sneak_cost_options(self) -> impl Iterator<Item = ManaCost> {
         let extras = authored::rules(self).map(|rules| rules.extras);
         extras
             .and_then(|extras| extras.sneak_cost)
@@ -14251,16 +14430,20 @@ impl Card {
                     .flat_map(|extras| extras.sneak_costs.iter().copied()),
             )
     }
-    pub(crate) fn web_slinging_cost(self) -> Option<ManaCost> {
+    #[doc(hidden)]
+    pub fn web_slinging_cost(self) -> Option<ManaCost> {
         authored::rules(self).and_then(|rules| rules.extras.web_slinging_cost)
     }
-    pub(crate) fn beam_me_up_cost(self) -> Option<ManaCost> {
+    #[doc(hidden)]
+    pub fn beam_me_up_cost(self) -> Option<ManaCost> {
         authored::rules(self).and_then(|rules| rules.extras.beam_me_up_cost)
     }
-    pub(crate) fn self_exile_cast(self) -> bool {
+    #[doc(hidden)]
+    pub fn self_exile_cast(self) -> bool {
         authored::rules(self).is_some_and(|rules| rules.extras.self_exile_cast)
     }
-    pub(crate) fn disguise_spec(self) -> Option<DisguiseSpec> {
+    #[doc(hidden)]
+    pub fn disguise_spec(self) -> Option<DisguiseSpec> {
         let extras = authored::rules(self)?.extras;
         extras
             .disguise
@@ -14269,16 +14452,20 @@ impl Card {
     pub fn warp_cost(self) -> Option<ManaCost> {
         self.warp_spec().map(|spec| spec.mana)
     }
-    pub(crate) fn impending_spec(self) -> Option<ImpendingSpec> {
+    #[doc(hidden)]
+    pub fn impending_spec(self) -> Option<ImpendingSpec> {
         authored::rules(self).and_then(|rules| rules.extras.impending)
     }
-    pub(crate) fn cleave(self) -> Option<&'static CleaveSpec> {
+    #[doc(hidden)]
+    pub fn cleave(self) -> Option<&'static CleaveSpec> {
         authored::rules(self)?.extras.cleave
     }
-    pub(crate) fn mutate_spec(self) -> Option<&'static MutateSpec> {
+    #[doc(hidden)]
+    pub fn mutate_spec(self) -> Option<&'static MutateSpec> {
         authored::rules(self)?.extras.mutate
     }
-    pub(crate) fn warp_spec(self) -> Option<WarpSpec> {
+    #[doc(hidden)]
+    pub fn warp_spec(self) -> Option<WarpSpec> {
         authored::rules(self)
             .and_then(|rules| rules.extras.warp.copied())
             .or_else(|| generated::warp_cost(self).map(WarpSpec::fixed))
@@ -14289,13 +14476,15 @@ impl Card {
     pub fn disturb_cost(self) -> Option<ManaCost> {
         authored::rules(self).and_then(|rules| rules.extras.disturb_cost)
     }
-    pub(crate) fn foretell_x_symbols(self) -> u8 {
+    #[doc(hidden)]
+    pub fn foretell_x_symbols(self) -> u8 {
         authored::rules(self).map_or(0, |rules| rules.extras.foretell_x_symbols)
     }
     pub fn foretell_cost(self) -> Option<ManaCost> {
         authored::rules(self).and_then(|rules| rules.extras.foretell_cost)
     }
-    pub(crate) fn mana_additional_alternative(self) -> Option<ManaCost> {
+    #[doc(hidden)]
+    pub fn mana_additional_alternative(self) -> Option<ManaCost> {
         let r = authored::rules(self)?;
         if let Some(extra) = r.extras.additional_mana_alternative {
             return Some(extra);
@@ -14317,10 +14506,12 @@ impl Card {
                 .expect("additional generic branch"),
         })
     }
-    pub(crate) fn flashback_additional(self) -> Option<AdditionalCost> {
+    #[doc(hidden)]
+    pub fn flashback_additional(self) -> Option<AdditionalCost> {
         authored::rules(self).and_then(|r| r.extras.flashback_additional)
     }
-    pub(crate) fn flashback_uses_counter_x(self) -> bool {
+    #[doc(hidden)]
+    pub fn flashback_uses_counter_x(self) -> bool {
         self.flashback_additional().is_some_and(|cost| {
             matches!(
                 cost.kind,
@@ -14328,10 +14519,12 @@ impl Card {
             )
         })
     }
-    pub(crate) fn additional_cost(self) -> Option<AdditionalCost> {
+    #[doc(hidden)]
+    pub fn additional_cost(self) -> Option<AdditionalCost> {
         generated::additional_cost(self)
     }
-    pub(crate) fn static_ability_groups(self) -> &'static [StaticAbilityGroup] {
+    #[doc(hidden)]
+    pub fn static_ability_groups(self) -> &'static [StaticAbilityGroup] {
         #[cfg(feature = "test-support")]
         if let Some((groups, _)) = test_counter_providers::provider(self) {
             return groups;
@@ -14359,20 +14552,24 @@ impl Card {
             |rules| rules.static_groups,
         )
     }
-    pub(crate) fn live_static_effects(self) -> &'static [LiveStaticEffect] {
+    #[doc(hidden)]
+    pub fn live_static_effects(self) -> &'static [LiveStaticEffect] {
         generated::live_static_effects(self)
     }
-    pub(crate) fn cast_mode_requirement(self, index: usize) -> Option<StatValue> {
+    #[doc(hidden)]
+    pub fn cast_mode_requirement(self, index: usize) -> Option<StatValue> {
         authored::rules(self)?
             .extras
             .cast_mode_requirements
             .iter()
             .find_map(|&(mode, condition)| (usize::from(mode) == index).then_some(condition))
     }
-    pub(crate) fn tiered_costs(self) -> Option<&'static [ManaCost]> {
+    #[doc(hidden)]
+    pub fn tiered_costs(self) -> Option<&'static [ManaCost]> {
         authored::mode_costs(self).or_else(|| generated::tiered_costs(self))
     }
-    pub(crate) fn selected_mode_count(self, index: u16) -> Option<u8> {
+    #[doc(hidden)]
+    pub fn selected_mode_count(self, index: u16) -> Option<u8> {
         let Effect::Modal(modes) = self.effect() else {
             return None;
         };
@@ -14384,71 +14581,91 @@ impl Card {
                 .map_or(1, |counts| counts[index]),
         )
     }
-    pub(crate) fn base_stat_setter(self) -> Option<BaseStatSetter> {
+    #[doc(hidden)]
+    pub fn base_stat_setter(self) -> Option<BaseStatSetter> {
         generated::base_stat_setter(self)
     }
-    pub(crate) fn dynamic_stats(self) -> Option<DynamicStats> {
+    #[doc(hidden)]
+    pub fn dynamic_stats(self) -> Option<DynamicStats> {
         generated::dynamic_stats(self)
     }
-    pub(crate) fn scaling_modifiers(self) -> &'static [ScalingModifier] {
+    #[doc(hidden)]
+    pub fn scaling_modifiers(self) -> &'static [ScalingModifier] {
         generated::scaling_modifiers(self)
     }
     /// Immutable entering-kind mask; valid while this source is on the battlefield.
-    pub(crate) fn entry_trigger_suppression(self) -> u16 {
+    #[doc(hidden)]
+    pub fn entry_trigger_suppression(self) -> u16 {
         generated::entry_trigger_suppression(self)
     }
     /// Opposing entering-kind mask while this source is on the battlefield.
-    pub(crate) fn opponent_entry_tapped(self) -> u16 {
+    #[doc(hidden)]
+    pub fn opponent_entry_tapped(self) -> u16 {
         generated::opponent_entry_tapped(self)
     }
-    pub(crate) fn controlled_entry_untapped(self) -> u16 {
+    #[doc(hidden)]
+    pub fn controlled_entry_untapped(self) -> u16 {
         generated::controlled_entry_untapped(self)
     }
 
-    pub(crate) fn static_modifiers(self) -> &'static [StaticModifier] {
+    #[doc(hidden)]
+    pub fn static_modifiers(self) -> &'static [StaticModifier] {
         generated::static_modifiers(self)
     }
-    pub(crate) fn enchanted_modifiers(self) -> &'static [EnchantedModifier] {
+    #[doc(hidden)]
+    pub fn enchanted_modifiers(self) -> &'static [EnchantedModifier] {
         generated::enchanted_modifiers(self)
     }
-    pub(crate) fn flash_surcharge(self) -> Option<ManaCost> {
+    #[doc(hidden)]
+    pub fn flash_surcharge(self) -> Option<ManaCost> {
         generated::flash_surcharge(self)
     }
-    pub(crate) fn equipment(self) -> Option<EquipmentSpec> {
+    #[doc(hidden)]
+    pub fn equipment(self) -> Option<EquipmentSpec> {
         generated::equipment(self)
     }
-    pub(crate) fn role(self) -> Option<RoleKind> {
+    #[doc(hidden)]
+    pub fn role(self) -> Option<RoleKind> {
         generated::role(self)
     }
-    pub(crate) fn aura_artifact_or_non_aura_enchantment(self) -> bool {
+    #[doc(hidden)]
+    pub fn aura_artifact_or_non_aura_enchantment(self) -> bool {
         authored::rules(self)
             .is_some_and(|rules| rules.extras.aura_artifact_or_non_aura_enchantment)
     }
-    pub(crate) fn entry_reveal_counter(self) -> Option<(&'static str, CounterKind)> {
+    #[doc(hidden)]
+    pub fn entry_reveal_counter(self) -> Option<(&'static str, CounterKind)> {
         authored::rules(self).and_then(|rules| rules.extras.entry_reveal_counter)
     }
-    pub(crate) fn entry_exile_counters(self) -> Option<EntryExileCountersSpec> {
+    #[doc(hidden)]
+    pub fn entry_exile_counters(self) -> Option<EntryExileCountersSpec> {
         authored::rules(self).and_then(|rules| rules.extras.entry_exile_counters)
     }
-    pub(crate) fn devour(self) -> Option<DevourSpec> {
+    #[doc(hidden)]
+    pub fn devour(self) -> Option<DevourSpec> {
         authored::rules(self).and_then(|rules| rules.extras.devour)
     }
-    pub(crate) fn entry_copy_keywords(self) -> Keywords {
+    #[doc(hidden)]
+    pub fn entry_copy_keywords(self) -> Keywords {
         authored::rules(self).map_or(Keywords::NONE, |rules| rules.extras.entry_copy_keywords)
     }
-    pub(crate) fn entry_copy(self) -> Option<EntryCopySpec> {
+    #[doc(hidden)]
+    pub fn entry_copy(self) -> Option<EntryCopySpec> {
         authored::rules(self).and_then(|rules| rules.extras.entry_copy)
     }
-    pub(crate) fn entry_copy_options(self) -> EntryCopyOptions {
+    #[doc(hidden)]
+    pub fn entry_copy_options(self) -> EntryCopyOptions {
         authored::rules(self)
             .and_then(|rules| rules.extras.entry_copy_options)
             .copied()
             .unwrap_or(EntryCopyOptions::DEFAULT)
     }
-    pub(crate) fn enchant_basic(self) -> bool {
+    #[doc(hidden)]
+    pub fn enchant_basic(self) -> bool {
         authored::rules(self).is_some_and(|rules| rules.extras.enchant_basic)
     }
-    pub(crate) fn enchant_nonland(self) -> bool {
+    #[doc(hidden)]
+    pub fn enchant_nonland(self) -> bool {
         matches!(
             self.effect(),
             Effect::Aura(TargetPlan::Single(TargetSpec {
@@ -14461,22 +14678,28 @@ impl Card {
             }))
         )
     }
-    pub(crate) fn aura_kind_or_subtype(self) -> Option<&'static str> {
+    #[doc(hidden)]
+    pub fn aura_kind_or_subtype(self) -> Option<&'static str> {
         authored::rules(self).and_then(|rules| rules.extras.aura_kind_or_subtype)
     }
-    pub(crate) fn enchant_legendary(self) -> bool {
+    #[doc(hidden)]
+    pub fn enchant_legendary(self) -> bool {
         authored::rules(self).is_some_and(|rules| rules.extras.enchant_legendary)
     }
-    pub(crate) fn enchants_player(self) -> bool {
+    #[doc(hidden)]
+    pub fn enchants_player(self) -> bool {
         authored::rules(self).is_some_and(|rules| rules.extras.enchant_player)
     }
-    pub(crate) fn aura(self) -> Option<AuraSpec> {
+    #[doc(hidden)]
+    pub fn aura(self) -> Option<AuraSpec> {
         authored::rules(self).map_or_else(|| generated::aura(self), |rules| rules.aura)
     }
-    pub(crate) fn attachment_bonus(self) -> Option<EquipmentSpec> {
+    #[doc(hidden)]
+    pub fn attachment_bonus(self) -> Option<EquipmentSpec> {
         self.equipment().or_else(|| self.aura().map(|a| a.bonus))
     }
-    pub(crate) fn is_attachment_source(self) -> bool {
+    #[doc(hidden)]
+    pub fn is_attachment_source(self) -> bool {
         self.attachment_bonus().is_some()
             || self.enchants_player()
             || (self.is_artifact() && self.has_subtype("Equipment"))
@@ -14487,9 +14710,11 @@ impl Card {
             || authored::rules(self)
                 .is_none_or(|rules| rules.extras.has_rules_abilities.unwrap_or(true))
     }
-    pub(crate) fn printed_toxic(self) -> u32 {
+    #[doc(hidden)]
+    pub fn printed_toxic(self) -> u32 {
         authored::rules(self).map_or(0, |rules| rules.extras.toxic)
     }
+    #[inline]
     pub fn keywords(self) -> Keywords {
         #[cfg(feature = "test-support")]
         if let Some(rules) = fixture_rules::rules(self) {
@@ -14506,7 +14731,9 @@ impl Card {
     pub fn is_artifact(self) -> bool {
         generated::catalogue().definitions[self.0 as usize].kind & 16 != 0
     }
-    pub(crate) fn kind_mask(self) -> u16 {
+    #[doc(hidden)]
+    #[inline]
+    pub fn kind_mask(self) -> u16 {
         generated::catalogue().definitions[self.0 as usize].kind
     }
     pub fn is_basic_land(self) -> bool {
@@ -14516,10 +14743,12 @@ impl Card {
         Self::kinds_are_instant(self.kind_mask())
     }
     /// One canonical Instant-kind interpretation for printed and live type queries.
-    pub(crate) const fn kinds_are_instant(kinds: u16) -> bool {
+    #[doc(hidden)]
+    pub const fn kinds_are_instant(kinds: u16) -> bool {
         kinds & 8 != 0
     }
-    pub(crate) fn effect(self) -> Effect {
+    #[doc(hidden)]
+    pub fn effect(self) -> Effect {
         #[cfg(feature = "test-support")]
         if let Some(rules) = fixture_rules::rules(self) {
             return rules.effect;
@@ -14530,10 +14759,8 @@ impl Card {
         }
         generated::catalogue().definitions[self.0 as usize].effect
     }
-    pub(crate) fn spell_program(
-        self,
-        mode: Option<u16>,
-    ) -> Option<(TargetPlan, &'static [Instruction])> {
+    #[doc(hidden)]
+    pub fn spell_program(self, mode: Option<u16>) -> Option<(TargetPlan, &'static [Instruction])> {
         match self.effect() {
             Effect::Spell(spec, program) => Some((spec, program)),
             Effect::Aura(spec) => Some((spec, &[])),
@@ -14543,28 +14770,33 @@ impl Card {
             _ => None,
         }
     }
-    pub(crate) fn triggers(self) -> &'static [TriggeredAbility] {
+    #[doc(hidden)]
+    pub fn triggers(self) -> &'static [TriggeredAbility] {
         #[cfg(feature = "test-support")]
         if let Some(rules) = fixture_rules::rules(self) {
             return rules.triggers;
         }
         generated::catalogue().definitions[self.0 as usize].triggers
     }
-    pub(crate) fn keyword_grants(self) -> &'static [KeywordGrant] {
+    #[doc(hidden)]
+    pub fn keyword_grants(self) -> &'static [KeywordGrant] {
         generated::keyword_grants(self)
     }
 
-    pub(crate) fn graveyard_counter_cost(self) -> Option<u16> {
+    #[doc(hidden)]
+    pub fn graveyard_counter_cost(self) -> Option<u16> {
         authored::rules(self).and_then(|r| r.extras.graveyard_counter_cost)
     }
-    pub(crate) fn self_granted_activation_template(self, index: u16) -> bool {
+    #[doc(hidden)]
+    pub fn self_granted_activation_template(self, index: u16) -> bool {
         authored::rules(self)
             .unwrap()
             .extras
             .self_granted_activation_templates
             .contains(&index)
     }
-    pub(crate) fn attached_activation_taps(self, index: u16) -> bool {
+    #[doc(hidden)]
+    pub fn attached_activation_taps(self, index: u16) -> bool {
         self.static_ability_groups().iter().any(|group| {
             group.fragments.iter().any(|fragment| {
                 matches!(fragment, StaticAbilityFragment::AttachmentActivation {
@@ -14573,7 +14805,8 @@ impl Card {
             })
         })
     }
-    pub(crate) fn attached_activation_exiles(self, index: u16) -> bool {
+    #[doc(hidden)]
+    pub fn attached_activation_exiles(self, index: u16) -> bool {
         authored::rules(self)
             .unwrap()
             .extras
@@ -14581,7 +14814,8 @@ impl Card {
             .contains(&index)
     }
 
-    pub(crate) fn attached_activation_sacrifices(self, index: u16) -> bool {
+    #[doc(hidden)]
+    pub fn attached_activation_sacrifices(self, index: u16) -> bool {
         authored::rules(self).is_some_and(|rules| {
             rules
                 .extras
@@ -14590,7 +14824,8 @@ impl Card {
         })
     }
 
-    pub(crate) fn attached_activation_unattaches(self, index: u16) -> bool {
+    #[doc(hidden)]
+    pub fn attached_activation_unattaches(self, index: u16) -> bool {
         authored::rules(self).is_some_and(|rules| {
             rules
                 .extras
@@ -14599,7 +14834,8 @@ impl Card {
         })
     }
 
-    pub(crate) fn grants_activation(self, index: u16) -> bool {
+    #[doc(hidden)]
+    pub fn grants_activation(self, index: u16) -> bool {
         use StaticAbilityFragment as F;
         self.static_ability_groups().iter().any(|group| {
             group.fragments.iter().any(|fragment| {
@@ -14628,7 +14864,8 @@ impl Card {
             })
         })
     }
-    pub(crate) fn granted_mana_template(self, index: Option<u16>) -> bool {
+    #[doc(hidden)]
+    pub fn granted_mana_template(self, index: Option<u16>) -> bool {
         self.static_ability_groups()
             .iter()
             .flat_map(|group| group.fragments)
@@ -14642,16 +14879,19 @@ impl Card {
                 slot.is_some_and(|slot| index.is_none_or(|index| index == slot))
             })
     }
-    pub(crate) fn graveyard_activation_scope(self) -> Option<GraveyardActivationScope> {
+    #[doc(hidden)]
+    pub fn graveyard_activation_scope(self) -> Option<GraveyardActivationScope> {
         self.static_ability_groups()
             .iter()
             .flat_map(|g| g.fragments)
             .find_map(|fragment| GraveyardActivationScope::from_fragment(*fragment))
     }
-    pub(crate) fn borrows_activations(self) -> bool {
+    #[doc(hidden)]
+    pub fn borrows_activations(self) -> bool {
         self.borrows_exiled_activations() || self.graveyard_activation_scope().is_some()
     }
-    pub(crate) fn grants_other_walkers_loyalty(self) -> bool {
+    #[doc(hidden)]
+    pub fn grants_other_walkers_loyalty(self) -> bool {
         self.static_ability_groups().iter().any(|group| {
             group.fragments.iter().any(|fragment| {
                 matches!(
@@ -14661,7 +14901,8 @@ impl Card {
             })
         })
     }
-    pub(crate) fn inherits_activations(self) -> bool {
+    #[doc(hidden)]
+    pub fn inherits_activations(self) -> bool {
         self.static_ability_groups().iter().any(|group| {
             group.fragments.iter().any(|fragment| {
                 matches!(
@@ -14674,14 +14915,16 @@ impl Card {
             })
         })
     }
-    pub(crate) fn borrows_exiled_activations(self) -> bool {
+    #[doc(hidden)]
+    pub fn borrows_exiled_activations(self) -> bool {
         authored::rules(self)
             .unwrap()
             .extras
             .borrows_exiled_activations
             || self.grants_chosen_linked_creature_abilities()
     }
-    pub(crate) fn grants_chosen_linked_creature_abilities(self) -> bool {
+    #[doc(hidden)]
+    pub fn grants_chosen_linked_creature_abilities(self) -> bool {
         self.static_ability_groups().iter().any(|group| {
             group.fragments.iter().any(|fragment| {
                 matches!(
@@ -14693,7 +14936,8 @@ impl Card {
     }
     /// Intrinsic land/dork mana is stored separately from printed activation tables.
     /// The reserved index is used only by a captured inherited-ability descriptor.
-    pub(crate) fn activation_cost_options(self, index: u16) -> mana_symbols::ManaOptions {
+    #[doc(hidden)]
+    pub fn activation_cost_options(self, index: u16) -> mana_symbols::ManaOptions {
         if index == crate::engine::embalm::ACTIVATION_INDEX {
             mana_symbols::ManaOptions::Printed(
                 mana_symbols::printed_cost(self.info().mana_cost)
@@ -14704,19 +14948,24 @@ impl Card {
             mana_symbols::ManaOptions::Static(self.activation(index).cost.mana_options())
         }
     }
-    pub(crate) fn activation_x_symbols(self, index: u16) -> u32 {
+    #[doc(hidden)]
+    pub fn activation_x_symbols(self, index: u16) -> u32 {
         if index == crate::engine::embalm::ACTIVATION_INDEX {
             mana_symbols::printed_cost(self.info().mana_cost).map_or(0, |c| c.x_symbols)
         } else {
             self.activation(index).x_symbols()
         }
     }
-    pub(crate) const GRANTED_TAP_MANA: u16 = activation_slots::GRANTED_TAP_MANA;
-    pub(crate) const GRANTED_SACRIFICE_MANA: u16 = activation_slots::GRANTED_SACRIFICE_MANA;
-    pub(crate) fn intrinsic_mana_activation_index(color: usize) -> u16 {
+    #[doc(hidden)]
+    pub const GRANTED_TAP_MANA: u16 = activation_slots::GRANTED_TAP_MANA;
+    #[doc(hidden)]
+    pub const GRANTED_SACRIFICE_MANA: u16 = activation_slots::GRANTED_SACRIFICE_MANA;
+    #[doc(hidden)]
+    pub fn intrinsic_mana_activation_index(color: usize) -> u16 {
         activation_slots::intrinsic(color)
     }
-    pub(crate) fn activation(self, index: u16) -> &'static ActivatedAbility {
+    #[doc(hidden)]
+    pub fn activation(self, index: u16) -> &'static ActivatedAbility {
         if index == crate::engine::embalm::ACTIVATION_INDEX {
             return &crate::engine::embalm::TEMPLATE;
         }
@@ -14950,13 +15199,15 @@ impl Card {
             })
     }
 
-    pub(crate) fn has_cycling(self) -> bool {
+    #[doc(hidden)]
+    pub fn has_cycling(self) -> bool {
         self.activations()
             .iter()
             .enumerate()
             .any(|(index, ability)| ability.cycling && !self.grants_activation(index as u16))
     }
-    pub(crate) fn has_printed_activation(self, nonmana_only: bool) -> bool {
+    #[doc(hidden)]
+    pub fn has_printed_activation(self, nonmana_only: bool) -> bool {
         self.activations()
             .iter()
             .enumerate()
@@ -14968,7 +15219,8 @@ impl Card {
             })
     }
 
-    pub(crate) fn activations(self) -> &'static [ActivatedAbility] {
+    #[doc(hidden)]
+    pub fn activations(self) -> &'static [ActivatedAbility] {
         #[cfg(feature = "test-support")]
         if let Some(rules) = fixture_rules::rules(self) {
             return rules.activated;
@@ -14997,7 +15249,8 @@ impl Card {
         }
         generated::catalogue().definitions[self.0 as usize].activated
     }
-    pub(crate) fn entry_tapped(self) -> EntryTapped {
+    #[doc(hidden)]
+    pub fn entry_tapped(self) -> EntryTapped {
         #[cfg(feature = "test-support")]
         if let Some(rules) = fixture_rules::rules(self) {
             return rules.entry;
@@ -15013,10 +15266,12 @@ impl Card {
             })
             .max()
     }
-    pub(crate) fn read_ahead(self) -> bool {
+    #[doc(hidden)]
+    pub fn read_ahead(self) -> bool {
         authored::rules(self).unwrap().extras.read_ahead
     }
-    pub(crate) fn enters_counters(self) -> Counters {
+    #[doc(hidden)]
+    pub fn enters_counters(self) -> Counters {
         let initial = generated::catalogue().definitions[self.0 as usize].enters;
         #[cfg(feature = "test-support")]
         let initial = fixture_rules::rules(self).map_or(initial, |rules| rules.enters);
@@ -15029,30 +15284,34 @@ impl Card {
         }
         counters
     }
-    pub(crate) fn printed_defense(self) -> u64 {
+    #[doc(hidden)]
+    pub fn printed_defense(self) -> u64 {
         authored::rules(self).unwrap().extras.battle_defense
     }
-    pub(crate) fn as_turned_face_up_counters(
-        self,
-    ) -> &'static [(CounterKind, TurnUpCounterAmount)] {
+    #[doc(hidden)]
+    pub fn as_turned_face_up_counters(self) -> &'static [(CounterKind, TurnUpCounterAmount)] {
         authored::rules(self)
             .unwrap()
             .extras
             .as_turned_face_up_counters
     }
-    pub(crate) fn opening_hand_battlefield(self) -> bool {
+    #[doc(hidden)]
+    pub fn opening_hand_battlefield(self) -> bool {
         authored::rules(self)
             .unwrap()
             .extras
             .opening_hand_battlefield
     }
-    pub(crate) fn named_activation_lock(self) -> bool {
+    #[doc(hidden)]
+    pub fn named_activation_lock(self) -> bool {
         authored::rules(self).unwrap().extras.named_activation_lock
     }
-    pub(crate) fn notes_controller_life_as_enters(self) -> bool {
+    #[doc(hidden)]
+    pub fn notes_controller_life_as_enters(self) -> bool {
         authored::rules(self).is_some_and(|rules| rules.extras.note_controller_life_as_enters)
     }
-    pub(crate) fn entry_choice(self) -> Option<EntryChoiceKind> {
+    #[doc(hidden)]
+    pub fn entry_choice(self) -> Option<EntryChoiceKind> {
         if self.read_ahead() {
             return self
                 .saga_final_chapter()
@@ -15063,34 +15322,37 @@ impl Card {
         }
         authored::rules(self).unwrap().extras.entry_choice
     }
-    pub(crate) fn chosen_entry_counters(self) -> Option<CounterKind> {
+    #[doc(hidden)]
+    pub fn chosen_entry_counters(self) -> Option<CounterKind> {
         authored::rules(self).unwrap().extras.chosen_entry_counters
     }
-    pub(crate) fn power_up_abilities(self) -> &'static [u16] {
+    #[doc(hidden)]
+    pub fn power_up_abilities(self) -> &'static [u16] {
         authored::rules(self).unwrap().extras.power_up_abilities
     }
-    pub(crate) fn power_up_additional_uses(self) -> u32 {
+    #[doc(hidden)]
+    pub fn power_up_additional_uses(self) -> u32 {
         authored::rules(self)
             .unwrap()
             .extras
             .power_up_additional_uses
     }
-    pub(crate) fn power_up_other_creature_reduction(self) -> u32 {
+    #[doc(hidden)]
+    pub fn power_up_other_creature_reduction(self) -> u32 {
         authored::rules(self)
             .unwrap()
             .extras
             .power_up_other_creature_reduction
     }
-    pub(crate) fn power_up_mana_cost_alternatives(self) -> &'static [ManaCost] {
+    #[doc(hidden)]
+    pub fn power_up_mana_cost_alternatives(self) -> &'static [ManaCost] {
         authored::rules(self)
             .unwrap()
             .extras
             .power_up_mana_cost_alternatives
     }
-    pub(crate) fn activation_target_reduction(
-        self,
-        ability: u16,
-    ) -> Option<TargetActivationReduction> {
+    #[doc(hidden)]
+    pub fn activation_target_reduction(self, ability: u16) -> Option<TargetActivationReduction> {
         #[cfg(feature = "test-support")]
         if self == Card::JacePlaneswalkerToken
             && ability == 0
@@ -15109,7 +15371,8 @@ impl Card {
             .find(|(index, _)| *index == ability)
             .map(|(_, rule)| *rule)
     }
-    pub(crate) fn activation_target_counter_discount(self, ability: u16) -> Option<CounterKind> {
+    #[doc(hidden)]
+    pub fn activation_target_counter_discount(self, ability: u16) -> Option<CounterKind> {
         authored::rules(self)
             .unwrap()
             .extras
@@ -15118,7 +15381,8 @@ impl Card {
             .find(|(index, _)| *index == ability)
             .map(|(_, kind)| *kind)
     }
-    pub(crate) fn activation_target_color_discount(self, ability: u16) -> u32 {
+    #[doc(hidden)]
+    pub fn activation_target_color_discount(self, ability: u16) -> u32 {
         authored::rules(self)
             .unwrap()
             .extras
@@ -15127,7 +15391,8 @@ impl Card {
             .find(|(slot, _)| *slot == ability)
             .map_or(0, |(_, amount)| *amount)
     }
-    pub(crate) fn activation_snow_cost(self, ability: u16) -> u32 {
+    #[doc(hidden)]
+    pub fn activation_snow_cost(self, ability: u16) -> u32 {
         authored::rules(self)
             .and_then(|rules| {
                 rules
@@ -15138,7 +15403,8 @@ impl Card {
             })
             .unwrap_or(0)
     }
-    pub(crate) fn activation_subtype_discount(self, ability: u16) -> Option<(&'static str, bool)> {
+    #[doc(hidden)]
+    pub fn activation_subtype_discount(self, ability: u16) -> Option<(&'static str, bool)> {
         let extras = authored::rules(self).unwrap().extras;
         extras
             .activation_subtype_discounts
@@ -15152,7 +15418,8 @@ impl Card {
             )
             .find_map(|(slot, subtype, other)| (slot == ability).then_some((subtype, other)))
     }
-    pub(crate) fn activation_counter_discount(self, ability: u16) -> Option<CounterKind> {
+    #[doc(hidden)]
+    pub fn activation_counter_discount(self, ability: u16) -> Option<CounterKind> {
         authored::rules(self)
             .unwrap()
             .extras
@@ -15161,7 +15428,8 @@ impl Card {
             .find(|(index, _)| *index == ability)
             .map(|(_, kind)| *kind)
     }
-    pub(crate) fn activation_generic_reductions(
+    #[doc(hidden)]
+    pub fn activation_generic_reductions(
         self,
         ability: u16,
     ) -> impl Iterator<Item = ActivationGenericReduction> {
@@ -15172,7 +15440,8 @@ impl Card {
             .iter()
             .filter_map(move |&(index, reduction)| (index == ability).then_some(reduction))
     }
-    pub(crate) fn activation_put_counter(self, ability: u16) -> Option<(CounterKind, u64)> {
+    #[doc(hidden)]
+    pub fn activation_put_counter(self, ability: u16) -> Option<(CounterKind, u64)> {
         #[cfg(feature = "test-support")]
         if ability == 0
             && let Some(kind) = issue_93_mana_counter_fixture::counter_kind(self)
@@ -15187,22 +15456,26 @@ impl Card {
             .find(|(index, _, _)| *index == ability)
             .map(|(_, kind, amount)| (*kind, *amount))
     }
-    pub(crate) fn cast_entry_counters(self) -> &'static [(CounterKind, u64)] {
+    #[doc(hidden)]
+    pub fn cast_entry_counters(self) -> &'static [(CounterKind, u64)] {
         authored::rules(self).unwrap().extras.cast_entry_counters
     }
-    pub(crate) fn graveyard_cast_entry_counters(self) -> &'static [(CounterKind, u64)] {
+    #[doc(hidden)]
+    pub fn graveyard_cast_entry_counters(self) -> &'static [(CounterKind, u64)] {
         authored::rules(self)
             .unwrap()
             .extras
             .graveyard_cast_entry_counters
     }
-    pub(crate) fn hand_cast_entry_counters(self) -> &'static [(CounterKind, u64)] {
+    #[doc(hidden)]
+    pub fn hand_cast_entry_counters(self) -> &'static [(CounterKind, u64)] {
         authored::rules(self)
             .unwrap()
             .extras
             .hand_cast_entry_counters
     }
-    pub(crate) fn entry_counter_rules(self) -> &'static [EntryCounterRule] {
+    #[doc(hidden)]
+    pub fn entry_counter_rules(self) -> &'static [EntryCounterRule] {
         generated::entry_counter_rules(self)
     }
     pub fn is_planeswalker(self) -> bool {
@@ -15212,12 +15485,14 @@ impl Card {
     pub fn starting_loyalty(self) -> u64 {
         generated::starting_loyalty(self)
     }
-    pub(crate) fn legacy_subtype_mana_activation(self, index: u16) -> bool {
+    #[doc(hidden)]
+    pub fn legacy_subtype_mana_activation(self, index: u16) -> bool {
         authored::rules(self)
             .is_some_and(|r| r.extras.legacy_subtype_mana_activation == Some(index))
     }
     /// Printed intrinsic mana abilities include all basic land subtypes, even in exile.
-    pub(crate) fn printed_intrinsic_mana_colors(self) -> impl Iterator<Item = usize> {
+    #[doc(hidden)]
+    pub fn printed_intrinsic_mana_colors(self) -> impl Iterator<Item = usize> {
         let land = self.is_land();
         let fallback = self.mana_color();
         (0..6).filter(move |&color| {
@@ -15228,16 +15503,19 @@ impl Card {
             }
         })
     }
-    pub(crate) fn mana_color(self) -> Option<usize> {
+    #[doc(hidden)]
+    pub fn mana_color(self) -> Option<usize> {
         generated::catalogue().definitions[self.0 as usize].mana_color
     }
     pub fn x_symbols(self) -> u8 {
         generated::x_symbols(self)
     }
-    pub(crate) fn cast_x_at_most_players(self) -> bool {
+    #[doc(hidden)]
+    pub fn cast_x_at_most_players(self) -> bool {
         authored::rules(self).is_some_and(|rules| rules.extras.cast_x_at_most_players)
     }
-    pub(crate) fn x_entry_counters(self) -> bool {
+    #[doc(hidden)]
+    pub fn x_entry_counters(self) -> bool {
         generated::x_entry_counters(self)
     }
     /// Intrinsic mana value of the represented face; X is zero outside the stack.
@@ -15252,32 +15530,40 @@ impl Card {
         let (colored, generic) = self.cost();
         u64::from(generic) + colored.into_iter().map(u64::from).sum::<u64>()
     }
-    pub(crate) fn cost(self) -> (Mana, u32) {
+    #[doc(hidden)]
+    pub fn cost(self) -> (Mana, u32) {
         let definition = &generated::catalogue().definitions[self.0 as usize];
         (definition.colored, definition.generic)
     }
-    pub(crate) fn off_turn_spell_surcharge(self) -> u32 {
+    #[doc(hidden)]
+    pub fn off_turn_spell_surcharge(self) -> u32 {
         authored::rules(self)
             .unwrap()
             .extras
             .off_turn_spell_surcharge
     }
-    pub(crate) fn target_cost_reduction(self) -> Option<&'static TargetSpellReduction> {
+    #[doc(hidden)]
+    pub fn target_cost_reduction(self) -> Option<&'static TargetSpellReduction> {
         generated::target_cost_reduction(self)
     }
-    pub(crate) fn target_cost_increase(self) -> Option<&'static TargetSpellIncrease> {
+    #[doc(hidden)]
+    pub fn target_cost_increase(self) -> Option<&'static TargetSpellIncrease> {
         authored::rules(self).unwrap().extras.target_cost_increase
     }
-    pub(crate) fn additional_target_mana(self) -> Option<ManaCost> {
+    #[doc(hidden)]
+    pub fn additional_target_mana(self) -> Option<ManaCost> {
         authored::rules(self)?.extras.additional_target_mana
     }
-    pub(crate) fn has_target_cost_modifier(self) -> bool {
+    #[doc(hidden)]
+    pub fn has_target_cost_modifier(self) -> bool {
         self.target_cost_reduction().is_some() || self.target_cost_increase().is_some()
     }
-    pub(crate) fn reveal_hand_subtype_or_pay(self) -> Option<RevealHandSubtypeCost> {
+    #[doc(hidden)]
+    pub fn reveal_hand_subtype_or_pay(self) -> Option<RevealHandSubtypeCost> {
         authored::rules(self)?.extras.reveal_hand_subtype_or_pay
     }
-    pub(crate) fn behold_cast(self) -> Option<BeholdCastSpec> {
+    #[doc(hidden)]
+    pub fn behold_cast(self) -> Option<BeholdCastSpec> {
         let extras = authored::rules(self)?.extras;
         extras.behold_cast.or_else(|| {
             extras
@@ -15290,47 +15576,60 @@ impl Card {
         })
     }
     /// Timing permission is an as-though effect, not a granted Flash keyword.
-    pub(crate) fn cast_timing_grants(self) -> &'static [CastFilter] {
+    #[doc(hidden)]
+    pub fn cast_timing_grants(self) -> &'static [CastFilter] {
         generated::cast_timing_grants(self)
     }
-    pub(crate) fn self_cast_timing(self) -> Option<SelfCastTiming> {
+    #[doc(hidden)]
+    pub fn self_cast_timing(self) -> Option<SelfCastTiming> {
         authored::rules(self).and_then(|r| r.extras.self_cast_timing)
     }
-    pub(crate) fn as_though_flash_maximum_x(self) -> Option<u32> {
+    #[doc(hidden)]
+    pub fn as_though_flash_maximum_x(self) -> Option<u32> {
         match self.self_cast_timing()? {
             SelfCastTiming::AsThoughFlashAtMostX(maximum) => Some(maximum),
             _ => None,
         }
     }
-    pub(crate) fn cast_graveyard_minimum(self) -> u8 {
+    #[doc(hidden)]
+    pub fn cast_graveyard_minimum(self) -> u8 {
         authored::rules(self).map_or(0, |r| r.extras.cast_graveyard_minimum)
     }
-    pub(crate) fn cast_after_first_three_turns(self) -> bool {
+    #[doc(hidden)]
+    pub fn cast_after_first_three_turns(self) -> bool {
         authored::rules(self).is_some_and(|r| r.extras.cast_after_first_three_turns)
     }
-    pub(crate) fn self_cast_guard(self) -> StepGuard {
+    #[doc(hidden)]
+    pub fn self_cast_guard(self) -> StepGuard {
         authored::rules(self).map_or(StepGuard::Always, |r| r.extras.self_cast_guard)
     }
-    pub(crate) fn cast_timing_guard(self) -> StepGuard {
+    #[doc(hidden)]
+    pub fn cast_timing_guard(self) -> StepGuard {
         authored::rules(self).map_or(StepGuard::Always, |r| r.extras.cast_timing_guard)
     }
-    pub(crate) fn cast_timing_requires_opponent_spell(self) -> bool {
+    #[doc(hidden)]
+    pub fn cast_timing_requires_opponent_spell(self) -> bool {
         authored::rules(self).is_some_and(|r| r.extras.cast_timing_requires_opponent_spell)
     }
-    pub(crate) fn cost_reductions(self) -> &'static [SpellReduction] {
+    #[doc(hidden)]
+    pub fn cost_reductions(self) -> &'static [SpellReduction] {
         generated::cost_reductions(self)
     }
-    pub(crate) fn cost_alternative_guard(self) -> Option<StepGuard> {
+    #[doc(hidden)]
+    pub fn cost_alternative_guard(self) -> Option<StepGuard> {
         generated::cost_alternative_guard(self)
     }
-    pub(crate) fn mana_alternative_replaces_additional(self, cost: ManaCost) -> bool {
+    #[doc(hidden)]
+    pub fn mana_alternative_replaces_additional(self, cost: ManaCost) -> bool {
         generated::mana_alternative_replaces_additional(self)
             && generated::cost_alternatives(self).contains(&cost)
     }
-    pub(crate) fn kicked_targets(self) -> Option<TargetPlan> {
+    #[doc(hidden)]
+    pub fn kicked_targets(self) -> Option<TargetPlan> {
         generated::kicked_targets(self)
     }
-    pub(crate) fn phyrexian_spell_symbols(self) -> impl Iterator<Item = PhyrexianSymbol> {
+    #[doc(hidden)]
+    pub fn phyrexian_spell_symbols(self) -> impl Iterator<Item = PhyrexianSymbol> {
         let extras =
             authored::rules(self).map_or(&authored::CardExtras::EMPTY, |rules| rules.extras);
         extras
@@ -15339,19 +15638,23 @@ impl Card {
             .copied()
             .chain(extras.phyrexian_spell_symbol.map(PhyrexianSymbol::Mono))
     }
-    pub(crate) fn has_phyrexian_spell_cost(self) -> bool {
+    #[doc(hidden)]
+    pub fn has_phyrexian_spell_cost(self) -> bool {
         self.phyrexian_spell_symbols().next().is_some()
     }
-    pub(crate) fn has_hybrid_cost(self) -> bool {
+    #[doc(hidden)]
+    pub fn has_hybrid_cost(self) -> bool {
         !generated::cost_alternatives(self).is_empty()
     }
-    pub(crate) fn evoke_costs(self) -> &'static [ManaCost] {
+    #[doc(hidden)]
+    pub fn evoke_costs(self) -> &'static [ManaCost] {
         authored::rules(self).map_or(&[], |r| r.extras.evoke_costs)
     }
     pub fn collect_evidence_cost(self) -> Option<u16> {
         generated::collect_evidence(self).map(|v| v.0)
     }
-    pub(crate) fn evidence_reduction(self) -> u32 {
+    #[doc(hidden)]
+    pub fn evidence_reduction(self) -> u32 {
         generated::collect_evidence(self).map_or(0, |v| v.1)
     }
     pub fn has_improvise(self) -> bool {
@@ -15363,61 +15666,76 @@ impl Card {
     pub fn has_bargain(self) -> bool {
         generated::bargain_reduction(self).is_some()
     }
-    pub(crate) fn bargain_reduction(self) -> u32 {
+    #[doc(hidden)]
+    pub fn bargain_reduction(self) -> u32 {
         generated::bargain_reduction(self).unwrap_or(0)
     }
-    pub(crate) fn bargain_targets(self) -> Option<TargetPlan> {
+    #[doc(hidden)]
+    pub fn bargain_targets(self) -> Option<TargetPlan> {
         authored::rules(self).and_then(|rules| rules.extras.bargain_targets)
     }
     /// Fixed optional kicker surcharge for this immutable whole-card definition.
-    pub(crate) fn blight(self) -> Option<BlightSpec> {
+    #[doc(hidden)]
+    pub fn blight(self) -> Option<BlightSpec> {
         authored::rules(self).and_then(|r| r.extras.blight)
     }
-    pub(crate) fn teamwork(self) -> Option<TeamworkSpec> {
+    #[doc(hidden)]
+    pub fn teamwork(self) -> Option<TeamworkSpec> {
         authored::rules(self).and_then(|r| r.extras.teamwork)
     }
-    pub(crate) fn kicker_additional_cost(self) -> Option<AdditionalCost> {
+    #[doc(hidden)]
+    pub fn kicker_additional_cost(self) -> Option<AdditionalCost> {
         authored::rules(self).and_then(|rules| rules.extras.kicker_additional_cost)
     }
     pub fn kicker_cost(self) -> Option<ManaCost> {
         generated::kicker_cost(self)
     }
-    pub(crate) fn kicker_x_minimum(self) -> Option<u32> {
+    #[doc(hidden)]
+    pub fn kicker_x_minimum(self) -> Option<u32> {
         authored::rules(self)?.extras.kicker_x_minimum
     }
-    pub(crate) fn unkicked_mode_count(self) -> Option<u8> {
+    #[doc(hidden)]
+    pub fn unkicked_mode_count(self) -> Option<u8> {
         authored::rules(self)?.extras.unkicked_mode_count
     }
-    pub(crate) fn independent_kicker_costs(self) -> Option<[ManaCost; 2]> {
+    #[doc(hidden)]
+    pub fn independent_kicker_costs(self) -> Option<[ManaCost; 2]> {
         authored::rules(self).and_then(|rules| rules.extras.independent_kicker_costs)
     }
-    pub(crate) fn has_kicker(self) -> bool {
+    #[doc(hidden)]
+    pub fn has_kicker(self) -> bool {
         authored::rules(self).is_some_and(|rules| {
             rules.extras.kicker_cost.is_some()
                 || rules.extras.independent_kicker_costs.is_some()
                 || rules.extras.kicker_x_minimum.is_some()
         })
     }
-    pub(crate) fn kicker_selections(self) -> std::ops::Range<u8> {
+    #[doc(hidden)]
+    pub fn kicker_selections(self) -> std::ops::Range<u8> {
         0..if self.independent_kicker_costs().is_some() {
             4
         } else {
             2
         }
     }
-    pub(crate) fn waterbend_additional(self) -> Option<WaterbendAdditional> {
+    #[doc(hidden)]
+    pub fn waterbend_additional(self) -> Option<WaterbendAdditional> {
         authored::rules(self)?.extras.waterbend_additional
     }
-    pub(crate) fn gift(self) -> Option<GiftSpec> {
+    #[doc(hidden)]
+    pub fn gift(self) -> Option<GiftSpec> {
         generated::gift(self)
     }
-    pub(crate) fn kicked_entry_counters(self) -> u16 {
+    #[doc(hidden)]
+    pub fn kicked_entry_counters(self) -> u16 {
         generated::kicked_entry_counters(self)
     }
-    pub(crate) fn entry_mill_per_kick(self) -> u16 {
+    #[doc(hidden)]
+    pub fn entry_mill_per_kick(self) -> u16 {
         authored::rules(self).map_or(0, |rules| rules.extras.entry_mill_per_kick)
     }
-    pub(crate) fn counter_keyword_grants(self) -> &'static [(CounterKind, Keywords)] {
+    #[doc(hidden)]
+    pub fn counter_keyword_grants(self) -> &'static [(CounterKind, Keywords)] {
         generated::counter_keyword_grants(self)
     }
     /// Optional additional mana cost for the immutable offspring recipe.
@@ -15432,10 +15750,12 @@ impl Card {
     pub fn flashback_cost(self) -> Option<ManaCost> {
         generated::flashback_cost(self)
     }
-    pub(crate) fn flashback_condition(self) -> Option<StatValue> {
+    #[doc(hidden)]
+    pub fn flashback_condition(self) -> Option<StatValue> {
         authored::rules(self).and_then(|rules| rules.extras.flashback_condition)
     }
-    pub(crate) fn flashback_cost_options(self) -> ManaCostOptions {
+    #[doc(hidden)]
+    pub fn flashback_cost_options(self) -> ManaCostOptions {
         std::iter::once(self.flashback_cost().expect("flashback cost")).chain(
             authored::rules(self)
                 .map_or(&[][..], |r| r.extras.flashback_cost_alternatives)
@@ -15443,13 +15763,16 @@ impl Card {
                 .copied(),
         )
     }
-    pub(crate) fn zone_replacement(self) -> Option<ZoneReplacementRule> {
+    #[doc(hidden)]
+    pub fn zone_replacement(self) -> Option<ZoneReplacementRule> {
         generated::zone_replacement(self)
     }
-    pub(crate) fn explicit_additional_mana(self) -> Option<ManaCost> {
+    #[doc(hidden)]
+    pub fn explicit_additional_mana(self) -> Option<ManaCost> {
         authored::rules(self).and_then(|r| r.extras.additional_mana_alternative)
     }
-    pub(crate) fn add_mana_cost(base: ManaCost, extra: ManaCost) -> ManaCost {
+    #[doc(hidden)]
+    pub fn add_mana_cost(base: ManaCost, extra: ManaCost) -> ManaCost {
         ManaCost {
             colored: std::array::from_fn(|i| {
                 base.colored[i]
@@ -15462,7 +15785,8 @@ impl Card {
                 .expect("additional generic cost"),
         }
     }
-    pub(crate) fn cost_options(self) -> ManaCostOptions {
+    #[doc(hidden)]
+    pub fn cost_options(self) -> ManaCostOptions {
         let definition = &generated::catalogue().definitions[self.0 as usize];
         std::iter::once(ManaCost {
             colored: definition.colored,
@@ -15470,7 +15794,8 @@ impl Card {
         })
         .chain(generated::cost_alternatives(self).iter().copied())
     }
-    pub(crate) fn spell_payments(
+    #[doc(hidden)]
+    pub fn spell_payments(
         self,
         pool: Mana,
         total: impl Fn(ManaCost) -> (Mana, u64),
@@ -15648,7 +15973,7 @@ impl<'de> Deserialize<'de> for Card {
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-pub(crate) fn payments(pool: Mana, colored: Mana, generic: u64, mut emit: impl FnMut(Mana)) {
+pub fn payments(pool: Mana, colored: Mana, generic: u64, mut emit: impl FnMut(Mana)) {
     if (0..6).any(|i| pool[i] < colored[i]) {
         return;
     }

@@ -10,39 +10,8 @@ pub(super) enum ControlledCopyCohort {
     OtherCreatures { nonlegendary: bool },
 }
 
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize)]
-pub struct CopyTypes {
-    pub replace: bool,
-    pub human_villain: bool,
-    pub mercenary: bool,
-    pub nightmare: bool,
-    pub golem: bool,
-    pub fractal: bool,
-    #[serde(skip_serializing_if = "std::ops::Not::not")]
-    pub zombie: bool,
-    #[serde(skip_serializing_if = "std::ops::Not::not")]
-    pub mutant: bool,
-}
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
-pub struct CopyOverrides {
-    pub name: Option<&'static str>,
-    pub legendary: Option<bool>,
-    pub kinds: Option<u16>,
-    pub types: Option<CopyTypes>,
-    pub keywords: Keywords,
-}
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-impl CopyOverrides {
-    pub(super) const NONE: Self = Self {
-        name: None,
-        legendary: None,
-        kinds: None,
-        types: None,
-        keywords: Keywords::NONE,
-    };
-}
+pub use rustmage_card_types::engine::{CopyOverrides, CopyTypes};
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub enum CopyDeadline {

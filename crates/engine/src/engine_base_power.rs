@@ -171,10 +171,7 @@ impl Game {
                     .checked_sub(base.power)
                     .capacity("power difference exhausted");
                 let amount = u64::try_from(amount).capacity("counter amount exhausted");
-                let counters = Counters {
-                    plus_one: amount,
-                    ..Counters::default()
-                };
+                let counters = Counters::of(CounterKind::PlusOne, amount);
                 Some((self.object_ref(id), counters))
             })
             .collect();

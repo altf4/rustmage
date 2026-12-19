@@ -1,13 +1,14 @@
 // Generated module links and metadata, never rule behavior.
 #![allow(unused_imports)]
-use rustmage_core::engine;
+use rustmage_card_types::engine;
 #[rustfmt::skip]
 mod cards {
-pub use rustmage_core::cards::*;
-pub type Card = rustmage_core::Card;
+use rustmage_card_types as rustmage_core;
+pub use rustmage_card_types::cards::*;
+pub type Card = rustmage_card_types::Card;
 #[allow(dead_code, non_snake_case)]
 pub const fn Card(index: u16) -> Card { Card::from_catalogue_id(index) }
-use rustmage_core::cards::authored::{CardRules, CardExtras, generic, one, object};
+use rustmage_card_types::cards::authored::{CardRules, CardExtras, generic, one, object};
 mod authored {
 use super::*;
 pub(super) mod card_0053 {

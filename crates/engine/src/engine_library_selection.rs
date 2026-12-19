@@ -75,7 +75,12 @@ impl LibrarySelectionCompletion {
     }
 }
 
-impl LibraryPickDestination {
+trait LibraryOptions {
+    fn offers_optional_entry(self) -> bool;
+    fn offers_common_destination(self) -> bool;
+}
+
+impl LibraryOptions for LibraryPickDestination {
     fn offers_optional_entry(self) -> bool {
         matches!(
             self,

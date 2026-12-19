@@ -277,6 +277,7 @@ pub use cast_origins::{GraveyardTypeUse, ResolutionFreeCasts, ResolutionPaidCast
 #[path = "engine_source_permissions.rs"]
 pub mod source_permissions;
 pub use dream_exile::DreamExileView;
+use source_permissions::SourcePlayRules;
 pub use source_permissions::{ExiledCopyGrant, SourcePlayKind, SourcePlayUse};
 #[doc(hidden)]
 #[path = "engine_cast_permissions.rs"]
@@ -491,6 +492,7 @@ pub mod mana_value_parity;
 #[doc(hidden)]
 #[path = "engine_target_library.rs"]
 pub mod target_library;
+use forage::ForageCost;
 pub use forage::{ForageRoute, ForageView};
 pub use mana_value_parity::ManaValueParity;
 pub use target_library::{TargetLibraryMovement, TargetLibraryView};
@@ -763,43 +765,31 @@ pub mod steps;
 #[doc(hidden)]
 #[path = "engine_tokens.rs"]
 pub mod tokens;
+// Implementations that query live game state belong to the runtime.
+#[cfg(not(feature = "test-support"))]
+use self::{ability_timeline::CardLayers, ability_world::ManaInWorld};
+#[cfg(feature = "test-support")]
+pub use self::{ability_timeline::CardLayers, ability_world::ManaInWorld};
+use self::{
+    battlefield_departures::{CreatureDeath, DepartureMatch},
+    blitz::BlitzCard,
+    cast_origins::CastOrigins,
+    cast_permissions::FreeHandCast,
+    cast_route_costs::GraveyardCastCosts,
+    entry_batch_triggers::EntryProhibition,
+    escape::EscapeCard,
+    hand_size::HandSizeCard,
+    mana_output::ManaAtStart,
+    nonmana_x::{NonmanaActivation, NonmanaSpell},
+    scalar_x::ScalarXFilter,
+    storm::StormGrant,
+};
 use crate::rng::Rng;
 use crate::{Card, Keywords, Mana, TokenInfo};
+pub(crate) use continuous_control::AttachmentControl;
 use serde::{Deserialize, Serialize};
 
-/// Stable physical-card slot; ceased token slots may be reused.
-/// Use `ObjectRef` for a particular game-object incarnation.
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-pub type CardId = u32;
-
-/// Rules identity within a game branch. Every zone change creates a new incarnation.
-/// References are scoped to their game/snapshot; revision guards still protect actions.
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
-pub struct ObjectRef {
-    pub card: CardId,
-    pub generation: u64,
-}
-
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
-pub enum Player {
-    P0,
-    P1,
-}
-
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-impl Player {
-    pub fn other(self) -> Self {
-        match self {
-            Self::P0 => Self::P1,
-            Self::P1 => Self::P0,
-        }
-    }
-    pub fn index(self) -> usize {
-        self as usize
-    }
-}
+pub use rustmage_card_types::engine::{CardId, ObjectRef, Player, Zone};
 
 /// Actual entry controller, retained even after control of the permanent changes.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -837,19 +827,18 @@ pub use companions::CompanionView;
 #[doc(hidden)]
 #[path = "engine_outside_choices.rs"]
 pub mod outside_choices;
+use borrowed_activations::Descriptor as BorrowedDescriptor;
+pub use borrowed_activations::{
+    AcquiredTriggersView, BorrowedAbilityView, GraveyardBorrowedAbilityView,
+};
+pub use inherited_activations::InheritedAbilityView;
 pub use legendary_split_search::LegendarySplitSearchView;
 pub use outside_choices::{
     OutsideEntryDestination, OutsideEntryProviderView, OutsideEntryReplacementView,
     OutsideEntrySelfEffectView,
 };
 #[doc(hidden)]
-#[path = "engine_outside_names.rs"]
-pub mod outside_names;
-use borrowed_activations::Descriptor as BorrowedDescriptor;
-pub use borrowed_activations::{
-    AcquiredTriggersView, BorrowedAbilityView, GraveyardBorrowedAbilityView,
-};
-pub use inherited_activations::InheritedAbilityView;
+pub use rustmage_card_types::engine::outside_names;
 #[doc(hidden)]
 #[path = "engine_graveyard_borrowing.rs"]
 pub mod graveyard_borrowing;
@@ -865,23 +854,6 @@ pub mod targeting;
 use targeting::{Announcement, LimitedCastPermission};
 #[path = "engine_mandatory_loops.rs"]
 mod mandatory_loops;
-
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
-pub enum Zone {
-    Library,
-    Hand,
-    Battlefield,
-    /// Internal status for a permanent still on the battlefield under CR 702.26.
-    /// Phasing never uses the zone-change machinery or changes object identity.
-    PhasedOut,
-    Stack,
-    Graveyard,
-    Exile,
-    Command,
-    /// Internal token or meld-component slot; never a game zone.
-    Outside,
-}
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -902,15 +874,9 @@ pub enum Step {
     Cleanup,
 }
 
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
-pub enum Target {
-    Player(Player),
-    Card(CardId),
-    Spell(CardId),
-    /// Exact identity of a spell copy or ability on the stack.
-    Stack(u64),
-}
+#[cfg(feature = "test-support")]
+pub use rustmage_actions::deserialize_damage_amount;
+pub use rustmage_actions::{Action, Target};
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -920,650 +886,7 @@ pub struct BoundTarget {
     pub object: Option<ObjectRef>,
 }
 
-// Internally tagged Serde enums buffer through Content, which does not expose
-// deserialize_i128. Number's visitor preserves both small and large JSON integers.
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-fn deserialize_damage_amount<'de, D: serde::Deserializer<'de>>(
-    deserializer: D,
-) -> Result<i128, D::Error> {
-    let number = serde_json::Number::deserialize(deserializer)?;
-    number.as_i128().ok_or_else(|| {
-        serde::de::Error::custom("damage amount is outside the signed 128-bit integer range")
-    })
-}
-
-/// Choices are incremental for declarations and multi-blocker damage; no combinatorial
-/// enumeration of attacker subsets, blocking configurations, or damage partitions.
-// Keep one variant/field list for the public enum and its JSON wire decoder.
-// Serde's internally tagged Content buffer lacks a u128/i128 visitor. Replaying
-// the exact JSON number tokens through the wire decoder also supports from_value
-// and nested protocol requests without narrowing large integers.
-macro_rules! define_actions {
-    ($($variant:ident $( { $($(#[$attribute:meta])* $field:ident: $ty:ty),* $(,)? } )?),* $(,)?) => {
-        #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
-        #[serde(tag="kind")]
-        pub enum Action { $($variant $( { $($(#[$attribute])* $field: $ty),* } )?),* }
-        impl<'de> Deserialize<'de> for Action {
-            fn deserialize<D:serde::Deserializer<'de>>(deserializer:D)->Result<Self,D::Error>{
-                #[derive(Deserialize)]
-                #[serde(tag="kind")]
-                enum Wire { $($variant $( { $($(#[$attribute])* $field: $ty),* } )?),* }
-                let value=serde_json::Value::deserialize(deserializer)?;
-                let wide=value.get("amount").and_then(serde_json::Value::as_number)
-                    .is_some_and(|n|n.as_i64().is_none()&&n.as_u64().is_none());
-                let wire:Wire=if wide {
-                    let text=serde_json::to_string(&value).map_err(serde::de::Error::custom)?;
-                    serde_json::from_str(&text).map_err(serde::de::Error::custom)?
-                } else {serde_json::from_value(value).map_err(serde::de::Error::custom)?};
-                Ok(match wire { $(Wire::$variant $( { $($field),* } )? => Self::$variant $( { $($field),* } )?),* })
-            }
-        }
-    }
-}
-define_actions! {
-    ChooseCompanion { index: Option<u16> },
-    BeginCompanion,
-    PayCompanion { payment: Mana },
-    AbortCompanion,
-    AssignLibraryPile { object: ObjectRef, pile: LibraryPile },
-    ChooseLibraryPile { pile: LibraryPile },
-    AssignBattlefieldPile { object: ObjectRef, pile: BattlefieldPile },
-    ChooseBattlefieldPile { pile: BattlefieldPile },
-    KeepPermanentType { object: ObjectRef },
-    ChooseZoneReplacement { effect: ZoneReplacementKind },
-    ChooseManaExpiryReplacement { color: ChoiceColor },
-    ChooseMeldOrder { first: ObjectRef },
-    ChooseMergeOrder { first: ObjectRef },
-    ChooseMutationPlacement { on_top: bool },
-    FinishStackTargets,
-    FinishCraftMaterials,
-    FinishAdditionalCostGroup,
-    AllocateTargetAmount { amount: u64 },
-    RestoreStackTarget { index: u32 },
-    SetStackTarget { index: u32, target: Target },
-    ChooseCollectEvidence { collect: bool },
-    ChooseEvidence { object: ObjectRef },
-    FinishEvidence,
-    DeclineEvidence,
-    ChooseReplacement { source: ObjectRef, ability: u16 },
-    ChooseResolvedDamageReplacement { effect: u64 },
-    ChooseResolvedCounterReplacement { effect: u64 },
-    ChooseResolvedTokenReplacement { effect: u64 },
-    ChooseDrawReplacement { source: ObjectRef },
-    ChooseDrawExileReplacement { source: ObjectRef },
-    ChoosePersistentDrawExile { source: ObjectRef, amount: u16 },
-    ChooseFaceDownDrawExile { source: ObjectRef },
-    ChooseCyclingDrawExile { source: ObjectRef, kinds: u16 },
-    ChooseSkipEmptyDrawReplacement { source: ObjectRef },
-    ChooseSelfCounterReplacement { effect: u16 },
-    ChooseDamagePrevention { source: ObjectRef, prevention: DamagePreventionKind },
-    ChooseDamageEvent { index: u32 },
-    ChooseDamageSource { source: ObjectRef },
-    ChooseStackDamageSource { id: u64 },
-    ChooseCreatedToken { object: ObjectRef },
-    ChooseCopiedSagaLore { object: ObjectRef, amount: u8 },
-    ChooseEndure { put_counters: bool },
-    ChooseDungeon { dungeon: Card },
-    ChooseDungeonRoom { room: u16 },
-    BeginConvoke,
-    ChooseHarmonizer { object: Option<ObjectRef> },
-    BeginImprovise,
-    BeginDelve,
-    BeginWaterbend,
-    BeginCreatureTapPayment,
-    BeginOrderedCosts,
-    ChooseImproviser { object: ObjectRef },
-    ChooseDelver { object: ObjectRef },
-    ChooseWaterbender { object: ObjectRef },
-    ChooseCreatureTapPayment { object: ObjectRef },
-    ChooseConvoker { object: ObjectRef, contribution: ConvokeContribution },
-    ChooseMobilizeDefender { defender: CombatDefender },
-    ChooseEntryAttackingDefender { defender: CombatDefender },
-    ChooseLibraryCastPermission { with_counter: bool },
-    ChooseToken { token: Card },
-    ChooseKeyword { index: u16 },
-    ChooseSourceCounterKind { counter: CounterKind },
-    ChooseTargetCounterKindToPut { counter: CounterKind },
-    ChooseEntrantCounterKind { object: ObjectRef, counter: CounterKind },
-    ChooseTargetExistingCounterKindToPut { counter: CounterKind },
-    AdjustTargetCounter { target: ObjectRef, counter: CounterKind, add: bool },
-    ChooseResolutionColor { color: crate::cards::ChoiceColor },
-    ChooseResolutionCardType { card_type: crate::cards::CardTypeChoice },
-    ChooseBasicLandType { land_type: crate::cards::BasicLandType },
-    ChoosePermanentType { permanent_type: PermanentType },
-    ChoosePowerThreshold { value: u16 },
-    ChooseSacrificeNumber { value: u16 },
-    PutHandCreature { object: ObjectRef },
-    PutHandPermanent { object: ObjectRef },
-    PutHandLand { object: ObjectRef },
-    SelectLand { object: ObjectRef },
-    SelectGraveyardReturn { object: ObjectRef },
-    FinishGraveyardReturn,
-    ChooseEffectObject { object: ObjectRef },
-    FinishEffectChoice,
-    AnnounceSourceGrant { source: ObjectRef, ability: u16 },
-    SelectResolutionExile { object: ObjectRef },
-    ProliferatePermanent { object: ObjectRef },
-    ProliferatePlayer { player: Player },
-    FinishProliferate,
-    ChooseArmy { object: ObjectRef },
-    ChooseColorCounter { object: ObjectRef },
-    ChooseJace { object: ObjectRef },
-    FinishLandSelection,
-    DeclineHandEntry,
-    FinishHandSelection,
-    BottomHandCard { object: ObjectRef },
-    ChooseHandDefender { defender: CombatDefender },
-    ChooseBlight { pay: bool },
-    PayBlight { object: ObjectRef },
-    Blight { object: ObjectRef },
-    PaySneakReturn { object: ObjectRef },
-    PayWebSlingingReturn { object: ObjectRef },
-    PayBeamMeUpReturn { object: ObjectRef },
-    ChooseTeamwork { pay: bool },
-    ChooseTeammate { object: ObjectRef },
-    FinishTeamwork,
-    ChooseSaddler { object: ObjectRef },
-    ChooseCrewer { object: ObjectRef },
-    FinishCrew,
-    FinishSaddle,
-    ChooseLibraryDestination { object: ObjectRef, destination: LibraryDestination },
-    ChooseManaValueParity { parity: ManaValueParity },
-    ChooseLinkedExile { object: ObjectRef },
-    ChooseForageRoute { route: ForageRoute },
-    ChooseForage { object: ObjectRef },
-    DeclineForage,
-    RevealMiracle,
-    DeclineMiracle,
-    AnnounceCounterGraveyard { card: CardId },
-    AnnounceGraveyardAdditionalCosts { card: CardId },
-    AnnounceGraveyardFinality { card: CardId, sneak: bool },
-    AnnounceSourceGraveyard { card: CardId, source: ObjectRef, play_kind: SourcePlayKind, face: CastFace, flash_surcharge: bool },
-    AnnounceSourceGraveyardDisguise { card: CardId, source: ObjectRef },
-    PlaySourceGraveyardLand { card: CardId, source: ObjectRef, play_kind: SourcePlayKind },
-    SelectOutsideSourcePlay { source: ObjectRef, selection: outside_choices::Selection },
-    SelectGrantedOutsidePlay { selection: outside_choices::Selection },
-    CancelOutsideSourcePlay,
-    AnnounceSelectedOutsidePermanent { face: CastFace, flash_surcharge: bool },
-    AnnounceSelectedOutsideSpell { face: CastFace, flash_surcharge: bool },
-    PlaySelectedOutsideLand,
-    AnnounceExiledCopyGrant { source: ObjectRef },
-    AnnounceGraveyardPaid { object: ObjectRef, permission: u64, face: CastFace, method: CastMethod, flash_surcharge: bool },
-    PlayGrantedGraveyardLand { object: ObjectRef, permission: u64, face: CastFace },
-    AnnounceJumpStart { object: ObjectRef, face: CastFace, method: CastMethod, flash_surcharge: bool },
-    // None selects the printed escape cost, Some(n) a grant using this face's mana cost.
-    AnnounceEscape { object: ObjectRef, face: CastFace, granted: Option<u16>, flash_surcharge: bool },
-    AnnounceGraveyardWithLife {
-        object: ObjectRef,
-        face: CastFace,
-        method: CastMethod,
-        flash_surcharge: bool,
-        life: u32,
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        entry_counter: Option<CounterKind>,
-    },
-    AnnounceSelfGraveyardWithCounter {
-        object: ObjectRef,
-        method: CastMethod,
-        flash_surcharge: bool,
-    },
-    // One counter for a distributed payment. Keep the existing wire tag.
-    ChooseCreatureCounterCost { object: ObjectRef, counter: CounterKind },
-    AnnounceAttachedAbility { grantor: ObjectRef, ability: u16 },
-    AnnounceReturnedAuraAbility { grantor: ObjectRef },
-    AnnouncePlaneswalkerGrant { source: ObjectRef, grantor: ObjectRef, ability: u16 },
-    AnnounceArtifactFood { source: ObjectRef, grantor: ObjectRef, ability: u16 },
-    AnnounceGraveyardGrant { source: ObjectRef, grantor: ObjectRef, ability: u16 },
-    AnnounceCreatureGrant { source: ObjectRef, grantor: ObjectRef, ability: u16 },
-    AnnounceLandGrant { source: ObjectRef, grantor: ObjectRef, ability: u16 },
-    AnnounceSubtypeGrant { source: ObjectRef, grantor: ObjectRef, ability: u16 },
-    AnnounceRetainedCopyAbility { source: ObjectRef },
-    AnnounceEmbalm { source:ObjectRef, acquisition:u64 },
-    AnnounceSelfGrantedAbility {
-        source: ObjectRef,
-        grant_timestamp: u64,
-        #[serde(default, skip_serializing_if = "Counters::is_empty")]
-        counter_payment: Counters,
-    },
-    AnnounceSelfGrantedMana { source: ObjectRef, grant_timestamp: u64, counter_payment: Counters, production: Mana },
-    ChooseAdditionalCost {
-        object: ObjectRef,
-    },
-    ChooseAdditionalLife,
-    ChooseExplore { object: ObjectRef, graveyard: bool },
-    ChooseManifest { object: ObjectRef },
-    ChooseCasualty { pay: bool },
-    ChooseConspire { pay: bool },
-    ChooseBeholdType { creature_type: Option<crate::cards::CreatureType> },
-    PayConspire { objects: [ObjectRef; 2] },
-    ChooseCastCost {clause:u16},
-    PayCasualty {object:ObjectRef},
-    ChooseBargain {
-        sacrifice: Option<ObjectRef>,
-    },
-    ChooseX { value: u32 },
-    ChooseSourceCounterAmount { amount: u64 },
-    ChooseKicker {
-        pay: bool,
-    },
-    // A bit per printed once-only kicker cost; bit 0 is the first cost.
-    ChooseKickerCosts { slots: u8 },
-    ChooseDefiler { pay: bool },
-    ChooseWaterbendCost {
-        pay: bool,
-    },
-    ChooseGift {
-        beneficiary: Option<Player>,
-    },
-    ChooseOffspring {
-        pay: bool,
-    },
-    ChooseSpellCost {
-        cost: u16,
-    },
-    ChooseSpellReductionOrder { generic: u32 },
-    ChooseActivationCost {
-        cost: u16,
-    },
-    ChooseConniver {
-        object: ObjectRef,
-    },
-    PayResolutionMana {
-        payment: Mana,
-    },
-    DeclineResolutionMana,
-    SelectStackPayment { id: u64 },
-    ConfirmStackPayments,
-    // Required private reveal selection, revealed discard, or optional exile.
-    ChooseHandCard { object: Option<ObjectRef> },
-    ChooseRevealedDiscard { object: ObjectRef },
-    SelectTargetCounter { counter: CounterKind },
-    FinishTargetCounterRemoval,
-    ChooseSharedCreature { object: ObjectRef },
-    ChooseEntryBatchCopy { object: ObjectRef },
-    ChooseCounterRemoval { counters: Counters },
-    RecoverMilled {
-        object: Option<ObjectRef>,
-    },
-    SelectMilled { object: ObjectRef },
-    ChoosePowerDifferenceCreature { object: ObjectRef },
-    FinishMilledSelection,
-    ChooseEntryTimestamp { object: ObjectRef },
-    ChooseEntryReplacementEntrant { object: ObjectRef },
-    ChooseEntryReplacement { source: ObjectRef, intrinsic: bool },
-    ChooseEntryBehold { object: Option<ObjectRef> },
-    ChooseEntryValue { value: EntryChoiceValue },
-    ChooseEntryCopy { object: Option<ObjectRef> },
-    ChooseNextEntryCopy { effect: u64 },
-    ChooseEntryExile { object: ObjectRef },
-    FinishEntryExile,
-    ChooseEntryDevour { object: ObjectRef },
-    FinishEntryDevour,
-    ChooseEntryRiot { counter: bool },
-    ChooseCreatureType { creature_type: crate::cards::CreatureType },
-    ChooseEntryLife {
-        pay: bool,
-    },
-    ChooseAuraAttachment {
-        object: ObjectRef,
-    },
-    ChooseTransformCopy { object: ObjectRef },
-    ChooseAuraPlayerAttachment { player: Player },
-    Keep,
-    BeginOnBattlefield { object: ObjectRef },
-    FinishOpeningHand,
-    CastExiledDuringResolution { object: ObjectRef, face: CastFace },
-    CastRevealedDuringResolution { object: ObjectRef, face: CastFace },
-    CastFreeDuringResolution { object: ObjectRef, face: CastFace },
-    FinishResolutionCasts,
-    // Play the land back face of an offered modal double-faced card.
-    PlayResolutionLandBack { object: ObjectRef },
-    AnnounceLinkedFree { card: CardId, source: ObjectRef, face: CastFace, flash_surcharge: bool },
-    AnnounceLinkedPaid { object: ObjectRef, source: ObjectRef, face: CastFace, flash_surcharge: bool },
-    AnnounceExileAllowance { object: ObjectRef, allowance: u64, face: CastFace, flash_surcharge: bool },
-    AnnounceExileAllowanceBlitz { object: ObjectRef, allowance: u64 },
-    PlayExileAllowanceLand { object: ObjectRef, allowance: u64 },
-    PlayCollectedExileLand { object: ObjectRef, source: ObjectRef },
-    PlayLinkedFreeLand { object: ObjectRef, source: ObjectRef, face: CastFace },
-    PlayLinkedPaidLand { object: ObjectRef, source: ObjectRef, face: CastFace },
-    AttemptHiddenLinkedPlay { source: ObjectRef, marker: u64 },
-    AttemptHiddenLinkedDisguise { source: ObjectRef, marker: u64 },
-    AnnounceLinkedWaterbend { object: ObjectRef, source: ObjectRef, face: CastFace, flash_surcharge: bool },
-    AnnounceLinkedExileCounterCost { card: CardId, source: ObjectRef, face: CastFace, flash_surcharge: bool },
-    FinishGraveyardSymbolCost,
-    Mulligan,
-    Bottom {
-        card: CardId,
-    },
-    Pass,
-    PlayLand {
-        card: CardId,
-    },
-    // Play the land back face of a modal double-faced card from an authorized zone.
-    PlayLandBack { card: CardId },
-    TapMana {
-        card: CardId,
-    },
-    // Mana ability granted to this permanent by an exact source.
-    TapGrantedMana { card: CardId, grantor: ObjectRef, production: Mana },
-    AnnounceGrantedMana { card: CardId, grantor: ObjectRef, production: Mana },
-    AnnounceGrantedManaTemplate { source: ObjectRef, grantor: ObjectRef, ability: u16, production: Mana },
-    AnnounceCast {
-        card: CardId,
-    },
-    ChooseCastBehold { pay: bool },
-    ChooseBeholdCost { object: ObjectRef },
-    PlayGraveyardPermanent { card: CardId, permission: ObjectRef, permanent_type: PermanentType },
-    AnnounceGraveyardBack { card: CardId, permission: ObjectRef, permanent_type: PermanentType },
-    AnnounceGraveyardRoom { card: CardId, door: RoomDoor, flash_surcharge: bool, permission: ObjectRef, permanent_type: PermanentType },
-    AnnounceFree { card: CardId, face: CastFace, flash_surcharge: bool },
-    AnnounceFreeCounterGraveyard { card: CardId, face: CastFace, flash_surcharge: bool },
-    AnnounceFreeGraveyardAdditionalCosts { card: CardId, face: CastFace, flash_surcharge: bool },
-    AnnounceFreeGraveyardPermanent { card: CardId, face: CastFace, flash_surcharge: bool, permission: ObjectRef, permanent_type: PermanentType },
-    AnnounceExileFree { card: CardId, face: CastFace, flash_surcharge: bool },
-    // A free exile cast with a replacement for this spell's graveyard move.
-    AnnounceExileFreeWithBottomReplacement {
-        card: CardId,
-        face: CastFace,
-        flash_surcharge: bool,
-    },
-    AnnounceFreeFromPermission { card: CardId, face: CastFace, flash_surcharge: bool, permission: ObjectRef },
-    AnnounceGrantedFlashback { card: CardId, flash_surcharge: bool },
-    AnnounceGrantedZeroFlashback { card: CardId, flash_surcharge: bool },
-    AnnounceFaceFlashback { card: CardId, face: CastFace, flash_surcharge: bool },
-    AnnounceGrantedFixedFlashback { card: CardId, cost: ManaCost, flash_surcharge: bool },
-    PayResolutionLife,
-    DeclineResolutionLife,
-    ChooseResolutionCost { index: u16 },
-    AnnounceExile {
-        card: CardId,
-    },
-    AnnounceTaxedExile {
-        object: ObjectRef,
-        face: CastFace,
-        method: CastMethod,
-        flash_surcharge: bool,
-        surcharge: std::num::NonZeroU32,
-    },
-    PlayTaxedExileLand { object: ObjectRef },
-    AnnounceExileLife { card: CardId, face: CastFace, flash_surcharge: bool },
-    AnnounceExileForZero { object: ObjectRef, provider: ObjectRef, face: CastFace, flash_surcharge: bool, origin: ExileZeroOrigin },
-    AnnounceCastWithManaAlternative {
-        object: ObjectRef,
-        provider: ObjectRef,
-        face: CastFace,
-        cost: ManaCost,
-        flash_surcharge: bool,
-        origin: PaidCastOrigin,
-    },
-    AnnouncePrintedManaAndGraveyardExile {
-        object: ObjectRef, face: CastFace, cost: ManaCost, kinds: u8,
-        flash_surcharge: bool, origin: PaidCastOrigin,
-    },
-    AnnouncePrintedManaAlternative {
-        object: ObjectRef,
-        face: CastFace,
-        cost: ManaCost,
-        flash_surcharge: bool,
-        origin: PaidCastOrigin,
-    },
-    AnnounceCastWithTreasureAlternative {
-        object: ObjectRef,
-        face: CastFace,
-        cost: ManaCost,
-        flash_surcharge: bool,
-        origin: PaidCastOrigin,
-    },
-    AnnounceCastWithEvidenceAlternative {
-        object: ObjectRef,
-        provider: ObjectRef,
-        face: CastFace,
-        threshold: u64,
-        flash_surcharge: bool,
-        origin: PaidCastOrigin,
-    },
-    AnnounceLibraryLife { card: CardId, face: CastFace, flash_surcharge: bool },
-    AnnounceLibraryTop {
-        object: ObjectRef,
-        face: CastFace,
-        method: CastMethod,
-        flash_surcharge: bool,
-        permission: LibraryTopCastPermission,
-    },
-    AnnounceAirbend { card: CardId, face: CastFace, flash_surcharge: bool },
-    AnnounceFlashSurcharge { card: CardId },
-    AnnounceGraveyardFlashSurcharge { card: CardId },
-    AnnounceWarp { card: CardId },
-    AnnounceBlitz { object: ObjectRef },
-    AnnounceGrantedWarp {
-        card: CardId,
-        face: CastFace,
-        flash_surcharge: bool,
-        cost: ManaCost,
-    },
-    AnnounceDisguise { card: CardId },
-    AnnounceLinkedAlternative { object: ObjectRef, source: ObjectRef, method: CastMethod },
-    AnnounceDisguiseGraveyard { card: CardId, permission: ObjectRef, permanent_type: PermanentType },
-    AnnounceSneak { card: CardId,
-        #[serde(skip_serializing_if = "Option::is_none")]
-        permission: Option<(ObjectRef, PermanentType)> },
-    AnnounceAdventure { card: CardId },
-    AnnounceCleave { card: CardId, face: CastFace, flash_surcharge: bool, origin: PaidCastOrigin },
-    AnnounceMutate {
-        card: CardId,
-        face: CastFace,
-        cost: ManaCost,
-        flash_surcharge: bool,
-        origin: PaidCastOrigin,
-    },
-    AnnounceWebSlinging {
-        card: CardId,
-        face: CastFace,
-        cost: ManaCost,
-        flash_surcharge: bool,
-        origin: WebSlingingOrigin,
-    },
-    AnnounceBeamMeUp {
-        card: CardId,
-        face: CastFace,
-        cost: ManaCost,
-        flash_surcharge: bool,
-        provider: Option<ObjectRef>,
-    },
-    AnnounceOmen { card: CardId },
-    AnnounceRoom { card: CardId, door: RoomDoor, flash_surcharge: bool },
-    AnnounceSplit { card: CardId, half: crate::cards::SplitHalf, method: CastMethod, flash_surcharge: bool },
-    BeginRoomUnlock { object: ObjectRef, door: RoomDoor, cost: ManaCost },
-    PayRoomUnlock { payment: Mana },
-    AbortRoomUnlock,
-    ChooseRoomDoor { object: ObjectRef, door: RoomDoor, change: RoomChange },
-    AnnounceBack { card: CardId },
-    // Cast using CR 718 alternative characteristics and the ordinary mana cost.
-    AnnouncePrototype { card: CardId, flash_surcharge: bool },
-    AnnouncePlot { card: CardId },
-    AnnounceForetell { object: ObjectRef },
-    PayForetell { payment: Mana },
-    AnnounceDisturb { object: ObjectRef, flash_surcharge: bool },
-    AnnounceForetold { object: ObjectRef, face: CastFace, flash_surcharge: bool },
-    AnnounceLibraryTopPlot {
-        object: ObjectRef,
-        cost: ManaCost,
-        x_symbols: Option<std::num::NonZeroU32>,
-    },
-    PayPlot { payment: Mana },
-    BeginFaceUp { object: ObjectRef, cost: ManaCost },
-    BeginFaceUpX { object: ObjectRef, cost: ManaCost, x_symbols: std::num::NonZeroU8 },
-    PayFaceUp { payment: Mana },
-    AbortFaceUpPayment,
-    AnnouncePlotted { card: CardId },
-    AnnouncePlottedFace { card: CardId, face: CastFace },
-    AnnounceFlashback {
-        card: CardId,
-    },
-    AnnounceHarmonize { card: CardId },
-    // Use an exact temporary grant, independently of the card's own harmonize cost.
-    AnnounceGrantedHarmonize { card: CardId, face: CastFace },
-    AnnounceMayhem { card: CardId },
-    AnnounceGrantedMayhem { card: CardId, face: CastFace, flash_surcharge: bool },
-    AnnounceGraveyardBorrowedAbility { card: CardId, graveyard: ObjectRef, ability: u16, counter_payment: Counters },
-    AnnounceGraveyardBorrowedMana { card: CardId, graveyard: ObjectRef, ability: u16, counter_payment: Counters, production: Mana },
-    ActivateGraveyardBorrowedMana { card: CardId, graveyard: ObjectRef, ability: u16, counter_payment: Counters, payment: Mana, production: Mana },
-    AnnounceBorrowedAbility { card: CardId, exiled: ObjectRef, ability: u16, counter_payment: Counters },
-    AnnounceBorrowedMana { card: CardId, exiled: ObjectRef, ability: u16, counter_payment: Counters, production: Mana },
-    ActivateBorrowedMana { card: CardId, exiled: ObjectRef, ability: u16, counter_payment: Counters, payment: Mana, production: Mana },
-    AnnounceInheritedAbility { source: ObjectRef, slot: u64, counter_payment: Counters },
-    AnnounceInheritedMana { source: ObjectRef, slot: u64, counter_payment: Counters, production: Mana },
-    ActivateInheritedMana { source: ObjectRef, slot: u64, counter_payment: Counters, payment: Mana, production: Mana },
-    AnnounceActivate {
-        card: CardId,
-        ability: u16,
-        counter_payment: Counters,
-    },
-    AnnounceMana {
-        card: CardId,
-        ability: u16,
-        counter_payment: Counters,
-        production: Mana,
-    },
-    PayCosts {
-        payment: Mana,
-    },
-    ChooseManaRollback { keep: bool },
-    Cast {
-        card: CardId,
-        target: Option<Target>,
-        payment: Mana,
-    },
-    BeginCast {
-        card: CardId,
-        payment: Mana,
-    },
-    Activate {
-        card: CardId,
-        ability: u16,
-        target: Option<Target>,
-        payment: Mana,
-        counter_payment: Counters,
-    },
-    ActivateMana {
-        card: CardId,
-        ability: u16,
-        payment: Mana,
-        counter_payment: Counters,
-        production: Mana,
-    },
-    ChooseManaLotSpend { amount: u32 },
-    ChooseMana {
-        production: Mana,
-    },
-    BeginActivate {
-        card: CardId,
-        ability: u16,
-        payment: Mana,
-        counter_payment: Counters,
-    },
-    ChooseMode {
-        mode: u16,
-    },
-    ChooseTarget {
-        target: Target,
-    },
-    // Select one target and its chosen distinct card-type bit.
-    ChooseTargetCardType { target: Target, type_mask: u16 },
-    ChooseTargetColor { target: Target, color: ChoiceColor },
-    FinishTargets,
-    Attack {
-        card: CardId,
-    },
-    // Declare an attack on an exact opposing planeswalker incarnation.
-    AttackPlaneswalker {
-        card: CardId,
-        defender: ObjectRef,
-    },
-    AttackBattle { card: CardId, defender: ObjectRef },
-    FinishAttackers,
-    ChooseEnlist { contributor: Option<ObjectRef> },
-    CancelAttackDeclaration,
-    PayAttackCost { payment: Mana },
-    AbortAttackPayment,
-    CancelBlockDeclaration,
-    PayBlockCost { payment: Mana },
-    AbortBlockPayment,
-    Block {
-        blocker: CardId,
-        attacker: CardId,
-    },
-    FinishBlockers,
-    ChooseDamageAsUnblocked { source: ObjectRef, accept: bool },
-    AssignDamage {
-        target: Target,
-        #[serde(deserialize_with = "deserialize_damage_amount")]
-        amount: i128,
-    },
-    Discard {
-        card: CardId,
-    },
-    PutTrigger {
-        id: u64,
-    },
-    ChooseOutsideCard { index: u16 },
-    ChooseLegendarySearchZones { library: bool, outside: bool },
-    ChooseLegendaryFound { index: u16 },
-    ChooseOutsideBasic { card: Card },
-    CancelOutsideCard,
-    DeclineOutsideCards,
-    ChooseOutsideRevealed { index: u8 },
-    ChooseOutsideEntryReplacement { source: ObjectRef, ability: u16 },
-    ChooseOutsideSelfReplacement { effect: u16 },
-    ChooseSearch {
-        card: CardId,
-    },
-    ChooseSearchZones { library:bool, graveyard:bool },
-    OpenCombinedSearchSource { source: CombinedSearchSource },
-    ChooseCombinedOutsideCard { index: u16 },
-    ChooseHandLibrarySearchZones { hand: bool, library: bool },
-    ChooseGraveyardHandLibrarySearchZones { graveyard: bool, hand: bool, library: bool },
-    FinishSearch,
-    ChooseSearchBattlefield { card: CardId },
-    ChooseSearchGraveyard { card: CardId },
-    ChooseSearchHand { object: ObjectRef },
-    ChooseSearchShuffle { object: ObjectRef },
-    ChooseSearchDestination { destination: crate::SearchDestination },
-    SelectLibrary { card: CardId },
-    FinishLibrarySelection,
-    ChooseEquipmentAttachment { equipment: Option<ObjectRef> },
-    ChooseEquipmentRecipient { recipient: ObjectRef },
-    ChooseLinkedCreature { object: ObjectRef },
-    OrderLibraryBottom { card: CardId },
-    ArrangeLibrary {
-        card: CardId,
-        destination: LibraryDestination,
-    },
-    ChooseOptional {
-        accept: bool,
-    },
-    Sacrifice {
-        object: ObjectRef,
-    },
-    DeclineEffectPayment,
-    KeepRole { object: ObjectRef },
-    KeepLegend {
-        object: ObjectRef,
-    },
-    Concede,
-}
-
-/// Within each destination, selected first is highest in that ordered group.
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub enum LibraryDestination {
-    Top,
-    Bottom,
-    Graveyard,
-    Shuffle,
-    SecondFromTop,
-    NthFromTop(u16),
-}
+pub use rustmage_actions::LibraryDestination;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -1917,153 +1240,8 @@ fn is_zero_u32(value: &u32) -> bool {
     *value == 0
 }
 
-/// How an actual spell was cast; abilities have no cast information.
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub enum CastMethod {
-    Normal,
-    GraveyardCounterCost,
-    LinkedExileCounterCost,
-    /// The card's own graveyard permission with independent added nonmana costs.
-    GraveyardAdditionalCosts,
-    Escape,
-    GrantedEscape(u16),
-    Free,
-    ExileLife,
-    Airbend,
-    LinkedExileWaterbend,
-    GrantedFlashback,
-    GrantedZeroFlashback,
-    GrantedFixedFlashback(ManaCost),
-    Flashback,
-    Harmonize,
-    GrantedHarmonize,
-    Mayhem,
-    Miracle,
-    ResolutionAlternative,
-    Plot,
-    Foretell,
-    Disturb,
-    Warp,
-    Disguise,
-    Sneak,
-    GrantedMayhem,
-    WebSlinging,
-    BeamMeUp,
-    BeamMeUpGranted(ObjectRef),
-    LibraryLife,
-    Madness,
-    Blitz,
-    Cleave,
-    Mutate,
-}
-impl CastMethod {
-    fn is_flashback(self) -> bool {
-        matches!(
-            self,
-            Self::Flashback
-                | Self::GrantedFlashback
-                | Self::GrantedZeroFlashback
-                | Self::GrantedFixedFlashback(_)
-        )
-    }
-
-    fn fixed_granted_flashback(self) -> bool {
-        matches!(
-            self,
-            Self::GrantedZeroFlashback | Self::GrantedFixedFlashback(_)
-        )
-    }
-
-    fn allows_printed_alternative(self) -> bool {
-        matches!(
-            self,
-            Self::Normal
-                | Self::BeamMeUp
-                | Self::BeamMeUpGranted(_)
-                | Self::GraveyardCounterCost
-                | Self::LinkedExileCounterCost
-                | Self::GraveyardAdditionalCosts
-        )
-    }
-
-    fn uses_resolution_alternative(self) -> bool {
-        matches!(
-            self,
-            Self::Miracle | Self::Madness | Self::ResolutionAlternative
-        )
-    }
-
-    fn pays_life_for_mana_value(self) -> bool {
-        matches!(self, Self::ExileLife | Self::LibraryLife)
-    }
-}
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub enum CastFace {
-    Normal,
-    Adventure,
-    Omen,
-    Back,
-    RoomLeft,
-    RoomRight,
-    SplitLeft,
-    SplitRight,
-    Prototype,
-}
-
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-impl CastFace {
-    pub(super) fn choices(card: Card) -> impl Iterator<Item = Self> {
-        let faces: &[Self] = if card.room().is_some() {
-            &[Self::RoomLeft, Self::RoomRight]
-        } else if card.split_faces().is_some() {
-            &[Self::SplitLeft, Self::SplitRight]
-        } else if card.prototype().is_some() {
-            &[Self::Normal, Self::Prototype]
-        } else {
-            &[Self::Normal, Self::Adventure, Self::Omen, Self::Back]
-        };
-        faces.iter().copied()
-    }
-
-    pub(super) fn definition(self, card: Card) -> Option<Card> {
-        match self {
-            Self::Normal => (card.room().is_none() && card.split_faces().is_none()).then_some(card),
-            Self::Prototype => card.prototype(),
-            Self::Adventure => card.adventure_spell(),
-            Self::Omen => card.omen_spell(),
-            Self::Back => card.back_face(),
-            Self::RoomLeft => Some(card.room()?.halves[RoomDoor::Left.index()]),
-            Self::RoomRight => Some(card.room()?.halves[RoomDoor::Right.index()]),
-            Self::SplitLeft => Some(card.split_faces()?[0]),
-            Self::SplitRight => Some(card.split_faces()?[1]),
-        }
-    }
-
-    pub(super) const fn from_split_half(half: crate::cards::SplitHalf) -> Self {
-        match half {
-            crate::cards::SplitHalf::Left => Self::SplitLeft,
-            crate::cards::SplitHalf::Right => Self::SplitRight,
-        }
-    }
-
-    pub(super) const fn split_half(self) -> Option<crate::cards::SplitHalf> {
-        match self {
-            Self::SplitLeft => Some(crate::cards::SplitHalf::Left),
-            Self::SplitRight => Some(crate::cards::SplitHalf::Right),
-            _ => None,
-        }
-    }
-
-    pub(super) const fn room_door(self) -> Option<RoomDoor> {
-        match self {
-            Self::RoomLeft => Some(RoomDoor::Left),
-            Self::RoomRight => Some(RoomDoor::Right),
-            _ => None,
-        }
-    }
-}
+pub use rustmage_actions::CastFace;
+pub use rustmage_actions::CastMethod;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize)]
@@ -3407,14 +2585,7 @@ pub enum StackKind {
     DelayedManifestDread,
 }
 
-/// The object being attacked; this is not a spell/ability target.
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub enum CombatDefender {
-    Player(Player),
-    Planeswalker(ObjectRef),
-    Battle(ObjectRef),
-}
+pub use rustmage_actions::CombatDefender;
 
 /// A selected or committed attack. A departed defender becomes `None` while
 /// the creature stays attacking and may still exchange damage with blockers.
@@ -18258,6 +17429,7 @@ pub mod cast_symbol_quantities;
 #[doc(hidden)]
 #[path = "engine_library_top.rs"]
 pub mod library_top;
+use library_top::LibraryTopCost;
 pub use library_top::{LibraryRevealEvent, LibraryTopCastPermission, LibraryTopCastUse};
 
 #[doc(hidden)]

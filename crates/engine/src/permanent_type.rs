@@ -14,7 +14,8 @@ pub enum PermanentType {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl PermanentType {
-    pub(crate) const ALL: [Self; 6] = [
+    #[doc(hidden)]
+    pub const ALL: [Self; 6] = [
         Self::Artifact,
         Self::Battle,
         Self::Creature,
@@ -22,7 +23,8 @@ impl PermanentType {
         Self::Land,
         Self::Planeswalker,
     ];
-    pub(crate) fn mask(self) -> u16 {
+    #[doc(hidden)]
+    pub fn mask(self) -> u16 {
         match self {
             Self::Creature => 1,
             Self::Land => 2,

@@ -1,24 +1,8 @@
 //! Acquired graveyard activations use ordinary costs and frozen immutable recipes.
 use super::*;
 use ability_world::CharacteristicWorld;
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-pub(crate) const ACTIVATION_INDEX: u16 = crate::cards::activation_slots::EMBALM;
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-pub(crate) const TEMPLATE: ActivatedAbility = ActivatedAbility {
-    exhaust: false,
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Graveyard,
-    cycling: false,
-    cost: ActivationCost {
-        mana_component: true,
-        exile_self: true,
-        ..ActivationCost::ZERO
-    },
-    targets: TargetPlan::NONE,
-    program: &[Instruction::CreateEmbalmedSourceCopy],
-    sorcery: true,
-    once_per_turn: false,
-};
+pub use rustmage_card_types::engine::embalm::ACTIVATION_INDEX;
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub struct EmbalmAbilityView {

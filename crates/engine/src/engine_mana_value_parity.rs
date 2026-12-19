@@ -1,18 +1,8 @@
 //! Resolution-owned parity choice and one frozen, untargeted zone-change batch.
 use super::*;
 
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
-pub enum ManaValueParity {
-    Odd,
-    Even,
-}
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-impl ManaValueParity {
-    pub(super) fn matches(self, value: u64) -> bool {
-        (value % 2 == 1) == (self == Self::Odd)
-    }
-}
+pub use rustmage_card_types::engine::ManaValueParity;
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn choose_mana_value_parity(&mut self, parity: ManaValueParity) {

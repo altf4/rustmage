@@ -9,7 +9,7 @@ publish = false
 test = false
 doctest = false
 [dependencies]
-rustmage-core = { path = "../../engine", version = "=0.1.0" }
+rustmage-card-types = { path = "../../engine/card-types", version = "=0.1.0" }
 
 [features]
-test-support = ["rustmage-core/test-support"]
+test-support = ["rustmage-card-types/test-support"]

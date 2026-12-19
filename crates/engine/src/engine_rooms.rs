@@ -42,40 +42,7 @@ impl RoomDoors {
     }
 }
 
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub enum RoomChange {
-    Unlock,
-    Lock,
-}
-
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub enum RoomOperation {
-    Unlock,
-    Lock,
-    Either,
-}
-
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-impl RoomOperation {
-    fn permits(self, change: RoomChange) -> bool {
-        self == Self::Either
-            || matches!(
-                (self, change),
-                (Self::Unlock, RoomChange::Unlock) | (Self::Lock, RoomChange::Lock)
-            )
-    }
-}
-
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum RoomSelection {
-    /// Choose one locked or unlocked door of an already targeted Room.
-    Target,
-    /// Choose a legal Room and door without targeting during resolution.
-    Controlled,
-}
+pub use rustmage_card_types::engine::{RoomChange, RoomOperation, RoomSelection};
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]

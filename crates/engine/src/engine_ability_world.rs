@@ -979,9 +979,7 @@ pub(super) trait CharacteristicWorld {
             return card.mana_color();
         }
         if self.kinds(id) & 2 != 0
-            && let Some(color) = ["Plains", "Island", "Swamp", "Mountain", "Forest"]
-                .iter()
-                .position(|subtype| self.subtypes(id).has(card, subtype))
+            && let Some(color) = self.subtypes(id).basic_land_colors(card).next()
         {
             return Some(color);
         }
@@ -2432,26 +2430,21 @@ pub(super) trait CharacteristicWorld {
         if self.object(id).zone != Zone::Battlefield || self.kinds(id) & 2 == 0 {
             return;
         }
-        let Some(first) = self.intrinsic_mana_color(id) else {
-            return;
-        };
-        for (color, subtype) in ["Plains", "Island", "Swamp", "Mountain", "Forest"]
-            .iter()
-            .enumerate()
-        {
-            if (color != first || (!card.is_land() && card.mana_color().is_some()))
-                && self.subtypes(id).has(card, subtype)
-            {
-                let mut production = [0; 6];
-                production[color] = 1;
-                result.push(ability_order::GrantedManaAbility {
-                    source: self.reference(id),
-                    production: ManaProduction::Fixed(production),
-                    sacrifice: false,
-                    subtype_derived: true,
-                    origin: None,
-                });
-            }
+        // The caller handles ability removal through layer six. Here the first
+        // basic type occupies TapMana, unless a nonland's printed ability already
+        // occupies it. In that case every basic type is an additional grant.
+        let printed = !card.is_land() && card.mana_color().is_some();
+        let subtypes = self.subtypes(id);
+        for color in subtypes.basic_land_colors(card).skip(usize::from(!printed)) {
+            let mut production = [0; 6];
+            production[color] = 1;
+            result.push(ability_order::GrantedManaAbility {
+                source: self.reference(id),
+                production: ManaProduction::Fixed(production),
+                sacrifice: false,
+                subtype_derived: true,
+                origin: None,
+            });
         }
     }
     fn attachment_link(&self, source: ObjectRef, recipient: ObjectRef) -> bool {
@@ -2906,8 +2899,23 @@ pub(super) fn aura_artifact_or_non_aura_enchantment<W: CharacteristicWorld + ?Si
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-impl ManaProduction {
-    pub(super) fn linked_exile_card_color<W: CharacteristicWorld + ?Sized>(
+pub(super) trait ManaInWorld {
+    fn linked_exile_card_color<W: CharacteristicWorld + ?Sized>(
+        world: &W,
+        source: ObjectRef,
+        origin: Option<u64>,
+    ) -> Self;
+    fn in_world<W: CharacteristicWorld + ?Sized>(self, world: &W, source: CardId) -> Self;
+    fn in_world_for_controller<W: CharacteristicWorld + ?Sized>(
+        self,
+        world: &W,
+        source: CardId,
+        controller: Player,
+    ) -> Self;
+}
+
+impl ManaInWorld for ManaProduction {
+    fn linked_exile_card_color<W: CharacteristicWorld + ?Sized>(
         world: &W,
         source: ObjectRef,
         origin: Option<u64>,
@@ -2920,14 +2928,10 @@ impl ManaProduction {
         }
     }
     /// Evaluate against the actual game or a speculative funding overlay.
-    pub(super) fn in_world<W: CharacteristicWorld + ?Sized>(
-        self,
-        world: &W,
-        source: CardId,
-    ) -> Self {
+    fn in_world<W: CharacteristicWorld + ?Sized>(self, world: &W, source: CardId) -> Self {
         self.in_world_for_controller(world, source, world.object(source).controller)
     }
-    pub(super) fn in_world_for_controller<W: CharacteristicWorld + ?Sized>(
+    fn in_world_for_controller<W: CharacteristicWorld + ?Sized>(
         self,
         world: &W,
         source: CardId,

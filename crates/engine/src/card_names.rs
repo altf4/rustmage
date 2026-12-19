@@ -38,7 +38,7 @@ fn names() -> &'static [&'static str] {
 /// A comparison key only: observations and selected names retain their spelling.
 /// Each original name maps to its interchangeable Oracle name (CR201.3).
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-pub(crate) fn comparison_key(name: &str) -> &str {
+pub fn comparison_key(name: &str) -> &str {
     let pairs = INTERCHANGEABLE.get_or_init(|| {
         packed_interchangeable()
             .lines()
@@ -51,7 +51,7 @@ pub(crate) fn comparison_key(name: &str) -> &str {
 }
 /// Nameless objects never share a name, including with each other (CR201.2a).
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-pub(crate) fn same_name(left: &str, right: &str) -> bool {
+pub fn same_name(left: &str, right: &str) -> bool {
     if left.is_empty() || right.is_empty() {
         return false;
     }

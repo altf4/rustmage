@@ -2,13 +2,7 @@
 use super::*;
 use crate::SearchFilter;
 
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub enum CombinedSearchSource {
-    Library,
-    Graveyard,
-    Outside,
-}
+pub use rustmage_actions::CombinedSearchSource;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Default, PartialEq, Eq)]

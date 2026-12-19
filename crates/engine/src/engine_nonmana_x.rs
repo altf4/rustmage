@@ -1,9 +1,14 @@
 //! Nonmana X declarations bounded by exact payable objects or their mana values.
 use super::*;
 
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-impl Card {
-    pub(super) fn spell_nonmana_x(self) -> bool {
+pub(super) trait NonmanaSpell {
+    fn spell_nonmana_x(self) -> bool;
+    fn spell_discard_x(self) -> bool;
+    fn spell_sacrifice_mana_value_x(self) -> bool;
+}
+
+impl NonmanaSpell for Card {
+    fn spell_nonmana_x(self) -> bool {
         self.additional_cost().is_some_and(|cost| {
             matches!(
                 cost.kind,
@@ -13,12 +18,12 @@ impl Card {
         })
     }
 
-    pub(super) fn spell_discard_x(self) -> bool {
+    fn spell_discard_x(self) -> bool {
         self.additional_cost()
             .is_some_and(|cost| cost.kind == EffectChoiceKind::DiscardXCards(None))
     }
 
-    pub(super) fn spell_sacrifice_mana_value_x(self) -> bool {
+    fn spell_sacrifice_mana_value_x(self) -> bool {
         self.additional_cost().is_some_and(|cost| {
             matches!(
                 cost.kind,
@@ -41,9 +46,12 @@ fn affine_x(value: AmountValue) -> Option<(u128, u128)> {
     }
 }
 
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-impl ActivatedAbility {
-    pub(super) fn declares_target_value_x(&self) -> bool {
+pub(super) trait NonmanaActivation {
+    fn declares_target_value_x(&self) -> bool;
+}
+
+impl NonmanaActivation for ActivatedAbility {
+    fn declares_target_value_x(&self) -> bool {
         self.nonmana_x()
             || self.loyalty_target_value_base().is_some()
             || self.x_symbols() != 0

@@ -1,51 +1,6 @@
 //! Sparse keyword counters use the ordinary layer-six chronology (CR122.1b/613.7c).
 use super::*;
 
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-impl CounterKind {
-    pub(crate) const KEYWORDS: [Self; 13] = [
-        Self::Haste,
-        Self::Flying,
-        Self::FirstStrike,
-        Self::DoubleStrike,
-        Self::Deathtouch,
-        Self::Indestructible,
-        Self::Lifelink,
-        Self::Menace,
-        Self::Reach,
-        Self::Trample,
-        Self::Vigilance,
-        Self::Hexproof,
-        Self::Decayed,
-    ];
-    pub(crate) fn keyword(self) -> Option<Keywords> {
-        Some(match self {
-            Self::Haste => Keywords::HASTE,
-            Self::Flying => Keywords::FLYING,
-            Self::FirstStrike => Keywords::FIRST_STRIKE,
-            Self::DoubleStrike => Keywords::DOUBLE_STRIKE,
-            Self::Deathtouch => Keywords::DEATHTOUCH,
-            Self::Indestructible => Keywords::INDESTRUCTIBLE,
-            Self::Lifelink => Keywords::LIFELINK,
-            Self::Menace => Keywords::MENACE,
-            Self::Reach => Keywords::REACH,
-            Self::Trample => Keywords::TRAMPLE,
-            Self::Vigilance => Keywords::VIGILANCE,
-            Self::Hexproof => Keywords::HEXPROOF,
-            Self::Decayed => Keywords::DECAYED,
-            _ => return None,
-        })
-    }
-}
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-impl CounterAmounts<'_> {
-    pub(super) fn keyword_amounts(self) -> [u64; CounterKind::KEYWORDS.len()] {
-        if self.named.is_none() {
-            return [0; CounterKind::KEYWORDS.len()];
-        }
-        CounterKind::KEYWORDS.map(|kind| self.get(kind))
-    }
-}
 /// One row represents all interchangeable counters of one kind on one object.
 /// Increasing their amount refreshes the entire kind; removing some does not.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]

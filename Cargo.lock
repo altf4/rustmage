@@ -36,6 +36,437 @@ dependencies = [
 name = "rustmage"
 version = "0.1.0"
 dependencies = [
+ "rustmage-cards-synthetic",
+ "rustmage-catalogue",
+ "rustmage-core",
+ "rustmage-funding",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "rustmage-actions"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+ "rustmage-test-access",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "rustmage-card-types"
+version = "0.1.0"
+dependencies = [
+ "rustmage-test-access",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "rustmage-cards-afr"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
+name = "rustmage-cards-big"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
+name = "rustmage-cards-blb"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
+name = "rustmage-cards-bro"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
+name = "rustmage-cards-cmm"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
+name = "rustmage-cards-ddg"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
+name = "rustmage-cards-dft"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
+name = "rustmage-cards-dmu"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
+name = "rustmage-cards-dsk"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
+name = "rustmage-cards-ecc"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
+name = "rustmage-cards-ecl"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
+name = "rustmage-cards-eoc"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
+name = "rustmage-cards-eoe"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
+name = "rustmage-cards-fdn"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
+name = "rustmage-cards-fin"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
+name = "rustmage-cards-fra"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
+name = "rustmage-cards-frc"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
+name = "rustmage-cards-hob"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
+name = "rustmage-cards-hoc"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
+name = "rustmage-cards-iko"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
+name = "rustmage-cards-inr"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
+name = "rustmage-cards-jmp"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
+name = "rustmage-cards-khm"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
+name = "rustmage-cards-lcc"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
+name = "rustmage-cards-lci"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
+name = "rustmage-cards-legacy"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
+name = "rustmage-cards-m19"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
+name = "rustmage-cards-m21"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
+name = "rustmage-cards-mat"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
+name = "rustmage-cards-mid"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
+name = "rustmage-cards-mkm"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
+name = "rustmage-cards-mom"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
+name = "rustmage-cards-msc"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
+name = "rustmage-cards-msh"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
+name = "rustmage-cards-neo"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
+name = "rustmage-cards-one"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
+name = "rustmage-cards-otj"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
+name = "rustmage-cards-pspl"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
+name = "rustmage-cards-rix"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
+name = "rustmage-cards-snc"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
+name = "rustmage-cards-soc"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
+name = "rustmage-cards-sos"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
+name = "rustmage-cards-spm"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
+name = "rustmage-cards-stx"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
+name = "rustmage-cards-synthetic"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
+name = "rustmage-cards-tdc"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
+name = "rustmage-cards-tdm"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
+name = "rustmage-cards-thb"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
+name = "rustmage-cards-tla"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
+name = "rustmage-cards-tle"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
+name = "rustmage-cards-tmc"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
+name = "rustmage-cards-tmt"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
+name = "rustmage-cards-trk"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
+name = "rustmage-cards-vow"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
+name = "rustmage-cards-w17"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
+name = "rustmage-cards-woe"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
+name = "rustmage-cards-znr"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
+name = "rustmage-catalogue"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
  "rustmage-cards-afr",
  "rustmage-cards-big",
  "rustmage-cards-blb",
@@ -93,417 +524,24 @@ dependencies = [
  "rustmage-cards-w17",
  "rustmage-cards-woe",
  "rustmage-cards-znr",
- "rustmage-core",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "rustmage-cards-afr"
-version = "0.1.0"
-dependencies = [
- "rustmage-core",
-]
-
-[[package]]
-name = "rustmage-cards-big"
-version = "0.1.0"
-dependencies = [
- "rustmage-core",
-]
-
-[[package]]
-name = "rustmage-cards-blb"
-version = "0.1.0"
-dependencies = [
- "rustmage-core",
-]
-
-[[package]]
-name = "rustmage-cards-bro"
-version = "0.1.0"
-dependencies = [
- "rustmage-core",
-]
-
-[[package]]
-name = "rustmage-cards-cmm"
-version = "0.1.0"
-dependencies = [
- "rustmage-core",
-]
-
-[[package]]
-name = "rustmage-cards-ddg"
-version = "0.1.0"
-dependencies = [
- "rustmage-core",
-]
-
-[[package]]
-name = "rustmage-cards-dft"
-version = "0.1.0"
-dependencies = [
- "rustmage-core",
-]
-
-[[package]]
-name = "rustmage-cards-dmu"
-version = "0.1.0"
-dependencies = [
- "rustmage-core",
-]
-
-[[package]]
-name = "rustmage-cards-dsk"
-version = "0.1.0"
-dependencies = [
- "rustmage-core",
-]
-
-[[package]]
-name = "rustmage-cards-ecc"
-version = "0.1.0"
-dependencies = [
- "rustmage-core",
-]
-
-[[package]]
-name = "rustmage-cards-ecl"
-version = "0.1.0"
-dependencies = [
- "rustmage-core",
-]
-
-[[package]]
-name = "rustmage-cards-eoc"
-version = "0.1.0"
-dependencies = [
- "rustmage-core",
-]
-
-[[package]]
-name = "rustmage-cards-eoe"
-version = "0.1.0"
-dependencies = [
- "rustmage-core",
-]
-
-[[package]]
-name = "rustmage-cards-fdn"
-version = "0.1.0"
-dependencies = [
- "rustmage-core",
-]
-
-[[package]]
-name = "rustmage-cards-fin"
-version = "0.1.0"
-dependencies = [
- "rustmage-core",
-]
-
-[[package]]
-name = "rustmage-cards-fra"
-version = "0.1.0"
-dependencies = [
- "rustmage-core",
-]
-
-[[package]]
-name = "rustmage-cards-frc"
-version = "0.1.0"
-dependencies = [
- "rustmage-core",
-]
-
-[[package]]
-name = "rustmage-cards-hob"
-version = "0.1.0"
-dependencies = [
- "rustmage-core",
-]
-
-[[package]]
-name = "rustmage-cards-hoc"
-version = "0.1.0"
-dependencies = [
- "rustmage-core",
-]
-
-[[package]]
-name = "rustmage-cards-iko"
-version = "0.1.0"
-dependencies = [
- "rustmage-core",
-]
-
-[[package]]
-name = "rustmage-cards-inr"
-version = "0.1.0"
-dependencies = [
- "rustmage-core",
-]
-
-[[package]]
-name = "rustmage-cards-jmp"
-version = "0.1.0"
-dependencies = [
- "rustmage-core",
-]
-
-[[package]]
-name = "rustmage-cards-khm"
-version = "0.1.0"
-dependencies = [
- "rustmage-core",
-]
-
-[[package]]
-name = "rustmage-cards-lcc"
-version = "0.1.0"
-dependencies = [
- "rustmage-core",
-]
-
-[[package]]
-name = "rustmage-cards-lci"
-version = "0.1.0"
-dependencies = [
- "rustmage-core",
-]
-
-[[package]]
-name = "rustmage-cards-legacy"
-version = "0.1.0"
-dependencies = [
- "rustmage-core",
-]
-
-[[package]]
-name = "rustmage-cards-m19"
-version = "0.1.0"
-dependencies = [
- "rustmage-core",
-]
-
-[[package]]
-name = "rustmage-cards-m21"
-version = "0.1.0"
-dependencies = [
- "rustmage-core",
-]
-
-[[package]]
-name = "rustmage-cards-mat"
-version = "0.1.0"
-dependencies = [
- "rustmage-core",
-]
-
-[[package]]
-name = "rustmage-cards-mid"
-version = "0.1.0"
-dependencies = [
- "rustmage-core",
-]
-
-[[package]]
-name = "rustmage-cards-mkm"
-version = "0.1.0"
-dependencies = [
- "rustmage-core",
-]
-
-[[package]]
-name = "rustmage-cards-mom"
-version = "0.1.0"
-dependencies = [
- "rustmage-core",
-]
-
-[[package]]
-name = "rustmage-cards-msc"
-version = "0.1.0"
-dependencies = [
- "rustmage-core",
-]
-
-[[package]]
-name = "rustmage-cards-msh"
-version = "0.1.0"
-dependencies = [
- "rustmage-core",
-]
-
-[[package]]
-name = "rustmage-cards-neo"
-version = "0.1.0"
-dependencies = [
- "rustmage-core",
-]
-
-[[package]]
-name = "rustmage-cards-one"
-version = "0.1.0"
-dependencies = [
- "rustmage-core",
-]
-
-[[package]]
-name = "rustmage-cards-otj"
-version = "0.1.0"
-dependencies = [
- "rustmage-core",
-]
-
-[[package]]
-name = "rustmage-cards-pspl"
-version = "0.1.0"
-dependencies = [
- "rustmage-core",
-]
-
-[[package]]
-name = "rustmage-cards-rix"
-version = "0.1.0"
-dependencies = [
- "rustmage-core",
-]
-
-[[package]]
-name = "rustmage-cards-snc"
-version = "0.1.0"
-dependencies = [
- "rustmage-core",
-]
-
-[[package]]
-name = "rustmage-cards-soc"
-version = "0.1.0"
-dependencies = [
- "rustmage-core",
-]
-
-[[package]]
-name = "rustmage-cards-sos"
-version = "0.1.0"
-dependencies = [
- "rustmage-core",
-]
-
-[[package]]
-name = "rustmage-cards-spm"
-version = "0.1.0"
-dependencies = [
- "rustmage-core",
-]
-
-[[package]]
-name = "rustmage-cards-stx"
-version = "0.1.0"
-dependencies = [
- "rustmage-core",
-]
-
-[[package]]
-name = "rustmage-cards-synthetic"
-version = "0.1.0"
-dependencies = [
- "rustmage-core",
-]
-
-[[package]]
-name = "rustmage-cards-tdc"
-version = "0.1.0"
-dependencies = [
- "rustmage-core",
-]
-
-[[package]]
-name = "rustmage-cards-tdm"
-version = "0.1.0"
-dependencies = [
- "rustmage-core",
-]
-
-[[package]]
-name = "rustmage-cards-thb"
-version = "0.1.0"
-dependencies = [
- "rustmage-core",
-]
-
-[[package]]
-name = "rustmage-cards-tla"
-version = "0.1.0"
-dependencies = [
- "rustmage-core",
-]
-
-[[package]]
-name = "rustmage-cards-tle"
-version = "0.1.0"
-dependencies = [
- "rustmage-core",
-]
-
-[[package]]
-name = "rustmage-cards-tmc"
-version = "0.1.0"
-dependencies = [
- "rustmage-core",
-]
-
-[[package]]
-name = "rustmage-cards-tmt"
-version = "0.1.0"
-dependencies = [
- "rustmage-core",
-]
-
-[[package]]
-name = "rustmage-cards-trk"
-version = "0.1.0"
-dependencies = [
- "rustmage-core",
-]
-
-[[package]]
-name = "rustmage-cards-vow"
-version = "0.1.0"
-dependencies = [
- "rustmage-core",
-]
-
-[[package]]
-name = "rustmage-cards-w17"
-version = "0.1.0"
-dependencies = [
- "rustmage-core",
-]
-
-[[package]]
-name = "rustmage-cards-woe"
-version = "0.1.0"
-dependencies = [
- "rustmage-core",
-]
-
-[[package]]
-name = "rustmage-cards-znr"
-version = "0.1.0"
-dependencies = [
- "rustmage-core",
 ]
 
 [[package]]
 name = "rustmage-core"
 version = "0.1.0"
 dependencies = [
+ "rustmage-actions",
+ "rustmage-card-types",
  "rustmage-test-access",
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "rustmage-funding"
+version = "0.1.0"
+dependencies = [
+ "rustmage-core",
 ]
 
 [[package]]

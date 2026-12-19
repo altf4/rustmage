@@ -27,6 +27,47 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class AssuranceRunnerTests(unittest.TestCase):
+    def test_set_crates_are_independent_of_the_gameplay_runtime(self):
+        metadata = json.loads(subprocess.check_output(
+            ['cargo', 'metadata', '--no-deps', '--format-version=1'], cwd=ROOT))
+        # Include optional and test dependencies. A path through the shared
+        # types or a fixture would also invalidate every set during a test.
+        graph = {p['name']: {d['name'] for d in p['dependencies'] if d.get('path')}
+                 for p in metadata['packages']}
+        sets = {name for name in graph if name.startswith('rustmage-cards-')}
+        self.assertTrue(sets)
+        self.assertIn('rustmage-actions', graph['rustmage-core'])
+        self.assertIn('rustmage-card-types', graph['rustmage-core'])
+        self.assertIn('rustmage-card-types', graph['rustmage-actions'])
+        self.assertIn('rustmage-catalogue', graph['rustmage'])
+        self.assertEqual(graph['rustmage-catalogue'], sets | {'rustmage-card-types'})
+        for name in sets:
+            self.assertIn('rustmage-card-types', graph[name], name)
+
+        def dependencies(name):
+            seen = set()
+            pending = list(graph[name])
+            while pending:
+                dependency = pending.pop()
+                if dependency not in seen:
+                    seen.add(dependency)
+                    pending.extend(graph[dependency])
+            return seen
+
+        runtime = {'rustmage', 'rustmage-core', 'rustmage-funding'}
+        self.assertTrue(dependencies('rustmage-catalogue').isdisjoint(runtime | {'rustmage-actions'}))
+        self.assertTrue(dependencies('rustmage-actions').isdisjoint(runtime | sets | {'rustmage-catalogue'}))
+        self.assertTrue(dependencies('rustmage-core').isdisjoint(sets | {'rustmage-catalogue'}))
+
+    def test_only_the_assembly_depends_on_the_mana_planner(self):
+        metadata = json.loads(subprocess.check_output(
+            ['cargo', 'metadata', '--no-deps', '--format-version=1'], cwd=ROOT))
+        # The planner consumes core's borrowed queries. Only the top-level
+        # assembly may link that implementation.
+        consumers = {package['name'] for package in metadata['packages']
+                     if any(dep['name'] == 'rustmage-funding' for dep in package['dependencies'])}
+        self.assertEqual(consumers, {'rustmage'})
+
     def test_every_scenario_file_has_one_cargo_target(self):
         tests = ROOT/'tests'
         metadata = json.loads(subprocess.check_output(

@@ -28,10 +28,11 @@ pub struct Catalogue {
 }
 
 unsafe extern "Rust" {
-    #[link_name = "__rustmage_catalogue_v1_0_1_0"]
+    #[link_name = "__rustmage_catalogue_v3_0_1_0"]
     static LINKED_CATALOGUE: Catalogue;
 }
 
+#[inline]
 pub fn catalogue() -> &'static Catalogue {
     // SAFETY: rustmage's assembly defines this immutable static with the very same
     // Catalogue type from this exact-version dependency. It and all borrowed data

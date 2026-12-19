@@ -1002,51 +1002,6 @@ impl Game {
     }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-impl ActivatedAbility {
-    pub(crate) fn x_symbols(&self) -> u32 {
-        if matches!(
-            self.program.first(),
-            Some(Instruction::WaterbendXCost { .. })
-        ) {
-            return 1;
-        }
-        if let Some(Instruction::ActivationXWithMinimum { symbols, .. }) = self.program.first() {
-            return u32::from(*symbols);
-        }
-        u32::try_from(
-            self.program
-                .iter()
-                .take_while(|i| **i == Instruction::ActivationX)
-                .count(),
-        )
-        .expect("activation X header count")
-    }
-    pub(super) fn minimum_x(&self) -> u32 {
-        match self.program.first() {
-            Some(Instruction::ActivationXWithMinimum { minimum, .. }) => *minimum,
-            Some(Instruction::WaterbendXCost { minimum }) => *minimum,
-            _ => 0,
-        }
-    }
-    pub(super) fn has_x_cost(&self) -> bool {
-        self.x_symbols() != 0 || self.life_x_cost() || self.nonmana_x()
-    }
-    pub(super) fn nonmana_x(&self) -> bool {
-        self.counted_object_x_cost()
-            || self.program.first() == Some(&Instruction::ActivationNonmanaX)
-    }
-    pub(super) fn counted_object_x_cost(&self) -> bool {
-        self.cost.additional.is_some_and(|spec| {
-            matches!(
-                spec.kind,
-                EffectChoiceKind::TapXPermanents
-                    | EffectChoiceKind::DiscardXCards(None)
-                    | EffectChoiceKind::ExileGraveyardLinkedPositiveX(None)
-            )
-        })
-    }
-}
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Announcement {
     pub(super) fn has_x_cost(&self) -> bool {
         match self.item.kind {

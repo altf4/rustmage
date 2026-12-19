@@ -3,12 +3,6 @@ use super::*;
 use ability_world::CharacteristicWorld;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-impl CastMethod {
-    pub(super) fn is_harmonize(self) -> bool {
-        matches!(self, Self::Harmonize | Self::GrantedHarmonize)
-    }
-}
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Announcement {
     pub(super) fn kicker_x_minimum(&self) -> Option<u32> {
         self.item.cast.filter(|cast| cast.kicker_count() > 0)?;

@@ -3,9 +3,12 @@ use super::*;
 use crate::cards::{BlitzSpec, GraveyardCastKind};
 use linked_source_casts::LinkedExilePaidCast;
 
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-impl Card {
-    pub(super) fn blitz_spec(self) -> Option<BlitzSpec> {
+pub(super) trait BlitzCard {
+    fn blitz_spec(self) -> Option<BlitzSpec>;
+}
+
+impl BlitzCard for Card {
+    fn blitz_spec(self) -> Option<BlitzSpec> {
         crate::cards::authored::rules(self)?.extras.blitz.copied()
     }
 }
