@@ -1,0 +1,126 @@
+use super::*;
+use Instruction::*;
+
+pub(super) fn exercise(audit: &mut Audit) {
+    replace_draw(audit);
+    {
+        const EVENTS: CardRules = on_creature(&[
+            Explore(Subject::Targets),
+            ManifestDread,
+            Mill(PlayerSet::Controller, MillAmount::Fixed(2)),
+            RecoverMilled(RecoveryFilter::Permanent),
+        ]);
+        let mut t = Deal::new(&["Opt", "Bear Cub"])
+            .rules("Opt", &EVENTS)
+            .top(&["Shock", "Hill Giant", "Plains", "Island", "Forest"])
+            .start(audit);
+        t.resolve("Bear Cub");
+        t.cast("Opt", Some(t.target("Bear Cub")));
+        t.pass();
+        t.pick(|a| {
+            matches!(
+                a,
+                Action::ChooseExplore {
+                    graveyard: true,
+                    ..
+                }
+            )
+        });
+        t.first(K::Manifest);
+        t.pick(|a| matches!(a, Action::RecoverMilled { object: Some(_) }));
+    }
+    {
+        const EXILE: CardRules = spell(&[
+            ExileTopChoosePlay {
+                amount: 2,
+                next_turn: false,
+            },
+            ExileTopMayCastPaid,
+        ]);
+        let mut t = Deal::new(&["Opt"])
+            .rules("Opt", &EXILE)
+            .top(&["Island", "Plains", "Bear Cub"])
+            .start(audit);
+        t.resolve("Opt");
+        t.pick(|a| matches!(a, Action::SelectMilled { .. }));
+        t.act(Action::FinishResolutionCasts);
+    }
+    {
+        let mut t = Deal::new(&["Bear Cub", "Desynchronize"]).start(audit);
+        t.resolve("Bear Cub");
+        t.cast("Desynchronize", Some(t.target("Bear Cub")));
+        t.pass();
+        t.first(K::TargetLibrary);
+        t.first(K::EffectLibrary);
+    }
+    {
+        let mut t = Deal::new(&["Impulse"])
+            .top(&["Plains", "Bear Cub", "Shock"])
+            .start(audit);
+        t.resolve("Impulse");
+        t.first(K::EffectLibrarySelection);
+    }
+    {
+        const DISCARD: CardRules = CardRules {
+            effect: Effect::Spell(
+                TargetPlan::Single(TargetSpec::one(TargetRule::Player {
+                    opponent_only: true,
+                })),
+                &[RevealHandDiscardAtLeast { minimum: 3 }],
+            ),
+            ..CardRules::EMPTY
+        };
+        let mut t = Deal::new(&["Opt"])
+            .rules("Opt", &DISCARD)
+            .other(&["Hill Giant", "Divination"])
+            .start(audit);
+        t.cast("Opt", Some(Target::Player(P1)));
+        t.pass();
+        t.first(K::RevealedDiscard);
+    }
+    {
+        const DRAW: CardRules = spell(&[Draw(PlayerSet::Controller, 1)]);
+        for top in ["Shock", "Island"] {
+            let mut t = Deal::new(&["Lorehold, the Historian", "Opt"])
+                .rules("Opt", &DRAW)
+                .top(&[top])
+                .start(audit);
+            t.resolve("Lorehold, the Historian");
+            t.resolve("Opt");
+            if top == "Island" {
+                t.act(Action::DeclineMiracle);
+            } else {
+                t.act(Action::RevealMiracle);
+                t.pass();
+                t.act(Action::FinishResolutionCasts);
+            }
+        }
+    }
+}
+
+fn replace_draw(audit: &mut Audit) {
+    const DOUBLE: CardRules = CardRules {
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::DoubleDraw],
+        }],
+        ..opener(2, 2)
+    };
+    const EXILE: CardRules = CardRules {
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::ReplaceDrawWithTopExilePlay(2)],
+        }],
+        ..opener(2, 2)
+    };
+    let mut t = Deal::new(&["Divination", "Hill Giant", "Bear Cub"])
+        .rules("Hill Giant", &DOUBLE)
+        .rules("Bear Cub", &EXILE)
+        .start(audit);
+    t.resolve("Divination");
+    assert_eq!(t.game().observe(P0).decision, "draw_replacement");
+    t.pick(|a| matches!(a, Action::ChoosePersistentDrawExile { .. }));
+    t.pick(|a| matches!(a, Action::ChooseDrawReplacement { .. }));
+}

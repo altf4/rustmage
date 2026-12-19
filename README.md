@@ -17,6 +17,10 @@ where possible while keeping their changes isolated. This makes branching and
 rollback central parts of the engine, supporting workloads such as Monte Carlo
 tree search.
 
+For simulations from a player's knowledge, start with [`SearchGame`](docs/decision-forks.md).
+It records each seat's evidence and checks hypothetical games at any player
+decision. Exact copies of a live `Game` contain both players' secrets.
+
 The engine is available through a native Rust API and in-process Python bindings.
 Your application supplies the bot, learning algorithm, and reward function;
 Rustmage supplies the game rules and state transitions.

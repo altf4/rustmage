@@ -1,3 +1,12 @@
+#[path = "engine_decision_kind.rs"]
+pub mod decision_kind;
+pub use decision_kind::DecisionKind;
+#[path = "engine_search_game.rs"]
+pub mod search_game;
+pub use search_game::{
+    DecisionEvidence, ForkError, Hypothesis, SEARCH_POSITION_VERSION, SearchGame, SearchPosition,
+    SearchReplay, SearchSnapshot,
+};
 #[doc(hidden)]
 #[path = "engine_creature_type_tokens.rs"]
 pub mod creature_type_tokens;
@@ -3443,7 +3452,8 @@ struct State {
     adventures: Option<Box<adventure::AdventureState>>,
     plot: Option<Box<plot::PlotState>>,
     warp: Option<Box<warp::WarpState>>,
-    known_hand: Vec<ObjectRef>,
+    // Shared reveal evidence keeps checkpoint clones small.
+    known_hand: SharedVec<ObjectRef>,
     explore_data: Option<Box<explore::ExploreState>>,
     last_dice_roll: Option<Box<DiceRollView>>,
     copied_trigger_groups: Option<SharedVec<CopiedTriggersView>>,
@@ -3452,6 +3462,7 @@ struct State {
     last_target_library_move: Option<Box<TargetLibraryMovement>>,
     players: [PlayerState; 2],
     rng: Rng,
+    search_chance: Option<Box<search_game::SearchChance>>,
     active: Player,
     priority: Player,
     starting: Player,
@@ -4257,6 +4268,8 @@ pub struct TargetCounterRemovalView {
 #[derive(Clone, Debug, Serialize)]
 pub struct LegalActionSpace {
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub target_amount: Option<TargetAmountChoiceView>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub counter_removal: Option<CounterRemovalDomain>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub source_counter_choice: Option<SourceCounterChoiceView>,
@@ -4808,23 +4821,24 @@ pub struct Observation {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub fn new(config: Config) -> Result<Self, Error> {
-        Self::new_inner(config, None, false)
+        Self::new_inner(config, None, false, None)
     }
 
     pub fn new_with_outside(config: Config, outside: OutsideGameConfig) -> Result<Self, Error> {
-        Self::new_with_outside_setup(config, outside, false)
+        Self::new_with_outside_setup(config, outside, false, None)
     }
 
     /// Invite both seats to declare a companion before shuffling. The ordinary
     /// outside constructor records that both already declined this optional step.
     pub fn new_with_companions(config: Config, outside: OutsideGameConfig) -> Result<Self, Error> {
-        Self::new_with_outside_setup(config, outside, true)
+        Self::new_with_outside_setup(config, outside, true, None)
     }
 
     fn new_with_outside_setup(
         config: Config,
         outside: OutsideGameConfig,
         companions: bool,
+        search_chance: Option<Box<search_game::SearchChance>>,
     ) -> Result<Self, Error> {
         if outside.mode == OutsideGameMode::ConstructedSideboard
             && config.deck_rules == DeckRules::Freeform
@@ -4905,13 +4919,14 @@ impl Game {
                 }
             }
         }
-        Self::new_inner(config, Some(outside), companions)
+        Self::new_inner(config, Some(outside), companions, search_chance)
     }
 
     fn new_inner(
         config: Config,
         outside: Option<OutsideGameConfig>,
         companions: bool,
+        search_chance: Option<Box<search_game::SearchChance>>,
     ) -> Result<Self, Error> {
         for deck in &config.decks {
             // Explicit representation bound, never silent truncation.
@@ -5241,7 +5256,7 @@ impl Game {
                 adventures: None,
                 plot: None,
                 warp: None,
-                known_hand: Vec::new(),
+                known_hand: SharedVec::default(),
                 explore_data: None,
                 last_dice_roll: None,
                 copied_trigger_groups: None,
@@ -5258,6 +5273,7 @@ impl Game {
                 last_target_library_move: None,
                 players,
                 rng,
+                search_chance,
                 active: config.starting_player,
                 priority: config.starting_player,
                 starting: config.starting_player,
@@ -5298,8 +5314,11 @@ impl Game {
     }
 
     fn deal_opening_hands(&mut self) {
-        for player in &mut self.state.players {
+        for (seat, player) in self.state.players.iter_mut().enumerate() {
             self.state.rng.shuffle(&mut player.library);
+            if let Some(chance) = &mut self.state.search_chance {
+                chance.opening(seat, &mut player.library);
+            }
         }
         for p in [Player::P0, Player::P1] {
             for _ in 0..7 {
@@ -5499,13 +5518,18 @@ impl Game {
 
     /// Complete legal space, including damage assignments and scalar-X intervals.
     pub fn legal_action_space(&self) -> LegalActionSpace {
+        self.action_space_with_choices(self.legal_actions())
+    }
+
+    fn action_space_with_choices(&self, choices: Vec<Action>) -> LegalActionSpace {
         LegalActionSpace {
+            target_amount: self.target_amount_choice(),
             counter_removal: self.counter_removal_domain(),
             source_counter_choice: self.source_counter_choice(),
             mana_lot_spend: self.mana_lot_spend_range(),
             mana_payment: self.mana_payment_domain(),
             mana_split: self.mana_split_choice(),
-            choices: self.legal_actions(),
+            choices,
             x_choice: self.x_choice(),
             damage_assignment: self.damage_assignment_range(),
         }
@@ -5884,6 +5908,10 @@ impl Game {
     }
 
     pub fn apply_index(&mut self, actor: Player, revision: u64, index: usize) -> Result<(), Error> {
+        self.apply(actor, self.indexed_action(actor, revision, index)?)
+    }
+
+    fn indexed_action(&self, actor: Player, revision: u64, index: usize) -> Result<Action, Error> {
         if revision != self.revision {
             return Err(Error::StaleRevision);
         }
@@ -5901,7 +5929,7 @@ impl Game {
                 false
             }
         });
-        self.apply(actor, found.ok_or(Error::IllegalAction)?)
+        found.ok_or(Error::IllegalAction)
     }
 
     fn visit_actions(&self, mut emit: impl FnMut(Action) -> bool) -> bool {
@@ -11670,6 +11698,9 @@ impl Game {
         } else {
             self.library_top_changed(p);
         }
+        if self.replay_frozen_mana_shuffle(p) {
+            return;
+        }
         let library = &self.state.players[p.index()].library;
         if held.is_empty()
             && library
@@ -11679,6 +11710,10 @@ impl Game {
             self.state
                 .rng
                 .shuffle(&mut self.state.players[p.index()].library);
+            if let Some(chance) = &mut self.state.search_chance {
+                chance.shuffled(p, &mut self.state.players[p.index()].library);
+            }
+            self.record_cast_mana_shuffle(p);
             return;
         }
         let positions: Vec<_> = library
@@ -11690,10 +11725,14 @@ impl Game {
             .collect();
         let mut cards: Vec<_> = positions.iter().map(|&i| library[i]).collect();
         self.state.rng.shuffle(&mut cards);
+        if let Some(chance) = &mut self.state.search_chance {
+            chance.shuffled(p, &mut cards);
+        }
         let library = &mut self.state.players[p.index()].library;
         for (position, card) in positions.into_iter().zip(cards) {
             library[position] = card;
         }
+        self.record_cast_mana_shuffle(p);
     }
     fn library_card_count(&self, p: Player) -> usize {
         self.state.players[p.index()]
@@ -13193,7 +13232,7 @@ impl Game {
                 self.library_top_changed(before.owner);
             }
         }
-        if before.zone == Zone::Hand {
+        if before.zone == Zone::Hand && !self.state.known_hand.is_empty() {
             self.state
                 .known_hand
                 .retain(|&reference| reference != before.reference);
@@ -16609,7 +16648,7 @@ impl Game {
                 .as_ref()
                 .and_then(|r| r.proliferate.as_ref())
                 .map(|p| p.view()),
-            known_hand: s.known_hand.clone(),
+            known_hand: s.known_hand.to_vec(),
             explore_choice: self.observe_explore_choice(viewer),
             last_library_reveal: self.observe_last_library_reveal(viewer),
             last_explore: self.observe_last_explore(viewer),
@@ -16689,6 +16728,7 @@ impl Game {
     pub fn state_bytes(&self) -> usize {
         let s = &self.state;
         std::mem::size_of::<State>()
+            + s.search_chance.as_ref().map_or(0, |chance| chance.bytes())
             + s.dungeons.as_ref().map_or(0, |state| state.bytes())
             + s.activation_payment.as_ref().map_or(0, |payment| {
                 std::mem::size_of::<activations::ActivationPayment>()

@@ -111,6 +111,10 @@ pub use rustmage_core::engine::{
     MeldedPermanentView, NoncombatDamageIncreaseView, PlayerOrBattleDamageIncreaseView,
 };
 pub use rustmage_core::engine::{
+    DecisionEvidence, DecisionKind, ForkError, Hypothesis, SEARCH_POSITION_VERSION, SearchGame,
+    SearchPosition, SearchReplay, SearchSnapshot,
+};
+pub use rustmage_core::engine::{
     ExileZeroOrigin, ExileZeroUseView, PaidCastOrigin, PaidExileAllowance,
 };
 pub use rustmage_core::policy;

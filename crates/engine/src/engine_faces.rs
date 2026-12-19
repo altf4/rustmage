@@ -33,6 +33,7 @@ impl TransformBatch {
             }
     }
 }
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) enum TransformResume {
     Caller,
@@ -47,6 +48,7 @@ pub(super) enum TransformResume {
         enclosing_replacement: Option<Box<replacements::ReplacementState>>,
     },
 }
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) struct TransformChoice {
     pub(super) object: ObjectRef,

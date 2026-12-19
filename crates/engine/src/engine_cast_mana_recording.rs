@@ -6,7 +6,7 @@ use cast_rollback_mana::{LifeGainReceipt, LifePaymentReceipt, ManaEvent, ManaEve
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct ManaCapture {
-    before: State,
+    pub(super) before: State,
     before_bytes: usize,
     event: ManaEvent,
     produced: bool,
@@ -78,6 +78,7 @@ impl Game {
             life_payments: Vec::new(),
             life_gains: Vec::new(),
             gain_followup: 0,
+            shuffles: Vec::new(),
             moves: Vec::new(),
             allocations: Vec::new(),
             triggers: Vec::new(),
@@ -436,6 +437,20 @@ impl Game {
                 base,
                 amount,
             });
+        }
+    }
+    pub(super) fn record_cast_mana_shuffle(&mut self, player: Player) {
+        if let Some(capture) = self
+            .state
+            .cast_rollback
+            .as_mut()
+            .and_then(|r| r.capture.as_mut())
+        {
+            capture.event.irreversible = true;
+            capture
+                .event
+                .shuffles
+                .push((player, self.state.players[player.index()].library.clone()));
         }
     }
     pub(super) fn record_cast_mana_zone_plan(

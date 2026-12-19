@@ -160,6 +160,7 @@ struct Base {
     actor: Player,
     action: Action,
     picks: SharedVec<Pick>,
+    stream_changes: Vec<(usize, search_game::StreamChange)>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -198,6 +199,7 @@ pub(super) fn test_checkpoint(state: State, object: ObjectRef, owner: Player) ->
                 actor: owner,
                 action: Action::Pass,
                 picks: SharedVec::default(),
+                stream_changes: Vec::new(),
             },
             request: Request::Zone(ZoneRequest {
                 object,
@@ -317,10 +319,19 @@ impl ZoneState {
     pub(super) fn schema191_passive_safe(&self, new_card: impl Fn(Card) -> bool) -> bool {
         !self.has_checkpoint() && self.reveals.iter().all(|view| !new_card(view.card))
     }
+    // A choice resumes by rerunning the original action. An earlier random
+    // event must replay unchanged, even when the same action suspends again.
+    pub(super) fn change_stream_at_choice(&mut self, change: search_game::StreamChange) {
+        if let Some(choice) = &mut self.choice {
+            let base = &mut choice.base;
+            base.stream_changes.push((base.picks.len(), change));
+        }
+    }
     pub fn bytes(&self) -> usize {
         let base_bytes = |base: &Base| {
             base.bytes
                 + base.picks.len() * std::mem::size_of::<Pick>()
+                + std::mem::size_of_val(base.stream_changes.as_slice())
                 + match &base.action {
                     Action::Activate {
                         counter_payment, ..
@@ -731,6 +742,7 @@ impl Game {
                     actor: self.state.active,
                     action: Action::Pass,
                     picks: picks.clone().into(),
+                    stream_changes: Vec::new(),
                 };
                 branch.state.zone_rules.get_or_insert_default().replay =
                     Some(Box::new(Replay { base, next: 0 }));
@@ -818,7 +830,17 @@ impl Game {
     fn next_ordered_pick(&mut self) -> Option<Pick> {
         let replay = self.state.zone_rules.as_mut()?.replay.as_mut()?;
         let pick = *replay.base.picks.get(replay.next)?;
+        let change = replay
+            .base
+            .stream_changes
+            .iter()
+            .rev()
+            .find(|(index, _)| *index == replay.next)
+            .map(|(_, change)| *change);
         replay.next += 1;
+        if let Some(change) = change {
+            self.state.change_stream(change);
+        }
         Some(pick)
     }
     pub(super) fn choose_destruction_replacement(
@@ -1625,6 +1647,7 @@ impl Game {
                 actor,
                 action: action.expect("zone-aware action"),
                 picks: SharedVec::default(),
+                stream_changes: Vec::new(),
             }
         };
         self.state.pending = match &request {

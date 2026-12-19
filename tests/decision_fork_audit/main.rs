@@ -1,0 +1,260 @@
+//! End-to-end coverage of every decision, including forced continuations.
+//! Start from registered decks and use only public mutators. The independent
+//! reference supplies the script and proposed moves, never the live matches.
+use DecisionKind as K;
+use Player::{P0, P1};
+use rustmage as _;
+use rustmage_core::{
+    cards::{
+        authored::{CardExtras, CardRules},
+        *,
+    },
+    engine::*,
+};
+use std::collections::{BTreeMap, BTreeSet};
+
+mod announcements;
+mod batches;
+mod combat;
+mod components;
+mod counters;
+mod departures;
+mod effect_forms;
+mod entrants;
+mod entry_forms;
+mod fixture;
+mod funding;
+mod hands;
+mod interruptions;
+mod layout;
+mod library;
+mod links;
+mod mana;
+mod piles;
+mod pregame;
+mod replacement_forms;
+mod resolution;
+mod routes;
+mod searches;
+mod tokens;
+use fixture::*;
+
+#[derive(Default)]
+struct Audit {
+    visits: BTreeMap<K, usize>,
+    forced: usize,
+    actors: [usize; 2],
+    timings: bool,
+}
+
+impl Audit {
+    fn check(&self, required: &[K]) {
+        let missing: Vec<_> = required
+            .iter()
+            .filter(|k| !self.visits.contains_key(k))
+            .collect();
+        eprintln!(
+            "Verified {} forks, {} forced. Per seat {:?}. Kinds {:?}",
+            self.actors.iter().sum::<usize>(),
+            self.forced,
+            self.actors,
+            self.visits
+        );
+        assert!(
+            missing.is_empty(),
+            "no verified continuation for {missing:?}"
+        );
+    }
+}
+
+// Each family fails unless its required decisions were actually answered in
+// reconstructed worlds. A new Pending variant also needs a played fixture.
+macro_rules! families {
+    ($($group:ident: [$($kind:ident),+ $(,)?]),+ $(,)?) => {
+        $(
+            #[test]
+            fn $group() {
+                let mut audit = Audit {
+                    timings: std::env::var("RUSTMAGE_FORK_TIMINGS").is_ok_and(|v| v == "1"),
+                    ..Audit::default()
+                };
+                $group::exercise(&mut audit);
+                audit.check(&[$(K::$kind),+]);
+            }
+        )+
+        #[test]
+        fn every_kind_has_a_fixture() {
+            let assigned = [$($(K::$kind,)+)+];
+            let covered = BTreeSet::from(assigned);
+            assert_eq!(covered.len(), assigned.len(), "duplicate decision assignment");
+            let all = BTreeSet::from_iter(K::ALL.iter().copied());
+            assert_eq!(covered, all);
+        }
+    }
+}
+families! {
+    hands: [HandCardChoice],
+    links: [LinkedExile, RevealedLinkedPlay],
+    piles: [LinkedChoice],
+    searches: [HandLibrarySearch, LibraryGraveyardSearch, EffectSearch],
+    library: [
+        Explore,
+        Manifest,
+        MilledSelection,
+        RecoverMilled,
+        TargetLibrary,
+        EffectLibrary,
+        EffectLibrarySelection,
+        RevealedDiscard,
+        MiracleReveal,
+        ResolutionCasts,
+    ],
+    batches: [
+        EntryBatchCopy,
+        EntryTimestamp,
+        EntryReplacementEntrant,
+        EntryDevour,
+        AuraEntry,
+    ],
+    entrants: [
+        EntryCopy,
+        EntryExile,
+        EntryRiot,
+        EntryLife,
+        EntryBehold,
+        EntryReplacement,
+    ],
+    entry_forms: [EntryValue],
+    replacement_forms: [Replacement],
+    tokens: [
+        CreatedToken,
+        CopiedSagaLore,
+        Endure,
+        EquipmentAttachment,
+        Role,
+        Dungeon,
+        DungeonRoom,
+    ],
+    components: [MeldOrdering, MergeOrdering, MutationPlacement, Legend],
+    interruptions: [
+        AsTransform,
+        LifeLossReplacement,
+        LifeGainReplacement,
+        ZoneReplacement,
+    ],
+    effect_forms: [EffectChoice],
+    departures: [
+        SneakReturnCost,
+        WebSlingingReturnCost,
+        BeamMeUpReturnCost,
+        Mobilize,
+        HandDefender,
+        EntryAttackingDefender,
+        OrderTriggers,
+    ],
+    routes: [
+        PlotX,
+        PlotPayment,
+        FaceUpPayment,
+        RoomUnlockPayment,
+        RoomChoice,
+        SpellCost,
+        ActivationCost,
+        Modes,
+        LibraryCastPermission,
+        Crew,
+        Saddle,
+    ],
+    funding: [
+        Improvise,
+        Convoke,
+        WaterbendCost,
+        Waterbend,
+        CreatureTapPayment,
+        Delve,
+        Harmonize,
+        EvidenceIntent,
+        Evidence,
+        ForageMethod,
+        Forage,
+    ],
+    announcements: [
+        BlightIntent,
+        BlightPayment,
+        TeamworkIntent,
+        TeamworkPayment,
+        Casualty,
+        CasualtyPayment,
+        CastBehold,
+        BeholdCost,
+        Gift,
+        Kicker,
+        Offspring,
+        Defiler,
+        Conspire,
+        ConspirePayment,
+        Bargain,
+        BeholdType,
+        CastCosts,
+        AdditionalCost,
+        Retarget,
+    ],
+    mana: [X, EffectMana, ManaLotSpend, ManaRollback, ManaExpiryReplacement],
+    counters: [
+        TargetAmount,
+        TargetCounterRemoval,
+        SourceCounterAmount,
+        SourceCounterKind,
+        TargetExistingCounterKindToPut,
+        TargetCounterKindToPut,
+        AdjustTargetCounters,
+        EntrantCounterKind,
+        Proliferate,
+    ],
+    resolution: [
+        ResolutionColor,
+        ResolutionCardType,
+        ResolutionPermanentType,
+        ResolutionBasicLandType,
+        CreatureTypeChoice,
+        CardName,
+        LandCardName,
+        PowerThreshold,
+        SacrificeNumber,
+        ManaValueParity,
+        TokenChoice,
+        ResolutionX,
+        ResolutionMana,
+        ResolutionLife,
+        EffectOptional,
+        KeywordChoice,
+        ConniveOrder,
+        EffectDiscard,
+        Targets,
+        PayCosts,
+    ],
+    pregame: [
+        Mulligan,
+        Bottom,
+        OpeningHand,
+        Priority,
+        CompanionChoice,
+        CompanionPayment,
+        OptionalSearch,
+        OutsideGameChoice,
+        OutsideSourcePlay,
+        LegendarySplitSearch,
+        OutsideEntryReplacement,
+    ],
+    combat: [
+        Attackers,
+        AttackPayment,
+        Enlist,
+        Blockers,
+        BlockPayment,
+        Damage,
+        DamageSource,
+        UntapStepChoice,
+        Discard,
+    ],
+}

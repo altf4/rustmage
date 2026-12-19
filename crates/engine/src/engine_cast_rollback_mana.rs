@@ -5,6 +5,16 @@ use additional_costs::ManaCostObjects;
 use cast_rollback::CastRollback;
 use std::collections::VecDeque;
 use zone_replacements::{ZoneMoveCompletion, ZoneShuffle};
+type FrozenShuffle = (Player, SharedVec<CardId>);
+
+fn shuffle_bytes<'a>(shuffles: impl Iterator<Item = &'a FrozenShuffle>) -> usize {
+    shuffles
+        .map(|(_, cards)| {
+            std::mem::size_of::<FrozenShuffle>() + std::mem::size_of_val(cards.as_slice())
+        })
+        .sum()
+}
+
 type FrozenZoneMove = (
     ObjectRef,
     Zone,
@@ -109,6 +119,9 @@ pub(super) struct ManaEvent {
     pub life_gains: Vec<LifeGainReceipt>,
     /// The actual post-production gain, before applying the recorded replacements.
     pub gain_followup: u8,
+    /// Library order after each completed shuffle, shared with the original
+    /// event until a later movement detaches the library.
+    pub shuffles: Vec<FrozenShuffle>,
     pub moves: Vec<FrozenZoneMove>,
     pub allocations: Vec<(CardId, u64)>,
     pub triggers: Vec<SpellView>,
@@ -165,6 +178,7 @@ impl ManaEvent {
             + self.counter_effect.as_ref().map_or(0, |p| {
                 std::mem::size_of::<replacements::CounterPlacement>() + p.amount.owned_bytes()
             })
+            + shuffle_bytes(self.shuffles.iter())
             + self.moves.len() * std::mem::size_of::<FrozenZoneMove>()
             + self
                 .moves
@@ -231,6 +245,7 @@ struct ActiveManaReplay {
     life_payments: VecDeque<LifePaymentReceipt>,
     life_gains: VecDeque<LifeGainReceipt>,
     entries_seen: usize,
+    shuffles: VecDeque<FrozenShuffle>,
     moves: VecDeque<FrozenZoneMove>,
     allocations: VecDeque<(CardId, u64)>,
     failed: bool,
@@ -238,7 +253,7 @@ struct ActiveManaReplay {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct ManaReplay {
-    current: State,
+    pub(super) current: State,
     current_bytes: usize,
     index: usize,
     active: Option<Box<ActiveManaReplay>>,
@@ -255,6 +270,7 @@ impl ManaReplay {
                         .iter()
                         .map(entries::EntryBatch::bytes)
                         .sum::<usize>()
+                    + shuffle_bytes(active.shuffles.iter())
                     + active.moves.len() * std::mem::size_of::<FrozenZoneMove>()
                     + active
                         .moves
@@ -458,6 +474,15 @@ impl Game {
         if last {
             let mut rollback = self.state.cast_rollback.take().unwrap();
             let replay = rollback.replay.take().unwrap();
+            // Retaining an irreversible shuffle never draws again. Keep the
+            // committed chance state even if the replayed library is identical
+            // and needs no further zone restoration.
+            if rollback.events.iter().any(|e| !e.shuffles.is_empty()) {
+                self.state.rng = replay.current.rng;
+                self.state
+                    .search_chance
+                    .clone_from(&replay.current.search_chance);
+            }
             self.state.pending = rollback.before.pending.clone();
             self.complete_cast_rollback_restore(
                 &replay.current,
@@ -611,6 +636,59 @@ impl Game {
         true
     }
     fn replay_completed_mana_event(&mut self, event: &ManaEvent) -> bool {
+        // A reversed library cast has already restored its spell. The original
+        // mana event happened while that spell was on the stack, so exclude it
+        // from library costs and shuffles until the next rollback decision.
+        let held = self.state.cast_rollback.as_ref().and_then(|cast| {
+            let id = cast.spell as usize;
+            let object = cast.before.objects.get(id)?;
+            if object.zone != Zone::Library
+                || cast.replay.as_ref()?.current.objects.get(id)?.zone == Zone::Library
+            {
+                return None;
+            }
+            let owner = object.owner;
+            let library = &self.state.players[owner.index()].library;
+            let slot = library.iter().position(|&card| card == cast.spell)?;
+            Some((owner, slot, library.len() - 1 - slot))
+        });
+        let Some((owner, slot, from_top)) = held else {
+            return self.replay_mana_receipts(event);
+        };
+        // The shuffle affects the library below this card. Preserve explicit
+        // knowledge of this exact incarnation, including private looks. A
+        // continuous reveal is evaluated separately by the visibility rules.
+        let i = owner.index();
+        let public = self
+            .state
+            .explore_data
+            .as_ref()
+            .and_then(|s| s.known_top[i]);
+        let private = self
+            .state
+            .library_top
+            .as_ref()
+            .and_then(|s| s.private_known_top.as_ref())
+            .and_then(|tops| tops[i]);
+        let spell = self.state.players[i].library.remove(slot);
+        let valid = self.replay_mana_receipts(event);
+        let library = &mut self.state.players[i].library;
+        let restored = library.len().saturating_sub(from_top);
+        library.insert(restored, spell);
+        if self.top_library_card(owner) == Some(spell) {
+            let object = self.object_ref(spell);
+            if public == Some(object) {
+                self.remember_library_top(owner, object);
+            }
+            if let Some((seen, witnesses)) = private
+                && seen == object
+            {
+                self.remember_library_top_witnesses(owner, object, witnesses);
+            }
+        }
+        valid
+    }
+    fn replay_mana_receipts(&mut self, event: &ManaEvent) -> bool {
         // Completion checks inspect fixed paid resources, not an ability's
         // present guard or the production its current characteristics would yield.
         let source = event.source();
@@ -778,6 +856,7 @@ impl Game {
             life_payments: event.life_payments.clone().into(),
             life_gains: event.life_gains.clone().into(),
             entries_seen: 0,
+            shuffles: event.shuffles.clone().into(),
             moves: event.moves.clone().into(),
             allocations: event.allocations.clone().into(),
             failed: false,
@@ -896,6 +975,7 @@ impl Game {
             || !active.entries.is_empty()
             || !active.life_payments.is_empty()
             || !active.life_gains.is_empty()
+            || !active.shuffles.is_empty()
             || !active.moves.is_empty()
             || !active.allocations.is_empty()
             || self.state.entry_batch.is_some()
@@ -1072,6 +1152,39 @@ impl Game {
         }
     }
 
+    /// Replay the completed event, including in probes for an admissible
+    /// suffix. Never let a new simulation seed change an earlier shuffle.
+    pub(super) fn replay_frozen_mana_shuffle(&mut self, player: Player) -> bool {
+        let Some(active) = self
+            .state
+            .cast_rollback
+            .as_mut()
+            .and_then(|r| r.replay.as_mut())
+            .and_then(|r| r.active.as_mut())
+        else {
+            return false;
+        };
+        let Some((owner, order)) = active.shuffles.pop_front() else {
+            active.failed = true;
+            return true;
+        };
+        if owner != player {
+            active.failed = true;
+            return true;
+        }
+        // Other costs may have been reversed. Move only cards present in both
+        // libraries, retaining the slots of any restored cards.
+        use std::collections::BTreeSet;
+        let library = &mut self.state.players[player.index()].library;
+        let present: BTreeSet<_> = library.iter().copied().collect();
+        let shuffled: BTreeSet<_> = order.iter().copied().collect();
+        let slots = library.iter_mut().filter(|id| shuffled.contains(*id));
+        let retained = order.iter().filter(|id| present.contains(*id));
+        for (slot, &card) in slots.zip(retained) {
+            *slot = card;
+        }
+        true
+    }
     pub(super) fn replay_frozen_mana_zone_plan(
         &mut self,
         source: ObjectRef,

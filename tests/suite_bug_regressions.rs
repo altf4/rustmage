@@ -35,3 +35,8 @@ mod bug_hunt_teamwork;
 mod bug_hunt_transform_copy;
 mod bug_hunt_zone_controller;
 mod bug_hunt_zone_replacement_order;
+mod decision_forks;
+mod decision_interruptions;
+mod decision_payments;
+#[path = "bug_regressions/outside_forks.rs"]
+mod outside_forks;
