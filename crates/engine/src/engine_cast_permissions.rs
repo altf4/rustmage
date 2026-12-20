@@ -91,9 +91,9 @@ impl Game {
         let count = player
             .spells_cast_this_turn
             .saturating_sub(player.creature_spells_cast_this_turn);
-        self.state.static_sources.iter().any(|&id| {
+        count > 0 && self.state.static_sources.iter().any(|&id| {
             self.active_rule_fragment(id, |fragment| {
-                matches!(*fragment, StaticAbilityFragment::NoncreatureSpellCastLimit(maximum) if count >= maximum)
+                matches!(*fragment, StaticAbilityFragment::NoncreatureSpellCastLimit(maximum) if count >= maximum.get())
             })
         })
     }

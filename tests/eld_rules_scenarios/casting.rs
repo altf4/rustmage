@@ -23,7 +23,9 @@ const LIMITED: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::NoncreatureSpellCastLimit(1)],
+        fragments: &[StaticAbilityFragment::NoncreatureSpellCastLimit(
+            std::num::NonZeroU64::new(1).unwrap(),
+        )],
     }],
     ..CardRules::EMPTY
 };

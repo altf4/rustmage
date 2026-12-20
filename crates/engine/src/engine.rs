@@ -7688,7 +7688,8 @@ impl Game {
                                 continue;
                             };
                             if !self.creature_count_free_hand_cast_available(actor, definition)
-                                || self.turn_free_creature_available(actor, definition)
+                                || self
+                                    .turn_or_filtered_free_cast_available(actor, card, definition)
                             {
                                 continue;
                             }

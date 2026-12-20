@@ -395,7 +395,7 @@ pub enum StaticAbilityFragment {
     /// Each player can cast at most this many spells per turn.
     SpellCastLimit(u64),
     /// Each player can cast at most this many noncreature spells per turn.
-    NoncreatureSpellCastLimit(u64),
+    NoncreatureSpellCastLimit(std::num::NonZeroU64),
     /// Restrict only this source's controller, counting earlier casts this turn.
     ControllerOwnTurnSpellCastLimit(u64),
     /// Each player can cast only this many spells without the stated creature type.

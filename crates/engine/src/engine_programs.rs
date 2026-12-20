@@ -2829,7 +2829,7 @@ impl Game {
             }
             CastFilter::NonCreatureOrdinal(wanted) => {
                 let player = &self.state.players[caster.index()];
-                CastFilter::Noncreature.matches(card)
+                spell_traits.kinds & 1 == 0
                     && player
                         .spells_cast_this_turn
                         .checked_sub(player.creature_spells_cast_this_turn)
@@ -3379,7 +3379,7 @@ impl Game {
                 .checked_add(1)
                 .capacity("qualifying spell count exhausted");
         }
-        if CastFilter::Creature.matches(card) {
+        if cast_kinds & 1 != 0 {
             player
                 .turn_facts
                 .record_qualified_creature_cast(card, spell_traits);
