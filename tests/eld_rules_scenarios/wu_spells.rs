@@ -123,7 +123,10 @@ fn only_the_selected_noncreature_is_revealed_and_a_missing_pick_is_private() {
     );
     assert!(g.observe(p.other()).outside_choice.unwrap().pool.is_none());
     reject(&mut g, Action::ChooseOutsideCard { index: 0 });
-    assert_eq!(missing.legal_actions(), [Action::DeclineOutsideCards]);
+    assert_eq!(
+        missing.legal_actions(),
+        [Action::Concede, Action::DeclineOutsideCards]
+    );
     branch(&mut missing, Action::DeclineOutsideCards);
     assert_eq!(missing.hand_count(p), 0);
     for (index, expected) in [(1, Card::Forest), (2, instant)] {
