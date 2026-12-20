@@ -2837,11 +2837,16 @@ pub(super) fn aura_can_enchant_with_kinds<W: CharacteristicWorld + ?Sized>(
     let object = world.object(target.card);
     let recipient = target.card;
     let same_controller = object.controller == controller;
+    if object.zone != Zone::Battlefield || world.reference(recipient) != target {
+        return false;
+    }
     let source_subtypes = std::cell::OnceCell::new();
-    object.zone == Zone::Battlefield
-        && world.reference(recipient) == target
-        && !characteristic_query::CharacteristicQuery::in_world(world)
-            .keywords(recipient)
+    // Check layer-six restrictions alongside protection at attachment and
+    // state-based action time. The earlier type layer cannot query keywords.
+    let keywords = characteristic_query::CharacteristicQuery::in_world(world).keywords(recipient);
+    aura.enchant_without_keyword()
+        .is_none_or(|excluded| !keywords.contains(excluded))
+        && !keywords
             .protects_from_controller(colors, kinds, !same_controller, || source_value() % 2 == 1)
         && world
             .protection_exception(recipient)

@@ -14679,6 +14679,20 @@ impl Card {
         )
     }
     #[doc(hidden)]
+    pub fn enchant_without_keyword(self) -> Option<Keywords> {
+        match self.effect() {
+            Effect::Aura(TargetPlan::Single(TargetSpec {
+                rule:
+                    TargetRule::Filtered {
+                        predicate: &TargetPredicate::WithoutKeyword(keyword),
+                        ..
+                    },
+                ..
+            })) => Some(keyword),
+            _ => None,
+        }
+    }
+    #[doc(hidden)]
     pub fn aura_kind_or_subtype(self) -> Option<&'static str> {
         authored::rules(self).and_then(|rules| rules.extras.aura_kind_or_subtype)
     }

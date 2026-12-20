@@ -3689,7 +3689,10 @@ impl Game {
                         TriggerCondition::SelfCastAfterRangedSacrifice => sacrificed,
                         _ => false,
                     };
-                    if matched && self.queue_trigger(&source, ability) {
+                    if matched
+                        && trigger.condition.matches_play_origin(origin)
+                        && self.queue_trigger(&source, ability)
+                    {
                         let pending = self.state.pending_triggers.last_mut().unwrap();
                         pending.cast_event = cast_event.map(Box::new);
                         pending.x = chosen_x;
@@ -5732,8 +5735,17 @@ impl Game {
                         .targets
                         .iter()
                         .filter(|_| reads_target_power || reads_target_card || reads_target_damage)
-                        .filter_map(|bound| match bound.target {
-                            Target::Card(card) => Some(TargetCardFacts {
+                        .filter_map(|bound| {
+                            // A spell target has an exact stack object too. Preserve its
+                            // controller before countering moves it or removes a copy.
+                            let card = match bound.target {
+                                Target::Card(card) => card,
+                                Target::Spell(_) | Target::Stack(_) if reads_target_card => {
+                                    bound.object?.card
+                                }
+                                _ => return None,
+                            };
+                            Some(TargetCardFacts {
                                 object: self.object_ref(card),
                                 group: bound.group,
                                 power: if reads_target_power && self.is_creature(card) {
@@ -5754,8 +5766,7 @@ impl Game {
                                     && self.state.objects[card as usize].damaged_this_turn,
                                 attacking: reads_target_attacking
                                     && self.state.attackers.iter().any(|a| a.card == card),
-                            }),
-                            _ => None,
+                            })
                         })
                         .collect(),
                     copy_targets: if reads_target_copy {
