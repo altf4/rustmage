@@ -114,6 +114,45 @@ impl Game {
                 .group(bound.group)
                 .is_some_and(|spec| self.item_target_matches(item, spec.rule, bound.target))
     }
+    pub(super) fn put_ordered_graveyard_cards_on_top(
+        &mut self,
+        owner: Player,
+        cards: &[ObjectRef],
+    ) {
+        if cards.is_empty() {
+            return;
+        }
+        // Use public card order for the simultaneous movement and its triggers.
+        // Only the resulting library order is private (CR 401.4).
+        let mut ids: Vec<_> = cards.iter().map(|object| object.card).collect();
+        ids.sort_unstable();
+        let events = self.move_objects_raw(&ids, Zone::Library);
+        let mut placed: Vec<_> = events
+            .iter()
+            .filter(|event| event.moved && event.destination == Zone::Library)
+            .map(|event| event.after)
+            .collect();
+        placed.sort_by_key(|object| cards.iter().position(|row| row.card == object.card));
+        if let Some(&first) = placed.first() {
+            let library = &mut self.state.players[owner.index()].library;
+            let mut ordered = placed.iter();
+            for id in library
+                .iter_mut()
+                .rev()
+                .filter(|id| ids.binary_search(id).is_ok())
+            {
+                *id = ordered.next().expect("successful library arrival").card;
+            }
+            if self.top_library_card(owner) == Some(first.card) {
+                if placed.len() == 1 {
+                    self.remember_library_top(owner, first);
+                } else {
+                    self.remember_private_library_top(owner, owner, first);
+                }
+            }
+        }
+        self.finish_zone_events(&events, &[]);
+    }
     pub(super) fn move_target_to_library(
         &mut self,
         source: ObjectRef,

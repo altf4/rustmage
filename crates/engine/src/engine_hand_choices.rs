@@ -59,6 +59,7 @@ pub enum HandChoiceKind {
     ExileNonlandFromHandOrGraveyard,
     ExileRevealedNonlandOrAnyGraveyardCard,
     ExileRevealedNonlandRemember,
+    MayExileNonlandThenExileOwnUnlessColor(ChoiceColor),
     LookMayExileNonlandWithPlaySurcharge(std::num::NonZeroU32),
     LookMayExileNonlandThenVictimDraw,
     ExileRevealedNonlandCast,
@@ -98,6 +99,7 @@ impl HandChoiceKind {
                 | Self::LookDiscardNonland
                 | Self::MayDiscardRevealedKinds { .. }
                 | Self::MayDiscardRevealedNonland
+                | Self::MayExileNonlandThenExileOwnUnlessColor(_)
                 | Self::DiscardRevealedNonlandOrMoveExile
                 | Self::LookMayExileUntilSourceLeaves
                 | Self::LookMayExileNonlandWithPlaySurcharge(_)
@@ -828,6 +830,7 @@ impl Game {
             }
             HandChoiceKind::ExileRevealedNonland
             | HandChoiceKind::ExileRevealedNonlandRemember
+            | HandChoiceKind::MayExileNonlandThenExileOwnUnlessColor(_)
             | HandChoiceKind::MayDiscardRevealedNonland
             | HandChoiceKind::ExileRevealedNonlandCast
             | HandChoiceKind::ExileRevealedNonlandReward { .. } => {
@@ -1084,6 +1087,20 @@ impl Game {
                             .unwrap()
                             .milled
                             .extend(event.objects_after());
+                    }
+                }
+                HandChoiceKind::MayExileNonlandThenExileOwnUnlessColor(color) => {
+                    let event = self.move_object(object.card, Zone::Exile);
+                    if event.moved
+                        && event.destination == Zone::Exile
+                        && ability_world::CharacteristicWorld::colors(self, event.after.card)
+                            & (1 << color.index())
+                            == 0
+                    {
+                        let item = self.state.resolving.as_ref().unwrap().item.clone();
+                        if self.start_player_exiles_hand_card(&item, interaction.controller) {
+                            return;
+                        }
                     }
                 }
                 HandChoiceKind::LookMayExileNonlandWithPlaySurcharge(surcharge) => {

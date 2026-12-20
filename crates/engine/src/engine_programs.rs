@@ -7532,6 +7532,11 @@ impl Game {
                         return;
                     }
                 }
+                Instruction::PutOwnGraveyardTargetsOnTop => {
+                    if self.start_order_graveyard_targets(&item) {
+                        return;
+                    }
+                }
                 Instruction::TopLibrary | Instruction::BottomLibrary => {
                     for bound in &item.targets {
                         if self.valid_library_target(&item, *bound) {
@@ -11208,6 +11213,21 @@ impl Game {
                         return;
                     }
                 }
+                Instruction::MayPutTargetPlayersExiledAdventureInGraveyard => {
+                    let victim = self.program_players(PlayerSet::Targeted, &item).next();
+                    if let Some(owner) = victim
+                        && self.start_effect_choice(
+                            &item,
+                            EffectChoiceKind::MoveExiledAdventureToGraveyard { owner },
+                            PlayerSet::Controller,
+                            evidence::cost(0).filter,
+                            1,
+                            Some(0),
+                        )
+                    {
+                        return;
+                    }
+                }
                 Instruction::LookTargetHandMayExileUntilSourceLeaves => {
                     if self.start_private_hand_exile_until_source_leaves(&item) {
                         return;
@@ -11408,6 +11428,7 @@ impl Game {
                 | Instruction::ExileNonlandFromRevealedHandOrGraveyard
                 | Instruction::ExileRevealedNonlandOrAnyGraveyardCard
                 | Instruction::RevealTargetHandExileNonlandRemember
+                | Instruction::RevealTargetHandMayExileNonlandThenExileOwnUnlessColor(_)
                 | Instruction::RevealTargetHandMayDiscardNonland { .. }
                 | Instruction::RevealDamagedPlayerHandExileNonland
                 | Instruction::RevealTargetHandExileNonlandCastIfGift
@@ -11423,6 +11444,11 @@ impl Game {
                             self.state.resolving.as_mut().unwrap().milled.clear();
                             hand_choices::HandChoiceKind::ExileRevealedNonlandRemember
                         }
+                        Instruction::RevealTargetHandMayExileNonlandThenExileOwnUnlessColor(
+                            color,
+                        ) => hand_choices::HandChoiceKind::MayExileNonlandThenExileOwnUnlessColor(
+                            color,
+                        ),
                         Instruction::RevealTargetHandExileNonlandReward { maximum, token } => {
                             hand_choices::HandChoiceKind::ExileRevealedNonlandReward {
                                 maximum,
