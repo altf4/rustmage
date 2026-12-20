@@ -71,6 +71,27 @@ fn eriette_takes_the_exact_aura_recipient_until_the_attachment_ends() {
     assert_eq!(game.object_view(eligible).controller, player);
     game.move_object(eriette, Zone::Graveyard);
     assert_eq!(game.object_view(eligible).controller, player);
+
+    // Foraging the stolen Aura returns the Bears to the payer, providing
+    // the second tap for Gene Pollinator after the Forager has produced GG.
+    let mut payment = game.clone();
+    let payer = player.other();
+    payment.record_control(payment.object_ref(aura), payer, None);
+    payment.state.active = payer;
+    payment.state.priority = payer;
+    payment.state.players[payer.index()].mana = [0; 6];
+    payment.state.objects[aura as usize].tapped = true;
+    for name in ["Encroaching Mycosynth", "Ragost, Deft Gastronaut"] {
+        let id = put(&mut payment, payer, name, Zone::Battlefield);
+        payment.state.objects[id as usize].tapped = true;
+    }
+    payment.state.objects[too_costly as usize].tapped = true;
+    put(&mut payment, payer, "Thornvault Forager", Zone::Battlefield);
+    put(&mut payment, payer, "Gene Pollinator", Zone::Battlefield);
+    let card = put(&mut payment, payer, "Nature's Rhythm", Zone::Hand);
+    act(&mut payment, Action::AnnounceCast { card });
+    act(&mut payment, Action::ChooseX { value: 1 });
+
     game.move_object(aura, Zone::Graveyard);
     assert_eq!(game.object_view(eligible).controller, player.other());
 }

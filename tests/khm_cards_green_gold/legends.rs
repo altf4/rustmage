@@ -111,6 +111,18 @@ fn old_growth_troll_returns_as_an_aura_and_the_chosen_forest_gains_both_alternat
         grantor: g.object_ref(body),
         production: [0, 0, 0, 0, 2, 0],
     };
+    // A tapped Aura cannot help the Pollinator, but its Forest still makes GG.
+    let mut payment = g.clone();
+    payment.state.objects[body as usize].tapped = true;
+    payment.state.players[p.index()].mana = [0; 6];
+    put(&mut payment, p, "Gene Pollinator", Zone::Battlefield);
+    let card = put(&mut payment, p, "Nature's Rhythm", Zone::Hand);
+    act(&mut payment, Action::AnnounceCast { card });
+    act(&mut payment, Action::ChooseX { value: 0 });
+    act(&mut payment, mana.clone());
+    pay(&mut payment);
+    assert_eq!(payment.object_view(card).zone, Zone::Stack);
+
     let mut branch = g.clone();
     let before = branch.state.players[p.index()].mana[4];
     act(&mut branch, mana);

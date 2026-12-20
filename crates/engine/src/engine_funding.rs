@@ -4596,18 +4596,8 @@ impl<'g> FundingState<'g> {
                 }
                 // Overcount all possible tap sources; subtype may change during funding.
                 total = total.saturating_add(tap_bonus);
-                // A returned Treasure keeps its printed abilities, but may
-                // also tap and sacrifice itself without a second permanent.
-                tap_upper = u128::from(
-                    object.card.mana_color().is_some()
-                        || self.kinds(resource) & 2 != 0
-                        || self.roles().is_some_and(|roles| {
-                            roles.source_linked_effects.iter().any(|row| {
-                                row.kind.grants_treasure_mana()
-                                    && row.recipient == self.reference(resource.id)
-                            })
-                        }),
-                );
+                tap_upper =
+                    u128::from(object.card.mana_color().is_some() || self.kinds(resource) & 2 != 0);
                 // Other alternatives can only raise this source's maximum.
                 let with_land = total.saturating_add(scale_tap(tap_upper));
                 if with_land >= needed {
@@ -4738,10 +4728,39 @@ impl<'g> FundingState<'g> {
             }
             total = total.saturating_add(scale_tap(tap_upper));
         }
-        if paired != 0 {
-            total = total.saturating_add(scale_tap((linked_planner().paired_taps)(paired, spare)));
+        // Only tighten the bound for fixed tap outputs. A linked grant,
+        // discounted non-tap activation or change of control can supply mana
+        // or partners outside this count. Keep the full estimate there.
+        if paired > spare
+            && total < needed
+            && tap_bonus == 0
+            && tap_factor == 1
+            && !self.life_replacement_possible
+            && !self.has_contributions()
+            && !returned_auras::has_rows(self)
+            && self.fixed_payment_inventory(Self::fixed_tap_output)
+        {
+            paired = (linked_planner().paired_taps)(paired, spare);
         }
-        total
+        total.saturating_add(scale_tap(paired))
+    }
+
+    // Life and self-sacrifice costs (e.g. on a Treasure) still spend this
+    // source's one tap. Only admit fixed outputs and additional tap costs.
+    fn fixed_tap_output(ability: &ActivatedAbility) -> bool {
+        ability.source_zone() == Zone::Battlefield
+            && ability.cost.tap
+            && ability.cost.additional.is_none_or(|cost| {
+                matches!(cost.kind.payment_kind(), EffectChoiceKind::TapPermanents(_))
+            })
+            && matches!(
+                ability.program,
+                [Instruction::AddMana(
+                    ManaProduction::Fixed(_)
+                        | ManaProduction::Choice { .. }
+                        | ManaProduction::Combination { .. }
+                )]
+            )
     }
     // A removal provider may depart during funding and expose hidden printed
     // abilities. Count all possible production, ignoring guards and sickness;

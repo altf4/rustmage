@@ -154,6 +154,77 @@ fn pollinator_capacity_matches_exhaustive_taps() {
     }
 }
 
+fn announce_rhythm_with_pollinator(g: &mut Game, x: u32) {
+    let p = g.actor().unwrap();
+    g.state.players[p.index()].mana = [0; 6];
+    put(g, p, "Gene Pollinator", Zone::Battlefield);
+    let card = put(g, p, "Nature's Rhythm", Zone::Hand);
+    let (world, goal) = rhythm_funding(g, card, x);
+    assert!(world.optimistic(&goal), "pruned a legal X = {x} payment");
+    act(g, Action::AnnounceCast { card });
+    act(g, Action::ChooseX { value: x });
+}
+
+#[test]
+fn pollinator_preserves_a_discounted_non_tap_mana_ability() {
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let forest = put(&mut g, p, "Forest", Zone::Battlefield);
+    let tezzeret = put(&mut g, p, "Tezzeret, Betrayer of Flesh", Zone::Battlefield);
+    let worker = put(&mut g, p, "Salvaged Manaworker", Zone::Battlefield);
+    for id in [tezzeret, worker] {
+        g.state.objects[id as usize].tapped = true;
+    }
+    // The first artifact activation is free. The Manaworker needs no tap.
+    announce_rhythm_with_pollinator(&mut g, 0);
+    act(
+        &mut g,
+        Action::ActivateMana {
+            card: worker,
+            ability: 0,
+            payment: [0; 6],
+            counter_payment: Default::default(),
+            production: [0, 0, 0, 0, 1, 0],
+        },
+    );
+    act(&mut g, Action::TapMana { card: forest });
+    pay(&mut g);
+    assert_eq!(g.state.stack.last().unwrap().x, Some(0));
+}
+
+#[test]
+fn pollinator_preserves_doubled_tap_triggers() {
+    let p = Player::P1;
+    let mut g = scenario(p);
+    let source = put(&mut g, p, "Lwaxana Troi, Charming Guest", Zone::Battlefield);
+    let cub = put(&mut g, p, "Badgermole Cub", Zone::Battlefield);
+    g.state.objects[cub as usize].tapped = true;
+    act(
+        &mut g,
+        Action::AnnounceActivate {
+            card: source,
+            ability: 0,
+            counter_payment: Default::default(),
+        },
+    );
+    act(
+        &mut g,
+        Action::ChooseTarget {
+            target: Target::Card(cub),
+        },
+    );
+    pay(&mut g);
+    settle(&mut g);
+    // Each Elf produces one green and triggers the Cub twice.
+    let elves = [(); 2].map(|()| put(&mut g, p, "Llanowar Elves", Zone::Battlefield));
+    announce_rhythm_with_pollinator(&mut g, 4);
+    for card in elves {
+        act(&mut g, Action::TapMana { card });
+    }
+    pay(&mut g);
+    assert_eq!(g.state.stack.last().unwrap().x, Some(4));
+}
+
 #[test]
 fn returned_pollinator_can_use_its_treasure_ability_without_a_partner() {
     let p = Player::P0;
