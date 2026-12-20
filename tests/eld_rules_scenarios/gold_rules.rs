@@ -452,3 +452,176 @@ fn damage_shield_follows_the_copy_across_control_but_never_across_zone_changes()
     assert_eq!(stats(&g, source), (2, 2));
     assert!(g.observe(p).creature_damage_shields.is_empty());
 }
+
+const BY_GRAVEYARD: &TargetPredicate = &TargetPredicate::ManaValueAtMostControllerGraveyardCards;
+const COUNT_TO_COUNTER: CardRules = CardRules {
+    effect: Effect::Spell(
+        one(TargetRule::Filtered {
+            base: &TargetRule::Spell,
+            predicate: BY_GRAVEYARD,
+        }),
+        &[Instruction::Counter],
+    ),
+    ..CardRules::EMPTY
+};
+const COUNT_TO_DESTROY: CardRules = CardRules {
+    effect: Effect::Spell(
+        one(TargetRule::Filtered {
+            base: &TargetRule::Creature,
+            predicate: BY_GRAVEYARD,
+        }),
+        &[Instruction::Destroy],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn stack_value_includes_x_and_rechecks_the_spell_controllers_graveyard() {
+    let _rules = fixture_rules::activate(&[(Card::Shock, &COUNT_TO_COUNTER)]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let spell = put(&mut g, p, "Mockingbird", Zone::Hand);
+    let answer = put(&mut g, p.other(), "Shock", Zone::Hand);
+    act(&mut g, Action::AnnounceCast { card: spell });
+    act(&mut g, Action::ChooseX { value: 2 });
+    pay(&mut g);
+    act(&mut g, Action::Pass);
+    for _ in 0..2 {
+        put(&mut g, p, "Forest", Zone::Graveyard);
+    }
+    reject(&mut g, Action::AnnounceCast { card: answer });
+    let threshold = put(&mut g, p, "Forest", Zone::Graveyard);
+    act(&mut g, Action::AnnounceCast { card: answer });
+    branch(
+        &mut g,
+        Action::ChooseTarget {
+            target: Target::Spell(spell),
+        },
+    );
+    pay(&mut g);
+    let mut shrunk = g.clone();
+    shrunk.move_object(threshold, Zone::Exile);
+    passes(&mut shrunk);
+    assert_eq!(shrunk.object_view(spell).zone, Zone::Stack);
+    passes(&mut g);
+    assert_eq!(g.object_view(spell).zone, Zone::Graveyard);
+}
+
+#[test]
+fn stack_copy_uses_its_mana_value_and_exact_stack_identity() {
+    let _rules = fixture_rules::activate(&[(Card::Shock, &COUNT_TO_COUNTER)]);
+    let p = Player::P1;
+    let mut g = scenario(p);
+    let spell = put(&mut g, p, "Bear Cub", Zone::Hand);
+    let copy = put(&mut g, p, "Double Major", Zone::Hand);
+    let answer = put(&mut g, p.other(), "Shock", Zone::Hand);
+    cast(&mut g, spell, None);
+    cast(&mut g, copy, Some(Target::Spell(spell)));
+    passes(&mut g);
+    let top = g.state.stack.last().unwrap();
+    assert!(top.is_copy);
+    let id = top.id;
+    act(&mut g, Action::Pass);
+    reject(&mut g, Action::AnnounceCast { card: answer });
+    put(&mut g, p, "Forest", Zone::Graveyard);
+    cast(&mut g, answer, Some(Target::Stack(id)));
+    passes(&mut g);
+    assert_eq!(g.state.stack.len(), 1);
+    assert_eq!(g.object_view(spell).zone, Zone::Stack);
+    settle(&mut g);
+    assert_eq!(g.object_view(spell).zone, Zone::Battlefield);
+}
+
+#[test]
+fn permanent_value_checks_the_current_controller_at_both_times() {
+    let _rules = fixture_rules::activate(&[(Card::Shock, &COUNT_TO_DESTROY)]);
+    let p = Player::P1;
+    let mut g = scenario(p);
+    let creature = put(&mut g, p, "Bear Cub", Zone::Battlefield);
+    let spell = put(&mut g, p, "Shock", Zone::Hand);
+    for _ in 0..2 {
+        put(&mut g, p.other(), "Forest", Zone::Graveyard);
+    }
+    reject(&mut g, Action::AnnounceCast { card: spell });
+    g.change_controller(g.object_ref(creature), p.other());
+    cast(&mut g, spell, Some(Target::Card(creature)));
+    let mut changed = g.clone();
+    changed.change_controller(changed.object_ref(creature), p);
+    settle(&mut changed);
+    assert_eq!(changed.object_view(creature).zone, Zone::Battlefield);
+    settle(&mut g);
+    assert_eq!(g.object_view(creature).zone, Zone::Graveyard);
+}
+
+const KEEP_CAST: CardRules = CardRules {
+    effect: Effect::Spell(
+        one(TargetRule::Player {
+            opponent_only: true,
+        }),
+        &[
+            Instruction::ExileNonlandFromRevealedHandOrGraveyard,
+            Instruction::GrantExiledResultAnyColorCastWhileExiled,
+        ],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn exile_permission_tracks_the_exact_pick_and_color_flexibility_across_turns() {
+    let _rules = fixture_rules::activate(&[(Card::Divination, &KEEP_CAST)]);
+    let p = Player::P0;
+    let mut initial = scenario(p);
+    let spell = put(&mut initial, p, "Divination", Zone::Hand);
+    let land = put(&mut initial, p.other(), "Island", Zone::Hand);
+    let hand = put(&mut initial, p.other(), "Shock", Zone::Hand);
+    let grave = put(&mut initial, p.other(), "Shock", Zone::Graveyard);
+    cast(&mut initial, spell, Some(Target::Player(p.other())));
+    assert!(
+        !initial
+            .observe(p)
+            .known_hand
+            .contains(&initial.object_ref(hand))
+    );
+    passes(&mut initial);
+    assert!(
+        initial
+            .observe(p)
+            .known_hand
+            .contains(&initial.object_ref(hand))
+    );
+    let card = |id| Action::ChooseHandCard {
+        object: Some(initial.object_ref(id)),
+    };
+    for id in [hand, grave] {
+        let mut g = initial.clone();
+        reject(&mut g, card(land));
+        reject(&mut g, Action::ChooseHandCard { object: None });
+        branch(&mut g, card(id));
+        settle(&mut g);
+        assert_eq!(g.object_view(id).zone, Zone::Exile);
+        g.finish_cleanup();
+        let grants = g.observe(p).exile_permissions;
+        assert_eq!(grants.len(), 1);
+        assert_eq!(grants[0].object, g.object_ref(id));
+        assert_eq!(grants[0].expiry, ExilePlayExpiry::WhileExiled);
+        assert_eq!(grants[0].player, p);
+        assert!(grants[0].cast_only && grants[0].spend_any_color && !grants[0].spend_any_mana);
+        let play = Action::AnnounceExile { card: id };
+        g.state.players[p.other().index()].mana = [1; 6];
+        reject(&mut g, play.clone());
+        act(&mut g, Action::Pass);
+        g.state.players[p.index()].mana = [0, 1, 0, 0, 0, 0];
+        let mut stale = g.clone();
+        stale.move_object(id, Zone::Graveyard);
+        stale.move_object(id, Zone::Exile);
+        reject(&mut stale, play.clone());
+        branch(&mut g, play);
+        aim(&mut g, Target::Player(p.other()));
+        pay(&mut g);
+        settle(&mut g);
+        assert_eq!(g.state.players[p.index()].mana, [0; 6]);
+        assert_eq!(g.state.players[p.other().index()].life, 18);
+        assert_eq!(g.object_view(id).zone, Zone::Graveyard);
+        assert!(g.observe(p).exile_permissions.is_empty());
+    }
+}

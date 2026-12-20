@@ -134,6 +134,20 @@ pub(super) fn graveyard_cards_at_least<W: ability_world::CharacteristicWorld + ?
     kind: u16,
     minimum: u16,
 ) -> bool {
+    graveyard_count_at_least(world, actor, kind, u64::from(minimum))
+}
+
+/// Stack spells can have X values larger than a printed threshold.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn graveyard_count_at_least<W: ability_world::CharacteristicWorld + ?Sized>(
+    world: &W,
+    actor: Player,
+    kind: u16,
+    minimum: u64,
+) -> bool {
+    let Ok(minimum) = usize::try_from(minimum) else {
+        return false;
+    };
     world
         .game()
         .state
@@ -148,9 +162,9 @@ pub(super) fn graveyard_cards_at_least<W: ability_world::CharacteristicWorld + ?
                 && object.is_card()
                 && (kind == 0 || world.kinds(id) & kind != 0)
         })
-        .take(usize::from(minimum))
+        .take(minimum)
         .count()
-        >= usize::from(minimum)
+        >= minimum
 }
 /// Starting guard: a payment may later remove the witness without invalidating activation.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]

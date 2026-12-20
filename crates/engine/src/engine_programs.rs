@@ -10344,8 +10344,16 @@ impl Game {
                         self.grant_exiled_result_any_color_play(
                             player,
                             matches!(instruction, Instruction::GrantExiledResultAnyColorCastTo(_)),
+                            ExilePlayExpiry::Turn(self.state.turn),
                         );
                     }
+                }
+                Instruction::GrantExiledResultAnyColorCastWhileExiled => {
+                    self.grant_exiled_result_any_color_play(
+                        item.controller,
+                        true,
+                        ExilePlayExpiry::WhileExiled,
+                    );
                 }
                 Instruction::RememberSourceLinkedExiles => {
                     let linked = self.linked_exile_for_item(&item);
@@ -11479,6 +11487,7 @@ impl Game {
                             hand_choices::HandChoiceKind::ExileRevealedNonlandOrAnyGraveyardCard
                         }
                         Instruction::ExileNonlandFromRevealedHandOrGraveyard => {
+                            self.state.resolving.as_mut().unwrap().milled.clear();
                             hand_choices::HandChoiceKind::ExileNonlandFromHandOrGraveyard
                         }
                         Instruction::RevealTargetHandExileNonlandRemember => {

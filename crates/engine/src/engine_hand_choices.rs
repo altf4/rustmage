@@ -1062,7 +1062,6 @@ impl Game {
                 }
                 HandChoiceKind::ExileRevealedKinds { .. }
                 | HandChoiceKind::ExileOwn
-                | HandChoiceKind::ExileNonlandFromHandOrGraveyard
                 | HandChoiceKind::ExileRevealedNonlandOrAnyGraveyardCard
                 | HandChoiceKind::ExileRevealedNonland => {
                     self.move_object(object.card, Zone::Exile);
@@ -1078,7 +1077,8 @@ impl Game {
                         self.grant_exile_countdown(event.after, counter, amount, generic_reduction);
                     }
                 }
-                HandChoiceKind::ExileRevealedNonlandRemember => {
+                HandChoiceKind::ExileNonlandFromHandOrGraveyard
+                | HandChoiceKind::ExileRevealedNonlandRemember => {
                     let event = self.move_object(object.card, Zone::Exile);
                     if event.moved && event.destination == Zone::Exile {
                         self.state

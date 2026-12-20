@@ -724,6 +724,9 @@ pub enum TargetPredicate {
     SameOwnerAsSource,
     /// Count physical cards in the current controller's graveyard.
     ControllerGraveyardCardsAtLeast(u16),
+    /// Compare the target spell or permanent's mana value to the number of
+    /// physical cards in its current controller's graveyard.
+    ManaValueAtMostControllerGraveyardCards,
     EnteredGraveyardThisTurn,
     /// This exact battlefield incarnation entered during the current turn.
     EnteredBattlefieldThisTurn,
@@ -4296,6 +4299,9 @@ pub enum Instruction {
     GrantExiledResultAnyColorPlayTo(PlayerSet),
     /// Only spells may be cast. Specific colorless costs still require colorless mana.
     GrantExiledResultAnyColorCastTo(PlayerSet),
+    /// The controller may cast the remembered cards for as long as they stay
+    /// exiled, spending mana as though it were mana of any color.
+    GrantExiledResultAnyColorCastWhileExiled,
     /// Use this ability's exact, still-exiled source cohort as the next exile result.
     RememberSourceLinkedExiles,
     /// Land faces of the remembered cards may be played while those exact cards remain exiled.
