@@ -42,6 +42,22 @@
   },
   "dependency_audit": "https://github.com/altf4/rustmage/issues/742#issuecomment-7894306123",
   "engine_checkpoint": "29409483afa13b63ad6ad91c4db6bef858859591",
+  "additional_engine_checkpoints": [
+    {
+      "revision": "2f41ef757091a2d2fb9c2227fd68d20eb0aeebc0",
+      "dependency_audit": "https://github.com/altf4/rustmage/issues/742#issuecomment-7895633345",
+      "obligations": [
+        "Only the physical card receives an Adventure play permission when a spell and its copies resolve.",
+        "Check the same nontoken creature predicate for an entering observer as for other entrants."
+      ],
+      "tests": [
+        "tests/woe_cards_a_d.rs::chancellor_copies_adventures_even_after_the_original_is_countered",
+        "tests/eld_card_scenarios/foundry.rs::both_clovers_copy_a_targetless_adventure_without_new_play_permissions",
+        "tests/eld_rules_scenarios/gold_rules.rs::nontoken_creature_entry_filters_the_observer_itself_and_each_other_entrant",
+        "tests/eld_card_scenarios/gold_green.rs::great_henge_reduces_only_generic_costs_and_tracks_nontoken_entrants_even_if_they_leave"
+      ]
+    }
+  ],
   "xmage_sources": {
     "Mage.Sets/src/mage/cards/a/AcclaimedContender.java": "9e9b54de7dffea43df9ffa99b44cbbf4c66a75508d656223849cda241d6741c0",
     "Mage.Sets/src/mage/cards/a/AlelaArtfulProvocateur.java": "dd7c7b7c5382137729dc68e1832e603e77867e8fc378964548b58e3d497b0cb1",
