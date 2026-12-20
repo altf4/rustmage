@@ -4,7 +4,7 @@
   "oracle_id": "4df0d381-fc05-4d30-9307-48963aa2ecfd",
   "facts_sha256": "5ded4bce980e8fe0764f1fb5fbaab7baaf5ed216cffb9861a92379aa6e424fac",
   "physical_metadata_sha256": "b37ce1a1045385629a501b007a4f2c4eaf2df407838e408f06784ec928f6fb84",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RobberOfTheRich.java",
   "java_sha256": "7d1c1c790b0ec3cbba4bd36da7e5432168837ce628f70c890dd0137e74f2e5d1",

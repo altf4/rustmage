@@ -4,7 +4,7 @@
   "oracle_id": "601fd61b-4939-459a-84d1-d947d29c9564",
   "facts_sha256": "f560e6d90df8278dccebe1e99a16f2c74e7f1fc434d5d80d3160cffece42d04d",
   "physical_metadata_sha256": "fe1151236d3b0d8125160018c58c6e070b6cc41a6da44ae8ae8966e855f4298c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BloodhazeWolverine.java",
   "java_sha256": "9b404a8adcf879887488534c09334781dfbaa58ae76caaf111bca922a79b99ab",

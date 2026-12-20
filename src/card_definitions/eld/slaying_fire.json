@@ -4,7 +4,7 @@
   "oracle_id": "1e94e647-9150-4b22-aa9f-d195f64fb20a",
   "facts_sha256": "3b182c53dd949c64ad6465fd610e0b4de675d39980254bef22fbc9c075cb3da7",
   "physical_metadata_sha256": "04e13eacdd3791412002b63a43cc6eb35fb7f30d30ad71d17623a79c94e62ffd",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SlayingFire.java",
   "java_sha256": "cdec697c5da6e8b1b3e079353af105d5d6c81b3fbe256e5017cdff99323d2242",

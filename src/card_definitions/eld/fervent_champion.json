@@ -4,7 +4,7 @@
   "oracle_id": "8de50bda-1ef6-4ccf-9efc-fab10b7eb2e5",
   "facts_sha256": "56ceb29786ccfbd0494aafa923e0b8e856d2377559ec38519a1fcda22665bf7d",
   "physical_metadata_sha256": "72d889bc9eee930d5c18a233529536e914b7be74260db1740ddf55f746c5161c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FerventChampion.java",
   "java_sha256": "b599636c4e846ccd060dc4b727bcecef654c53e8f6f256565f7ac5897d72e0b3",

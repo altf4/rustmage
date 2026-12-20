@@ -4,7 +4,7 @@
   "oracle_id": "46f46bdd-52b8-436f-9a39-f5360a84b2cd",
   "facts_sha256": "e69760ce038d3330a0cbc748d41eb7b52e9082edce55715ad1424faad68c54df",
   "physical_metadata_sha256": "8a1d33ce5106fd250327039236600cd2f62a369ea3a5002ffbddad0a7a245178",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/OpportunisticDragon.java",
   "java_sha256": "431167447b7b04818f712879cbc0ec168601408eac6adfe6c69a17376a6cad5a",

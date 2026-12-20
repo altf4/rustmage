@@ -4,7 +4,7 @@
   "oracle_id": "f88a096e-7497-4297-ab65-f18769b1cc47",
   "facts_sha256": "c0eda4adf60c8f1b0f5510cc8b77cf8cf361318fe93437997bda87ac5d8a7782",
   "physical_metadata_sha256": "25b2e7ad6848b7e40ff35674c736954eec230f04e228c33448795d6597f75c99",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MerchantOfTheVale.java",
   "java_sha256": "4c6c1ba29bc212ec17e05155e1cb688b402dd85bd6d4a3674b3846bbfaae7140",

@@ -4,7 +4,7 @@
   "oracle_id": "32eb5d30-f4e7-48ef-b5f6-051ddddd4175",
   "facts_sha256": "91fc3668f0d9e8be43351af9ae4f514aac3d0d4f0f9a95b68ed8b7fcef44f92f",
   "physical_metadata_sha256": "051ceef1890408f24b070312f4272a0cd0be8a375a7552a8d504a4fddf99c028",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BargeIn.java",
   "java_sha256": "f393b0176e497a9780313eb242286770164b355b03a26f5a405b953b053dd20c",

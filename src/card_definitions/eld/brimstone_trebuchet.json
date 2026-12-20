@@ -4,7 +4,7 @@
   "oracle_id": "d8dd601f-3615-4cef-b837-52329cb361f8",
   "facts_sha256": "8f0cbf02c1e72fa1926858b2d9b3516ae087d32ae1ed9d92f6f8dd7b51f697f4",
   "physical_metadata_sha256": "dffc5f359a0bbfffb54bfa36f9f1a55614a7a261c3040df0af0b1ef90b6fedc0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BrimstoneTrebuchet.java",
   "java_sha256": "44b0e10b6ca4049b75d646034b66b51c19bae544d24abde46b6842be4aaa3e98",

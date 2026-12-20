@@ -4,7 +4,7 @@
   "oracle_id": "05c42b13-5125-477c-991f-692c4e22bc53",
   "facts_sha256": "1248728f6b787f90c1e0d876538bdb32d8a253d30310a4935295a63845b42bda",
   "physical_metadata_sha256": "3be6d995034887b17a78fae938c8a52196782083dc8f177fbbb053aee2c8f738",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RedcapRaiders.java",
   "java_sha256": "04a42aaf6a7c9dbdec0f4a2d12bf3483c1b01670b83984908cafbc9a804afda8",
