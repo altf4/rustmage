@@ -4001,8 +4001,14 @@ impl<'g> FundingState<'g> {
                 && self.reference(source.card) == *source
                 && object.zone == Zone::Battlefield
                 && object.controller == self.actor
-                && !object.tapped
                 && object.card == *definition
+                // The total locked at announcement can be lower than the
+                // printed cost even when its reducer has since left play.
+                && if definition.activation(*slot).cost.tap {
+                    !object.tapped
+                } else {
+                    goal.mana_total() >= 2
+                }
                 && self.unit_filter(source.card, *slot))
             .then_some((*source, *slot))
         };

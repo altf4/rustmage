@@ -329,7 +329,7 @@ pub enum TapBounds {
         free: [u128; 6],
         required: Mana,
         spell_total: u128,
-        filter_taps: u128,
+        conversion_limit: u128,
         committed_inputs: u128,
     },
     Ordinary {

@@ -79,18 +79,19 @@ fn tap_deficit(bounds: &TapBounds) -> bool {
             free,
             required,
             spell_total,
-            filter_taps,
+            conversion_limit,
             committed_inputs,
         } => {
-            // Each missing symbol needs a distinct tap. A locked output is
-            // already in the color bound but its input still has to be paid.
+            // Each missing symbol needs a separate conversion. A tap filter
+            // spends one input and a repeatable filter loses at least one net.
+            // Locked outputs have already been credited against the colors.
             let missing = required
                 .into_iter()
                 .zip(free)
                 .map(|(need, free)| u128::from(need).saturating_sub(free))
                 .sum::<u128>();
             let conversions = committed_inputs + missing;
-            conversions > filter_taps || quantity < spell_total + conversions
+            conversions > conversion_limit || quantity < spell_total + conversions
         }
         TapBounds::Ordinary {
             mut quantity,

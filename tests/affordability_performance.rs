@@ -1,4 +1,6 @@
 //! Regression traces from issue #684 and exact fixed-world pruning witnesses.
+#[path = "support/iko.rs"]
+mod iko;
 mod support;
 
 use rustmage as _;
@@ -433,4 +435,391 @@ fn unavailable_evidence_prevents_recursive_taxed_mana_search() {
     });
     // Extra Forest taps cannot create evidence.
     assert_eq!(resolution_mana_candidates(&game, payer), taps);
+}
+
+// The two payment windows come from the ELD constructed games with
+// Opportunistic Dragon and Kenrith's Transformation (issue #742).
+fn captured_broom(actor: Player) -> Game {
+    let mut game = scenario(actor);
+    let dragon = put(&mut game, actor, "Opportunistic Dragon", Zone::Hand);
+    let broom = put(
+        &mut game,
+        actor.other(),
+        "Sorcerer's Broom",
+        Zone::Battlefield,
+    );
+    // The captured permanent in the original trace is still enchanted.
+    let aura = put(
+        &mut game,
+        actor.other(),
+        "Tall as a Beanstalk",
+        Zone::Battlefield,
+    );
+    game.state.objects[aura as usize].attached_to = Some(game.object_ref(broom));
+    assert!(game.has_subtype(broom, "Giant"));
+    cast(&mut game, dragon, None);
+    for _ in 0..2 {
+        act(&mut game, Action::Pass);
+    }
+    iko::aim(&mut game, Target::Card(broom));
+    settle(&mut game);
+    assert_eq!(game.object_view(broom).controller, actor);
+    game.state.players[actor.index()].mana = [0; 6];
+    game
+}
+
+fn spell_goal(actor: Player, required: [u32; 6], generic: u32) -> FundingGoal {
+    FundingGoal {
+        actor,
+        required,
+        generic,
+        reserve: None,
+        source: None,
+    }
+}
+
+fn spell_world<'a>(game: &'a Game, card: CardId, goal: &FundingGoal) -> FundingState<'a> {
+    let mut world = FundingState::from_game(game, goal);
+    world.set_purpose(game.spell_mana_purpose_for_card(
+        goal.actor,
+        card,
+        game.state.objects[card as usize].card,
+    ));
+    world
+}
+
+#[test]
+fn stationary_control_and_chosen_mana_prune_unaffordable_x() {
+    use rustmage_core::cards::ChoiceColor;
+    for p in [Player::P0, Player::P1] {
+        let mut game = captured_broom(p);
+        put(
+            &mut game,
+            p.other(),
+            "Signpost Scarecrow",
+            Zone::Battlefield,
+        );
+        put(
+            &mut game,
+            p.other(),
+            "Ferocity of the Wilds",
+            Zone::Battlefield,
+        );
+        for _ in 0..4 {
+            put(&mut game, p, "Forest", Zone::Battlefield);
+        }
+        let banner = put(&mut game, p, "Heraldic Banner", Zone::Battlefield);
+        game.set_entry_value(
+            game.object_ref(banner),
+            EntryChoiceValue::Color(ChoiceColor::Green),
+        );
+        let card = put(&mut game, p, "Steelbane Hydra", Zone::Hand);
+        let goal = spell_goal(p, [0, 0, 0, 0, 2, 0], 4);
+        let mut visited = HashSet::new();
+        assert!(!spell_world(&game, card, &goal).reachable(&goal, &mut visited));
+        assert!(visited.is_empty(), "five taps cannot cover X=4 plus GG");
+        act(&mut game, Action::AnnounceCast { card });
+        reject(&mut game, Action::ChooseX { value: 4 });
+        act(&mut game, Action::ChooseX { value: 3 });
+    }
+}
+
+#[test]
+fn one_surplus_mana_pays_for_a_repeatable_filter_only_once() {
+    for p in [Player::P0, Player::P1] {
+        let mut game = captured_broom(p);
+        let source = put(&mut game, p, "Signpost Scarecrow", Zone::Battlefield);
+        for _ in 0..4 {
+            put(&mut game, p, "Mountain", Zone::Battlefield);
+        }
+        let card = put(&mut game, p, "Irencrag Feat", Zone::Hand);
+        let spell = spell_goal(p, [0, 0, 0, 3, 0, 0], 1);
+        let filter = FundingGoal {
+            source: Some((
+                game.object_ref(source),
+                0,
+                Counters::default(),
+                game.object_view(source).card,
+                None,
+                ActivationCostRoute::Printed,
+            )),
+            ..spell_goal(p, [0; 6], 2)
+        };
+        let red = [0, 0, 0, 1, 0, 0];
+        let world = spell_world(&game, card, &spell);
+        assert!(
+            world.tap_input_deficit(&spell, &filter, red),
+            "spending two mana for one leaves only three for Irencrag Feat"
+        );
+        let action = Action::AnnounceMana {
+            card: source,
+            ability: 0,
+            counter_payment: Counters::default(),
+            production: red,
+        };
+        let mut exact = game.clone();
+        act(&mut exact, Action::AnnounceCast { card });
+        reject(&mut exact, action.clone());
+        put(&mut game, p, "Mountain", Zone::Battlefield);
+        assert!(!spell_world(&game, card, &spell).tap_input_deficit(&spell, &filter, red));
+        act(&mut game, Action::AnnounceCast { card });
+        act(&mut game, action);
+    }
+}
+
+#[test]
+fn transformed_creature_does_not_force_hybrid_tap_permutations() {
+    for p in [Player::P0, Player::P1] {
+        let mut game = scenario(p);
+        let bear = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+        let aura = put(&mut game, p, "Kenrith's Transformation", Zone::Hand);
+        cast(&mut game, aura, Some(Target::Card(bear)));
+        settle(&mut game);
+        assert!(game.has_subtype(bear, "Elk"));
+        put(&mut game, p.other(), "Gilded Goose", Zone::Battlefield);
+        for land in ["Forest", "Forest", "Forest", "Swamp", "Swamp"] {
+            put(&mut game, p, land, Zone::Battlefield);
+        }
+        let card = put(&mut game, p, "Deathless Knight", Zone::Hand);
+        game.state.players[p.index()].mana = [0; 6];
+        let green = spell_goal(p, [0, 0, 0, 0, 4, 0], 0);
+        let mut visited = HashSet::new();
+        assert!(!spell_world(&game, card, &green).reachable(&green, &mut visited));
+        assert!(visited.is_empty(), "only three green sources");
+        act(&mut game, Action::AnnounceCast { card });
+        let splits: Vec<_> = game
+            .legal_actions()
+            .into_iter()
+            .filter_map(|a| {
+                if let Action::ChooseSpellCost { cost } = a {
+                    Some(cost)
+                } else {
+                    None
+                }
+            })
+            .collect();
+        assert_eq!(splits, vec![1, 2]);
+    }
+}
+
+#[test]
+fn one_tapped_source_can_convert_twice_for_two_missing_symbols() {
+    for p in [Player::P0, Player::P1] {
+        let mut game = scenario(p);
+        game.state.players[p.index()].mana = [0; 6];
+        let card = put(&mut game, p, "Inspiring Veteran", Zone::Hand);
+        let source = put(&mut game, p, "Signpost Scarecrow", Zone::Battlefield);
+        game.state.objects[source as usize].tapped = true;
+        let [a, b] = [(); 2].map(|_| put(&mut game, p, "Swamp", Zone::Battlefield));
+        let mut discounted = game.clone();
+        let c = put(&mut game, p, "Swamp", Zone::Battlefield);
+        let start = Action::AnnounceCast { card };
+        let spell = spell_goal(p, [1, 0, 0, 1, 0, 0], 0);
+        let mut visited = HashSet::new();
+        assert!(!spell_world(&game, card, &spell).reachable(&spell, &mut visited));
+        assert!(visited.is_empty());
+        reject(&mut game, start.clone());
+        let d = put(&mut game, p, "Swamp", Zone::Battlefield);
+        iko::branch(&mut game, start);
+        let filter = |production| Action::AnnounceMana {
+            card: source,
+            ability: 0,
+            counter_payment: Counters::default(),
+            production,
+        };
+        let red = [0, 0, 0, 1, 0, 0];
+        let white = [1, 0, 0, 0, 0, 0];
+        let blue = [0, 1, 0, 0, 0, 0];
+
+        // The floor on Training Grounds leaves a one-mana filter. Both
+        // conversions are still legal, this time using just two lands.
+        put(&mut discounted, p, "Training Grounds", Zone::Battlefield);
+        iko::branch(&mut discounted, Action::AnnounceCast { card });
+        for (land, production) in [(a, white), (b, red)] {
+            act(&mut discounted, Action::TapMana { card: land });
+            iko::branch(
+                &mut discounted,
+                Action::ActivateMana {
+                    card: source,
+                    ability: 0,
+                    counter_payment: Counters::default(),
+                    payment: [0, 0, 1, 0, 0, 0],
+                    production,
+                },
+            );
+        }
+        pay(&mut discounted);
+        settle(&mut discounted);
+        assert!(discounted.on_battlefield(card));
+        assert_eq!(discounted.state.players[p.index()].mana, [0; 6]);
+
+        reject(&mut game, filter(blue));
+        for (lands, output, color) in [([a, b], red, red), ([c, d], [0; 6], white)] {
+            iko::branch(&mut game, filter(output));
+            for land in lands {
+                act(&mut game, Action::TapMana { card: land });
+            }
+            iko::branch(
+                &mut game,
+                Action::PayCosts {
+                    payment: [0, 0, 2, 0, 0, 0],
+                },
+            );
+            if output == [0; 6] {
+                reject(&mut game, Action::ChooseMana { production: blue });
+                iko::branch(&mut game, Action::ChooseMana { production: color });
+            }
+        }
+        iko::branch(
+            &mut game,
+            Action::PayCosts {
+                payment: spell.required,
+            },
+        );
+        settle(&mut game);
+        assert!(game.on_battlefield(card));
+        assert!(game.object_view(source).tapped);
+        assert_eq!(game.state.players[p.index()].mana, [0; 6]);
+    }
+}
+
+#[test]
+fn first_artifact_discount_can_fund_a_spell_from_an_empty_mana_pool() {
+    for p in [Player::P0, Player::P1] {
+        let mut game = scenario(p);
+        let walker = put(&mut game, p, "Tezzeret, Betrayer of Flesh", Zone::Hand);
+        cast(&mut game, walker, None);
+        settle(&mut game);
+        let source = put(&mut game, p, "Signpost Scarecrow", Zone::Battlefield);
+        let first = put(&mut game, p, "Gingerbrute", Zone::Hand);
+        let second = put(&mut game, p, "Gingerbrute", Zone::Hand);
+        game.state.players[p.index()].mana = [0; 6];
+        let free = Action::ActivateMana {
+            card: source,
+            ability: 0,
+            counter_payment: Counters::default(),
+            payment: [0; 6],
+            production: [0, 0, 0, 1, 0, 0],
+        };
+        assert!(game.legal_actions().contains(&free));
+        let start = Action::AnnounceCast { card: first };
+        assert!(
+            game.legal_actions().contains(&start),
+            "the first artifact activation produces one mana without an input"
+        );
+        iko::branch(&mut game, start);
+        iko::branch(&mut game, free.clone());
+        pay(&mut game);
+        settle(&mut game);
+        assert!(game.on_battlefield(first));
+        assert_eq!(game.state.players[p.index()].mana, [0; 6]);
+        assert!(game.on_battlefield(walker));
+        reject(&mut game, free);
+        reject(&mut game, Action::AnnounceCast { card: second });
+    }
+}
+
+#[test]
+fn a_discounted_filter_keeps_its_locked_cost_when_the_reducer_pays_for_it() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    put(&mut game, p, "Vraska, the Silencer", Zone::Battlefield);
+    let reducer = put(
+        &mut game,
+        p.other(),
+        "Forensic Gadgeteer",
+        Zone::Battlefield,
+    );
+    let kill = put(&mut game, p, "Murder", Zone::Hand);
+    cast(&mut game, kill, Some(Target::Card(reducer)));
+    for _ in 0..4 {
+        act(&mut game, Action::Pass);
+    }
+    act(
+        &mut game,
+        Action::PayResolutionMana {
+            payment: [0, 0, 0, 0, 0, 1],
+        },
+    );
+    settle(&mut game);
+    assert!(game.has_subtype(reducer, "Treasure"));
+    game.state.objects[reducer as usize].tapped = false;
+    let card = put(&mut game, p, "Venerable Knight", Zone::Hand);
+    game.state.players[p.index()].mana = [0; 6];
+    let spell = spell_goal(p, [1, 0, 0, 0, 0, 0], 0);
+    assert!(
+        game.legal_actions()
+            .iter()
+            .any(|a| matches!(a, Action::TapGrantedMana { card, .. } if *card == reducer))
+    );
+    assert_eq!(
+        spell_world(&game, card, &spell).total_mana_upper(),
+        1,
+        "the returned Treasure can provide one mana"
+    );
+    let source = put(&mut game, p, "Signpost Scarecrow", Zone::Battlefield);
+    act(&mut game, Action::AnnounceCast { card });
+    let white = [1, 0, 0, 0, 0, 0];
+    let blue = [0, 1, 0, 0, 0, 0];
+    iko::branch(
+        &mut game,
+        Action::AnnounceMana {
+            card: source,
+            ability: 0,
+            counter_payment: Counters::default(),
+            production: white,
+        },
+    );
+    let grantor = game.object_ref(reducer);
+    iko::branch(
+        &mut game,
+        Action::TapGrantedMana {
+            card: reducer,
+            grantor,
+            production: blue,
+        },
+    );
+    if matches!(game.state.pending, Pending::EffectMana { .. }) {
+        act(&mut game, Action::ChooseMana { production: blue });
+    }
+    assert_eq!(game.object_view(reducer).zone, Zone::Graveyard);
+    let filter = game.funding_goal(game.state.announcing.as_ref().unwrap());
+    assert_eq!(filter.generic, 1);
+    assert!(
+        !FundingState::from_game(&game, &filter).pending_filter_deficit(None),
+        "the Treasure paid for a one-mana filter, not the printed two"
+    );
+    iko::branch(&mut game, Action::PayCosts { payment: blue });
+    pay(&mut game);
+    settle(&mut game);
+    assert!(game.on_battlefield(card));
+    assert_eq!(game.state.players[0].mana, [0; 6]);
+}
+
+#[test]
+fn the_printed_filter_cost_cannot_replace_a_lower_announced_total() {
+    let p = Player::P1;
+    let mut game = scenario(p);
+    let source = put(&mut game, p, "Signpost Scarecrow", Zone::Battlefield);
+    let provider = put(&mut game, p, "Training Grounds", Zone::Battlefield);
+    let card = put(&mut game, p, "Venerable Knight", Zone::Hand);
+    game.state.players[p.index()].mana = [0, 0, 0, 0, 0, 1];
+    act(&mut game, Action::AnnounceCast { card });
+    act(
+        &mut game,
+        Action::AnnounceMana {
+            card: source,
+            ability: 0,
+            counter_payment: Counters::default(),
+            production: [1, 0, 0, 0, 0, 0],
+        },
+    );
+    game.move_object(provider, Zone::Graveyard);
+    let goal = game.funding_goal(game.state.announcing.as_ref().unwrap());
+    assert_eq!(goal.generic, 1);
+    let world = FundingState::from_game(&game, &goal);
+    assert!(
+        !world.pending_filter_deficit(None),
+        "the spell still has a one-for-one payment"
+    );
 }
