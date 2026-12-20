@@ -4,7 +4,7 @@
   "oracle_id": "a44e8d98-3bc8-42ce-b09f-a3b947d9ce53",
   "facts_sha256": "e158b2ec4196c49432fbbaf33d5d0b817967984cfbe1abf668c96f6c53e1d94e",
   "physical_metadata_sha256": "a1d918d8a016c0d5d33093cc08419ef1fef7cd401aa4ddcb4d7ea89445b4ce16",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BlowYourHouseDown.java",
   "java_sha256": "272b2ad4138a5b5f1a1833d7335c93fa110ab0c8556fdb64f3ebbf504703fabc",

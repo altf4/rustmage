@@ -4,7 +4,7 @@
   "oracle_id": "24227761-b50e-4b9e-93a2-e82d053b3e3d",
   "facts_sha256": "16be058473e3732b631b5eb274acd5e9d7a4134eb97f42e3dc0f7965a4ea8f45",
   "physical_metadata_sha256": "db61f47bb7c7ea31784e43cdecc306c91ec2dbf277a387ee748346d66f4ce4c0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/Fling.java",
   "java_sha256": "82becaddb98885547bf830c184820eaf23a9b8644d9bff3172fe77133c40d8db",

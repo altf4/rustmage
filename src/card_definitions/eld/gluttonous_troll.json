@@ -4,7 +4,7 @@
   "oracle_id": "2a3712f9-6bed-4068-9064-2b5240fc7b28",
   "facts_sha256": "26e81a63d246cc5a28d25f97a941459f4cd010966525112b071f44c02a592d31",
   "physical_metadata_sha256": "5a1af0c044ebd897d836ed5293a627885e1cfed765517a407da85d6bc008e7e9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GluttonousTroll.java",
   "java_sha256": "8aa115b7d5f5831adcf096ca187febcbaf00abe07ace75d7f832dd11e0cab1e6",

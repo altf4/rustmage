@@ -4,7 +4,7 @@
   "oracle_id": "8c2d2888-38be-41f9-aaf2-8337e87d2aed",
   "facts_sha256": "b8da6b3f3955cf12118f3697933383a6248ea69515f997d9a2a188cd5c375c7e",
   "physical_metadata_sha256": "e9f26751e11c99062c545f5c7fd182110ef270ee060b846b8e496ad4079e6a2f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CrystalSlipper.java",
   "java_sha256": "b6851bd716263af3b5c262a4b749a3b8c684840e18d52a9f089985f41dc36622",

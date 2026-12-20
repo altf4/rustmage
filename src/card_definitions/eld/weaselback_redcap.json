@@ -4,7 +4,7 @@
   "oracle_id": "b14bd895-1d4e-4bd5-9ac1-fed56afb6c90",
   "facts_sha256": "9cebfaaaf2cf751136cd5333303e7a2adb42109ea50ef64b6906297f2103d70e",
   "physical_metadata_sha256": "7e17d86aa8ee0da37dc7d40ab8d8c73cd8f97d6fd5d1f1ba166dc52b60ad7a9a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WeaselbackRedcap.java",
   "java_sha256": "1202e10834a96195a006bebd61d9008d2606fb082f5c3bc5824b7fcbd32542cb",

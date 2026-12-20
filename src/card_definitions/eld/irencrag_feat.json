@@ -4,7 +4,7 @@
   "oracle_id": "2d550e17-7340-4b11-8b25-1d4f1a58f82f",
   "facts_sha256": "68f2fa488e29e902de74b7e81a3ef7e805f7361b02cbb95584b210a805da7a65",
   "physical_metadata_sha256": "a3bd23992d2ae0a4adea164f6fbd842dfb5ae51f6fc32406741522d60fe06b44",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/IrencragFeat.java",
   "java_sha256": "3b7860a40cf108e3240641982998ad3214dd1a2584660f7181531f62ebbf6d31",

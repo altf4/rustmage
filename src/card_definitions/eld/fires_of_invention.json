@@ -4,7 +4,7 @@
   "oracle_id": "27e27681-9221-4e64-8c78-e153a86bc6e0",
   "facts_sha256": "1300e5b8ba3e08ebd8599e5de04fd7a08071c62f80defda06cab17f535d6f81f",
   "physical_metadata_sha256": "d8ca3ff516bb9df04255061e3a8691d4bc7c468d36c428bd5ccae3cfbaa9497e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FiresOfInvention.java",
   "java_sha256": "f11bcc1e09441de6814461a4bb02fdaf1232d92ac814f5818ec528abd81e3a0c",

@@ -4,7 +4,7 @@
   "oracle_id": "526ca4a9-3f50-4f7a-8169-2bda95792401",
   "facts_sha256": "836f0cc066248704379294bcdc9f73d4ef3c14d83401037a333db0e98b690391",
   "physical_metadata_sha256": "1d6d5190c40a8fd834d7658d6313afee39e54c04bc7f63a5beb82205a293f7f5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SevenDwarves.java",
   "java_sha256": "b2ff7155d877ef49c0f22bc9d449f2eb4d006909607cc06681d32ca1338133be",

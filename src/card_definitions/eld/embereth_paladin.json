@@ -4,7 +4,7 @@
   "oracle_id": "eec31fe0-a633-4424-84d2-90fe88016310",
   "facts_sha256": "05a921d297940d0c88e4bc674f941fb5639b8768dd6a7df1ecec47ba11895cef",
   "physical_metadata_sha256": "0357cb7f7461c2ca3c688df8c95be4811eaba9623e8ed3f65f9b60eefeee43c3",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EmberethPaladin.java",
   "java_sha256": "19b98789ef6e2ad689c734ebad4dddcbe1260b39aa00e4362da55287bc40c1a9",

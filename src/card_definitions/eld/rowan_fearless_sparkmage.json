@@ -4,7 +4,7 @@
   "oracle_id": "cd83f886-c651-4ad7-82ca-2446c60c8f94",
   "facts_sha256": "054d72a3bd9ee866e5d147656f9d04f7541ac80ccd3d158e5c53646d895e714a",
   "physical_metadata_sha256": "5c11f55a6570419bd1f8bdae330647c99f255c2227520023edc58079842dfab5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RowanFearlessSparkmage.java",
   "java_sha256": "ad0d4918e8a0fcc76bb69048a97a8e209a145a674daef0a17f589db93ca1e1a8",

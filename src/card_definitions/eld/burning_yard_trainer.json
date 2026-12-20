@@ -4,7 +4,7 @@
   "oracle_id": "6ea7a921-45b2-4589-833b-75b6dc6aed07",
   "facts_sha256": "931d892eea27234feb2c94405ea345c8fb6816bb5a10a930bb64fee447af828f",
   "physical_metadata_sha256": "1bb1a9722e197b251a63da4cf45f8825540f7556883d555c3783aafde9c426de",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BurningYardTrainer.java",
   "java_sha256": "f12f3889e5853aa2aab715520e5a4842fcd6458b3ff1565408f26728bf04c5ca",

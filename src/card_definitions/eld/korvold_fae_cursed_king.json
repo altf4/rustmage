@@ -4,7 +4,7 @@
   "oracle_id": "9ae669dd-7e60-4649-b96e-35da28be641a",
   "facts_sha256": "3e14792e99414718e90886c7167d2deb587dada03ebabde866bcef99d91ae7cc",
   "physical_metadata_sha256": "74a9c35f1893fa993f42a2af49fa45b95e712d92a82d24677a8dde7a88701462",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KorvoldFaeCursedKing.java",
   "java_sha256": "9a4b71c84ab814861c92e97a064273b150aa5defeaf6833a8d89ff209ba576b6",

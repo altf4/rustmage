@@ -4,7 +4,7 @@
   "oracle_id": "9c348bc7-e6e1-40a2-9798-6d2c4a2d8e72",
   "facts_sha256": "24c76ed5e0e37930a304a3b261ba83ce86059c1fe1d4c32cf48e8679e54a86b5",
   "physical_metadata_sha256": "649ea6c26bfde481d866dfd14d818676876b5627512aba742afb02953cec3945",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SunderingStroke.java",
   "java_sha256": "1bd5875f8f071d8b8a4e136fa03d2e4413a643d12f24cb113b8cafa2c0ac8d44",

@@ -4,7 +4,7 @@
   "oracle_id": "9bb82829-05e8-4cdd-91e4-b837a620bfc8",
   "facts_sha256": "96e6b7fdd442e4223302be3f45663661c24b86b41e9c17c22fd2f004ca979488",
   "physical_metadata_sha256": "079ac670b10cbb74554b3078c92048bcc6f1e340845df88a8e5b310ce492bce9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ClaimTheFirstborn.java",
   "java_sha256": "dc2e9ba43237d09759b7179902ed9f6f466208c2946c56ff54f964ef6979a060",

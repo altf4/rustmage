@@ -4,7 +4,7 @@
   "oracle_id": "52e439d0-a263-4d53-9ae3-fa1f8aa8293e",
   "facts_sha256": "85663757b944edb831f4b666e55d7ef96bebc8e4c390bce2fee9b27c2b55b2b3",
   "physical_metadata_sha256": "7a52c8a46301c722fa93d1526e12a72a7e240a06f8c1fdd455a4480e1ad51044",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EmberethShieldbreaker.java",
   "java_sha256": "94ae36f54ed9cb2430e8eafd58cc37744cb9bf2e5f0005c57216293f7915ffb9",

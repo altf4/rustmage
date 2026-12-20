@@ -4,7 +4,7 @@
   "oracle_id": "24db950b-e4fe-42d0-977b-4957eb8229d9",
   "facts_sha256": "b29cd07aeb8524791f5804d83b3eb43c0831a6e390cac374544dff21053a1282",
   "physical_metadata_sha256": "a5ece557c5949d873276eb24aea541e605582017c67e70e5ffcbbe46c947d149",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RimrockKnight.java",
   "java_sha256": "3c603bad87c5d858e18574ac5916b8ce0050794d90b8aae451214dd21991bb38",

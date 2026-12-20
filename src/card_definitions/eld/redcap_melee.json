@@ -4,7 +4,7 @@
   "oracle_id": "1b78aa71-b554-45dc-a737-52cd74c3e7f1",
   "facts_sha256": "5753db307bdfb04c69694a1565d3364e5ffc82e9d57d165131e0bad61e22a174",
   "physical_metadata_sha256": "78910d3a5ad81e0592eecd998a35b467b99e83a2510320191a2056723d365ef7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RedcapMelee.java",
   "java_sha256": "be720d0f57b7478d84fef45407727cb673913e9728586e81849477e93ee88546",

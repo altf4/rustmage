@@ -4,7 +4,7 @@
   "oracle_id": "4d6120d6-fcce-40bc-9fc6-e1f5beb6c728",
   "facts_sha256": "96b8f4fe25aa9698ed0cc16b94ebe5c20c8034772f1e29e5977db566cb2df0ff",
   "physical_metadata_sha256": "5a3cbb1574caedb587d0cbafa47f8aa7a58a0ab33b8d998fed0ff7252f3c91c1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/Embercleave.java",
   "java_sha256": "5a5a59deb5ecfbfa7770b1d0d7ab2c2664da07eb6fe29ebb8f5e387838d56566",

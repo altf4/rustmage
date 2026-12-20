@@ -4,7 +4,7 @@
   "oracle_id": "c75bdc5f-22f2-4558-bb8f-5a53ff7ab1ac",
   "facts_sha256": "1191a2e959ed94f8bebe0ac0364c690d115fc8847bcbb63b20dc71cd92c5c1e9",
   "physical_metadata_sha256": "66380152a791bd1116b7f766c0a7562bc440936d4265404ea4ae2db33e3ef59c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FerocityOfTheWilds.java",
   "java_sha256": "f836d4701efe66bf0ac76afa6ee8404d8dece13f5a6c91ecd00ad484a2a8cff4",

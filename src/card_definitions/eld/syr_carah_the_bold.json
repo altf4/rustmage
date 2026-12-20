@@ -4,7 +4,7 @@
   "oracle_id": "c3da0550-b816-4aed-8174-ddde199b6589",
   "facts_sha256": "ed862d96535415b425cdc9c0b130d7a4be85ce1f7da10b15d69541875a585ca2",
   "physical_metadata_sha256": "6dc5bd17db800978b8b41622bf28199c63bb4de788a15862b8c94af6666cfe8b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SyrCarahTheBold.java",
   "java_sha256": "9b058261e333ffabb8d93657a3ba4abb3204f05b01a278cdc2ea7a790ef6a48d",

@@ -4,7 +4,7 @@
   "oracle_id": "26c17025-1123-46d9-a8bd-edbad01c4b6e",
   "facts_sha256": "90fedc5d4796a76cbf5bd79ba88d48ac5ecf9b1f5773f77eb361e01bd2d9e763",
   "physical_metadata_sha256": "ee0e5a05dcf07e5c83e83c1f2c55211e7d394ea3bcd92578bcb5d2f97c20763c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SearingBarrage.java",
   "java_sha256": "93a9e9d98d3622f4a2f82fa847d4a1383643fa0c476b777f5b761b47992a4e69",

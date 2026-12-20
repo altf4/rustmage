@@ -4,7 +4,7 @@
   "oracle_id": "980a0d4d-b070-46c1-be8d-31bdda0d1c33",
   "facts_sha256": "1fafea2c28c6f39c681f863542719cacb194514e2afb6a543e648bf61dc559cb",
   "physical_metadata_sha256": "3db9bd6060ce80b3713b52b6804b9d1f408b55e7c171a642b8f6c46c9fe0691e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SkullknockerOgre.java",
   "java_sha256": "6728ee1e023380342fcf3e9cef5961e31ca06eda931754f1ca56ef1e323eaa67",

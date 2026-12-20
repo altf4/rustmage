@@ -4,7 +4,7 @@
   "oracle_id": "d6d72f5f-8f5d-4180-b514-f22ff5482902",
   "facts_sha256": "787b77a31250ac402ea07415f47b0b3aa36b897a5c83039fd56b5e956853fcf8",
   "physical_metadata_sha256": "95a9fbe22a7006ddf9221a7588e7946120dd047ac07752a5551095f510395253",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BonecrusherGiant.java",
   "java_sha256": "39d47ec41b8b33117fdaa2e5d2fbd7d2631b8e71aa0f734718e0b1504556f3f2",
