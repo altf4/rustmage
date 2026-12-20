@@ -4,7 +4,7 @@
   "oracle_id": "185d6356-8f8d-4b32-8259-b4eb0a95866c",
   "facts_sha256": "b80f3b7a3f7c57f4716bb9198290134ee725b4be2c004a41b295ecd3b8515739",
   "physical_metadata_sha256": "e01f6b8a270621593a9158f7d28b042ebf849dcd4bb41c24f26b768a3fab7bd2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TrailOfCrumbs.java",
   "java_sha256": "d102ff4f2a38c5f02d5d1421b932e8ea57742a444c34eef2e31d0fd4d94bea42",

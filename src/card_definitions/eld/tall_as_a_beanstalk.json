@@ -4,7 +4,7 @@
   "oracle_id": "b638c475-778c-4251-8dac-6a18c3394ae5",
   "facts_sha256": "ee37043f6ea677d94b23ed49b46a6039691e5cd3b3fbe72685ebc37563788c51",
   "physical_metadata_sha256": "8ba3300c80de8da2aa4e0d3d02d74b1a6931b3484a95c56aa6cb7e3dce72fe93",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TallAsABeanstalk.java",
   "java_sha256": "54b9a75f8347cb4ae745c105f65c5d3377adf67e53916af6f3c4ab24ead156a5",

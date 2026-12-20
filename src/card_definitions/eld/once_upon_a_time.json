@@ -4,7 +4,7 @@
   "oracle_id": "d00ade82-caab-43c6-9756-6e9e6edfc519",
   "facts_sha256": "0924c16f721cd39ab25d146337010f2d233411fbcbc6414feada7cda00fbc418",
   "physical_metadata_sha256": "833c635a9aa90746828e7a489e197497b9bac762a02183fb35b6388f8703bde8",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/OnceUponATime.java",
   "java_sha256": "b2ab01068a8ad19fcafe4611c81cc2f0a44d6d965bc3d1432363224171c3c880",

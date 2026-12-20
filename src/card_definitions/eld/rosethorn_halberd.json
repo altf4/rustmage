@@ -4,7 +4,7 @@
   "oracle_id": "94848b02-757c-456c-a12c-b0be193221d0",
   "facts_sha256": "8e816a881edc86efab9eb30accef213b9bd657433ed7fb00ada0976008242bea",
   "physical_metadata_sha256": "c56bd3b10a49e1b0a02b2d734dff3a5489afbe898b0338c82e0cdf1f7bc3bb9c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RosethornHalberd.java",
   "java_sha256": "5ff55023cc0f806e1fc709a494020078217c57d5185eeee83342790ce91c0e08",

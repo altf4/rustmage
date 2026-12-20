@@ -4,7 +4,7 @@
   "oracle_id": "c6fead73-0473-4b57-899a-9f8c5b4f896d",
   "facts_sha256": "eaee0ddb8666c4dea1e9225fed1935d7667317428baba2e858e99f8b4bb79a9f",
   "physical_metadata_sha256": "e005c7a052a9a201068e9f47bffc791fe935f7e86c46802459edca1d7e4f9575",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WolfsQuarry.java",
   "java_sha256": "c2931d05984d5c974eb0437cb42f322dc8a0598d4718c56c15ca051ee25ec276",

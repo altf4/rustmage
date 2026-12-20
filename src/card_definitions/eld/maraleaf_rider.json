@@ -4,7 +4,7 @@
   "oracle_id": "66412a7a-4ec0-41f0-80ad-eb483213ff81",
   "facts_sha256": "240c7fd421f7c2f018024422dc39433f906f0b366bf713929fee369d325194cf",
   "physical_metadata_sha256": "58b10a7927f9910a858c5f2c0d28fba675546dad7ee10c267cf5728f1bf0f181",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MaraleafRider.java",
   "java_sha256": "3b38ae5b21738583b39094afac5520ef03cdcbc8e2ab8111d304b7e96eadcf36",

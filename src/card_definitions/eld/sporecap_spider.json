@@ -4,7 +4,7 @@
   "oracle_id": "e9b5d4f3-b98a-463a-b628-289c2df81204",
   "facts_sha256": "baaec4996316afa2850596bb3e56328e4efc4e7397b6a09b0c439727763ed895",
   "physical_metadata_sha256": "e5a3d4968d09337aa7916fd36a7734892bfa24e6922201f7cbfed46479eaadab",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SporecapSpider.java",
   "java_sha256": "5e30908155a637facb821d156eec59fcaa4405487a865bb104f4c59cfa91b8a8",

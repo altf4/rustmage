@@ -4,7 +4,7 @@
   "oracle_id": "3afe4852-d506-45d7-8a19-ddcbc3dd90d4",
   "facts_sha256": "db2881b90a26bba2b432c4aa9b66ee62df4122761dae2d3a8eb059c872ac5e00",
   "physical_metadata_sha256": "fd7d1b2a5592611fb221aca513bf982ca1407d855af30f46d775fb97282e087c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/OakhameAdversary.java",
   "java_sha256": "36214ac678286797ca6ffcee34d7c989c523c07d026ac27975895a29694e903b",

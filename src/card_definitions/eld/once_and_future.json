@@ -4,7 +4,7 @@
   "oracle_id": "f666c38d-e601-4aa9-b140-4b6607bb12dd",
   "facts_sha256": "04f2f06bb53966f2e5cc1f97f9b52f79d13628ea2d69c9ed802d369ba8236a3c",
   "physical_metadata_sha256": "af9dd2305e6f5a0b9c34ff559e9232af4692089ea8f0f05fc818a8153fbe36cc",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/OnceAndFuture.java",
   "java_sha256": "8b74612ecb39122ddc6a5e38778e04135e13b14f750e637dc179ee29ca69df97",

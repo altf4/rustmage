@@ -4,7 +4,7 @@
   "oracle_id": "4ca31946-72ef-4c45-a7bb-494a99dc2982",
   "facts_sha256": "5ede02a3e5096b35123f339cfb32d4155d18858cf1124be84c93a90945c21c84",
   "physical_metadata_sha256": "26b3970b2b5e540f5ad5f5b53a5739afab0fb6cf2ffaf2e951a8d85c8d295875",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WildwoodTracker.java",
   "java_sha256": "ddf9cc757a0780d812ca9e9e6e36c491f80b39fc7397649e34645d64b465e665",

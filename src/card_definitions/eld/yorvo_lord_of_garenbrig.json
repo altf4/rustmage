@@ -4,7 +4,7 @@
   "oracle_id": "00a15abc-bdac-4977-90a0-f08d41941d01",
   "facts_sha256": "322d94fef8023bb6e39db731e6994764be15d06f80b6857a47ceba958c8b8f66",
   "physical_metadata_sha256": "80ec58be1f8a1f5fb16861af2b601b37c86fce1e57619f5350de90c852a61786",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/y/YorvoLordOfGarenbrig.java",
   "java_sha256": "32d0a16cc4bcaf682e60e07d71eef13363455652eb75b97f7bc879ab77abeea4",
