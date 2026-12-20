@@ -11,6 +11,7 @@ mod br_damage;
 mod br_effects;
 mod br_triggers;
 mod casting;
+mod commanders;
 mod entries;
 mod gold_rules;
 mod mana;

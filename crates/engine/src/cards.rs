@@ -1559,6 +1559,8 @@ pub enum ManaProduction {
     ChosenColorAmount(u32),
     AnyColorChangingSource(u32),
     ColorsAmongControlledPermanents,
+    /// One color from the controller's commander identity, or no mana.
+    CommanderIdentity,
     /// Add one mana of a color among controlled legendary permanents after tapping the source.
     TapLegendaryPermanentColor,
     /// Tap mana of one of the recipient's colors, usable only while it has a
@@ -1728,6 +1730,7 @@ impl ManaProduction {
             Self::ChosenColor
             | Self::ChosenColorAmount(_)
             | Self::ColorsAmongControlledPermanents
+            | Self::CommanderIdentity
             | Self::TapLegendaryPermanentColor
             | Self::SourceColorsWithOtherActivation
             | Self::SourceColors
@@ -12676,6 +12679,8 @@ pub enum TriggerCondition {
     Backup,
     /// Trigger only if this exact permanent entered the battlefield untapped.
     SelfEntersUntapped,
+    /// Follows ownership even when another player controls the commander.
+    OwnedCommanderEntersOrAttacks,
     SelfEntersOrTransforms,
     CreaturesFromGraveyardEnterYou {
         other: bool,
@@ -14268,6 +14273,11 @@ impl Card {
     #[inline]
     pub fn colors(self) -> u8 {
         generated::catalogue().colors[self.index()]
+    }
+    /// Printed color identity of a physical deck card, as a WUBRG bitmask.
+    /// This includes symbols in rules text and on its other faces.
+    pub fn color_identity(self) -> u8 {
+        generated::catalogue().color_identities[self.index()]
     }
     /// Intrinsic subtype membership in every zone. Use ObjectView for live type effects.
     pub fn has_subtype(self, subtype: &str) -> bool {

@@ -176,3 +176,108 @@ fn expiry(audit: &mut Audit) {
     t.pass();
     t.first(K::ManaExpiryReplacement);
 }
+
+#[test]
+fn public_commander_funds_a_spell_in_a_reconstructed_world() {
+    const LAND: CardRules = CardRules {
+        effect: Effect::Land,
+        activated: &[ActivatedAbility {
+            cost: ActivationCost {
+                tap: true,
+                ..ActivationCost::ZERO
+            },
+            ..ability(&[Instruction::AddMana(ManaProduction::CommanderIdentity)])
+        }],
+        ..CardRules::EMPTY
+    };
+    let commander = named("Glissa Sunslayer");
+    let land = named("Fabled Passage");
+    let _rules = fixture_rules::activate(&[(land, &LAND)]);
+    let decks = [
+        vec![
+            land,
+            commander,
+            named("Llanowar Elves"),
+            named("Opt"),
+            Card::Forest,
+            Card::Forest,
+            Card::Forest,
+        ],
+        vec![Card::Island; 7],
+    ];
+    let mut host = SearchGame::new_with_commanders(
+        Config {
+            decks: decks.clone(),
+            seed: 41,
+            starting_player: P0,
+            deck_rules: DeckRules::Freeform,
+        },
+        [Some(commander), None],
+    )
+    .unwrap();
+    let mut other = Vec::new();
+    for _ in 0..12 {
+        let game = host.game();
+        let actor = game.actor().unwrap();
+        if game.state.step == Step::Main1 && game.state.pending == Pending::Priority {
+            break;
+        }
+        let action = if game.legal_actions().contains(&Action::Keep) {
+            Action::Keep
+        } else {
+            Action::Pass
+        };
+        if actor == P1 {
+            other.push(action.clone())
+        }
+        host.apply(actor, action).unwrap();
+    }
+    host.apply(P0, Action::PlayLand { card: 0 }).unwrap();
+    assert!(
+        !host
+            .game()
+            .legal_actions()
+            .contains(&Action::AnnounceCast { card: 3 })
+    );
+    host.apply(P0, Action::AnnounceCast { card: 2 }).unwrap();
+    let position = host.search_position(P0, host.game().revision()).unwrap();
+    assert_eq!(position.commanders(), [Some(commander), None]);
+    let mut world = SearchGame::from_hypothesis(
+        &position,
+        Hypothesis::new(decks.clone(), 41, other.clone()),
+        83,
+    )
+    .unwrap();
+    let green = [0, 0, 0, 0, 1, 0];
+    let action = Action::ActivateMana {
+        card: 0,
+        ability: 0,
+        payment: [0; 6],
+        counter_payment: Counters::default(),
+        production: green,
+    };
+    let before = world.snapshot();
+    let index = world
+        .game()
+        .legal_actions()
+        .iter()
+        .position(|a| a == &action)
+        .unwrap();
+    let mut indexed = world.clone();
+    indexed
+        .apply_index(P0, world.game().revision(), index)
+        .unwrap();
+    world.apply(P0, action).unwrap();
+    assert_eq!(indexed.snapshot(), world.snapshot());
+    indexed.restore(&before).unwrap();
+    assert_eq!(indexed.snapshot(), before);
+    world
+        .apply(P0, Action::PayCosts { payment: green })
+        .unwrap();
+    assert_eq!(world.game().object_view(2).zone, Zone::Stack);
+    let mut missing = decks;
+    missing[0][1] = Card::Forest;
+    assert!(
+        SearchGame::from_hypothesis(&position, Hypothesis::new(missing, 41, other), 83).is_err()
+    );
+}

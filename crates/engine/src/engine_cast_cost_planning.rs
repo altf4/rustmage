@@ -726,6 +726,7 @@ impl FundingState<'_> {
                     | ManaProduction::MonocoloredPermanentColors
                     | ManaProduction::ChosenColor
                     | ManaProduction::ChosenColorAmount(_)
+                    | ManaProduction::CommanderIdentity
             )
         };
         for resource in &self.resources {

@@ -3037,6 +3037,17 @@ impl ManaInWorld for ManaProduction {
                     Self::Choice { mask, amount: 1 }
                 }
             }
+            Self::CommanderIdentity => {
+                let mask = world
+                    .game()
+                    .commander(controller)
+                    .map_or(0, Card::color_identity);
+                if mask == 0 {
+                    Self::Fixed([0; 6])
+                } else {
+                    Self::Choice { mask, amount: 1 }
+                }
+            }
             Self::ColorsAmongControlledPermanents => {
                 let mask = self::controlled_colors(world, controller);
                 Self::Fixed(std::array::from_fn(|i| {

@@ -1438,6 +1438,9 @@ impl Game {
                     }
                     TriggerCondition::SelfNontokenEnters => same && !entered.is_token(),
                     TriggerCondition::SelfEntersUntapped => same && !entered.tapped,
+                    TriggerCondition::OwnedCommanderEntersOrAttacks => {
+                        entered.owner == source.controller && entered.commander
+                    }
                     TriggerCondition::SelfOffspring => same && event.offspring_paid,
                     TriggerCondition::SelfKicked => same && event.kicked,
                     TriggerCondition::SelfKickedAtLeast(minimum) => {
@@ -4579,6 +4582,7 @@ impl Game {
                                 | TriggerCondition::OpponentAttacksYourPlaneswalkers
                                 | TriggerCondition::CreaturesAttackYouOrPlaneswalkersAtLeast(_)
                                 | TriggerCondition::PlayerAttacksWithAtLeast(_)
+                                | TriggerCondition::OwnedCommanderEntersOrAttacks
                                 | TriggerCondition::OpponentAttacked
                         )
                     })
@@ -4596,6 +4600,20 @@ impl Game {
                 .any(|row| row.defender == Some(CombatDefender::Player(source.controller.other())));
             for (index, ability) in source.trigger_templates() {
                 match ability.condition.event() {
+                    TriggerCondition::OwnedCommanderEntersOrAttacks => {
+                        for attack in declared {
+                            let object = self.object_ref(attack.card);
+                            if self.is_commander(source.controller, object)
+                                && self.queue_attack_trigger(&source, index)
+                            {
+                                self.state
+                                    .pending_triggers
+                                    .last_mut()
+                                    .unwrap()
+                                    .entering_object = Some(object);
+                            }
+                        }
+                    }
                     TriggerCondition::OpponentAttacked if opponent_attacked => {
                         self.queue_attack_trigger(&source, index);
                     }
@@ -14246,6 +14264,7 @@ impl Game {
                     ) {
                         ManaProduction::ChosenColor
                         | ManaProduction::ChosenColorAmount(_)
+                        | ManaProduction::CommanderIdentity
                         | ManaProduction::ColorsAmongControlledPermanents
                         | ManaProduction::TapLegendaryPermanentColor
                         | ManaProduction::AnyColorChangingSource(_)

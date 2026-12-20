@@ -3288,6 +3288,8 @@ impl Pending {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct State {
+    /// Physical card slots persist across zone changes. Never publish hidden slots.
+    commanders: [Option<(CardId, Card)>; 2],
     outside_game: Option<Box<OutsideGameState>>,
     library_top: Option<Box<library_top::LibraryTopState>>,
     cast_rollback: Option<Box<cast_rollback::CastRollback>>,
@@ -3540,6 +3542,9 @@ pub struct EndureChoiceView {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct ObjectView {
+    /// Whether this object contains its owner's designated commander.
+    #[serde(skip_serializing_if = "is_false")]
+    pub commander: bool,
     /// Effective value, including declared X on the stack, retained on departure.
     #[serde(skip)]
     pub(crate) source_mana_value: u64,
@@ -3831,6 +3836,9 @@ fn no_colored_damage(value: &[u128; 5]) -> bool {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Serialize)]
 pub struct PlayerView {
+    /// Public designation, without a private object slot or zone.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub commander: Option<Card>,
     pub enduring_story: bool,
     #[serde(skip_serializing_if = "is_false")]
     pub cannot_gain_life_for_game: bool,
@@ -4850,6 +4858,66 @@ impl Game {
         Self::new_inner(config, None, false, None)
     }
 
+    /// Register one public commander per seat for Freeform card effects. Each
+    /// designation selects a unique physical legendary card in the shuffled
+    /// deck. Ordinary Freeform starting zones, deck rules and life totals apply.
+    pub fn new_with_commanders(
+        config: Config,
+        commanders: [Option<Card>; 2],
+    ) -> Result<Self, Error> {
+        let rules = config.deck_rules;
+        let mut game = Self::new(config)?;
+        game.register_commanders(rules, commanders)?;
+        Ok(game)
+    }
+
+    fn register_commanders(
+        &mut self,
+        rules: DeckRules,
+        commanders: [Option<Card>; 2],
+    ) -> Result<(), Error> {
+        for (seat, card) in commanders.into_iter().enumerate() {
+            let Some(card) = card else { continue };
+            if rules != DeckRules::Freeform || !card.is_legendary() {
+                return Err(Error::InvalidDeck(
+                    "commander designations require legendary cards in Freeform".into(),
+                ));
+            }
+            let mut slots = self.state.objects.iter().enumerate().filter(|(_, object)| {
+                object.owner.index() == seat && object.card == card && object.is_card()
+            });
+            let id = match (slots.next(), slots.next()) {
+                (Some((index, _)), None) => index as CardId,
+                _ => {
+                    return Err(Error::InvalidDeck(
+                        "each designated commander must occur exactly once in its owner's deck"
+                            .into(),
+                    ));
+                }
+            };
+            self.state.commanders[seat] = Some((id, card));
+        }
+        Ok(())
+    }
+
+    /// The immutable starting identity is independent of the commander's
+    /// current face, controller, current zone and copiable characteristics.
+    pub fn commander(&self, owner: Player) -> Option<Card> {
+        self.state.commanders[owner.index()].map(|(_, card)| card)
+    }
+
+    fn is_commander(&self, owner: Player, object: ObjectRef) -> bool {
+        self.state.commanders[owner.index()].is_some_and(|(slot, _)| {
+            slot == object.card
+                || self
+                    .merged_permanent(object)
+                    .is_some_and(|row| row.components.iter().any(|part| part.object.card == slot))
+                || self
+                    .melded_permanent(object)
+                    .is_some_and(|row| row.companion.card == slot)
+        })
+    }
+
     pub fn new_with_outside(config: Config, outside: OutsideGameConfig) -> Result<Self, Error> {
         Self::new_with_outside_setup(config, outside, false, None)
     }
@@ -5146,6 +5214,7 @@ impl Game {
         let mut game = Self {
             revision: 0,
             state: State {
+                commanders: [None; 2],
                 outside_game: outside.map(|value| {
                     Box::new(OutsideGameState {
                         companions: Default::default(),
@@ -15984,6 +16053,7 @@ impl Game {
                 lands_entered_this_turn: s.players[i].lands_entered_this_turn,
                 mount_or_vehicle_entries_this_turn: s.players[i].mount_or_vehicle_entries_this_turn,
                 spells_cast_this_turn: s.players[i].spells_cast_this_turn,
+                commander: s.commanders[i].map(|(_, card)| card),
                 spell_allowance_until_cleanup: s.spell_allowance_until_cleanup[i],
                 opposing_library_top_play: s.players[i].opposing_library_top_play,
                 outside_plays_remaining: s

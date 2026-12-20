@@ -1856,6 +1856,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             self.attachment_status(self.reference(id));
         let counters = self.counter_amounts(id);
         ObjectView {
+            commander: self.game.is_commander(obj.owner, self.reference(id)),
             source_mana_value: self.source_mana_value(id),
             additional_triggers: trigger_multiplicity::additional_triggers_with_power(
                 self,

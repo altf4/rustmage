@@ -1268,6 +1268,7 @@ impl<'g> FundingState<'g> {
             ManaProduction::LinkedExileCardColor
             | ManaProduction::SourceColorsWithOtherActivation
             | ManaProduction::SourceColors
+            | ManaProduction::CommanderIdentity
             | ManaProduction::TapLegendaryPermanentColor => ManaProduction::any_color(1),
             ManaProduction::ChoiceStat { colors, .. } => ManaProduction::Choice {
                 mask: colors,
@@ -5192,6 +5193,7 @@ impl<'g> FundingState<'g> {
                 let recipe = production.base();
                 let fixed = match recipe {
                     ManaProduction::ColorsAmongControlledPermanents
+                    | ManaProduction::CommanderIdentity
                     | ManaProduction::TapLegendaryPermanentColor => recipe.in_world(self, id),
                     ManaProduction::TapChoiceAtCreaturePowerThreshold { .. }
                     | ManaProduction::TapManaAtCreaturePowerThreshold { .. } => {

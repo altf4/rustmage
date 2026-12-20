@@ -88,6 +88,7 @@ impl DecisionEvidence {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct Registration {
+    commanders: [Option<Card>; 2],
     viewer: Player,
     starting: Player,
     rules: DeckRules,
@@ -102,6 +103,7 @@ impl Registration {
     fn new(
         config: &Config,
         outside: Option<&OutsideGameConfig>,
+        commanders: [Option<Card>; 2],
         companions: bool,
         viewer: Player,
     ) -> Self {
@@ -109,6 +111,7 @@ impl Registration {
         main.sort_unstable_by_key(|c| c.index());
         Self {
             viewer,
+            commanders,
             starting: config.starting_player,
             rules: config.deck_rules,
             companions,
@@ -139,6 +142,10 @@ impl SearchPosition {
     }
     pub fn revision(&self) -> u64 {
         self.revision
+    }
+    /// Both designated cards are public. Their physical slots are not.
+    pub fn commanders(&self) -> [Option<Card>; 2] {
+        self.registration.commanders
     }
     pub fn starting_player(&self) -> Player {
         self.registration.starting
@@ -410,35 +417,59 @@ impl SearchReplay {
 
 impl SearchGame {
     pub fn new(config: Config) -> Result<Self, Error> {
-        Self::start(config, None, false, SearchChance::default())
+        Self::start(config, None, false, [None; 2], SearchChance::default())
+    }
+    /// See [Game::new_with_commanders]. Reconstruction locates the same
+    /// public card in each proposed deck without accessing the live slot.
+    pub fn new_with_commanders(
+        config: Config,
+        commanders: [Option<Card>; 2],
+    ) -> Result<Self, Error> {
+        Self::start(config, None, false, commanders, SearchChance::default())
     }
     pub fn new_with_outside(config: Config, outside: OutsideGameConfig) -> Result<Self, Error> {
-        Self::start(config, Some(outside), false, SearchChance::default())
+        Self::start(
+            config,
+            Some(outside),
+            false,
+            [None; 2],
+            SearchChance::default(),
+        )
     }
     pub fn new_with_companions(config: Config, outside: OutsideGameConfig) -> Result<Self, Error> {
-        Self::start(config, Some(outside), true, SearchChance::default())
+        Self::start(
+            config,
+            Some(outside),
+            true,
+            [None; 2],
+            SearchChance::default(),
+        )
     }
 
     fn start(
         config: Config,
         outside: Option<OutsideGameConfig>,
         companions: bool,
+        commanders: [Option<Card>; 2],
         chance: SearchChance,
     ) -> Result<Self, Error> {
         let registrations = SEATS.map(|viewer| {
             Arc::new(Registration::new(
                 &config,
                 outside.as_ref(),
+                commanders,
                 companions,
                 viewer,
             ))
         });
         let chance = Some(Box::new(chance));
-        let game = match outside {
+        let rules = config.deck_rules;
+        let mut game = match outside {
             Some(outside) => Game::new_with_outside_setup(config, outside, companions, chance)?,
             None if companions => return Err(Error::InvalidDeck("missing companion setup".into())),
             None => Game::new_inner(config, None, false, chance)?,
         };
+        game.register_commanders(rules, commanders)?;
         Ok(Self {
             game,
             evidence: Evidence {
@@ -651,8 +682,14 @@ impl SearchGame {
             deck_rules: position.deck_rules(),
         };
         let viewer = position.viewer();
-        let mut world = Self::start(config, outside, position.companions(), chance)
-            .map_err(ForkError::InvalidSetup)?;
+        let mut world = Self::start(
+            config,
+            outside,
+            position.companions(),
+            position.commanders(),
+            chance,
+        )
+        .map_err(ForkError::InvalidSetup)?;
         if world.evidence.registrations[viewer.index()] != position.registration {
             return Err(ForkError::RegistrationMismatch);
         }
