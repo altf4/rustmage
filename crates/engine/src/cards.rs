@@ -1047,6 +1047,8 @@ pub enum PlayerSet {
     EventPlayer,
     /// Current or last-known controller of the exact untargeted event object.
     EventObjectController,
+    /// Current or last controller of the spell or ability that caused this trigger.
+    RelatedStackController,
     DrawingPlayer,
     Active,
     DamagedPlayer,
@@ -4338,6 +4340,8 @@ pub enum Instruction {
     GrantExiledResultFlexibleCast,
     /// The exact exiled cards may be cast by their owners after another spell this turn.
     GrantExiledResultCastAfterCastingSpell,
+    /// Paid, spell-only permission during turns this controller attacked with that subtype.
+    GrantExiledResultCastAfterSubtypeAttack(&'static str),
     ExileTopPlayScaled {
         amount: AmountValue,
         next_turn: bool,
@@ -5844,6 +5848,8 @@ pub enum Instruction {
     },
     /// Compare current target mana values at this instruction, after prior effects.
     DestroyTargetsAtMostManaValue(AmountValue),
+    /// Destroy only surviving targets of this subtype as a single event.
+    DestroyTargetsWithSubtype(&'static str),
     /// Record 1 if this destroys a token or a permanent you controlled, otherwise 0.
     DestroyThenRememberControlledOrToken,
     /// Destroy the target and remember whether it was controlled by the resolver, regardless of the outcome.
@@ -6645,6 +6651,8 @@ pub enum Instruction {
     ReturnEventPermanentToHand,
     /// Put the physical cards from this source's actual death on their owner's library bottom.
     PutDepartedSourceOnLibraryBottom,
+    /// Move the triggering creature's exact surviving graveyard card(s), in owner order.
+    PutDeathEventOnLibraryBottom,
     /// Attempt to pay the exact death-card cost before returning linked exiles.
     BottomDepartedSourceAndReturnLinkedExile,
     /// Return the exact death-event card tapped under its owner’s control.
@@ -7915,6 +7923,7 @@ pub enum Instruction {
         skip: usize,
     },
     ReturnChosenCreatureTypeFromGraveyard,
+    ReturnCreatureSubtypeFromGraveyard(&'static str),
     ReturnUpToChosenCreatureTypeFromGraveyard(u32),
     /// May deploy a matching permanent from hand with haste, then sacrifice it at the next end step.
     PutHandPermanentHasteSacrifice(SearchFilter),
@@ -7990,6 +7999,11 @@ pub enum Instruction {
     DiscardDamagedPlayers(u16),
     /// Skip the next instructions unless a player received positive damage in the saved batch.
     IfDealtDamageToPlayer {
+        skip: usize,
+    },
+    /// Test the actual recipients, after prevention and redirection, at damage time.
+    IfDealtDamageToPermanentWithoutColor {
+        color: ChoiceColor,
         skip: usize,
     },
     /// A lasting prohibition for actual player recipients of the remembered batch.
@@ -8386,6 +8400,10 @@ pub enum Instruction {
         toughness: i32,
     },
     GrowCreaturesExceptChosenType {
+        power: i32,
+        toughness: i32,
+    },
+    GrowCreaturesOfChosenType {
         power: i32,
         toughness: i32,
     },
@@ -9448,6 +9466,7 @@ pub enum AmountValue {
     /// Power of the exact untargeted creature or card chosen to pay a cost.
     ChosenCostCreaturePower,
     OpponentCreaturesExiledThisTurn,
+    Opponents,
     ControllerHandDeficit(u16),
     ControllerLibrarySize,
     ControllerCyclingCardsInGraveyard,
@@ -10504,6 +10523,8 @@ pub enum ReplacementSpec {
     /// As long as a counter remains, prevent the full simultaneous damage and
     /// remove that many counters. This instance has no reflexive trigger.
     PreventSelfDamageAndRemoveCounters(CounterKind),
+    /// Remove a single counter per simultaneous damage event, independent of its amount.
+    PreventSelfDamageAndRemoveOneCounter(CounterKind),
     /// Prevent combat damage from creatures and put one counter here per creature.
     PreventSelfCreatureCombatDamageWithCounterPerSource(CounterKind),
     /// Prevent incoming damage and put that many +1/+1 counters on the recipient.
@@ -11883,6 +11904,7 @@ pub enum DamageSubject {
     /// Damage from this permanent, with an intervening threshold for this individual player.
     SourceWithTurnDamageToPlayerAtLeast(u128),
     SourceOrControlledEnchantedCreature,
+    SourceOrControlledInstantSorcerySpell,
     /// The exact dealer is this source or the creature it equips.
     SourceOrEquippedCreature,
     Attached,
@@ -12172,6 +12194,8 @@ pub enum TriggerCondition {
     CreatureCardEntersYourGraveyard,
     /// One simultaneous batch of physical creature cards arriving in any graveyards.
     CreatureCardsEnterAnyGraveyard,
+    /// Each physical creature card, without counting an arrival from the battlefield.
+    CreatureCardEntersAnyGraveyardExceptFromBattlefield,
     /// Each physical land arriving in your graveyard, even within a batch.
     LandCardEntersYourGraveyard,
     /// A whole event batch put one or more owned permanent cards into a graveyard.
@@ -12775,6 +12799,8 @@ pub enum TriggerCondition {
     },
     /// Once per declaration, capturing only creatures declared attacking this controller as a player.
     CreaturesAttackYou,
+    /// One trigger per attacker against this controller or one of their planeswalkers.
+    CreatureAttacksYouOrPlaneswalker,
     /// One opposing declaration with at least this many attackers directed at
     /// you or your planeswalkers. Recheck those exact attackers at resolution.
     CreaturesAttackYouOrPlaneswalkersAtLeast(u16),

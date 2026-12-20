@@ -60,6 +60,8 @@ pub(super) struct OptionalWheel {
 pub(super) struct RememberedDamage {
     pub permanents: Option<Vec<ObjectRef>>,
     pub creatures_only: bool,
+    /// Union of colors missing from at least one permanent that took damage.
+    pub missing_colors: u8,
     pub players: u8,
     pub amount: u128,
 }
@@ -1516,6 +1518,7 @@ impl Game {
                     | TriggerCondition::PermanentCardsEnterYourGraveyard
                     | TriggerCondition::CreatureCardsEnterYourGraveyard
                     | TriggerCondition::CreatureCardsEnterAnyGraveyard
+                    | TriggerCondition::CreatureCardEntersAnyGraveyardExceptFromBattlefield
                     | TriggerCondition::LandCardEntersYourGraveyard
                     | TriggerCondition::CreatureCardEntersYourGraveyard
                     | TriggerCondition::LandCardsEnterYourGraveyard
@@ -1660,6 +1663,7 @@ impl Game {
                     }
                     | TriggerCondition::CreatureAttacksYou { .. }
                     | TriggerCondition::CreaturesAttackYou
+                    | TriggerCondition::CreatureAttacksYouOrPlaneswalker
                     | TriggerCondition::OpponentAttacksYourPlaneswalkers
                     | TriggerCondition::CreaturesAttackYouOrPlaneswalkersAtLeast(_)
                     | TriggerCondition::PlayerAttacksWithAtLeast(_)
@@ -4571,6 +4575,7 @@ impl Game {
                         matches!(
                             ability.condition.event(),
                             TriggerCondition::CreaturesAttackYou
+                                | TriggerCondition::CreatureAttacksYouOrPlaneswalker
                                 | TriggerCondition::OpponentAttacksYourPlaneswalkers
                                 | TriggerCondition::CreaturesAttackYouOrPlaneswalkersAtLeast(_)
                                 | TriggerCondition::PlayerAttacksWithAtLeast(_)
@@ -4626,6 +4631,23 @@ impl Game {
                             let packet = self.state.pending_triggers.last_mut().unwrap();
                             packet.event_player = Some(actor);
                             packet.refer_objects(cohort);
+                        }
+                    }
+                    TriggerCondition::CreatureAttacksYouOrPlaneswalker
+                        if source.controller != actor =>
+                    {
+                        for attack in declared {
+                            if self
+                                .attack_threatens_player_or_planeswalker(attack, source.controller)
+                                && self.queue_attack_trigger(&source, index)
+                            {
+                                let object = self.object_ref(attack.card);
+                                let packet = self.state.pending_triggers.last_mut().unwrap();
+                                packet.entering_object = Some(object);
+                                packet.refer_objects([object]);
+                                packet.event_object.as_mut().unwrap().facts =
+                                    EventObjectFacts::Controller(actor);
+                            }
                         }
                     }
                     TriggerCondition::CreaturesAttackYouOrPlaneswalkersAtLeast(minimum)
@@ -5905,6 +5927,11 @@ impl Game {
                 None,
             ],
             PlayerSet::EventObjectController => [self.event_object_controller(item), None],
+            PlayerSet::RelatedStackController => [
+                self.current_or_last_stack_link(item)
+                    .map(|link| link.controller),
+                None,
+            ],
             PlayerSet::CastingPlayer | PlayerSet::OtherThanCastingPlayer => {
                 let caster = item
                     .cast_event
@@ -9238,6 +9265,9 @@ impl Game {
                 Instruction::PutDepartedSourceOnLibraryBottom => {
                     self.put_departed_source_on_library_bottom(&item);
                 }
+                Instruction::PutDeathEventOnLibraryBottom => {
+                    self.put_death_event_on_library_bottom(&item);
+                }
                 Instruction::BottomDepartedSourceAndReturnLinkedExile => {
                     if self.put_departed_source_on_library_bottom(&item) {
                         self.return_linked_exile(&item, Zone::Hand, false, None);
@@ -10370,6 +10400,13 @@ impl Game {
                         true,
                         false,
                         None,
+                    );
+                }
+                Instruction::GrantExiledResultCastAfterSubtypeAttack(subtype) => {
+                    self.grant_exiled_result_any_color_play(
+                        item.controller,
+                        true,
+                        ExilePlayExpiry::WhileExiledAfterAttackingWithSubtype(subtype),
                     );
                 }
                 Instruction::GrantExiledResultFlexiblePlay
@@ -13479,6 +13516,13 @@ impl Game {
                     if self.opponent_sacrifice_else_discard(&item, any) {
                         return;
                     }
+                }
+                Instruction::DestroyTargetsWithSubtype(subtype) => {
+                    let targets: Vec<_> = item.targets.iter().copied().filter(|bound| {
+                        self.same_target_object(*bound)
+                            && matches!(bound.target, Target::Card(id) if self.has_subtype(id, subtype))
+                    }).collect();
+                    self.destroy_targets_outcome(&targets);
                 }
                 Instruction::DestroyTargetsAtMostManaValue(amount) => {
                     let maximum = self.item_amount(amount, &item);
@@ -18340,14 +18384,21 @@ impl Game {
                         .collect();
                     self.apply_damage_batch(&events);
                 }
-                Instruction::IfDealtDamageToPlayer { skip } => {
+                Instruction::IfDealtDamageToPlayer { skip }
+                | Instruction::IfDealtDamageToPermanentWithoutColor { skip, .. } => {
                     let resolution = self.state.resolving.as_mut().unwrap();
                     let batch = resolution
                         .facts
                         .as_mut()
                         .and_then(|facts| facts.damage.take())
                         .expect("remembered damage must precede its continuation");
-                    if batch.players == 0 {
+                    let dealt = match instruction {
+                        Instruction::IfDealtDamageToPermanentWithoutColor { color, .. } => {
+                            batch.missing_colors & (1 << color.index()) != 0
+                        }
+                        _ => batch.players != 0,
+                    };
+                    if !dealt {
                         resolution.pc += skip;
                     }
                 }
@@ -18377,6 +18428,9 @@ impl Game {
                 }
                 Instruction::ReturnChosenCreatureTypeFromGraveyard => {
                     self.return_resolution_chosen_type(item.controller)
+                }
+                Instruction::ReturnCreatureSubtypeFromGraveyard(subtype) => {
+                    self.return_creature_subtype(item.controller, subtype)
                 }
                 Instruction::ReturnUpToChosenCreatureTypeFromGraveyard(maximum) => {
                     if self.start_chosen_subtype_graveyard_return(&item, maximum) {
@@ -19592,7 +19646,10 @@ impl Game {
                         };
                     }
                 }
-                Instruction::GrowCreaturesExceptChosenType { power, toughness } => {
+                Instruction::GrowCreaturesExceptChosenType { power, toughness }
+                | Instruction::GrowCreaturesOfChosenType { power, toughness } => {
+                    let include =
+                        matches!(instruction, Instruction::GrowCreaturesOfChosenType { .. });
                     let chosen = self
                         .state
                         .resolving
@@ -19610,7 +19667,8 @@ impl Game {
                         .filter(|&id| {
                             self.on_battlefield(id)
                                 && query.kinds(id) & 1 != 0
-                                && !query.subtypes(id).has(query.definition(id), chosen.name())
+                                && query.subtypes(id).has(query.definition(id), chosen.name())
+                                    == include
                         })
                         .collect();
                     for id in affected {

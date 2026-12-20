@@ -273,6 +273,7 @@ impl Game {
                 ability.condition.event(),
                 TriggerCondition::CreatureAttacksYou { .. }
                     | TriggerCondition::CreaturesAttackYou
+                    | TriggerCondition::CreatureAttacksYouOrPlaneswalker
                     | TriggerCondition::OpponentAttacksYourPlaneswalkers
                     | TriggerCondition::CreaturesAttackYouOrPlaneswalkersAtLeast(_)
                     | TriggerCondition::PlayerAttacksWithAtLeast(_)
@@ -423,6 +424,7 @@ impl Game {
                 TriggerCondition::PermanentCardsEnterYourGraveyard
                     | TriggerCondition::CreatureCardsEnterYourGraveyard
                     | TriggerCondition::CreatureCardsEnterAnyGraveyard
+                    | TriggerCondition::CreatureCardEntersAnyGraveyardExceptFromBattlefield
                     | TriggerCondition::LandCardEntersYourGraveyard
                     | TriggerCondition::CreatureCardEntersYourGraveyard
                     | TriggerCondition::LandCardsEnterYourGraveyard
@@ -760,6 +762,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::ConditionalAdditionalLandPlays { .. }
                             | crate::cards::StaticAbilityFragment::DamageCantBePrevented
                             | crate::cards::StaticAbilityFragment::CombatDamageCantBePrevented
+                            | crate::cards::StaticAbilityFragment::ControlledCreatureCombatDamageCantBePrevented
                             | crate::cards::StaticAbilityFragment::RetainDamageDuringCleanup
                             | crate::cards::StaticAbilityFragment::RetainManaColor(_)
                             | crate::cards::StaticAbilityFragment::CantGainLife

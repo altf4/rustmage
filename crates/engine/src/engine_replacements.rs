@@ -2046,6 +2046,7 @@ impl Game {
                             && self.enchanted_damage_recipient(id).is_some()
                     }
                     ReplacementSpec::PreventSelfDamageRemovingCounters { kind, .. }
+                    | ReplacementSpec::PreventSelfDamageAndRemoveOneCounter(kind)
                     | ReplacementSpec::PreventSelfDamageAndRemoveCounters(kind) => {
                         matches!(event.target, Target::Card(target) if self.on_battlefield(target) && self.object_ref(target) == source && self.counter_count(target, kind) > 0)
                     }
@@ -2569,6 +2570,7 @@ impl Game {
                 }
             }
             spec @ (ReplacementSpec::PreventSelfDamageRemovingCounters { kind, .. }
+            | ReplacementSpec::PreventSelfDamageAndRemoveOneCounter(kind)
             | ReplacementSpec::PreventSelfDamageAndRemoveCounters(kind)) => {
                 let amount = u128::try_from(event.amount).expect("positive damage");
                 if self.damage_prevention_allowed(event) {
@@ -2666,8 +2668,12 @@ impl Game {
                 }
                 // The full batch is covered, even when the first hit alone
                 // would exhaust the counters. Remove only those still present.
+                let requested = match receipt.effect.spec() {
+                    ReplacementSpec::PreventSelfDamageAndRemoveOneCounter(_) => 1,
+                    _ => receipt.amount,
+                };
                 let removed =
-                    u128::from(self.counter_count(source.card, kind)).min(receipt.amount) as u64;
+                    u128::from(self.counter_count(source.card, kind)).min(requested) as u64;
                 if removed == 0 {
                     continue;
                 }

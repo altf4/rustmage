@@ -1,0 +1,280 @@
+//! Distinguish separate damage events from simultaneous hits and retain the
+//! actual source and recipient information through the replacement pipeline.
+use crate::eld::branch;
+use crate::support::*;
+use Player::{P0, P1};
+use rustmage_core::{
+    cards::authored::{CardExtras, CardRules, one},
+    cards::*,
+    engine::*,
+};
+
+const REMOVE_ONE: ReplacementSpec =
+    ReplacementSpec::PreventSelfDamageAndRemoveOneCounter(CounterKind::PlusOne);
+const WARD: CardRules = CardRules {
+    effect: Effect::Creature(3, 3),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::Replacement(0, REMOVE_ONE)],
+    }],
+    extras: &CardExtras {
+        replacement_effects: &[REMOVE_ONE],
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+const BYPASS: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::ControlledCreatureCombatDamageCantBePrevented],
+    }],
+    ..CardRules::EMPTY
+};
+fn deal(g: &mut Game, hits: &[DamageEvent]) {
+    g.apply_damage_batch(hits);
+    g.advance_replacements(false);
+    while matches!(g.state.pending, Pending::Replacement { .. }) {
+        choose(g, |a| {
+            matches!(
+                a,
+                Action::ChooseDamageEvent { .. } | Action::ChooseReplacement { .. }
+            )
+        });
+    }
+    g.state_based_actions();
+    g.prepare_triggers();
+}
+#[test]
+fn a_single_counter_covers_simultaneous_hits_and_source_specific_bypass_still_removes_it() {
+    let _rules = fixture_rules::activate(&[
+        (Card::HillGiant, &WARD),
+        (Card::from_name("Bear Cub").unwrap(), &BYPASS),
+    ]);
+    let mut g = scenario(P0);
+    let ward = put(&mut g, P1, "Hill Giant", Zone::Battlefield);
+    g.add_counter(ward, CounterKind::PlusOne, 4);
+    let left = put(&mut g, P0, "Grizzly Bears", Zone::Battlefield);
+    let right = put(&mut g, P0, "Grizzly Bears", Zone::Battlefield);
+    let both = [left, right].map(|dealer| DamageEvent {
+        source: g.damage_source(dealer),
+        target: Target::Card(ward),
+        amount: 5,
+        combat: true,
+        preventable: true,
+    });
+    deal(&mut g, &both);
+    assert_eq!(g.object_view(ward).damage, 0);
+    assert_eq!(g.counter_count(ward, CounterKind::PlusOne), 3);
+    put(&mut g, P0, "Bear Cub", Zone::Battlefield);
+    let friendly = put(&mut g, P1, "Grizzly Bears", Zone::Battlefield);
+    let foe_hit = DamageEvent {
+        source: g.damage_source(friendly),
+        ..both[0]
+    };
+    deal(&mut g, &[foe_hit]);
+    assert_eq!(g.object_view(ward).damage, 0);
+    assert_eq!(g.counter_count(ward, CounterKind::PlusOne), 2);
+    deal(
+        &mut g,
+        &[DamageEvent {
+            combat: false,
+            ..both[0]
+        }],
+    );
+    assert_eq!(g.object_view(ward).damage, 0);
+    assert_eq!(g.counter_count(ward, CounterKind::PlusOne), 1);
+    deal(
+        &mut g,
+        &[DamageEvent {
+            amount: 1,
+            ..both[0]
+        }],
+    );
+    assert_eq!(g.object_view(ward).damage, 1);
+    assert_eq!(g.counter_count(ward, CounterKind::PlusOne), 0);
+    deal(
+        &mut g,
+        &[DamageEvent {
+            amount: 1,
+            combat: false,
+            ..both[0]
+        }],
+    );
+    assert_eq!(g.object_view(ward).damage, 2);
+}
+
+#[test]
+fn recipient_color_checks_follow_redirection_and_only_positive_damage() {
+    const CONDITIONAL: CardRules = CardRules {
+        effect: Effect::Spell(
+            one(TargetRule::Any),
+            &[
+                Instruction::DamageRememberPermanents(4),
+                Instruction::IfDealtDamageToPermanentWithoutColor {
+                    color: ChoiceColor::Red,
+                    skip: 1,
+                },
+                Instruction::GainLife(PlayerSet::Controller, 1),
+            ],
+        ),
+        ..CardRules::EMPTY
+    };
+    const REDIRECT: ReplacementSpec = ReplacementSpec::RedirectControlledDamageToSource;
+    const INTERCEPT: CardRules = CardRules {
+        effect: Effect::Creature(3, 3),
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::Replacement(0, REDIRECT)],
+        }],
+        extras: &CardExtras {
+            replacement_effects: &[REDIRECT],
+            ..CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
+    let _rules =
+        fixture_rules::activate(&[(Card::Shock, &CONDITIONAL), (Card::HillGiant, &INTERCEPT)]);
+    for (shield, redirect, life) in [(false, false, 21), (true, false, 20), (false, true, 20)] {
+        let mut g = scenario(P0);
+        let original = put(&mut g, P1, "Grizzly Bears", Zone::Battlefield);
+        if shield {
+            g.add_counter(original, CounterKind::Shield, 1);
+        }
+        if redirect {
+            put(&mut g, P1, "Hill Giant", Zone::Battlefield);
+        }
+        let spell = put(&mut g, P0, "Shock", Zone::Hand);
+        cast(&mut g, spell, Some(Target::Card(original)));
+        settle(&mut g);
+        assert_eq!(g.state.players[0].life, life);
+        assert_eq!(
+            g.object_view(original).zone,
+            if shield || redirect {
+                Zone::Battlefield
+            } else {
+                Zone::Graveyard
+            }
+        );
+    }
+}
+
+#[test]
+fn damage_to_either_player_counts_from_the_exact_source_or_a_controlled_spell() {
+    const WATCHER: CardRules = CardRules {
+        effect: Effect::Creature(3, 3),
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::PlayerDamaged {
+                subject: DamageSubject::SourceOrControlledInstantSorcerySpell,
+                combat_only: false,
+                opponent_only: false,
+                one_or_more: false,
+            },
+            targets: TargetPlan::NONE,
+            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        }],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &WATCHER)]);
+    for active in [P0, P1] {
+        let mut g = scenario(active);
+        let watcher = put(&mut g, P0, "Hill Giant", Zone::Battlefield);
+        let other = put(&mut g, P0, "Grizzly Bears", Zone::Battlefield);
+        let spell = put(&mut g, active, "Shock", Zone::Hand);
+        cast(&mut g, spell, Some(Target::Player(P0)));
+        settle(&mut g);
+        let after = if active == P0 { 19 } else { 18 };
+        assert_eq!(g.state.players[0].life, after);
+        for (dealer, want) in [(other, after), (watcher, after + 1)] {
+            let hit = DamageEvent {
+                source: g.damage_source(dealer),
+                target: Target::Player(P1),
+                amount: 1,
+                combat: false,
+                preventable: true,
+            };
+            deal(&mut g, &[hit]);
+            settle(&mut g);
+            assert_eq!(g.state.players[0].life, want);
+        }
+    }
+}
+
+#[test]
+fn seven_red_overrides_the_division_but_a_lower_payment_keeps_every_share() {
+    const DIVIDE: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec {
+                min: 1,
+                max: 3,
+                rule: TargetRule::Any,
+            }),
+            &[
+                Instruction::IfAmountAtLeast {
+                    value: AmountValue::ManaSpentOfColor(ChoiceColor::Red),
+                    minimum: 7,
+                    skip: 2,
+                },
+                Instruction::DamageAllTargetsScaled(AmountValue::Fixed(7)),
+                Instruction::Skip(1),
+                Instruction::DamageDivided { total: 7 },
+            ],
+        ),
+        ..CardRules::EMPTY
+    };
+    const BONUS: ReplacementSpec = ReplacementSpec::ControlledColorOrKindDamageToOpponentPlus {
+        colors: 8,
+        kinds: 0,
+        amount: 2,
+    };
+    const BOOSTER: CardRules = CardRules {
+        effect: Effect::Creature(3, 3),
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::Replacement(0, BONUS)],
+        }],
+        extras: &CardExtras {
+            replacement_effects: &[BONUS],
+            ..CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[
+        (Card::from_name("Brass's Bounty").unwrap(), &DIVIDE),
+        (Card::HillGiant, &BOOSTER),
+    ]);
+    let mut root = scenario(P0);
+    put(&mut root, P0, "Hill Giant", Zone::Battlefield);
+    let card = put(&mut root, P0, "Brass's Bounty", Zone::Hand);
+    act(&mut root, Action::AnnounceCast { card });
+    reject(&mut root, Action::FinishTargets);
+    for player in [P0, P1] {
+        let aim = Action::ChooseTarget {
+            target: Target::Player(player),
+        };
+        act(&mut root, aim.clone());
+        reject(&mut root, aim);
+    }
+    act(&mut root, Action::FinishTargets);
+    for amount in [0, 7] {
+        reject(&mut root, Action::AllocateTargetAmount { amount });
+    }
+    for amount in [2, 5] {
+        branch(&mut root, Action::AllocateTargetAmount { amount });
+    }
+    for (red, life) in [(6, [18, 13]), (7, [13, 11])] {
+        let mut g = root.clone();
+        branch(
+            &mut g,
+            Action::PayCosts {
+                payment: [0, 0, 0, red, 0, 7 - red],
+            },
+        );
+        settle(&mut g);
+        assert_eq!([g.state.players[0].life, g.state.players[1].life], life);
+    }
+}

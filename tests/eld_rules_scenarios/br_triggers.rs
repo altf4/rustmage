@@ -1,0 +1,253 @@
+//! Event-specific controller references and declarations across zones and turns.
+use crate::eld::{aim, branch};
+use crate::support::*;
+use Player::{P0, P1};
+use rustmage_core::{cards::authored::CardRules, cards::*, engine::*};
+
+fn finish_ordering(g: &mut Game) {
+    while matches!(g.state.pending, Pending::OrderTriggers { .. }) {
+        choose(g, |action| matches!(action, Action::PutTrigger { .. }));
+    }
+}
+fn declare(g: &mut Game, attacks: &[Action]) {
+    g.state.step = Step::Attackers;
+    g.state.pending = Pending::Attackers;
+    for attack in attacks {
+        act(g, attack.clone());
+    }
+    branch(g, Action::FinishAttackers);
+    finish_ordering(g);
+}
+#[test]
+fn each_attack_on_a_player_or_planeswalker_pays_attention_to_the_attackers_controller() {
+    const DEFENSE: CardRules = CardRules {
+        effect: Effect::Creature(3, 3),
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::CreatureAttacksYouOrPlaneswalker,
+            targets: TargetPlan::NONE,
+            program: &[
+                Instruction::LoseLife(PlayerSet::EventObjectController, 1),
+                Instruction::GainLife(PlayerSet::Controller, 1),
+            ],
+        }],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &DEFENSE)]);
+    let mut g = scenario(P0);
+    put(&mut g, P1, "Hill Giant", Zone::Battlefield);
+    let walker = put(&mut g, P1, "Ajani, Caller of the Pride", Zone::Battlefield);
+    g.add_counter(walker, CounterKind::Loyalty, 4);
+    let walker = g.object_ref(walker);
+    let battle = spawn(
+        &mut g,
+        P0,
+        Card::from_name("@fixture/siege-front").unwrap(),
+        Zone::Battlefield,
+    );
+    g.add_counter(battle, CounterKind::Defense, 6);
+    let battle = g.object_ref(battle);
+    g.set_battle_protector(battle, P1);
+    let [a, b, c] = [(); 3].map(|_| put(&mut g, P0, "Grizzly Bears", Zone::Battlefield));
+    declare(
+        &mut g,
+        &[
+            Action::Attack { card: a },
+            Action::AttackPlaneswalker {
+                card: b,
+                defender: walker,
+            },
+            Action::AttackBattle {
+                card: c,
+                defender: battle,
+            },
+        ],
+    );
+    assert_eq!(g.state.stack.len(), 2);
+    for attacker in [a, b] {
+        assert!(
+            g.state
+                .stack
+                .iter()
+                .any(|trigger| trigger.entering_object == Some(g.object_ref(attacker)))
+        );
+    }
+    let mut changed = g.clone();
+    changed.change_controller(changed.object_ref(a), P1);
+    changed.move_object(a, Zone::Graveyard);
+    settle(&mut changed);
+    assert_eq!(
+        [changed.state.players[0].life, changed.state.players[1].life],
+        [19, 21]
+    );
+    settle(&mut g);
+    assert_eq!([g.state.players[0].life, g.state.players[1].life], [18, 22]);
+}
+
+#[test]
+fn a_spell_targeting_a_permanent_retains_the_current_or_last_spell_controller() {
+    const RETALIATE: CardRules = CardRules {
+        effect: Effect::Creature(3, 3),
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::SelfTargeted {
+                relation: CastRelation::Any,
+                spells_only: true,
+            },
+            targets: TargetPlan::NONE,
+            program: &[Instruction::DamagePlayers(
+                PlayerSet::RelatedStackController,
+                2,
+            )],
+        }],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &RETALIATE)]);
+    for caster in [P0, P1] {
+        let mut g = scenario(caster);
+        let giant = put(&mut g, P1, "Hill Giant", Zone::Battlefield);
+        let spell = put(&mut g, caster, "Shock", Zone::Hand);
+        cast(&mut g, spell, Some(Target::Card(giant)));
+        assert_eq!(g.state.stack.len(), 2);
+        let mut changed = g.clone();
+        changed.change_controller(changed.object_ref(spell), caster.other());
+        let mut gone = changed.clone();
+        let actor = gone.actor().unwrap();
+        let counter = put(&mut gone, actor, "Negate", Zone::Hand);
+        cast(&mut gone, counter, Some(Target::Spell(spell)));
+        for other in [&mut changed, &mut gone] {
+            settle(other);
+            assert_eq!(other.state.players[caster.other().index()].life, 18);
+            assert_eq!(other.state.players[caster.index()].life, 20);
+        }
+        assert_eq!(gone.object_view(giant).damage, 0);
+        assert_eq!(changed.object_view(giant).damage, 2);
+        settle(&mut g);
+        assert_eq!(g.state.players[caster.index()].life, 18);
+        assert_eq!(g.state.players[caster.other().index()].life, 20);
+        assert_eq!(g.object_view(giant).damage, 2);
+    }
+}
+
+#[test]
+fn graveyard_arrivals_trigger_per_creature_card_and_exclude_battlefield_departures() {
+    const HIT: &[Instruction] = &[Instruction::DamagePlayers(PlayerSet::Opponent, 1)];
+    const WATCH: CardRules = CardRules {
+        effect: Effect::Creature(3, 3),
+        triggers: &[
+            TriggeredAbility {
+                condition: TriggerCondition::CreatureDies {
+                    relation: CastRelation::Any,
+                    other: true,
+                    nontoken: false,
+                    subtype: None,
+                },
+                targets: TargetPlan::NONE,
+                program: HIT,
+            },
+            TriggeredAbility {
+                condition: TriggerCondition::CreatureCardEntersAnyGraveyardExceptFromBattlefield,
+                targets: TargetPlan::NONE,
+                program: HIT,
+            },
+            TriggeredAbility {
+                condition: TriggerCondition::CreatureCardLeavesYourGraveyard,
+                targets: TargetPlan::NONE,
+                program: HIT,
+            },
+        ],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &WATCH)]);
+    let mut g = scenario(P0);
+    let source = put(&mut g, P0, "Hill Giant", Zone::Battlefield);
+    let enemy = put(&mut g, P1, "Grizzly Bears", Zone::Battlefield);
+    g.move_object(enemy, Zone::Graveyard);
+    g.prepare_triggers();
+    assert_eq!(g.state.stack.len(), 1);
+    settle(&mut g);
+    g.move_object(enemy, Zone::Exile);
+    let cards =
+        ["Bear Cub", "Grizzly Bears", "Shock"].map(|name| put(&mut g, P1, name, Zone::Library));
+    g.mill_without_resolution_results(P1, 3);
+    g.prepare_triggers();
+    finish_ordering(&mut g);
+    assert_eq!(g.state.stack.len(), 2);
+    settle(&mut g);
+    assert!(
+        cards
+            .iter()
+            .all(|&id| g.object_view(id).zone == Zone::Graveyard)
+    );
+    let own = put(&mut g, P0, "Bear Cub", Zone::Hand);
+    g.discard_batch(&[own], None);
+    g.prepare_triggers();
+    settle(&mut g);
+    g.move_object(own, Zone::Battlefield);
+    g.prepare_triggers();
+    settle(&mut g);
+    assert_eq!(g.state.players[1].life, 15);
+    g.move_object(source, Zone::Graveyard);
+    g.prepare_triggers();
+    assert!(g.state.stack.is_empty());
+}
+
+#[test]
+fn attack_based_cast_permission_survives_the_source_and_reopens_after_a_later_matching_attack() {
+    const STEAL: CardRules = CardRules {
+        effect: Effect::Creature(3, 3),
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::InterveningIf {
+                event: &TriggerCondition::SelfAttacks,
+                guard: StepGuard::OpponentHasMoreCardsInHand,
+            },
+            targets: TargetPlan::NONE,
+            program: &[
+                Instruction::ExileTopLibraryRemember {
+                    players: PlayerSet::Opponent,
+                    amount: AmountValue::Fixed(1),
+                },
+                Instruction::GrantExiledResultCastAfterSubtypeAttack("Rogue"),
+            ],
+        }],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &STEAL)]);
+    let mut g = scenario(P0);
+    let source = put(&mut g, P0, "Hill Giant", Zone::Battlefield);
+    let top = put(&mut g, P1, "Shock", Zone::Library);
+    let hand = put(&mut g, P1, "Forest", Zone::Hand);
+    let mut failed = g.clone();
+    declare(&mut failed, &[Action::Attack { card: source }]);
+    failed.move_object(hand, Zone::Graveyard);
+    settle(&mut failed);
+    assert_eq!(failed.object_view(top).zone, Zone::Library);
+    declare(&mut g, &[Action::Attack { card: source }]);
+    settle(&mut g);
+    assert_eq!(g.object_view(top).zone, Zone::Exile);
+    let announce = Action::AnnounceExile { card: top };
+    reject(&mut g, announce.clone());
+    g.move_object(source, Zone::Graveyard);
+    for _ in 0..2 {
+        g.begin_step(Step::End);
+        act(&mut g, Action::Pass);
+        act(&mut g, Action::Pass);
+    }
+    assert_eq!(g.state.active, P0);
+    g.begin_step(Step::Main1);
+    g.state.players[0].mana = [0, 0, 0, 0, 1, 0];
+    reject(&mut g, announce.clone());
+    let rogue = put(&mut g, P0, "Merfolk Windrobber", Zone::Battlefield);
+    declare(&mut g, &[Action::Attack { card: rogue }]);
+    g.move_object(rogue, Zone::Graveyard);
+    g.state.players[0].mana = [0, 0, 0, 0, 1, 0];
+    branch(&mut g, announce);
+    aim(&mut g, Target::Player(P1));
+    branch(
+        &mut g,
+        Action::PayCosts {
+            payment: [0, 0, 0, 0, 1, 0],
+        },
+    );
+    settle(&mut g);
+    assert_eq!(g.state.players[1].life, 18);
+    assert_eq!(g.object_view(top).zone, Zone::Graveyard);
+}

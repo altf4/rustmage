@@ -236,6 +236,12 @@ check_record!(
 );
 
 check_record!(
+    programs::RememberedDamage,
+    switch [],
+    replay [permanents, creatures_only, missing_colors, players, amount]
+);
+
+check_record!(
     programs::Resolution,
     switch [],
     replay [

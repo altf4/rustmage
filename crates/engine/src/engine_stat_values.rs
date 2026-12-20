@@ -1540,6 +1540,7 @@ impl Game {
                 u128::from(self.source_counter_quantity_live(source, kind).unwrap_or(0))
             }
             AmountValue::PaidSourceCounterQuantity(_)
+            | AmountValue::Opponents
             | AmountValue::TargetPlayerHandSize
             | AmountValue::TargetPlayerCounterDeficit { .. }
             | AmountValue::TargetPermanentStat { .. }

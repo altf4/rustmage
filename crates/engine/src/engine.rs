@@ -14490,15 +14490,23 @@ impl Game {
         }
     }
 
-    fn damage_prevention_prohibited(&self, combat: bool) -> bool {
-        let prohibits = |fragment: &crate::cards::StaticAbilityFragment| match fragment {
-            crate::cards::StaticAbilityFragment::DamageCantBePrevented => true,
-            crate::cards::StaticAbilityFragment::CombatDamageCantBePrevented => combat,
-            _ => false,
-        };
+    fn damage_prevention_prohibited(&self, event: Option<&DamageEvent>) -> bool {
+        use crate::cards::StaticAbilityFragment as Fragment;
         self.state.damage_prevention_prohibited
             || self.scheduled_damage_prevention_prohibited()
             || self.state.static_sources.iter().any(|&id| {
+                let prohibits = |fragment: &Fragment| match fragment {
+                    Fragment::DamageCantBePrevented => true,
+                    Fragment::CombatDamageCantBePrevented => event.is_some_and(|e| e.combat),
+                    Fragment::ControlledCreatureCombatDamageCantBePrevented => {
+                        event.is_some_and(|e| {
+                            e.combat
+                                && e.source.facts.is_creature()
+                                && e.source.controller == self.state.objects[id as usize].controller
+                        })
+                    }
+                    _ => false,
+                };
                 self.state.objects[id as usize]
                     .card
                     .static_ability_groups()
@@ -14509,7 +14517,7 @@ impl Game {
     }
 
     fn damage_prevention_allowed(&self, event: &DamageEvent) -> bool {
-        event.preventable && !self.damage_prevention_prohibited(event.combat)
+        event.preventable && !self.damage_prevention_prohibited(Some(event))
     }
 
     fn damage_event_prevented(&self, event: &DamageEvent) -> bool {
@@ -14668,6 +14676,12 @@ impl Game {
                 _ => None,
             };
             if let Some(id) = remembering {
+                let missing_colors = match event.target {
+                    Target::Card(card) => {
+                        !ability_world::CharacteristicWorld::colors(self, card) & 0x1f
+                    }
+                    _ => 0,
+                };
                 let resolution = self
                     .state
                     .resolving
@@ -14682,6 +14696,7 @@ impl Game {
                     .as_mut()
                     .and_then(|facts| facts.damage.as_mut())
                     .expect("remembered damage result");
+                receipt.missing_colors |= missing_colors;
                 receipt.amount = receipt
                     .amount
                     .checked_add(event.amount as u128)
@@ -15305,7 +15320,7 @@ impl Game {
                     .any(|&active| active)
                     .then_some(roles.prohibit_opponent_nonhand_casts)
             }),
-            damage_prevention_prohibited: self.damage_prevention_prohibited(false),
+            damage_prevention_prohibited: self.damage_prevention_prohibited(None),
             life_gain_prohibited: s.life_gain_prohibited,
             replacement_choice: self.replacement_choice(viewer),
             zone_replacement_choice: self.zone_choice_view(viewer),

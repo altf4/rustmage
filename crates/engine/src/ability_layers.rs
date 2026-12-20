@@ -882,6 +882,8 @@ pub enum StaticAbilityFragment {
     DamageCantBePrevented,
     /// Combat damage from any source ignores prevention.
     CombatDamageCantBePrevented,
+    /// Only combat damage assigned by creatures this provider's controller controls.
+    ControlledCreatureCombatDamageCantBePrevented,
     /// This exact permanent keeps marked damage as the cleanup step removes other damage.
     RetainDamageDuringCleanup,
     /// This ability's controller keeps mana of the specified color at boundaries.
