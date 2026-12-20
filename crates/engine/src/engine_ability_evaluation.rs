@@ -1098,7 +1098,11 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
 pub(super) fn evaluate_if_needed<W: CharacteristicWorld + ?Sized>(
     world: &W,
 ) -> Option<AbilityEvaluation> {
-    (world.has_ability_removal() || returned_auras::has_rows(world)
+    needs_ability_evaluation(world).then(|| evaluate_abilities(world))
+}
+
+pub(super) fn needs_ability_evaluation<W: CharacteristicWorld + ?Sized>(world: &W) -> bool {
+    world.has_ability_removal() || returned_auras::has_rows(world)
         || world.game().state.linked_choices.as_ref().is_some_and(|state| {
             state.links.iter().any(|link| {
                 let id = link.source.card;
@@ -1228,8 +1232,7 @@ pub(super) fn evaluate_if_needed<W: CharacteristicWorld + ?Sized>(
                     && world.object(row.object.card).zone == Zone::Battlefield
                     && world.reference(row.object.card) == row.object
             })
-        }))
-    .then(|| evaluate_abilities(world))
+        })
 }
 
 // Tests count full evaluations to guard the cost of whole-board scans.

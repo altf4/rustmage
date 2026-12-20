@@ -4,8 +4,8 @@
 //! No live Game, Snapshot, unobserved action or random stream enters a position.
 
 use super::{
-    Action, Card, CardId, Config, DeckRules, Error, Game, OutsideGameConfig, OutsideGameMode,
-    Player, Rng, SharedVec, Snapshot,
+    Action, AutoTapOptions, AutoTapResult, Card, CardId, Config, DeckRules, Error, Game,
+    OutsideGameConfig, OutsideGameMode, Player, Rng, SharedVec, Snapshot,
 };
 use std::sync::Arc;
 
@@ -478,23 +478,86 @@ impl SearchGame {
         Ok(())
     }
 
+    /// Preview the same primitive sequence as a regular game without recording decisions.
+    pub fn plan_mana_payment(
+        &self,
+        actor: Player,
+        revision: u64,
+        attempt_id: u64,
+        options: &AutoTapOptions,
+    ) -> Result<AutoTapResult, Error> {
+        self.game
+            .plan_mana_payment(actor, revision, attempt_id, options)
+    }
+
+    /// Commit one payment together with the evidence for every underlying action.
+    pub fn auto_pay_mana(
+        &mut self,
+        actor: Player,
+        revision: u64,
+        attempt_id: u64,
+        options: &AutoTapOptions,
+    ) -> Result<AutoTapResult, Error> {
+        self.auto_pay_mana_with_limit(actor, revision, attempt_id, options, usize::MAX)
+    }
+
+    /// Declines, errors and payments longer than `max_steps` leave both histories
+    /// and the game unchanged. A successful payment consumes `result.actions.len()` steps.
+    pub fn auto_pay_mana_with_limit(
+        &mut self,
+        actor: Player,
+        revision: u64,
+        attempt_id: u64,
+        options: &AutoTapOptions,
+        max_steps: usize,
+    ) -> Result<AutoTapResult, Error> {
+        // Only buffer the suffix. Each frame must see the position *before* its
+        // own primitive, including any intermediate mana-lot spending choices.
+        let mut suffix = Vec::new();
+        let (result, branch) =
+            self.game
+                .auto_tap_branch(actor, revision, attempt_id, options, &mut |game, _| {
+                    if suffix.len() < max_steps {
+                        suffix.push(Self::capture_frames(game));
+                    }
+                })?;
+        if let Some(game) = branch {
+            if result.actions.len() > max_steps {
+                return Err(Error::StepLimitExceeded);
+            }
+            assert_eq!(suffix.len(), result.actions.len());
+            for (frames, action) in suffix.into_iter().zip(&result.actions) {
+                self.record_action(actor, action.clone(), frames);
+            }
+            self.game = game;
+        }
+        Ok(result)
+    }
+
+    fn capture_frames(game: &Game) -> [DecisionEvidence; 2] {
+        SEATS.map(|viewer| DecisionEvidence::capture(game, viewer))
+    }
+
     pub fn apply(&mut self, actor: Player, action: Action) -> Result<(), Error> {
-        let frames = SEATS.map(|viewer| DecisionEvidence::capture(&self.game, viewer));
-        self.apply_recorded(actor, action, frames)
+        self.apply_recorded(actor, action, Self::capture_frames(&self.game))
     }
 
     fn apply_recorded(
         &mut self,
         actor: Player,
         action: Action,
-        mut frames: [DecisionEvidence; 2],
+        frames: [DecisionEvidence; 2],
     ) -> Result<(), Error> {
         self.game.apply(actor, action.clone())?;
+        self.record_action(actor, action, frames);
+        Ok(())
+    }
+
+    fn record_action(&mut self, actor: Player, action: Action, mut frames: [DecisionEvidence; 2]) {
         frames[actor.index()].action = Some(action);
         for (history, frame) in self.evidence.histories.iter_mut().zip(frames) {
             history.push(Arc::new(frame));
         }
-        Ok(())
     }
 
     pub fn apply_index(&mut self, actor: Player, revision: u64, index: usize) -> Result<(), Error> {

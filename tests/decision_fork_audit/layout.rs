@@ -51,7 +51,7 @@ check_record!(
         known_hand, explore_data, last_dice_roll, copied_trigger_groups, manifest,
         evidence_data, last_target_library_move, players, active, priority, starting, turn,
         step, pending, sba_batch, mulligan_round, stack, resolving, announcing,
-        mana_announcement_stack, pending_triggers, trigger_multiplicity, ordering_triggers,
+        mana_announcement_stack, payment_sequence, last_attempt_outcome, pending_triggers, trigger_multiplicity, ordering_triggers,
         next_stack_id, passes, land_played, continuous_land_plays_used, attack_declared,
         attackers, blocking, blocks, selected_attackers, selected_blocks, hits, damage_choices,
         first_strikers, outcome
@@ -154,7 +154,7 @@ check_record!(
     switch [],
     replay [
         choices, target_amount, counter_removal, source_counter_choice, mana_lot_spend,
-        mana_payment, mana_split, x_choice, damage_assignment
+        mana_payment, special_mana_payments, mana_split, x_choice, damage_assignment
     ]
 );
 
@@ -262,7 +262,7 @@ check_record!(
         activation_cost_route, total_cost, activation_discount, activation_generic_increase,
         activation_choice, activation_reductions, spell_order_costs, foretold_face,
         limited_cast_permission, origin_counter_cost, origin_additional_cost, counter_payment,
-        pay_window, production, mana_output, additional, additional_life, defiler_selection,
+        attempt_id, pay_window, production, mana_output, additional, additional_life, defiler_selection,
         additional_group_complete, additional_group, creature_counter_cost, forage, casualty,
         conspire, cast_costs, evidence, convoke, harmonizer, harmonize_discount, additional_paid
     ]

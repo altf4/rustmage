@@ -21,6 +21,9 @@ For simulations from a player's knowledge, start with [`SearchGame`](docs/decisi
 It records each seat's evidence and checks hypothetical games at any player
 decision. Exact copies of a live `Game` contain both players' secrets.
 
+For [automatic mana payment](docs/auto-tap.md), both `Game` and `SearchGame`
+can preview or apply a locked cost while validating each underlying action.
+
 The engine is available through a native Rust API and in-process Python bindings.
 Your application supplies the bot, learning algorithm, and reward function;
 Rustmage supplies the game rules and state transitions.

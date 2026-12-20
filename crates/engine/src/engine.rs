@@ -583,6 +583,15 @@ pub mod trigger_multiplicity;
 #[path = "engine_waterbend.rs"]
 pub mod waterbend;
 pub use improvise::ImproviseChoiceView;
+#[path = "engine_auto_tap.rs"]
+mod auto_tap;
+#[path = "engine_payment_attempt.rs"]
+mod payment_attempt;
+#[path = "engine_special_mana_payments.rs"]
+mod special_mana_payments;
+pub use payment_attempt::{AttemptOutcome, AttemptOutcomeView, AttemptStage, AttemptView};
+use special_mana_payments::special_mana_payments;
+pub use special_mana_payments::{ManaPaymentAction, ManaPaymentChoice};
 #[doc(hidden)]
 #[path = "engine_damage_triggers.rs"]
 pub mod damage_triggers;
@@ -598,6 +607,7 @@ pub mod endure;
 #[doc(hidden)]
 #[path = "engine_funding.rs"]
 pub mod funding;
+pub use auto_tap::{AutoTapFollowUp, AutoTapOptions, AutoTapResult, AutoTapStatus};
 #[doc(hidden)]
 #[path = "engine_keyword_counters.rs"]
 pub mod keyword_counters;
@@ -913,6 +923,7 @@ pub enum Error {
     GameOver,
     InvalidDeck(String),
     StaleRevision,
+    StepLimitExceeded,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -3480,6 +3491,8 @@ struct State {
         reason = "Cold nested mana frames keep ordinary states sparse"
     )]
     mana_announcement_stack: Option<Box<Vec<mana_announcements::ManaAnnouncement>>>,
+    payment_sequence: [u64; 2],
+    last_attempt_outcome: [Option<AttemptOutcomeView>; 2],
     pending_triggers: Vec<SpellView>,
     trigger_multiplicity: Option<Box<trigger_multiplicity::TriggerMultiplicityState>>,
     ordering_triggers: Vec<SpellView>,
@@ -4275,6 +4288,8 @@ pub struct LegalActionSpace {
     pub source_counter_choice: Option<SourceCounterChoiceView>,
     pub mana_lot_spend: Option<ManaLotSpendRange>,
     pub mana_payment: Option<ManaPaymentDomain>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub special_mana_payments: Vec<ManaPaymentChoice>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub mana_split: Option<ManaSplitChoiceView>,
     pub choices: Vec<Action>,
@@ -4516,6 +4531,8 @@ pub struct Observation {
     pub copied_saga_lore: Option<CopiedSagaLoreView>,
     /// Complete exact numeric cost-payment space, visible only to its actor.
     pub mana_payment: Option<ManaPaymentDomain>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub special_mana_payments: Vec<ManaPaymentChoice>,
     pub endure_choice: Option<EndureChoiceView>,
     pub convoke_choice: Option<ConvokeChoiceView>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -4799,6 +4816,10 @@ pub struct Observation {
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub copied_trigger_groups: Vec<CopiedTriggersView>,
     pub known_library_top: [Option<RevealedLibraryCard>; 2],
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub attempt: Option<AttemptView>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub last_attempt_outcome: Option<AttemptOutcomeView>,
     pub payment_request: Option<PaymentRequestView>,
     pub resolution_payment: Option<resolution_mana::ResolutionPaymentView>,
     pub waiting_triggers: Vec<SpellView>,
@@ -5287,6 +5308,8 @@ impl Game {
                 announcing: None,
                 activation_payment: None,
                 mana_announcement_stack: None,
+                payment_sequence: [0; 2],
+                last_attempt_outcome: [None; 2],
                 pending_triggers: Vec::new(),
                 trigger_multiplicity: None,
                 ordering_triggers: Vec::new(),
@@ -5528,6 +5551,7 @@ impl Game {
             source_counter_choice: self.source_counter_choice(),
             mana_lot_spend: self.mana_lot_spend_range(),
             mana_payment: self.mana_payment_domain(),
+            special_mana_payments: special_mana_payments(&choices),
             mana_split: self.mana_split_choice(),
             choices,
             x_choice: self.x_choice(),
@@ -5649,6 +5673,7 @@ impl Game {
                 self.state.outcome = Some(Outcome::Draw);
                 self.state.pending = Pending::Terminal;
             }
+            self.record_payment_transition(&checkpoint);
             Ok(())
         }));
         match result {
@@ -15094,7 +15119,13 @@ impl Game {
             player: p.player,
             generic: p.generic,
         };
+        let actions = if makes_decision {
+            self.legal_actions()
+        } else {
+            Vec::new()
+        };
         Observation {
+            special_mana_payments: special_mana_payments(&actions),
             outside_choice: self.outside_choice_view(viewer),
             legendary_split_search: self.legendary_split_view(viewer),
             outside_entry_replacement: self.outside_entry_replacement_view(viewer),
@@ -16376,6 +16407,8 @@ impl Game {
                 .as_ref()
                 .and_then(|r| r.mana_payment.as_deref())
                 .map(|p| p.view(self.shares_information(viewer, p.payer))),
+            attempt: self.attempt_view(viewer),
+            last_attempt_outcome: self.last_attempt_outcome_view(viewer),
             payment_request: self.announcement_payment_request(viewer),
             targeting_group: if owns_choice && matches!(s.pending, Pending::Targets { .. }) {
                 s.announcing.as_ref().map(|announcement| announcement.group)
@@ -16715,11 +16748,7 @@ impl Game {
                 None
             },
             outcome: s.outcome,
-            actions: if makes_decision {
-                self.legal_actions()
-            } else {
-                Vec::new()
-            },
+            actions,
         }
     }
 

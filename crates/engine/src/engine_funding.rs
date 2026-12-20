@@ -6583,6 +6583,7 @@ impl Game {
         // A hybrid equivalent may still be pending during mode selection too.
         // Project a fixed payment only after that cost has been committed.
         if viewer != a.item.controller
+            || self.activation_mana_spent(a)
             || a.additional_paid
             || !a.pay_window
             || (a.has_x_cost() && a.item.x.is_none())
@@ -6613,6 +6614,8 @@ impl Game {
                 && !a
                     .additional_cost()
                     .is_some_and(|s| evidence::threshold(s).is_some())
+                // Untap choices only open *after* paying the activation.
+                && !a.additional_cost().is_some_and(|s| matches!(s.kind, EffectChoiceKind::UntapCreatures(_)))
                 && a.additional.is_none()
                 && !a.additional_group_complete)
             || a.evidence.as_ref().is_some_and(|e| !e.complete)

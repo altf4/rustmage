@@ -230,6 +230,8 @@ pub(super) struct Announcement {
     /// Immutable definition supplying mandatory costs for the chosen origin route.
     pub origin_additional_cost: Option<Card>,
     pub counter_payment: Counters,
+    /// Zero until a payment announcement becomes an observable decision.
+    pub attempt_id: u64,
     pub pay_window: bool,
     pub production: Option<Mana>,
     pub mana_output: Option<Box<mana_output::ManaOutput>>,
@@ -4766,6 +4768,7 @@ impl Game {
             harmonizer: None,
             harmonize_discount: 0,
             additional_paid: false,
+            attempt_id: 0,
             pay_window: false,
             production: None,
         });
@@ -5006,6 +5009,7 @@ impl Game {
             harmonizer: None,
             harmonize_discount: 0,
             additional_paid: false,
+            attempt_id: 0,
             pay_window: true,
             production,
         }

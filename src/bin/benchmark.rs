@@ -3,7 +3,9 @@ mod decision_forks;
 #[path = "support/standard.rs"]
 mod standard;
 
-use rustmage::{Card, Config, DeckRules, Game, Player};
+use rustmage::{
+    AutoTapOptions, AutoTapStatus, Card, Config, DecisionKind, DeckRules, Game, Player,
+};
 use std::hint::black_box;
 use std::time::Instant;
 
@@ -40,9 +42,107 @@ fn named_decks(path: &str) -> Vec<(String, Vec<Card>)> {
         .collect()
 }
 
+#[derive(Default)]
+struct AutoTapMetrics {
+    latency_ns: Vec<u64>,
+    completed: u64,
+    paid: u64,
+    needs_decision: u64,
+    insufficient: u64,
+    primitives: u64,
+    fallback_steps: u64,
+}
+
+impl AutoTapMetrics {
+    fn pay(
+        &mut self,
+        game: &mut Game,
+        actor: Player,
+        attempt_id: u64,
+        verify: bool,
+        remaining: usize,
+    ) -> u64 {
+        let revision = game.revision();
+        let options = AutoTapOptions::default();
+        let branch = verify.then(|| game.clone());
+        let start = Instant::now();
+        let result = game
+            .auto_pay_mana_with_limit(actor, revision, attempt_id, &options, remaining)
+            .unwrap();
+        self.latency_ns
+            .push(u64::try_from(start.elapsed().as_nanos()).expect("request duration"));
+        match result.status {
+            AutoTapStatus::Completed => self.completed += 1,
+            AutoTapStatus::Paid => self.paid += 1,
+            AutoTapStatus::NeedsDecision => self.needs_decision += 1,
+            AutoTapStatus::InsufficientSupportedMana => self.insufficient += 1,
+        }
+        let count = result.actions.len() as u64;
+        assert_eq!(
+            game.revision() - revision,
+            count,
+            "auto-tap primitive trace length"
+        );
+        assert_eq!(
+            matches!(
+                result.status,
+                AutoTapStatus::Completed | AutoTapStatus::Paid
+            ),
+            count != 0
+        );
+        if let Some(mut replay) = branch {
+            for action in &result.actions {
+                replay.apply(actor, action.clone()).unwrap();
+            }
+            assert!(
+                replay.snapshot() == game.snapshot(),
+                "assisted payment replay diverged"
+            );
+        }
+        self.primitives += count;
+        count
+    }
+
+    fn report(mut self, decisions: u64) -> serde_json::Value {
+        self.latency_ns.sort_unstable();
+        let requests = self.latency_ns.len();
+        let percentile = |p: usize| {
+            let rank = ((requests as u128 * p as u128).div_ceil(100)) as usize;
+            rank.checked_sub(1).map(|index| self.latency_ns[index])
+        };
+        let manual = decisions - self.primitives;
+        serde_json::json!({
+            "protocol": "exact_payment_v1",
+            "requests": requests,
+            "completed": self.completed,
+            "paid": self.paid,
+            "declined": self.needs_decision + self.insufficient,
+            "needs_decision": self.needs_decision,
+            "insufficient_supported_mana": self.insufficient,
+            "assisted_primitive_actions": self.primitives,
+            "manual_primitive_actions": manual,
+            "unassisted_pay_costs_steps": self.fallback_steps,
+            "caller_decisions": manual + requests as u64,
+            "auto_pay_p50_ns": percentile(50),
+            "auto_pay_p99_ns": percentile(99),
+        })
+    }
+}
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let mut args = std::env::args().skip(1);
+    let mut args: Vec<_> = std::env::args().skip(1).collect();
+    let auto_tap = args.iter().any(|a| a == "--auto-tap");
+    args.retain(|a| a != "--auto-tap");
+    let mut args = args.into_iter();
     let first = args.next();
+    if auto_tap
+        && matches!(
+            first.as_deref(),
+            Some("--decision-forks" | "--standard-smoke")
+        )
+    {
+        return Err("--auto-tap is available for ordinary fixed-deal games only".into());
+    }
     if first.as_deref() == Some("--decision-forks") {
         let runs = args.next().as_deref().unwrap_or("1").parse()?;
         let details = match args.next().as_deref() {
@@ -68,11 +168,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         vec![Card::HillGiant; 4],
     ]
     .concat();
-    let archive = args.next();
-    let verify = args.next().is_some_and(|argument| {
-        assert_eq!(argument, "verify", "optional third argument must be verify");
-        true
-    });
+    let mut rest: Vec<_> = args.collect();
+    let verify = rest.last().is_some_and(|arg| arg == "verify");
+    if verify {
+        rest.pop();
+    }
+    let archive = rest.pop();
+    if !rest.is_empty() {
+        return Err("expected [games [archive]] [verify] [--auto-tap]".into());
+    }
     let named = archive
         .as_deref()
         .map(named_decks)
@@ -106,6 +210,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut actions = Vec::new();
     let mut decisions = 0u64;
     let mut max_game = 0;
+    let mut metrics = AutoTapMetrics::default();
     let start = Instant::now();
     for seed in 0..games {
         let mut config = config.clone();
@@ -117,9 +222,27 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let mut game = Game::new(config).unwrap();
         let mut count = 0;
         while game.outcome().is_none() {
+            let actor = game.actor().unwrap();
+            if auto_tap
+                && game.decision_kind() == Some(DecisionKind::PayCosts)
+                && let Some(attempt) = game.attempt_view(actor)
+                && attempt.locked_cost.is_some()
+            {
+                let steps = metrics.pay(
+                    &mut game,
+                    actor,
+                    attempt.attempt_id,
+                    verify,
+                    (99_999 - count) as usize,
+                );
+                if steps > 0 {
+                    count += steps;
+                    continue;
+                }
+                metrics.fallback_steps += 1;
+            }
             game.legal_actions_into(&mut actions);
             let index = rustmage::policy::smoke_index(&game, &actions);
-            let actor = game.actor().unwrap();
             let revision = game.revision();
             let action = actions[index].clone();
             let owned = verify.then(|| {
@@ -154,9 +277,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         black_box(game.outcome());
     }
     let elapsed = start.elapsed().as_secs_f64();
-    println!(
-        "{}",
-        serde_json::json!({
+    let mut report = serde_json::json!({
             "games": games, "decisions": decisions, "seconds": elapsed,
             "decklist_archive": archive.as_deref(),
             "owned_raw_index_restore_checks": verify,
@@ -168,7 +289,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             "initial_state_bytes_excluding_capacity_and_allocator": root.state_bytes(),
             "clone_ns": clone_ns, "restore_ns": restore_ns,
         "note": "native smoke policy and observation construction included; optional named decks rotate adjacent matchups through both seats; setup and gameplay timed, archive loading excluded; no model, tensor encoding, or per-decision JSON; verify mode also times owned raw/index branch and restore checks; sampled gameplay is not complete card-interaction coverage or XMage parity"
-        })
-    );
+    });
+    if auto_tap {
+        report["auto_tap"] = metrics.report(decisions);
+    }
+    println!("{report}");
     Ok(())
 }

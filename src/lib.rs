@@ -106,6 +106,11 @@ pub use rustmage_core::engine::{
     ZoneReplacementPickView, ZoneRevealView, ZoneSearchView,
 };
 pub use rustmage_core::engine::{
+    AttemptOutcome, AttemptOutcomeView, AttemptStage, AttemptView, ManaPaymentAction,
+    ManaPaymentChoice,
+};
+pub use rustmage_core::engine::{AutoTapFollowUp, AutoTapOptions, AutoTapResult, AutoTapStatus};
+pub use rustmage_core::engine::{
     CopiedSagaLoreView, DamageDoublerView, LifeGainReplacement, LifeGainReplacementChoice,
     LifeGainReplacementEffect, ManaSplitChoiceView, MeldDepartureOrder, MeldOrderingChoice,
     MeldedPermanentView, NoncombatDamageIncreaseView, PlayerOrBattleDamageIncreaseView,
