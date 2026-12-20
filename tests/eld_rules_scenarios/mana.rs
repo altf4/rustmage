@@ -116,3 +116,77 @@ fn tapping_for_mana_gains_life_immediately_and_rollback_keeps_both_or_neither() 
         assert_eq!(child.object_view(spell).zone, Zone::Hand);
     }
 }
+
+#[test]
+fn a_live_food_subtype_can_pay_for_mana_during_another_payment() {
+    const ABILITY: CardRules = CardRules {
+        effect: Effect::Creature(0, 2),
+        activated: &[ActivatedAbility {
+            cost: ActivationCost {
+                additional: Some(AdditionalCost {
+                    kind: EffectChoiceKind::Sacrifice,
+                    filter: SacrificeFilter {
+                        subtype: Some("Food"),
+                        kinds: 0,
+                        tokens: None,
+                        other: false,
+                        source_only: false,
+                        nonland: false,
+                        artifact_enchantment_or_token: false,
+                        keywords: Keywords::NONE,
+                    },
+                }),
+                ..TAP.cost
+            },
+            program: &[Instruction::AddMana(ManaProduction::any_color(1))],
+            ..TAP
+        }],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &ABILITY)]);
+    let mut game = scenario(P);
+    let source = spawn(&mut game, P, Card::GrizzlyBears, Zone::Battlefield);
+    let spell = put(&mut game, P, "Opt", Zone::Hand);
+    let other = put(&mut game, P.other(), "Candy Trail", Zone::Battlefield);
+    let nonfood = put(&mut game, P, "Swiftfoot Boots", Zone::Battlefield);
+    game.state.players[0].mana = [0; 6];
+    let start = Action::AnnounceCast { card: spell };
+    reject(&mut game, start.clone());
+    let food = put(&mut game, P, "Candy Trail", Zone::Battlefield);
+    game.state.objects[food as usize].tapped = true;
+    game.state.objects[source as usize].summoning_sick = true;
+    reject(&mut game, start.clone());
+    game.state.objects[source as usize].summoning_sick = false;
+    branch(&mut game, start);
+    let blue = [0, 1, 0, 0, 0, 0];
+    for production in [[0; 6], blue] {
+        let mut child = game.clone();
+        branch(
+            &mut child,
+            Action::AnnounceMana {
+                card: source,
+                ability: 0,
+                counter_payment: Counters::default(),
+                production,
+            },
+        );
+        for wrong in [other, nonfood] {
+            let object = child.object_ref(wrong);
+            reject(&mut child, Action::ChooseAdditionalCost { object });
+        }
+        let object = child.object_ref(food);
+        branch(&mut child, Action::ChooseAdditionalCost { object });
+        assert!(!child.object_view(source).tapped);
+        assert_eq!(child.object_view(food).zone, Zone::Battlefield);
+        pay(&mut child);
+        if production == [0; 6] {
+            branch(&mut child, Action::ChooseMana { production: blue });
+        }
+        assert_eq!(child.object_view(food).zone, Zone::Graveyard);
+        assert!(child.object_view(source).tapped);
+        assert_eq!(child.state.players[0].mana, blue);
+        assert!(child.state.stack.is_empty());
+        branch(&mut child, Action::PayCosts { payment: blue });
+        assert_eq!(child.object_view(spell).zone, Zone::Stack);
+    }
+}

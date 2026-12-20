@@ -63,7 +63,7 @@ fn attacking_bonus_tracks_live_control_and_full_creature_types_in_both_layers() 
     check(&g, false);
 }
 
-const fn opponent(kinds: u16) -> TargetRule {
+const fn opponent(kinds: u8) -> TargetRule {
     TargetRule::Object {
         zone: TargetZone::Battlefield,
         kinds,
