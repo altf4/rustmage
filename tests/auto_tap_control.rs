@@ -1,7 +1,190 @@
 //! Payment bounds and real interaction after spending or reserving a land.
 use crate::support::*;
 use rustmage::{AutoTapOptions, AutoTapStatus};
+use rustmage_core::engine::funding::{FundingGoal, FundingState, planner::TEST_FUNDING_EXPANSIONS};
 use rustmage_core::engine::*;
+
+fn rhythm_funding(g: &Game, card: CardId, x: u32) -> (FundingState<'_>, FundingGoal) {
+    let actor = g.actor().unwrap();
+    let definition = g.state.objects[card as usize].card;
+    let goal = FundingGoal {
+        actor,
+        required: definition.cost().0,
+        generic: x,
+        reserve: None,
+        source: None,
+    };
+    let mut world = FundingState::from_game(g, &goal);
+    world.set_purpose(g.spell_mana_purpose_for_card(actor, card, definition));
+    (world, goal)
+}
+
+#[test]
+fn natures_rhythm_with_pollinator() {
+    let p = Player::P0;
+    let mut g = scenario(p);
+    g.state.players[p.index()].mana = [0; 6];
+    g.state.players[p.index()].life = 8;
+    g.state.turn = 15;
+    let card = put(&mut g, p, "Nature's Rhythm", Zone::Hand);
+    let [_, _, pollinator, _, _, _, _, swamp, _] = [
+        "Blooming Marsh",
+        "Forest",
+        "Gene Pollinator",
+        "Overgrown Tomb",
+        "Starting Town",
+        "Starting Town",
+        "Stomping Ground",
+        "Swamp",
+        "Wastewood Verge",
+    ]
+    .map(|name| put(&mut g, p, name, Zone::Battlefield));
+    for _ in 0..2 {
+        spawn(&mut g, p, crate::treasure(), Zone::Battlefield);
+    }
+    // Every possible partner already makes one mana. X = 9 would need eleven.
+    let (world, goal) = rhythm_funding(&g, card, 9);
+    assert_eq!(world.total_mana_upper(), 10);
+    assert!(!world.optimistic(&goal));
+
+    let before = g.snapshot();
+    TEST_FUNDING_EXPANSIONS.set(0);
+    let start = std::time::Instant::now();
+    let view = g.observe(p);
+    let expanded = TEST_FUNDING_EXPANSIONS.get();
+    eprintln!(
+        "returned in {:?}, {} actions, {expanded} states expanded",
+        start.elapsed(),
+        view.actions.len()
+    );
+    // Two successful probes (X = 0 and 8) need 12 taps in all. Leave
+    // room for a different search order without timing the test in CI.
+    assert!(expanded <= 32, "expanded {expanded} funding states");
+    assert_eq!(g.snapshot(), before);
+    assert!(view.actions.contains(&Action::Pass));
+    let cast = Action::AnnounceCast { card };
+    let index = view.actions.iter().position(|a| *a == cast).unwrap();
+    let mut indexed = g.clone();
+    indexed.apply_index(p, view.revision, index).unwrap();
+    act(&mut g, cast);
+    assert_eq!(indexed.snapshot(), g.snapshot());
+    let domain = g.observe(p).x_choice.unwrap();
+    assert_eq!(
+        domain.intervals,
+        [XInterval {
+            minimum: 0,
+            maximum: 8
+        }]
+    );
+    assert!(domain.alternating.is_empty());
+    reject(&mut g, Action::ChooseX { value: 9 });
+    act(&mut g, Action::ChooseX { value: 8 });
+
+    // The Pollinator can still convert the Swamp's tap to green at the limit.
+    act(
+        &mut g,
+        Action::AnnounceMana {
+            card: pollinator,
+            ability: 0,
+            counter_payment: Default::default(),
+            production: [0, 0, 0, 0, 1, 0],
+        },
+    );
+    let object = g.object_ref(swamp);
+    act(&mut g, Action::ChooseAdditionalCost { object });
+    pay(&mut g);
+    pay_with_exact_budget(&mut g, 10); // Seven lands, two Treasures, then pay.
+    assert_eq!(g.object_view(card).zone, Zone::Stack);
+    assert_eq!(g.state.stack.last().unwrap().x, Some(8));
+    assert_eq!(g.state.players[p.index()].mana, [0; 6]);
+}
+
+#[test]
+fn pollinator_capacity_matches_exhaustive_taps() {
+    // These sources only tap or sacrifice. Walk their legal moves directly,
+    // without the affordability search or its pruning.
+    fn exhaustive(world: &FundingState<'_>, goal: &FundingGoal) -> u128 {
+        let mut best = if world.mana[4] >= 2 {
+            world.mana.iter().sum()
+        } else {
+            0
+        };
+        for step in world.moves(goal) {
+            world.visit_applied(&step, &mut |next| {
+                best = best.max(exhaustive(next, goal));
+                false
+            });
+        }
+        best
+    }
+
+    let p = Player::P1;
+    for (partner, tapped) in [
+        ("Grizzly Bears", false),
+        ("Grizzly Bears", true),
+        ("Gene Pollinator", false),
+        ("Swamp", false),
+        ("Scene of the Crime", false), // Can also tap alone for colorless.
+        ("Gilded Lotus", false),
+    ] {
+        let mut g = scenario(p);
+        g.state.players[p.index()].mana = [0; 6];
+        let card = put(&mut g, p, "Nature's Rhythm", Zone::Hand);
+        put(&mut g, p, "Forest", Zone::Battlefield);
+        put(&mut g, p, "Gene Pollinator", Zone::Battlefield);
+        spawn(&mut g, p, crate::treasure(), Zone::Battlefield);
+        let other = put(&mut g, p, partner, Zone::Battlefield);
+        g.state.objects[other as usize].tapped = tapped;
+        let (world, goal) = rhythm_funding(&g, card, 0);
+        let maximum = exhaustive(&world, &goal);
+        assert_eq!(
+            world.total_mana_upper(),
+            maximum,
+            "{partner}, tapped={tapped}"
+        );
+        act(&mut g, Action::AnnounceCast { card });
+        assert_eq!(
+            g.x_choice().unwrap().intervals,
+            [XInterval {
+                minimum: 0,
+                maximum: u32::try_from(maximum - 2).unwrap(),
+            }],
+            "{partner}, tapped={tapped}"
+        );
+    }
+}
+
+#[test]
+fn returned_pollinator_can_use_its_treasure_ability_without_a_partner() {
+    let p = Player::P0;
+    let mut g = scenario(p);
+    g.state.players[p.index()].mana = [0; 6];
+    let vraska = put(&mut g, p, "Vraska, the Silencer", Zone::Graveyard);
+    let pollinator = put(&mut g, p.other(), "Gene Pollinator", Zone::Graveyard);
+    let mut entry = g.entry_move(pollinator, Zone::Battlefield, true);
+    entry.controller = p;
+    entry.return_modification = Some((
+        rustmage_core::cards::ReturnKind::Treasure,
+        g.object_ref(vraska),
+    ));
+    g.stage_entries(vec![entry], None);
+    g.advance_entries();
+    g.state.objects[pollinator as usize].tapped = false;
+    let card = put(&mut g, p, "Healer's Hawk", Zone::Hand);
+    act(&mut g, Action::AnnounceCast { card });
+    let grantor = g.object_ref(pollinator);
+    act(
+        &mut g,
+        Action::TapGrantedMana {
+            card: pollinator,
+            grantor,
+            production: [1, 0, 0, 0, 0, 0],
+        },
+    );
+    pay(&mut g);
+    assert_eq!(g.object_view(card).zone, Zone::Stack);
+    assert_eq!(g.object_view(pollinator).zone, Zone::Graveyard);
+}
 
 fn pay_with_exact_budget(game: &mut Game, steps: usize) {
     let actor = game.actor().unwrap();

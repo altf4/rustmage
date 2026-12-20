@@ -24,6 +24,7 @@ pub struct Planner {
     pub visit_payments: VisitPayments,
     pub convoke_payable: fn([u128; 6], Mana, u32, &[u64; 32]) -> bool,
     pub joint_colors_possible: fn(Mana, u8, [u128; 6], &[u128; 64]) -> bool,
+    pub paired_taps: fn(u128, u128) -> u128,
     pub tap_deficit: fn(&TapBounds) -> bool,
 }
 
@@ -86,6 +87,12 @@ pub struct Search<'a, 'g> {
     pub(super) evidence: Option<u64>,
     pub(super) visited: &'a mut HashSet<FundingKey>,
     pub(super) completion: &'a mut dyn FnMut(&FundingState<'g>) -> bool,
+}
+
+#[cfg(feature = "test-support")]
+thread_local! {
+    /// Count each expanded funding state once, before its first batch of moves.
+    pub static TEST_FUNDING_EXPANSIONS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
 /// Purpose includes restrictions from the speculative world, never a
@@ -155,6 +162,8 @@ impl<'g> Search<'_, 'g> {
         if deferred {
             self.world.deferred_moves(self.goal)
         } else {
+            #[cfg(feature = "test-support")]
+            TEST_FUNDING_EXPANSIONS.set(TEST_FUNDING_EXPANSIONS.get() + 1);
             self.world.moves(self.goal)
         }
     }

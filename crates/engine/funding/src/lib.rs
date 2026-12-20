@@ -14,6 +14,7 @@ pub const PLANNER: Planner = Planner {
     visit_payments,
     convoke_payable,
     joint_colors_possible,
+    paired_taps,
     tap_deficit,
 };
 
@@ -68,6 +69,14 @@ fn priority(payment: &Payment, production: Option<Mana>) -> (bool, bool, u128) {
         !payable(after, payment.required, payment.generic),
         missing,
     )
+}
+
+/// A source that needs a second tap to reach its maximum can use a spare
+/// permanent or another such source. Each pair consumes two distinct taps.
+/// Using an ordinary producer instead forfeits at least the one unit withheld
+/// from the pair, so it cannot increase the bound. Ignore partner restrictions.
+fn paired_taps(paired: u128, spare: u128) -> u128 {
+    paired.min((paired + spare) / 2)
 }
 
 /// Reject impossible payments only. The exact search is responsible for

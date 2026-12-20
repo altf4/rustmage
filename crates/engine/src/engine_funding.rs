@@ -4560,9 +4560,9 @@ impl<'g> FundingState<'g> {
 
     /// For closed funding paths, bound each source's alternative tap outputs once.
     /// Keep non-tap net gains and conservative grants additive before colors.
-    /// Ignore guards, sickness, reservations and shared costs here, since those
-    /// restrictions can only lower the amount attainable. Convoke is similarly
-    /// overcounted alongside any mana the same creature might produce.
+    /// A tap that requires another untapped permanent competes for that tap.
+    /// Ignore guards, sickness and reservations. Convoke is overcounted
+    /// alongside any mana the same creature might produce.
     /// All contributions are additive, so a threshold query can stop early.
     fn mana_upper_until(&self, needed: u128, effects: ([u128; 6], u128)) -> u128 {
         let mut total = self.mana.into_iter().fold(0u128, u128::saturating_add);
@@ -4571,6 +4571,8 @@ impl<'g> FundingState<'g> {
         let (tap_bonus, tap_factor) = effects;
         let tap_bonus = tap_bonus.into_iter().fold(0u128, u128::saturating_add);
         let scale_tap = |amount: u128| amount.saturating_mul(tap_factor);
+        let mut paired = 0;
+        let mut spare = 0;
         for resource in &self.resources {
             if total >= needed {
                 break;
@@ -4582,6 +4584,7 @@ impl<'g> FundingState<'g> {
             // Intrinsic and printed tap abilities compete for this exact
             // source's single tap. Other grants below remain overestimates.
             let mut tap_upper = 0;
+            let mut paired_upper = 0;
             if !object.tapped {
                 for production in self.potential_linked_land_mana(resource.id) {
                     let mut maximum = 0;
@@ -4593,8 +4596,18 @@ impl<'g> FundingState<'g> {
                 }
                 // Overcount all possible tap sources; subtype may change during funding.
                 total = total.saturating_add(tap_bonus);
-                tap_upper =
-                    u128::from(object.card.mana_color().is_some() || self.kinds(resource) & 2 != 0);
+                // A returned Treasure keeps its printed abilities, but may
+                // also tap and sacrifice itself without a second permanent.
+                tap_upper = u128::from(
+                    object.card.mana_color().is_some()
+                        || self.kinds(resource) & 2 != 0
+                        || self.roles().is_some_and(|roles| {
+                            roles.source_linked_effects.iter().any(|row| {
+                                row.kind.grants_treasure_mana()
+                                    && row.recipient == self.reference(resource.id)
+                            })
+                        }),
+                );
                 // Other alternatives can only raise this source's maximum.
                 let with_land = total.saturating_add(scale_tap(tap_upper));
                 if with_land >= needed {
@@ -4666,8 +4679,18 @@ impl<'g> FundingState<'g> {
                     if ability.cost.tap {
                         // Ignore input mana costs: another payment may restore
                         // a discount before this ability is activated.
+                        let upper = if ability.cost.additional.is_some_and(|cost| {
+                            matches!(
+                                cost.kind.payment_kind(),
+                                EffectChoiceKind::TapPermanents(1..)
+                            )
+                        }) {
+                            &mut paired_upper
+                        } else {
+                            &mut tap_upper
+                        };
                         production.visit(|mana| {
-                            tap_upper = tap_upper.max(mana.into_iter().map(u128::from).sum());
+                            *upper = (*upper).max(mana.into_iter().map(u128::from).sum());
                             false
                         });
                         continue;
@@ -4705,7 +4728,18 @@ impl<'g> FundingState<'g> {
                     ));
                 }
             }
+            if paired_upper > tap_upper {
+                // Only the last unit needs a partner for this bound. The
+                // remainder already covers every unassisted alternative.
+                paired += 1;
+                tap_upper = paired_upper - 1;
+            } else if !object.tapped && tap_upper == 0 {
+                spare += 1;
+            }
             total = total.saturating_add(scale_tap(tap_upper));
+        }
+        if paired != 0 {
+            total = total.saturating_add(scale_tap((linked_planner().paired_taps)(paired, spare)));
         }
         total
     }
