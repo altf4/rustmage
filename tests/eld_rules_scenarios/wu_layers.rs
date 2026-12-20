@@ -162,3 +162,90 @@ fn subtype_exclusion_is_global_and_base_applies_before_counters() {
     assert_eq!(stats(&g, yours), (1, 1));
     assert_eq!(stats(&g, theirs), (2, 2));
 }
+
+#[test]
+fn independent_combat_restrictions_check_each_live_guard() {
+    const ATTACK: CombatRestriction = CombatRestriction {
+        subject: Subject::Source,
+        attack: true,
+        block: false,
+        unless: Some(StepGuard::Expression {
+            value: StatValue::Count(CountFilter {
+                zone: CountZone::Graveyard,
+                relation: 1,
+                kind: 0,
+                exclude: 0,
+                subtype: None,
+                basic: false,
+                other: false,
+                cards_only: true,
+            }),
+            minimum: Some(7),
+            maximum: None,
+        }),
+    };
+    const BLOCK: CombatRestriction = CombatRestriction {
+        subject: Subject::Source,
+        attack: false,
+        block: true,
+        unless: Some(StepGuard::Threshold {
+            value: StepValue::Hand,
+            minimum: Some(4),
+            maximum: None,
+        }),
+    };
+    const BOTH: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        static_groups: &[
+            StaticAbilityGroup {
+                line: 0,
+                first_layer: AbilityLayer::Rule,
+                fragments: &[StaticAbilityFragment::CombatRestriction(0, ATTACK)],
+            },
+            StaticAbilityGroup {
+                line: 1,
+                first_layer: AbilityLayer::Rule,
+                fragments: &[StaticAbilityFragment::CombatRestriction(1, BLOCK)],
+            },
+        ],
+        extras: &CardExtras {
+            combat_restriction: Some(ATTACK),
+            ..CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
+    let _guard = fixture_rules::activate(&[(Card::GrizzlyBears, &BOTH)]);
+    let p = Player::P1;
+    for (grave, hand) in [(6, 4), (7, 3), (7, 4), (6, 3)] {
+        let mut g = scenario(p);
+        let card = put(&mut g, p, "Grizzly Bears", Zone::Battlefield);
+        let enemy = put(&mut g, p.other(), "Hill Giant", Zone::Battlefield);
+        for _ in 0..grave {
+            put(&mut g, p.other(), "Forest", Zone::Graveyard);
+        }
+        for _ in 0..hand {
+            put(&mut g, p, "Forest", Zone::Hand);
+        }
+        g.state.step = Step::Attackers;
+        g.state.pending = Pending::Attackers;
+        assert_eq!(
+            g.legal_actions().contains(&Action::Attack { card }),
+            grave >= 7
+        );
+        g.state.active = p.other();
+        g.state.priority = p.other();
+        act(&mut g, Action::Attack { card: enemy });
+        act(&mut g, Action::FinishAttackers);
+        act(&mut g, Action::Pass);
+        act(&mut g, Action::Pass);
+        let block = Action::Block {
+            attacker: enemy,
+            blocker: card,
+        };
+        if hand >= 4 {
+            crate::eld::branch(&mut g, block);
+        } else {
+            reject(&mut g, block);
+        }
+    }
+}

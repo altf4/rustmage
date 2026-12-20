@@ -273,3 +273,28 @@ fn mixed_death_batches_still_report_the_noncreature_permanent() {
         assert_eq!(packet.event_object.as_ref().unwrap().object.card, bow);
     }
 }
+
+#[test]
+fn a_remaining_multiplier_cannot_keep_suppressing_creature_deaths() {
+    let bow = Card::from_name("Short Bow").unwrap();
+    let _guard = fixture_rules::activate(&[(Card::GrizzlyBears, &SILENCE), (bow, &ARRIVALS)]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    put(&mut g, p, "Drivnod, Carnage Dominus", Zone::Battlefield);
+    spawn(&mut g, p, bow, Zone::Battlefield);
+    let silent = spawn(&mut g, p.other(), Card::GrizzlyBears, Zone::Battlefield);
+    let [first, second] = [(); 2].map(|_| put(&mut g, p, "Bear Cub", Zone::Battlefield));
+    g.move_object(first, Zone::Graveyard);
+    g.prepare_triggers();
+    assert!(g.state.stack.is_empty() && g.state.ordering_triggers.is_empty());
+    g.move_object(silent, Zone::Exile);
+    g.move_object(second, Zone::Graveyard);
+    g.prepare_triggers();
+    while matches!(g.state.pending, Pending::OrderTriggers { .. }) {
+        let id = g.state.ordering_triggers[0].id;
+        branch(&mut g, Action::PutTrigger { id });
+    }
+    assert_eq!(g.state.stack.len(), 2);
+    settle(&mut g);
+    assert_eq!(g.state.players[p.index()].life, 36);
+}
