@@ -3,6 +3,17 @@ use crate::support::*;
 use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
 
+fn order_triggers(g: &mut Game) {
+    for _ in 0..4 {
+        if !matches!(g.state.pending, Pending::OrderTriggers { .. }) {
+            break;
+        }
+        let id = g.state.ordering_triggers[0].id;
+        branch(g, Action::PutTrigger { id });
+    }
+    assert!(!matches!(g.state.pending, Pending::OrderTriggers { .. }));
+}
+
 const CHILL: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
@@ -50,6 +61,19 @@ fn combat_hits_group_by_creature_and_freeze_follows_only_the_original_incarnatio
         preventable: true,
     });
     g.apply_damage_batch(&damage);
+    g.advance_replacements(false);
+    for _ in 0..damage.len() {
+        if !matches!(g.state.pending, Pending::Replacement { .. }) {
+            break;
+        }
+        choose(&mut g, |a| {
+            matches!(
+                a,
+                Action::ChooseDamageEvent { .. } | Action::ChooseReplacement { .. }
+            )
+        });
+    }
+    assert!(!matches!(g.state.pending, Pending::Replacement { .. }));
     assert_eq!(g.state.objects[missed as usize].damage, 1);
     g.state_based_actions();
     g.prepare_triggers();
@@ -61,10 +85,7 @@ fn combat_hits_group_by_creature_and_freeze_follows_only_the_original_incarnatio
         assert!(target == g.object_ref(one) || target == g.object_ref(two));
         assert_eq!(receipt.amount, if target.card == one { 2 } else { 1 });
     }
-    while matches!(g.state.pending, Pending::OrderTriggers { .. }) {
-        let id = g.state.ordering_triggers[0].id;
-        branch(&mut g, Action::PutTrigger { id });
-    }
+    order_triggers(&mut g);
     g.move_object(gear, Zone::Graveyard);
     g.move_object(dealer, Zone::Graveyard);
     g.move_object(two, Zone::Exile);
@@ -290,10 +311,7 @@ fn a_remaining_multiplier_cannot_keep_suppressing_creature_deaths() {
     g.move_object(silent, Zone::Exile);
     g.move_object(second, Zone::Graveyard);
     g.prepare_triggers();
-    while matches!(g.state.pending, Pending::OrderTriggers { .. }) {
-        let id = g.state.ordering_triggers[0].id;
-        branch(&mut g, Action::PutTrigger { id });
-    }
+    order_triggers(&mut g);
     assert_eq!(g.state.stack.len(), 2);
     settle(&mut g);
     assert_eq!(g.state.players[p.index()].life, 36);
