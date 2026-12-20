@@ -216,3 +216,30 @@ fn resolving_a_later_allowance_cannot_relax_an_earlier_one() {
     );
     assert!(!game.observe(P).casting_prohibited);
 }
+
+#[test]
+fn overlapping_free_choices_do_not_duplicate_the_same_zero_x_announcement() {
+    let _rules = fixture_rules::activate(&[(provider(), &FIRES)]);
+    let mut game = scenario(P);
+    spawn(&mut game, P, provider(), Zone::Battlefield);
+    spawn(&mut game, P, Card::Forest, Zone::Battlefield);
+    let body = put(&mut game, P, "Shivan Devastator", Zone::Hand);
+    let action = free(body, CastFace::Normal);
+    let count = |g: &Game| g.legal_actions().iter().filter(|a| **a == action).count();
+    assert_eq!(count(&game), 1);
+    put(&mut game, P, "Omnipresence", Zone::Battlefield);
+    spawn(&mut game, P, Card::GrizzlyBears, Zone::Battlefield);
+    assert_eq!(count(&game), 1);
+    assert!(
+        game.legal_actions()
+            .contains(&Action::AnnounceCast { card: body })
+    );
+    branch(&mut game, action);
+    reject(&mut game, Action::ChooseX { value: 1 });
+    pay(&mut game);
+    let spell = game.state.stack.last().unwrap();
+    assert_eq!(spell.x, Some(0));
+    assert_eq!(spell.cast.unwrap().payment, [0; 6]);
+    settle(&mut game);
+    assert_eq!(game.object_view(body).zone, Zone::Graveyard);
+}
