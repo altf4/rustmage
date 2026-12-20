@@ -16,6 +16,14 @@ impl EntryTriggerRules {
         entrant.kinds & self.entrant_kind_mask != 0
     }
 
+    /// A card leaving another zone to enter as a creature cannot cause an
+    /// ability to trigger either. Use its characteristics after entering.
+    pub(super) fn suppresses_departure(self, game: &Game, event: &ZoneChange) -> bool {
+        self.entrant_kind_mask != 0
+            && event.destination == Zone::Battlefield
+            && game.current_kinds(event.after.card) & self.entrant_kind_mask != 0
+    }
+
     pub(super) fn suppresses_source(self, source: &ObjectView) -> bool {
         source.zone == Zone::Battlefield && self.suppressed_controllers[source.controller.index()]
     }
