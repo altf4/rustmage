@@ -1680,6 +1680,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
             }
             let action = match row.kind {
                 SourceLinkedEffectKind::RemoveAbilities
+                | SourceLinkedEffectKind::ControlWithoutAbilitiesOrCombat
                 | SourceLinkedEffectKind::RemoveAbilitiesUntilEndOfTurn
                 | SourceLinkedEffectKind::RemoveAbilitiesUntilNextTurn => LayerSixAction::Remove,
                 kind if kind.grants_treasure_mana() => {
