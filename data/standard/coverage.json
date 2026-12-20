@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "91276cb81e75b8cab05abc06a10bc0fbe3d2e8676d905216846cc698fa44b58e",
+  "catalogue_version": "fb72ec76ce2da869226f42187b11184240c3f260974279395caffbc4648999d0",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 9419,
+  "implemented_total": 9470,
   "token_definitions": 371,
   "emblem_definitions": 38,
   "adventure_definitions": 105,
@@ -75810,272 +75810,272 @@
     {
       "name": "Ayara, First of Locthwain",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/ayara_first_of_locthwain.rs",
       "set": "eld"
     },
     {
       "name": "Barrow Witches",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/barrow_witches.rs",
       "set": "eld"
     },
     {
       "name": "Belle of the Brawl",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/belle_of_the_brawl.rs",
       "set": "eld"
     },
     {
       "name": "Blacklance Paragon",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/blacklance_paragon.rs",
       "set": "eld"
     },
     {
       "name": "Bog Naughty",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/bog_naughty.rs",
       "set": "eld"
     },
     {
       "name": "Cauldron Familiar",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/cauldron_familiar.rs",
       "set": "eld"
     },
     {
       "name": "The Cauldron of Eternity",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/the_cauldron_of_eternity.rs",
       "set": "eld"
     },
     {
       "name": "Cauldron's Gift",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/cauldron_s_gift.rs",
       "set": "eld"
     },
     {
       "name": "Clackbridge Troll",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/clackbridge_troll.rs",
       "set": "eld"
     },
     {
       "name": "Eye Collector",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/eye_collector.rs",
       "set": "eld"
     },
     {
       "name": "Festive Funeral",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/festive_funeral.rs",
       "set": "eld"
     },
     {
       "name": "Foreboding Fruit",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/foreboding_fruit.rs",
       "set": "eld"
     },
     {
       "name": "Forever Young",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/forever_young.rs",
       "set": "eld"
     },
     {
       "name": "Foulmire Knight",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/foulmire_knight.rs",
       "set": "eld"
     },
     {
       "name": "Giant's Skewer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/giant_s_skewer.rs",
       "set": "eld"
     },
     {
       "name": "Lash of Thorns",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/lash_of_thorns.rs",
       "set": "eld"
     },
     {
       "name": "Locthwain Paladin",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/locthwain_paladin.rs",
       "set": "eld"
     },
     {
       "name": "Lost Legion",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/lost_legion.rs",
       "set": "eld"
     },
     {
       "name": "Malevolent Noble",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/malevolent_noble.rs",
       "set": "eld"
     },
     {
       "name": "Memory Theft",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/memory_theft.rs",
       "set": "eld"
     },
     {
       "name": "Murderous Rider",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/murderous_rider.rs",
       "set": "eld"
     },
     {
       "name": "Oathsworn Knight",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/oathsworn_knight.rs",
       "set": "eld"
     },
     {
       "name": "Order of Midnight",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/order_of_midnight.rs",
       "set": "eld"
     },
     {
       "name": "Piper of the Swarm",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/piper_of_the_swarm.rs",
       "set": "eld"
     },
     {
       "name": "Rankle, Master of Pranks",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/rankle_master_of_pranks.rs",
       "set": "eld"
     },
     {
       "name": "Reaper of Night",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/reaper_of_night.rs",
       "set": "eld"
     },
     {
       "name": "Reave Soul",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/reave_soul.rs",
       "set": "eld"
     },
     {
       "name": "Revenge of Ravens",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/revenge_of_ravens.rs",
       "set": "eld"
     },
     {
       "name": "Smitten Swordmaster",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/smitten_swordmaster.rs",
       "set": "eld"
     },
     {
       "name": "Specter's Shriek",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/specter_s_shriek.rs",
       "set": "eld"
     },
     {
       "name": "Syr Konrad, the Grim",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/syr_konrad_the_grim.rs",
       "set": "eld"
     },
     {
       "name": "Tempting Witch",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/tempting_witch.rs",
       "set": "eld"
     },
     {
       "name": "Wicked Guardian",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/wicked_guardian.rs",
       "set": "eld"
     },
     {
       "name": "Witch's Vengeance",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/witch_s_vengeance.rs",
       "set": "eld"
     },
@@ -76354,136 +76354,136 @@
     {
       "name": "Beanstalk Giant",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/beanstalk_giant.rs",
       "set": "eld"
     },
     {
       "name": "Curious Pair",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/curious_pair.rs",
       "set": "eld"
     },
     {
       "name": "Edgewall Innkeeper",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/edgewall_innkeeper.rs",
       "set": "eld"
     },
     {
       "name": "Feasting Troll King",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/feasting_troll_king.rs",
       "set": "eld"
     },
     {
       "name": "Fell the Pheasant",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/fell_the_pheasant.rs",
       "set": "eld"
     },
     {
       "name": "Fierce Witchstalker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/fierce_witchstalker.rs",
       "set": "eld"
     },
     {
       "name": "Flaxen Intruder",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/flaxen_intruder.rs",
       "set": "eld"
     },
     {
       "name": "Garenbrig Carver",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/garenbrig_carver.rs",
       "set": "eld"
     },
     {
       "name": "Garenbrig Paladin",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/garenbrig_paladin.rs",
       "set": "eld"
     },
     {
       "name": "Garenbrig Squire",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/garenbrig_squire.rs",
       "set": "eld"
     },
     {
       "name": "Giant Opportunity",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/giant_opportunity.rs",
       "set": "eld"
     },
     {
       "name": "Gilded Goose",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/gilded_goose.rs",
       "set": "eld"
     },
     {
       "name": "The Great Henge",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/the_great_henge.rs",
       "set": "eld"
     },
     {
       "name": "Insatiable Appetite",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/insatiable_appetite.rs",
       "set": "eld"
     },
     {
       "name": "Keeper of Fables",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/keeper_of_fables.rs",
       "set": "eld"
     },
     {
       "name": "Kenrith's Transformation",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/kenrith_s_transformation.rs",
       "set": "eld"
     },
     {
       "name": "Lovestruck Beast",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/lovestruck_beast.rs",
       "set": "eld"
     },
