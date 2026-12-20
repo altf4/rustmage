@@ -480,6 +480,7 @@ fn outflank_counts_on_resolution_and_righteousness_requires_a_blocker() {
         },
     );
     act(&mut g, Action::FinishBlockers);
+    g.state.players[0].mana = [2, 0, 0, 0, 0, 0];
     branch(&mut g, Action::AnnounceCast { card: pump });
     reject(&mut g, target(attacker));
     aim(&mut g, Target::Card(wall));
