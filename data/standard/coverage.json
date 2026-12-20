@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "e9d7e1e900b5478c99a4059d065208b54fc06d71102a87a92b2b41b575cf4f90",
+  "catalogue_version": "5e706d456b82bf5a25db1139021cd9980d0a77facbd43f6d32eb855ab33669b2",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 9634,
+  "implemented_total": 9645,
   "token_definitions": 371,
   "emblem_definitions": 38,
   "adventure_definitions": 105,
@@ -77130,8 +77130,8 @@
     {
       "name": "Garrison Griffin",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/garrison_griffin.rs",
       "set": "eld"
     },
@@ -77162,8 +77162,8 @@
     {
       "name": "Oko's Accomplices",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/oko_s_accomplices.rs",
       "set": "eld"
     },
@@ -77186,40 +77186,40 @@
     {
       "name": "Mace of the Valiant",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/mace_of_the_valiant.rs",
       "set": "eld"
     },
     {
       "name": "Silverwing Squadron",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/silverwing_squadron.rs",
       "set": "eld"
     },
     {
       "name": "Faerie Formation",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/faerie_formation.rs",
       "set": "eld"
     },
     {
       "name": "Shimmer Dragon",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/shimmer_dragon.rs",
       "set": "eld"
     },
     {
       "name": "Workshop Elders",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/workshop_elders.rs",
       "set": "eld"
     },
@@ -77258,32 +77258,32 @@
     {
       "name": "Thorn Mammoth",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/thorn_mammoth.rs",
       "set": "eld"
     },
     {
       "name": "Alela, Artful Provocateur",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/alela_artful_provocateur.rs",
       "set": "eld"
     },
     {
       "name": "Banish into Fable",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/banish_into_fable.rs",
       "set": "eld"
     },
     {
       "name": "Chulane, Teller of Tales",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/chulane_teller_of_tales.rs",
       "set": "eld"
     },
