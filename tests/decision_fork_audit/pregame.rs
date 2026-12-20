@@ -109,6 +109,16 @@ fn other_outside_choices(audit: &mut Audit) {
         t.act(Action::Pass);
     }
     {
+        const WISH: CardRules = spell(&[Instruction::ChooseOutsideNoncreatureCard]);
+        let mut t = Deal::new(&["Opt"])
+            .pool(&["Bear Cub", "Island"])
+            .rules("Opt", &WISH)
+            .start(audit);
+        t.resolve("Opt");
+        t.act(Action::ChooseOutsideCard { index: 1 });
+        t.act(Action::Pass);
+    }
+    {
         const TOP: CardRules = spell(&[Instruction::ChooseOutsideCardToLibraryTop]);
         let mut t = Deal::new(&["Opt"])
             .pool(&["Island"])

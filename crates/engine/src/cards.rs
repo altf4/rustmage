@@ -6404,6 +6404,8 @@ pub enum Instruction {
     CreateTokensForRememberedControllers(Card),
     /// Destroy one simultaneous creature group excluding any of these live type bits.
     DestroyCreaturesWithoutKinds(u16),
+    /// Destroy the creatures lacking this subtype in a single simultaneous event.
+    DestroyCreaturesWithoutSubtype(&'static str),
     /// Destroy one simultaneous creature group with the indicated live legendary status.
     DestroyCreaturesByLegendaryStatus(bool),
     /// Destroy every other current creature dealt damage this turn.
@@ -7147,6 +7149,8 @@ pub enum Instruction {
     ChooseOutsideGameCard,
     /// Privately choose an owned outside card of this rules name, then reveal and admit it.
     ChooseNamedOutsideGameCard(&'static str),
+    /// Privately select an owned noncreature card from outside the game and reveal it.
+    ChooseOutsideNoncreatureCard,
     /// The controller may put a privately chosen owned outside card on their library.
     ChooseOutsideCardToLibraryTop,
     /// CR 701 learn: discard to draw, reveal an owned outside Lesson, or decline.

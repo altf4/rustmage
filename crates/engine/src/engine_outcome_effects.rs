@@ -275,7 +275,8 @@ impl Game {
         self.destroy_objects_outcome(objects);
     }
 
-    pub(super) fn destroy_creatures_without_kinds(&mut self, excluded: u16) {
+    pub(super) fn destroy_creatures_except(&mut self, excluded: u16, subtype: Option<&str>) {
+        use ability_world::CharacteristicWorld;
         // Sample all live types before attempting one simultaneous destruction.
         let query = self.characteristic_query();
         let objects = self
@@ -286,9 +287,11 @@ impl Game {
             .filter_map(|(id, object)| {
                 let id = id as CardId;
                 (object.zone == Zone::Battlefield
-                    && ability_world::CharacteristicWorld::kinds(&query, id) & 1 != 0
-                    && ability_world::CharacteristicWorld::kinds(&query, id) & excluded == 0)
-                    .then(|| self.object_ref(id))
+                    && query.kinds(id) & 1 != 0
+                    && query.kinds(id) & excluded == 0
+                    && subtype
+                        .is_none_or(|name| !query.subtypes(id).has(query.definition(id), name)))
+                .then(|| self.object_ref(id))
             })
             .collect::<Vec<_>>();
         self.destroy_objects_outcome(objects);

@@ -9991,7 +9991,10 @@ impl Game {
                     self.create_tokens_for_remembered_controllers(token);
                 }
                 Instruction::DestroyCreaturesWithoutKinds(excluded) => {
-                    self.destroy_creatures_without_kinds(excluded);
+                    self.destroy_creatures_except(excluded, None);
+                }
+                Instruction::DestroyCreaturesWithoutSubtype(subtype) => {
+                    self.destroy_creatures_except(0, Some(subtype));
                 }
                 Instruction::DestroyCreaturesByLegendaryStatus(legendary) => {
                     self.destroy_creatures_by_legendary_status(legendary);
@@ -17514,6 +17517,10 @@ impl Game {
                 }
                 Instruction::ChooseOutsideGameCard => {
                     self.start_single_outside_choice(item.controller, item.id);
+                    return;
+                }
+                Instruction::ChooseOutsideNoncreatureCard => {
+                    self.start_noncreature_outside_choice(item.controller, item.id);
                     return;
                 }
                 Instruction::ChooseNamedOutsideGameCard(name) => {
