@@ -4,7 +4,7 @@
   "oracle_id": "d40e5a76-6c9a-47eb-b412-d3056cf36b3f",
   "facts_sha256": "2ef5cb6cc7308e574c48d9c0f0b346f4295d1cec45482afbb99abf6be1279000",
   "physical_metadata_sha256": "355699ee89594a7f40ac5f19fadd7311c84e8041f5c971fdf4add01650770392",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/ReaperOfNight.java",
   "java_sha256": "271d2ec1b0daa86a13ad888780956cbb2bf008e3a703a1cdec18852735a483eb",

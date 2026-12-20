@@ -4,7 +4,7 @@
   "oracle_id": "85d7c8d4-6f99-4b1d-9e0e-ff41bbeee682",
   "facts_sha256": "477e68b7cd69e01f27aac209e742367d7eada3c1ff29ffdee45e70570b01564f",
   "physical_metadata_sha256": "a1e81c33c3c6fcecda64ba5128ecfe13be5cb91a16247af3a66b6d3b409a65b0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FestiveFuneral.java",
   "java_sha256": "612fa2b6b58e7d3b75af8fda6592abd2b9ded623c1f5a59d64ee9420316f9505",

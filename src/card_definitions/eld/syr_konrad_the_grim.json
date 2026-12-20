@@ -4,7 +4,7 @@
   "oracle_id": "14c3ff84-1e82-4606-a433-869fc52cc382",
   "facts_sha256": "29468573d1e931a2861f44262bf54f62d934b6941d45b6ffd4901679773bead9",
   "physical_metadata_sha256": "14a754ddaa517c991d5a479da8c3afc78bbf3d1a999f136cd6a6de7f69b125a9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SyrKonradTheGrim.java",
   "java_sha256": "c9be40b7d299717558c0374ec23e4219272b676cd29c4c0d75025a29251a4313",

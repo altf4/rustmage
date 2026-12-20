@@ -4,7 +4,7 @@
   "oracle_id": "7b0d9139-b3ad-4065-9b55-aeeda8950bee",
   "facts_sha256": "5931ed650067ed921446a28667a2d48cd9bc0e5ef77561c4d2ba37243b8ca25f",
   "physical_metadata_sha256": "abf5d516405610ce4a9ac073d2c4a661de0912d2711b91fd16298c58ff03613d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WitchsVengeance.java",
   "java_sha256": "be107ffecfa21090d908c54395a2486b14deae78e94db7dbb66d3631f04353da",

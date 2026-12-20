@@ -4,7 +4,7 @@
   "oracle_id": "388168b3-ec68-4af2-b88c-6a5ec88c15f6",
   "facts_sha256": "a033f5e50812be3332eb4abeb0d7dbb256f05d638317919ff9594c84b9d8e4b5",
   "physical_metadata_sha256": "3b2ce9df500bb62c18b3c08c37f39da03fe129b0a1a90ff961f9611a9494bff9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AyaraFirstOfLocthwain.java",
   "java_sha256": "b22969bb0312855be02860d318900767ff2e66f0d205d4c0123935cc12c29c7a",

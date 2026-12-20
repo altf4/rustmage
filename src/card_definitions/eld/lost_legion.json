@@ -4,7 +4,7 @@
   "oracle_id": "b8f3b5b5-8835-400f-a626-94ff0a007e56",
   "facts_sha256": "1ecfe232fa53412a1dc80fb3e3e0923b2434cb93ed980f294312a0c00dbf456b",
   "physical_metadata_sha256": "6747a393167ac667926fcd3f9f2ec4c83450e945fa5fced17492cf5de248e255",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LostLegion.java",
   "java_sha256": "d162edf1fbda7dd9c37fdb630477c7dfeb3803141e5269000fb229819d7cee94",

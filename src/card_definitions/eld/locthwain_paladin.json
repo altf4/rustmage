@@ -4,7 +4,7 @@
   "oracle_id": "6fea3c95-9663-4857-983e-eaf522efa1a8",
   "facts_sha256": "1e032ad17b0322b6e2b089a3a6a4f8abaa23ca01540ccc7ff066e15a899a2402",
   "physical_metadata_sha256": "ec0834af3a64b2532c14a4f05296a25627d1f438138f31c903c62115938e9da0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LocthwainPaladin.java",
   "java_sha256": "19deb7e0e77cacde342d9dc7738ece342328d3a70007cc797c677469d6cdd8c6",

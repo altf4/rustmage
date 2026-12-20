@@ -4,7 +4,7 @@
   "oracle_id": "4c23ae3a-108f-4a09-b89f-8c43c33dd144",
   "facts_sha256": "f0e1373e6996e2f3efe7aa924964f84f073557994b1fb67f3fd6b8d7bd423d05",
   "physical_metadata_sha256": "89eeaccac6fa759fae646c2accf03ebea4fc73c4e12d38930a1cb69e9e0e900f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MalevolentNoble.java",
   "java_sha256": "dd86cb1866b0375dcaef6aee133c1b6a4d71390e34ceba4318563f52a7fabe20",

@@ -4,7 +4,7 @@
   "oracle_id": "b8619990-9dc2-4fcc-bc7e-457b77cd2a8e",
   "facts_sha256": "6aef18a5c8223f6d55ebb8a56f09e18d6da2f5f417a42599fa305f775e8bed64",
   "physical_metadata_sha256": "ea28b0a975f24ff8afdce7e07e6be69024dbda28413c9f750dbeca909289ce76",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RankleMasterOfPranks.java",
   "java_sha256": "2098cc767e94334aa0d8580e341cdf003e54da8faff55705d9b05a3734123988",

@@ -4,7 +4,7 @@
   "oracle_id": "1d60e2a7-2059-48cb-a6ab-36ba25b80b3a",
   "facts_sha256": "97988303662a6a04d19b9315607ddfc48ed1305d20be6b66040f9436942324f4",
   "physical_metadata_sha256": "1b71dd60360a57eb53e709aa53c5d79b1d8800dcd1fa2990ff23e94973d4e9c3",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MemoryTheft.java",
   "java_sha256": "0d8d4df1bbf4762258cb95811b26652cbfa825d665b7fc9ec2a65781d44357b3",

@@ -4,7 +4,7 @@
   "oracle_id": "152bbb62-195b-4de1-90c6-10dd953f8c4b",
   "facts_sha256": "88bc16a5fd57c10fb54a289d33d36f74180f95fe3c6f29e4336c59e56371d70c",
   "physical_metadata_sha256": "71c462a6fb689a3231c983994731e89ec8993ee675505ac0aa77a15a36a29056",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CauldronsGift.java",
   "java_sha256": "87dd3c4350c56826fc044858f928480e275ef17079818ebdbba1cb2b5f539b90",

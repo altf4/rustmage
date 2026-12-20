@@ -4,7 +4,7 @@
   "oracle_id": "553c2006-e123-406e-ab4a-1d1f67c7468c",
   "facts_sha256": "62e4491374db72e2fd52fd25a18a396ed3637096459410e9aa2791b24439e769",
   "physical_metadata_sha256": "ae7de8c9ca60973bf39e1ec68c766e514de5e08d6081cb05ed97ec88536e8d18",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EyeCollector.java",
   "java_sha256": "f4680109637f145e1ef47ad71215f8c98fbca4be5e41fc9e35070d5fa605ed5c",

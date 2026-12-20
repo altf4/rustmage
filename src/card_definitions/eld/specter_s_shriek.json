@@ -4,7 +4,7 @@
   "oracle_id": "8c9164b5-10ed-4cad-af33-7d4b5d3d6bf2",
   "facts_sha256": "8b0a6ec12d9632efbbc2c79089c703514cb0258e8d347f8fa095bdfdf5a9f3ff",
   "physical_metadata_sha256": "c11bed3b68efc4f08aaf99f3ecabef7651ae4356165fa3043c5b3e9aa0564bae",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SpectersShriek.java",
   "java_sha256": "75173477021e6c25d016b0923eee0aecaa7d391be30880f65c30781072918363",

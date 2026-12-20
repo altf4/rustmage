@@ -4,7 +4,7 @@
   "oracle_id": "16c293c8-bd1d-4db9-b197-da14f2f37cb1",
   "facts_sha256": "f34ebe3764846042cc245c11137ccf8cd448f90aadacb8fcb0b9f1d831b4b0b0",
   "physical_metadata_sha256": "21b013ede97e6e95b8a60e97dbb2c654ef63443d575bd7fd27f000f9b50df9bc",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/OathswornKnight.java",
   "java_sha256": "b96ebb4cb61f0bc85008cf0d428453d159f0e7a2fcc433455caf5f8246235bb5",

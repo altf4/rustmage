@@ -4,7 +4,7 @@
   "oracle_id": "642d3494-7a6a-4aec-ba64-7c0c467ada99",
   "facts_sha256": "a80d12bae68cb4fd1e7c0253fac311a843ddfdfd65ac33fe96ab24bab934aee1",
   "physical_metadata_sha256": "f1594b0447828212bd7894112ac0473dd1e045a8a2fd1f628a248ae0703d63df",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LashOfThorns.java",
   "java_sha256": "af7e5a9d0ce116643493cfb0a802679d70864844a239e1b50ac29ebf88e2c902",

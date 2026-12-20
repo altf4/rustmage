@@ -4,7 +4,7 @@
   "oracle_id": "aaa8377e-21de-4c63-a26a-c25d986a272d",
   "facts_sha256": "13f9488ce6f4f64486a656df2bcd211250a6e8ccea380cee536ddd9bf324c95d",
   "physical_metadata_sha256": "b6d4baab1075cb8c3ff1fd3bf45666ca22511eefa8e7f87b0629cce95e064ce0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GiantsSkewer.java",
   "java_sha256": "e80f801f456be0441853dec73b8f3cda3f8f0490595194fb161a46f520f0439e",

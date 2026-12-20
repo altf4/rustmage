@@ -4,7 +4,7 @@
   "oracle_id": "33a162f3-e781-494f-ab8f-12a84801a694",
   "facts_sha256": "6a603a1c9fb9cd436a30b2056ee735b2c9f3d85e24848406c293145feac0badb",
   "physical_metadata_sha256": "ead28536bf10a9c4577e4614343c5bb75387370e86fb38ae7f3b7ffb31a6d2fe",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/ForebodingFruit.java",
   "java_sha256": "4298f5c87bb86420231a8b6f4c63b7f28973c3875b5cd7a74b5c8b9bbe5e4b04",

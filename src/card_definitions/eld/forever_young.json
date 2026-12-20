@@ -4,7 +4,7 @@
   "oracle_id": "31f32afa-5b2a-4218-ae7b-642e1cac3911",
   "facts_sha256": "68bde7718625bd7db5172b1addbbe3e886336dd019bd32dd958242299dd79fe7",
   "physical_metadata_sha256": "a12e7ab3a15456ecc0b9ece23672ba812cfd1a5e263b5cbddd5e695292cbcdd0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/ForeverYoung.java",
   "java_sha256": "d2e3eb886cbd5567ca3f9b712ce4042c4ff4b5643d762bd989a7099464256f57",

@@ -4,7 +4,7 @@
   "oracle_id": "74303ddb-d3b6-433d-a299-e0c4a7267461",
   "facts_sha256": "4a0bb165f217e7a1351a23f11fa263f5947aec9a7791eb715fdfeeb544b1fd92",
   "physical_metadata_sha256": "8c934a7d07c10d84a22821683af781dd7e6b2d9b15ce12df5a014369d3036eeb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BogNaughty.java",
   "java_sha256": "c74d33139570d8b88e43a5d732ee1f69b074d926be5d3f324e545bbf3fa25588",

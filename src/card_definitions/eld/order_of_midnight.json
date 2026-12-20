@@ -4,7 +4,7 @@
   "oracle_id": "2db17cfc-0947-407f-bd53-d64a48eec314",
   "facts_sha256": "603584cd015e28444f1b96d75a0313afc7d601a3cba063bf19fd3d2be51581b3",
   "physical_metadata_sha256": "af62b08616ade733a98d81aada1e2dd82ff006e4d810b3416cbf967a144ae6c4",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/OrderOfMidnight.java",
   "java_sha256": "6872b7885ff93c3c6bc38b55a48782e5bcd461592e65cfd01bbf70aaf1782011",
