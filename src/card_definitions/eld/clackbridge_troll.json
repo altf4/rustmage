@@ -4,7 +4,7 @@
   "oracle_id": "9c2f25af-0b16-488d-9249-026a84bdb27f",
   "facts_sha256": "59d43a4f366a374cefff5b2140f216c4e5ab013793d1387214bafd51661771c8",
   "physical_metadata_sha256": "3fb9e5c62d5b40f052da57d74bead0ca317dfc6a4bd2e36592ee429d53dc2798",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ClackbridgeTroll.java",
   "java_sha256": "ba5f1bb91c7dc99ad3eb6b0143cd269825cf31cea6d1b3197d2bb6878c61809d",

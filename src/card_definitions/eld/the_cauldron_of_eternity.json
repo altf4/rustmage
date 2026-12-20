@@ -4,7 +4,7 @@
   "oracle_id": "a7308a1f-ec46-478e-86ea-33b2ebbd995f",
   "facts_sha256": "0ce590aed1052e21e399c8a95e4c66a30c8e3d44eb71710f3cc9830b2699c667",
   "physical_metadata_sha256": "0429cd3928a937c16838cbbaebebbeddd94e6cd08d96c56ff6e060918e2f1583",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TheCauldronOfEternity.java",
   "java_sha256": "38e5d27101b43eba3b92a2d90c74202faebf3c626a41b723d4c0e530672e485e",

@@ -4,7 +4,7 @@
   "oracle_id": "11ad6e75-9bbd-40ea-b04a-e6a61db3bcda",
   "facts_sha256": "6306d0528973565dff6e109e2ba50d8921966273773f015a70c0342d01f300b7",
   "physical_metadata_sha256": "15a3eba4dd6dcdb0fdd8ced70e475fadb8c6ac024d620863ef6657c4138c48a9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SmittenSwordmaster.java",
   "java_sha256": "3e8c31785eac8f713f2da01b8a004af1c8b1c45a680b63f00c680c9b0ad97ab1",

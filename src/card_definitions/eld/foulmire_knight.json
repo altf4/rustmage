@@ -4,7 +4,7 @@
   "oracle_id": "10c0f814-e302-49ff-aded-1b8d8424fd60",
   "facts_sha256": "69b3e8272cf565832c33239b36fce95e5cbd695587657608422004a4376d24e6",
   "physical_metadata_sha256": "97f8f166227883e87e20d637dc24cf4470a155931e5ba18bab3ee85fd6eafd8a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FoulmireKnight.java",
   "java_sha256": "a0909f57d69fd2d7d5fbe4b8a4207f3098fd96b728d9d394793fbb2556f85ef9",

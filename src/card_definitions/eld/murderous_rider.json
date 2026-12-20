@@ -4,7 +4,7 @@
   "oracle_id": "1080c5b5-6651-4c6a-93e6-099fbe389e26",
   "facts_sha256": "a813e22335e4b56f6e05de3b328571b04f791e63990aa4b4b0182a14100dd3ae",
   "physical_metadata_sha256": "1a05f1d331abbcfcdf975a45fa94a1d881f57dba496aa591386895d2b31b0494",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MurderousRider.java",
   "java_sha256": "07b4b6eb775fff20099a479726ecd342226efc9c3751de81636442eb37613f3b",

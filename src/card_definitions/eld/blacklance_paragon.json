@@ -4,7 +4,7 @@
   "oracle_id": "258a78cc-a9f3-459a-9837-93a9856f72db",
   "facts_sha256": "021cbdf48a94e2f64282927a10840141a41b7e19636151e3033861326d968989",
   "physical_metadata_sha256": "3a873bb1a8b0e0b432a8d6b5d6d5ec5feddd6c9103092516c7c42cfc1331eb02",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BlacklanceParagon.java",
   "java_sha256": "6d16f084f23276ca58014cac4148a5d1fe8d3683ed627f6093b4d59b972682da",

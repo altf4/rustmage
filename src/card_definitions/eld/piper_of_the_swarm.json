@@ -4,7 +4,7 @@
   "oracle_id": "a6c5c5ea-0bd0-4d5a-bd3f-6217f14c9939",
   "facts_sha256": "1655c6efe589e256976078c1d29675b15caf764f299eecd328d504b768bd7d98",
   "physical_metadata_sha256": "29285d76ff449460d91833607a8867de38cf9b44c9c9d430052f1193fc3385e9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PiperOfTheSwarm.java",
   "java_sha256": "9b87ad4e752876b7de572440d22eed84c7109af9e0d8ed0453a49374c10cb9c3",

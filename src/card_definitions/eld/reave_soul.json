@@ -4,7 +4,7 @@
   "oracle_id": "8eb328e6-332e-435c-9733-4c5336f17824",
   "facts_sha256": "3b6c106a2f04e94f5b5c21b35f99ae442f23e0a4afebcd83e1df47907b16d6d1",
   "physical_metadata_sha256": "4b310ab63cb028fc78d1a34e289a71705a1de0505d1374cb4a784408bf531b96",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/ReaveSoul.java",
   "java_sha256": "d6658b57c40a6ba748db41f4c5340696b7bd491973114b29cf76873658e3f3cc",

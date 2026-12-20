@@ -4,7 +4,7 @@
   "oracle_id": "9d4b34cc-0452-42a4-90e4-2a48e7ffadc0",
   "facts_sha256": "7d32d4bbbac31fdb070ecba19d89150d7107714caef0738b9090918396b1ab2b",
   "physical_metadata_sha256": "b5b03afe9c030e026453f67b5e21ad4f968a5cb7f4ef6e4942105b3daad8abf4",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BarrowWitches.java",
   "java_sha256": "024f0b6282b5030ad8f87aaaab73f6adaeb32614a3e948a2799cacbf097d5656",
