@@ -4,7 +4,7 @@
   "oracle_id": "ef2a24f5-ce5e-4054-843a-2cae0c66318a",
   "facts_sha256": "0fa74d1eab2770e779f34ebf075f8882a2f219003b0c86eca3dc3d1ad9b359d5",
   "physical_metadata_sha256": "8366ccebc823f4efabe4c7d81681907d1d03424f881d738a45582ff26036674e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/y/YouthfulKnight.java",
   "java_sha256": "1dc0f3569f0953e97362c20b55b89bf5084e4656b392ebb98839e4108e6696b0",

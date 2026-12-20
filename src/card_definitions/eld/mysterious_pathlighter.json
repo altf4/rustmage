@@ -4,7 +4,7 @@
   "oracle_id": "fe87e290-8e9d-4269-ad1f-bb31e6eeb7da",
   "facts_sha256": "0fb43ce2b34d1a3f3d1e1740f51e25300bc36e46663058215ee36aea5f74f56a",
   "physical_metadata_sha256": "b4c2c7d904193586d6b3deb92f157f6e82ae6b9b0d3bcd634937549688e2066e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MysteriousPathlighter.java",
   "java_sha256": "653499f9caa8966a808f2c595339fe504824f8d3a4fdc6e9bb4751b1b1ff4e3d",

@@ -4,7 +4,7 @@
   "oracle_id": "0a557383-596b-4b8f-b81f-21706fef7b63",
   "facts_sha256": "a227a25b58917f0b9e54355d850fd6ea4eafb9c55a76a34fb5070f2e36e9cb32",
   "physical_metadata_sha256": "cd43b88a2086d8f69ee4b156df6cff45937af406255cf1c69bdb709befabaa3b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RallyForTheThrone.java",
   "java_sha256": "8d8546b5243a63506d292919b2d602abf97f67b1039e9262469d3ab1e029eeeb",

@@ -4,7 +4,7 @@
   "oracle_id": "682cbf2a-2723-4590-ae52-7c5d8b2573cf",
   "facts_sha256": "06174ecf3375b5b8c55bf9334c8416b6863442b3bb0f7fca5cfca74adcbd8668",
   "physical_metadata_sha256": "c10511af48a18934ca8b4d295b7360a9cbefecf818cae779efe45a4ac52395c9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BelovedPrincess.java",
   "java_sha256": "e2c774fa9369e9e352a7bcb1de9f9bd7d3e79826dfa68bf058bc10779c265c68",

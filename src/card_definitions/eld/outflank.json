@@ -4,7 +4,7 @@
   "oracle_id": "c3436d70-230c-4bda-b7da-935a270f135f",
   "facts_sha256": "0997f0c77d670b4c10ce3c3d61db50e2c39c6db751c8112d0163512e64a4001b",
   "physical_metadata_sha256": "ab6876f18ac54634a431b63c8b8d8bed5807830a595dfa202bc5dfe4ecc2f7ff",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/Outflank.java",
   "java_sha256": "502e6662e52a727dd96b7a9d72bea3ad2cbe13b92242ef836222630f4fbd8017",

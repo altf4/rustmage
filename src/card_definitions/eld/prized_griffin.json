@@ -4,7 +4,7 @@
   "oracle_id": "d383902c-63ba-4714-bfeb-377829950b0d",
   "facts_sha256": "68b40cfa6ab87516f09c96cdd98301e3e0395102da041c3dea21c563fd5342f1",
   "physical_metadata_sha256": "0c7fb4dcef4c818ba92ed3728cb7dd85c79e57af777ac0c417352f2de3e66ac4",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PrizedGriffin.java",
   "java_sha256": "bc6be954526488b3198de62ebda06af068cc12141564d485ba6bbeb420641477",

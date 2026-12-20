@@ -4,7 +4,7 @@
   "oracle_id": "ed8392b8-71e9-4874-a5bd-3c9fa5605780",
   "facts_sha256": "3d121176920bf7dfdee0302bbdda94f2bda9bdab55388d4ef10f72155325c1c0",
   "physical_metadata_sha256": "a0d9c65d7ac71bd9365088e7528a7dfb589d2b7b552a799ec2a1ad392687d49c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HarmoniousArchon.java",
   "java_sha256": "b8e485c06f939762fa16727e1a4ffba5aab5d0d9a6ae29f097d801f49eb38a16",

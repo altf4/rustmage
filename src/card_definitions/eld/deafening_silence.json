@@ -4,7 +4,7 @@
   "oracle_id": "6284ef01-d17d-4584-aecb-1b841ae638e5",
   "facts_sha256": "d8acc9575f15a4d517ced9538e1fdb4d6b411ad3ddafa26c86e952e0b2d70e5b",
   "physical_metadata_sha256": "5c9f4e9aa62666275be00fece72c72eb82d8067e881545c21ca8e0fa93560107",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DeafeningSilence.java",
   "java_sha256": "0400dd12dc0cdf2fb4c1dde3fda33de9d34b9bc10462a544415020f48b3226cb",

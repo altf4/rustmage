@@ -4,7 +4,7 @@
   "oracle_id": "fd1b4523-2399-4771-89bf-1d65f5d67056",
   "facts_sha256": "64dd709587fa5383919e0afc051bdb06009af8baf715a208ccad76e86a161a7a",
   "physical_metadata_sha256": "eaca80dc21a2a13475fda2a5a0c2cb4974989e887f6c02e55077340955be8c55",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TheCircleOfLoyalty.java",
   "java_sha256": "dcfe7ecfc1f18187eb794d0c93b725e36ebc72d9b72a400ac2081bed5b820fbe",
