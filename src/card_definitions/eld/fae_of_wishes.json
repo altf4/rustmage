@@ -4,7 +4,7 @@
   "oracle_id": "c0abbed2-d213-47ef-8d6c-4a21efb9a55f",
   "facts_sha256": "1d801bd325d4e2716fc4e3fce853932a963209ab81e3bed9613887bc459a0fa0",
   "physical_metadata_sha256": "eb0d4dd352aaa28097f9d01254fe5bfebba685e352ba660fb1cc4806edd902d2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FaeOfWishes.java",
   "java_sha256": "8fa87dae0a1ad44b3e0c1d96226367019ea159533fd82d48efad2cd536299b75",

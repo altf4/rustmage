@@ -4,7 +4,7 @@
   "oracle_id": "f5511802-56fe-4922-83d2-ae723e1beab7",
   "facts_sha256": "ce23ee68c7ae4cb4700c26f5d8e64c4a812607932bb9c563420cb2555630df42",
   "physical_metadata_sha256": "1240807a2e945de6bbe6c75d8fe10c7b7525037f25475ea877afbfe469322749",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/q/QueenOfIce.java",
   "java_sha256": "13939023894636ecaf5f9174cd5f07249d306c47e80bfdc9f87052b8b2209edd",

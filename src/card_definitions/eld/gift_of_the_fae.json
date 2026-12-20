@@ -4,7 +4,7 @@
   "oracle_id": "04fbb7aa-0dd4-4ac6-837d-822227fb6356",
   "facts_sha256": "ed54091bec7e86bbe8bd41e090a5e037f89ea4a4c2fa852c72c6f1413e64191a",
   "physical_metadata_sha256": "b67d4cd498517d1f2273bf6ebb2851b892cea0b36c16eaa93fb2ec885d9d64b1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FaerieGuidemother.java",
   "java_sha256": "26dbc3fe5bf9654eca440e96ce73b9c41bf2ef9103a07233c8c9652c1a90675f",
