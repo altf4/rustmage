@@ -842,21 +842,51 @@ fn announce_taxed_cryptex(game: &mut Game, player: Player, floating: u32) -> (Ca
 fn no_more_lies_can_collect_evidence_while_paying_a_mana_ability_tax() {
     let player = Player::P0;
     let payer = player.other();
-    for (floating, creature, count) in [
-        (1, "Serra Angel", 1),
-        (2, "Serra Angel", 1),
-        (2, "Grizzly Bears", 2),
+    enum Form {
+        Printed,
+        Manifested,
+        OrnithopterCopy,
+    }
+    for (floating, creature, count, form) in [
+        (1, "Serra Angel", 1, Form::Printed),
+        (2, "Serra Angel", 1, Form::Printed),
+        (2, "Grizzly Bears", 2, Form::Printed),
+        (2, "Grizzly Bears", 2, Form::Manifested),
+        (2, "Grizzly Bears", 2, Form::OrnithopterCopy),
     ] {
         let mut game = scenario(player);
         let mut sacrifices = Vec::new();
         for _ in 0..count {
-            let card = put(&mut game, payer, creature, Zone::Battlefield);
+            // A face-down Bear or an Ornithopter copy is worth zero on the
+            // battlefield, but the physical card contributes two evidence.
+            let card = if matches!(form, Form::Manifested) {
+                let card = put(&mut game, payer, creature, Zone::Library);
+                let entry = game.manifest_entry(game.object_ref(card), payer).unwrap();
+                game.stage_entries(vec![entry], None);
+                assert!(!game.advance_entries());
+                game.state.objects[card as usize].summoning_sick = false;
+                card
+            } else {
+                put(&mut game, payer, creature, Zone::Battlefield)
+            };
+            if matches!(form, Form::OrnithopterCopy) {
+                game.apply_temporary_copy(
+                    game.object_ref(card),
+                    CopyRecipe::new(Card::from_name("@token/dmu-ornithopter").unwrap()),
+                    CopyDeadline::EndOfTurn,
+                );
+            }
             let ring = put(&mut game, payer, "Lotus Ring", Zone::Battlefield);
             let grantor = game.object_ref(ring);
             assert!(game.attach_equipment(grantor, game.object_ref(card)));
             sacrifices.push((card, grantor));
         }
         let (cryptex, shock) = announce_taxed_cryptex(&mut game, player, floating);
+        if matches!(form, Form::Manifested) {
+            let hidden = game.observe(player).face_down_permanents;
+            assert_eq!(hidden.len(), 2);
+            assert!(hidden.iter().all(|row| row.underlying.is_none()));
+        }
         for &(card, grantor) in &sacrifices {
             act(
                 &mut game,

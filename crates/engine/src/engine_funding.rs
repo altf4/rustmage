@@ -3242,6 +3242,11 @@ impl<'g> FundingState<'g> {
                     let departs = ability.cost.sacrifice || ability.cost.exile_self;
                     let eligible = match spec.kind.payment_kind() {
                         EffectChoiceKind::CollectEvidence(threshold) => {
+                            // Reject an impossible cost before expanding the
+                            // output colors and nested mana payments.
+                            if !self.may_collect_evidence(threshold) {
+                                continue;
+                            }
                             vec![ExternalManaCost::evidence(threshold, &[], false)]
                         }
                         EffectChoiceKind::Forage => {
@@ -6064,7 +6069,8 @@ impl<'g> FundingState<'g> {
         child.cast_costs = None;
         child.continuation = None;
         child.continuation_memo = None;
-        child.reachable_with_completion(&goal, None, &mut HashSet::new(), &mut |world| {
+        let evidence = external.and_then(|(spec, _)| evidence::threshold(spec));
+        child.reachable_with_completion(&goal, evidence, &mut HashSet::new(), &mut |world| {
             let purpose = world.payment_purpose(&goal);
             let adjusted = cast_origins::payment_goal(world, &goal, purpose);
             let pool = mana_lots::available(world.mana, &world.lots, purpose);

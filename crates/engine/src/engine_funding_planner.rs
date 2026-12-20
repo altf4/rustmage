@@ -250,53 +250,67 @@ impl FundingState<'_> {
                 .is_none_or(|object| !manifest::face_up_prohibited(self, object))
     }
     fn may_reach(&self, goal: &FundingGoal, evidence: Option<u64>) -> bool {
-        evidence.is_none_or(|n| {
-            let mut upper = self.evidence_value();
-            for r in &self.resources {
-                if upper >= u128::from(n) {
-                    return true;
-                }
-                if r.object.controller != self.actor || r.object.zone != Zone::Battlefield {
+        evidence.is_none_or(|n| self.may_collect_evidence(n)) && self.optimistic(goal)
+    }
+    pub(super) fn may_collect_evidence(&self, n: u64) -> bool {
+        let mut upper = self.evidence_value();
+        for r in &self.resources {
+            if upper >= u128::from(n) {
+                return true;
+            }
+            if r.object.controller != self.actor || r.object.zone != Zone::Battlefield {
+                continue;
+            }
+            let mut sacrifices_self = false;
+            for (_, ability, ..) in self.mana_activations(r.id) {
+                if ability.cost.tap && r.object.tapped {
                     continue;
                 }
-                let mut sacrifices_self = false;
-                for (_, ability, ..) in self.mana_activations(r.id) {
-                    if ability.cost.tap && r.object.tapped {
-                        continue;
-                    }
-                    // The sacrificed card may be a different permanent. Let
-                    // the exact search choose it and check its destination.
-                    if ability.cost.additional.is_some_and(|cost| {
-                        matches!(
-                            cost.kind.payment_kind(),
-                            EffectChoiceKind::Sacrifice | EffectChoiceKind::Forage
-                        )
-                    }) {
-                        return true;
-                    }
-                    sacrifices_self |= ability.cost.sacrifice;
+                // The sacrificed card may be a different permanent. Let
+                // the exact search choose it and check its destination.
+                if ability.cost.additional.is_some_and(|cost| {
+                    matches!(
+                        cost.kind.payment_kind(),
+                        EffectChoiceKind::Sacrifice | EffectChoiceKind::Forage
+                    )
+                }) {
+                    return true;
                 }
-                if !r.object.is_token()
-                    && (sacrifices_self
-                        || (!r.object.tapped
-                            && self.granted_mana(r.id).iter().any(|grant| grant.sacrifice)))
-                {
-                    upper += u128::from(r.object.card.fixed_mana_value());
-                }
+                sacrifices_self |= ability.cost.sacrifice;
             }
-            upper += self
-                .active_melds()
-                .flat_map(|row| row.entry.front_cards)
-                .map(|card| u128::from(card.fixed_mana_value()))
-                .chain(
-                    self.active_merges()
-                        .flat_map(|row| row.components.iter())
-                        .filter(|part| !part.token)
-                        .map(|part| u128::from(part.card.fixed_mana_value())),
-                )
-                .sum::<u128>();
-            upper >= u128::from(n)
-        }) && self.optimistic(goal)
+            if !r.object.is_token()
+                && (sacrifices_self
+                    || (!r.object.tapped
+                        && self.granted_mana(r.id).iter().any(|grant| grant.sacrifice)))
+            {
+                // Evidence uses the physical card that arrives in the
+                // graveyard, including after a face-down or copy effect.
+                let object = self.reference(r.id);
+                let physical = self
+                    .projected_face_down_physical(object)
+                    .or_else(|| {
+                        self.temporary_copy_rows_state()
+                            .as_ref()?
+                            .iter()
+                            .find(|row| row.object == object)
+                            .map(|row| row.physical_card)
+                    })
+                    .unwrap_or(r.object.card);
+                upper += u128::from(physical.front_face().fixed_mana_value());
+            }
+        }
+        upper += self
+            .active_melds()
+            .flat_map(|row| row.entry.front_cards)
+            .map(|card| u128::from(card.fixed_mana_value()))
+            .chain(
+                self.active_merges()
+                    .flat_map(|row| row.components.iter())
+                    .filter(|part| !part.token)
+                    .map(|part| u128::from(part.card.fixed_mana_value())),
+            )
+            .sum::<u128>();
+        upper >= u128::from(n)
     }
 }
 
