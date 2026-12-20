@@ -1868,10 +1868,11 @@ fn prevention_callback_can_read_both_the_damage_actor_and_its_latest_controller(
 
 #[test]
 fn source_prevention_layout_matches_the_integrated_shared_state_budget() {
-    // Report both footprints if a new field crosses an alignment boundary.
+    // State stores two payment sequence counters (16 bytes) and two private
+    // attempt receipts (96 bytes) inline. The per-object footprint is unchanged.
     assert_eq!(
         (std::mem::size_of::<Object>(), std::mem::size_of::<State>()),
-        (160, 6352)
+        (160, 6464)
     );
     if let Ok(path) = std::env::var("RUSTMAGE_TDM_WORLD_LAYOUT") {
         let layout = serde_json::json!({
