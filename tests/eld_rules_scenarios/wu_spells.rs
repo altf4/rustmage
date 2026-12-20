@@ -38,6 +38,33 @@ fn counter_then_mill_remembers_the_spell_controller_even_if_countering_fails() {
     }
 }
 
+#[test]
+fn countering_a_copy_mills_its_controller_and_leaves_the_original_spell() {
+    let _guard = fixture_rules::activate(&[(Card::Shock, &COUNTER_MILL)]);
+    let p = Player::P1;
+    let mut g = scenario(p);
+    let original = put(&mut g, p, "Bear Cub", Zone::Hand);
+    let copy = put(&mut g, p, "Double Major", Zone::Hand);
+    let counter = put(&mut g, p.other(), "Shock", Zone::Hand);
+    cast(&mut g, original, None);
+    cast(&mut g, copy, Some(Target::Spell(original)));
+    act(&mut g, Action::Pass);
+    act(&mut g, Action::Pass);
+    let top = g.state.stack.last().unwrap();
+    assert!(top.is_copy);
+    let id = top.id;
+    act(&mut g, Action::Pass);
+    cast(&mut g, counter, Some(Target::Stack(id)));
+    act(&mut g, Action::Pass);
+    branch(&mut g, Action::Pass);
+    assert_eq!(g.state.stack.len(), 1);
+    assert_eq!(g.object_view(original).zone, Zone::Stack);
+    assert_eq!(g.state.players[p.index()].library.len(), 5);
+    assert_eq!(g.state.players[p.other().index()].library.len(), 8);
+    settle(&mut g);
+    assert!(g.on_battlefield(original));
+}
+
 const COPY: Instruction = Instruction::CopyCapturedSpell {
     count: SpellCopyCount::One,
     retarget: true,
