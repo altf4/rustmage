@@ -13,3 +13,4 @@ mod common;
 mod foundry;
 mod identity;
 mod relics;
+mod wu_adventures;

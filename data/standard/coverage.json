@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "7c0d574d6d11bea7f4d318cd76f9bc06e2d5cfe8810c1dd28f5d6561c46e699a",
+  "catalogue_version": "91276cb81e75b8cab05abc06a10bc0fbe3d2e8676d905216846cc698fa44b58e",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 9406,
+  "implemented_total": 9419,
   "token_definitions": 371,
   "emblem_definitions": 38,
   "adventure_definitions": 105,
@@ -75314,8 +75314,8 @@
     {
       "name": "Ardenvale Tactician",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/ardenvale_tactician.rs",
       "set": "eld"
     },
@@ -75354,8 +75354,8 @@
     {
       "name": "Faerie Guidemother",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/faerie_guidemother.rs",
       "set": "eld"
     },
@@ -75378,8 +75378,8 @@
     {
       "name": "Giant Killer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/giant_killer.rs",
       "set": "eld"
     },
@@ -75418,8 +75418,8 @@
     {
       "name": "Lonesome Unicorn",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/lonesome_unicorn.rs",
       "set": "eld"
     },
@@ -75458,8 +75458,8 @@
     {
       "name": "Realm-Cloaked Giant",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/realm_cloaked_giant.rs",
       "set": "eld"
     },
@@ -75474,8 +75474,8 @@
     {
       "name": "Shepherd of the Flock",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/shepherd_of_the_flock.rs",
       "set": "eld"
     },
@@ -75498,8 +75498,8 @@
     {
       "name": "Silverflame Squire",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/silverflame_squire.rs",
       "set": "eld"
     },
@@ -75546,16 +75546,16 @@
     {
       "name": "Animating Faerie",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/animating_faerie.rs",
       "set": "eld"
     },
     {
       "name": "Brazen Borrower",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/brazen_borrower.rs",
       "set": "eld"
     },
@@ -75586,8 +75586,8 @@
     {
       "name": "Fae of Wishes",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/fae_of_wishes.rs",
       "set": "eld"
     },
@@ -75618,8 +75618,8 @@
     {
       "name": "Hypnotic Sprite",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/hypnotic_sprite.rs",
       "set": "eld"
     },
@@ -75650,8 +75650,8 @@
     {
       "name": "Merfolk Secretkeeper",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/merfolk_secretkeeper.rs",
       "set": "eld"
     },
@@ -75706,8 +75706,8 @@
     {
       "name": "Queen of Ice",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/queen_of_ice.rs",
       "set": "eld"
     },
