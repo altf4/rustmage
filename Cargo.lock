@@ -141,6 +141,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "rustmage-cards-eld"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
 name = "rustmage-cards-eoc"
 version = "0.1.0"
 dependencies = [
@@ -478,6 +485,7 @@ dependencies = [
  "rustmage-cards-dsk",
  "rustmage-cards-ecc",
  "rustmage-cards-ecl",
+ "rustmage-cards-eld",
  "rustmage-cards-eoc",
  "rustmage-cards-eoe",
  "rustmage-cards-fdn",

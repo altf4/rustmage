@@ -1,0 +1,60 @@
+{
+  "name": "Lost Legion",
+  "catalogue_id": 10451,
+  "oracle_id": "b8f3b5b5-8835-400f-a626-94ff0a007e56",
+  "facts_sha256": "1ecfe232fa53412a1dc80fb3e3e0923b2434cb93ed980f294312a0c00dbf456b",
+  "physical_metadata_sha256": "6747a393167ac667926fcd3f9f2ec4c83450e945fa5fced17492cf5de248e255",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/l/LostLegion.java",
+  "java_sha256": "d162edf1fbda7dd9c37fdb630477c7dfeb3803141e5269000fb229819d7cee94",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTriggeredAbility.java",
+      "sha256": "fe0f61e31ac694f619d2cc03ac5296abd75a7be102b7257f4a322ad5127b285f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/keyword/ScryEffect.java",
+      "sha256": "2b5d4d62bb612633238db872252ec41349e37180816e4a965002ee3b6f8d0b58"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/throne-eldraine-release-notes-2019-09-20",
+  "rules_tests": "tests/eld_card_scenarios/br_black.rs::lost_legion_scries_two_in_private",
+  "scryfall_reference": {
+    "scryfall_id": "2d6139d3-5397-4403-9c1e-312c11a7542b",
+    "set": "eld",
+    "collector_number": "94",
+    "uri": "https://scryfall.com/card/eld/94/lost-legion?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/2d6139d3-5397-4403-9c1e-312c11a7542b",
+    "type_line": "Creature — Spirit Knight",
+    "oracle_text_sha256": "8674f0fa3c64545c02422f9a5088d869ce7bdefd9e902a288b9bbe7223b7aead",
+    "response_sha256": "e26db21ef36c691f3f1773b08b3fffad759430ec04d3996780ba96905f318656"
+  }
+}

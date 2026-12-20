@@ -1,0 +1,46 @@
+{
+  "name": "@token/eld-giant",
+  "catalogue_id": 10644,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "6f630fbd80b5a893a7a87c5eff187e605679d31d22e668e7126ff0c78add7ff8",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/GiantOpportunityToken.java",
+  "java_sha256": "e90568c76ddea23f61d56e5f425ec98d54a18400b73aadbb39a970df67e04633",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/TokenImpl.java",
+      "sha256": "64e2102a28036ddfaaec4914c34355f7174f90df30d71527b0553aef9a14687d"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/throne-eldraine-release-notes-2019-09-20",
+  "rules_tests": "tests/eld_card_scenarios/gold_green.rs::giant_opportunity_handles_short_payment_decline_or_two_foods_as_one_cost",
+  "scryfall_reference": {
+    "scryfall_id": "3c1debc4-0b12-4848-b551-90680ab8c0ab",
+    "set": "teld",
+    "collector_number": "10",
+    "uri": "https://scryfall.com/card/teld/10/giant?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/3c1debc4-0b12-4848-b551-90680ab8c0ab",
+    "type_line": "Token Creature — Giant",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "169b2ed786b0f2fa511aa398ec2ff4d0ae24d8fd627d8ed34ed4c02f26ff2524"
+  },
+  "has_rules_abilities": false
+}

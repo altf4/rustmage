@@ -1,0 +1,55 @@
+{
+  "name": "@token/eld-human-warrior",
+  "catalogue_id": 10647,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "69685c2753f8a5664d448807e811c58f01f4a38cb3e3967559b4621612a4627b",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/OutlawsMerrimentWarriorToken.java",
+  "java_sha256": "fdca8fe46802cf14a0106ba99a8bcd055730a9b079d2ffe80b358682626c5da7",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/HasteAbility.java",
+      "sha256": "259dc3ba82dbcd795628254f1b6460092901fb27bf66d4de1158b9e979994fc1"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/TrampleAbility.java",
+      "sha256": "a0e3aeaa0f5ede614d3fdaef33117e209fbcace32a90015732d65d6d5ef8133c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/TokenImpl.java",
+      "sha256": "64e2102a28036ddfaaec4914c34355f7174f90df30d71527b0553aef9a14687d"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/throne-eldraine-release-notes-2019-09-20",
+  "rules_tests": "tests/eld_card_scenarios/gold_multicolor.rs::merriment_announces_the_random_mode_before_responses_and_only_its_rogue_needs_a_target",
+  "scryfall_reference": {
+    "scryfall_id": "c994ea90-71f4-403f-9418-2b72cc2de14d",
+    "set": "teld",
+    "collector_number": "13",
+    "uri": "https://scryfall.com/card/teld/13/human-warrior?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c994ea90-71f4-403f-9418-2b72cc2de14d",
+    "type_line": "Token Creature — Human Warrior",
+    "oracle_text_sha256": "74c4d10db557e5a53dc92fac3fb94a495078a7e7fdd2d92a41dc7a15a8498746",
+    "response_sha256": "169b2ed786b0f2fa511aa398ec2ff4d0ae24d8fd627d8ed34ed4c02f26ff2524"
+  }
+}

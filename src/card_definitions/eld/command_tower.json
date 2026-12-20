@@ -1,0 +1,45 @@
+{
+  "name": "Command Tower",
+  "catalogue_id": 10641,
+  "oracle_id": "0895c9b7-ae7d-4bb3-af17-3b75deb50a25",
+  "facts_sha256": "529bbb05b0a3e71a9356bd4cd615ef73bcc630a23857905c514a80f020e02d82",
+  "physical_metadata_sha256": "d0780fa6851a9fc206d85a5951a7879dd1724e6224451a209450dd3f007a5a50",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/CommandTower.java",
+  "java_sha256": "b5f0d8c2e26396c8fa3c7e412e537e5fe0384c1e9b4f7d519b2a37db15971561",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/mana/CommanderColorIdentityManaAbility.java",
+      "sha256": "a970230d16c8a54f2c550c5bd7dce52299349e91173fb74e070bee7254124fdf"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/throne-eldraine-release-notes-2019-09-20",
+  "rules_tests": "tests/eld_card_scenarios/brawl.rs::signet_and_tower_read_identity_including_symbols_outside_the_mana_cost",
+  "scryfall_reference": {
+    "scryfall_id": "ec1f1041-f667-4b73-b1f2-e5bcae84095e",
+    "set": "eld",
+    "collector_number": "333",
+    "uri": "https://scryfall.com/card/eld/333/command-tower?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/ec1f1041-f667-4b73-b1f2-e5bcae84095e",
+    "type_line": "Land",
+    "oracle_text_sha256": "ef99a3cd50fadce532520b9a8e329ccc16498b60b60276365b5bc64d6674733c",
+    "response_sha256": "3399674eefd75c7cc2662427aac6a46f4b2aa23f3993d695ed7328cdc7feeb40"
+  }
+}

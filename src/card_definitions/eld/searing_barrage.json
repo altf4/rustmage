@@ -1,0 +1,65 @@
+{
+  "name": "Searing Barrage",
+  "catalogue_id": 10502,
+  "oracle_id": "26c17025-1123-46d9-a8bd-edbad01c4b6e",
+  "facts_sha256": "90fedc5d4796a76cbf5bd79ba88d48ac5ecf9b1f5773f77eb361e01bd2d9e763",
+  "physical_metadata_sha256": "ee0e5a05dcf07e5c83e83c1f2c55211e7d394ea3bcd92578bcb5d2f97c20763c",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SearingBarrage.java",
+  "java_sha256": "93a9e9d98d3622f4a2f82fa847d4a1383643fa0c476b777f5b761b47992a4e69",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/condition/common/AdamantCondition.java",
+      "sha256": "2ccad304bc9029b3161036107f45fcb79ed62131190cdc2b3868231ac9bb70e4"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/decorator/ConditionalOneShotEffect.java",
+      "sha256": "f2c65781fd6b4afa9420ae66cad6d37dfa52e0bcfd6fb0ae6ad91ae6f3929c7c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetControllerEffect.java",
+      "sha256": "3840f10d46eb873900ab403a544a466553ac695a889f4276165cc1b4c2510edf"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/throne-eldraine-release-notes-2019-09-20",
+  "rules_tests": "tests/eld_card_scenarios/br_red.rs::red_adamant_distinguishes_extra_damage_to_a_controller_from_replacement_damage",
+  "scryfall_reference": {
+    "scryfall_id": "d2f11135-e9ce-4e4c-bea7-72a46d326e40",
+    "set": "eld",
+    "collector_number": "140",
+    "uri": "https://scryfall.com/card/eld/140/searing-barrage?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/d2f11135-e9ce-4e4c-bea7-72a46d326e40",
+    "type_line": "Instant",
+    "oracle_text_sha256": "fc89aea958f03a2df9a01a59c92119d47aa10437d59e5cdf0a35c4db1bbcf462",
+    "response_sha256": "e26db21ef36c691f3f1773b08b3fffad759430ec04d3996780ba96905f318656"
+  }
+}

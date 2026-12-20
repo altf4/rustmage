@@ -1,0 +1,55 @@
+{
+  "name": "Mirrormade",
+  "catalogue_id": 10414,
+  "oracle_id": "79a71fe5-38ce-4bb5-aea0-c9b9a856d397",
+  "facts_sha256": "3c3fcd23417b9a29f118b83354cef2700b81c222b621a23d3304e5d07b629fed",
+  "physical_metadata_sha256": "0b4c6dc35893d36515ed84ebe8bcfff559d360663e7bf3d0120568142e02ac51",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/m/Mirrormade.java",
+  "java_sha256": "e7af0d3f6bdcb6bb771fb1aa0260679ce12c3ee1af1cee46ec9c6b5db2f84e1e",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldAbility.java",
+      "sha256": "8f8fd13f114dcff33a7022d97b46aa6af78c44986d66d9e9757c7838ada4d81f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CopyPermanentEffect.java",
+      "sha256": "256e2224f1087a614a7e4826dcdd43873e9e5b50236b9904affb8408698fe8fe"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/throne-eldraine-release-notes-2019-09-20",
+  "rules_tests": "tests/eld_card_scenarios/wu_blue.rs::mirrormade_can_decline_or_copy_an_artifact_or_an_aura",
+  "scryfall_reference": {
+    "scryfall_id": "a10c1407-d397-4caa-b7b7-e7d91ffd4ee9",
+    "set": "eld",
+    "collector_number": "55",
+    "uri": "https://scryfall.com/card/eld/55/mirrormade?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/a10c1407-d397-4caa-b7b7-e7d91ffd4ee9",
+    "type_line": "Enchantment",
+    "oracle_text_sha256": "e4800e07f5a84cf8d0f55e6b29595100ae1c4738beb556400322ed76e6701389",
+    "response_sha256": "e26db21ef36c691f3f1773b08b3fffad759430ec04d3996780ba96905f318656"
+  }
+}

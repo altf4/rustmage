@@ -519,3 +519,7 @@ path = "tests/znr_rules_scenarios/main.rs"
 [[test]]
 name = "eld_rules_scenarios"
 path = "tests/eld_rules_scenarios/main.rs"
+
+[[test]]
+name = "eld_card_scenarios"
+path = "tests/eld_card_scenarios/main.rs"
