@@ -303,7 +303,10 @@ fn both_clovers_copy_a_targetless_adventure_without_new_play_permissions() {
     settle(&mut g);
     let food = tokens(&g, P0);
     assert_eq!(food.len(), 3);
-    assert!(food.iter().all(|o| o.name() == "Food"));
+    assert!(
+        food.iter()
+            .all(|o| o.name() == "Food Token" && o.has_subtype("Food"))
+    );
     assert!(tokens(&g, P1).is_empty());
     assert_eq!(g.observe(P0).adventures.len(), 1);
     recast(&mut g, pair);
