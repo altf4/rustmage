@@ -1663,6 +1663,19 @@ pub(super) trait CharacteristicWorld {
             && self.other_controlled_legendary_creature(source, id)
             && self.value(condition, source.card) != 0
     }
+    fn controlled_attacker_without_subtype(
+        &self,
+        source: ObjectRef,
+        id: CardId,
+        subtype: &str,
+    ) -> bool {
+        let target = self.object(id);
+        target.zone == Zone::Battlefield
+            && target.controller == self.object(source.card).controller
+            && self.attacking(id)
+            && self.kinds(id) & 1 != 0
+            && !self.subtypes(id).has(self.definition(id), subtype)
+    }
     fn death_baron_applies(&self, source: ObjectRef, id: CardId) -> bool {
         let target = self.object(id);
         target.zone == Zone::Battlefield

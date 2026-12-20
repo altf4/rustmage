@@ -20382,6 +20382,12 @@ impl Game {
                 Instruction::GainControlTargetsUntilSourceLeaves => {
                     self.resolve_source_linked_effect(&item, SourceLinkedEffectKind::Control);
                 }
+                Instruction::GainControlWithoutAbilitiesOrCombatUntilSourceLeaves => {
+                    self.resolve_source_linked_effect(
+                        &item,
+                        SourceLinkedEffectKind::ControlWithoutAbilitiesOrCombat,
+                    );
+                }
                 Instruction::GainControlWhileEventAuraAttached => {
                     self.gain_control_while_event_aura_attached(&item);
                 }

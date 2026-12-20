@@ -18,6 +18,13 @@ pub(super) fn controlled_subtype_keywords<W: CharacteristicWorld + ?Sized>(
     id: CardId,
 ) -> Option<Keywords> {
     let (kind, subtype, keywords) = match fragment {
+        StaticAbilityFragment::ControlledAttackersWithoutSubtype {
+            subtype, keywords, ..
+        } => {
+            return world
+                .controlled_attacker_without_subtype(source, id, subtype)
+                .then_some(keywords);
+        }
         StaticAbilityFragment::ControlledSubtypeUnionKeywords {
             subtypes,
             creature_only,
@@ -899,6 +906,7 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             keywords
         }
         StaticAbilityFragment::ControlledSubtypeKeywords { .. }
+        | StaticAbilityFragment::ControlledAttackersWithoutSubtype { .. }
         | StaticAbilityFragment::ControlledSubtypeKeywordsOnYourTurn { .. }
         | StaticAbilityFragment::ControlledKindAndSubtypeKeywords { .. }
         | StaticAbilityFragment::ControlledSubtypeUnionKeywords { .. }
@@ -1496,6 +1504,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         | StaticAbilityFragment::ControlledSubtypeKeywords { .. }
                         | StaticAbilityFragment::ControlledKindAndSubtypeKeywords { .. }
                         | StaticAbilityFragment::ControlledSubtypeUnionKeywords { .. }
+                        | StaticAbilityFragment::ControlledAttackersWithoutSubtype { .. }
                         | StaticAbilityFragment::ControlledEquippedSubtypeKeywords { .. }
                         | StaticAbilityFragment::OtherControlledSubtypeToxic { .. }
                         | StaticAbilityFragment::AttachmentToxic(_)

@@ -1722,6 +1722,7 @@ impl<'g> FundingState<'g> {
                                         | StaticAbilityFragment::DevotionIncrease(_)
                                         | StaticAbilityFragment::ControlledKindAndSubtypeKeywords { .. }
                                         | StaticAbilityFragment::ControlledSubtypeUnionKeywords { .. }
+                                        | StaticAbilityFragment::ControlledAttackersWithoutSubtype { .. }
                                         | StaticAbilityFragment::ControlledEquippedSubtypeKeywords { .. }
                                         | StaticAbilityFragment::ControlledNonlandTapManaBonus
                                         | StaticAbilityFragment::ControlledBasicLandManaMultiplier(_)
@@ -2274,6 +2275,7 @@ impl<'g> FundingState<'g> {
                             | StaticAbilityFragment::ControlledSubtypeKeywordsOnYourTurn { .. }
                             | StaticAbilityFragment::ControlledKindAndSubtypeKeywords { .. }
                         | StaticAbilityFragment::ControlledSubtypeUnionKeywords { .. }
+                        | StaticAbilityFragment::ControlledAttackersWithoutSubtype { .. }
                             | StaticAbilityFragment::ControlledEquippedSubtypeKeywords { .. } => {
                                 if let Some(grant) = ability_evaluation::controlled_subtype_keywords(
                                     self, *fragment, self.reference(source.id), target.id,

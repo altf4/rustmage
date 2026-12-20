@@ -426,6 +426,18 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         };
                     }
                     let controlled_bonus = match *fragment {
+                        StaticAbilityFragment::ControlledAttackersWithoutSubtype {
+                            subtype,
+                            stats,
+                            ..
+                        } if self.controlled_attacker_without_subtype(
+                            self.object_ref(source),
+                            id,
+                            subtype,
+                        ) =>
+                        {
+                            Some(stats)
+                        }
                         StaticAbilityFragment::ControlledCreaturesWithCounterBonus {
                             kind,
                             stats,
@@ -1108,6 +1120,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         | StaticAbilityFragment::ControlledSubtypeKeywordsOnYourTurn { .. }
                         | StaticAbilityFragment::ControlledKindAndSubtypeKeywords { .. }
                         | StaticAbilityFragment::ControlledSubtypeUnionKeywords { .. }
+                        | StaticAbilityFragment::ControlledAttackersWithoutSubtype { .. }
                         | StaticAbilityFragment::ControlledEquippedSubtypeKeywords { .. } => {
                             if let Some(grant) = ability_evaluation::controlled_subtype_keywords(
                                 self,

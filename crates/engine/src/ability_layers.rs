@@ -759,6 +759,12 @@ pub enum StaticAbilityFragment {
         subtype: &'static str,
         keywords: Keywords,
     },
+    /// One continuous effect starts in layer six and modifies the same attackers in layer seven.
+    ControlledAttackersWithoutSubtype {
+        subtype: &'static str,
+        keywords: Keywords,
+        stats: Stats,
+    },
     /// Grant to the controller's subtype permanents only during that player's turn.
     ControlledSubtypeKeywordsOnYourTurn {
         subtype: &'static str,

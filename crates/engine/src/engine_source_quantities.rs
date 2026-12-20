@@ -31,6 +31,10 @@ pub struct SourceQuantityView {
     /// Tracks the uninterrupted source-control duration of the pending ability.
     #[serde(skip)]
     pub(super) source_control_lost: Option<bool>,
+    /// A "for as long as this remains" duration can expire on phasing even
+    /// when the exact source phases back in before its trigger resolves.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(super) source_presence_lost: Option<bool>,
     /// Whether the exact source stopped remaining tapped while this ability waited.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(super) source_tap_duration_ended: Option<bool>,
@@ -47,6 +51,7 @@ struct SelectedQuantities {
     attached_equipment: bool,
     explorer: bool,
     source_control: bool,
+    source_presence: bool,
     source_tapped: bool,
 }
 
@@ -96,6 +101,7 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
                     result.attached_equipment |= nested.attached_equipment;
                     result.explorer |= nested.explorer;
                     result.source_control |= nested.source_control;
+                    result.source_presence |= nested.source_presence;
                     result.source_tapped |= nested.source_tapped;
                 }
             }
@@ -134,6 +140,9 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
             | Instruction::AnimateTargetsWhileSourceTapped { .. }
             | Instruction::AnimateArtifactTargetsWhileSourceTapped { .. } => {
                 result.source_tapped = true
+            }
+            Instruction::GainControlWithoutAbilitiesOrCombatUntilSourceLeaves => {
+                result.source_presence = true;
             }
             Instruction::GainControlTargetsWhileSourceControlled
             | Instruction::GrantKeywordsWhileSourceControlled(_)
@@ -333,9 +342,13 @@ impl Game {
                     .source
                     .is_some_and(|source| sources.contains(&source.object))
                 && let Some(facts) = &mut item.source_quantity_lki
-                && facts.source_control_lost == Some(false)
             {
-                facts.source_control_lost = Some(true);
+                if facts.source_control_lost.is_some() {
+                    facts.source_control_lost = Some(true);
+                }
+                if new_controller.is_none() && facts.source_presence_lost.is_some() {
+                    facts.source_presence_lost = Some(true);
+                }
             }
         });
     }
@@ -435,6 +448,7 @@ impl Game {
                 ),
                 creature_comparison: None,
                 source_control_lost: quantities.source_control.then_some(false),
+                source_presence_lost: quantities.source_presence.then_some(false),
                 source_tap_duration_ended: quantities.source_tapped.then_some(false),
                 explorer: quantities.explorer.then(|| ExplorerView::from_view(source)),
                 chosen_creature_type: if chosen_type {
@@ -494,6 +508,10 @@ impl Game {
                 .source_quantity_lki
                 .as_ref()
                 .is_some_and(|facts| facts.source_control_lost == Some(true));
+            let presence_lost = item
+                .source_quantity_lki
+                .as_ref()
+                .is_some_and(|facts| facts.source_presence_lost == Some(true));
             let tap_ended = item
                 .source_quantity_lki
                 .as_ref()
@@ -505,6 +523,12 @@ impl Game {
                 && facts.source_control_lost.is_some()
             {
                 facts.source_control_lost = Some(true);
+            }
+            if presence_lost
+                && let Some(facts) = &mut item.source_quantity_lki
+                && facts.source_presence_lost.is_some()
+            {
+                facts.source_presence_lost = Some(true);
             }
             if tap_ended
                 && let Some(facts) = &mut item.source_quantity_lki
@@ -612,6 +636,7 @@ impl Game {
                             }),
                             creature_comparison: None,
                             source_control_lost: None,
+                            source_presence_lost: None,
                             source_tap_duration_ended: None,
                             explorer: selected.explorer.then(|| ExplorerView::from_view(source)),
                             chosen_creature_type: None,

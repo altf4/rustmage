@@ -1080,6 +1080,7 @@ impl Game {
                 (matches!(
                     row.kind,
                     SourceLinkedEffectKind::ControlAndCombatLockWhileControlled
+                        | SourceLinkedEffectKind::ControlWithoutAbilitiesOrCombat
                         | SourceLinkedEffectKind::CombatLockWhileSourceControlled
                         | SourceLinkedEffectKind::CombatLockUntilNextTurn
                 ) || (attack && row.kind == SourceLinkedEffectKind::AttackLockUntilNextTurn)
