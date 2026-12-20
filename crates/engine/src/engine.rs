@@ -4924,9 +4924,10 @@ impl Game {
         config: Config,
         outside: OutsideGameConfig,
         commanders: [Option<Card>; 2],
+        invite_companions: bool,
     ) -> Result<Self, Error> {
         let rules = config.deck_rules;
-        let mut game = Self::new_with_outside(config, outside)?;
+        let mut game = Self::new_with_outside_setup(config, outside, invite_companions, None)?;
         game.register_commanders(rules, commanders)?;
         Ok(game)
     }

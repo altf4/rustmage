@@ -218,6 +218,7 @@ fn public_commander_funds_a_spell_in_a_reconstructed_world() {
         },
         outside.clone(),
         [Some(commander), None],
+        true,
     )
     .unwrap();
     let mut other = Vec::new();
@@ -228,6 +229,7 @@ fn public_commander_funds_a_spell_in_a_reconstructed_world() {
             break;
         }
         let action = match game.state.pending {
+            Pending::CompanionChoice { .. } => Action::ChooseCompanion { index: None },
             Pending::OpeningHand { .. } => Action::FinishOpeningHand,
             Pending::Mulligan(_) => Action::Keep,
             _ => Action::Pass,

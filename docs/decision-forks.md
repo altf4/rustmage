@@ -28,8 +28,12 @@ cannot transfer the designation. The identity used to produce mana comes from
 the starting card's frozen Oracle facts, including other faces and symbols in
 rules text. Ordinary games have no commanders.
 To register private outside pools too, use
-`new_with_outside_and_commanders(config, outside, commanders)` on either type.
+`new_with_outside_and_commanders(config, outside, commanders, invite_companions)`
+on either type. Passing `true` invites companion declarations before shuffling.
 Cards outside the game do not count toward the unique main-deck copy.
+Python accepts the same pair in seat order, for example
+`Game(decks, deck_rules="Freeform", commanders=["Glissa Sunslayer", None])`,
+with optional `outside` and `companions` arguments.
 
 This setup tests commander-dependent effects with Freeform's shuffled decks,
 ordinary life totals and starting zones. It does not implement the Commander

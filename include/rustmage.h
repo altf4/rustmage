@@ -12,7 +12,9 @@ uint32_t rm_abi_version(void);
  * Failure returns NULL and an owned error string. Free it with rm_string_free.
  * On success error_out is set to NULL. */
 RustmageSession *rm_new(const char *config_json, char **error_out);
-/* Envelope: {"config": <Config>, "outside": <OutsideGameConfig>}.
+/* Supply "config" and either or both of "outside" (OutsideGameConfig) and
+ * "commanders" (two Freeform main-deck card names or nulls, in seat order).
+ * "companions": true invites declarations and requires outside pools.
  * Same error and ownership contract as rm_new. */
 RustmageSession *rm_new_with_outside(const char *envelope_json, char **error_out);
 /* Requests/responses are UTF-8 JSON. Result is owned, freed with rm_string_free.

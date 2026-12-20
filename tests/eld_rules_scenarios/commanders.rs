@@ -93,12 +93,13 @@ fn designation_is_unique_and_public_but_the_shuffled_position_is_private() {
         pools: [vec![card], vec![card]],
     };
     let combined =
-        Game::new_with_outside_and_commanders(config.clone(), outside.clone(), designation)
+        Game::new_with_outside_and_commanders(config.clone(), outside.clone(), designation, false)
             .unwrap();
     assert_eq!(combined.commander(P), Some(card));
     assert_eq!(combined.commander(P.other()), None);
     assert!(
-        Game::new_with_outside_and_commanders(config.clone(), outside, [None, Some(card)]).is_err()
+        Game::new_with_outside_and_commanders(config.clone(), outside, [None, Some(card)], false)
+            .is_err()
     );
     let first = Game::new_with_commanders(config.clone(), designation).unwrap();
     config.decks[0].swap(0, 2);

@@ -432,11 +432,12 @@ impl SearchGame {
         config: Config,
         outside: OutsideGameConfig,
         commanders: [Option<Card>; 2],
+        invite_companions: bool,
     ) -> Result<Self, Error> {
         Self::start(
             config,
             Some(outside),
-            false,
+            invite_companions,
             commanders,
             SearchChance::default(),
         )
