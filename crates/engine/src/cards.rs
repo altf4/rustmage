@@ -7961,6 +7961,11 @@ pub enum Instruction {
     IfDealtDamageToPlayer {
         skip: usize,
     },
+    /// Test the actual recipients, after prevention and redirection, at damage time.
+    IfDealtDamageToPermanentWithoutColor {
+        color: ChoiceColor,
+        skip: usize,
+    },
     /// A lasting prohibition for actual player recipients of the remembered batch.
     DamagedPlayersCannotGainLifeForGame,
     DamagePlayers(PlayerSet, i32),
@@ -10431,6 +10436,8 @@ pub enum ReplacementSpec {
     /// As long as a counter remains, prevent the full simultaneous damage and
     /// remove that many counters. This instance has no reflexive trigger.
     PreventSelfDamageAndRemoveCounters(CounterKind),
+    /// Remove a single counter per simultaneous damage event, independent of its amount.
+    PreventSelfDamageAndRemoveOneCounter(CounterKind),
     /// Prevent combat damage from creatures and put one counter here per creature.
     PreventSelfCreatureCombatDamageWithCounterPerSource(CounterKind),
     /// Prevent incoming damage and put that many +1/+1 counters on the recipient.
@@ -11795,6 +11802,7 @@ pub enum DamageSubject {
     /// Damage from this permanent, with an intervening threshold for this individual player.
     SourceWithTurnDamageToPlayerAtLeast(u128),
     SourceOrControlledEnchantedCreature,
+    SourceOrControlledInstantSorcerySpell,
     /// The exact dealer is this source or the creature it equips.
     SourceOrEquippedCreature,
     Attached,

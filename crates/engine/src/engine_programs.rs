@@ -60,6 +60,8 @@ pub(super) struct OptionalWheel {
 pub(super) struct RememberedDamage {
     pub permanents: Option<Vec<ObjectRef>>,
     pub creatures_only: bool,
+    /// Union of colors missing from at least one permanent that took damage.
+    pub missing_colors: u8,
     pub players: u8,
     pub amount: u128,
 }
@@ -18255,14 +18257,21 @@ impl Game {
                         .collect();
                     self.apply_damage_batch(&events);
                 }
-                Instruction::IfDealtDamageToPlayer { skip } => {
+                Instruction::IfDealtDamageToPlayer { skip }
+                | Instruction::IfDealtDamageToPermanentWithoutColor { skip, .. } => {
                     let resolution = self.state.resolving.as_mut().unwrap();
                     let batch = resolution
                         .facts
                         .as_mut()
                         .and_then(|facts| facts.damage.take())
                         .expect("remembered damage must precede its continuation");
-                    if batch.players == 0 {
+                    let dealt = match instruction {
+                        Instruction::IfDealtDamageToPermanentWithoutColor { color, .. } => {
+                            batch.missing_colors & (1 << color.index()) != 0
+                        }
+                        _ => batch.players != 0,
+                    };
+                    if !dealt {
                         resolution.pc += skip;
                     }
                 }
