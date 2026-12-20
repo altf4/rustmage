@@ -4,7 +4,7 @@
   "oracle_id": "8f6a3dcf-32e0-48c7-9265-0e298df4a5e4",
   "facts_sha256": "58b3e42961ce0eb80cf4366f6e6882fe3f8e5f5c38c58c18da867a66fb3125ed",
   "physical_metadata_sha256": "4a7febf4a52a261513ef2c7e291cd2f3f871e5d221c402150751225715278510",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SyrElenoraTheDiscerning.java",
   "java_sha256": "38e290a439767cfd79add6f20741f3f1607a76528ef1d0438c64d69ccc6808c9",

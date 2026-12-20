@@ -4,7 +4,7 @@
   "oracle_id": "9f693483-f4df-497a-a6c7-fc269fc60ea8",
   "facts_sha256": "b309a0f810aef01d03083e9f589c65387fb4b1300047327a2d66860ba897ce0f",
   "physical_metadata_sha256": "fdf60b683c8cbdae3e3c27d727b7719211d8eda48e9f964d7cd94c4613877383",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/u/UnexplainedVision.java",
   "java_sha256": "12212dcdebbe3374e3801ec8ff82497f2dd760c35eef1961182773e3ba3aa8ff",

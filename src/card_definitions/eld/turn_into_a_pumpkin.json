@@ -4,7 +4,7 @@
   "oracle_id": "cfda6f65-3755-40e5-8061-a21941c4b1bd",
   "facts_sha256": "61facfebfd48ab233fc38387a3bb7e0ea17f82d2bf26b4eaa796c481a150aaa3",
   "physical_metadata_sha256": "3b9ae31998cc059cf1341d388f327ab87e82efea690e7402bc0e650580508761",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TurnIntoAPumpkin.java",
   "java_sha256": "49f94280ebfc912a334541558afddafa258d04554474c270e3b5a377b264643d",

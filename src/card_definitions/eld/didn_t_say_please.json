@@ -4,7 +4,7 @@
   "oracle_id": "b90bc464-a95a-42e4-9d9a-4b0882eb57ba",
   "facts_sha256": "4ccc0ab07b11bc63fa79da7ee6f005b16233b1e835a69ab8664622fd1183689b",
   "physical_metadata_sha256": "4bfd9270540c2593eb0987a5f413424d80e7da5b61bf344fa39f112105117a9e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DidntSayPlease.java",
   "java_sha256": "70d4cb1f5bd8340184ea8976441b29e69ddcdda49e468595a202bac953894cb5",

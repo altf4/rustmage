@@ -4,7 +4,7 @@
   "oracle_id": "baadfc17-42fd-4771-aabe-027ef7b3bf69",
   "facts_sha256": "e00ae6f03c720e5e69355ae2cf345ba855a84a5bc5adb677d5dd843254d435d4",
   "physical_metadata_sha256": "ce1f29f1ce0e1698686851c4cd0c54b12cc832c8dda47e7136c717686cd73df6",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WitchingWell.java",
   "java_sha256": "64205843a3f3b9c5f36eed2361147a86e649a2decc5c779eced1e3aadddda33e",

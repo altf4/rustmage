@@ -4,7 +4,7 @@
   "oracle_id": "07b6ee55-a77e-4ba7-9ab7-8a8375c7acc9",
   "facts_sha256": "2e6b1b4714c2a9d29baed6f248cd468cda5049be720a47f6a165691cb0d40a0a",
   "physical_metadata_sha256": "5c60422d217276d55236e4feccfc4d28faf92f752bebac319c57d10a8786aceb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CorridorMonitor.java",
   "java_sha256": "63633d2c15dad75b654e16a9a3d1bbf32f8bb5a00042957c176203c9641f3188",

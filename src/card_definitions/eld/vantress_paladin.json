@@ -4,7 +4,7 @@
   "oracle_id": "1965ca0e-1357-4437-82d3-1a78353ab5f1",
   "facts_sha256": "628f16cf44881f464e6dec625e6d060970486af8e5260248309009f9f8e8ffaa",
   "physical_metadata_sha256": "c778dc75ece9cb7cbc29ee35544dbc1f2aa2933c77adf7ba26951ef12844a32d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/VantressPaladin.java",
   "java_sha256": "412d1ad274ebe105c2527f37bb2688296a19a1320fbbd59de97bed7b89e9bed6",

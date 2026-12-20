@@ -4,7 +4,7 @@
   "oracle_id": "fc7c0197-bfa1-43b8-87c8-f134192b14c0",
   "facts_sha256": "5f833f2f225fc5677d412d05f20b43c2689ceb10919c601a114a0c3315da873b",
   "physical_metadata_sha256": "ae916e8962b12cfdf55ad3ddc83a29a829e088a35dba4923fab486671e97da14",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/VantressGargoyle.java",
   "java_sha256": "1aa4190b1a89bb0abba3e1281065c8d7164e058823c7c172f32f6387ae929b56",

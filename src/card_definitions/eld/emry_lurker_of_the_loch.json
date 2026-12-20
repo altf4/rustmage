@@ -4,7 +4,7 @@
   "oracle_id": "da3e7d3d-2ca0-40c3-9602-fca37c92f507",
   "facts_sha256": "fc97cf27288fd1593f6b5b98fedc47400009d311d6f2ec724e5f045d937db6cb",
   "physical_metadata_sha256": "c917a91fbc3e37237c7b3fbe12a5f7966cb7692f8e07697d0c921e9077888140",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EmryLurkerOfTheLoch.java",
   "java_sha256": "5e497e484aeedf69c7a329d4980c2122a2a83fa0a0797c23a4e8703c38c5af7f",

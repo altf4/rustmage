@@ -4,7 +4,7 @@
   "oracle_id": "e68d6459-2f32-4320-a062-6d33f85348f9",
   "facts_sha256": "b2ed275c16a406a7c541a44d86a75e4fe11ecd4d88729109b540f43cd33347f8",
   "physical_metadata_sha256": "d18abb5763ce8d5326fb416b32725dd806aee37819d72fcbc91710196096b5d5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/OverwhelmedApprentice.java",
   "java_sha256": "70575bb66c5c27b08625f9064e9e16bbcc394328963e6eac45770cb489f37b97",

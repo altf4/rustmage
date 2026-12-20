@@ -4,7 +4,7 @@
   "oracle_id": "3fdc082b-1abf-4715-9d66-105981c1f989",
   "facts_sha256": "939ef467bc62ea6d7b2704d9090573b1b4434001182c31be6a54d196095d0639",
   "physical_metadata_sha256": "f64fa21f72a044c0216aaf7f8af35d0dbf889ce651439e279985f90d4fa8bb81",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SteelgazeGriffin.java",
   "java_sha256": "28ccfd84078001f8ae7acdc1c994627f00188a2a762193898ca3232e9e4ea1d0",

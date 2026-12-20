@@ -4,7 +4,7 @@
   "oracle_id": "852621bf-9ab7-4027-89fb-b438e4080684",
   "facts_sha256": "2dea4fd5cc072919c8dada637a1a3109bcae78725d47a481b82f44b18f7de432",
   "physical_metadata_sha256": "0e2949a06ad0c78cd28be7bb0506ca7177fbade983039044b77f15f754b87510",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SageOfTheFalls.java",
   "java_sha256": "b3f7469d17aced5e7b8a8c185afeff8d2b0ad659621e19d8ecf5b47fb268a0b2",

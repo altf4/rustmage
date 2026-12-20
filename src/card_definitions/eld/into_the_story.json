@@ -4,7 +4,7 @@
   "oracle_id": "f290c2e4-ab52-44d4-bdeb-31aeb835b18d",
   "facts_sha256": "00f50b5e52ec03b48e9219bf79e50dd9ac97bea045c66d5c30d01e4764b46f78",
   "physical_metadata_sha256": "4cd90602fef6cf2c99f8af0d23cfb9dac27333114c72e64d94667276e0c63f5f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/IntoTheStory.java",
   "java_sha256": "1ce83e05ef55ebe5ef6cf53e616720a0617a9fd7b97fb16d8ae6b3a1ca2e423a",

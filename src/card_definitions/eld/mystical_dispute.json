@@ -4,7 +4,7 @@
   "oracle_id": "48390b8d-db41-48a5-9bac-316660ab7252",
   "facts_sha256": "ca0b8eb75395f8c9e2cf45f38fbfc9bcc933ac731a6fed2bc9729c56fb4f991b",
   "physical_metadata_sha256": "f01c6d189ee57b9e1df926abf18b8f55b5a4c6f182f322b3ac56ffbfdaba2a56",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MysticalDispute.java",
   "java_sha256": "1ff9890204e41b0c60b98680966df152299bd7a4b012c56ced57f673eae3db23",

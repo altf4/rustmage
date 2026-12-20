@@ -4,7 +4,7 @@
   "oracle_id": "19ff1424-6505-4702-86ad-2d7518b584f6",
   "facts_sha256": "2ef02b7f01317e24dcd91a75eafbbee0bde839eeb46e2150980396bacefe8ef1",
   "physical_metadata_sha256": "3ac8d6479aa108477d98ea34c227f8146c84f908bd1b9cb7507d72d2409f7650",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WishfulMerfolk.java",
   "java_sha256": "6861c48a354cf95ff021455caa82df4f7e1568d628da253c4509a758d6c83587",

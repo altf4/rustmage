@@ -4,7 +4,7 @@
   "oracle_id": "c7530ecd-e22f-41e7-a76b-de32809901c8",
   "facts_sha256": "a09d5995b07102e1605221342a461337937b3272c03fd91fb1832c83f2b329e6",
   "physical_metadata_sha256": "7fa6746f25e96312ea7b548e15c9a6a2dd2a3105f4130fe656de7dd0c2fb9c2b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GadwickTheWizened.java",
   "java_sha256": "a54804ff206673225376dfde99eecad0b65917f5e72c215cd72f3b215cf92b4d",
