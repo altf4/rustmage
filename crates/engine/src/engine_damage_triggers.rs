@@ -169,6 +169,7 @@ impl Game {
                         DamageQualification::PlusOne => facts.plus_one,
                         DamageQualification::Modified => facts.modified,
                         DamageQualification::Toxic => facts.toxic != 0,
+                        DamageQualification::WithoutSubtype(subtype) => !facts.has_subtype(subtype),
                         DamageQualification::AllKinds(kinds) => facts.kinds & kinds == kinds,
                     }
             }

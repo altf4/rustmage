@@ -172,6 +172,7 @@ pub struct CreatureDamageShieldView {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub enum CreatureDamageShieldScope {
+    Source,
     ControlledCreatures,
     PlayerAndCreaturesFromCreatures,
     OpposingCreatureSources,
@@ -2263,6 +2264,10 @@ impl Game {
                 out.extend(roles.creature_damage_shields.iter().filter_map(|shield| {
                     let controlled_creature = creature_controller == Some(shield.controller);
                     let (applies, kind) = match shield.scope {
+                        CreatureDamageShieldScope::Source => (
+                            matches!(event.target, Target::Card(id) if self.object_ref(id) == shield.source),
+                            DamagePreventionKind::ControlledCreaturesThisTurn(shield.id),
+                        ),
                         CreatureDamageShieldScope::ControlledCreatures => (
                             controlled_creature,
                             DamagePreventionKind::ControlledCreaturesThisTurn(shield.id),
