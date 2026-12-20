@@ -229,10 +229,10 @@ fn a_public_random_trigger_survives_reconstruction_with_new_future_randomness() 
         if g.state.step == Step::Main1 && g.state.pending == Pending::Priority {
             break;
         }
-        let action = if g.legal_actions().contains(&Action::Keep) {
-            Action::Keep
-        } else {
-            Action::Pass
+        let action = match g.state.pending {
+            Pending::OpeningHand { .. } => Action::FinishOpeningHand,
+            Pending::Mulligan(_) => Action::Keep,
+            _ => Action::Pass,
         };
         let actor = g.actor().unwrap();
         if actor == P1 {
