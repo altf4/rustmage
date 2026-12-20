@@ -4,7 +4,7 @@
   "oracle_id": "6f0c6876-dcae-46e5-8c62-6929733c3525",
   "facts_sha256": "909859be4b59a8c68576bfaa5efbc2dd9da7204ec718a9038bb4e94a2d656c2a",
   "physical_metadata_sha256": "a5ed3a261f4c5df9fcef5aca83d72af4d572160bb8192fa08ebb054f1ac2297b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FeastingTrollKing.java",
   "java_sha256": "697dcc68d58058e07f11705067128ba803239bb3ac24790a4e7e6e86ec3cf77c",

@@ -4,7 +4,7 @@
   "oracle_id": "c8ca3116-e0f0-4e27-aa0f-99ed85927040",
   "facts_sha256": "1d8be26ac50dc45a5bcdb42a6a53c90deb154da182521ba67f4b6c28cc3e57e3",
   "physical_metadata_sha256": "fe5809c2341c63d07d83259db461f3a3b0ddee1a8360cea282e600cd79249dff",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KeeperOfFables.java",
   "java_sha256": "ca441544d07a6c2d6c9fec9594828c1e20cd6421cc168eddf82f307677244db5",

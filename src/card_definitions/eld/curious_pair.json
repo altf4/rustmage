@@ -4,7 +4,7 @@
   "oracle_id": "e67bd8eb-66db-48af-82f8-74f5595f1928",
   "facts_sha256": "1aead1c85881ea4d59a2948f8708e4e0343e0cd5ae4edbef9520b0c89d0a99be",
   "physical_metadata_sha256": "913dca6d0dc14243196e6c84095b9e07f30fdc6545ab947fc514f0d0932f52b4",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CuriousPair.java",
   "java_sha256": "1c5ff50f31ea4a8a8e56072eed670f259dae4f6e4335fad14dfaf2049b54f36a",

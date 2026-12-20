@@ -4,7 +4,7 @@
   "oracle_id": "ad69f48e-c387-4376-a04f-37d3992c7946",
   "facts_sha256": "030e5eac5aa6dfc12f4c965d44302e1852f27bf13d27e232ec9468b0bd199c1a",
   "physical_metadata_sha256": "f42a7b5b0fa8baaf0a6e8519b0450b6599faedb082097e43b307a900f829c80c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FierceWitchstalker.java",
   "java_sha256": "1ed8ee39ad644e99b09c4bf4460b674b77ca8c7494ff96fc5171b4e89ee02d50",

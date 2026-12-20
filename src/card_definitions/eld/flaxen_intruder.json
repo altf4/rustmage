@@ -4,7 +4,7 @@
   "oracle_id": "bacedc99-46d9-4757-8a27-8df77d7c2f02",
   "facts_sha256": "14d3c8dfb37fb64f104acf2794c67ecd61fb67a33b4dc279064f82ff5d2e5bed",
   "physical_metadata_sha256": "710067b0f0f4809f56cad0ed7ca5360d847aa5734a7fed50d67ac4009fe7caf6",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FlaxenIntruder.java",
   "java_sha256": "77ac401b79ccdd2216b38f3f633ef24bbeb7ebb49a3262d110273fdc324afa77",

@@ -4,7 +4,7 @@
   "oracle_id": "78427103-9543-41fb-b6d4-72963fe87275",
   "facts_sha256": "1a9960a0e13a0e1f70a5493eccbe969009570c65b1c8e64beee6cf54215bb642",
   "physical_metadata_sha256": "362cfc0b44c974d31a008fdb0064c5c5083d9dabc705baaffbfae96c3cb5e70f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TheGreatHenge.java",
   "java_sha256": "1cc0961c97f7ed1ef18e8ecb7c4b67648aa8284c803f19a95106196f5e6ae900",

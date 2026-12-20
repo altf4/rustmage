@@ -4,7 +4,7 @@
   "oracle_id": "496c9633-ff17-48df-9b24-1d8cbfd06126",
   "facts_sha256": "dbf06fe0509fbf89d8aebb04fd9328bbc110fae0a3e51ba248e3f0d718bcd2a4",
   "physical_metadata_sha256": "78db0d9924290c5cbae655b1b4b7c077a4849aa2b1a951f5aae00c590a115095",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GarenbrigCarver.java",
   "java_sha256": "56d977c1f65770839a422715b46daa0b2c82f72942abf5bf25eb6ca16c79efbe",

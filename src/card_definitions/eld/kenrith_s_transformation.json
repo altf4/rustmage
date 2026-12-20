@@ -4,7 +4,7 @@
   "oracle_id": "a492a323-df8a-40fd-bff0-50091baa7700",
   "facts_sha256": "9ca5c86ada4d581486dc28e8204b161021393fb0b43940aa285cee821441a85c",
   "physical_metadata_sha256": "c1db0455ccbcd88a52353bb1a04bc55aa10bf0d022858d389fba2063bed09e6f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KenrithsTransformation.java",
   "java_sha256": "8f84e91caf55cc63a6d51ffce5568d9d1e6b8afb0b189a18a1f7151d0dba6305",

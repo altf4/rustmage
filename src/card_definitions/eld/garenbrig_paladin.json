@@ -4,7 +4,7 @@
   "oracle_id": "33fdbff6-0e89-4f02-b429-9b17869134cd",
   "facts_sha256": "ee8e6eef1b60235dd03008f8a2d5b6e57f5ac2243599eb7b2fa49dc5948f759a",
   "physical_metadata_sha256": "49ea3a7a5f0a7762355621cd7f606b876ca04cc4ee328135e2ce8c52908a1349",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GarenbrigPaladin.java",
   "java_sha256": "587b251c2a66321623a17103aab13596df0c97387bf5c071dd3ab7e01a5bfe62",
