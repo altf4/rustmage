@@ -4,7 +4,7 @@
   "oracle_id": "93cd12da-a7d5-4d01-a3bc-77e441cb0947",
   "facts_sha256": "54c2f63974abd5222f984ed6d0443df9f594ae272ccf88049d74cc7bc18515ae",
   "physical_metadata_sha256": "62a9d016aae55b77eb7a05d24236a6a1381f905d38389e709ac1a0dda795714c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/OkosAccomplices.java",
   "java_sha256": "91b4721de1a6c1ccf0d7c2b4fcb649f0b6f211f77f61bfec832ba9d2bcd52176",

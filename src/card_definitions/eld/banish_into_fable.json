@@ -4,7 +4,7 @@
   "oracle_id": "1f18e63d-ab1f-426c-afd5-ce89433394ca",
   "facts_sha256": "c6c4b1f4e07a648c31a22fac52839d3f43074663b41b032eae16114d51ea5f0d",
   "physical_metadata_sha256": "4e3a216bc2a0a963306df5b5aa3cc2d934824bb9dc58ae72e2e9ce9aa88a1221",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BanishIntoFable.java",
   "java_sha256": "57698c52e23dcca4ffb4b0ef21be34786d0c37411b02562c9dabed93890a37df",

@@ -4,7 +4,7 @@
   "oracle_id": "881c3dd4-49df-48c3-b514-509990332e25",
   "facts_sha256": "fd9167bdeaf59839079bfa7ff82ffad39a6af5fbe6e0b7b2ce5da51960d1071e",
   "physical_metadata_sha256": "a10f76bef3319d83197d16a67fa98a9e2a2da683e8cca126d0ea87fc2d44a59b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MaceOfTheValiant.java",
   "java_sha256": "5315bb9acd3b168e781396ebf60ecc9d249f5848083d2b7b95e0cc17f89706f4",

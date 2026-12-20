@@ -4,7 +4,7 @@
   "oracle_id": "9e9164be-3534-4445-bfad-00d16a50575c",
   "facts_sha256": "551e76ca285af0761f87c4f3fbbd9537c1050b86325b125d50519adef9688633",
   "physical_metadata_sha256": "45212b6ea5c2670522510357404625e03673efe4e27bf1d9a80d60a554a98b55",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WorkshopElders.java",
   "java_sha256": "5c55ac4a4808fece9cf1d0739da556c40e4786f2f5138db9b3905b3ce253250e",

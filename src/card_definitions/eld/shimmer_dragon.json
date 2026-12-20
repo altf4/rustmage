@@ -4,7 +4,7 @@
   "oracle_id": "de1316f2-1cca-4ac4-aead-0fd8b4036d88",
   "facts_sha256": "39a26e0c8ca8b47d9872b6a0c32d56b625f1257a658267c480f5ab5113377dd1",
   "physical_metadata_sha256": "7c8a50d113a0569d2eb00628274f15d41b8570bdfd6513b0aa1e78b25cba05ed",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/ShimmerDragon.java",
   "java_sha256": "35131e82160ac1358cd10c9672a210f02402a7d8d65e9dcd790017f3ea6b8820",
