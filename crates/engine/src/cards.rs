@@ -13531,6 +13531,7 @@ pub struct ActivatedAbility {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ManaFollowup {
     DamageController(i32),
+    GainLife(u16),
     GainLifeIfControlsAny {
         filters: &'static [ControlledPermanentFilter],
         amount: u8,
@@ -13549,6 +13550,10 @@ impl ManaFollowup {
                 Instruction::AddMana(_),
                 Instruction::DamagePlayers(PlayerSet::Controller, amount),
             ] if *amount > 0 => Some(Self::DamageController(*amount)),
+            [
+                Instruction::AddMana(_),
+                Instruction::GainLife(PlayerSet::Controller, amount),
+            ] if *amount > 0 => Some(Self::GainLife(*amount)),
             [
                 Instruction::AddMana(_),
                 Instruction::GainLifeIfControlsAny { filters, amount },

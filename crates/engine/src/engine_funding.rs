@@ -3912,9 +3912,12 @@ impl<'g> FundingState<'g> {
             Some((source, ManaFollowup::DamageController(amount), last_known)) => {
                 self.visit_mana_damage(source, last_known, amount, emit)
             }
+            Some((_, ManaFollowup::GainLife(amount), _)) => {
+                self.visit_projected_life_gains(&[(self.actor, amount)], emit)
+            }
             Some((_, ManaFollowup::GainLifeIfControlsAny { filters, amount }, _)) => {
                 if self.controls_any_permanent_matching(self.actor, filters) {
-                    self.visit_projected_life_gains(&[(self.actor, amount)], emit)
+                    self.visit_projected_life_gains(&[(self.actor, u16::from(amount))], emit)
                 } else {
                     emit(&self)
                 }
@@ -5516,6 +5519,7 @@ impl<'g> FundingState<'g> {
                                     Some(
                                         ManaFollowup::Place { amount: 1.., .. }
                                             | ManaFollowup::DamageController(_)
+                                            | ManaFollowup::GainLife(_)
                                             | ManaFollowup::GainLifeIfControlsAny { .. }
                                     )
                                 ))

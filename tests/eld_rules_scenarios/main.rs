@@ -7,9 +7,13 @@ mod eld;
 mod support;
 
 mod br_choices;
+mod br_damage;
+mod br_effects;
+mod br_triggers;
 mod casting;
 mod entries;
 mod gold_rules;
+mod mana;
 mod receipts;
 mod wu_counts;
 mod wu_layers;

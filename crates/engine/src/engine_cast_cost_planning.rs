@@ -367,7 +367,10 @@ impl FundingState<'_> {
                     || (Self::tap_mana_cost(ability)
                         && matches!(
                             ability.mana_followup(),
-                            Some(ManaFollowup::GainLifeIfControlsAny { .. })
+                            Some(
+                                ManaFollowup::GainLife(_)
+                                    | ManaFollowup::GainLifeIfControlsAny { .. }
+                            )
                         ))
             })
     }
@@ -1333,7 +1336,7 @@ impl FundingState<'_> {
                         );
                     }
                     let mut gains = gains.clone();
-                    gains.extend(gain);
+                    gains.extend(gain.map(|(player, amount)| (player, u16::from(amount))));
                     next.push((n, gains));
                 }
             }
@@ -1513,7 +1516,7 @@ impl FundingState<'_> {
     }
     pub(super) fn visit_projected_life_gains(
         &self,
-        gains: &[(Player, u8)],
+        gains: &[(Player, u16)],
         emit: &mut dyn FnMut(&Self) -> bool,
     ) -> bool {
         let Some((&(player, base), later)) = gains.split_first() else {
