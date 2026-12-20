@@ -9084,6 +9084,17 @@ impl Game {
                         &item,
                         CreatureDamageShieldScope::CombatToControlledSubtype(subtype),
                     ),
+                Instruction::PreventDamageToSourceThisTurn => {
+                    if item.source.is_some_and(|source| {
+                        self.on_battlefield(source.id)
+                            && self.object_ref(source.id) == source.object
+                    }) {
+                        self.prevent_creature_damage_this_turn(
+                            &item,
+                            CreatureDamageShieldScope::Source,
+                        );
+                    }
+                }
                 Instruction::PreventControlledCreatureDamageThisTurn => self
                     .prevent_creature_damage_this_turn(
                         &item,
@@ -13621,7 +13632,10 @@ impl Game {
                     self.restrict_blocker_power(&item, group, minimum);
                 }
                 Instruction::RequireTargetBlock { attacker, blocker } => {
-                    self.require_target_block(&item, attacker, blocker);
+                    self.require_target_block(&item, Some(attacker), blocker);
+                }
+                Instruction::RequireTargetBlockSource => {
+                    self.require_target_block(&item, None, 0);
                 }
                 Instruction::RequireTargetsBlocked { group } => {
                     self.require_targets_blocked(&item, group, false);
@@ -15686,6 +15700,14 @@ impl Game {
                     skip,
                 } => {
                     if self.item_amount(value, &item) < minimum {
+                        self.state.resolving.as_mut().unwrap().pc += skip;
+                    }
+                }
+                Instruction::IfEnteringPowerGreaterThanSource { skip } => {
+                    let powers = self
+                        .resolved_stat_value(&item, ResolvedStatValue::EnteringPower)
+                        .zip(self.resolved_stat_value(&item, ResolvedStatValue::SourcePower));
+                    if powers.is_none_or(|(entrant, source)| entrant <= source) {
                         self.state.resolving.as_mut().unwrap().pc += skip;
                     }
                 }
@@ -19168,6 +19190,9 @@ impl Game {
                 }
                 Instruction::GrantCreatures { filter, keywords }
                 | Instruction::GrantCreatureKeywordAbilities { filter, keywords }
+                | Instruction::GrantCreaturesWithoutSubtype {
+                    filter, keywords, ..
+                }
                 | Instruction::GrantCreaturesWithPowerAtLeast {
                     filter, keywords, ..
                 }
@@ -19185,6 +19210,9 @@ impl Game {
                                     .object,
                                 id,
                             ) && match instruction {
+                                Instruction::GrantCreaturesWithoutSubtype { subtype, .. } => {
+                                    !self.has_subtype(id, subtype)
+                                }
                                 Instruction::GrantCreaturesWithPowerAtLeast { minimum, .. } => {
                                     self.stats(id).power >= i128::from(minimum)
                                 }

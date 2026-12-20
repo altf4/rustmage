@@ -2752,7 +2752,8 @@ pub enum EffectChoiceKind {
     SacrificeExceptAttackingAttachment,
     /// Exclude the source's live attachment or its attachment as it left.
     SacrificeExceptSourceAttachment,
-    /// Require a fixed, nonempty sacrifice payment during resolution.
+    /// Pay a fixed, nonempty sacrifice cost during resolution, optionally declining
+    /// when the instruction allows it.
     /// MovedCount records the number paid, including replacement-modified payments.
     SacrificeAsCost,
     /// Pay during resolution, optionally declining when the instruction allows it.
@@ -4612,6 +4613,8 @@ pub enum Instruction {
     PlayerProtectionUntilNextTurn,
     /// Prevent damage to this packet's controller until the current turn's cleanup.
     PreventPlayerDamageThisTurn,
+    /// Prevent damage to this exact source until cleanup, independent of control.
+    PreventDamageToSourceThisTurn,
     /// Prevent damage to creatures the resolving effect's controller controls this turn.
     PreventControlledCreatureDamageThisTurn,
     /// Prevent combat damage this turn to permanents of this subtype under the resolving controller.
@@ -5879,6 +5882,8 @@ pub enum Instruction {
         skip: usize,
     },
     RequireBlocks(CreatureFilter),
+    /// The chosen blocker must block this ability's source this turn if able.
+    RequireTargetBlockSource,
     /// Bind a specific pair of independently legal target groups for this turn.
     RequireTargetBlock {
         attacker: u16,
@@ -7854,6 +7859,10 @@ pub enum Instruction {
         minimum: i128,
         skip: usize,
     },
+    /// Compare signed powers at this point in the program, after earlier changes.
+    IfEnteringPowerGreaterThanSource {
+        skip: usize,
+    },
     RevealUntilLandToGraveyard(PlayerSet),
     Damage(i32),
     DamageRandomOpposingCreature(i32),
@@ -8304,6 +8313,11 @@ pub enum Instruction {
     /// flags used for quoted blocking abilities that other effects can remove.
     GrantCreatureKeywordAbilities {
         filter: CreatureFilter,
+        keywords: Keywords,
+    },
+    GrantCreaturesWithoutSubtype {
+        filter: CreatureFilter,
+        subtype: &'static str,
         keywords: Keywords,
     },
     GrantCreaturesWithPowerAtLeast {
@@ -9489,6 +9503,10 @@ pub enum AmountValue {
     /// Resolution-time derived quantity, floored at zero if no positive toughness exists.
     GreatestCreatureToughness,
     GreatestCreaturePower(CreatureFilter),
+    GreatestCreaturePowerWithoutSubtype {
+        filter: CreatureFilter,
+        subtype: &'static str,
+    },
     GreatestFilteredCreatureToughness(CreatureFilter),
     GreatestCreaturePowerOrToughness(CreatureFilter),
     /// Greatest effective power in a live permanent set, with a floor.
@@ -11681,6 +11699,11 @@ pub enum StepGuard {
     OpponentHasMoreCardsInHand,
     OpponentControlsMoreCreatures,
     ControlsPermanentSubtypeAny(&'static [&'static str]),
+    ControlsCreatureWithStats {
+        power: i32,
+        toughness: i32,
+    },
+    ControlsOtherCreatureWithoutSubtype(&'static str),
     /// Require two disjoint groups among the controller's current creatures.
     ControlsCreaturesWithAndWithoutSubtype(&'static str),
     AnyPlayerControlsNoCreatures,
@@ -11778,6 +11801,7 @@ pub enum DamageQualification {
     PlusOne,
     /// A positive effective toxic value in this damage event.
     Toxic,
+    WithoutSubtype(&'static str),
     /// The dealer has all listed card types at the damage event.
     AllKinds(u16),
 }
@@ -11825,6 +11849,8 @@ pub enum EntryPredicate {
     Kinds(u16),
     /// The actual entrant is a creature with this effective rules name.
     CreatureNamed(&'static str),
+    /// A creature whose effective colors at entry include this color.
+    CreatureWithColor(ChoiceColor),
     CreatureWithKeyword(Keywords),
     CreatureWithCounter(CounterKind),
     NonbasicLand,

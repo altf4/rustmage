@@ -573,6 +573,8 @@ impl FundingState<'_> {
             }
             StepGuard::OpponentPermanentDealtExcessDamageThisTurn
             | StepGuard::ControlsPermanentSubtypeAny(_)
+            | StepGuard::ControlsCreatureWithStats { .. }
+            | StepGuard::ControlsOtherCreatureWithoutSubtype(_)
             | StepGuard::ControlsCreaturesWithAndWithoutSubtype(_)
             | StepGuard::SourceInYourGraveyard
             | StepGuard::ControlsCreatureWithPowerAboveBase => {

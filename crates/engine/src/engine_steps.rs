@@ -729,6 +729,32 @@ impl Game {
         };
         let stats = |id| characteristic_query::CharacteristicQuery::in_world(world).stats(id);
         let (value, minimum, maximum) = match guard {
+            StepGuard::ControlsCreatureWithStats { power, toughness } => {
+                let wanted = Stats {
+                    power: i128::from(power),
+                    toughness: i128::from(toughness),
+                };
+                let query = characteristic_query::CharacteristicQuery::in_world(world);
+                return (0..self.state.objects.len()).any(|id| {
+                    let id = id as CardId;
+                    let object = world.object(id);
+                    object.zone == Zone::Battlefield
+                        && object.controller == player
+                        && world.kinds(id) & 1 != 0
+                        && query.stats(id) == wanted
+                });
+            }
+            StepGuard::ControlsOtherCreatureWithoutSubtype(subtype) => {
+                return (0..self.state.objects.len()).any(|id| {
+                    let id = id as CardId;
+                    let object = world.object(id);
+                    object.zone == Zone::Battlefield
+                        && object.controller == player
+                        && world.reference(id) != source
+                        && world.kinds(id) & 1 != 0
+                        && !world.subtypes(id).has(world.definition(id), subtype)
+                });
+            }
             StepGuard::ControlsCreaturesWithAndWithoutSubtype(subtype) => {
                 let mut found = [false; 2];
                 for id in 0..self.state.objects.len() {

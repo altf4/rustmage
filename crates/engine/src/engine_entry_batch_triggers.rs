@@ -432,6 +432,9 @@ impl Game {
             EntryPredicate::CreatureNamed(name) => {
                 entered.is_creature() && crate::card_names::same_name(entered.name(), name)
             }
+            EntryPredicate::CreatureWithColor(color) => {
+                entered.is_creature() && entered.colors & (1 << color.index()) != 0
+            }
             EntryPredicate::CreatureWithKeyword(keyword) => {
                 entered.is_creature() && entered.keywords.contains(keyword)
             }
