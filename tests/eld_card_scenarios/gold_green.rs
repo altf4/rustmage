@@ -284,6 +284,8 @@ fn great_henge_reduces_only_generic_costs_and_tracks_nontoken_entrants_even_if_t
     );
     payment(&mut g, [0, 0, 0, 0, 2, 4]);
     settle(&mut g);
+    assert_eq!(g.state.players[0].cards_drawn_this_turn, 0);
+    assert_eq!(g.counter_count(card, CounterKind::PlusOne), 0);
     g.state.players[0].mana = [0; 6];
     branch(&mut g, mana(card, 0, [0, 0, 0, 0, 2, 0]));
     assert_eq!(g.state.players[0].mana, [0, 0, 0, 0, 2, 0]);
@@ -450,18 +452,32 @@ fn goose_feeds_its_mana_ability_during_casting_and_can_instead_tap_to_make_more_
     assert!(make.object_view(goose).tapped);
     assert_eq!(our_tokens(&make, "Food").len(), 2);
     reject(&mut make, start.clone());
-    branch(&mut g, start);
-    branch(
-        &mut g,
-        Action::AnnounceMana {
-            card: goose,
-            ability: 1,
-            counter_payment: Counters::default(),
-            production: [0; 6],
-        },
-    );
-    offer(&mut g, meal);
-    pay(&mut g);
+    let tap_for_food_mana = |game: &mut Game| {
+        branch(
+            game,
+            Action::AnnounceMana {
+                card: goose,
+                ability: 1,
+                counter_payment: Counters::default(),
+                production: [0; 6],
+            },
+        );
+        offer(game, meal);
+        pay(game);
+    };
+    // While paying for Opt the mana ability must keep that payment possible.
+    let mut casting = g.clone();
+    branch(&mut casting, start);
+    tap_for_food_mana(&mut casting);
+    reject(&mut casting, Action::ChooseMana { production: GREEN });
+    branch(&mut casting, Action::ChooseMana { production: BLUE });
+    payment(&mut casting, BLUE);
+    assert_eq!(casting.state.stack.len(), 1);
+    assert!(casting.object_view(goose).tapped);
+    assert!(our_tokens(&casting, "Food").is_empty());
+
+    // At ordinary priority there is no payment constraining the color.
+    tap_for_food_mana(&mut g);
     for i in 0..5 {
         let mut child = g.clone();
         let mut production = [0; 6];
@@ -470,10 +486,6 @@ fn goose_feeds_its_mana_ability_during_casting_and_can_instead_tap_to_make_more_
         assert_eq!(child.state.players[0].mana, production);
         assert!(child.object_view(goose).tapped);
         assert!(our_tokens(&child, "Food").is_empty());
-        if production == BLUE {
-            payment(&mut child, BLUE);
-            assert_eq!(child.state.stack.len(), 1);
-        }
     }
     reject(
         &mut g,
