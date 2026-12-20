@@ -300,6 +300,17 @@ fn both_clovers_copy_a_targetless_adventure_without_new_play_permissions() {
     adventure(&mut g, pair, None);
     order(&mut g);
     assert_eq!(g.state.stack.len(), 3);
+    for count in 1..=2 {
+        pass_pair(&mut g);
+        assert!(g.state.stack.last().unwrap().is_copy);
+        branch(&mut g, Action::Pass);
+        branch(&mut g, Action::Pass);
+        assert_eq!(tokens(&g, P0).len(), count);
+        assert_eq!(g.object_view(pair).zone, Zone::Stack);
+        for viewer in [P0, P1] {
+            assert!(g.observe(viewer).adventures.is_empty());
+        }
+    }
     settle(&mut g);
     let food = tokens(&g, P0);
     assert_eq!(food.len(), 3);
@@ -308,7 +319,12 @@ fn both_clovers_copy_a_targetless_adventure_without_new_play_permissions() {
             .all(|o| o.name() == "Food Token" && o.has_subtype("Food"))
     );
     assert!(tokens(&g, P1).is_empty());
-    assert_eq!(g.observe(P0).adventures.len(), 1);
+    for viewer in [P0, P1] {
+        let rights = g.observe(viewer).adventures;
+        assert_eq!(rights.len(), 1);
+        assert_eq!(rights[0].object, g.object_ref(pair));
+        assert_eq!(rights[0].player, P0);
+    }
     recast(&mut g, pair);
     assert!(g.observe(P0).adventures.is_empty());
     assert_eq!(tokens(&g, P0).len(), 3);
