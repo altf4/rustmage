@@ -736,3 +736,78 @@ fn random_trigger_excludes_modes_that_lack_a_required_target() {
     settle(&mut g);
     assert_eq!(g.state.players[p.index()].life, 21);
 }
+
+#[test]
+fn nontoken_creature_entry_filters_the_observer_itself_and_each_other_entrant() {
+    const ENTRY: TriggeredAbility = TriggeredAbility {
+        condition: TriggerCondition::PermanentEntersYou {
+            kinds: 1,
+            nontoken: true,
+            subtype: None,
+            include_source: true,
+        },
+        targets: TargetPlan::NONE,
+        program: &[
+            Instruction::PutCounters {
+                subject: Subject::Entering,
+                kind: CounterKind::PlusOne,
+                amount: 1,
+            },
+            Instruction::Draw(PlayerSet::Controller, 1),
+        ],
+    };
+    const ARTIFACT: CardRules = CardRules {
+        effect: Effect::Permanent,
+        triggers: &[ENTRY],
+        ..CardRules::EMPTY
+    };
+    const CREATURE: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        triggers: &[ENTRY],
+        ..CardRules::EMPTY
+    };
+    const MAKE_TOKEN: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[Instruction::CreateTokens {
+                token: Card::from_catalogue_id(5414),
+                amount: 1,
+                tapped: false,
+            }],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[
+        (Card::from_name("Prophetic Prism").unwrap(), &ARTIFACT),
+        (Card::GrizzlyBears, &CREATURE),
+        (Card::Divination, &MAKE_TOKEN),
+    ]);
+    let p = Player::P0;
+    for (source, is_creature) in [("Prophetic Prism", false), ("Grizzly Bears", true)] {
+        let mut g = scenario(p);
+        let observer = put(&mut g, p, source, Zone::Hand);
+        cast(&mut g, observer, None);
+        settle(&mut g);
+        let own = u64::from(is_creature);
+        assert_eq!(g.state.players[0].cards_drawn_this_turn, own, "{source}");
+        assert_eq!(g.counter_count(observer, CounterKind::PlusOne), own);
+
+        let tokens = put(&mut g, p, "Divination", Zone::Hand);
+        cast(&mut g, tokens, None);
+        settle(&mut g);
+        let token = g
+            .observe(p)
+            .objects
+            .into_iter()
+            .find(|o| o.zone == Zone::Battlefield && o.is_token())
+            .unwrap();
+        assert_eq!(g.counter_count(token.id, CounterKind::PlusOne), 0);
+        assert_eq!(g.state.players[0].cards_drawn_this_turn, own);
+
+        let other = put(&mut g, p, "Bear Cub", Zone::Hand);
+        cast(&mut g, other, None);
+        settle(&mut g);
+        assert_eq!(g.counter_count(other, CounterKind::PlusOne), 1);
+        assert_eq!(g.state.players[0].cards_drawn_this_turn, own + 1);
+    }
+}
