@@ -1450,6 +1450,7 @@ impl Game {
             cost: None,
             total_cost: None,
             counter_payment: Counters::default(),
+            attempt_id: 0,
             pay_window: true,
             production: None,
             additional: None,

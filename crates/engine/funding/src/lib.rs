@@ -6,7 +6,10 @@ use rustmage_core::engine::funding::{
     planner::{Payment, Planner, Search, TapBounds},
 };
 
+mod auto_tap;
+
 pub const PLANNER: Planner = Planner {
+    auto_tap: auto_tap::solve,
     reachable,
     visit_payments,
     convoke_payable,

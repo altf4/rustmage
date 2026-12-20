@@ -19,11 +19,65 @@ pub type VisitPayments = fn([u128; 6], Mana, u64, &mut dyn FnMut([u64; 6]) -> bo
 /// Linked once by the top-level assembly, using the same exact-version
 /// Rust types on both sides. No per-game registration or mutable dispatch.
 pub struct Planner {
+    pub auto_tap: auto_tap::Solve,
     pub reachable: fn(Search<'_, '_>) -> bool,
     pub visit_payments: VisitPayments,
     pub convoke_payable: fn([u128; 6], Mana, u32, &[u64; 32]) -> bool,
     pub joint_colors_possible: fn(Mana, u8, [u128; 6], &[u128; 64]) -> bool,
     pub tap_deficit: fn(&TapBounds) -> bool,
+}
+
+/// Only mana quantities, source preferences and output indices cross this boundary.
+/// The engine keeps the corresponding actions and validates the chosen sequence.
+pub mod auto_tap {
+    use super::{Mana, ManaCost};
+    pub type Solve = fn(
+        ManaCost,
+        Pools,
+        &[Source],
+        Option<ManaCost>,
+        &[ManaCost],
+        SpendBonus,
+    ) -> Option<Solution>;
+
+    #[derive(Clone, Copy, Debug)]
+    pub struct Mode {
+        pub mana: Mana,
+        pub pain: bool,
+        pub sacrifice: bool,
+    }
+
+    #[derive(Clone, Debug)]
+    pub struct Source {
+        pub modes: Vec<Mode>,
+        pub creature: bool,
+        pub variable: bool,
+        pub treasure: bool,
+        /// Every offered mode can generate mana usable for a different purpose.
+        pub followup_eligible: bool,
+    }
+
+    #[derive(Clone, Copy, Debug, Default)]
+    pub struct Pools {
+        pub eligible: Mana,
+        pub treasure: Mana,
+        pub followup: Mana,
+    }
+
+    #[derive(Clone, Copy, Debug, Default)]
+    pub struct SpendBonus {
+        /// Rewards each additional distinct color up to this many.
+        pub distinct_colors: u8,
+        /// Rewards spending at least one unit of Treasure-origin mana.
+        pub treasure: bool,
+    }
+
+    #[derive(Debug, PartialEq, Eq)]
+    pub struct Solution {
+        pub taps: Vec<(usize, usize)>,
+        pub payment: Mana,
+        pub prefer_treasure: bool,
+    }
 }
 
 pub struct Search<'a, 'g> {

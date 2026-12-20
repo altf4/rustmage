@@ -129,6 +129,10 @@ name = "bug_regressions"
 path = "tests/suite_bug_regressions.rs"
 
 [[test]]
+name = "payment_scenarios"
+path = "tests/suite_payment_scenarios.rs"
+
+[[test]]
 name = "decision_fork_audit"
 path = "tests/decision_fork_audit/main.rs"
 
