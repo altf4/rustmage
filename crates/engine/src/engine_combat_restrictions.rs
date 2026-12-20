@@ -1049,30 +1049,38 @@ impl Game {
 
     fn combat_restriction_from(&self, source: CardId, subject: CardId, attack: bool) -> bool {
         let object = &self.state.objects[source as usize];
-        let Some(rule) = object.card.combat_restriction() else {
+        // The compact card field is a presence check on the declaration path.
+        // Separate abilities on one source may have independent guards.
+        if object.zone != Zone::Battlefield || object.card.combat_restriction().is_none() {
             return false;
-        };
-        object.zone == Zone::Battlefield
-            && self.continuous_fragment_available(source, |fragment| {
-                matches!(
-                    fragment,
-                    crate::cards::StaticAbilityFragment::CombatRestriction(..)
-                )
-            })
-            && if attack { rule.attack } else { rule.block }
-            && match rule.subject {
-                Subject::Source => source == subject,
-                Subject::Attached => object.attached_to == Some(self.object_ref(subject)),
-                _ => false,
+        }
+        let query = self.characteristic_query();
+        let reference = self.object_ref(source);
+        for (index, group) in object.card.static_ability_groups().iter().enumerate() {
+            if !query.continuous_group_available(reference, index, group) {
+                continue;
             }
-            && rule.unless.is_none_or(|guard| {
-                !self.step_guard(
-                    guard,
-                    object.controller,
-                    self.object_ref(source),
-                    object.tapped,
-                )
-            })
+            for fragment in group.fragments {
+                let crate::cards::StaticAbilityFragment::CombatRestriction(_, rule) = fragment
+                else {
+                    continue;
+                };
+                let applies = match rule.subject {
+                    Subject::Source => source == subject,
+                    Subject::Attached => object.attached_to == Some(self.object_ref(subject)),
+                    _ => false,
+                };
+                if applies
+                    && (if attack { rule.attack } else { rule.block })
+                    && rule.unless.is_none_or(|guard| {
+                        !self.step_guard(guard, object.controller, reference, object.tapped)
+                    })
+                {
+                    return true;
+                }
+            }
+        }
+        false
     }
     pub(super) fn combat_restricted(&self, id: CardId, attack: bool) -> bool {
         self.state.roles.as_ref().is_some_and(|roles| {
