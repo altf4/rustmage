@@ -2,7 +2,7 @@
 mod support;
 
 use rustmage as _;
-use rustmage_core::cards::Counters;
+use rustmage_core::cards::{Counters, EntryChoiceValue};
 use rustmage_core::engine::funding::{FundingGoal, FundingState};
 use rustmage_core::engine::*;
 use rustmage_core::protocol::{Request, Session};
@@ -370,4 +370,67 @@ fn captured_groves_bounty_negative_probe_expands_no_states() {
     let mut visited = HashSet::new();
     assert!(!world.reachable(&goal, &mut visited));
     assert!(visited.is_empty());
+}
+
+fn resolution_mana_candidates(game: &Game, payer: Player) -> Vec<Action> {
+    let goal = FundingGoal {
+        actor: payer,
+        required: [0; 6],
+        generic: 3,
+        reserve: None,
+        source: None,
+    };
+    let world = FundingState::from_game(game, &goal);
+    world
+        .action_moves(&goal)
+        .iter()
+        .map(|step| world.action(step))
+        .collect()
+}
+
+fn tax_activations(game: &mut Game, payer: Player, name: &str) {
+    let chariot = put(game, payer.other(), "Skyseer's Chariot", Zone::Battlefield);
+    game.set_entry_value(
+        game.object_ref(chariot),
+        EntryChoiceValue::CardName(rustmage_core::CardName::from_name(name).unwrap()),
+    );
+}
+
+#[test]
+fn mana_filters_need_an_initial_source_before_trying_nested_payments() {
+    let payer = Player::P0;
+    let mut game = scenario(payer);
+    game.state.players[payer.index()].mana = [0; 6];
+    for _ in 0..4 {
+        put(&mut game, payer, "Giant's Boulder", Zone::Battlefield);
+    }
+    // No activation can be first. Reject them before searching permutations
+    // of the sources and their output colors.
+    assert!(resolution_mana_candidates(&game, payer).is_empty());
+
+    let mut taxed = game.clone();
+    tax_activations(&mut taxed, payer, "Giant's Boulder");
+    taxed.state.players[payer.index()].mana[5] = 2;
+    assert!(resolution_mana_candidates(&taxed, payer).is_empty());
+
+    // An untaxed Cryptex can start the chain only with evidence.
+    put(&mut game, payer, "Cryptex", Zone::Battlefield);
+    assert!(resolution_mana_candidates(&game, payer).is_empty());
+    put(&mut game, payer, "Serra Angel", Zone::Graveyard);
+    assert!(!resolution_mana_candidates(&game, payer).is_empty());
+}
+
+#[test]
+fn unavailable_evidence_prevents_recursive_taxed_mana_search() {
+    let payer = Player::P0;
+    let mut game = scenario(payer);
+    game.state.players[payer.index()].mana = [0, 0, 0, 0, 0, 2];
+    tax_activations(&mut game, payer, "Cryptex");
+    let taps = [(); 4].map(|_| {
+        put(&mut game, payer, "Cryptex", Zone::Battlefield);
+        let card = put(&mut game, payer, "Forest", Zone::Battlefield);
+        Action::TapMana { card }
+    });
+    // Extra Forest taps cannot create evidence.
+    assert_eq!(resolution_mana_candidates(&game, payer), taps);
 }

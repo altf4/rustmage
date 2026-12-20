@@ -728,20 +728,34 @@ fn voja_counts_the_live_elves_and_wolves_and_has_ward_three() {
     assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 2);
 }
 
+fn announce_mana(card: CardId, production: Mana) -> Action {
+    Action::AnnounceMana {
+        card,
+        ability: 0,
+        counter_payment: Counters::default(),
+        production,
+    }
+}
+
+fn no_more_lies_on_shock(game: &mut Game, player: Player, spare_mana: u32) -> CardId {
+    let opponent = player.other();
+    game.state.priority = opponent;
+    game.state.players[opponent.index()].mana = [0, 0, 0, 1, 0, spare_mana];
+    let shock = put(game, opponent, "Shock", Zone::Hand);
+    cast(game, shock, Some(Target::Player(player)));
+    act(game, Action::Pass);
+    let counter = put(game, player, "No More Lies", Zone::Hand);
+    cast(game, counter, Some(Target::Spell(shock)));
+    pass_pair(game);
+    assert_eq!(game.actor(), Some(opponent));
+    shock
+}
+
 #[test]
 fn no_more_lies_exiles_the_exact_spell_unless_its_controller_pays_three() {
     let player = Player::P0;
-    let opponent = player.other();
     let mut game = scenario(player);
-    game.state.priority = opponent;
-    game.state.players[opponent.index()].mana = [0, 0, 0, 1, 0, 3];
-    let shock = put(&mut game, opponent, "Shock", Zone::Hand);
-    cast(&mut game, shock, Some(Target::Player(player)));
-    act(&mut game, Action::Pass);
-    let counter = put(&mut game, player, "No More Lies", Zone::Hand);
-    cast(&mut game, counter, Some(Target::Spell(shock)));
-    pass_pair(&mut game);
-    assert_eq!(game.actor(), Some(opponent));
+    let shock = no_more_lies_on_shock(&mut game, player, 3);
 
     let mut paid = game.clone();
     act(
@@ -758,6 +772,185 @@ fn no_more_lies_exiles_the_exact_spell_unless_its_controller_pays_three() {
     assert!(game.state.stack.is_empty());
     assert_eq!(game.object_view(shock).zone, Zone::Exile);
     assert_eq!(game.state.players[player.index()].life, 20);
+}
+
+#[test]
+fn no_more_lies_rejects_unpayable_mana_abilities() {
+    let player = Player::P0;
+    let payer = player.other();
+    for name in ["Giant's Boulder", "Cryptex"] {
+        let mut game = scenario(player);
+        let card = put(&mut game, payer, name, Zone::Battlefield);
+        let shock = no_more_lies_on_shock(&mut game, player, 0);
+        assert_eq!(
+            game.observe(payer).actions,
+            [Action::Concede, Action::DeclineResolutionMana],
+            "{name}"
+        );
+        reject(&mut game, announce_mana(card, [0; 6]));
+        act(&mut game, Action::DeclineResolutionMana);
+        assert_eq!(game.object_view(shock).zone, Zone::Exile);
+    }
+}
+
+#[test]
+fn no_more_lies_can_be_declined_after_funding_a_mana_ability() {
+    let player = Player::P0;
+    let payer = player.other();
+    let mut game = scenario(player);
+    let boulder = put(&mut game, payer, "Giant's Boulder", Zone::Battlefield);
+    let forest = put(&mut game, payer, "Forest", Zone::Battlefield);
+    let shock = no_more_lies_on_shock(&mut game, player, 0);
+
+    // The Forest pays for the Boulder even though the player cannot pay {3}.
+    let blue = [0, 1, 0, 0, 0, 0];
+    let activate = announce_mana(boulder, blue);
+    let view = game.observe(payer);
+    let index = view.actions.iter().position(|a| *a == activate).unwrap();
+    let before = game.snapshot();
+    let mut indexed = game.clone();
+    indexed.apply_index(payer, view.revision, index).unwrap();
+    act(&mut game, activate);
+    assert_eq!(indexed.snapshot(), game.snapshot());
+    indexed.restore(&before).unwrap();
+    act(&mut indexed, Action::DeclineResolutionMana);
+    assert_eq!(indexed.object_view(shock).zone, Zone::Exile);
+    assert!(!indexed.object_view(boulder).tapped);
+
+    act(&mut game, Action::TapMana { card: forest });
+    pay(&mut game);
+    assert!(game.object_view(boulder).tapped);
+    assert_eq!(game.state.players[payer.index()].mana, blue);
+    act(&mut game, Action::DeclineResolutionMana);
+    assert_eq!(game.object_view(shock).zone, Zone::Exile);
+}
+
+fn announce_taxed_cryptex(game: &mut Game, player: Player, floating: u32) -> (CardId, CardId) {
+    let chariot = put(game, player, "Skyseer's Chariot", Zone::Battlefield);
+    game.set_entry_value(
+        game.object_ref(chariot),
+        EntryChoiceValue::CardName(rustmage_core::CardName::from_name("Cryptex").unwrap()),
+    );
+    let cryptex = put(game, player.other(), "Cryptex", Zone::Battlefield);
+    let shock = no_more_lies_on_shock(game, player, floating);
+    // The tax opens a mana window even if the pool already covers {2}.
+    act(game, announce_mana(cryptex, [0, 1, 0, 0, 0, 0]));
+    (cryptex, shock)
+}
+
+#[test]
+fn no_more_lies_can_collect_evidence_while_paying_a_mana_ability_tax() {
+    let player = Player::P0;
+    let payer = player.other();
+    enum Form {
+        Printed,
+        Manifested,
+        OrnithopterCopy,
+    }
+    for (floating, creature, count, form) in [
+        (1, "Serra Angel", 1, Form::Printed),
+        (2, "Serra Angel", 1, Form::Printed),
+        (2, "Grizzly Bears", 2, Form::Printed),
+        (2, "Grizzly Bears", 2, Form::Manifested),
+        (2, "Grizzly Bears", 2, Form::OrnithopterCopy),
+    ] {
+        let mut game = scenario(player);
+        let mut sacrifices = Vec::new();
+        for _ in 0..count {
+            // A face-down Bear or an Ornithopter copy is worth zero on the
+            // battlefield, but the physical card contributes two evidence.
+            let card = if matches!(form, Form::Manifested) {
+                let card = put(&mut game, payer, creature, Zone::Library);
+                let entry = game.manifest_entry(game.object_ref(card), payer).unwrap();
+                game.stage_entries(vec![entry], None);
+                assert!(!game.advance_entries());
+                game.state.objects[card as usize].summoning_sick = false;
+                card
+            } else {
+                put(&mut game, payer, creature, Zone::Battlefield)
+            };
+            if matches!(form, Form::OrnithopterCopy) {
+                game.apply_temporary_copy(
+                    game.object_ref(card),
+                    CopyRecipe::new(Card::from_name("@token/dmu-ornithopter").unwrap()),
+                    CopyDeadline::EndOfTurn,
+                );
+            }
+            let ring = put(&mut game, payer, "Lotus Ring", Zone::Battlefield);
+            let grantor = game.object_ref(ring);
+            assert!(game.attach_equipment(grantor, game.object_ref(card)));
+            sacrifices.push((card, grantor));
+        }
+        let (cryptex, shock) = announce_taxed_cryptex(&mut game, player, floating);
+        if matches!(form, Form::Manifested) {
+            let hidden = game.observe(player).face_down_permanents;
+            assert_eq!(hidden.len(), 2);
+            assert!(hidden.iter().all(|row| row.underlying.is_none()));
+        }
+        for &(card, grantor) in &sacrifices {
+            act(
+                &mut game,
+                Action::TapGrantedMana {
+                    card,
+                    grantor,
+                    production: [0, 3, 0, 0, 0, 0],
+                },
+            );
+        }
+        for &(card, _) in &sacrifices {
+            let object = game.object_ref(card);
+            act(&mut game, Action::ChooseEvidence { object });
+        }
+        act(&mut game, Action::FinishEvidence);
+        act(
+            &mut game,
+            Action::PayCosts {
+                payment: [0, 2, 0, 0, 0, 0],
+            },
+        );
+        assert_eq!(
+            game.state.players[payer.index()].mana,
+            [0, 3 * count - 1, 0, 0, 0, floating]
+        );
+        assert!(game.object_view(cryptex).tapped);
+        for (card, _) in sacrifices {
+            assert_eq!(game.object_view(card).zone, Zone::Exile);
+        }
+        act(&mut game, Action::DeclineResolutionMana);
+        assert_eq!(game.object_view(shock).zone, Zone::Exile);
+    }
+}
+
+#[test]
+fn no_more_lies_can_collect_evidence_from_other_sacrificed_permanents() {
+    let player = Player::P0;
+    let payer = player.other();
+    let mut game = scenario(player);
+    let pairs = [(); 2].map(|_| {
+        (
+            put(&mut game, payer, "Bolg's Company", Zone::Battlefield),
+            put(&mut game, payer, "Goblin Picker", Zone::Battlefield),
+        )
+    });
+    let (cryptex, shock) = announce_taxed_cryptex(&mut game, player, 2);
+    for (bolg, goblin) in pairs {
+        act(&mut game, announce_mana(bolg, [0, 0, 1, 1, 0, 0]));
+        let object = game.object_ref(goblin);
+        act(&mut game, Action::ChooseAdditionalCost { object });
+        pay(&mut game);
+    }
+    for (_, goblin) in pairs {
+        let object = game.object_ref(goblin);
+        act(&mut game, Action::ChooseEvidence { object });
+    }
+    act(&mut game, Action::FinishEvidence);
+    pay(&mut game);
+    assert!(game.object_view(cryptex).tapped);
+    for (_, goblin) in pairs {
+        assert_eq!(game.object_view(goblin).zone, Zone::Exile);
+    }
+    act(&mut game, Action::DeclineResolutionMana);
+    assert_eq!(game.object_view(shock).zone, Zone::Exile);
 }
 
 #[test]

@@ -610,6 +610,14 @@ struct FrozenFundingActivation {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl FundingMove {
+    fn deferred_cost(&self) -> Option<ManaCost> {
+        self.output.as_ref().and_then(|o| o.deferred_cost)
+    }
+
+    fn has_pending_cost(&self) -> bool {
+        self.external.is_some() || self.deferred_cost().is_some()
+    }
+
     fn template_grant(&self) -> Option<ObjectRef> {
         let grantor = self.grantor?;
         let ability = self.ability?;
@@ -856,6 +864,7 @@ fn funding_cost_payments(
     mut emit: impl FnMut([u64; 6], Option<ManaCost>, Option<payment_symbols::Cost>),
 ) {
     let supply = payment_symbols::Supply::eligible(pool, lots, purpose);
+    let collect_evidence = cost.additional.and_then(evidence::threshold).is_some();
     let mut seen = std::collections::HashSet::new();
     for base in cost.mana_options() {
         for &reduction in power_up::ActivationCostReductions::options(reductions) {
@@ -871,7 +880,10 @@ fn funding_cost_payments(
                 if wait_for_sacrifice && snow == 0 && equivalent == ManaCost::ZERO {
                     continue;
                 }
+                // A mana ability used during payment can supply evidence by
+                // sacrificing a permanent, even if the pool covers the cost.
                 if wait_for_sacrifice
+                    || (collect_evidence && equivalent != ManaCost::ZERO)
                     || snow != 0
                     || !payable(pool, adjusted.required, adjusted.generic)
                     || supply
@@ -2617,7 +2629,27 @@ impl<'g> FundingState<'g> {
         self.mana_moves(goal, false, Some(true))
     }
     fn action_moves(&self, goal: &FundingGoal) -> Vec<FundingMove> {
-        self.mana_moves(goal, true, None)
+        let moves = self.mana_moves(goal, true, None);
+        // Do not search permutations of mana filters if no activation
+        // can start the chain. Count even restricted mana for this bound.
+        if moves.iter().any(|step| step.deferred_cost().is_some()) {
+            let available = self.mana.into_iter().fold(0u128, u128::saturating_add);
+            if !moves.iter().any(|step| match step.deferred_cost() {
+                Some(cost) => {
+                    available
+                        >= u128::from(cost.generic)
+                            + cost.colored.into_iter().map(u128::from).sum::<u128>()
+                }
+                // A zero-mana activation can still require evidence.
+                None => self.can_fund_mana_ability(step),
+            }) {
+                return Vec::new();
+            }
+        }
+        moves
+    }
+    fn can_fund_mana_ability(&self, step: &FundingMove) -> bool {
+        !step.has_pending_cost() || self.visit_applied(step, &mut |_| true)
     }
     /// An action can have several funding witnesses. Show it once after a
     /// witness succeeds, then let payment choose among the viable allocations.
@@ -3210,6 +3242,11 @@ impl<'g> FundingState<'g> {
                     let departs = ability.cost.sacrifice || ability.cost.exile_self;
                     let eligible = match spec.kind.payment_kind() {
                         EffectChoiceKind::CollectEvidence(threshold) => {
+                            // Reject an impossible cost before expanding the
+                            // output colors and nested mana payments.
+                            if !self.may_collect_evidence(threshold) {
+                                continue;
+                            }
                             vec![ExternalManaCost::evidence(threshold, &[], false)]
                         }
                         EffectChoiceKind::Forage => {
@@ -6032,7 +6069,8 @@ impl<'g> FundingState<'g> {
         child.cast_costs = None;
         child.continuation = None;
         child.continuation_memo = None;
-        child.reachable_with_completion(&goal, None, &mut HashSet::new(), &mut |world| {
+        let evidence = external.and_then(|(spec, _)| evidence::threshold(spec));
+        child.reachable_with_completion(&goal, evidence, &mut HashSet::new(), &mut |world| {
             let purpose = world.payment_purpose(&goal);
             let adjusted = cast_origins::payment_goal(world, &goal, purpose);
             let pool = mana_lots::available(world.mana, &world.lots, purpose);
@@ -6111,7 +6149,7 @@ impl<'g> FundingState<'g> {
                 production: step.production,
             };
         }
-        if step.external.is_some() || step.output.as_ref().and_then(|o| o.deferred_cost).is_some() {
+        if step.has_pending_cost() {
             if let Some(borrowed) = step.borrowed {
                 return borrowed.mana_action(step.counters.clone(), None, step.production);
             }
@@ -8652,11 +8690,15 @@ impl Game {
         state.visit_distinct_actions(
             &goal,
             |step| {
+                if request.stack_payment.is_none() {
+                    // The resolution payment can be declined, but the mana
+                    // ability must be able to pay its own costs first.
+                    return state.can_fund_mana_ability(step);
+                }
                 // Once the protected set is locked, spending mana is mandatory.
-                request.stack_payment.is_none()
-                    || state.visit_applied_for(step, Some(&goal), &mut |next| {
-                        next.reachable(&goal, &mut HashSet::new())
-                    })
+                state.visit_applied_for(step, Some(&goal), &mut |next| {
+                    next.reachable(&goal, &mut HashSet::new())
+                })
             },
             emit,
         )
