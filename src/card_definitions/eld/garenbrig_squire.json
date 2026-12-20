@@ -4,7 +4,7 @@
   "oracle_id": "2a95ebaa-543e-4407-8050-adf6d8319fc1",
   "facts_sha256": "c5fecbd6107c913c65a8f24b76f66e0ed5708101d72c62460d2673c1d00e647a",
   "physical_metadata_sha256": "4a06ee59784699ffde83273f3bda544691cef600e9ec5d9554ed4001f588d373",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GarenbrigSquire.java",
   "java_sha256": "ecc4fe6f54702d7f8c797c47d0c4e4c991f1ccc3a6bc18e98c60261a99dafb7a",

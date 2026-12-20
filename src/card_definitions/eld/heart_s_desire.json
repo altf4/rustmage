@@ -4,7 +4,7 @@
   "oracle_id": "7e84aff5-2cb6-4214-befd-3d2de31229e5",
   "facts_sha256": "67ba73f4da541e44ac121d738ac05787d832c2ad972d380026e8bfeddf2d1631",
   "physical_metadata_sha256": "29d3c3a34106a652b4b14b29d03c93f97a3066d39c65551f2675c6920985c74d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LovestruckBeast.java",
   "java_sha256": "66c1e864e3d231a3a687c3eb460923fe1f0557b39f17c4722fd79ee999a246bb",

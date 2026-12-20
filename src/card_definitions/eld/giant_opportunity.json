@@ -4,7 +4,7 @@
   "oracle_id": "395aa62e-0786-4bd8-a88f-998e4700742e",
   "facts_sha256": "fddd662bd2925861fd460c7cc99f31cab900f53800ef09839fcf453eb171aaac",
   "physical_metadata_sha256": "b5bac26af53c2b6a7b9346bb36183f601a700874b296252747ecd6386249b8e4",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GiantOpportunity.java",
   "java_sha256": "51d4a419a67cca0258a9e979be695b706e45c438faf1848819736e4e2efd97b4",

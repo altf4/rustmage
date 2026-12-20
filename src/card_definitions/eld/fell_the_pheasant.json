@@ -4,7 +4,7 @@
   "oracle_id": "c78c8f7d-45fd-46c0-9ed4-4d0e85aada2e",
   "facts_sha256": "82a8bc5ad54bc9a9e86ec84225746b1ff6520fb4d1c64caeccffba8513ab3fbd",
   "physical_metadata_sha256": "0d4b7ed7e259855df0af4610a13cb826f3862133a48c3de8ec313ff72a35037f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FellThePheasant.java",
   "java_sha256": "8c373ee4746510d60c3f4b3af797dfc36476bfd2560d38d7d89d558e15e7a183",

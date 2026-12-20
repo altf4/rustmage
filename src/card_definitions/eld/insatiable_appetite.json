@@ -4,7 +4,7 @@
   "oracle_id": "53570a4e-a750-4776-bc52-0025cd510a35",
   "facts_sha256": "8ead03bba5ea76f5001bc333ec598e7e0b28cf9c13c2a70a53ffe4f6b9a0fbfc",
   "physical_metadata_sha256": "579239e39e00587b4c783b3da6c0965409a7592d3c4b6a01436f26a094954f96",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/InsatiableAppetite.java",
   "java_sha256": "48b01bab7682be11ce66a89086cf5c7d74e74d841724ca6c2b6cfb2f70951855",

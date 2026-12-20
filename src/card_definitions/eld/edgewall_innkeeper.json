@@ -4,7 +4,7 @@
   "oracle_id": "e3d7cea4-0d4c-4320-966d-17ef69b5e433",
   "facts_sha256": "9b488a8560fdd27de7d5a2258f880d579a7c529c22c39d8bbc627054619e6bdb",
   "physical_metadata_sha256": "8b5193d49f12252311102abcc7a01b72c705d6453df81743f2931c0039038b10",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EdgewallInnkeeper.java",
   "java_sha256": "6d5eee4e3be898ebf9ee5e017d2695e4b5435460444a104278a6870a2be35f74",
