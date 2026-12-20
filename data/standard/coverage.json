@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "8143bc5fe11945b40fce193ef1afc4e22d45b8ea32f08b93cc4245b306c53359",
+  "catalogue_version": "e9d7e1e900b5478c99a4059d065208b54fc06d71102a87a92b2b41b575cf4f90",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 9607,
+  "implemented_total": 9634,
   "token_definitions": 371,
   "emblem_definitions": 38,
   "adventure_definitions": 105,
@@ -75562,24 +75562,24 @@
     {
       "name": "Corridor Monitor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/corridor_monitor.rs",
       "set": "eld"
     },
     {
       "name": "Didn't Say Please",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/didn_t_say_please.rs",
       "set": "eld"
     },
     {
       "name": "Emry, Lurker of the Loch",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/emry_lurker_of_the_loch.rs",
       "set": "eld"
     },
@@ -75594,24 +75594,24 @@
     {
       "name": "Folio of Fancies",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/folio_of_fancies.rs",
       "set": "eld"
     },
     {
       "name": "Frogify",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/frogify.rs",
       "set": "eld"
     },
     {
       "name": "Gadwick, the Wizened",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/gadwick_the_wizened.rs",
       "set": "eld"
     },
@@ -75626,24 +75626,24 @@
     {
       "name": "Into the Story",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/into_the_story.rs",
       "set": "eld"
     },
     {
       "name": "The Magic Mirror",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/the_magic_mirror.rs",
       "set": "eld"
     },
     {
       "name": "Mantle of Tides",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/mantle_of_tides.rs",
       "set": "eld"
     },
@@ -75658,48 +75658,48 @@
     {
       "name": "Midnight Clock",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/midnight_clock.rs",
       "set": "eld"
     },
     {
       "name": "Mirrormade",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/mirrormade.rs",
       "set": "eld"
     },
     {
       "name": "Mistford River Turtle",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/mistford_river_turtle.rs",
       "set": "eld"
     },
     {
       "name": "Moonlit Scavengers",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/moonlit_scavengers.rs",
       "set": "eld"
     },
     {
       "name": "Mystical Dispute",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/mystical_dispute.rs",
       "set": "eld"
     },
     {
       "name": "Overwhelmed Apprentice",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/overwhelmed_apprentice.rs",
       "set": "eld"
     },
@@ -75714,96 +75714,96 @@
     {
       "name": "Sage of the Falls",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/sage_of_the_falls.rs",
       "set": "eld"
     },
     {
       "name": "So Tiny",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/so_tiny.rs",
       "set": "eld"
     },
     {
       "name": "Steelgaze Griffin",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/steelgaze_griffin.rs",
       "set": "eld"
     },
     {
       "name": "Stolen by the Fae",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/stolen_by_the_fae.rs",
       "set": "eld"
     },
     {
       "name": "Syr Elenora, the Discerning",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/syr_elenora_the_discerning.rs",
       "set": "eld"
     },
     {
       "name": "Tome Raider",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/tome_raider.rs",
       "set": "eld"
     },
     {
       "name": "Turn into a Pumpkin",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/turn_into_a_pumpkin.rs",
       "set": "eld"
     },
     {
       "name": "Unexplained Vision",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/unexplained_vision.rs",
       "set": "eld"
     },
     {
       "name": "Vantress Gargoyle",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/vantress_gargoyle.rs",
       "set": "eld"
     },
     {
       "name": "Vantress Paladin",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/vantress_paladin.rs",
       "set": "eld"
     },
     {
       "name": "Wishful Merfolk",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/wishful_merfolk.rs",
       "set": "eld"
     },
     {
       "name": "Witching Well",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/witching_well.rs",
       "set": "eld"
     },
