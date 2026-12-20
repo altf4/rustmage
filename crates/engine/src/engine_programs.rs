@@ -14347,6 +14347,13 @@ impl Game {
                     spec,
                     characteristic_layers::AnimationTypeMode::ReplaceWithCreature,
                 ),
+                Instruction::RemoveAbilitiesAndBecomeCreature {
+                    color,
+                    creature_types,
+                    base,
+                } => {
+                    self.replace_targets_without_abilities(&item, color, creature_types, base);
+                }
                 Instruction::ReplaceSourceCreatureForm(spec) => self.change_source_form(
                     &item,
                     spec,

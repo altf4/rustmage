@@ -1654,6 +1654,51 @@ impl Game {
     ) {
         self.change_targets_form_with_limit(item, spec, type_mode, AnimationLimit::AsSpecified);
     }
+    pub(super) fn replace_targets_without_abilities(
+        &mut self,
+        item: &SpellView,
+        color: crate::cards::ChoiceColor,
+        creature_types: &'static [&'static str],
+        base: (i128, i128),
+    ) {
+        let Some(source) = item.source.map(|source| source.object) else {
+            return;
+        };
+        let spec = AnimationSpec {
+            artifact: false,
+            creature_types: AnimationCreatureTypes::Named(creature_types),
+            base: Some(base),
+            keywords: Keywords::NONE,
+            duration: AnimationDuration::Permanent,
+        };
+        for target in &item.targets {
+            if self.same_target_object(*target)
+                && let Some(recipient) = target.object
+                && let Some(row) = self.change_object_form_colored(
+                    recipient,
+                    spec,
+                    AnimationTypeMode::ReplaceWithCreature,
+                    Some(1 << color.index()),
+                    AnimationLimit::AsSpecified,
+                )
+            {
+                // A later ability grant survives. The source can leave with
+                // no effect on the recipient's new form or ability loss.
+                self.state
+                    .roles
+                    .as_mut()
+                    .unwrap()
+                    .resolved_ability_modifications
+                    .push(ResolvedAbilityModificationView {
+                        recipient,
+                        source,
+                        keywords: Keywords::NONE,
+                        timestamp: row.timestamp,
+                    });
+            }
+        }
+        self.refresh_copy_grant_availability();
+    }
     pub(super) fn animate_targets_with_ability(
         &mut self,
         item: &SpellView,

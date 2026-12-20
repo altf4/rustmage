@@ -2546,6 +2546,9 @@ pub(super) trait CharacteristicWorld {
             LiveStatRecipients::ControlledCreatureTokens => {
                 target.controller == provider.controller && target.is_token()
             }
+            LiveStatRecipients::CreaturesWithoutSubtype(subtype) => {
+                !self.subtypes(id).has(self.definition(id), subtype)
+            }
             LiveStatRecipients::CreaturesWithoutSubtypeWithCounter { subtype, counter } => {
                 self.counter_count(id, counter) > 0
                     && !self.subtypes(id).has(self.definition(id), subtype)

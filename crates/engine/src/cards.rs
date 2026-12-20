@@ -7483,6 +7483,13 @@ pub enum Instruction {
     ChangeTargetCreatureForm(AnimationSpec),
     /// Set creature as the card type, retaining supertypes and the CR205.1a exceptions.
     ReplaceTargetCreatureForm(AnimationSpec),
+    /// One permanent continuous effect sets card type, subtypes, color and base
+    /// power/toughness and removes abilities from the exact targeted objects.
+    RemoveAbilitiesAndBecomeCreature {
+        color: ChoiceColor,
+        creature_types: &'static [&'static str],
+        base: (i128, i128),
+    },
     /// Apply the same creature-only form to this exact source incarnation.
     ReplaceSourceCreatureForm(AnimationSpec),
     /// Set target colors, creature subtypes and scaled base stats, retaining card types.
@@ -9297,6 +9304,8 @@ pub enum LiveStatRecipients {
     AttachedOfColor(ChoiceColor),
     ControlledCreaturesWithCounter(CounterKind),
     ControlledCreatureTokens,
+    /// All creatures without the specified subtype, regardless of controller.
+    CreaturesWithoutSubtype(&'static str),
     CreaturesWithoutSubtypeWithCounter {
         subtype: &'static str,
         counter: CounterKind,
