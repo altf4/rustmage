@@ -6404,6 +6404,8 @@ pub enum Instruction {
     CreateTokensForRememberedControllers(Card),
     /// Destroy one simultaneous creature group excluding any of these live type bits.
     DestroyCreaturesWithoutKinds(u16),
+    /// Destroy the creatures lacking this subtype in a single simultaneous event.
+    DestroyCreaturesWithoutSubtype(&'static str),
     /// Destroy one simultaneous creature group with the indicated live legendary status.
     DestroyCreaturesByLegendaryStatus(bool),
     /// Destroy every other current creature dealt damage this turn.
@@ -7147,6 +7149,8 @@ pub enum Instruction {
     ChooseOutsideGameCard,
     /// Privately choose an owned outside card of this rules name, then reveal and admit it.
     ChooseNamedOutsideGameCard(&'static str),
+    /// Privately select an owned noncreature card from outside the game and reveal it.
+    ChooseOutsideNoncreatureCard,
     /// The controller may put a privately chosen owned outside card on their library.
     ChooseOutsideCardToLibraryTop,
     /// CR 701 learn: discard to draw, reveal an owned outside Lesson, or decline.
@@ -7479,6 +7483,13 @@ pub enum Instruction {
     ChangeTargetCreatureForm(AnimationSpec),
     /// Set creature as the card type, retaining supertypes and the CR205.1a exceptions.
     ReplaceTargetCreatureForm(AnimationSpec),
+    /// One permanent continuous effect sets card type, subtypes, color and base
+    /// power/toughness and removes abilities from the exact targeted objects.
+    RemoveAbilitiesAndBecomeCreature {
+        color: ChoiceColor,
+        creature_types: &'static [&'static str],
+        base: (i128, i128),
+    },
     /// Apply the same creature-only form to this exact source incarnation.
     ReplaceSourceCreatureForm(AnimationSpec),
     /// Set target colors, creature subtypes and scaled base stats, retaining card types.
@@ -7977,6 +7988,8 @@ pub enum Instruction {
     RemoveFromCombat(Subject),
     /// Untap the exact non-targeted object captured by an event packet.
     UntapEventObject,
+    /// Follow the exact nontargeted event object through resolution.
+    TapEventObjectAndSkipNextUntap,
     TapSource,
     /// One simultaneous tap event for the exact source and all surviving targets.
     TapSourceAndTargets,
@@ -9293,6 +9306,8 @@ pub enum LiveStatRecipients {
     AttachedOfColor(ChoiceColor),
     ControlledCreaturesWithCounter(CounterKind),
     ControlledCreatureTokens,
+    /// All creatures without the specified subtype, regardless of controller.
+    CreaturesWithoutSubtype(&'static str),
     CreaturesWithoutSubtypeWithCounter {
         subtype: &'static str,
         counter: CounterKind,
@@ -9993,6 +10008,8 @@ pub enum StatValue {
     /// Controlled creatures with the source's exact chosen creature type.
     CreaturesOfChosenType,
     CountUnion(&'static [CountFilter]),
+    /// Count each effective card type once across all matching objects in all zones.
+    CardTypesUnion(&'static [CountFilter]),
     Colors(CountFilter),
     CardTypes(CountFilter),
     GraveyardCardTypes,
@@ -10683,11 +10700,13 @@ pub enum CounterKind {
     Foreshadow,
     Bounty,
     Task,
+    Knowledge,
+    Hour,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CounterKind {
     /// Stable allocation order for mixed counter costs; existing kinds stay first.
-    pub const ALL: [Self; 92] = [
+    pub const ALL: [Self; 94] = [
         Self::PlusOne,
         Self::MinusOne,
         Self::Stun,
@@ -10780,6 +10799,8 @@ impl CounterKind {
         Self::Foreshadow,
         Self::Bounty,
         Self::Task,
+        Self::Knowledge,
+        Self::Hour,
     ];
     #[doc(hidden)]
     pub const fn history_bit(self) -> u128 {
@@ -10877,6 +10898,8 @@ impl CounterKind {
                 | Self::Foreshadow
                 | Self::Bounty
                 | Self::Task
+                | Self::Knowledge
+                | Self::Hour
         )
     }
 }
@@ -12251,6 +12274,8 @@ pub enum TriggerCondition {
     /// One occurrence per matching creature recipient in this source's damage batch.
     SourceDealtDamageToCreatureSubtype(&'static str),
     SourceDealtCombatDamage,
+    /// One event per creature this source dealt positive combat damage to.
+    SourceDealtCombatDamageToCreature,
     SourceCombatDamagePlayerOrPlaneswalker,
     /// One occurrence per player or Battle this creature damages in a combat damage event.
     SourceCombatDamagePlayerOrBattle,
@@ -12265,6 +12290,8 @@ pub enum TriggerCondition {
     /// One event per qualifying controlled damage source and player, including simultaneous combat hits.
     ControlledSubtypeCombatDamagePlayerPerSource(&'static [&'static str]),
     AttachedDealtCombatDamage,
+    /// One event per creature the bearer dealt positive combat damage to.
+    AttachedDealtCombatDamageToCreature,
     AttachedDealtCombatDamageToPlayer,
     /// One occurrence per player or Battle damaged by this attachment's creature.
     AttachedDealtCombatDamageToPlayerOrBattle,
@@ -14677,6 +14704,20 @@ impl Card {
                 ..
             }))
         )
+    }
+    #[doc(hidden)]
+    pub fn enchant_without_keyword(self) -> Option<Keywords> {
+        match self.effect() {
+            Effect::Aura(TargetPlan::Single(TargetSpec {
+                rule:
+                    TargetRule::Filtered {
+                        predicate: &TargetPredicate::WithoutKeyword(keyword),
+                        ..
+                    },
+                ..
+            })) => Some(keyword),
+            _ => None,
+        }
     }
     #[doc(hidden)]
     pub fn aura_kind_or_subtype(self) -> Option<&'static str> {

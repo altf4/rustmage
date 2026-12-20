@@ -303,8 +303,11 @@ impl Game {
             return;
         }
         let observed_kinds = |condition: TriggerCondition| match condition.event() {
-            TriggerCondition::SourceCombatDamagePlayerOrBattle => Some(BATTLE_KIND),
-            TriggerCondition::SourceCombatDamagePlayerOrPlaneswalker => Some(PLANESWALKER_KIND),
+            TriggerCondition::SourceCombatDamagePlayerOrBattle => Some((true, BATTLE_KIND)),
+            TriggerCondition::SourceCombatDamagePlayerOrPlaneswalker => {
+                Some((true, PLANESWALKER_KIND))
+            }
+            TriggerCondition::SourceDealtCombatDamageToCreature => Some((false, 1)),
             _ => None,
         };
         let grants: Vec<_> = self
@@ -334,7 +337,7 @@ impl Game {
             // CR120.4b: the actual recipient is observed after prevention and
             // before removing defense or loyalty counters or applying other results.
             let Some(recipient) =
-                self.combat_damage_recipient(event.target, BATTLE_KIND | PLANESWALKER_KIND)
+                self.combat_damage_recipient(event.target, 1 | BATTLE_KIND | PLANESWALKER_KIND)
             else {
                 continue;
             };
@@ -351,8 +354,8 @@ impl Game {
                 CombatDamageRecipient::Permanent(object) => Some(self.current_kinds(object.card)),
             };
             let accepts = |condition| {
-                observed_kinds(condition).is_some_and(|observed| {
-                    recipient_kinds.is_none_or(|kinds| kinds & observed != 0)
+                observed_kinds(condition).is_some_and(|(players, observed)| {
+                    recipient_kinds.map_or(players, |kinds| kinds & observed != 0)
                 })
             };
             for (index, ability) in source.trigger_templates() {
@@ -382,16 +385,17 @@ impl Game {
         }
     }
 
-    pub(super) fn attached_combat_damage_player_or_battle_triggers(
-        &mut self,
-        events: &[DamageEvent],
-    ) {
+    pub(super) fn attached_combat_damage_recipient_triggers(&mut self, events: &[DamageEvent]) {
         if !events.iter().any(|event| event.combat && event.amount > 0) {
             return;
         }
-        let condition = TriggerCondition::AttachedDealtCombatDamageToPlayerOrBattle;
         let observes = |ability: &crate::cards::TriggeredAbility| {
-            !ability.condition.is_granted() && ability.condition.event() == condition
+            !ability.condition.is_granted()
+                && matches!(
+                    ability.condition.event(),
+                    TriggerCondition::AttachedDealtCombatDamageToPlayerOrBattle
+                        | TriggerCondition::AttachedDealtCombatDamageToCreature
+                )
         };
         let observers: Vec<_> = self
             .state
@@ -416,7 +420,7 @@ impl Game {
                     && event.source.facts.battlefield
                     && event.source.facts.is_creature()
             }) {
-                let Some(recipient) = self.combat_damage_recipient(event.target, BATTLE_KIND)
+                let Some(recipient) = self.combat_damage_recipient(event.target, 1 | BATTLE_KIND)
                 else {
                     continue;
                 };
@@ -431,7 +435,19 @@ impl Game {
             let source = self.object_view(id);
             for (index, ability) in source.trigger_templates() {
                 if observes(ability) {
+                    let creatures = ability.condition.event()
+                        == TriggerCondition::AttachedDealtCombatDamageToCreature;
                     for (&recipient, &amount) in &hits {
+                        let matches = match recipient {
+                            CombatDamageRecipient::Player(_) => !creatures,
+                            CombatDamageRecipient::Permanent(object) => {
+                                let mask = if creatures { 1 } else { BATTLE_KIND };
+                                self.current_kinds(object.card) & mask != 0
+                            }
+                        };
+                        if !matches {
+                            continue;
+                        }
                         let receipt = CreatureCombatEventView { dealer, amount };
                         self.queue_combat_damage_recipient(
                             &source, index, None, recipient, receipt,

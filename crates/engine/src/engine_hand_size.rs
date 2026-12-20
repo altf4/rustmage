@@ -50,6 +50,7 @@ impl LinkedHandSizeView {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum HandSizeSetting {
     Unlimited,
+    UnlimitedBoth,
     Fixed(u16),
     OpponentGraveyardTypes { base: u16, minimum: u16 },
 }
@@ -57,6 +58,7 @@ impl HandSizeSetting {
     fn from_fragment(fragment: &F) -> Option<Self> {
         match *fragment {
             F::NoMaximumHandSize => Some(Self::Unlimited),
+            F::PlayersNoMaximumHandSize => Some(Self::UnlimitedBoth),
             F::MaximumHandSize(n) => Some(Self::Fixed(n)),
             F::OpponentMaximumHandSizeByGraveyardTypes { base, minimum } => {
                 Some(Self::OpponentGraveyardTypes { base, minimum })
@@ -65,12 +67,13 @@ impl HandSizeSetting {
         }
     }
     fn finite(self) -> bool {
-        self != Self::Unlimited
+        !matches!(self, Self::Unlimited | Self::UnlimitedBoth)
     }
-    fn affected_player(self, controller: Player) -> Player {
+    fn affects(self, controller: Player, player: Player) -> bool {
         match self {
-            Self::OpponentGraveyardTypes { .. } => controller.other(),
-            Self::Unlimited | Self::Fixed(_) => controller,
+            Self::OpponentGraveyardTypes { .. } => player == controller.other(),
+            Self::Unlimited | Self::Fixed(_) => player == controller,
+            Self::UnlimitedBoth => true,
         }
     }
 }
@@ -287,7 +290,7 @@ impl Game {
             let id = row.source.card;
             let controller = self.state.objects[id as usize].controller;
             if row.timestamp < result.0
-                || row.setting.affected_player(controller) != player
+                || !row.setting.affects(controller, player)
                 || !(self.on_battlefield(id)
                     || self.state.objects[id as usize].zone == Zone::Command
                         && self.state.objects[id as usize].card.is_emblem())
@@ -318,7 +321,7 @@ impl Game {
         controller: Player,
     ) -> (Option<u16>, bool) {
         match row.setting {
-            HandSizeSetting::Unlimited => (None, true),
+            HandSizeSetting::Unlimited | HandSizeSetting::UnlimitedBoth => (None, true),
             HandSizeSetting::Fixed(maximum) => (Some(maximum), true),
             HandSizeSetting::OpponentGraveyardTypes { base, minimum } => {
                 let count = self.stat_value(

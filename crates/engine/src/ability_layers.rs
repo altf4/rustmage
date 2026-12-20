@@ -879,6 +879,7 @@ pub enum StaticAbilityFragment {
     /// This controller's mana that would expire becomes black.
     ExpiringManaBecomesBlack,
     NoMaximumHandSize,
+    PlayersNoMaximumHandSize,
     MaximumHandSize(u16),
     /// While the controller has at least this many card types in their graveyard,
     /// the opponent's maximum is the base minus the live count, floored at zero.

@@ -1307,13 +1307,20 @@ impl Game {
                 })
                 .count()
                 as i128,
-            StatValue::CountUnion(filters) => objects()
-                .filter(|&(id, o)| {
+            StatValue::CountUnion(filters) | StatValue::CardTypesUnion(filters) => {
+                let matching = objects().filter(|&(id, o)| {
                     filters.iter().any(|&filter| {
                         Self::count_object_matches(filter, source, owner, id, o, subtypes, kinds)
                     })
-                })
-                .count() as i128,
+                });
+                if matches!(value, StatValue::CardTypesUnion(_)) {
+                    matching
+                        .fold(0u16, |mask, (id, o)| mask | kinds(id, o))
+                        .count_ones() as i128
+                } else {
+                    matching.count() as i128
+                }
+            }
             StatValue::GreatestManaValue(filter) => i128::from(
                 objects()
                     .filter(|&(id, o)| {

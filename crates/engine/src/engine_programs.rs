@@ -1564,6 +1564,7 @@ impl Game {
                     | TriggerCondition::SourceDealtDamageAtLeast(_)
                     | TriggerCondition::SourceDealtDamageToCreatureSubtype(_)
                     | TriggerCondition::SourceDealtCombatDamage
+                    | TriggerCondition::SourceDealtCombatDamageToCreature
                     | TriggerCondition::SourceCombatDamagePlayerOrPlaneswalker
                     | TriggerCondition::SourceCombatDamagePlayerOrBattle
                     | TriggerCondition::ControlledCombatDamageCohort(_)
@@ -1574,6 +1575,7 @@ impl Game {
                     | TriggerCondition::ControlledCreatureCombatDamagesPlaneswalker
                     | TriggerCondition::ControlledDeathtouchCreatureDamagesPlaneswalker
                     | TriggerCondition::AttachedDealtCombatDamage
+                    | TriggerCondition::AttachedDealtCombatDamageToCreature
                     | TriggerCondition::AttachedDealtCombatDamageToPlayer
                     | TriggerCondition::AttachedDealtCombatDamageToPlayerOrBattle
                     | TriggerCondition::DamagedCreatureDies
@@ -3689,7 +3691,10 @@ impl Game {
                         TriggerCondition::SelfCastAfterRangedSacrifice => sacrificed,
                         _ => false,
                     };
-                    if matched && self.queue_trigger(&source, ability) {
+                    if matched
+                        && trigger.condition.matches_play_origin(origin)
+                        && self.queue_trigger(&source, ability)
+                    {
                         let pending = self.state.pending_triggers.last_mut().unwrap();
                         pending.cast_event = cast_event.map(Box::new);
                         pending.x = chosen_x;
@@ -5732,8 +5737,17 @@ impl Game {
                         .targets
                         .iter()
                         .filter(|_| reads_target_power || reads_target_card || reads_target_damage)
-                        .filter_map(|bound| match bound.target {
-                            Target::Card(card) => Some(TargetCardFacts {
+                        .filter_map(|bound| {
+                            // A spell target has an exact stack object too. Preserve its
+                            // controller before countering moves it or removes a copy.
+                            let card = match bound.target {
+                                Target::Card(card) => card,
+                                Target::Spell(_) | Target::Stack(_) if reads_target_card => {
+                                    bound.object?.card
+                                }
+                                _ => return None,
+                            };
+                            Some(TargetCardFacts {
                                 object: self.object_ref(card),
                                 group: bound.group,
                                 power: if reads_target_power && self.is_creature(card) {
@@ -5754,8 +5768,7 @@ impl Game {
                                     && self.state.objects[card as usize].damaged_this_turn,
                                 attacking: reads_target_attacking
                                     && self.state.attackers.iter().any(|a| a.card == card),
-                            }),
-                            _ => None,
+                            })
                         })
                         .collect(),
                     copy_targets: if reads_target_copy {
@@ -9980,7 +9993,10 @@ impl Game {
                     self.create_tokens_for_remembered_controllers(token);
                 }
                 Instruction::DestroyCreaturesWithoutKinds(excluded) => {
-                    self.destroy_creatures_without_kinds(excluded);
+                    self.destroy_creatures_except(excluded, None);
+                }
+                Instruction::DestroyCreaturesWithoutSubtype(subtype) => {
+                    self.destroy_creatures_except(0, Some(subtype));
                 }
                 Instruction::DestroyCreaturesByLegendaryStatus(legendary) => {
                     self.destroy_creatures_by_legendary_status(legendary);
@@ -14333,6 +14349,13 @@ impl Game {
                     spec,
                     characteristic_layers::AnimationTypeMode::ReplaceWithCreature,
                 ),
+                Instruction::RemoveAbilitiesAndBecomeCreature {
+                    color,
+                    creature_types,
+                    base,
+                } => {
+                    self.replace_targets_without_abilities(&item, color, creature_types, base);
+                }
                 Instruction::ReplaceSourceCreatureForm(spec) => self.change_source_form(
                     &item,
                     spec,
@@ -17505,6 +17528,10 @@ impl Game {
                     self.start_single_outside_choice(item.controller, item.id);
                     return;
                 }
+                Instruction::ChooseOutsideNoncreatureCard => {
+                    self.start_noncreature_outside_choice(item.controller, item.id);
+                    return;
+                }
                 Instruction::ChooseNamedOutsideGameCard(name) => {
                     let name = crate::CardName::from_name(name).expect("named outside card");
                     self.start_named_outside_choice(item.controller, item.id, name);
@@ -18124,6 +18151,15 @@ impl Game {
                 Instruction::UntapColoredCreatures { filter, color } => {
                     let recipients = self.colored_creature_group(&item, filter, color);
                     self.untap_objects(&recipients, untap_rules::UntapCause::Effect);
+                }
+                Instruction::TapEventObjectAndSkipNextUntap => {
+                    if let Some(event) = &item.event_object
+                        && self.on_battlefield(event.object.card)
+                        && self.object_ref(event.object.card) == event.object
+                    {
+                        self.tap_objects_as(item.controller, &[event.object.card]);
+                        self.prevent_next_controller_untaps(vec![event.object.card]);
+                    }
                 }
                 Instruction::UntapEventObject => {
                     // An untargeted event object remains identified even if it stops

@@ -76,3 +76,100 @@ fn own_cast_checks_its_origin_before_queueing_a_copy_trigger() {
     settle(&mut g);
     assert_eq!(g.state.players[p.index()].life, 24);
 }
+
+const WISH: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::ChooseOutsideNoncreatureCard],
+    ),
+    ..CardRules::EMPTY
+};
+
+fn wish(pool: Vec<Card>) -> Game {
+    let p = Player::P0;
+    let configured = Game::new_with_outside(
+        Config {
+            decks: [vec![Card::Forest; 7], vec![Card::Forest; 7]],
+            seed: 731,
+            starting_player: p,
+            deck_rules: DeckRules::Freeform,
+        },
+        OutsideGameConfig {
+            mode: OutsideGameMode::CasualCollection,
+            pools: [pool, vec![Card::Island]],
+        },
+    )
+    .unwrap();
+    let mut g = scenario(p);
+    g.state.outside_game = configured.state.outside_game;
+    let spell = put(&mut g, p, "Shock", Zone::Hand);
+    cast(&mut g, spell, None);
+    act(&mut g, Action::Pass);
+    act(&mut g, Action::Pass);
+    g
+}
+
+#[test]
+fn only_the_selected_noncreature_is_revealed_and_a_missing_pick_is_private() {
+    let _guard = fixture_rules::activate(&[(Card::Shock, &WISH)]);
+    let p = Player::P0;
+    let mut g = wish(vec![Card::GrizzlyBears, Card::Forest, Card::GiantGrowth]);
+    let mut missing = wish(vec![Card::GrizzlyBears; 3]);
+    assert_eq!(
+        serde_json::to_value(g.observe(p.other())).unwrap(),
+        serde_json::to_value(missing.observe(p.other())).unwrap()
+    );
+    assert!(g.observe(p.other()).outside_choice.unwrap().pool.is_none());
+    reject(&mut g, Action::ChooseOutsideCard { index: 0 });
+    assert_eq!(missing.legal_actions(), [Action::DeclineOutsideCards]);
+    branch(&mut missing, Action::DeclineOutsideCards);
+    assert_eq!(missing.hand_count(p), 0);
+    for (index, expected) in [(1, Card::Forest), (2, Card::GiantGrowth)] {
+        let mut child = g.clone();
+        branch(&mut child, Action::ChooseOutsideCard { index });
+        settle(&mut child);
+        let public = child.observe(p.other());
+        assert_eq!(public.known_hand.len(), 1);
+        let picked = child.object_view(public.known_hand[0].card);
+        assert_eq!(
+            (picked.card, picked.owner, picked.zone),
+            (expected, p, Zone::Hand)
+        );
+        assert_eq!(
+            child.observe(p).owned_outside.unwrap()[p.index()]
+                .as_ref()
+                .unwrap()
+                .len(),
+            2
+        );
+    }
+    assert_eq!(g.hand_count(p), 0);
+}
+
+#[test]
+fn simultaneous_destruction_spares_native_and_all_type_giants() {
+    const SWEEP: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[Instruction::DestroyCreaturesWithoutSubtype("Giant")],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _guard = fixture_rules::activate(&[(Card::Shock, &SWEEP)]);
+    let p = Player::P1;
+    let mut g = scenario(p);
+    let giant = put(&mut g, p, "Hill Giant", Zone::Battlefield);
+    let changeling = put(&mut g, p.other(), "Masked Vandal", Zone::Battlefield);
+    let land = put(&mut g, p.other(), "Mountain", Zone::Battlefield);
+    let bears =
+        [p, p.other()].map(|player| put(&mut g, player, "Grizzly Bears", Zone::Battlefield));
+    let spell = put(&mut g, p, "Shock", Zone::Hand);
+    cast(&mut g, spell, None);
+    settle(&mut g);
+    for id in [land, giant, changeling] {
+        assert!(g.on_battlefield(id));
+    }
+    for id in bears {
+        assert_eq!(g.object_view(id).zone, Zone::Graveyard);
+    }
+}
