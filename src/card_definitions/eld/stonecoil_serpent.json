@@ -4,7 +4,7 @@
   "oracle_id": "78124cd1-2658-43f3-a339-0755d84154d2",
   "facts_sha256": "6d9150d2821b61165859b0cc00ef6261650cc3be9df8c31e90b49e090dd95928",
   "physical_metadata_sha256": "bd62ad90a6fa3ee855b9356ffc7969c799cf77bc17f9b931257fcfc8287753ce",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/StonecoilSerpent.java",
   "java_sha256": "c76ba6af5d7f798116580fb9b61b205d755dbf7c71763ea47029a5d8036598e5",

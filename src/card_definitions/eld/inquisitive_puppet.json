@@ -4,7 +4,7 @@
   "oracle_id": "015004d7-989b-4549-9ffa-b062126d04d2",
   "facts_sha256": "4520ec5ec7645fa7758acba6ac201d6d2f6baa2eebd216ff1985538a3bc0b212",
   "physical_metadata_sha256": "169f69dbdb28b1dc5b9865cc4ca3a05b75a741b34aef4189821e1b75af5117c0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/InquisitivePuppet.java",
   "java_sha256": "9b1c488548d2a8e87f067f8e1f8d548be505edf6bf9a6bea2fd860eaf2770c91",

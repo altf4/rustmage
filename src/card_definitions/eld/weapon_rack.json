@@ -4,7 +4,7 @@
   "oracle_id": "10d366cb-b92f-401c-a88e-60b267bd8ae5",
   "facts_sha256": "87fb36cd8b0e73794e16b516d7b08b278d8c6a48779f86b1c20458a29c77d4be",
   "physical_metadata_sha256": "b39c825cae01cef78c6807383c02e0b320dcffd433e71f5d5d82dd639f16efd3",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WeaponRack.java",
   "java_sha256": "105d70420317d8d59eb9c5b07f7b4078593ea343bb494fcfca489fc6933d03bf",

@@ -4,7 +4,7 @@
   "oracle_id": "d8a04142-1d28-4c2e-b2d5-da88b2199678",
   "facts_sha256": "375bf07f6c1bbc159b3a2f9c5d8f5c450200571ec700e828bf63fc41aa680ee0",
   "physical_metadata_sha256": "82dfa123f1dfca103553d29f62fcdca187df1eacaab7b9c47ae381fe4486890d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LocthwainGargoyle.java",
   "java_sha256": "b6b3102f2e1ebe7772cb6464af4d43957779a2cf1c9c6f71670fd6716c44e046",

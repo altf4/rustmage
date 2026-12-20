@@ -4,7 +4,7 @@
   "oracle_id": "eaa1634e-6ba1-41c2-91c0-967b36d13e14",
   "facts_sha256": "057a626452a75508b632a8be21cbdf131e020ad301de7ac26bee92abae82eba0",
   "physical_metadata_sha256": "4d4ac6cd681eb3c53538b6a28a44ce84ce73ea13c42602b580ae365734b793d5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/ProphetOfThePeak.java",
   "java_sha256": "991da2b44a8951989846996948264b356b9075058152b6538f0151ec72fa8432",

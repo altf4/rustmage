@@ -4,7 +4,7 @@
   "oracle_id": "6a88784c-d3be-4076-83eb-895cc1b50947",
   "facts_sha256": "90b850da0774bb92b3b2bda0214ca514117d00e776d55f3766919b4666cba464",
   "physical_metadata_sha256": "78d559cc7511a89673a661de8e70c7089b156536a180c5a2ac390ac4a4bbeab6",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RovingKeep.java",
   "java_sha256": "e7a5176161a7c55201ccc80ff4b1ef4a8cd1795591f99ebf45e65d4eae560768",

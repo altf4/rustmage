@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "029fb3d0cbadd0713e3d1d94c65aabfa931734e66ce3676aee1faa9cb148cf2c",
+  "catalogue_version": "9028baa29749a402234c396855113ef2cd8c566c715d1517f37c04e10ccc01a9",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 9387,
+  "implemented_total": 9400,
   "token_definitions": 371,
   "emblem_definitions": 38,
   "adventure_definitions": 105,
@@ -76874,24 +76874,24 @@
     {
       "name": "Clockwork Servant",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/clockwork_servant.rs",
       "set": "eld"
     },
     {
       "name": "Crashing Drawbridge",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/crashing_drawbridge.rs",
       "set": "eld"
     },
     {
       "name": "Enchanted Carriage",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/enchanted_carriage.rs",
       "set": "eld"
     },
@@ -76906,32 +76906,32 @@
     {
       "name": "Henge Walker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/henge_walker.rs",
       "set": "eld"
     },
     {
       "name": "Inquisitive Puppet",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/inquisitive_puppet.rs",
       "set": "eld"
     },
     {
       "name": "Jousting Dummy",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/jousting_dummy.rs",
       "set": "eld"
     },
     {
       "name": "Locthwain Gargoyle",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/locthwain_gargoyle.rs",
       "set": "eld"
     },
@@ -76946,32 +76946,32 @@
     {
       "name": "Prophet of the Peak",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/prophet_of_the_peak.rs",
       "set": "eld"
     },
     {
       "name": "Roving Keep",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/roving_keep.rs",
       "set": "eld"
     },
     {
       "name": "Scalding Cauldron",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/scalding_cauldron.rs",
       "set": "eld"
     },
     {
       "name": "Shambling Suit",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/shambling_suit.rs",
       "set": "eld"
     },
@@ -77002,16 +77002,16 @@
     {
       "name": "Stonecoil Serpent",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/stonecoil_serpent.rs",
       "set": "eld"
     },
     {
       "name": "Weapon Rack",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/weapon_rack.rs",
       "set": "eld"
     },

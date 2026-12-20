@@ -4,7 +4,7 @@
   "oracle_id": "862b777a-4816-4a3e-be8d-ddfcb72268e8",
   "facts_sha256": "f4c039128adffd7d497541d12ab278de3ff9a007b6fa1d54d3f9b30ebd2fd51c",
   "physical_metadata_sha256": "4c8b3cc9ab6ab132fbbdb77806af94c034c9bb5ccef926131c78011e9bc232ab",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/ShamblingSuit.java",
   "java_sha256": "3aebb7ac4908133b9c65924708ba83eed77005b4298323c25609133bf2aeab08",

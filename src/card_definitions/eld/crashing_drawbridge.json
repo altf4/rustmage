@@ -4,7 +4,7 @@
   "oracle_id": "328d5ef0-b25e-4f2a-80fe-35c6ae419e8a",
   "facts_sha256": "4f95b09091de7a24e4f3e690ee704c2bfaa4bd0ab15952460b557f63e6cef27e",
   "physical_metadata_sha256": "ec70221deb9b373ffec9085530bdc801523e16d445db9388d70054d9a7296876",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CrashingDrawbridge.java",
   "java_sha256": "d84207261598f9400595a3d4c5a1faf46a92a60d5b6a770c05e1e8d0f7d688b5",

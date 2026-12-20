@@ -4,7 +4,7 @@
   "oracle_id": "67dae813-907e-456d-9e91-2d7c85f1d574",
   "facts_sha256": "0894ae149b761d7524ab1a48d95ae2bdd37ed92ea1b2f1dd194ca7f6ed614192",
   "physical_metadata_sha256": "f50a1869fdb0fe68ce0b4ecf40f4f6af5b559f8e3f4e1f11a944513ad76f118c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ClockworkServant.java",
   "java_sha256": "50cd9944f8b1b2d7710419fc9ed8099ec4d6fa037205731bfa4d392e74d19392",

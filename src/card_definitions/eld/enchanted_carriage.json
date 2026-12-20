@@ -4,7 +4,7 @@
   "oracle_id": "4f4a3c9e-80c4-4fa1-940d-2c57065901a3",
   "facts_sha256": "36829abf990eec9323da780fb9735291058a6e0082db077c0984f6d5c4dad6ef",
   "physical_metadata_sha256": "19345e2b689b6c9347b3b7a54134d9f99bc979c1d1f671a44164fb7d5f72f178",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EnchantedCarriage.java",
   "java_sha256": "3afd105a5cf36f1e37f4f0cd6a29236151b1838f49ebb0b6dd8335a41d7a5b18",

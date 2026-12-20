@@ -4,7 +4,7 @@
   "oracle_id": "dceb96a4-d3c5-43a2-93f6-50316e1e7a1b",
   "facts_sha256": "a186063be8943c6d6617f19392b97336caa206a6dd93ae5d6455815778bc3286",
   "physical_metadata_sha256": "f7142f503a142147d52380914d7f062b7ae6369b88bf80a623e6bcd33fe558e3",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/ScaldingCauldron.java",
   "java_sha256": "305b0236ca9b91ef8da55cb46cac023107c51b8c37c5fbf14e3ea602fa8c8384",
