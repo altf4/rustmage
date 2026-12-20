@@ -4934,6 +4934,16 @@ impl<'g> FundingState<'g> {
         self.fixed_taps_cannot_pay(goal, &[])
     }
 
+    // Life replacements can put entire libraries in the funding inventory.
+    // Only a battlefield source can acquire a new ability from a sacrifice.
+    // Keep suppressed sources in the check since they may become active.
+    fn has_graveyard_borrower(&self) -> bool {
+        self.resources.iter().any(|r| {
+            r.object.zone == Zone::Battlefield
+                && r.object.card.graveyard_activation_scope().is_some()
+        })
+    }
+
     // Only count a filter input when every route to its one mana costs at
     // least one. The fixed-world checks below exclude external reducers.
     fn unit_filter(&self, id: CardId, index: u16) -> bool {
@@ -5021,13 +5031,7 @@ impl<'g> FundingState<'g> {
             || self.game.state.controls.is_some()
             || !self.fixed_copy_recipes()
             || self.game.state.crew.is_some()
-            || self.resources.iter().any(|resource| {
-                resource
-                    .object
-                    .card
-                    .graveyard_activation_scope()
-                    .is_some()
-            })
+            || self.has_graveyard_borrower()
             || !self.game.state.tap_sources.is_empty()
             || self.tap_mana_effects_upper(true) != ([0; 6], 1)
             || matches!(purpose, mana_lots::Purpose::Spell(spell)
@@ -5619,11 +5623,7 @@ impl<'g> FundingState<'g> {
         // A virtual sacrifice can supply a previously absent graveyard mana
         // ability. The ordinary current-inventory upper bound is not conservative
         // for this opt-in rule; exact owned reachability still decides legality.
-        if self
-            .resources
-            .iter()
-            .any(|r| r.object.card.graveyard_activation_scope().is_some())
-        {
+        if self.has_graveyard_borrower() {
             return true;
         }
         // A funding departure may end a source-bound or attached control

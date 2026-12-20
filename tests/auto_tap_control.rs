@@ -63,17 +63,21 @@ fn natures_rhythm_with_pollinator() {
     assert_eq!(g.snapshot(), before);
     assert!(view.actions.contains(&Action::Pass));
 
-    // A replacement card hidden in a library cannot affect this payment.
-    // Check the bound before observing so a regression fails immediately.
+    // A hidden replacement can put library cards in the funding inventory.
+    // It cannot replace life there or let a hidden Safehouse borrow mana.
     let mut hidden = g.clone();
-    let top = hidden.top_library_card(p.other()).unwrap();
-    hidden.state.objects[top as usize].card =
-        rustmage::Card::from_name("Ashiok, Wicked Manipulator").unwrap();
-    let (world, goal) = rhythm_funding(&hidden, card, 9);
-    assert!(!world.optimistic(&goal));
-    TEST_FUNDING_EXPANSIONS.set(0);
-    assert_eq!(hidden.observe(p).actions, view.actions);
-    assert!(TEST_FUNDING_EXPANSIONS.get() <= 32);
+    for (seat, name) in [
+        (p.other(), "Ashiok, Wicked Manipulator"),
+        (p, "Mirran Safehouse"),
+    ] {
+        let top = hidden.top_library_card(seat).unwrap();
+        hidden.state.objects[top as usize].card = rustmage::Card::from_name(name).unwrap();
+        let (world, goal) = rhythm_funding(&hidden, card, 9);
+        assert!(!world.optimistic(&goal), "hidden {name} disabled pruning");
+        TEST_FUNDING_EXPANSIONS.set(0);
+        assert_eq!(hidden.observe(p).actions, view.actions);
+        assert!(TEST_FUNDING_EXPANSIONS.get() <= 32);
+    }
 
     let cast = Action::AnnounceCast { card };
     let index = view.actions.iter().position(|a| *a == cast).unwrap();
