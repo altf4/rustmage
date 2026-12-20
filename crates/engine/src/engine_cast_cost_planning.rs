@@ -2371,6 +2371,7 @@ impl FundingState<'_> {
                         | crate::cards::StaticAbilityFragment::OtherControlledLegendaryCreatureTapMana(_)
                         | crate::cards::StaticAbilityFragment::OtherControlledPermanentTapMana(_)
                                 | crate::cards::StaticAbilityFragment::NoMaximumHandSize
+     | crate::cards::StaticAbilityFragment::PlayersNoMaximumHandSize
                                 | crate::cards::StaticAbilityFragment::MaximumHandSize(_)
                                 | crate::cards::StaticAbilityFragment::SpendAnyManaForCreatures
                                 | crate::cards::StaticAbilityFragment::SpendAnyColorForSpellSubtype(_)

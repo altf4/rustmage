@@ -736,6 +736,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::OpponentMillAdditional(_)
                             | crate::cards::StaticAbilityFragment::FirstCoinFlipsHeads
                             | crate::cards::StaticAbilityFragment::NoMaximumHandSize
+     | crate::cards::StaticAbilityFragment::PlayersNoMaximumHandSize
                             | crate::cards::StaticAbilityFragment::MaximumHandSize(_)
                             | crate::cards::StaticAbilityFragment::AdditionalLandPlays(_)
                             | crate::cards::StaticAbilityFragment::ConditionalAdditionalLandPlays { .. }

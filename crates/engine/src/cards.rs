@@ -9997,6 +9997,8 @@ pub enum StatValue {
     /// Controlled creatures with the source's exact chosen creature type.
     CreaturesOfChosenType,
     CountUnion(&'static [CountFilter]),
+    /// Count each effective card type once across all matching objects in all zones.
+    CardTypesUnion(&'static [CountFilter]),
     Colors(CountFilter),
     CardTypes(CountFilter),
     GraveyardCardTypes,
@@ -10687,11 +10689,13 @@ pub enum CounterKind {
     Foreshadow,
     Bounty,
     Task,
+    Knowledge,
+    Hour,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CounterKind {
     /// Stable allocation order for mixed counter costs; existing kinds stay first.
-    pub const ALL: [Self; 92] = [
+    pub const ALL: [Self; 94] = [
         Self::PlusOne,
         Self::MinusOne,
         Self::Stun,
@@ -10784,6 +10788,8 @@ impl CounterKind {
         Self::Foreshadow,
         Self::Bounty,
         Self::Task,
+        Self::Knowledge,
+        Self::Hour,
     ];
     #[doc(hidden)]
     pub const fn history_bit(self) -> u128 {
@@ -10881,6 +10887,8 @@ impl CounterKind {
                 | Self::Foreshadow
                 | Self::Bounty
                 | Self::Task
+                | Self::Knowledge
+                | Self::Hour
         )
     }
 }
