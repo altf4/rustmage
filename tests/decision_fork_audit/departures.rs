@@ -36,6 +36,7 @@ pub(super) fn exercise(audit: &mut Audit) {
         t.finish_payment();
         t.pass();
     }
+    optional_sacrifice(audit);
     sneak(audit);
     defenders(audit);
 }
@@ -138,4 +139,53 @@ fn defenders(audit: &mut Audit) {
     t.cast("Opt", Some(t.target("Bear Cub")));
     t.pass();
     t.first(K::EntryAttackingDefender);
+}
+
+fn optional_sacrifice(audit: &mut Audit) {
+    const OFFER: CardRules = spell(&[
+        ChooseObjects {
+            kind: EffectChoiceKind::SacrificeAsCost,
+            players: PlayerSet::Controller,
+            filter: SacrificeFilter {
+                keywords: Keywords::NONE,
+                source_only: false,
+                kinds: 16,
+                nonland: false,
+                other: false,
+                tokens: None,
+                artifact_enchantment_or_token: false,
+                subtype: None,
+            },
+            amount: 2,
+            optional_skip: Some(1),
+        },
+        GainLife(PlayerSet::Controller, 2),
+    ]);
+    let mut t = Deal::new(&["Short Bow", "Swiftfoot Boots", "Opt", "Shock"])
+        .rules("Opt", &OFFER)
+        .rules("Shock", &OFFER)
+        .start(audit);
+    t.resolve("Short Bow");
+    t.resolve("Swiftfoot Boots");
+    let bow = t.game().object_ref(t.id("Short Bow"));
+    let boots = t.game().object_ref(t.id("Swiftfoot Boots"));
+    let life = t.game().state.players[0].life;
+    for name in ["Opt", "Shock"] {
+        t.resolve(name);
+        assert_eq!(t.kind(), K::EffectChoice);
+        t.act(Action::Sacrifice { object: bow });
+        assert_eq!(t.kind(), K::EffectChoice);
+        assert!(t.game().on_battlefield(bow.card));
+        if name == "Opt" {
+            t.act(Action::DeclineEffectPayment);
+            assert!(t.game().on_battlefield(bow.card));
+            assert_eq!(t.game().state.players[0].life, life);
+        } else {
+            t.act(Action::Sacrifice { object: boots });
+            for object in [bow, boots] {
+                assert_eq!(t.game().object_view(object.card).zone, Zone::Graveyard);
+            }
+            assert_eq!(t.game().state.players[0].life, life + 2);
+        }
+    }
 }
