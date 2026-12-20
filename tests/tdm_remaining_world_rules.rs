@@ -1109,6 +1109,22 @@ fn whole_hand_payment_uses_the_hand_after_a_real_mana_child_and_rejects_unfundab
         );
         let fuel = put(&mut g, p, "Hill Giant", Zone::Hand);
         let remaining = put(&mut g, p, "Forest", Zone::Hand);
+        // The same discard can supply both the two mana and evidence for a
+        // pending cost, even with an initially empty graveyard.
+        let goal = funding::FundingGoal {
+            actor: p,
+            required: [0; 6],
+            generic: 2,
+            reserve: None,
+            source: None,
+        };
+        assert!(
+            funding::FundingState::from_game(&g, &goal).reachable_with_evidence(
+                &goal,
+                Some(3),
+                &mut Default::default()
+            )
+        );
         announce_reverb(&mut g, source);
         act(
             &mut g,

@@ -258,6 +258,13 @@ impl FundingState<'_> {
             if upper >= u128::from(n) {
                 return true;
             }
+            if r.object.zone == Zone::Hand
+                && r.object.owner == self.actor
+                && self.mana_activations(r.id).any(|(_, a, ..)| a.cost.discard)
+            {
+                upper += u128::from(r.object.card.front_face().fixed_mana_value());
+                continue;
+            }
             if r.object.controller != self.actor || r.object.zone != Zone::Battlefield {
                 continue;
             }
