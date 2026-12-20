@@ -4,7 +4,7 @@
   "oracle_id": "e38e3723-05f5-4a51-8364-1cda19f9cc49",
   "facts_sha256": "357c8fc89906270d5b9ba810d8953e441cd839132d5f0d50ac0d7ae91f0d99b9",
   "physical_metadata_sha256": "2921bd6e38b93f96c59cefb02a78d2ac0741f412b245dac40a49d90ef7c2816c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SteelbaneHydra.java",
   "java_sha256": "da5cc29a46383ba20b734ac2a093a34be9803265dc0b1f2e0c70685041267b47",

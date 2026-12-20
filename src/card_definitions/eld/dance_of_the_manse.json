@@ -4,7 +4,7 @@
   "oracle_id": "fdfac093-a5c0-47b4-9052-e0af517d83cf",
   "facts_sha256": "29289e10cceb63a36c52902ebfb5819c9bd9662fb2a371ed060186874c106ddf",
   "physical_metadata_sha256": "9fa302bccb968d46339bdf368177f9cf87b61bc0932ec591e1f9487726f24557",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DanceOfTheManse.java",
   "java_sha256": "aed93ead90960d564dbe4f068633189dcc8f57300fabe86813b764fba5fd254f",

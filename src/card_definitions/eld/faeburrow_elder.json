@@ -4,7 +4,7 @@
   "oracle_id": "70a6f08e-854d-4e2f-9d8c-c45ec3231157",
   "facts_sha256": "f918171022c27b6248a97b429e9b590e0997eefec8ad7a9e7d854884f3ec235f",
   "physical_metadata_sha256": "b4cc899f6597acf85713b5799224ea2ff35a5897a75a08ee200101e033720ebd",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FaeburrowElder.java",
   "java_sha256": "83430ede4f6ead98c748e84ed5a991760a9b1f4fa2a57ec4c4b25119f5654b52",

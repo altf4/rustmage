@@ -4,7 +4,7 @@
   "oracle_id": "f4bf8bd1-71b0-4eb1-976c-54677238b2a6",
   "facts_sha256": "db2607be3a5bb6f8f359ccdb6c0cccc20159a08a37ab208e43280f43cbc19980",
   "physical_metadata_sha256": "fcd03ed306a6f0deed3fca2ca8c8cbd03c19d8ee52fb2edd595e54b0c689e90f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/OkoTheTrickster.java",
   "java_sha256": "3a8d7c08deddb0e8fb5225997a116ec4513764196a41848420e2a4ddbd55779e",

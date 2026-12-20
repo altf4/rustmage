@@ -4,7 +4,7 @@
   "oracle_id": "e0cef79c-ad47-4cbc-9d73-a913e487ccb7",
   "facts_sha256": "a01405966ae10993f2fdbc3d870cb1102712d69c2464ff499af1d8334dd47357",
   "physical_metadata_sha256": "0b8f064cd0b6de66b586a8dadc28c0827146442418ed6cfc9958a27fe4c80bcc",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GarrukCursedHuntsman.java",
   "java_sha256": "3944421634b235534c36c502b92bd4930b504737d0e1e47873006ba5392ad3ab",

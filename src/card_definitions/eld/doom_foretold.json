@@ -4,7 +4,7 @@
   "oracle_id": "e2baf24c-7055-431d-8e96-ba5ff2ef91e1",
   "facts_sha256": "367834246da67b8cd1b6f8157e683441ecb462069598f43438a8ea19d33f8bac",
   "physical_metadata_sha256": "bdbf51843149f3c5d6ac86712d71529a0a025325680a004c99e4ea53d5151a31",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DoomForetold.java",
   "java_sha256": "5c1f2534ac64583d5aa6f19b7098cde2c3a64eb10eadae8da12e7a0038a57ef0",

@@ -4,7 +4,7 @@
   "oracle_id": "60c60923-ff1b-43f7-8768-731499fcffc9",
   "facts_sha256": "2e65914ccbeb35b8a7eab389e9547359d113c2ef0f0b5f3036c41dce11a99d4e",
   "physical_metadata_sha256": "309fe412c620baa74769e4df224b222bde6c8bebff79ebdf5888bb65c19958c7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/OkoThiefOfCrowns.java",
   "java_sha256": "5569299ed34743c03ba6053aae104c2caf5e5cb6ce2a0c00f19d68f6be63787c",

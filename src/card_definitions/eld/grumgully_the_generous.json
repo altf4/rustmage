@@ -4,7 +4,7 @@
   "oracle_id": "fa4afcf7-9cf7-4f67-95b9-1f7fe66bf332",
   "facts_sha256": "7449b2008b37964fea0e29aa83766651b9ab1ea656e094f866302f2edd8ce827",
   "physical_metadata_sha256": "1223e74b2718c7f1bd73f5a9b46288da4c9ed56088dfa1b81db648717675f6be",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GrumgullyTheGenerous.java",
   "java_sha256": "509f8ed5b6f7a48f1f21ffe333fd4dea1c6dc0e2448d3ed6355df647f191f5b2",

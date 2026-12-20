@@ -4,7 +4,7 @@
   "oracle_id": "0f264e5b-264e-4e97-9a8d-8ae1d6a286ce",
   "facts_sha256": "c16fdfc2f2df8be6399e3b81dbdfca672e4243e81c456ed08e08ca89bbb65107",
   "physical_metadata_sha256": "00c481a4dda085cace11ff4de9bd9d16a25173f7decc3fe7d20ff2c59400f9e7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DrownInTheLoch.java",
   "java_sha256": "4b8d04fa8f7c48a04196dfa997233700ac53e8d5aa62162419e8a884e9e9fb43",

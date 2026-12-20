@@ -4,7 +4,7 @@
   "oracle_id": "78826624-8784-4003-8813-230f299a588f",
   "facts_sha256": "d97eebb6f0940c71be84599343d845d9ac4bb6e2289fbcdaad46ac01dc33d89f",
   "physical_metadata_sha256": "6dd57ae17325c8e4c99fd3d07bd65516e3028bb81ffbe0eef44f62017035603d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/OutlawsMerriment.java",
   "java_sha256": "898cceb64a1d6139afc7e43daeb733262441f636a58dd2ed5be56114cad2a2a3",

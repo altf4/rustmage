@@ -4,7 +4,7 @@
   "oracle_id": "99422efb-3b44-4025-ad1b-388fc48a669a",
   "facts_sha256": "e93d4af58b9b76077e2bc4b039805fc822b4d62de3890ed39ab550053b8d6725",
   "physical_metadata_sha256": "78a9a72cf4afe8f34229b7cd41972b9190c428cc986b59d1354eca31f7cc789e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LochmereSerpent.java",
   "java_sha256": "7dab6ec00a51efad1dfaab1e71ccd17dbbe7ef4c7c24ce2814f6314908ad96e5",

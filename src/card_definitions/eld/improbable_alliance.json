@@ -4,7 +4,7 @@
   "oracle_id": "b4ca6a20-b1ba-4dee-ae8a-83f8edf360c4",
   "facts_sha256": "9137a576d219717c5f090d15a71a50aa75a9b4189139af6128d3179c9f3302f4",
   "physical_metadata_sha256": "27307e710f7ae140d6168fa7cef267ef3856d2944081224e643939d4e15ded51",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/ImprobableAlliance.java",
   "java_sha256": "3c69aa6b07ebda4facd334e8b245e5e78f2ea43b3b7daac1c3f15f6563d12160",
