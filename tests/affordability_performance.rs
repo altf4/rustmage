@@ -371,3 +371,24 @@ fn captured_groves_bounty_negative_probe_expands_no_states() {
     assert!(!world.reachable(&goal, &mut visited));
     assert!(visited.is_empty());
 }
+
+#[test]
+fn mana_filters_need_an_initial_source_before_trying_nested_payments() {
+    let payer = Player::P0;
+    let mut game = scenario(payer);
+    game.state.players[payer.index()].mana = [0; 6];
+    for _ in 0..4 {
+        put(&mut game, payer, "Giant's Boulder", Zone::Battlefield);
+    }
+    let goal = FundingGoal {
+        actor: payer,
+        required: [0; 6],
+        generic: 3,
+        reserve: None,
+        source: None,
+    };
+    let world = FundingState::from_game(&game, &goal);
+    // No activation can be first. Reject them before searching permutations
+    // of the sources and their output colors.
+    assert!(world.action_moves(&goal).is_empty());
+}

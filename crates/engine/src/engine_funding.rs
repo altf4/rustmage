@@ -610,8 +610,12 @@ struct FrozenFundingActivation {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl FundingMove {
+    fn deferred_cost(&self) -> Option<ManaCost> {
+        self.output.as_ref().and_then(|o| o.deferred_cost)
+    }
+
     fn has_pending_cost(&self) -> bool {
-        self.external.is_some() || self.output.as_ref().and_then(|o| o.deferred_cost).is_some()
+        self.external.is_some() || self.deferred_cost().is_some()
     }
 
     fn template_grant(&self) -> Option<ObjectRef> {
@@ -860,6 +864,7 @@ fn funding_cost_payments(
     mut emit: impl FnMut([u64; 6], Option<ManaCost>, Option<payment_symbols::Cost>),
 ) {
     let supply = payment_symbols::Supply::eligible(pool, lots, purpose);
+    let collect_evidence = cost.additional.and_then(evidence::threshold).is_some();
     let mut seen = std::collections::HashSet::new();
     for base in cost.mana_options() {
         for &reduction in power_up::ActivationCostReductions::options(reductions) {
@@ -875,7 +880,10 @@ fn funding_cost_payments(
                 if wait_for_sacrifice && snow == 0 && equivalent == ManaCost::ZERO {
                     continue;
                 }
+                // A mana ability used during payment can supply evidence by
+                // sacrificing a permanent, even if the pool covers the cost.
                 if wait_for_sacrifice
+                    || (collect_evidence && equivalent != ManaCost::ZERO)
                     || snow != 0
                     || !payable(pool, adjusted.required, adjusted.generic)
                     || supply
@@ -2621,7 +2629,18 @@ impl<'g> FundingState<'g> {
         self.mana_moves(goal, false, Some(true))
     }
     fn action_moves(&self, goal: &FundingGoal) -> Vec<FundingMove> {
-        self.mana_moves(goal, true, None)
+        let moves = self.mana_moves(goal, true, None);
+        // If every activation needs mana up front and the pool is empty,
+        // no ordering of nested activations can produce the first mana.
+        if self.mana == [0; 6]
+            && moves.iter().all(|step| {
+                step.deferred_cost()
+                    .is_some_and(|cost| cost != ManaCost::ZERO)
+            })
+        {
+            return Vec::new();
+        }
+        moves
     }
     /// An action can have several funding witnesses. Show it once after a
     /// witness succeeds, then let payment choose among the viable allocations.

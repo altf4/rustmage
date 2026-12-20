@@ -728,6 +728,15 @@ fn voja_counts_the_live_elves_and_wolves_and_has_ward_three() {
     assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 2);
 }
 
+fn announce_mana(card: CardId, production: Mana) -> Action {
+    Action::AnnounceMana {
+        card,
+        ability: 0,
+        counter_payment: Counters::default(),
+        production,
+    }
+}
+
 fn no_more_lies_on_shock(game: &mut Game, player: Player, spare_mana: u32) -> CardId {
     let opponent = player.other();
     game.state.priority = opponent;
@@ -778,15 +787,7 @@ fn no_more_lies_rejects_unpayable_mana_abilities() {
             [Action::Concede, Action::DeclineResolutionMana],
             "{name}"
         );
-        reject(
-            &mut game,
-            Action::AnnounceMana {
-                card,
-                ability: 0,
-                counter_payment: Counters::default(),
-                production: [0; 6],
-            },
-        );
+        reject(&mut game, announce_mana(card, [0; 6]));
         act(&mut game, Action::DeclineResolutionMana);
         assert_eq!(game.object_view(shock).zone, Zone::Exile);
     }
@@ -803,12 +804,7 @@ fn no_more_lies_can_be_declined_after_funding_a_mana_ability() {
 
     // The Forest pays for the Boulder even though the player cannot pay {3}.
     let blue = [0, 1, 0, 0, 0, 0];
-    let activate = Action::AnnounceMana {
-        card: boulder,
-        ability: 0,
-        counter_payment: Counters::default(),
-        production: blue,
-    };
+    let activate = announce_mana(boulder, blue);
     let view = game.observe(payer);
     let index = view.actions.iter().position(|a| *a == activate).unwrap();
     let before = game.snapshot();
@@ -818,6 +814,7 @@ fn no_more_lies_can_be_declined_after_funding_a_mana_ability() {
     assert_eq!(indexed.snapshot(), game.snapshot());
     indexed.restore(&before).unwrap();
     act(&mut indexed, Action::DeclineResolutionMana);
+    assert_eq!(indexed.object_view(shock).zone, Zone::Exile);
     assert!(!indexed.object_view(boulder).tapped);
 
     act(&mut game, Action::TapMana { card: forest });
@@ -826,6 +823,59 @@ fn no_more_lies_can_be_declined_after_funding_a_mana_ability() {
     assert_eq!(game.state.players[payer.index()].mana, blue);
     act(&mut game, Action::DeclineResolutionMana);
     assert_eq!(game.object_view(shock).zone, Zone::Exile);
+}
+
+#[test]
+fn no_more_lies_can_collect_evidence_while_paying_a_mana_ability_tax() {
+    let player = Player::P0;
+    let payer = player.other();
+    for floating in [1, 2] {
+        let mut game = scenario(player);
+        let chariot = put(&mut game, player, "Skyseer's Chariot", Zone::Battlefield);
+        game.set_entry_value(
+            game.object_ref(chariot),
+            EntryChoiceValue::CardName(rustmage_core::CardName::from_name("Cryptex").unwrap()),
+        );
+        let cryptex = put(&mut game, payer, "Cryptex", Zone::Battlefield);
+        let angel = put(&mut game, payer, "Serra Angel", Zone::Battlefield);
+        let ring = put(&mut game, payer, "Lotus Ring", Zone::Battlefield);
+        let grantor = game.object_ref(ring);
+        assert!(game.attach_equipment(grantor, game.object_ref(angel)));
+        let shock = no_more_lies_on_shock(&mut game, player, floating);
+
+        // The tax opens a mana window even if the pool already covers {2}.
+        let activate = announce_mana(cryptex, [0, 1, 0, 0, 0, 0]);
+        assert!(
+            game.legal_actions().contains(&activate),
+            "{floating} floating"
+        );
+        act(&mut game, activate);
+        act(
+            &mut game,
+            Action::TapGrantedMana {
+                card: angel,
+                grantor,
+                production: [0, 3, 0, 0, 0, 0],
+            },
+        );
+        let object = game.object_ref(angel);
+        act(&mut game, Action::ChooseEvidence { object });
+        act(&mut game, Action::FinishEvidence);
+        act(
+            &mut game,
+            Action::PayCosts {
+                payment: [0, 2, 0, 0, 0, 0],
+            },
+        );
+        assert_eq!(
+            game.state.players[payer.index()].mana,
+            [0, 2, 0, 0, 0, floating]
+        );
+        assert!(game.object_view(cryptex).tapped);
+        assert_eq!(game.object_view(angel).zone, Zone::Exile);
+        act(&mut game, Action::DeclineResolutionMana);
+        assert_eq!(game.object_view(shock).zone, Zone::Exile);
+    }
 }
 
 #[test]
