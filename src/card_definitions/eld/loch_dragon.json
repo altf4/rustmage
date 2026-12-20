@@ -4,7 +4,7 @@
   "oracle_id": "e40d47cf-6232-41ec-8865-d12a335dfcee",
   "facts_sha256": "36af99baa75f9d8a0729fd122cf56dcf2087db805c57b4a1b9267c1d4aec25fb",
   "physical_metadata_sha256": "8c7d2dd86fadd3c3e60a3fc722244969c3e5ec30569c7a833bc145445cd49acf",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LochDragon.java",
   "java_sha256": "0fb429af1a178d690707fd8951c71ade9021de8f150c41cb51d6c493fd033240",

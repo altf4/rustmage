@@ -4,7 +4,7 @@
   "oracle_id": "6267ad33-34a6-47c8-ae09-f8d1499a761a",
   "facts_sha256": "1adcba04507026f4a6ed2ba88870f6386b4a99480cce096595bc301630a215e2",
   "physical_metadata_sha256": "196a4a6e7f4fbdf0e833f7c13e97ee083e4cae944897cc33224242cf762eec68",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/Shinechaser.java",
   "java_sha256": "ede4097728faef92a222f9137d9fbfbb2b57e3665d9bbb4782051ff50b25d456",

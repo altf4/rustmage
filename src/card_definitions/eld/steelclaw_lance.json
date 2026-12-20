@@ -4,7 +4,7 @@
   "oracle_id": "bfe06fb5-83b5-4212-86f8-947dfba15b26",
   "facts_sha256": "4d6c6a7061495b8547b5072aed91bf9872951fb0ccdd12df4ee818063b4956a2",
   "physical_metadata_sha256": "512f54d5328f34c842eec892da26a3bb6f50cbdcd83873273feab08f05dd3900",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SteelclawLance.java",
   "java_sha256": "5cb43daa1ce57b83c9ca51fdb0826f45b439f9e354d48518fb7b7dbc34dbb17d",

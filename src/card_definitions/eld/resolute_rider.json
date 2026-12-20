@@ -4,7 +4,7 @@
   "oracle_id": "2f8b2bca-991c-4dee-829b-c1cc7deaadfb",
   "facts_sha256": "2e332f4a55b288db0be1a551179fbcf92ef4ba151725726ad7990afa92ac32b3",
   "physical_metadata_sha256": "3cf21cc2f8a29d6b5acb85a20f4ccab1f4a584f520765683659f4559c080f2cd",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/ResoluteRider.java",
   "java_sha256": "b7eb25336efc133a59da79e35ee22a09f760f6259cce9cd7276683a09233c191",

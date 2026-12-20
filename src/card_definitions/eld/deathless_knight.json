@@ -4,7 +4,7 @@
   "oracle_id": "f96f1a94-6226-4e1f-a7fb-a43a276b3c3a",
   "facts_sha256": "0c37d8e828672eaee7bb4000c2adbdaf6387f30d6ea881f6ebc7f9dd36cda792",
   "physical_metadata_sha256": "35bdce864ae24c101721b6e81439bdf0429361a3f4f94fe04de5b27fedb5f1eb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DeathlessKnight.java",
   "java_sha256": "2468a70ead63dec2662301177b9db988f8393694642af919432ba926922e48ff",

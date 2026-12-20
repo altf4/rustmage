@@ -4,7 +4,7 @@
   "oracle_id": "0d3bebc6-662a-4cd4-ad1e-aeed0c5e04f6",
   "facts_sha256": "4a748c47a73dd1b45a4297951ccaa281394ab47b2942d209a7b89eeed79b32e6",
   "physical_metadata_sha256": "1d9b009a389f297e2c56ea4c3115bbee9d074eadef197addf2261bb3a30e4b4f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/StormfistCrusader.java",
   "java_sha256": "a53f2f3f5cfe677960703fab335cb043b965559689d2f929bb8d84ebb19b39c9",
