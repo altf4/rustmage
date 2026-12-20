@@ -551,6 +551,7 @@ impl Game {
             characteristic_query::CharacteristicQuery::in_world(world).keywords(object.card),
             world.subtypes(object.card),
             world.name(object.card),
+            || world.colors(object.card),
             || world.legendary(object.card),
             || world.suspected(object.card),
         ) && (!matches!(spec.kind, EffectChoiceKind::UntapCreatures(_))
@@ -570,6 +571,7 @@ impl Game {
         keywords: Keywords,
         subtypes: GrantedSubtypes,
         name: &str,
+        colors: impl Fn() -> u8,
         legendary: impl Fn() -> bool,
         suspected: impl Fn() -> bool,
     ) -> bool {
@@ -586,6 +588,7 @@ impl Game {
             o.is_token(),
             is_source,
             o.dealt_damage_this_turn,
+            colors,
             legendary,
             suspected,
         ) {
@@ -2043,6 +2046,9 @@ impl Game {
             | EffectChoiceKind::ExileTargetPlayersGreatestPowerCreature
             | EffectChoiceKind::ReturnToHandCountingOtherSubtype(_)
             | EffectChoiceKind::MoveFaceUpExileToGraveyard { .. }
+            | EffectChoiceKind::MoveExiledAdventureToGraveyard { .. }
+            | EffectChoiceKind::OrderOwnGraveyardTargetsOnTop
+            | EffectChoiceKind::DamageChosenPermanent(_)
             | EffectChoiceKind::MoveOwnedGraveyardCard { .. }
             | EffectChoiceKind::ExileDiscardBatchForCast
             | EffectChoiceKind::ReturnOwnedCounteredExileToHand(_)

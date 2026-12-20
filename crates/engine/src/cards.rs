@@ -2242,6 +2242,9 @@ pub enum CostMatch {
     AllKinds(u16),
     /// Any listed current card type, excluding the exact paying source.
     OtherKinds(u16),
+    /// A live color, including when the cost object is multicolored.
+    Color(ChoiceColor),
+    WithoutSubtype(&'static str),
     Token,
     TokenWithSubtype(&'static str),
     Subtype(&'static str),
@@ -2383,6 +2386,11 @@ pub enum EffectChoiceKind {
     MoveFaceUpExileToGraveyard {
         owner: Player,
     },
+    MoveExiledAdventureToGraveyard {
+        owner: Player,
+    },
+    /// Choose the top card first. The order remains private to its owner.
+    OrderOwnGraveyardTargetsOnTop,
     /// Choose an owned exile with this public counter, independently of who exiled it.
     ReturnOwnedCounteredExileToHand(CounterKind),
     KeepSharedCreatureTypes,
@@ -2820,6 +2828,8 @@ pub enum EffectChoiceKind {
         group: u16,
         amount: i32,
     },
+    /// Apply the ordinary permanent filter without targeting the chosen object.
+    DamageChosenPermanent(i32),
     /// Choose which surviving exact target of this group to sacrifice.
     SacrificeAmongTargetGroup(u16),
     /// Two independently ordered activation costs: sacrifice a permanent matching
@@ -3202,6 +3212,7 @@ impl EffectChoiceKind {
         token: bool,
         is_source: bool,
         dealt_damage_this_turn: bool,
+        colors: impl Fn() -> u8,
         legendary: impl Fn() -> bool,
         suspected: impl Fn() -> bool,
     ) -> bool {
@@ -3217,6 +3228,8 @@ impl EffectChoiceKind {
                     CostMatch::Kinds(mask) => kinds & mask != 0,
                     CostMatch::AllKinds(mask) => kinds & mask == *mask,
                     CostMatch::OtherKinds(mask) => !is_source && kinds & mask != 0,
+                    CostMatch::Color(color) => colors() & (1 << color.index()) != 0,
+                    CostMatch::WithoutSubtype(name) => !subtypes.has(card, name),
                     CostMatch::Token => token,
                     CostMatch::TokenWithSubtype(name) => token && subtypes.has(card, name),
                     CostMatch::Subtype(name) => subtypes.has(card, name),
@@ -6879,6 +6892,8 @@ pub enum Instruction {
     /// Reveal the target's hand. Choose a nonland to discard, or optionally
     /// put a face-up exiled card they own into their graveyard.
     RevealTargetHandDiscardOrMoveExileToGraveyard,
+    /// Independent optional choice, including when the preceding discard was impossible.
+    MayPutTargetPlayersExiledAdventureInGraveyard,
     /// Inspect a targeted player's hand privately and optionally exile a nonland
     /// card from it while the exact source remains on the battlefield.
     LookTargetHandMayExileUntilSourceLeaves,
@@ -7004,6 +7019,8 @@ pub enum Instruction {
     RevealTargetHandExileNonland,
     /// Reveal the targeted hand, exile a nonland if able, and retain its exact successful movement.
     RevealTargetHandExileNonlandRemember,
+    /// After a successful exile of a card lacking this color, exile a card from your hand.
+    RevealTargetHandMayExileNonlandThenExileOwnUnlessColor(ChoiceColor),
     /// Reveal the hand of the player in the original damage event and exile a chosen nonland.
     RevealDamagedPlayerHandExileNonland,
     /// Private look; choose up to one nonland, then its owner may play it with a tax.
@@ -8536,6 +8553,8 @@ pub enum Instruction {
     ChooseControlledPermanentToHand(SacrificeFilter),
     BottomLibrary,
     TopLibrary,
+    /// Simultaneously put the surviving targets on top in their owner's private order.
+    PutOwnGraveyardTargetsOnTop,
     AdditionalLandPlays(u64),
     AdditionalLandPlaysScaled(AmountValue),
     /// Controlled lands enter tapped for the rest of the current turn.

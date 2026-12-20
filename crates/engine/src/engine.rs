@@ -6677,6 +6677,8 @@ impl Game {
                         EffectChoiceKind::ReturnToHand
                             | EffectChoiceKind::ReturnCombatDamageContributor
                             | EffectChoiceKind::MoveFaceUpExileToGraveyard { .. }
+                            | EffectChoiceKind::MoveExiledAdventureToGraveyard { .. }
+                            | EffectChoiceKind::DamageChosenPermanent(_)
                             | EffectChoiceKind::MoveOwnedGraveyardCard { .. }
                             | EffectChoiceKind::ExileDiscardBatchForCast
                             | EffectChoiceKind::ReturnOwnedCounteredExileToHand(_)
@@ -6780,6 +6782,9 @@ impl Game {
                             | EffectChoiceKind::ReturnToHandCounting
                             | EffectChoiceKind::ReturnToHandCountingOtherSubtype(_)
                             | EffectChoiceKind::MoveFaceUpExileToGraveyard { .. }
+                            | EffectChoiceKind::MoveExiledAdventureToGraveyard { .. }
+                            | EffectChoiceKind::OrderOwnGraveyardTargetsOnTop
+                            | EffectChoiceKind::DamageChosenPermanent(_)
                             | EffectChoiceKind::MoveOwnedGraveyardCard { .. }
                             | EffectChoiceKind::ExileDiscardBatchForCast
                             | EffectChoiceKind::ReturnOwnedCounteredExileToHand(_)

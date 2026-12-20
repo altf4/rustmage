@@ -81,6 +81,9 @@ hand_cases! {
     ExileNonlandFromHandOrGraveyard() => [ExileNonlandFromRevealedHandOrGraveyard],
     ExileRevealedNonlandOrAnyGraveyardCard() => [ExileRevealedNonlandOrAnyGraveyardCard],
     ExileRevealedNonlandRemember() => [RevealTargetHandExileNonlandRemember],
+    MayExileNonlandThenExileOwnUnlessColor(0) => [
+        RevealTargetHandMayExileNonlandThenExileOwnUnlessColor(ChoiceColor::Black),
+    ],
     LookMayExileNonlandWithPlaySurcharge(0) => [
         LookTargetHandMayExileNonlandWithPlaySurcharge(NonZeroU32::MIN),
     ],
@@ -111,6 +114,16 @@ fn single(audit: &mut Audit, rules: &'static CardRules, expected: &str) {
         .start(audit);
     t.activate("Hill Giant", 0);
     t.pass();
+    if expected == "MayExileNonlandThenExileOwnUnlessColor" {
+        assert_eq!(
+            label(t.game().observe(P0).hand_choice.unwrap().kind),
+            expected
+        );
+        t.pick(|action| matches!(action, Action::ChooseHandCard { object: Some(_) }));
+        assert!(t.game().observe(P1).hand_choice.is_none());
+        respond(&mut t, "ExileOwn");
+        return;
+    }
     respond(&mut t, expected);
     match expected {
         "RevealSubset" | "RevealSubsetForControlledCast" => {

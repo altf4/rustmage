@@ -1092,12 +1092,27 @@ impl Game {
                 && self.counter_count(object.card, counter) > 0
                 && choice.selected[player.index()].is_empty();
         }
-        if let EffectChoiceKind::MoveFaceUpExileToGraveyard { owner } = choice.kind {
+        if choice.kind == EffectChoiceKind::OrderOwnGraveyardTargetsOnTop {
+            let item = &self.state.resolving.as_ref().unwrap().item;
+            return o.zone == Zone::Graveyard
+                && o.owner == player
+                && !choice.selected[player.index()].contains(&object)
+                && item.targets.iter().any(|bound| {
+                    bound.object == Some(object) && self.valid_library_target(item, *bound)
+                });
+        }
+        if let EffectChoiceKind::MoveFaceUpExileToGraveyard { owner }
+        | EffectChoiceKind::MoveExiledAdventureToGraveyard { owner } = choice.kind
+        {
             return o.zone == Zone::Exile
                 && o.owner == owner
                 && o.is_card()
                 && self.object_ref(object.card) == object
                 && !self.exiled_face_down(object)
+                && (!matches!(
+                    choice.kind,
+                    EffectChoiceKind::MoveExiledAdventureToGraveyard { .. }
+                ) || self.is_adventurer_card(object.card, o))
                 && choice.selected[player.index()].is_empty();
         }
         if let EffectChoiceKind::SacrificeOrDiscard { nonland } = choice.kind.payment_kind()
@@ -1275,6 +1290,7 @@ impl Game {
             o.is_token(),
             choice.source == object,
             o.dealt_damage_this_turn,
+            || ability_world::CharacteristicWorld::colors(self, object.card),
             || ability_world::CharacteristicWorld::legendary(self, object.card),
             || self.is_suspected(object.card),
         ) {
@@ -1580,6 +1596,33 @@ impl Game {
             None,
         )
     }
+    pub(super) fn start_order_graveyard_targets(&mut self, item: &SpellView) -> bool {
+        let cards: Vec<_> = item
+            .targets
+            .iter()
+            .filter(|bound| self.valid_library_target(item, **bound))
+            .filter_map(|bound| bound.object)
+            .filter(|object| {
+                let card = &self.state.objects[object.card as usize];
+                card.zone == Zone::Graveyard && card.owner == item.controller
+            })
+            .collect();
+        if cards.len() <= 1 {
+            self.put_ordered_graveyard_cards_on_top(item.controller, &cards);
+            return false;
+        }
+        self.start_effect_choice_inner(
+            item,
+            EffectChoiceKind::OrderOwnGraveyardTargetsOnTop,
+            PlayerSet::Controller,
+            evidence::cost(0).filter,
+            u32::try_from(cards.len()).capacity("graveyard ordering count exhausted"),
+            None,
+            false,
+            None,
+        )
+    }
+
     pub(super) fn start_transform_order(
         &mut self,
         item: &SpellView,
@@ -3436,6 +3479,13 @@ impl Game {
                 return true;
             }
         }
+        if choice.kind == EffectChoiceKind::OrderOwnGraveyardTargetsOnTop {
+            let resolution = self.state.resolving.as_mut().unwrap();
+            let player = resolution.item.controller;
+            let selected = resolution.choice.take().unwrap().selected;
+            self.put_ordered_graveyard_cards_on_top(player, &selected[player.index()]);
+            return false;
+        }
         if choice.kind == EffectChoiceKind::ShuffleFromEachGraveyard {
             let choice = self
                 .state
@@ -4304,7 +4354,8 @@ impl Game {
             return false;
         }
         let exile_destination = match choice.kind {
-            EffectChoiceKind::MoveFaceUpExileToGraveyard { .. } => Some(Zone::Graveyard),
+            EffectChoiceKind::MoveFaceUpExileToGraveyard { .. }
+            | EffectChoiceKind::MoveExiledAdventureToGraveyard { .. } => Some(Zone::Graveyard),
             EffectChoiceKind::ReturnOwnedCounteredExileToHand(_) => Some(Zone::Hand),
             _ => None,
         };
@@ -4346,7 +4397,9 @@ impl Game {
             }
             return false;
         }
-        if let EffectChoiceKind::DamageAmongTargetGroup { amount, .. } = choice.kind {
+        if let EffectChoiceKind::DamageAmongTargetGroup { amount, .. }
+        | EffectChoiceKind::DamageChosenPermanent(amount) = choice.kind
+        {
             if let Some(&target) = choice.selected.iter().flatten().next() {
                 self.damage_chosen_target(target, amount);
             }
@@ -5349,6 +5402,7 @@ impl Game {
         if matches!(
             choice.kind,
             EffectChoiceKind::ExileOnePerGraveyardLinked { .. }
+                | EffectChoiceKind::OrderOwnGraveyardTargetsOnTop
         ) && !self.shares_information(viewer, actor)
         {
             return None;
