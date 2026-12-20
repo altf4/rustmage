@@ -916,3 +916,74 @@ fn syr_carah_exiles_for_either_player_hit_and_play_permission_expires_at_cleanup
     assert_eq!(g.object_view(knight).damage, 2);
     assert_eq!(g.state.players[0].library.len(), size);
 }
+
+#[test]
+fn konrad_counts_the_fizzled_adventure_card_separately_from_the_creature_the_copy_kills() {
+    for hush in [false, true] {
+        let mut g = scenario(P0);
+        put(&mut g, P0, "Syr Konrad, the Grim", Zone::Battlefield);
+        put(&mut g, P0, "Lucky Clover", Zone::Battlefield);
+        if hush {
+            put(&mut g, P1, "Hushbringer", Zone::Battlefield);
+        }
+        let victim = put(&mut g, P1, "Bear Cub", Zone::Battlefield);
+        let giant = put(&mut g, P0, "Bonecrusher Giant", Zone::Hand);
+        adventure(&mut g, giant, Some(Target::Card(victim)));
+        pass_pair(&mut g);
+        branch(&mut g, Action::FinishStackTargets);
+        assert!(g.state.stack.last().unwrap().is_copy);
+        pass_pair(&mut g);
+        assert_eq!(g.object_view(victim).zone, Zone::Graveyard);
+        assert_eq!(g.object_view(giant).zone, Zone::Stack);
+        assert_eq!(g.state.stack.len(), if hush { 1 } else { 2 });
+        for seat in [P0, P1] {
+            assert!(g.observe(seat).adventures.is_empty());
+        }
+        if !hush {
+            pass_pair(&mut g);
+        }
+        let before = if hush { 20 } else { 19 };
+        assert_eq!(life(&g), [20, before]);
+        // Hushbringer stops triggers caused by the Bear's death. The original
+        // Adventure arrives from the stack as a creature card in either case.
+        pass_pair(&mut g);
+        assert_eq!(g.object_view(giant).zone, Zone::Graveyard);
+        assert_eq!(g.state.stack.len(), 1);
+        settle(&mut g);
+        assert_eq!(life(&g), [20, before - 1]);
+        reject(&mut g, Action::AnnounceExile { card: giant });
+    }
+}
+
+#[test]
+fn free_casts_preserve_floating_red_mana_without_activating_either_adamant_clause() {
+    let mut g = scenario(P0);
+    put(&mut g, P0, "Fires of Invention", Zone::Battlefield);
+    for _ in 0..4 {
+        put(&mut g, P0, "Mountain", Zone::Battlefield);
+    }
+    let fire = put(&mut g, P0, "Slaying Fire", Zone::Hand);
+    let body = put(&mut g, P0, "Embereth Paladin", Zone::Hand);
+    let red = [0, 0, 0, 7, 0, 0];
+    g.state.players[0].mana = red;
+    for card in [fire, body] {
+        branch(
+            &mut g,
+            Action::AnnounceFree {
+                card,
+                face: CastFace::Normal,
+                flash_surcharge: false,
+            },
+        );
+        if card == fire {
+            aim(&mut g, Target::Player(P1));
+        }
+        branch(&mut g, Action::PayCosts { payment: [0; 6] });
+        assert_eq!(g.state.players[0].mana, red);
+        settle(&mut g);
+    }
+    assert_eq!(life(&g), [20, 17]);
+    assert_eq!(g.counter_count(body, CounterKind::PlusOne), 0);
+    assert_eq!(stats(&g, body), (4, 1));
+    assert!(g.observe(P0).casting_prohibited);
+}
