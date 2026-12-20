@@ -4,7 +4,7 @@
   "oracle_id": "ef027846-be81-4959-a6b5-56bd01b1e68a",
   "facts_sha256": "b40df2e283485d7b0f0911fed3e8e0b9ee490e49f4d602bb7db3cfcdbbda38bd",
   "physical_metadata_sha256": "0da219a03ab5de9f148012b86a6409dcc432d929bf813191b797a2ecc01fa67d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/VenerableKnight.java",
   "java_sha256": "a2b7dd0378259d4f6975c200fc3b0e8d8921e9e861fcb8da68c21d76d79a8636",

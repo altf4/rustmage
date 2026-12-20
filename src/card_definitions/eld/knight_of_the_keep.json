@@ -4,7 +4,7 @@
   "oracle_id": "ab1d04ef-5f39-4a95-969e-b0872e6db0d6",
   "facts_sha256": "3531b074ddad45639bb4bd023818a0fb8b2074e6ccc8406ee400d541e6b6d567",
   "physical_metadata_sha256": "8f1e4a4c29717124483b3c7bb0669114a7752c79da6217d54f32ee202301f6e0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KnightOfTheKeep.java",
   "java_sha256": "304f610993aec2cf87c776e67ca1e55720612331f2e43db765bf3d9a42b4895a",

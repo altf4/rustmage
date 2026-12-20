@@ -4,7 +4,7 @@
   "oracle_id": "3d21f710-6bbc-41ae-a8e5-02debe3e02bd",
   "facts_sha256": "9a4607d6095ae5c6c7693682e77f25ef06ab662af92ed6c7e62b2f9e8a151985",
   "physical_metadata_sha256": "de7bfb1391c94ff2260808124b50634a9824289b1fe63c9b2d2a31515a97efab",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/Hushbringer.java",
   "java_sha256": "723d671f55419b56747bfa159edbd1e022f0bfdb66bce35f8af68f76c6817f8b",

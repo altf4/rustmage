@@ -4,7 +4,7 @@
   "oracle_id": "55746bf4-86e0-489b-b9dc-eba5f5b401dd",
   "facts_sha256": "63638eae557828e90ae13a629526bb1cd024f357638f4a47ae78042c77b2904f",
   "physical_metadata_sha256": "2fc4de3a9844a8362f2777e31bc58e4280ea22b6e2f5fb15c87a2de82fafafba",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TrappedInTheTower.java",
   "java_sha256": "903b4588c71bfe3d1c4b959edbef6eeb097d6e13c03a832b1266c2ced375d292",

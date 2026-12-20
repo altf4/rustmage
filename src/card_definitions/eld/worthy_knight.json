@@ -4,7 +4,7 @@
   "oracle_id": "37733e29-3ade-4bfd-89c9-efd13b548a53",
   "facts_sha256": "91e73f99fa8d6991bff293decab949e814a53adebbd194ce3396f813e30a2974",
   "physical_metadata_sha256": "02fec8bd956f00a6d0567c3d4bfc996df07255b673acb4d125e7d2fefdcb7d83",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WorthyKnight.java",
   "java_sha256": "c2c7d797519dae531a0e218764b59d874e240ded5399bbeabd0da001f910a288",

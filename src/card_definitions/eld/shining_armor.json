@@ -4,7 +4,7 @@
   "oracle_id": "090a5f76-206e-4b3b-bc1d-9c9706d9955d",
   "facts_sha256": "4a3efa45ed906737b9d0e08acf4196ac21d540a3ee1173ae74020e4f1f0f5edb",
   "physical_metadata_sha256": "229af4b6414bfa9fed2ea2198e0e0604d735e5a7e90d2e95720f7fe1d4867abd",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/ShiningArmor.java",
   "java_sha256": "b042a457f05c9f9a32aeb17c732cd88c8c1b863369b5206296eea8419ccddd8c",

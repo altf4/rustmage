@@ -4,7 +4,7 @@
   "oracle_id": "f00dc657-4695-497d-aad3-af7b6a3ccf94",
   "facts_sha256": "119cdeb26175253faf1ff23e21c9f86fb89e8dfdf4711ed7ce8d053a03dafbf2",
   "physical_metadata_sha256": "8dfadf6886084cb15b94eeeee96a680f24d42c9563063718c62bc6903a947bf2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FortifyingProvisions.java",
   "java_sha256": "eed76d832fd485ca5bf80a9916b7cf5c1f0bc6abd34f36f572946f2b4a144423",

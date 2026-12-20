@@ -4,7 +4,7 @@
   "oracle_id": "9506aba2-5e1d-48c5-ace8-4beb824ad8af",
   "facts_sha256": "5d03ce0820eee4d19c328015848eee4c0c8d72bd9018fb04ed71575a9f3d7acf",
   "physical_metadata_sha256": "48e054c4fb2d7a04756436c301c4bad87e8c2cb140a69d2c543ebf56b177169e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TrueLovesKiss.java",
   "java_sha256": "d87562515e442ca7bce3c53f3ab0a96974c1431a96d28fdf8db10bb9c61398de",

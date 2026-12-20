@@ -4,7 +4,7 @@
   "oracle_id": "33d42811-686d-4aca-bb3b-086de453ddaf",
   "facts_sha256": "2de4eca7b9ad604f2c1b733e9ba5f1b073eaf872e159320f57a14325e2d09564",
   "physical_metadata_sha256": "b068626a5ef4bd14756bbc6596e6405e81d5a6891fb578523122ca71f0ddb335",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BarteredCow.java",
   "java_sha256": "e6d6c0b37a6b52fb79eae546623e9c21053cc987492d334b5ee833a89b29abde",

@@ -4,7 +4,7 @@
   "oracle_id": "3f6b2f76-0364-415e-a6a2-e9e5bf31b745",
   "facts_sha256": "09b9476d0710a01bb945c5d020ed5dbc910e2b9ce9cbb996003ddef87b1d04d1",
   "physical_metadata_sha256": "dc7bbf46941afe0a2d01a792af34163985103fa62c675303c47c259407ab9f41",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/Righteousness.java",
   "java_sha256": "8fe640342b9ce333c56e052e2c43f5fe228e3faddc8576b0a8180d0997e122dc",

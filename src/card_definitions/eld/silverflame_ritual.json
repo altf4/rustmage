@@ -4,7 +4,7 @@
   "oracle_id": "d511573b-35c7-4934-aa46-906e14101664",
   "facts_sha256": "5ca3fba11daa49187e6c261bd7d415165e63c74ea3b7af6f9ce69a4bdd735c50",
   "physical_metadata_sha256": "9d424bf358a6eacef1bf9c95e825ca33db0d8b204e80222c7ff241fa7283985f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SilverflameRitual.java",
   "java_sha256": "d4ab9f8552fc590400f2b75578e74e81c4e0a55321a866cdbc4f8fccebeacf2e",

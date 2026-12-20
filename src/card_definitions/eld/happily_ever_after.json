@@ -4,7 +4,7 @@
   "oracle_id": "7a4cc57b-9f85-446c-9ca0-98c72b9bb732",
   "facts_sha256": "cf6ff3cd7cb7af6eb52c846e45db0a00f850003b8c5d2234d572a29ef50101c7",
   "physical_metadata_sha256": "d56bec942d0d8757a7e73a036f26846c889a0bdcdf3cdb6faf3edde8a2ae9f37",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HappilyEverAfter.java",
   "java_sha256": "d6df7a7909bd66fab1fbfa0281dbe7d0df0518bae82d000c7a9926aa89340d9c",

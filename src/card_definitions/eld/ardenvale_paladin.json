@@ -4,7 +4,7 @@
   "oracle_id": "30393cb0-f461-4899-8aae-609bc8378f36",
   "facts_sha256": "28fafca6b967a0d7add59f67c58e02c0d215abc6a302def619010f0f27e7169f",
   "physical_metadata_sha256": "08059cd6f9a530fd2aeeeb6cfc7a421c5bb812ea1fc56664066c1867cd87bd26",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/ArdenvalePaladin.java",
   "java_sha256": "975d074b1347f0362b9cc610d99ab351810056f22dac05ee72c829450baef7b9",

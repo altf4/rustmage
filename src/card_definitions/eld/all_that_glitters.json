@@ -4,7 +4,7 @@
   "oracle_id": "a4d751e0-41c1-4e90-853d-512f385acd81",
   "facts_sha256": "f946756c1c08b813c5cf36e2c8182b21e00f50525e4dcfc275a14a99a0767022",
   "physical_metadata_sha256": "a70c6c75364a62aecbeb8c948b7422159d7cb7c250e92589eccae52adb0f527e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AllThatGlitters.java",
   "java_sha256": "6c3d714995cbed8a492529566d1032a61f15d37cd55a722a4fd77dde859e115b",
