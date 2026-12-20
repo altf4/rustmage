@@ -4,7 +4,7 @@
   "oracle_id": "ba968a1e-c946-4cbe-9727-160c73cde3f4",
   "facts_sha256": "80e2213fc8adafc6f3cb0c5bbaf88776ea304379a2a4c4cbad7f87fef74158e7",
   "physical_metadata_sha256": "a2f10a4fa7a5d815dbcded260224a16f152df036145148e74094cc119dd6ee2f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SilverwingSquadron.java",
   "java_sha256": "7f42c4d58ae9bac6568e278968aeb70b68aa217d291b308b6fe02ce9c0bcf69e",

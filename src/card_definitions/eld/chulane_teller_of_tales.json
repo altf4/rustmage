@@ -4,7 +4,7 @@
   "oracle_id": "ebf7ce9b-9e5e-4557-9e28-76556997f0ee",
   "facts_sha256": "2f495ed376d8e3ffd5ae91afe0984d6f617bdb5f9f57b11cfc51c7788e60b734",
   "physical_metadata_sha256": "3ecbbd39bd968bdbb715d937651134437d3815e96857ab3923ef94e5c1cd7b22",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ChulaneTellerOfTales.java",
   "java_sha256": "9399c77f0c90c15ad00b853e8ad94ed1f1fa49cb15744b765c4e9cd3f61432bb",

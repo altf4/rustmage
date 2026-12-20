@@ -4,7 +4,7 @@
   "oracle_id": "d7337b13-5459-434a-aa56-e1547b875594",
   "facts_sha256": "92f331040f32ef519582d32b769d097919add8afce64e3bc86600e47bcf97b14",
   "physical_metadata_sha256": "4f8b5a1115376221e3ceae506d8b0ce0081a04137c17d5d199294c0aa5e47bfa",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/ThornMammoth.java",
   "java_sha256": "d4000ec2a314a89b19519b32f22e924637e3963be1ff7ab93d113e2ffaa96ca0",
