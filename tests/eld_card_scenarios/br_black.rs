@@ -253,7 +253,8 @@ fn clackbridge_gives_goats_to_the_target_and_lets_the_defender_choose_at_combat(
     let mut departed = g.clone();
     departed.move_object(troll, Zone::Hand);
     pass_pair(&mut departed);
-    select(&mut departed, goats[0].id);
+    let object = departed.object_ref(goats[0].id);
+    branch(&mut departed, Action::Sacrifice { object });
     settle(&mut departed);
     assert_eq!(life(&departed), [23, 20]);
     assert_eq!(departed.state.players[0].cards_drawn_this_turn, 1);
@@ -261,12 +262,13 @@ fn clackbridge_gives_goats_to_the_target_and_lets_the_defender_choose_at_combat(
     pass_pair(&mut g);
     assert_eq!(g.actor(), Some(P1));
     let mut skip = g.clone();
-    branch(&mut skip, Action::ChooseOptional { accept: false });
+    branch(&mut skip, Action::DeclineEffectPayment);
     settle(&mut skip);
     assert!(!skip.object_view(troll).tapped);
     assert_eq!(life(&skip), [20, 20]);
     assert_eq!(skip.state.players[0].cards_drawn_this_turn, 0);
-    select(&mut g, goats[1].id);
+    let object = g.object_ref(goats[1].id);
+    branch(&mut g, Action::Sacrifice { object });
     settle(&mut g);
     assert!(g.object_view(troll).tapped);
     assert_eq!(tokens(&g, P1).len(), 2);
@@ -728,9 +730,11 @@ fn rankles_eight_modes_order_discard_draw_and_sacrifice_in_printed_order() {
             );
         }
         if mode & 4 != 0 {
-            select(&mut child, rankle);
+            let object = child.object_ref(rankle);
+            branch(&mut child, Action::Sacrifice { object });
             assert!(child.on_battlefield(rankle));
-            select(&mut child, enemy);
+            let object = child.object_ref(enemy);
+            branch(&mut child, Action::Sacrifice { object });
         }
         settle(&mut child);
         for id in [rankle, enemy] {
@@ -945,6 +949,7 @@ fn talisman_spends_a_wish_for_a_private_search_before_being_handed_over() {
     reject(&mut g, Action::FinishSearch);
     let rng = g.state.rng;
     branch(&mut g, Action::ChooseSearch { card });
+    branch(&mut g, Action::FinishSearch);
     settle(&mut g);
     assert_ne!(g.state.rng, rng);
     assert_eq!(g.object_view(card).zone, Zone::Hand);
