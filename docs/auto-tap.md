@@ -73,9 +73,12 @@ ordinary `payment_request` describes the current adjusted requirement. Check
 the actual decision before calling the helper. A locked cost alone does not
 authorize a target, contributor, replacement or other player choice.
 The last outcome can be `completed`, `recovering` during a cast reversal or
-`failed` after reversal. A retry gets a fresh ID. To abandon a speculative
-child, restore the snapshot taken before announcing it. Restore changes the
-revision. The game keeps its usual rules for legal actions and reversals.
+`failed` after reversal. Retrying a failed cast gets a fresh ID. To abandon
+a speculative child, restore the snapshot taken before announcing it.
+Restoring a snapshot or cancelling an enclosing special payment (such as
+putting a companion into hand) restores the checkpoint's attempt sequence.
+Discard cached IDs at those boundaries. An ID can repeat, but the revision
+changes and the old request remains stale.
 
 `special_mana_payments` lists concrete allocations from the actor's menu for
 turning face up, unlocking a Room, plotting, foretelling, resolution payments

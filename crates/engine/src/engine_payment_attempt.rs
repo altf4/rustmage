@@ -44,6 +44,10 @@ pub struct AttemptOutcomeView {
 }
 
 impl State {
+    fn interrupted_payment(&self) -> Option<&State> {
+        self.zone_rules.as_ref()?.choice_checkpoint()
+    }
+
     fn payment_parent(&self) -> Option<&Announcement> {
         self.mana_announcement_stack
             .as_ref()?
@@ -114,12 +118,15 @@ impl Game {
     }
 
     pub fn attempt_view(&self, viewer: Player) -> Option<AttemptView> {
-        let recovering = self.state.recovering_payment();
-        let a = recovering.or(self.state.announcing.as_ref())?;
+        let interrupted = self.state.interrupted_payment();
+        let state = interrupted.unwrap_or(&self.state);
+        let recovering = state.recovering_payment();
+        let a = recovering.or(state.announcing.as_ref())?;
         if !a.pay_window || a.trigger || !self.shares_information(viewer, a.item.controller) {
             return None;
         }
         let closed = recovering.is_some()
+            || interrupted.is_some()
             || self.cast_costs_mana_paid()
             || self.activation_mana_spent(a)
             || a.additional_paid
@@ -136,7 +143,7 @@ impl Game {
         };
         Some(AttemptView {
             attempt_id: a.attempt_id,
-            parent_attempt_id: self.state.payment_parent().map(|p| p.attempt_id),
+            parent_attempt_id: state.payment_parent().map(|p| p.attempt_id),
             player: a.item.controller,
             context: recovering.is_none().then_some(a.item.id),
             source: a.item.source.map(|s| s.object),
@@ -163,6 +170,7 @@ impl Game {
     /// Record at the normal action boundary, so raw, indexed and assisted
     /// payments have the same receipts. Suspending a parent never completes it.
     pub(super) fn record_payment_transition(&mut self, before: &State) {
+        let before = before.interrupted_payment().unwrap_or(before);
         // Record receipts only for committed actions. A low-level rollback
         // first restores its complete checkpoint, including payment metadata.
         // A later ChooseManaRollback finishes from the saved pre-replay state.

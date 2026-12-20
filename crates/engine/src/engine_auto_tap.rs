@@ -585,7 +585,9 @@ impl Game {
             return Err(Error::IllegalAction);
         }
         let mut result = AutoTapResult::new(attempt_id, revision);
-        if attempt.stage == AttemptStage::Recover {
+        if attempt.stage == AttemptStage::Recover
+            || !matches!(self.state.pending, Pending::PayCosts { player } if player == attempt.player)
+        {
             return Ok((result, None));
         }
         let a = self.state.announcing.as_ref().expect("active payment");
@@ -593,9 +595,7 @@ impl Game {
         let followup = self.auto_tap_followup(payer, options)?;
         // A parent can be suspended during an entry, a replacement or another player's choice.
         // A pay request does not authorize making declarations or committing a contributor selection.
-        if !matches!(self.state.pending, Pending::PayCosts { player } if player == payer)
-            || a.total_cost.is_none()
-            || a.trigger
+        if a.total_cost.is_none()
             || self.funding_goal(a).snow_cost() != 0
             || self.state.entry_batch.is_some()
             || self.state.replacements.is_some()

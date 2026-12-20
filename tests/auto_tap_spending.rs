@@ -367,3 +367,66 @@ fn untap_choice_returns_to_the_player_with_the_mana_window_closed() {
     assert_eq!(receipt.attempt_id, id);
     assert_eq!(receipt.outcome, AttemptOutcome::Completed);
 }
+
+#[test]
+fn replacement_during_payment_preserves_the_attempt_and_its_receipt() {
+    let payer = Player::P0;
+    let mut game = scenario(payer);
+    let mana = [0, 0, 0, 3, 0, 0];
+    game.state.players[0].mana = mana;
+    let vault = put(&mut game, payer, "Fomori Vault", Zone::Battlefield);
+    let discard = put(&mut game, payer, "Progenitus", Zone::Hand);
+    put(&mut game, payer.other(), "Rest in Peace", Zone::Battlefield);
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: vault,
+            ability: 1,
+            counter_payment: Default::default(),
+        },
+    );
+    let object = game.object_ref(discard);
+    act(&mut game, Action::ChooseAdditionalCost { object });
+    let attempt = game.attempt_view(payer).unwrap();
+    let before = game.snapshot();
+    assert_eq!(
+        pay_selected(&mut game, &Default::default()).status,
+        AutoTapStatus::NeedsDecision
+    );
+    assert_eq!(game.snapshot(), before);
+
+    // Paying by hand reaches a strategic replacement choice. The suspended
+    // action still belongs to this payer until the replacement has settled.
+    act(&mut game, Action::PayCosts { payment: mana });
+    assert!(game.observe(payer).zone_replacement_choice.is_some());
+    assert!(game.last_attempt_outcome_view(payer).is_none());
+    assert!(game.attempt_view(payer.other()).is_none());
+    for (effect, destination) in [
+        (ZoneReplacementKind::Exile, Zone::Exile),
+        (ZoneReplacementKind::RevealShuffle, Zone::Library),
+    ] {
+        let mut branch = game.clone();
+        act(&mut branch, Action::ChooseZoneReplacement { effect });
+        assert_eq!(branch.object_view(discard).zone, destination);
+        assert_eq!(
+            branch.state.stack.last().unwrap().id,
+            attempt.context.unwrap()
+        );
+        assert!(branch.attempt_view(payer).is_none());
+        let receipt = branch
+            .last_attempt_outcome_view(payer)
+            .expect("completed activation");
+        assert_eq!(receipt.attempt_id, attempt.attempt_id);
+        assert_eq!(receipt.outcome, AttemptOutcome::Completed);
+        assert!(branch.last_attempt_outcome_view(payer.other()).is_none());
+    }
+    let pending = game.attempt_view(payer).unwrap();
+    assert_eq!(pending.attempt_id, attempt.attempt_id);
+    assert!(pending.mana_window_closed);
+    let before = game.snapshot();
+    assert_eq!(
+        pay_selected(&mut game, &Default::default()).status,
+        AutoTapStatus::NeedsDecision
+    );
+    assert_eq!(game.snapshot(), before);
+}

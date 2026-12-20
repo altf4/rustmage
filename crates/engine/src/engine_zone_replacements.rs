@@ -311,6 +311,12 @@ impl Plan {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl ZoneState {
+    // A replacement choice resumes by replaying the original action. The
+    // interrupted state may have already moved the announcement out of State.
+    pub(super) fn choice_checkpoint(&self) -> Option<&State> {
+        Some(&self.choice.as_ref()?.base.state)
+    }
+
     // Choices and replays own checkpoints; passive reveals and object links do not.
     pub(super) fn has_checkpoint(&self) -> bool {
         self.choice.is_some() || self.replay.is_some()
