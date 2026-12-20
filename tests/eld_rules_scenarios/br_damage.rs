@@ -36,7 +36,10 @@ const BYPASS: CardRules = CardRules {
 fn deal(g: &mut Game, hits: &[DamageEvent]) {
     g.apply_damage_batch(hits);
     g.advance_replacements(false);
-    while matches!(g.state.pending, Pending::Replacement { .. }) {
+    for _ in 0..8 {
+        if !matches!(g.state.pending, Pending::Replacement { .. }) {
+            break;
+        }
         choose(g, |a| {
             matches!(
                 a,
@@ -44,6 +47,7 @@ fn deal(g: &mut Game, hits: &[DamageEvent]) {
             )
         });
     }
+    assert!(!matches!(g.state.pending, Pending::Replacement { .. }));
     g.state_based_actions();
     g.prepare_triggers();
 }
