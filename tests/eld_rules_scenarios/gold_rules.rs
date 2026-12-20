@@ -56,11 +56,16 @@ fn colored_entry_compares_live_or_departed_power_after_the_first_counter() {
     assert_eq!(stats(&g, green), (5, 5));
     let mut departed = g.clone();
     departed.move_object(green, Zone::Exile);
-    departed.move_object(green, Zone::Battlefield);
+    let mut blinked = departed.clone();
+    blinked.move_object(green, Zone::Battlefield);
     for game in [&mut g, &mut departed] {
         settle(game);
         assert_eq!(stats(game, observer), (3, 3));
     }
+    // Reentry generates another trigger. The returning 2/2 earns one counter,
+    // and the original entrant's last-known 5 power still earns two.
+    settle(&mut blinked);
+    assert_eq!(stats(&blinked, observer), (4, 4));
 }
 
 const GRAVE_GAIN: CardRules = CardRules {
@@ -151,7 +156,7 @@ fn optional_noncreature_payment_is_exact_and_committed_as_one_batch() {
     let two = put(&mut g, p, "Prophetic Prism", Zone::Battlefield);
     cast(&mut g, spell, None);
     passes(&mut g);
-    let select = |card| Action::ChooseEffectObject {
+    let select = |card| Action::Sacrifice {
         object: g.object_ref(card),
     };
     let choices = [select(one), select(two), select(other)];
