@@ -7,6 +7,7 @@ mod eld;
 mod support;
 
 mod br_choices;
+mod br_control;
 mod br_damage;
 mod br_effects;
 mod br_triggers;
