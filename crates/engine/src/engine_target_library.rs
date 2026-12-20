@@ -48,20 +48,47 @@ pub struct TargetLibraryMovement {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn put_departed_source_on_library_bottom(&mut self, item: &SpellView) -> bool {
-        let mut cards: Vec<_> = self.departed_source_in_graveyard(item).collect();
+        let Some(movement) = item.source_move.as_ref() else {
+            return false;
+        };
+        let cards = self.departed_source_in_graveyard(item).collect();
+        self.bottom_graveyard_components(movement.before, movement.merged_after.is_some(), cards)
+    }
+
+    pub(super) fn put_death_event_on_library_bottom(&mut self, item: &SpellView) {
+        let Some(event) = item.event_object.as_ref() else {
+            return;
+        };
+        let EventObjectFacts::DepartureQuantities(facts) = &event.facts else {
+            return;
+        };
+        let cards = event
+            .graveyard_objects()
+            .filter_map(|reference| {
+                let object = &self.state.objects[reference.card as usize];
+                (object.zone == Zone::Graveyard
+                    && object.is_card()
+                    && object.generation == reference.generation)
+                    .then_some(reference.card)
+            })
+            .collect();
+        self.bottom_graveyard_components(event.object, !facts.merged_arrivals.is_empty(), cards);
+    }
+
+    fn bottom_graveyard_components(
+        &mut self,
+        permanent: ObjectRef,
+        merged: bool,
+        mut cards: Vec<CardId>,
+    ) -> bool {
         let Some(&first) = cards.first() else {
             return false;
         };
         let owner = self.state.objects[first as usize].owner;
-        if cards.len() > 1
-            && item
-                .source_move
-                .as_ref()
-                .is_some_and(|movement| movement.merged_after.is_some())
-        {
+        if cards.len() > 1 && merged {
             cards = self
                 .order_merged_components(MergeOrderingChoice {
-                    permanent: item.source_move.as_ref().unwrap().before,
+                    permanent,
                     destination: Zone::Library,
                     player: owner,
                     components: cards.iter().map(|&id| self.object_ref(id)).collect(),
@@ -74,7 +101,7 @@ impl Game {
             // enter the same library together in their owner's private order.
             let components = [self.object_ref(first), self.object_ref(second)];
             let chosen = self.order_meld_components(MeldOrderingChoice {
-                permanent: item.source_move.as_ref().unwrap().before,
+                permanent,
                 destination: Zone::Library,
                 player: owner,
                 components,

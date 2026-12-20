@@ -9198,6 +9198,9 @@ impl Game {
                 Instruction::PutDepartedSourceOnLibraryBottom => {
                     self.put_departed_source_on_library_bottom(&item);
                 }
+                Instruction::PutDeathEventOnLibraryBottom => {
+                    self.put_death_event_on_library_bottom(&item);
+                }
                 Instruction::BottomDepartedSourceAndReturnLinkedExile => {
                     if self.put_departed_source_on_library_bottom(&item) {
                         self.return_linked_exile(&item, Zone::Hand, false, None);
@@ -13427,6 +13430,13 @@ impl Game {
                     if self.opponent_sacrifice_else_discard(&item, any) {
                         return;
                     }
+                }
+                Instruction::DestroyTargetsWithSubtype(subtype) => {
+                    let targets: Vec<_> = item.targets.iter().copied().filter(|bound| {
+                        self.same_target_object(*bound)
+                            && matches!(bound.target, Target::Card(id) if self.has_subtype(id, subtype))
+                    }).collect();
+                    self.destroy_targets_outcome(&targets);
                 }
                 Instruction::DestroyTargetsAtMostManaValue(amount) => {
                     let maximum = self.item_amount(amount, &item);
@@ -18302,6 +18312,9 @@ impl Game {
                 Instruction::ReturnChosenCreatureTypeFromGraveyard => {
                     self.return_resolution_chosen_type(item.controller)
                 }
+                Instruction::ReturnCreatureSubtypeFromGraveyard(subtype) => {
+                    self.return_creature_subtype(item.controller, subtype)
+                }
                 Instruction::ReturnUpToChosenCreatureTypeFromGraveyard(maximum) => {
                     if self.start_chosen_subtype_graveyard_return(&item, maximum) {
                         return;
@@ -19510,7 +19523,10 @@ impl Game {
                         };
                     }
                 }
-                Instruction::GrowCreaturesExceptChosenType { power, toughness } => {
+                Instruction::GrowCreaturesExceptChosenType { power, toughness }
+                | Instruction::GrowCreaturesOfChosenType { power, toughness } => {
+                    let include =
+                        matches!(instruction, Instruction::GrowCreaturesOfChosenType { .. });
                     let chosen = self
                         .state
                         .resolving
@@ -19528,7 +19544,8 @@ impl Game {
                         .filter(|&id| {
                             self.on_battlefield(id)
                                 && query.kinds(id) & 1 != 0
-                                && !query.subtypes(id).has(query.definition(id), chosen.name())
+                                && query.subtypes(id).has(query.definition(id), chosen.name())
+                                    == include
                         })
                         .collect();
                     for id in affected {

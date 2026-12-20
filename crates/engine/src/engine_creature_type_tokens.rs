@@ -180,6 +180,9 @@ impl Game {
             .unwrap()
             .chosen_creature_type
             .expect("preceding creature type choice");
+        self.return_creature_subtype(controller, kind.name());
+    }
+    pub(super) fn return_creature_subtype(&mut self, controller: Player, subtype: &str) {
         let moves = self
             .state
             .objects
@@ -190,7 +193,7 @@ impl Game {
                     && object.owner == controller
                     && object.is_card()
                     && self.current_kinds(*id as CardId) & 1 != 0
-                    && self.has_subtype(*id as CardId, kind.name())
+                    && self.has_subtype(*id as CardId, subtype)
             })
             .map(|(id, _)| {
                 let mut m = self.entry_move(id as CardId, Zone::Battlefield, false);

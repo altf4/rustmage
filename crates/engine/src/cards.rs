@@ -5833,6 +5833,8 @@ pub enum Instruction {
     },
     /// Compare current target mana values at this instruction, after prior effects.
     DestroyTargetsAtMostManaValue(AmountValue),
+    /// Destroy only surviving targets of this subtype as a single event.
+    DestroyTargetsWithSubtype(&'static str),
     /// Record 1 if this destroys a token or a permanent you controlled, otherwise 0.
     DestroyThenRememberControlledOrToken,
     /// Destroy the target and remember whether it was controlled by the resolver, regardless of the outcome.
@@ -6627,6 +6629,8 @@ pub enum Instruction {
     ReturnEventPermanentToHand,
     /// Put the physical cards from this source's actual death on their owner's library bottom.
     PutDepartedSourceOnLibraryBottom,
+    /// Move the triggering creature's exact surviving graveyard card(s), in owner order.
+    PutDeathEventOnLibraryBottom,
     /// Attempt to pay the exact death-card cost before returning linked exiles.
     BottomDepartedSourceAndReturnLinkedExile,
     /// Return the exact death-event card tapped under its owner’s control.
@@ -7884,6 +7888,7 @@ pub enum Instruction {
         skip: usize,
     },
     ReturnChosenCreatureTypeFromGraveyard,
+    ReturnCreatureSubtypeFromGraveyard(&'static str),
     ReturnUpToChosenCreatureTypeFromGraveyard(u32),
     /// May deploy a matching permanent from hand with haste, then sacrifice it at the next end step.
     PutHandPermanentHasteSacrifice(SearchFilter),
@@ -8353,6 +8358,10 @@ pub enum Instruction {
         toughness: i32,
     },
     GrowCreaturesExceptChosenType {
+        power: i32,
+        toughness: i32,
+    },
+    GrowCreaturesOfChosenType {
         power: i32,
         toughness: i32,
     },
@@ -9409,6 +9418,7 @@ pub enum AmountValue {
     /// Power of the exact untargeted creature or card chosen to pay a cost.
     ChosenCostCreaturePower,
     OpponentCreaturesExiledThisTurn,
+    Opponents,
     ControllerHandDeficit(u16),
     ControllerLibrarySize,
     ControllerCyclingCardsInGraveyard,

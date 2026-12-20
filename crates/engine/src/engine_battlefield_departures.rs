@@ -598,6 +598,10 @@ impl Game {
         event: &ZoneChange,
         program: &[Instruction],
     ) {
+        if program.contains(&Instruction::PutDeathEventOnLibraryBottom) {
+            self.capture_departure_quantities(event);
+            return;
+        }
         if self.capture_token_entry_departure_facts(event, program) {
             return;
         }
@@ -717,6 +721,11 @@ impl Game {
         }) {
             return false;
         }
+        self.capture_departure_quantities(event);
+        true
+    }
+
+    fn capture_departure_quantities(&mut self, event: &ZoneChange) {
         let arrival =
             (event.destination == Zone::Graveyard && event.was_card).then_some(event.after);
         let facts =
@@ -734,7 +743,6 @@ impl Game {
                     .unwrap_or_default(),
             }));
         self.bind_battlefield_departure_facts(event, facts);
-        true
     }
 
     fn bind_battlefield_departure_facts(&mut self, event: &ZoneChange, facts: EventObjectFacts) {
