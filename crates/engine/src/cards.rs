@@ -9278,8 +9278,11 @@ impl Instruction {
     #[doc(hidden)]
     pub fn reads_sacrificed_toughness(&self) -> bool {
         matches!(self, Self::CreateTokenSizedFromSacrificedToughness { .. })
-            || matches!(self, Self::GainLifeScaled(_, value) | Self::LoseLifeScaled(_, value)
-                if value.any_leaf(|amount| amount == AmountValue::SacrificedToughness))
+            || matches!(self,
+                Self::GainLifeScaled(_, value)
+                    | Self::LoseLifeScaled(_, value)
+                    | Self::IfAmountAtLeast { value, .. }
+                    if value.any_leaf(|amount| amount == AmountValue::SacrificedToughness))
     }
 
     #[doc(hidden)]
