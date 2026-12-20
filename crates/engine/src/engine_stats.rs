@@ -261,6 +261,7 @@ impl Game {
                 ability.condition.event(),
                 TriggerCondition::CreatureAttacksYou { .. }
                     | TriggerCondition::CreaturesAttackYou
+                    | TriggerCondition::CreatureAttacksYouOrPlaneswalker
                     | TriggerCondition::OpponentAttacksYourPlaneswalkers
                     | TriggerCondition::CreaturesAttackYouOrPlaneswalkersAtLeast(_)
                     | TriggerCondition::PlayerAttacksWithAtLeast(_)
@@ -409,6 +410,7 @@ impl Game {
                 TriggerCondition::PermanentCardsEnterYourGraveyard
                     | TriggerCondition::CreatureCardsEnterYourGraveyard
                     | TriggerCondition::CreatureCardsEnterAnyGraveyard
+                    | TriggerCondition::CreatureCardEntersAnyGraveyardExceptFromBattlefield
                     | TriggerCondition::LandCardEntersYourGraveyard
                     | TriggerCondition::CreatureCardEntersYourGraveyard
                     | TriggerCondition::LandCardsEnterYourGraveyard

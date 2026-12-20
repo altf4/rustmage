@@ -525,19 +525,19 @@ impl Game {
                 _ => false,
             };
             if matched && self.queue_trigger(&source, index) {
-                self.state
-                    .pending_triggers
-                    .last_mut()
-                    .unwrap()
-                    .refer_sources(item.semantic_stack_reference());
-                if event != TriggerCondition::Ward {
+                let packet = self.state.pending_triggers.last_mut().unwrap();
+                packet.refer_sources(item.semantic_stack_reference());
+                let reads_controller = matches!(event, TriggerCondition::SelfTargeted { .. })
+                    && ability.program.iter().any(|op| {
+                        matches!(
+                            op,
+                            Instruction::DamagePlayers(PlayerSet::RelatedStackController, _)
+                        )
+                    });
+                if event != TriggerCondition::Ward && !reads_controller {
                     continue;
                 }
-                self.state
-                    .pending_triggers
-                    .last_mut()
-                    .unwrap()
-                    .related_stack = Some(StackLink {
+                packet.related_stack = Some(StackLink {
                     id: item.id,
                     controller: item.controller,
                 });
@@ -741,6 +741,20 @@ impl Game {
         self.discard_batch_caused(&[card], None, Some(cause));
         self.run_program();
     }
+    pub(super) fn current_or_last_stack_link(&self, item: &SpellView) -> Option<StackLink> {
+        let related = item.related_stack?;
+        Some(
+            self.state
+                .stack
+                .iter()
+                .find(|packet| packet.id == related.id)
+                .map_or(related, |packet| StackLink {
+                    id: packet.id,
+                    controller: packet.controller,
+                }),
+        )
+    }
+
     fn resolution_payment_subject(
         &self,
         item: &SpellView,
@@ -750,19 +764,7 @@ impl Game {
             // The triggering payer is fixed even if the stack item leaves or changes
             // controller before this payment is offered (CR 118.12a).
             CounterSubject::Related => Some(item.related_stack.expect("ward stack association")),
-            CounterSubject::RelatedAbilityController => {
-                let related = item.related_stack?;
-                Some(
-                    self.state
-                        .stack
-                        .iter()
-                        .find(|ability| ability.id == related.id)
-                        .map_or(related, |ability| StackLink {
-                            id: ability.id,
-                            controller: ability.controller,
-                        }),
-                )
-            }
+            CounterSubject::RelatedAbilityController => self.current_or_last_stack_link(item),
             CounterSubject::Targets => item.targets.iter().find_map(|target| {
                 self.bound_stack_item(target).map(|s| StackLink {
                     id: s.id,

@@ -130,7 +130,7 @@ fn bottoming_follows_the_matched_creature_to_its_owners_library_only_once() {
     g.move_object(observer, Zone::Exile);
     act(&mut g, Action::Pass);
     branch(&mut g, Action::Pass);
-    assert_eq!(g.state.players[1].library.last(), Some(&stolen));
+    assert_eq!(g.state.players[1].library.first(), Some(&stolen));
     assert_eq!(g.object_view(observer).zone, Zone::Exile);
     assert_eq!(g.object_view(enemy).zone, Zone::Graveyard);
 }

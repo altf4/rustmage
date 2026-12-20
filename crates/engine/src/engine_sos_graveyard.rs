@@ -262,6 +262,9 @@ impl Game {
                 let (kinds, from, per_card, owner) = match ability.condition.event() {
                     TriggerCondition::CreatureCardsEnterYourGraveyard => (1, None, false, owner),
                     TriggerCondition::CreatureCardsEnterAnyGraveyard => (1, None, false, None),
+                    TriggerCondition::CreatureCardEntersAnyGraveyardExceptFromBattlefield => {
+                        (1, None, true, None)
+                    }
                     TriggerCondition::CreatureCardEntersYourGraveyard => (1, None, true, owner),
                     TriggerCondition::PermanentCardsEnterYourGraveyard => {
                         (crate::cards::PERMANENT_KINDS, None, false, owner)
@@ -285,8 +288,10 @@ impl Game {
                     }
                     _ => continue,
                 };
+                let exclude_battlefield = ability.condition.event()
+                    == TriggerCondition::CreatureCardEntersAnyGraveyardExceptFromBattlefield;
                 let matching = self
-                    .graveyard_arrivals(events, owner, kinds, from)
+                    .graveyard_arrivals(events, owner, kinds, from, exclude_battlefield)
                     .collect::<Vec<_>>();
                 let width = if per_card { 1 } else { matching.len().max(1) };
                 for group in matching.chunks(width) {
@@ -318,6 +323,7 @@ impl Game {
         owner: Option<Player>,
         kinds: u16,
         from: Option<Zone>,
+        exclude_battlefield: bool,
     ) -> impl Iterator<Item = ObjectRef> + 'a {
         events
             .iter()
@@ -326,6 +332,7 @@ impl Game {
                     && event.destination == Zone::Graveyard
                     && event.before.zone != Zone::Graveyard
                     && from.is_none_or(|zone| event.before.zone == zone)
+                    && !(exclude_battlefield && event.before.zone == Zone::Battlefield)
                     && owner.is_none_or(|owner| event.before.owner == owner)
                     && event.was_card
             })

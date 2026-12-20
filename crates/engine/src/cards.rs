@@ -1044,6 +1044,8 @@ pub enum PlayerSet {
     EventPlayer,
     /// Current or last-known controller of the exact untargeted event object.
     EventObjectController,
+    /// Current or last controller of the spell or ability that caused this trigger.
+    RelatedStackController,
     DrawingPlayer,
     Active,
     DamagedPlayer,
@@ -4331,6 +4333,8 @@ pub enum Instruction {
     GrantExiledResultFlexibleCast,
     /// The exact exiled cards may be cast by their owners after another spell this turn.
     GrantExiledResultCastAfterCastingSpell,
+    /// Paid, spell-only permission during turns this controller attacked with that subtype.
+    GrantExiledResultCastAfterSubtypeAttack(&'static str),
     ExileTopPlayScaled {
         amount: AmountValue,
         next_turn: bool,
@@ -12100,6 +12104,8 @@ pub enum TriggerCondition {
     CreatureCardEntersYourGraveyard,
     /// One simultaneous batch of physical creature cards arriving in any graveyards.
     CreatureCardsEnterAnyGraveyard,
+    /// Each physical creature card, without counting an arrival from the battlefield.
+    CreatureCardEntersAnyGraveyardExceptFromBattlefield,
     /// Each physical land arriving in your graveyard, even within a batch.
     LandCardEntersYourGraveyard,
     /// A whole event batch put one or more owned permanent cards into a graveyard.
@@ -12697,6 +12703,8 @@ pub enum TriggerCondition {
     },
     /// Once per declaration, capturing only creatures declared attacking this controller as a player.
     CreaturesAttackYou,
+    /// One trigger per attacker against this controller or one of their planeswalkers.
+    CreatureAttacksYouOrPlaneswalker,
     /// One opposing declaration with at least this many attackers directed at
     /// you or your planeswalkers. Recheck those exact attackers at resolution.
     CreaturesAttackYouOrPlaneswalkersAtLeast(u16),

@@ -70,6 +70,8 @@ pub enum ExilePlayExpiry {
     WhileExiled,
     /// Each turn, an earlier spell cast by the exact card's owner enables this permission.
     WhileExiledAfterCastingSpell,
+    /// Reopens each turn with a matching declaration, even if the attacker left play.
+    WhileExiledAfterAttackingWithSubtype(&'static str),
     /// A resolution-created allowance lasts only during uninterrupted control of its source.
     WhileSourceControlled,
     /// Granted by the exact command-zone emblem, independent of its originating permanent.
@@ -1920,6 +1922,9 @@ impl Game {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn exile_permission_guard(&self, permission: &ExilePlayPermission) -> bool {
+        if let ExilePlayExpiry::WhileExiledAfterAttackingWithSubtype(subtype) = permission.expiry {
+            return self.declared_subtype_attackers(permission.player, subtype) > 0;
+        }
         if permission.expiry == ExilePlayExpiry::WhileExiledAfterCastingSpell {
             return self.state.players[permission.player.index()].spells_cast_this_turn > 0;
         }

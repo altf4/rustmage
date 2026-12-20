@@ -150,7 +150,7 @@ impl Game {
                         Instruction::CounterUnlessPay {
                             subject: crate::cards::CounterSubject::RelatedAbilityController,
                             ..
-                        }
+                        } | Instruction::DamagePlayers(PlayerSet::RelatedStackController, _)
                     )
                 })
             }) {

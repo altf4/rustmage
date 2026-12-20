@@ -1509,6 +1509,7 @@ impl Game {
                     | TriggerCondition::PermanentCardsEnterYourGraveyard
                     | TriggerCondition::CreatureCardsEnterYourGraveyard
                     | TriggerCondition::CreatureCardsEnterAnyGraveyard
+                    | TriggerCondition::CreatureCardEntersAnyGraveyardExceptFromBattlefield
                     | TriggerCondition::LandCardEntersYourGraveyard
                     | TriggerCondition::CreatureCardEntersYourGraveyard
                     | TriggerCondition::LandCardsEnterYourGraveyard
@@ -1651,6 +1652,7 @@ impl Game {
                     }
                     | TriggerCondition::CreatureAttacksYou { .. }
                     | TriggerCondition::CreaturesAttackYou
+                    | TriggerCondition::CreatureAttacksYouOrPlaneswalker
                     | TriggerCondition::OpponentAttacksYourPlaneswalkers
                     | TriggerCondition::CreaturesAttackYouOrPlaneswalkersAtLeast(_)
                     | TriggerCondition::PlayerAttacksWithAtLeast(_)
@@ -4556,6 +4558,7 @@ impl Game {
                         matches!(
                             ability.condition.event(),
                             TriggerCondition::CreaturesAttackYou
+                                | TriggerCondition::CreatureAttacksYouOrPlaneswalker
                                 | TriggerCondition::OpponentAttacksYourPlaneswalkers
                                 | TriggerCondition::CreaturesAttackYouOrPlaneswalkersAtLeast(_)
                                 | TriggerCondition::PlayerAttacksWithAtLeast(_)
@@ -4611,6 +4614,23 @@ impl Game {
                             let packet = self.state.pending_triggers.last_mut().unwrap();
                             packet.event_player = Some(actor);
                             packet.refer_objects(cohort);
+                        }
+                    }
+                    TriggerCondition::CreatureAttacksYouOrPlaneswalker
+                        if source.controller != actor =>
+                    {
+                        for attack in declared {
+                            if self
+                                .attack_threatens_player_or_planeswalker(attack, source.controller)
+                                && self.queue_attack_trigger(&source, index)
+                            {
+                                let object = self.object_ref(attack.card);
+                                let packet = self.state.pending_triggers.last_mut().unwrap();
+                                packet.entering_object = Some(object);
+                                packet.refer_objects([object]);
+                                packet.event_object.as_mut().unwrap().facts =
+                                    EventObjectFacts::Controller(actor);
+                            }
                         }
                     }
                     TriggerCondition::CreaturesAttackYouOrPlaneswalkersAtLeast(minimum)
@@ -5882,6 +5902,11 @@ impl Game {
                 None,
             ],
             PlayerSet::EventObjectController => [self.event_object_controller(item), None],
+            PlayerSet::RelatedStackController => [
+                self.current_or_last_stack_link(item)
+                    .map(|link| link.controller),
+                None,
+            ],
             PlayerSet::CastingPlayer | PlayerSet::OtherThanCastingPlayer => {
                 let caster = item
                     .cast_event
@@ -10308,6 +10333,7 @@ impl Game {
                         self.grant_exiled_result_any_color_play(
                             player,
                             matches!(instruction, Instruction::GrantExiledResultAnyColorCastTo(_)),
+                            ExilePlayExpiry::Turn(self.state.turn),
                         );
                     }
                 }
@@ -10322,6 +10348,13 @@ impl Game {
                         true,
                         false,
                         None,
+                    );
+                }
+                Instruction::GrantExiledResultCastAfterSubtypeAttack(subtype) => {
+                    self.grant_exiled_result_any_color_play(
+                        item.controller,
+                        true,
+                        ExilePlayExpiry::WhileExiledAfterAttackingWithSubtype(subtype),
                     );
                 }
                 Instruction::GrantExiledResultFlexiblePlay

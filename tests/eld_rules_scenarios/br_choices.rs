@@ -305,13 +305,24 @@ fn private_order_uses_only_surviving_graveyard_targets() {
         reject(&mut g, Action::ChooseEffectObject { object });
     }
     let selected = g.object_ref(second);
+    let object = g.object_ref(first);
+    let mut alternate = g.clone();
+    branch(&mut alternate, Action::ChooseEffectObject { object });
     branch(&mut g, Action::ChooseEffectObject { object: selected });
+    let opponent = |game: &Game| serde_json::to_value(game.observe(P0)).unwrap();
+    assert_eq!(opponent(&g), opponent(&alternate));
     reject(&mut g, Action::ChooseEffectObject { object: selected });
     assert!(g.observe(P0).effect_choice.is_none());
     assert_eq!(g.object_view(second).zone, Zone::Graveyard);
-    let object = g.object_ref(first);
+    branch(
+        &mut alternate,
+        Action::ChooseEffectObject { object: selected },
+    );
+    settle(&mut alternate);
     branch(&mut g, Action::ChooseEffectObject { object });
     settle(&mut g);
+    assert_eq!(alternate.object_view(first).zone, Zone::Hand);
+    assert_eq!(opponent(&g), opponent(&alternate));
     assert_eq!(g.object_view(second).zone, Zone::Hand);
     assert_eq!(g.state.players[1].library.last(), Some(&first));
     assert_eq!(g.object_view(stale).zone, Zone::Graveyard);
