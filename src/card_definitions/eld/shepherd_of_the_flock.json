@@ -4,7 +4,7 @@
   "oracle_id": "6d611800-5b0e-40ca-82a2-5b294a1ebf6d",
   "facts_sha256": "6a1c1226f8c76e916b496e1aa9499d01a62c83aed311767da374b0aeb0f7c0fe",
   "physical_metadata_sha256": "8fbbd4d50b676ef7e94c32c5b4bc78581737dac89caed4bcf659db30d0b58f58",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/ShepherdOfTheFlock.java",
   "java_sha256": "497ec874d5245af9382176f8997a406af16a7f96117c1d1d69d7dbb8b1ecef2e",

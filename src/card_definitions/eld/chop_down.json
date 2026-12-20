@@ -4,7 +4,7 @@
   "oracle_id": "91e71279-c9d2-4873-916a-59da03a65741",
   "facts_sha256": "19e9ed4a80e33186548bd268d6ff8ab0f7fedf595dec5fd9b829c8d3f0b25483",
   "physical_metadata_sha256": "96be7835f7dada07c03d58462aaec672f6bceee751d486af1b6e3c97dff701a9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GiantKiller.java",
   "java_sha256": "1670999eed1c7070aa01ebcad417d3b5c8210a1ca3efc35c083524235ab5db02",

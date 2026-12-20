@@ -4,7 +4,7 @@
   "oracle_id": "ea27c8bf-33c5-443f-b8b2-51235efc2491",
   "facts_sha256": "9f05be5102ab3c4555919e4a42504cb627f5331e5d7a80f0d6aadd3bb590ceb9",
   "physical_metadata_sha256": "49a21ba5d8864f1b1f54baae9843f4ad0d9bec3c08c16974fa24e1d4eb1f9601",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/ArdenvaleTactician.java",
   "java_sha256": "fa178d3e1bead3f5d2c9873e1a70da684eef4d2b6e3270410b7b0714d5ab934b",

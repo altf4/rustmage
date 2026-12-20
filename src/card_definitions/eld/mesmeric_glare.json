@@ -4,7 +4,7 @@
   "oracle_id": "1f9efad1-9f51-47aa-a5a7-9c8103435a01",
   "facts_sha256": "b1a08baeaebf8c15e0bf22e3a9de095fdfbf503c586df82f911e30a6a79bc4d1",
   "physical_metadata_sha256": "992edfb5f643135acc69b7741397d40171b3b091effedff146a53fd76e749fe6",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HypnoticSprite.java",
   "java_sha256": "4f22cf9b4567165685c1ba87e1782901ff47b198ac43823c60a72d184ad0111f",

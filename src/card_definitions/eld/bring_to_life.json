@@ -4,7 +4,7 @@
   "oracle_id": "db6fbdc9-1c45-416f-a08e-2082f65adb65",
   "facts_sha256": "b79a1dfa8309a8704bce86f1ebab96dbf13c3969c14ef963d12b5fe6bbb411b8",
   "physical_metadata_sha256": "b40c2ed632cd6ec4f4f5b5e42eb3fa464407f3f59eb73cf4c860917fb97a5f7a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AnimatingFaerie.java",
   "java_sha256": "ca3fd2891c04a6c79b625503f1d60709171677c7ea5a8ab11d845e4c7f55c59c",

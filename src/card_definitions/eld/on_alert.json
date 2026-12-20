@@ -4,7 +4,7 @@
   "oracle_id": "93e4308e-e701-440e-861a-a30324654095",
   "facts_sha256": "773b6744c825530d7e45a24470c956d7a27e16718e2324380bd949a69413fadd",
   "physical_metadata_sha256": "8da6c47df15d3026e492136730d086a37fdc780cfb35e44e8ae5e0f04f0d4af7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SilverflameSquire.java",
   "java_sha256": "5f63017e4c659f8bb64793e6ded96173a282aa1ec914704f30f12fe139f9dbb8",

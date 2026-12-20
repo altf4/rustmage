@@ -4,7 +4,7 @@
   "oracle_id": "c7b044c3-3cfa-407e-bf20-2875e8e04b7b",
   "facts_sha256": "910ef8080aa305df293ee5b0010dec75dc75ad9d601c61c6f52ceb4ac545d3de",
   "physical_metadata_sha256": "da93f679a4cb11588b41c56826bb79b6053ebcb43b54884506995ca01bd3a9a9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BrazenBorrower.java",
   "java_sha256": "119b947824321645331449d618c6947b5928a5a4fe12da642b1775da9f67854f",
