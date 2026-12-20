@@ -357,7 +357,7 @@ impl FundingState<'_> {
         });
         other_cards.take(usize::from(required)).count() < usize::from(required)
             && !self.mismatched_bound_source()
-            && !self.tap_surcharge_can_be_replaced()
+            && !self.tap_life_cost_can_be_replaced(false)
             && self.fixed_payment_inventory(|ability| {
                 // Gaining life can change which producers are usable, but
                 // cannot put a card in the graveyard. Triggered abilities
@@ -372,15 +372,14 @@ impl FundingState<'_> {
             })
     }
 
-    /// The broad life-replacement flag includes cards in hidden zones. A
-    /// tap-only payment can encounter a life replacement only if the payer
-    /// has both a surcharge and a replacement on the battlefield. Include
-    /// suppressed abilities since tapping can change their availability.
-    fn tap_surcharge_can_be_replaced(&self) -> bool {
+    /// A replacement in a hidden zone cannot affect a fixed set of taps.
+    /// Some callers allow printed life costs. Others can only pay life for
+    /// a surcharge. Include suppressed providers since a tap can expose them.
+    pub(super) fn tap_life_cost_can_be_replaced(&self, printed_life_costs: bool) -> bool {
         if !self.life_replacement_possible {
             return false;
         }
-        let mut surcharge = false;
+        let mut pays_life = printed_life_costs;
         let mut replacement = false;
         for &id in self.static_sources() {
             let object = self.object(id);
@@ -395,7 +394,7 @@ impl FundingState<'_> {
             {
                 match fragment {
                     StaticAbilityFragment::SourceManaActivationAdditionalLife(_) => {
-                        surcharge = true
+                        pays_life = true
                     }
                     StaticAbilityFragment::ReplaceLifePaymentWithLibraryExile
                     | StaticAbilityFragment::TransformOnLethalLifeLoss { .. } => replacement = true,
@@ -403,7 +402,7 @@ impl FundingState<'_> {
                 }
             }
         }
-        surcharge && replacement
+        pays_life && replacement
     }
 
     /// Intrinsic land mana cannot repair a counter shortfall. Avoid enumerating

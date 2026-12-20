@@ -4735,7 +4735,7 @@ impl<'g> FundingState<'g> {
             && total < needed
             && tap_bonus == 0
             && tap_factor == 1
-            && !self.life_replacement_possible
+            && !self.tap_life_cost_can_be_replaced(true)
             && !self.has_contributions()
             && !returned_auras::has_rows(self)
             && self.fixed_payment_inventory(Self::fixed_tap_output)
