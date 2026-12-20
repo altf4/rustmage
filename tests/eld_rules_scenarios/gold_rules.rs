@@ -740,12 +740,7 @@ fn random_trigger_excludes_modes_that_lack_a_required_target() {
 #[test]
 fn nontoken_creature_entry_filters_the_observer_itself_and_each_other_entrant() {
     const ENTRY: TriggeredAbility = TriggeredAbility {
-        condition: TriggerCondition::PermanentEntersYou {
-            kinds: 1,
-            nontoken: true,
-            subtype: None,
-            include_source: true,
-        },
+        condition: TriggerCondition::FilteredEntersYou(EntryPredicate::NontokenCreature),
         targets: TargetPlan::NONE,
         program: &[
             Instruction::PutCounters {

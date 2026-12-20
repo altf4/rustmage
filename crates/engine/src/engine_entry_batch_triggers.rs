@@ -465,6 +465,7 @@ impl Game {
             EntryPredicate::Token => entered.is_token(),
             EntryPredicate::FaceDown => self.is_face_down(entered.reference),
             EntryPredicate::NontokenArtifact => !entered.is_token() && entered.kinds & 16 != 0,
+            EntryPredicate::NontokenCreature => !entered.is_token() && entered.is_creature(),
             EntryPredicate::NontokenSubtype(subtype) => {
                 !entered.is_token() && entered.has_subtype(subtype)
             }

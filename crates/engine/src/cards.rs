@@ -11950,6 +11950,7 @@ pub enum EntryPredicate {
     FaceDown,
     NoncreatureNonland,
     NontokenArtifact,
+    NontokenCreature,
     NontokenEquipment,
     NontokenSubtype(&'static str),
     LegendaryCreature,
