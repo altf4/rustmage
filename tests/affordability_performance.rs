@@ -757,6 +757,11 @@ fn a_discounted_filter_keeps_its_locked_cost_when_the_reducer_pays_for_it() {
         1,
         "the returned Treasure can provide one mana"
     );
+    assert_eq!(
+        spell_world(&game, card, &spell).possible_color_upper(),
+        [1, 1, 1, 1, 1, 0],
+        "the Treasure can supply any one color"
+    );
     let source = put(&mut game, p, "Signpost Scarecrow", Zone::Battlefield);
     act(&mut game, Action::AnnounceCast { card });
     let white = [1, 0, 0, 0, 0, 0];
@@ -822,4 +827,552 @@ fn the_printed_filter_cost_cannot_replace_a_lower_announced_total() {
         !world.pending_filter_deficit(None),
         "the spell still has a one-for-one payment"
     );
+}
+
+fn free_filter(p: Player) -> (Game, CardId) {
+    let mut game = scenario(p);
+    game.state.players[p.index()].mana = [0; 6];
+    put(
+        &mut game,
+        p,
+        "Toph, the First Metalbender",
+        Zone::Battlefield,
+    );
+    for _ in 0..2 {
+        put(&mut game, p, "Blossoming Tortoise", Zone::Battlefield);
+    }
+    let source = put(&mut game, p, "Signpost Scarecrow", Zone::Battlefield);
+    assert_ne!(game.object_view(source).kinds & 2, 0);
+    (game, source)
+}
+
+#[test]
+fn repeatable_free_production_proves_a_payment_without_one_search_node_per_mana() {
+    for p in [Player::P0, Player::P1] {
+        let (mut game, source) = free_filter(p);
+        let card = put(&mut game, p, "Inspiring Veteran", Zone::Hand);
+        let before = game.snapshot();
+        let goal = spell_goal(p, [1, 0, 0, 1, 0, 0], 10);
+        let mut visited = HashSet::new();
+        assert!(spell_world(&game, card, &goal).reachable(&goal, &mut visited));
+        assert!(
+            visited.len() <= 2,
+            "expanded {} nodes for a free mana source",
+            visited.len()
+        );
+        assert_eq!(game.snapshot(), before);
+
+        let mut xcast = game.clone();
+        let hydra = put(&mut xcast, p, "Steelbane Hydra", Zone::Hand);
+        let large = spell_goal(p, [0, 0, 0, 0, 2, 0], u32::MAX);
+        let mut visited = HashSet::new();
+        assert!(spell_world(&xcast, hydra, &large).reachable(&large, &mut visited));
+        assert!(visited.len() <= 2);
+        act(&mut xcast, Action::AnnounceCast { card: hydra });
+        let domain = xcast.x_choice().unwrap();
+        assert_eq!(domain.intervals.len(), 1);
+        assert!(domain.contains(0) && domain.contains(u32::MAX));
+        assert_eq!(xcast.state.players[p.index()].mana, [0; 6]);
+
+        // Speculative funding must not manufacture floating mana in play.
+        iko::branch(&mut game, Action::AnnounceCast { card });
+        assert_eq!(game.state.players[p.index()].mana, [0; 6]);
+        for production in [[0, 0, 0, 1, 0, 0], [1, 0, 0, 0, 0, 0]] {
+            iko::branch(
+                &mut game,
+                Action::ActivateMana {
+                    card: source,
+                    ability: 0,
+                    counter_payment: Counters::default(),
+                    payment: [0; 6],
+                    production,
+                },
+            );
+        }
+        assert_eq!(game.state.players[p.index()].mana, goal.required);
+        pay(&mut game);
+        settle(&mut game);
+        assert!(game.on_battlefield(card));
+        assert_eq!(game.state.players[p.index()].mana, [0; 6]);
+    }
+}
+
+#[test]
+fn renewable_ordinary_mana_preserves_snow_and_colorless_requirements() {
+    use rustmage_core::engine::funding::planner::Search;
+    let p = Player::P0;
+    let mut fixtures = Vec::new();
+    for (land, payable) in [
+        (None, false),
+        (Some("Forest"), false),
+        (Some("Thornwood Falls"), false),
+        (Some("Castle Garenbrig"), false),
+        (Some("The Great Henge"), false),
+        (Some("Signpost Scarecrow"), false),
+        (Some("Snow-Covered Forest"), true),
+    ] {
+        let (mut game, source) = free_filter(p);
+        let augur = put(&mut game, p, "Frost Augur", Zone::Battlefield);
+        if let Some(land) = land {
+            put(&mut game, p, land, Zone::Battlefield);
+        }
+        let snow = FundingGoal {
+            source: Some((
+                game.object_ref(augur),
+                0,
+                Counters::default(),
+                game.object_view(augur).card,
+                None,
+                ActivationCostRoute::Printed,
+            )),
+            ..spell_goal(p, [0; 6], 1)
+        };
+        assert_eq!(snow.snow_cost(), 1);
+        let world = FundingState::from_game(&game, &snow);
+        let initial = Search {
+            world: &world,
+            goal: &snow,
+            evidence: None,
+            visited: &mut HashSet::new(),
+            completion: &mut |_| true,
+        };
+        let moves = initial.moves(false);
+        assert!(moves.iter().any(|m| initial.free_filter(m)));
+        assert_eq!(
+            initial.renewable_shortfall(&moves),
+            !payable,
+            "initial {land:?}"
+        );
+        let first = world
+            .moves(&snow)
+            .into_iter()
+            .find(|step| world.resources[step.resource].id == source)
+            .unwrap();
+        // Check the bound itself before ever attempting an unbounded search.
+        assert!(world.visit_applied_for(&first, Some(&snow), &mut |next| {
+            let search = Search {
+                world: next,
+                goal: &snow,
+                evidence: None,
+                visited: &mut HashSet::new(),
+                completion: &mut |_| true,
+            };
+            let moves = search.moves(false);
+            assert!(moves.iter().any(|m| search.renewable_color(m).is_some()));
+            assert_eq!(
+                search.renewable_shortfall(&moves),
+                !payable,
+                "land {land:?}"
+            );
+            true
+        }));
+        fixtures.push((land, payable, game, augur, snow));
+    }
+
+    for (land, payable, mut game, augur, snow) in fixtures {
+        let world = FundingState::from_game(&game, &snow);
+        let mut visited = HashSet::new();
+        assert_eq!(world.reachable(&snow, &mut visited), payable);
+        assert!(
+            visited.len() <= 2,
+            "{land:?} visited {} states",
+            visited.len()
+        );
+        let clear = spell_goal(p, [0, 0, 0, 0, 0, 1], 0);
+        let mut visited = HashSet::new();
+        assert!(!FundingState::from_game(&game, &clear).reachable(&clear, &mut visited));
+        assert!(
+            visited.len() <= 2,
+            "{land:?} visited {} states",
+            visited.len()
+        );
+        let action = Action::AnnounceActivate {
+            card: augur,
+            ability: 0,
+            counter_payment: Counters::default(),
+        };
+        if payable {
+            act(&mut game, action);
+        } else {
+            reject(&mut game, action);
+        }
+    }
+}
+
+#[test]
+fn basic_land_payment_queries_share_proofs_but_keep_each_action_in_order() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let bear = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+    let aura = put(&mut game, p, "Kenrith's Transformation", Zone::Hand);
+    cast(&mut game, aura, Some(Target::Card(bear)));
+    settle(&mut game);
+    let [first, ..] = [(); 4].map(|_| put(&mut game, p, "Forest", Zone::Battlefield));
+    for _ in 0..6 {
+        put(&mut game, p, "Swamp", Zone::Battlefield);
+    }
+    let spell = put(&mut game, p, "Deathless Knight", Zone::Hand);
+    for modified in [false, true] {
+        let mut child = game.clone();
+        if modified {
+            let haven = put(&mut child, p, "Wolfwillow Haven", Zone::Hand);
+            cast(&mut child, haven, Some(Target::Card(first)));
+            settle(&mut child);
+        }
+        child.state.players[p.index()].mana = [0; 6];
+        act(&mut child, Action::AnnounceCast { card: spell });
+        act(&mut child, Action::ChooseSpellCost { cost: 4 });
+        let goal = child.funding_goal(child.state.announcing.as_ref().unwrap());
+        assert_eq!(goal.required, [0, 0, 4, 0, 0, 0]);
+        let world = FundingState::from_game(&child, &goal);
+        if !modified {
+            let count = || ability_evaluation::EVALUATION_COUNT.with(std::cell::Cell::get);
+            let before = count();
+            assert_eq!(world.moves(&goal).len(), 10);
+            let reads = count() - before;
+            let before = count();
+            assert!(!world.fixed_mana_cannot_pay(&goal));
+            let bounds = count() - before;
+            assert!(
+                reads <= 1 && bounds <= 1,
+                "listing ten taps used {reads} layer evaluations, checking the fixed payment used {bounds}"
+            );
+        }
+        let mut ordinary = Vec::new();
+        let mut checks = 0;
+        world.visit_distinct_actions(
+            &goal,
+            |step| {
+                world.visit_applied_for(step, Some(&goal), &mut |next| {
+                    checks += 1;
+                    next.reachable(&goal, &mut HashSet::new())
+                })
+            },
+            &mut |a| {
+                ordinary.push(a);
+                false
+            },
+        );
+        assert_eq!(checks, 10);
+        let before = child.snapshot();
+        let mut verified = Vec::new();
+        let mut queries = 0;
+        world.visit_spell_payment_moves(
+            &goal,
+            |next| {
+                queries += 1;
+                next.reachable(&goal, &mut HashSet::new())
+            },
+            &mut |a| {
+                verified.push(a);
+                false
+            },
+        );
+        assert_eq!(queries, if modified { 3 } else { 2 });
+        assert_eq!(verified, ordinary);
+        let listed: Vec<_> = child
+            .legal_actions()
+            .into_iter()
+            .filter(|a| matches!(a, Action::TapMana { .. }))
+            .collect();
+        assert_eq!(listed, ordinary);
+        let mut first_only = 0;
+        assert!(world.visit_spell_payment_moves(
+            &goal,
+            |next| {
+                first_only += 1;
+                next.reachable(&goal, &mut HashSet::new())
+            },
+            &mut |a| a == ordinary[0]
+        ));
+        assert_eq!(first_only, 1);
+        assert_eq!(child.snapshot(), before);
+        iko::branch(&mut child, ordinary[0].clone());
+    }
+}
+
+#[test]
+fn animated_forests_keep_distinct_colored_mana_grants_during_payment() {
+    use rustmage_core::cards::{
+        AnimationCreatureTypes, AnimationDuration, AnimationSpec, Keywords,
+    };
+    use rustmage_core::engine::characteristic_layers::AnimationTypeMode;
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let tyvar = put(&mut game, p, "Tyvar Kell", Zone::Battlefield);
+    game.state.objects[tyvar as usize].counters.loyalty = 3;
+    let [first, elf, ..] = [(); 6].map(|_| put(&mut game, p, "Forest", Zone::Battlefield));
+    // Both animated lands are 3/3 green producers. Only the second has
+    // all creature types, so Tyvar gives it the sole way to produce black.
+    for (land, creature_types) in [
+        (first, AnimationCreatureTypes::Named(&["Elemental"])),
+        (elf, AnimationCreatureTypes::All),
+    ] {
+        game.change_object_form(
+            game.object_ref(land),
+            AnimationSpec {
+                artifact: false,
+                creature_types,
+                base: Some((3, 3)),
+                keywords: Keywords::NONE,
+                duration: AnimationDuration::Permanent,
+            },
+            AnimationTypeMode::AddCreature,
+        );
+        assert_eq!(game.object_view(land).kinds & 3, 3);
+    }
+    assert!(!game.has_subtype(first, "Elf"));
+    assert!(game.has_subtype(elf, "Elf"));
+    game.state.players[p.index()].mana = [0; 6];
+    let card = put(&mut game, p, "Cauldron Familiar", Zone::Hand);
+    act(&mut game, Action::AnnounceCast { card });
+    let green = Action::TapMana { card: first };
+    let wrong = Action::TapMana { card: elf };
+    let black = Action::TapGrantedMana {
+        card: elf,
+        grantor: game.object_ref(tyvar),
+        production: [0, 0, 1, 0, 0, 0],
+    };
+    let legal = game.legal_actions();
+    assert!(legal.contains(&green));
+    assert!(legal.contains(&black));
+    assert!(
+        !legal.contains(&wrong),
+        "tapping the Elf for green strands the black spell"
+    );
+    reject(&mut game, wrong);
+    iko::branch(&mut game, green);
+    iko::branch(&mut game, black);
+    pay(&mut game);
+    settle(&mut game);
+    assert!(game.on_battlefield(card));
+    assert_eq!(game.state.players[p.index()].mana, [0, 0, 0, 0, 1, 0]);
+}
+
+fn check_renewable_progress(
+    world: &FundingState<'_>,
+    goal: &FundingGoal,
+    source: CardId,
+    context: &str,
+) {
+    use rustmage_core::engine::funding::planner::Search;
+    let first = world
+        .moves(goal)
+        .into_iter()
+        .find(|step| world.resources[step.resource].id == source)
+        .unwrap();
+    assert!(world.visit_applied_for(&first, Some(goal), &mut |next| {
+        let search = Search {
+            world: next,
+            goal,
+            evidence: None,
+            visited: &mut HashSet::new(),
+            completion: &mut |_| true,
+        };
+        let moves = search.moves(false);
+        assert!(moves.iter().any(|m| search.renewable_color(m).is_some()));
+        assert!(
+            search.renewable_shortfall(&moves) || search.can_postpone_renewals(&moves),
+            "{context} cannot be paid with more ordinary mana alone"
+        );
+        true
+    }));
+}
+
+#[test]
+fn a_free_filter_cannot_replace_a_forbidden_sacrifice() {
+    let p = Player::P1;
+    let (mut game, source) = free_filter(p);
+    let charge = put(&mut game, p, "Knights' Charge", Zone::Battlefield);
+    let prohibition = put(
+        &mut game,
+        p.other(),
+        "Yasharn, Implacable Earth",
+        Zone::Battlefield,
+    );
+    let goal = FundingGoal {
+        source: Some((
+            game.object_ref(charge),
+            0,
+            Counters::default(),
+            game.object_view(charge).card,
+            None,
+            ActivationCostRoute::Printed,
+        )),
+        ..spell_goal(p, [1, 0, 1, 0, 0, 0], 6)
+    };
+    let world = FundingState::from_game(&game, &goal);
+    check_renewable_progress(&world, &goal, source, "a prohibited sacrifice");
+    put(&mut game, p, "Castle Garenbrig", Zone::Battlefield);
+    let world = FundingState::from_game(&game, &goal);
+    check_renewable_progress(
+        &world,
+        &goal,
+        source,
+        "a prohibited sacrifice with deferred mana",
+    );
+    let activation = Action::AnnounceActivate {
+        card: charge,
+        ability: 0,
+        counter_payment: Counters::default(),
+    };
+    reject(&mut game, activation.clone());
+    game.move_object(prohibition, Zone::Graveyard);
+    act(&mut game, activation);
+}
+
+#[test]
+fn renewable_mana_can_wait_while_a_snow_or_treasure_source_is_considered() {
+    use rustmage_core::cards::ManaCost;
+    use rustmage_core::engine::mana_lots::Purpose;
+    let p = Player::P0;
+    for finite in ["Buried Treasure", "Llanowar Wastes", "Gilded Goose"] {
+        let (mut game, source) = free_filter(p);
+        let augur = put(&mut game, p, "Frost Augur", Zone::Battlefield);
+        put(&mut game, p, finite, Zone::Battlefield);
+        if finite == "Gilded Goose" {
+            put(&mut game, p, "Gingerbrute", Zone::Battlefield);
+        }
+        let snow = FundingGoal {
+            source: Some((
+                game.object_ref(augur),
+                0,
+                Counters::default(),
+                game.object_view(augur).card,
+                None,
+                ActivationCostRoute::Printed,
+            )),
+            ..spell_goal(p, [0; 6], 1)
+        };
+        let world = FundingState::from_game(&game, &snow);
+        check_renewable_progress(&world, &snow, source, finite);
+        let mut visited = HashSet::new();
+        assert!(!world.reachable(&snow, &mut visited));
+        assert!(
+            visited.len() <= 36,
+            "{finite} used {} states",
+            visited.len()
+        );
+        reject(
+            &mut game,
+            Action::AnnounceActivate {
+                card: augur,
+                ability: 0,
+                counter_payment: Counters::default(),
+            },
+        );
+    }
+
+    let (mut game, source) = free_filter(p);
+    put(&mut game, p, "Buried Treasure", Zone::Battlefield);
+    let rhox = put(&mut game, p, "Security Rhox", Zone::Hand);
+    let goal = spell_goal(p, [0, 0, 0, 1, 1, 0], 0);
+    let mut world = spell_world(&game, rhox, &goal);
+    let Purpose::Spell(mut spell) = world.purpose else {
+        panic!()
+    };
+    spell.treasure_mana_only = true;
+    world.set_purpose(Purpose::Spell(spell));
+    check_renewable_progress(&world, &goal, source, "a second Treasure");
+    put(&mut game, p, "Castle Garenbrig", Zone::Battlefield);
+    let mut world = spell_world(&game, rhox, &goal);
+    world.set_purpose(Purpose::Spell(spell));
+    check_renewable_progress(
+        &world,
+        &goal,
+        source,
+        "two Treasure units with deferred mana",
+    );
+    let route = Action::AnnounceCastWithTreasureAlternative {
+        object: game.object_ref(rhox),
+        face: CastFace::Normal,
+        cost: ManaCost {
+            generic: 0,
+            colored: goal.required,
+        },
+        flash_surcharge: false,
+        origin: PaidCastOrigin::Ordinary,
+    };
+    reject(&mut game, route.clone());
+    put(&mut game, p, "Buried Treasure", Zone::Battlefield);
+    act(&mut game, route);
+}
+
+#[test]
+fn floating_inputs_cannot_buy_an_unaffordable_filter_during_payment() {
+    let p = Player::P1;
+    let mut game = captured_broom(p);
+    let filter = put(&mut game, p, "Signpost Scarecrow", Zone::Battlefield);
+    for _ in 0..2 {
+        put(&mut game, p, "Mountain", Zone::Battlefield);
+    }
+    let spell = put(&mut game, p, "Irencrag Feat", Zone::Hand);
+    game.state.players[p.index()].mana = [0, 0, 0, 2, 0, 0];
+    act(&mut game, Action::AnnounceCast { card: spell });
+    let goal = game.funding_goal(game.state.announcing.as_ref().unwrap());
+    let world = FundingState::from_game(&game, &goal);
+    let mut count = 0;
+    let mut actions = Vec::new();
+    world.visit_spell_payment_moves(
+        &goal,
+        |next| {
+            count += 1;
+            next.reachable(&goal, &mut HashSet::new())
+        },
+        &mut |a| {
+            actions.push(a);
+            false
+        },
+    );
+    assert_eq!(actions.len(), 2);
+    assert!(actions.iter().all(|a| matches!(a, Action::TapMana { .. })));
+    assert!(
+        count <= 2,
+        "{count} proofs for two Mountains and five losing conversions"
+    );
+    reject(
+        &mut game,
+        Action::ActivateMana {
+            card: filter,
+            ability: 0,
+            counter_payment: Counters::default(),
+            payment: [0, 0, 0, 2, 0, 0],
+            production: [0, 0, 0, 1, 0, 0],
+        },
+    );
+}
+
+#[test]
+fn treasure_and_an_unpaid_tap_cannot_convert_ordinary_mana_into_snow() {
+    let p = Player::P0;
+    let (mut game, source) = free_filter(p);
+    let augur = put(&mut game, p, "Frost Augur", Zone::Battlefield);
+    put(&mut game, p, "Buried Treasure", Zone::Battlefield);
+    put(&mut game, p, "Castle Garenbrig", Zone::Battlefield);
+    let goal = FundingGoal {
+        source: Some((
+            game.object_ref(augur),
+            0,
+            Counters::default(),
+            game.object_view(augur).card,
+            None,
+            ActivationCostRoute::Printed,
+        )),
+        ..spell_goal(p, [0; 6], 1)
+    };
+    let world = FundingState::from_game(&game, &goal);
+    assert!(!world.deferred_moves(&goal).is_empty());
+    check_renewable_progress(&world, &goal, source, "mixed inventory");
+    let mut visited = HashSet::new();
+    assert!(!world.reachable(&goal, &mut visited));
+    assert!(visited.len() <= 6);
+    let bear = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+    let aura = put(&mut game, p, "Kenrith's Transformation", Zone::Battlefield);
+    game.state.objects[aura as usize].attached_to = Some(game.object_ref(bear));
+    assert!(game.has_subtype(bear, "Elk"));
+    let world = FundingState::from_game(&game, &goal);
+    check_renewable_progress(&world, &goal, source, "a nonproducing Aura");
+    assert!(!world.reachable(&goal, &mut HashSet::new()));
+    put(&mut game, p, "Snow-Covered Forest", Zone::Battlefield);
+    assert!(FundingState::from_game(&game, &goal).reachable(&goal, &mut HashSet::new()));
 }

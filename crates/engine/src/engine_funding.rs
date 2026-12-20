@@ -2683,6 +2683,79 @@ impl<'g> FundingState<'g> {
         }
         false
     }
+    /// For a single spell, two intrinsic taps may leave interchangeable
+    /// inventories. Compare their complete funding keys only after applying
+    /// each real move, and keep the results local to this traversal.
+    fn visit_spell_payment_moves(
+        &self,
+        goal: &FundingGoal,
+        mut reachable: impl FnMut(&Self) -> bool,
+        emit: &mut impl FnMut(Action) -> bool,
+    ) -> bool {
+        let standalone = goal.source.is_none()
+            && goal.reserve.is_none()
+            && matches!(self.purpose, mana_lots::Purpose::Spell(_))
+            && self.continuation.is_none()
+            && self.cast_costs.is_none()
+            && self.entry_projection.is_none()
+            && self.cost_group.is_none()
+            && self.sacrifice_group.is_empty()
+            && !self.power_sensitive
+            && !self.has_contributions()
+            && self.resources.len() >= 6;
+        let mut proven = HashSet::new();
+        self.visit_distinct_actions(
+            goal,
+            |step| {
+                // The indexed and deferred paths check the locked price too.
+                // A fully paid conversion already lost its input by the time
+                // the successor is built, which can hide the fixed inventory.
+                if let Some(index) = step.ability
+                    && step.borrowed.is_none()
+                    && step.grantor.is_none()
+                    && step.self_grant.is_none()
+                    && !step.has_pending_cost()
+                    && step.payment.into_iter().map(u128::from).sum::<u128>() >= 2
+                    && self.resources[step.resource]
+                        .object
+                        .card
+                        .activations()
+                        .get(usize::from(index))
+                        .is_some_and(Self::losing_filter)
+                    && self.filter_input_deficit(
+                        goal,
+                        self.reference(self.resources[step.resource].id),
+                        index,
+                        step.production,
+                    )
+                {
+                    return false;
+                }
+                self.visit_applied_for(step, Some(goal), &mut |next| {
+                    if !standalone
+                        || step.ability.is_some()
+                        || step.grantor.is_some()
+                        || !self.resources[step.resource].object.card.is_basic_land()
+                        || self.kinds(&self.resources[step.resource])
+                            != self.resources[step.resource].object.card.kind_mask()
+                    {
+                        return reachable(next);
+                    }
+                    let key = next.key(goal);
+                    if proven.contains(&key) {
+                        return true;
+                    }
+                    if !reachable(next) {
+                        return false;
+                    }
+                    proven.insert(key);
+                    true
+                })
+            },
+            emit,
+        )
+    }
+
     fn visit_tap_mana_cost_groups(
         &self,
         spec: AdditionalCost,
@@ -2872,6 +2945,7 @@ impl<'g> FundingState<'g> {
             return Vec::new();
         }
         let mut moves = Vec::new();
+        let query = characteristic_query::CharacteristicQuery::in_world(self);
         let actual_active;
         let active_mana = if let Some(keys) = self.active_mana_keys.as_deref() {
             keys
@@ -2917,7 +2991,7 @@ impl<'g> FundingState<'g> {
                     || ability_world::CharacteristicWorld::activation_keywords(self, entry.id)
                         .contains(Keywords::HASTE))
             {
-                for grant in ability_world::CharacteristicWorld::granted_mana(self, entry.id) {
+                for grant in query.mana_grants(entry.id) {
                     let wait_for_sacrifice =
                         grant.sacrifice && self.sacrifice_payment_prohibited(entry.id);
                     let increase = self.named_activation_generic_increase(entry.id);
@@ -3027,12 +3101,12 @@ impl<'g> FundingState<'g> {
             }
             if !reserved_tap
                 && object.zone == Zone::Battlefield
-                && ability_world::CharacteristicWorld::printed_abilities_available(self, entry.id)
                 && !object.tapped
                 && (self.kinds(entry) & 1 == 0
                     || !object.summoning_sick
                     || self.activation_keywords(entry.id).contains(Keywords::HASTE))
-                && let Some(color) = self.intrinsic_mana_color(entry.id)
+                && let Some(color) = query.intrinsic_mana(entry.id)
+                && ability_world::CharacteristicWorld::printed_abilities_available(self, entry.id)
             {
                 let mut production = [0; 6];
                 production[color] = 1;
@@ -4184,6 +4258,9 @@ impl<'g> FundingState<'g> {
                             .source_linked_effects
                             .iter()
                             .any(|row| row.source.card == r.id || row.recipient.card == r.id)
+                            // An animation can grant a creature subtype and hence
+                            // a mana ability without changing the other key fields.
+                            || roles.animations.iter().any(|row| row.object.card == r.id)
                             || roles
                                 .resolved_ability_modifications
                                 .iter()
@@ -5107,6 +5184,7 @@ impl<'g> FundingState<'g> {
         // Treasure-only spells can exclude even untagged floating mana.
         // A filter may spend that mana, so compare the actual pools.
         let mut excluded_mana = upper != self.mana;
+        let query = characteristic_query::CharacteristicQuery::in_world(self);
         let mut committed_inputs = 0u128;
         for (id, _) in self.game.state.objects.iter().enumerate() {
             let id = id as CardId;
@@ -5194,13 +5272,11 @@ impl<'g> FundingState<'g> {
             let mut tap_quantity = 0;
             let mut can_filter = false;
             if object.controller == goal.actor && !object.tapped {
-                if let Some(color) =
-                    ability_world::CharacteristicWorld::intrinsic_mana_color(self, id)
-                {
+                if let Some(color) = query.intrinsic_mana(id) {
                     tap_colors[color] = 1;
                     tap_quantity = 1;
                 }
-                for grant in ability_world::CharacteristicWorld::granted_mana(self, id) {
+                for grant in query.mana_grants(id) {
                     if grant.sacrifice || web_creature {
                         return false;
                     }
@@ -5795,6 +5871,7 @@ impl<'g> FundingState<'g> {
         }
         let mut upper = self.mana;
         let (tap_bonus, tap_factor) = effects;
+        let query = characteristic_query::CharacteristicQuery::in_world(self);
         for resource in &self.resources {
             let object = &resource.object;
             if object.zone != Zone::Battlefield || object.controller != goal.actor {
@@ -5810,7 +5887,7 @@ impl<'g> FundingState<'g> {
                 for (total, amount) in upper.iter_mut().zip(tap_bonus) {
                     *total = total.saturating_add(amount);
                 }
-                for grant in ability_world::CharacteristicWorld::granted_mana(self, resource.id) {
+                for grant in query.mana_grants(resource.id) {
                     self.production_upper(grant.production).visit(|mana| {
                         for i in 0..6 {
                             upper[i] = upper[i]
@@ -5820,10 +5897,7 @@ impl<'g> FundingState<'g> {
                     });
                 }
             }
-            if tap_ready
-                && let Some(color) =
-                    ability_world::CharacteristicWorld::intrinsic_mana_color(self, resource.id)
-            {
+            if tap_ready && let Some(color) = query.intrinsic_mana(resource.id) {
                 upper[color] = upper[color].saturating_add(tap_factor);
                 // This bound can only grow. Once the pool and intrinsic taps
                 // suffice, further producers and contributions cannot make
@@ -6080,6 +6154,20 @@ impl<'g> FundingState<'g> {
         self.active_mana_keys = parent.active_mana_keys.clone();
         self.watched_sources = parent.watched_sources.clone();
     }
+    // For an unresolved color, grant the symbol in every color. The net
+    // loss of at least one mana is already unavoidable for a locked {2}.
+    fn filter_input_deficit(
+        &self,
+        spell: &FundingGoal,
+        source: ObjectRef,
+        index: u16,
+        output: Mana,
+    ) -> bool {
+        let credit = if output == [0; 6] { [1; 6] } else { output };
+        !self.mana_inventory_can_change(spell)
+            && self.fixed_taps_cannot_pay(spell, &[(source, index, credit)])
+    }
+
     // In a fixed window the spell and its proposed mana ability must
     // both be paid from one inventory. Keep exact search for ordered
     // costs, nonmana contributions and changing sources.
@@ -6091,11 +6179,7 @@ impl<'g> FundingState<'g> {
             && self.object(source.card).card == *card
             && Self::losing_filter(card.activation(*index))
         {
-            // For an unresolved color, grant the symbol in every color.
-            // The net loss of at least one mana is already unavoidable.
-            let credit = if output == [0; 6] { [1; 6] } else { output };
-            return !self.mana_inventory_can_change(spell)
-                && self.fixed_taps_cannot_pay(spell, &[(*source, *index, credit)]);
+            return self.filter_input_deficit(spell, *source, *index, output);
         }
         matches!(self.purpose, mana_lots::Purpose::Spell(_))
             && spell.actor == child.actor
@@ -8455,16 +8539,14 @@ impl Game {
             }
             emit(action)
         };
-        if state.visit_distinct_actions(
+        if state.visit_spell_payment_moves(
             &goal,
-            |step| {
-                state.visit_applied_for(step, Some(&goal), &mut |next| {
-                    next.reachable_with_evidence(
-                        &goal,
-                        announcement.evidence.as_ref().map(|e| e.threshold),
-                        &mut HashSet::new(),
-                    )
-                })
+            |next| {
+                next.reachable_with_evidence(
+                    &goal,
+                    announcement.evidence.as_ref().map(|e| e.threshold),
+                    &mut HashSet::new(),
+                )
             },
             &mut emit_once,
         ) {

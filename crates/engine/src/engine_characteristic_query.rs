@@ -40,6 +40,18 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         }
     }
 
+    /// The same borrowed world owns both the grants and the intrinsic
+    /// mana they supplement. A successor gets a fresh query of its own.
+    pub(super) fn intrinsic_mana(&self, id: CardId) -> Option<usize> {
+        self.world
+            .intrinsic_mana_color_with_layers(id, self.evaluation.as_ref())
+    }
+
+    pub(super) fn mana_grants(&self, id: CardId) -> Vec<ability_order::GrantedManaAbility> {
+        self.world
+            .granted_mana_with_layers(id, self.evaluation.as_ref())
+    }
+
     /// Count actual surviving triggered instances through the ordered ability
     /// timeline, after provider suppression and recipient ability removal.
     pub(super) fn decayed_instances(&self, id: CardId) -> usize {

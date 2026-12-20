@@ -692,7 +692,7 @@ pub(super) trait CharacteristicWorld {
     ) -> u32 {
         let walker =
             loyalty && self.object(id).zone == Zone::Battlefield && self.kinds(id) & 64 != 0;
-        let query = characteristic_query::CharacteristicQuery::in_world(self);
+        let query = std::cell::OnceCell::new();
         self.static_sources()
             .iter()
             .copied()
@@ -722,7 +722,7 @@ pub(super) trait CharacteristicWorld {
                             }
                             _ => return total,
                         };
-                        if query.continuous_fragment_available(source, |candidate| {
+                        if query.get_or_init(|| characteristic_query::CharacteristicQuery::in_world(self)).continuous_fragment_available(source, |candidate| {
                             std::ptr::eq(candidate, fragment)
                         }) {
                             total
@@ -947,9 +947,22 @@ pub(super) trait CharacteristicWorld {
             })
     }
     fn intrinsic_mana_color(&self, id: CardId) -> Option<usize> {
+        self.intrinsic_mana_color_with_layers(id, None)
+    }
+    fn intrinsic_mana_color_with_layers(
+        &self,
+        id: CardId,
+        layers: Option<&ability_evaluation::AbilityEvaluation>,
+    ) -> Option<usize> {
         let card = self.definition(id);
         if self.has_ability_removal() {
-            let evaluation = ability_evaluation::evaluate_abilities(self);
+            let fresh;
+            let evaluation = if let Some(layers) = layers {
+                layers
+            } else {
+                fresh = ability_evaluation::evaluate_abilities(self);
+                &fresh
+            };
             let state = &evaluation.result.objects[id as usize];
             if !card.is_land() && state.printed && card.mana_color().is_some() {
                 return card.mana_color();
@@ -2324,7 +2337,14 @@ pub(super) trait CharacteristicWorld {
         }
     }
     fn granted_mana(&self, id: CardId) -> Vec<ability_order::GrantedManaAbility> {
-        let mut grants = self.recipient_mana_grants(id);
+        self.granted_mana_with_layers(id, None)
+    }
+    fn granted_mana_with_layers(
+        &self,
+        id: CardId,
+        layers: Option<&ability_evaluation::AbilityEvaluation>,
+    ) -> Vec<ability_order::GrantedManaAbility> {
+        let mut grants = self.recipient_mana_grants_with_layers(id, layers);
         // Two independent grants each count as the other's required ability,
         // even when neither can produce a color or be tapped right now.
         if grants.len() == 1
@@ -2344,7 +2364,11 @@ pub(super) trait CharacteristicWorld {
     }
 
     /// Layer-six mana abilities prior to their individual activation restrictions.
-    fn recipient_mana_grants(&self, id: CardId) -> Vec<ability_order::GrantedManaAbility> {
+    fn recipient_mana_grants_with_layers(
+        &self,
+        id: CardId,
+        layers: Option<&ability_evaluation::AbilityEvaluation>,
+    ) -> Vec<ability_order::GrantedManaAbility> {
         // Animation grants only keywords. It cannot remove a provider's printed
         // ability or change a mana grant, so only removal needs layer-six order.
         if self.has_ability_removal()
@@ -2357,14 +2381,20 @@ pub(super) trait CharacteristicWorld {
                 })
             })
         {
-            let evaluation = ability_evaluation::evaluate_abilities(self);
+            let fresh;
+            let evaluation = if let Some(layers) = layers {
+                layers
+            } else {
+                fresh = ability_evaluation::evaluate_abilities(self);
+                &fresh
+            };
             let mut result = evaluation.result.objects[id as usize].mana.clone();
             if evaluation.result.objects[id as usize].printed
                 && self.kinds(id) & 2 != 0
                 && !(!self.definition(id).is_land()
                     && evaluation.result.objects[id as usize].printed
                     && self.definition(id).mana_color().is_some())
-                && let Some(first) = self.intrinsic_mana_color(id)
+                && let Some(first) = self.intrinsic_mana_color_with_layers(id, Some(evaluation))
             {
                 let mut production = [0; 6];
                 production[first] = 1;

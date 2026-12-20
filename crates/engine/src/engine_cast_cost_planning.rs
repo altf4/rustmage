@@ -239,6 +239,14 @@ impl FundingState<'_> {
     pub(super) fn mana_window_open(&self, goal: &FundingGoal) -> bool {
         goal.requires_mana() && self.cast_costs.as_ref().is_none_or(|c| !c.mana_closed)
     }
+    // Even a pure alternative price (such as Treasure-only mana) may
+    // install a context for a proposal. It has no separate costs to order.
+    pub(super) fn has_cost_rows(&self) -> bool {
+        self.cast_costs
+            .as_deref()
+            .is_some_and(|c| !c.clauses.is_empty())
+    }
+
     /// Keep a fixed mana requirement for reveals, graveyard exiles, craft and
     /// witnessed returns. The fixed-world proof separately excludes departures
     /// that could restore mana sources or change an attached recipient.
@@ -2400,7 +2408,7 @@ impl FundingState<'_> {
     pub(super) fn only_tap_mana(a: &ActivatedAbility) -> bool {
         Self::tap_mana_cost(a) && matches!(a.program, [Instruction::AddMana(_)])
     }
-    fn tap_mana_cost(a: &ActivatedAbility) -> bool {
+    pub(super) fn tap_mana_cost(a: &ActivatedAbility) -> bool {
         let c = a.cost;
         a.origin == ActivationOrigin::Battlefield
             && c.tap
