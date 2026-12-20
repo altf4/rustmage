@@ -152,6 +152,27 @@ fn attack_history_keeps_subtypes_before_observer_entry_and_counts_each_incarnati
 }
 
 #[test]
+fn puppet_crafting_previews_a_non_aura_enchantment_as_a_construct() {
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let host = put(&mut g, p, "Corpses of the Lost", Zone::Battlefield);
+    let aura = put(&mut g, p, "Puppet Crafting", Zone::Hand);
+    cast(&mut g, aura, Some(Target::Card(host)));
+
+    let mut entry = g.entry_move(aura, Zone::Battlefield, false);
+    entry.attachment = Some(g.object_ref(host));
+    let funding = FundingState::from_game(&g, &goal(p));
+    funding
+        .with_entry_preview(&entry, |world| {
+            assert_eq!(CharacteristicWorld::kinds(world, host), 1 | 32);
+            let types = world.subtypes(host);
+            assert!(types.has(world.definition(host), "Construct"));
+            assert!(!types.has(world.definition(host), "Merfolk"));
+        })
+        .unwrap();
+}
+
+#[test]
 fn attachment_type_grant_and_greater_toughness_follow_live_attachment_and_layer_order() {
     const BODY: CardRules = CardRules {
         effect: Effect::Creature(2, 5),
