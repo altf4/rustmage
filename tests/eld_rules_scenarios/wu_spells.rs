@@ -113,8 +113,10 @@ fn wish(pool: Vec<Card>) -> Game {
 fn only_the_selected_noncreature_is_revealed_and_a_missing_pick_is_private() {
     let _guard = fixture_rules::activate(&[(Card::Shock, &WISH)]);
     let p = Player::P0;
-    let mut g = wish(vec![Card::GrizzlyBears, Card::Forest, Card::GiantGrowth]);
-    let mut missing = wish(vec![Card::GrizzlyBears; 3]);
+    let creature = Card::from_name("Bear Cub").unwrap();
+    let instant = Card::from_name("Opt").unwrap();
+    let mut g = wish(vec![creature, Card::Forest, instant]);
+    let mut missing = wish(vec![creature; 3]);
     assert_eq!(
         serde_json::to_value(g.observe(p.other())).unwrap(),
         serde_json::to_value(missing.observe(p.other())).unwrap()
@@ -124,7 +126,7 @@ fn only_the_selected_noncreature_is_revealed_and_a_missing_pick_is_private() {
     assert_eq!(missing.legal_actions(), [Action::DeclineOutsideCards]);
     branch(&mut missing, Action::DeclineOutsideCards);
     assert_eq!(missing.hand_count(p), 0);
-    for (index, expected) in [(1, Card::Forest), (2, Card::GiantGrowth)] {
+    for (index, expected) in [(1, Card::Forest), (2, instant)] {
         let mut child = g.clone();
         branch(&mut child, Action::ChooseOutsideCard { index });
         settle(&mut child);
