@@ -4,7 +4,7 @@
   "oracle_id": "17b60106-a4c7-410a-8ac3-ec8e74e29a7c",
   "facts_sha256": "97d6d03822793225e2045b7e1d2af58790c1395541e5e6698f89a489f11ef406",
   "physical_metadata_sha256": "2e7d685105e0a5b6412a28b690be13a91adab8b380c297ca5b0f2e4c6de6dd3d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MysticSanctuary.java",
   "java_sha256": "58f12f1e19e1b03a437a3409dd7a409697fb21f0bbef8a0b14df8855afe32b4b",

@@ -4,7 +4,7 @@
   "oracle_id": "cdf41cf4-4e77-453d-be5b-0abbbd358934",
   "facts_sha256": "eede20e37397e11f5dbe2010bf4ac6567dd77038e6cdd90d2de8b40e8a9ffd1d",
   "physical_metadata_sha256": "5c9191cb3df7474b3bdeda5a6a51182d6dce5c3a747d34012d043d136084686f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CastleVantress.java",
   "java_sha256": "78716c7cbaa09bd4b41b93ff77e4948120794746deaff068956fdd08f7e22690",

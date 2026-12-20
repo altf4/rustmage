@@ -4,7 +4,7 @@
   "oracle_id": "be811e70-aaaa-41f3-bf9e-5d3f9f719b49",
   "facts_sha256": "eaae034708219b7193faf547707fdf9f3a44c9bea2e8cc30edbb5cabd8764fd0",
   "physical_metadata_sha256": "1a059ff3f4b77ce7300520c16195d93f726b08ddd27be526b03edbde37192326",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CastleLocthwain.java",
   "java_sha256": "ea18ab9767e31f6a3fd9641931d687f1c6738f26c59da9301092ffa9dbfb3022",

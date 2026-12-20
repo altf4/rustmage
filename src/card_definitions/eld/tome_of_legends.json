@@ -4,7 +4,7 @@
   "oracle_id": "cada2a1c-5db2-4702-9a57-cbe7da1bf208",
   "facts_sha256": "a3f426cdede2f0312689ef55fd2c4bf1794ebbc40ea8586ee5433d9795a7e50e",
   "physical_metadata_sha256": "f3ddd43fbc1231334d6cf3a8fef71571256d74935d1d7230d7b25757b896a1cd",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TomeOfLegends.java",
   "java_sha256": "4f84924db2f66524adb9597ecea1f41451ec0a65dc6e8fb41220ee7454ba0578",

@@ -4,7 +4,7 @@
   "oracle_id": "f8f4fc60-725d-46d8-8e8f-e68e00d20589",
   "facts_sha256": "bb90b1e1a00dbff2ecc4c14304fb2cb8423ba651371c369475f0a717625bf4dd",
   "physical_metadata_sha256": "7af2bd91f5af1b17bb296696176ba619056a768a8f2629dccd442b66925d7b6b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CastleArdenvale.java",
   "java_sha256": "039481a54b593bca1f72d066833bd42876c31daa90377ba8a6e8ad25b296e5d6",

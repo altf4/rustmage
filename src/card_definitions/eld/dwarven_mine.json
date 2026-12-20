@@ -4,7 +4,7 @@
   "oracle_id": "74ed0bd3-ac31-41a4-8220-d8e7c8c1c437",
   "facts_sha256": "e8bd1ca901f2e4f380c30549038971d899868277b04590a3a656d79794abe80a",
   "physical_metadata_sha256": "49a3f464094d43d986966e672875530c3e714ca7f8b28dac5b803fe7798f9837",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DwarvenMine.java",
   "java_sha256": "5008df7f4246f6bb55533e4ad0f879ecfe176814e5b4209b1466d60f4060cc98",

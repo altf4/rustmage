@@ -4,7 +4,7 @@
   "oracle_id": "0bc7f093-bef0-4f1a-852c-4b75ebf54838",
   "facts_sha256": "af72eeba5662a7239946ba0cd771db6159001a9a9721fcf83a064b2b7f097b57",
   "physical_metadata_sha256": "9a173021e24b68c9a73bb25ddc0722f2fd3a1b8f79b77a6b1ac97ef3d06ea552",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/ArcaneSignet.java",
   "java_sha256": "0506d25e2a37ec4311b511ba1e86d2cf612c0d7041b09d22aabf44522fa44c6d",

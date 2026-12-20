@@ -4,7 +4,7 @@
   "oracle_id": "fa98c367-0312-49c6-abef-72e5ead4cc7d",
   "facts_sha256": "bcbdb5f06bea09d3bb3e7c5355e382b8959f267dbd0e07e5af219d70bd0fdf11",
   "physical_metadata_sha256": "afe29a0b8991f598ad69cd12a71dcdb0254557bff11b5f73febcedc4c3342346",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GingerbreadCabin.java",
   "java_sha256": "50011af591cb6263991e474813f9bac533be07d964571d495924890c917a63c7",

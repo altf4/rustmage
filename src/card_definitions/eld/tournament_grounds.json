@@ -4,7 +4,7 @@
   "oracle_id": "a3ed5d7f-c554-4d46-86e5-7bb8df2693f6",
   "facts_sha256": "8de03251d0bfb9f4a66ed9345e1c7a48f06f2346ba248b2a710ebc0e1e9b4dc0",
   "physical_metadata_sha256": "4d899c54b76e30ecc8ae033d2a8627344520ee0e5a82c6922d0950541543df23",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TournamentGrounds.java",
   "java_sha256": "3b59c642ab9ead38e6b490db9e5517e83ac5c1a7fc8ca01377e7b0eb11ddaa4f",

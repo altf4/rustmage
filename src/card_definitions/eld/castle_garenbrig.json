@@ -4,7 +4,7 @@
   "oracle_id": "de75e5dd-8a52-406c-b55c-96d686885500",
   "facts_sha256": "4998753f2e53000e3c177fc5318401ab30c0f343b9344f57d0af66d4cbe19e28",
   "physical_metadata_sha256": "8518c73b990026bc736d1e1a0d55ad6456311d095c51a1b785b219aa52b51616",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CastleGarenbrig.java",
   "java_sha256": "745adcbd30141c53a48d57819b94a0c9cec062f473c5d8d5554fcc04436d766f",

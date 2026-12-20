@@ -4,7 +4,7 @@
   "oracle_id": "23d349a0-e441-40b8-b634-13e61440a7c8",
   "facts_sha256": "7df7f05b1bdbdc6f37a11d3f33afda0d9930ac8666893675599e33610ec85795",
   "physical_metadata_sha256": "4d9902336c16e5de0923b5f6df153b319f09c877469b549c3cf86f5e3c9958f3",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/IdyllicGrange.java",
   "java_sha256": "f0ccaa49501d9237c46366ab81cad8af517cc1490c40c1f1dc43a797d7717731",

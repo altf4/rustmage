@@ -10,10 +10,15 @@ mod iko_mana;
 mod support;
 
 mod br_black;
+mod br_red;
+mod br_supplemental;
+mod brawl;
 mod common;
 mod foundry;
 mod gold_green;
 mod gold_support;
 mod identity;
+mod lands;
 mod relics;
 mod wu_adventures;
+mod wu_white;

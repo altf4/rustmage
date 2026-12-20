@@ -4,7 +4,7 @@
   "oracle_id": "91fbb25b-8521-483f-88b0-77778d25f7fd",
   "facts_sha256": "f03660864ab08143d7661588b562da3af82d6d013c763ce64677a79c9ae9125c",
   "physical_metadata_sha256": "3841ca91af5e63cbd1e9a6ec9cc966a7712235a13d3c8f975b8832332e7e8d23",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CastleEmbereth.java",
   "java_sha256": "f258abebb595bc11bf18379516d6b05774f2f1af9bbcb9efddfd28076354c9f5",

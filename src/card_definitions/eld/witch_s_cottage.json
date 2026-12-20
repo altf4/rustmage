@@ -4,7 +4,7 @@
   "oracle_id": "6c8f276e-4e7b-4974-ab02-9356cc0ffb2b",
   "facts_sha256": "1e5319fde62405b3fae0b332391f4d108fb4be906b44c149cef5a4f08dc99cc9",
   "physical_metadata_sha256": "bb47691a8b2e1f121c6f8af25e78ca574a74e4b59530ebeb168d2188e1de5f4f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WitchsCottage.java",
   "java_sha256": "e6f2f492d7008458e950dd37a73b8d934c81c07b95459d5898a68e427438c37a",

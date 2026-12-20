@@ -4,7 +4,7 @@
   "oracle_id": "ca411184-3413-492c-ab87-08c9fa1d4806",
   "facts_sha256": "1878ecffc2a998208a23f4b85cd6a9d1ec1819c5ec6a3f0e21a00b2030c3384a",
   "physical_metadata_sha256": "79c0db1ad76bbb6021a13f1c6112d6a6ebdd039da1481065ca9239ea25162cce",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SyrGwynHeroOfAshvale.java",
   "java_sha256": "8eae18387480115f2f2439f659367bd2a7acae1b6fda000fc7e4cd77d0083deb",
