@@ -2245,6 +2245,7 @@ impl SpellView {
             {
                 Some(
                     Instruction::Modal(modes)
+                    | Instruction::ModalRandom(modes)
                     | Instruction::ModalOnce(modes)
                     | Instruction::ModalOncePerTurn(modes)
                     | Instruction::ModalUpToX { modes, .. }

@@ -4712,6 +4712,26 @@ impl Game {
         if trigger && item.copies_related_trigger() {
             self.capture_observed_trigger(&mut item);
         }
+        if trigger
+            && !item.is_copy
+            && item.mode.is_none()
+            && matches!(item.kind, StackKind::TriggeredAbility { .. })
+            && let Some(Instruction::ModalRandom(modes)) = item.triggered_ability().program.first()
+        {
+            // CR 603.3c and 700.2b: choose from legal modes before announcing
+            // targets. A copied ability retains the public result of this roll.
+            let legal: Vec<_> = modes
+                .iter()
+                .enumerate()
+                .filter(|(index, mode)| self.mode_targets_available(&item, *index, mode))
+                .map(|(index, _)| u16::try_from(index).expect("mode index"))
+                .collect();
+            if legal.is_empty() {
+                return false;
+            }
+            item.mode = Some(legal[self.state.rng.below(legal.len() as u64) as usize]);
+            self.face_dilemma(item.controller);
+        }
         let needs_mode = item.modes().is_some() && item.mode.is_none();
         if needs_mode
             && !item

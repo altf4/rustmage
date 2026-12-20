@@ -56,11 +56,16 @@ fn colored_entry_compares_live_or_departed_power_after_the_first_counter() {
     assert_eq!(stats(&g, green), (5, 5));
     let mut departed = g.clone();
     departed.move_object(green, Zone::Exile);
-    departed.move_object(green, Zone::Battlefield);
+    let mut blinked = departed.clone();
+    blinked.move_object(green, Zone::Battlefield);
     for game in [&mut g, &mut departed] {
         settle(game);
         assert_eq!(stats(game, observer), (3, 3));
     }
+    // Reentry generates another trigger. The returning 2/2 earns one counter,
+    // and the original entrant's last-known 5 power still earns two.
+    settle(&mut blinked);
+    assert_eq!(stats(&blinked, observer), (4, 4));
 }
 
 const GRAVE_GAIN: CardRules = CardRules {
@@ -151,7 +156,7 @@ fn optional_noncreature_payment_is_exact_and_committed_as_one_batch() {
     let two = put(&mut g, p, "Prophetic Prism", Zone::Battlefield);
     cast(&mut g, spell, None);
     passes(&mut g);
-    let select = |card| Action::ChooseEffectObject {
+    let select = |card| Action::Sacrifice {
         object: g.object_ref(card),
     };
     let choices = [select(one), select(two), select(other)];
@@ -624,4 +629,110 @@ fn exile_permission_tracks_the_exact_pick_and_color_flexibility_across_turns() {
         assert_eq!(g.object_view(id).zone, Zone::Graveyard);
         assert!(g.observe(p).exile_permissions.is_empty());
     }
+}
+
+const fn random_mode(text: &'static str, program: &'static [Instruction]) -> SpellMode {
+    SpellMode {
+        text,
+        targets: TargetPlan::NONE,
+        program,
+    }
+}
+
+const ROLL_ON_ENTRY: CardRules = CardRules {
+    effect: Effect::Creature(1, 1),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfEnters,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::ModalRandom(&[
+            random_mode("One", &[Instruction::GainLife(PlayerSet::Controller, 1)]),
+            random_mode("Two", &[Instruction::GainLife(PlayerSet::Controller, 2)]),
+            random_mode("Three", &[Instruction::GainLife(PlayerSet::Controller, 3)]),
+        ])],
+    }],
+    ..CardRules::EMPTY
+};
+const COPY_ABILITY: CardRules = CardRules {
+    effect: Effect::Spell(
+        one(TargetRule::YourAbility),
+        &[Instruction::CopyTargetAbility { group: 0 }],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn random_trigger_mode_is_public_before_responses_and_copies_do_not_reroll() {
+    let _rules = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &ROLL_ON_ENTRY),
+        (Card::Shock, &COPY_ABILITY),
+    ]);
+    let p = Player::P0;
+    for (seed, mode) in [(3, 0u16), (0, 1), (1, 2)] {
+        let mut g = scenario(p);
+        let source = put(&mut g, p, "Grizzly Bears", Zone::Hand);
+        let copy = put(&mut g, p, "Shock", Zone::Hand);
+        cast(&mut g, source, None);
+        act(&mut g, Action::Pass);
+        g.state.rng.0 = seed;
+        let before = g.snapshot();
+        branch(&mut g, Action::Pass);
+        let after = g.snapshot();
+        let random = g.state.rng;
+        assert_ne!(random.0, seed);
+        g.restore(&before).unwrap();
+        act(&mut g, Action::Pass);
+        assert_eq!(g.snapshot(), after);
+        assert_eq!(g.state.pending, Pending::Priority);
+        assert_eq!(g.state.players[p.index()].life, 20);
+        for viewer in [p, p.other()] {
+            let view = g.observe(viewer);
+            assert_eq!(view.stack.len(), 1);
+            assert_eq!(view.stack[0].mode, Some(mode));
+        }
+        reject(&mut g, Action::ChooseMode { mode });
+        let id = g.state.stack[0].id;
+        cast(&mut g, copy, Some(Target::Stack(id)));
+        passes(&mut g);
+        assert_eq!(g.state.stack.len(), 2);
+        assert!(g.state.stack[1].is_copy);
+        assert_eq!(g.state.stack[1].mode, Some(mode));
+        settle(&mut g);
+        assert_eq!(
+            g.state.players[p.index()].life,
+            20 + 2 * (1 + i128::from(mode))
+        );
+        assert_eq!(g.state.players[p.index()].dilemmas_faced_this_turn, 1);
+        assert_eq!(g.state.rng, random);
+    }
+}
+
+const RANDOM_WITH_TARGET: CardRules = CardRules {
+    effect: Effect::Creature(1, 1),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfEnters,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::ModalRandom(&[
+            SpellMode {
+                text: "Counter a spell",
+                targets: one(TargetRule::Spell),
+                program: &[Instruction::Counter],
+            },
+            random_mode("One", &[Instruction::GainLife(PlayerSet::Controller, 1)]),
+        ])],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn random_trigger_excludes_modes_that_lack_a_required_target() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &RANDOM_WITH_TARGET)]);
+    let p = Player::P1;
+    let mut g = scenario(p);
+    let source = put(&mut g, p, "Grizzly Bears", Zone::Hand);
+    cast(&mut g, source, None);
+    g.state.rng.0 = 2;
+    passes(&mut g);
+    assert_eq!(g.observe(p).stack[0].mode, Some(1));
+    settle(&mut g);
+    assert_eq!(g.state.players[p.index()].life, 21);
 }

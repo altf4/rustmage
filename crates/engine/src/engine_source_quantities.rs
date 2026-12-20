@@ -80,6 +80,7 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
             | Instruction::CreateTokenSizedFromSourcePower { .. }
             | Instruction::CastLibraryTopUpToSourcePower { .. } => result.power = true,
             Instruction::Modal(modes)
+            | Instruction::ModalRandom(modes)
             | Instruction::ModalOnce(modes)
             | Instruction::ModalOncePerTurn(modes)
             | Instruction::ModalUpToX { modes, .. }
@@ -753,6 +754,7 @@ fn reads_chosen_type(program: &[Instruction]) -> bool {
                 }
         }
         Instruction::Modal(modes)
+        | Instruction::ModalRandom(modes)
         | Instruction::ModalOnce(modes)
         | Instruction::ModalOncePerTurn(modes)
         | Instruction::ModalUpToX { modes, .. }

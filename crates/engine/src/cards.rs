@@ -6113,6 +6113,9 @@ pub enum Instruction {
         ability: u16,
         subtype: &'static str,
     },
+    /// Choose one legal mode uniformly when this trigger is put on the stack.
+    /// The choice is public and copied with the rest of the ability.
+    ModalRandom(&'static [SpellMode]),
     /// Definition-only triggered header whose modes may each be chosen once per source incarnation.
     ModalOnce(&'static [SpellMode]),
     /// Finite, nonrepeating combinations bounded by the packet's captured X.
@@ -9315,6 +9318,7 @@ impl Instruction {
         match self {
             Self::CreateTokensEnteringWithCounters { counters, .. } => counters.any_leaf(predicate),
             Self::Modal(modes)
+            | Self::ModalRandom(modes)
             | Self::ModalOnce(modes)
             | Self::ModalOncePerTurn(modes)
             | Self::ModalUpToX { modes, .. }
