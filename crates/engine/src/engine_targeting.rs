@@ -3793,6 +3793,28 @@ impl Game {
                 {
                     return true;
                 }
+                if *predicate == TargetPredicate::ManaValueAtMostControllerGraveyardCards
+                    && matches!(target, Target::Spell(_) | Target::Stack(_))
+                {
+                    // Use the actual spell's characteristics, including X and copies.
+                    return self.stack_items_for_targets().any(|item| {
+                        let selected = match target {
+                            Target::Spell(id) => {
+                                !item.is_copy && item.source.is_some_and(|s| s.id == id)
+                            }
+                            Target::Stack(id) => item.id == id,
+                            _ => false,
+                        };
+                        selected
+                            && item.kind == StackKind::Spell
+                            && activations::graveyard_count_at_least(
+                                world,
+                                item.controller,
+                                0,
+                                item.mana_value(),
+                            )
+                    });
+                }
                 let Target::Card(id) = target else {
                     return false;
                 };
@@ -3836,6 +3858,14 @@ impl Game {
                     }
                     TargetPredicate::ControllerGraveyardCardsAtLeast(minimum) => {
                         activations::graveyard_cards_at_least(world, object.controller, 0, minimum)
+                    }
+                    TargetPredicate::ManaValueAtMostControllerGraveyardCards => {
+                        activations::graveyard_count_at_least(
+                            world,
+                            object.controller,
+                            0,
+                            world.mana_value(id),
+                        )
                     }
                     TargetPredicate::Basic => world.definition(id).is_basic_land(),
                     TargetPredicate::Kinds(kinds) => world.kinds(id) & kinds == kinds,

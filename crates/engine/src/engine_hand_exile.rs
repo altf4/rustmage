@@ -27,8 +27,12 @@ impl Game {
         self.draw_many(player, amount);
     }
 
-    pub(super) fn grant_exiled_result_any_color_play(&mut self, player: Player, cast_only: bool) {
-        let expiry = ExilePlayExpiry::Turn(self.state.turn);
+    pub(super) fn grant_exiled_result_any_color_play(
+        &mut self,
+        player: Player,
+        cast_only: bool,
+        expiry: ExilePlayExpiry,
+    ) {
         let cards = std::mem::take(&mut self.state.resolving.as_mut().unwrap().milled);
         for card in cards {
             if let Some(permission) =
