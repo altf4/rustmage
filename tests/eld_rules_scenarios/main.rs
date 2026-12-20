@@ -7,6 +7,7 @@ mod eld;
 mod support;
 
 mod br_choices;
+mod casting;
 mod entries;
 mod gold_rules;
 mod receipts;

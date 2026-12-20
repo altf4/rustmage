@@ -5269,6 +5269,8 @@ pub enum Instruction {
     ProhibitNoncreatureCastingThisTurn,
     /// The resolving controller cannot cast any more spells until cleanup.
     ProhibitControllerCastingThisTurn,
+    /// Count only spells actually cast after this instruction resolves.
+    LimitFurtherControllerSpellsThisTurn(u64),
     PlayerHexproofThisTurn,
     HarnessSource,
     GrantPermanentsThisTurn(Keywords),

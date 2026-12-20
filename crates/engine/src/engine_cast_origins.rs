@@ -88,6 +88,7 @@ impl CastOrigins for Card {
                         | StaticAbilityFragment::ForeignStashPlay
                         | StaticAbilityFragment::FreeSpellCast(_)
                         | StaticAbilityFragment::FreeFirstSpellOnOwnTurn
+                        | StaticAbilityFragment::FreeSpellCastAtMostControlledLands
                         | StaticAbilityFragment::GrantHandWarp { .. }
                         | StaticAbilityFragment::ColoredLegendaryWebSlinging(_)
                 )
@@ -654,6 +655,15 @@ impl Game {
         if definition.is_land() {
             return false;
         }
+        if !self.state.players[player.index()].has_cast_spell_this_game
+            && definition.static_ability_groups().iter().any(|group| {
+                group
+                    .fragments
+                    .contains(&StaticAbilityFragment::SelfFreeFirstSpellThisGame)
+            })
+        {
+            return true;
+        }
         let first_spell = self.state.active == player
             && self.state.players[player.index()].spells_cast_this_turn == 0;
         let only_controller = (!first_spell).then_some(player);
@@ -675,6 +685,21 @@ impl Game {
                     )
             }
             StaticAbilityFragment::FreeFirstSpellOnOwnTurn => first_spell,
+            StaticAbilityFragment::FreeSpellCastAtMostControlledLands => {
+                self.state.objects[id as usize].controller == player
+                    && self
+                        .state
+                        .objects
+                        .iter()
+                        .enumerate()
+                        .filter(|(index, object)| {
+                            object.zone == Zone::Battlefield
+                                && object.controller == player
+                                && self.current_kinds(*index as CardId) & 2 != 0
+                        })
+                        .count() as u64
+                        >= definition.fixed_mana_value()
+            }
             _ => false,
         })
     }

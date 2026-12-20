@@ -394,6 +394,10 @@ pub enum StaticAbilityFragment {
     OpponentGraveyardOrExileSpellTax(u32),
     /// Each player can cast at most this many spells per turn.
     SpellCastLimit(u64),
+    /// Each player can cast at most this many noncreature spells per turn.
+    NoncreatureSpellCastLimit(u64),
+    /// Restrict only this source's controller, counting earlier casts this turn.
+    ControllerOwnTurnSpellCastLimit(u64),
     /// Each player can cast only this many spells without the stated creature type.
     SpellCastLimitExceptCreatureType {
         maximum: std::num::NonZeroU64,
@@ -445,6 +449,10 @@ pub enum StaticAbilityFragment {
     FreeSpellCast(CastFilter),
     /// Both players may take this alternative for their first spell of their turn.
     FreeFirstSpellOnOwnTurn,
+    /// Mana value on the proposed face, with X = 0 for the free alternative.
+    FreeSpellCastAtMostControlledLands,
+    /// This card offers an alternative cost for the caster's first spell of the game.
+    SelfFreeFirstSpellThisGame,
     GrantHandWarp {
         filter: CastFilter,
         cost: ManaCost,

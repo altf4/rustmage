@@ -764,6 +764,8 @@ impl FundingState<'_> {
                                 | EnchantedPlayerNamedSpellTax(_)
                                 | OpponentGraveyardOrExileSpellTax(_)
                                 | SpellCastLimit(_)
+                                | NoncreatureSpellCastLimit(_)
+                                | ControllerOwnTurnSpellCastLimit(_)
                                 | SpellCastLimitExceptCreatureType { .. }
                                 | SpellCostPerTarget { .. }
                                 | OpponentSpellsTargetingSourceGenericCost(_)

@@ -3309,7 +3309,8 @@ struct State {
     temporary_controls: Option<Box<Vec<TemporaryControlView>>>,
     casting_prohibited: bool,
     noncreature_casting_prohibited: bool,
-    player_casting_prohibited: [bool; 2],
+    /// Remaining spells under resolved effects. Static rules are evaluated live.
+    spell_allowance_until_cleanup: [Option<u64>; 2],
     damage_prevention_prohibited: bool,
     life_gain_prohibited: bool,
     #[allow(clippy::box_collection)]
@@ -3880,6 +3881,9 @@ pub struct PlayerView {
     #[serde(skip_serializing_if = "is_zero_u64")]
     pub mount_or_vehicle_entries_this_turn: u64,
     pub spells_cast_this_turn: u64,
+    /// Remaining spells permitted by resolved effects this turn, if limited.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub spell_allowance_until_cleanup: Option<u64>,
     /// Public count of actual positive modal choices during this turn.
     #[serde(skip_serializing_if = "is_zero_u64")]
     pub dilemmas_faced_this_turn: u64,
@@ -5171,7 +5175,7 @@ impl Game {
                 temporary_controls: None,
                 casting_prohibited: false,
                 noncreature_casting_prohibited: false,
-                player_casting_prohibited: [false; 2],
+                spell_allowance_until_cleanup: [None; 2],
                 damage_prevention_prohibited: false,
                 life_gain_prohibited: false,
                 replacements: None,
@@ -14300,7 +14304,7 @@ impl Game {
         }
         self.state.casting_prohibited = false;
         self.state.noncreature_casting_prohibited = false;
-        self.state.player_casting_prohibited = [false; 2];
+        self.state.spell_allowance_until_cleanup = [None; 2];
         if let Some(outside) = &mut self.state.outside_game {
             outside.plays_remaining = [0; 2];
         }
@@ -15278,7 +15282,7 @@ impl Game {
                 .as_ref()
                 .map_or_else(Vec::new, |roles| roles.chosen_creature_links.clone()),
             casting_prohibited: self.casting_prohibited_for(viewer),
-            noncreature_casting_prohibited: s.noncreature_casting_prohibited,
+            noncreature_casting_prohibited: self.noncreature_casting_prohibited_for(viewer),
             prohibited_opponent_cast_values: s
                 .roles
                 .as_ref()
@@ -15964,6 +15968,7 @@ impl Game {
                 lands_entered_this_turn: s.players[i].lands_entered_this_turn,
                 mount_or_vehicle_entries_this_turn: s.players[i].mount_or_vehicle_entries_this_turn,
                 spells_cast_this_turn: s.players[i].spells_cast_this_turn,
+                spell_allowance_until_cleanup: s.spell_allowance_until_cleanup[i],
                 opposing_library_top_play: s.players[i].opposing_library_top_play,
                 outside_plays_remaining: s
                     .outside_game

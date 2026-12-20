@@ -3195,6 +3195,9 @@ impl Game {
         // Store it on the exact spell before later casts or resolution can occur.
         let first = !self.state.players[caster.index()].has_cast_spell_this_game;
         self.state.players[caster.index()].has_cast_spell_this_game = true;
+        if let Some(remaining) = &mut self.state.spell_allowance_until_cleanup[caster.index()] {
+            *remaining = remaining.saturating_sub(1);
+        }
         if let Some(index) = stack {
             let cast = self.state.stack[index]
                 .cast
@@ -7144,7 +7147,7 @@ impl Game {
                 | Instruction::ProhibitPlaneswalkerLoyaltyThisTurn(players) => {
                     for player in self.program_players(players, &item).collect::<Vec<_>>() {
                         if matches!(instruction, Instruction::ProhibitPlayersCastingThisTurn(_)) {
-                            self.state.player_casting_prohibited[player.index()] = true;
+                            self.state.spell_allowance_until_cleanup[player.index()] = Some(0);
                         } else {
                             self.state.players[player.index()].planeswalker_loyalty_prohibited =
                                 true;
@@ -7154,8 +7157,13 @@ impl Game {
                 Instruction::ProhibitNoncreatureCastingThisTurn => {
                     self.state.noncreature_casting_prohibited = true;
                 }
+                Instruction::LimitFurtherControllerSpellsThisTurn(maximum) => {
+                    let allowance =
+                        &mut self.state.spell_allowance_until_cleanup[item.controller.index()];
+                    *allowance = Some(allowance.map_or(maximum, |old| old.min(maximum)));
+                }
                 Instruction::ProhibitControllerCastingThisTurn => {
-                    self.state.player_casting_prohibited[item.controller.index()] = true;
+                    self.state.spell_allowance_until_cleanup[item.controller.index()] = Some(0);
                 }
                 Instruction::HarnessSource => {
                     if self.on_battlefield(
@@ -15676,7 +15684,7 @@ impl Game {
                         .iter()
                         .any(|bound| bound.target == Target::Player(opponent))
                     {
-                        self.state.player_casting_prohibited[opponent.index()] = true;
+                        self.state.spell_allowance_until_cleanup[opponent.index()] = Some(0);
                         self.state.players[item.controller.index()].opposing_library_top_play =
                             true;
                     }

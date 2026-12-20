@@ -22,7 +22,7 @@ check_record!(
         outside_game, library_top, paradigm, linked_choices, combat_rules, combat_payment,
         attack_enlist, ending_turn, turn_skips, player_control, turn_schedule, day_night,
         dungeons, bound_sources, mana_lots, controls, temporary_controls, casting_prohibited,
-        noncreature_casting_prohibited, player_casting_prohibited, damage_prevention_prohibited,
+        noncreature_casting_prohibited, spell_allowance_until_cleanup, damage_prevention_prohibited,
         life_gain_prohibited, temporary_abilities, self_granted_abilities, suspected,
         solved_cases, death_exile_replacements, roles, hand_size, replacements,
         activation_payment, delayed_sacrifices, delayed_returns, earthbend_returns, mobilize,
