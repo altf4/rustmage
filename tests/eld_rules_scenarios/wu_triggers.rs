@@ -33,10 +33,12 @@ fn combat_hits_group_by_creature_and_freeze_follows_only_the_original_incarnatio
     let [one, two, missed] =
         [0, 1, 2].map(|_| put(&mut g, p.other(), "Hill Giant", Zone::Battlefield));
     g.grant_keyword_effects(&[one], g.object_ref(one), Keywords::HEXPROOF);
+    g.grant_keyword_effects(&[missed], g.object_ref(missed), Keywords::PREVENT_COMBAT_TO);
     let damage = [
         (Target::Card(one), true),
         (Target::Card(one), true),
         (Target::Card(two), true),
+        (Target::Card(missed), true),
         (Target::Card(missed), false),
         (Target::Player(p.other()), true),
     ]
@@ -48,6 +50,7 @@ fn combat_hits_group_by_creature_and_freeze_follows_only_the_original_incarnatio
         preventable: true,
     });
     g.apply_damage_batch(&damage);
+    assert_eq!(g.state.objects[missed as usize].damage, 1);
     g.state_based_actions();
     g.prepare_triggers();
     assert_eq!(g.state.ordering_triggers.len(), 4);
