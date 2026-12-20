@@ -26,5 +26,6 @@ mod lands;
 mod relics;
 mod wu_adventures;
 mod wu_blue;
+mod wu_reprints;
 mod wu_supplement;
 mod wu_white;
