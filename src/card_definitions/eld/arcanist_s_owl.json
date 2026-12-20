@@ -4,7 +4,7 @@
   "oracle_id": "4bd38337-fb79-4809-848a-308c682825d1",
   "facts_sha256": "0f4bb91c0ec161824b0c3bd9943df3f1c1bd53a9f07d24936234c365bbc57d9c",
   "physical_metadata_sha256": "b8f0582a5d0746575a46d72a3f9f351282baa4dc706a3f9e3bd7a88e93abe8f1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/ArcanistsOwl.java",
   "java_sha256": "a655c4e40821d7f4868d4771c49bf558b507cad310b0cc2d37a07c01df306e1e",

@@ -4,7 +4,7 @@
   "oracle_id": "185d84f4-6095-46ef-917f-3d662a86aa81",
   "facts_sha256": "898f435d1384e4907960478cb60a19b1fd5b9ed196d9b171f88fd59423fbf5be",
   "physical_metadata_sha256": "6851f6ae39d8229e2556bdac926202a3ec02650d48b350a59ed68f95878d2237",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/Outmuscle.java",
   "java_sha256": "a68e47097840e29aabcc51925c5ddc82b857d8ad49f524aca5b6f7846188e6b4",

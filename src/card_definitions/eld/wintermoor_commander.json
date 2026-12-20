@@ -4,7 +4,7 @@
   "oracle_id": "b1e4cf31-9efe-4aca-a3ba-cc2681109a2f",
   "facts_sha256": "154dc4e76cd94ddfc7b97c264e50c64c5daefcc9db522bda0838f2495a59befe",
   "physical_metadata_sha256": "36e83943cf5e0d1d212f36b8b7d4ee0cfa9c0cc56e4c7e78cc0f84dfd30fbf4e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WintermoorCommander.java",
   "java_sha256": "e61b179e935003deb9f8d5530d14eb4a4d2e027edb4673865845dfa0c5b16dab",

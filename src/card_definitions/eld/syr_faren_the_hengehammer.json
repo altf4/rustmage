@@ -4,7 +4,7 @@
   "oracle_id": "2158fb0d-c199-4cb1-848c-077113348980",
   "facts_sha256": "f9fc4d3e68ddd6b61c8a5f73c497abcad44fe68a362853c05be98c4371cec245",
   "physical_metadata_sha256": "abab13669958e720e39004e74298f8589f49047df82b6f13b57243a9cabd9e68",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SyrFarenTheHengehammer.java",
   "java_sha256": "f2c84ffad11b16e3851259efb3ddc36be7776b25ac7bc1969609d9146615b8da",

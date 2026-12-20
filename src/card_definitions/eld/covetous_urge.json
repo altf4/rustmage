@@ -4,7 +4,7 @@
   "oracle_id": "6f52008f-3365-4cf9-9cae-8e761d657902",
   "facts_sha256": "9a9bf8a360ed7b4dfece367d4dd8eb6444c695bd5a7083403ab67b86790e59be",
   "physical_metadata_sha256": "e3d44cb22a7b4c56da672438815fd04a84c3a0d72a70b57326e350364d3a76b2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CovetousUrge.java",
   "java_sha256": "d3432c3fc9970fd2983eabd79ab3b775e2acf90151307a208919a6b690a72a1a",

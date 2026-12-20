@@ -4,7 +4,7 @@
   "oracle_id": "09193c40-538c-4154-a671-076eece35e54",
   "facts_sha256": "8414d5265147f8939c1c11cc912bcf06b4e1ef8d07dc9d010ec4281a9e91f64f",
   "physical_metadata_sha256": "3f484e0008f766ac938bc3be64cb1450ab16e250fb41b42048e7b52ac749f7d6",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TuinvaleTreefolk.java",
   "java_sha256": "4398cd052665156344bc479c90dd8d6f9a95e75f630c8da3e2fa8a69f4bdc4a4",

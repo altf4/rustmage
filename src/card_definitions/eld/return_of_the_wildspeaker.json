@@ -4,7 +4,7 @@
   "oracle_id": "2b76f9e9-cd28-4eaf-8674-215c34263f96",
   "facts_sha256": "7e5e6bbdd09157cb9634487aaf8646487827bb27c7f9664134286a7feb5134c2",
   "physical_metadata_sha256": "0ecb3b3064a5edc7f2139a7789ee137df1488093f761f52ae0a52f383e0496c8",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/ReturnOfTheWildspeaker.java",
   "java_sha256": "ac3bc6d19bdd1f7fca8e11fff902a8329f8cab9ebf2b3a64c0e2bf90dfea8361",

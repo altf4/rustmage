@@ -1,1 +1,19 @@
-pub(in crate::cards) const RULES: CardRules = CardRules::EMPTY;
+pub(in crate::cards) const RULES: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::SelectLibrary(LibrarySelectionSpec {
+            look: 5,
+            count: LibrarySelectionCount::Fixed(1),
+            filter: LibrarySelectionFilter::Kinds(1 | 2),
+            optional: true,
+            reveal: true,
+            remainder: LibraryRemainder::BottomRandom,
+        })],
+    ),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::SelfFreeFirstSpellThisGame],
+    }],
+    ..CardRules::EMPTY
+};

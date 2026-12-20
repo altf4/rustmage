@@ -4,7 +4,7 @@
   "oracle_id": "5ece1778-fb19-40d5-8bcc-f23033e1d5c0",
   "facts_sha256": "aaf6926b4f90acd057145e20084cb1174e6f395a739acae1373dd1011543a98a",
   "physical_metadata_sha256": "fc8f949a86107ff293beb873283f09a7beff5348959319b56dae3714d0e1ca2f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RampartSmasher.java",
   "java_sha256": "008a6d71ceeab57b8fa4d2687f1148257ed1727d083b2766e2bb06e47ee887e7",

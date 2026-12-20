@@ -4,7 +4,7 @@
   "oracle_id": "9c247a17-361c-435e-90c8-ce9c6b71f7db",
   "facts_sha256": "1e614dee32645ab635829d096357136b6e35aeb8129b5bc40540b79bdce02aac",
   "physical_metadata_sha256": "8c4a70076cf0dc147a77c74efbc6b5bff65c5f061bddf29ac2ca897dcb01ccab",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/OakhameRanger.java",
   "java_sha256": "52bf4f3c69c1fd940f3b972f3852df1d7965defdc52ff942cec633f28f7f0f35",

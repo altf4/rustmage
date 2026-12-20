@@ -4,7 +4,7 @@
   "oracle_id": "639a8804-8513-4ba4-8683-ea1e2e5a9530",
   "facts_sha256": "878018e01785339ac2a89472fe996a8c1291070b03b14d81ecf9cea789879735",
   "physical_metadata_sha256": "4c8662d361f9985404eb1c5da6ad79d9bdf086580a7e592167faa4aa9d80c201",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RosethornAcolyte.java",
   "java_sha256": "a06d08d3124be9ee7aeb92284f51c7469e246c6818fdfdd04459011a6910bca0",

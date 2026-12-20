@@ -4,7 +4,7 @@
   "oracle_id": "b77695da-86fb-4675-b2d3-51732ad0325f",
   "facts_sha256": "1e5cae8b811b54d88ae79a64bcb3731c51378a752ca8df272781e7e040b31e3f",
   "physical_metadata_sha256": "b77f0e38fc2c52495e5ace706e188f3813c0b42e6825dc6e0bbef8668811a3ff",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FirebornKnight.java",
   "java_sha256": "7c45a313ea0bd00770fdd01d457d59b061ec828d6f28bed7f99d26ce62199c90",

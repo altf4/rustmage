@@ -4,7 +4,7 @@
   "oracle_id": "e56a9b7b-ce3f-4f5c-87d0-6f1d50d98ac3",
   "facts_sha256": "2edf12ef76f751ac45eed1932dc446e6f46ea95b0d87a55299fd83485f5b3344",
   "physical_metadata_sha256": "e384e387084d8e02e26868190ac23ce8568dd74957cbbc22cdbd79257b552341",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BramblefortFink.java",
   "java_sha256": "9a27fb5a41ce1c8a20e7daa9288ab2e430d607d0738bd62a5f5446a7d7a02d02",

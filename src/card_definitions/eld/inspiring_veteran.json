@@ -4,7 +4,7 @@
   "oracle_id": "aa1a63dd-acb1-465f-8970-667b8d7c57c9",
   "facts_sha256": "84b5b001532936da0b941704ecd2cd0943fe02a25bb89618c22e476c0b8c245f",
   "physical_metadata_sha256": "d69fe8de737fc504b17c690d2b48eb2279e2ecd9863cbaa2649941af6b605a29",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/InspiringVeteran.java",
   "java_sha256": "9e9128ac458311d0d048bbd0fff6318e903e5c238b74c81d27001ebe6fbafa8e",

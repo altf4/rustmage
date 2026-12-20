@@ -4,7 +4,7 @@
   "oracle_id": "7c25470c-7be0-495c-b756-6a4fc230d660",
   "facts_sha256": "c5e6dc9c75b8fa0a263476d0544e79588f4c5350a11ff7f26dbdbad6c340b892",
   "physical_metadata_sha256": "053e42841de7b0ea88705011e746e5100b4ff4d02fe144338dffbcb17f8e999a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/Wandermare.java",
   "java_sha256": "54c7704ca66c85d5c09d7524722660179906e463867dff662b5e07fd8d25f32c",

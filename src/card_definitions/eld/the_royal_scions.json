@@ -4,7 +4,7 @@
   "oracle_id": "4ecde8d1-e4ec-4bd9-8a80-49885b032557",
   "facts_sha256": "a368db70a93fb45e69ce85666c7a2b162ec919aaa048c3ad0f5adbf0c00d9917",
   "physical_metadata_sha256": "14e8b49baebc9ac27f44ff0df056c64c987818864326adc2922b809e5eec1448",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TheRoyalScions.java",
   "java_sha256": "852f4f6c3e0b276a1c66d08d98f65c6bfefc396f7031b8b7d87aa9c3171341bc",

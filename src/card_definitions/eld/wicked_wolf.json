@@ -4,7 +4,7 @@
   "oracle_id": "19cede61-1982-47d1-9e0e-49ac6de00798",
   "facts_sha256": "8116b7c2426dead2e86c3944c3fad69520bf7c3b878c59685b1bf20af49a6dce",
   "physical_metadata_sha256": "a055d7cd0beeb26dca4d70e221e082fce477a9707651a32d213f687e5942572b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WickedWolf.java",
   "java_sha256": "c4f3a355a120d13935f134e32197dbf99d9ca240fc47f5a1f56ef96efe87e72b",

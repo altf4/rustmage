@@ -4,7 +4,7 @@
   "oracle_id": "b685757b-521e-4353-a233-97052359723d",
   "facts_sha256": "ab5913b2428a9fbb3144855b23309ead1dc5b8145f724319792023f64aa8cded",
   "physical_metadata_sha256": "9c20680034138fcea1de356f91137020b02205cc2cecf7d9fe01d49e3b6ad353",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/q/QuestingBeast.java",
   "java_sha256": "fc7dd331792535075fecd2771f8aba44895a9a29afe8f543894c4a13fab8bfbb",

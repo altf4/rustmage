@@ -4,7 +4,7 @@
   "oracle_id": "45a8c126-5396-4736-a37e-460a50706a98",
   "facts_sha256": "cdd1fa654c95794d702ebf27fdbf5fd9af31e945d8884563666b62193a989f68",
   "physical_metadata_sha256": "0076ba820fa97bef12c85af26b29ff9ea773d6352a5877ad7f25b44d8dee27e2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EscapeToTheWilds.java",
   "java_sha256": "6d1441d86a62b9397dfd744b05578bd54fce97cdd82bd120c759fe3fc832d73a",

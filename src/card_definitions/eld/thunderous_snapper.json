@@ -4,7 +4,7 @@
   "oracle_id": "f826ac35-7dde-414c-94ec-0bdfe04327b4",
   "facts_sha256": "8f20756f8b9845f090f800a8446bc02db330b8ed25b7693934e7b02308503a71",
   "physical_metadata_sha256": "f43bac1894855da45a87777445ddf39c5cb9bec5960aa62f101ab3053fcf4030",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/ThunderousSnapper.java",
   "java_sha256": "f5d333ba5fdaea3cb5d1871bb997b312747259d7f0f8a595cbaf59f9b3994ed1",
