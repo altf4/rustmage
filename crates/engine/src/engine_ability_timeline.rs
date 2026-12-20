@@ -180,6 +180,7 @@ impl CardLayers for Card {
                             | StaticAbilityFragment::ControlledSubtypeKeywords { .. }
                             | StaticAbilityFragment::ControlledKindAndSubtypeKeywords { .. }
                         | StaticAbilityFragment::ControlledSubtypeUnionKeywords { .. }
+                        | StaticAbilityFragment::ControlledAttackersWithoutSubtype { .. }
                             | StaticAbilityFragment::ControlledEquippedSubtypeKeywords { .. }
                             | StaticAbilityFragment::OtherControlledSubtypeToxic { .. }
                             | StaticAbilityFragment::AttachmentToxic(_)

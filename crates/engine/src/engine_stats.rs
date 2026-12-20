@@ -800,6 +800,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::OtherControlledLegendaryCreatureKeywords(_)
                             | crate::cards::StaticAbilityFragment::OpponentPlayerAttackerKeywords(..) | crate::cards::StaticAbilityFragment::EnchantedPlayerAttackerKeywords(..)
                             | crate::cards::StaticAbilityFragment::ControlledSubtypeKeywords { .. }
+                            | crate::cards::StaticAbilityFragment::ControlledAttackersWithoutSubtype { .. }
                             | crate::cards::StaticAbilityFragment::ControlledSubtypeKeywordsOnYourTurn { .. }
                             | crate::cards::StaticAbilityFragment::ControlledKindAndSubtypeKeywords { .. }
                         | crate::cards::StaticAbilityFragment::ControlledSubtypeUnionKeywords { .. }

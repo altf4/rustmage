@@ -1078,6 +1078,13 @@ impl Game {
             }));
         }
         if let Some(facts) = &mut copy.source_quantity_lki
+            && facts.source_presence_lost.is_some()
+        {
+            facts.source_presence_lost = Some(copy.source.is_none_or(|source| {
+                !self.on_battlefield(source.id) || self.object_ref(source.id) != source.object
+            }));
+        }
+        if let Some(facts) = &mut copy.source_quantity_lki
             && facts.source_control_lost.is_some()
         {
             facts.source_control_lost = Some(copy.source.is_none_or(|source| {

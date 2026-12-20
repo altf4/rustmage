@@ -976,6 +976,7 @@ impl Game {
             creature_comparison: Some(CreatureComparisonFacts::from_view(source)),
             explorer: None,
             source_control_lost: None,
+            source_presence_lost: None,
             source_tap_duration_ended: None,
         }));
         p.set_event_object(EventObjectView {

@@ -41,6 +41,8 @@ pub enum SourceLinkedEffectKind {
     DoubleRecipientTriggersWhileSourceTapped,
     PreventControllerUntapWhileSourceTapped,
     Control,
+    /// All three parts last until the source leaves, even across changes in its control.
+    ControlWithoutAbilitiesOrCombat,
     /// The fixed resolving controller retains the recipient only while controlling the source.
     ControlWhileSourceControlled,
     /// One fixed resolving controller; losing source control ends both effects forever.
@@ -68,6 +70,7 @@ impl SourceLinkedEffectKind {
         matches!(
             self,
             Self::RemoveAbilities
+                | Self::ControlWithoutAbilitiesOrCombat
                 | Self::Treasure
                 | Self::TreasureForIncarnation
                 | Self::RemoveAbilitiesUntilEndOfTurn
@@ -106,6 +109,7 @@ impl SourceLinkedEffectKind {
         matches!(
             self,
             Self::Control
+                | Self::ControlWithoutAbilitiesOrCombat
                 | Self::ControlWhileSourceControlled
                 | Self::ControlAndCombatLockWhileControlled
         )
@@ -228,6 +232,14 @@ impl Game {
             return;
         };
         // CR 611.2b: an already-ended duration never starts.
+        if kind == SourceLinkedEffectKind::ControlWithoutAbilitiesOrCombat
+            && item
+                .source_quantity_lki
+                .as_ref()
+                .is_some_and(|facts| facts.source_presence_lost == Some(true))
+        {
+            return;
+        }
         if kind.ends_on_source_control_loss()
             && item
                 .source_quantity_lki
@@ -620,6 +632,7 @@ impl Game {
                         row.kind,
                         SourceLinkedEffectKind::PreventPhaseIn
                             | SourceLinkedEffectKind::ControlWhileSourceControlled
+                            | SourceLinkedEffectKind::ControlWithoutAbilitiesOrCombat
                             | SourceLinkedEffectKind::CombatLockWhileSourceControlled
                     ))
                     || !phased.contains(&row.source)

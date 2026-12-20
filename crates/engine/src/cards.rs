@@ -8677,6 +8677,8 @@ pub enum Instruction {
     },
     Tap,
     GainControlTargetsUntilSourceLeaves,
+    /// A single timestamp for the continuous control, ability and combat restrictions.
+    GainControlWithoutAbilitiesOrCombatUntilSourceLeaves,
     /// The resolving controller gains control until they cease to control the source.
     GainControlTargetsWhileSourceControlled,
     /// All owners gain control simultaneously, including of permanents they already control.
