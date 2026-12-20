@@ -76,3 +76,48 @@ fn combat_hits_group_by_creature_and_freeze_follows_only_the_original_incarnatio
     g.untap_active_player();
     assert_eq!(tapped(&g), [false, false, false]);
 }
+
+const GRAVE_OBSERVER: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    triggers: &[
+        TriggeredAbility {
+            condition: TriggerCondition::CreatureCardLeavesYourGraveyard,
+            targets: TargetPlan::NONE,
+            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        },
+        TriggeredAbility {
+            condition: TriggerCondition::CardsLeaveGraveyard,
+            targets: TargetPlan::NONE,
+            program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+        },
+    ],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn a_creature_entry_prohibition_also_stops_triggers_for_leaving_the_graveyard() {
+    let _guard = fixture_rules::activate(&[(Card::GrizzlyBears, &GRAVE_OBSERVER)]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    put(&mut g, p.other(), "Torpor Orb", Zone::Battlefield);
+    spawn(&mut g, p, Card::GrizzlyBears, Zone::Battlefield);
+    let bear = put(&mut g, p, "Hill Giant", Zone::Graveyard);
+    let mut hand = g.clone();
+    let mut mixed = g.clone();
+    g.move_object(bear, Zone::Battlefield);
+    g.prepare_triggers();
+    assert_eq!(g.object_view(bear).zone, Zone::Battlefield);
+    assert!(g.state.stack.is_empty() && g.state.ordering_triggers.is_empty());
+
+    hand.move_object(bear, Zone::Hand);
+    hand.prepare_triggers();
+    assert_eq!(hand.state.ordering_triggers.len(), 2);
+
+    let land = put(&mut mixed, p, "Forest", Zone::Graveyard);
+    let batch = mixed.move_objects_raw(&[land, bear], Zone::Battlefield);
+    mixed.finish_zone_events(&batch, &[]);
+    mixed.prepare_triggers();
+    assert_eq!(mixed.state.stack.len(), 1);
+    settle(&mut mixed);
+    assert_eq!(mixed.state.players[p.index()].life, 22);
+}
