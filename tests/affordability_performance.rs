@@ -2,7 +2,7 @@
 mod support;
 
 use rustmage as _;
-use rustmage_core::cards::Counters;
+use rustmage_core::cards::{Counters, EntryChoiceValue};
 use rustmage_core::engine::funding::{FundingGoal, FundingState};
 use rustmage_core::engine::*;
 use rustmage_core::protocol::{Request, Session};
@@ -387,8 +387,28 @@ fn mana_filters_need_an_initial_source_before_trying_nested_payments() {
         reserve: None,
         source: None,
     };
-    let world = FundingState::from_game(&game, &goal);
+    let moves = |game: &Game| FundingState::from_game(game, &goal).action_moves(&goal);
     // No activation can be first. Reject them before searching permutations
     // of the sources and their output colors.
-    assert!(world.action_moves(&goal).is_empty());
+    assert!(moves(&game).is_empty());
+
+    let mut taxed = game.clone();
+    let chariot = put(
+        &mut taxed,
+        payer.other(),
+        "Skyseer's Chariot",
+        Zone::Battlefield,
+    );
+    taxed.set_entry_value(
+        taxed.object_ref(chariot),
+        EntryChoiceValue::CardName(rustmage_core::CardName::from_name("Giant's Boulder").unwrap()),
+    );
+    taxed.state.players[payer.index()].mana[5] = 2;
+    assert!(moves(&taxed).is_empty());
+
+    // An untaxed Cryptex can start the chain only with evidence.
+    put(&mut game, payer, "Cryptex", Zone::Battlefield);
+    assert!(moves(&game).is_empty());
+    put(&mut game, payer, "Serra Angel", Zone::Graveyard);
+    assert!(!moves(&game).is_empty());
 }

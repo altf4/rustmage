@@ -825,41 +825,52 @@ fn no_more_lies_can_be_declined_after_funding_a_mana_ability() {
     assert_eq!(game.object_view(shock).zone, Zone::Exile);
 }
 
+fn announce_taxed_cryptex(game: &mut Game, player: Player, floating: u32) -> (CardId, CardId) {
+    let chariot = put(game, player, "Skyseer's Chariot", Zone::Battlefield);
+    game.set_entry_value(
+        game.object_ref(chariot),
+        EntryChoiceValue::CardName(rustmage_core::CardName::from_name("Cryptex").unwrap()),
+    );
+    let cryptex = put(game, player.other(), "Cryptex", Zone::Battlefield);
+    let shock = no_more_lies_on_shock(game, player, floating);
+    // The tax opens a mana window even if the pool already covers {2}.
+    act(game, announce_mana(cryptex, [0, 1, 0, 0, 0, 0]));
+    (cryptex, shock)
+}
+
 #[test]
 fn no_more_lies_can_collect_evidence_while_paying_a_mana_ability_tax() {
     let player = Player::P0;
     let payer = player.other();
-    for floating in [1, 2] {
+    for (floating, creature, count) in [
+        (1, "Serra Angel", 1),
+        (2, "Serra Angel", 1),
+        (2, "Grizzly Bears", 2),
+    ] {
         let mut game = scenario(player);
-        let chariot = put(&mut game, player, "Skyseer's Chariot", Zone::Battlefield);
-        game.set_entry_value(
-            game.object_ref(chariot),
-            EntryChoiceValue::CardName(rustmage_core::CardName::from_name("Cryptex").unwrap()),
-        );
-        let cryptex = put(&mut game, payer, "Cryptex", Zone::Battlefield);
-        let angel = put(&mut game, payer, "Serra Angel", Zone::Battlefield);
-        let ring = put(&mut game, payer, "Lotus Ring", Zone::Battlefield);
-        let grantor = game.object_ref(ring);
-        assert!(game.attach_equipment(grantor, game.object_ref(angel)));
-        let shock = no_more_lies_on_shock(&mut game, player, floating);
-
-        // The tax opens a mana window even if the pool already covers {2}.
-        let activate = announce_mana(cryptex, [0, 1, 0, 0, 0, 0]);
-        assert!(
-            game.legal_actions().contains(&activate),
-            "{floating} floating"
-        );
-        act(&mut game, activate);
-        act(
-            &mut game,
-            Action::TapGrantedMana {
-                card: angel,
-                grantor,
-                production: [0, 3, 0, 0, 0, 0],
-            },
-        );
-        let object = game.object_ref(angel);
-        act(&mut game, Action::ChooseEvidence { object });
+        let mut sacrifices = Vec::new();
+        for _ in 0..count {
+            let card = put(&mut game, payer, creature, Zone::Battlefield);
+            let ring = put(&mut game, payer, "Lotus Ring", Zone::Battlefield);
+            let grantor = game.object_ref(ring);
+            assert!(game.attach_equipment(grantor, game.object_ref(card)));
+            sacrifices.push((card, grantor));
+        }
+        let (cryptex, shock) = announce_taxed_cryptex(&mut game, player, floating);
+        for &(card, grantor) in &sacrifices {
+            act(
+                &mut game,
+                Action::TapGrantedMana {
+                    card,
+                    grantor,
+                    production: [0, 3, 0, 0, 0, 0],
+                },
+            );
+        }
+        for &(card, _) in &sacrifices {
+            let object = game.object_ref(card);
+            act(&mut game, Action::ChooseEvidence { object });
+        }
         act(&mut game, Action::FinishEvidence);
         act(
             &mut game,
@@ -869,13 +880,47 @@ fn no_more_lies_can_collect_evidence_while_paying_a_mana_ability_tax() {
         );
         assert_eq!(
             game.state.players[payer.index()].mana,
-            [0, 2, 0, 0, 0, floating]
+            [0, 3 * count - 1, 0, 0, 0, floating]
         );
         assert!(game.object_view(cryptex).tapped);
-        assert_eq!(game.object_view(angel).zone, Zone::Exile);
+        for (card, _) in sacrifices {
+            assert_eq!(game.object_view(card).zone, Zone::Exile);
+        }
         act(&mut game, Action::DeclineResolutionMana);
         assert_eq!(game.object_view(shock).zone, Zone::Exile);
     }
+}
+
+#[test]
+fn no_more_lies_can_collect_evidence_from_other_sacrificed_permanents() {
+    let player = Player::P0;
+    let payer = player.other();
+    let mut game = scenario(player);
+    let pairs = [(); 2].map(|_| {
+        (
+            put(&mut game, payer, "Bolg's Company", Zone::Battlefield),
+            put(&mut game, payer, "Goblin Picker", Zone::Battlefield),
+        )
+    });
+    let (cryptex, shock) = announce_taxed_cryptex(&mut game, player, 2);
+    for (bolg, goblin) in pairs {
+        act(&mut game, announce_mana(bolg, [0, 0, 1, 1, 0, 0]));
+        let object = game.object_ref(goblin);
+        act(&mut game, Action::ChooseAdditionalCost { object });
+        pay(&mut game);
+    }
+    for (_, goblin) in pairs {
+        let object = game.object_ref(goblin);
+        act(&mut game, Action::ChooseEvidence { object });
+    }
+    act(&mut game, Action::FinishEvidence);
+    pay(&mut game);
+    assert!(game.object_view(cryptex).tapped);
+    for (_, goblin) in pairs {
+        assert_eq!(game.object_view(goblin).zone, Zone::Exile);
+    }
+    act(&mut game, Action::DeclineResolutionMana);
+    assert_eq!(game.object_view(shock).zone, Zone::Exile);
 }
 
 #[test]

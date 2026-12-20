@@ -251,33 +251,50 @@ impl FundingState<'_> {
     }
     fn may_reach(&self, goal: &FundingGoal, evidence: Option<u64>) -> bool {
         evidence.is_none_or(|n| {
-            let upper = self.evidence_value()
-                + self
-                    .resources
-                    .iter()
-                    .filter(|r| {
-                        r.object.controller == self.actor
-                            && r.object.zone == Zone::Battlefield
-                            && !r.object.is_token()
-                            && self.mana_activations(r.id).any(|(_, a, _, _, _)| {
-                                a.cost.sacrifice
-                                    && (!a.cost.tap || !r.object.tapped)
-                                    && a.mana_production().is_some()
-                            })
-                    })
-                    .map(|r| u128::from(r.object.card.fixed_mana_value()))
-                    .sum::<u128>()
-                + self
-                    .active_melds()
-                    .flat_map(|row| row.entry.front_cards)
-                    .map(|card| u128::from(card.fixed_mana_value()))
-                    .chain(
-                        self.active_merges()
-                            .flat_map(|row| row.components.iter())
-                            .filter(|part| !part.token)
-                            .map(|part| u128::from(part.card.fixed_mana_value())),
-                    )
-                    .sum::<u128>();
+            let mut upper = self.evidence_value();
+            for r in &self.resources {
+                if upper >= u128::from(n) {
+                    return true;
+                }
+                if r.object.controller != self.actor || r.object.zone != Zone::Battlefield {
+                    continue;
+                }
+                let mut sacrifices_self = false;
+                for (_, ability, ..) in self.mana_activations(r.id) {
+                    if ability.cost.tap && r.object.tapped {
+                        continue;
+                    }
+                    // The sacrificed card may be a different permanent. Let
+                    // the exact search choose it and check its destination.
+                    if ability.cost.additional.is_some_and(|cost| {
+                        matches!(
+                            cost.kind.payment_kind(),
+                            EffectChoiceKind::Sacrifice | EffectChoiceKind::Forage
+                        )
+                    }) {
+                        return true;
+                    }
+                    sacrifices_self |= ability.cost.sacrifice;
+                }
+                if !r.object.is_token()
+                    && (sacrifices_self
+                        || (!r.object.tapped
+                            && self.granted_mana(r.id).iter().any(|grant| grant.sacrifice)))
+                {
+                    upper += u128::from(r.object.card.fixed_mana_value());
+                }
+            }
+            upper += self
+                .active_melds()
+                .flat_map(|row| row.entry.front_cards)
+                .map(|card| u128::from(card.fixed_mana_value()))
+                .chain(
+                    self.active_merges()
+                        .flat_map(|row| row.components.iter())
+                        .filter(|part| !part.token)
+                        .map(|part| u128::from(part.card.fixed_mana_value())),
+                )
+                .sum::<u128>();
             upper >= u128::from(n)
         }) && self.optimistic(goal)
     }

@@ -2630,17 +2630,26 @@ impl<'g> FundingState<'g> {
     }
     fn action_moves(&self, goal: &FundingGoal) -> Vec<FundingMove> {
         let moves = self.mana_moves(goal, true, None);
-        // If every activation needs mana up front and the pool is empty,
-        // no ordering of nested activations can produce the first mana.
-        if self.mana == [0; 6]
-            && moves.iter().all(|step| {
-                step.deferred_cost()
-                    .is_some_and(|cost| cost != ManaCost::ZERO)
-            })
-        {
-            return Vec::new();
+        // Do not search permutations of mana filters if no activation
+        // can start the chain. Count even restricted mana for this bound.
+        if moves.iter().any(|step| step.deferred_cost().is_some()) {
+            let available = self.mana.into_iter().fold(0u128, u128::saturating_add);
+            if !moves.iter().any(|step| match step.deferred_cost() {
+                Some(cost) => {
+                    available
+                        >= u128::from(cost.generic)
+                            + cost.colored.into_iter().map(u128::from).sum::<u128>()
+                }
+                // A zero-mana activation can still require evidence.
+                None => self.can_fund_mana_ability(step),
+            }) {
+                return Vec::new();
+            }
         }
         moves
+    }
+    fn can_fund_mana_ability(&self, step: &FundingMove) -> bool {
+        !step.has_pending_cost() || self.visit_applied(step, &mut |_| true)
     }
     /// An action can have several funding witnesses. Show it once after a
     /// witness succeeds, then let payment choose among the viable allocations.
@@ -8678,7 +8687,7 @@ impl Game {
                 if request.stack_payment.is_none() {
                     // The resolution payment can be declined, but the mana
                     // ability must be able to pay its own costs first.
-                    return !step.has_pending_cost() || state.visit_applied(step, &mut |_| true);
+                    return state.can_fund_mana_ability(step);
                 }
                 // Once the protected set is locked, spending mana is mandatory.
                 state.visit_applied_for(step, Some(&goal), &mut |next| {
