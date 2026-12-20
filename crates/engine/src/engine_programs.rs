@@ -1564,6 +1564,7 @@ impl Game {
                     | TriggerCondition::SourceDealtDamageAtLeast(_)
                     | TriggerCondition::SourceDealtDamageToCreatureSubtype(_)
                     | TriggerCondition::SourceDealtCombatDamage
+                    | TriggerCondition::SourceDealtCombatDamageToCreature
                     | TriggerCondition::SourceCombatDamagePlayerOrPlaneswalker
                     | TriggerCondition::SourceCombatDamagePlayerOrBattle
                     | TriggerCondition::ControlledCombatDamageCohort(_)
@@ -1574,6 +1575,7 @@ impl Game {
                     | TriggerCondition::ControlledCreatureCombatDamagesPlaneswalker
                     | TriggerCondition::ControlledDeathtouchCreatureDamagesPlaneswalker
                     | TriggerCondition::AttachedDealtCombatDamage
+                    | TriggerCondition::AttachedDealtCombatDamageToCreature
                     | TriggerCondition::AttachedDealtCombatDamageToPlayer
                     | TriggerCondition::AttachedDealtCombatDamageToPlayerOrBattle
                     | TriggerCondition::DamagedCreatureDies
@@ -18149,6 +18151,15 @@ impl Game {
                 Instruction::UntapColoredCreatures { filter, color } => {
                     let recipients = self.colored_creature_group(&item, filter, color);
                     self.untap_objects(&recipients, untap_rules::UntapCause::Effect);
+                }
+                Instruction::TapEventObjectAndSkipNextUntap => {
+                    if let Some(event) = &item.event_object
+                        && self.on_battlefield(event.object.card)
+                        && self.object_ref(event.object.card) == event.object
+                    {
+                        self.tap_objects_as(item.controller, &[event.object.card]);
+                        self.prevent_next_controller_untaps(vec![event.object.card]);
+                    }
                 }
                 Instruction::UntapEventObject => {
                     // An untargeted event object remains identified even if it stops

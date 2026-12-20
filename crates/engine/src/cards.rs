@@ -7988,6 +7988,8 @@ pub enum Instruction {
     RemoveFromCombat(Subject),
     /// Untap the exact non-targeted object captured by an event packet.
     UntapEventObject,
+    /// Follow the exact nontargeted event object through resolution.
+    TapEventObjectAndSkipNextUntap,
     TapSource,
     /// One simultaneous tap event for the exact source and all surviving targets.
     TapSourceAndTargets,
@@ -12272,6 +12274,8 @@ pub enum TriggerCondition {
     /// One occurrence per matching creature recipient in this source's damage batch.
     SourceDealtDamageToCreatureSubtype(&'static str),
     SourceDealtCombatDamage,
+    /// One event per creature this source dealt positive combat damage to.
+    SourceDealtCombatDamageToCreature,
     SourceCombatDamagePlayerOrPlaneswalker,
     /// One occurrence per player or Battle this creature damages in a combat damage event.
     SourceCombatDamagePlayerOrBattle,
@@ -12286,6 +12290,8 @@ pub enum TriggerCondition {
     /// One event per qualifying controlled damage source and player, including simultaneous combat hits.
     ControlledSubtypeCombatDamagePlayerPerSource(&'static [&'static str]),
     AttachedDealtCombatDamage,
+    /// One event per creature the bearer dealt positive combat damage to.
+    AttachedDealtCombatDamageToCreature,
     AttachedDealtCombatDamageToPlayer,
     /// One occurrence per player or Battle damaged by this attachment's creature.
     AttachedDealtCombatDamageToPlayerOrBattle,
