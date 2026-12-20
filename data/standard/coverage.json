@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "9db0e6ad2ab77c3221c5d5ae82088d70a9affe30acfc9266b86d86f0c229d895",
+  "catalogue_version": "8143bc5fe11945b40fce193ef1afc4e22d45b8ea32f08b93cc4245b306c53359",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 9555,
+  "implemented_total": 9607,
   "token_definitions": 371,
   "emblem_definitions": 38,
   "adventure_definitions": 105,
@@ -76490,384 +76490,384 @@
     {
       "name": "Maraleaf Rider",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/maraleaf_rider.rs",
       "set": "eld"
     },
     {
       "name": "Oakhame Adversary",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/oakhame_adversary.rs",
       "set": "eld"
     },
     {
       "name": "Once and Future",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/once_and_future.rs",
       "set": "eld"
     },
     {
       "name": "Once Upon a Time",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/once_upon_a_time.rs",
       "set": "eld"
     },
     {
       "name": "Outmuscle",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/outmuscle.rs",
       "set": "eld"
     },
     {
       "name": "Questing Beast",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/questing_beast.rs",
       "set": "eld"
     },
     {
       "name": "Return of the Wildspeaker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/return_of_the_wildspeaker.rs",
       "set": "eld"
     },
     {
       "name": "Rosethorn Acolyte",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/rosethorn_acolyte.rs",
       "set": "eld"
     },
     {
       "name": "Rosethorn Halberd",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/rosethorn_halberd.rs",
       "set": "eld"
     },
     {
       "name": "Sporecap Spider",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/sporecap_spider.rs",
       "set": "eld"
     },
     {
       "name": "Syr Faren, the Hengehammer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/syr_faren_the_hengehammer.rs",
       "set": "eld"
     },
     {
       "name": "Tall as a Beanstalk",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/tall_as_a_beanstalk.rs",
       "set": "eld"
     },
     {
       "name": "Trail of Crumbs",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/trail_of_crumbs.rs",
       "set": "eld"
     },
     {
       "name": "Tuinvale Treefolk",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/tuinvale_treefolk.rs",
       "set": "eld"
     },
     {
       "name": "Wicked Wolf",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/wicked_wolf.rs",
       "set": "eld"
     },
     {
       "name": "Wildwood Tracker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/wildwood_tracker.rs",
       "set": "eld"
     },
     {
       "name": "Wolf's Quarry",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/wolf_s_quarry.rs",
       "set": "eld"
     },
     {
       "name": "Yorvo, Lord of Garenbrig",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/yorvo_lord_of_garenbrig.rs",
       "set": "eld"
     },
     {
       "name": "Dance of the Manse",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/dance_of_the_manse.rs",
       "set": "eld"
     },
     {
       "name": "Doom Foretold",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/doom_foretold.rs",
       "set": "eld"
     },
     {
       "name": "Drown in the Loch",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/drown_in_the_loch.rs",
       "set": "eld"
     },
     {
       "name": "Escape to the Wilds",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/escape_to_the_wilds.rs",
       "set": "eld"
     },
     {
       "name": "Faeburrow Elder",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/faeburrow_elder.rs",
       "set": "eld"
     },
     {
       "name": "Garruk, Cursed Huntsman",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/garruk_cursed_huntsman.rs",
       "set": "eld"
     },
     {
       "name": "Grumgully, the Generous",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/grumgully_the_generous.rs",
       "set": "eld"
     },
     {
       "name": "Improbable Alliance",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/improbable_alliance.rs",
       "set": "eld"
     },
     {
       "name": "Inspiring Veteran",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/inspiring_veteran.rs",
       "set": "eld"
     },
     {
       "name": "Lochmere Serpent",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/lochmere_serpent.rs",
       "set": "eld"
     },
     {
       "name": "Maraleaf Pixie",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/maraleaf_pixie.rs",
       "set": "eld"
     },
     {
       "name": "Oko, Thief of Crowns",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/oko_thief_of_crowns.rs",
       "set": "eld"
     },
     {
       "name": "Outlaws' Merriment",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/outlaws_merriment.rs",
       "set": "eld"
     },
     {
       "name": "The Royal Scions",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/the_royal_scions.rs",
       "set": "eld"
     },
     {
       "name": "Savvy Hunter",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/savvy_hunter.rs",
       "set": "eld"
     },
     {
       "name": "Shinechaser",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/shinechaser.rs",
       "set": "eld"
     },
     {
       "name": "Steelclaw Lance",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/steelclaw_lance.rs",
       "set": "eld"
     },
     {
       "name": "Stormfist Crusader",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/stormfist_crusader.rs",
       "set": "eld"
     },
     {
       "name": "Wandermare",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/wandermare.rs",
       "set": "eld"
     },
     {
       "name": "Wintermoor Commander",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/wintermoor_commander.rs",
       "set": "eld"
     },
     {
       "name": "Arcanist's Owl",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/arcanist_s_owl.rs",
       "set": "eld"
     },
     {
       "name": "Covetous Urge",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/covetous_urge.rs",
       "set": "eld"
     },
     {
       "name": "Deathless Knight",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/deathless_knight.rs",
       "set": "eld"
     },
     {
       "name": "Elite Headhunter",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/elite_headhunter.rs",
       "set": "eld"
     },
     {
       "name": "Fireborn Knight",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/fireborn_knight.rs",
       "set": "eld"
     },
     {
       "name": "Loch Dragon",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/loch_dragon.rs",
       "set": "eld"
     },
     {
       "name": "Oakhame Ranger",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/oakhame_ranger.rs",
       "set": "eld"
     },
     {
       "name": "Rampart Smasher",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/rampart_smasher.rs",
       "set": "eld"
     },
     {
       "name": "Resolute Rider",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/resolute_rider.rs",
       "set": "eld"
     },
     {
       "name": "Thunderous Snapper",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/thunderous_snapper.rs",
       "set": "eld"
     },
@@ -77154,8 +77154,8 @@
     {
       "name": "Oko, the Trickster",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/oko_the_trickster.rs",
       "set": "eld"
     },
@@ -77170,16 +77170,16 @@
     {
       "name": "Bramblefort Fink",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/bramblefort_fink.rs",
       "set": "eld"
     },
     {
       "name": "Oko's Hospitality",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/oko_s_hospitality.rs",
       "set": "eld"
     },
@@ -77250,8 +77250,8 @@
     {
       "name": "Steelbane Hydra",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/steelbane_hydra.rs",
       "set": "eld"
     },
