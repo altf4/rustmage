@@ -1078,7 +1078,9 @@ pub(super) fn in_world<W: super::ability_world::CharacteristicWorld + ?Sized>(
     if target_kinds & CREATURE_OR_KINDRED != 0 {
         for &source in world.static_sources() {
             let origin = world.reference(source);
-            if world.attached(origin, id)
+            // An Aura's enchant restriction can query these same subtypes.
+            // Check attachment legality only for sources that grant all types.
+            if world.attachment_link(origin, reference)
                 && world
                     .object(source)
                     .card
@@ -1092,6 +1094,7 @@ pub(super) fn in_world<W: super::ability_world::CharacteristicWorld + ?Sized>(
                             )
                         })
                     })
+                && world.attached(origin, id)
             {
                 changes.push((
                     source_time(origin),
