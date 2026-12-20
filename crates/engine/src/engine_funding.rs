@@ -4556,6 +4556,7 @@ impl<'g> FundingState<'g> {
     #[cfg(feature = "test-support")]
     fn total_mana_upper(&self) -> u128 {
         self.mana_upper_until(u128::MAX, self.tap_mana_effects_upper(false))
+            .0
     }
 
     /// For closed funding paths, bound each source's alternative tap outputs once.
@@ -4564,7 +4565,8 @@ impl<'g> FundingState<'g> {
     /// Ignore guards, sickness and reservations. Convoke is overcounted
     /// alongside any mana the same creature might produce.
     /// All contributions are additive, so a threshold query can stop early.
-    fn mana_upper_until(&self, needed: u128, effects: ([u128; 6], u128)) -> u128 {
+    /// Also report whether the fixed-inventory paired-tap proof was used.
+    fn mana_upper_until(&self, needed: u128, effects: ([u128; 6], u128)) -> (u128, bool) {
         let mut total = self.mana.into_iter().fold(0u128, u128::saturating_add);
         // Bound each tap as though it could acquire basic-land characteristics
         // during funding. The exact event still checks the land and providers.
@@ -4601,7 +4603,7 @@ impl<'g> FundingState<'g> {
                 // Other alternatives can only raise this source's maximum.
                 let with_land = total.saturating_add(scale_tap(tap_upper));
                 if with_land >= needed {
-                    return with_land;
+                    return (with_land, false);
                 }
                 // A chosen basic type can supply one mana even if ability removal
                 // currently hides it; later funding moves may restore the grant.
@@ -4731,18 +4733,22 @@ impl<'g> FundingState<'g> {
         // Only tighten the bound for fixed tap outputs. A linked grant,
         // discounted non-tap activation or change of control can supply mana
         // or partners outside this count. Keep the full estimate there.
-        if paired > spare
+        let fixed_pairs = paired > spare
             && total < needed
             && tap_bonus == 0
             && tap_factor == 1
-            && !self.tap_life_cost_can_be_replaced(true)
+            && self.fixed_tap_inventory();
+        if fixed_pairs {
+            paired = (linked_planner().paired_taps)(paired, spare);
+        }
+        (total.saturating_add(scale_tap(paired)), fixed_pairs)
+    }
+
+    fn fixed_tap_inventory(&self) -> bool {
+        !self.tap_life_cost_can_be_replaced(true)
             && !self.has_contributions()
             && !returned_auras::has_rows(self)
             && self.fixed_payment_inventory(Self::fixed_tap_output)
-        {
-            paired = (linked_planner().paired_taps)(paired, spare);
-        }
-        total.saturating_add(scale_tap(paired))
     }
 
     // Life and self-sacrifice costs (e.g. on a Treasure) still spend this
@@ -4934,14 +4940,10 @@ impl<'g> FundingState<'g> {
         self.fixed_taps_cannot_pay(goal, &[])
     }
 
-    // Life replacements can put entire libraries in the funding inventory.
-    // Only a battlefield source can acquire a new ability from a sacrifice.
-    // Keep suppressed sources in the check since they may become active.
     fn has_graveyard_borrower(&self) -> bool {
-        self.resources.iter().any(|r| {
-            r.object.zone == Zone::Battlefield
-                && r.object.card.graveyard_activation_scope().is_some()
-        })
+        self.resources
+            .iter()
+            .any(|r| r.object.card.graveyard_activation_scope().is_some())
     }
 
     // Only count a filter input when every route to its one mana costs at
@@ -5620,10 +5622,17 @@ impl<'g> FundingState<'g> {
         if self.active_melds().next().is_some() || self.active_merges().next().is_some() {
             return true;
         }
-        // A virtual sacrifice can supply a previously absent graveyard mana
-        // ability. The ordinary current-inventory upper bound is not conservative
-        // for this opt-in rule; exact owned reachability still decides legality.
-        if self.has_graveyard_borrower() {
+        // A sacrifice may supply a new borrowed mana ability. Library cards
+        // retained for a life replacement cannot borrow there. In that case
+        // use only the paired-tap proof, never the general quantity or color
+        // estimates.
+        let borrower = self.has_graveyard_borrower();
+        if borrower
+            && self.resources.iter().any(|r| {
+                r.object.zone != Zone::Library
+                    && r.object.card.graveyard_activation_scope().is_some()
+            })
+        {
             return true;
         }
         // A funding departure may end a source-bound or attached control
@@ -5664,7 +5673,7 @@ impl<'g> FundingState<'g> {
         {
             return true;
         }
-        if input == 0 && !self.joint_colors_possible(goal) {
+        if !borrower && input == 0 && !self.joint_colors_possible(goal) {
             return false;
         }
         // Linked returns and external activation grants can change the mana
@@ -5679,7 +5688,11 @@ impl<'g> FundingState<'g> {
         // Compare quantities only: activation-only mana may fund that input.
         let needed = goal.mana_total() + input;
         let effects = self.tap_mana_effects_upper(false);
-        if self.mana_upper_until(needed, effects) < needed {
+        let (upper, fixed_pairs) = self.mana_upper_until(needed, effects);
+        if borrower {
+            return !fixed_pairs || upper >= needed;
+        }
+        if upper < needed {
             return false;
         }
         let covers_cost = |upper| payable(upper, goal.required, u64::from(goal.generic));

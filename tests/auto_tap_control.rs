@@ -171,10 +171,9 @@ fn pollinator_capacity_matches_exhaustive_taps() {
     }
 }
 
-fn announce_rhythm_with_pollinator(g: &mut Game, x: u32) {
+fn announce_rhythm(g: &mut Game, x: u32) {
     let p = g.actor().unwrap();
     g.state.players[p.index()].mana = [0; 6];
-    put(g, p, "Gene Pollinator", Zone::Battlefield);
     let card = put(g, p, "Nature's Rhythm", Zone::Hand);
     let (world, goal) = rhythm_funding(g, card, x);
     assert!(world.optimistic(&goal), "pruned a legal X = {x} payment");
@@ -192,21 +191,33 @@ fn pollinator_preserves_a_discounted_non_tap_mana_ability() {
     for id in [tezzeret, worker] {
         g.state.objects[id as usize].tapped = true;
     }
-    // The first artifact activation is free. The Manaworker needs no tap.
-    announce_rhythm_with_pollinator(&mut g, 0);
-    act(
-        &mut g,
-        Action::ActivateMana {
-            card: worker,
-            ability: 0,
-            payment: [0; 6],
-            counter_payment: Default::default(),
-            production: [0, 0, 0, 0, 1, 0],
-        },
+    // Keep the exact search for the free activation both with the Pollinator
+    // and when library cards are retained for potential life payments.
+    let mut hidden = g.clone();
+    put(
+        &mut hidden,
+        p.other(),
+        "Ashiok, Wicked Manipulator",
+        Zone::Library,
     );
-    act(&mut g, Action::TapMana { card: forest });
-    pay(&mut g);
-    assert_eq!(g.state.stack.last().unwrap().x, Some(0));
+    put(&mut hidden, p, "Mirran Safehouse", Zone::Library);
+    put(&mut g, p, "Gene Pollinator", Zone::Battlefield);
+    for mut g in [g, hidden] {
+        announce_rhythm(&mut g, 0);
+        act(
+            &mut g,
+            Action::ActivateMana {
+                card: worker,
+                ability: 0,
+                payment: [0; 6],
+                counter_payment: Default::default(),
+                production: [0, 0, 0, 0, 1, 0],
+            },
+        );
+        act(&mut g, Action::TapMana { card: forest });
+        pay(&mut g);
+        assert_eq!(g.state.stack.last().unwrap().x, Some(0));
+    }
 }
 
 #[test]
@@ -234,7 +245,8 @@ fn pollinator_preserves_doubled_tap_triggers() {
     settle(&mut g);
     // Each Elf produces one green and triggers the Cub twice.
     let elves = [(); 2].map(|()| put(&mut g, p, "Llanowar Elves", Zone::Battlefield));
-    announce_rhythm_with_pollinator(&mut g, 4);
+    put(&mut g, p, "Gene Pollinator", Zone::Battlefield);
+    announce_rhythm(&mut g, 4);
     for card in elves {
         act(&mut g, Action::TapMana { card });
     }

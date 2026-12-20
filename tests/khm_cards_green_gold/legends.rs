@@ -115,13 +115,19 @@ fn old_growth_troll_returns_as_an_aura_and_the_chosen_forest_gains_both_alternat
     let mut payment = g.clone();
     payment.state.objects[body as usize].tapped = true;
     payment.state.players[p.index()].mana = [0; 6];
+    let mut graveyard = payment.clone();
+    let tender = put(&mut graveyard, p, "Molt Tender", Zone::Battlefield);
+    graveyard.state.objects[tender as usize].tapped = true;
+    put(&mut graveyard, p, "Mirran Safehouse", Zone::Graveyard);
     put(&mut payment, p, "Gene Pollinator", Zone::Battlefield);
-    let card = put(&mut payment, p, "Nature's Rhythm", Zone::Hand);
-    act(&mut payment, Action::AnnounceCast { card });
-    act(&mut payment, Action::ChooseX { value: 0 });
-    act(&mut payment, mana.clone());
-    pay(&mut payment);
-    assert_eq!(payment.object_view(card).zone, Zone::Stack);
+    for mut payment in [payment, graveyard] {
+        let card = put(&mut payment, p, "Nature's Rhythm", Zone::Hand);
+        act(&mut payment, Action::AnnounceCast { card });
+        act(&mut payment, Action::ChooseX { value: 0 });
+        act(&mut payment, mana.clone());
+        pay(&mut payment);
+        assert_eq!(payment.object_view(card).zone, Zone::Stack);
+    }
 
     let mut branch = g.clone();
     let before = branch.state.players[p.index()].mana[4];
