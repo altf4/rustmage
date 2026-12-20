@@ -147,7 +147,7 @@ fn free_faces_require_their_own_timing_origin_and_land_threshold() {
     reject(&mut game, free(familiar, CastFace::Adventure));
     assert!(
         game.legal_actions()
-            .contains(&Action::AnnounceCast { card: familiar })
+            .contains(&Action::AnnounceExile { card: familiar })
     );
     branch(&mut game, free(familiar, CastFace::Normal));
     pay(&mut game);

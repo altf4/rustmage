@@ -167,7 +167,8 @@ fn creature_with_an_adventure_is_distinct_from_its_inset_and_an_enchantment() {
     settle(&mut game);
     assert_eq!(game.object_view(familiar).zone, Zone::Exile);
     assert_eq!(game.state.players[0].cards_drawn_this_turn, 0);
-    cast(&mut game, familiar, None);
+    branch(&mut game, Action::AnnounceExile { card: familiar });
+    pay(&mut game);
     settle(&mut game);
     assert_eq!(game.object_view(familiar).counters.plus_one, 2);
     assert_eq!(game.state.players[0].cards_drawn_this_turn, 1);
@@ -202,7 +203,10 @@ fn prospective_characteristics_gate_entry_counters_in_both_worlds() {
             })
         );
         assert_eq!(game.object_view(entrant).zone, Zone::Hand);
-        game.move_object(entrant, Zone::Battlefield);
+        game.stage_entries(
+            vec![game.entry_move(entrant, Zone::Battlefield, false)],
+            None,
+        );
         assert_eq!(
             game.object_view(entrant).counters.plus_one,
             expected,
