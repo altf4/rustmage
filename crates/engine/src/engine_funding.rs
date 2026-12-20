@@ -741,6 +741,21 @@ pub fn payable<N: Copy + Into<u128>>(pool: [N; 6], required: Mana, generic: u64)
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+fn snow_supply(
+    pool: [u128; 6],
+    fixed: Mana,
+    lots: &[mana_lots::Lot],
+    purpose: mana_lots::Purpose,
+) -> u128 {
+    mana_lots::available_snow(lots, purpose)
+        .into_iter()
+        .zip(pool)
+        .zip(fixed)
+        .map(|((snow, total), fixed)| snow.min(total.saturating_sub(u128::from(fixed))))
+        .sum::<u128>()
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 fn snow_payable(
     pool: [u128; 6],
     fixed: Mana,
@@ -751,13 +766,7 @@ fn snow_payable(
 ) -> bool {
     snow == 0
         || (u64::from(snow) <= generic
-            && mana_lots::available_snow(lots, purpose)
-                .into_iter()
-                .zip(pool)
-                .zip(fixed)
-                .map(|((snow, total), fixed)| snow.min(total.saturating_sub(u128::from(fixed))))
-                .sum::<u128>()
-                >= u128::from(snow))
+            && snow_supply(pool, fixed, lots, purpose) >= u128::from(snow))
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]

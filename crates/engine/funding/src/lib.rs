@@ -100,7 +100,7 @@ fn renewable_payment(payment: &Payment, colors: u8) -> Option<Mana> {
             generic -= add;
         }
     }
-    (generic == 0 && extra != [0; 6]).then_some(extra)
+    (generic == 0).then_some(extra)
 }
 
 fn priority(payment: &Payment, production: Option<Mana>) -> (bool, bool, u128) {

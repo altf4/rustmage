@@ -230,13 +230,20 @@ impl<'g> Search<'_, 'g> {
             return false;
         }
         let mut funded = self.world.clone();
+        let purpose = self.world.payment_purpose(self.goal);
+        // An unrestricted snow producer covers every ordinary symbol as
+        // well. A Treasure-only payment still needs that specific origin.
+        let eligible = |step: &&FundingMove| step.quality.is_none_or(|q| q.eligible(purpose));
+        let snow = |step: &&FundingMove| step.quality.is_some_and(|q| q.snow_source);
         for (color, amount) in extra.into_iter().enumerate() {
             if amount == 0 {
                 continue;
             }
             let Some(step) = moves
                 .iter()
-                .find(|m| self.renewable_color(m) == Some(color))
+                .filter(eligible)
+                .filter(|m| self.renewable_color(m) == Some(color))
+                .max_by_key(snow)
             else {
                 return false;
             };
@@ -245,6 +252,41 @@ impl<'g> Search<'_, 'g> {
             let mut production = [0; 6];
             production[color] = amount;
             funded.add_completed_mana(production, step.quality);
+        }
+        // Ordinary floating mana may cover the numeric total while
+        // leaving some {S} symbols unpaid. Reserve fixed colors before
+        // counting snow units, just as the actual payment domain does.
+        let need = self.goal.snow_cost();
+        if need > 0 {
+            let payment = self.payment_in(&funded);
+            let mut missing = u128::from(need).saturating_sub(snow_supply(
+                payment.pool,
+                payment.required,
+                &funded.lots,
+                purpose,
+            ));
+            for step in moves.iter().filter(eligible).filter(snow) {
+                if missing == 0 {
+                    break;
+                }
+                let Some(color) = self.renewable_color(step) else {
+                    continue;
+                };
+                let capacity = u128::from(u32::MAX).saturating_sub(funded.mana[color]);
+                let amount = capacity.min(missing);
+                if amount != 0 {
+                    let mut production = [0; 6];
+                    production[color] = amount as u32;
+                    funded.add_completed_mana(production, step.quality);
+                    missing -= amount;
+                }
+            }
+            if missing != 0 {
+                return false;
+            }
+        }
+        if funded.mana == self.world.mana {
+            return false;
         }
         let mut trial = Search {
             world: &funded,
@@ -324,7 +366,10 @@ impl<'g> Search<'_, 'g> {
             || !world.fixed_payment_inventory(|a| a.origin == ActivationOrigin::Battlefield)
             || world.mismatched_bound_source()
             || world.tap_mana_effects_upper(false) != ([0; 6], 1)
-            || world.potential_static_tap_mana().next().is_some()
+            || world
+                .static_sources()
+                .iter()
+                .any(|&id| world.definition(id).granted_mana_template(None))
             || world.attachment_sources().iter().any(|&id| {
                 world
                     .definition(id)
@@ -338,6 +383,15 @@ impl<'g> Search<'_, 'g> {
             })
         {
             return false;
+        }
+        // Allow every ordinary static tap grant to apply to every
+        // eligible source. No tap can spend an already reserved {T}.
+        let mut static_tap = 0u128;
+        for production in world.potential_static_tap_mana() {
+            world.production_upper(production).visit(|mana| {
+                static_tap = static_tap.max(mana.into_iter().map(u128::from).sum());
+                false
+            });
         }
         let mut available = world
             .lots
@@ -363,8 +417,7 @@ impl<'g> Search<'_, 'g> {
             if !eligible {
                 continue;
             }
-            if !world.granted_mana(id).is_empty()
-                || !world.granted_mana_templates(id).is_empty()
+            if !world.granted_mana_templates(id).is_empty()
                 || world.mana_activation_life_increase(id) != 0
             {
                 return false;
@@ -383,8 +436,11 @@ impl<'g> Search<'_, 'g> {
                     false
                 });
             }
-            if object.zone == Zone::Battlefield && !object.tapped {
-                available = available.saturating_add(quantity);
+            if object.zone == Zone::Battlefield
+                && !object.tapped
+                && !self.goal.reserves_source_tap(world.reference(id))
+            {
+                available = available.saturating_add(quantity.max(static_tap));
             }
         }
         available < needed
@@ -463,13 +519,11 @@ impl<'g> Search<'_, 'g> {
                 });
             }
         }
-        // An inventory of pure taps cannot remove a static prohibition.
+        // Taps, including the permitted life gain without replacements,
+        // cannot remove a static prohibition.
         // Keep sacrifices, borrowed abilities and temporary type changes
         // on the full path, where a source may leave before the cost is paid.
         if !self.world.reserved_costs_payable(self.goal)
-            && self
-                .world
-                .fixed_payment_inventory(FundingState::tap_or_filter)
             && self
                 .world
                 .roles()

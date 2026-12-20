@@ -1211,6 +1211,15 @@ fn a_free_filter_cannot_replace_a_forbidden_sacrifice() {
         source,
         "a prohibited sacrifice with deferred mana",
     );
+    put(&mut game, p, "The Great Henge", Zone::Battlefield);
+    let world = FundingState::from_game(&game, &goal);
+    check_renewable_progress(
+        &world,
+        &goal,
+        source,
+        "a life-gaining tap cannot remove a prohibition",
+    );
+    assert!(!world.reachable(&goal, &mut HashSet::new()));
     let activation = Action::AnnounceActivate {
         card: charge,
         ability: 0,
@@ -1373,6 +1382,87 @@ fn treasure_and_an_unpaid_tap_cannot_convert_ordinary_mana_into_snow() {
     let world = FundingState::from_game(&game, &goal);
     check_renewable_progress(&world, &goal, source, "a nonproducing Aura");
     assert!(!world.reachable(&goal, &mut HashSet::new()));
+    put(&mut game, p.other(), "Tyvar Kell", Zone::Battlefield);
+    let world = FundingState::from_game(&game, &goal);
+    check_renewable_progress(&world, &goal, source, "an opposing static mana grant");
+    assert!(!world.reachable(&goal, &mut HashSet::new()));
     put(&mut game, p, "Snow-Covered Forest", Zone::Battlefield);
     assert!(FundingState::from_game(&game, &goal).reachable(&goal, &mut HashSet::new()));
+}
+
+#[test]
+fn a_snow_renewal_can_pay_after_ordinary_mana_covers_the_numeric_cost() {
+    use rustmage_core::engine::funding::planner::Search;
+    let p = Player::P1;
+    let (mut game, ordinary) = free_filter(p);
+    let snow = put(&mut game, p, "Signpost Scarecrow", Zone::Battlefield);
+    let aura = put(&mut game, p, "Glittering Frost", Zone::Battlefield);
+    game.state.objects[aura as usize].attached_to = Some(game.object_ref(snow));
+    let spirit = put(&mut game, p, "Ascendant Spirit", Zone::Battlefield);
+    let goal = FundingGoal {
+        source: Some((
+            game.object_ref(spirit),
+            0,
+            Counters::default(),
+            game.object_view(spirit).card,
+            None,
+            ActivationCostRoute::Printed,
+        )),
+        ..spell_goal(p, [0; 6], 2)
+    };
+    assert_eq!(goal.snow_cost(), 2);
+    let mut world = FundingState::from_game(&game, &goal);
+    for source in [ordinary, snow] {
+        let step = world
+            .moves(&goal)
+            .into_iter()
+            .find(|m| world.resources[m.resource].id == source && m.ability == Some(0))
+            .unwrap();
+        let mut successor = None;
+        assert!(world.visit_applied_for(&step, Some(&goal), &mut |next| {
+            successor = Some(next.clone());
+            true
+        }));
+        world = successor.unwrap();
+    }
+    let mut trial = Search {
+        world: &world,
+        goal: &goal,
+        evidence: None,
+        visited: &mut HashSet::new(),
+        completion: &mut |_| true,
+    };
+    let moves = trial.moves(false);
+    assert!(!trial.try_complete(&trial.payment()));
+    assert!(
+        trial.try_renewable_payment(&moves, [0; 6]),
+        "renew with the snow producer even when the nominal cost is covered"
+    );
+    let mut visited = HashSet::new();
+    assert!(world.reachable(&goal, &mut visited));
+    assert!(visited.len() <= 2);
+    iko::branch(
+        &mut game,
+        Action::AnnounceActivate {
+            card: spirit,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    for card in [ordinary, snow, snow] {
+        iko::branch(
+            &mut game,
+            Action::ActivateMana {
+                card,
+                ability: 0,
+                counter_payment: Counters::default(),
+                payment: [0; 6],
+                production: [1, 0, 0, 0, 0, 0],
+            },
+        );
+    }
+    pay(&mut game);
+    settle(&mut game);
+    assert!(game.has_subtype(spirit, "Warrior"));
+    assert_eq!(game.state.players[p.index()].mana, [1, 0, 0, 0, 0, 0]);
 }
