@@ -273,13 +273,12 @@ fn additional_triggers_for_event<W: CharacteristicWorld + ?Sized>(
 impl Game {
     pub(super) fn creature_death_triggers_suppressed(&self) -> bool {
         TriggerMultiplicityState::providers(self).iter().any(|&id| {
-            self.on_battlefield(id)
-                && self.continuous_fragment_available(id, |fragment| {
-                    matches!(
-                        fragment,
-                        StaticAbilityFragment::CreatureDeathTriggerSuppression
-                    )
-                })
+            self.active_rule_fragment(id, |fragment| {
+                matches!(
+                    fragment,
+                    StaticAbilityFragment::CreatureDeathTriggerSuppression
+                )
+            })
         })
     }
     pub(super) fn register_trigger_multiplier_source(&mut self, id: CardId) {
