@@ -1153,6 +1153,8 @@ impl Object {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct PlayerState {
+    /// The private physical slot and the public starting card persist across zone changes.
+    commander: Option<(CardId, Card)>,
     /// Actual begun turns, capped after the first three; skipped turns do not count.
     turns_started: u8,
     /// Scheduled or skipped extra turns do not satisfy this public history fact.
@@ -3288,8 +3290,6 @@ impl Pending {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct State {
-    /// Physical card slots persist across zone changes. Never publish hidden slots.
-    commanders: [Option<(CardId, Card)>; 2],
     outside_game: Option<Box<OutsideGameState>>,
     library_top: Option<Box<library_top::LibraryTopState>>,
     cast_rollback: Option<Box<cast_rollback::CastRollback>>,
@@ -3313,7 +3313,7 @@ struct State {
     casting_prohibited: bool,
     noncreature_casting_prohibited: bool,
     /// Remaining spells under resolved effects. Static rules are evaluated live.
-    spell_allowance_until_cleanup: [Option<u64>; 2],
+    spell_allowance_until_cleanup: [Option<u8>; 2],
     damage_prevention_prohibited: bool,
     life_gain_prohibited: bool,
     #[allow(clippy::box_collection)]
@@ -3892,7 +3892,7 @@ pub struct PlayerView {
     pub spells_cast_this_turn: u64,
     /// Remaining spells permitted by resolved effects this turn, if limited.
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub spell_allowance_until_cleanup: Option<u64>,
+    pub spell_allowance_until_cleanup: Option<u8>,
     /// Public count of actual positive modal choices during this turn.
     #[serde(skip_serializing_if = "is_zero_u64")]
     pub dilemmas_faced_this_turn: u64,
@@ -4895,7 +4895,7 @@ impl Game {
                     ));
                 }
             };
-            self.state.commanders[seat] = Some((id, card));
+            self.state.players[seat].commander = Some((id, card));
         }
         Ok(())
     }
@@ -4903,19 +4903,23 @@ impl Game {
     /// The immutable starting identity is independent of the commander's
     /// current face, controller, current zone and copiable characteristics.
     pub fn commander(&self, owner: Player) -> Option<Card> {
-        self.state.commanders[owner.index()].map(|(_, card)| card)
+        self.state.players[owner.index()]
+            .commander
+            .map(|(_, card)| card)
     }
 
     fn is_commander(&self, owner: Player, object: ObjectRef) -> bool {
-        self.state.commanders[owner.index()].is_some_and(|(slot, _)| {
-            slot == object.card
-                || self
-                    .merged_permanent(object)
-                    .is_some_and(|row| row.components.iter().any(|part| part.object.card == slot))
-                || self
-                    .melded_permanent(object)
-                    .is_some_and(|row| row.companion.card == slot)
-        })
+        self.state.players[owner.index()]
+            .commander
+            .is_some_and(|(slot, _)| {
+                slot == object.card
+                    || self.merged_permanent(object).is_some_and(|row| {
+                        row.components.iter().any(|part| part.object.card == slot)
+                    })
+                    || self
+                        .melded_permanent(object)
+                        .is_some_and(|row| row.companion.card == slot)
+            })
     }
 
     /// Register a private outside-game pool alongside public Freeform commanders.
@@ -5108,6 +5112,7 @@ impl Game {
         }
         let mut objects = Vec::with_capacity(config.decks.iter().map(Vec::len).sum());
         let mut players = std::array::from_fn(|_| PlayerState {
+            commander: None,
             turns_started: 0,
             has_begun_extra_turn_this_game: false,
             enduring_story: false,
@@ -5228,7 +5233,6 @@ impl Game {
         let mut game = Self {
             revision: 0,
             state: State {
-                commanders: [None; 2],
                 outside_game: outside.map(|value| {
                     Box::new(OutsideGameState {
                         companions: Default::default(),
@@ -16068,7 +16072,7 @@ impl Game {
                 lands_entered_this_turn: s.players[i].lands_entered_this_turn,
                 mount_or_vehicle_entries_this_turn: s.players[i].mount_or_vehicle_entries_this_turn,
                 spells_cast_this_turn: s.players[i].spells_cast_this_turn,
-                commander: s.commanders[i].map(|(_, card)| card),
+                commander: s.players[i].commander.map(|(_, card)| card),
                 spell_allowance_until_cleanup: s.spell_allowance_until_cleanup[i],
                 opposing_library_top_play: s.players[i].opposing_library_top_play,
                 outside_plays_remaining: s

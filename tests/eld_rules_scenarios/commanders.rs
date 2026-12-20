@@ -147,7 +147,7 @@ fn mana_uses_starting_identity_and_current_controller_including_no_colors() {
         let mut g = ready(card);
         let source = spawn(&mut g, P, lantern, Zone::Battlefield);
         let other = spawn(&mut g, P.other(), lantern, Zone::Battlefield);
-        let commander = g.state.commanders[0].unwrap().0;
+        let commander = g.state.players[0].commander.unwrap().0;
         g.move_object(commander, Zone::Exile);
         for i in 0..6 {
             let mut child = g.clone();
@@ -180,7 +180,7 @@ fn copied_names_do_not_count_but_the_owned_card_counts_under_opposing_control() 
     let mut g = ready(commander);
     spawn(&mut g, P, lantern, Zone::Battlefield);
     spawn(&mut g, P.other(), lantern, Zone::Battlefield);
-    let physical = g.state.commanders[0].unwrap().0;
+    let physical = g.state.players[0].commander.unwrap().0;
     let another = spawn(&mut g, P, commander, Zone::Hand);
     g.move_object(another, Zone::Battlefield);
     g.prepare_triggers();

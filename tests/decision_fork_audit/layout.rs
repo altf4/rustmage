@@ -19,7 +19,7 @@ check_record!(
     State,
     switch [rng, search_chance, cast_rollback, entry_batch, transform_choices, zone_rules],
     replay [
-        commanders, outside_game, library_top, paradigm, linked_choices, combat_rules, combat_payment,
+        outside_game, library_top, paradigm, linked_choices, combat_rules, combat_payment,
         attack_enlist, ending_turn, turn_skips, player_control, turn_schedule, day_night,
         dungeons, bound_sources, mana_lots, controls, temporary_controls, casting_prohibited,
         noncreature_casting_prohibited, spell_allowance_until_cleanup, damage_prevention_prohibited,
@@ -170,7 +170,7 @@ check_record!(
     PlayerState,
     switch [],
     replay [
-        turns_started, has_begun_extra_turn_this_game, enduring_story,
+        commander, turns_started, has_begun_extra_turn_this_game, enduring_story,
         cannot_gain_life_for_game, cannot_gain_life_until_cleanup, speed,
         speed_triggered_this_turn, turn_facts, hexproof_until_end_turn,
         token_creation_attempted_this_turn, mountain_mana_bonus, jace_loyalty_anytime,
