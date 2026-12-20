@@ -76,7 +76,8 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
                 result.noted_life = true
             }
             Instruction::SearchSharingSourceColor { .. } => result.colors = true,
-            Instruction::CreateTokenSizedFromSourcePower { .. }
+            Instruction::IfEnteringPowerGreaterThanSource { .. }
+            | Instruction::CreateTokenSizedFromSourcePower { .. }
             | Instruction::CastLibraryTopUpToSourcePower { .. } => result.power = true,
             Instruction::Modal(modes)
             | Instruction::ModalOnce(modes)

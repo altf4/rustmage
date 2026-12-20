@@ -15666,6 +15666,14 @@ impl Game {
                         self.state.resolving.as_mut().unwrap().pc += skip;
                     }
                 }
+                Instruction::IfEnteringPowerGreaterThanSource { skip } => {
+                    let powers = self
+                        .resolved_stat_value(&item, ResolvedStatValue::EnteringPower)
+                        .zip(self.resolved_stat_value(&item, ResolvedStatValue::SourcePower));
+                    if powers.is_none_or(|(entrant, source)| entrant <= source) {
+                        self.state.resolving.as_mut().unwrap().pc += skip;
+                    }
+                }
                 Instruction::IfResolvedStatAtLeast {
                     value,
                     minimum,

@@ -148,7 +148,8 @@ impl Game {
                 } | Instruction::IfResolvedStatAtLeast {
                     value: ResolvedStatValue::EnteringPower,
                     ..
-                } | Instruction::DamageByEnteringPower
+                } | Instruction::IfEnteringPowerGreaterThanSource { .. }
+                    | Instruction::DamageByEnteringPower
             )
         });
         if !reads_power {

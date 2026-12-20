@@ -2752,7 +2752,8 @@ pub enum EffectChoiceKind {
     SacrificeExceptAttackingAttachment,
     /// Exclude the source's live attachment or its attachment as it left.
     SacrificeExceptSourceAttachment,
-    /// Require a fixed, nonempty sacrifice payment during resolution.
+    /// Pay a fixed, nonempty sacrifice cost during resolution, optionally declining
+    /// when the instruction allows it.
     /// MovedCount records the number paid, including replacement-modified payments.
     SacrificeAsCost,
     /// Pay during resolution, optionally declining when the instruction allows it.
@@ -7843,6 +7844,10 @@ pub enum Instruction {
         minimum: i128,
         skip: usize,
     },
+    /// Compare signed powers at this point in the program, after earlier changes.
+    IfEnteringPowerGreaterThanSource {
+        skip: usize,
+    },
     RevealUntilLandToGraveyard(PlayerSet),
     Damage(i32),
     DamageRandomOpposingCreature(i32),
@@ -11802,6 +11807,8 @@ pub enum EntryPredicate {
     Kinds(u16),
     /// The actual entrant is a creature with this effective rules name.
     CreatureNamed(&'static str),
+    /// A creature whose effective colors at entry include this color.
+    CreatureWithColor(ChoiceColor),
     CreatureWithKeyword(Keywords),
     CreatureWithCounter(CounterKind),
     NonbasicLand,

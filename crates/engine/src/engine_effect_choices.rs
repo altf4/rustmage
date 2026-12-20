@@ -2605,7 +2605,6 @@ impl Game {
     ) -> bool {
         if kind == EffectChoiceKind::SacrificeAsCost {
             assert_ne!(amount, 0, "nonempty sacrifice payment");
-            assert!(optional_skip.is_none(), "mandatory sacrifice payment");
         }
         if matches!(
             kind,
