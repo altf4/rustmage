@@ -93,7 +93,7 @@ fn faerie_formation_draws_after_creating_a_flyer_alongside_okos_accomplices() {
     let formation = put(&mut g, P0, "Faerie Formation", Zone::Hand);
     cast_exact(&mut g, ally, None, [0, 1, 0, 0, 0, 2]);
     settle(&mut g);
-    cast_exact(&mut g, formation, None, [4, 1, 0, 0, 0, 0]);
+    cast_exact(&mut g, formation, None, [0, 1, 0, 0, 1, 3]);
     settle(&mut g);
     assert_eq!(stats(&g, ally), (2, 3));
     assert_eq!(stats(&g, formation), (5, 4));
@@ -105,7 +105,7 @@ fn faerie_formation_draws_after_creating_a_flyer_alongside_okos_accomplices() {
     reject(
         &mut g,
         Action::PayCosts {
-            payment: [0, 0, 0, 0, 0, 4],
+            payment: [0, 0, 0, 0, 1, 3],
         },
     );
     branch(
@@ -334,7 +334,7 @@ fn banish_checks_hand_origin_then_live_artifacts_and_enchantments_before_copying
     knights(&none, 1);
     let mut same = g.clone();
     pass_pair(&mut same);
-    branch(&mut same, Action::ChooseOptional { accept: false });
+    branch(&mut same, Action::FinishStackTargets);
     assert_eq!(same.state.stack.len(), 2);
     settle(&mut same);
     // The copy takes the only legal target before the original resolves.
@@ -345,7 +345,7 @@ fn banish_checks_hand_origin_then_live_artifacts_and_enchantments_before_copying
     assert!(grave.counter_stack_item(grave.state.stack[0].id, false));
     grave.move_object(enchantment, Zone::Graveyard);
     pass_pair(&mut grave);
-    branch(&mut grave, Action::ChooseOptional { accept: false });
+    branch(&mut grave, Action::FinishStackTargets);
     settle(&mut grave);
     knights(&grave, 1);
     assert_eq!(grave.object_view(first).zone, Zone::Hand);
@@ -356,7 +356,6 @@ fn banish_checks_hand_origin_then_live_artifacts_and_enchantments_before_copying
     knights(&grave, 2);
     pass_pair(&mut g);
     for card in [second, third] {
-        branch(&mut g, Action::ChooseOptional { accept: true });
         reject(
             &mut g,
             Action::SetStackTarget {
