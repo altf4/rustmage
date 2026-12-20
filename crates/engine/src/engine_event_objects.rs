@@ -486,6 +486,7 @@ fn uses_event_subtype(program: &[Instruction]) -> bool {
     program.iter().any(|instruction| match instruction {
         Instruction::IfEventObjectSubtype { .. } => true,
         Instruction::Modal(modes)
+        | Instruction::ModalRandom(modes)
         | Instruction::ModalOnce(modes)
         | Instruction::ModalOncePerTurn(modes)
         | Instruction::ModalUpToX { modes, .. }

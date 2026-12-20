@@ -7996,6 +7996,7 @@ impl Game {
                     }
                 }
                 Instruction::Modal(_)
+                | Instruction::ModalRandom(_)
                 | Instruction::ModalOnce(_)
                 | Instruction::ModalOncePerTurn(_)
                 | Instruction::ModalUpToX { .. }
