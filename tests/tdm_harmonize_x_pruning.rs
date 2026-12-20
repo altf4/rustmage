@@ -154,7 +154,8 @@ fn pruning_root_shape_seven_physical_taps_have_capacity_seven() {
         );
         let effects = world.tap_mana_effects_upper(false);
         for needed in 0..=8 {
-            let bound = world.mana_upper_until(needed, effects);
+            let (bound, fixed_pairs) = world.mana_upper_until(needed, effects);
+            assert!(!fixed_pairs, "the lands can all tap independently");
             assert_eq!(bound >= needed, needed <= 7);
         }
         assert!(!world.optimistic(&goal(p, 8)));
