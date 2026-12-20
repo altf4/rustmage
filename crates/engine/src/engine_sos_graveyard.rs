@@ -172,27 +172,29 @@ impl Game {
     pub(super) fn graveyard_departure_triggers(
         &mut self,
         events: &[ZoneChange],
-        _before: &[ObjectView],
+        entry_rules: entry_batch_triggers::EntryTriggerRules,
     ) {
-        let departed = std::array::from_fn::<_, 2, _>(|seat| {
-            events.iter().any(|e| {
-                e.moved
-                    && e.before.zone == Zone::Graveyard
-                    && e.destination != Zone::Graveyard
-                    && e.before.owner.index() == seat
-                    && e.was_card
-            })
-        });
-        if !departed.iter().any(|left| *left) {
-            return;
-        }
-        let Some(observers) = events.iter().find_map(|e| e.graveyard_observers.clone()) else {
+        let Some(observers) = events.iter().find_map(|e| e.graveyard_observers.as_ref()) else {
             return;
         };
+        let departed: Vec<_> = events
+            .iter()
+            .filter(|event| {
+                event.moved
+                    && event.before.zone == Zone::Graveyard
+                    && event.destination != Zone::Graveyard
+                    && event.was_card
+                    && !entry_rules.suppresses_departure(self, event)
+            })
+            .collect();
+        if departed.is_empty() {
+            return;
+        }
         for source in observers.iter() {
-            if !departed[source.controller.index()] {
-                continue;
-            }
+            let own = departed
+                .iter()
+                .copied()
+                .filter(|event| event.before.owner == source.controller);
             for (index, ability) in source.trigger_templates() {
                 match ability.condition.event() {
                     TriggerCondition::CardsLeaveGraveyardKinds(_)
@@ -201,16 +203,9 @@ impl Game {
                             TriggerCondition::CardsLeaveGraveyardKinds(kinds) => kinds,
                             _ => u16::MAX,
                         };
-                        let matching: Vec<_> = events
-                            .iter()
-                            .filter(|event| {
-                                event.moved
-                                    && event.before.zone == Zone::Graveyard
-                                    && event.destination != Zone::Graveyard
-                                    && event.before.owner == source.controller
-                                    && event.was_card
-                                    && event.before.kinds & kinds != 0
-                            })
+                        let matching: Vec<_> = own
+                            .clone()
+                            .filter(|event| event.before.kinds & kinds != 0)
                             .collect();
                         if !matching.is_empty() && self.queue_trigger(source, index) {
                             let packet = self.state.pending_triggers.last_mut().unwrap();
@@ -220,14 +215,7 @@ impl Game {
                         }
                     }
                     TriggerCondition::CreatureCardLeavesYourGraveyard => {
-                        for event in events.iter().filter(|event| {
-                            event.moved
-                                && event.before.zone == Zone::Graveyard
-                                && event.destination != Zone::Graveyard
-                                && event.before.owner == source.controller
-                                && event.was_card
-                                && event.before.is_creature()
-                        }) {
+                        for event in own.clone().filter(|event| event.before.is_creature()) {
                             // Preserve the original pre-event source and its multiplier
                             // witness; annotate each original before prepare expands it.
                             self.queue_zone_trigger_from(source, index, event, None);
@@ -319,11 +307,15 @@ impl Game {
         kinds: u16,
         from: Option<Zone>,
     ) -> impl Iterator<Item = ObjectRef> + 'a {
+        // From-anywhere triggers observe the post-event battlefield. A
+        // prohibition source that died simultaneously no longer applies.
+        let suppress_deaths = self.creature_death_triggers_suppressed();
         events
             .iter()
             .filter(move |event| {
                 event.moved
                     && event.destination == Zone::Graveyard
+                    && !(suppress_deaths && event.is_creature_death())
                     && event.before.zone != Zone::Graveyard
                     && from.is_none_or(|zone| event.before.zone == zone)
                     && owner.is_none_or(|owner| event.before.owner == owner)

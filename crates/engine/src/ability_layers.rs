@@ -1403,6 +1403,8 @@ pub enum StaticAbilityFragment {
         blocker_minimum: i128,
     },
     EntryTriggerSuppression(u16, u16),
+    /// A creature dying cannot cause abilities to trigger (CR 603.10a).
+    CreatureDeathTriggerSuppression,
     /// Permanents entering cannot cause opposing permanents' abilities to trigger.
     OpponentPermanentEntryTriggersProhibited,
     OpponentEntryTapped(u16, u16),

@@ -102,12 +102,16 @@ fn independent_named_counters_trigger_once_when_crossing_twelve() {
     let p = Player::P1;
     let mut g = scenario(p);
     let id = spawn(&mut g, p, Card::GrizzlyBears, Zone::Battlefield);
-    g.add_counter(id, CounterKind::Knowledge, 12);
-    g.add_counter(id, CounterKind::Hour, 11);
+    let place = |g: &mut Game, kind, amount| {
+        g.effect_counter(id, kind, amount, replacements::ResumeMode::Pending);
+        assert!(!g.advance_replacements(false));
+    };
+    place(&mut g, CounterKind::Knowledge, 12);
+    place(&mut g, CounterKind::Hour, 11);
     g.prepare_triggers();
     assert!(g.state.stack.is_empty());
-    g.add_counter(id, CounterKind::Hour, 2);
-    g.add_counter(id, CounterKind::Hour, 1);
+    place(&mut g, CounterKind::Hour, 2);
+    place(&mut g, CounterKind::Hour, 1);
     g.prepare_triggers();
     assert_eq!(g.state.stack.len(), 1);
     assert_eq!(g.counter_count(id, CounterKind::Hour), 14);

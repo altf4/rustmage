@@ -38,6 +38,33 @@ fn counter_then_mill_remembers_the_spell_controller_even_if_countering_fails() {
     }
 }
 
+#[test]
+fn countering_a_copy_mills_its_controller_and_leaves_the_original_spell() {
+    let _guard = fixture_rules::activate(&[(Card::Shock, &COUNTER_MILL)]);
+    let p = Player::P1;
+    let mut g = scenario(p);
+    let original = put(&mut g, p, "Bear Cub", Zone::Hand);
+    let copy = put(&mut g, p, "Double Major", Zone::Hand);
+    let counter = put(&mut g, p.other(), "Shock", Zone::Hand);
+    cast(&mut g, original, None);
+    cast(&mut g, copy, Some(Target::Spell(original)));
+    act(&mut g, Action::Pass);
+    act(&mut g, Action::Pass);
+    let top = g.state.stack.last().unwrap();
+    assert!(top.is_copy);
+    let id = top.id;
+    act(&mut g, Action::Pass);
+    cast(&mut g, counter, Some(Target::Stack(id)));
+    act(&mut g, Action::Pass);
+    branch(&mut g, Action::Pass);
+    assert_eq!(g.state.stack.len(), 1);
+    assert_eq!(g.object_view(original).zone, Zone::Stack);
+    assert_eq!(g.state.players[p.index()].library.len(), 5);
+    assert_eq!(g.state.players[p.other().index()].library.len(), 8);
+    settle(&mut g);
+    assert!(g.on_battlefield(original));
+}
+
 const COPY: Instruction = Instruction::CopyCapturedSpell {
     count: SpellCopyCount::One,
     retarget: true,
@@ -113,18 +140,23 @@ fn wish(pool: Vec<Card>) -> Game {
 fn only_the_selected_noncreature_is_revealed_and_a_missing_pick_is_private() {
     let _guard = fixture_rules::activate(&[(Card::Shock, &WISH)]);
     let p = Player::P0;
-    let mut g = wish(vec![Card::GrizzlyBears, Card::Forest, Card::GiantGrowth]);
-    let mut missing = wish(vec![Card::GrizzlyBears; 3]);
+    let creature = Card::from_name("Bear Cub").unwrap();
+    let instant = Card::from_name("Opt").unwrap();
+    let mut g = wish(vec![creature, Card::Forest, instant]);
+    let mut missing = wish(vec![creature; 3]);
     assert_eq!(
         serde_json::to_value(g.observe(p.other())).unwrap(),
         serde_json::to_value(missing.observe(p.other())).unwrap()
     );
     assert!(g.observe(p.other()).outside_choice.unwrap().pool.is_none());
     reject(&mut g, Action::ChooseOutsideCard { index: 0 });
-    assert_eq!(missing.legal_actions(), [Action::DeclineOutsideCards]);
+    assert_eq!(
+        missing.legal_actions(),
+        [Action::Concede, Action::DeclineOutsideCards]
+    );
     branch(&mut missing, Action::DeclineOutsideCards);
     assert_eq!(missing.hand_count(p), 0);
-    for (index, expected) in [(1, Card::Forest), (2, Card::GiantGrowth)] {
+    for (index, expected) in [(1, Card::Forest), (2, instant)] {
         let mut child = g.clone();
         branch(&mut child, Action::ChooseOutsideCard { index });
         settle(&mut child);
