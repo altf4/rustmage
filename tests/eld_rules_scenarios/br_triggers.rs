@@ -5,9 +5,13 @@ use Player::{P0, P1};
 use rustmage_core::{cards::authored::CardRules, cards::*, engine::*};
 
 fn finish_ordering(g: &mut Game) {
-    while matches!(g.state.pending, Pending::OrderTriggers { .. }) {
+    for _ in 0..8 {
+        if !matches!(g.state.pending, Pending::OrderTriggers { .. }) {
+            break;
+        }
         choose(g, |action| matches!(action, Action::PutTrigger { .. }));
     }
+    assert!(!matches!(g.state.pending, Pending::OrderTriggers { .. }));
 }
 fn declare(g: &mut Game, attacks: &[Action]) {
     g.state.step = Step::Attackers;

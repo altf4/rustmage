@@ -36,7 +36,10 @@ const BYPASS: CardRules = CardRules {
 fn deal(g: &mut Game, hits: &[DamageEvent]) {
     g.apply_damage_batch(hits);
     g.advance_replacements(false);
-    while matches!(g.state.pending, Pending::Replacement { .. }) {
+    for _ in 0..8 {
+        if !matches!(g.state.pending, Pending::Replacement { .. }) {
+            break;
+        }
         choose(g, |a| {
             matches!(
                 a,
@@ -44,6 +47,7 @@ fn deal(g: &mut Game, hits: &[DamageEvent]) {
             )
         });
     }
+    assert!(!matches!(g.state.pending, Pending::Replacement { .. }));
     g.state_based_actions();
     g.prepare_triggers();
 }
@@ -243,13 +247,27 @@ fn seven_red_overrides_the_division_but_a_lower_payment_keeps_every_share() {
         },
         ..CardRules::EMPTY
     };
+    const COPY: CardRules = CardRules {
+        effect: Effect::Spell(
+            one(TargetRule::Spell),
+            &[Instruction::CopyTargetSpell {
+                group: 0,
+                retarget: false,
+                exceptions: CopyExceptions::NONE,
+            }],
+        ),
+        ..CardRules::EMPTY
+    };
     let _rules = fixture_rules::activate(&[
         (Card::from_name("Brass's Bounty").unwrap(), &DIVIDE),
         (Card::HillGiant, &BOOSTER),
+        (Card::from_name("Negate").unwrap(), &COPY),
     ]);
     let mut root = scenario(P0);
     put(&mut root, P0, "Hill Giant", Zone::Battlefield);
     let card = put(&mut root, P0, "Brass's Bounty", Zone::Hand);
+    let victim = put(&mut root, P1, "Grizzly Bears", Zone::Battlefield);
+    let duplicate = put(&mut root, P0, "Negate", Zone::Hand);
     act(&mut root, Action::AnnounceCast { card });
     reject(&mut root, Action::FinishTargets);
     for player in [P0, P1] {
@@ -259,6 +277,35 @@ fn seven_red_overrides_the_division_but_a_lower_payment_keeps_every_share() {
         act(&mut root, aim.clone());
         reject(&mut root, aim);
     }
+    // Losing a target does not cause the other recipients to absorb its share.
+    let mut stale = root.clone();
+    act(
+        &mut stale,
+        Action::ChooseTarget {
+            target: Target::Card(victim),
+        },
+    );
+    if stale.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut stale, Action::FinishTargets);
+    }
+    for amount in [2, 3, 2] {
+        act(&mut stale, Action::AllocateTargetAmount { amount });
+    }
+    act(
+        &mut stale,
+        Action::PayCosts {
+            payment: [0, 0, 0, 6, 0, 1],
+        },
+    );
+    stale.move_object(victim, Zone::Exile);
+    stale.move_object(victim, Zone::Battlefield);
+    settle(&mut stale);
+    assert_eq!(
+        [stale.state.players[0].life, stale.state.players[1].life],
+        [18, 15]
+    );
+    assert_eq!(stale.object_view(victim).damage, 0);
+    assert_eq!(stale.object_view(victim).zone, Zone::Battlefield);
     act(&mut root, Action::FinishTargets);
     for amount in [0, 7] {
         reject(&mut root, Action::AllocateTargetAmount { amount });
@@ -277,4 +324,24 @@ fn seven_red_overrides_the_division_but_a_lower_payment_keeps_every_share() {
         settle(&mut g);
         assert_eq!([g.state.players[0].life, g.state.players[1].life], life);
     }
+    // Copies inherit the announced shares, but no mana was spent on the copy.
+    act(
+        &mut root,
+        Action::PayCosts {
+            payment: [0, 0, 0, 7, 0, 0],
+        },
+    );
+    cast(&mut root, duplicate, Some(Target::Spell(card)));
+    for _ in 0..4 {
+        branch(&mut root, Action::Pass);
+    }
+    assert_eq!(
+        [root.state.players[0].life, root.state.players[1].life],
+        [18, 13]
+    );
+    settle(&mut root);
+    assert_eq!(
+        [root.state.players[0].life, root.state.players[1].life],
+        [11, 4]
+    );
 }
