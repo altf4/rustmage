@@ -222,10 +222,10 @@ fn public_commander_funds_a_spell_in_a_reconstructed_world() {
         if game.state.step == Step::Main1 && game.state.pending == Pending::Priority {
             break;
         }
-        let action = if game.legal_actions().contains(&Action::Keep) {
-            Action::Keep
-        } else {
-            Action::Pass
+        let action = match game.state.pending {
+            Pending::OpeningHand { .. } => Action::FinishOpeningHand,
+            Pending::Mulligan(_) => Action::Keep,
+            _ => Action::Pass,
         };
         if actor == P1 {
             other.push(action.clone())

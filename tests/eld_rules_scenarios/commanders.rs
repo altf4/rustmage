@@ -74,7 +74,12 @@ fn ready(card: Card) -> Game {
         if g.state.step == Step::Main1 && g.state.pending == Pending::Priority {
             return g;
         }
-        act(&mut g, Action::Pass);
+        let action = if matches!(g.state.pending, Pending::OpeningHand { .. }) {
+            Action::FinishOpeningHand
+        } else {
+            Action::Pass
+        };
+        act(&mut g, action);
     }
     panic!("did not reach precombat main phase")
 }
