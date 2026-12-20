@@ -4918,6 +4918,19 @@ impl Game {
         })
     }
 
+    /// Register a private outside-game pool alongside public Freeform commanders.
+    /// Only the main deck is eligible for commander designation.
+    pub fn new_with_outside_and_commanders(
+        config: Config,
+        outside: OutsideGameConfig,
+        commanders: [Option<Card>; 2],
+    ) -> Result<Self, Error> {
+        let rules = config.deck_rules;
+        let mut game = Self::new_with_outside(config, outside)?;
+        game.register_commanders(rules, commanders)?;
+        Ok(game)
+    }
+
     pub fn new_with_outside(config: Config, outside: OutsideGameConfig) -> Result<Self, Error> {
         Self::new_with_outside_setup(config, outside, false, None)
     }

@@ -9,7 +9,7 @@ effects and state-based actions. A terminal game has no position.
 | Caller | API | Information available |
 | --- | --- | --- |
 | Trusted engine or replay harness | `Game::clone()`, `Session::fork()` | Exact rules state, both players' secrets and future randomness |
-| Match host | `SearchGame::new`, `new_with_outside`, `new_with_companions`, `new_with_commanders` | Trusted game and both seats' histories |
+| Match host | `SearchGame::new`, `new_with_outside`, `new_with_companions`, `new_with_commanders`, `new_with_outside_and_commanders` | Trusted game and both seats' histories |
 | Sampler | `SearchPosition` | One decision maker's registration, observations, legal domains and own actions |
 | Simulation | `SearchGame::from_hypothesis` or `SearchReplay::fork` | A compatible synthetic game with its own future randomness |
 
@@ -27,6 +27,9 @@ deck supplies its own physical slot. A change of controller or a copy effect
 cannot transfer the designation. The identity used to produce mana comes from
 the starting card's frozen Oracle facts, including other faces and symbols in
 rules text. Ordinary games have no commanders.
+To register private outside pools too, use
+`new_with_outside_and_commanders(config, outside, commanders)` on either type.
+Cards outside the game do not count toward the unique main-deck copy.
 
 This setup tests commander-dependent effects with Freeform's shuffled decks,
 ordinary life totals and starting zones. It does not implement the Commander

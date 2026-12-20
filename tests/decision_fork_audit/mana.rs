@@ -205,13 +205,18 @@ fn public_commander_funds_a_spell_in_a_reconstructed_world() {
         ],
         vec![Card::Island; 7],
     ];
-    let mut host = SearchGame::new_with_commanders(
+    let outside = OutsideGameConfig {
+        mode: OutsideGameMode::CasualCollection,
+        pools: [vec![Card::Shock], vec![commander]],
+    };
+    let mut host = SearchGame::new_with_outside_and_commanders(
         Config {
             decks: decks.clone(),
             seed: 41,
             starting_player: P0,
             deck_rules: DeckRules::Freeform,
         },
+        outside.clone(),
         [Some(commander), None],
     )
     .unwrap();
@@ -242,9 +247,10 @@ fn public_commander_funds_a_spell_in_a_reconstructed_world() {
     host.apply(P0, Action::AnnounceCast { card: 2 }).unwrap();
     let position = host.search_position(P0, host.game().revision()).unwrap();
     assert_eq!(position.commanders(), [Some(commander), None]);
+    assert_eq!(position.outside(), &[Card::Shock]);
     let mut world = SearchGame::from_hypothesis(
         &position,
-        Hypothesis::new(decks.clone(), 41, other.clone()),
+        Hypothesis::new(decks.clone(), 41, other.clone()).with_outside(outside.clone()),
         83,
     )
     .unwrap();
@@ -278,6 +284,11 @@ fn public_commander_funds_a_spell_in_a_reconstructed_world() {
     let mut missing = decks;
     missing[0][1] = Card::Forest;
     assert!(
-        SearchGame::from_hypothesis(&position, Hypothesis::new(missing, 41, other), 83).is_err()
+        SearchGame::from_hypothesis(
+            &position,
+            Hypothesis::new(missing, 41, other).with_outside(outside),
+            83
+        )
+        .is_err()
     );
 }

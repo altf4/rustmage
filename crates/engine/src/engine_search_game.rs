@@ -427,6 +427,20 @@ impl SearchGame {
     ) -> Result<Self, Error> {
         Self::start(config, None, false, commanders, SearchChance::default())
     }
+    /// See [Game::new_with_outside_and_commanders].
+    pub fn new_with_outside_and_commanders(
+        config: Config,
+        outside: OutsideGameConfig,
+        commanders: [Option<Card>; 2],
+    ) -> Result<Self, Error> {
+        Self::start(
+            config,
+            Some(outside),
+            false,
+            commanders,
+            SearchChance::default(),
+        )
+    }
     pub fn new_with_outside(config: Config, outside: OutsideGameConfig) -> Result<Self, Error> {
         Self::start(
             config,
