@@ -4,7 +4,7 @@
   "oracle_id": "9030d508-5cfe-46ed-954b-21d970bc3b5a",
   "facts_sha256": "addfaee80b3c18d2639949b6cc296f8bca5243cf3ac88cf18c630b43bbcee51f",
   "physical_metadata_sha256": "7bf258fe4c878f62b3eaff62b73c050dcf3c1f1c25573d0e8f164f1e3bf624ac",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FolioOfFancies.java",
   "java_sha256": "e51dc7545d9dd800f6e600082e2962fa3dfd6cb91be2cd1a6cedbec9433b99b0",

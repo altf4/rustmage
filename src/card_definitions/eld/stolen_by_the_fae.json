@@ -4,7 +4,7 @@
   "oracle_id": "5bafd0e0-8bf8-4e06-a54a-81cc6cc4bdb7",
   "facts_sha256": "d2be7b37e40e74f31b707954ad65994221568d36c24abcb62c3f664b2c0a938b",
   "physical_metadata_sha256": "162e03397ff69eec8090a6e717b5b8470e6f92a8a41cb7cf1f85b7d14022ee1b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/StolenByTheFae.java",
   "java_sha256": "f1320b7c7871a4ba9694ef058d1e5bdb46a7900b6f72039cf524f763a9ff3bc3",

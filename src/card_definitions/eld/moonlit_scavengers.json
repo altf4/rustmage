@@ -4,7 +4,7 @@
   "oracle_id": "8403ea46-e6ac-458c-9c17-4c8a81f21659",
   "facts_sha256": "835812a3d5ebadf1c59a119c7e040d6391e0e5888b30ef7b607fe389c6070734",
   "physical_metadata_sha256": "bde72bd7df6c6ae8d0cd4ab34fb24e4abaf70efcff0753e4e3d5566264749fb7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MoonlitScavengers.java",
   "java_sha256": "429138cb92978eac9c35170c43c47b2b4293366ee2b3aa12f6423786e8911cb3",

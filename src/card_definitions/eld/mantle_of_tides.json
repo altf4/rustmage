@@ -4,7 +4,7 @@
   "oracle_id": "56a80bd3-b81b-428d-96e1-f03ab6199cf3",
   "facts_sha256": "630dd34565c2311c39a471084b27bac0c67ddcf5c233934660d1aedc66fd460d",
   "physical_metadata_sha256": "c796c159c71d2ec53b289f22c370a74ebe72405ee0b90e7f5afc38796fcd3bda",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MantleOfTides.java",
   "java_sha256": "a8ebe162fdb7d21c03cddf722760661ab2123375943f91ea93c3b817cdb774c7",

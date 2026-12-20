@@ -4,7 +4,7 @@
   "oracle_id": "ecd9aa9a-06b2-4d8d-9264-fda2036ff142",
   "facts_sha256": "a003faaf8ab3c9483176eaf33b4bbd06934515651c1b80946ccd9beb94053737",
   "physical_metadata_sha256": "ac61e7f64b0d526c37280b5e5151608e434301583cdbb6ab60661ed640933728",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TomeRaider.java",
   "java_sha256": "e4153408cf7c5982f98a5116e522e69c7924e96c682ee11806500ee26a20e7b5",

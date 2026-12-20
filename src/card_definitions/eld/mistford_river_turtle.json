@@ -4,7 +4,7 @@
   "oracle_id": "c5e9389e-6ee3-48df-89bc-9334544e0a4c",
   "facts_sha256": "275c202ed6942c9e9db2af4bf70ea4a72f360cf70b7b7a385763a5ba4c586d01",
   "physical_metadata_sha256": "1062d71761d5c1a7f1e55418f7f107effde69f47912e0c66f2af776c8b503ea4",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MistfordRiverTurtle.java",
   "java_sha256": "bcce41a8332c51fc15205fd6df59dfe209df93878b729bca918520e6db4c416c",

@@ -4,7 +4,7 @@
   "oracle_id": "9acf2701-2ba1-46fa-ad4a-b130a58181d3",
   "facts_sha256": "ad0bf606d73e6fd96a2fe213b7bb6b88753b68f680d2f3266f4d590a4a3c3cb5",
   "physical_metadata_sha256": "1aa116533c5ab06647faf7c0775f203d3c708da07eb2061f783cb7a3caa327d4",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TheMagicMirror.java",
   "java_sha256": "f042df559319bd9520af4d6b8ad9a76ed9558b38829d1955f82eb91550cc13f2",

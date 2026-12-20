@@ -4,7 +4,7 @@
   "oracle_id": "79a71fe5-38ce-4bb5-aea0-c9b9a856d397",
   "facts_sha256": "3c3fcd23417b9a29f118b83354cef2700b81c222b621a23d3304e5d07b629fed",
   "physical_metadata_sha256": "0b4c6dc35893d36515ed84ebe8bcfff559d360663e7bf3d0120568142e02ac51",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/Mirrormade.java",
   "java_sha256": "e7af0d3f6bdcb6bb771fb1aa0260679ce12c3ee1af1cee46ec9c6b5db2f84e1e",

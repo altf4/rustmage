@@ -4,7 +4,7 @@
   "oracle_id": "c68faebc-b2cd-461b-b93e-e1fcd4816810",
   "facts_sha256": "d48cbd95e283d435ccd94940a2c5daa4926645e39df2fdec42e8b7f1a854da2f",
   "physical_metadata_sha256": "ab906162040de736ff7e0a5557dcd0b66a7df7bb4f68e0f8e27d45317d01eeb0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MidnightClock.java",
   "java_sha256": "efdbe448640ea2299161ce5b75455a262481ffbf599374088c9d49282a2df45d",
