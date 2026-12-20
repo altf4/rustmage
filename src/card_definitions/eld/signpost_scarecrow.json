@@ -4,7 +4,7 @@
   "oracle_id": "5b6c6dab-0687-4297-b215-89e699d65681",
   "facts_sha256": "0375bf3c72a200cd4d9a8d96571bdebc19844668dfa40e553561e2926c15142b",
   "physical_metadata_sha256": "8eeef52fb9cf42f367a00e331611390ab75fa14e24661040716524bfdc7d1f11",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SignpostScarecrow.java",
   "java_sha256": "4a2a39476a445c26faceb9ec9ce119a558a17a647b68c725e6debdcc3815749e",

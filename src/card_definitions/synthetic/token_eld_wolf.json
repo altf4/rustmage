@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "39bdf222101f0817659582d8165cb489877f8c1951dde7349085b394a79f628b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/GarrukCursedHuntsmanToken.java",
   "java_sha256": "8040854a87455e144c2fb79e0f9288ad60002e57c5a277478fd993ca7790c16b",

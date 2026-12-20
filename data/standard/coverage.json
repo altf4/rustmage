@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "9028baa29749a402234c396855113ef2cd8c566c715d1517f37c04e10ccc01a9",
+  "catalogue_version": "7c0d574d6d11bea7f4d318cd76f9bc06e2d5cfe8810c1dd28f5d6561c46e699a",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 9400,
+  "implemented_total": 9406,
   "token_definitions": 371,
   "emblem_definitions": 38,
   "adventure_definitions": 105,
@@ -76898,8 +76898,8 @@
     {
       "name": "Golden Egg",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/golden_egg.rs",
       "set": "eld"
     },
@@ -76938,8 +76938,8 @@
     {
       "name": "Lucky Clover",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/lucky_clover.rs",
       "set": "eld"
     },
@@ -76978,24 +76978,24 @@
     {
       "name": "Signpost Scarecrow",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/signpost_scarecrow.rs",
       "set": "eld"
     },
     {
       "name": "Sorcerer's Broom",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/sorcerer_s_broom.rs",
       "set": "eld"
     },
     {
       "name": "Spinning Wheel",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/spinning_wheel.rs",
       "set": "eld"
     },
@@ -77018,8 +77018,8 @@
     {
       "name": "Witch's Oven",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/witch_s_oven.rs",
       "set": "eld"
     },

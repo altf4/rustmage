@@ -4,7 +4,7 @@
   "oracle_id": "370d67f6-8d43-46ca-ae6c-00799bb0bd0c",
   "facts_sha256": "8746404017560ec790a33befa28d992da6795acf0c3759674abeda0a9551a5a0",
   "physical_metadata_sha256": "93d84203dbccdf198aa9677b2c3876c4e32ab858fc5aabf2dd50859914329f44",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LuckyClover.java",
   "java_sha256": "65e932bb2184f22ac9efdeabde475db94a9c37c6023a64d8a9ea49285cfc7aaa",

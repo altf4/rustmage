@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "f6a7500d9babb9b169161d0de1f26968572378187928e028edc11f3ccd2c627b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/WolfsQuarryToken.java",
   "java_sha256": "d9c98bd0c8e0ab5b1dc3bebbaa100c6e611d0723a6408a527824d3b882794c51",

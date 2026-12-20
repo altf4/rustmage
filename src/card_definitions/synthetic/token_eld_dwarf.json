@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "4552bbf9437243f81bfcf896adef05442c98a52f88469026f542ecf63df90e2e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/DwarfToken.java",
   "java_sha256": "950f27e241fd645916db269ccb3442da4172aa09aecc4926aff2ff968a18fb36",

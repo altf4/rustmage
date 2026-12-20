@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "1d4b84e88b8561f2b0f21429598a765d6ef9635e1d16dd1d1566c156a0f7ce64",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/command/emblems/GarrukCursedHuntsmanEmblem.java",
   "java_sha256": "6f210015655cb113e4bb19993518f788e12f7d30ed426f9464f3f9714951dda9",

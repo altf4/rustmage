@@ -10,5 +10,6 @@ mod iko_mana;
 mod support;
 
 mod common;
+mod foundry;
 mod identity;
 mod relics;

@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "6f630fbd80b5a893a7a87c5eff187e605679d31d22e668e7126ff0c78add7ff8",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/GiantOpportunityToken.java",
   "java_sha256": "e90568c76ddea23f61d56e5f425ec98d54a18400b73aadbb39a970df67e04633",

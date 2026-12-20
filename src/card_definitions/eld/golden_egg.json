@@ -4,7 +4,7 @@
   "oracle_id": "25977c02-e2d4-4afd-b12d-37ce4d58f453",
   "facts_sha256": "463ac826bd3d0879e6d0cc9b01d4b9691eba7de2c643319d18f8549b04a99a93",
   "physical_metadata_sha256": "b56a39cb48b06931b400afb07bb1ef4be5622d934fc6a0ceec09c5ec4f812121",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GoldenEgg.java",
   "java_sha256": "b82fdd45aee964ec1511c2673de43c5fa18e1c88e9a3fc8b6622ccc0cb0f02b7",

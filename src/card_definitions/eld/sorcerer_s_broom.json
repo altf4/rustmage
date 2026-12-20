@@ -4,7 +4,7 @@
   "oracle_id": "e73efb04-30ac-4484-b11b-e98f0353b9b6",
   "facts_sha256": "78906570e3be010fbc637c600d0c6e18d560b05ac37255e07167f257aa516080",
   "physical_metadata_sha256": "abdf7b6eb6b5bb1b982d2768360b38710ea2422fcc4c4f5d631a631993663b39",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SorcerersBroom.java",
   "java_sha256": "7e6a2cbb84c53cd77a0c4b32b63b969bc62b296be5db6631b9704151053c8dbb",

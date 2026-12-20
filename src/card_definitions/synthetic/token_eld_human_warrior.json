@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "69685c2753f8a5664d448807e811c58f01f4a38cb3e3967559b4621612a4627b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/OutlawsMerrimentWarriorToken.java",
   "java_sha256": "fdca8fe46802cf14a0106ba99a8bcd055730a9b079d2ffe80b358682626c5da7",
