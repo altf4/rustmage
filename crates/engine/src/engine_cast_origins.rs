@@ -657,9 +657,9 @@ impl Game {
         }
         if !self.state.players[player.index()].has_cast_spell_this_game
             && definition.static_ability_groups().iter().any(|group| {
-                group
-                    .fragments
-                    .contains(&StaticAbilityFragment::SelfFreeFirstSpellThisGame)
+                group.fragments.iter().any(|fragment| {
+                    matches!(fragment, StaticAbilityFragment::SelfFreeFirstSpellThisGame)
+                })
             })
         {
             return true;

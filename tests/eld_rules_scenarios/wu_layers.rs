@@ -1,6 +1,7 @@
 //! Live recipient checks for attachments and effects that replace characteristics.
 use crate::support::*;
 use rustmage_core::cards::authored::{CardExtras, CardRules, object, one};
+use rustmage_core::engine::ability_world::CharacteristicWorld;
 use rustmage_core::{cards::*, engine::*};
 
 const CREATURE_AURA: AuraSpec = AuraSpec {
