@@ -1007,11 +1007,14 @@ impl Game {
             return;
         }
         self.delayed_target_departure(event);
-        self.temporary_departure_triggers(event);
-        self.conditional_self_death_triggers(event);
-        self.controlled_creature_death_triggers(event, death_sources);
+        let suppressed = event.death_triggers_suppressed();
+        if !suppressed {
+            self.temporary_departure_triggers(event);
+            self.conditional_self_death_triggers(event);
+            self.controlled_creature_death_triggers(event, death_sources);
+        }
         self.forget_self_grants(event);
-        if event.before.zone == Zone::Battlefield {
+        if event.before.zone == Zone::Battlefield && !suppressed {
             self.battlefield_departure_triggers(event);
             // A self-departure trigger needs only its frozen pre-event source.
             // This also covers exile/bounce paths which do not collect death observers.
@@ -1029,7 +1032,7 @@ impl Game {
             // simultaneous departures still see each other exactly once.
             for source in death_sources {
                 for (index, ability) in source.trigger_templates() {
-                    if event.destination != Zone::Graveyard
+                    if (event.destination != Zone::Graveyard || suppressed)
                         && !matches!(
                             ability.condition.event(),
                             TriggerCondition::Sacrificed { .. }

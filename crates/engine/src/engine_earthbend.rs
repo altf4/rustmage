@@ -65,6 +65,7 @@ impl Game {
             };
             if event.before.zone != Zone::Battlefield
                 || !matches!(event.destination, Zone::Graveyard | Zone::Exile)
+                || event.death_triggers_suppressed()
             {
                 // Earthbend has no stated duration. A different zone movement
                 // cannot trigger it or erase its reference to the old land.

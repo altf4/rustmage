@@ -307,11 +307,15 @@ impl Game {
         kinds: u16,
         from: Option<Zone>,
     ) -> impl Iterator<Item = ObjectRef> + 'a {
+        // From-anywhere triggers observe the post-event battlefield. A
+        // prohibition source that died simultaneously no longer applies.
+        let suppress_deaths = self.creature_death_triggers_suppressed();
         events
             .iter()
             .filter(move |event| {
                 event.moved
                     && event.destination == Zone::Graveyard
+                    && !(suppress_deaths && event.is_creature_death())
                     && event.before.zone != Zone::Graveyard
                     && from.is_none_or(|zone| event.before.zone == zone)
                     && owner.is_none_or(|owner| event.before.owner == owner)

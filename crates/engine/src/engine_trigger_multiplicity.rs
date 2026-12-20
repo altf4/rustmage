@@ -28,12 +28,15 @@ impl TriggerMultiplicityState {
             })
     }
 }
-fn has_additional_triggers(card: Card) -> bool {
+fn modifies_trigger_count(card: Card) -> bool {
     card.static_ability_groups().iter().any(|group| {
-        group
-            .fragments
-            .iter()
-            .any(|fragment| matches!(fragment, StaticAbilityFragment::AdditionalTriggers { .. }))
+        group.fragments.iter().any(|fragment| {
+            matches!(
+                fragment,
+                StaticAbilityFragment::AdditionalTriggers { .. }
+                    | StaticAbilityFragment::CreatureDeathTriggerSuppression
+            )
+        })
     })
 }
 
@@ -268,9 +271,20 @@ fn additional_triggers_for_event<W: CharacteristicWorld + ?Sized>(
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    pub(super) fn creature_death_triggers_suppressed(&self) -> bool {
+        TriggerMultiplicityState::providers(self).iter().any(|&id| {
+            self.on_battlefield(id)
+                && self.continuous_fragment_available(id, |fragment| {
+                    matches!(
+                        fragment,
+                        StaticAbilityFragment::CreatureDeathTriggerSuppression
+                    )
+                })
+        })
+    }
     pub(super) fn register_trigger_multiplier_source(&mut self, id: CardId) {
         let card = self.state.objects[id as usize].card;
-        if !has_additional_triggers(card) && !card.has_opponent_entry_trigger_prohibition() {
+        if !modifies_trigger_count(card) && !card.has_opponent_entry_trigger_prohibition() {
             return;
         }
         let state = self
