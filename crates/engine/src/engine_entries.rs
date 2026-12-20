@@ -210,6 +210,41 @@ pub(super) fn add_treasure_mana_entry_counters(
     }
 }
 
+/// Apply the same event-local replacement to real and projected entrants. A
+/// copy's prospective characteristics are those of the copy, not the original card.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn add_filtered_creature_entry_counter(
+    moves: &mut [EntryMove],
+    provider: ObjectRef,
+    controller: Player,
+    fragment: &StaticAbilityFragment,
+    preview: impl Fn(&EntryMove) -> Option<ObjectView>,
+) {
+    for movement in moves {
+        if movement.skipped || movement.destination != Zone::Battlefield {
+            continue;
+        }
+        let Some(view) = preview(&movement.replacement_preview()) else {
+            continue;
+        };
+        if view.controller != controller || !view.is_creature() {
+            continue;
+        }
+        let matches = match fragment {
+            StaticAbilityFragment::ControlledAdventureCreatureEntryCounter => {
+                view.card.adventure_spell().is_some()
+            }
+            StaticAbilityFragment::OtherControlledNonHumanEntryCounter => {
+                movement.before.reference != provider && !view.has_subtype("Human")
+            }
+            _ => unreachable!("filtered creature entry rule"),
+        };
+        if matches {
+            movement.counters.add(CounterKind::PlusOne, 1);
+        }
+    }
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn add_legendary_creature_entry_counter(
     moves: &mut [EntryMove],
@@ -3397,6 +3432,8 @@ impl Game {
                                     | crate::cards::StaticAbilityFragment::ControlledCreatureEntryCountersForLandsEntered
                                     | crate::cards::StaticAbilityFragment::OtherControlledCreatureEntryCountersByStat { .. }
                                     | crate::cards::StaticAbilityFragment::OtherControlledCreatureEntryCountersForTreasureMana
+                                    | crate::cards::StaticAbilityFragment::ControlledAdventureCreatureEntryCounter
+                                    | crate::cards::StaticAbilityFragment::OtherControlledNonHumanEntryCounter
                                     | crate::cards::StaticAbilityFragment::ControlledLegendaryCreatureEntryCounter(_)
                             )
                         })
@@ -3428,6 +3465,20 @@ impl Game {
             }
             for group in source.card.static_ability_groups() {
                 for fragment in group.fragments {
+                    if matches!(
+                        fragment,
+                        StaticAbilityFragment::ControlledAdventureCreatureEntryCounter
+                            | StaticAbilityFragment::OtherControlledNonHumanEntryCounter
+                    ) && self.continuous_fragment_available(id, |f| std::ptr::eq(f, fragment))
+                    {
+                        add_filtered_creature_entry_counter(
+                            moves,
+                            self.object_ref(id),
+                            source.controller,
+                            fragment,
+                            |m| self.ghost_entry_preview(m),
+                        );
+                    }
                     if let StaticAbilityFragment::ControlledLegendaryCreatureEntryCounter(kind) =
                         *fragment
                         && self.continuous_fragment_available(id, |f| std::ptr::eq(f, fragment))

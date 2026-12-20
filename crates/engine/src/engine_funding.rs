@@ -1749,6 +1749,8 @@ impl<'g> FundingState<'g> {
                                         | StaticAbilityFragment::OtherControlledSubtypeTapManaActivation { .. }
                                         | StaticAbilityFragment::GrantRiotToOtherControlledSubtype(_)
                                         | StaticAbilityFragment::OtherControlledCreatureEntryCountersForTreasureMana
+                                        | StaticAbilityFragment::ControlledAdventureCreatureEntryCounter
+                                        | StaticAbilityFragment::OtherControlledNonHumanEntryCounter
                                         | StaticAbilityFragment::ControlledLegendaryCreatureEntryCounter(_)
                                         | StaticAbilityFragment::ControlledCreatureRecipientScaling { .. }
                                 ))

@@ -1117,6 +1117,16 @@ impl FundingState<'_> {
                 .resources
                 .iter()
                 .any(|r| entry_tap::qualifying_legendary_creature(self, r.id, owner, color)),
+            EntryTapped::UnlessControlsSubtypeCount { subtype, minimum } => {
+                entry_tap::below_subtype_count(
+                    self,
+                    self.resources.iter().map(|r| r.id),
+                    m.before.id,
+                    owner,
+                    subtype,
+                    minimum,
+                )
+            }
             EntryTapped::UnlessControlsSubtype(subtype) => !self.resources.iter().any(|r| {
                 r.object.zone == Zone::Battlefield
                     && r.object.controller == owner
@@ -1976,6 +1986,20 @@ impl FundingState<'_> {
                 }
                 for group in provider.card.static_ability_groups() {
                     for fragment in group.fragments {
+                        if matches!(
+                            fragment,
+                            StaticAbilityFragment::ControlledAdventureCreatureEntryCounter
+                                | StaticAbilityFragment::OtherControlledNonHumanEntryCounter
+                        ) && self.fragment_available(id, |f| std::ptr::eq(f, fragment))
+                        {
+                            entries::add_filtered_creature_entry_counter(
+                                &mut moves,
+                                self.reference(id),
+                                provider.controller,
+                                fragment,
+                                |m| self.preview_entry_view(m),
+                            );
+                        }
                         if let StaticAbilityFragment::ControlledLegendaryCreatureEntryCounter(kind) =
                             *fragment
                             && self.fragment_available(id, |f| std::ptr::eq(f, fragment))

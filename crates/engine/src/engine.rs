@@ -12568,6 +12568,16 @@ impl Game {
                     entry_tap::qualifying_legendary_creature(self, id as CardId, controller, color)
                 })
             }
+            EntryTapped::UnlessControlsSubtypeCount { subtype, minimum } => {
+                entry_tap::below_subtype_count(
+                    self,
+                    (0..self.state.objects.len()).map(|i| i as CardId),
+                    id,
+                    controller,
+                    subtype,
+                    minimum,
+                )
+            }
             EntryTapped::UnlessControlsSubtype(subtype) => {
                 !self.state.objects.iter().enumerate().any(|(id, object)| {
                     object.zone == Zone::Battlefield

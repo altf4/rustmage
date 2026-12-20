@@ -1418,6 +1418,12 @@ impl Game {
                             .is_some_and(|cast| cast.web_slinging_return_mana_value.is_some())
                     }
                     TriggerCondition::SelfEvokedEnters => same && event.evoked,
+                    TriggerCondition::SelfEntersSameColorManaSpent(minimum) => {
+                        same && event
+                            .cast_event
+                            .as_ref()
+                            .is_some_and(|cast| cast.payment[..5].iter().any(|&n| n >= minimum))
+                    }
                     TriggerCondition::SelfEntersManaSpent { color, minimum } => {
                         same && event.cast_event.as_ref().is_some_and(|e| {
                             e.payment

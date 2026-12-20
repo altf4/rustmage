@@ -6,6 +6,11 @@ mod eld;
 #[path = "../support/mod.rs"]
 mod support;
 
+mod br_choices;
+mod entries;
+mod gold_rules;
 mod receipts;
+mod wu_counts;
 mod wu_layers;
 mod wu_spells;
+mod wu_triggers;

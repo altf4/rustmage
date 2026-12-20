@@ -10276,8 +10276,20 @@ pub enum TurnUpCounterAmount {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum EntryPaymentCount {
-    PerColorPair { color: ChoiceColor, counters: u16 },
-    IfFewerColors { minimum: u8, counters: u16 },
+    PerColorPair {
+        color: ChoiceColor,
+        counters: u16,
+    },
+    IfFewerColors {
+        minimum: u8,
+        counters: u16,
+    },
+    /// A single award, even when several colors meet the threshold.
+    AtLeastOfColor {
+        color: Option<ChoiceColor>,
+        minimum: u32,
+        counters: u16,
+    },
 }
 
 impl EntryPaymentCount {
@@ -10287,6 +10299,17 @@ impl EntryPaymentCount {
         match self {
             Self::PerColorPair { color, counters } => {
                 u64::from(paid[color.index()] / 2) * u64::from(counters)
+            }
+            Self::AtLeastOfColor {
+                color,
+                minimum,
+                counters,
+            } => {
+                let met = color.map_or_else(
+                    || paid[..5].iter().any(|&n| n >= minimum),
+                    |color| paid[color.index()] >= minimum,
+                );
+                u64::from(met) * u64::from(counters)
             }
             Self::IfFewerColors { minimum, counters } => {
                 let colors = paid[..5].iter().filter(|amount| **amount > 0).count();
@@ -11315,6 +11338,8 @@ pub enum CastFilter {
     /// A spell of this subtype sharing a rules name with a card held until this source leaves.
     SubtypeNamedByTemporaryExile(&'static str),
     PermanentAdventure,
+    /// An adventurer cast as a creature, never its Adventure spell.
+    CreatureAdventure,
     Permanent,
     Any,
     Colorless,
@@ -11435,6 +11460,7 @@ impl CastFilter {
             Self::HasAnyKeyword(keywords) => has_any_keyword(keywords),
             Self::CreatureWithKeyword(keywords) => kinds & 1 != 0 && has_any_keyword(keywords),
             Self::HasX => card.x_symbols() > 0,
+            Self::CreatureAdventure => kinds & 1 != 0 && card.adventure_spell().is_some(),
             Self::PermanentAdventure => {
                 card.adventure_spell().is_some()
                     && card.kind_mask() & (1 | 2 | 16 | 32 | 64 | 256) != 0
@@ -12221,6 +12247,8 @@ pub enum TriggerCondition {
     SelfEntersFromOrCastFromYourGraveyard,
     SelfEntersWithWebSlinging,
     SelfEvokedEnters,
+    /// One event for qualifying actual colored mana, independent of symbols in the cost.
+    SelfEntersSameColorManaSpent(u32),
     SelfEntersManaSpent {
         color: u8,
         minimum: u32,
@@ -14086,6 +14114,11 @@ pub enum EntryTapped {
     UnlessLowLife,
     UnlessPlaneswalker,
     UnlessControlsSubtype(&'static str),
+    /// Count permanents of this subtype before the incoming batch.
+    UnlessControlsSubtypeCount {
+        subtype: &'static str,
+        minimum: u16,
+    },
     UnlessControlsLegendaryCreatureOfColor(ChoiceColor),
     PayLife(u32),
     UnlessBehold(&'static str),

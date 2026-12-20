@@ -633,6 +633,10 @@ pub enum StaticAbilityFragment {
     ControlledCreatureEntryCountersForLandsEntered,
     /// Each other controlled creature enters with a +1/+1 counter for each Treasure mana spent to cast it.
     OtherControlledCreatureEntryCountersForTreasureMana,
+    /// Additional +1/+1 counter for a creature with an Adventure.
+    ControlledAdventureCreatureEntryCounter,
+    /// Additional +1/+1 counter for each other non-Human creature.
+    OtherControlledNonHumanEntryCounter,
     /// One additional counter on each controlled creature entering as legendary.
     ControlledLegendaryCreatureEntryCounter(CounterKind),
     /// Add a live quantity of counters to other controlled creatures as they enter.
