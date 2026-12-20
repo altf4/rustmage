@@ -4,7 +4,7 @@
   "oracle_id": "b4014b7c-aa1d-4feb-ab7a-4921ad150f9a",
   "facts_sha256": "804fdadd76e6f0dffcb51a665495478a15102bd5f186eca1ea1d49a68240dbd6",
   "physical_metadata_sha256": "88f1a5bfd32b97e25b75a61cca36b87b03ff448a8c4090def84bd60409b6f492",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KnightsCharge.java",
   "java_sha256": "1e9f3a26a5898910be4e994e22a9ee93710386b735d768756ed375e0edfbed9f",

@@ -4,7 +4,7 @@
   "oracle_id": "d209b948-9afb-4fd1-a961-72c87282878c",
   "facts_sha256": "40df7dc8f0c490ede54ef1f2f8daef580a3bc8599f491248faf718a6e4f6481e",
   "physical_metadata_sha256": "2ed3fe179dac4bfd2252b802d75054fc16cfb8cd36f2dd1612a2a7ca48d44893",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KenrithTheReturnedKing.java",
   "java_sha256": "763fe7591a562e815406c7dbf6f9ca42661e16fa59c0be6c2eca0fa4ed450db6",

@@ -4,7 +4,7 @@
   "oracle_id": "783f8411-328a-4a00-9610-a058400cbd6d",
   "facts_sha256": "40bb4450719c0f98a2c164ca43529542761afa794b8eec58d5bdca824a664ea9",
   "physical_metadata_sha256": "3168f31f0384e3f6caf43b2efdcbf54a12b9c79c1e5e789e8fd069e22e7319d3",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EmberethSkyblazer.java",
   "java_sha256": "612f15f717fcc7d8006899fe88241463123e099a4b282fbae6c68a0afed24cd6",

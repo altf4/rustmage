@@ -4,7 +4,7 @@
   "oracle_id": "ce07104c-8573-4dc0-a492-f9548d4317d2",
   "facts_sha256": "a6cc6aff36c419212e5debea8eadd021eb895910a0347c015ae6a870d3483195",
   "physical_metadata_sha256": "3242c08fceb627fcad29df228cf578bb63eabf683407a6889bc42785a08b889e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RowansBattleguard.java",
   "java_sha256": "f7595b656bd88edbd01733c62bcac4abb883804c4ddc327a01b2246b570b2b4e",

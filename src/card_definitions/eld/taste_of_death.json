@@ -4,7 +4,7 @@
   "oracle_id": "f92673fe-cd73-48ae-bfbd-aa750582b80b",
   "facts_sha256": "93b7611a2528bea40dc0c94a068c05d6d1d2af978c99245065cdc8fcd6907290",
   "physical_metadata_sha256": "b5a6d098fb94e6ea2883ab0c59a29e79c977abb0c5f0d6be5de1022964b247c9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TasteOfDeath.java",
   "java_sha256": "33b0c95dcf1fc05325e1667e9140882af0bf6d5f1eeaf11b5b2d15bd6723113a",

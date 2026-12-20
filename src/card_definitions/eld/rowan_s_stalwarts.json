@@ -4,7 +4,7 @@
   "oracle_id": "9171248e-045e-4ed4-aa06-eea3ae3d8df0",
   "facts_sha256": "080b32ced2db67f2a9b5d8c53a1649af5615d705fe2187f9c0f87f913ae2e0f2",
   "physical_metadata_sha256": "091cd69ba61143a9046d6f6ceeeb19b98f4b6e7471220774563d099423b11219",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RowansStalwarts.java",
   "java_sha256": "8d4185b962402f1b3f5bd849f3b84833bd5159e5edecdb2065f29178ebe9f374",
