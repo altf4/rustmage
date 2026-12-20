@@ -610,6 +610,10 @@ struct FrozenFundingActivation {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl FundingMove {
+    fn has_pending_cost(&self) -> bool {
+        self.external.is_some() || self.output.as_ref().and_then(|o| o.deferred_cost).is_some()
+    }
+
     fn template_grant(&self) -> Option<ObjectRef> {
         let grantor = self.grantor?;
         let ability = self.ability?;
@@ -6111,7 +6115,7 @@ impl<'g> FundingState<'g> {
                 production: step.production,
             };
         }
-        if step.external.is_some() || step.output.as_ref().and_then(|o| o.deferred_cost).is_some() {
+        if step.has_pending_cost() {
             if let Some(borrowed) = step.borrowed {
                 return borrowed.mana_action(step.counters.clone(), None, step.production);
             }
@@ -8652,11 +8656,15 @@ impl Game {
         state.visit_distinct_actions(
             &goal,
             |step| {
+                if request.stack_payment.is_none() {
+                    // The resolution payment can be declined, but the mana
+                    // ability must be able to pay its own costs first.
+                    return !step.has_pending_cost() || state.visit_applied(step, &mut |_| true);
+                }
                 // Once the protected set is locked, spending mana is mandatory.
-                request.stack_payment.is_none()
-                    || state.visit_applied_for(step, Some(&goal), &mut |next| {
-                        next.reachable(&goal, &mut HashSet::new())
-                    })
+                state.visit_applied_for(step, Some(&goal), &mut |next| {
+                    next.reachable(&goal, &mut HashSet::new())
+                })
             },
             emit,
         )

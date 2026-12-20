@@ -728,20 +728,25 @@ fn voja_counts_the_live_elves_and_wolves_and_has_ward_three() {
     assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 2);
 }
 
+fn no_more_lies_on_shock(game: &mut Game, player: Player, spare_mana: u32) -> CardId {
+    let opponent = player.other();
+    game.state.priority = opponent;
+    game.state.players[opponent.index()].mana = [0, 0, 0, 1, 0, spare_mana];
+    let shock = put(game, opponent, "Shock", Zone::Hand);
+    cast(game, shock, Some(Target::Player(player)));
+    act(game, Action::Pass);
+    let counter = put(game, player, "No More Lies", Zone::Hand);
+    cast(game, counter, Some(Target::Spell(shock)));
+    pass_pair(game);
+    assert_eq!(game.actor(), Some(opponent));
+    shock
+}
+
 #[test]
 fn no_more_lies_exiles_the_exact_spell_unless_its_controller_pays_three() {
     let player = Player::P0;
-    let opponent = player.other();
     let mut game = scenario(player);
-    game.state.priority = opponent;
-    game.state.players[opponent.index()].mana = [0, 0, 0, 1, 0, 3];
-    let shock = put(&mut game, opponent, "Shock", Zone::Hand);
-    cast(&mut game, shock, Some(Target::Player(player)));
-    act(&mut game, Action::Pass);
-    let counter = put(&mut game, player, "No More Lies", Zone::Hand);
-    cast(&mut game, counter, Some(Target::Spell(shock)));
-    pass_pair(&mut game);
-    assert_eq!(game.actor(), Some(opponent));
+    let shock = no_more_lies_on_shock(&mut game, player, 3);
 
     let mut paid = game.clone();
     act(
@@ -758,6 +763,69 @@ fn no_more_lies_exiles_the_exact_spell_unless_its_controller_pays_three() {
     assert!(game.state.stack.is_empty());
     assert_eq!(game.object_view(shock).zone, Zone::Exile);
     assert_eq!(game.state.players[player.index()].life, 20);
+}
+
+#[test]
+fn no_more_lies_rejects_unpayable_mana_abilities() {
+    let player = Player::P0;
+    let payer = player.other();
+    for name in ["Giant's Boulder", "Cryptex"] {
+        let mut game = scenario(player);
+        let card = put(&mut game, payer, name, Zone::Battlefield);
+        let shock = no_more_lies_on_shock(&mut game, player, 0);
+        assert_eq!(
+            game.observe(payer).actions,
+            [Action::Concede, Action::DeclineResolutionMana],
+            "{name}"
+        );
+        reject(
+            &mut game,
+            Action::AnnounceMana {
+                card,
+                ability: 0,
+                counter_payment: Counters::default(),
+                production: [0; 6],
+            },
+        );
+        act(&mut game, Action::DeclineResolutionMana);
+        assert_eq!(game.object_view(shock).zone, Zone::Exile);
+    }
+}
+
+#[test]
+fn no_more_lies_can_be_declined_after_funding_a_mana_ability() {
+    let player = Player::P0;
+    let payer = player.other();
+    let mut game = scenario(player);
+    let boulder = put(&mut game, payer, "Giant's Boulder", Zone::Battlefield);
+    let forest = put(&mut game, payer, "Forest", Zone::Battlefield);
+    let shock = no_more_lies_on_shock(&mut game, player, 0);
+
+    // The Forest pays for the Boulder even though the player cannot pay {3}.
+    let blue = [0, 1, 0, 0, 0, 0];
+    let activate = Action::AnnounceMana {
+        card: boulder,
+        ability: 0,
+        counter_payment: Counters::default(),
+        production: blue,
+    };
+    let view = game.observe(payer);
+    let index = view.actions.iter().position(|a| *a == activate).unwrap();
+    let before = game.snapshot();
+    let mut indexed = game.clone();
+    indexed.apply_index(payer, view.revision, index).unwrap();
+    act(&mut game, activate);
+    assert_eq!(indexed.snapshot(), game.snapshot());
+    indexed.restore(&before).unwrap();
+    act(&mut indexed, Action::DeclineResolutionMana);
+    assert!(!indexed.object_view(boulder).tapped);
+
+    act(&mut game, Action::TapMana { card: forest });
+    pay(&mut game);
+    assert!(game.object_view(boulder).tapped);
+    assert_eq!(game.state.players[payer.index()].mana, blue);
+    act(&mut game, Action::DeclineResolutionMana);
+    assert_eq!(game.object_view(shock).zone, Zone::Exile);
 }
 
 #[test]
