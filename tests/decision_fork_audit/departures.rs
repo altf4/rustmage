@@ -189,3 +189,115 @@ fn optional_sacrifice(audit: &mut Audit) {
         }
     }
 }
+
+#[test]
+fn a_public_random_trigger_survives_reconstruction_with_new_future_randomness() {
+    const fn mode(text: &'static str, program: &'static [Instruction]) -> SpellMode {
+        SpellMode {
+            text,
+            targets: TargetPlan::NONE,
+            program,
+        }
+    }
+    const ENTRY: CardRules = CardRules {
+        effect: Effect::Creature(1, 1),
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::SelfEnters,
+            targets: TargetPlan::NONE,
+            program: &[ModalRandom(&[
+                mode("One", &[GainLife(PlayerSet::Controller, 1)]),
+                mode("Two", &[GainLife(PlayerSet::Controller, 2)]),
+                mode("Three", &[GainLife(PlayerSet::Controller, 3)]),
+            ])],
+        }],
+        ..CardRules::EMPTY
+    };
+    let creature = named("Llanowar Elves");
+    let _rules = fixture_rules::activate(&[(creature, &ENTRY)]);
+    let mut decks = [vec![Card::Forest; 7], vec![Card::Island; 7]];
+    decks[0][0] = creature;
+    let mut host = SearchGame::new(Config {
+        decks: decks.clone(),
+        seed: 41,
+        starting_player: P0,
+        deck_rules: DeckRules::Freeform,
+    })
+    .unwrap();
+    let mut opponent = Vec::new();
+    for _ in 0..12 {
+        let g = host.game();
+        if g.state.step == Step::Main1 && g.state.pending == Pending::Priority {
+            break;
+        }
+        let action = if g.legal_actions().contains(&Action::Keep) {
+            Action::Keep
+        } else {
+            Action::Pass
+        };
+        let actor = g.actor().unwrap();
+        if actor == P1 {
+            opponent.push(action.clone());
+        }
+        host.apply(actor, action).unwrap();
+    }
+    for action in [
+        Action::PlayLand { card: 1 },
+        Action::TapMana { card: 1 },
+        Action::AnnounceCast { card: 0 },
+        Action::PayCosts {
+            payment: [0, 0, 0, 0, 1, 0],
+        },
+    ] {
+        host.apply(P0, action).unwrap();
+    }
+
+    // At the last decision before entry, the three simulation seeds select
+    // different modes. Restoring a branch must replay its own roll.
+    let before = host.search_position(P0, host.game().revision()).unwrap();
+    for (seed, expected) in [(3, 0u16), (0, 1), (1, 2)] {
+        let mut world = SearchGame::from_hypothesis(
+            &before,
+            Hypothesis::new(decks.clone(), 41, opponent.clone()),
+            seed,
+        )
+        .unwrap();
+        world.apply(P0, Action::Pass).unwrap();
+        let saved = world.snapshot();
+        world.apply(P1, Action::Pass).unwrap();
+        assert_eq!(world.game().observe(P0).stack[0].mode, Some(expected));
+        let rolled = world.snapshot();
+        world.restore(&saved).unwrap();
+        let index = world
+            .game()
+            .legal_actions()
+            .iter()
+            .position(|a| *a == Action::Pass)
+            .unwrap();
+        world
+            .apply_index(P1, world.game().revision(), index)
+            .unwrap();
+        assert_eq!(world.snapshot(), rolled);
+    }
+
+    // Once the roll is public it belongs to the historical stream. A changed
+    // simulation seed must not change the mode or the life gained.
+    host.apply(P0, Action::Pass).unwrap();
+    host.apply(P1, Action::Pass).unwrap();
+    opponent.push(Action::Pass);
+    let chosen = host.game().observe(P0).stack[0].mode.unwrap();
+    let after = host.search_position(P0, host.game().revision()).unwrap();
+    for seed in [0, 1, 3] {
+        let mut world = SearchGame::from_hypothesis(
+            &after,
+            Hypothesis::new(decks.clone(), 41, opponent.clone()),
+            seed,
+        )
+        .unwrap();
+        for viewer in [P0, P1] {
+            assert_eq!(world.game().observe(viewer).stack[0].mode, Some(chosen));
+        }
+        world.apply(P0, Action::Pass).unwrap();
+        world.apply(P1, Action::Pass).unwrap();
+        assert_eq!(world.game().state.players[0].life, 21 + i128::from(chosen));
+    }
+}
