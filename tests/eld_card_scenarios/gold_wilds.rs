@@ -195,6 +195,13 @@ fn once_upon_a_time_is_free_only_first_and_randomizes_only_the_unselected_five()
         if let Some(card) = picked {
             assert_eq!(child.object_view(card).zone, Zone::Hand);
         }
+        let other = child.observe(Q);
+        for id in seen {
+            assert_eq!(
+                other.known_hand.contains(&child.object_ref(id)),
+                Some(id) == picked
+            );
+        }
         finish_turn(&mut child);
         act(&mut child, Action::Pass);
         reject(&mut child, free(second));
@@ -531,6 +538,8 @@ fn trail_triggers_per_food_and_looks_privately_after_payment() {
     settle(&mut g);
     assert_eq!(g.object_view(permanent).zone, Zone::Hand);
     assert_eq!(g.top_library_card(P), Some(below));
+    assert!(g.observe(Q).known_hand.contains(&g.object_ref(permanent)));
+    assert!(!g.observe(Q).known_hand.contains(&g.object_ref(instant)));
     assert_eq!(g.state.players[0].library[0], instant);
 }
 

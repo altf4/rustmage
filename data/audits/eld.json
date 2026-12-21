@@ -56,6 +56,78 @@
         "tests/eld_rules_scenarios/gold_rules.rs::nontoken_creature_entry_filters_the_observer_itself_and_each_other_entrant",
         "tests/eld_card_scenarios/gold_green.rs::great_henge_reduces_only_generic_costs_and_tracks_nontoken_entrants_even_if_they_leave"
       ]
+    },
+    {
+      "revision": "9fb1757f7edf2683f69d2ca00c18bb806062745a",
+      "dependency_audit": "https://github.com/altf4/rustmage/issues/742#issuecomment-7895975598",
+      "follow_up_audits": [
+        "https://github.com/altf4/rustmage/issues/742#issuecomment-7896094775",
+        "https://github.com/altf4/rustmage/issues/742#issuecomment-7896167926"
+      ],
+      "obligations": [
+        "Bound colored and generic payments with repeatable mana conversions, hybrid symbols, Auras and linked control effects.",
+        "Keep first-use discounts, a locked activation cost and the mana abilities granted to Treasure sources."
+      ],
+      "tests": [
+        "tests/affordability_performance.rs::stationary_control_and_chosen_mana_prune_unaffordable_x",
+        "tests/affordability_performance.rs::one_surplus_mana_pays_for_a_repeatable_filter_only_once",
+        "tests/affordability_performance.rs::transformed_creature_does_not_force_hybrid_tap_permutations",
+        "tests/affordability_performance.rs::one_tapped_source_can_convert_twice_for_two_missing_symbols",
+        "tests/affordability_performance.rs::first_artifact_discount_can_fund_a_spell_from_an_empty_mana_pool",
+        "tests/affordability_performance.rs::a_discounted_filter_keeps_its_locked_cost_when_the_reducer_pays_for_it",
+        "tests/affordability_performance.rs::the_printed_filter_cost_cannot_replace_a_lower_announced_total"
+      ]
+    },
+    {
+      "revision": "17bf693e43f04fa3e2a7873e2d13208b9e329a67",
+      "dependency_audit": "https://github.com/altf4/rustmage/issues/742#issuecomment-7896217638",
+      "follow_up_audits": [
+        "https://github.com/altf4/rustmage/issues/742#issuecomment-7896457632",
+        "https://github.com/altf4/rustmage/issues/742#issuecomment-7896675312",
+        "https://github.com/altf4/rustmage/issues/742#issuecomment-7896909217"
+      ],
+      "obligations": [
+        "Reuse an intrinsic basic land payment proof only for equivalent inventories. Retain action order and distinguish animations and grants.",
+        "Account for floating input mana, renewals, snow, Treasure-only costs, reserved taps, life gain and sacrifice prohibitions without changing the actual mana pool."
+      ],
+      "tests": [
+        "tests/affordability_performance.rs::repeatable_free_production_proves_a_payment_without_one_search_node_per_mana",
+        "tests/affordability_performance.rs::renewable_ordinary_mana_preserves_snow_and_colorless_requirements",
+        "tests/affordability_performance.rs::basic_land_payment_queries_share_proofs_but_keep_each_action_in_order",
+        "tests/affordability_performance.rs::animated_forests_keep_distinct_colored_mana_grants_during_payment",
+        "tests/affordability_performance.rs::a_free_filter_cannot_replace_a_forbidden_sacrifice",
+        "tests/affordability_performance.rs::renewable_mana_can_wait_while_a_snow_or_treasure_source_is_considered",
+        "tests/affordability_performance.rs::floating_inputs_cannot_buy_an_unaffordable_filter_during_payment",
+        "tests/affordability_performance.rs::treasure_and_an_unpaid_tap_cannot_convert_ordinary_mana_into_snow",
+        "tests/affordability_performance.rs::a_snow_renewal_can_pay_after_ordinary_mana_covers_the_numeric_cost"
+      ]
+    },
+    {
+      "revision": "72c934c38e117a1a8dcce1090c098b0b724ae8eb",
+      "dependency_audit": "https://github.com/altf4/rustmage/issues/742#issuecomment-7897125974",
+      "follow_up_audits": [
+        "https://github.com/altf4/rustmage/issues/742#issuecomment-7897161907"
+      ],
+      "obligations": [
+        "Reject a missing sacrifice before searching mana payments, even when target selection matters for an opposing tax.",
+        "Preserve activation and conversion bounds through fixed changes of control and passive Equipment while retaining acquired mana sources."
+      ],
+      "tests": [
+        "tests/affordability_performance.rs::a_public_target_tax_cannot_create_a_missing_sacrifice",
+        "tests/affordability_performance.rs::fixed_control_and_equipment_preserve_activation_color_bounds",
+        "tests/affordability_performance.rs::a_passive_attachment_stat_does_not_invalidate_a_conversion_bound"
+      ]
+    },
+    {
+      "revision": "d3ad090a551f51ee94db8800c51d528859769436",
+      "dependency_audit": "https://github.com/altf4/rustmage/issues/742#issuecomment-7897389913",
+      "obligations": [
+        "Use the larger possible mana output of a power threshold for the payment bound. Evaluate actual power for payment, including creatures with characteristic-defining abilities."
+      ],
+      "tests": [
+        "tests/affordability_performance.rs::fixed_control_and_equipment_preserve_activation_color_bounds",
+        "tests/affordability_performance.rs::dynamic_power_preserves_threshold_production_bounds"
+      ]
     }
   ],
   "xmage_sources": {

@@ -3,7 +3,10 @@ const DISCOUNT: SpellReduction = SpellReduction {
     filter: CastFilter::Any,
     turn: CostTurn::Any,
     guard: StepGuard::Always,
-    amount: SpellReductionAmount::Attackers { factor: 1 },
+    amount: SpellReductionAmount::Stat {
+        value: StatValue::AttackingCreatures,
+        factor: 1,
+    },
 };
 const BONUS: Stats = Stats {
     power: 1,

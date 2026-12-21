@@ -271,6 +271,11 @@ fn embercleave_counts_current_attackers_and_fervent_champion_reduces_only_its_ow
     aim(&mut g, Target::Card(knight));
     settle(&mut g);
     assert_eq!(stats(&g, knight), (2, 2));
+    let mut one_left = g.clone();
+    one_left.remove_from_combat(knight, one_left.object_ref(knight));
+    reject(&mut one_left, Action::AnnounceCast { card: sword });
+    one_left.state.players[0].mana[5] += 1;
+    cast_exact(&mut one_left, sword, None, [0, 0, 0, 2, 0, 3]);
     cast_exact(&mut g, sword, None, [0, 0, 0, 2, 0, 2]);
     pass_pair(&mut g);
     aim(&mut g, Target::Card(champion));

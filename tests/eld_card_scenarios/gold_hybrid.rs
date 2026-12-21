@@ -277,6 +277,10 @@ fn owl_reveals_at_most_one_artifact_or_enchantment_after_a_private_look() {
         assert_eq!(child.top_library_card(P), Some(below));
         for id in [artifact, enchantment] {
             assert_eq!(
+                child.observe(Q).known_hand.contains(&child.object_ref(id)),
+                Some(id) == picked
+            );
+            assert_eq!(
                 child.object_view(id).zone,
                 if Some(id) == picked {
                     Zone::Hand

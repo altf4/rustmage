@@ -526,6 +526,17 @@ fn sage_loots_optionally_for_itself_and_nonhumans_while_tome_raider_always_draws
     let human = put(&mut g, P0, "Knight of the Keep", Zone::Hand);
     let raider = put(&mut g, P0, "Tome Raider", Zone::Hand);
     let spare = put(&mut g, P0, "Bear Cub", Zone::Hand);
+    let mut blocked = g.clone();
+    put(&mut blocked, P1, "Mornsong Aria", Zone::Battlefield);
+    cast(&mut blocked, sage, None);
+    pass_pair(&mut blocked);
+    pass_pair(&mut blocked);
+    assert_eq!(blocked.state.pending, Pending::Priority);
+    reject(&mut blocked, Action::ChooseOptional { accept: true });
+    assert_eq!(blocked.hand_count(P0), 3);
+    assert_eq!(blocked.object_view(spare).zone, Zone::Hand);
+    assert_eq!(blocked.state.players[0].library.len(), 8);
+
     cast(&mut g, sage, None);
     pass_pair(&mut g);
     pass_pair(&mut g);
