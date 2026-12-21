@@ -4615,25 +4615,25 @@ impl<'g> FundingState<'g> {
                 }
                 // Overcount all possible tap sources; subtype may change during funding.
                 total = total.saturating_add(tap_bonus);
-                tap_upper =
-                    u128::from(object.card.mana_color().is_some() || self.kinds(resource) & 2 != 0);
+                // Even a suppressed chosen basic type might become available.
+                // It supplies another way to use this same tap.
+                tap_upper = u128::from(
+                    object.card.mana_color().is_some()
+                        || self.kinds(resource) & 2 != 0
+                        || object.card.static_ability_groups().iter().any(|group| {
+                            group.fragments.iter().any(|fragment| {
+                                matches!(
+                                    fragment,
+                                    StaticAbilityFragment::ChosenBasicLandType
+                                        | StaticAbilityFragment::ChosenBasicLandTypeInAddition
+                                )
+                            })
+                        }),
+                );
                 // Other alternatives can only raise this source's maximum.
                 let with_land = total.saturating_add(scale_tap(tap_upper));
                 if with_land >= needed {
                     return (with_land, false);
-                }
-                // A chosen basic type can supply one mana even if ability removal
-                // currently hides it; later funding moves may restore the grant.
-                if object.card.static_ability_groups().iter().any(|group| {
-                    group.fragments.iter().any(|fragment| {
-                        matches!(
-                            fragment,
-                            crate::cards::StaticAbilityFragment::ChosenBasicLandType
-                                | StaticAbilityFragment::ChosenBasicLandTypeInAddition
-                        )
-                    })
-                }) {
-                    total = total.saturating_add(tap_factor);
                 }
                 if self.activation_tap_payment.is_some_and(|payment| {
                     payment.eligible(self, self.actor, self.reference(resource.id))

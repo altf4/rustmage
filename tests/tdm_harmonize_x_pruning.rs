@@ -255,6 +255,30 @@ fn pruning_intrinsic_and_printed_tap_options_share_one_capacity_and_still_pay_th
 }
 
 #[test]
+fn chosen_basic_land_types_share_one_tap() {
+    for p in [Player::P0, Player::P1] {
+        for name in ["Multiversal Passage", "Thran Portal"] {
+            let mut g = scenario(p);
+            g.state.players[p.index()].mana = ZERO;
+            let land = put(&mut g, p, name, Zone::Battlefield);
+            g.set_entry_value(
+                g.object_ref(land),
+                EntryChoiceValue::BasicLandType(BasicLandType::Forest),
+            );
+            let mut green = goal(p, 0);
+            green.required[4] = 1;
+            let world = FundingState::from_game(&g, &green);
+            assert_eq!(world.total_mana_upper(), 1, "{name}");
+            assert!(world.reachable(&green, &mut Default::default()), "{name}");
+            assert!(
+                !world.reachable(&goal(p, 2), &mut Default::default()),
+                "{name}"
+            );
+        }
+    }
+}
+
+#[test]
 fn pruning_non_tap_sacrifice_can_follow_intrinsic_tap_and_remains_additive() {
     const SOURCE: CardRules = CardRules {
         effect: Effect::Permanent,
