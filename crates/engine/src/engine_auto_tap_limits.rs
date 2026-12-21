@@ -233,6 +233,11 @@ impl Game {
             && s.attackers.len() <= MAX_INTERACTIONS
             && s.blocking.len() <= MAX_INTERACTIONS
             && s.pending_triggers.len() <= MAX_INTERACTIONS
+            && s.ordering_triggers.len() <= MAX_INTERACTIONS
+            // A delayed callback may need a complete copy of the spell.
+            && s.stack_copy_data.as_ref().is_none_or(|copies| {
+                copies.delayed_count() <= MAX_PROVIDERS
+            })
             && s.stack.len() <= MAX_INTERACTIONS
     }
 

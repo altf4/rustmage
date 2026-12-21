@@ -164,6 +164,12 @@ orders. The player can still spend the floating blue directly. The
 same rule applies to counter placements, such as the point counter
 on Strixhaven Stadium, and to mana abilities with other follow-up effects.
 
+A single mana lot can represent many delayed triggers. For example, two
+Nyxbloom Ancients let Pyromancer's Goggles produce nine red mana with
+one tap. Spending all nine on Volcanic Geyser creates nine separate copy
+triggers. The helper leaves that payment to the player before creating
+the triggers, even if the Ancients have since left the battlefield.
+
 ## How the menu checks affordability
 
 A legal cast can require a choice the auto-tapper leaves to the player.

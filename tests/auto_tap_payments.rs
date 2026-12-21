@@ -539,6 +539,56 @@ fn hand_off_before_pricing(game: &mut Game) {
 }
 
 #[test]
+fn copy_mana_cannot_expand_one_lot_into_a_trigger_per_unit_during_preview() {
+    let p = Player::P0;
+    let mut game = window(p);
+    let goggles = put(&mut game, p, "Pyromancer's Goggles", Zone::Battlefield);
+    // The pool has one tagged lot regardless of the number of multipliers.
+    for _ in 0..2 {
+        put(&mut game, p, "Nyxbloom Ancient", Zone::Battlefield);
+    }
+    choose(
+        &mut game,
+        |a| matches!(a, Action::AnnounceMana {card, ..} if *card == goggles),
+    );
+    pay(&mut game);
+    let red = [0, 0, 0, 9, 0, 0];
+    assert_eq!(game.state.players[0].mana, red);
+    assert_eq!(game.mana_lots(p).len(), 1);
+    announce_spell(&mut game, p, "Volcanic Geyser");
+    act(&mut game, Action::ChooseX { value: 7 });
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(p.other()),
+        },
+    );
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut game, Action::FinishTargets);
+    }
+    let (_, revision, id) = request(&game);
+    let root = game.snapshot();
+    let options = AutoTapOptions::default();
+    let plan = game.plan_mana_payment(p, revision, id, &options).unwrap();
+    assert_eq!(plan.status, AutoTapStatus::NeedsDecision);
+    assert!(plan.actions.is_empty() && plan.payment.is_none());
+    assert_eq!(game.auto_pay_mana(p, revision, id, &options), Ok(plan));
+    assert_eq!(game.snapshot(), root);
+    assert_eq!(game.revision(), revision);
+    // Manual payment still creates all nine distinct copy triggers.
+    act(&mut game, Action::PayCosts { payment: red });
+    let state = &game.state;
+    let triggers = state
+        .pending_triggers
+        .iter()
+        .chain(&state.ordering_triggers)
+        .chain(&state.stack)
+        .filter(|t| t.copy_event.is_some() && t.source.is_some_and(|s| s.id == goggles))
+        .count();
+    assert_eq!(triggers, 9);
+}
+
+#[test]
 fn an_activation_with_a_counter_cost_cannot_start_an_automatic_placement() {
     let p = Player::P0;
     let mut game = window(p);

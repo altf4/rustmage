@@ -34,6 +34,10 @@ pub(super) struct CopyState {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CopyState {
+    pub(super) fn delayed_count(&self) -> usize {
+        self.delayed.len()
+    }
+
     pub(super) fn visit_owned_packets(&mut self, visit: &mut impl FnMut(&mut SpellView)) {
         self.delayed.iter_mut().for_each(&mut *visit);
         if let Some(retarget) = &mut self.retarget {
@@ -471,6 +475,15 @@ impl Game {
         let Some(sources) = self.state.stack[index].mana_copy_sources.take() else {
             return;
         };
+        // A single lot can hold arbitrarily many units, even after its
+        // multipliers have left play. Each unit would clone the entire
+        // spell. Hand off before expanding a packed count into triggers.
+        if auto_tap::limits::active()
+            && (sources.len() > auto_tap::limits::MAX_INTERACTIONS
+                || sources.iter().any(|(_, amount)| *amount > 1))
+        {
+            auto_tap::limits::hand_off();
+        }
         let spell = self.state.stack[index].clone();
         for (mut source, amount) in *sources {
             if self
