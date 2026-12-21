@@ -106,6 +106,30 @@ deterministic replays with
 python scripts/resource_guard.py -- cargo test --test thb_complete_games
 ```
 
+[Throne of Eldraine](data/sets/eld.json) supports all **285 cards** across
+397 printings, including the Planeswalker and Brawl deck cards. The
+[card scenarios](tests/eld_card_scenarios/) cover 258 new cards, 27 reprints
+and the 30 Adventure spells. Each Adventure and its permanent count as a
+single card in a deck.
+
+The [64 complete games](tests/eld_complete_games.rs) use
+[32 constructed decks](data/decks/eld-set-only.json). Every Eldraine card
+appears in a main deck. The games exercise Adventures, Food, adamant,
+Knights, hybrid costs and the Castle lands. To run the games and their
+deterministic replays, use
+
+```sh
+python3 scripts/resource_guard.py -- cargo test --test eld_complete_games
+```
+
+In Freeform, use `Game::new_with_commanders(config, [Some(card), None])`
+or pass `commanders=["Syr Gwyn, Hero of Ashvale", None]` to Python’s `Game`
+to designate a commander for one player. Each designated legendary card
+must occur exactly once in its owner’s main deck. Its name is public and its
+location follows the usual visibility rules. Command Tower, Arcane Signet
+and Tome of Legends use the designation. Freeform keeps its usual starting
+life totals and zones, with no Brawl deck restrictions.
+
 ## Build and run
 
 Install Rust through rustup (the repository pins 1.98.0) and Python 3.10 or
@@ -166,11 +190,11 @@ Frozen tabletop/MTGO snapshot as of **2026-11-14**.
 
 ## Pioneer tracker
 
-**36 / 68 sets complete · 53%**
+**37 / 68 sets complete · 54%**
 
 `███████████░░░░░░░░░`
 
-**9,073 / 15,079 unique Pioneer-legal cards implemented · 60%**
+**9,329 / 15,079 unique Pioneer-legal cards implemented · 62%**
 
 `████████████░░░░░░░░`
 
@@ -178,11 +202,11 @@ Tabletop snapshot through **2026-10-15**.
 
 ## Modern tracker
 
-**36 / 113 sets complete · 32%**
+**37 / 113 sets complete · 33%**
 
-`██████░░░░░░░░░░░░░░`
+`███████░░░░░░░░░░░░░`
 
-**9,080 / 22,711 unique Modern-legal cards implemented · 40%**
+**9,335 / 22,711 unique Modern-legal cards implemented · 41%**
 
 `████████░░░░░░░░░░░░`
 
