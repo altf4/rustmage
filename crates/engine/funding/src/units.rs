@@ -224,6 +224,7 @@ pub(super) fn solve(search: &mut Search<'_, '_>, payment: &Payment) -> Option<bo
                 return (!uncertain).then_some(false);
             };
             if c.selected < c.limit {
+                search.require_manual_search();
                 c.selected += 1;
                 break;
             }

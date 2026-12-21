@@ -8,7 +8,10 @@ use std::rc::Rc;
 #[doc(hidden)]
 #[path = "engine_funding_planner.rs"]
 pub mod planner;
+#[path = "engine_funding_tap_trace.rs"]
+mod tap_trace;
 use planner::linked_planner;
+pub(super) use tap_trace::TapTrace;
 #[doc(hidden)]
 #[path = "engine_cast_cost_planning.rs"]
 pub mod cast_cost_planning;
@@ -842,6 +845,17 @@ fn visit_funding_payments(
     generic: u64,
     mut emit: impl FnMut([u64; 6]) -> bool,
 ) -> bool {
+    if auto_tap::limits::active() && generic != 0 {
+        // There is at most one split if there is no surplus or if only
+        // one component can cover the generic part.
+        let spare =
+            std::array::from_fn::<_, 6, _>(|i| pool[i].saturating_sub(u128::from(colored[i])));
+        if spare.into_iter().filter(|&n| n != 0).count() > 1
+            && spare.into_iter().fold(0u128, u128::saturating_add) > u128::from(generic)
+        {
+            auto_tap::limits::hand_off();
+        }
+    }
     (linked_planner().visit_payments)(pool, colored, generic, &mut emit)
 }
 /// Exact equivalents of one mana ability, with duplicate physical allocations removed.
@@ -2858,7 +2872,7 @@ impl<'g> FundingState<'g> {
         late_fixed: bool,
         deferred_only: Option<bool>,
     ) -> Vec<FundingMove> {
-        self.mana_moves_for(goal, late_fixed, deferred_only, None)
+        self.mana_moves_for(goal, late_fixed, deferred_only, None, None)
     }
 
     fn mana_moves_for(
@@ -2867,6 +2881,7 @@ impl<'g> FundingState<'g> {
         late_fixed: bool,
         deferred_only: Option<bool>,
         only: Option<(usize, Option<ObjectRef>)>,
+        proposed: Option<&Action>,
     ) -> Vec<FundingMove> {
         // Neither an actual payment nor a proposal may invent mana activations
         // when its final total is zero. Positive totals retain the window even
@@ -2927,6 +2942,19 @@ impl<'g> FundingState<'g> {
                         .contains(Keywords::HASTE))
             {
                 for grant in ability_world::CharacteristicWorld::granted_mana(self, entry.id) {
+                    // A trace names a single grant. Do not materialize the
+                    // alternatives of another (possibly combinatorial) grant.
+                    if let Some(action) = proposed
+                        && (!matches!(action, Action::TapGrantedMana { grantor, .. } if *grantor == grant.source)
+                            || !auto_tap::deterministic_output(grant.production))
+                    {
+                        continue;
+                    }
+                    if auto_tap::limits::active()
+                        && !auto_tap::deterministic_output(grant.production)
+                    {
+                        auto_tap::limits::hand_off();
+                    }
                     let wait_for_sacrifice =
                         grant.sacrifice && self.sacrifice_payment_prohibited(entry.id);
                     let increase = self.named_activation_generic_increase(entry.id);
@@ -3035,6 +3063,7 @@ impl<'g> FundingState<'g> {
                 }
             }
             if !reserved_tap
+                && proposed.is_none_or(|action| matches!(action, Action::TapMana { .. }))
                 && object.zone == Zone::Battlefield
                 && ability_world::CharacteristicWorld::printed_abilities_available(self, entry.id)
                 && !object.tapped
@@ -3129,12 +3158,35 @@ impl<'g> FundingState<'g> {
             }
             for (index, ability, borrowed, self_grant, template) in self.mana_activations(entry.id)
             {
+                if let Some(action) = proposed
+                    && (!matches!(action, Action::ActivateMana { ability, .. } if *ability == index)
+                        || borrowed.is_some()
+                        || self_grant.is_some()
+                        || template.is_some()
+                        || ability.cost.additional.is_some()
+                        || !ability.cost.tap
+                        || !matches!(ability.program, [Instruction::AddMana(recipe)] if auto_tap::deterministic_output(*recipe)))
+                {
+                    continue;
+                }
                 let Some(recipe) = borrowed
                     .and_then(BorrowedDescriptor::mana_production)
                     .or_else(|| ability.mana_production())
                 else {
                     continue;
                 };
+                if auto_tap::limits::active()
+                    && (!auto_tap::deterministic_output(recipe)
+                        || ability.cost.additional.is_some()
+                        || ability.cost.remove.is_some()
+                        || ability.cost.loyalty.is_some()
+                        || ability.has_x_cost()
+                        || borrowed.is_some()
+                        || self_grant.is_some()
+                        || template.is_some())
+                {
+                    auto_tap::limits::hand_off();
+                }
                 let definition = template.map_or_else(
                     || {
                         self_grant.map_or_else(

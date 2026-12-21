@@ -4,14 +4,17 @@ use super::funding::planner::auto_tap::{Mode, Pools, Source, SpendBonus};
 use super::*;
 use crate::cards::CastFilter;
 use std::borrow::Cow;
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 #[path = "engine_auto_tap_followup.rs"]
 mod followup;
+#[path = "engine_auto_tap_limits.rs"]
+pub(super) mod limits;
 pub use followup::AutoTapFollowUp;
 
 #[cfg(feature = "test-support")]
 thread_local! {
     static INVENTORY_COUNTS: std::cell::Cell<(usize, usize)> = const { std::cell::Cell::new((0, 0)) };
+    pub(super) static PROJECTIONS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
 /// Caller preferences apply to this request only. Source identities include their incarnation.
@@ -82,7 +85,7 @@ struct TapInputs {
     followups: Vec<ManaCost>,
 }
 
-fn deterministic_output(recipe: ManaProduction) -> bool {
+pub(super) fn deterministic_output(recipe: ManaProduction) -> bool {
     matches!(
         recipe.base(),
         ManaProduction::Fixed(_)
@@ -99,40 +102,23 @@ impl Game {
         INVENTORY_COUNTS.with(|counts| counts.replace((0, 0)))
     }
 
+    #[cfg(feature = "test-support")]
+    pub fn take_auto_tap_projection_count() -> usize {
+        PROJECTIONS.replace(0)
+    }
+
     /// Most continuous effects never change a mana ability or its cost. Remove those
     /// providers from the index consulted during pricing; the real game still validates
     /// each selected action. Only cheap, unconditional source guards are priced against
     /// this narrower index. A dense, interacting layer state is left to manual payment.
     fn auto_tap_inventory_world(&self, payer: Player) -> Option<Cow<'_, Game>> {
         use crate::cards::StaticAbilityFragment as F;
-        const MAX_INTERACTING_PROVIDERS: usize = 8;
         let state = &self.state;
-        // Some of the engine's exact queries evaluate a whole layer or scan an unbounded
-        // sparse registry. Avoid building one such evaluation for each ready resource.
         if state.roles.as_ref().is_some_and(|r| {
             !r.resolved_ability_modifications.is_empty()
                 || !r.ability_removal_sources.is_empty()
                 || !r.source_linked_effects.is_empty()
-                || r.characteristic_sources.len() > MAX_INTERACTING_PROVIDERS
-                || r.animations.len() > MAX_INTERACTING_PROVIDERS
-                || r.basic_land_types.len() > MAX_INTERACTING_PROVIDERS
-                || r.creature_types.len() > MAX_INTERACTING_PROVIDERS
-                || r.keyword_effects.len() > MAX_INTERACTING_PROVIDERS
-                || r.harnessed.len() > MAX_INTERACTING_PROVIDERS
-        }) || state.attachment_sources.len() > MAX_INTERACTING_PROVIDERS
-            || state
-                .self_granted_abilities
-                .as_ref()
-                .is_some_and(|rows| rows.len() > MAX_INTERACTING_PROVIDERS)
-            || state
-                .entry_values
-                .as_ref()
-                .is_some_and(|rows| rows.len() > MAX_INTERACTING_PROVIDERS)
-            || state
-                .manifest
-                .as_ref()
-                .is_some_and(|m| m.permanents.len() > MAX_INTERACTING_PROVIDERS)
-        {
+        }) {
             return None;
         }
         let mut interacting = Vec::new();
@@ -166,16 +152,29 @@ impl Game {
                 });
             if !price_neutral {
                 interacting.push(id);
-                if interacting.len() > MAX_INTERACTING_PROVIDERS {
+                if interacting.len() > limits::MAX_PROVIDERS {
                     return None;
                 }
             }
         }
-        let world = if interacting.len() == state.static_sources.len() {
+        // A provider's timestamp is consulted during layer evaluation.
+        // On a crowded price-neutral board none of those providers are
+        // used for inventory. Do not retain their whole timestamp index.
+        let crowded = state
+            .roles
+            .as_ref()
+            .is_some_and(|r| r.ability_timestamps.len() > limits::MAX_INTERACTIONS);
+        if crowded && (!interacting.is_empty() || !state.attachment_sources.is_empty()) {
+            return None;
+        }
+        let world = if !crowded && interacting.len() == state.static_sources.len() {
             Cow::Borrowed(self)
         } else {
             let mut world = self.clone();
             world.state.static_sources = interacting;
+            if crowded && let Some(roles) = &mut world.state.roles {
+                roles.ability_timestamps.clear();
+            }
             Cow::Owned(world)
         };
         (!ability_evaluation::needs_ability_evaluation(world.as_ref())).then_some(world)
@@ -195,13 +194,7 @@ impl Game {
             return Ordering::Equal;
         }
         let payer = a.item.controller;
-        let face_down: HashSet<_> = self
-            .state
-            .manifest
-            .iter()
-            .flat_map(|state| &state.permanents)
-            .map(|row| row.object)
-            .collect();
+        // The automatic window excludes face-down battlefield objects.
         let count = self
             .state
             .cast_sources
@@ -210,7 +203,7 @@ impl Game {
                 let object = &self.state.objects[id as usize];
                 object.zone == Zone::Battlefield
                     && object.controller == payer
-                    && !face_down.contains(&self.object_ref(id))
+                    && !self.is_face_down(self.object_ref(id))
                     && object.card.triggers().iter().any(|t| {
                         matches!(
                             t.condition,
@@ -266,22 +259,47 @@ impl Game {
     ) -> TapInputs {
         let payer = a.item.controller;
         let mut inputs = TapInputs::default();
-        let mut reserved: HashSet<_> = options.protected_sources.iter().copied().collect();
+        // One slot per live ID. Duplicate and stale caller hints do not
+        // affect the cost of looking up each source.
+        let mut reserved = vec![false; self.state.objects.len()];
+        let mut reserve = |object: ObjectRef| {
+            if let Some(slot) = reserved.get_mut(object.card as usize)
+                && self.object_ref(object.card) == object
+            {
+                *slot = true;
+            }
+        };
+        options
+            .protected_sources
+            .iter()
+            .copied()
+            .for_each(&mut reserve);
         for frame in self.auto_tap_obligations(a) {
-            frame.visit_declared_cost_objects(|object| {
-                reserved.insert(object);
-            });
-            reserved.extend(frame.item.attached_activation_tap_cost());
+            frame.visit_declared_cost_objects(&mut reserve);
+            if let Some(object) = frame.item.attached_activation_tap_cost() {
+                reserve(object);
+            }
             if let Some(source) = frame.item.source
                 && let StackKind::ActivatedAbility { ability } = frame.item.kind
                 && !frame.activation_cost_route.replaces_printed_cost()
                 && source.card.activation(ability).cost.tap
             {
-                reserved.insert(source.object);
+                reserve(source.object);
             }
         }
         let open = !self.cast_costs_mana_paid();
+        // Printed and granted versions of the same subtype-counting
+        // recipe inspect the same payer's battlefield. Count it only once.
         let mut subtype_yields = HashMap::new();
+        let mut output = |recipe: ManaProduction, id| match recipe.base() {
+            ManaProduction::CountSubtype { color, subtype } => {
+                *subtype_yields.entry((color, subtype)).or_insert_with(|| {
+                    limits::charge();
+                    recipe.in_world(self, id)
+                })
+            }
+            _ => recipe.in_world(self, id),
+        };
         for (index, object) in self.state.objects.iter().enumerate() {
             let id = index as CardId;
             if object.zone == Zone::Hand
@@ -301,7 +319,7 @@ impl Game {
             {
                 continue;
             }
-            if !open || object.tapped || reserved.contains(&self.object_ref(id)) {
+            if !open || object.tapped || reserved[index] {
                 continue;
             }
             #[cfg(feature = "test-support")]
@@ -370,23 +388,23 @@ impl Game {
                 }
                 // A source with a free tap is reusable. Keep its free ability in preference to
                 // a granted self-sacrifice with an otherwise identical output.
-                grant
-                    .production
-                    .visit_at_start_with_fixed_choice(self, id, false, |mana| {
-                        if mana != [0; 6] {
-                            source.modes.push(Mode {
-                                mana,
-                                pain: false,
-                                sacrifice: grant.sacrifice,
-                            });
-                            actions.push(Action::TapGrantedMana {
-                                card: id,
-                                grantor: grant.source,
-                                production: mana,
-                            });
-                        }
-                        false
-                    });
+                source.variable |=
+                    matches!(grant.production.base(), ManaProduction::CountSubtype { .. });
+                output(grant.production, id).visit(|mana| {
+                    if mana != [0; 6] {
+                        source.modes.push(Mode {
+                            mana,
+                            pain: false,
+                            sacrifice: grant.sacrifice,
+                        });
+                        actions.push(Action::TapGrantedMana {
+                            card: id,
+                            grantor: grant.source,
+                            production: mana,
+                        });
+                    }
+                    false
+                });
             }
             for (index, ability) in object.card.activations().iter().enumerate() {
                 let index = index as u16;
@@ -458,16 +476,8 @@ impl Game {
                     source.followup_eligible &=
                         quality.restriction == ManaRestrictionView::Unrestricted;
                 }
-                let domain = match recipe.base() {
-                    ManaProduction::CountSubtype { color, subtype } => {
-                        source.variable = true;
-                        *subtype_yields
-                            .entry((color, subtype))
-                            .or_insert_with(|| recipe.in_world(self, id))
-                    }
-                    _ => recipe.in_world(self, id),
-                };
-                domain.visit(|mana| {
+                source.variable |= matches!(recipe.base(), ManaProduction::CountSubtype { .. });
+                output(*recipe, id).visit(|mana| {
                     let pain = cost.life != 0;
                     if mana != [0; 6] {
                         source.modes.push(Mode {
@@ -549,7 +559,10 @@ impl Game {
         // Source queries can encounter the same recoverable numeric limits as a raw action.
         // Planning never owns the live state; expose any such failure through the ordinary API.
         match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-            self.build_auto_tap_branch(actor, revision, attempt_id, options, before_action)
+            limits::bounded(|| {
+                self.build_auto_tap_branch(actor, revision, attempt_id, options, before_action)
+            })
+            .unwrap_or_else(|| Ok((AutoTapResult::new(attempt_id, revision), None)))
         })) {
             Ok(result) => result,
             Err(payload) => match payload.downcast::<CapacitySignal>() {
@@ -595,7 +608,8 @@ impl Game {
         let followup = self.auto_tap_followup(payer, options)?;
         // A parent can be suspended during an entry, a replacement or another player's choice.
         // A pay request does not authorize making declarations or committing a contributor selection.
-        if a.total_cost.is_none()
+        if !self.simple_payment_window(a)
+            || a.total_cost.is_none()
             || self.funding_goal(a).snow_cost() != 0
             || self.state.entry_batch.is_some()
             || self.state.replacements.is_some()
@@ -603,7 +617,17 @@ impl Game {
         {
             return Ok((result, None));
         }
-        let Some(request) = self.announcement_payment_request(actor) else {
+        let inventory = self.auto_tap_inventory_world(payer);
+        let direct = self.bounded_tap_interactions();
+        // Large boards can still yield an exact inventory shortfall. Only
+        // use the narrow pricing view for that diagnostic. Never execute
+        // in it or validate an action against it.
+        let pricing = match inventory.as_deref() {
+            _ if direct => self,
+            Some(world) => world,
+            None => return Ok((result, None)),
+        };
+        let Some(request) = pricing.announcement_payment_request(actor) else {
             return Ok((result, None));
         };
         if request.additional_generic != 0
@@ -618,15 +642,14 @@ impl Game {
             colored: request.required,
             generic: request.generic,
         };
-        let purpose = self
+        let purpose = pricing
             .purpose_for_item(&a.item)
-            .with_live_characteristics(self, a.item.controller);
-        let mut pool = self.available_mana(a.item.controller, purpose);
+            .with_live_characteristics(pricing, a.item.controller);
+        let mut pool = pricing.available_mana(a.item.controller, purpose);
         let reserved_life = self
             .auto_tap_obligations(a)
             .map(Announcement::unpaid_auto_tap_life)
             .sum();
-        let inventory = self.auto_tap_inventory_world(a.item.controller);
         let treasure_preference =
             self.auto_tap_treasure_preference(a, reserved_life, inventory.is_some());
         let avoid_treasure = treasure_preference.is_lt();
@@ -687,6 +710,17 @@ impl Game {
             }
             return Ok((result, None));
         };
+        if solution.taps.len() >= limits::MAX_ACTIONS || !direct {
+            return Ok((result, None));
+        }
+        let selected: Vec<_> = solution
+            .taps
+            .iter()
+            .map(|&(source, mode)| inputs.actions[source][mode].clone())
+            .collect();
+        let Some(proof) = self.prove_tap_trace(&selected, solution.payment) else {
+            return Ok((result, None));
+        };
         // One branch executes the selected actions. A rejected payment or an unexpected
         // decision drops that branch, including its provisional taps and mana-window state.
         let mut branch = self.clone();
@@ -708,7 +742,7 @@ impl Game {
                 return Ok((result, None));
             }
             before_action(&branch, &action);
-            match branch.apply(actor, action.clone()) {
+            match branch.apply_primitive(actor, action.clone(), Some(&proof)) {
                 Ok(()) => actions.push(action),
                 Err(Error::IllegalAction | Error::WrongActor | Error::GameOver) => {
                     return Ok((result, None));
@@ -750,7 +784,10 @@ impl Game {
         }
         let lot_debits = branch.auto_tap_lot_debits(treasure_preference);
         while let Some(range) = branch.mana_lot_spend_range() {
-            if range.action != pay || branch.actor() != Some(actor) {
+            if actions.len() == limits::MAX_ACTIONS
+                || range.action != pay
+                || branch.actor() != Some(actor)
+            {
                 return Ok((result, None));
             }
             let desired = lot_debits[range.lot][range.color].clamp(range.minimum, range.maximum);

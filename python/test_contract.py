@@ -94,15 +94,32 @@ class BindingContractTests(unittest.TestCase):
             self.assertEqual(ajani["counters"]["loyalty"], 3)
             self.assertIn(action, restored["actions"])
 
+    @staticmethod
+    def _announce_lions(handle):
+        view = handle.observe("P0")
+        for kind in ("Keep", "Keep", "FinishOpeningHand", "FinishOpeningHand",
+                     "Pass", "Pass", "PlayLand", "AnnounceCast"):
+            view = handle.observe(view["actor"])
+            action = next(a for a in view["actions"] if a["kind"] == kind)
+            view = handle.act(view, action)
+        return view
+
+    def test_auto_tap_defers_a_new_priority_menu(self):
+        decks = [["Plains"] * 4 + ["Savannah Lions", "Opt"] * 2, ["Island"] * 8]
+        with Game(decks, seed=37, deck_rules="Freeform") as handle:
+            view = self._announce_lions(handle)
+            result = handle.auto_pay_mana(view)
+            self.assertEqual(result["auto_tap"]["status"], "completed")
+            self.assertIsNone(result["observation"])
+            updated = handle.observe(view["actor"])
+            self.assertEqual(result["revision"], updated["revision"])
+            self.assertEqual(updated["last_attempt_outcome"]["attempt_id"],
+                             view["attempt"]["attempt_id"])
+
     def test_auto_tap_preview_execution_and_manual_replay(self):
         decks = [["Plains"] * 4 + ["Savannah Lions"] * 4, ["Island"] * 8]
         with Game(decks, seed=37, deck_rules="Freeform") as handle:
-            view = handle.observe("P0")
-            for kind in ("Keep", "Keep", "FinishOpeningHand", "FinishOpeningHand",
-                         "Pass", "Pass", "PlayLand", "AnnounceCast"):
-                view = handle.observe(view["actor"])
-                action = next(a for a in view["actions"] if a["kind"] == kind)
-                view = handle.act(view, action)
+            view = self._announce_lions(handle)
             actor = view["actor"]
             self.assertEqual(view["payment_request"]["required"], [1, 0, 0, 0, 0, 0])
             land = next(obj["reference"] for obj in view["objects"] if obj["zone"] == "Battlefield")
@@ -112,9 +129,13 @@ class BindingContractTests(unittest.TestCase):
             self.assertEqual(blocked["actions"], [])
             declined = handle.auto_pay_mana(view, **options)
             self.assertEqual(declined["auto_tap"], blocked)
-            self.assertEqual(declined["observation"], view)
+            self.assertIs(declined["observation"], view)
 
             fields = dict(actor=actor, revision=view["revision"], attempt_id=view["attempt"]["attempt_id"])
+            # An automatic decline must not rebuild the full legal menu.
+            wire = handle.request("auto_pay_mana", options=options, **fields)
+            self.assertIsNone(wire["observation"])
+            self.assertEqual(wire["auto_tap"], blocked)
             opponent = handle.observe("P1")
             for op in ("plan_mana_payment", "auto_pay_mana"):
                 for invalid in ({"actor": "P1"}, {"attempt_id": fields["attempt_id"] + 1},

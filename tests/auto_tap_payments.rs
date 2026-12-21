@@ -417,6 +417,101 @@ fn exact_allocation_can_be_outside_the_indexed_representatives() {
     assert_eq!(plan.payment, Some(payment));
 }
 
+// The whole public request includes validating the returned trace. Counting
+// just the inventory scan or just recursive search misses quadratic replays.
+#[test]
+fn preview_and_commit_do_not_solve_every_remaining_suffix() {
+    use rustmage_core::engine::funding::planner::{
+        TEST_FUNDING_EXPANSIONS,
+        units::{TEST_UNIT_ALLOCATIONS, TEST_UNIT_STEPS},
+    };
+    let reset = || {
+        Game::take_auto_tap_inventory_counts();
+        Game::take_auto_tap_projection_count();
+        TEST_FUNDING_EXPANSIONS.set(0);
+        TEST_UNIT_ALLOCATIONS.set(0);
+        TEST_UNIT_STEPS.set(0);
+    };
+    for (lands, needed) in [
+        (4, 4),
+        (8, 8),
+        (11, 11),
+        (12, 12),
+        (16, 16),
+        (32, 32),
+        (64, 64),
+        (64, 2),
+    ] {
+        let player = Player::P0;
+        let mut game = window(player);
+        let first = put(&mut game, player, "Forest", Zone::Battlefield);
+        for _ in 1..lands {
+            put(&mut game, player, "Forest", Zone::Battlefield);
+        }
+        announce_spell(&mut game, player, "Nature's Rhythm");
+        act(&mut game, Action::ChooseX { value: needed - 2 });
+        let revision = game.revision();
+        let id = game.attempt_view(player).unwrap().attempt_id;
+        let root = game.snapshot();
+        let options = AutoTapOptions::default();
+        let check = || {
+            assert_eq!(Game::take_auto_tap_inventory_counts().0, lands);
+            // One projection and one check against the executing branch.
+            let expected = if needed >= 12 { 0 } else { 2 * needed as usize };
+            assert_eq!(Game::take_auto_tap_projection_count(), expected);
+            assert_eq!(TEST_FUNDING_EXPANSIONS.get(), 0, "{lands} lands");
+            assert_eq!(TEST_UNIT_STEPS.get(), 0, "{lands} lands");
+            assert_eq!(TEST_UNIT_ALLOCATIONS.get(), 0, "{lands} lands");
+        };
+        reset();
+        let start = std::time::Instant::now();
+        let plan = game
+            .plan_mana_payment(player, revision, id, &options)
+            .unwrap();
+        eprintln!(
+            "auto-tap lands={lands} needed={needed} preview={:?} status={:?}",
+            start.elapsed(),
+            plan.status
+        );
+        check();
+        assert_eq!(game.snapshot(), root);
+        reset();
+        let limited = game.auto_pay_mana_with_limit(player, revision, id, &options, 0);
+        check();
+        assert_eq!(game.snapshot(), root);
+        assert_eq!(game.revision(), revision);
+        reset();
+        assert_eq!(
+            game.auto_pay_mana(player, revision, id, &options).unwrap(),
+            plan
+        );
+        check();
+        if needed >= 12 {
+            assert_eq!(plan.status, AutoTapStatus::NeedsDecision);
+            assert!(plan.actions.is_empty() && plan.payment.is_none());
+            assert_eq!(limited.unwrap(), plan);
+            assert_eq!(game.snapshot(), root);
+            assert_eq!(game.revision(), revision);
+            // The caller can still take an ordinary step on the same attempt.
+            act(&mut game, Action::TapMana { card: first });
+            assert_eq!(game.attempt_view(player).unwrap().attempt_id, id);
+            if needed == 12 {
+                // The same attempt is now within the automatic trace limit.
+                let resumed = game
+                    .auto_pay_mana(player, game.revision(), id, &options)
+                    .unwrap();
+                assert_eq!(resumed.status, AutoTapStatus::Completed);
+                assert_eq!(resumed.actions.len(), 12);
+            }
+        } else {
+            assert_eq!(plan.status, AutoTapStatus::Completed);
+            assert_eq!(plan.actions.len(), needed as usize + 1);
+            assert_eq!(limited, Err(Error::StepLimitExceeded));
+            assert_eq!(game.revision(), revision + u64::from(needed) + 1);
+        }
+    }
+}
+
 #[test]
 fn preview_is_deterministic_on_a_crowded_jeskai_board() {
     let payer = Player::P0;
@@ -471,6 +566,123 @@ fn unrelated_static_abilities_leave_mana_discovery_available_on_a_crowded_board(
         assert_eq!(expensive, 0);
         assert_eq!(game.snapshot(), root);
     }
+}
+
+#[test]
+fn only_a_tap_that_releases_a_linked_card_needs_a_decision() {
+    let p = Player::P0;
+    for releases in [false, true] {
+        let mut game = window(p);
+        let prison = put(&mut game, p, "Banishing Light", Zone::Battlefield);
+        put(
+            &mut game,
+            p.other(),
+            "Ertha Jo, Frontier Mentor",
+            Zone::Battlefield,
+        );
+        let captive = put(&mut game, p.other(), "Grizzly Bears", Zone::Exile);
+        let treasure = game.state.objects.len() as CardId;
+        game.create_tokens(p, super::treasure(), 1, false);
+        let source = if releases { treasure } else { prison };
+        game.state.exile_links.push(ExileLink {
+            ability_origin: None,
+            source: game.object_ref(source),
+            exiled: game.object_ref(captive),
+            return_zone: Zone::Battlefield,
+        });
+        announce_spell(&mut game, p, "Spectral Sailor");
+        let options = AutoTapOptions::default();
+        if releases {
+            let (_, rev, id) = request(&game);
+            let before = game.snapshot();
+            let plan = game.plan_mana_payment(p, rev, id, &options).unwrap();
+            assert_eq!(plan.status, AutoTapStatus::NeedsDecision);
+            assert!(plan.actions.is_empty());
+            assert_eq!(game.auto_pay_mana(p, rev, id, &options).unwrap(), plan);
+            assert_eq!(game.snapshot(), before);
+            assert_eq!(game.revision(), rev);
+            choose(&mut game, |a| {
+                matches!(a,
+                    Action::ActivateMana {card, production, ..}
+                    if *card == treasure && *production == [0, 1, 0, 0, 0, 0]
+                )
+            });
+            assert_eq!(game.object_view(captive).zone, Zone::Battlefield);
+        }
+        verified_payment(&mut game, &options);
+        assert_eq!(
+            game.object_view(captive).zone,
+            if releases {
+                Zone::Battlefield
+            } else {
+                Zone::Exile
+            }
+        );
+    }
+}
+
+#[test]
+fn a_filter_must_not_search_for_a_parents_graveyard_payment() {
+    use rustmage_core::engine::funding::planner::{
+        TEST_FUNDING_EXPANSIONS,
+        units::{TEST_UNIT_ALLOCATIONS, TEST_UNIT_STEPS},
+    };
+    let p = Player::P0;
+    let mut game = window(p);
+    let shores = put(&mut game, p, "Unknown Shores", Zone::Battlefield);
+    let tender = put(&mut game, p, "Molt Tender", Zone::Battlefield);
+    let fuel = put(&mut game, p, "Island", Zone::Graveyard);
+    game.state.players[0].mana = [1, 0, 0, 0, 1, 0];
+    announce_spell(&mut game, p, "Nyxborn Courser");
+    let white = [1, 0, 0, 0, 0, 0];
+    let green = [0, 0, 0, 0, 1, 0];
+    act(
+        &mut game,
+        Action::AnnounceMana {
+            card: shores,
+            ability: 1,
+            counter_payment: Default::default(),
+            production: white,
+        },
+    );
+    let (_, rev, id) = request(&game);
+    let before = game.snapshot();
+    // The filter's input is already floating. Checking the *parent*,
+    // however, would require searching counts of paid activations.
+    for commit in [false, true] {
+        TEST_FUNDING_EXPANSIONS.set(0);
+        TEST_UNIT_ALLOCATIONS.set(0);
+        TEST_UNIT_STEPS.set(0);
+        let options = AutoTapOptions::default();
+        let plan = if commit {
+            game.auto_pay_mana(p, rev, id, &options)
+        } else {
+            game.plan_mana_payment(p, rev, id, &options)
+        }
+        .unwrap();
+        assert_eq!(plan.status, AutoTapStatus::NeedsDecision);
+        assert!(plan.actions.is_empty() && plan.payment.is_none());
+        assert_eq!(TEST_FUNDING_EXPANSIONS.get(), 0);
+        assert!(TEST_UNIT_ALLOCATIONS.get() <= 1);
+        assert_eq!(TEST_UNIT_STEPS.get(), 0);
+        assert_eq!(game.snapshot(), before);
+        assert_eq!(game.revision(), rev);
+    }
+    act(&mut game, Action::PayCosts { payment: green });
+    act(
+        &mut game,
+        Action::AnnounceMana {
+            card: tender,
+            ability: 1,
+            counter_payment: Default::default(),
+            production: green,
+        },
+    );
+    let object = game.object_ref(fuel);
+    act(&mut game, Action::ChooseAdditionalCost { object });
+    pay(&mut game);
+    assert_eq!(game.object_view(fuel).zone, Zone::Exile);
+    verified_payment(&mut game, &AutoTapOptions::default());
 }
 
 #[test]

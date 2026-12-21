@@ -1707,6 +1707,9 @@ impl Game {
                 }
             }
         }
+        if !returning.is_empty() && auto_tap::limits::active() {
+            auto_tap::limits::hand_off();
+        }
         // All effects created by the same departure batch return simultaneously.
         // They use no stack and offer no intervening choice or priority.
         let moves = returning

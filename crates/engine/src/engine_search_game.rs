@@ -478,7 +478,8 @@ impl SearchGame {
         Ok(())
     }
 
-    /// Preview the same primitive sequence as a regular game without recording decisions.
+    /// Verify that both seats' evidence can be captured within the same
+    /// work limit as a commit. Never append the preview to either history.
     pub fn plan_mana_payment(
         &self,
         actor: Player,
@@ -487,7 +488,17 @@ impl SearchGame {
         options: &AutoTapOptions,
     ) -> Result<AutoTapResult, Error> {
         self.game
-            .plan_mana_payment(actor, revision, attempt_id, options)
+            .auto_tap_branch(actor, revision, attempt_id, options, &mut |game, _| {
+                Self::payment_frames(game);
+            })
+            .map(|(result, _)| result)
+    }
+
+    fn payment_frames(game: &Game) -> [DecisionEvidence; 2] {
+        if !game.bounded_payment_view() {
+            super::auto_tap::limits::hand_off();
+        }
+        Self::capture_frames(game)
     }
 
     /// Commit one payment together with the evidence for every underlying action.
@@ -517,9 +528,7 @@ impl SearchGame {
         let (result, branch) =
             self.game
                 .auto_tap_branch(actor, revision, attempt_id, options, &mut |game, _| {
-                    if suffix.len() < max_steps {
-                        suffix.push(Self::capture_frames(game));
-                    }
+                    suffix.push(Self::payment_frames(game));
                 })?;
         if let Some(game) = branch {
             if result.actions.len() > max_steps {

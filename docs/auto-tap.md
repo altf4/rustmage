@@ -34,7 +34,8 @@ fn try_payment(host: &mut SearchGame, remaining: usize)
 }
 ```
 
-For a preview or unbounded execution, pass the same first four arguments.
+For preview or execution without a caller step limit, pass the same first
+four arguments. The automatic work limit applies to all three methods.
 The report contains the input revision, attempt ID, status, ordered raw actions
 and optional six-component mana allocation.
 
@@ -48,8 +49,9 @@ and optional six-component mana allocation.
 Each successful execution commits a nonempty trace exactly once. Subtract
 `actions.len()` from the primitive budget. The revision advances by that many
 steps. A search controller can handle the whole operation without a policy
-call or additional strategic depth. Each primitive passes through normal
-validation and, in `SearchGame`, records both seats' pre-action evidence.
+call or additional strategic depth. Validation checks a witness for the
+selected taps and uses the ordinary payment domain for the final spend.
+`SearchGame` also records both seats' exact pre-action evidence.
 Replay the actions only on an independent copy of the original position.
 
 Both decline statuses return an empty trace. A stale revision or attempt ID,
@@ -106,6 +108,37 @@ legality still uses the engine's funding checks. The compatibility constructor
 `Game::new_with_proposal_affordability` uses the same checks as `Game::new`.
 The helper never filters the action menu.
 
+## Work per automatic request
+
+The linear bound covers one preview or execution, including declines. Its
+input size includes the game state, source modes, visible follow-up costs,
+caller hints and any retained evidence. Asking for a fresh legal menu or
+applying a manual action is a separate operation.
+
+- Discovery scans objects and indexes protected incarnations by card ID.
+  The allocator uses six mana types, 64 subset counts, a fixed shortlist
+  of follow-ups and advancing cursors. It spends floating mana in chunks.
+- The helper projects only the selected sequence. Every source is rechecked
+  when its action executes on a private branch. Validating a primitive can
+  scan the state, so the entire trace is limited to 12 primitives including
+  payment and any mana-lot decisions. A longer tap list hands off before
+  projection. Raising `max_steps` cannot raise this limit.
+- Interacting sources and pre-action menus have separate size limits.
+  Plain basic lands can still fund a short payment on a large battlefield.
+  A suspended payment or an evidence frame can require another funding
+  check. Those checks share a fixed allowance across the whole request.
+  The helper stops before alternative activation counts, recursive funding
+  search, material subsets or competing splits of a nested mana payment.
+- An unsupported request returns `NeedsDecision` with no actions or payment.
+  An insufficient inventory returns `InsufficientSupportedMana`. Nothing
+  commits in either case, including partial histories. A `SearchGame` can
+  hand off where a plain `Game` succeeds if producing the full evidence
+  would require more work. Preview and commit use the same limit on each host.
+
+For example, casting Nature's Rhythm with 12 untapped Forests and X = 10
+would take 12 taps and a payment. Choose a legal tap manually and request
+a plan again at the new revision. The 11 remaining taps and payment fit.
+
 ## How the menu checks affordability
 
 A legal cast can require a choice the auto-tapper leaves to the player.
@@ -138,12 +171,18 @@ plan = game.plan_mana_payment(view, follow_up=hold)
 response = game.auto_pay_mana(view, follow_up=hold)
 assert response["auto_tap"] == plan
 view = response["observation"]
+if view is None:
+    # Ask separately when the next full menu is needed.
+    view = game.observe(actor)
 ```
 
 The JSON operations `plan_mana_payment` and `auto_pay_mana` accept `actor`,
 `revision`, `attempt_id` and optional `options`. The report is in `auto_tap`.
-Execution also returns the requesting actor's observation. A named follow-up
-uses `{"kind":"cast","object":ref}` or
+On a decline, JSON returns a null observation and the Python convenience
+method reuses the supplied view. After a commit, the observation can be
+null if the next menu requires a separate request. Use the new revision
+and request that menu explicitly before making a manual choice.
+A named follow-up uses `{"kind":"cast","object":ref}` or
 `{"kind":"activate","object":ref,"ability":0}` with an observed object reference.
 
 ## Fixed-deal smoke check

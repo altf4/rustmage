@@ -391,6 +391,7 @@ impl Game {
             return;
         }
         loop {
+            auto_tap::limits::charge();
             self.sync_bound_faces();
             if self.state.transform_choices.is_some() {
                 return;

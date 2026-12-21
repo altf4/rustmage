@@ -118,12 +118,33 @@ impl Payment {
 
 impl<'g> Search<'_, 'g> {
     pub fn obligations_met(&self) -> bool {
+        use crate::engine::auto_tap::limits;
+        if limits::active() {
+            limits::charge();
+            if self.world.resources.len() > limits::MAX_INTERACTIONS
+                || self.world.has_contributions()
+            {
+                limits::hand_off();
+            }
+        }
         self.world.search_obligations(self.goal)
+    }
+
+    /// The policy can use an ordinary one-pass allocation as a witness.
+    /// Exploring alternative counts or successors requires a manual decision.
+    pub fn require_manual_search(&self) {
+        if crate::engine::auto_tap::limits::active() {
+            crate::engine::auto_tap::limits::hand_off();
+        }
     }
 
     /// A scoped continuation memo replaces ordinary cycle detection where safe.
     /// Return None if this node needs the ordinary visited set.
     pub fn record_continuation(&self) -> Option<bool> {
+        // The single-witness path has no alternate search states to merge.
+        if crate::engine::auto_tap::limits::active() {
+            return None;
+        }
         let memo = self.world.continuation_memo.as_ref()?;
         if !self.world.continuation_memo_safe() {
             return None;
@@ -147,7 +168,7 @@ impl<'g> Search<'_, 'g> {
     }
 
     pub fn can_expand(&self) -> bool {
-        self.world.may_reach(self.goal, self.evidence)
+        crate::engine::auto_tap::limits::active() || self.world.may_reach(self.goal, self.evidence)
     }
 
     pub fn record_visit(&mut self) -> bool {
@@ -179,7 +200,7 @@ impl<'g> Search<'_, 'g> {
 }
 
 impl FundingState<'_> {
-    fn planner_payment(&self, goal: &FundingGoal) -> Payment {
+    pub(super) fn planner_payment(&self, goal: &FundingGoal) -> Payment {
         let purpose = self.payment_purpose(goal);
         let adjusted = cast_origins::payment_goal(self, goal, purpose);
         let pool = mana_lots::available(self.mana, &self.lots, purpose);
@@ -191,7 +212,7 @@ impl FundingState<'_> {
         }
     }
 
-    fn search_obligations(&self, goal: &FundingGoal) -> bool {
+    pub(super) fn search_obligations(&self, goal: &FundingGoal) -> bool {
         if self.required_face_up.is_some_and(|object| {
             self.reference(object.card) != object
                 || self.object(object.card).zone != Zone::Battlefield
@@ -211,7 +232,12 @@ impl FundingState<'_> {
         }
         !self.pure_tap_teamwork_deficit(goal)
     }
-    fn can_finish(&self, goal: &FundingGoal, evidence: Option<u64>, payment: &Payment) -> bool {
+    pub(super) fn can_finish(
+        &self,
+        goal: &FundingGoal,
+        evidence: Option<u64>,
+        payment: &Payment,
+    ) -> bool {
         let purpose = payment.purpose;
         let pool = payment.pool;
         let adjusted = cast_origins::PaymentRequirements {

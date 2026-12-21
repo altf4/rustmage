@@ -40,6 +40,7 @@ fn reachable(mut search: Search<'_, '_>) -> bool {
     if let Some(answer) = units::solve(&mut search, &payment) {
         return answer;
     }
+    search.require_manual_search();
     if memo.is_none() && !search.record_visit() {
         return false;
     }

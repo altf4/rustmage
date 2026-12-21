@@ -75,6 +75,100 @@ fn setup() -> (SearchGame, [Vec<Action>; 2]) {
 }
 
 #[test]
+fn a_large_pre_action_menu_leaves_both_histories_unchanged() {
+    // Too many active objects to construct the first pre-action menu.
+    check_evidence_handoff("Grizzly Bears", 22, 20);
+}
+
+#[test]
+fn the_evidence_work_limit_is_shared_across_all_frames() {
+    // The first frame fits. Later frames of the same payment would
+    // repeatedly ask for witnesses for every remaining mana source.
+    check_evidence_handoff("Gigantosaurus", 11, 12);
+}
+
+fn check_evidence_handoff(name: &str, minimum_lands: usize, deck: usize) {
+    use rustmage_core::engine::funding::planner::{
+        TEST_FUNDING_EXPANSIONS, units::TEST_UNIT_STEPS,
+    };
+    let mut payer = vec![Card::Forest; deck];
+    payer[6] = Card::from_name(name).unwrap();
+    let mut live = SearchGame::new(Config {
+        decks: [payer, vec![Card::Island; 32]],
+        seed: LIVE,
+        starting_player: P0,
+        deck_rules: DeckRules::Freeform,
+    })
+    .unwrap();
+    let mut lands = 0;
+    for _ in 0..1000 {
+        let game = live.game();
+        let actor = game.actor().unwrap();
+        let action = match game.decision_kind().unwrap() {
+            DecisionKind::Mulligan => Action::Keep,
+            DecisionKind::OpeningHand => Action::FinishOpeningHand,
+            DecisionKind::Attackers => Action::FinishAttackers,
+            DecisionKind::Blockers => Action::FinishBlockers,
+            DecisionKind::Priority => {
+                let actions = game.legal_actions();
+                let cast = Action::AnnounceCast { card: 6 };
+                if actor == P0 && lands >= minimum_lands && actions.contains(&cast) {
+                    cast
+                } else if let Some(play) = actions
+                    .into_iter()
+                    .find(|a| matches!(a, Action::PlayLand { .. }))
+                {
+                    lands += 1;
+                    play
+                } else {
+                    Action::Pass
+                }
+            }
+            DecisionKind::PayCosts => break,
+            other => panic!("unexpected {other:?}"),
+        };
+        live.apply(actor, action).unwrap();
+    }
+    let rev = live.game().revision();
+    let id = live.game().attempt_view(P0).unwrap().attempt_id;
+    let options = AutoTapOptions::default();
+    let position = live.search_position(P0, rev).unwrap();
+    let bytes = live.recorded_view_bytes();
+    let root = live.snapshot();
+    let raw = live
+        .game()
+        .plan_mana_payment(P0, rev, id, &options)
+        .unwrap();
+    assert_eq!(raw.status, AutoTapStatus::Completed);
+    TEST_FUNDING_EXPANSIONS.set(0);
+    TEST_UNIT_STEPS.set(0);
+    let plan = live.plan_mana_payment(P0, rev, id, &options).unwrap();
+    assert_eq!(TEST_FUNDING_EXPANSIONS.get(), 0);
+    let steps = TEST_UNIT_STEPS.get();
+    assert!(steps <= 64);
+    assert_eq!(steps != 0, name == "Gigantosaurus");
+    assert_eq!(plan.status, AutoTapStatus::NeedsDecision);
+    assert!(plan.actions.is_empty() && plan.payment.is_none());
+    for limit in [0, usize::MAX] {
+        TEST_UNIT_STEPS.set(0);
+        assert_eq!(
+            live.auto_pay_mana_with_limit(P0, rev, id, &options, limit),
+            Ok(plan.clone())
+        );
+        assert_eq!(TEST_UNIT_STEPS.get(), steps);
+        assert_eq!(live.snapshot(), root);
+        assert_eq!(live.game().revision(), rev);
+        assert_eq!(live.recorded_view_bytes(), bytes);
+        assert_eq!(live.search_position(P0, rev).unwrap(), position);
+    }
+    for action in raw.actions {
+        live.apply(P0, action).unwrap();
+    }
+    assert!(live.game().attempt_view(P0).is_none());
+    assert!(live.recorded_view_bytes() > bytes);
+}
+
+#[test]
 fn atomic_payment_preserves_both_histories_and_future_draws() {
     let (mut live, [mut ours, theirs]) = setup();
     let revision = live.game().revision();

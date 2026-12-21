@@ -168,8 +168,12 @@ impl Session {
                     &request.options,
                 )
                 .map(|plan| {
+                    // A handoff leaves the caller's existing view valid.
+                    // Do not inadvertently start a new, unrestricted menu search.
+                    if !plan.actions.is_empty() {
+                        response.observation = self.game.auto_payment_observation(request.actor);
+                    }
                     response.auto_tap = Some(plan);
-                    response.observation = Some(self.game.observe(request.actor));
                 })
                 .map_err(|e| response.engine_error(e)),
             Request::Snapshot => {

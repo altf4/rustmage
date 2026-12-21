@@ -384,6 +384,9 @@ impl Game {
         {
             return;
         }
+        if auto_tap::limits::active() {
+            auto_tap::limits::hand_off();
+        }
         let originals = std::mem::take(&mut self.state.pending_triggers);
         for mut item in originals {
             let extra = std::mem::take(&mut item.additional_triggers);

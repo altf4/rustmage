@@ -1,0 +1,245 @@
+//! A request may validate a fixed number of direct actions. The total is
+//! independent of X, the pool and the number of available sources. This is a
+//! policy limit, independent of the caller's transactional step limit.
+//!
+//! Secondary rules queries can be reached through a suspended mana parent,
+//! mana lots or SearchGame's exact pre-action observations. They share one
+//! allowance. If checking a view would need a speculative search, abandon the
+//! entire private branch. Never put an approximate answer in a legal menu.
+use super::*;
+use std::cell::Cell;
+
+pub(super) const MAX_ACTIONS: usize = 12;
+const MAX_QUERIES: usize = 64;
+pub(in crate::engine) const MAX_INTERACTIONS: usize = 32;
+pub(super) const MAX_PROVIDERS: usize = 8;
+
+thread_local! {
+    static REMAINING: Cell<Option<usize>> = const { Cell::new(None) };
+}
+
+// Like a capacity signal, propagate through rule callbacks that only have a
+// Boolean return channel. Neither true nor false means "unknown" there.
+struct Manual;
+
+pub(in crate::engine) fn hand_off() -> ! {
+    std::panic::resume_unwind(Box::new(Manual))
+}
+
+pub(in crate::engine) fn active() -> bool {
+    REMAINING.get().is_some()
+}
+
+pub(in crate::engine) fn charge() {
+    if let Some(left) = REMAINING.get() {
+        REMAINING.set(Some(left.checked_sub(1).unwrap_or_else(|| hand_off())));
+    }
+}
+
+pub(super) fn bounded<T>(run: impl FnOnce() -> T) -> Option<T> {
+    if active() {
+        return Some(run());
+    }
+    struct Reset;
+    impl Drop for Reset {
+        fn drop(&mut self) {
+            REMAINING.set(None);
+        }
+    }
+    let _reset = Reset;
+    REMAINING.set(Some(MAX_QUERIES));
+    match std::panic::catch_unwind(std::panic::AssertUnwindSafe(run)) {
+        Ok(value) => Some(value),
+        Err(reason) if reason.is::<Manual>() => None,
+        Err(reason) => std::panic::resume_unwind(reason),
+    }
+}
+
+/// A declared harmonizer is one named object. Untapping one creature
+/// after the mana clause needs only an existence check. Its identity
+/// remains the player's choice.
+pub(in crate::engine) fn simple_clause(
+    clause: CastCostClause,
+    additional: Option<AdditionalCost>,
+) -> bool {
+    match clause {
+        CastCostClause::Mana | CastCostClause::Harmonize(_) => true,
+        CastCostClause::Additional => additional.is_some_and(|cost|
+            matches!(cost.kind, EffectChoiceKind::UntapCreatures(amount) if amount.get() == 1)),
+        _ => false,
+    }
+}
+
+impl Game {
+    /// Admission depends on public structure and the payer's own commitments.
+    /// Never inspect the identities of library cards or an opponent's hand.
+    pub(super) fn simple_payment_window(&self, a: &Announcement) -> bool {
+        self.state
+            .mana_announcement_stack
+            .as_ref()
+            .is_none_or(|s| s.len() <= 1)
+            && self.mana_lots(a.item.controller).len() <= MAX_ACTIONS
+            && !self.foreign_cast_choice_pending()
+            && self.bounded_registries()
+            && self.auto_tap_obligations(a).all(|frame| {
+                let mut declared = 0;
+                frame.visit_declared_cost_objects(|_| declared += 1usize);
+                declared <= MAX_ACTIONS
+                    && frame.convoke.is_none()
+                    && frame.tap_payment().is_none()
+                    && frame.cast_costs.as_ref().is_none_or(|costs| {
+                        // An already identified harmonizer costs a single tap.
+                        // Leave material subsets, payment orders and alternative
+                        // contributors to the caller.
+                        costs.clauses.len() <= 2
+                            && costs.clauses.iter().all(|row| {
+                                row.paid || simple_clause(row.clause, frame.additional_cost())
+                            })
+                    })
+            })
+    }
+
+    // These sparse tables are consulted while pricing *each* source.
+    // Gate them before inventory, including a request that cannot be paid.
+    fn bounded_registries(&self) -> bool {
+        let s = &self.state;
+        s.attachment_sources.len() <= MAX_PROVIDERS
+            && s.exile_links.len() <= MAX_PROVIDERS
+            && s.attack_enlist.is_none()
+            && s.linked_choices
+                .as_ref()
+                .is_none_or(|rows| rows.null_cast_links.len() <= MAX_PROVIDERS)
+            && s.copy_recipes
+                .as_ref()
+                .is_none_or(|rows| rows.len() <= MAX_PROVIDERS)
+            && s.power_up_uses
+                .as_ref()
+                .is_none_or(|rows| rows.len() <= MAX_PROVIDERS)
+            && s.roles.as_ref().is_none_or(|r| {
+                r.merged.is_none()
+                    && r.melded_permanents.is_empty()
+                    && r.returned_auras.is_none()
+                    && [
+                        r.characteristic_sources.len(),
+                        r.animations.len(),
+                        r.basic_land_types.len(),
+                        r.creature_types.len(),
+                        r.keyword_effects.len(),
+                        r.harnessed.len(),
+                        r.base_stats.len(),
+                        r.until_next_turn_stats.len(),
+                        r.live_static.len(),
+                        r.stat_subjects.len(),
+                        r.attached.len(),
+                        r.source_linked_effects.len(),
+                        r.resolved_ability_modifications.len(),
+                        r.ability_removal_sources.len(),
+                    ]
+                    .into_iter()
+                    .all(|n| n <= MAX_PROVIDERS)
+            })
+            && s.borrowed_links.is_none()
+            && s.borrowed_slots.is_none()
+            && s.graveyard_borrowing.is_none()
+            && s.temporary_abilities
+                .as_ref()
+                .is_none_or(|rows| rows.len() <= MAX_PROVIDERS)
+            && s.temporary_controls
+                .as_ref()
+                .is_none_or(|rows| rows.len() <= MAX_PROVIDERS)
+            && s.controls.is_none()
+            && s.activation_observers
+                .as_ref()
+                .is_none_or(|rows| rows.len() <= MAX_PROVIDERS)
+            && s.manifest.as_ref().is_none_or(|m| m.permanents.is_empty())
+            && s.named_counters
+                .as_ref()
+                .is_none_or(|rows| rows.len() <= MAX_INTERACTIONS)
+            && s.self_granted_abilities
+                .as_ref()
+                .is_none_or(|rows| rows.len() <= MAX_PROVIDERS)
+            && s.entry_values
+                .as_ref()
+                .is_none_or(|rows| rows.len() <= MAX_PROVIDERS)
+            && s.attackers.len() <= MAX_INTERACTIONS
+            && s.blocking.len() <= MAX_INTERACTIONS
+            && s.pending_triggers.len() <= MAX_INTERACTIONS
+            && s.stack.len() <= MAX_INTERACTIONS
+    }
+
+    /// Exact observation includes *all* legal actions. Generating one such
+    /// menu per primitive is optional for a plain Game but mandatory when
+    /// recording a SearchGame. Bound the candidate surface separately.
+    pub(in crate::engine) fn bounded_payment_view(&self) -> bool {
+        [Player::P0, Player::P1]
+            .into_iter()
+            .all(|p| self.mana_lots(p).len() <= MAX_INTERACTIONS)
+            && self
+                .state
+                .objects
+                .iter()
+                .filter(|o| !matches!(o.zone, Zone::Library | Zone::Outside))
+                .nth(MAX_INTERACTIONS)
+                .is_none()
+            && self.bounded_tap_interactions()
+    }
+
+    pub(crate) fn auto_payment_observation(&self, actor: Player) -> Option<Observation> {
+        // A fresh priority can include unrelated cast, target and activation
+        // searches. Only attach a view on the simple occupied-stack path,
+        // where the actor has no instant-speed proposal to price.
+        let s = &self.state;
+        if !self.bounded_payment_view()
+            || self.decision_kind() != Some(DecisionKind::Priority)
+            || s.stack.is_empty()
+            || s.library_top.is_some()
+            || s.roles.is_some()
+            || s.player_control.is_some()
+            || s.outside_game.is_some()
+            || s.objects.iter().any(|o| match o.zone {
+                Zone::Library | Zone::Stack | Zone::Outside => false,
+                Zone::Battlefield => !o.card.is_basic_land(),
+                Zone::Hand if o.owner != actor => false,
+                Zone::Hand => {
+                    o.card.is_instant()
+                        || o.card.keywords().contains(Keywords::FLASH)
+                        || !o.card.activations().is_empty()
+                }
+                _ => true,
+            })
+        {
+            return None;
+        }
+        bounded(|| self.observe(actor))
+    }
+
+    /// The raw action interpreter can revisit every object for each interacting
+    /// source. Limit that independent dimension before even the first tap.
+    pub(super) fn bounded_tap_interactions(&self) -> bool {
+        let s = &self.state;
+        if !self.bounded_registries()
+            || s.static_sources.len() > MAX_PROVIDERS
+            || s.tap_sources.len() > MAX_PROVIDERS
+            || s.roles.as_ref().is_some_and(|r| r.ability_timestamps.len() > MAX_INTERACTIONS)
+            // Outside the battlefield, only a bounded number of active
+            // objects can participate in costs, triggers and zone changes.
+            || s.objects.iter().filter(|o| !matches!(o.zone,
+                Zone::Battlefield | Zone::Library | Zone::Outside
+            )).nth(2 * MAX_INTERACTIONS).is_some()
+        {
+            return false;
+        }
+        // Small active boards can use the full direct-action interpreter.
+        // The unbounded case admits plain basic lands only. In particular a
+        // global layer must not turn N stats checks into N battlefield scans.
+        let mut permanents = s.objects.iter().filter(|o| o.zone == Zone::Battlefield);
+        permanents.clone().nth(MAX_INTERACTIONS).is_none()
+            || (s.static_sources.is_empty()
+                && s.attachment_sources.is_empty()
+                && s.tap_sources.is_empty()
+                && s.roles.is_none()
+                && s.named_counters.is_none()
+                && s.copy_recipes.is_none()
+                && permanents.all(|o| o.card.is_basic_land() && !o.is_token()))
+    }
+}

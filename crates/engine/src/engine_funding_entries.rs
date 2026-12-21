@@ -1241,6 +1241,11 @@ impl FundingState<'_> {
         actual: Option<&entries::EntryBatch>,
         emit: &mut dyn FnMut(&Self) -> bool,
     ) -> bool {
+        if !moves.is_empty() && auto_tap::limits::active() {
+            // A real return can require choosing replacements, copies,
+            // counters and an entry order. An unrelated link is harmless.
+            auto_tap::limits::hand_off();
+        }
         let initial = initial || actual.is_some_and(|batch| batch.copying);
         let actual = actual.filter(|batch| !batch.copying);
         for movement in &mut moves {
@@ -1638,6 +1643,9 @@ impl FundingState<'_> {
                     })
             });
         if applies {
+            if auto_tap::limits::active() {
+                auto_tap::limits::hand_off();
+            }
             let library = self.game.state.players[player.index()]
                 .library
                 .iter()
@@ -4071,10 +4079,24 @@ impl<'g> FundingState<'g> {
         let adjusted = cast_origins::payment_goal(self, goal, purpose);
         let mut found = false;
         let pool = mana_lots::available(self.mana, &self.lots, purpose);
-        funding_payments(pool, adjusted.required, adjusted.generic, |payment| {
-            if forced_payment.is_some_and(|forced| concrete_payment(payment) != forced) {
-                return;
+        // A concrete payment has already fixed every component. Constrain
+        // the pool to that vector so the enumerator has at most one leaf,
+        // even with billions of floating units of several colors.
+        let pool = if let Some(forced) = forced_payment {
+            if forced
+                .iter()
+                .zip(pool)
+                .any(|(&paid, held)| u128::from(paid) > held)
+                || forced.into_iter().map(u64::from).sum::<u64>()
+                    != adjusted.required.into_iter().map(u64::from).sum::<u64>() + adjusted.generic
+            {
+                return false;
             }
+            forced.map(u128::from)
+        } else {
+            pool
+        };
+        funding_payments(pool, adjusted.required, adjusted.generic, |payment| {
             if found {
                 return;
             }

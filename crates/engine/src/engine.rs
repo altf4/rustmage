@@ -5609,6 +5609,15 @@ impl Game {
     /// Mutation happens only after complete validation. Rejected actions leave state
     /// and revision unchanged. No user-supplied IDs are used to index before validation.
     pub fn apply(&mut self, actor: Player, action: Action) -> Result<(), Error> {
+        self.apply_primitive(actor, action, None)
+    }
+
+    fn apply_primitive(
+        &mut self,
+        actor: Player,
+        action: Action,
+        taps: Option<&funding::TapTrace<'_>>,
+    ) -> Result<(), Error> {
         // Conceding is always the caller's own choice, even while controlled.
         if action != Action::Concede && self.state.outcome.is_none() && self.actor() != Some(actor)
         {
@@ -5629,7 +5638,7 @@ impl Game {
             if matches!(self.state.pending, Pending::ManaLotSpend { .. }) {
                 self.apply_mana_lot_choice(actor, action)?;
             } else {
-                self.apply_transaction(actor, action)?;
+                self.apply_transaction_with_taps(actor, action, taps)?;
             }
             self.remember_opposing_face_down_creatures();
             // Suspended programs defer SBAs, but every committed observation must
@@ -5734,6 +5743,15 @@ impl Game {
         }
     }
     fn apply_transaction(&mut self, actor: Player, action: Action) -> Result<(), Error> {
+        self.apply_transaction_with_taps(actor, action, None)
+    }
+
+    fn apply_transaction_with_taps(
+        &mut self,
+        actor: Player,
+        action: Action,
+        taps: Option<&funding::TapTrace<'_>>,
+    ) -> Result<(), Error> {
         if self.state.outcome.is_some() {
             return Err(Error::GameOver);
         }
@@ -5746,7 +5764,9 @@ impl Game {
             if self.semantic_actor() != Some(actor) {
                 return Err(Error::WrongActor);
             }
-            let legal = if let Action::PayCosts { payment } = &action {
+            let legal = if let Some(taps) = taps {
+                taps.validates(self, &action)
+            } else if let Action::PayCosts { payment } = &action {
                 self.mana_payment_domain()
                     .is_some_and(|d| d.contains(*payment))
                     && self.mana_parent_fundable(
@@ -5805,6 +5825,7 @@ impl Game {
             // Resolution is atomic with respect to SBAs and priority, even when
             // a program is suspended for an optional effect or discard choice.
             loop {
+                auto_tap::limits::charge();
                 if self.state.outcome.is_some() {
                     self.state.pending = Pending::Terminal;
                     break;

@@ -218,6 +218,9 @@ impl Game {
         {
             return false;
         }
+        if auto_tap::limits::active() {
+            auto_tap::limits::hand_off();
+        }
         // Only printed pure exilers and inert noncreature lands may observe the
         // cycle. No generated abilities, replacement/zone rules or copies.
         if self.state.mana_lots.is_some()

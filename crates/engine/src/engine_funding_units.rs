@@ -336,6 +336,7 @@ impl Search<'_, '_> {
     pub fn replay_units(&mut self, mut plan: Plan) -> bool {
         let mut current = None;
         for choice in plan.steps {
+            crate::engine::auto_tap::limits::charge();
             #[cfg(feature = "test-support")]
             TEST_UNIT_STEPS.set(TEST_UNIT_STEPS.get() + 1);
             let world = current.as_ref().unwrap_or(self.world);
@@ -343,9 +344,13 @@ impl Search<'_, '_> {
                 .object
                 .map(|slot| world.reference(world.resources[slot].id));
             let mut successor = None;
-            for step in
-                world.mana_moves_for(self.goal, false, Some(false), Some((choice.source, object)))
-            {
+            for step in world.mana_moves_for(
+                self.goal,
+                false,
+                Some(false),
+                Some((choice.source, object)),
+                None,
+            ) {
                 if (choice.output < GENERIC
                     && step.production[choice.output.trailing_zeros() as usize] == 0)
                     || (choice.cost.input == INPUT) != (step.payment != [0; 6])

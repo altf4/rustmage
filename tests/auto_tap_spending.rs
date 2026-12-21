@@ -280,6 +280,61 @@ fn snow_cost_returns_control_with_the_exact_manual_payment_intact() {
 }
 
 #[test]
+fn a_filter_with_alternative_lot_allocations_is_left_to_the_payer() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let shores = put(&mut game, p, "Unknown Shores", Zone::Battlefield);
+    let spell = put(&mut game, p, "Nyxborn Courser", Zone::Hand);
+    let white = [1, 0, 0, 0, 0, 0];
+    let green = [0, 0, 0, 0, 1, 0];
+    game.state.players[0].mana = [1, 0, 0, 0, 1, 0];
+    game.add_quality_mana(
+        p,
+        green,
+        Some(Quality {
+            retention: ManaRetention::Turn,
+            ..Quality::ORDINARY
+        }),
+    );
+    act(&mut game, Action::AnnounceCast { card: spell });
+    act(
+        &mut game,
+        Action::AnnounceMana {
+            card: shores,
+            ability: 1,
+            counter_payment: Default::default(),
+            production: white,
+        },
+    );
+    // Either green can pay the filter. Trying all splits and checking
+    // the parent once per split does not belong in an automatic request.
+    let id = game.attempt_view(p).unwrap().attempt_id;
+    let revision = game.revision();
+    let root = game.snapshot();
+    let options = AutoTapOptions::default();
+    let plan = game.plan_mana_payment(p, revision, id, &options).unwrap();
+    assert_eq!(plan.status, AutoTapStatus::NeedsDecision);
+    assert!(plan.actions.is_empty() && plan.payment.is_none());
+    assert_eq!(game.auto_pay_mana(p, revision, id, &options).unwrap(), plan);
+    assert_eq!(game.snapshot(), root);
+    assert_eq!(game.revision(), revision);
+
+    act(&mut game, Action::PayCosts { payment: green });
+    for amount in [0, 1] {
+        let mut branch = game.clone();
+        act(&mut branch, Action::ChooseManaLotSpend { amount });
+        assert_eq!(branch.attempt_view(p).unwrap().parent_attempt_id, None);
+        act(
+            &mut branch,
+            Action::PayCosts {
+                payment: [2, 0, 0, 0, 1, 0],
+            },
+        );
+        assert!(branch.attempt_view(p).is_none());
+    }
+}
+
+#[test]
 fn nested_mana_does_not_spend_life_reserved_for_the_parent() {
     let p = Player::P0;
     for life in [3, 4] {

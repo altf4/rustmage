@@ -1992,6 +1992,16 @@ impl FundingState<'_> {
     }
 
     fn complete_cost_rows(&self, c: &CostContext, remaining: &[usize]) -> bool {
+        if auto_tap::limits::active() {
+            auto_tap::limits::charge();
+            if remaining.len() > 2
+                || remaining
+                    .iter()
+                    .any(|&i| !auto_tap::limits::simple_clause(c.clauses[i].clause, c.additional))
+            {
+                auto_tap::limits::hand_off();
+            }
+        }
         if remaining.is_empty() {
             return true;
         }

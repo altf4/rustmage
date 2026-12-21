@@ -2460,6 +2460,11 @@ pub(super) fn visit_cost_allocations(
         let lot = cursor / 6;
         let color = cursor % 6;
         let (minimum, maximum) = allocation_range(lots, ordinary, purpose, *remaining, lot, color);
+        if minimum < maximum && auto_tap::limits::active() {
+            // The next cost could distinguish every split. An exact menu
+            // may explore them, but an automatic request must not branch.
+            auto_tap::limits::hand_off();
+        }
         for amount in minimum..=maximum {
             selected[lot][color] = u64::try_from(amount).expect("funding payment bound");
             remaining[color] -= amount;
