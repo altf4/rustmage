@@ -4,7 +4,7 @@ mod iko;
 mod support;
 
 use rustmage as _;
-use rustmage_core::cards::{Counters, EntryChoiceValue};
+use rustmage_core::cards::{Card, Counters, EntryChoiceValue};
 use rustmage_core::engine::funding::{FundingGoal, FundingState};
 use rustmage_core::engine::*;
 use rustmage_core::protocol::{Request, Session};
@@ -1667,4 +1667,85 @@ fn dynamic_power_preserves_threshold_production_bounds() {
         check(&g);
         iko::branch(&mut g, Action::AnnounceCast { card: two });
     }
+}
+
+#[test]
+fn food_costs_share_layer_queries_and_preserve_each_legal_goose() {
+    const FOOD: Card = Card::from_catalogue_id(5246);
+    let p = Player::P1;
+    let mut game = scenario(p);
+    for _ in 0..2 {
+        let bear = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+        let aura = put(&mut game, p, "Kenrith's Transformation", Zone::Hand);
+        cast(&mut game, aura, Some(Target::Card(bear)));
+        settle(&mut game);
+    }
+    let geese = [(); 3].map(|_| put(&mut game, p, "Gilded Goose", Zone::Battlefield));
+    for _ in 0..2 {
+        put(&mut game, p, "Island", Zone::Battlefield);
+    }
+    for _ in 0..5 {
+        let land = put(&mut game, p, "Forest", Zone::Battlefield);
+        game.state.objects[land as usize].tapped = true;
+    }
+    let spell = put(&mut game, p, "Maraleaf Pixie", Zone::Hand);
+    game.state.players[p.index()].mana = [0; 6];
+    let goal = spell_goal(p, [0, 1, 0, 0, 1, 0], 0);
+    let count = || ability_evaluation::EVALUATION_COUNT.with(std::cell::Cell::get);
+    for owner in [p.other(), p] {
+        spawn(&mut game, owner, FOOD, Zone::Battlefield);
+        let world = spell_world(&game, spell, &goal);
+        let start = count();
+        let moves = world.moves(&goal);
+        let reads = count() - start;
+        // Two Islands and, with our Food, five outputs from each Goose.
+        assert_eq!(moves.len(), if owner == p { 17 } else { 2 });
+        assert!(
+            reads <= 2,
+            "listing payments took {reads} layer evaluations"
+        );
+        let start = count();
+        let affordable = world.reachable(&goal, &mut HashSet::new());
+        let checks = count() - start;
+        assert_eq!(affordable, owner == p);
+        assert!(
+            checks <= 32,
+            "checking viability took {checks} layer evaluations"
+        );
+    }
+    let mut prohibited = game.clone();
+    put(
+        &mut prohibited,
+        p.other(),
+        "Yasharn, Implacable Earth",
+        Zone::Battlefield,
+    );
+    reject(&mut prohibited, Action::AnnounceCast { card: spell });
+    act(&mut game, Action::AnnounceCast { card: spell });
+    let start = count();
+    let offered: Vec<_> = game
+        .legal_actions()
+        .into_iter()
+        .filter_map(|a| match a {
+            Action::AnnounceMana {
+                card,
+                ability: 1,
+                production,
+                ..
+            } => Some((card, production)),
+            _ => None,
+        })
+        .collect();
+    let reads = count() - start;
+    // Each Goose can commit to green or defer its color until after paying.
+    // Neither route can spend the opponent's Food.
+    let expected = [[0, 0, 0, 0, 1, 0], [0; 6]]
+        .into_iter()
+        .flat_map(|production| geese.map(|card| (card, production)))
+        .collect::<Vec<_>>();
+    assert_eq!(offered, expected);
+    assert!(
+        reads <= 350,
+        "the complete menu took {reads} layer evaluations"
+    );
 }

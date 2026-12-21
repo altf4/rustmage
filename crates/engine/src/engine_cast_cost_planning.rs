@@ -1014,6 +1014,16 @@ impl FundingState<'_> {
         r: ObjectRef,
         source: ObjectRef,
     ) -> bool {
+        self.cost_object_with_query(spec, r, source, None)
+    }
+
+    pub(super) fn cost_object_with_query(
+        &self,
+        spec: AdditionalCost,
+        r: ObjectRef,
+        source: ObjectRef,
+        query: Option<&characteristic_query::CharacteristicQuery<'_, Self>>,
+    ) -> bool {
         if spec.kind.chooses_cost_creature() {
             return additional_costs::chosen_cost_creature_matches(self, self.actor, r, spec.kind);
         }
@@ -1080,8 +1090,6 @@ impl FundingState<'_> {
             return false;
         }
         (!craft || !CharacteristicWorld::graveyard_exile_prohibited(self, r.card))
-            && (!spec.kind.sacrifices_permanent_as_cost()
-                || !self.sacrifice_payment_prohibited(r.card))
             && (spec.kind.payment_kind() != EffectChoiceKind::ReturnUnblockedAttacker
                 || (self.game.ninjutsu_attacker(self.actor, r) && self.attacking(r.card)))
             && self.reference(r.card) == r
@@ -1107,13 +1115,15 @@ impl FundingState<'_> {
                 r == source,
                 CharacteristicWorld::kinds(self, r.card),
                 CharacteristicWorld::mana_value(self, r.card),
-                self.keywords_for_cost(r.card),
+                || self.keywords_for_cost(r.card),
                 self.subtypes(r.card),
                 self.name(r.card),
                 || self.colors(r.card),
                 || self.legendary(r.card),
                 || self.suspected(r.card),
             )
+            && (!spec.kind.sacrifices_permanent_as_cost()
+                || !self.sacrifice_payment_prohibited_with_query(r.card, query))
     }
     fn keywords_for_cost(&self, id: CardId) -> Keywords {
         self.resources

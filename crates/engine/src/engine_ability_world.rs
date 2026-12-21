@@ -1244,6 +1244,13 @@ pub(super) trait CharacteristicWorld {
     /// Whether a permanent can be sacrificed in this world, including projected
     /// source control and live layer-six suppression.
     fn sacrifice_prohibited(&self, id: CardId) -> bool {
+        self.sacrifice_prohibited_with_query(id, None)
+    }
+    fn sacrifice_prohibited_with_query(
+        &self,
+        id: CardId,
+        query: Option<&characteristic_query::CharacteristicQuery<'_, Self>>,
+    ) -> bool {
         let target = self.object(id);
         if target.zone != Zone::Battlefield {
             return true;
@@ -1253,7 +1260,16 @@ pub(super) trait CharacteristicWorld {
         {
             return true;
         }
-        let query = characteristic_query::CharacteristicQuery::in_world(self);
+        // A mana menu tests multiple payments against one immutable world.
+        // Never carry this query into a successor after a cost has been paid.
+        let fresh;
+        let query = match query {
+            Some(query) => query,
+            None => {
+                fresh = characteristic_query::CharacteristicQuery::in_world(self);
+                &fresh
+            }
+        };
         if query.keywords(id).contains(Keywords::CANT_BE_SACRIFICED) {
             return true;
         }
@@ -1293,7 +1309,14 @@ pub(super) trait CharacteristicWorld {
     }
     /// Whether this permanent can pay a sacrifice cost of a spell or activation.
     fn sacrifice_payment_prohibited(&self, id: CardId) -> bool {
-        self.sacrifice_prohibited(id)
+        self.sacrifice_payment_prohibited_with_query(id, None)
+    }
+    fn sacrifice_payment_prohibited_with_query(
+        &self,
+        id: CardId,
+        query: Option<&characteristic_query::CharacteristicQuery<'_, Self>>,
+    ) -> bool {
+        self.sacrifice_prohibited_with_query(id, query)
             || (self.kinds(id) & 2 == 0 && life_loss::nonland_sacrifice_cost_prohibited(self))
     }
 

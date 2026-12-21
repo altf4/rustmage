@@ -996,7 +996,7 @@ fn reserve_obligations<W: CharacteristicWorld + ?Sized>(
                         .is_some_and(|(source, ..)| *source == reference),
                     world.kinds(reference.card),
                     world.mana_value(reference.card),
-                    keywords(reference.card),
+                    || keywords(reference.card),
                     world.subtypes(reference.card),
                     world.name(reference.card),
                     || world.colors(reference.card),
@@ -2096,16 +2096,18 @@ impl<'g> FundingState<'g> {
                             goal.source.as_ref().is_some_and(|(source, ..)| source == r),
                             ability_world::CharacteristicWorld::kinds(self, r.card),
                             ability_world::CharacteristicWorld::mana_value(self, r.card),
-                            self.keywords(&Resource {
-                                id: r.card,
-                                attacking: self
-                                    .game
-                                    .state
-                                    .attackers
-                                    .iter()
-                                    .any(|a| a.card == r.card),
-                                object: o.clone(),
-                            }),
+                            || {
+                                self.keywords(&Resource {
+                                    id: r.card,
+                                    attacking: self
+                                        .game
+                                        .state
+                                        .attackers
+                                        .iter()
+                                        .any(|a| a.card == r.card),
+                                    object: o.clone(),
+                                })
+                            },
                             ability_world::CharacteristicWorld::subtypes(self, r.card),
                             ability_world::CharacteristicWorld::name(self, r.card),
                             || ability_world::CharacteristicWorld::colors(self, r.card),
@@ -3381,12 +3383,19 @@ impl<'g> FundingState<'g> {
                                     let object = self.reference(resource.id);
                                     // A permanent cannot pay two separate departure costs.
                                     ((!departs || object != source)
-                                        && self.cost_object(spec, object, source))
-                                    .then_some(ExternalManaCost {
-                                        selection: ManaCostObjects::One(object),
-                                        kind: spec.kind,
-                                        exact: true,
-                                    })
+                                        && self.cost_object_with_query(
+                                            spec,
+                                            object,
+                                            source,
+                                            Some(&query),
+                                        ))
+                                    .then_some(
+                                        ExternalManaCost {
+                                            selection: ManaCostObjects::One(object),
+                                            kind: spec.kind,
+                                            exact: true,
+                                        },
+                                    )
                                 })
                                 .collect()
                         }
