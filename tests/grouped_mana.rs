@@ -179,6 +179,23 @@ fn shared_life_pays_only_one_colored_tap_per_point() {
 }
 
 #[test]
+fn shared_life_reserves_the_full_cost_of_each_activation() {
+    for n in [4, 8, 16, 32, 64] {
+        for (second, needed) in [("Myr Convert", 4), ("Starting Town", 3)] {
+            let (mut g, card) = off_color_lands(n);
+            put(&mut g, P, "Myr Convert", Zone::Battlefield);
+            put(&mut g, P, second, Zone::Battlefield);
+            for life in 2..needed {
+                g.state.players[P.index()].life = life;
+                check_grouped(&g, card, 0, false);
+            }
+            g.state.players[P.index()].life = needed;
+            check_grouped(&g, card, n as u32, true);
+        }
+    }
+}
+
+#[test]
 fn shared_exile_must_be_a_one_use_resource_before_counting_it() {
     let (mut g, card) = rhythm();
     for _ in 0..2 {
@@ -458,8 +475,8 @@ fn nongeneric_lots_cannot_fund_a_generic_symbol_or_conversion() {
 
 #[test]
 fn unpayable_first_witness_does_not_hide_a_legal_payment() {
-    // Both green sources occupy the same allocation class. The first
-    // one cannot tap for mana, but the other two still pay GG.
+    // All three green sources share an allocation class. The first
+    // cannot tap for mana. The two Forests can still pay GG.
     let (mut g, card) = rhythm();
     let elf = put(&mut g, P, "Llanowar Elves", Zone::Battlefield);
     g.state.objects[elf as usize].summoning_sick = true;
@@ -475,8 +492,8 @@ fn unpayable_first_witness_does_not_hide_a_legal_payment() {
 
 // Every filter here costs one generic. Any nested witness therefore
 // has an ordering in which its input is produced first. Explore all direct
-// moves, without any planner bounds. In these fixtures only the pool and
-// each object's zone, tap and usage bits can change the remaining moves.
+// moves, without any planner bounds. Here the pool, life total and each
+// object's zone, tap and usage bits determine the remaining moves.
 type Position = ([u128; 6], i128, Vec<(u8, bool, u64)>);
 fn pools(
     world: &FundingState<'_>,
@@ -584,34 +601,62 @@ fn grouped_proofs_match_exhaustive_legal_payments() {
 
     // Mixed costs share the same tap inventory. A Drum may itself be
     // a partner for the Stalwart, and the Stalwart may pay for a Drum.
-    for life in [1, 2] {
-        for cards in [
+    for (lives, cards) in [
+        (
+            1..=2,
             [
                 "Starting Town",
                 "Starting Town",
                 "Wastes",
                 "Salvaged Manaworker",
             ],
+        ),
+        (
+            1..=2,
             [
                 "Starting Town",
                 "Starting Town",
                 "Gene Pollinator",
                 "Springleaf Drum",
             ],
+        ),
+        (
+            2..=4,
+            ["Myr Convert", "Myr Convert", "Wastes", "Springleaf Drum"],
+        ),
+        (
+            1..=4,
+            [
+                "Myr Convert",
+                "Starting Town",
+                "Swamp",
+                "Salvaged Manaworker",
+            ],
+        ),
+        (
+            1..=1,
             ["Springleaf Drum", "Springleaf Drum", "Bear Cub", "Wastes"],
+        ),
+        (
+            1..=1,
             [
                 "Springleaf Drum",
                 "Citanul Stalwart",
                 "Bear Cub",
                 "Springleaf Drum",
             ],
+        ),
+        (
+            1..=1,
             [
                 "Citanul Stalwart",
                 "Gene Pollinator",
                 "Molt Tender",
                 "Wastes",
             ],
-        ] {
+        ),
+    ] {
+        for life in lives {
             let (mut g, card) = rhythm();
             g.state.players[P.index()].life = life;
             for name in cards {

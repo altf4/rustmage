@@ -7,8 +7,14 @@ use super::*;
 // An unfamiliar set of demands that won't fit leaves the proof incomplete.
 pub const GENERIC: u16 = 1 << 6;
 pub const INPUT: u16 = 1 << 7;
-pub const LIFE: u16 = 1 << 8;
-pub const OBJECT: u16 = 1 << 9;
+pub const OBJECT: u16 = 1 << 8;
+
+#[derive(Clone, Copy, Default, PartialEq, Eq)]
+pub struct UnitCost {
+    /// A converter input, a payment object, or zero when only life is due.
+    pub input: u16,
+    pub life: u16,
+}
 
 #[derive(Default)]
 struct ObjectCosts(Vec<(Zone, crate::cards::SacrificeFilter)>);
@@ -51,14 +57,14 @@ impl ObjectCosts {
 pub struct Slot {
     pub source: usize,
     pub ordinary: u16,
-    /// Instead of any ordinary use, pay one input for this set of outputs.
-    pub trade: Option<(u16, u16)>,
+    /// Pay this cost in place of an ordinary use to get one of these outputs.
+    pub trade: Option<(UnitCost, u16)>,
 }
 
 pub struct Inventory {
     pub pool: [u128; 6],
     pub nongeneric: [u128; 6],
-    pub life: usize,
+    pub life: u128,
     pub slots: Vec<Slot>,
     /// A partial inventory can still demonstrate a legal payment.
     pub complete: bool,
@@ -74,7 +80,7 @@ pub struct Plan {
 pub struct Step {
     pub source: usize,
     pub output: u16,
-    pub trade: Option<u16>,
+    pub cost: UnitCost,
     pub object: Option<usize>,
 }
 
@@ -92,11 +98,11 @@ pub fn record_allocation() {
 }
 
 impl Slot {
-    fn offer(&mut self, input: u16, mask: u16) -> Option<()> {
+    fn offer(&mut self, price: UnitCost, mask: u16) -> Option<()> {
         match &mut self.trade {
-            Some((cost, output)) if *cost == input => *output |= mask,
+            Some((cost, output)) if *cost == price => *output |= mask,
             Some(_) => return None,
-            None => self.trade = Some((input, mask)),
+            None => self.trade = Some((price, mask)),
         }
         Some(())
     }
@@ -206,7 +212,7 @@ impl FundingState<'_> {
             if !cost.tap && !ability.once_per_turn {
                 return None;
             }
-            let trade = if cost.mana_options().any(|cost| cost != ManaCost::ZERO) {
+            let input = if cost.mana_options().any(|cost| cost != ManaCost::ZERO) {
                 if !cost.mana_component
                     || cost.generic != 1
                     || cost.colored != [0; 6]
@@ -218,21 +224,23 @@ impl FundingState<'_> {
                 }
                 // Chaining one-for-one filters can only consume the original
                 // input. Allow every input for the final converter instead.
-                Some((INPUT, mask & !INPUT))
+                INPUT
             } else if let Some(extra) = cost.additional {
                 let zone = match extra.kind.payment_kind() {
                     EffectChoiceKind::TapPermanents(1) => Zone::Battlefield,
                     EffectChoiceKind::ExileGraveyard => Zone::Graveyard,
                     _ => return None,
                 };
-                Some((objects.demand(zone, extra)?, mask))
-            } else if cost.life != 0 {
-                // One point is a lower bound. Replay pays the actual
-                // amount, including any surcharge on the activation.
-                Some((LIFE, mask))
+                objects.demand(zone, extra)?
             } else {
-                None
+                0
             };
+            let price = UnitCost {
+                input,
+                life: cost.life,
+            };
+            let output = if input == INPUT { mask & !INPUT } else { mask };
+            let trade = (price != UnitCost::default()).then_some((price, output));
             if !cost.tap {
                 if object.used_abilities & 1u64.checked_shl(u32::from(index))? == 0 {
                     slots.push(Slot {
@@ -241,8 +249,8 @@ impl FundingState<'_> {
                         trade,
                     });
                 }
-            } else if let Some((input, output)) = trade {
-                tap.offer(input, output)?;
+            } else if let Some((price, output)) = trade {
+                tap.offer(price, output)?;
             } else {
                 tap.ordinary |= mask;
             }
@@ -315,7 +323,7 @@ impl Search<'_, '_> {
             .map_or([0; 6], |s| s.nongeneric());
         Some(Inventory {
             pool: w.mana,
-            life: usize::try_from(w.life.max(0)).unwrap_or(usize::MAX),
+            life: u128::try_from(w.life).unwrap_or_default(),
             nongeneric,
             slots,
             complete,
@@ -340,7 +348,7 @@ impl Search<'_, '_> {
             {
                 if (choice.output < GENERIC
                     && step.production[choice.output.trailing_zeros() as usize] == 0)
-                    || (choice.trade == Some(INPUT)) != (step.payment != [0; 6])
+                    || (choice.cost.input == INPUT) != (step.payment != [0; 6])
                     || step
                         .payment
                         .iter()
@@ -358,7 +366,7 @@ impl Search<'_, '_> {
                     // The ordinary move order prioritizes missing colors.
                     // A generic slot must not spend life reserved for a
                     // different source's colored output.
-                    if (choice.trade.is_none() && next.life < world.life)
+                    if world.life.saturating_sub(next.life) > i128::from(choice.cost.life)
                         || !next.search_obligations(self.goal)
                     {
                         return false;

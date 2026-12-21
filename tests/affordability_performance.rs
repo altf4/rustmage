@@ -345,9 +345,8 @@ fn jump_start_requires_a_discard_even_with_more_than_enough_mana() {
     assert_eq!(expanded, 0);
 }
 
-// A related four-color supply in the same matchup.
-// colors. Several spell-mana grants share a single recipient's tap.
-// Neither an opponent's Tazri nor ward grants supply a fifth color.
+// The lands supply four colors. All three grants share the only tap that
+// can produce black. Neither opposing Tazri nor ward grants change that.
 #[test]
 fn stacked_grants_need_one_live_recipient_for_the_missing_color() {
     let p = Player::P0;

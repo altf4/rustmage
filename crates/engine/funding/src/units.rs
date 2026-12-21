@@ -6,7 +6,7 @@
 //! against the remaining capacities. Identities are needed only to replay.
 use rustmage_core::engine::funding::planner::{
     Payment, Search,
-    units::{GENERIC, INPUT, Inventory, LIFE, OBJECT, Plan, Step, record_allocation},
+    units::{GENERIC, INPUT, Inventory, OBJECT, Plan, Step, UnitCost, record_allocation},
 };
 
 const SYMBOLS: usize = u16::BITS as usize;
@@ -14,7 +14,7 @@ type Counts = [u64; SYMBOLS];
 
 struct Class {
     ordinary: u16,
-    trade: Option<(u16, u16)>,
+    trade: Option<(UnitCost, u16)>,
     members: Vec<usize>,
     selected: usize,
     limit: usize,
@@ -96,13 +96,12 @@ fn allocate(classes: &[Class], payment: &Payment, inventory: &Inventory) -> Opti
 
     for class in classes {
         let n = class.selected as u64;
-        let (cost, output) = class.trade.unwrap_or((0, 0));
+        let (cost, output) = class.trade.unwrap_or_default();
         supply.push(Supply::new(class.ordinary, class.members.len() as u64 - n));
         supply.push(Supply::new(output, n));
-        if cost == LIFE {
-            life = life.checked_sub(class.selected)?;
-        } else if n != 0 {
-            need[cost.trailing_zeros() as usize] += n;
+        life = life.checked_sub(u128::from(n) * u128::from(cost.life))?;
+        if cost.input != 0 {
+            need[cost.input.trailing_zeros() as usize] += n;
         }
     }
     for (symbol, mut count) in need.into_iter().enumerate() {
@@ -128,10 +127,10 @@ fn allocate(classes: &[Class], payment: &Payment, inventory: &Inventory) -> Opti
     for (class, uses) in classes.iter().zip(supply[initial..].as_chunks::<2>().0) {
         let mut members = class.members.iter().copied();
         for (role, bucket) in uses.iter().enumerate() {
-            let trade = if role == 1 {
-                class.trade.map(|(cost, _)| cost)
+            let cost = if role == 1 {
+                class.trade.unwrap_or_default().0
             } else {
-                None
+                UnitCost::default()
             };
             for (symbol, n) in bucket.used.into_iter().enumerate() {
                 for _ in 0..n {
@@ -141,7 +140,7 @@ fn allocate(classes: &[Class], payment: &Payment, inventory: &Inventory) -> Opti
                         output => plan.steps.push(Step {
                             source,
                             output,
-                            trade,
+                            cost,
                             object: None,
                         }),
                     }
@@ -150,15 +149,13 @@ fn allocate(classes: &[Class], payment: &Payment, inventory: &Inventory) -> Opti
         }
     }
     for step in &mut plan.steps {
-        if let Some(role) = step.trade
-            && role >= OBJECT
-        {
-            step.object = objects[role.trailing_zeros() as usize].pop();
+        if step.cost.input >= OBJECT {
+            step.object = objects[step.cost.input.trailing_zeros() as usize].pop();
         }
     }
     // Generate inputs first. Use them before adding the parent's mana.
     plan.steps
-        .sort_by_key(|s| (s.output != INPUT, s.trade != Some(INPUT)));
+        .sort_by_key(|s| (s.output != INPUT, s.cost.input != INPUT));
     Some(plan)
 }
 
@@ -193,16 +190,18 @@ pub(super) fn solve(search: &mut Search<'_, '_>, payment: &Payment) -> Option<bo
     let units = usize::try_from(units).unwrap_or(usize::MAX);
     for c in &mut classes {
         if let Some((cost, _)) = c.trade {
-            let available = match cost {
-                LIFE => inventory.life,
-                role if role >= OBJECT => inventory
+            c.limit = c.members.len().min(units);
+            if let Some(count) = inventory.life.checked_div(u128::from(cost.life)) {
+                c.limit = c.limit.min(usize::try_from(count).unwrap_or(usize::MAX));
+            }
+            if cost.input >= OBJECT {
+                let eligible = inventory
                     .slots
                     .iter()
-                    .filter(|s| s.ordinary & role != 0)
-                    .count(),
-                _ => units,
-            };
-            c.limit = c.members.len().min(units).min(available);
+                    .filter(|s| s.ordinary & cost.input != 0)
+                    .count();
+                c.limit = c.limit.min(eligible);
+            }
         }
     }
 
