@@ -82,8 +82,26 @@ fn signet_and_tower_read_identity_including_symbols_outside_the_mana_cost() {
         branch(&mut g, Action::AnnounceCast { card: red });
         aim(&mut g, Target::Player(P1));
         reject(&mut g, tap(source, [0, 1, 0, 0, 0, 0]));
-        branch(&mut g, tap(source, [0, 0, 0, 1, 0, 0]));
+        // The automatic witness and the indexed actions must use the same
+        // commander identity, even for a source with several possible colors.
+        let mut assisted = g.clone();
+        let attempt = g.attempt_view(P0).unwrap().attempt_id;
+        let options = rustmage::AutoTapOptions::default();
+        let plan = g
+            .plan_mana_payment(P0, g.revision(), attempt, &options)
+            .unwrap();
+        let red = [0, 0, 0, 1, 0, 0];
+        assert_eq!(
+            plan.actions,
+            [tap(source, red), Action::PayCosts { payment: red }]
+        );
+        assert_eq!(
+            assisted.auto_pay_mana(P0, g.revision(), attempt, &options),
+            Ok(plan)
+        );
+        branch(&mut g, tap(source, red));
         pay(&mut g);
+        assert_eq!(assisted.snapshot(), g.snapshot());
         settle(&mut g);
         assert_eq!(life(&g), [20, 18]);
     }

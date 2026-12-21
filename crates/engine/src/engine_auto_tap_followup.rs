@@ -119,14 +119,23 @@ impl Game {
                     || self.state.announcing.as_ref().is_some_and(|a| {
                         a.commits_followup_object(reference, Zone::Battlefield, definition.cost.tap)
                     })
-                    || !self.activation_cost_available(
-                        id,
-                        definition,
-                        usize::from(ability),
-                        payer,
-                        true,
-                    )
                 {
+                    return Err(Error::IllegalAction);
+                }
+                // Even validating a hint can inspect layers and guards.
+                // Establish the same admission limit before that query.
+                if !self.bounded_tap_interactions()
+                    || ability_evaluation::needs_ability_evaluation(self)
+                {
+                    limits::hand_off();
+                }
+                if !self.activation_cost_available(
+                    id,
+                    definition,
+                    usize::from(ability),
+                    payer,
+                    true,
+                ) {
                     return Err(Error::IllegalAction);
                 }
                 let cost = definition.cost;

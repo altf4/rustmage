@@ -599,7 +599,11 @@ impl Game {
             return Err(Error::IllegalAction);
         }
         let mut result = AutoTapResult::new(attempt_id, revision);
-        if attempt.stage == AttemptStage::Recover
+        // This rules engine propagates private-branch handoffs through
+        // callbacks with unwind signals. Never enter it if that would abort
+        // the host process instead of returning the decision to the payer.
+        if cfg!(panic = "abort")
+            || attempt.stage == AttemptStage::Recover
             || !matches!(self.state.pending, Pending::PayCosts { player } if player == attempt.player)
         {
             return Ok((result, None));

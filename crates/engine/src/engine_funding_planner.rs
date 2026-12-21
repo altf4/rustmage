@@ -619,7 +619,7 @@ impl FundingState<'_> {
         if self.additional_cost_deficit()
             || self.fixed_origin_counter_deficit()
             || self.fixed_escape_card_deficit()
-            || self.pending_filter_deficit(None)
+            || (!crate::engine::auto_tap::limits::active() && self.pending_filter_deficit(None))
         {
             return false;
         }

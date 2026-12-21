@@ -1629,7 +1629,15 @@ impl<'g> FundingState<'g> {
                 }
             }
         }
+        // Manual search keeps even dormant providers for later zone changes.
+        // Automatic validation stops before projecting entries or replacements.
+        // A hidden card must not cause us to retain both libraries and thereby
+        // change whether an evidence frame fits the automatic work limit.
+        let automatic = auto_tap::limits::active();
         let life_replacement_possible = game.state.objects.iter().any(|object| {
+            if automatic && !matches!(object.zone, Zone::Battlefield | Zone::Command) {
+                return false;
+            }
             object.card.static_ability_groups().iter().any(|group| {
                 group.fragments.iter().any(|fragment| {
                     matches!(
@@ -2717,6 +2725,15 @@ impl<'g> FundingState<'g> {
         mut reachable: impl FnMut(&Self) -> bool,
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
+        if auto_tap::limits::active() {
+            // SearchGame records the exact menu, but a witness may not
+            // canonicalize and sort the entire inventory for each tap.
+            return self.visit_distinct_actions(
+                goal,
+                |step| self.visit_applied_for(step, Some(goal), &mut reachable),
+                emit,
+            );
+        }
         let standalone = goal.source.is_none()
             && goal.reserve.is_none()
             && matches!(self.purpose, mana_lots::Purpose::Spell(_))
@@ -3672,9 +3689,7 @@ impl<'g> FundingState<'g> {
                 );
             }
         }
-        // Try producing missing required types first; this changes only traversal
-        // order, never the set of accepted paths.
-        moves.sort_by_key(|step| {
+        let priority = |step: &FundingMove| {
             std::cmp::Reverse(
                 (0..6)
                     .map(|i| {
@@ -3684,7 +3699,22 @@ impl<'g> FundingState<'g> {
                     })
                     .sum::<u64>(),
             )
-        });
+        };
+        if !auto_tap::limits::active() {
+            // Manual traversal tries the most useful outputs first.
+            moves.sort_by_key(priority);
+        } else if only.is_none() && !moves.is_sorted_by_key(priority) {
+            // A named step needs no ordering. An evidence menu must retain
+            // manual order. A stable partition suffices for unit outputs.
+            let (mut needed, other): (Vec<_>, Vec<_>) =
+                moves.into_iter().partition(|step| match priority(step).0 {
+                    0 => false,
+                    1 => true,
+                    _ => auto_tap::limits::hand_off(),
+                });
+            needed.extend(other);
+            return needed;
+        }
         moves
     }
     fn refresh_enduring_projection(&mut self) {
@@ -4290,6 +4320,10 @@ impl<'g> FundingState<'g> {
         })
     }
     fn key(&self, goal: &FundingGoal) -> FundingKey {
+        if auto_tap::limits::active() {
+            // This key sorts every resource and is for manual search only.
+            auto_tap::limits::hand_off();
+        }
         // Attachment edges distinguish otherwise interchangeable mana sources.
         let linked = self
             .roles()
@@ -6511,6 +6545,10 @@ impl<'g> FundingState<'g> {
         parent: Option<&FundingGoal>,
         emit: &mut dyn FnMut(&Self) -> bool,
     ) -> bool {
+        if auto_tap::limits::active() {
+            // Opening another activation would require its own funding search.
+            auto_tap::limits::hand_off();
+        }
         let output = step.output.as_ref().expect("deferred output");
         let cost = output.deferred_cost.expect("deferred cost");
         let key = output.instance;
@@ -8630,6 +8668,9 @@ impl Game {
                     || !self.activation_cost_available(id, ability, index, actor, false)
                 {
                     continue;
+                }
+                if auto_tap::limits::active() {
+                    auto_tap::limits::hand_off();
                 }
                 let packet = self.activation_packet(actor, id, index as u16);
                 let quality = self.announced_mana_quality(&packet, None);

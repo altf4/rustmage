@@ -47,8 +47,23 @@ fn egg_draws_and_can_be_eaten_or_sacrificed_to_filter_during_a_cast() {
     branch(&mut g, Action::AnnounceCast { card: shock });
     aim(&mut g, Target::Player(P1));
     let red = [0, 0, 0, 1, 0, 0];
+    let options = rustmage::AutoTapOptions::default();
+    let attempt = g.attempt_view(P0).unwrap().attempt_id;
+    let root = g.snapshot();
+    let revision = g.revision();
+    let suggestion = g.auto_pay_mana(P0, revision, attempt, &options).unwrap();
+    assert!(suggestion.actions.is_empty() && suggestion.payment.is_none());
+    assert_eq!(g.snapshot(), root);
+    assert_eq!(g.revision(), revision);
+    // Whether to sacrifice the Food for mana belongs to the player.
     branch(&mut g, mana(id, 1, red));
+    let mut assisted = g.clone();
+    let result = assisted
+        .auto_pay_mana(P0, g.revision(), attempt, &options)
+        .unwrap();
+    assert_eq!(result.actions, [Action::PayCosts { payment: red }]);
     branch(&mut g, Action::PayCosts { payment: red });
+    assert_eq!(g.snapshot(), assisted.snapshot());
     settle(&mut g);
     assert_eq!(g.object_view(id).zone, Zone::Graveyard);
     assert_eq!(life(&g), [20, 18]);

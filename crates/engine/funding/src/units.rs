@@ -153,9 +153,12 @@ fn allocate(classes: &[Class], payment: &Payment, inventory: &Inventory) -> Opti
             step.object = objects[step.cost.input.trailing_zeros() as usize].pop();
         }
     }
-    // Generate inputs first. Use them before adding the parent's mana.
-    plan.steps
-        .sort_by_key(|s| (s.output != INPUT, s.cost.input != INPUT));
+    // Only manual conversions require ordering. Automatic proofs have
+    // no conversion inputs and keep the original order of free sources.
+    if need[INPUT.trailing_zeros() as usize] != 0 {
+        plan.steps
+            .sort_by_key(|s| (s.output != INPUT, s.cost.input != INPUT));
+    }
     Some(plan)
 }
 

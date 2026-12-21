@@ -315,8 +315,16 @@ impl Search<'_, '_> {
                 complete = false;
             }
         }
+        let automatic = crate::engine::auto_tap::limits::active();
         for slot in &mut slots {
-            if slot.ordinary & OBJECT != 0 {
+            if automatic {
+                // A nested query or a recorded menu may prove a payment with
+                // free taps. Ignore optional trades and partner assignments.
+                // This leaves only the 128 fixed color/generic masks. If any
+                // route was omitted, failure is unknown, never a rejection.
+                complete &= slot.trade.take().is_none();
+                slot.ordinary &= INPUT - 1;
+            } else if slot.ordinary & OBJECT != 0 {
                 slot.ordinary = (slot.ordinary & !OBJECT) | objects.eligible(w, slot.source);
             }
         }

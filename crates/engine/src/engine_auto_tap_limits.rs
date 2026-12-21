@@ -13,6 +13,9 @@ pub(super) const MAX_ACTIONS: usize = 12;
 const MAX_QUERIES: usize = 64;
 pub(in crate::engine) const MAX_INTERACTIONS: usize = 32;
 pub(super) const MAX_PROVIDERS: usize = 8;
+// Projected objects can be looked up in the resource list for each zone
+// card. Only plain basic lands can grow independently of that cross-check.
+const MAX_OTHER_OBJECTS: usize = 256;
 
 thread_local! {
     static REMAINING: Cell<Option<usize>> = const { Cell::new(None) };
@@ -103,12 +106,34 @@ impl Game {
     // Gate them before inventory, including a request that cannot be paid.
     fn bounded_registries(&self) -> bool {
         let s = &self.state;
+        if s.objects.len() > MAX_OTHER_OBJECTS
+            && (!self.plain_basic_board()
+                || s.objects
+                    .iter()
+                    .filter(|o| o.zone != Zone::Battlefield)
+                    .nth(MAX_OTHER_OBJECTS)
+                    .is_some())
+        {
+            return false;
+        }
         s.attachment_sources.len() <= MAX_PROVIDERS
             && s.exile_links.len() <= MAX_PROVIDERS
             && s.attack_enlist.is_none()
-            && s.linked_choices
+            && s.linked_choices.as_ref().is_none_or(|rows| {
+                rows.null_cast_links.len() <= MAX_PROVIDERS && rows.links.len() <= MAX_PROVIDERS
+            })
+            && s.temporary_copies
                 .as_ref()
-                .is_none_or(|rows| rows.null_cast_links.len() <= MAX_PROVIDERS)
+                .is_none_or(|rows| rows.len() <= MAX_PROVIDERS)
+            && s.copy_grant_origins
+                .as_ref()
+                .is_none_or(|rows| rows.len() <= MAX_PROVIDERS)
+            && s.granted_exhaust_uses
+                .as_ref()
+                .is_none_or(|rows| rows.len() <= MAX_INTERACTIONS)
+            && s.borrowed_uses
+                .as_ref()
+                .is_none_or(|rows| rows.len() <= MAX_INTERACTIONS)
             && s.copy_recipes
                 .as_ref()
                 .is_none_or(|rows| rows.len() <= MAX_PROVIDERS)
@@ -232,14 +257,26 @@ impl Game {
         // Small active boards can use the full direct-action interpreter.
         // The unbounded case admits plain basic lands only. In particular a
         // global layer must not turn N stats checks into N battlefield scans.
-        let mut permanents = s.objects.iter().filter(|o| o.zone == Zone::Battlefield);
-        permanents.clone().nth(MAX_INTERACTIONS).is_none()
-            || (s.static_sources.is_empty()
-                && s.attachment_sources.is_empty()
-                && s.tap_sources.is_empty()
-                && s.roles.is_none()
-                && s.named_counters.is_none()
-                && s.copy_recipes.is_none()
-                && permanents.all(|o| o.card.is_basic_land() && !o.is_token()))
+        s.objects
+            .iter()
+            .filter(|o| o.zone == Zone::Battlefield)
+            .nth(MAX_INTERACTIONS)
+            .is_none()
+            || self.plain_basic_board()
+    }
+
+    fn plain_basic_board(&self) -> bool {
+        let s = &self.state;
+        s.static_sources.is_empty()
+            && s.attachment_sources.is_empty()
+            && s.tap_sources.is_empty()
+            && s.roles.is_none()
+            && s.named_counters.is_none()
+            && s.copy_recipes.is_none()
+            && s.temporary_copies.is_none()
+            && s.manifest.is_none()
+            && s.objects
+                .iter()
+                .all(|o| o.zone != Zone::Battlefield || o.card.is_basic_land() && !o.is_token())
     }
 }

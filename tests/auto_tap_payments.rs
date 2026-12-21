@@ -513,6 +513,34 @@ fn preview_and_commit_do_not_solve_every_remaining_suffix() {
 }
 
 #[test]
+fn oversized_other_zones_hand_off_before_pricing_any_source() {
+    let p = Player::P0;
+    let mut game = window(p);
+    for _ in 0..257 {
+        put(&mut game, p.other(), "Island", Zone::Library);
+    }
+    let first = put(&mut game, p, "Forest", Zone::Battlefield);
+    put(&mut game, p, "Forest", Zone::Battlefield);
+    announce_spell(&mut game, p, "Grizzly Bears");
+    let (_, revision, attempt) = request(&game);
+    let root = game.snapshot();
+    Game::take_auto_tap_inventory_counts();
+    Game::take_auto_tap_projection_count();
+    let options = AutoTapOptions::default();
+    let plan = game
+        .plan_mana_payment(p, revision, attempt, &options)
+        .unwrap();
+    assert_eq!(plan.status, AutoTapStatus::NeedsDecision);
+    assert!(plan.actions.is_empty() && plan.payment.is_none());
+    assert_eq!(game.auto_pay_mana(p, revision, attempt, &options), Ok(plan));
+    assert_eq!(Game::take_auto_tap_inventory_counts(), (0, 0));
+    assert_eq!(Game::take_auto_tap_projection_count(), 0);
+    assert_eq!(game.revision(), revision);
+    assert_eq!(game.snapshot(), root);
+    act(&mut game, Action::TapMana { card: first });
+}
+
+#[test]
 fn preview_is_deterministic_on_a_crowded_jeskai_board() {
     let payer = Player::P0;
     let mut game = window(payer);

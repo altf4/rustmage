@@ -123,10 +123,11 @@ applying a manual action is a separate operation.
   scan the state, so the entire trace is limited to 12 primitives including
   payment and any mana-lot decisions. A longer tap list hands off before
   projection. Raising `max_steps` cannot raise this limit.
-- Interacting sources and pre-action menus have separate size limits.
-  Plain basic lands can still fund a short payment on a large battlefield.
-  A suspended payment or an evidence frame can require another funding
-  check. Those checks share a fixed allowance across the whole request.
+- A suspended payment or an evidence frame can require another funding
+  check. The request shares an allowance of 64 checks across all frames,
+  projected steps and engine transitions. A secondary allocation uses
+  only free sources, with at most 128 color and generic masks. It can
+  prove a payment, but cannot reject one by ignoring a paid ability.
   The helper stops before alternative activation counts, recursive funding
   search, material subsets or competing splits of a nested mana payment.
 - An unsupported request returns `NeedsDecision` with no actions or payment.
@@ -134,6 +135,17 @@ applying a manual action is a separate operation.
   commits in either case, including partial histories. A `SearchGame` can
   hand off where a plain `Game` succeeds if producing the full evidence
   would require more work. Preview and commit use the same limit on each host.
+
+The [work limits](../crates/engine/src/engine_auto_tap_limits.rs) also bound
+the number of objects that can interact during a state scan. For example,
+the helper can execute on up to 32 permanents with at most eight static
+providers. A plain battlefield of basic lands can be larger. At most 256
+objects may be outside that battlefield, including both libraries. When
+recording both seats' evidence, at most 32 objects may be active outside
+the libraries and outside-game zone. A hidden card's identity never decides
+how many objects fit. These limits apply only to the optional policy.
+A build with `panic = "abort"` hands off every request because the engine
+cannot unwind a rejected private branch in that configuration.
 
 For example, casting Nature's Rhythm with 12 untapped Forests and X = 10
 would take 12 taps and a payment. Choose a legal tap manually and request

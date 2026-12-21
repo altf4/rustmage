@@ -24,9 +24,9 @@ fn decks() -> [Vec<Card>; 2] {
     [payer, vec![Card::Forest; 12]]
 }
 
-fn setup() -> (SearchGame, [Vec<Action>; 2]) {
+fn setup(decks: [Vec<Card>; 2]) -> (SearchGame, [Vec<Action>; 2]) {
     let mut live = SearchGame::new(Config {
-        decks: decks(),
+        decks,
         seed: LIVE,
         starting_player: P0,
         deck_rules: DeckRules::Freeform,
@@ -75,6 +75,37 @@ fn setup() -> (SearchGame, [Vec<Action>; 2]) {
 }
 
 #[test]
+fn hidden_library_cards_cannot_change_the_automatic_evidence_budget() {
+    let mut before = None;
+    for hidden in [
+        Card::Island,
+        Card::from_name("Ashiok, Wicked Manipulator").unwrap(),
+    ] {
+        let mut opponent = vec![Card::Island; 60];
+        opponent[59] = hidden;
+        let mut live = evidence_deal("Grizzly Bears", 2, 12, opponent);
+        let game = live.game();
+        let revision = game.revision();
+        let attempt = game.attempt_view(P0).unwrap().attempt_id;
+        let options = AutoTapOptions::default();
+        let view = serde_json::to_vec(&game.observe(P0)).unwrap();
+        let plan = live
+            .plan_mana_payment(P0, revision, attempt, &options)
+            .unwrap();
+        if let Some((expected_view, expected_plan)) = &before {
+            assert_eq!(&view, expected_view);
+            assert_eq!(&plan, expected_plan);
+        }
+        assert_eq!(plan.status, AutoTapStatus::Completed);
+        assert_eq!(
+            live.auto_pay_mana(P0, revision, attempt, &options),
+            Ok(plan.clone())
+        );
+        before = Some((view, plan));
+    }
+}
+
+#[test]
 fn a_large_pre_action_menu_leaves_both_histories_unchanged() {
     // Too many active objects to construct the first pre-action menu.
     check_evidence_handoff("Grizzly Bears", 22, 20);
@@ -87,14 +118,11 @@ fn the_evidence_work_limit_is_shared_across_all_frames() {
     check_evidence_handoff("Gigantosaurus", 11, 12);
 }
 
-fn check_evidence_handoff(name: &str, minimum_lands: usize, deck: usize) {
-    use rustmage_core::engine::funding::planner::{
-        TEST_FUNDING_EXPANSIONS, units::TEST_UNIT_STEPS,
-    };
+fn evidence_deal(name: &str, minimum_lands: usize, deck: usize, opponent: Vec<Card>) -> SearchGame {
     let mut payer = vec![Card::Forest; deck];
     payer[6] = Card::from_name(name).unwrap();
     let mut live = SearchGame::new(Config {
-        decks: [payer, vec![Card::Island; 32]],
+        decks: [payer, opponent],
         seed: LIVE,
         starting_player: P0,
         deck_rules: DeckRules::Freeform,
@@ -129,6 +157,14 @@ fn check_evidence_handoff(name: &str, minimum_lands: usize, deck: usize) {
         };
         live.apply(actor, action).unwrap();
     }
+    live
+}
+
+fn check_evidence_handoff(name: &str, minimum_lands: usize, deck: usize) {
+    use rustmage_core::engine::funding::planner::{
+        TEST_FUNDING_EXPANSIONS, units::TEST_UNIT_STEPS,
+    };
+    let mut live = evidence_deal(name, minimum_lands, deck, vec![Card::Island; 32]);
     let rev = live.game().revision();
     let id = live.game().attempt_view(P0).unwrap().attempt_id;
     let options = AutoTapOptions::default();
@@ -169,8 +205,37 @@ fn check_evidence_handoff(name: &str, minimum_lands: usize, deck: usize) {
 }
 
 #[test]
+fn recorded_menu_puts_the_needed_color_first_without_reordering_other_taps() {
+    let mut deal = decks();
+    deal[0][6] = Card::GoblinPiker;
+    let (mut live, _) = setup(deal);
+    let mut manual = live.clone();
+    let game = live.game();
+    let revision = game.revision();
+    let attempt = game.attempt_view(P0).unwrap().attempt_id;
+    let taps: Vec<_> = game
+        .legal_actions()
+        .into_iter()
+        .filter_map(|a| match a {
+            Action::TapMana { card } => Some(card),
+            _ => None,
+        })
+        .collect();
+    // The Mountain is last by ID, but it pays the red symbol.
+    assert_eq!(taps, [5, 1, 2, 4]);
+    let paid = live
+        .auto_pay_mana(P0, revision, attempt, &AutoTapOptions::default())
+        .unwrap();
+    assert_eq!(paid.status, AutoTapStatus::Completed);
+    for action in paid.actions {
+        manual.apply(P0, action).unwrap();
+    }
+    assert_eq!(live.snapshot(), manual.snapshot());
+}
+
+#[test]
 fn atomic_payment_preserves_both_histories_and_future_draws() {
-    let (mut live, [mut ours, theirs]) = setup();
+    let (mut live, [mut ours, theirs]) = setup(decks());
     let revision = live.game().revision();
     let attempt = live.game().observe(P0).attempt.unwrap().attempt_id;
     let options = AutoTapOptions::default();
