@@ -5231,6 +5231,7 @@ impl<'g> FundingState<'g> {
                             | StaticAbilityFragment::AttachedCharacteristics(_) if check_sources => false,
                             StaticAbilityFragment::IntrinsicKeywords(_)
                             | StaticAbilityFragment::ChosenModifier(_)
+                            | StaticAbilityFragment::DynamicStats(..)
                             | StaticAbilityFragment::ControlledAttackersWithoutSubtype { .. }
                             | StaticAbilityFragment::Changeling
                             | StaticAbilityFragment::AttachmentStats(_)

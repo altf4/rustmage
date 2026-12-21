@@ -1577,6 +1577,18 @@ fn fixed_control_and_equipment_preserve_activation_color_bounds() {
         g.record_control(g.object_ref(talisman), p, None);
         assert_eq!(g.object_view(talisman).controller, p);
         check(&g, "transferred control of a Talisman");
+        put(&mut g, p, "Silverwing Squadron", Zone::Battlefield);
+        check(&g, "a creature with characteristic-defining power");
+        let bear = put(&mut g, p, "Grizzly Bears", Zone::Battlefield);
+        let aura = put(
+            &mut g,
+            p.other(),
+            "Kenrith's Transformation",
+            Zone::Battlefield,
+        );
+        g.state.objects[aura as usize].attached_to = Some(g.object_ref(bear));
+        assert!(g.has_subtype(bear, "Elk"));
+        check(&g, "a separate creature that lost its abilities");
         let action = Action::AnnounceActivate {
             card: king,
             ability: 4,
@@ -1624,4 +1636,35 @@ fn a_passive_attachment_stat_does_not_invalidate_a_conversion_bound() {
     );
     let world = spell_world(&g, spell, &goal);
     assert!(!world.filter_input_deficit(&goal, g.object_ref(signpost), 0, [1, 0, 0, 0, 0, 0]));
+}
+
+#[test]
+fn dynamic_power_preserves_threshold_production_bounds() {
+    for source in ["Ilysian Caryatid", "Raucous Audience"] {
+        let p = Player::P0;
+        let mut g = scenario(p);
+        g.state.players[0].mana = [0; 6];
+        put(&mut g, p, source, Zone::Battlefield);
+        let squadron = put(&mut g, p, "Silverwing Squadron", Zone::Battlefield);
+        put(&mut g, p, "Grizzly Bears", Zone::Battlefield);
+        let two = put(&mut g, p, "Grizzly Bears", Zone::Hand);
+        let four = put(&mut g, p, "Signpost Scarecrow", Zone::Hand);
+        let large = spell_goal(p, [0; 6], 4);
+        let small = spell_goal(p, [0, 0, 0, 0, 1, 0], 1);
+        let check = |g: &Game| {
+            // The actual amount changes, but one tap can never pay four.
+            assert!(
+                spell_world(g, four, &large).fixed_mana_cannot_pay(&large),
+                "{source}"
+            );
+            assert!(!spell_world(g, two, &small).fixed_mana_cannot_pay(&small));
+        };
+        assert_eq!(g.stats(squadron).power, 3);
+        check(&g);
+        reject(&mut g, Action::AnnounceCast { card: two });
+        put(&mut g, p, "Grizzly Bears", Zone::Battlefield);
+        assert_eq!(g.stats(squadron).power, 4);
+        check(&g);
+        iko::branch(&mut g, Action::AnnounceCast { card: two });
+    }
 }
