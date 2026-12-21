@@ -1,0 +1,60 @@
+{
+  "name": "True Love's Kiss",
+  "catalogue_id": 10390,
+  "oracle_id": "9506aba2-5e1d-48c5-ace8-4beb824ad8af",
+  "facts_sha256": "5d03ce0820eee4d19c328015848eee4c0c8d72bd9018fb04ed71575a9f3d7acf",
+  "physical_metadata_sha256": "48e054c4fb2d7a04756436c301c4bad87e8c2cb140a69d2c543ebf56b177169e",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/t/TrueLovesKiss.java",
+  "java_sha256": "d87562515e442ca7bce3c53f3ab0a96974c1431a96d28fdf8db10bb9c61398de",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ExileTargetEffect.java",
+      "sha256": "de16f6773a323217ce61b5af02b0d191ff4f68a53102c88b9297d6096ccfa756"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/TargetPermanent.java",
+      "sha256": "1287b2516023fe0a65202c59b9c8cfde8144239d0fbaf8b2a8da636b55a4d2fb"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/throne-eldraine-release-notes-2019-09-20",
+  "rules_tests": "tests/eld_card_scenarios/wu_white.rs::tower_locks_mana_and_combat_until_flying_or_true_loves_kiss_removes_it",
+  "scryfall_reference": {
+    "scryfall_id": "23a4bac2-f6cb-4712-8510-a63657c43a5c",
+    "set": "eld",
+    "collector_number": "34",
+    "uri": "https://scryfall.com/card/eld/34/true-loves-kiss?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/23a4bac2-f6cb-4712-8510-a63657c43a5c",
+    "type_line": "Instant",
+    "oracle_text_sha256": "fb86529ba3eba8533492edb12113adbae04a03b6e1b70021055d78cedafc65bc",
+    "response_sha256": "e26db21ef36c691f3f1773b08b3fffad759430ec04d3996780ba96905f318656"
+  }
+}

@@ -630,3 +630,24 @@ impl Game {
         })
     }
 }
+
+/// The incoming object cannot count itself, including during a projected move.
+pub(super) fn below_subtype_count<W: ability_world::CharacteristicWorld + ?Sized>(
+    world: &W,
+    ids: impl Iterator<Item = CardId>,
+    entrant: CardId,
+    controller: Player,
+    subtype: &str,
+    minimum: u16,
+) -> bool {
+    ids.filter(|&id| {
+        let object = world.object(id);
+        id != entrant
+            && object.zone == Zone::Battlefield
+            && object.controller == controller
+            && world.subtypes(id).has(object.card, subtype)
+    })
+    .take(usize::from(minimum))
+    .count()
+        < usize::from(minimum)
+}

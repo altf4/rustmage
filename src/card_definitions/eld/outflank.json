@@ -1,0 +1,65 @@
+{
+  "name": "Outflank",
+  "catalogue_id": 10377,
+  "oracle_id": "c3436d70-230c-4bda-b7da-935a270f135f",
+  "facts_sha256": "0997f0c77d670b4c10ce3c3d61db50e2c39c6db751c8112d0163512e64a4001b",
+  "physical_metadata_sha256": "ab6876f18ac54634a431b63c8b8d8bed5807830a595dfa202bc5dfe4ecc2f7ff",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/o/Outflank.java",
+  "java_sha256": "502e6662e52a727dd96b7a9d72bea3ad2cbe13b92242ef836222630f4fbd8017",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/dynamicvalue/DynamicValue.java",
+      "sha256": "41710c2c824a913c1f9b2bf48d5e9e8c8beb40e1d4f16aee077621445b300ab6"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/dynamicvalue/common/PermanentsOnBattlefieldCount.java",
+      "sha256": "5379ebfc3d684f5e1b4209f1423d842a38604fff48bf0805da46842d6bb54f5d"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetAttackingOrBlockingCreature.java",
+      "sha256": "9189ffcb3f50a8a262aa70b884d39333a1b1681897b0957724c77eb0bb163f09"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/throne-eldraine-release-notes-2019-09-20",
+  "rules_tests": "tests/eld_card_scenarios/wu_white.rs::outflank_counts_on_resolution_and_righteousness_requires_a_blocker",
+  "scryfall_reference": {
+    "scryfall_id": "663e0208-81c3-4a76-bcc2-bc59cf8ca649",
+    "set": "eld",
+    "collector_number": "23",
+    "uri": "https://scryfall.com/card/eld/23/outflank?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/663e0208-81c3-4a76-bcc2-bc59cf8ca649",
+    "type_line": "Instant",
+    "oracle_text_sha256": "06910c9b9da8bd7673ba2e7ceed598d3c8c48cb86cc2f2c9bc8691d835fbf862",
+    "response_sha256": "e26db21ef36c691f3f1773b08b3fffad759430ec04d3996780ba96905f318656"
+  }
+}

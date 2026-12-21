@@ -1,0 +1,70 @@
+{
+  "name": "Inspiring Veteran",
+  "catalogue_id": 10560,
+  "oracle_id": "aa1a63dd-acb1-465f-8970-667b8d7c57c9",
+  "facts_sha256": "84b5b001532936da0b941704ecd2cd0943fe02a25bb89618c22e476c0b8c245f",
+  "physical_metadata_sha256": "d69fe8de737fc504b17c690d2b48eb2279e2ecd9863cbaa2649941af6b605a29",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/i/InspiringVeteran.java",
+  "java_sha256": "9e9128ac458311d0d048bbd0fff6318e903e5c238b74c81d27001ebe6fbafa8e",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostControlledEffect.java",
+      "sha256": "1bd579640c3b4a9c35e2160c6ec2ebf4624a096ff2cbd9566785c5da14577fbc"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/common/FilterCreaturePermanent.java",
+      "sha256": "ebef79caab4f0b7d08462e2b0d78b942871d82dfe547d22ba9851b4a744c6952"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/throne-eldraine-release-notes-2019-09-20",
+  "rules_tests": "tests/eld_card_scenarios/gold_multicolor.rs::veterans_boost_only_the_other_knights_on_their_side",
+  "scryfall_reference": {
+    "scryfall_id": "0c3f372d-259d-4a31-9491-2d369b3f3f8b",
+    "set": "eld",
+    "collector_number": "194",
+    "uri": "https://scryfall.com/card/eld/194/inspiring-veteran?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/0c3f372d-259d-4a31-9491-2d369b3f3f8b",
+    "type_line": "Creature — Human Knight",
+    "oracle_text_sha256": "84fae48cebb87f8876c0970f7b3f0d9e99f42422949765a813227431f77d56f3",
+    "response_sha256": "3399674eefd75c7cc2662427aac6a46f4b2aa23f3993d695ed7328cdc7feeb40"
+  }
+}

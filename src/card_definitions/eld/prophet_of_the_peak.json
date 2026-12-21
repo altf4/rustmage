@@ -1,0 +1,60 @@
+{
+  "name": "Prophet of the Peak",
+  "catalogue_id": 10592,
+  "oracle_id": "eaa1634e-6ba1-41c2-91c0-967b36d13e14",
+  "facts_sha256": "057a626452a75508b632a8be21cbdf131e020ad301de7ac26bee92abae82eba0",
+  "physical_metadata_sha256": "4d4ac6cd681eb3c53538b6a28a44ce84ce73ea13c42602b580ae365734b793d5",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/p/ProphetOfThePeak.java",
+  "java_sha256": "991da2b44a8951989846996948264b356b9075058152b6538f0151ec72fa8432",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTriggeredAbility.java",
+      "sha256": "fe0f61e31ac694f619d2cc03ac5296abd75a7be102b7257f4a322ad5127b285f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/keyword/ScryEffect.java",
+      "sha256": "2b5d4d62bb612633238db872252ec41349e37180816e4a965002ee3b6f8d0b58"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/throne-eldraine-release-notes-2019-09-20",
+  "rules_tests": "tests/eld_card_scenarios/relics.rs::puppet_and_prophet_scry_privately_then_puppet_exiles_itself_as_a_cost",
+  "scryfall_reference": {
+    "scryfall_id": "58131bf2-2a9f-4b81-9eeb-810372f3896c",
+    "set": "eld",
+    "collector_number": "227",
+    "uri": "https://scryfall.com/card/eld/227/prophet-of-the-peak?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/58131bf2-2a9f-4b81-9eeb-810372f3896c",
+    "type_line": "Artifact Creature — Cat",
+    "oracle_text_sha256": "8674f0fa3c64545c02422f9a5088d869ce7bdefd9e902a288b9bbe7223b7aead",
+    "response_sha256": "3399674eefd75c7cc2662427aac6a46f4b2aa23f3993d695ed7328cdc7feeb40"
+  }
+}

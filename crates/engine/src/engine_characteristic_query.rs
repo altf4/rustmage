@@ -40,6 +40,18 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         }
     }
 
+    /// The same borrowed world owns both the grants and the intrinsic
+    /// mana they supplement. A successor gets a fresh query of its own.
+    pub(super) fn intrinsic_mana(&self, id: CardId) -> Option<usize> {
+        self.world
+            .intrinsic_mana_color_with_layers(id, self.evaluation.as_ref())
+    }
+
+    pub(super) fn mana_grants(&self, id: CardId) -> Vec<ability_order::GrantedManaAbility> {
+        self.world
+            .granted_mana_with_layers(id, self.evaluation.as_ref())
+    }
+
     /// Count actual surviving triggered instances through the ordered ability
     /// timeline, after provider suppression and recipient ability removal.
     pub(super) fn decayed_instances(&self, id: CardId) -> usize {
@@ -426,6 +438,18 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         };
                     }
                     let controlled_bonus = match *fragment {
+                        StaticAbilityFragment::ControlledAttackersWithoutSubtype {
+                            subtype,
+                            stats,
+                            ..
+                        } if self.controlled_attacker_without_subtype(
+                            self.object_ref(source),
+                            id,
+                            subtype,
+                        ) =>
+                        {
+                            Some(stats)
+                        }
                         StaticAbilityFragment::ControlledCreaturesWithCounterBonus {
                             kind,
                             stats,
@@ -1108,6 +1132,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         | StaticAbilityFragment::ControlledSubtypeKeywordsOnYourTurn { .. }
                         | StaticAbilityFragment::ControlledKindAndSubtypeKeywords { .. }
                         | StaticAbilityFragment::ControlledSubtypeUnionKeywords { .. }
+                        | StaticAbilityFragment::ControlledAttackersWithoutSubtype { .. }
                         | StaticAbilityFragment::ControlledEquippedSubtypeKeywords { .. } => {
                             if let Some(grant) = ability_evaluation::controlled_subtype_keywords(
                                 self,
@@ -1856,6 +1881,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             self.attachment_status(self.reference(id));
         let counters = self.counter_amounts(id);
         ObjectView {
+            commander: self.game.is_commander(obj.owner, self.reference(id)),
             source_mana_value: self.source_mana_value(id),
             additional_triggers: trigger_multiplicity::additional_triggers_with_power(
                 self,

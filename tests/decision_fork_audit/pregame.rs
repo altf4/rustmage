@@ -43,6 +43,34 @@ fn outside(audit: &mut Audit) {
     t.act(Action::PlaySelectedOutsideLand);
     drop(t);
 
+    // The selected card must remain private while reconstructing its free
+    // alternative. Casting it uses the play granted by Wish.
+    let mut t = Deal::new(&["Fires of Invention", "Wish"])
+        .pool(&["Aegis Turtle"])
+        .start(audit);
+    t.land("Forest");
+    t.resolve("Fires of Invention");
+    t.main_phase(3);
+    t.mana();
+    t.resolve("Wish");
+    t.act(Action::SelectGrantedOutsidePlay {
+        selection: outside_choices::Selection::Pool(0),
+    });
+    t.pick(|a| {
+        matches!(
+            a,
+            Action::AnnounceFreeWithOrigin {
+                origin: PaidCastOrigin::GrantedOutsidePlay,
+                ..
+            }
+        )
+    });
+    t.act(Action::PayCosts { payment: [0; 6] });
+    t.pass();
+    assert!(t.game().on_battlefield(t.id("Aegis Turtle")));
+    assert_eq!(t.game().observe(P1).players[0].outside_plays_remaining, 0);
+    drop(t);
+
     use OutsideEntryEffectDestination::*;
     const SELF_REPLACEMENT: CardRules = CardRules {
         effect: Effect::Spell(
@@ -106,6 +134,16 @@ fn other_outside_choices(audit: &mut Audit) {
         t.resolve(name);
         t.pass();
         t.act(Action::ChooseOutsideCard { index: 0 });
+        t.act(Action::Pass);
+    }
+    {
+        const WISH: CardRules = spell(&[Instruction::ChooseOutsideNoncreatureCard]);
+        let mut t = Deal::new(&["Opt"])
+            .pool(&["Bear Cub", "Island"])
+            .rules("Opt", &WISH)
+            .start(audit);
+        t.resolve("Opt");
+        t.act(Action::ChooseOutsideCard { index: 1 });
         t.act(Action::Pass);
     }
     {

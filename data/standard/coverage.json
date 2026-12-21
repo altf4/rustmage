@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "catalogue_version": "2a3e1cf3d56f9a2900de6e9e3866a11bbe82de3596dbab9db9ec590893cab7de",
+  "catalogue_version": "2d4143d1d4e5f8b9b4e18ff113889876a61de7f61d76539d8cb89c1671190316",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 9387,
-  "token_definitions": 364,
-  "emblem_definitions": 37,
-  "adventure_definitions": 75,
+  "implemented_total": 9645,
+  "token_definitions": 371,
+  "emblem_definitions": 38,
+  "adventure_definitions": 105,
   "omen_definitions": 13,
   "definition_ownership": {
     "afr": {
@@ -75278,6 +75278,2070 @@
       "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/treeshaker_chimera.rs",
       "set": "thb"
+    },
+    {
+      "name": "Acclaimed Contender",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/acclaimed_contender.rs",
+      "set": "eld"
+    },
+    {
+      "name": "All That Glitters",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/all_that_glitters.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Archon of Absolution",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/archon_of_absolution.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Ardenvale Paladin",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/ardenvale_paladin.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Ardenvale Tactician",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/ardenvale_tactician.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Bartered Cow",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/bartered_cow.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Beloved Princess",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/beloved_princess.rs",
+      "set": "eld"
+    },
+    {
+      "name": "The Circle of Loyalty",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/the_circle_of_loyalty.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Deafening Silence",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/deafening_silence.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Faerie Guidemother",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/faerie_guidemother.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Flutterfox",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/flutterfox.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Fortifying Provisions",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/fortifying_provisions.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Giant Killer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/giant_killer.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Happily Ever After",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/happily_ever_after.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Harmonious Archon",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/harmonious_archon.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Hushbringer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/hushbringer.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Knight of the Keep",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/knight_of_the_keep.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Lonesome Unicorn",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/lonesome_unicorn.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Mysterious Pathlighter",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/mysterious_pathlighter.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Outflank",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/outflank.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Prized Griffin",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/prized_griffin.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Rally for the Throne",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/rally_for_the_throne.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Realm-Cloaked Giant",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/realm_cloaked_giant.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Righteousness",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/righteousness.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Shepherd of the Flock",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/shepherd_of_the_flock.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Shining Armor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/shining_armor.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Silverflame Ritual",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/silverflame_ritual.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Silverflame Squire",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/silverflame_squire.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Trapped in the Tower",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/trapped_in_the_tower.rs",
+      "set": "eld"
+    },
+    {
+      "name": "True Love's Kiss",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/true_love_s_kiss.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Venerable Knight",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/venerable_knight.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Worthy Knight",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/worthy_knight.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Youthful Knight",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/youthful_knight.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Animating Faerie",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/animating_faerie.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Brazen Borrower",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/brazen_borrower.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Corridor Monitor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/corridor_monitor.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Didn't Say Please",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/didn_t_say_please.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Emry, Lurker of the Loch",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/emry_lurker_of_the_loch.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Fae of Wishes",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/fae_of_wishes.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Folio of Fancies",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/folio_of_fancies.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Frogify",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/frogify.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Gadwick, the Wizened",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/gadwick_the_wizened.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Hypnotic Sprite",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/hypnotic_sprite.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Into the Story",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/into_the_story.rs",
+      "set": "eld"
+    },
+    {
+      "name": "The Magic Mirror",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/the_magic_mirror.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Mantle of Tides",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/mantle_of_tides.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Merfolk Secretkeeper",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/merfolk_secretkeeper.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Midnight Clock",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/midnight_clock.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Mirrormade",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/mirrormade.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Mistford River Turtle",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/mistford_river_turtle.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Moonlit Scavengers",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/moonlit_scavengers.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Mystical Dispute",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/mystical_dispute.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Overwhelmed Apprentice",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/overwhelmed_apprentice.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Queen of Ice",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/queen_of_ice.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Sage of the Falls",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/sage_of_the_falls.rs",
+      "set": "eld"
+    },
+    {
+      "name": "So Tiny",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/so_tiny.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Steelgaze Griffin",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/steelgaze_griffin.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Stolen by the Fae",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/stolen_by_the_fae.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Syr Elenora, the Discerning",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/syr_elenora_the_discerning.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Tome Raider",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/tome_raider.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Turn into a Pumpkin",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/turn_into_a_pumpkin.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Unexplained Vision",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/unexplained_vision.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Vantress Gargoyle",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/vantress_gargoyle.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Vantress Paladin",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/vantress_paladin.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Wishful Merfolk",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/wishful_merfolk.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Witching Well",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/witching_well.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Ayara, First of Locthwain",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/ayara_first_of_locthwain.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Barrow Witches",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/barrow_witches.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Belle of the Brawl",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/belle_of_the_brawl.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Blacklance Paragon",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/blacklance_paragon.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Bog Naughty",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/bog_naughty.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Cauldron Familiar",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/cauldron_familiar.rs",
+      "set": "eld"
+    },
+    {
+      "name": "The Cauldron of Eternity",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/the_cauldron_of_eternity.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Cauldron's Gift",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/cauldron_s_gift.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Clackbridge Troll",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/clackbridge_troll.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Eye Collector",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/eye_collector.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Festive Funeral",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/festive_funeral.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Foreboding Fruit",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/foreboding_fruit.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Forever Young",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/forever_young.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Foulmire Knight",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/foulmire_knight.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Giant's Skewer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/giant_s_skewer.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Lash of Thorns",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/lash_of_thorns.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Locthwain Paladin",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/locthwain_paladin.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Lost Legion",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/lost_legion.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Malevolent Noble",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/malevolent_noble.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Memory Theft",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/memory_theft.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Murderous Rider",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/murderous_rider.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Oathsworn Knight",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/oathsworn_knight.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Order of Midnight",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/order_of_midnight.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Piper of the Swarm",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/piper_of_the_swarm.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Rankle, Master of Pranks",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/rankle_master_of_pranks.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Reaper of Night",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/reaper_of_night.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Reave Soul",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/reave_soul.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Revenge of Ravens",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/revenge_of_ravens.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Smitten Swordmaster",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/smitten_swordmaster.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Specter's Shriek",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/specter_s_shriek.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Syr Konrad, the Grim",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/syr_konrad_the_grim.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Tempting Witch",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/tempting_witch.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Wicked Guardian",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/wicked_guardian.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Witch's Vengeance",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/witch_s_vengeance.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Barge In",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/barge_in.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Bloodhaze Wolverine",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/bloodhaze_wolverine.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Blow Your House Down",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/blow_your_house_down.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Bonecrusher Giant",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/bonecrusher_giant.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Brimstone Trebuchet",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/brimstone_trebuchet.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Burning-Yard Trainer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/burning_yard_trainer.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Claim the Firstborn",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/claim_the_firstborn.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Crystal Slipper",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/crystal_slipper.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Embercleave",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/embercleave.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Embereth Paladin",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/embereth_paladin.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Embereth Shieldbreaker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/embereth_shieldbreaker.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Ferocity of the Wilds",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/ferocity_of_the_wilds.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Fervent Champion",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/fervent_champion.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Fires of Invention",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/fires_of_invention.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Fling",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/fling.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Irencrag Feat",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/irencrag_feat.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Irencrag Pyromancer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/irencrag_pyromancer.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Joust",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/joust.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Mad Ratter",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/mad_ratter.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Merchant of the Vale",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/merchant_of_the_vale.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Ogre Errant",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/ogre_errant.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Opportunistic Dragon",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/opportunistic_dragon.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Redcap Melee",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/redcap_melee.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Redcap Raiders",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/redcap_raiders.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Rimrock Knight",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/rimrock_knight.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Robber of the Rich",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/robber_of_the_rich.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Searing Barrage",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/searing_barrage.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Seven Dwarves",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/seven_dwarves.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Skullknocker Ogre",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/skullknocker_ogre.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Slaying Fire",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/slaying_fire.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Sundering Stroke",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/sundering_stroke.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Syr Carah, the Bold",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/syr_carah_the_bold.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Torbran, Thane of Red Fell",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/torbran_thane_of_red_fell.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Weaselback Redcap",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/weaselback_redcap.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Beanstalk Giant",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/beanstalk_giant.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Curious Pair",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/curious_pair.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Edgewall Innkeeper",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/edgewall_innkeeper.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Feasting Troll King",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/feasting_troll_king.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Fell the Pheasant",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/fell_the_pheasant.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Fierce Witchstalker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/fierce_witchstalker.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Flaxen Intruder",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/flaxen_intruder.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Garenbrig Carver",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/garenbrig_carver.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Garenbrig Paladin",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/garenbrig_paladin.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Garenbrig Squire",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/garenbrig_squire.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Giant Opportunity",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/giant_opportunity.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Gilded Goose",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/gilded_goose.rs",
+      "set": "eld"
+    },
+    {
+      "name": "The Great Henge",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/the_great_henge.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Insatiable Appetite",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/insatiable_appetite.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Keeper of Fables",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/keeper_of_fables.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Kenrith's Transformation",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/kenrith_s_transformation.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Lovestruck Beast",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/lovestruck_beast.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Maraleaf Rider",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/maraleaf_rider.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Oakhame Adversary",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/oakhame_adversary.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Once and Future",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/once_and_future.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Once Upon a Time",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/once_upon_a_time.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Outmuscle",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/outmuscle.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Questing Beast",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/questing_beast.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Return of the Wildspeaker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/return_of_the_wildspeaker.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Rosethorn Acolyte",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/rosethorn_acolyte.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Rosethorn Halberd",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/rosethorn_halberd.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Sporecap Spider",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/sporecap_spider.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Syr Faren, the Hengehammer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/syr_faren_the_hengehammer.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Tall as a Beanstalk",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/tall_as_a_beanstalk.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Trail of Crumbs",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/trail_of_crumbs.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Tuinvale Treefolk",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/tuinvale_treefolk.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Wicked Wolf",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/wicked_wolf.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Wildwood Tracker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/wildwood_tracker.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Wolf's Quarry",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/wolf_s_quarry.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Yorvo, Lord of Garenbrig",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/yorvo_lord_of_garenbrig.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Dance of the Manse",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/dance_of_the_manse.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Doom Foretold",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/doom_foretold.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Drown in the Loch",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/drown_in_the_loch.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Escape to the Wilds",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/escape_to_the_wilds.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Faeburrow Elder",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/faeburrow_elder.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Garruk, Cursed Huntsman",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/garruk_cursed_huntsman.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Grumgully, the Generous",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/grumgully_the_generous.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Improbable Alliance",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/improbable_alliance.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Inspiring Veteran",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/inspiring_veteran.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Lochmere Serpent",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/lochmere_serpent.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Maraleaf Pixie",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/maraleaf_pixie.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Oko, Thief of Crowns",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/oko_thief_of_crowns.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Outlaws' Merriment",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/outlaws_merriment.rs",
+      "set": "eld"
+    },
+    {
+      "name": "The Royal Scions",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/the_royal_scions.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Savvy Hunter",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/savvy_hunter.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Shinechaser",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/shinechaser.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Steelclaw Lance",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/steelclaw_lance.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Stormfist Crusader",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/stormfist_crusader.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Wandermare",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/wandermare.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Wintermoor Commander",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/wintermoor_commander.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Arcanist's Owl",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/arcanist_s_owl.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Covetous Urge",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/covetous_urge.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Deathless Knight",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/deathless_knight.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Elite Headhunter",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/elite_headhunter.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Fireborn Knight",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/fireborn_knight.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Loch Dragon",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/loch_dragon.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Oakhame Ranger",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/oakhame_ranger.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Rampart Smasher",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/rampart_smasher.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Resolute Rider",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/resolute_rider.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Thunderous Snapper",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/thunderous_snapper.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Clockwork Servant",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/clockwork_servant.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Crashing Drawbridge",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/crashing_drawbridge.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Enchanted Carriage",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/enchanted_carriage.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Golden Egg",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/golden_egg.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Henge Walker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/henge_walker.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Inquisitive Puppet",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/inquisitive_puppet.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Jousting Dummy",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/jousting_dummy.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Locthwain Gargoyle",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/locthwain_gargoyle.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Lucky Clover",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/lucky_clover.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Prophet of the Peak",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/prophet_of_the_peak.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Roving Keep",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/roving_keep.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Scalding Cauldron",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/scalding_cauldron.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Shambling Suit",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/shambling_suit.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Signpost Scarecrow",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/signpost_scarecrow.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Sorcerer's Broom",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/sorcerer_s_broom.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Spinning Wheel",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/spinning_wheel.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Stonecoil Serpent",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/stonecoil_serpent.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Weapon Rack",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/weapon_rack.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Witch's Oven",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/witch_s_oven.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Castle Ardenvale",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/castle_ardenvale.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Castle Embereth",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/castle_embereth.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Castle Garenbrig",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/castle_garenbrig.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Castle Locthwain",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/castle_locthwain.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Castle Vantress",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/castle_vantress.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Dwarven Mine",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/dwarven_mine.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Gingerbread Cabin",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/gingerbread_cabin.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Idyllic Grange",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/idyllic_grange.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Mystic Sanctuary",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/mystic_sanctuary.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Tournament Grounds",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/tournament_grounds.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Witch's Cottage",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/witch_s_cottage.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Kenrith, the Returned King",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/kenrith_the_returned_king.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Rowan, Fearless Sparkmage",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/rowan_fearless_sparkmage.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Garrison Griffin",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/garrison_griffin.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Rowan's Battleguard",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/rowan_s_battleguard.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Rowan's Stalwarts",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/rowan_s_stalwarts.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Oko, the Trickster",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/oko_the_trickster.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Oko's Accomplices",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/oko_s_accomplices.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Bramblefort Fink",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/bramblefort_fink.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Oko's Hospitality",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/oko_s_hospitality.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Mace of the Valiant",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/mace_of_the_valiant.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Silverwing Squadron",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/silverwing_squadron.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Faerie Formation",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/faerie_formation.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Shimmer Dragon",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/shimmer_dragon.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Workshop Elders",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/workshop_elders.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Chittering Witch",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/chittering_witch.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Taste of Death",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/taste_of_death.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Embereth Skyblazer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/embereth_skyblazer.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Steelbane Hydra",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/steelbane_hydra.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Thorn Mammoth",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/thorn_mammoth.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Alela, Artful Provocateur",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/alela_artful_provocateur.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Banish into Fable",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/banish_into_fable.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Chulane, Teller of Tales",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/chulane_teller_of_tales.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Gluttonous Troll",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/gluttonous_troll.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Knights' Charge",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/knights_charge.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Korvold, Fae-Cursed King",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/korvold_fae_cursed_king.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Syr Gwyn, Hero of Ashvale",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/syr_gwyn_hero_of_ashvale.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Arcane Signet",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/arcane_signet.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Tome of Legends",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/tome_of_legends.rs",
+      "set": "eld"
+    },
+    {
+      "name": "Command Tower",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/eld/command_tower.rs",
+      "set": "eld"
     }
   ]
 }

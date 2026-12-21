@@ -548,9 +548,10 @@ impl Game {
             source == object,
             world.kinds(object.card),
             world.mana_value(object.card),
-            characteristic_query::CharacteristicQuery::in_world(world).keywords(object.card),
+            || characteristic_query::CharacteristicQuery::in_world(world).keywords(object.card),
             world.subtypes(object.card),
             world.name(object.card),
+            || world.colors(object.card),
             || world.legendary(object.card),
             || world.suspected(object.card),
         ) && (!matches!(spec.kind, EffectChoiceKind::UntapCreatures(_))
@@ -567,9 +568,10 @@ impl Game {
         is_source: bool,
         kinds: u16,
         mana_value: u64,
-        keywords: Keywords,
+        keywords: impl FnOnce() -> Keywords,
         subtypes: GrantedSubtypes,
         name: &str,
+        colors: impl Fn() -> u8,
         legendary: impl Fn() -> bool,
         suspected: impl Fn() -> bool,
     ) -> bool {
@@ -586,6 +588,7 @@ impl Game {
             o.is_token(),
             is_source,
             o.dealt_damage_this_turn,
+            colors,
             legendary,
             suspected,
         ) {
@@ -679,9 +682,9 @@ impl Game {
         }) == actor
             && o.zone == zone
             && f.matches_kinds_and_token(kinds, o.is_token())
-            && keywords.contains(f.keywords)
             && f.subtype
                 .is_none_or(|subtype| subtypes.has(o.card, subtype))
+            && (f.keywords == Keywords::NONE || keywords().contains(f.keywords))
     }
 
     pub(super) fn spell_can_fund(&self, actor: Player, card: CardId, cost: ManaCost) -> bool {
@@ -2043,6 +2046,9 @@ impl Game {
             | EffectChoiceKind::ExileTargetPlayersGreatestPowerCreature
             | EffectChoiceKind::ReturnToHandCountingOtherSubtype(_)
             | EffectChoiceKind::MoveFaceUpExileToGraveyard { .. }
+            | EffectChoiceKind::MoveExiledAdventureToGraveyard { .. }
+            | EffectChoiceKind::OrderOwnGraveyardTargetsOnTop
+            | EffectChoiceKind::DamageChosenPermanent(_)
             | EffectChoiceKind::MoveOwnedGraveyardCard { .. }
             | EffectChoiceKind::ExileDiscardBatchForCast
             | EffectChoiceKind::ReturnOwnedCounteredExileToHand(_)

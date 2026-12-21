@@ -388,6 +388,8 @@ impl Game {
             | Action::AnnounceBlitz { object }
             | Action::AnnounceTaxedExile { object, .. }
             | Action::AnnounceExileForZero { object, .. }
+            | Action::AnnounceGraveyardFace { object, .. }
+            | Action::AnnounceFreeWithOrigin { object, .. }
             | Action::AnnounceCastWithManaAlternative { object, .. }
             | Action::AnnouncePrintedManaAndGraveyardExile { object, .. }
             | Action::AnnouncePrintedManaAlternative { object, .. }

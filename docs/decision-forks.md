@@ -9,7 +9,7 @@ effects and state-based actions. A terminal game has no position.
 | Caller | API | Information available |
 | --- | --- | --- |
 | Trusted engine or replay harness | `Game::clone()`, `Session::fork()` | Exact rules state, both players' secrets and future randomness |
-| Match host | `SearchGame::new`, `new_with_outside`, `new_with_companions` | Trusted game and both seats' histories |
+| Match host | `SearchGame::new`, `new_with_outside`, `new_with_companions`, `new_with_commanders`, `new_with_outside_and_commanders` | Trusted game and both seats' histories |
 | Sampler | `SearchPosition` | One decision maker's registration, observations, legal domains and own actions |
 | Simulation | `SearchGame::from_hypothesis` or `SearchReplay::fork` | A compatible synthetic game with its own future randomness |
 
@@ -18,6 +18,26 @@ Keep the live host, its checkpoints, the other seat's history and the live deal
 seed out of search. A position owns all its evidence and can outlive the host.
 Access to `game()` on a simulation includes **simulated** secrets. Supply each
 simulated policy with just its own observations and history.
+
+For Freeform scenarios involving commander references, pass one optional card
+per player to `Game::new_with_commanders` or `SearchGame::new_with_commanders`.
+Each designated legendary card must occur exactly once in its owner's main
+deck. Both names are public through `SearchPosition::commanders()`. Each proposed
+deck supplies its own physical slot. A change of controller or a copy effect
+cannot transfer the designation. The identity used to produce mana comes from
+the starting card's frozen Oracle facts, including other faces and symbols in
+rules text. Ordinary games have no commanders.
+To register private outside pools too, use
+`new_with_outside_and_commanders(config, outside, commanders, invite_companions)`
+on either type. Passing `true` invites companion declarations before shuffling.
+Cards outside the game do not count toward the unique main-deck copy.
+Python accepts the same pair in seat order, for example
+`Game(decks, deck_rules="Freeform", commanders=["Glissa Sunslayer", None])`,
+with optional `outside` and `companions` arguments.
+
+This setup tests commander-dependent effects with Freeform's shuffled decks,
+ordinary life totals and starting zones. It does not implement the Commander
+or Brawl formats, commander tax, command-zone casting or commander damage.
 
 ## One decision
 

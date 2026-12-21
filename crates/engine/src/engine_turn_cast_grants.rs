@@ -392,6 +392,26 @@ impl Game {
             }
         }
     }
+    /// Do not emit a second identical free announcement when a hand-only
+    /// permission also qualifies this face. The first route keeps its index.
+    pub(super) fn turn_or_filtered_free_cast_available(
+        &self,
+        player: Player,
+        card: CardId,
+        definition: Card,
+    ) -> bool {
+        let object = &self.state.objects[card as usize];
+        (object.zone == Zone::Hand
+            && object.owner == player
+            && object.is_card()
+            && !definition.is_land()
+            && self
+                .player_cast_grants_view(player.index())
+                .is_some_and(|grants| grants.free_hand_cast))
+            || self.turn_free_creature_available(player, definition)
+            || self.filtered_free_cast_available(player, definition)
+    }
+
     pub(super) fn visit_turn_free_casts(
         &self,
         player: Player,
@@ -403,20 +423,11 @@ impl Game {
         if object.is_token() {
             return false;
         }
-        let free_hand_cast = object.zone == Zone::Hand
-            && object.owner == player
-            && object.is_card()
-            && self
-                .player_cast_grants_view(player.index())
-                .is_some_and(|grants| grants.free_hand_cast);
         for face in CastFace::choices(object.card) {
             let Some(definition) = face.definition(object.card) else {
                 continue;
             };
-            if !(free_hand_cast && !definition.is_land())
-                && !self.turn_free_creature_available(player, definition)
-                && !self.filtered_free_cast_available(player, definition)
-            {
+            if !self.turn_or_filtered_free_cast_available(player, card, definition) {
                 continue;
             }
             let ordinary_origin = match object.zone {
@@ -511,9 +522,12 @@ impl Game {
                     // allowance belongs to this exact permission source incarnation.
                     let permission = self.object_ref(id);
                     let spent_types = self.spent_graveyard_types(permission);
+                    let types =
+                        self.spell_face_kinds_for(player, self.object_ref(card), definition)
+                            & !spent_types;
                     for permanent_type in PermanentType::ALL {
                         if permanent_type == PermanentType::Land
-                            || definition.kind_mask() & !spent_types & permanent_type.mask() == 0
+                            || types & permanent_type.mask() == 0
                         {
                             continue;
                         }

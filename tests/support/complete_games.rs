@@ -166,6 +166,58 @@ fn private_cast_price(view: &Observation, actor_view: &Observation) -> bool {
     })
 }
 
+// Both zones in this choice are public. The opponent's entire hand
+// was revealed before choosing a nonland from it or from the graveyard.
+fn revealed_hand_and_graveyard(choice: &HandChoiceView) -> bool {
+    matches!(
+        choice.kind,
+        HandChoiceKind::ExileNonlandFromHandOrGraveyard
+            | HandChoiceKind::ExileRevealedNonlandOrAnyGraveyardCard
+    )
+}
+
+fn check_hand_choice(view: &Observation, actor: &Observation) -> bool {
+    let Some(choice) = actor
+        .hand_choice
+        .as_ref()
+        .filter(|c| revealed_hand_and_graveyard(c))
+    else {
+        return view.hand_choice.is_none();
+    };
+    assert_eq!(choice.actor, actor.viewer);
+    assert_eq!(choice.victim, Some(view.viewer));
+    assert_eq!(choice.required, 1);
+    assert!(!choice.optional && choice.selected.is_empty() && choice.inspected_cards.is_none());
+    assert_eq!(json!(view.hand_choice), json!(actor.hand_choice));
+    for observer in [view, actor] {
+        let owned = observer.objects.iter().filter(|o| o.owner == view.viewer);
+        let hand = owned.clone().filter(|o| o.zone == Zone::Hand);
+        assert_eq!(
+            hand.clone().count(),
+            observer.players[view.viewer.index()].hand_count
+        );
+        assert!(
+            hand.clone()
+                .all(|o| observer.known_hand.contains(&o.reference))
+        );
+        let eligible = owned.filter(|o| match o.zone {
+            Zone::Hand => !o.card.is_land(),
+            Zone::Graveyard => {
+                !o.card.is_land()
+                    || choice.kind == HandChoiceKind::ExileRevealedNonlandOrAnyGraveyardCard
+            }
+            _ => false,
+        });
+        assert_eq!(eligible.clone().count(), choice.candidates.len());
+        assert!(
+            eligible
+                .clone()
+                .all(|o| choice.candidates.contains(&o.reference))
+        );
+    }
+    true
+}
+
 fn has_private_choice(view: &Observation) -> bool {
     view.library_choice.is_some()
         || view
@@ -179,7 +231,10 @@ fn has_private_choice(view: &Observation) -> bool {
         || view.decision == "learn"
         || view.decision == "companion"
         || view.search_choice.is_some()
-        || view.hand_choice.is_some()
+        || view
+            .hand_choice
+            .as_ref()
+            .is_some_and(|c| !revealed_hand_and_graveyard(c))
         || view.mana_payment.is_some()
         || view
             .effect_choice
@@ -201,7 +256,7 @@ fn check_privacy(view: &Observation, actor_view: &Observation) {
                 .as_ref()
                 .is_none_or(|look| look.public)
             && view.search_choice.is_none()
-            && view.hand_choice.is_none()
+            && check_hand_choice(view, actor_view)
             && view.mana_payment.is_none()
             && view
                 .effect_choice

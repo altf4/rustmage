@@ -74,10 +74,13 @@ impl Game {
     }
     pub(super) fn casting_prohibited_for(&self, actor: Player) -> bool {
         use crate::cards::StaticAbilityFragment::{
+            ControllerOwnTurnSpellCastLimit,
             OpponentsWhoAttackedControllerOrPlaneswalkerCannotCast, SpellCastLimit,
         };
 
-        if self.state.casting_prohibited || self.state.player_casting_prohibited[actor.index()] {
+        if self.state.casting_prohibited
+            || self.state.spell_allowance_until_cleanup[actor.index()] == Some(0)
+        {
             return true;
         }
         let attacked = self.attacked_player_or_planeswalker_controllers(actor);
@@ -88,20 +91,21 @@ impl Game {
                 if object.zone != Zone::Battlefield {
                     return false;
                 }
-                self.active_rule_fragment(
-                id,
-                |fragment| matches!(*fragment, SpellCastLimit(maximum) if cast_count >= maximum),
-            ) || (object.controller != actor
-                && ((object.controller == self.state.active
+                self.active_rule_fragment(id, |fragment| match *fragment {
+                    SpellCastLimit(maximum) => cast_count >= maximum,
+                    ControllerOwnTurnSpellCastLimit(maximum) => {
+                        actor == object.controller
+                            && (actor != self.state.active || cast_count >= maximum)
+                    }
+                    OpponentsWhoAttackedControllerOrPlaneswalkerCannotCast => {
+                        actor != object.controller
+                            && attacked & (1 << object.controller.index()) != 0
+                    }
+                    _ => false,
+                }) || (object.controller != actor
+                    && object.controller == self.state.active
                     && object.card.static_cast_restriction() & 1 != 0
                     && self.printed_abilities_available(id))
-                    || (attacked & (1 << object.controller.index()) != 0
-                        && self.active_rule_fragment(id, |fragment| {
-                            matches!(
-                                fragment,
-                                OpponentsWhoAttackedControllerOrPlaneswalkerCannotCast
-                            )
-                        }))))
             })
     }
     pub(super) fn spell_creature_type_limit_allows(

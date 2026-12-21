@@ -148,8 +148,11 @@ impl Game {
             return;
         }
         let event = self.move_adventure_spell(item, Zone::Exile);
-        if event.moved && event.destination == Zone::Exile {
-            let card = self.state.objects[source.id as usize].card;
+        // The spell copy is exiled too, but it ceases to exist at the next
+        // state-based check. Only the physical card can be played from exile.
+        let exiled = &self.state.objects[source.id as usize];
+        if event.moved && event.destination == Zone::Exile && exiled.is_card() {
+            let card = exiled.card;
             self.state
                 .adventures
                 .get_or_insert_with(|| Box::new(AdventureState::default()))

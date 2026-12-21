@@ -1,0 +1,75 @@
+{
+  "name": "Boulder Rush",
+  "catalogue_id": 10500,
+  "oracle_id": "24db950b-e4fe-42d0-977b-4957eb8229d9",
+  "facts_sha256": "b29cd07aeb8524791f5804d83b3eb43c0831a6e390cac374544dff21053a1282",
+  "physical_metadata_sha256": "a5ece557c5949d873276eb24aea541e605582017c67e70e5ffcbbe46c947d149",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/r/RimrockKnight.java",
+  "java_sha256": "3c603bad87c5d858e18574ac5916b8ce0050794d90b8aae451214dd21991bb38",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/CantBlockAbility.java",
+      "sha256": "e78337c6f4e0c6d913ed6085d1a91b4663b27f6985deb409d78303a0f565dda1"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostTargetEffect.java",
+      "sha256": "a5c11133fd9545d40641b3a8dad43238f557c33d1371f210bc8bb351697fffe9"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/AdventureCard.java",
+      "sha256": "b9a7b04e6575138b44c3aae159b47b1c2e11bc221bb4f2a301cc4a944dc31b8b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/throne-eldraine-release-notes-2019-09-20",
+  "rules_tests": "tests/eld_card_scenarios/br_red.rs::boulder_rush_only_increases_power_and_rimrock_cannot_block",
+  "scryfall_reference": {
+    "scryfall_id": "a3d13d84-01e4-4429-93db-e5afff811527",
+    "set": "eld",
+    "collector_number": "137",
+    "uri": "https://scryfall.com/card/eld/137/rimrock-knight-boulder-rush?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/a3d13d84-01e4-4429-93db-e5afff811527",
+    "type_line": "Instant — Adventure",
+    "oracle_text_sha256": "3a01666d79f49d113b2e863b57ef04d214c5075bf5dfb452c1c4287f295e6414",
+    "response_sha256": "e26db21ef36c691f3f1773b08b3fffad759430ec04d3996780ba96905f318656"
+  },
+  "oracle_face": {
+    "oracle_id": "24db950b-e4fe-42d0-977b-4957eb8229d9",
+    "index": 1,
+    "sha256": "da87d57a0749a7c321cfdfb7168005ed85e9035be98e42c333890c9b51bd5f16"
+  }
+}

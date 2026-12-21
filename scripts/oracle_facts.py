@@ -13,7 +13,7 @@ else:
     from inventory_standard import name_key
 
 SUPPLEMENT = Path('data/supplemental/card-oracle-facts.json')
-DOUBLE_FACE_LAYOUTS = ('transform', 'modal_dfc')
+TWO_BODY_LAYOUTS = ('transform', 'modal_dfc', 'adventure')
 RULES_BODY_HASH = 'oracle_text_sha256'
 
 
@@ -36,10 +36,10 @@ def valid_rules_body_hash(value):
 def validate_supplemental_rules_body(card, standard_status):
     layout = card.get('layout')
     faces = card.get('card_faces')
-    if layout in DOUBLE_FACE_LAYOUTS and not (
+    if layout in TWO_BODY_LAYOUTS and not (
             isinstance(faces, list) and len(faces) == 2
             and all(isinstance(face, dict) for face in faces)):
-        raise ValueError('supplemental double-faced card requires two Oracle faces: ' + card['name'])
+        raise ValueError('supplemental two-body card requires both Oracle faces: ' + card['name'])
 
     top_level_pin = RULES_BODY_HASH in card
     face_pins = isinstance(faces, list) and any(
@@ -53,7 +53,7 @@ def validate_supplemental_rules_body(card, standard_status):
         if (layout in ('normal', 'saga', 'mutate') and 'card_faces' not in card
                 and valid_rules_body_hash(card.get(RULES_BODY_HASH))):
             return
-        if (layout in DOUBLE_FACE_LAYOUTS and not top_level_pin
+        if (layout in TWO_BODY_LAYOUTS and not top_level_pin
                 and all(isinstance(face.get('name'), str) and face['name']
                         and 'oracle_text' not in face
                         and valid_rules_body_hash(face.get(RULES_BODY_HASH)) for face in faces)

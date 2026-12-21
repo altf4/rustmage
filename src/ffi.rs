@@ -51,7 +51,7 @@ pub unsafe extern "C" fn rm_new(input: *const c_char, error: *mut *mut c_char) -
     }
 }
 
-/// Construct a session with an explicit outside-game pool. The legacy `rm_new`
+/// Construct a session with outside cards or Freeform commanders. The legacy `rm_new`
 /// JSON shape and ABI remain unchanged.
 ///
 /// # Safety
@@ -71,7 +71,8 @@ pub unsafe extern "C" fn rm_new_with_outside(
     #[serde(deny_unknown_fields)]
     struct Envelope {
         config: crate::Config,
-        outside: crate::OutsideGameConfig,
+        outside: Option<crate::OutsideGameConfig>,
+        commanders: Option<[Option<crate::Card>; 2]>,
         #[serde(default)]
         companions: bool,
     }
@@ -83,12 +84,22 @@ pub unsafe extern "C" fn rm_new_with_outside(
             .to_str()
             .map_err(|e| e.to_string())?;
         let envelope: Envelope = serde_json::from_str(text).map_err(|e| e.to_string())?;
-        if envelope.companions {
-            Session::new_with_companions(envelope.config, envelope.outside)
-        } else {
-            Session::new_with_outside(envelope.config, envelope.outside)
-        }
-        .map_err(|e| e.to_string())
+        let game = match (envelope.outside, envelope.commanders) {
+            (Some(outside), commanders) => crate::Game::new_with_outside_and_commanders(
+                envelope.config,
+                outside,
+                commanders.unwrap_or([None; 2]),
+                envelope.companions,
+            ),
+            (None, _) if envelope.companions => {
+                return Err("companion declarations require explicit outside pools".into());
+            }
+            (None, Some(commanders)) => {
+                crate::Game::new_with_commanders(envelope.config, commanders)
+            }
+            (None, None) => return Err("expected outside cards or commanders".into()),
+        };
+        game.map(Session::from_game).map_err(|e| e.to_string())
     }));
     match result {
         Ok(Ok(session)) => Box::into_raw(Box::new(session)),

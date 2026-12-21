@@ -415,7 +415,7 @@ impl Game {
             });
         }
     }
-    pub(super) fn record_mana_gain_followup(&mut self, amount: u8) {
+    pub(super) fn record_mana_gain_followup(&mut self, amount: u16) {
         if let Some(capture) = self
             .state
             .cast_rollback

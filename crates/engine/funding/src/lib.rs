@@ -40,7 +40,36 @@ fn reachable(mut search: Search<'_, '_>) -> bool {
     // can still fund an intermediate step.
     for deferred in [false, true] {
         let mut moves = search.moves(deferred);
-        moves.sort_by_key(|step| priority(&payment, payment.eligible_output(step)));
+        let mut renewable = 0u8;
+        if !deferred && !moves.is_empty() {
+            for step in &moves {
+                if let Some(color) = search.renewable_color(step) {
+                    renewable |= 1 << color;
+                }
+            }
+            if renewable != 0
+                && let Some(extra) = renewable_payment(&payment, renewable)
+                && search.try_renewable_payment(&moves, extra)
+            {
+                return true;
+            }
+            if (renewable != 0 || moves.iter().any(|step| search.free_filter(step)))
+                && search.renewable_shortfall(&moves)
+            {
+                return false;
+            }
+            if renewable != 0 && search.can_postpone_renewals(&moves) {
+                moves.retain(|step| search.renewable_color(step).is_none());
+            }
+        }
+        // Once direct renewable production alone cannot pay, first try
+        // changing the inventory, e.g. tapping an available snow land.
+        moves.sort_by_key(|step| {
+            (
+                renewable != 0 && search.renewable_color(step).is_some(),
+                priority(&payment, payment.eligible_output(step)),
+            )
+        });
         for step in moves {
             if search.visit(&step, reachable) {
                 return true;
@@ -48,6 +77,30 @@ fn reachable(mut search: Search<'_, '_>) -> bool {
         }
     }
     false
+}
+
+/// Try one exact witness for the current cost in constant space. The
+/// ordinary search retains every action if this payment cannot complete.
+fn renewable_payment(payment: &Payment, colors: u8) -> Option<Mana> {
+    let mut extra = [0; 6];
+    let mut generic = u128::from(payment.generic);
+    for (i, (pool, cost)) in payment.pool.into_iter().zip(payment.required).enumerate() {
+        generic = generic.saturating_sub(pool.saturating_sub(u128::from(cost)));
+        let missing = u128::from(cost).saturating_sub(pool);
+        if missing != 0 && colors & (1 << i) == 0 {
+            return None;
+        }
+        extra[i] = missing as u32;
+    }
+    for (i, amount) in extra.iter_mut().enumerate() {
+        if colors & (1 << i) != 0 {
+            let free = u128::from(u32::MAX - *amount).saturating_sub(payment.pool[i]);
+            let add = free.min(generic);
+            *amount += add as u32;
+            generic -= add;
+        }
+    }
+    (generic == 0).then_some(extra)
 }
 
 fn priority(payment: &Payment, production: Option<Mana>) -> (bool, bool, u128) {
@@ -79,18 +132,19 @@ fn tap_deficit(bounds: &TapBounds) -> bool {
             free,
             required,
             spell_total,
-            filter_taps,
+            conversion_limit,
             committed_inputs,
         } => {
-            // Each missing symbol needs a distinct tap. A locked output is
-            // already in the color bound but its input still has to be paid.
+            // Each missing symbol needs a separate conversion. A tap filter
+            // spends one input and a repeatable filter loses at least one net.
+            // Locked outputs have already been credited against the colors.
             let missing = required
                 .into_iter()
                 .zip(free)
                 .map(|(need, free)| u128::from(need).saturating_sub(free))
                 .sum::<u128>();
             let conversions = committed_inputs + missing;
-            conversions > filter_taps || quantity < spell_total + conversions
+            conversions > conversion_limit || quantity < spell_total + conversions
         }
         TapBounds::Ordinary {
             mut quantity,

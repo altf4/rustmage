@@ -31,7 +31,7 @@ class CapacityError(EngineError):
 
 
 class Game:
-    def __init__(self, decks, seed=0, starting_player="P0", deck_rules="Constructed", *, library=None, outside=None, companions=False):
+    def __init__(self, decks, seed=0, starting_player="P0", deck_rules="Constructed", *, library=None, outside=None, companions=False, commanders=None):
         self._lock = threading.RLock()
         self._handle = None
         if library is None:
@@ -43,9 +43,9 @@ class Game:
         self._configure()
         error = ctypes.c_void_p()
         config = json.dumps(dict(decks=decks, seed=seed, starting_player=starting_player, deck_rules=deck_rules)).encode()
-        if outside is None:
-            if companions:
-                raise EngineError("companion declarations require explicit outside pools")
+        if outside is None and companions:
+            raise EngineError("companion declarations require explicit outside pools")
+        if outside is None and commanders is None:
             self._handle = self._lib.rm_new(config, ctypes.byref(error))
         else:
             if not hasattr(self._lib, "rm_new_with_outside"):
@@ -53,6 +53,8 @@ class Game:
             self._lib.rm_new_with_outside.argtypes = [ctypes.c_char_p, ctypes.POINTER(ctypes.c_void_p)]
             self._lib.rm_new_with_outside.restype = ctypes.c_void_p
             options = dict(config=json.loads(config), outside=outside)
+            if commanders is not None:
+                options["commanders"] = commanders
             if companions:
                 options["companions"] = True
             envelope = json.dumps(options).encode()

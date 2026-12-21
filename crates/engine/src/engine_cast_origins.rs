@@ -88,6 +88,7 @@ impl CastOrigins for Card {
                         | StaticAbilityFragment::ForeignStashPlay
                         | StaticAbilityFragment::FreeSpellCast(_)
                         | StaticAbilityFragment::FreeFirstSpellOnOwnTurn
+                        | StaticAbilityFragment::FreeSpellCastAtMostControlledLands
                         | StaticAbilityFragment::GrantHandWarp { .. }
                         | StaticAbilityFragment::ColoredLegendaryWebSlinging(_)
                 )
@@ -654,6 +655,15 @@ impl Game {
         if definition.is_land() {
             return false;
         }
+        if !self.state.players[player.index()].has_cast_spell_this_game
+            && definition.static_ability_groups().iter().any(|group| {
+                group.fragments.iter().any(|fragment| {
+                    matches!(fragment, StaticAbilityFragment::SelfFreeFirstSpellThisGame)
+                })
+            })
+        {
+            return true;
+        }
         let first_spell = self.state.active == player
             && self.state.players[player.index()].spells_cast_this_turn == 0;
         let only_controller = (!first_spell).then_some(player);
@@ -675,6 +685,21 @@ impl Game {
                     )
             }
             StaticAbilityFragment::FreeFirstSpellOnOwnTurn => first_spell,
+            StaticAbilityFragment::FreeSpellCastAtMostControlledLands => {
+                self.state.objects[id as usize].controller == player
+                    && self
+                        .state
+                        .objects
+                        .iter()
+                        .enumerate()
+                        .filter(|(index, object)| {
+                            object.zone == Zone::Battlefield
+                                && object.controller == player
+                                && self.current_kinds(*index as CardId) & 2 != 0
+                        })
+                        .count() as u64
+                        >= definition.fixed_mana_value()
+            }
             _ => false,
         })
     }
@@ -919,13 +944,38 @@ impl Game {
                     {
                         return true;
                     }
+                    if permanent_type != PermanentType::Land
+                        && !casting_prohibited
+                        && !object.card.is_land()
+                        && object.card.flash_surcharge().is_some()
+                        && self.permitted_cast_available(
+                            actor,
+                            card,
+                            CastMethod::Normal,
+                            CastFace::Normal,
+                            sorcery,
+                            true,
+                        )
+                        && emit(Action::AnnounceGraveyardFace {
+                            object: self.object_ref(card),
+                            face: CastFace::Normal,
+                            flash_surcharge: true,
+                            origin: PaidCastOrigin::GraveyardType {
+                                permission,
+                                permanent_type,
+                            },
+                        })
+                    {
+                        return true;
+                    }
                 }
                 if casting_prohibited {
                     continue;
                 }
-                for face in CastFace::choices(object.card)
-                    .filter(|&face| face == CastFace::Back || face.room_door().is_some())
-                {
+                for face in CastFace::choices(object.card).filter(|&face| {
+                    matches!(face, CastFace::Back | CastFace::Prototype)
+                        || face.room_door().is_some()
+                }) {
                     let Some(definition) = face.definition(object.card).filter(|d| !d.is_land())
                     else {
                         continue;
@@ -937,15 +987,16 @@ impl Game {
                     }
                     let door = face.room_door();
                     let cast_options = [false, true].map(|flash_surcharge| {
-                        let available = (!flash_surcharge || door.is_some())
-                            && self.permitted_cast_available(
-                                actor,
-                                card,
-                                CastMethod::Normal,
-                                face,
-                                sorcery,
-                                flash_surcharge,
-                            );
+                        let available =
+                            (!flash_surcharge || door.is_some() || face == CastFace::Prototype)
+                                && self.permitted_cast_available(
+                                    actor,
+                                    card,
+                                    CastMethod::Normal,
+                                    face,
+                                    sorcery,
+                                    flash_surcharge,
+                                );
                         (flash_surcharge, available)
                     });
                     for permanent_type in PermanentType::ALL
@@ -975,6 +1026,17 @@ impl Game {
                                             permission,
                                             permanent_type,
                                         },
+                                        None if face == CastFace::Prototype => {
+                                            Action::AnnounceGraveyardFace {
+                                                object: self.object_ref(card),
+                                                face,
+                                                flash_surcharge,
+                                                origin: PaidCastOrigin::GraveyardType {
+                                                    permission,
+                                                    permanent_type,
+                                                },
+                                            }
+                                        }
                                         None => Action::AnnounceGraveyardBack {
                                             card,
                                             permission,
@@ -1881,6 +1943,54 @@ impl Game {
             caster,
             self.spell_face_kinds(object, face),
         )
+    }
+
+    /// Paid and free casts share the chosen face and current spell grants.
+    pub(super) fn proposed_spell_matches(
+        &self,
+        actor: Player,
+        object: ObjectRef,
+        definition: Card,
+        filter: CastFilter,
+    ) -> bool {
+        filter.matches_characteristics(
+            definition,
+            definition.fixed_mana_value(),
+            self.spell_face_kinds_for(actor, object, definition),
+            |subtype| self.proposed_spell_has_subtype(actor, object, definition, subtype),
+            |wanted| {
+                if definition.keywords().intersects(wanted) {
+                    return true;
+                }
+                let types =
+                    subtypes::spell_subtypes(self, actor, definition, GrantedSubtypes::default());
+                self.characteristic_query()
+                    .proposed_spell_keywords(actor, definition, types)
+                    .intersects(wanted)
+            },
+        )
+    }
+
+    /// Size of the chosen spell, including any characteristic-defining ability.
+    pub(super) fn proposed_creature_stats(
+        &self,
+        actor: Player,
+        card: CardId,
+        definition: Card,
+    ) -> Stats {
+        if definition.dynamic_stats().is_none()
+            && let Effect::Creature(power, toughness) = definition.effect()
+        {
+            return Stats {
+                power: i128::from(power),
+                toughness: i128::from(toughness),
+            };
+        }
+        let world = self
+            .cast_departure(self.object_ref(card), actor)
+            .expect("proposed spell in a library or graveyard")
+            .with_definition(definition);
+        characteristic_query::CharacteristicQuery::in_world(&world).base_stats(card)
     }
 
     pub(super) fn offer_paid_graveyard_cast(

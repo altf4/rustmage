@@ -609,6 +609,7 @@ define_actions! {
     AnnounceCounterGraveyard { card: CardId },
     AnnounceGraveyardAdditionalCosts { card: CardId },
     AnnounceGraveyardFinality { card: CardId, sneak: bool },
+    AnnounceGraveyardFace { object: ObjectRef, face: CastFace, flash_surcharge: bool, origin: PaidCastOrigin },
     AnnounceSourceGraveyard { card: CardId, source: ObjectRef, play_kind: SourcePlayKind, face: CastFace, flash_surcharge: bool },
     AnnounceSourceGraveyardDisguise { card: CardId, source: ObjectRef },
     PlaySourceGraveyardLand { card: CardId, source: ObjectRef, play_kind: SourcePlayKind },
@@ -819,6 +820,8 @@ define_actions! {
     PlayTaxedExileLand { object: ObjectRef },
     AnnounceExileLife { card: CardId, face: CastFace, flash_surcharge: bool },
     AnnounceExileForZero { object: ObjectRef, provider: ObjectRef, face: CastFace, flash_surcharge: bool, origin: ExileZeroOrigin },
+    // A free alternative with a separate permission to cast from this zone.
+    AnnounceFreeWithOrigin { object: ObjectRef, face: CastFace, flash_surcharge: bool, origin: PaidCastOrigin },
     AnnounceCastWithManaAlternative {
         object: ObjectRef,
         provider: ObjectRef,

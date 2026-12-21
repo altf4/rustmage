@@ -62,6 +62,15 @@ impl Game {
         }) {
             self.state.draw_sources.push(id);
         }
+        if triggers.iter().any(|ability| {
+            ability.condition.origin() == Some(TargetZone::Graveyard)
+                && matches!(
+                    ability.condition.event(),
+                    TriggerCondition::LifeGained { .. }
+                )
+        }) {
+            self.state.life_sources.push(id);
+        }
         if triggers.iter().any(|a| {
             a.condition.origin() == Some(TargetZone::Graveyard)
                 && matches!(
@@ -125,6 +134,9 @@ impl Game {
         }
         if self.state.draw_sources.contains(&id) {
             self.state.draw_sources.retain(|&source| source != id);
+        }
+        if self.state.life_sources.contains(&id) {
+            self.state.life_sources.retain(|&source| source != id);
         }
         if self.state.damage_sources.contains(&id) {
             self.state.damage_sources.retain(|&source| source != id);
@@ -261,9 +273,11 @@ impl Game {
                 ability.condition.event(),
                 TriggerCondition::CreatureAttacksYou { .. }
                     | TriggerCondition::CreaturesAttackYou
+                    | TriggerCondition::CreatureAttacksYouOrPlaneswalker
                     | TriggerCondition::OpponentAttacksYourPlaneswalkers
                     | TriggerCondition::CreaturesAttackYouOrPlaneswalkersAtLeast(_)
                     | TriggerCondition::PlayerAttacksWithAtLeast(_)
+                    | TriggerCondition::OwnedCommanderEntersOrAttacks
                     | TriggerCondition::OpponentAttacked
                     | TriggerCondition::AttackDeclared { .. }
                     | TriggerCondition::CreaturesAttackDeclared { .. }
@@ -384,7 +398,9 @@ impl Game {
                     | TriggerCondition::SourceDealtDamageAtLeast(_)
                     | TriggerCondition::SourceDealtDamageToCreatureSubtype(_)
                     | TriggerCondition::SourceDealtCombatDamage
+                    | TriggerCondition::SourceDealtCombatDamageToCreature
                     | TriggerCondition::AttachedDealtCombatDamage
+                    | TriggerCondition::AttachedDealtCombatDamageToCreature
                     | TriggerCondition::AttachedDealtCombatDamageToPlayer
                     | TriggerCondition::AttachedDealtCombatDamageToPlayerOrBattle
                     | TriggerCondition::ControlledCreatureCombatDamageOwnTurn
@@ -409,6 +425,7 @@ impl Game {
                 TriggerCondition::PermanentCardsEnterYourGraveyard
                     | TriggerCondition::CreatureCardsEnterYourGraveyard
                     | TriggerCondition::CreatureCardsEnterAnyGraveyard
+                    | TriggerCondition::CreatureCardEntersAnyGraveyardExceptFromBattlefield
                     | TriggerCondition::LandCardEntersYourGraveyard
                     | TriggerCondition::CreatureCardEntersYourGraveyard
                     | TriggerCondition::LandCardsEnterYourGraveyard
@@ -581,6 +598,8 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::GrantGraveyardBeamMeUp
                             | crate::cards::StaticAbilityFragment::AttachedCannotBeBeamedUp
                             | crate::cards::StaticAbilityFragment::SpellCastLimit(_)
+                            | crate::cards::StaticAbilityFragment::NoncreatureSpellCastLimit(_)
+                            | crate::cards::StaticAbilityFragment::ControllerOwnTurnSpellCastLimit(_)
                             | crate::cards::StaticAbilityFragment::GraveyardCardsCannotBeTargeted
                             | crate::cards::StaticAbilityFragment::GraveyardPermanentEntryProhibited
                             | crate::cards::StaticAbilityFragment::GraveyardCreatureEntryProhibited
@@ -662,6 +681,8 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::ControlledCreatureEntryCountersForLandsEntered
                             | crate::cards::StaticAbilityFragment::OtherControlledCreatureEntryCountersByStat { .. }
                             | crate::cards::StaticAbilityFragment::OtherControlledCreatureEntryCountersForTreasureMana
+                            | crate::cards::StaticAbilityFragment::ControlledAdventureCreatureEntryCounter
+                            | crate::cards::StaticAbilityFragment::OtherControlledNonHumanEntryCounter
                             | crate::cards::StaticAbilityFragment::ControlledLegendaryCreatureEntryCounter(_)
                             | crate::cards::StaticAbilityFragment::AttacksEachCombat
                             | crate::cards::StaticAbilityFragment::BlocksEachCombat
@@ -736,11 +757,13 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::OpponentMillAdditional(_)
                             | crate::cards::StaticAbilityFragment::FirstCoinFlipsHeads
                             | crate::cards::StaticAbilityFragment::NoMaximumHandSize
+                            | crate::cards::StaticAbilityFragment::PlayersNoMaximumHandSize
                             | crate::cards::StaticAbilityFragment::MaximumHandSize(_)
                             | crate::cards::StaticAbilityFragment::AdditionalLandPlays(_)
                             | crate::cards::StaticAbilityFragment::ConditionalAdditionalLandPlays { .. }
                             | crate::cards::StaticAbilityFragment::DamageCantBePrevented
                             | crate::cards::StaticAbilityFragment::CombatDamageCantBePrevented
+                            | crate::cards::StaticAbilityFragment::ControlledCreatureCombatDamageCantBePrevented
                             | crate::cards::StaticAbilityFragment::RetainDamageDuringCleanup
                             | crate::cards::StaticAbilityFragment::RetainManaColor(_)
                             | crate::cards::StaticAbilityFragment::CantGainLife
@@ -797,6 +820,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::OtherControlledLegendaryCreatureKeywords(_)
                             | crate::cards::StaticAbilityFragment::OpponentPlayerAttackerKeywords(..) | crate::cards::StaticAbilityFragment::EnchantedPlayerAttackerKeywords(..)
                             | crate::cards::StaticAbilityFragment::ControlledSubtypeKeywords { .. }
+                            | crate::cards::StaticAbilityFragment::ControlledAttackersWithoutSubtype { .. }
                             | crate::cards::StaticAbilityFragment::ControlledSubtypeKeywordsOnYourTurn { .. }
                             | crate::cards::StaticAbilityFragment::ControlledKindAndSubtypeKeywords { .. }
                         | crate::cards::StaticAbilityFragment::ControlledSubtypeUnionKeywords { .. }

@@ -692,7 +692,7 @@ pub(super) trait CharacteristicWorld {
     ) -> u32 {
         let walker =
             loyalty && self.object(id).zone == Zone::Battlefield && self.kinds(id) & 64 != 0;
-        let query = characteristic_query::CharacteristicQuery::in_world(self);
+        let query = std::cell::OnceCell::new();
         self.static_sources()
             .iter()
             .copied()
@@ -722,7 +722,7 @@ pub(super) trait CharacteristicWorld {
                             }
                             _ => return total,
                         };
-                        if query.continuous_fragment_available(source, |candidate| {
+                        if query.get_or_init(|| characteristic_query::CharacteristicQuery::in_world(self)).continuous_fragment_available(source, |candidate| {
                             std::ptr::eq(candidate, fragment)
                         }) {
                             total
@@ -947,9 +947,22 @@ pub(super) trait CharacteristicWorld {
             })
     }
     fn intrinsic_mana_color(&self, id: CardId) -> Option<usize> {
+        self.intrinsic_mana_color_with_layers(id, None)
+    }
+    fn intrinsic_mana_color_with_layers(
+        &self,
+        id: CardId,
+        layers: Option<&ability_evaluation::AbilityEvaluation>,
+    ) -> Option<usize> {
         let card = self.definition(id);
         if self.has_ability_removal() {
-            let evaluation = ability_evaluation::evaluate_abilities(self);
+            let fresh;
+            let evaluation = if let Some(layers) = layers {
+                layers
+            } else {
+                fresh = ability_evaluation::evaluate_abilities(self);
+                &fresh
+            };
             let state = &evaluation.result.objects[id as usize];
             if !card.is_land() && state.printed && card.mana_color().is_some() {
                 return card.mana_color();
@@ -1231,6 +1244,13 @@ pub(super) trait CharacteristicWorld {
     /// Whether a permanent can be sacrificed in this world, including projected
     /// source control and live layer-six suppression.
     fn sacrifice_prohibited(&self, id: CardId) -> bool {
+        self.sacrifice_prohibited_with_query(id, None)
+    }
+    fn sacrifice_prohibited_with_query(
+        &self,
+        id: CardId,
+        query: Option<&characteristic_query::CharacteristicQuery<'_, Self>>,
+    ) -> bool {
         let target = self.object(id);
         if target.zone != Zone::Battlefield {
             return true;
@@ -1240,7 +1260,16 @@ pub(super) trait CharacteristicWorld {
         {
             return true;
         }
-        let query = characteristic_query::CharacteristicQuery::in_world(self);
+        // A mana menu tests multiple payments against one immutable world.
+        // Never carry this query into a successor after a cost has been paid.
+        let fresh;
+        let query = match query {
+            Some(query) => query,
+            None => {
+                fresh = characteristic_query::CharacteristicQuery::in_world(self);
+                &fresh
+            }
+        };
         if query.keywords(id).contains(Keywords::CANT_BE_SACRIFICED) {
             return true;
         }
@@ -1280,7 +1309,14 @@ pub(super) trait CharacteristicWorld {
     }
     /// Whether this permanent can pay a sacrifice cost of a spell or activation.
     fn sacrifice_payment_prohibited(&self, id: CardId) -> bool {
-        self.sacrifice_prohibited(id)
+        self.sacrifice_payment_prohibited_with_query(id, None)
+    }
+    fn sacrifice_payment_prohibited_with_query(
+        &self,
+        id: CardId,
+        query: Option<&characteristic_query::CharacteristicQuery<'_, Self>>,
+    ) -> bool {
+        self.sacrifice_prohibited_with_query(id, query)
             || (self.kinds(id) & 2 == 0 && life_loss::nonland_sacrifice_cost_prohibited(self))
     }
 
@@ -1662,6 +1698,19 @@ pub(super) trait CharacteristicWorld {
         self.object(id).tapped
             && self.other_controlled_legendary_creature(source, id)
             && self.value(condition, source.card) != 0
+    }
+    fn controlled_attacker_without_subtype(
+        &self,
+        source: ObjectRef,
+        id: CardId,
+        subtype: &str,
+    ) -> bool {
+        let target = self.object(id);
+        target.zone == Zone::Battlefield
+            && target.controller == self.object(source.card).controller
+            && self.attacking(id)
+            && self.kinds(id) & 1 != 0
+            && !self.subtypes(id).has(self.definition(id), subtype)
     }
     fn death_baron_applies(&self, source: ObjectRef, id: CardId) -> bool {
         let target = self.object(id);
@@ -2311,7 +2360,14 @@ pub(super) trait CharacteristicWorld {
         }
     }
     fn granted_mana(&self, id: CardId) -> Vec<ability_order::GrantedManaAbility> {
-        let mut grants = self.recipient_mana_grants(id);
+        self.granted_mana_with_layers(id, None)
+    }
+    fn granted_mana_with_layers(
+        &self,
+        id: CardId,
+        layers: Option<&ability_evaluation::AbilityEvaluation>,
+    ) -> Vec<ability_order::GrantedManaAbility> {
+        let mut grants = self.recipient_mana_grants_with_layers(id, layers);
         // Two independent grants each count as the other's required ability,
         // even when neither can produce a color or be tapped right now.
         if grants.len() == 1
@@ -2331,7 +2387,11 @@ pub(super) trait CharacteristicWorld {
     }
 
     /// Layer-six mana abilities prior to their individual activation restrictions.
-    fn recipient_mana_grants(&self, id: CardId) -> Vec<ability_order::GrantedManaAbility> {
+    fn recipient_mana_grants_with_layers(
+        &self,
+        id: CardId,
+        layers: Option<&ability_evaluation::AbilityEvaluation>,
+    ) -> Vec<ability_order::GrantedManaAbility> {
         // Animation grants only keywords. It cannot remove a provider's printed
         // ability or change a mana grant, so only removal needs layer-six order.
         if self.has_ability_removal()
@@ -2344,14 +2404,20 @@ pub(super) trait CharacteristicWorld {
                 })
             })
         {
-            let evaluation = ability_evaluation::evaluate_abilities(self);
+            let fresh;
+            let evaluation = if let Some(layers) = layers {
+                layers
+            } else {
+                fresh = ability_evaluation::evaluate_abilities(self);
+                &fresh
+            };
             let mut result = evaluation.result.objects[id as usize].mana.clone();
             if evaluation.result.objects[id as usize].printed
                 && self.kinds(id) & 2 != 0
                 && !(!self.definition(id).is_land()
                     && evaluation.result.objects[id as usize].printed
                     && self.definition(id).mana_color().is_some())
-                && let Some(first) = self.intrinsic_mana_color(id)
+                && let Some(first) = self.intrinsic_mana_color_with_layers(id, Some(evaluation))
             {
                 let mut production = [0; 6];
                 production[first] = 1;
@@ -2545,6 +2611,9 @@ pub(super) trait CharacteristicWorld {
         let member = match effect.recipients {
             LiveStatRecipients::ControlledCreatureTokens => {
                 target.controller == provider.controller && target.is_token()
+            }
+            LiveStatRecipients::CreaturesWithoutSubtype(subtype) => {
+                !self.subtypes(id).has(self.definition(id), subtype)
             }
             LiveStatRecipients::CreaturesWithoutSubtypeWithCounter { subtype, counter } => {
                 self.counter_count(id, counter) > 0
@@ -2837,11 +2906,16 @@ pub(super) fn aura_can_enchant_with_kinds<W: CharacteristicWorld + ?Sized>(
     let object = world.object(target.card);
     let recipient = target.card;
     let same_controller = object.controller == controller;
+    if object.zone != Zone::Battlefield || world.reference(recipient) != target {
+        return false;
+    }
     let source_subtypes = std::cell::OnceCell::new();
-    object.zone == Zone::Battlefield
-        && world.reference(recipient) == target
-        && !characteristic_query::CharacteristicQuery::in_world(world)
-            .keywords(recipient)
+    // Check layer-six restrictions alongside protection at attachment and
+    // state-based action time. The earlier type layer cannot query keywords.
+    let keywords = characteristic_query::CharacteristicQuery::in_world(world).keywords(recipient);
+    aura.enchant_without_keyword()
+        .is_none_or(|excluded| !keywords.contains(excluded))
+        && !keywords
             .protects_from_controller(colors, kinds, !same_controller, || source_value() % 2 == 1)
         && world
             .protection_exception(recipient)
@@ -3023,6 +3097,17 @@ impl ManaInWorld for ManaProduction {
             Self::AnyColorChangingSource(amount) => Self::any_color(amount),
             Self::SourceColorsWithOtherActivation | Self::SourceColors => {
                 let mask = world.colors(source);
+                if mask == 0 {
+                    Self::Fixed([0; 6])
+                } else {
+                    Self::Choice { mask, amount: 1 }
+                }
+            }
+            Self::CommanderIdentity => {
+                let mask = world
+                    .game()
+                    .commander(controller)
+                    .map_or(0, Card::color_identity);
                 if mask == 0 {
                     Self::Fixed([0; 6])
                 } else {

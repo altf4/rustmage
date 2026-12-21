@@ -30,6 +30,7 @@ pub(super) fn uses_cave_mana(card: Card) -> bool {
 fn selected_for(program: &[Instruction], cave_only: bool) -> bool {
     program.iter().any(|instruction| match *instruction {
         Instruction::Modal(modes)
+        | Instruction::ModalRandom(modes)
         | Instruction::ModalOnce(modes)
         | Instruction::ModalOncePerTurn(modes)
         | Instruction::ModalUpToX { modes, .. }

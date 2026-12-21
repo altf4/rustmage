@@ -741,6 +741,21 @@ pub fn payable<N: Copy + Into<u128>>(pool: [N; 6], required: Mana, generic: u64)
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+fn snow_supply(
+    pool: [u128; 6],
+    fixed: Mana,
+    lots: &[mana_lots::Lot],
+    purpose: mana_lots::Purpose,
+) -> u128 {
+    mana_lots::available_snow(lots, purpose)
+        .into_iter()
+        .zip(pool)
+        .zip(fixed)
+        .map(|((snow, total), fixed)| snow.min(total.saturating_sub(u128::from(fixed))))
+        .sum::<u128>()
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 fn snow_payable(
     pool: [u128; 6],
     fixed: Mana,
@@ -751,13 +766,7 @@ fn snow_payable(
 ) -> bool {
     snow == 0
         || (u64::from(snow) <= generic
-            && mana_lots::available_snow(lots, purpose)
-                .into_iter()
-                .zip(pool)
-                .zip(fixed)
-                .map(|((snow, total), fixed)| snow.min(total.saturating_sub(u128::from(fixed))))
-                .sum::<u128>()
-                >= u128::from(snow))
+            && snow_supply(pool, fixed, lots, purpose) >= u128::from(snow))
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -987,9 +996,10 @@ fn reserve_obligations<W: CharacteristicWorld + ?Sized>(
                         .is_some_and(|(source, ..)| *source == reference),
                     world.kinds(reference.card),
                     world.mana_value(reference.card),
-                    keywords(reference.card),
+                    || keywords(reference.card),
                     world.subtypes(reference.card),
                     world.name(reference.card),
+                    || world.colors(reference.card),
                     || world.legendary(reference.card),
                     || world.suspected(reference.card),
                 )
@@ -1267,6 +1277,7 @@ impl<'g> FundingState<'g> {
             ManaProduction::LinkedExileCardColor
             | ManaProduction::SourceColorsWithOtherActivation
             | ManaProduction::SourceColors
+            | ManaProduction::CommanderIdentity
             | ManaProduction::TapLegendaryPermanentColor => ManaProduction::any_color(1),
             ManaProduction::ChoiceStat { colors, .. } => ManaProduction::Choice {
                 mask: colors,
@@ -1720,6 +1731,7 @@ impl<'g> FundingState<'g> {
                                         | StaticAbilityFragment::DevotionIncrease(_)
                                         | StaticAbilityFragment::ControlledKindAndSubtypeKeywords { .. }
                                         | StaticAbilityFragment::ControlledSubtypeUnionKeywords { .. }
+                                        | StaticAbilityFragment::ControlledAttackersWithoutSubtype { .. }
                                         | StaticAbilityFragment::ControlledEquippedSubtypeKeywords { .. }
                                         | StaticAbilityFragment::ControlledNonlandTapManaBonus
                                         | StaticAbilityFragment::ControlledBasicLandManaMultiplier(_)
@@ -1748,6 +1760,8 @@ impl<'g> FundingState<'g> {
                                         | StaticAbilityFragment::OtherControlledSubtypeTapManaActivation { .. }
                                         | StaticAbilityFragment::GrantRiotToOtherControlledSubtype(_)
                                         | StaticAbilityFragment::OtherControlledCreatureEntryCountersForTreasureMana
+                                        | StaticAbilityFragment::ControlledAdventureCreatureEntryCounter
+                                        | StaticAbilityFragment::OtherControlledNonHumanEntryCounter
                                         | StaticAbilityFragment::ControlledLegendaryCreatureEntryCounter(_)
                                         | StaticAbilityFragment::ControlledCreatureRecipientScaling { .. }
                                 ))
@@ -2082,18 +2096,21 @@ impl<'g> FundingState<'g> {
                             goal.source.as_ref().is_some_and(|(source, ..)| source == r),
                             ability_world::CharacteristicWorld::kinds(self, r.card),
                             ability_world::CharacteristicWorld::mana_value(self, r.card),
-                            self.keywords(&Resource {
-                                id: r.card,
-                                attacking: self
-                                    .game
-                                    .state
-                                    .attackers
-                                    .iter()
-                                    .any(|a| a.card == r.card),
-                                object: o.clone(),
-                            }),
+                            || {
+                                self.keywords(&Resource {
+                                    id: r.card,
+                                    attacking: self
+                                        .game
+                                        .state
+                                        .attackers
+                                        .iter()
+                                        .any(|a| a.card == r.card),
+                                    object: o.clone(),
+                                })
+                            },
                             ability_world::CharacteristicWorld::subtypes(self, r.card),
                             ability_world::CharacteristicWorld::name(self, r.card),
+                            || ability_world::CharacteristicWorld::colors(self, r.card),
                             || ability_world::CharacteristicWorld::legendary(self, r.card),
                             || ability_world::CharacteristicWorld::suspected(self, r.card),
                         )
@@ -2268,7 +2285,8 @@ impl<'g> FundingState<'g> {
                             StaticAbilityFragment::ControlledSubtypeKeywords { .. }
                             | StaticAbilityFragment::ControlledSubtypeKeywordsOnYourTurn { .. }
                             | StaticAbilityFragment::ControlledKindAndSubtypeKeywords { .. }
-                        | StaticAbilityFragment::ControlledSubtypeUnionKeywords { .. }
+                            | StaticAbilityFragment::ControlledSubtypeUnionKeywords { .. }
+                            | StaticAbilityFragment::ControlledAttackersWithoutSubtype { .. }
                             | StaticAbilityFragment::ControlledEquippedSubtypeKeywords { .. } => {
                                 if let Some(grant) = ability_evaluation::controlled_subtype_keywords(
                                     self, *fragment, self.reference(source.id), target.id,
@@ -2676,6 +2694,79 @@ impl<'g> FundingState<'g> {
         }
         false
     }
+    /// For a single spell, two intrinsic taps may leave interchangeable
+    /// inventories. Compare their complete funding keys only after applying
+    /// each real move, and keep the results local to this traversal.
+    fn visit_spell_payment_moves(
+        &self,
+        goal: &FundingGoal,
+        mut reachable: impl FnMut(&Self) -> bool,
+        emit: &mut impl FnMut(Action) -> bool,
+    ) -> bool {
+        let standalone = goal.source.is_none()
+            && goal.reserve.is_none()
+            && matches!(self.purpose, mana_lots::Purpose::Spell(_))
+            && self.continuation.is_none()
+            && self.cast_costs.is_none()
+            && self.entry_projection.is_none()
+            && self.cost_group.is_none()
+            && self.sacrifice_group.is_empty()
+            && !self.power_sensitive
+            && !self.has_contributions()
+            && self.resources.len() >= 6;
+        let mut proven = HashSet::new();
+        self.visit_distinct_actions(
+            goal,
+            |step| {
+                // The indexed and deferred paths check the locked price too.
+                // A fully paid conversion already lost its input by the time
+                // the successor is built, which can hide the fixed inventory.
+                if let Some(index) = step.ability
+                    && step.borrowed.is_none()
+                    && step.grantor.is_none()
+                    && step.self_grant.is_none()
+                    && !step.has_pending_cost()
+                    && step.payment.into_iter().map(u128::from).sum::<u128>() >= 2
+                    && self.resources[step.resource]
+                        .object
+                        .card
+                        .activations()
+                        .get(usize::from(index))
+                        .is_some_and(Self::losing_filter)
+                    && self.filter_input_deficit(
+                        goal,
+                        self.reference(self.resources[step.resource].id),
+                        index,
+                        step.production,
+                    )
+                {
+                    return false;
+                }
+                self.visit_applied_for(step, Some(goal), &mut |next| {
+                    if !standalone
+                        || step.ability.is_some()
+                        || step.grantor.is_some()
+                        || !self.resources[step.resource].object.card.is_basic_land()
+                        || self.kinds(&self.resources[step.resource])
+                            != self.resources[step.resource].object.card.kind_mask()
+                    {
+                        return reachable(next);
+                    }
+                    let key = next.key(goal);
+                    if proven.contains(&key) {
+                        return true;
+                    }
+                    if !reachable(next) {
+                        return false;
+                    }
+                    proven.insert(key);
+                    true
+                })
+            },
+            emit,
+        )
+    }
+
     fn visit_tap_mana_cost_groups(
         &self,
         spec: AdditionalCost,
@@ -2865,6 +2956,7 @@ impl<'g> FundingState<'g> {
             return Vec::new();
         }
         let mut moves = Vec::new();
+        let query = characteristic_query::CharacteristicQuery::in_world(self);
         let actual_active;
         let active_mana = if let Some(keys) = self.active_mana_keys.as_deref() {
             keys
@@ -2910,7 +3002,7 @@ impl<'g> FundingState<'g> {
                     || ability_world::CharacteristicWorld::activation_keywords(self, entry.id)
                         .contains(Keywords::HASTE))
             {
-                for grant in ability_world::CharacteristicWorld::granted_mana(self, entry.id) {
+                for grant in query.mana_grants(entry.id) {
                     let wait_for_sacrifice =
                         grant.sacrifice && self.sacrifice_payment_prohibited(entry.id);
                     let increase = self.named_activation_generic_increase(entry.id);
@@ -3020,12 +3112,12 @@ impl<'g> FundingState<'g> {
             }
             if !reserved_tap
                 && object.zone == Zone::Battlefield
-                && ability_world::CharacteristicWorld::printed_abilities_available(self, entry.id)
                 && !object.tapped
                 && (self.kinds(entry) & 1 == 0
                     || !object.summoning_sick
                     || self.activation_keywords(entry.id).contains(Keywords::HASTE))
-                && let Some(color) = self.intrinsic_mana_color(entry.id)
+                && let Some(color) = query.intrinsic_mana(entry.id)
+                && ability_world::CharacteristicWorld::printed_abilities_available(self, entry.id)
             {
                 let mut production = [0; 6];
                 production[color] = 1;
@@ -3291,12 +3383,19 @@ impl<'g> FundingState<'g> {
                                     let object = self.reference(resource.id);
                                     // A permanent cannot pay two separate departure costs.
                                     ((!departs || object != source)
-                                        && self.cost_object(spec, object, source))
-                                    .then_some(ExternalManaCost {
-                                        selection: ManaCostObjects::One(object),
-                                        kind: spec.kind,
-                                        exact: true,
-                                    })
+                                        && self.cost_object_with_query(
+                                            spec,
+                                            object,
+                                            source,
+                                            Some(&query),
+                                        ))
+                                    .then_some(
+                                        ExternalManaCost {
+                                            selection: ManaCostObjects::One(object),
+                                            kind: spec.kind,
+                                            exact: true,
+                                        },
+                                    )
                                 })
                                 .collect()
                         }
@@ -3908,9 +4007,12 @@ impl<'g> FundingState<'g> {
             Some((source, ManaFollowup::DamageController(amount), last_known)) => {
                 self.visit_mana_damage(source, last_known, amount, emit)
             }
+            Some((_, ManaFollowup::GainLife(amount), _)) => {
+                self.visit_projected_life_gains(&[(self.actor, amount)], emit)
+            }
             Some((_, ManaFollowup::GainLifeIfControlsAny { filters, amount }, _)) => {
                 if self.controls_any_permanent_matching(self.actor, filters) {
-                    self.visit_projected_life_gains(&[(self.actor, amount)], emit)
+                    self.visit_projected_life_gains(&[(self.actor, u16::from(amount))], emit)
                 } else {
                     emit(&self)
                 }
@@ -4174,6 +4276,9 @@ impl<'g> FundingState<'g> {
                             .source_linked_effects
                             .iter()
                             .any(|row| row.source.card == r.id || row.recipient.card == r.id)
+                            // An animation can grant a creature subtype and hence
+                            // a mana ability without changing the other key fields.
+                            || roles.animations.iter().any(|row| row.object.card == r.id)
                             || roles
                                 .resolved_ability_modifications
                                 .iter()
@@ -4543,19 +4648,44 @@ impl<'g> FundingState<'g> {
         (bonus, multiplier)
     }
 
-    fn potential_linked_land_mana(&self, id: CardId) -> impl Iterator<Item = ManaProduction> + '_ {
+    fn potential_linked_tap_mana(&self, id: CardId) -> impl Iterator<Item = ManaProduction> + '_ {
         let recipient = self.reference(id);
         // A currently suppressed grant may become usable during funding.
         self.roles()
             .into_iter()
             .flat_map(|roles| &roles.source_linked_effects)
             .filter(move |row| row.recipient == recipient)
-            .filter_map(|row| row.kind.land_tap_production())
+            .filter_map(|row| {
+                if row.kind.grants_treasure_mana() {
+                    Some(ManaProduction::any_color(1))
+                } else {
+                    row.kind.land_tap_production()
+                }
+            })
     }
 
     #[cfg(feature = "test-support")]
     fn total_mana_upper(&self) -> u128 {
-        self.mana_upper_until(u128::MAX, self.tap_mana_effects_upper(false))
+        self.mana_upper_until(u128::MAX, self.tap_mana_effects_upper(false), false)
+    }
+
+    // Count even dormant reducers. Earlier payments might change whether
+    // one applies to the next conversion.
+    fn possible_activation_reducer(&self) -> bool {
+        self.static_sources().iter().any(|&id| {
+            self.definition(id)
+                .static_ability_groups()
+                .iter()
+                .any(|group| {
+                    group.fragments.iter().any(|fragment| {
+                        matches!(
+                            fragment,
+                            StaticAbilityFragment::ControlledActivationReduction { .. }
+                                | StaticAbilityFragment::ArtifactTokenActivationReduction(_)
+                        )
+                    })
+                })
+        })
     }
 
     /// For closed funding paths, bound each source's alternative tap outputs once.
@@ -4564,7 +4694,12 @@ impl<'g> FundingState<'g> {
     /// restrictions can only lower the amount attainable. Convoke is similarly
     /// overcounted alongside any mana the same creature might produce.
     /// All contributions are additive, so a threshold query can stop early.
-    fn mana_upper_until(&self, needed: u128, effects: ([u128; 6], u128)) -> u128 {
+    fn mana_upper_until(
+        &self,
+        needed: u128,
+        effects: ([u128; 6], u128),
+        input_already_counted: bool,
+    ) -> u128 {
         let mut total = self.mana.into_iter().fold(0u128, u128::saturating_add);
         // Bound each tap as though it could acquire basic-land characteristics
         // during funding. The exact event still checks the land and providers.
@@ -4583,7 +4718,7 @@ impl<'g> FundingState<'g> {
             // source's single tap. Other grants below remain overestimates.
             let mut tap_upper = 0;
             if !object.tapped {
-                for production in self.potential_linked_land_mana(resource.id) {
+                for production in self.potential_linked_tap_mana(resource.id) {
                     let mut maximum = 0;
                     production.visit(|mana| {
                         maximum = maximum.max(mana.into_iter().map(u128::from).sum());
@@ -4664,8 +4799,26 @@ impl<'g> FundingState<'g> {
                 if (!object.tapped || !ability.cost.tap) && ability.mana_production().is_some() {
                     let production = self.production_upper(ability.mana_production().unwrap());
                     if ability.cost.tap {
-                        // Ignore input mana costs: another payment may restore
-                        // a discount before this ability is activated.
+                        // A one-mana conversion can fix a color without
+                        // increasing quantity. Keep its actual move, any tap
+                        // bonuses and every alternative tap on this permanent.
+                        // The parent of a pending activation already charges
+                        // the input separately, so retain gross output there.
+                        if !input_already_counted
+                            && tap_factor == 1
+                            && ability.cost.generic > 0
+                            && borrowed.is_none()
+                            && self_grant.is_none()
+                            && template.is_none()
+                            && ability.guard == ActivationGuard::Always
+                            && !ability.exhaust
+                            && matches!(ability.program, [Instruction::AddMana(_)])
+                            && self.unit_filter_needs_input(resource.id, index)
+                            && !self.possible_activation_reducer()
+                        {
+                            continue;
+                        }
+                        // Keep the full output for uncertain or boosted taps.
                         production.visit(|mana| {
                             tap_upper = tap_upper.max(mana.into_iter().map(u128::from).sum());
                             false
@@ -4687,6 +4840,13 @@ impl<'g> FundingState<'g> {
                         .activation_generic_reductions(index)
                         .next()
                         .is_some()
+                        || definition.activation_subtype_discount(index).is_some()
+                        || definition.activation_counter_discount(index).is_some()
+                        || definition.power_up_abilities().contains(&index)
+                        // A controlled reducer can make the first conversion
+                        // free. Exact moves check its floor and prior uses.
+                        || (ability.cost.mana_options().any(|cost| cost.generic != 0)
+                            && self.possible_activation_reducer())
                     {
                         u32::MAX
                     } else {
@@ -4737,7 +4897,7 @@ impl<'g> FundingState<'g> {
                 });
             };
             if !object.tapped {
-                for production in self.potential_linked_land_mana(resource.id) {
+                for production in self.potential_linked_tap_mana(resource.id) {
                     add(production, tap_factor);
                 }
                 if let Some(color) = object.card.mana_color() {
@@ -4881,14 +5041,79 @@ impl<'g> FundingState<'g> {
         self.fixed_taps_cannot_pay(goal, &[])
     }
 
+    // A conversion without a tap must lose at least one mana per use.
+    // Check reductions separately in unit_filter, including dormant abilities.
+    fn losing_filter(a: &ActivatedAbility) -> bool {
+        a.origin == ActivationOrigin::Battlefield
+            && a.cost.generic >= 2
+            && a.cost
+                == (ActivationCost {
+                    generic: a.cost.generic,
+                    mana_component: true,
+                    ..ActivationCost::ZERO
+                })
+            && matches!(
+                a.program,
+                [Instruction::AddMana(ManaProduction::Choice {
+                    amount: 1,
+                    ..
+                })]
+            )
+    }
+
+    fn tap_or_filter(a: &ActivatedAbility) -> bool {
+        Self::only_tap_mana(a) || Self::losing_filter(a)
+    }
+
+    // A source-bound control or removal effect cannot end just because a
+    // producer taps. Require an unchanged battlefield and no route that can
+    // remove a permanent, including a suppressed or borrowed mana ability.
+    fn stationary_mana_sources(&self, goal: &FundingGoal) -> bool {
+        let state = &self.game.state;
+        let standalone = matches!(self.purpose, mana_lots::Purpose::Spell(_))
+            && goal.source.is_none()
+            || matches!(self.purpose, mana_lots::Purpose::Activation(_))
+                && goal.source.is_some()
+                && self.entry_projection.is_none()
+                && self
+                    .roles()
+                    .is_none_or(|r| r.source_linked_effects.is_empty());
+        standalone
+            && self.cast_costs.is_none()
+            && !self.has_contributions()
+            && self.payment_departures.is_empty()
+            // A fixed change of control lasts through this window. Leave
+            // attachment-dependent control to the exact controller projection.
+            && self.controls().is_none_or(|c| c.effects.iter().all(|row| row.attachment.is_none()))
+            && self.roles().is_none_or(|r| r.source_linked_effects.iter().all(|row| {
+                matches!(row.kind, SourceLinkedEffectKind::ControlWithoutAbilitiesOrCombat
+                    | SourceLinkedEffectKind::RemoveAbilities)
+                    && source_linked_effects::active(self, row)
+            }))
+            // Source links create a projection even before the first move.
+            // Keep actual entries and other projected changes on exact search.
+            && self.entry_projection.as_deref().is_none_or(|p| {
+                !p.roles.source_linked_effects.is_empty()
+                    && p.entered.is_empty()
+                    && p.consumed.is_empty()
+                    && state.roles.as_deref() == Some(&p.roles)
+                    && self.resources.iter().all(|r| r.object == state.objects[r.id as usize])
+            })
+            && self.fixed_payment_routes(Self::tap_or_filter)
+    }
+
     // Only count a filter input when every route to its one mana costs at
     // least one. The fixed-world checks below exclude external reducers.
     fn unit_filter(&self, id: CardId, index: u16) -> bool {
+        Self::tap_or_filter(self.object(id).card.activation(index))
+            && self.unit_filter_needs_input(id, index)
+    }
+
+    fn unit_filter_needs_input(&self, id: CardId, index: u16) -> bool {
         let card = self.object(id).card;
         let ability = card.activation(index);
         let cost = ability.cost;
-        Self::only_tap_mana(ability)
-            && cost.mana_component
+        cost.mana_component
             && cost.generic > 0
             && cost.alternatives.is_empty()
             && matches!(
@@ -4931,13 +5156,18 @@ impl<'g> FundingState<'g> {
             .cast_costs
             .as_deref()
             .is_some_and(CostContext::needs_web_return);
+        let check_sources = self.entry_projection.is_some()
+            || self.controls().is_some()
+            || self.roles().is_some_and(|r| {
+                !r.source_linked_effects.is_empty() || !r.ability_removal_sources.is_empty()
+            });
         if !matches!(
             purpose,
             mana_lots::Purpose::Activation(_) | mana_lots::Purpose::Spell(_)
         ) || goal.reserve.is_some()
             || self.continuation.is_some()
             || !self.fixed_mana_costs(goal)
-            || self.entry_projection.is_some()
+            || (check_sources && !self.stationary_mana_sources(goal))
             || self.cost_group.is_some()
             || !self.sacrifice_group.is_empty()
             || self.required_face_up.is_some()
@@ -4965,7 +5195,6 @@ impl<'g> FundingState<'g> {
             || self.game.state.temporary_abilities.is_some()
             || self.game.state.self_granted_abilities.is_some()
             || self.game.state.temporary_controls.is_some()
-            || self.game.state.controls.is_some()
             || !self.fixed_copy_recipes()
             || self.game.state.crew.is_some()
             || self.resources.iter().any(|resource| {
@@ -4979,12 +5208,10 @@ impl<'g> FundingState<'g> {
             || self.tap_mana_effects_upper(true) != ([0; 6], 1)
             || matches!(purpose, mana_lots::Purpose::Spell(spell)
                 if spell.spend_any_mana || spell.spend_any_color || spell.color_payment_source.is_some() || spell.linked_mana_source.is_some())
-            // Resolved ability removal follows a fixed incarnation. The
-            // tap-only routes below cannot end it or create a new recipient.
+            // Reject other effects whose recipients or duration could
+            // change as sources tap during this payment.
             || self.roles().is_some_and(|r| {
-                !r.source_linked_effects.is_empty()
-                    || !r.ability_removal_sources.is_empty()
-                    || !r.basic_land_types.is_empty()
+                !r.basic_land_types.is_empty()
                     || !r.creature_types.is_empty()
                     || r.animations.iter().any(|row| row.while_source_tapped.is_some())
                     || !r.live_static.is_empty()
@@ -5020,10 +5247,11 @@ impl<'g> FundingState<'g> {
         let mut tap_contributors = 0u64;
         let mut tap_contributors_without_mana = 0u64;
         let mut filters = false;
-        let mut filter_taps = 0u128;
+        let mut conversion_limit = 0u128;
         // Treasure-only spells can exclude even untagged floating mana.
         // A filter may spend that mana, so compare the actual pools.
         let mut excluded_mana = upper != self.mana;
+        let query = characteristic_query::CharacteristicQuery::in_world(self);
         let mut committed_inputs = 0u128;
         for (id, _) in self.game.state.objects.iter().enumerate() {
             let id = id as CardId;
@@ -5047,9 +5275,18 @@ impl<'g> FundingState<'g> {
                             // These groups cannot add mana routes. The
                             // admitted bounds do not depend on changing stats,
                             // and this window has no land play or phase change.
+                            StaticAbilityFragment::RemoveAttachedAbilities
+                            | StaticAbilityFragment::AttachedSubtype(_)
+                            | StaticAbilityFragment::AttachedCharacteristics(_) if check_sources => false,
                             StaticAbilityFragment::IntrinsicKeywords(_)
+                            | StaticAbilityFragment::ChosenModifier(_)
+                            | StaticAbilityFragment::DynamicStats(..)
+                            | StaticAbilityFragment::ControlledAttackersWithoutSubtype { .. }
                             | StaticAbilityFragment::Changeling
                             | StaticAbilityFragment::AttachmentStats(_)
+                            | StaticAbilityFragment::AttachmentStatsBySourceStat { .. }
+                            | StaticAbilityFragment::AttachmentKeywords(_)
+                            | StaticAbilityFragment::NoMaximumHandSize
                             | StaticAbilityFragment::AttachmentTrigger(_)
                             | StaticAbilityFragment::OpponentEntryTapped(..)
                             | StaticAbilityFragment::ColoredLegendaryWebSlinging(_)
@@ -5097,17 +5334,21 @@ impl<'g> FundingState<'g> {
             {
                 return false;
             }
+            // Control is fixed here and borrowing has been ruled out. Opposing
+            // static effects still matter above. Count mana abilities granted
+            // by those effects on the payer's own permanents below.
+            if object.controller != goal.actor {
+                continue;
+            }
             let mut tap_colors = [0u128; 6];
             let mut tap_quantity = 0;
             let mut can_filter = false;
-            if object.controller == goal.actor && !object.tapped {
-                if let Some(color) =
-                    ability_world::CharacteristicWorld::intrinsic_mana_color(self, id)
-                {
+            if !object.tapped {
+                if let Some(color) = query.intrinsic_mana(id) {
                     tap_colors[color] = 1;
                     tap_quantity = 1;
                 }
-                for grant in ability_world::CharacteristicWorld::granted_mana(self, id) {
+                for grant in query.mana_grants(id) {
                     if grant.sacrifice || web_creature {
                         return false;
                     }
@@ -5139,7 +5380,7 @@ impl<'g> FundingState<'g> {
                 if !matches!(ability.program, [Instruction::AddMana(_)])
                     || object.card.activation_put_counter(index as u16).is_some()
                     || ability.source_zone() != Zone::Battlefield
-                    || (!cost.tap && group_taps.is_none())
+                    || (!cost.tap && group_taps.is_none() && !Self::losing_filter(ability))
                     || cost.sacrifice
                     || cost.exile_self
                     || cost.discard
@@ -5162,7 +5403,19 @@ impl<'g> FundingState<'g> {
                         return false;
                     }
                     filters = true;
-                    if object.controller == goal.actor && !object.tapped {
+                    if !cost.tap {
+                        // This source can filter repeatedly even while tapped.
+                        // A locked output supplies a color, never extra quantity.
+                        conversion_limit = u128::MAX;
+                        for &(source, slot, output) in committed {
+                            if source == self.reference(id) && usize::from(slot) == index {
+                                committed_inputs += 1;
+                                for (bound, amount) in upper.iter_mut().zip(output) {
+                                    *bound = bound.saturating_add(u128::from(amount));
+                                }
+                            }
+                        }
+                    } else if !object.tapped {
                         // Count the gross output, but credit a specific color
                         // only when charging for that selected activation.
                         can_filter = true;
@@ -5185,6 +5438,9 @@ impl<'g> FundingState<'g> {
                 let recipe = production.base();
                 let fixed = match recipe {
                     ManaProduction::ColorsAmongControlledPermanents
+                    | ManaProduction::ChosenColor
+                    | ManaProduction::ChosenColorAmount(_)
+                    | ManaProduction::CommanderIdentity
                     | ManaProduction::TapLegendaryPermanentColor => recipe.in_world(self, id),
                     ManaProduction::TapChoiceAtCreaturePowerThreshold { .. }
                     | ManaProduction::TapManaAtCreaturePowerThreshold { .. } => {
@@ -5199,8 +5455,7 @@ impl<'g> FundingState<'g> {
                 };
                 // The route audit above uses all printed templates. In
                 // this fixed world a removed printed ability cannot return.
-                if object.controller != goal.actor
-                    || (cost.tap && object.tapped)
+                if (cost.tap && object.tapped)
                     || !ability_world::CharacteristicWorld::printed_abilities_available(self, id)
                 {
                     continue;
@@ -5247,7 +5502,7 @@ impl<'g> FundingState<'g> {
                 *bound = bound.saturating_add(amount);
             }
             // Several filtering abilities on one permanent still share its tap.
-            filter_taps += u128::from(can_filter);
+            conversion_limit = conversion_limit.saturating_add(u128::from(can_filter));
             quantity = quantity.saturating_add(tap_quantity);
         }
         if filters || !committed.is_empty() {
@@ -5258,7 +5513,7 @@ impl<'g> FundingState<'g> {
                 || !matches!(purpose, mana_lots::Purpose::Spell(spell) if !spell.opposing_ice_exile)
                 || self.cast_costs.is_some()
                 || self.has_contributions()
-                || !self.fixed_payment_inventory(Self::only_tap_mana)
+                || (!check_sources && !self.fixed_payment_inventory(Self::tap_or_filter))
             {
                 return false;
             }
@@ -5267,7 +5522,7 @@ impl<'g> FundingState<'g> {
                 free: upper,
                 required: cast_origins::payment_goal(self, goal, purpose).required,
                 spell_total: goal.mana_total(),
-                filter_taps,
+                conversion_limit,
                 committed_inputs,
             });
         }
@@ -5512,6 +5767,7 @@ impl<'g> FundingState<'g> {
                                     Some(
                                         ManaFollowup::Place { amount: 1.., .. }
                                             | ManaFollowup::DamageController(_)
+                                            | ManaFollowup::GainLife(_)
                                             | ManaFollowup::GainLifeIfControlsAny { .. }
                                     )
                                 ))
@@ -5626,7 +5882,7 @@ impl<'g> FundingState<'g> {
         // Compare quantities only: activation-only mana may fund that input.
         let needed = goal.mana_total() + input;
         let effects = self.tap_mana_effects_upper(false);
-        if self.mana_upper_until(needed, effects) < needed {
+        if self.mana_upper_until(needed, effects, input != 0) < needed {
             return false;
         }
         let covers_cost = |upper| payable(upper, goal.required, u64::from(goal.generic));
@@ -5686,6 +5942,7 @@ impl<'g> FundingState<'g> {
         }
         let mut upper = self.mana;
         let (tap_bonus, tap_factor) = effects;
+        let query = characteristic_query::CharacteristicQuery::in_world(self);
         for resource in &self.resources {
             let object = &resource.object;
             if object.zone != Zone::Battlefield || object.controller != goal.actor {
@@ -5701,7 +5958,7 @@ impl<'g> FundingState<'g> {
                 for (total, amount) in upper.iter_mut().zip(tap_bonus) {
                     *total = total.saturating_add(amount);
                 }
-                for grant in ability_world::CharacteristicWorld::granted_mana(self, resource.id) {
+                for grant in query.mana_grants(resource.id) {
                     self.production_upper(grant.production).visit(|mana| {
                         for i in 0..6 {
                             upper[i] = upper[i]
@@ -5711,10 +5968,7 @@ impl<'g> FundingState<'g> {
                     });
                 }
             }
-            if tap_ready
-                && let Some(color) =
-                    ability_world::CharacteristicWorld::intrinsic_mana_color(self, resource.id)
-            {
+            if tap_ready && let Some(color) = query.intrinsic_mana(resource.id) {
                 upper[color] = upper[color].saturating_add(tap_factor);
                 // This bound can only grow. Once the pool and intrinsic taps
                 // suffice, further producers and contributions cannot make
@@ -5971,10 +6225,33 @@ impl<'g> FundingState<'g> {
         self.active_mana_keys = parent.active_mana_keys.clone();
         self.watched_sources = parent.watched_sources.clone();
     }
-    // In a fixed tap-only window the spell and its proposed mana ability
-    // must both be paid from one inventory. Keep the exact search for
-    // ordered costs, nonmana contributions and changing sources.
+    // For an unresolved color, grant the symbol in every color. The net
+    // loss of at least one mana is already unavoidable for a locked {2}.
+    fn filter_input_deficit(
+        &self,
+        spell: &FundingGoal,
+        source: ObjectRef,
+        index: u16,
+        output: Mana,
+    ) -> bool {
+        let credit = if output == [0; 6] { [1; 6] } else { output };
+        !self.mana_inventory_can_change(spell)
+            && self.fixed_taps_cannot_pay(spell, &[(source, index, credit)])
+    }
+
+    // In a fixed window the spell and its proposed mana ability must
+    // both be paid from one inventory. Keep exact search for ordered
+    // costs, nonmana contributions and changing sources.
     fn tap_input_deficit(&self, spell: &FundingGoal, child: &FundingGoal, output: Mana) -> bool {
+        if let Some((source, index, _, card, None, ActivationCostRoute::Printed)) = &child.source
+            && spell.actor == child.actor
+            && child.mana_total() >= 2
+            && self.reference(source.card) == *source
+            && self.object(source.card).card == *card
+            && Self::losing_filter(card.activation(*index))
+        {
+            return self.filter_input_deficit(spell, *source, *index, output);
+        }
         matches!(self.purpose, mana_lots::Purpose::Spell(_))
             && spell.actor == child.actor
             && self.cast_costs.is_none()
@@ -8333,16 +8610,14 @@ impl Game {
             }
             emit(action)
         };
-        if state.visit_distinct_actions(
+        if state.visit_spell_payment_moves(
             &goal,
-            |step| {
-                state.visit_applied_for(step, Some(&goal), &mut |next| {
-                    next.reachable_with_evidence(
-                        &goal,
-                        announcement.evidence.as_ref().map(|e| e.threshold),
-                        &mut HashSet::new(),
-                    )
-                })
+            |next| {
+                next.reachable_with_evidence(
+                    &goal,
+                    announcement.evidence.as_ref().map(|e| e.threshold),
+                    &mut HashSet::new(),
+                )
             },
             &mut emit_once,
         ) {
@@ -9066,10 +9341,17 @@ impl FundingState<'_> {
     /// which taps preserve its resource bound. A life surcharge can still
     /// exile library cards, but that does not add counters or graveyard cards.
     fn fixed_payment_inventory(&self, preserves: fn(&ActivatedAbility) -> bool) -> bool {
+        self.entry_projection.is_none()
+            && self.controls().is_none()
+            && self
+                .roles()
+                .is_none_or(|roles| roles.source_linked_effects.is_empty())
+            && self.fixed_payment_routes(preserves)
+    }
+
+    fn fixed_payment_routes(&self, preserves: fn(&ActivatedAbility) -> bool) -> bool {
         let state = &self.game.state;
         if self.continuation.is_some()
-            || self.entry_projection.is_some()
-            || self.controls().is_some()
             || state.temporary_controls.is_some()
             // A live linked source cannot leave through any route audited below.
             || state.exile_links.iter().any(|link| {
@@ -9084,9 +9366,6 @@ impl FundingState<'_> {
             || state.temporary_abilities.is_some()
             || state.self_granted_abilities.is_some()
             || !self.fixed_copy_recipes()
-            || self
-                .roles()
-                .is_some_and(|roles| !roles.source_linked_effects.is_empty())
         {
             return false;
         }

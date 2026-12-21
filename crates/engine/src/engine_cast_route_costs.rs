@@ -142,7 +142,14 @@ impl Game {
             };
             let mut offered = Vec::new();
             for &(filter, life, entry_counter) in rules {
-                if !filter.matches(definition) || offered.contains(&(life, entry_counter)) {
+                if offered.contains(&(life, entry_counter))
+                    || !self.proposed_spell_matches(
+                        actor,
+                        self.object_ref(card),
+                        definition,
+                        filter,
+                    )
+                {
                     continue;
                 }
                 offered.push((life, entry_counter));

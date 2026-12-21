@@ -3793,6 +3793,28 @@ impl Game {
                 {
                     return true;
                 }
+                if *predicate == TargetPredicate::ManaValueAtMostControllerGraveyardCards
+                    && matches!(target, Target::Spell(_) | Target::Stack(_))
+                {
+                    // Use the actual spell's characteristics, including X and copies.
+                    return self.stack_items_for_targets().any(|item| {
+                        let selected = match target {
+                            Target::Spell(id) => {
+                                !item.is_copy && item.source.is_some_and(|s| s.id == id)
+                            }
+                            Target::Stack(id) => item.id == id,
+                            _ => false,
+                        };
+                        selected
+                            && item.kind == StackKind::Spell
+                            && activations::graveyard_count_at_least(
+                                world,
+                                item.controller,
+                                0,
+                                item.mana_value(),
+                            )
+                    });
+                }
                 let Target::Card(id) = target else {
                     return false;
                 };
@@ -3836,6 +3858,14 @@ impl Game {
                     }
                     TargetPredicate::ControllerGraveyardCardsAtLeast(minimum) => {
                         activations::graveyard_cards_at_least(world, object.controller, 0, minimum)
+                    }
+                    TargetPredicate::ManaValueAtMostControllerGraveyardCards => {
+                        activations::graveyard_count_at_least(
+                            world,
+                            object.controller,
+                            0,
+                            world.mana_value(id),
+                        )
                     }
                     TargetPredicate::Basic => world.definition(id).is_basic_land(),
                     TargetPredicate::Kinds(kinds) => world.kinds(id) & kinds == kinds,
@@ -4681,6 +4711,26 @@ impl Game {
         }
         if trigger && item.copies_related_trigger() {
             self.capture_observed_trigger(&mut item);
+        }
+        if trigger
+            && !item.is_copy
+            && item.mode.is_none()
+            && matches!(item.kind, StackKind::TriggeredAbility { .. })
+            && let Some(Instruction::ModalRandom(modes)) = item.triggered_ability().program.first()
+        {
+            // CR 603.3c and 700.2b: choose from legal modes before announcing
+            // targets. A copied ability retains the public result of this roll.
+            let legal: Vec<_> = modes
+                .iter()
+                .enumerate()
+                .filter(|(index, mode)| self.mode_targets_available(&item, *index, mode))
+                .map(|(index, _)| u16::try_from(index).expect("mode index"))
+                .collect();
+            if legal.is_empty() {
+                return false;
+            }
+            item.mode = Some(legal[self.state.rng.below(legal.len() as u64) as usize]);
+            self.face_dilemma(item.controller);
         }
         let needs_mode = item.modes().is_some() && item.mode.is_none();
         if needs_mode

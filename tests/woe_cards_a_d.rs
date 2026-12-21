@@ -991,6 +991,12 @@ fn chancellor_copies_adventures_even_after_the_original_is_countered() {
     assert_eq!(facts.extra_land_plays_granted, 2);
     assert_eq!(facts.instant_sorcery_cast_this_turn, 1);
     assert_eq!(targetless.object_view(wurm).zone, Zone::Exile);
+    for viewer in [player, opponent] {
+        let rights = targetless.observe(viewer).adventures;
+        assert_eq!(rights.len(), 1);
+        assert_eq!(rights[0].object, targetless.object_ref(wurm));
+        assert_eq!(rights[0].player, player);
+    }
 
     act(&mut game, Action::AnnounceAdventure { card: mouse });
     target(&mut game, first);
@@ -1008,6 +1014,8 @@ fn chancellor_copies_adventures_even_after_the_original_is_countered() {
     cast(&mut game, negate, Some(Target::Spell(mouse)));
     pass_twice(&mut game);
     assert_eq!(game.object_view(mouse).zone, Zone::Graveyard);
+    assert!(game.observe(player).adventures.is_empty());
+    assert!(game.observe(opponent).adventures.is_empty());
     pass_twice(&mut game);
     act(&mut game, Action::ChooseOptional { accept: true });
     act(
@@ -1027,6 +1035,8 @@ fn chancellor_copies_adventures_even_after_the_original_is_countered() {
         1
     );
     assert_eq!(game.object_view(mouse).zone, Zone::Graveyard);
+    assert!(game.observe(player).adventures.is_empty());
+    assert!(game.observe(opponent).adventures.is_empty());
     assert!(
         !game
             .legal_actions()

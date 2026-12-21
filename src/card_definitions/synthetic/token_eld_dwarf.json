@@ -1,0 +1,46 @@
+{
+  "name": "@token/eld-dwarf",
+  "catalogue_id": 10642,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "4552bbf9437243f81bfcf896adef05442c98a52f88469026f542ecf63df90e2e",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/DwarfToken.java",
+  "java_sha256": "950f27e241fd645916db269ccb3442da4172aa09aecc4926aff2ff968a18fb36",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/TokenImpl.java",
+      "sha256": "64e2102a28036ddfaaec4914c34355f7174f90df30d71527b0553aef9a14687d"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/throne-eldraine-release-notes-2019-09-20",
+  "rules_tests": "tests/eld_card_scenarios/lands.rs::a_fourth_typed_land_must_enter_untapped_to_create_a_dwarf_or_food",
+  "scryfall_reference": {
+    "scryfall_id": "cab5d0dd-8095-4410-8feb-8c13edfcb2e5",
+    "set": "teld",
+    "collector_number": "7",
+    "uri": "https://scryfall.com/card/teld/7/dwarf?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/cab5d0dd-8095-4410-8feb-8c13edfcb2e5",
+    "type_line": "Token Creature — Dwarf",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "169b2ed786b0f2fa511aa398ec2ff4d0ae24d8fd627d8ed34ed4c02f26ff2524"
+  },
+  "has_rules_abilities": false
+}

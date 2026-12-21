@@ -205,6 +205,35 @@ class BindingContractTests(unittest.TestCase):
         with self.assertRaisesRegex(EngineError, "outside pools"):
             game(companions=True)
 
+    def test_freeform_commanders_are_public_and_designate_only_main_deck_cards(self):
+        card = "Glissa Sunslayer"
+        decks = [[card] + ["Forest"] * 6, ["Island"] * 7]
+        options = dict(seed=41, deck_rules="Freeform", commanders=[card, None])
+        outside = {"mode": "CasualCollection", "pools": [["Shock"], [card]]}
+        for pools, invite in ((None, False), (outside, False), (outside, True)):
+            with self.subTest(outside=pools, companions=invite), Game(
+                    decks, outside=pools, companions=invite, **options) as handle:
+                if invite:
+                    for seat in ("P0", "P1"):
+                        view = handle.observe(seat)
+                        self.assertEqual(view["players"][0]["commander"], card)
+                        handle.act(view, {"kind": "ChooseCompanion", "index": None})
+                own = handle.observe("P0")
+                other = handle.observe("P1")
+                self.assertEqual(other["players"][0]["commander"], card)
+                self.assertNotIn("commander", other["players"][1])
+                self.assertNotIn("Shock", json.dumps(other))
+                self.assertFalse(any(o.get("commander") for o in other["objects"]))
+                self.assertEqual([o["name"] for o in own["objects"] if o.get("commander")], [card])
+                checkpoint = handle.snapshot()
+                with handle.clone() as branch:
+                    handle.step(own, keep_index(own))
+                    handle.restore(checkpoint)
+                    self.assertEqual(state(branch.observe("P0")), state(handle.observe("P0")))
+        for invalid in ([None, card], [card], ["Forest", None]):
+            with self.subTest(invalid=invalid), self.assertRaises(EngineError):
+                Game(decks, deck_rules="Freeform", outside=outside, commanders=invalid)
+
     def test_outside_constructor_round_trip_and_invalid_envelopes(self):
         outside = {"mode": "ConstructedSideboard", "pools": [["Shock"], []]}
         with game(outside=outside) as handle:

@@ -1307,13 +1307,20 @@ impl Game {
                 })
                 .count()
                 as i128,
-            StatValue::CountUnion(filters) => objects()
-                .filter(|&(id, o)| {
+            StatValue::CountUnion(filters) | StatValue::CardTypesUnion(filters) => {
+                let matching = objects().filter(|&(id, o)| {
                     filters.iter().any(|&filter| {
                         Self::count_object_matches(filter, source, owner, id, o, subtypes, kinds)
                     })
-                })
-                .count() as i128,
+                });
+                if matches!(value, StatValue::CardTypesUnion(_)) {
+                    matching
+                        .fold(0u16, |mask, (id, o)| mask | kinds(id, o))
+                        .count_ones() as i128
+                } else {
+                    matching.count() as i128
+                }
+            }
             StatValue::GreatestManaValue(filter) => i128::from(
                 objects()
                     .filter(|&(id, o)| {
@@ -1464,12 +1471,19 @@ impl Game {
                     .fold(i128::from(minimum), i128::max) as u128
             }
             AmountValue::GreatestCreaturePower(filter)
+            | AmountValue::GreatestCreaturePowerWithoutSubtype { filter, .. }
             | AmountValue::GreatestFilteredCreatureToughness(filter)
             | AmountValue::GreatestCreaturePowerOrToughness(filter) => {
                 let query = self.characteristic_query();
                 (0..self.state.objects.len())
                     .map(|id| id as CardId)
                     .filter(|&id| query.creature_matches(filter, owner, source, id))
+                    .filter(|&id| match value {
+                        AmountValue::GreatestCreaturePowerWithoutSubtype { subtype, .. } => {
+                            !query.subtypes(id).has(query.definition(id), subtype)
+                        }
+                        _ => true,
+                    })
                     .map(|id| {
                         let stats = query.stats(id);
                         match value {
@@ -1526,6 +1540,7 @@ impl Game {
                 u128::from(self.source_counter_quantity_live(source, kind).unwrap_or(0))
             }
             AmountValue::PaidSourceCounterQuantity(_)
+            | AmountValue::Opponents
             | AmountValue::TargetPlayerHandSize
             | AmountValue::TargetPlayerCounterDeficit { .. }
             | AmountValue::TargetPermanentStat { .. }

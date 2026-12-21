@@ -45,11 +45,7 @@ impl Game {
             return;
         }
         for event in events {
-            if event.moved
-                && event.before.zone == Zone::Battlefield
-                && event.destination == Zone::Graveyard
-                && event.before.kinds & 1 != 0
-            {
+            if event.is_creature_death() && !event.death_triggers_suppressed() {
                 self.queue_matching_turn_callbacks(None, None, |row| {
                     let controlled = row.item.controller == event.before.controller;
                     match row.event {
