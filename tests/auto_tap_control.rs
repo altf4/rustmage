@@ -4,7 +4,7 @@ use rustmage::{AutoTapOptions, AutoTapStatus};
 use rustmage_core::engine::funding::{FundingGoal, FundingState, planner::TEST_FUNDING_EXPANSIONS};
 use rustmage_core::engine::*;
 
-fn rhythm_funding(g: &Game, card: CardId, x: u32) -> (FundingState<'_>, FundingGoal) {
+pub(super) fn rhythm_funding(g: &Game, card: CardId, x: u32) -> (FundingState<'_>, FundingGoal) {
     let actor = g.actor().unwrap();
     let definition = g.state.objects[card as usize].card;
     let goal = FundingGoal {

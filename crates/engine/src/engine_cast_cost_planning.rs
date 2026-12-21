@@ -83,6 +83,12 @@ pub(super) struct CostContext {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CostContext {
+    pub(super) fn only_mana_remaining(&self) -> bool {
+        self.clauses
+            .iter()
+            .all(|row| row.paid || row.clause == CastCostClause::Mana)
+    }
+
     pub(super) fn crafts_permanents(&self) -> bool {
         self.clauses.iter().any(|row| {
             !row.paid
@@ -364,7 +370,7 @@ impl FundingState<'_> {
                 // wait until casting finishes. Keep damage, counter changes,
                 // sacrifices and other effects on the exact search path.
                 Self::only_tap_mana(ability)
-                    || (Self::tap_mana_cost(ability)
+                    || (Self::tap_mana_cost(ability, false)
                         && matches!(
                             ability.mana_followup(),
                             Some(ManaFollowup::GainLifeIfControlsAny { .. })
@@ -469,14 +475,24 @@ impl FundingState<'_> {
         let Some(c) = &self.cast_costs else {
             return false;
         };
-        let Some(spec) = c.additional else {
+        // Jump-start and similar origins use the same discard as a
+        // printed cost. If there is also a printed cost it could return
+        // a permanent to hand, so only bound that cost in such a packet.
+        let Some(spec) =
+            c.clauses
+                .iter()
+                .filter(|row| !row.paid)
+                .find_map(|row| match row.clause {
+                    CastCostClause::Additional => c.additional,
+                    CastCostClause::OriginDiscard(_) if c.additional.is_none() => {
+                        row.clause.origin_object_payment().map(|(cost, _)| cost)
+                    }
+                    _ => None,
+                })
+        else {
             return false;
         };
-        if !c
-            .clauses
-            .iter()
-            .any(|r| !r.paid && r.clause == CastCostClause::Additional)
-            || !self.game.state.exile_links.is_empty()
+        if !self.game.state.exile_links.is_empty()
             || self.continuation.is_some()
             || self.entry_projection.is_some()
         {
@@ -484,6 +500,7 @@ impl FundingState<'_> {
         }
         if self.unchanging_behold_witness_deficit(c, spec)
             || self.stable_untap_witness_deficit(c, spec)
+            || self.stable_material_deficit(c, spec)
         {
             return true;
         }
@@ -646,6 +663,28 @@ impl FundingState<'_> {
         self.cost_witnesses_stable(c)
     }
 
+    // Craft may use either a controlled permanent or a graveyard card.
+    // Check both before trying mana. This is a negative proof only when no
+    // remaining payment can create a witness or change its characteristics.
+    fn stable_material_deficit(&self, c: &CostContext, spec: AdditionalCost) -> bool {
+        spec.kind == EffectChoiceKind::ExileControlledOrGraveyard
+            && spec.filter.other
+            && spec.filter.keywords == Keywords::NONE
+            && spec.filter.subtype.is_none()
+            && c.clauses.iter().filter(|row| !row.paid).all(|row| {
+                matches!(
+                    row.clause,
+                    CastCostClause::Mana | CastCostClause::CraftSource | CastCostClause::Additional
+                )
+            })
+            && !self.resources.iter().any(|r| {
+                matches!(r.object.zone, Zone::Battlefield | Zone::Graveyard)
+                    && self.cost_object(spec, self.reference(r.id), c.source)
+            })
+            && !self.tap_life_cost_can_be_replaced(true)
+            && self.cost_witnesses_stable(c)
+    }
+
     fn stable_untap_witness_deficit(&self, c: &CostContext, spec: AdditionalCost) -> bool {
         let EffectChoiceKind::UntapCreatures(amount) = spec.kind else {
             return false;
@@ -708,6 +747,11 @@ impl FundingState<'_> {
         {
             return false;
         }
+        // Ordinary life payments cannot add a craft material. Other callers
+        // still require the stricter, life-free tap proof.
+        let material = c
+            .additional
+            .is_some_and(|spec| spec.kind == EffectChoiceKind::ExileControlledOrGraveyard);
         // Explicitly recognize read-only production. In particular, source
         // recoloring and future production families retain exact search.
         let read_only_output = |production: ManaProduction| {
@@ -783,6 +827,9 @@ impl FundingState<'_> {
                                 | ControlledPermanentColorlessTapManaBonus
                                 | ControlledNonlandTapManaBonus
                                 | ControlledArtifactTokenTapManaBonus => false,
+                                ChosenBasicLandType | ChosenBasicLandTypeInAddition if material => {
+                                    false
+                                }
                                 // This replacement changes only damage amounts;
                                 // pure tap/AddMana payments never deal damage.
                                 Replacement(
@@ -815,7 +862,8 @@ impl FundingState<'_> {
             for (index, ability) in card.activations().iter().enumerate() {
                 if let Some(production) = ability.mana_production()
                     && ability.source_zone() == object.zone
-                    && (!Self::only_tap_mana(ability)
+                    && (!Self::tap_mana_cost(ability, material)
+                        || !matches!(ability.program, [Instruction::AddMana(_)])
                         || !read_only_output(production)
                         || card.activation_put_counter(index as u16).is_some())
                 {
@@ -2389,16 +2437,16 @@ impl FundingState<'_> {
         true
     }
     pub(super) fn only_tap_mana(a: &ActivatedAbility) -> bool {
-        Self::tap_mana_cost(a) && matches!(a.program, [Instruction::AddMana(_)])
+        Self::tap_mana_cost(a, false) && matches!(a.program, [Instruction::AddMana(_)])
     }
-    fn tap_mana_cost(a: &ActivatedAbility) -> bool {
+    fn tap_mana_cost(a: &ActivatedAbility, allow_life: bool) -> bool {
         let c = a.cost;
         a.origin == ActivationOrigin::Battlefield
             && c.tap
             && !c.sacrifice
             && !c.exile_self
             && !c.discard
-            && c.life == 0
+            && (allow_life || c.life == 0)
             && c.remove.is_none()
             && c.loyalty.is_none()
             && c.additional.is_none()

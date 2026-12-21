@@ -146,8 +146,12 @@ impl Supply {
         }
         supply
     }
+    pub(super) fn nongeneric(&self) -> [u128; 6] {
+        self.locked
+    }
     // No other type can absorb these excess units. Capping each color
     // separately keeps the usual interval domain exact in the common case.
+
     fn separable(&self, cost: Cost) -> bool {
         cost.any == 0 && ((cost.snow == 0 && !cost.snow_as_any) || self.locked_snow == [0; 6])
     }

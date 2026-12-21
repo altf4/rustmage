@@ -3,6 +3,9 @@
 //! but only the engine constructs its successor and checks the continuation.
 use super::*;
 
+#[path = "engine_funding_units.rs"]
+pub mod units;
+
 unsafe extern "Rust" {
     #[link_name = "__rustmage_funding_v1_0_1_0"]
     static LINKED_PLANNER: Planner;
@@ -93,6 +96,7 @@ pub struct Search<'a, 'g> {
 thread_local! {
     /// Count each expanded funding state once, before its first batch of moves.
     pub static TEST_FUNDING_EXPANSIONS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    pub static TEST_GRANT_REUSES: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
 /// Purpose includes restrictions from the speculative world, never a
@@ -135,15 +139,7 @@ impl<'g> Search<'_, 'g> {
     }
 
     pub fn payment(&self) -> Payment {
-        let purpose = self.world.payment_purpose(self.goal);
-        let adjusted = cast_origins::payment_goal(self.world, self.goal, purpose);
-        let pool = mana_lots::available(self.world.mana, &self.world.lots, purpose);
-        Payment {
-            purpose,
-            pool,
-            required: adjusted.required,
-            generic: adjusted.generic,
-        }
+        self.world.planner_payment(self.goal)
     }
 
     pub fn try_complete(&mut self, payment: &Payment) -> bool {
@@ -183,6 +179,18 @@ impl<'g> Search<'_, 'g> {
 }
 
 impl FundingState<'_> {
+    fn planner_payment(&self, goal: &FundingGoal) -> Payment {
+        let purpose = self.payment_purpose(goal);
+        let adjusted = cast_origins::payment_goal(self, goal, purpose);
+        let pool = mana_lots::available(self.mana, &self.lots, purpose);
+        Payment {
+            purpose,
+            pool,
+            required: adjusted.required,
+            generic: adjusted.generic,
+        }
+    }
+
     fn search_obligations(&self, goal: &FundingGoal) -> bool {
         if self.required_face_up.is_some_and(|object| {
             self.reference(object.card) != object

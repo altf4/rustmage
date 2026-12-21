@@ -2858,6 +2858,16 @@ impl<'g> FundingState<'g> {
         late_fixed: bool,
         deferred_only: Option<bool>,
     ) -> Vec<FundingMove> {
+        self.mana_moves_for(goal, late_fixed, deferred_only, None)
+    }
+
+    fn mana_moves_for(
+        &self,
+        goal: &FundingGoal,
+        late_fixed: bool,
+        deferred_only: Option<bool>,
+        only: Option<(usize, Option<ObjectRef>)>,
+    ) -> Vec<FundingMove> {
         // Neither an actual payment nor a proposal may invent mana activations
         // when its final total is zero. Positive totals retain the window even
         // when later Convoke/Delve choices can pay them without spending mana.
@@ -2872,7 +2882,13 @@ impl<'g> FundingState<'g> {
             actual_active = self.game.active_mana_activation_keys();
             &actual_active
         };
-        for (resource, entry) in self.resources.iter().enumerate() {
+        // A grouped witness names its source and the proposed payment
+        // object. Re-check both in this world without crossing every
+        // partner with every possible output of every other source.
+        let sources = only.map_or(0..self.resources.len(), |(i, _)| i..i + 1);
+        let payment_object = only.and_then(|(_, object)| object);
+        for resource in sources {
+            let entry = &self.resources[resource];
             let object = &entry.object;
             if !(matches!(
                 object.zone,
@@ -3268,7 +3284,7 @@ impl<'g> FundingState<'g> {
                             self.visit_tap_mana_cost_groups(
                                 spec,
                                 source,
-                                &[],
+                                payment_object.as_slice(),
                                 |object| {
                                     goal.reserves_source_tap(object)
                                         || (ability.cost.tap || departs) && source == object
@@ -3290,7 +3306,8 @@ impl<'g> FundingState<'g> {
                                 .filter_map(|resource| {
                                     let object = self.reference(resource.id);
                                     // A permanent cannot pay two separate departure costs.
-                                    ((!departs || object != source)
+                                    (payment_object.is_none_or(|wanted| object == wanted)
+                                        && (!departs || object != source)
                                         && self.cost_object(spec, object, source))
                                     .then_some(ExternalManaCost {
                                         selection: ManaCostObjects::One(object),
@@ -4960,7 +4977,14 @@ impl<'g> FundingState<'g> {
                 ability.mana_production(),
                 Some(ManaProduction::Choice { amount: 1, .. })
             )
-            && card.activation_generic_reductions(index).next().is_none()
+            && self.no_activation_discount(id, index)
+    }
+
+    // A one-for-one conversion must have a guaranteed input cost. Even
+    // a currently suppressed reduction could invalidate that proof.
+    fn no_activation_discount(&self, id: CardId, index: u16) -> bool {
+        let card = self.object(id).card;
+        card.activation_generic_reductions(index).next().is_none()
             && card.activation_counter_discount(index).is_none()
             && card.activation_subtype_discount(index).is_none()
             && !card.power_up_abilities().contains(&index)
@@ -4968,35 +4992,17 @@ impl<'g> FundingState<'g> {
                 == power_up::ActivationDiscounts::default()
     }
 
-    fn fixed_taps_cannot_pay(
-        &self,
-        goal: &FundingGoal,
-        committed: &[(ObjectRef, u16, Mana)],
-    ) -> bool {
-        use crate::cards::{ReplacementSpec, StaticAbilityFragment};
+    // Shared preconditions for reasoning about the supply before tapping.
+    // Each caller separately checks every permitted way to pay an activation.
+    fn dynamic_tap_context(&self, goal: &FundingGoal) -> bool {
         let purpose = self.payment_purpose(goal);
         let convoke = self.convoke_available();
         let tap_payment = self.activation_tap_payment;
-        let tap_mana_bounds = |recipe: ManaProduction| {
-            let (mask, amount) = match recipe {
-                ManaProduction::Fixed(mana) => {
-                    return Some((mana.map(u128::from), mana.into_iter().map(u128::from).sum()));
-                }
-                ManaProduction::Choice { mask, amount }
-                | ManaProduction::Combination { mask, amount } => (mask, amount),
-                _ => return None,
-            };
-            let amount = u128::from(amount);
-            Some((
-                std::array::from_fn(|color| if mask & (1 << color) != 0 { amount } else { 0 }),
-                if mask & 63 != 0 { amount } else { 0 },
-            ))
-        };
         let needs_web_return = self
             .cast_costs
             .as_deref()
             .is_some_and(CostContext::needs_web_return);
-        if !matches!(
+        !matches!(
             purpose,
             mana_lots::Purpose::Activation(_) | mana_lots::Purpose::Spell(_)
         ) || goal.reserve.is_some()
@@ -5033,7 +5039,6 @@ impl<'g> FundingState<'g> {
             || self.game.state.controls.is_some()
             || !self.fixed_copy_recipes()
             || self.game.state.crew.is_some()
-            || self.has_graveyard_borrower()
             || !self.game.state.tap_sources.is_empty()
             || self.tap_mana_effects_upper(true) != ([0; 6], 1)
             || matches!(purpose, mana_lots::Purpose::Spell(spell)
@@ -5048,7 +5053,108 @@ impl<'g> FundingState<'g> {
                     || r.animations.iter().any(|row| row.while_source_tapped.is_some())
                     || !r.live_static.is_empty()
             })
-        {
+    }
+
+    fn fixed_tap_characteristics(&self, id: CardId) -> bool {
+        use crate::cards::ReplacementSpec;
+        let object = self.object(id);
+        !(object.card.borrows_activations()
+            || object.card.static_ability_groups().iter().any(|group| {
+                group.fragments.iter().any(|fragment| {
+                    match fragment {
+                        // These groups cannot add mana routes. The
+                        // admitted bounds do not depend on changing stats,
+                        // and this window has no land play or phase change.
+                        StaticAbilityFragment::ControlledPermanentKeywords { keywords, .. }
+                            if *keywords == Keywords::HEXPROOF =>
+                        {
+                            false
+                        }
+                        StaticAbilityFragment::ControlledPermanentWard { .. }
+                        | StaticAbilityFragment::LookAtLibraryTop
+                        | StaticAbilityFragment::CastFromLibraryTop(_)
+                        | StaticAbilityFragment::GrantGraveyardJumpStartForColorCount(_)
+                        | StaticAbilityFragment::IntrinsicKeywords(_)
+                        | StaticAbilityFragment::Changeling
+                        | StaticAbilityFragment::AttachmentStats(_)
+                        | StaticAbilityFragment::AttachmentTrigger(_)
+                        | StaticAbilityFragment::HarnessedTrigger(_)
+                        | StaticAbilityFragment::OpponentEntryTapped(..)
+                        | StaticAbilityFragment::ColoredLegendaryWebSlinging(_)
+                        | StaticAbilityFragment::AttachedChosenColor
+                        | StaticAbilityFragment::AttachedAllCreatureTypes
+                        | StaticAbilityFragment::AdditionalLandPlays(_)
+                        | StaticAbilityFragment::PlayLandFromGraveyard
+                        | StaticAbilityFragment::StartYourEngines
+                        | StaticAbilityFragment::SourceMaxSpeedActivation(_)
+                        | StaticAbilityFragment::StaticModifier(..)
+                        | StaticAbilityFragment::ScalingModifier(..)
+                        | StaticAbilityFragment::ControlledCreatureScaling { .. }
+                        | StaticAbilityFragment::ControlledCreatureRecipientScaling { .. }
+                        | StaticAbilityFragment::CannotBeBlockedByCreaturesWithLessPower
+                        | StaticAbilityFragment::ControlledSubtypeCannotBeBlockedByKeyword {
+                            ..
+                        }
+                        | StaticAbilityFragment::ControlledCreaturesWithPowerAtLeastMaxOneBlocker(
+                            _,
+                        )
+                        | StaticAbilityFragment::AttachedUntap(_)
+                        | StaticAbilityFragment::CostReduction(..)
+                        | StaticAbilityFragment::Replacement(
+                            _,
+                            ReplacementSpec::ControlledDamageToOpponentPlusSourceCounters(_),
+                        )
+                        | StaticAbilityFragment::ChosenBasicLandType
+                        | StaticAbilityFragment::ChosenBasicLandTypeInAddition => false,
+                        StaticAbilityFragment::AttachmentManaBonus(_)
+                        | StaticAbilityFragment::AttachmentSacrificeMana(_) => {
+                            !self.attached_to_opposing_permanent(id)
+                        }
+                        StaticAbilityFragment::LandMana { .. }
+                        | StaticAbilityFragment::ControlledPermanentTapMana { .. }
+                        | StaticAbilityFragment::ControlledTokenTapMana { .. }
+                        | StaticAbilityFragment::ControlledSubtypeTapMana { .. }
+                        | StaticAbilityFragment::ControlledKindOrSubtypeTapMana { .. }
+                        | StaticAbilityFragment::ControlledKindAndSubtypeTapMana { .. }
+                        | StaticAbilityFragment::OtherControlledLegendaryCreatureTapMana(_)
+                        | StaticAbilityFragment::OtherControlledPermanentTapMana(_)
+                        | StaticAbilityFragment::AttachmentMana(_)
+                        | StaticAbilityFragment::AttachmentCreatureMana(_)
+                        | StaticAbilityFragment::AttachmentLandMana(_) => false,
+                        _ => true,
+                    }
+                })
+            }))
+    }
+
+    fn fixed_taps_cannot_pay(
+        &self,
+        goal: &FundingGoal,
+        committed: &[(ObjectRef, u16, Mana)],
+    ) -> bool {
+        let purpose = self.payment_purpose(goal);
+        let convoke = self.convoke_available();
+        let tap_payment = self.activation_tap_payment;
+        let tap_mana_bounds = |recipe: ManaProduction| {
+            let (mask, amount) = match recipe {
+                ManaProduction::Fixed(mana) => {
+                    return Some((mana.map(u128::from), mana.into_iter().map(u128::from).sum()));
+                }
+                ManaProduction::Choice { mask, amount }
+                | ManaProduction::Combination { mask, amount } => (mask, amount),
+                _ => return None,
+            };
+            let amount = u128::from(amount);
+            Some((
+                std::array::from_fn(|color| if mask & (1 << color) != 0 { amount } else { 0 }),
+                if mask & 63 != 0 { amount } else { 0 },
+            ))
+        };
+        let needs_web_return = self
+            .cast_costs
+            .as_deref()
+            .is_some_and(CostContext::needs_web_return);
+        if self.has_graveyard_borrower() || self.dynamic_tap_context(goal) {
             return false;
         }
         let mut upper = mana_lots::available(self.mana, &self.lots, purpose);
@@ -5099,61 +5205,7 @@ impl<'g> FundingState<'g> {
             if web_creature && object.tapped {
                 return false;
             }
-            if object.card.borrows_activations()
-                || object.card.static_ability_groups().iter().any(|group| {
-                    group.fragments.iter().any(|fragment| {
-                        match fragment {
-                            // These groups cannot add mana routes. The
-                            // admitted bounds do not depend on changing stats,
-                            // and this window has no land play or phase change.
-                            StaticAbilityFragment::IntrinsicKeywords(_)
-                            | StaticAbilityFragment::Changeling
-                            | StaticAbilityFragment::AttachmentStats(_)
-                            | StaticAbilityFragment::AttachmentTrigger(_)
-                            | StaticAbilityFragment::OpponentEntryTapped(..)
-                            | StaticAbilityFragment::ColoredLegendaryWebSlinging(_)
-                            | StaticAbilityFragment::AttachedChosenColor
-                            | StaticAbilityFragment::AttachedAllCreatureTypes
-                            | StaticAbilityFragment::AdditionalLandPlays(_)
-                            | StaticAbilityFragment::PlayLandFromGraveyard
-                            | StaticAbilityFragment::StartYourEngines
-                            | StaticAbilityFragment::SourceMaxSpeedActivation(_)
-                            | StaticAbilityFragment::StaticModifier(..)
-                            | StaticAbilityFragment::ScalingModifier(..)
-                            | StaticAbilityFragment::ControlledCreatureScaling { .. }
-                            | StaticAbilityFragment::ControlledCreatureRecipientScaling { .. }
-                            | StaticAbilityFragment::CannotBeBlockedByCreaturesWithLessPower
-                            | StaticAbilityFragment::ControlledSubtypeCannotBeBlockedByKeyword {
-                                ..
-                            }
-                            | StaticAbilityFragment::ControlledCreaturesWithPowerAtLeastMaxOneBlocker(_)
-                            | StaticAbilityFragment::AttachedUntap(_)
-                            | StaticAbilityFragment::CostReduction(..)
-                            | StaticAbilityFragment::Replacement(
-                                _,
-                                ReplacementSpec::ControlledDamageToOpponentPlusSourceCounters(_),
-                            )
-                            | StaticAbilityFragment::ChosenBasicLandType
-                            | StaticAbilityFragment::ChosenBasicLandTypeInAddition => false,
-                            StaticAbilityFragment::AttachmentManaBonus(_)
-                            | StaticAbilityFragment::AttachmentSacrificeMana(_) => {
-                                !self.attached_to_opposing_permanent(id)
-                            }
-                            StaticAbilityFragment::LandMana { .. }
-                            | StaticAbilityFragment::ControlledPermanentTapMana { .. }
-                            | StaticAbilityFragment::ControlledTokenTapMana { .. }
-                            | StaticAbilityFragment::ControlledSubtypeTapMana { .. }
-                            | StaticAbilityFragment::ControlledKindOrSubtypeTapMana { .. } | StaticAbilityFragment::ControlledKindAndSubtypeTapMana { .. }
-                            | StaticAbilityFragment::OtherControlledLegendaryCreatureTapMana(_)
-                            | StaticAbilityFragment::OtherControlledPermanentTapMana(_)
-                            | StaticAbilityFragment::AttachmentMana(_)
-                            | StaticAbilityFragment::AttachmentCreatureMana(_)
-                            | StaticAbilityFragment::AttachmentLandMana(_) => false,
-                            _ => true,
-                        }
-                    })
-                })
-            {
+            if !self.fixed_tap_characteristics(id) {
                 return false;
             }
             let mut tap_colors = [0u128; 6];
@@ -8399,15 +8451,66 @@ impl Game {
             }
             emit(action)
         };
+        // Stacked grants still emit one concrete action per grantor in
+        // traversal order. Only share a completed feasibility result after
+        // a fully selected, cost-free tap has produced the very same world.
+        let mut recipient = None;
+        let mut repeated = false;
+        let mut answers = std::collections::HashMap::new();
         if state.visit_distinct_actions(
             &goal,
             |step| {
+                let combination = step.ability.is_none()
+                    && step.output.as_deref().is_some_and(|output| {
+                        output.instance.ability == Card::GRANTED_TAP_MANA
+                            && matches!(output.recipe, ManaProduction::Combination { .. })
+                            && matches!(
+                                output.choice,
+                                Some(mana_output::ManaOutputChoice::Allocation(_))
+                            )
+                    });
+                if combination && recipient != Some(step.resource) {
+                    recipient = Some(step.resource);
+                    answers.clear();
+                    repeated = state
+                        .granted_mana(state.resources[step.resource].id)
+                        .iter()
+                        .filter(|grant| {
+                            !grant.sacrifice
+                                && matches!(
+                                    grant.production.base(),
+                                    ManaProduction::Combination { .. }
+                                )
+                        })
+                        .nth(1)
+                        .is_some();
+                }
                 state.visit_applied_for(step, Some(&goal), &mut |next| {
-                    next.reachable_with_evidence(
-                        &goal,
-                        announcement.evidence.as_ref().map(|e| e.threshold),
-                        &mut HashSet::new(),
-                    )
+                    let complete = || {
+                        next.reachable_with_evidence(
+                            &goal,
+                            announcement.evidence.as_ref().map(|e| e.threshold),
+                            &mut HashSet::new(),
+                        )
+                    };
+                    if combination
+                        && repeated
+                        && next.cast_costs.is_none()
+                        && next.continuation.is_none()
+                        && next.continuation_memo.is_none()
+                        && next.continuation_memo_safe()
+                    {
+                        // Cycle keys may normalize excess spell-only mana.
+                        // Preserve exact lots and per-color headroom as well.
+                        let entry = answers.entry((next.mana, next.lots.clone(), next.key(&goal)));
+                        #[cfg(feature = "test-support")]
+                        if matches!(entry, std::collections::hash_map::Entry::Occupied(_)) {
+                            planner::TEST_GRANT_REUSES.set(planner::TEST_GRANT_REUSES.get() + 1);
+                        }
+                        *entry.or_insert_with(complete)
+                    } else {
+                        complete()
+                    }
                 })
             },
             &mut emit_once,

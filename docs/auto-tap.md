@@ -106,6 +106,28 @@ legality still uses the engine's funding checks. The compatibility constructor
 `Game::new_with_proposal_affordability` uses the same checks as `Game::new`.
 The helper never filters the action menu.
 
+## How the menu checks affordability
+
+A legal cast can require a choice the auto-tapper leaves to the player.
+For example, Molt Tender can make the second green for Nature's Rhythm
+when a Forest and a graveyard card are available. The player chooses the
+card to exile. After that activation, automatic payment can tap the Forest
+and finish the cast.
+
+For fixed one-unit sources the funding planner assigns colors, generic
+mana, partner taps, graveyard cards and conversion inputs together. A tap
+can serve only one role, even if several abilities grant it different
+outputs. A conversion needs an actual input. The menu can use a payment
+only after the engine has replayed its steps in a speculative world and
+checked the enclosing costs.
+
+The planner can rule out a payment only when its inventory covers every
+legal route and even the relaxed assignment fails. For example, ignoring
+a life cost can prove there are too few sources, but cannot authorize a
+payment. If a proposed sequence fails or a cost might change the available
+sources, the engine continues the exact search. No time limit decides
+whether an action is legal.
+
 ## Python and JSON
 
 ```python

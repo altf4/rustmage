@@ -7,6 +7,7 @@ use rustmage_core::engine::funding::{
 };
 
 mod auto_tap;
+mod units;
 
 pub const PLANNER: Planner = Planner {
     auto_tap: auto_tap::solve,
@@ -33,7 +34,15 @@ fn reachable(mut search: Search<'_, '_>) -> bool {
     }
     // Ordinary cycles are checked after attempting completion. Continuation
     // queries already recorded this world together with its nesting depth.
-    if !search.can_expand() || (memo.is_none() && !search.record_visit()) {
+    if !search.can_expand() {
+        return false;
+    }
+    if !payable(payment.pool, payment.required, payment.generic)
+        && let Some(answer) = units::solve(&mut search, &payment)
+    {
+        return answer;
+    }
+    if memo.is_none() && !search.record_visit() {
         return false;
     }
     // Try payable abilities before opening a nested payment. Preserve every

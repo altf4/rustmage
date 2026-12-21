@@ -1,0 +1,518 @@
+//! Existence of a payment is independent of automatic payment policy.
+use crate::auto_tap_control::rhythm_funding;
+use crate::support::*;
+use rustmage_core::engine::funding::{FundingGoal, FundingState, planner::TEST_FUNDING_EXPANSIONS};
+use rustmage_core::engine::*;
+use std::collections::{BTreeSet, HashSet};
+
+const P: Player = Player::P0;
+
+fn rhythm() -> (Game, CardId) {
+    let mut g = scenario(P);
+    g.state.players[P.index()].mana = [0; 6];
+    g.state.players[P.index()].life = 8;
+    g.state.turn = 15;
+    let card = put(&mut g, P, "Nature's Rhythm", Zone::Hand);
+    (g, card)
+}
+
+fn menu(g: &Game, label: &str) -> (Vec<Action>, usize) {
+    let before = g.snapshot();
+    TEST_FUNDING_EXPANSIONS.set(0);
+    let start = std::time::Instant::now();
+    let view = g.observe(P);
+    let elapsed = start.elapsed();
+    let count = TEST_FUNDING_EXPANSIONS.get();
+    eprintln!(
+        "{label} {elapsed:?} states={count} actions={}",
+        view.actions.len()
+    );
+    assert_eq!(before, g.snapshot());
+    (view.actions, count)
+}
+
+fn check_range(g: &Game, card: CardId, maximum: u32) {
+    let domain = g.scalar_x_intervals(P, card);
+    assert_eq!(
+        domain.intervals,
+        [XInterval {
+            minimum: 0,
+            maximum
+        }]
+    );
+    assert!(domain.alternating.is_empty());
+}
+
+fn mixed(lands: usize) -> (Game, CardId) {
+    let (mut g, card) = rhythm();
+    for i in 0..lands {
+        if i == 2 {
+            put(&mut g, P, "Gene Pollinator", Zone::Battlefield);
+        }
+        let name = [
+            "Blooming Marsh",
+            "Forest",
+            "Overgrown Tomb",
+            "Starting Town",
+            "Starting Town",
+            "Stomping Ground",
+            "Swamp",
+            "Wastewood Verge",
+        ][i % 8];
+        put(&mut g, P, name, Zone::Battlefield);
+    }
+    for _ in 0..2 {
+        spawn(&mut g, P, crate::treasure(), Zone::Battlefield);
+    }
+    (g, card)
+}
+
+fn with_dormant_tender((mut game, card): (Game, CardId)) -> (Game, CardId) {
+    let id = put(&mut game, P, "Molt Tender", Zone::Battlefield);
+    game.state.objects[id as usize].tapped = true;
+    (game, card)
+}
+
+#[test]
+fn dormant_exile_tap_preserves_order_and_cost() {
+    let board = mixed(8);
+    let (actions, _) = menu(&board.0, "mixed control");
+    let (mut g, card) = with_dormant_tender(board);
+    let (extra, states) = menu(&g, "dormant tap");
+    assert_eq!(actions, extra);
+    assert_eq!(actions.len(), 75);
+    assert!(states <= 32, "expanded {states} states");
+    check_range(&g, card, 8);
+
+    for (seat, name) in [
+        (P.other(), "Ashiok, Wicked Manipulator"),
+        (P, "Mirran Safehouse"),
+    ] {
+        let top = g.top_library_card(seat).unwrap();
+        g.state.objects[top as usize].card = rustmage::Card::from_name(name).unwrap();
+        let (hidden, expanded) = menu(&g, name);
+        assert_eq!(hidden, actions);
+        assert!(expanded <= 32);
+        check_range(&g, card, 8);
+    }
+}
+
+fn forests(lands: usize) -> (Game, CardId) {
+    let (mut g, card) = rhythm();
+    for _ in 0..lands {
+        put(&mut g, P, "Forest", Zone::Battlefield);
+    }
+    put(&mut g, P, "Gene Pollinator", Zone::Battlefield);
+    let id = put(&mut g, P, "Salvaged Manaworker", Zone::Battlefield);
+    g.state.objects[id as usize].tapped = true;
+    (g, card)
+}
+
+#[test]
+fn live_filter_cannot_buy_an_extra_unit() {
+    let (g, card) = forests(8);
+    let (actions, states) = menu(&g, "tapped filter");
+    assert!(actions.contains(&Action::AnnounceCast { card }));
+    assert!(states <= 32, "expanded {states} states");
+    check_range(&g, card, 6);
+}
+
+fn competing(lands: usize) -> (Game, CardId) {
+    let (mut g, card) = rhythm();
+    for i in 0..lands {
+        let land = [
+            "Blood Crypt",
+            "Hallowed Fountain",
+            "Steam Vents",
+            "Godless Shrine",
+            "Watery Grave",
+            "Darkslick Shores",
+            "Inspiring Vantage",
+            "Swamp",
+        ][i % 8];
+        put(&mut g, P, land, Zone::Battlefield);
+    }
+    for _ in 0..2 {
+        put(&mut g, P, "Molt Tender", Zone::Battlefield);
+    }
+    put(&mut g, P, "Forest", Zone::Graveyard);
+    (g, card)
+}
+
+#[test]
+fn two_green_symbols_need_two_distinct_exiles() {
+    let (mut g, card) = competing(8);
+    let (actions, states) = menu(&g, "one exile");
+    assert!(!actions.contains(&Action::AnnounceCast { card }));
+    assert_eq!(states, 0);
+    // More recipients for the same one card do not create more
+    // distinct costs to try, even on a crowded battlefield.
+    let mut crowded = g.clone();
+    for _ in 0..30 {
+        put(&mut crowded, P, "Molt Tender", Zone::Battlefield);
+    }
+    use rustmage_core::engine::funding::planner::units::TEST_UNIT_ALLOCATIONS;
+    TEST_UNIT_ALLOCATIONS.set(0);
+    let (actions, states) = menu(&crowded, "one exile for 32 sources");
+    assert!(!actions.contains(&Action::AnnounceCast { card }));
+    assert_eq!(states, 0);
+    assert!(TEST_UNIT_ALLOCATIONS.get() <= 2);
+
+    put(&mut g, P, "Mountain", Zone::Graveyard);
+    let (actions, states) = menu(&g, "two exiles");
+    assert!(actions.contains(&Action::AnnounceCast { card }));
+    assert!(states <= 32, "expanded {states} states");
+    check_range(&g, card, 8);
+}
+
+// Compare real raw and indexed branches at the same revision, including
+// the player's view after restoring the branch point.
+fn apply_both(g: &mut Game, action: Action) {
+    let before = g.snapshot();
+    let view = g.observe(P);
+    assert!(g.observe(P.other()).actions.is_empty());
+    let i = view
+        .actions
+        .iter()
+        .position(|a| *a == action)
+        .unwrap_or_else(|| panic!("missing {action:?} in {:?}", view.actions));
+    let mut indexed = g.clone();
+    indexed.apply_index(P, view.revision, i).unwrap();
+    act(g, action);
+    assert_eq!(g.snapshot(), indexed.snapshot());
+    indexed.restore(&before).unwrap();
+    assert_eq!(indexed.snapshot(), before);
+    assert_eq!(indexed.observe(P).actions, view.actions);
+}
+
+fn automatic(g: &mut Game) -> AutoTapResult {
+    let v = g.observe(P);
+    g.auto_pay_mana(
+        P,
+        v.revision,
+        v.attempt.unwrap().attempt_id,
+        &AutoTapOptions::default(),
+    )
+    .unwrap()
+}
+
+fn require_green(g: &mut Game, card: CardId, source: CardId, ability: u16) {
+    check_range(g, card, 0);
+    apply_both(g, Action::AnnounceCast { card });
+    reject(g, Action::ChooseX { value: 1 });
+    apply_both(g, Action::ChooseX { value: 0 });
+
+    let before = g.snapshot();
+    let revision = g.revision();
+    let plan = automatic(g);
+    assert_eq!(plan.status, AutoTapStatus::InsufficientSupportedMana);
+    assert!(plan.actions.is_empty());
+    assert_eq!(g.snapshot(), before);
+    assert_eq!(g.revision(), revision);
+    apply_both(
+        g,
+        Action::AnnounceMana {
+            card: source,
+            ability,
+            counter_payment: Default::default(),
+            production: [0, 0, 0, 0, 1, 0],
+        },
+    );
+}
+
+fn finish_rhythm(g: &mut Game, card: CardId) {
+    assert_eq!(automatic(g).status, AutoTapStatus::Completed);
+    assert_eq!(g.object_view(card).zone, Zone::Stack);
+    assert_eq!(g.state.stack.last().unwrap().x, Some(0));
+    assert_eq!(g.state.players[P.index()].mana, [0; 6]);
+}
+
+#[test]
+fn required_exile_is_a_player_choice() {
+    let (mut g, card) = rhythm();
+    let forest = put(&mut g, P, "Forest", Zone::Battlefield);
+    let tender = put(&mut g, P, "Molt Tender", Zone::Battlefield);
+    assert!(!g.legal_actions().contains(&Action::AnnounceCast { card }));
+    let choices = ["Forest", "Mountain"].map(|name| put(&mut g, P, name, Zone::Graveyard));
+    require_green(&mut g, card, tender, 1);
+    let wrong_zone = g.object_ref(forest);
+    reject(&mut g, Action::ChooseAdditionalCost { object: wrong_zone });
+    let checkpoint = g.snapshot();
+    let offered = g.legal_actions();
+    for id in choices {
+        let object = g.object_ref(id);
+        apply_both(&mut g, Action::ChooseAdditionalCost { object });
+        pay(&mut g);
+        for other in choices {
+            assert_eq!(
+                g.object_view(other).zone,
+                if other == id {
+                    Zone::Exile
+                } else {
+                    Zone::Graveyard
+                }
+            );
+        }
+        finish_rhythm(&mut g, card);
+        g.restore(&checkpoint).unwrap();
+        assert_eq!(g.legal_actions(), offered);
+    }
+}
+
+#[test]
+fn pollinator_needs_the_correct_partner() {
+    let (mut g, card) = rhythm();
+    let forest = put(&mut g, P, "Forest", Zone::Battlefield);
+    let swamp = put(&mut g, P, "Swamp", Zone::Battlefield);
+    let pollinator = put(&mut g, P, "Gene Pollinator", Zone::Battlefield);
+    require_green(&mut g, card, pollinator, 0);
+    let wrong = g.object_ref(forest);
+    reject(&mut g, Action::ChooseAdditionalCost { object: wrong });
+    let object = g.object_ref(swamp);
+    apply_both(&mut g, Action::ChooseAdditionalCost { object });
+    pay(&mut g);
+    assert!(g.object_view(swamp).tapped);
+    assert!(!g.object_view(forest).tapped);
+    finish_rhythm(&mut g, card);
+}
+
+#[test]
+fn tapped_filter_can_be_required_and_its_input_is_paid_first() {
+    let (mut g, card) = rhythm();
+    let forest = put(&mut g, P, "Forest", Zone::Battlefield);
+    let swamp = put(&mut g, P, "Swamp", Zone::Battlefield);
+    assert!(!g.legal_actions().contains(&Action::AnnounceCast { card }));
+    let worker = put(&mut g, P, "Salvaged Manaworker", Zone::Battlefield);
+    g.state.objects[worker as usize].tapped = true;
+    require_green(&mut g, card, worker, 0);
+    assert_eq!(automatic(&mut g).status, AutoTapStatus::Completed);
+    assert!(g.object_view(swamp).tapped);
+    assert!(!g.object_view(forest).tapped);
+    finish_rhythm(&mut g, card);
+}
+
+#[test]
+fn activation_only_mana_can_pay_for_conversion_but_not_the_spell() {
+    let (mut g, card) = rhythm();
+    let processor = put(&mut g, P, "Isolinear Processor", Zone::Battlefield);
+    put(&mut g, P, "Forest", Zone::Battlefield);
+    let worker = put(&mut g, P, "Salvaged Manaworker", Zone::Battlefield);
+    g.state.objects[worker as usize].tapped = true;
+
+    // Test both a future output and a restricted lot already in the pool.
+    for floated in [false, true] {
+        if floated {
+            apply_both(
+                &mut g,
+                Action::ActivateMana {
+                    card: processor,
+                    ability: 0,
+                    payment: [0; 6],
+                    counter_payment: Default::default(),
+                    production: [0, 0, 0, 0, 0, 1],
+                },
+            );
+        }
+        let (world, mut goal) = rhythm_funding(&g, card, 0);
+        assert!(world.reachable(&goal, &mut HashSet::new()));
+        goal.required[4] = 1;
+        goal.generic = 1;
+        // The Processor cannot pay this spell. Once the filter has been
+        // used, it cannot turn the Processor's mana into a second unit.
+        let mut used = g.clone();
+        used.state.objects[worker as usize].used_abilities = 1;
+        let (without_filter, _) = rhythm_funding(&used, card, 0);
+        assert!(!without_filter.reachable(&goal, &mut HashSet::new()));
+    }
+}
+
+#[test]
+fn a_converter_spends_the_unreserved_color_of_floating_mana() {
+    for color in [0, 1, 2, 3, 5] {
+        let (mut g, card) = rhythm();
+        let worker = put(&mut g, P, "Salvaged Manaworker", Zone::Battlefield);
+        g.state.objects[worker as usize].tapped = true;
+        g.state.players[P.index()].mana[4] = 1;
+        g.state.players[P.index()].mana[color] = 1;
+        let (world, goal) = rhythm_funding(&g, card, 0);
+        TEST_FUNDING_EXPANSIONS.set(0);
+        assert!(world.reachable(&goal, &mut HashSet::new()));
+        assert_eq!(TEST_FUNDING_EXPANSIONS.get(), 0, "color {color}");
+    }
+}
+
+#[test]
+fn nongeneric_lots_cannot_fund_a_generic_symbol_or_conversion() {
+    let (mut g, card) = rhythm();
+    let jegantha = put(&mut g, P, "Jegantha, the Wellspring", Zone::Battlefield);
+    apply_both(
+        &mut g,
+        Action::ActivateMana {
+            card: jegantha,
+            ability: 0,
+            payment: [0; 6],
+            counter_payment: Default::default(),
+            production: [1, 1, 1, 1, 1, 0],
+        },
+    );
+    let worker = put(&mut g, P, "Salvaged Manaworker", Zone::Battlefield);
+    g.state.objects[worker as usize].tapped = true;
+    assert!(!g.legal_actions().contains(&Action::AnnounceCast { card }));
+    put(&mut g, P, "Forest", Zone::Battlefield);
+    check_range(&g, card, 0);
+}
+
+#[test]
+fn unpayable_first_witness_does_not_hide_a_legal_payment() {
+    // Both green sources occupy the same allocation class. The first
+    // one cannot tap for mana, but the other two still pay GG.
+    let (mut g, card) = rhythm();
+    let elf = put(&mut g, P, "Llanowar Elves", Zone::Battlefield);
+    g.state.objects[elf as usize].summoning_sick = true;
+    put(&mut g, P, "Forest", Zone::Battlefield);
+    assert!(!g.legal_actions().contains(&Action::AnnounceCast { card }));
+    put(&mut g, P, "Forest", Zone::Battlefield);
+    check_range(&g, card, 0);
+    apply_both(&mut g, Action::AnnounceCast { card });
+    apply_both(&mut g, Action::ChooseX { value: 0 });
+    finish_rhythm(&mut g, card);
+    assert!(!g.object_view(elf).tapped);
+}
+
+// Every filter here costs one generic. Any nested witness therefore
+// has an ordering in which its input is produced first. Explore all direct
+// moves, without any planner bounds. In these fixtures only the pool and
+// each object's zone, tap and usage bits can change the remaining moves.
+type Position = ([u128; 6], Vec<(u8, bool, u64)>);
+fn pools(
+    world: &FundingState<'_>,
+    goal: &FundingGoal,
+    seen: &mut HashSet<Position>,
+    out: &mut BTreeSet<[u128; 6]>,
+) {
+    let objects = world
+        .resources
+        .iter()
+        .map(|r| {
+            (
+                r.object.zone as u8,
+                r.object.tapped,
+                r.object.used_abilities,
+            )
+        })
+        .collect();
+    if !seen.insert((world.mana, objects)) {
+        return;
+    }
+    out.insert(world.mana);
+    for step in world.moves(goal) {
+        world.visit_applied(&step, &mut |next| {
+            pools(next, goal, seen, out);
+            false
+        });
+    }
+}
+
+// Nondecreasing multisets of up to three symbols. Six is generic, and
+// seven pads shorter costs without creating any duplicate comparisons.
+fn demands() -> Vec<([u32; 6], u32)> {
+    let mut costs = Vec::new();
+    for first in 0..7 {
+        for second in first..=7 {
+            for third in second..=7 {
+                let mut need = [0; 8];
+                for i in [first, second, third] {
+                    need[i] += 1;
+                }
+                costs.push((std::array::from_fn(|i| need[i]), need[6]));
+            }
+        }
+    }
+    costs
+}
+
+#[test]
+fn grouped_proofs_match_exhaustive_legal_payments() {
+    let costs = demands();
+    assert_eq!(costs.len(), 119);
+    for land in [None, Some("Wastes"), Some("Blooming Marsh"), Some("Forest")] {
+        for (tenders, fuel) in [(0, 0), (1, 0), (1, 1), (2, 1), (2, 2)] {
+            for (paired, filter) in [(true, None), (false, Some(true)), (true, Some(false))] {
+                let actor = if paired { P } else { P.other() };
+                let mut g = scenario(actor);
+                g.state.players[actor.index()].mana = [0; 6];
+                let card = put(&mut g, actor, "Nature's Rhythm", Zone::Hand);
+                if let Some(name) = land {
+                    put(&mut g, actor, name, Zone::Battlefield);
+                }
+                if paired {
+                    put(&mut g, actor, "Gene Pollinator", Zone::Battlefield);
+                }
+                if let Some(tapped) = filter {
+                    let id = put(&mut g, actor, "Salvaged Manaworker", Zone::Battlefield);
+                    g.state.objects[id as usize].tapped = tapped;
+                }
+                for _ in 0..tenders {
+                    put(&mut g, actor, "Molt Tender", Zone::Battlefield);
+                }
+                for _ in 0..fuel {
+                    put(&mut g, actor, "Swamp", Zone::Graveyard);
+                }
+                let (world, mut goal) = rhythm_funding(&g, card, 0);
+                let mut reachable = BTreeSet::new();
+                pools(&world, &goal, &mut HashSet::new(), &mut reachable);
+                for &(required, generic) in &costs {
+                    goal.required = required;
+                    goal.generic = generic;
+                    let total = u128::from(generic + required.into_iter().sum::<u32>());
+                    let expected = reachable.iter().any(|pool| {
+                        pool.iter()
+                            .zip(required)
+                            .all(|(&n, cost)| n >= u128::from(cost))
+                            && pool.iter().sum::<u128>() >= total
+                    });
+                    assert_eq!(
+                        world.reachable(&goal, &mut HashSet::new()),
+                        expected,
+                        "{land:?} tenders={tenders} fuel={fuel} paired={paired} filter={filter:?} {goal:?}"
+                    );
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn growth_with_ordinary_sources_does_not_enumerate_tap_orders() {
+    use rustmage_core::engine::funding::planner::units::{TEST_UNIT_ALLOCATIONS, TEST_UNIT_STEPS};
+    for lands in [8, 16, 32, 64] {
+        for (label, (g, card), maximum) in [
+            ("dormant", with_dormant_tender(mixed(lands)), Some(lands)),
+            ("filter", forests(lands), Some(lands - 2)),
+            ("shared", competing(lands), None),
+        ] {
+            TEST_UNIT_STEPS.set(0);
+            TEST_UNIT_ALLOCATIONS.set(0);
+            let (actions, expanded) = menu(&g, label);
+            let steps = TEST_UNIT_STEPS.get();
+            let allocations = TEST_UNIT_ALLOCATIONS.get();
+            eprintln!("  lands={lands} allocations={allocations} replayed={steps}");
+            assert_eq!(expanded, 0, "{label} {lands}");
+            // The scalar-X search probes zero and then binary-searches
+            // the boundary. Each successful probe needs at most one
+            // witness step per physical producer.
+            let probes = 1 + lands.ilog2() as usize;
+            assert!(
+                allocations <= 32 && steps <= probes * (lands + 2),
+                "{label} {lands}"
+            );
+            assert_eq!(
+                actions.contains(&Action::AnnounceCast { card }),
+                maximum.is_some()
+            );
+            if let Some(maximum) = maximum {
+                check_range(&g, card, maximum as u32);
+            }
+        }
+    }
+}

@@ -311,6 +311,211 @@ fn life_paying_tap_sources_bound_repeated_negative_x_probes() {
     }
 }
 
+// MAT mirrored start, seed 2023063871, after Campus Renovation resolves.
+// Niv-Mizzet grants jump-start. All the mana is present, but the hand is empty.
+#[test]
+fn jump_start_requires_a_discard_even_with_more_than_enough_mana() {
+    use rustmage_core::engine::funding::planner::TEST_FUNDING_EXPANSIONS;
+    let p = Player::P0;
+    let mut g = scenario(p);
+    g.state.players[p.index()].mana = [0; 6];
+    let spell = put(&mut g, p, "Campus Renovation", Zone::Graveyard);
+    let niv = put(&mut g, p, "Niv-Mizzet, Supreme", Zone::Battlefield);
+    g.state.objects[niv as usize].tapped = true;
+    for _ in 0..3 {
+        let aura = put(&mut g, p, "Leyline Immersion", Zone::Battlefield);
+        g.state.objects[aura as usize].attached_to = Some(g.object_ref(niv));
+    }
+    for land in ["Forest", "Plains", "Plains", "Mountain", "Island", "Island"] {
+        put(&mut g, p, land, Zone::Battlefield);
+    }
+    let offered = |game: &Game| {
+        game.observe(p)
+            .actions
+            .iter()
+            .any(|a| matches!(a, Action::AnnounceJumpStart { object, .. } if object.card == spell))
+    };
+    let before = g.snapshot();
+    TEST_FUNDING_EXPANSIONS.set(0);
+    assert!(!offered(&g));
+    let expanded = TEST_FUNDING_EXPANSIONS.get();
+    assert_eq!(g.snapshot(), before);
+    put(&mut g, p, "Forest", Zone::Hand);
+    assert!(offered(&g));
+    assert_eq!(expanded, 0);
+}
+
+// A related four-color supply in the same matchup.
+// colors. Several spell-mana grants share a single recipient's tap.
+// Neither an opponent's Tazri nor ward grants supply a fifth color.
+#[test]
+fn stacked_grants_need_one_live_recipient_for_the_missing_color() {
+    let p = Player::P0;
+    let mut g = scenario(p);
+    g.state.players[p.index()].mana = [0; 6];
+    let spell = put(&mut g, p, "Niv-Mizzet, Supreme", Zone::Hand);
+    for land in ["Forest", "Plains", "Plains", "Mountain", "Island"] {
+        put(&mut g, p, land, Zone::Battlefield);
+    }
+    put(&mut g, p, "Niv-Mizzet, Supreme", Zone::Battlefield);
+    put(&mut g, p, "Coppercoat Vanguard", Zone::Battlefield);
+    put(
+        &mut g,
+        p.other(),
+        "Tazri, Stalwart Survivor",
+        Zone::Battlefield,
+    );
+    put(
+        &mut g,
+        p.other(),
+        "Sigarda, Font of Blessings",
+        Zone::Battlefield,
+    );
+    let recipient = put(&mut g, p, "Rocco, Street Chef", Zone::Battlefield);
+    for _ in 0..3 {
+        let aura = put(&mut g, p, "Leyline Immersion", Zone::Battlefield);
+        g.state.objects[aura as usize].attached_to = Some(g.object_ref(recipient));
+    }
+    for tapped in [true, false] {
+        g.state.objects[recipient as usize].tapped = tapped;
+        let card = g.state.objects[spell as usize].card;
+        let (required, generic) = card.cost();
+        let goal = FundingGoal {
+            actor: p,
+            required,
+            generic,
+            reserve: None,
+            source: None,
+        };
+        let mut world = FundingState::from_game(&g, &goal);
+        world.set_purpose(g.spell_mana_purpose_for_card(p, spell, card));
+        let mut visited = HashSet::new();
+        assert_eq!(world.reachable(&goal, &mut visited), !tapped);
+        if tapped {
+            assert!(
+                visited.is_empty(),
+                "searched {} worlds without black mana",
+                visited.len()
+            );
+        }
+    }
+}
+
+// Hartford seed 5, turn 15. The opponent's end-step trigger and a
+// linked exile cannot affect the payer's seven independent mana taps.
+#[test]
+fn hartford_seven_taps_reject_unpayable_x_without_search() {
+    let p = Player::P0;
+    for link in [false, true] {
+        for passage in [false, true] {
+            let mut game = scenario(p);
+            game.state.players[p.index()].mana = [0; 6];
+            let spell = put(&mut game, p, "Traumatic Critique", Zone::Hand);
+            for name in [
+                "Island",
+                if passage {
+                    "Multiversal Passage"
+                } else {
+                    "Forest"
+                },
+                "Riverpyre Verge",
+                "Spirebluff Canal",
+                "Spirebluff Canal",
+                "Steam Vents",
+                "Steam Vents",
+            ] {
+                let land = put(&mut game, p, name, Zone::Battlefield);
+                if name == "Multiversal Passage" {
+                    game.set_entry_value(
+                        game.object_ref(land),
+                        EntryChoiceValue::BasicLandType(
+                            rustmage_core::cards::BasicLandType::Forest,
+                        ),
+                    );
+                }
+            }
+            put(&mut game, p.other(), "The Mind Stone", Zone::Battlefield);
+            if link {
+                let source = put(&mut game, p.other(), "Perilous Snare", Zone::Battlefield);
+                let captive = put(&mut game, p, "Hearth Elemental", Zone::Exile);
+                game.state.exile_links.push(ExileLink {
+                    ability_origin: None,
+                    source: game.object_ref(source),
+                    exiled: game.object_ref(captive),
+                    return_zone: Zone::Battlefield,
+                });
+            }
+            for generic in [5, 6, 1 << 23] {
+                let card = game.state.objects[spell as usize].card;
+                let goal = FundingGoal {
+                    actor: p,
+                    required: card.cost().0,
+                    generic,
+                    reserve: None,
+                    source: None,
+                };
+                let mut world = FundingState::from_game(&game, &goal);
+                world.set_purpose(game.spell_mana_purpose_for_card(p, spell, card));
+                let mut visited = HashSet::new();
+                assert_eq!(world.reachable(&goal, &mut visited), generic == 5);
+                if generic > 5 {
+                    assert!(
+                        visited.is_empty(),
+                        "link={link} passage={passage} X={generic} searched {}",
+                        visited.len()
+                    );
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn hartford_craft_needs_a_second_artifact_before_tapping_lands() {
+    use rustmage_core::engine::funding::planner::TEST_FUNDING_EXPANSIONS;
+    let p = Player::P1;
+    let mut g = scenario(p);
+    g.state.players[p.index()].mana = [0; 6];
+    let saw = put(&mut g, p, "Spring-Loaded Sawblades", Zone::Battlefield);
+    for name in [
+        "Starting Town",
+        "Plains",
+        "Meticulous Archive",
+        "Hallowed Fountain",
+    ] {
+        put(&mut g, p, name, Zone::Battlefield);
+    }
+    let passage = put(&mut g, p.other(), "Multiversal Passage", Zone::Battlefield);
+    g.set_entry_value(
+        g.object_ref(passage),
+        EntryChoiceValue::BasicLandType(rustmage_core::cards::BasicLandType::Forest),
+    );
+    let offers_craft = |game: &Game| {
+        game.visit_activations(
+            saw,
+            p,
+            true,
+            &mut |a| matches!(a, Action::AnnounceActivate { card, .. } if card == saw),
+        )
+    };
+    let before = g.snapshot();
+    TEST_FUNDING_EXPANSIONS.set(0);
+    let start = std::time::Instant::now();
+    assert!(!offers_craft(&g));
+    let count = TEST_FUNDING_EXPANSIONS.get();
+    eprintln!(
+        "craft without material {:?}, states={count}",
+        start.elapsed()
+    );
+    assert_eq!(g.snapshot(), before);
+    assert_eq!(count, 0);
+    for zone in [Zone::Battlefield, Zone::Graveyard] {
+        let mut alternative = g.clone();
+        put(&mut alternative, p, "The Mind Stone", zone);
+        assert!(offers_craft(&alternative));
+    }
+}
+
 #[test]
 fn captured_groves_bounty_negative_probe_expands_no_states() {
     let mut rows = include_str!("fixtures/affordability/groves-bounty-requests.jsonl")
