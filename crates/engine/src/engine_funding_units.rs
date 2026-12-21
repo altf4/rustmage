@@ -3,11 +3,50 @@
 //! and the alternative demands that a single unit can meet.
 use super::*;
 
-// Low six bits are WUBRGC. Extra cost bits are distinct from mana symbols.
+// Low six bits are WUBRGC. High bits distinguish shared object demands.
+// An unfamiliar set of demands that won't fit leaves the proof incomplete.
 pub const GENERIC: u16 = 1 << 6;
-pub const PARTNER: u16 = 1 << 7;
-pub const EXILE: u16 = 1 << 8;
-pub const INPUT: u16 = 1 << 9;
+pub const INPUT: u16 = 1 << 7;
+pub const LIFE: u16 = 1 << 8;
+pub const OBJECT: u16 = 1 << 9;
+
+#[derive(Default)]
+struct ObjectCosts(Vec<(Zone, crate::cards::SacrificeFilter)>);
+
+impl ObjectCosts {
+    fn demand(&mut self, zone: Zone, spec: AdditionalCost) -> Option<u16> {
+        let key = (zone, spec.filter);
+        let index = self
+            .0
+            .iter()
+            .position(|k| *k == key)
+            .unwrap_or(self.0.len());
+        let bit = 1u16.checked_shl(OBJECT.trailing_zeros() + index as u32)?;
+        if index == self.0.len() {
+            self.0.push(key);
+        }
+        Some(bit)
+    }
+
+    // Kinds and token status stay fixed in this fragment. Other predicates
+    // can only remove candidates. Recheck the full filter during replay.
+    fn eligible(&self, world: &FundingState<'_>, source: usize) -> u16 {
+        if self.0.is_empty() {
+            return 0;
+        }
+        let entry = &world.resources[source];
+        let mut mask = 0;
+        let kinds = world.kinds(entry);
+        for (i, &(zone, filter)) in self.0.iter().enumerate() {
+            if entry.object.zone == zone
+                && filter.matches_kinds_and_token(kinds, entry.object.is_token())
+            {
+                mask |= OBJECT << i;
+            }
+        }
+        mask
+    }
+}
 
 pub struct Slot {
     pub source: usize,
@@ -19,6 +58,7 @@ pub struct Slot {
 pub struct Inventory {
     pub pool: [u128; 6],
     pub nongeneric: [u128; 6],
+    pub life: usize,
     pub slots: Vec<Slot>,
     /// A partial inventory can still demonstrate a legal payment.
     pub complete: bool,
@@ -97,14 +137,18 @@ impl FundingState<'_> {
         purpose: mana_lots::Purpose,
         source: usize,
         slots: &mut Vec<Slot>,
+        objects: &mut ObjectCosts,
     ) -> Option<()> {
         let entry = &self.resources[source];
         let id = entry.id;
         let object = &entry.object;
         if object.zone == Zone::Graveyard && object.owner == self.actor && object.is_card() {
+            if self.zone_move_prevented(self.reference(id), Zone::Exile) {
+                return None;
+            }
             slots.push(Slot {
                 source,
-                ordinary: EXILE,
+                ordinary: OBJECT,
                 trade: None,
             });
         }
@@ -114,7 +158,8 @@ impl FundingState<'_> {
         let untapped = !object.tapped && !goal.reserves_source_tap(self.reference(id));
         let mut tap = Slot {
             source,
-            ordinary: PARTNER,
+            // Resolve the marker after collecting every object filter.
+            ordinary: OBJECT,
             trade: None,
         };
         if untapped {
@@ -174,13 +219,19 @@ impl FundingState<'_> {
                 // Chaining one-for-one filters can only consume the original
                 // input. Allow every input for the final converter instead.
                 Some((INPUT, mask & !INPUT))
+            } else if let Some(extra) = cost.additional {
+                let zone = match extra.kind.payment_kind() {
+                    EffectChoiceKind::TapPermanents(1) => Zone::Battlefield,
+                    EffectChoiceKind::ExileGraveyard => Zone::Graveyard,
+                    _ => return None,
+                };
+                Some((objects.demand(zone, extra)?, mask))
+            } else if cost.life != 0 {
+                // One point is a lower bound. Replay pays the actual
+                // amount, including any surcharge on the activation.
+                Some((LIFE, mask))
             } else {
-                match cost.additional.map(|extra| extra.kind.payment_kind()) {
-                    Some(EffectChoiceKind::TapPermanents(1)) => Some((PARTNER, mask)),
-                    Some(EffectChoiceKind::ExileGraveyard) => Some((EXILE, mask)),
-                    Some(_) => return None,
-                    None => None,
-                }
+                None
             };
             if !cost.tap {
                 if object.used_abilities & 1u64.checked_shl(u32::from(index))? == 0 {
@@ -204,12 +255,16 @@ impl FundingState<'_> {
 }
 
 impl Search<'_, '_> {
-    /// Overestimate by ignoring guards, partner filters and life budgets.
+    /// Overestimate by ignoring guards and relaxing compound costs.
     /// If a cost can introduce new production or restore a discount, decline
     /// the entire proof. Exact search will reconsider each successor.
     pub fn unit_inventory(&self, payment: &Payment) -> Option<Inventory> {
         let w = self.world;
-        if !w.mana_window_open(self.goal)
+        // Gross sufficiency does not imply spendability when some units
+        // cannot pay generic mana. Let matching see those lots too.
+        if (payable(payment.pool, payment.required, payment.generic)
+            && !payment_symbols::restricted(&w.lots))
+            || !w.mana_window_open(self.goal)
             || w.has_contributions()
             || w.mana_inventory_can_change(self.goal)
             || w.dynamic_tap_context(self.goal)
@@ -238,10 +293,11 @@ impl Search<'_, '_> {
             return None;
         }
         let mut slots = Vec::with_capacity(w.resources.len());
+        let mut objects = ObjectCosts::default();
         let mut complete = true;
         for source in 0..w.resources.len() {
             let before = slots.len();
-            if w.add_unit_source(self.goal, payment.purpose, source, &mut slots)
+            if w.add_unit_source(self.goal, payment.purpose, source, &mut slots, &mut objects)
                 .is_none()
             {
                 // A complex producer is optional. We can still try the
@@ -250,10 +306,16 @@ impl Search<'_, '_> {
                 complete = false;
             }
         }
+        for slot in &mut slots {
+            if slot.ordinary & OBJECT != 0 {
+                slot.ordinary = (slot.ordinary & !OBJECT) | objects.eligible(w, slot.source);
+            }
+        }
         let nongeneric = payment_symbols::Supply::eligible(payment.pool, &w.lots, payment.purpose)
             .map_or([0; 6], |s| s.nongeneric());
         Some(Inventory {
             pool: w.mana,
+            life: usize::try_from(w.life.max(0)).unwrap_or(usize::MAX),
             nongeneric,
             slots,
             complete,
@@ -293,7 +355,12 @@ impl Search<'_, '_> {
                     continue;
                 }
                 if world.visit_applied_for(&step, Some(self.goal), &mut |next| {
-                    if !next.search_obligations(self.goal) {
+                    // The ordinary move order prioritizes missing colors.
+                    // A generic slot must not spend life reserved for a
+                    // different source's colored output.
+                    if (choice.trade.is_none() && next.life < world.life)
+                        || !next.search_obligations(self.goal)
+                    {
                         return false;
                     }
                     successor = Some(next.clone());

@@ -37,9 +37,7 @@ fn reachable(mut search: Search<'_, '_>) -> bool {
     if !search.can_expand() {
         return false;
     }
-    if !payable(payment.pool, payment.required, payment.generic)
-        && let Some(answer) = units::solve(&mut search, &payment)
-    {
+    if let Some(answer) = units::solve(&mut search, &payment) {
         return answer;
     }
     if memo.is_none() && !search.record_visit() {

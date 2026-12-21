@@ -6,10 +6,10 @@
 //! against the remaining capacities. Identities are needed only to replay.
 use rustmage_core::engine::funding::planner::{
     Payment, Search,
-    units::{EXILE, GENERIC, INPUT, Inventory, PARTNER, Plan, Step, record_allocation},
+    units::{GENERIC, INPUT, Inventory, LIFE, OBJECT, Plan, Step, record_allocation},
 };
 
-const SYMBOLS: usize = 10; // WUBRGC, generic, partner, exile, converter input
+const SYMBOLS: usize = u16::BITS as usize;
 type Counts = [u64; SYMBOLS];
 
 struct Class {
@@ -17,6 +17,7 @@ struct Class {
     trade: Option<(u16, u16)>,
     members: Vec<usize>,
     selected: usize,
+    limit: usize,
 }
 
 struct Supply {
@@ -91,13 +92,16 @@ fn allocate(classes: &[Class], payment: &Payment, inventory: &Inventory) -> Opti
         }
     }
     let initial = supply.len();
+    let mut life = inventory.life;
 
     for class in classes {
         let n = class.selected as u64;
         let (cost, output) = class.trade.unwrap_or((0, 0));
         supply.push(Supply::new(class.ordinary, class.members.len() as u64 - n));
         supply.push(Supply::new(output, n));
-        if n != 0 {
+        if cost == LIFE {
+            life = life.checked_sub(class.selected)?;
+        } else if n != 0 {
             need[cost.trailing_zeros() as usize] += n;
         }
     }
@@ -113,8 +117,7 @@ fn allocate(classes: &[Class], payment: &Payment, inventory: &Inventory) -> Opti
 
     // A consumed tap cannot also produce mana. Assign each physical member
     // once, retaining the concrete payment objects for the engine.
-    let mut partners = Vec::new();
-    let mut exiles = Vec::new();
+    let mut objects = [const { Vec::new() }; SYMBOLS];
     let mut plan = Plan::default();
     for (i, lots) in supply[..initial].as_chunks::<3>().0.iter().enumerate() {
         plan.inputs[i] = lots
@@ -134,8 +137,7 @@ fn allocate(classes: &[Class], payment: &Payment, inventory: &Inventory) -> Opti
                 for _ in 0..n {
                     let source = members.next().unwrap();
                     match 1 << symbol {
-                        PARTNER => partners.push(source),
-                        EXILE => exiles.push(source),
+                        role if role >= OBJECT => objects[symbol].push(source),
                         output => plan.steps.push(Step {
                             source,
                             output,
@@ -148,11 +150,11 @@ fn allocate(classes: &[Class], payment: &Payment, inventory: &Inventory) -> Opti
         }
     }
     for step in &mut plan.steps {
-        step.object = match step.trade {
-            Some(PARTNER) => partners.pop(),
-            Some(EXILE) => exiles.pop(),
-            _ => None,
-        };
+        if let Some(role) = step.trade
+            && role >= OBJECT
+        {
+            step.object = objects[role.trailing_zeros() as usize].pop();
+        }
     }
     // Generate inputs first. Use them before adding the parent's mana.
     plan.steps
@@ -175,16 +177,13 @@ pub(super) fn solve(search: &mut Search<'_, '_>, payment: &Payment) -> Option<bo
                 trade: slot.trade,
                 members: vec![slot.source],
                 selected: 0,
+                limit: 0,
             });
         }
     }
 
-    // Zero first. A complex activation that is not needed adds no branches
-    // to a successful ordinary proof. Within each class only the number of
-    // commitments matters for a negative proof, never the permutations.
-    // Every useful trade feeds a final symbol, directly or via a
-    // one-for-one converter. Extra trades cannot help the relaxation.
-    // The count of distinct exile payments is another hard limit.
+    // Each useful activation supplies a final symbol directly or via
+    // a converter. Count distinct eligible payment objects and life too.
     let units = payment
         .required
         .into_iter()
@@ -192,11 +191,24 @@ pub(super) fn solve(search: &mut Search<'_, '_>, payment: &Payment) -> Option<bo
         .sum::<u64>()
         .saturating_add(payment.generic);
     let units = usize::try_from(units).unwrap_or(usize::MAX);
-    let exiles = inventory
-        .slots
-        .iter()
-        .filter(|s| s.ordinary & EXILE != 0)
-        .count();
+    for c in &mut classes {
+        if let Some((cost, _)) = c.trade {
+            let available = match cost {
+                LIFE => inventory.life,
+                role if role >= OBJECT => inventory
+                    .slots
+                    .iter()
+                    .filter(|s| s.ordinary & role != 0)
+                    .count(),
+                _ => units,
+            };
+            c.limit = c.members.len().min(units).min(available);
+        }
+    }
+
+    // Zero first. A complex activation that is not needed adds no branches
+    // to a successful ordinary proof. Within each class only the number of
+    // commitments matters for a negative proof, never the permutations.
     let mut uncertain = !inventory.complete;
     loop {
         if let Some(plan) = allocate(&classes, payment, &inventory) {
@@ -207,16 +219,12 @@ pub(super) fn solve(search: &mut Search<'_, '_>, payment: &Payment) -> Option<bo
             // cannot disprove payment, even if all other counts fail.
             uncertain = true;
         }
-        let mut next = classes.iter_mut().filter(|c| c.trade.is_some());
+        let mut next = classes.iter_mut().filter(|c| c.limit != 0);
         loop {
             let Some(c) = next.next() else {
                 return (!uncertain).then_some(false);
             };
-            let limit = match c.trade {
-                Some((EXILE, _)) => units.min(exiles),
-                _ => units,
-            };
-            if c.selected < c.members.len().min(limit) {
+            if c.selected < c.limit {
                 c.selected += 1;
                 break;
             }

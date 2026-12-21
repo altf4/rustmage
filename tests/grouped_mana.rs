@@ -117,7 +117,7 @@ fn live_filter_cannot_buy_an_extra_unit() {
     check_range(&g, card, 6);
 }
 
-fn competing(lands: usize) -> (Game, CardId) {
+fn off_color_lands(lands: usize) -> (Game, CardId) {
     let (mut g, card) = rhythm();
     for i in 0..lands {
         let land = [
@@ -132,6 +132,81 @@ fn competing(lands: usize) -> (Game, CardId) {
         ][i % 8];
         put(&mut g, P, land, Zone::Battlefield);
     }
+    (g, card)
+}
+
+fn check_grouped(g: &Game, card: CardId, x: u32, expected: bool) {
+    let (world, goal) = rhythm_funding(g, card, x);
+    TEST_FUNDING_EXPANSIONS.set(0);
+    let actual = world.reachable(&goal, &mut HashSet::new());
+    let states = TEST_FUNDING_EXPANSIONS.get();
+    assert_eq!(actual, expected);
+    assert_eq!(states, 0, "searched {states} states for X = {x}");
+}
+
+#[test]
+fn shared_partners_must_each_be_eligible_creatures() {
+    for n in [4, 8, 16, 32, 64] {
+        let (mut g, card) = off_color_lands(n);
+        for _ in 0..2 {
+            put(&mut g, P, "Springleaf Drum", Zone::Battlefield);
+        }
+        let helper = put(&mut g, P, "Bear Cub", Zone::Battlefield);
+        g.state.objects[helper as usize].summoning_sick = true;
+        check_grouped(&g, card, 0, false);
+        put(&mut g, P, "Bear Cub", Zone::Battlefield);
+        // A summoning-sick creature can pay another source's tap cost.
+        check_grouped(&g, card, n as u32, true);
+    }
+}
+
+#[test]
+fn shared_life_pays_only_one_colored_tap_per_point() {
+    for n in [4, 8, 16, 32, 64] {
+        let (mut g, card) = off_color_lands(n);
+        for _ in 0..2 {
+            put(&mut g, P, "Starting Town", Zone::Battlefield);
+        }
+        g.state.players[P.index()].life = 1;
+        check_grouped(&g, card, 0, false);
+        g.state.players[P.index()].life = 2;
+        check_grouped(&g, card, n as u32, true);
+        // The free colorless mode still works alongside a single paid tap.
+        g.state.players[P.index()].life = 1;
+        put(&mut g, P, "Forest", Zone::Battlefield);
+        check_grouped(&g, card, n as u32 + 1, true);
+    }
+}
+
+#[test]
+fn shared_exile_must_be_a_one_use_resource_before_counting_it() {
+    let (mut g, card) = rhythm();
+    for _ in 0..2 {
+        put(&mut g, P, "Molt Tender", Zone::Battlefield);
+    }
+    let fuel = put(&mut g, P, "Forest", Zone::Graveyard);
+    let (world, goal) = rhythm_funding(&g, card, 0);
+    assert!(!world.reachable(&goal, &mut HashSet::new()));
+
+    // The test replacement keeps the card in the graveyard. A second
+    // activation has to use the actual post-payment object inventory.
+    struct Reset;
+    impl Drop for Reset {
+        fn drop(&mut self) {
+            zone_replacements::TEST_PREVENT_ZONE_MOVE.set(None);
+        }
+    }
+    let _reset = Reset;
+    zone_replacements::TEST_PREVENT_ZONE_MOVE.set(Some(g.object_ref(fuel)));
+    let (world, goal) = rhythm_funding(&g, card, 0);
+    let mut reachable = BTreeSet::new();
+    pools(&world, &goal, &mut HashSet::new(), &mut reachable);
+    assert!(reachable.iter().any(|pool| pool[4] == 2));
+    assert!(world.reachable(&goal, &mut HashSet::new()));
+}
+
+fn competing(lands: usize) -> (Game, CardId) {
+    let (mut g, card) = off_color_lands(lands);
     for _ in 0..2 {
         put(&mut g, P, "Molt Tender", Zone::Battlefield);
     }
@@ -341,8 +416,7 @@ fn a_converter_spends_the_unreserved_color_of_floating_mana() {
     }
 }
 
-#[test]
-fn nongeneric_lots_cannot_fund_a_generic_symbol_or_conversion() {
+fn floated_nongeneric() -> (Game, CardId) {
     let (mut g, card) = rhythm();
     let jegantha = put(&mut g, P, "Jegantha, the Wellspring", Zone::Battlefield);
     apply_both(
@@ -355,6 +429,26 @@ fn nongeneric_lots_cannot_fund_a_generic_symbol_or_conversion() {
             production: [1, 1, 1, 1, 1, 0],
         },
     );
+    (g, card)
+}
+
+#[test]
+fn shared_nongeneric_pool_still_requires_enough_generic_mana() {
+    let (mut g, card) = floated_nongeneric();
+    let forest = put(&mut g, P, "Forest", Zone::Battlefield);
+    apply_both(&mut g, Action::TapMana { card: forest });
+    for _ in 0..3 {
+        put(&mut g, P, "Swamp", Zone::Battlefield);
+    }
+    // WUBRG and one ordinary green meet the gross count for X = 4.
+    // Only the three Swamps can pay generic after both greens are spent.
+    check_grouped(&g, card, 4, false);
+    check_grouped(&g, card, 3, true);
+}
+
+#[test]
+fn nongeneric_lots_cannot_fund_a_generic_symbol_or_conversion() {
+    let (mut g, card) = floated_nongeneric();
     let worker = put(&mut g, P, "Salvaged Manaworker", Zone::Battlefield);
     g.state.objects[worker as usize].tapped = true;
     assert!(!g.legal_actions().contains(&Action::AnnounceCast { card }));
@@ -383,7 +477,7 @@ fn unpayable_first_witness_does_not_hide_a_legal_payment() {
 // has an ordering in which its input is produced first. Explore all direct
 // moves, without any planner bounds. In these fixtures only the pool and
 // each object's zone, tap and usage bits can change the remaining moves.
-type Position = ([u128; 6], Vec<(u8, bool, u64)>);
+type Position = ([u128; 6], i128, Vec<(u8, bool, u64)>);
 fn pools(
     world: &FundingState<'_>,
     goal: &FundingGoal,
@@ -401,7 +495,7 @@ fn pools(
             )
         })
         .collect();
-    if !seen.insert((world.mana, objects)) {
+    if !seen.insert((world.mana, world.life, objects)) {
         return;
     }
     out.insert(world.mana);
@@ -431,6 +525,28 @@ fn demands() -> Vec<([u32; 6], u32)> {
     costs
 }
 
+fn compare_payments(g: &Game, card: CardId, costs: &[([u32; 6], u32)], label: &str) {
+    let (world, mut goal) = rhythm_funding(g, card, 0);
+    let mut reachable = BTreeSet::new();
+    pools(&world, &goal, &mut HashSet::new(), &mut reachable);
+    for &(required, generic) in costs {
+        goal.required = required;
+        goal.generic = generic;
+        let total = u128::from(generic + required.into_iter().sum::<u32>());
+        let expected = reachable.iter().any(|pool| {
+            pool.iter()
+                .zip(required)
+                .all(|(&n, cost)| n >= u128::from(cost))
+                && pool.iter().sum::<u128>() >= total
+        });
+        assert_eq!(
+            world.reachable(&goal, &mut HashSet::new()),
+            expected,
+            "{label} {goal:?}"
+        );
+    }
+}
+
 #[test]
 fn grouped_proofs_match_exhaustive_legal_payments() {
     let costs = demands();
@@ -458,26 +574,51 @@ fn grouped_proofs_match_exhaustive_legal_payments() {
                 for _ in 0..fuel {
                     put(&mut g, actor, "Swamp", Zone::Graveyard);
                 }
-                let (world, mut goal) = rhythm_funding(&g, card, 0);
-                let mut reachable = BTreeSet::new();
-                pools(&world, &goal, &mut HashSet::new(), &mut reachable);
-                for &(required, generic) in &costs {
-                    goal.required = required;
-                    goal.generic = generic;
-                    let total = u128::from(generic + required.into_iter().sum::<u32>());
-                    let expected = reachable.iter().any(|pool| {
-                        pool.iter()
-                            .zip(required)
-                            .all(|(&n, cost)| n >= u128::from(cost))
-                            && pool.iter().sum::<u128>() >= total
-                    });
-                    assert_eq!(
-                        world.reachable(&goal, &mut HashSet::new()),
-                        expected,
-                        "{land:?} tenders={tenders} fuel={fuel} paired={paired} filter={filter:?} {goal:?}"
-                    );
-                }
+                let label = format!(
+                    "{land:?} tenders={tenders} fuel={fuel} paired={paired} filter={filter:?}"
+                );
+                compare_payments(&g, card, &costs, &label);
             }
+        }
+    }
+
+    // Mixed costs share the same tap inventory. A Drum may itself be
+    // a partner for the Stalwart, and the Stalwart may pay for a Drum.
+    for life in [1, 2] {
+        for cards in [
+            [
+                "Starting Town",
+                "Starting Town",
+                "Wastes",
+                "Salvaged Manaworker",
+            ],
+            [
+                "Starting Town",
+                "Starting Town",
+                "Gene Pollinator",
+                "Springleaf Drum",
+            ],
+            ["Springleaf Drum", "Springleaf Drum", "Bear Cub", "Wastes"],
+            [
+                "Springleaf Drum",
+                "Citanul Stalwart",
+                "Bear Cub",
+                "Springleaf Drum",
+            ],
+            [
+                "Citanul Stalwart",
+                "Gene Pollinator",
+                "Molt Tender",
+                "Wastes",
+            ],
+        ] {
+            let (mut g, card) = rhythm();
+            g.state.players[P.index()].life = life;
+            for name in cards {
+                put(&mut g, P, name, Zone::Battlefield);
+            }
+            put(&mut g, P, "Swamp", Zone::Graveyard);
+            compare_payments(&g, card, &costs, &format!("{cards:?} life={life}"));
         }
     }
 }
