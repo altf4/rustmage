@@ -5728,12 +5728,14 @@ impl<'g> FundingState<'g> {
         if !borrower && input == 0 && !self.joint_colors_possible(goal) {
             return false;
         }
-        // Linked returns and external activation grants can change the mana
-        // sources reachable in this payment. Use the exact projected moves.
-        if !self.game.state.exile_links.is_empty()
-            || borrowed_activations::has_shared_links(self.game)
-        {
+        // Only a quantity shortfall in a tap-only activation window can
+        // rule out payment across a possible linked return. Preserve exact
+        // transitions for borrowed abilities and nested payments.
+        if borrowed_activations::has_shared_links(self.game) {
             return true;
+        }
+        if !self.game.state.exile_links.is_empty() {
+            return borrower || tap.is_some() || !self.linked_activation_shortfall();
         }
         // The bound already includes the full output of each possible tap.
         // A committed input consumes mana in addition to the parent payment.

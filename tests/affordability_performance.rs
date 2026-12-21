@@ -270,6 +270,66 @@ fn craft_retains_linked_source_and_attachment_fallbacks() {
     }
 }
 
+// Assisted Hartford seed 5, turn 22. Exiling the Starcage as material
+// returns a mana source only after the mana ability window has closed.
+#[test]
+fn hartford_linked_craft_cannot_tap_a_late_return() {
+    use rustmage_core::engine::funding::cast_cost_planning::TEST_CRAFT_GROUP_PROJECTIONS as GROUPS;
+    use rustmage_core::engine::funding::planner::TEST_FUNDING_EXPANSIONS;
+    let p = Player::P1;
+    let (mut g, jewel) = craft_position(p, 4);
+    g.state.players[p.index()].mana = [0; 6];
+    let cage = put(&mut g, p, "Pinnacle Starcage", Zone::Battlefield);
+    let stone = put(&mut g, p, "The Mind Stone", Zone::Exile);
+    g.state.exile_links.push(ExileLink {
+        ability_origin: None,
+        source: g.object_ref(cage),
+        exiled: g.object_ref(stone),
+        return_zone: Zone::Battlefield,
+    });
+    let offered = |game: &Game| {
+        game.visit_activations(jewel, p, true, &mut |action| action == announce(jewel))
+    };
+    for lands in 4..=6 {
+        let saved = g.snapshot();
+        TEST_FUNDING_EXPANSIONS.set(0);
+        GROUPS.set(0);
+        let start = std::time::Instant::now();
+        assert!(!offered(&g));
+        let states = TEST_FUNDING_EXPANSIONS.get();
+        eprintln!(
+            "linked craft {lands} lands {:?} states={states}",
+            start.elapsed()
+        );
+        assert_eq!(g.snapshot(), saved);
+        assert_eq!(states, 0);
+        assert_eq!(GROUPS.get(), 0);
+        put(&mut g, p, "Island", Zone::Battlefield);
+    }
+    // Seven lands and the Jewel itself fund the activation.
+    assert!(offered(&g));
+}
+
+#[test]
+fn a_mana_sacrifice_can_return_a_source_before_ordered_craft() {
+    let p = Player::P0;
+    let (mut g, jewel) = craft_position(p, 5);
+    g.state.players[p.index()].mana = [0; 6];
+    let source = put(&mut g, p, "Goldhound", Zone::Battlefield);
+    let captive = put(&mut g, p, "The Mind Stone", Zone::Exile);
+    g.state.exile_links.push(ExileLink {
+        ability_origin: None,
+        source: g.object_ref(source),
+        exiled: g.object_ref(captive),
+        return_zone: Zone::Battlefield,
+    });
+    // The Goldhound sacrifice produces the eighth mana and returns the
+    // Stone during funding. It can legally tap for the ninth mana.
+    let saved = g.snapshot();
+    assert!(g.visit_activations(jewel, p, true, &mut |action| action == announce(jewel)));
+    assert_eq!(g.snapshot(), saved);
+}
+
 #[test]
 fn life_paying_tap_sources_bound_repeated_negative_x_probes() {
     for p in [Player::P0, Player::P1] {

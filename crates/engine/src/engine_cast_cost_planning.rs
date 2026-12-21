@@ -7,6 +7,7 @@ use ability_world::CharacteristicWorld;
 thread_local! {
     /// Count complete graveyard groups projected while looking for a later cost.
     pub static TEST_GRAVEYARD_GROUP_PROJECTIONS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    pub static TEST_CRAFT_GROUP_PROJECTIONS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
 /// One exact bearer/kind can pay a range of quantities. The selected prefix
@@ -1590,11 +1591,54 @@ impl FundingState<'_> {
             c.counters = selected.to_vec();
         }
     }
+    /// Ordered payment starts after the mana ability window (CR 601.2g–h).
+    /// An activation without tap contributions has to supply its entire
+    /// locked total in mana. Spells can acquire convoke, improvise or delve
+    /// from the very costs being paid, so keep their existing proofs.
+    fn ordered_activation_total(&self) -> Option<u128> {
+        let cost = self.cast_costs.as_ref()?.mana?;
+        (matches!(self.purpose, mana_lots::Purpose::Activation(_))
+            && !self.has_contributions()
+            && self.has_ordered_convoke())
+        .then(|| u128::from(cost.generic) + cost.colored.into_iter().map(u128::from).sum::<u128>())
+    }
+
     pub(in crate::engine) fn cost_completion(&self) -> bool {
         let Some(context) = &self.cast_costs else {
             return true;
         };
+        // Only the caller may activate more mana abilities. Do not walk
+        // every material subset at a node where this pool is too small.
+        // Count even restricted mana in case a later cost makes it usable.
+        if self
+            .ordered_activation_total()
+            .is_some_and(|needed| self.mana.into_iter().fold(0u128, u128::saturating_add) < needed)
+        {
+            return false;
+        }
         self.complete_cost_rows(context, &context.unpaid())
+    }
+
+    /// A linked permanent may return when the player pays a nonmana cost.
+    /// That return is too late to tap. A sacrifice or other departure during
+    /// a mana activation can instead return a live producer, so require every
+    /// available mana ability to leave the battlefield intact.
+    pub(super) fn linked_activation_shortfall(&self) -> bool {
+        let Some(needed) = self.ordered_activation_total() else {
+            return false;
+        };
+        !self.tap_life_cost_can_be_replaced(true)
+            && !returned_auras::has_rows(self)
+            && self.fixed_payment_inventory(|a| {
+                Self::tap_mana_cost(a, true) && matches!(a.program, [Instruction::AddMana(_)])
+            })
+            && self.static_sources().iter().all(|&id| {
+                self.object(id).zone != Zone::Battlefield || self.fixed_tap_characteristics(id)
+            })
+            && self
+                .mana_upper_until(needed, self.tap_mana_effects_upper(false))
+                .0
+                < needed
     }
     fn conspire_candidate(&self, actor: Player, colors: u8, index: usize) -> bool {
         let resource = &self.resources[index];
@@ -3053,6 +3097,8 @@ impl FundingState<'_> {
                 EffectChoiceKind::ExileGraveyardCards(_)
             ) {
                 TEST_GRAVEYARD_GROUP_PROJECTIONS.with(|n| n.set(n.get() + 1));
+            } else if craft_materials.is_some() {
+                TEST_CRAFT_GROUP_PROJECTIONS.set(TEST_CRAFT_GROUP_PROJECTIONS.get() + 1);
             }
             let success = if matches!(
                 spec.kind.payment_kind(),
