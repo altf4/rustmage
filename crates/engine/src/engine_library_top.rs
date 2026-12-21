@@ -92,25 +92,6 @@ impl LibraryTopState {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
-    fn library_top_creature_power(&self, actor: Player, card: CardId, definition: Card) -> i128 {
-        if definition
-            .dynamic_stats()
-            .is_none_or(|stats| stats.power.is_none())
-            && let Effect::Creature(power, _) = definition.effect()
-        {
-            return i128::from(power);
-        }
-        // A characteristic-defining ability is evaluated as the selected spell
-        // on the stack, after the card has left the library.
-        let world = self
-            .cast_departure(self.object_ref(card), actor)
-            .expect("proposed cast has a current library card")
-            .with_definition(definition);
-        characteristic_query::CharacteristicQuery::in_world(&world)
-            .base_stats(card)
-            .power
-    }
-
     pub(super) fn visit_limited_library_top_casts(
         &self,
         actor: Player,
@@ -215,13 +196,13 @@ impl Game {
                             CastFilter::InstantSorcery.matches(definition)
                         }
                         StaticAbilityFragment::CastFromLibraryTopOnceEachOwnTurn(filter) => {
-                            actor == self.state.active && filter.matches(definition)
+                            actor == self.state.active && self.proposed_spell_matches(actor, self.object_ref(card), definition, filter)
                         }
                         StaticAbilityFragment::CastCreaturePowerAtMostFromLibraryTopOnceEachTurn(
                             maximum,
                         ) => {
                             definition.is_creature()
-                                && self.library_top_creature_power(actor, card, definition) <= maximum
+                                && self.proposed_creature_stats(actor, card, definition).power <= maximum
                         }
                         _ => false,
                     }) {
@@ -245,7 +226,7 @@ impl Game {
                             CastMethod::Normal => !definition.info().mana_cost.is_empty(),
                             CastMethod::Disguise => true,
                             CastMethod::Free => {
-                                self.filtered_free_cast_available(actor, definition)
+                                self.turn_or_filtered_free_cast_available(actor, card, definition)
                             }
                             CastMethod::Blitz => blitz.is_some(),
                             CastMethod::Cleave => definition.cleave().is_some(),

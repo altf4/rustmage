@@ -124,6 +124,7 @@ impl Game {
         actor: Player,
         card: CardId,
         sorcery: bool,
+        permission: &mut Option<bool>,
         cast_alternatives: &[PaidCastAlternative],
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
@@ -132,47 +133,73 @@ impl Game {
             || object.zone != Zone::Graveyard
             || object.owner != actor
             || !object.is_card()
-            || !object.card.is_creature()
-            || !cast_origins::has_fragment(self, actor, |fragment| {
-                matches!(
-                    fragment,
-                    StaticAbilityFragment::GraveyardSmallCreaturesWithFinality
-                )
+            || !*permission.get_or_insert_with(|| {
+                cast_origins::has_fragment(self, actor, |fragment| {
+                    matches!(
+                        fragment,
+                        StaticAbilityFragment::GraveyardSmallCreaturesWithFinality
+                    )
+                })
             })
         {
             return false;
         }
-        let stats = self.stats(card);
-        if stats.power > 1 && stats.toughness > 1 {
-            return false;
-        }
-        self.visit_paid_cast_alternative_face(
-            actor,
-            card,
-            CastFace::Normal,
-            sorcery,
-            PaidCastOrigin::GraveyardFinality,
-            cast_alternatives,
-            emit,
-        ) || (self.permitted_cast_available(
-            actor,
-            card,
-            CastMethod::Normal,
-            CastFace::Normal,
-            sorcery,
-            false,
-        ) && emit(Action::AnnounceGraveyardFinality { card, sneak: false }))
-            || (self.state.step == Step::Blockers
-                && self.has_sneak_cost(actor, card)
-                && self.permitted_cast_available(
+        for face in CastFace::choices(object.card) {
+            let Some(definition) = face.definition(object.card).filter(|d| d.is_creature()) else {
+                continue;
+            };
+            // A normal card must qualify before it leaves the graveyard (CR 601.3).
+            // For an alternate face, use the chosen characteristics (CR 601.3e).
+            let stats = if face == CastFace::Normal {
+                self.stats(card)
+            } else {
+                self.proposed_creature_stats(actor, card, definition)
+            };
+            if stats.power > 1 && stats.toughness > 1 {
+                continue;
+            }
+            if self.visit_paid_cast_alternative_face(
+                actor,
+                card,
+                face,
+                sorcery,
+                PaidCastOrigin::GraveyardFinality,
+                cast_alternatives,
+                emit,
+            ) {
+                return true;
+            }
+            for flash_surcharge in [false, true] {
+                if self.permitted_cast_available(
                     actor,
                     card,
-                    CastMethod::Sneak,
-                    CastFace::Normal,
-                    false,
-                    false,
-                )
-                && emit(Action::AnnounceGraveyardFinality { card, sneak: true }))
+                    CastMethod::Normal,
+                    face,
+                    sorcery,
+                    flash_surcharge,
+                ) && emit(if face == CastFace::Normal && !flash_surcharge {
+                    Action::AnnounceGraveyardFinality { card, sneak: false }
+                } else {
+                    Action::AnnounceGraveyardFace {
+                        object: self.object_ref(card),
+                        face,
+                        flash_surcharge,
+                        origin: PaidCastOrigin::GraveyardFinality,
+                    }
+                }) {
+                    return true;
+                }
+            }
+            if face == CastFace::Normal
+                && self.state.step == Step::Blockers
+                && self.has_sneak_cost(actor, card)
+                && self.permitted_cast_available(actor, card, CastMethod::Sneak, face, false, false)
+                && emit(Action::AnnounceGraveyardFinality { card, sneak: true })
+            {
+                return true;
+            }
+        }
+        false
     }
     pub(super) fn sneak_cast_available(&self, actor: Player, card: CardId) -> bool {
         let o = &self.state.objects[card as usize];

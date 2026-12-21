@@ -454,6 +454,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::AnnounceGrantedHarmonize { .. }
             | Action::AnnounceCounterGraveyard { .. }
             | Action::AnnounceGraveyardAdditionalCosts { .. }
+            | Action::AnnounceGraveyardFace { .. }
             | Action::AnnounceGraveyardFinality { .. }
             | Action::AnnounceGraveyardWithLife { .. }
             | Action::AnnounceSelfGraveyardWithCounter { .. }

@@ -609,6 +609,7 @@ define_actions! {
     AnnounceCounterGraveyard { card: CardId },
     AnnounceGraveyardAdditionalCosts { card: CardId },
     AnnounceGraveyardFinality { card: CardId, sneak: bool },
+    AnnounceGraveyardFace { object: ObjectRef, face: CastFace, flash_surcharge: bool, origin: PaidCastOrigin },
     AnnounceSourceGraveyard { card: CardId, source: ObjectRef, play_kind: SourcePlayKind, face: CastFace, flash_surcharge: bool },
     AnnounceSourceGraveyardDisguise { card: CardId, source: ObjectRef },
     PlaySourceGraveyardLand { card: CardId, source: ObjectRef, play_kind: SourcePlayKind },

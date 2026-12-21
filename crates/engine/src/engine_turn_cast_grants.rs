@@ -522,9 +522,12 @@ impl Game {
                     // allowance belongs to this exact permission source incarnation.
                     let permission = self.object_ref(id);
                     let spent_types = self.spent_graveyard_types(permission);
+                    let types =
+                        self.spell_face_kinds_for(player, self.object_ref(card), definition)
+                            & !spent_types;
                     for permanent_type in PermanentType::ALL {
                         if permanent_type == PermanentType::Land
-                            || definition.kind_mask() & !spent_types & permanent_type.mask() == 0
+                            || types & permanent_type.mask() == 0
                         {
                             continue;
                         }

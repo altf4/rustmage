@@ -5,6 +5,39 @@ const BODY: CardRules = opener(3, 3);
 
 pub(super) fn exercise(audit: &mut Audit) {
     {
+        // Venture Deeper puts the full-size creature into our graveyard. The
+        // small prototype is the spell that qualifies for the finality grant.
+        let mut t = Deal::new(&["Leonardo, Sewer Samurai", "Merfolk Secretkeeper"])
+            .top(&["Goring Warplow"])
+            .start(audit);
+        t.resolve("Leonardo, Sewer Samurai");
+        t.act(Action::AnnounceAdventure {
+            card: t.id("Merfolk Secretkeeper"),
+        });
+        t.act(Action::ChooseTarget {
+            target: Target::Player(P0),
+        });
+        if t.game().legal_actions().contains(&Action::FinishTargets) {
+            t.act(Action::FinishTargets);
+        }
+        t.pay();
+        t.pass();
+        let warplow = t.id("Goring Warplow");
+        t.pick(|a| {
+            matches!(
+                a,
+                Action::AnnounceGraveyardFace {
+                    face: CastFace::Prototype,
+                    origin: PaidCastOrigin::GraveyardFinality,
+                    ..
+                }
+            )
+        });
+        t.pay();
+        t.pass();
+        assert_eq!(t.game().counter_count(warplow, CounterKind::Finality), 1);
+    }
+    {
         const MILL: CardRules = spell(&[Mill(PlayerSet::Controller, MillAmount::Fixed(1))]);
         let mut t = Deal::new(&["Opt", "Grizzly Bears"])
             .rules("Opt", &MILL)

@@ -5,6 +5,7 @@ use rustmage_core::{
     engine::*,
 };
 
+use rustmage_core::PermanentType;
 const P: Player = Player::P0;
 const FIRST: CardRules = CardRules {
     effect: Effect::Spell(
@@ -643,4 +644,349 @@ fn fires_can_cast_the_eligible_adventure_and_leave_the_creatures_exile_permissio
     pay(&mut g);
     settle(&mut g);
     assert!(g.on_battlefield(card));
+}
+
+#[test]
+fn fires_uses_prototype_size_and_mana_value_for_graveyard_finality() {
+    let mut g = empty_with_fires(2);
+    put(&mut g, P, "Leonardo, Sewer Samurai", Zone::Battlefield);
+    let card = put(&mut g, P, "Goring Warplow", Zone::Graveyard);
+    let cast = offered_free_cast(&g, card);
+    assert!(matches!(
+        cast,
+        Action::AnnounceFreeWithOrigin {
+            origin: PaidCastOrigin::GraveyardFinality,
+            face: CastFace::Prototype,
+            ..
+        }
+    ));
+    branch(&mut g, cast);
+    pay(&mut g);
+    settle(&mut g);
+    assert_eq!(stats(&g, card), (1, 1));
+    assert_eq!(g.counter_count(card, CounterKind::Finality), 1);
+}
+
+#[test]
+fn fires_uses_current_graveyard_stats_to_decide_if_a_normal_cast_can_begin() {
+    let mut g = empty_with_fires(2);
+    put(&mut g, P, "Leonardo, Sewer Samurai", Zone::Battlefield);
+    let card = put(&mut g, P, "Tarmogoyf", Zone::Graveyard);
+    let paid = Action::AnnounceGraveyardFinality { card, sneak: false };
+    let free = Action::AnnounceFreeWithOrigin {
+        object: g.object_ref(card),
+        face: CastFace::Normal,
+        flash_surcharge: false,
+        origin: PaidCastOrigin::GraveyardFinality,
+    };
+    let mut denied = g.clone();
+    denied.state.players[0].mana = [0, 0, 0, 0, 1, 1];
+    assert!(denied.legal_actions().contains(&paid));
+    put(&mut denied, P.other(), "Forest", Zone::Graveyard);
+    // CR 601.3 requires permission to begin casting before the card moves.
+    assert_eq!(stats(&denied, card), (2, 3));
+    reject(&mut denied, paid);
+    reject(&mut denied, free.clone());
+    assert_eq!(stats(&g, card), (1, 2));
+    branch(&mut g, free);
+    pay(&mut g);
+    settle(&mut g);
+    assert_eq!(stats(&g, card), (0, 1));
+    assert_eq!(g.counter_count(card, CounterKind::Finality), 1);
+}
+
+#[test]
+fn fires_uses_granted_dinosaur_type_for_the_exact_linked_card() {
+    let mut g = empty_with_fires(2);
+    let card = put(&mut g, P, "Bear Cub", Zone::Graveyard);
+    g.state.players[0].mana[5] = 2;
+    let source = activate_at(&mut g, "Intrepid Paleontologist", 1, card);
+    pay(&mut g);
+    settle(&mut g);
+    let object = g.object_ref(card);
+    let source = g.object_ref(source);
+    let cast = Action::AnnounceFreeWithOrigin {
+        object,
+        face: CastFace::Normal,
+        flash_surcharge: false,
+        origin: PaidCastOrigin::LinkedExilePaid { object, source },
+    };
+    reject(&mut g, cast.clone());
+    g.state.players[0].mana[5] = 4;
+    let nexus = put(&mut g, P, "Maskwood Nexus", Zone::Hand);
+    crate::support::cast(&mut g, nexus, None);
+    settle(&mut g);
+    let mut paid = g.clone();
+    paid.state.players[0].mana = [0, 0, 0, 0, 1, 1];
+    branch(&mut g, cast);
+    pay(&mut g);
+    branch(
+        &mut paid,
+        Action::AnnounceLinkedPaid {
+            object,
+            source,
+            face: CastFace::Normal,
+            flash_surcharge: false,
+        },
+    );
+    pay(&mut paid);
+    for game in [&mut g, &mut paid] {
+        settle(game);
+        assert_eq!(game.counter_count(card, CounterKind::Finality), 1);
+    }
+}
+
+#[test]
+fn fires_uses_the_unspent_artifact_type_granted_by_mycosynth() {
+    let mut g = empty_with_fires(2);
+    let provider = put(&mut g, P, "Muldrotha, the Gravetide", Zone::Battlefield);
+    let permission = g.object_ref(provider);
+    let first = put(&mut g, P, "Bear Cub", Zone::Graveyard);
+    let second = put(&mut g, P, "Aegis Turtle", Zone::Graveyard);
+    let use_type = |card, permanent_type| Action::AnnounceFreeGraveyardPermanent {
+        card,
+        permission,
+        permanent_type,
+        face: CastFace::Normal,
+        flash_surcharge: false,
+    };
+    reject(&mut g, use_type(second, PermanentType::Artifact));
+    put(&mut g, P, "Encroaching Mycosynth", Zone::Battlefield);
+    branch(&mut g, use_type(first, PermanentType::Creature));
+    pay(&mut g);
+    settle(&mut g);
+    reject(&mut g, use_type(second, PermanentType::Creature));
+    branch(&mut g, use_type(second, PermanentType::Artifact));
+    pay(&mut g);
+    settle(&mut g);
+    assert!(g.on_battlefield(first) && g.on_battlefield(second));
+}
+
+#[test]
+fn fires_uses_granted_artifact_type_for_a_single_private_top_cast() {
+    let mut g = empty_with_fires(2);
+    let name = "Zefram Cochrane, Warp Pioneer";
+    let source = put(&mut g, P, name, Zone::Battlefield);
+    let next = put(&mut g, P, "Aegis Turtle", Zone::Library);
+    let first = put(&mut g, P, "Bear Cub", Zone::Library);
+    let permission = LibraryTopCastPermission {
+        source: g.object_ref(source),
+        definition: Card::from_name(name).unwrap(),
+        ability: 1,
+        copy_origin: None,
+    };
+    let cast = |object, method| Action::AnnounceLibraryTop {
+        object,
+        face: CastFace::Normal,
+        method,
+        flash_surcharge: false,
+        permission,
+    };
+    let first_cast = cast(g.object_ref(first), CastMethod::Free);
+    let again = cast(g.object_ref(next), CastMethod::Free);
+    reject(&mut g, first_cast.clone());
+    put(&mut g, P, "Encroaching Mycosynth", Zone::Battlefield);
+    assert!(g.observe(P.other()).known_library_top[0].is_none());
+    let mut paid = g.clone();
+    paid.state.players[0].mana = [0, 0, 0, 0, 1, 1];
+    branch(&mut g, first_cast);
+    let normal = cast(paid.object_ref(first), CastMethod::Normal);
+    branch(&mut paid, normal);
+    for game in [&mut g, &mut paid] {
+        pay(game);
+        settle(game);
+        assert!(game.on_battlefield(first));
+        reject(game, again.clone());
+        assert!(game.observe(P.other()).known_library_top[0].is_none());
+    }
+}
+
+#[test]
+fn fires_uses_granted_artifact_type_without_erasing_noctis_life_or_finality() {
+    let mut g = empty_with_fires(2);
+    put(&mut g, P, "Noctis, Prince of Lucis", Zone::Battlefield);
+    let card = put(&mut g, P, "Bear Cub", Zone::Graveyard);
+    let object = g.object_ref(card);
+    let cast = |method| Action::AnnounceGraveyardWithLife {
+        object,
+        face: CastFace::Normal,
+        method,
+        flash_surcharge: false,
+        life: 3,
+        entry_counter: Some(CounterKind::Finality),
+    };
+    reject(&mut g, cast(CastMethod::Free));
+    put(&mut g, P, "Encroaching Mycosynth", Zone::Battlefield);
+    let mut paid = g.clone();
+    paid.state.players[0].mana = [0, 0, 0, 0, 1, 1];
+    branch(&mut g, cast(CastMethod::Free));
+    branch(&mut paid, cast(CastMethod::Normal));
+    for game in [&mut g, &mut paid] {
+        pay(game);
+        clause(game, |c| c == CastCostClause::Life(3));
+        settle(game);
+        assert_eq!(game.state.players[0].life, 17);
+        assert_eq!(game.counter_count(card, CounterKind::Finality), 1);
+    }
+}
+
+#[test]
+fn fires_uses_the_same_prototype_and_graveyard_permission_as_a_paid_cast() {
+    for samurai in [true, false] {
+        let mut g = empty_with_fires(2);
+        let provider = if samurai {
+            "Leonardo, Sewer Samurai"
+        } else {
+            "Muldrotha, the Gravetide"
+        };
+        let id = put(&mut g, P, provider, Zone::Battlefield);
+        let card = put(&mut g, P, "Goring Warplow", Zone::Graveyard);
+        let permission = g.object_ref(id);
+        g.state.players[0].mana = [0, 0, 1, 0, 0, 1];
+        let object = g.object_ref(card);
+        let origin = if samurai {
+            PaidCastOrigin::GraveyardFinality
+        } else {
+            PaidCastOrigin::GraveyardType {
+                permission,
+                permanent_type: PermanentType::Creature,
+            }
+        };
+        let action = Action::AnnounceGraveyardFace {
+            object,
+            face: CastFace::Prototype,
+            flash_surcharge: false,
+            origin,
+        };
+        let mut free = g.clone();
+        let alternative = if samurai {
+            Action::AnnounceFreeWithOrigin {
+                object,
+                face: CastFace::Prototype,
+                flash_surcharge: false,
+                origin,
+            }
+        } else {
+            Action::AnnounceFreeGraveyardPermanent {
+                card,
+                face: CastFace::Prototype,
+                flash_surcharge: false,
+                permission,
+                permanent_type: PermanentType::Creature,
+            }
+        };
+        branch(&mut free, alternative);
+        branch(&mut free, Action::PayCosts { payment: [0; 6] });
+        settle(&mut free);
+        assert_eq!(stats(&free, card), (1, 1));
+        assert_eq!(
+            free.counter_count(card, CounterKind::Finality),
+            u64::from(samurai)
+        );
+        assert_eq!(free.state.players[0].mana, [0, 0, 1, 0, 0, 1]);
+        branch(&mut g, action);
+        pay(&mut g);
+        settle(&mut g);
+        assert_eq!(stats(&g, card), (1, 1));
+        assert_eq!(
+            g.counter_count(card, CounterKind::Finality),
+            u64::from(samurai)
+        );
+        assert_eq!(g.state.players[0].mana, [0; 6]);
+        if !samurai {
+            assert_eq!(
+                g.spent_graveyard_types(permission),
+                PermanentType::Creature.mask()
+            );
+            assert_eq!(
+                free.spent_graveyard_types(permission),
+                PermanentType::Creature.mask()
+            );
+        }
+    }
+}
+
+#[test]
+fn fires_uses_the_same_flash_surcharge_as_a_paid_muldrotha_cast() {
+    let mut g = empty_with_fires(2);
+    let provider = put(&mut g, P, "Muldrotha, the Gravetide", Zone::Battlefield);
+    let permission = g.object_ref(provider);
+    let card = put(&mut g, P, "Harbinger of the Tides", Zone::Graveyard);
+    g.state.step = Step::Upkeep;
+    g.state.players[0].mana = [0, 2, 0, 0, 0, 2];
+    let permanent_type = PermanentType::Creature;
+    let free = |flash_surcharge| Action::AnnounceFreeGraveyardPermanent {
+        card,
+        face: CastFace::Normal,
+        flash_surcharge,
+        permission,
+        permanent_type,
+    };
+    reject(&mut g, free(false));
+    let mut waived = g.clone();
+    branch(&mut waived, free(true));
+    reject(&mut waived, Action::PayCosts { payment: [0; 6] });
+    branch(
+        &mut waived,
+        Action::PayCosts {
+            payment: [0, 0, 0, 0, 0, 2],
+        },
+    );
+    let paid = Action::AnnounceGraveyardFace {
+        object: g.object_ref(card),
+        face: CastFace::Normal,
+        flash_surcharge: true,
+        origin: PaidCastOrigin::GraveyardType {
+            permission,
+            permanent_type,
+        },
+    };
+    branch(&mut g, paid);
+    reject(
+        &mut g,
+        Action::PayCosts {
+            payment: [0, 2, 0, 0, 0, 0],
+        },
+    );
+    branch(
+        &mut g,
+        Action::PayCosts {
+            payment: [0, 2, 0, 0, 0, 2],
+        },
+    );
+    for branch in [&mut waived, &mut g] {
+        settle(branch);
+        assert!(branch.on_battlefield(card));
+        assert_eq!(
+            branch.spent_graveyard_types(permission),
+            permanent_type.mask()
+        );
+    }
+}
+
+#[test]
+fn fires_uses_a_separate_one_spell_grant_above_the_land_limit_without_adamant() {
+    let mut g = empty_with_fires(2);
+    put(&mut g, P, "Encroaching Mycosynth", Zone::Battlefield);
+    put(
+        &mut g,
+        P,
+        "Zefram Cochrane, Warp Pioneer",
+        Zone::Battlefield,
+    );
+    let first = put(&mut g, P, "Garenbrig Paladin", Zone::Library);
+    let later = put(&mut g, P, "Garenbrig Paladin", Zone::Hand);
+    let saga = put(&mut g, P, "World War Hulk", Zone::Hand);
+    let select = |a: &Action| matches!(a,Action::AnnounceLibraryTop{object,method:CastMethod::Free,..} if object.card==first);
+    assert!(!g.legal_actions().iter().any(select));
+    g.state.players[0].mana = [0, 0, 0, 0, 2, 3];
+    cast(&mut g, saga, None);
+    settle(&mut g);
+    assert!(g.legal_actions().contains(&free(later, CastFace::Normal)));
+    choose(&mut g, select);
+    pay(&mut g);
+    settle(&mut g);
+    assert_eq!(stats(&g, first), (4, 4));
+    assert_eq!(g.counter_count(first, CounterKind::PlusOne), 0);
+    assert!(!g.turn_free_creature_available(P, Card::from_name("Garenbrig Paladin").unwrap()));
 }

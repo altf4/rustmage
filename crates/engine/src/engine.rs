@@ -7215,6 +7215,7 @@ impl Game {
                     });
                 let mut exile_zero = None;
                 let mut jump_start = None;
+                let mut graveyard_finality = None;
                 let mut escape_grants = None;
                 let cast_alternatives = if casting_prohibited {
                     Vec::new()
@@ -7625,6 +7626,16 @@ impl Game {
                     ) {
                         return true;
                     }
+                    if self.visit_graveyard_finality_cast(
+                        actor,
+                        card,
+                        sorcery,
+                        &mut graveyard_finality,
+                        &cast_alternatives,
+                        &mut emit,
+                    ) {
+                        return true;
+                    }
                     // This check follows face-down disguise: the face-down spell
                     // has no printed restriction from its underlying card.
                     let front_allowed = self.spell_cast_requirements_hold(actor, card, obj.card);
@@ -7642,15 +7653,6 @@ impl Game {
                         return true;
                     }
                     if self.visit_exile_life_casts(actor, card, sorcery, &mut emit) {
-                        return true;
-                    }
-                    if self.visit_graveyard_finality_cast(
-                        actor,
-                        card,
-                        sorcery,
-                        &cast_alternatives,
-                        &mut emit,
-                    ) {
                         return true;
                     }
                     if self.sneak_cast_available(actor, card)
@@ -10293,6 +10295,32 @@ impl Game {
                     method,
                     flash_surcharge,
                     (None, Some(counter)),
+                );
+            }
+            Action::AnnounceGraveyardFace {
+                object,
+                face,
+                flash_surcharge,
+                origin,
+            } => {
+                let counter = match origin {
+                    PaidCastOrigin::GraveyardFinality => Some(CounterKind::Finality),
+                    PaidCastOrigin::GraveyardType {
+                        permission,
+                        permanent_type,
+                    } => {
+                        self.consume_graveyard_type(permission, permanent_type);
+                        None
+                    }
+                    _ => unreachable!("validated graveyard face permission"),
+                };
+                self.start_graveyard_cast_with_terms(
+                    actor,
+                    object.card,
+                    face,
+                    CastMethod::Normal,
+                    flash_surcharge,
+                    (None, counter),
                 );
             }
             Action::AnnounceGraveyardFinality { card, sneak } => {
