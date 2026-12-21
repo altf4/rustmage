@@ -1,0 +1,65 @@
+{
+  "name": "Usher to Safety",
+  "catalogue_id": 10384,
+  "oracle_id": "6d611800-5b0e-40ca-82a2-5b294a1ebf6d",
+  "facts_sha256": "6a1c1226f8c76e916b496e1aa9499d01a62c83aed311767da374b0aeb0f7c0fe",
+  "physical_metadata_sha256": "a4969195d05a0b5114695bfe47aeaed6254c55b362903264b3f4d987c8817eb3",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/ShepherdOfTheFlock.java",
+  "java_sha256": "497ec874d5245af9382176f8997a406af16a7f96117c1d1d69d7dbb8b1ecef2e",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnToHandTargetEffect.java",
+      "sha256": "188af7aa10129fa989431310176164a8309fdb40a104dc4f29970b99377879fd"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/AdventureCard.java",
+      "sha256": "b9a7b04e6575138b44c3aae159b47b1c2e11bc221bb4f2a301cc4a944dc31b8b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetControlledPermanent.java",
+      "sha256": "a3c23d23924140312c07b798cd975b7c1bd3b5fad30eed623d5b75f375b923e9"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/throne-eldraine-release-notes-2019-09-20",
+  "rules_tests": "tests/eld_card_scenarios/wu_adventures.rs::usher_to_safety_returns_even_a_controlled_land_to_its_owner",
+  "scryfall_reference": {
+    "scryfall_id": "c0b4f0ce-0d18-4546-803d-94a2f4f30951",
+    "set": "eld",
+    "collector_number": "28",
+    "uri": "https://scryfall.com/card/eld/28/shepherd-of-the-flock-usher-to-safety?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c0b4f0ce-0d18-4546-803d-94a2f4f30951",
+    "type_line": "Instant — Adventure",
+    "oracle_text_sha256": "cbdb658d06455a9e26f440c51e42685fa8b1dab8b7d9beaca0e1666ac48d06b5",
+    "response_sha256": "e26db21ef36c691f3f1773b08b3fffad759430ec04d3996780ba96905f318656"
+  },
+  "oracle_face": {
+    "oracle_id": "6d611800-5b0e-40ca-82a2-5b294a1ebf6d",
+    "index": 1,
+    "sha256": "0e954067f01c2402872ee41914b14fe7519729786eaf4db86df17561f384247c"
+  }
+}

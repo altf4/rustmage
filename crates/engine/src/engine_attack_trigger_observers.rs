@@ -122,6 +122,7 @@ impl Game {
             }
             TriggerCondition::ControlledCreatureAttacks
             | TriggerCondition::CreatureAttacksYou { .. }
+            | TriggerCondition::CreatureAttacksYouOrPlaneswalker
             | TriggerCondition::ControlledCreatureAttacksOrBlocks
             | TriggerCondition::ControlledCreatureAttacksWithKeyword(_)
             | TriggerCondition::ControlledCreatureAttacksWithEqualPowerToughness

@@ -394,6 +394,10 @@ pub enum StaticAbilityFragment {
     OpponentGraveyardOrExileSpellTax(u32),
     /// Each player can cast at most this many spells per turn.
     SpellCastLimit(u64),
+    /// Each player can cast at most this many noncreature spells per turn.
+    NoncreatureSpellCastLimit(std::num::NonZeroU64),
+    /// Restrict only this source's controller, counting earlier casts this turn.
+    ControllerOwnTurnSpellCastLimit(u64),
     /// Each player can cast only this many spells without the stated creature type.
     SpellCastLimitExceptCreatureType {
         maximum: std::num::NonZeroU64,
@@ -445,6 +449,10 @@ pub enum StaticAbilityFragment {
     FreeSpellCast(CastFilter),
     /// Both players may take this alternative for their first spell of their turn.
     FreeFirstSpellOnOwnTurn,
+    /// Mana value on the proposed face, with X = 0 for the free alternative.
+    FreeSpellCastAtMostControlledLands,
+    /// This card offers an alternative cost for the caster's first spell of the game.
+    SelfFreeFirstSpellThisGame,
     GrantHandWarp {
         filter: CastFilter,
         cost: ManaCost,
@@ -633,6 +641,10 @@ pub enum StaticAbilityFragment {
     ControlledCreatureEntryCountersForLandsEntered,
     /// Each other controlled creature enters with a +1/+1 counter for each Treasure mana spent to cast it.
     OtherControlledCreatureEntryCountersForTreasureMana,
+    /// Additional +1/+1 counter for a creature with an Adventure.
+    ControlledAdventureCreatureEntryCounter,
+    /// Additional +1/+1 counter for each other non-Human creature.
+    OtherControlledNonHumanEntryCounter,
     /// One additional counter on each controlled creature entering as legendary.
     ControlledLegendaryCreatureEntryCounter(CounterKind),
     /// Add a live quantity of counters to other controlled creatures as they enter.
@@ -746,6 +758,12 @@ pub enum StaticAbilityFragment {
     ControlledSubtypeKeywords {
         subtype: &'static str,
         keywords: Keywords,
+    },
+    /// One continuous effect starts in layer six and modifies the same attackers in layer seven.
+    ControlledAttackersWithoutSubtype {
+        subtype: &'static str,
+        keywords: Keywords,
+        stats: Stats,
     },
     /// Grant to the controller's subtype permanents only during that player's turn.
     ControlledSubtypeKeywordsOnYourTurn {
@@ -870,6 +888,8 @@ pub enum StaticAbilityFragment {
     DamageCantBePrevented,
     /// Combat damage from any source ignores prevention.
     CombatDamageCantBePrevented,
+    /// Only combat damage assigned by creatures this provider's controller controls.
+    ControlledCreatureCombatDamageCantBePrevented,
     /// This exact permanent keeps marked damage as the cleanup step removes other damage.
     RetainDamageDuringCleanup,
     /// This ability's controller keeps mana of the specified color at boundaries.
@@ -879,6 +899,7 @@ pub enum StaticAbilityFragment {
     /// This controller's mana that would expire becomes black.
     ExpiringManaBecomesBlack,
     NoMaximumHandSize,
+    PlayersNoMaximumHandSize,
     MaximumHandSize(u16),
     /// While the controller has at least this many card types in their graveyard,
     /// the opponent's maximum is the base minus the live count, floored at zero.
@@ -1390,6 +1411,8 @@ pub enum StaticAbilityFragment {
         blocker_minimum: i128,
     },
     EntryTriggerSuppression(u16, u16),
+    /// A creature dying cannot cause abilities to trigger (CR 603.10a).
+    CreatureDeathTriggerSuppression,
     /// Permanents entering cannot cause opposing permanents' abilities to trigger.
     OpponentPermanentEntryTriggersProhibited,
     OpponentEntryTapped(u16, u16),

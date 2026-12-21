@@ -29,6 +29,7 @@ pub use rustmage_actions::WebSlingingOrigin;
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum PaidCastAlternative {
+    Free,
     Blitz(BlitzSpec),
     Cleave(ManaCost),
     Mutate(ManaCost),
@@ -64,7 +65,7 @@ impl PaidCastAlternative {
             | Self::PrintedGraveyardExile { mana: cost, .. }
             | Self::Treasure(cost)
             | Self::Source { cost, .. } => cost,
-            Self::Evidence { .. } => ManaCost::ZERO,
+            Self::Free | Self::Evidence { .. } => ManaCost::ZERO,
         }
     }
 
@@ -76,6 +77,10 @@ impl PaidCastAlternative {
     }
 
     pub(super) fn configure_announcement(self, announcement: &mut Announcement) {
+        if self == Self::Free {
+            // CastMethod::Free already fixes X and replaces only the printed mana cost.
+            return;
+        }
         if let Self::Blitz(spec) = self {
             if spec.life != 0 {
                 announcement.add_origin_life_cost(spec.life);
@@ -98,6 +103,7 @@ impl PaidCastAlternative {
 
     fn method(self, origin: PaidCastOrigin) -> CastMethod {
         match self {
+            Self::Free => CastMethod::Free,
             Self::Blitz(_) => CastMethod::Blitz,
             Self::Cleave(_) => CastMethod::Cleave,
             Self::Mutate(_) => CastMethod::Mutate,
@@ -572,6 +578,20 @@ impl Game {
                 intrinsic.push(choice);
             }
         }
+        // These permissions have their own receipts and cannot use the ordinary
+        // free action. Other origins offer a dedicated action or mandate a cost.
+        if matches!(
+            origin,
+            PaidCastOrigin::ExileAllowance { .. }
+                | PaidCastOrigin::LinkedExilePaid { .. }
+                | PaidCastOrigin::LinkedExileCounters { .. }
+                | PaidCastOrigin::GraveyardFinality
+                | PaidCastOrigin::SourcePlay { .. }
+                | PaidCastOrigin::GrantedOutsidePlay
+        ) && self.turn_or_filtered_free_cast_available(actor, card, definition)
+        {
+            intrinsic.push(PaidCastAlternative::Free);
+        }
         if beam.is_none()
             && !granted_beam
             && web.is_empty()
@@ -666,9 +686,11 @@ impl Game {
                     terms.counters,
                     terms.additional,
                     life,
-                    false,
+                    method == CastMethod::Free
+                        && self.state.objects[card as usize].zone == Zone::Exile,
                     cast_permissions::OriginAlternative {
-                        mana_base: (method != CastMethod::Blitz).then_some(cost),
+                        mana_base: (!matches!(method, CastMethod::Blitz | CastMethod::Free))
+                            .then_some(cost),
                         treasure_mana_only: matches!(choice, PaidCastAlternative::Treasure(_)),
                         evidence_threshold: choice.evidence_threshold(),
                         graveyard_exile: match choice {
@@ -680,6 +702,12 @@ impl Game {
                         ..terms.alternative
                     },
                 ) && emit(match choice {
+                    PaidCastAlternative::Free => Action::AnnounceFreeWithOrigin {
+                        object: self.object_ref(card),
+                        face,
+                        flash_surcharge,
+                        origin,
+                    },
                     PaidCastAlternative::Blitz(_) => Action::AnnounceBlitz {
                         object: self.object_ref(card),
                     },
@@ -834,8 +862,11 @@ impl Game {
         if !matches!(method, CastMethod::BeamMeUpGranted(_)) {
             Self::set_fixed_alternative_x(&mut item);
         }
+        if method == CastMethod::Free && item.cast.unwrap().origin == Zone::Exile {
+            Self::configure_exile_free_cast(&mut item, flash_surcharge);
+        }
         if terms.alternative.linked_exile_paid.is_some()
-            || method == CastMethod::LinkedExileCounterCost
+            || matches!(origin, PaidCastOrigin::LinkedExileCounters { .. })
         {
             self.select_linked_paid_cast(&mut item, terms.alternative.linked_exile_paid);
         }

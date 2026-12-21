@@ -5,6 +5,39 @@ const BODY: CardRules = opener(3, 3);
 
 pub(super) fn exercise(audit: &mut Audit) {
     {
+        // Venture Deeper puts the full-size creature into our graveyard. The
+        // small prototype is the spell that qualifies for the finality grant.
+        let mut t = Deal::new(&["Leonardo, Sewer Samurai", "Merfolk Secretkeeper"])
+            .top(&["Goring Warplow"])
+            .start(audit);
+        t.resolve("Leonardo, Sewer Samurai");
+        t.act(Action::AnnounceAdventure {
+            card: t.id("Merfolk Secretkeeper"),
+        });
+        t.act(Action::ChooseTarget {
+            target: Target::Player(P0),
+        });
+        if t.game().legal_actions().contains(&Action::FinishTargets) {
+            t.act(Action::FinishTargets);
+        }
+        t.pay();
+        t.pass();
+        let warplow = t.id("Goring Warplow");
+        t.pick(|a| {
+            matches!(
+                a,
+                Action::AnnounceGraveyardFace {
+                    face: CastFace::Prototype,
+                    origin: PaidCastOrigin::GraveyardFinality,
+                    ..
+                }
+            )
+        });
+        t.pay();
+        t.pass();
+        assert_eq!(t.game().counter_count(warplow, CounterKind::Finality), 1);
+    }
+    {
         const MILL: CardRules = spell(&[Mill(PlayerSet::Controller, MillAmount::Fixed(1))]);
         let mut t = Deal::new(&["Opt", "Grizzly Bears"])
             .rules("Opt", &MILL)
@@ -36,6 +69,7 @@ pub(super) fn exercise(audit: &mut Audit) {
         t.finish_payment();
         t.pass();
     }
+    optional_sacrifice(audit);
     sneak(audit);
     defenders(audit);
 }
@@ -138,4 +172,165 @@ fn defenders(audit: &mut Audit) {
     t.cast("Opt", Some(t.target("Bear Cub")));
     t.pass();
     t.first(K::EntryAttackingDefender);
+}
+
+fn optional_sacrifice(audit: &mut Audit) {
+    const OFFER: CardRules = spell(&[
+        ChooseObjects {
+            kind: EffectChoiceKind::SacrificeAsCost,
+            players: PlayerSet::Controller,
+            filter: SacrificeFilter {
+                keywords: Keywords::NONE,
+                source_only: false,
+                kinds: 16,
+                nonland: false,
+                other: false,
+                tokens: None,
+                artifact_enchantment_or_token: false,
+                subtype: None,
+            },
+            amount: 2,
+            optional_skip: Some(1),
+        },
+        GainLife(PlayerSet::Controller, 2),
+    ]);
+    let mut t = Deal::new(&["Short Bow", "Swiftfoot Boots", "Opt", "Shock"])
+        .rules("Opt", &OFFER)
+        .rules("Shock", &OFFER)
+        .start(audit);
+    t.resolve("Short Bow");
+    t.resolve("Swiftfoot Boots");
+    let bow = t.game().object_ref(t.id("Short Bow"));
+    let boots = t.game().object_ref(t.id("Swiftfoot Boots"));
+    let life = t.game().state.players[0].life;
+    for name in ["Opt", "Shock"] {
+        t.resolve(name);
+        assert_eq!(t.kind(), K::EffectChoice);
+        t.act(Action::Sacrifice { object: bow });
+        assert_eq!(t.kind(), K::EffectChoice);
+        assert!(t.game().on_battlefield(bow.card));
+        if name == "Opt" {
+            t.act(Action::DeclineEffectPayment);
+            assert!(t.game().on_battlefield(bow.card));
+            assert_eq!(t.game().state.players[0].life, life);
+        } else {
+            t.act(Action::Sacrifice { object: boots });
+            for object in [bow, boots] {
+                assert_eq!(t.game().object_view(object.card).zone, Zone::Graveyard);
+            }
+            assert_eq!(t.game().state.players[0].life, life + 2);
+        }
+    }
+}
+
+#[test]
+fn a_public_random_trigger_survives_reconstruction_with_new_future_randomness() {
+    const fn mode(text: &'static str, program: &'static [Instruction]) -> SpellMode {
+        SpellMode {
+            text,
+            targets: TargetPlan::NONE,
+            program,
+        }
+    }
+    const ENTRY: CardRules = CardRules {
+        effect: Effect::Creature(1, 1),
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::SelfEnters,
+            targets: TargetPlan::NONE,
+            program: &[ModalRandom(&[
+                mode("One", &[GainLife(PlayerSet::Controller, 1)]),
+                mode("Two", &[GainLife(PlayerSet::Controller, 2)]),
+                mode("Three", &[GainLife(PlayerSet::Controller, 3)]),
+            ])],
+        }],
+        ..CardRules::EMPTY
+    };
+    let creature = named("Llanowar Elves");
+    let _rules = fixture_rules::activate(&[(creature, &ENTRY)]);
+    let mut decks = [vec![Card::Forest; 7], vec![Card::Island; 7]];
+    decks[0][0] = creature;
+    let mut host = SearchGame::new(Config {
+        decks: decks.clone(),
+        seed: 41,
+        starting_player: P0,
+        deck_rules: DeckRules::Freeform,
+    })
+    .unwrap();
+    let mut opponent = Vec::new();
+    for _ in 0..12 {
+        let g = host.game();
+        if g.state.step == Step::Main1 && g.state.pending == Pending::Priority {
+            break;
+        }
+        let action = match g.state.pending {
+            Pending::OpeningHand { .. } => Action::FinishOpeningHand,
+            Pending::Mulligan(_) => Action::Keep,
+            _ => Action::Pass,
+        };
+        let actor = g.actor().unwrap();
+        if actor == P1 {
+            opponent.push(action.clone());
+        }
+        host.apply(actor, action).unwrap();
+    }
+    for action in [
+        Action::PlayLand { card: 1 },
+        Action::TapMana { card: 1 },
+        Action::AnnounceCast { card: 0 },
+        Action::PayCosts {
+            payment: [0, 0, 0, 0, 1, 0],
+        },
+    ] {
+        host.apply(P0, action).unwrap();
+    }
+
+    // At the last decision before entry, the three simulation seeds select
+    // different modes. Restoring a branch must replay its own roll.
+    let before = host.search_position(P0, host.game().revision()).unwrap();
+    for (seed, expected) in [(3, 0u16), (0, 1), (1, 2)] {
+        let mut world = SearchGame::from_hypothesis(
+            &before,
+            Hypothesis::new(decks.clone(), 41, opponent.clone()),
+            seed,
+        )
+        .unwrap();
+        world.apply(P0, Action::Pass).unwrap();
+        let saved = world.snapshot();
+        world.apply(P1, Action::Pass).unwrap();
+        assert_eq!(world.game().observe(P0).stack[0].mode, Some(expected));
+        let rolled = world.snapshot();
+        world.restore(&saved).unwrap();
+        let index = world
+            .game()
+            .legal_actions()
+            .iter()
+            .position(|a| *a == Action::Pass)
+            .unwrap();
+        world
+            .apply_index(P1, world.game().revision(), index)
+            .unwrap();
+        assert_eq!(world.snapshot(), rolled);
+    }
+
+    // Once the roll is public it belongs to the historical stream. A changed
+    // simulation seed must not change the mode or the life gained.
+    host.apply(P0, Action::Pass).unwrap();
+    host.apply(P1, Action::Pass).unwrap();
+    opponent.push(Action::Pass);
+    let chosen = host.game().observe(P0).stack[0].mode.unwrap();
+    let after = host.search_position(P0, host.game().revision()).unwrap();
+    for seed in [0, 1, 3] {
+        let mut world = SearchGame::from_hypothesis(
+            &after,
+            Hypothesis::new(decks.clone(), 41, opponent.clone()),
+            seed,
+        )
+        .unwrap();
+        for viewer in [P0, P1] {
+            assert_eq!(world.game().observe(viewer).stack[0].mode, Some(chosen));
+        }
+        world.apply(P0, Action::Pass).unwrap();
+        world.apply(P1, Action::Pass).unwrap();
+        assert_eq!(world.game().state.players[0].life, 21 + i128::from(chosen));
+    }
 }

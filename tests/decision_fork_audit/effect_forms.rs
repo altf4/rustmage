@@ -8,6 +8,106 @@ pub(super) fn exercise(audit: &mut Audit) {
     private_hand(audit);
     mixed_zones(audit);
     divide_and_pay(audit);
+    order_graveyard_targets(audit);
+    move_adventure_and_damage_ally(audit);
+}
+
+fn order_graveyard_targets(audit: &mut Audit) {
+    const SETUP: CardRules = spell(&[Mill(PlayerSet::Controller, MillAmount::Fixed(2))]);
+    const ORDER: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec {
+                rule: TargetRule::Object {
+                    zone: TargetZone::Graveyard,
+                    relation: 0,
+                    kinds: 1,
+                    nonland: false,
+                    other: false,
+                    tapped: false,
+                    min_mana: 0,
+                    max_mana: u32::MAX,
+                },
+                min: 0,
+                max: usize::MAX,
+            }),
+            &[PutOwnGraveyardTargetsOnTop, Draw(PlayerSet::Controller, 1)],
+        ),
+        ..CardRules::EMPTY
+    };
+    let mut t = Deal::new(&["Opt", "Shock"])
+        .top(&["Bear Cub", "Grizzly Bears"])
+        .rules("Opt", &SETUP)
+        .rules("Shock", &ORDER)
+        .start(audit);
+    t.resolve("Opt");
+    t.announce("Shock");
+    t.target_card("Bear Cub");
+    t.target_card("Grizzly Bears");
+    t.finish_payment();
+    t.pass();
+    let cub = t.id("Bear Cub");
+    for name in ["Grizzly Bears", "Bear Cub"] {
+        assert_eq!(t.kind(), K::EffectChoice);
+        assert!(t.game().observe(P1).effect_choice.is_none());
+        t.act(Action::ChooseEffectObject {
+            object: t.game().object_ref(t.id(name)),
+        });
+    }
+    assert_eq!(t.game().object_view(t.id("Grizzly Bears")).zone, Zone::Hand);
+    assert_eq!(t.game().object_view(cub).zone, Zone::Library);
+}
+
+fn move_adventure_and_damage_ally(audit: &mut Audit) {
+    const EXILE: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::Player {
+                opponent_only: true,
+            })),
+            &[
+                RevealTargetHandExileNonland,
+                MayPutTargetPlayersExiledAdventureInGraveyard,
+            ],
+        ),
+        ..CardRules::EMPTY
+    };
+    const DAMAGE: CardRules = spell(&[ChooseObjects {
+        kind: EffectChoiceKind::DamageChosenPermanent(2),
+        players: PlayerSet::Controller,
+        filter: SacrificeFilter {
+            keywords: Keywords::NONE,
+            source_only: false,
+            kinds: 1,
+            nonland: false,
+            other: false,
+            tokens: None,
+            artifact_enchantment_or_token: false,
+            subtype: None,
+        },
+        amount: 1,
+        optional_skip: Some(0),
+    }]);
+    const ALLY: CardRules = opener(3, 3);
+    let enemy = "Questing Druid // Seek the Beast";
+    let mut t = Deal::new(&["Hill Giant", "Opt", "Shock"])
+        .other(&[enemy])
+        .rules("Hill Giant", &ALLY)
+        .rules("Opt", &EXILE)
+        .rules("Shock", &DAMAGE)
+        .start(audit);
+    t.cast("Opt", Some(Target::Player(P1)));
+    t.pass();
+    t.pick(|action| matches!(action, Action::ChooseHandCard { object: Some(_) }));
+    assert_eq!(t.kind(), K::EffectChoice);
+    t.act(Action::ChooseEffectObject {
+        object: t.game().object_ref(t.id(enemy)),
+    });
+    assert_eq!(t.game().object_view(t.id(enemy)).zone, Zone::Graveyard);
+    t.resolve("Shock");
+    assert_eq!(t.kind(), K::EffectChoice);
+    t.act(Action::ChooseEffectObject {
+        object: t.game().object_ref(t.id("Hill Giant")),
+    });
+    assert_eq!(t.game().object_view(t.id("Hill Giant")).damage, 2);
 }
 
 fn private_discards(audit: &mut Audit) {

@@ -1,0 +1,60 @@
+{
+  "name": "Slaying Fire",
+  "catalogue_id": 10505,
+  "oracle_id": "1e94e647-9150-4b22-aa9f-d195f64fb20a",
+  "facts_sha256": "3b182c53dd949c64ad6465fd610e0b4de675d39980254bef22fbc9c075cb3da7",
+  "physical_metadata_sha256": "04e13eacdd3791412002b63a43cc6eb35fb7f30d30ad71d17623a79c94e62ffd",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SlayingFire.java",
+  "java_sha256": "cdec697c5da6e8b1b3e079353af105d5d6c81b3fbe256e5017cdff99323d2242",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/condition/common/AdamantCondition.java",
+      "sha256": "2ccad304bc9029b3161036107f45fcb79ed62131190cdc2b3868231ac9bb70e4"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/decorator/ConditionalOneShotEffect.java",
+      "sha256": "f2c65781fd6b4afa9420ae66cad6d37dfa52e0bcfd6fb0ae6ad91ae6f3929c7c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetAnyTarget.java",
+      "sha256": "94f28b8a4a9908ef9b7599805c0ac39faf0aae249231969cd51373db206ebf34"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/throne-eldraine-release-notes-2019-09-20",
+  "rules_tests": "tests/eld_card_scenarios/br_red.rs::red_adamant_distinguishes_extra_damage_to_a_controller_from_replacement_damage",
+  "scryfall_reference": {
+    "scryfall_id": "83b5b110-c430-4ffe-9fc1-8e6987f52d1e",
+    "set": "eld",
+    "collector_number": "143",
+    "uri": "https://scryfall.com/card/eld/143/slaying-fire?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/83b5b110-c430-4ffe-9fc1-8e6987f52d1e",
+    "type_line": "Instant",
+    "oracle_text_sha256": "0e63f60d8e37bdb8fe7aa09bff12416d9323bb52ab71ab4ca4528d4efd9b1833",
+    "response_sha256": "e26db21ef36c691f3f1773b08b3fffad759430ec04d3996780ba96905f318656"
+  }
+}

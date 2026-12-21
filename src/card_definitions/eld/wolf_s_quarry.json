@@ -1,0 +1,65 @@
+{
+  "name": "Wolf's Quarry",
+  "catalogue_id": 10550,
+  "oracle_id": "c6fead73-0473-4b57-899a-9f8c5b4f896d",
+  "facts_sha256": "eaee0ddb8666c4dea1e9225fed1935d7667317428baba2e858e99f8b4bb79a9f",
+  "physical_metadata_sha256": "e005c7a052a9a201068e9f47bffc791fe935f7e86c46802459edca1d7e4f9575",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/w/WolfsQuarry.java",
+  "java_sha256": "c2931d05984d5c974eb0437cb42f322dc8a0598d4718c56c15ca051ee25ec276",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/DiesSourceTriggeredAbility.java",
+      "sha256": "39eaaa8297dfd231ee21184c008414483807b12756f6f2503b1a2a65b37b9e52"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/WolfsQuarryToken.java",
+      "sha256": "d9c98bd0c8e0ab5b1dc3bebbaa100c6e611d0723a6408a527824d3b882794c51"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/throne-eldraine-release-notes-2019-09-20",
+  "rules_tests": "tests/eld_card_scenarios/gold_wilds.rs::quarry_boars_feed_their_controller_on_death_only",
+  "scryfall_reference": {
+    "scryfall_id": "5d21c15f-378e-4abf-992f-9743aa6ab6b8",
+    "set": "eld",
+    "collector_number": "184",
+    "uri": "https://scryfall.com/card/eld/184/wolfs-quarry?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/5d21c15f-378e-4abf-992f-9743aa6ab6b8",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "a53bc25fc1136d9bc604f42c0a8e19350a34489714ee371e1c33c06d2f852cee",
+    "response_sha256": "3399674eefd75c7cc2662427aac6a46f4b2aa23f3993d695ed7328cdc7feeb40"
+  }
+}

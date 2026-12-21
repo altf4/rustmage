@@ -11,6 +11,7 @@ pub struct CatalogueEntry {
 pub struct Catalogue {
     pub version: &'static str,
     pub colors: &'static [u8],
+    pub color_identities: &'static [u8],
     pub definitions: &'static [&'static Definition],
     pub names: &'static [(&'static str, u16)],
     pub rules: &'static [&'static CardRules],
@@ -28,7 +29,7 @@ pub struct Catalogue {
 }
 
 unsafe extern "Rust" {
-    #[link_name = "__rustmage_catalogue_v3_0_1_0"]
+    #[link_name = "__rustmage_catalogue_v4_0_1_0"]
     static LINKED_CATALOGUE: Catalogue;
 }
 

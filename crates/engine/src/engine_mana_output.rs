@@ -106,6 +106,7 @@ impl ManaOutput {
             | ManaProduction::LinkedExileCardColor
             | ManaProduction::SourceColorsWithOtherActivation
             | ManaProduction::SourceColors
+            | ManaProduction::CommanderIdentity
             | ManaProduction::TapLegendaryPermanentColor => {
                 let mut colors = selected.iter().enumerate().filter(|(_, n)| **n != 0);
                 colors.next().and_then(|(color, _)| {
@@ -337,6 +338,7 @@ impl ManaAtStart for ManaProduction {
                 | Self::LinkedExileCardColor
                 | Self::SourceColorsWithOtherActivation
                 | Self::SourceColors
+                | Self::CommanderIdentity
                 | Self::TapLegendaryPermanentColor
         )
     }
@@ -543,6 +545,7 @@ impl Game {
                 | ManaProduction::DistinctColorPair { .. }
                 | ManaProduction::AnyColorChangingSource(_)
                 | ManaProduction::LinkedExileCardColor
+                | ManaProduction::CommanderIdentity
                 | ManaProduction::TapLegendaryPermanentColor
         ) && self.fixed_mana_choice_can_be_late(source, definition, index);
         // Pure tap-only fixed mana has no intervening information choice and

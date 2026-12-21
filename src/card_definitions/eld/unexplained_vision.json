@@ -1,0 +1,60 @@
+{
+  "name": "Unexplained Vision",
+  "catalogue_id": 10428,
+  "oracle_id": "9f693483-f4df-497a-a6c7-fc269fc60ea8",
+  "facts_sha256": "b309a0f810aef01d03083e9f589c65387fb4b1300047327a2d66860ba897ce0f",
+  "physical_metadata_sha256": "fdf60b683c8cbdae3e3c27d727b7719211d8eda48e9f964d7cd94c4613877383",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/u/UnexplainedVision.java",
+  "java_sha256": "12212dcdebbe3374e3801ec8ff82497f2dd760c35eef1961182773e3ba3aa8ff",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/condition/common/AdamantCondition.java",
+      "sha256": "2ccad304bc9029b3161036107f45fcb79ed62131190cdc2b3868231ac9bb70e4"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/decorator/ConditionalOneShotEffect.java",
+      "sha256": "f2c65781fd6b4afa9420ae66cad6d37dfa52e0bcfd6fb0ae6ad91ae6f3929c7c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/keyword/ScryEffect.java",
+      "sha256": "2b5d4d62bb612633238db872252ec41349e37180816e4a965002ee3b6f8d0b58"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/throne-eldraine-release-notes-2019-09-20",
+  "rules_tests": "tests/eld_card_scenarios/wu_blue.rs::apprentice_mills_before_scrying_and_adamant_vision_draws_before_scrying",
+  "scryfall_reference": {
+    "scryfall_id": "c1de1d84-e548-409d-b9ec-d2665477b43d",
+    "set": "eld",
+    "collector_number": "70",
+    "uri": "https://scryfall.com/card/eld/70/unexplained-vision?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c1de1d84-e548-409d-b9ec-d2665477b43d",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "682b7ab9c2c7f90088417a9709384fd87afa9bbf98a49364c0804a0ccb7f47f0",
+    "response_sha256": "e26db21ef36c691f3f1773b08b3fffad759430ec04d3996780ba96905f318656"
+  }
+}

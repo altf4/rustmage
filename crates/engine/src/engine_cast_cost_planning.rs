@@ -246,6 +246,14 @@ impl FundingState<'_> {
     pub(super) fn mana_window_open(&self, goal: &FundingGoal) -> bool {
         goal.requires_mana() && self.cast_costs.as_ref().is_none_or(|c| !c.mana_closed)
     }
+    // Even a pure alternative price (such as Treasure-only mana) may
+    // install a context for a proposal. It has no separate costs to order.
+    pub(super) fn has_cost_rows(&self) -> bool {
+        self.cast_costs
+            .as_deref()
+            .is_some_and(|c| !c.clauses.is_empty())
+    }
+
     /// Keep a fixed mana requirement for reveals, graveyard exiles, craft and
     /// witnessed returns. The fixed-world proof separately excludes departures
     /// that could restore mana sources or change an attached recipient.
@@ -374,7 +382,10 @@ impl FundingState<'_> {
                     || (Self::tap_mana_cost(ability, false)
                         && matches!(
                             ability.mana_followup(),
-                            Some(ManaFollowup::GainLifeIfControlsAny { .. })
+                            Some(
+                                ManaFollowup::GainLife(_)
+                                    | ManaFollowup::GainLifeIfControlsAny { .. }
+                            )
                         ))
             })
     }
@@ -500,6 +511,7 @@ impl FundingState<'_> {
             return false;
         }
         if self.unchanging_behold_witness_deficit(c, spec)
+            || self.stable_sacrifice_deficit(c, spec)
             || self.stable_untap_witness_deficit(c, spec)
             || self.stable_material_deficit(c, spec)
         {
@@ -686,6 +698,31 @@ impl FundingState<'_> {
             && self.cost_witnesses_stable(c)
     }
 
+    // An opponent's creatures cannot supply a sacrifice. A target tax
+    // can change the mana price but can't fix an absent permanent. Only
+    // reject when even the broad kind filter has no controlled match and
+    // every remaining payment leaves the permanent types and control fixed.
+    fn stable_sacrifice_deficit(&self, c: &CostContext, spec: AdditionalCost) -> bool {
+        spec.kind == EffectChoiceKind::Sacrifice
+            && spec.filter.kinds != 0
+            && !spec.filter.artifact_enchantment_or_token
+            && c.clauses.iter().all(|row| {
+                row.paid
+                    || matches!(
+                        row.clause,
+                        CastCostClause::Mana | CastCostClause::Additional
+                    )
+            })
+            && !self.game.state.objects.iter().enumerate().any(|(id, _)| {
+                let id = id as CardId;
+                let object = self.object(id);
+                object.zone == Zone::Battlefield
+                    && object.controller == c.actor
+                    && CharacteristicWorld::kinds(self, id) & u16::from(spec.filter.kinds) != 0
+            })
+            && self.cost_witnesses_stable(c)
+    }
+
     fn stable_untap_witness_deficit(&self, c: &CostContext, spec: AdditionalCost) -> bool {
         let EffectChoiceKind::UntapCreatures(amount) = spec.kind else {
             return false;
@@ -767,6 +804,7 @@ impl FundingState<'_> {
                     | ManaProduction::MonocoloredPermanentColors
                     | ManaProduction::ChosenColor
                     | ManaProduction::ChosenColorAmount(_)
+                    | ManaProduction::CommanderIdentity
             )
         };
         for resource in &self.resources {
@@ -796,6 +834,7 @@ impl FundingState<'_> {
                                 | AttachmentKeywords(_)
                                 | AttachmentTrigger(_)
                                 | DynamicStats(..)
+                                | NoMaximumHandSize
                                 | BaseStatSetter(..)
                                 | CostReduction(..)
                                 | GrantGraveyardEscape(_)
@@ -808,6 +847,8 @@ impl FundingState<'_> {
                                 | EnchantedPlayerNamedSpellTax(_)
                                 | OpponentGraveyardOrExileSpellTax(_)
                                 | SpellCastLimit(_)
+                                | NoncreatureSpellCastLimit(_)
+                                | ControllerOwnTurnSpellCastLimit(_)
                                 | SpellCastLimitExceptCreatureType { .. }
                                 | SpellCostPerTarget { .. }
                                 | OpponentSpellsTargetingSourceGenericCost(_)
@@ -1021,6 +1062,16 @@ impl FundingState<'_> {
         r: ObjectRef,
         source: ObjectRef,
     ) -> bool {
+        self.cost_object_with_query(spec, r, source, None)
+    }
+
+    pub(super) fn cost_object_with_query(
+        &self,
+        spec: AdditionalCost,
+        r: ObjectRef,
+        source: ObjectRef,
+        query: Option<&characteristic_query::CharacteristicQuery<'_, Self>>,
+    ) -> bool {
         if spec.kind.chooses_cost_creature() {
             return additional_costs::chosen_cost_creature_matches(self, self.actor, r, spec.kind);
         }
@@ -1087,8 +1138,6 @@ impl FundingState<'_> {
             return false;
         }
         (!craft || !CharacteristicWorld::graveyard_exile_prohibited(self, r.card))
-            && (!spec.kind.sacrifices_permanent_as_cost()
-                || !self.sacrifice_payment_prohibited(r.card))
             && (spec.kind.payment_kind() != EffectChoiceKind::ReturnUnblockedAttacker
                 || (self.game.ninjutsu_attacker(self.actor, r) && self.attacking(r.card)))
             && self.reference(r.card) == r
@@ -1114,12 +1163,15 @@ impl FundingState<'_> {
                 r == source,
                 CharacteristicWorld::kinds(self, r.card),
                 CharacteristicWorld::mana_value(self, r.card),
-                self.keywords_for_cost(r.card),
+                || self.keywords_for_cost(r.card),
                 self.subtypes(r.card),
                 self.name(r.card),
+                || self.colors(r.card),
                 || self.legendary(r.card),
                 || self.suspected(r.card),
             )
+            && (!spec.kind.sacrifices_permanent_as_cost()
+                || !self.sacrifice_payment_prohibited_with_query(r.card, query))
     }
     fn keywords_for_cost(&self, id: CardId) -> Keywords {
         self.resources
@@ -1378,7 +1430,7 @@ impl FundingState<'_> {
                         );
                     }
                     let mut gains = gains.clone();
-                    gains.extend(gain);
+                    gains.extend(gain.map(|(player, amount)| (player, u16::from(amount))));
                     next.push((n, gains));
                 }
             }
@@ -1558,7 +1610,7 @@ impl FundingState<'_> {
     }
     pub(super) fn visit_projected_life_gains(
         &self,
-        gains: &[(Player, u8)],
+        gains: &[(Player, u16)],
         emit: &mut dyn FnMut(&Self) -> bool,
     ) -> bool {
         let Some((&(player, base), later)) = gains.split_first() else {
@@ -1637,7 +1689,7 @@ impl FundingState<'_> {
                 self.object(id).zone != Zone::Battlefield || self.fixed_tap_characteristics(id)
             })
             && self
-                .mana_upper_until(needed, self.tap_mana_effects_upper(false))
+                .mana_upper_until(needed, self.tap_mana_effects_upper(false), false)
                 .0
                 < needed
     }
@@ -2473,6 +2525,7 @@ impl FundingState<'_> {
                         | crate::cards::StaticAbilityFragment::OtherControlledLegendaryCreatureTapMana(_)
                         | crate::cards::StaticAbilityFragment::OtherControlledPermanentTapMana(_)
                                 | crate::cards::StaticAbilityFragment::NoMaximumHandSize
+                                | crate::cards::StaticAbilityFragment::PlayersNoMaximumHandSize
                                 | crate::cards::StaticAbilityFragment::MaximumHandSize(_)
                                 | crate::cards::StaticAbilityFragment::SpendAnyManaForCreatures
                                 | crate::cards::StaticAbilityFragment::SpendAnyColorForSpellSubtype(_)
@@ -2494,7 +2547,7 @@ impl FundingState<'_> {
     pub(super) fn only_tap_mana(a: &ActivatedAbility) -> bool {
         Self::tap_mana_cost(a, false) && matches!(a.program, [Instruction::AddMana(_)])
     }
-    fn tap_mana_cost(a: &ActivatedAbility, allow_life: bool) -> bool {
+    pub(super) fn tap_mana_cost(a: &ActivatedAbility, allow_life: bool) -> bool {
         let c = a.cost;
         a.origin == ActivationOrigin::Battlefield
             && c.tap

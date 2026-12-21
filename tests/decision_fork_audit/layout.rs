@@ -22,7 +22,7 @@ check_record!(
         outside_game, library_top, paradigm, linked_choices, combat_rules, combat_payment,
         attack_enlist, ending_turn, turn_skips, player_control, turn_schedule, day_night,
         dungeons, bound_sources, mana_lots, controls, temporary_controls, casting_prohibited,
-        noncreature_casting_prohibited, player_casting_prohibited, damage_prevention_prohibited,
+        noncreature_casting_prohibited, spell_allowance_until_cleanup, damage_prevention_prohibited,
         life_gain_prohibited, temporary_abilities, self_granted_abilities, suspected,
         solved_cases, death_exile_replacements, roles, hand_size, replacements,
         activation_payment, delayed_sacrifices, delayed_returns, earthbend_returns, mobilize,
@@ -170,7 +170,7 @@ check_record!(
     PlayerState,
     switch [],
     replay [
-        turns_started, has_begun_extra_turn_this_game, enduring_story,
+        commander, turns_started, has_begun_extra_turn_this_game, enduring_story,
         cannot_gain_life_for_game, cannot_gain_life_until_cleanup, speed,
         speed_triggered_this_turn, turn_facts, hexproof_until_end_turn,
         token_creation_attempted_this_turn, mountain_mana_bonus, jace_loyalty_anytime,
@@ -233,6 +233,20 @@ check_record!(
         event_object, manifest_event, sacrificed_toughness, sacrificed_mana_value,
         sacrificed_power, related_stack, targets, mode, controller
     ]
+);
+
+check_record!(
+    SourceQuantityView,
+    switch [],
+    replay [mutations, noted_life, power, colors, toughness, chosen_creature_type,
+        equipment_count, attached_equipment, creature_comparison, explorer,
+        source_control_lost, source_presence_lost, source_tap_duration_ended]
+);
+
+check_record!(
+    programs::RememberedDamage,
+    switch [],
+    replay [permanents, creatures_only, missing_colors, players, amount]
 );
 
 check_record!(

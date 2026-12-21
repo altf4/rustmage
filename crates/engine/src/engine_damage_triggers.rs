@@ -116,6 +116,12 @@ impl Game {
                 dealer.controller == source.controller && dealer.facts.legendary_creature
             }
             DamageSubject::Source => dealer.reference == source.reference,
+            DamageSubject::SourceOrControlledInstantSorcerySpell => {
+                dealer.reference == source.reference
+                    || (dealer.controller == source.controller
+                        && dealer.facts.spell
+                        && dealer.facts.kinds & (4 | 8) != 0)
+            }
             DamageSubject::SourceWithTurnDamageToPlayerAtLeast(minimum) => {
                 dealer.reference == source.reference
                     && self.damage_to_player_this_turn(source.reference, player) >= minimum
@@ -169,6 +175,7 @@ impl Game {
                         DamageQualification::PlusOne => facts.plus_one,
                         DamageQualification::Modified => facts.modified,
                         DamageQualification::Toxic => facts.toxic != 0,
+                        DamageQualification::WithoutSubtype(subtype) => !facts.has_subtype(subtype),
                         DamageQualification::AllKinds(kinds) => facts.kinds & kinds == kinds,
                     }
             }

@@ -70,6 +70,7 @@ impl Game {
                         event.moved
                             && event.before.zone == Zone::Battlefield
                             && event.destination == Zone::Graveyard
+                            && !event.death_triggers_suppressed()
                             && match condition {
                                 TriggerCondition::CreatureDiesBatch { filter } => {
                                     event.before.is_creature()

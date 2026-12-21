@@ -1,0 +1,70 @@
+{
+  "name": "Shield's Might",
+  "catalogue_id": 10521,
+  "oracle_id": "496c9633-ff17-48df-9b24-1d8cbfd06126",
+  "facts_sha256": "dbf06fe0509fbf89d8aebb04fd9328bbc110fae0a3e51ba248e3f0d718bcd2a4",
+  "physical_metadata_sha256": "78db0d9924290c5cbae655b1b4b7c077a4849aa2b1a951f5aae00c590a115095",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/g/GarenbrigCarver.java",
+  "java_sha256": "56d977c1f65770839a422715b46daa0b2c82f72942abf5bf25eb6ca16c79efbe",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostTargetEffect.java",
+      "sha256": "a5c11133fd9545d40641b3a8dad43238f557c33d1371f210bc8bb351697fffe9"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/AdventureCard.java",
+      "sha256": "b9a7b04e6575138b44c3aae159b47b1c2e11bc221bb4f2a301cc4a944dc31b8b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/throne-eldraine-release-notes-2019-09-20",
+  "rules_tests": "tests/eld_card_scenarios/gold_green.rs::shields_might_pumps_an_opposing_creature_but_a_stale_target_prevents_exile",
+  "scryfall_reference": {
+    "scryfall_id": "194b7a1c-291a-470e-9a40-61b72a46793b",
+    "set": "eld",
+    "collector_number": "156",
+    "uri": "https://scryfall.com/card/eld/156/garenbrig-carver-shields-might?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/194b7a1c-291a-470e-9a40-61b72a46793b",
+    "type_line": "Instant — Adventure",
+    "oracle_text_sha256": "6e541de4d5f7c9c13e9bd17238018f14ed6914094fc1797fb23f014e96aeb0aa",
+    "response_sha256": "e26db21ef36c691f3f1773b08b3fffad759430ec04d3996780ba96905f318656"
+  },
+  "oracle_face": {
+    "oracle_id": "496c9633-ff17-48df-9b24-1d8cbfd06126",
+    "index": 1,
+    "sha256": "2204108d84fccbb9239dd05e8c399de7181fead5ceea7c751f7c3bb4daf0cecb"
+  }
+}

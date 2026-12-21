@@ -40,6 +40,7 @@ enum ChoiceKind {
     PrivateTop,
     PublicOne,
     NamedPublic(crate::CardName),
+    NoncreaturePublic,
     Learn,
 }
 
@@ -48,6 +49,7 @@ impl ChoiceKind {
         match self {
             Self::Learn => card.has_subtype("Lesson"),
             Self::NamedPublic(name) => outside_names::matches(card, name),
+            Self::NoncreaturePublic => !card.is_creature(),
             _ => true,
         }
     }
@@ -301,6 +303,9 @@ impl Game {
     pub(super) fn start_single_outside_choice(&mut self, owner: Player, origin: u64) {
         self.start_outside_choice_inner(owner, ChoiceKind::PrivateOne, Some(origin), &[]);
     }
+    pub(super) fn start_noncreature_outside_choice(&mut self, owner: Player, origin: u64) {
+        self.start_outside_choice_inner(owner, ChoiceKind::NoncreaturePublic, Some(origin), &[]);
+    }
     pub(super) fn start_named_outside_choice(
         &mut self,
         owner: Player,
@@ -493,8 +498,18 @@ impl Game {
     }
     pub(super) fn choose_outside_card(&mut self, selected: Selection) {
         if let Pending::OutsideGameChoice { player } = self.state.pending
-            && self.learning()
             && let Selection::Pool(slot) = selected
+            && self
+                .state
+                .outside_game
+                .as_ref()
+                .and_then(|state| state.choice.as_ref())
+                .is_some_and(|choice| {
+                    matches!(
+                        choice.kind,
+                        ChoiceKind::Learn | ChoiceKind::NoncreaturePublic
+                    )
+                })
         {
             self.reveal_outside_pool_card(player, slot);
         }

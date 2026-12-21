@@ -1153,6 +1153,8 @@ impl Object {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct PlayerState {
+    /// The private physical slot and the public starting card persist across zone changes.
+    commander: Option<(CardId, Card)>,
     /// Actual begun turns, capped after the first three; skipped turns do not count.
     turns_started: u8,
     /// Scheduled or skipped extra turns do not satisfy this public history fact.
@@ -2245,6 +2247,7 @@ impl SpellView {
             {
                 Some(
                     Instruction::Modal(modes)
+                    | Instruction::ModalRandom(modes)
                     | Instruction::ModalOnce(modes)
                     | Instruction::ModalOncePerTurn(modes)
                     | Instruction::ModalUpToX { modes, .. }
@@ -3309,7 +3312,8 @@ struct State {
     temporary_controls: Option<Box<Vec<TemporaryControlView>>>,
     casting_prohibited: bool,
     noncreature_casting_prohibited: bool,
-    player_casting_prohibited: [bool; 2],
+    /// Remaining spells under resolved effects. Static rules are evaluated live.
+    spell_allowance_until_cleanup: [Option<u8>; 2],
     damage_prevention_prohibited: bool,
     life_gain_prohibited: bool,
     #[allow(clippy::box_collection)]
@@ -3538,6 +3542,9 @@ pub struct EndureChoiceView {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct ObjectView {
+    /// Whether this object contains its owner's designated commander.
+    #[serde(skip_serializing_if = "is_false")]
+    pub commander: bool,
     /// Effective value, including declared X on the stack, retained on departure.
     #[serde(skip)]
     pub(crate) source_mana_value: u64,
@@ -3829,6 +3836,9 @@ fn no_colored_damage(value: &[u128; 5]) -> bool {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Serialize)]
 pub struct PlayerView {
+    /// Public designation, without a private object slot or zone.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub commander: Option<Card>,
     pub enduring_story: bool,
     #[serde(skip_serializing_if = "is_false")]
     pub cannot_gain_life_for_game: bool,
@@ -3880,6 +3890,9 @@ pub struct PlayerView {
     #[serde(skip_serializing_if = "is_zero_u64")]
     pub mount_or_vehicle_entries_this_turn: u64,
     pub spells_cast_this_turn: u64,
+    /// Remaining spells permitted by resolved effects this turn, if limited.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub spell_allowance_until_cleanup: Option<u8>,
     /// Public count of actual positive modal choices during this turn.
     #[serde(skip_serializing_if = "is_zero_u64")]
     pub dilemmas_faced_this_turn: u64,
@@ -4845,6 +4858,84 @@ impl Game {
         Self::new_inner(config, None, false, None)
     }
 
+    /// Register one public commander per seat for Freeform card effects. Each
+    /// designation selects a unique physical legendary card in the shuffled
+    /// deck. Ordinary Freeform starting zones, deck rules and life totals apply.
+    pub fn new_with_commanders(
+        config: Config,
+        commanders: [Option<Card>; 2],
+    ) -> Result<Self, Error> {
+        let rules = config.deck_rules;
+        let mut game = Self::new(config)?;
+        game.register_commanders(rules, commanders)?;
+        Ok(game)
+    }
+
+    fn register_commanders(
+        &mut self,
+        rules: DeckRules,
+        commanders: [Option<Card>; 2],
+    ) -> Result<(), Error> {
+        for (seat, card) in commanders.into_iter().enumerate() {
+            let Some(card) = card else { continue };
+            if rules != DeckRules::Freeform || !card.is_legendary() {
+                return Err(Error::InvalidDeck(
+                    "commander designations require legendary cards in Freeform".into(),
+                ));
+            }
+            let mut slots = self.state.objects.iter().enumerate().filter(|(_, object)| {
+                object.owner.index() == seat && object.card == card && object.is_card()
+            });
+            let id = match (slots.next(), slots.next()) {
+                (Some((index, _)), None) => index as CardId,
+                _ => {
+                    return Err(Error::InvalidDeck(
+                        "each designated commander must occur exactly once in its owner's deck"
+                            .into(),
+                    ));
+                }
+            };
+            self.state.players[seat].commander = Some((id, card));
+        }
+        Ok(())
+    }
+
+    /// The immutable starting identity is independent of the commander's
+    /// current face, controller, current zone and copiable characteristics.
+    pub fn commander(&self, owner: Player) -> Option<Card> {
+        self.state.players[owner.index()]
+            .commander
+            .map(|(_, card)| card)
+    }
+
+    fn is_commander(&self, owner: Player, object: ObjectRef) -> bool {
+        self.state.players[owner.index()]
+            .commander
+            .is_some_and(|(slot, _)| {
+                slot == object.card
+                    || self.merged_permanent(object).is_some_and(|row| {
+                        row.components.iter().any(|part| part.object.card == slot)
+                    })
+                    || self
+                        .melded_permanent(object)
+                        .is_some_and(|row| row.companion.card == slot)
+            })
+    }
+
+    /// Register a private outside-game pool alongside public Freeform commanders.
+    /// Only the main deck is eligible for commander designation.
+    pub fn new_with_outside_and_commanders(
+        config: Config,
+        outside: OutsideGameConfig,
+        commanders: [Option<Card>; 2],
+        invite_companions: bool,
+    ) -> Result<Self, Error> {
+        let rules = config.deck_rules;
+        let mut game = Self::new_with_outside_setup(config, outside, invite_companions, None)?;
+        game.register_commanders(rules, commanders)?;
+        Ok(game)
+    }
+
     pub fn new_with_outside(config: Config, outside: OutsideGameConfig) -> Result<Self, Error> {
         Self::new_with_outside_setup(config, outside, false, None)
     }
@@ -5021,6 +5112,7 @@ impl Game {
         }
         let mut objects = Vec::with_capacity(config.decks.iter().map(Vec::len).sum());
         let mut players = std::array::from_fn(|_| PlayerState {
+            commander: None,
             turns_started: 0,
             has_begun_extra_turn_this_game: false,
             enduring_story: false,
@@ -5171,7 +5263,7 @@ impl Game {
                 temporary_controls: None,
                 casting_prohibited: false,
                 noncreature_casting_prohibited: false,
-                player_casting_prohibited: [false; 2],
+                spell_allowance_until_cleanup: [None; 2],
                 damage_prevention_prohibited: false,
                 life_gain_prohibited: false,
                 replacements: None,
@@ -6698,6 +6790,8 @@ impl Game {
                         EffectChoiceKind::ReturnToHand
                             | EffectChoiceKind::ReturnCombatDamageContributor
                             | EffectChoiceKind::MoveFaceUpExileToGraveyard { .. }
+                            | EffectChoiceKind::MoveExiledAdventureToGraveyard { .. }
+                            | EffectChoiceKind::DamageChosenPermanent(_)
                             | EffectChoiceKind::MoveOwnedGraveyardCard { .. }
                             | EffectChoiceKind::ExileDiscardBatchForCast
                             | EffectChoiceKind::ReturnOwnedCounteredExileToHand(_)
@@ -6801,6 +6895,9 @@ impl Game {
                             | EffectChoiceKind::ReturnToHandCounting
                             | EffectChoiceKind::ReturnToHandCountingOtherSubtype(_)
                             | EffectChoiceKind::MoveFaceUpExileToGraveyard { .. }
+                            | EffectChoiceKind::MoveExiledAdventureToGraveyard { .. }
+                            | EffectChoiceKind::OrderOwnGraveyardTargetsOnTop
+                            | EffectChoiceKind::DamageChosenPermanent(_)
                             | EffectChoiceKind::MoveOwnedGraveyardCard { .. }
                             | EffectChoiceKind::ExileDiscardBatchForCast
                             | EffectChoiceKind::ReturnOwnedCounteredExileToHand(_)
@@ -7139,6 +7236,7 @@ impl Game {
                     });
                 let mut exile_zero = None;
                 let mut jump_start = None;
+                let mut graveyard_finality = None;
                 let mut escape_grants = None;
                 let cast_alternatives = if casting_prohibited {
                     Vec::new()
@@ -7549,6 +7647,16 @@ impl Game {
                     ) {
                         return true;
                     }
+                    if self.visit_graveyard_finality_cast(
+                        actor,
+                        card,
+                        sorcery,
+                        &mut graveyard_finality,
+                        &cast_alternatives,
+                        &mut emit,
+                    ) {
+                        return true;
+                    }
                     // This check follows face-down disguise: the face-down spell
                     // has no printed restriction from its underlying card.
                     let front_allowed = self.spell_cast_requirements_hold(actor, card, obj.card);
@@ -7566,15 +7674,6 @@ impl Game {
                         return true;
                     }
                     if self.visit_exile_life_casts(actor, card, sorcery, &mut emit) {
-                        return true;
-                    }
-                    if self.visit_graveyard_finality_cast(
-                        actor,
-                        card,
-                        sorcery,
-                        &cast_alternatives,
-                        &mut emit,
-                    ) {
                         return true;
                     }
                     if self.sneak_cast_available(actor, card)
@@ -7617,7 +7716,8 @@ impl Game {
                                 continue;
                             };
                             if !self.creature_count_free_hand_cast_available(actor, definition)
-                                || self.turn_free_creature_available(actor, definition)
+                                || self
+                                    .turn_or_filtered_free_cast_available(actor, card, definition)
                             {
                                 continue;
                             }
@@ -9412,6 +9512,19 @@ impl Game {
                 flash_surcharge,
                 origin,
             } => self.start_exile_zero_cast(actor, object, provider, face, flash_surcharge, origin),
+            Action::AnnounceFreeWithOrigin {
+                object,
+                face,
+                flash_surcharge,
+                origin,
+            } => self.start_paid_cast_alternative(
+                actor,
+                object.card,
+                face,
+                PaidCastAlternative::Free,
+                flash_surcharge,
+                origin,
+            ),
             Action::AnnounceCastWithManaAlternative {
                 object,
                 provider,
@@ -10203,6 +10316,32 @@ impl Game {
                     method,
                     flash_surcharge,
                     (None, Some(counter)),
+                );
+            }
+            Action::AnnounceGraveyardFace {
+                object,
+                face,
+                flash_surcharge,
+                origin,
+            } => {
+                let counter = match origin {
+                    PaidCastOrigin::GraveyardFinality => Some(CounterKind::Finality),
+                    PaidCastOrigin::GraveyardType {
+                        permission,
+                        permanent_type,
+                    } => {
+                        self.consume_graveyard_type(permission, permanent_type);
+                        None
+                    }
+                    _ => unreachable!("validated graveyard face permission"),
+                };
+                self.start_graveyard_cast_with_terms(
+                    actor,
+                    object.card,
+                    face,
+                    CastMethod::Normal,
+                    flash_surcharge,
+                    (None, counter),
                 );
             }
             Action::AnnounceGraveyardFinality { card, sneak } => {
@@ -12584,6 +12723,16 @@ impl Game {
                     entry_tap::qualifying_legendary_creature(self, id as CardId, controller, color)
                 })
             }
+            EntryTapped::UnlessControlsSubtypeCount { subtype, minimum } => {
+                entry_tap::below_subtype_count(
+                    self,
+                    (0..self.state.objects.len()).map(|i| i as CardId),
+                    id,
+                    controller,
+                    subtype,
+                    minimum,
+                )
+            }
             EntryTapped::UnlessControlsSubtype(subtype) => {
                 !self.state.objects.iter().enumerate().any(|(id, object)| {
                     object.zone == Zone::Battlefield
@@ -14306,7 +14455,7 @@ impl Game {
         }
         self.state.casting_prohibited = false;
         self.state.noncreature_casting_prohibited = false;
-        self.state.player_casting_prohibited = [false; 2];
+        self.state.spell_allowance_until_cleanup = [None; 2];
         if let Some(outside) = &mut self.state.outside_game {
             outside.plays_remaining = [0; 2];
         }
@@ -14491,15 +14640,23 @@ impl Game {
         }
     }
 
-    fn damage_prevention_prohibited(&self, combat: bool) -> bool {
-        let prohibits = |fragment: &crate::cards::StaticAbilityFragment| match fragment {
-            crate::cards::StaticAbilityFragment::DamageCantBePrevented => true,
-            crate::cards::StaticAbilityFragment::CombatDamageCantBePrevented => combat,
-            _ => false,
-        };
+    fn damage_prevention_prohibited(&self, event: Option<&DamageEvent>) -> bool {
+        use crate::cards::StaticAbilityFragment as Fragment;
         self.state.damage_prevention_prohibited
             || self.scheduled_damage_prevention_prohibited()
             || self.state.static_sources.iter().any(|&id| {
+                let prohibits = |fragment: &Fragment| match fragment {
+                    Fragment::DamageCantBePrevented => true,
+                    Fragment::CombatDamageCantBePrevented => event.is_some_and(|e| e.combat),
+                    Fragment::ControlledCreatureCombatDamageCantBePrevented => {
+                        event.is_some_and(|e| {
+                            e.combat
+                                && e.source.facts.is_creature()
+                                && e.source.controller == self.state.objects[id as usize].controller
+                        })
+                    }
+                    _ => false,
+                };
                 self.state.objects[id as usize]
                     .card
                     .static_ability_groups()
@@ -14510,7 +14667,7 @@ impl Game {
     }
 
     fn damage_prevention_allowed(&self, event: &DamageEvent) -> bool {
-        event.preventable && !self.damage_prevention_prohibited(event.combat)
+        event.preventable && !self.damage_prevention_prohibited(Some(event))
     }
 
     fn damage_event_prevented(&self, event: &DamageEvent) -> bool {
@@ -14610,7 +14767,7 @@ impl Game {
         self.source_damage_triggers(events);
         self.opposing_damage_to_you_or_permanent_triggers(events);
         self.source_combat_damage_recipient_triggers(events);
-        self.attached_combat_damage_player_or_battle_triggers(events);
+        self.attached_combat_damage_recipient_triggers(events);
         self.controlled_spell_target_damage_triggers(events);
         self.controlled_spell_damage_triggers(events);
         self.controlled_spell_player_or_battle_damage_triggers(events);
@@ -14669,6 +14826,12 @@ impl Game {
                 _ => None,
             };
             if let Some(id) = remembering {
+                let missing_colors = match event.target {
+                    Target::Card(card) => {
+                        !ability_world::CharacteristicWorld::colors(self, card) & 0x1f
+                    }
+                    _ => 0,
+                };
                 let resolution = self
                     .state
                     .resolving
@@ -14683,6 +14846,7 @@ impl Game {
                     .as_mut()
                     .and_then(|facts| facts.damage.as_mut())
                     .expect("remembered damage result");
+                receipt.missing_colors |= missing_colors;
                 receipt.amount = receipt
                     .amount
                     .checked_add(event.amount as u128)
@@ -15284,7 +15448,7 @@ impl Game {
                 .as_ref()
                 .map_or_else(Vec::new, |roles| roles.chosen_creature_links.clone()),
             casting_prohibited: self.casting_prohibited_for(viewer),
-            noncreature_casting_prohibited: s.noncreature_casting_prohibited,
+            noncreature_casting_prohibited: self.noncreature_casting_prohibited_for(viewer),
             prohibited_opponent_cast_values: s
                 .roles
                 .as_ref()
@@ -15306,7 +15470,7 @@ impl Game {
                     .any(|&active| active)
                     .then_some(roles.prohibit_opponent_nonhand_casts)
             }),
-            damage_prevention_prohibited: self.damage_prevention_prohibited(false),
+            damage_prevention_prohibited: self.damage_prevention_prohibited(None),
             life_gain_prohibited: s.life_gain_prohibited,
             replacement_choice: self.replacement_choice(viewer),
             zone_replacement_choice: self.zone_choice_view(viewer),
@@ -15970,6 +16134,8 @@ impl Game {
                 lands_entered_this_turn: s.players[i].lands_entered_this_turn,
                 mount_or_vehicle_entries_this_turn: s.players[i].mount_or_vehicle_entries_this_turn,
                 spells_cast_this_turn: s.players[i].spells_cast_this_turn,
+                commander: s.players[i].commander.map(|(_, card)| card),
+                spell_allowance_until_cleanup: s.spell_allowance_until_cleanup[i],
                 opposing_library_top_play: s.players[i].opposing_library_top_play,
                 outside_plays_remaining: s
                     .outside_game

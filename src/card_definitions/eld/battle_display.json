@@ -1,0 +1,65 @@
+{
+  "name": "Battle Display",
+  "catalogue_id": 10484,
+  "oracle_id": "52e439d0-a263-4d53-9ae3-fa1f8aa8293e",
+  "facts_sha256": "85663757b944edb831f4b666e55d7ef96bebc8e4c390bce2fee9b27c2b55b2b3",
+  "physical_metadata_sha256": "409b96c87abf2c31cb30f889906b154d7f83e5cfe53c6c900e8e6b4b69fd39b6",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/e/EmberethShieldbreaker.java",
+  "java_sha256": "94ae36f54ed9cb2430e8eafd58cc37744cb9bf2e5f0005c57216293f7915ffb9",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DestroyTargetEffect.java",
+      "sha256": "50e593333c49c56802fa00b28691f01008a2212154c08cc120560dc6a655fe00"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/AdventureCard.java",
+      "sha256": "b9a7b04e6575138b44c3aae159b47b1c2e11bc221bb4f2a301cc4a944dc31b8b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetArtifactPermanent.java",
+      "sha256": "7cbfb4763fc203a4f36b4b779bad8102d058066579a47e323b1ba1dc02153d53"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/throne-eldraine-release-notes-2019-09-20",
+  "rules_tests": "tests/eld_card_scenarios/br_red.rs::crystal_slipper_recomputes_both_bearers_and_battle_display_requires_a_live_artifact",
+  "scryfall_reference": {
+    "scryfall_id": "6cc73d16-5ed7-4104-91f6-0997a2080e2e",
+    "set": "eld",
+    "collector_number": "122",
+    "uri": "https://scryfall.com/card/eld/122/embereth-shieldbreaker-battle-display?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/6cc73d16-5ed7-4104-91f6-0997a2080e2e",
+    "type_line": "Sorcery — Adventure",
+    "oracle_text_sha256": "057c88ac1d8930ec47ca6b350cb1f1bf7628b3e03196cb62f7283d6d85e3b126",
+    "response_sha256": "e26db21ef36c691f3f1773b08b3fffad759430ec04d3996780ba96905f318656"
+  },
+  "oracle_face": {
+    "oracle_id": "52e439d0-a263-4d53-9ae3-fa1f8aa8293e",
+    "index": 1,
+    "sha256": "be335b4a929f337cd98de303a2f5a7688ca7e3d48aee2addffc4ea1e63932b8f"
+  }
+}

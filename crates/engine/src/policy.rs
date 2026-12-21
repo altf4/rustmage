@@ -425,6 +425,10 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
                 flash_surcharge: false,
                 ..
             }
+            | Action::AnnounceFreeWithOrigin {
+                flash_surcharge: false,
+                ..
+            }
             | Action::AnnounceFree {
                 flash_surcharge: false,
                 ..
@@ -441,6 +445,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::AnnounceFreeGraveyardPermanent { .. }
             | Action::AnnounceFreeGraveyardAdditionalCosts { .. }
             | Action::AnnounceFreeFromPermission { .. }
+            | Action::AnnounceFreeWithOrigin { .. }
             | Action::AnnounceFree { .. }
             | Action::AnnounceGrantedFlashback { .. }
             | Action::AnnounceFaceFlashback { .. }
@@ -449,6 +454,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::AnnounceGrantedHarmonize { .. }
             | Action::AnnounceCounterGraveyard { .. }
             | Action::AnnounceGraveyardAdditionalCosts { .. }
+            | Action::AnnounceGraveyardFace { .. }
             | Action::AnnounceGraveyardFinality { .. }
             | Action::AnnounceGraveyardWithLife { .. }
             | Action::AnnounceSelfGraveyardWithCounter { .. }

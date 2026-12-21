@@ -83,6 +83,21 @@ impl FreeHandCast for Card {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    pub(super) fn noncreature_casting_prohibited_for(&self, actor: Player) -> bool {
+        if self.state.noncreature_casting_prohibited {
+            return true;
+        }
+        let player = &self.state.players[actor.index()];
+        let count = player
+            .spells_cast_this_turn
+            .saturating_sub(player.creature_spells_cast_this_turn);
+        count > 0 && self.state.static_sources.iter().any(|&id| {
+            self.active_rule_fragment(id, |fragment| {
+                matches!(*fragment, StaticAbilityFragment::NoncreatureSpellCastLimit(maximum) if count >= maximum.get())
+            })
+        })
+    }
+
     /// The source is already on the stack when casting restrictions are checked.
     pub(super) fn spell_origin_prohibited(
         &self,
@@ -173,12 +188,13 @@ impl Game {
             return true;
         }
         let restricted_origin = matches!(origin, Zone::Graveyard | Zone::Exile);
-        if (!restricted_origin && !self.state.noncreature_casting_prohibited)
+        let restricted = self.noncreature_casting_prohibited_for(actor);
+        if (!restricted_origin && !restricted)
             || self.spell_face_kinds(self.object_ref(card), definition) & 1 != 0
         {
             return false;
         }
-        self.state.noncreature_casting_prohibited
+        restricted
             || self.state.static_sources.iter().any(|&source| {
                 self.active_rule_fragment(source, |fragment| {
                     matches!(

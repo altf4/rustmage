@@ -275,6 +275,7 @@ impl Search<'_, '_> {
             || !w.mana_window_open(self.goal)
             || w.has_contributions()
             || w.mana_inventory_can_change(self.goal)
+            || w.needs_stationary_source_check()
             || w.dynamic_tap_context(self.goal)
             || w.cast_costs
                 .as_ref()

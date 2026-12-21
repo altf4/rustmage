@@ -179,7 +179,8 @@ impl CardLayers for Card {
                         | StaticAbilityFragment::ControlledPlaneswalkerAttackLimit
                             | StaticAbilityFragment::ControlledSubtypeKeywords { .. }
                             | StaticAbilityFragment::ControlledKindAndSubtypeKeywords { .. }
-                        | StaticAbilityFragment::ControlledSubtypeUnionKeywords { .. }
+                            | StaticAbilityFragment::ControlledSubtypeUnionKeywords { .. }
+                            | StaticAbilityFragment::ControlledAttackersWithoutSubtype { .. }
                             | StaticAbilityFragment::ControlledEquippedSubtypeKeywords { .. }
                             | StaticAbilityFragment::OtherControlledSubtypeToxic { .. }
                             | StaticAbilityFragment::AttachmentToxic(_)

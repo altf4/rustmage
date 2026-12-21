@@ -150,7 +150,7 @@ impl Game {
                         Instruction::CounterUnlessPay {
                             subject: crate::cards::CounterSubject::RelatedAbilityController,
                             ..
-                        }
+                        } | Instruction::DamagePlayers(PlayerSet::RelatedStackController, _)
                     )
                 })
             }) {
@@ -1075,6 +1075,13 @@ impl Game {
                 !self.on_battlefield(source.id)
                     || self.object_ref(source.id) != source.object
                     || !self.state.objects[source.id as usize].tapped
+            }));
+        }
+        if let Some(facts) = &mut copy.source_quantity_lki
+            && facts.source_presence_lost.is_some()
+        {
+            facts.source_presence_lost = Some(copy.source.is_none_or(|source| {
+                !self.on_battlefield(source.id) || self.object_ref(source.id) != source.object
             }));
         }
         if let Some(facts) = &mut copy.source_quantity_lki

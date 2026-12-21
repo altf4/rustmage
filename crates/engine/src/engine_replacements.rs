@@ -172,6 +172,7 @@ pub struct CreatureDamageShieldView {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub enum CreatureDamageShieldScope {
+    Source,
     ControlledCreatures,
     PlayerAndCreaturesFromCreatures,
     OpposingCreatureSources,
@@ -2045,6 +2046,7 @@ impl Game {
                             && self.enchanted_damage_recipient(id).is_some()
                     }
                     ReplacementSpec::PreventSelfDamageRemovingCounters { kind, .. }
+                    | ReplacementSpec::PreventSelfDamageAndRemoveOneCounter(kind)
                     | ReplacementSpec::PreventSelfDamageAndRemoveCounters(kind) => {
                         matches!(event.target, Target::Card(target) if self.on_battlefield(target) && self.object_ref(target) == source && self.counter_count(target, kind) > 0)
                     }
@@ -2263,6 +2265,10 @@ impl Game {
                 out.extend(roles.creature_damage_shields.iter().filter_map(|shield| {
                     let controlled_creature = creature_controller == Some(shield.controller);
                     let (applies, kind) = match shield.scope {
+                        CreatureDamageShieldScope::Source => (
+                            matches!(event.target, Target::Card(id) if self.object_ref(id) == shield.source),
+                            DamagePreventionKind::ControlledCreaturesThisTurn(shield.id),
+                        ),
                         CreatureDamageShieldScope::ControlledCreatures => (
                             controlled_creature,
                             DamagePreventionKind::ControlledCreaturesThisTurn(shield.id),
@@ -2564,6 +2570,7 @@ impl Game {
                 }
             }
             spec @ (ReplacementSpec::PreventSelfDamageRemovingCounters { kind, .. }
+            | ReplacementSpec::PreventSelfDamageAndRemoveOneCounter(kind)
             | ReplacementSpec::PreventSelfDamageAndRemoveCounters(kind)) => {
                 let amount = u128::try_from(event.amount).expect("positive damage");
                 if self.damage_prevention_allowed(event) {
@@ -2661,8 +2668,12 @@ impl Game {
                 }
                 // The full batch is covered, even when the first hit alone
                 // would exhaust the counters. Remove only those still present.
+                let requested = match receipt.effect.spec() {
+                    ReplacementSpec::PreventSelfDamageAndRemoveOneCounter(_) => 1,
+                    _ => receipt.amount,
+                };
                 let removed =
-                    u128::from(self.counter_count(source.card, kind)).min(receipt.amount) as u64;
+                    u128::from(self.counter_count(source.card, kind)).min(requested) as u64;
                 if removed == 0 {
                     continue;
                 }

@@ -1,0 +1,45 @@
+{
+  "name": "Arcane Signet",
+  "catalogue_id": 10639,
+  "oracle_id": "0bc7f093-bef0-4f1a-852c-4b75ebf54838",
+  "facts_sha256": "af72eeba5662a7239946ba0cd771db6159001a9a9721fcf83a064b2b7f097b57",
+  "physical_metadata_sha256": "9a173021e24b68c9a73bb25ddc0722f2fd3a1b8f79b77a6b1ac97ef3d06ea552",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/a/ArcaneSignet.java",
+  "java_sha256": "0506d25e2a37ec4311b511ba1e86d2cf612c0d7041b09d22aabf44522fa44c6d",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/mana/CommanderColorIdentityManaAbility.java",
+      "sha256": "a970230d16c8a54f2c550c5bd7dce52299349e91173fb74e070bee7254124fdf"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/throne-eldraine-release-notes-2019-09-20",
+  "rules_tests": "tests/eld_card_scenarios/brawl.rs::signet_and_tower_read_identity_including_symbols_outside_the_mana_cost",
+  "scryfall_reference": {
+    "scryfall_id": "84128e98-87d6-4c2f-909b-9435a7833e63",
+    "set": "eld",
+    "collector_number": "331",
+    "uri": "https://scryfall.com/card/eld/331/arcane-signet?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/84128e98-87d6-4c2f-909b-9435a7833e63",
+    "type_line": "Artifact",
+    "oracle_text_sha256": "ef99a3cd50fadce532520b9a8e329ccc16498b60b60276365b5bc64d6674733c",
+    "response_sha256": "3399674eefd75c7cc2662427aac6a46f4b2aa23f3993d695ed7328cdc7feeb40"
+  }
+}

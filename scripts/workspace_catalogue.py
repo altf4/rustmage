@@ -5,9 +5,25 @@ import re
 import json
 
 try:
-    from . import land_card_names
+    from . import land_card_names, oracle_facts
 except ImportError:
-    import land_card_names
+    import land_card_names, oracle_facts
+
+
+def color_identity_masks(root, metadata):
+    """Use the frozen physical card identity across faces, including rules-only symbols."""
+    facts, _ = oracle_facts.load(root)
+    masks = []
+    for card in metadata['cards']:
+        if card['category'] != 'physical':
+            masks.append(0)
+        elif card['oracle_id'] is None:
+            # Legacy test cards only have printed single-color costs.
+            masks.append(metadata['colors'][card['index']])
+        else:
+            identity = facts[card['oracle_id']]['color_identity']
+            masks.append(sum(1 << 'WUBRG'.index(color) for color in set(identity)))
+    return masks
 
 
 def render(root, metadata, records, version, definition_lines, legacy_catalogue, coverage):
@@ -132,6 +148,7 @@ rustmage-card-types = { path = "../engine/card-types", version = "=0.1.0" }
              'use rustmage_card_types::cards::*;', 'use rustmage_card_types::cards::generated::Catalogue;',
              f'pub const CATALOGUE_VERSION: &str = "{version}";',
              '#[rustfmt::skip]', f'static COLORS: [u8; {len(cards)}] = {colors};',
+             '#[rustfmt::skip]', f'static COLOR_IDENTITIES: [u8; {len(cards)}] = {color_identity_masks(root, metadata)};',
              '#[rustfmt::skip]', f'static DEFINITIONS: [&Definition; {len(cards)}] = [',
              *(definition_refs[c['index']] + ',' for c in cards), '];',
              '#[rustfmt::skip]', f'static RULES: [&rustmage_card_types::cards::authored::CardRules; {len(cards)}] = [',
@@ -139,7 +156,7 @@ rustmage-card-types = { path = "../engine/card-types", version = "=0.1.0" }
              '#[rustfmt::skip]', 'static SUPPORTED: &[Card] = &[',
              *(f'Card::from_catalogue_id({i}),' for i in all_ids), '];', suffix,
              'pub const CATALOGUE: Catalogue = Catalogue {',
-             'version: CATALOGUE_VERSION, colors: &COLORS, definitions: &DEFINITIONS,',
+             'version: CATALOGUE_VERSION, colors: &COLORS, color_identities: &COLOR_IDENTITIES, definitions: &DEFINITIONS,',
              'names: &NAME_INDEX, rules: &RULES, supported: SUPPORTED,',
              'back_face, face_parent, physical_identity, token_info, emblem_info,',
              'card_names: include_str!("../../data/card-names.txt"),',
@@ -152,7 +169,7 @@ rustmage-card-types = { path = "../engine/card-types", version = "=0.1.0" }
 
 // SAFETY: this assembly supplies the single immutable registry declared by
 // rustmage-card-types, using the same exact-version catalogue type.
-#[unsafe(export_name = "__rustmage_catalogue_v3_0_1_0")]
+#[unsafe(export_name = "__rustmage_catalogue_v4_0_1_0")]
 static LINKED_CATALOGUE: rustmage_core::cards::generated::Catalogue = rustmage_catalogue::CATALOGUE;
 '''
     outputs[root/'data/standard/coverage.json'] = coverage

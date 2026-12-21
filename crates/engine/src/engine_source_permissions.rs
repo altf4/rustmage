@@ -378,7 +378,6 @@ impl Game {
         object: ObjectRef,
         definition: Card,
     ) -> bool {
-        let kinds = self.spell_face_kinds_for(actor, object, definition);
         let (spells, maximum, lands) = match kind {
             SourcePlayKind::FilteredGraveyardPlay => {
                 let (_, spells, maximum, lands, _) = self.filtered_graveyard_play(source);
@@ -399,29 +398,18 @@ impl Game {
                     .expect("exact graveyard sacrifice permission");
                 (spells, None, false)
             }
-            _ => return kind.accepts_kinds(definition, kinds),
+            _ => {
+                return kind.accepts_kinds(
+                    definition,
+                    self.spell_face_kinds_for(actor, object, definition),
+                );
+            }
         };
         if definition.is_land() {
             return lands;
         }
-        let mana_value = definition.fixed_mana_value();
-        if maximum.is_some_and(|maximum| mana_value > maximum) {
-            return false;
-        }
-        let subtypes =
-            subtypes::spell_subtypes(self, actor, definition, GrantedSubtypes::default());
-        spells.matches_characteristics(
-            definition,
-            mana_value,
-            kinds,
-            |subtype| subtypes.has(definition, subtype),
-            |wanted| {
-                definition.keywords().intersects(wanted)
-                    || characteristic_query::CharacteristicQuery::in_world(self)
-                        .proposed_spell_keywords(actor, definition, subtypes)
-                        .intersects(wanted)
-            },
-        )
+        maximum.is_none_or(|maximum| definition.fixed_mana_value() <= maximum)
+            && self.proposed_spell_matches(actor, object, definition, spells)
     }
 
     pub(super) fn grant_graveyard_source_play_trigger(

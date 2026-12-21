@@ -419,16 +419,18 @@ impl Game {
         };
         let mut triggered = Vec::new();
         state.deaths.retain(|death| {
-            let dies = events.iter().any(|event| {
+            let Some(event) = events.iter().find(|event| {
                 event.moved
                     && event.before.zone == Zone::Battlefield
                     && event.destination == Zone::Graveyard
                     && event.before.reference == death.object
-            });
-            if dies {
+            }) else {
+                return true;
+            };
+            if !event.death_triggers_suppressed() {
                 triggered.push(death.source.clone());
             }
-            !dies
+            false
         });
         for mut item in triggered {
             item.id = self.next_stack_id();

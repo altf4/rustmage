@@ -16,6 +16,14 @@ impl EntryTriggerRules {
         entrant.kinds & self.entrant_kind_mask != 0
     }
 
+    /// A card leaving another zone to enter as a creature cannot cause an
+    /// ability to trigger either. Use its characteristics after entering.
+    pub(super) fn suppresses_departure(self, game: &Game, event: &ZoneChange) -> bool {
+        self.entrant_kind_mask != 0
+            && event.destination == Zone::Battlefield
+            && game.current_kinds(event.after.card) & self.entrant_kind_mask != 0
+    }
+
     pub(super) fn suppresses_source(self, source: &ObjectView) -> bool {
         source.zone == Zone::Battlefield && self.suppressed_controllers[source.controller.index()]
     }
@@ -432,6 +440,9 @@ impl Game {
             EntryPredicate::CreatureNamed(name) => {
                 entered.is_creature() && crate::card_names::same_name(entered.name(), name)
             }
+            EntryPredicate::CreatureWithColor(color) => {
+                entered.is_creature() && entered.colors & (1 << color.index()) != 0
+            }
             EntryPredicate::CreatureWithKeyword(keyword) => {
                 entered.is_creature() && entered.keywords.contains(keyword)
             }
@@ -454,6 +465,7 @@ impl Game {
             EntryPredicate::Token => entered.is_token(),
             EntryPredicate::FaceDown => self.is_face_down(entered.reference),
             EntryPredicate::NontokenArtifact => !entered.is_token() && entered.kinds & 16 != 0,
+            EntryPredicate::NontokenCreature => !entered.is_token() && entered.is_creature(),
             EntryPredicate::NontokenSubtype(subtype) => {
                 !entered.is_token() && entered.has_subtype(subtype)
             }

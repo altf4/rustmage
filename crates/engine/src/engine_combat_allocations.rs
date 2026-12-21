@@ -857,7 +857,12 @@ impl Game {
         }
     }
 
-    pub(super) fn require_target_block(&mut self, item: &SpellView, attacker: u16, blocker: u16) {
+    pub(super) fn require_target_block(
+        &mut self,
+        item: &SpellView,
+        attacker_group: Option<u16>,
+        blocker: u16,
+    ) {
         let selected = |group| {
             item.targets
                 .iter()
@@ -865,7 +870,13 @@ impl Game {
                 .and_then(|bound| bound.object)
                 .filter(|object| self.on_battlefield(object.card))
         };
-        if let (Some(attacker), Some(blocker)) = (selected(attacker), selected(blocker))
+        let attacker = match attacker_group {
+            Some(group) => selected(group),
+            None => item.source.map(|source| source.object).filter(|object| {
+                self.on_battlefield(object.card) && self.object_ref(object.card) == *object
+            }),
+        };
+        if let (Some(attacker), Some(blocker)) = (attacker, selected(blocker))
             && attacker != blocker
         {
             self.state

@@ -1,0 +1,71 @@
+{
+  "name": "Garenbrig Carver",
+  "catalogue_id": 10520,
+  "oracle_id": "496c9633-ff17-48df-9b24-1d8cbfd06126",
+  "facts_sha256": "dbf06fe0509fbf89d8aebb04fd9328bbc110fae0a3e51ba248e3f0d718bcd2a4",
+  "physical_metadata_sha256": "03e7b2e00cb1c36b269700aa3a49c715b67047e3451b02cf7b29c6380af949ac",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/g/GarenbrigCarver.java",
+  "java_sha256": "56d977c1f65770839a422715b46daa0b2c82f72942abf5bf25eb6ca16c79efbe",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostTargetEffect.java",
+      "sha256": "a5c11133fd9545d40641b3a8dad43238f557c33d1371f210bc8bb351697fffe9"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/AdventureCard.java",
+      "sha256": "b9a7b04e6575138b44c3aae159b47b1c2e11bc221bb4f2a301cc4a944dc31b8b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/throne-eldraine-release-notes-2019-09-20",
+  "rules_tests": "tests/eld_card_scenarios/gold_green.rs::shields_might_pumps_an_opposing_creature_but_a_stale_target_prevents_exile",
+  "scryfall_reference": {
+    "scryfall_id": "194b7a1c-291a-470e-9a40-61b72a46793b",
+    "set": "eld",
+    "collector_number": "156",
+    "uri": "https://scryfall.com/card/eld/156/garenbrig-carver-shields-might?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/194b7a1c-291a-470e-9a40-61b72a46793b",
+    "type_line": "Creature — Human Warrior",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "e26db21ef36c691f3f1773b08b3fffad759430ec04d3996780ba96905f318656"
+  },
+  "oracle_face": {
+    "oracle_id": "496c9633-ff17-48df-9b24-1d8cbfd06126",
+    "index": 0,
+    "sha256": "0e67e23cb0c3ea3fe6bd1d62e70231a5ec3521adb3bad9e09500a5f97a7ab5a4"
+  },
+  "has_rules_abilities": false
+}

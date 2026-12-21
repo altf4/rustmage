@@ -140,10 +140,23 @@ impl DepartureMatch for DepartureRule {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Debug, PartialEq, Eq)]
 pub(super) struct DepartureObservers {
+    suppress_creature_deaths: bool,
     sources: Vec<DepartureObserver>,
     mana_values: Vec<(ObjectRef, u64)>,
     equipped_creatures: Vec<(ObjectRef, Vec<ObjectRef>)>,
     aura_counts: std::collections::BTreeMap<ObjectRef, [u32; 2]>,
+}
+
+impl ZoneChange {
+    /// Death and leave triggers look back to the world before the entire
+    /// simultaneous departure. Sacrifice and other causes remain observable.
+    pub(super) fn death_triggers_suppressed(&self) -> bool {
+        self.is_creature_death()
+            && self
+                .battlefield_departure_observers
+                .as_ref()
+                .is_some_and(|observers| observers.suppress_creature_deaths)
+    }
 }
 
 impl DepartureObservers {
@@ -370,7 +383,8 @@ impl Game {
         let delayed_mana = delayed
             .iter()
             .any(DelayedTargetTriggerView::reads_departure_mana_value);
-        if sources.is_empty() && !delayed_mana {
+        let suppress_creature_deaths = self.creature_death_triggers_suppressed();
+        if sources.is_empty() && !delayed_mana && !suppress_creature_deaths {
             return None;
         }
         let reads_mana_value = sources.iter().any(|observer| {
@@ -435,10 +449,11 @@ impl Game {
                 }
             }
         }
-        if sources.is_empty() && mana_values.is_empty() {
+        if sources.is_empty() && mana_values.is_empty() && !suppress_creature_deaths {
             return None;
         }
         Some(Arc::new(DepartureObservers {
+            suppress_creature_deaths,
             sources,
             mana_values,
             equipped_creatures,
@@ -560,6 +575,7 @@ impl Game {
                                 .battlefield_departure_observers
                                 .as_ref()
                                 .is_some_and(|group| Arc::ptr_eq(group, observers))
+                            && !event.death_triggers_suppressed()
                             && rule.matches(source, event)
                     });
                     let Some(first) = matching.next() else {
@@ -598,6 +614,10 @@ impl Game {
         event: &ZoneChange,
         program: &[Instruction],
     ) {
+        if program.contains(&Instruction::PutDeathEventOnLibraryBottom) {
+            self.capture_departure_quantities(event);
+            return;
+        }
         if self.capture_token_entry_departure_facts(event, program) {
             return;
         }
@@ -717,6 +737,11 @@ impl Game {
         }) {
             return false;
         }
+        self.capture_departure_quantities(event);
+        true
+    }
+
+    fn capture_departure_quantities(&mut self, event: &ZoneChange) {
         let arrival =
             (event.destination == Zone::Graveyard && event.was_card).then_some(event.after);
         let facts =
@@ -734,7 +759,6 @@ impl Game {
                     .unwrap_or_default(),
             }));
         self.bind_battlefield_departure_facts(event, facts);
-        true
     }
 
     fn bind_battlefield_departure_facts(&mut self, event: &ZoneChange, facts: EventObjectFacts) {

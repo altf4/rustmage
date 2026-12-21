@@ -118,7 +118,7 @@ pub(super) struct ManaEvent {
     pub life_payments: Vec<LifePaymentReceipt>,
     pub life_gains: Vec<LifeGainReceipt>,
     /// The actual post-production gain, before applying the recorded replacements.
-    pub gain_followup: u8,
+    pub gain_followup: u16,
     /// Library order after each completed shuffle, shared with the original
     /// event until a later movement detaches the library.
     pub shuffles: Vec<FrozenShuffle>,

@@ -375,20 +375,21 @@ impl Game {
                 retained.push(row);
                 continue;
             }
-            let matches = match row.event {
-                DelayedTargetEvent::LeavesBattlefieldOnce
-                | DelayedTargetEvent::FirstRememberedEntrantLeaves => true,
-                DelayedTargetEvent::DiesOnce => dies,
-                DelayedTargetEvent::GraveyardUnderControllerOnce => {
-                    event.destination == Zone::Graveyard
-                        && event.before.controller == row.packet.controller
-                }
-                DelayedTargetEvent::CombatDamageToPlayer
-                | DelayedTargetEvent::CombatDamage
-                | DelayedTargetEvent::DealsDamage
-                | DelayedTargetEvent::LinkedExileReturnUnderController
-                | DelayedTargetEvent::ControlLostWhileAttached => false,
-            };
+            let matches = !event.death_triggers_suppressed()
+                && match row.event {
+                    DelayedTargetEvent::LeavesBattlefieldOnce
+                    | DelayedTargetEvent::FirstRememberedEntrantLeaves => true,
+                    DelayedTargetEvent::DiesOnce => dies,
+                    DelayedTargetEvent::GraveyardUnderControllerOnce => {
+                        event.destination == Zone::Graveyard
+                            && event.before.controller == row.packet.controller
+                    }
+                    DelayedTargetEvent::CombatDamageToPlayer
+                    | DelayedTargetEvent::CombatDamage
+                    | DelayedTargetEvent::DealsDamage
+                    | DelayedTargetEvent::LinkedExileReturnUnderController
+                    | DelayedTargetEvent::ControlLostWhileAttached => false,
+                };
             if matches {
                 let mut packet = row.packet;
                 packet.id = self.next_stack_id();
