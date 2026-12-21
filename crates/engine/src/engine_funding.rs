@@ -4666,7 +4666,26 @@ impl<'g> FundingState<'g> {
 
     #[cfg(feature = "test-support")]
     fn total_mana_upper(&self) -> u128 {
-        self.mana_upper_until(u128::MAX, self.tap_mana_effects_upper(false))
+        self.mana_upper_until(u128::MAX, self.tap_mana_effects_upper(false), false)
+    }
+
+    // Count even dormant reducers. Earlier payments might change whether
+    // one applies to the next conversion.
+    fn possible_activation_reducer(&self) -> bool {
+        self.static_sources().iter().any(|&id| {
+            self.definition(id)
+                .static_ability_groups()
+                .iter()
+                .any(|group| {
+                    group.fragments.iter().any(|fragment| {
+                        matches!(
+                            fragment,
+                            StaticAbilityFragment::ControlledActivationReduction { .. }
+                                | StaticAbilityFragment::ArtifactTokenActivationReduction(_)
+                        )
+                    })
+                })
+        })
     }
 
     /// For closed funding paths, bound each source's alternative tap outputs once.
@@ -4675,7 +4694,12 @@ impl<'g> FundingState<'g> {
     /// restrictions can only lower the amount attainable. Convoke is similarly
     /// overcounted alongside any mana the same creature might produce.
     /// All contributions are additive, so a threshold query can stop early.
-    fn mana_upper_until(&self, needed: u128, effects: ([u128; 6], u128)) -> u128 {
+    fn mana_upper_until(
+        &self,
+        needed: u128,
+        effects: ([u128; 6], u128),
+        input_already_counted: bool,
+    ) -> u128 {
         let mut total = self.mana.into_iter().fold(0u128, u128::saturating_add);
         // Bound each tap as though it could acquire basic-land characteristics
         // during funding. The exact event still checks the land and providers.
@@ -4775,8 +4799,26 @@ impl<'g> FundingState<'g> {
                 if (!object.tapped || !ability.cost.tap) && ability.mana_production().is_some() {
                     let production = self.production_upper(ability.mana_production().unwrap());
                     if ability.cost.tap {
-                        // Ignore input mana costs: another payment may restore
-                        // a discount before this ability is activated.
+                        // A one-mana conversion can fix a color without
+                        // increasing quantity. Keep its actual move, any tap
+                        // bonuses and every alternative tap on this permanent.
+                        // The parent of a pending activation already charges
+                        // the input separately, so retain gross output there.
+                        if !input_already_counted
+                            && tap_factor == 1
+                            && ability.cost.generic > 0
+                            && borrowed.is_none()
+                            && self_grant.is_none()
+                            && template.is_none()
+                            && ability.guard == ActivationGuard::Always
+                            && !ability.exhaust
+                            && matches!(ability.program, [Instruction::AddMana(_)])
+                            && self.unit_filter_needs_input(resource.id, index)
+                            && !self.possible_activation_reducer()
+                        {
+                            continue;
+                        }
+                        // Keep the full output for uncertain or boosted taps.
                         production.visit(|mana| {
                             tap_upper = tap_upper.max(mana.into_iter().map(u128::from).sum());
                             false
@@ -4804,14 +4846,8 @@ impl<'g> FundingState<'g> {
                         // A controlled reducer can make the first conversion
                         // free. Exact moves check its floor and prior uses.
                         || (ability.cost.mana_options().any(|cost| cost.generic != 0)
-                            && self.static_sources().iter().any(|&id| {
-                                self.definition(id).static_ability_groups().iter().any(|group| {
-                                    group.fragments.iter().any(|fragment| matches!(fragment,
-                                        StaticAbilityFragment::ControlledActivationReduction { .. }
-                                        | StaticAbilityFragment::ArtifactTokenActivationReduction(_)
-                                    ))
-                                })
-                            })) {
+                            && self.possible_activation_reducer())
+                    {
                         u32::MAX
                     } else {
                         exhaust::generic_discount(self, resource.id, definition, index)
@@ -5069,11 +5105,15 @@ impl<'g> FundingState<'g> {
     // Only count a filter input when every route to its one mana costs at
     // least one. The fixed-world checks below exclude external reducers.
     fn unit_filter(&self, id: CardId, index: u16) -> bool {
+        Self::tap_or_filter(self.object(id).card.activation(index))
+            && self.unit_filter_needs_input(id, index)
+    }
+
+    fn unit_filter_needs_input(&self, id: CardId, index: u16) -> bool {
         let card = self.object(id).card;
         let ability = card.activation(index);
         let cost = ability.cost;
-        Self::tap_or_filter(ability)
-            && cost.mana_component
+        cost.mana_component
             && cost.generic > 0
             && cost.alternatives.is_empty()
             && matches!(
@@ -5841,7 +5881,7 @@ impl<'g> FundingState<'g> {
         // Compare quantities only: activation-only mana may fund that input.
         let needed = goal.mana_total() + input;
         let effects = self.tap_mana_effects_upper(false);
-        if self.mana_upper_until(needed, effects) < needed {
+        if self.mana_upper_until(needed, effects, input != 0) < needed {
             return false;
         }
         let covers_cost = |upper| payable(upper, goal.required, u64::from(goal.generic));

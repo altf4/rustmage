@@ -1749,3 +1749,173 @@ fn food_costs_share_layer_queries_and_preserve_each_legal_goose() {
         "the complete menu took {reads} layer evaluations"
     );
 }
+
+#[test]
+fn animated_mana_filters_cannot_increase_dance_of_the_manses_x() {
+    let p = Player::P1;
+    let mut g = scenario(p);
+    let eggs = [(); 2].map(|_| put(&mut g, p, "Golden Egg", Zone::Graveyard));
+    let first = put(&mut g, p, "Dance of the Manse", Zone::Hand);
+    act(&mut g, Action::AnnounceCast { card: first });
+    act(&mut g, Action::ChooseX { value: 6 });
+    for egg in eggs {
+        act(
+            &mut g,
+            Action::ChooseTarget {
+                target: Target::Card(egg),
+            },
+        );
+    }
+    if g.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut g, Action::FinishTargets);
+    }
+    pay(&mut g);
+    act(&mut g, Action::Pass);
+    act(&mut g, Action::Pass);
+    // Two simultaneous entries and two draw triggers each require one order choice.
+    choose(&mut g, |a| matches!(a, Action::ChooseEntryTimestamp { .. }));
+    choose(&mut g, |a| matches!(a, Action::PutTrigger { .. }));
+    settle(&mut g);
+    for egg in eggs {
+        assert_eq!(g.object_view(egg).kinds, 17);
+        g.state.objects[egg as usize].summoning_sick = false;
+    }
+    for _ in 0..3 {
+        put(&mut g, p, "Plains", Zone::Battlefield);
+        put(&mut g, p, "Island", Zone::Battlefield);
+    }
+    let card = put(&mut g, p, "Dance of the Manse", Zone::Hand);
+    g.state.players[p.index()].mana = [0; 6];
+    let goal = spell_goal(p, [1, 1, 0, 0, 0, 0], 5);
+    let world = spell_world(&g, card, &goal);
+    let mut visited = HashSet::new();
+    assert!(!world.reachable(&goal, &mut visited));
+    assert!(
+        visited.is_empty(),
+        "the Eggs each cost a mana to make a mana"
+    );
+    assert_eq!(world.total_mana_upper(), 6);
+    act(&mut g, Action::AnnounceCast { card });
+    reject(&mut g, Action::ChooseX { value: 5 });
+    act(&mut g, Action::ChooseX { value: 4 });
+}
+
+#[test]
+fn tap_filter_preserves_discounts_color_choices_and_late_payment() {
+    let p = Player::P0;
+    for discounted in [false, true] {
+        let mut g = scenario(p);
+        if discounted {
+            let walker = put(&mut g, p, "Tezzeret, Betrayer of Flesh", Zone::Hand);
+            cast(&mut g, walker, None);
+            settle(&mut g);
+        }
+        let egg = put(&mut g, p, "Golden Egg", Zone::Battlefield);
+        let land = put(&mut g, p, "Plains", Zone::Battlefield);
+        let card = put(&mut g, p, "Dance of the Manse", Zone::Hand);
+        g.state.players[p.index()].mana = [0; 6];
+        let start = Action::AnnounceCast { card };
+        let goal = spell_goal(p, [1, 1, 0, 0, 0, 0], 0);
+        if !discounted {
+            reject(&mut g, start.clone());
+            put(&mut g, p, "Plains", Zone::Battlefield);
+        }
+        let world = spell_world(&g, card, &goal);
+        assert!(world.reachable(&goal, &mut HashSet::new()));
+        act(&mut g, start);
+        act(&mut g, Action::ChooseX { value: 0 });
+        if g.legal_actions().contains(&Action::FinishTargets) {
+            act(&mut g, Action::FinishTargets);
+        }
+        let blue = [0, 1, 0, 0, 0, 0];
+        if !discounted {
+            // Announce before floating mana, pay the conversion, then
+            // choose the missing color. The same land cannot pay twice.
+            let mut late = g.clone();
+            iko::branch(
+                &mut late,
+                Action::AnnounceMana {
+                    card: egg,
+                    ability: 0,
+                    counter_payment: Counters::default(),
+                    production: [0; 6],
+                },
+            );
+            act(&mut late, Action::TapMana { card: land });
+            pay(&mut late);
+            reject(
+                &mut late,
+                Action::ChooseMana {
+                    production: [1, 0, 0, 0, 0, 0],
+                },
+            );
+            iko::branch(&mut late, Action::ChooseMana { production: blue });
+            assert_eq!(late.object_view(egg).zone, Zone::Graveyard);
+            choose(&mut late, |a| matches!(a, Action::TapMana { .. }));
+            pay(&mut late);
+            settle(&mut late);
+            assert_eq!(late.object_view(card).zone, Zone::Graveyard);
+            assert_eq!(late.state.players[p.index()].mana, [0; 6]);
+            act(&mut g, Action::TapMana { card: land });
+        }
+        iko::branch(
+            &mut g,
+            Action::ActivateMana {
+                card: egg,
+                ability: 0,
+                payment: [u32::from(!discounted), 0, 0, 0, 0, 0],
+                counter_payment: Counters::default(),
+                production: blue,
+            },
+        );
+        assert_eq!(g.object_view(egg).zone, Zone::Graveyard);
+        choose(&mut g, |a| matches!(a, Action::TapMana { .. }));
+        act(
+            &mut g,
+            Action::PayCosts {
+                payment: goal.required,
+            },
+        );
+        settle(&mut g);
+        assert_eq!(g.object_view(card).zone, Zone::Graveyard);
+        assert_eq!(g.state.players[p.index()].mana, [0; 6]);
+    }
+}
+
+#[test]
+fn an_extra_mana_effect_can_turn_a_tap_filter_into_a_net_producer() {
+    let p = Player::P0;
+    for (benefactor, gain) in [("Kinnan, Bonder Prodigy", 1), ("Nyxbloom Ancient", 2)] {
+        let mut g = scenario(p);
+        put(&mut g, p, benefactor, Zone::Battlefield);
+        let egg = put(&mut g, p, "Golden Egg", Zone::Battlefield);
+        let card = put(&mut g, p, "Dance of the Manse", Zone::Hand);
+        g.state.players[p.index()].mana = [1, 0, 0, 0, 0, 1];
+        let goal = spell_goal(p, [1, 1, 0, 0, 0, 0], gain);
+        let world = spell_world(&g, card, &goal);
+        assert!(
+            world.total_mana_upper() >= goal.mana_total(),
+            "{benefactor}"
+        );
+        assert!(world.reachable(&goal, &mut HashSet::new()), "{benefactor}");
+        act(&mut g, Action::AnnounceCast { card });
+        act(&mut g, Action::ChooseX { value: gain });
+        if g.legal_actions().contains(&Action::FinishTargets) {
+            act(&mut g, Action::FinishTargets);
+        }
+        iko::branch(
+            &mut g,
+            Action::ActivateMana {
+                card: egg,
+                ability: 0,
+                payment: [0, 0, 0, 0, 0, 1],
+                counter_payment: Counters::default(),
+                production: [0, 1, 0, 0, 0, 0],
+            },
+        );
+        assert_eq!(g.state.players[p.index()].mana, [1, 1 + gain, 0, 0, 0, 0]);
+        pay(&mut g);
+        settle(&mut g);
+        assert_eq!(g.object_view(card).zone, Zone::Graveyard);
+    }
+}
