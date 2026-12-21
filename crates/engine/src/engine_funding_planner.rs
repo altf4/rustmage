@@ -134,9 +134,7 @@ impl<'g> Search<'_, 'g> {
     /// The policy can use an ordinary one-pass allocation as a witness.
     /// Exploring alternative counts or successors requires a manual decision.
     pub fn require_manual_search(&self) {
-        if crate::engine::auto_tap::limits::active() {
-            crate::engine::auto_tap::limits::hand_off();
-        }
+        crate::engine::auto_tap::limits::manual_only();
     }
 
     /// A scoped continuation memo replaces ordinary cycle detection where safe.

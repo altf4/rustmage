@@ -196,6 +196,8 @@ impl FundingState<'_> {
         }) {
             return emit(self);
         }
+        // Synchronizing the faces may open more transform choices.
+        auto_tap::limits::manual_only();
         let mut sources: Vec<_> = sources().collect();
         sources.sort_unstable();
         sources.dedup();

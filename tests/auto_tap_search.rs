@@ -25,6 +25,13 @@ fn decks() -> [Vec<Card>; 2] {
 }
 
 fn setup(decks: [Vec<Card>; 2]) -> (SearchGame, [Vec<Action>; 2]) {
+    setup_with(decks, |_| None)
+}
+
+fn setup_with(
+    decks: [Vec<Card>; 2],
+    mut extra: impl FnMut(&rustmage::Game) -> Option<Action>,
+) -> (SearchGame, [Vec<Action>; 2]) {
     let mut live = SearchGame::new(Config {
         decks,
         seed: LIVE,
@@ -40,7 +47,7 @@ fn setup(decks: [Vec<Card>; 2]) -> (SearchGame, [Vec<Action>; 2]) {
     for _ in 0..300 {
         let game = live.game();
         let actor = game.actor().unwrap();
-        let action = match game.decision_kind().unwrap() {
+        let action = extra(game).unwrap_or_else(|| match game.decision_kind().unwrap() {
             DecisionKind::Mulligan => Action::Keep,
             DecisionKind::Attackers => Action::FinishAttackers,
             DecisionKind::Blockers => Action::FinishBlockers,
@@ -69,7 +76,7 @@ fn setup(decks: [Vec<Card>; 2]) -> (SearchGame, [Vec<Action>; 2]) {
                 }
             }
             other => panic!("unexpected {other:?} in scripted deal"),
-        };
+        });
         history[actor.index()].push(action.clone());
         if matches!(action, Action::AnnounceCast { .. }) {
             // Restore changes the host revision, independent of evidence length.
@@ -77,7 +84,9 @@ fn setup(decks: [Vec<Card>; 2]) -> (SearchGame, [Vec<Action>; 2]) {
             live.restore(&live.snapshot()).unwrap();
         }
         live.apply(actor, action).unwrap();
-        if live.game().decision_kind() == Some(DecisionKind::PayCosts) {
+        if live.game().actor() == Some(P0)
+            && live.game().decision_kind() == Some(DecisionKind::PayCosts)
+        {
             return (live, history);
         }
     }
@@ -115,18 +124,12 @@ fn hidden_library_cards_cannot_change_the_automatic_evidence_budget() {
     }
 }
 
-#[test]
-fn a_borrower_in_the_opponents_hand_cannot_change_a_recorded_payment() {
+fn check_concealed_borrower(arrange: impl Fn([Vec<Card>; 2], Card) -> SearchGame) {
     let mut before = None;
     for hidden in [Card::Forest, Card::from_name("Mirran Safehouse").unwrap()] {
         let mut deal = decks();
         deal[0][6] = Card::from_name("Channeled Force").unwrap();
-        for (i, slot) in deal[1].iter_mut().enumerate() {
-            if ![14, 15, 16, 18].contains(&(12 + i)) {
-                *slot = hidden;
-            }
-        }
-        let (mut live, _) = setup(deal);
+        let mut live = arrange(deal, hidden);
         // At X=0 the discard is empty but the spell still has an ordered
         // cost. Leave one Island and the Mountain untapped.
         for card in [1, 4] {
@@ -149,6 +152,121 @@ fn a_borrower_in_the_opponents_hand_cannot_change_a_recorded_payment() {
         );
         before = Some((view, plan));
     }
+}
+
+#[test]
+fn a_borrower_in_the_opponents_hand_cannot_change_a_recorded_payment() {
+    check_concealed_borrower(|mut deal, hidden| {
+        for (i, slot) in deal[1].iter_mut().enumerate() {
+            if ![14, 15, 16, 18].contains(&(12 + i)) {
+                *slot = hidden;
+            }
+        }
+        setup(deal).0
+    });
+}
+
+#[test]
+fn a_face_down_exile_cannot_change_a_recorded_payment() {
+    // On the opponent's second turn Collector's Cage hides card 12.
+    check_concealed_borrower(|mut deal, hidden| {
+        deal[1][0] = hidden;
+        deal[1][2] = Card::Plains;
+        deal[1][3] = Card::Plains;
+        deal[1][11] = Card::from_name("Collector's Cage").unwrap();
+        let (live, _) = setup_with(deal, |game| {
+            if game.actor() != Some(P1) {
+                return None;
+            }
+            let actions = game.legal_actions();
+            actions.into_iter().find(|a| {
+                matches!(
+                    a,
+                    Action::AnnounceCast { card: 23 }
+                        | Action::PutTrigger { .. }
+                        | Action::SelectLibrary { card: 12 }
+                        | Action::FinishLibrarySelection
+                        | Action::PayCosts { .. }
+                ) || (game.decision_kind() == Some(DecisionKind::PayCosts)
+                    && matches!(a, Action::TapMana { card: 14 | 15 }))
+            })
+        });
+        assert!(
+            live.game()
+                .observe(P1)
+                .objects
+                .iter()
+                .any(|o| o.id == 12 && o.zone == Zone::Exile)
+        );
+        assert!(!live.game().observe(P0).objects.iter().any(|o| o.id == 12));
+        live
+    });
+}
+
+// Even a fully funded spell needs the entire pre-action menu for both seats.
+// Do not project damage or counter placement from an unselected mana source.
+fn check_floating_payment(mut live: SearchGame, source: u32, ability: u16) {
+    live.apply(P0, Action::TapMana { card: 1 }).unwrap();
+    let game = live.game();
+    assert!(game.legal_actions().iter().any(|a| {
+        matches!(a, Action::ActivateMana { card, ability: index, .. }
+            if *card == source && *index == ability)
+    }));
+    let revision = game.revision();
+    let attempt = game.attempt_view(P0).unwrap().attempt_id;
+    let options = AutoTapOptions::default();
+    let root = live.snapshot();
+    let pay = Action::PayCosts {
+        payment: [0, 1, 0, 0, 0, 0],
+    };
+    let plain = game
+        .plan_mana_payment(P0, revision, attempt, &options)
+        .unwrap();
+    assert_eq!(plain.actions, std::slice::from_ref(&pay));
+    let plan = live
+        .plan_mana_payment(P0, revision, attempt, &options)
+        .unwrap();
+    assert_eq!(plan.status, AutoTapStatus::NeedsDecision);
+    assert!(plan.actions.is_empty() && plan.payment.is_none());
+    assert_eq!(
+        live.auto_pay_mana(P0, revision, attempt, &options),
+        Ok(plan)
+    );
+    assert_eq!(live.snapshot(), root);
+    assert_eq!(live.game().revision(), revision);
+    live.apply(P0, pay).unwrap();
+    assert!(live.game().attempt_view(P0).is_none());
+}
+
+#[test]
+fn an_unselected_painland_cannot_start_a_damage_projection_for_evidence() {
+    let mut deal = decks();
+    deal[0][5] = Card::from_name("Shivan Reef").unwrap();
+    deal[0][6] = Card::from_name("Opt").unwrap();
+    let (live, _) = setup(deal);
+    check_floating_payment(live, 5, 1);
+}
+
+#[test]
+fn an_unselected_stadium_cannot_start_a_counter_projection_for_evidence() {
+    let mut deal = decks();
+    deal[0][6] = Card::from_name("Strixhaven Stadium").unwrap();
+    deal[0][8] = Card::from_name("Opt").unwrap();
+    let (mut live, _) = setup(deal);
+    for card in [2, 4, 5] {
+        live.apply(P0, Action::TapMana { card }).unwrap();
+    }
+    live.apply(
+        P0,
+        Action::PayCosts {
+            payment: [1, 1, 0, 1, 0, 0],
+        },
+    )
+    .unwrap();
+    live.apply(P0, Action::Pass).unwrap();
+    live.apply(P1, Action::Pass).unwrap();
+    live.apply(P0, Action::AnnounceCast { card: 8 }).unwrap();
+    check_floating_payment(live, 6, 0);
 }
 
 #[test]

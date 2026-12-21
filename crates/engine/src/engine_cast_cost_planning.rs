@@ -997,14 +997,16 @@ impl FundingState<'_> {
             self.power_sensitive = true;
             // Manual search projects all candidates through zone changes.
             // Automatic validation stops before such changes and cannot use
-            // the other hand or hidden libraries as sources. Retaining them
-            // here would let a concealed borrower change the evidence budget.
+            // a concealed card as a new mana source. Retaining one here
+            // could make its printed abilities change the evidence budget.
             let automatic = auto_tap::limits::active();
             let actor = self.actor;
-            self.include_missing_resources(|o| {
+            let game = self.game;
+            self.include_missing_resources(|id, o| {
                 !automatic
                     || match o.zone {
                         Zone::Library | Zone::Outside => false,
+                        Zone::Exile => !game.exiled_face_down(game.object_ref(id)),
                         Zone::Hand => o.owner == actor,
                         _ => true,
                     }

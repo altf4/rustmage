@@ -1348,7 +1348,7 @@ impl<'g> FundingState<'g> {
         {
             return;
         }
-        self.include_missing_resources(|o| {
+        self.include_missing_resources(|_, o| {
             o.zone == Zone::Battlefield || needs_delve_resources && o.zone == Zone::Graveyard
         });
     }
@@ -1356,7 +1356,7 @@ impl<'g> FundingState<'g> {
     /// Retain each new witness once in object order, without looking up
     /// every ID in the growing projection or rescanning all attackers.
     /// An object absent from the projection still has its real game value.
-    fn include_missing_resources(&mut self, include: impl Fn(&Object) -> bool) {
+    fn include_missing_resources(&mut self, include: impl Fn(CardId, &Object) -> bool) {
         let state = &self.game.state;
         let mut indexed = vec![(false, false); state.objects.len()];
         for r in &self.resources {
@@ -1366,9 +1366,10 @@ impl<'g> FundingState<'g> {
             indexed[attacker.card as usize].1 = true;
         }
         for (id, (object, (present, attacking))) in state.objects.iter().zip(indexed).enumerate() {
-            if !present && include(object) {
+            let id = id as CardId;
+            if !present && include(id, object) {
                 self.resources.push(Resource {
-                    id: id as CardId,
+                    id,
                     object: object.clone(),
                     attacking,
                 });
@@ -4159,6 +4160,12 @@ impl<'g> FundingState<'g> {
         followup: Option<(ObjectRef, ManaFollowup, Option<DamageSource>)>,
         emit: &mut dyn FnMut(&Self) -> bool,
     ) -> bool {
+        // Also used for a suspended mana ability and for unselected
+        // actions in SearchGame. Damage, life and counter changes can
+        // require an ordered series of replacement decisions.
+        if followup.is_some() {
+            auto_tap::limits::manual_only();
+        }
         match followup {
             Some((source, ManaFollowup::DamageController(amount), last_known)) => {
                 self.visit_mana_damage(source, last_known, amount, emit)
@@ -4295,6 +4302,9 @@ impl<'g> FundingState<'g> {
         let Some((min, max)) = split.bounds(self.projected_mana_split_capacity(tap_bonus)) else {
             return false;
         };
+        if min != max {
+            auto_tap::limits::manual_only();
+        }
         if max - min < 64 {
             return (min..=max).any(|amount| finish(split.production(amount)));
         }

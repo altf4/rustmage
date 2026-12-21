@@ -539,6 +539,29 @@ fn hand_off_before_pricing(game: &mut Game) {
 }
 
 #[test]
+fn an_activation_with_a_counter_cost_cannot_start_an_automatic_placement() {
+    let p = Player::P0;
+    let mut game = window(p);
+    let tome = put(&mut game, p, "Mazemind Tome", Zone::Battlefield);
+    let payment = [0, 0, 0, 0, 0, 2];
+    game.state.players[0].mana = payment;
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: tome,
+            ability: 1,
+            counter_payment: Default::default(),
+        },
+    );
+    hand_off_before_pricing(&mut game);
+    act(&mut game, Action::PayCosts { payment });
+    assert_eq!(
+        game.counter_count(tome, rustmage_core::cards::CounterKind::Page),
+        1
+    );
+}
+
+#[test]
 fn convoke_before_choosing_contributors_stays_manual_on_a_large_basic_board() {
     let p = Player::P0;
     let blue = [0, 4, 0, 0, 0, 0];

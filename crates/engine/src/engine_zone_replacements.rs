@@ -738,6 +738,7 @@ impl Game {
         apply: &dyn Fn(&mut Game),
         emit: &mut dyn FnMut(&Game) -> bool,
     ) -> bool {
+        auto_tap::limits::manual_only();
         let mut pending = vec![Vec::<Pick>::new()];
         while let Some(picks) = pending.pop() {
             let mut branch = self.clone();

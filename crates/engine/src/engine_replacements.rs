@@ -1625,6 +1625,9 @@ pub(super) fn counter_outcomes<W: super::ability_world::CharacteristicWorld + ?S
     refresh: &dyn Fn(&CounterPlacement) -> CounterPlacement,
     emit: &mut dyn FnMut(&Counters) -> bool,
 ) -> bool {
+    // Recomputing replacement orders includes stacking resolved
+    // counter increases. Stop before even the first speculative order.
+    auto_tap::limits::manual_only();
     let placement = refresh(placement);
     if placement_prohibited(world, &placement) {
         return emit(&Counters::default());

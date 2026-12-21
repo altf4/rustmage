@@ -141,18 +141,28 @@ the number of objects that can interact during a state scan. For example,
 the helper can execute on up to 32 permanents with at most eight static
 providers. On larger battlefields the helper can only pay a standalone
 mana-only spell with plain basic lands. It hands off before building a
-payment for potential contributors, selected evidence or a choice between
-tap-trigger colors. The same limits apply to floating mana. At most 256
-objects may be outside that battlefield, including both libraries. When
-recording both seats' evidence, at most 32 objects may be active outside
-the libraries and outside-game zone. A hidden card's identity never decides
-how many objects fit. These limits apply only to the optional policy.
+payment for potential contributors or selected evidence, and before
+exploring choices between tap-trigger colors. The same limits apply to
+floating mana. At most 256 objects may be outside that battlefield,
+including both libraries. When recording both seats' evidence, at most 32
+objects may be active outside the libraries and outside-game zone. A
+hidden card's identity never decides how many objects fit. These limits
+apply only to the optional policy.
 A build with `panic = "abort"` hands off every request because the engine
 cannot unwind a rejected private branch in that configuration.
 
 For example, casting Nature's Rhythm with 12 untapped Forests and X = 10
 would take 12 taps and a payment. Choose a legal tap manually and request
 a plan again at the new revision. The 11 remaining taps and payment fit.
+
+Recording a game can require a handoff even when the pool covers the
+spell. Suppose you cast Opt with blue mana floating and an untapped
+Shivan Reef. A plain `Game` can spend the blue. A `SearchGame` also
+needs the exact menu for that decision, including the Reef's damage
+ability. The helper hands off before looking for damage replacement
+orders. The player can still spend the floating blue directly. The
+same rule applies to counter placements, such as the point counter
+on Strixhaven Stadium, and to mana abilities with other follow-up effects.
 
 ## How the menu checks affordability
 

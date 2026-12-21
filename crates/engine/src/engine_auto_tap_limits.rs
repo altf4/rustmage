@@ -33,6 +33,14 @@ pub(in crate::engine) fn active() -> bool {
     REMAINING.get().is_some()
 }
 
+/// A caller needing alternatives must leave the private request before
+/// constructing a choice tree, even for an action in a recorded menu.
+pub(in crate::engine) fn manual_only() {
+    if active() {
+        hand_off();
+    }
+}
+
 pub(in crate::engine) fn charge() {
     if let Some(left) = REMAINING.get() {
         REMAINING.set(Some(left.checked_sub(1).unwrap_or_else(|| hand_off())));
@@ -100,6 +108,16 @@ impl Game {
                     && frame.item.targets.len() <= MAX_INTERACTIONS
                     && frame.item.reflexive_subject.as_ref().is_none_or(|subject| {
                         subject.additional_objects.len() <= MAX_INTERACTIONS
+                    })
+                    // Payment can still place a counter or resolve a mana
+                    // effect when the entire amount is already floating.
+                    && frame.mana_output.as_ref().is_none_or(|output| {
+                        super::deterministic_output(output.recipe)
+                    })
+                    && frame.item.mana_activation_key().is_none_or(|key| {
+                        key.definition.activation_put_counter(key.ability).is_none()
+                            && (frame.production.is_none()
+                                || key.definition.activation(key.ability).mana_followup().is_none())
                     })
                     && frame.evidence.is_none()
                     && frame.convoke.is_none()
@@ -180,6 +198,11 @@ impl Game {
                         r.source_linked_effects.len(),
                         r.resolved_ability_modifications.len(),
                         r.ability_removal_sources.len(),
+                        r.creature_counter_increases.len(),
+                        r.permanent_counter_increases.len(),
+                        r.damage_doublers.len(),
+                        r.noncombat_damage_increases.len(),
+                        r.player_or_battle_damage_increases.len(),
                     ]
                     .into_iter()
                     .all(|n| n <= MAX_PROVIDERS)
