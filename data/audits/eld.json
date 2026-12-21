@@ -152,6 +152,39 @@
         "tests/affordability_performance.rs::tap_filter_preserves_discounts_color_choices_and_late_payment",
         "tests/affordability_performance.rs::an_extra_mana_effect_can_turn_a_tap_filter_into_a_net_producer"
       ]
+    },
+    {
+      "revision": "c4a138f8400d9cf866b65f1759794fb1440e8e0e",
+      "dependency_audit": "https://github.com/altf4/rustmage/issues/742#issuecomment-7899219116",
+      "follow_up_audits": [
+        "https://github.com/altf4/rustmage/issues/742#issuecomment-7899482433",
+        "https://github.com/altf4/rustmage/issues/742#issuecomment-7899529431",
+        "https://github.com/altf4/rustmage/issues/742#issuecomment-7899772999"
+      ],
+      "obligations": [
+        "Check current graveyard stats for a normal creature. Use the chosen characteristics for a prototype. Apply granted permanent types and subtypes to the eligible spell. Offer normal payment alongside an eligible free cast and keep optional flash costs payable.",
+        "Apply Fires of Invention and Once Upon a Time to the chosen spell face when a separate permission allows casting from exile, a graveyard or outside the game.",
+        "Preserve the chosen permission, additional costs, target surcharges, limited uses, entry counters and exile replacements. Keep the outside choice private until announcement."
+      ],
+      "tests": [
+        "tests/eld_rules_scenarios/casting.rs::fires_can_pay_zero_for_a_witness_spell_but_still_spends_the_single_play",
+        "tests/eld_rules_scenarios/casting.rs::fires_can_cast_a_small_creature_under_lurrus_once_without_paying_its_mana_cost",
+        "tests/eld_rules_scenarios/casting.rs::fires_can_cast_for_zero_and_still_pay_mavindas_target_surcharge",
+        "tests/eld_rules_scenarios/casting.rs::fires_can_cast_a_linked_dinosaur_or_a_small_graveyard_creature_with_finality",
+        "tests/eld_rules_scenarios/casting.rs::fires_can_waive_dawnhand_mana_only_after_three_counters_are_available",
+        "tests/eld_rules_scenarios/casting.rs::fires_can_pay_for_the_prototype_selected_from_a_private_wish_or_holodeck_offer",
+        "tests/eld_rules_scenarios/casting.rs::first_spell_can_come_from_an_exact_grant_and_still_requires_maestros_sacrifice",
+        "tests/eld_rules_scenarios/casting.rs::fires_can_cast_the_eligible_adventure_and_leave_the_creatures_exile_permission_intact",
+        "tests/eld_rules_scenarios/casting.rs::fires_uses_prototype_size_and_mana_value_for_graveyard_finality",
+        "tests/eld_rules_scenarios/casting.rs::fires_uses_current_graveyard_stats_to_decide_if_a_normal_cast_can_begin",
+        "tests/eld_rules_scenarios/casting.rs::fires_uses_granted_dinosaur_type_for_the_exact_linked_card",
+        "tests/eld_rules_scenarios/casting.rs::fires_uses_the_unspent_artifact_type_granted_by_mycosynth",
+        "tests/eld_rules_scenarios/casting.rs::fires_uses_granted_artifact_type_for_a_single_private_top_cast",
+        "tests/eld_rules_scenarios/casting.rs::fires_uses_granted_artifact_type_without_erasing_noctis_life_or_finality",
+        "tests/eld_rules_scenarios/casting.rs::fires_uses_the_same_prototype_and_graveyard_permission_as_a_paid_cast",
+        "tests/eld_rules_scenarios/casting.rs::fires_uses_the_same_flash_surcharge_as_a_paid_muldrotha_cast",
+        "tests/eld_rules_scenarios/casting.rs::fires_uses_a_separate_one_spell_grant_above_the_land_limit_without_adamant"
+      ]
     }
   ],
   "xmage_sources": {
