@@ -831,9 +831,10 @@ pub(super) struct ManaState {
 impl ManaState {
     fn retain_inert_copy_source(&mut self, source: ObjectRef) {
         let roots = self.inert_copy_sources.get_or_insert_with(Default::default);
-        if !roots.contains(&source) {
-            roots.push(source);
-            roots.sort_unstable();
+        // This history can outlive the mana and the producing permanent.
+        // Preserve order with one linear insertion per newly spent source.
+        if let Err(index) = roots.binary_search(&source) {
+            roots.insert(index, source);
         }
     }
 }
@@ -2133,6 +2134,11 @@ impl Game {
                 fungible,
             };
             let selected = if let Some(witnesses) = state.prepared.take() {
+                if auto_tap::limits::active() && witnesses.len() > 1 {
+                    // Comparing distinct viable plans and merging their spend
+                    // ranges belongs to the manual allocation menu.
+                    auto_tap::limits::hand_off();
+                }
                 let witness = witnesses.first().expect("validated guided payment").clone();
                 request.guide = Some(Box::new(SpendGuide::new(&request, witnesses)));
                 witness

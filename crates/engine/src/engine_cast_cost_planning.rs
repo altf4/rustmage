@@ -995,22 +995,20 @@ impl FundingState<'_> {
         self.cast_costs = context;
         if self.cast_costs.is_some() {
             self.power_sensitive = true;
-            // All live candidates and witnesses must follow virtual departures.
-            // Hidden hands remain internal to the acting player's cost search.
-            for (id, o) in self.game.state.objects.iter().enumerate() {
-                if !self.resources.iter().any(|r| r.id == id as CardId) {
-                    self.resources.push(Resource {
-                        id: id as CardId,
-                        object: o.clone(),
-                        attacking: self
-                            .game
-                            .state
-                            .attackers
-                            .iter()
-                            .any(|r| r.card == id as CardId),
-                    });
-                }
-            }
+            // Manual search projects all candidates through zone changes.
+            // Automatic validation stops before such changes and cannot use
+            // the other hand or hidden libraries as sources. Retaining them
+            // here would let a concealed borrower change the evidence budget.
+            let automatic = auto_tap::limits::active();
+            let actor = self.actor;
+            self.include_missing_resources(|o| {
+                !automatic
+                    || match o.zone {
+                        Zone::Library | Zone::Outside => false,
+                        Zone::Hand => o.owner == actor,
+                        _ => true,
+                    }
+            });
         }
         if let Some(source) = self.cast_costs.as_ref().map(|context| context.source) {
             self.project_cost_spell_source(source);

@@ -1348,19 +1348,29 @@ impl<'g> FundingState<'g> {
         {
             return;
         }
-        for (id, _) in self.game.state.objects.iter().enumerate() {
-            let id = id as CardId;
-            if self.resources.iter().any(|r| r.id == id) {
-                continue;
-            }
-            let object = ability_world::CharacteristicWorld::object(self, id);
-            if object.zone == Zone::Battlefield
-                || needs_delve_resources && object.zone == Zone::Graveyard
-            {
+        self.include_missing_resources(|o| {
+            o.zone == Zone::Battlefield || needs_delve_resources && o.zone == Zone::Graveyard
+        });
+    }
+
+    /// Retain each new witness once in object order, without looking up
+    /// every ID in the growing projection or rescanning all attackers.
+    /// An object absent from the projection still has its real game value.
+    fn include_missing_resources(&mut self, include: impl Fn(&Object) -> bool) {
+        let state = &self.game.state;
+        let mut indexed = vec![(false, false); state.objects.len()];
+        for r in &self.resources {
+            indexed[r.id as usize].0 = true;
+        }
+        for attacker in &state.attackers {
+            indexed[attacker.card as usize].1 = true;
+        }
+        for (id, (object, (present, attacking))) in state.objects.iter().zip(indexed).enumerate() {
+            if !present && include(object) {
                 self.resources.push(Resource {
-                    id,
+                    id: id as CardId,
                     object: object.clone(),
-                    attacking: self.game.state.attackers.iter().any(|a| a.card == id),
+                    attacking,
                 });
             }
         }

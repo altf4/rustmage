@@ -45,6 +45,16 @@ fn setup(decks: [Vec<Card>; 2]) -> (SearchGame, [Vec<Action>; 2]) {
             DecisionKind::Attackers => Action::FinishAttackers,
             DecisionKind::Blockers => Action::FinishBlockers,
             DecisionKind::OpeningHand => Action::FinishOpeningHand,
+            DecisionKind::X => Action::ChooseX { value: 0 },
+            DecisionKind::Targets => {
+                if game.legal_actions().contains(&Action::FinishTargets) {
+                    Action::FinishTargets
+                } else {
+                    Action::ChooseTarget {
+                        target: rustmage::Target::Player(P0),
+                    }
+                }
+            }
             DecisionKind::Priority => {
                 let land = &mut lands[actor.index()];
                 if actor == P0 && land.peek().is_none() {
@@ -99,6 +109,42 @@ fn hidden_library_cards_cannot_change_the_automatic_evidence_budget() {
         assert_eq!(plan.status, AutoTapStatus::Completed);
         assert_eq!(
             live.auto_pay_mana(P0, revision, attempt, &options),
+            Ok(plan.clone())
+        );
+        before = Some((view, plan));
+    }
+}
+
+#[test]
+fn a_borrower_in_the_opponents_hand_cannot_change_a_recorded_payment() {
+    let mut before = None;
+    for hidden in [Card::Forest, Card::from_name("Mirran Safehouse").unwrap()] {
+        let mut deal = decks();
+        deal[0][6] = Card::from_name("Channeled Force").unwrap();
+        for (i, slot) in deal[1].iter_mut().enumerate() {
+            if ![14, 15, 16, 18].contains(&(12 + i)) {
+                *slot = hidden;
+            }
+        }
+        let (mut live, _) = setup(deal);
+        // At X=0 the discard is empty but the spell still has an ordered
+        // cost. Leave one Island and the Mountain untapped.
+        for card in [1, 4] {
+            live.apply(P0, Action::TapMana { card }).unwrap();
+        }
+        let game = live.game();
+        let view = serde_json::to_vec(&game.observe(P0)).unwrap();
+        let revision = game.revision();
+        let attempt = game.attempt_view(P0).unwrap().attempt_id;
+        let opt = AutoTapOptions::default();
+        let plan = live.plan_mana_payment(P0, revision, attempt, &opt).unwrap();
+        if let Some((expected_view, expected_plan)) = &before {
+            assert_eq!(&view, expected_view);
+            assert_eq!(&plan, expected_plan);
+        }
+        assert_eq!(plan.status, AutoTapStatus::Completed);
+        assert_eq!(
+            live.auto_pay_mana(P0, revision, attempt, &opt),
             Ok(plan.clone())
         );
         before = Some((view, plan));

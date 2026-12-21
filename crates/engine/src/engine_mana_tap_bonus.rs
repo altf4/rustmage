@@ -234,6 +234,11 @@ impl ManaTapBonus {
                             ),
                             "attachment bonus requires fixed or selectable colors"
                         );
+                        // Each copy makes an independent choice. Hand off
+                        // before expanding the trigger count into a list.
+                        if auto_tap::limits::active() {
+                            auto_tap::limits::hand_off();
+                        }
                         // An additional trigger makes its own choice, with the same producer.
                         receipt.choices.extend(std::iter::repeat_n(
                             TapBonusOption {
@@ -327,6 +332,11 @@ fn visit_bonus_options(
     let Some((current, rest)) = options.split_first() else {
         return emit(output);
     };
+    // Same-type bonuses from a multi-color output can add choices too.
+    // Never search their Cartesian product for a representable allocation.
+    if auto_tap::limits::active() {
+        auto_tap::limits::hand_off();
+    }
     let total = output.total;
     let lot_count = output.lots.len();
     current.production.visit(|mana| {

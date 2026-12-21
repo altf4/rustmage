@@ -440,7 +440,11 @@ fn preview_and_commit_do_not_solve_every_remaining_suffix() {
         (16, 16),
         (32, 32),
         (64, 64),
+        // Keep the payment fixed across the large-board fast path.
         (64, 2),
+        (1024, 2),
+        (2048, 2),
+        (4096, 2),
     ] {
         let player = Player::P0;
         let mut game = window(player);
@@ -448,8 +452,12 @@ fn preview_and_commit_do_not_solve_every_remaining_suffix() {
         for _ in 1..lands {
             put(&mut game, player, "Forest", Zone::Battlefield);
         }
-        announce_spell(&mut game, player, "Nature's Rhythm");
-        act(&mut game, Action::ChooseX { value: needed - 2 });
+        if needed == 2 {
+            announce_spell(&mut game, player, "Grizzly Bears");
+        } else {
+            announce_spell(&mut game, player, "Nature's Rhythm");
+            act(&mut game, Action::ChooseX { value: needed - 2 });
+        }
         let revision = game.revision();
         let id = game.attempt_view(player).unwrap().attempt_id;
         let root = game.snapshot();
@@ -510,6 +518,162 @@ fn preview_and_commit_do_not_solve_every_remaining_suffix() {
             assert_eq!(game.revision(), revision + u64::from(needed) + 1);
         }
     }
+}
+
+fn hand_off_before_pricing(game: &mut Game) {
+    let p = game.actor().unwrap();
+    let attempt = game.attempt_view(p).unwrap().attempt_id;
+    let revision = game.revision();
+    let root = game.snapshot();
+    Game::take_auto_tap_inventory_counts();
+    Game::take_auto_tap_projection_count();
+    let opt = AutoTapOptions::default();
+    let plan = game.plan_mana_payment(p, revision, attempt, &opt).unwrap();
+    assert_eq!(plan.status, AutoTapStatus::NeedsDecision);
+    assert!(plan.actions.is_empty() && plan.payment.is_none());
+    assert_eq!(game.auto_pay_mana(p, revision, attempt, &opt), Ok(plan));
+    assert_eq!(game.revision(), revision);
+    assert_eq!(game.snapshot(), root);
+    assert_eq!(Game::take_auto_tap_inventory_counts(), (0, 0));
+    assert_eq!(Game::take_auto_tap_projection_count(), 0);
+}
+
+#[test]
+fn convoke_before_choosing_contributors_stays_manual_on_a_large_basic_board() {
+    let p = Player::P0;
+    let blue = [0, 4, 0, 0, 0, 0];
+    for floating in [false, true] {
+        let mut game = window(p);
+        let islands: Vec<_> = (0..40)
+            .map(|_| put(&mut game, p, "Island", Zone::Battlefield))
+            .collect();
+        if floating {
+            game.state.players[0].mana = blue;
+        }
+        announce_spell(&mut game, p, "Meeting of Minds");
+        // No convoke selection frame exists yet. Building a funding world
+        // here would still have to retain every potential contributor.
+        hand_off_before_pricing(&mut game);
+        if !floating {
+            for &card in &islands[..4] {
+                act(&mut game, Action::TapMana { card });
+            }
+        }
+        act(&mut game, Action::PayCosts { payment: blue });
+    }
+}
+
+#[test]
+fn selected_evidence_stays_manual_even_with_a_prefunded_payment() {
+    let p = Player::P0;
+    let green = [0, 0, 0, 0, 1, 0];
+    for floating in [false, true] {
+        let mut game = window(p);
+        let first = put(&mut game, p, "Forest", Zone::Battlefield);
+        for _ in 1..40 {
+            put(&mut game, p, "Forest", Zone::Battlefield);
+        }
+        if floating {
+            game.state.players[0].mana = green;
+        }
+        let evidence =
+            ["Gigantosaurus", "Shivan Dragon"].map(|name| put(&mut game, p, name, Zone::Graveyard));
+        announce_spell(&mut game, p, "Analyze the Pollen");
+        act(&mut game, Action::ChooseCollectEvidence { collect: true });
+        for card in evidence {
+            let object = game.object_ref(card);
+            act(&mut game, Action::ChooseEvidence { object });
+        }
+        act(&mut game, Action::FinishEvidence);
+        hand_off_before_pricing(&mut game);
+        if !floating {
+            act(&mut game, Action::TapMana { card: first });
+        }
+        act(&mut game, Action::PayCosts { payment: green });
+        for card in evidence {
+            assert_eq!(game.object_view(card).zone, Zone::Exile);
+        }
+    }
+}
+
+#[test]
+fn graveyard_filter_cannot_rebuild_a_large_suspended_payment() {
+    let p = Player::P0;
+    let mut game = window(p);
+    let first = put(&mut game, p, "Island", Zone::Battlefield);
+    for _ in 1..40 {
+        put(&mut game, p, "Island", Zone::Battlefield);
+    }
+    let lantern = put(&mut game, p, "Jack-o'-Lantern", Zone::Graveyard);
+    let discard = put(&mut game, p, "Mountain", Zone::Hand);
+    announce_spell(&mut game, p, "Electric Revelation");
+    let object = game.object_ref(discard);
+    act(&mut game, Action::ChooseAdditionalCost { object });
+    let parent = game.attempt_view(p).unwrap().attempt_id;
+    act(
+        &mut game,
+        Action::AnnounceMana {
+            card: lantern,
+            ability: 1,
+            counter_payment: Default::default(),
+            production: [0, 0, 0, 1, 0, 0],
+        },
+    );
+    assert_eq!(
+        game.attempt_view(p).unwrap().parent_attempt_id,
+        Some(parent)
+    );
+    hand_off_before_pricing(&mut game);
+    act(&mut game, Action::TapMana { card: first });
+    act(
+        &mut game,
+        Action::PayCosts {
+            payment: [0, 1, 0, 0, 0, 0],
+        },
+    );
+    assert_eq!(game.attempt_view(p).unwrap().attempt_id, parent);
+}
+
+#[test]
+fn multiple_selectable_tap_bonuses_stop_before_branch_execution() {
+    let p = Player::P0;
+    let mut game = window(p);
+    let forest = put(&mut game, p, "Forest", Zone::Battlefield);
+    for _ in 0..2 {
+        let aura = put(&mut game, p, "Glittering Frost", Zone::Battlefield);
+        game.state.objects[aura as usize].attached_to = Some(game.object_ref(forest));
+    }
+    announce_spell(&mut game, p, "Llanowar Elves");
+    // A full white pool makes the first bonus allocation fail. Looking for
+    // another one would explore combinations of the Auras' independent choices.
+    game.state.players[0].mana[0] = u32::MAX;
+    let id = game.attempt_view(p).unwrap().attempt_id;
+    let revision = game.revision();
+    let root = game.snapshot();
+    Game::take_auto_tap_projection_count();
+    let plan = game
+        .auto_pay_mana(p, revision, id, &AutoTapOptions::default())
+        .unwrap();
+    assert_eq!(plan.status, AutoTapStatus::NeedsDecision);
+    assert_eq!(game.snapshot(), root);
+    assert_eq!(game.revision(), revision);
+    // At most the proposed tap. Never validate a second time in the live branch.
+    assert!(Game::take_auto_tap_projection_count() <= 1);
+    act(&mut game, Action::TapMana { card: forest });
+    for _ in 0..2 {
+        act(
+            &mut game,
+            Action::ChooseMana {
+                production: [0, 1, 0, 0, 0, 0],
+            },
+        );
+    }
+    act(
+        &mut game,
+        Action::PayCosts {
+            payment: [0, 0, 0, 0, 1, 0],
+        },
+    );
 }
 
 #[test]

@@ -139,7 +139,10 @@ applying a manual action is a separate operation.
 The [work limits](../crates/engine/src/engine_auto_tap_limits.rs) also bound
 the number of objects that can interact during a state scan. For example,
 the helper can execute on up to 32 permanents with at most eight static
-providers. A plain battlefield of basic lands can be larger. At most 256
+providers. On larger battlefields the helper can only pay a standalone
+mana-only spell with plain basic lands. It hands off before building a
+payment for potential contributors, selected evidence or a choice between
+tap-trigger colors. The same limits apply to floating mana. At most 256
 objects may be outside that battlefield, including both libraries. When
 recording both seats' evidence, at most 32 objects may be active outside
 the libraries and outside-game zone. A hidden card's identity never decides

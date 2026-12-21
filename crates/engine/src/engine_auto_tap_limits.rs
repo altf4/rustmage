@@ -84,11 +84,30 @@ impl Game {
             && self.mana_lots(a.item.controller).len() <= MAX_ACTIONS
             && !self.foreign_cast_choice_pending()
             && self.bounded_registries()
+            // Only a standalone mana-only spell may scale beyond the
+            // interaction limit. A child can reactivate a parent's costs,
+            // even when the child is a filter in the graveyard and the
+            // entire battlefield consists of ordinary basic lands.
+            && (self.small_battlefield()
+                || a.item.kind == StackKind::Spell
+                    && self.state.mana_announcement_stack.as_ref().is_none_or(|s| s.is_empty())
+                    && a.cast_costs.is_none()
+                    && a.additional_cost().is_none())
             && self.auto_tap_obligations(a).all(|frame| {
                 let mut declared = 0;
                 frame.visit_declared_cost_objects(|_| declared += 1usize);
                 declared <= MAX_ACTIONS
+                    && frame.item.targets.len() <= MAX_INTERACTIONS
+                    && frame.item.reflexive_subject.as_ref().is_none_or(|subject| {
+                        subject.additional_objects.len() <= MAX_INTERACTIONS
+                    })
+                    && frame.evidence.is_none()
                     && frame.convoke.is_none()
+                    // Potential contributors matter before BeginConvoke
+                    // and even with a fully funded final payment.
+                    && (frame.item.kind != StackKind::Spell
+                        || !convoke::item_cost_potential(self, &frame.item)
+                            && !delve::potential(self))
                     && frame.tap_payment().is_none()
                     && frame.cast_costs.as_ref().is_none_or(|costs| {
                         // An already identified harmonizer costs a single tap.
@@ -119,6 +138,8 @@ impl Game {
         s.attachment_sources.len() <= MAX_PROVIDERS
             && s.exile_links.len() <= MAX_PROVIDERS
             && s.attack_enlist.is_none()
+            && s.saddle_payment.is_none()
+            && s.crew.as_ref().is_none_or(|crew| crew.payment.is_none())
             && s.linked_choices.as_ref().is_none_or(|rows| {
                 rows.null_cast_links.len() <= MAX_PROVIDERS && rows.links.len() <= MAX_PROVIDERS
             })
@@ -257,12 +278,16 @@ impl Game {
         // Small active boards can use the full direct-action interpreter.
         // The unbounded case admits plain basic lands only. In particular a
         // global layer must not turn N stats checks into N battlefield scans.
-        s.objects
+        self.small_battlefield() || self.plain_basic_board()
+    }
+
+    fn small_battlefield(&self) -> bool {
+        self.state
+            .objects
             .iter()
             .filter(|o| o.zone == Zone::Battlefield)
             .nth(MAX_INTERACTIONS)
             .is_none()
-            || self.plain_basic_board()
     }
 
     fn plain_basic_board(&self) -> bool {
