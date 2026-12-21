@@ -1112,13 +1112,6 @@ impl FundingState<'_> {
         if spec.kind.is_attached_sacrifice() && o.attached_to != Some(source) {
             return false;
         }
-        let craft = matches!(
-            spec.kind.payment_kind(),
-            EffectChoiceKind::ExileControlledOrGraveyard
-                | EffectChoiceKind::ExileCraftNonlands(_)
-                | EffectChoiceKind::ExileCraftMaterials(_)
-                | EffectChoiceKind::ExileGraveyardRange { .. }
-        );
         if matches!(
             spec.kind.payment_kind(),
             EffectChoiceKind::ExileCraftNonlands(_)
@@ -1137,7 +1130,8 @@ impl FundingState<'_> {
         {
             return false;
         }
-        (!craft || !CharacteristicWorld::graveyard_exile_prohibited(self, r.card))
+        (!additional_costs::exiles_from_graveyard(spec.kind)
+            || !CharacteristicWorld::graveyard_exile_prohibited(self, r.card))
             && (spec.kind.payment_kind() != EffectChoiceKind::ReturnUnblockedAttacker
                 || (self.game.ninjutsu_attacker(self.actor, r) && self.attacking(r.card)))
             && self.reference(r.card) == r
@@ -3045,10 +3039,6 @@ impl FundingState<'_> {
                 (self.cost_object(spec, r, c.source)
                     && (!any_graveyard
                         || r != c.source && !self.graveyard_exile_prohibited(r.card))
-                    && (!matches!(
-                        spec.kind.payment_kind(),
-                        EffectChoiceKind::ExileGraveyardCards(_)
-                    ) || !self.graveyard_exile_prohibited(r.card))
                     && (!collecting_evidence || !c.paid_evidence.contains(&r))
                     && !(c.source_tap_reserved
                         && r == c.source

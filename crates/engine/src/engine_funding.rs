@@ -120,13 +120,13 @@ impl FundingGoal {
             })
     }
 
-    fn reserved_sacrifice_payable<W: CharacteristicWorld + ?Sized>(&self, world: &W) -> bool {
+    fn reserved_object_payable<W: CharacteristicWorld + ?Sized>(&self, world: &W) -> bool {
         self.reserve.is_none_or(|(reference, spec)| {
-            !spec
-                .in_zone(world.object(reference.card).zone)
-                .kind
-                .sacrifices_permanent_as_cost()
-                || !world.sacrifice_payment_prohibited(reference.card)
+            let kind = spec.in_zone(world.object(reference.card).zone).kind;
+            (!kind.sacrifices_permanent_as_cost()
+                || !world.sacrifice_payment_prohibited(reference.card))
+                && (!additional_costs::exiles_from_graveyard(kind)
+                    || !world.graveyard_exile_prohibited(reference.card))
         })
     }
 
@@ -2055,7 +2055,7 @@ impl<'g> FundingState<'g> {
     }
     fn reserved_costs_payable(&self, goal: &FundingGoal) -> bool {
         goal.source_sacrifice_payable(self)
-            && goal.reserved_sacrifice_payable(self)
+            && goal.reserved_object_payable(self)
             && self
                 .sacrifice_group
                 .iter()
@@ -2066,7 +2066,7 @@ impl<'g> FundingState<'g> {
                     group
                         .iter()
                         .all(|r| !self.sacrifice_payment_prohibited(r.card))
-                } else if matches!(kind, EffectChoiceKind::ExileGraveyardRange { .. }) {
+                } else if additional_costs::exiles_from_graveyard(kind) {
                     group
                         .iter()
                         .all(|r| !self.graveyard_exile_prohibited(r.card))
@@ -7086,14 +7086,7 @@ impl Game {
             && activation_counter_placement_payable(self, &goal)
             && source_exile_payable(self, &goal)
             && goal.source_sacrifice_payable(self)
-            && goal.reserved_sacrifice_payable(self)
-            && goal.reserve.is_none_or(|(reference, spec)| {
-                spec.kind.craft_materials().is_none()
-                    || !ability_world::CharacteristicWorld::graveyard_exile_prohibited(
-                        self,
-                        reference.card,
-                    )
-            })
+            && goal.reserved_object_payable(self)
         {
             return true;
         }
@@ -7106,7 +7099,7 @@ impl Game {
                 })
             && (!goal.activation_life_payable(self)
                 || !goal.source_sacrifice_payable(self)
-                || !goal.reserved_sacrifice_payable(self))
+                || !goal.reserved_object_payable(self))
         {
             return false;
         }

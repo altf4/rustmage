@@ -131,6 +131,22 @@ pub(super) enum CandidatePurpose {
     Resolution,
 }
 
+/// A prohibition applies in the world where the cost is paid. An earlier
+/// mana activation may remove its provider. A replacement of an otherwise
+/// legal zone move is handled separately by the zone-change rules.
+pub(super) fn exiles_from_graveyard(kind: EffectChoiceKind) -> bool {
+    matches!(
+        kind.payment_kind(),
+        EffectChoiceKind::ExileControlledOrGraveyard
+            | EffectChoiceKind::ExileCraftNonlands(_)
+            | EffectChoiceKind::ExileCraftMaterials(_)
+            | EffectChoiceKind::ExileGraveyard
+            | EffectChoiceKind::ExileGraveyardCards(_)
+            | EffectChoiceKind::ExileGraveyardRange { .. }
+            | EffectChoiceKind::ExileGraveyardSymbols { .. }
+    )
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn counter_cost_bearer<W: ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
@@ -422,16 +438,7 @@ impl Game {
             return false;
         }
         if purpose != CandidatePurpose::FundingPreview
-            && matches!(
-                spec.kind.payment_kind(),
-                EffectChoiceKind::ExileControlledOrGraveyard
-                    | EffectChoiceKind::ExileCraftNonlands(_)
-                    | EffectChoiceKind::ExileCraftMaterials(_)
-                    | EffectChoiceKind::ExileGraveyard
-                    | EffectChoiceKind::ExileGraveyardCards(_)
-                    | EffectChoiceKind::ExileGraveyardRange { .. }
-                    | EffectChoiceKind::ExileGraveyardSymbols { .. }
-            )
+            && exiles_from_graveyard(spec.kind)
             && world.graveyard_exile_prohibited(object.card)
         {
             return false;

@@ -531,6 +531,87 @@ fn graveyard_exile_prohibition_is_shared_by_funding_and_actual_payment() {
 }
 
 #[test]
+fn tender_cannot_offer_a_prohibited_exile_as_mana() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &EXILE_BLOCKER_MANA)]);
+    for p in [Player::P0, Player::P1] {
+        let mut g = scenario(p);
+        g.state.players[p.index()].mana = [0; 6];
+        let spell = put(&mut g, p, "Nature's Rhythm", Zone::Hand);
+        put(&mut g, p, "Forest", Zone::Battlefield);
+        let tender = put(&mut g, p, "Molt Tender", Zone::Battlefield);
+        let fuel = put(&mut g, p, "Mountain", Zone::Graveyard);
+        let blocker = put(&mut g, p.other(), "Hill Giant", Zone::Battlefield);
+        let cast = Action::AnnounceCast { card: spell };
+        let activate = Action::AnnounceMana {
+            card: tender,
+            ability: 1,
+            counter_payment: Default::default(),
+            production: [0, 0, 0, 0, 1, 0],
+        };
+        // Both priority actions used to lead to an unpayable exile.
+        let before = g.snapshot();
+        let menu = g.observe(p).actions;
+        assert!(!menu.contains(&cast));
+        assert!(!menu.contains(&activate));
+        assert_eq!(g.snapshot(), before);
+        reject(&mut g, cast.clone());
+        reject(&mut g, activate.clone());
+
+        // Another Forest makes X = 0 payable. It cannot make Tender legal.
+        let mut other = g.clone();
+        put(&mut other, p, "Forest", Zone::Battlefield);
+        act(&mut other, cast.clone());
+        reject(&mut other, Action::ChooseX { value: 1 });
+        act(&mut other, Action::ChooseX { value: 0 });
+        assert!(!other.legal_actions().contains(&activate));
+        reject(&mut other, activate.clone());
+
+        // Once the prohibition leaves, the same card can pay the cost.
+        g.move_object(blocker, Zone::Hand);
+        assert!(g.legal_actions().contains(&cast));
+        act(&mut g, activate);
+        select(&mut g, fuel);
+        pay(&mut g);
+        assert_eq!(g.object_view(fuel).zone, Zone::Exile);
+        assert_eq!(g.state.players[p.index()].mana, [0, 0, 0, 0, 1, 0]);
+    }
+}
+
+#[test]
+fn sacrificing_the_prohibition_for_mana_can_enable_tender() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &EXILE_BLOCKER_MANA)]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    g.state.players[p.index()].mana = [0; 6];
+    let spell = put(&mut g, p, "Nature's Rhythm", Zone::Hand);
+    let forest = put(&mut g, p, "Forest", Zone::Battlefield);
+    let tender = put(&mut g, p, "Molt Tender", Zone::Battlefield);
+    let fuel = put(&mut g, p, "Mountain", Zone::Graveyard);
+    let blocker = put(&mut g, p, "Hill Giant", Zone::Battlefield);
+    let activate = Action::AnnounceMana {
+        card: tender,
+        ability: 1,
+        counter_payment: Default::default(),
+        production: [0, 0, 0, 0, 1, 0],
+    };
+    act(&mut g, Action::AnnounceCast { card: spell });
+    act(&mut g, Action::ChooseX { value: 0 });
+    assert!(!g.legal_actions().contains(&activate));
+    choose(
+        &mut g,
+        |a| matches!(a, Action::ActivateMana { card, .. } if *card == blocker),
+    );
+    assert_eq!(g.object_view(blocker).zone, Zone::Graveyard);
+    act(&mut g, activate);
+    select(&mut g, fuel);
+    pay(&mut g);
+    act(&mut g, Action::TapMana { card: forest });
+    pay(&mut g);
+    assert_eq!(g.object_view(fuel).zone, Zone::Exile);
+    assert_eq!(g.object_view(spell).zone, Zone::Stack);
+}
+
+#[test]
 fn sacrifice_vehicle_fact_is_predeparture_and_redirected_sacrifice_still_qualifies() {
     let _rules = fixture_rules::activate(&[(named("Shock"), &SIDESWIPE)]);
     for p in [Player::P0, Player::P1] {

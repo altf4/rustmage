@@ -670,13 +670,6 @@ impl FundingState<'_> {
             && goal.activation_life_payable(self)
             && activation_counter_placement_payable(self, goal)
             && source_exile_payable(self, goal)
-            && goal.reserve.is_none_or(|(reference, spec)| {
-                spec.kind.craft_materials().is_none()
-                    || !ability_world::CharacteristicWorld::graveyard_exile_prohibited(
-                        self,
-                        reference.card,
-                    )
-            })
             && self.reserved_costs_payable(goal)
             && self.contributors.as_ref().is_none_or(|c| c.payable(self))
             && self
