@@ -9489,6 +9489,19 @@ impl Game {
                 flash_surcharge,
                 origin,
             } => self.start_exile_zero_cast(actor, object, provider, face, flash_surcharge, origin),
+            Action::AnnounceFreeWithOrigin {
+                object,
+                face,
+                flash_surcharge,
+                origin,
+            } => self.start_paid_cast_alternative(
+                actor,
+                object.card,
+                face,
+                PaidCastAlternative::Free,
+                flash_surcharge,
+                origin,
+            ),
             Action::AnnounceCastWithManaAlternative {
                 object,
                 provider,

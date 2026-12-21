@@ -256,13 +256,9 @@ impl Game {
                 ) {
                     return true;
                 }
-                let free = (permission.repeat_with_forage || permission.play_tapped)
-                    && self
-                        .paid_graveyard_spell_definition(object, face, CastMethod::Normal)
-                        .is_some_and(|definition| {
-                            self.filtered_free_cast_available(actor, definition)
-                                || self.turn_free_creature_available(actor, definition)
-                        });
+                let free = face.definition(state.card).is_some_and(|definition| {
+                    self.turn_or_filtered_free_cast_available(actor, card, definition)
+                });
                 let costs = [
                     (CastMethod::Normal, false),
                     (CastMethod::Normal, true),
