@@ -5023,14 +5023,23 @@ impl<'g> FundingState<'g> {
     // A source-bound control or removal effect cannot end just because a
     // producer taps. Require an unchanged battlefield and no route that can
     // remove a permanent, including a suppressed or borrowed mana ability.
-    fn stationary_spell_sources(&self, goal: &FundingGoal) -> bool {
+    fn stationary_mana_sources(&self, goal: &FundingGoal) -> bool {
         let state = &self.game.state;
-        goal.source.is_none()
-            && matches!(self.purpose, mana_lots::Purpose::Spell(_))
+        let standalone = matches!(self.purpose, mana_lots::Purpose::Spell(_))
+            && goal.source.is_none()
+            || matches!(self.purpose, mana_lots::Purpose::Activation(_))
+                && goal.source.is_some()
+                && self.entry_projection.is_none()
+                && self
+                    .roles()
+                    .is_none_or(|r| r.source_linked_effects.is_empty());
+        standalone
             && self.cast_costs.is_none()
             && !self.has_contributions()
             && self.payment_departures.is_empty()
-            && self.controls().is_none_or(|c| c.effects.is_empty())
+            // A fixed change of control lasts through this window. Leave
+            // attachment-dependent control to the exact controller projection.
+            && self.controls().is_none_or(|c| c.effects.iter().all(|row| row.attachment.is_none()))
             && self.roles().is_none_or(|r| r.source_linked_effects.iter().all(|row| {
                 matches!(row.kind, SourceLinkedEffectKind::ControlWithoutAbilitiesOrCombat
                     | SourceLinkedEffectKind::RemoveAbilities)
@@ -5109,7 +5118,7 @@ impl<'g> FundingState<'g> {
         ) || goal.reserve.is_some()
             || self.continuation.is_some()
             || !self.fixed_mana_costs(goal)
-            || (check_sources && !self.stationary_spell_sources(goal))
+            || (check_sources && !self.stationary_mana_sources(goal))
             || self.cost_group.is_some()
             || !self.sacrifice_group.is_empty()
             || self.required_face_up.is_some()
@@ -5219,13 +5228,15 @@ impl<'g> FundingState<'g> {
                             // and this window has no land play or phase change.
                             StaticAbilityFragment::RemoveAttachedAbilities
                             | StaticAbilityFragment::AttachedSubtype(_)
-                            | StaticAbilityFragment::AttachmentKeywords(_)
                             | StaticAbilityFragment::AttachedCharacteristics(_) if check_sources => false,
                             StaticAbilityFragment::IntrinsicKeywords(_)
                             | StaticAbilityFragment::ChosenModifier(_)
                             | StaticAbilityFragment::ControlledAttackersWithoutSubtype { .. }
                             | StaticAbilityFragment::Changeling
                             | StaticAbilityFragment::AttachmentStats(_)
+                            | StaticAbilityFragment::AttachmentStatsBySourceStat { .. }
+                            | StaticAbilityFragment::AttachmentKeywords(_)
+                            | StaticAbilityFragment::NoMaximumHandSize
                             | StaticAbilityFragment::AttachmentTrigger(_)
                             | StaticAbilityFragment::OpponentEntryTapped(..)
                             | StaticAbilityFragment::ColoredLegendaryWebSlinging(_)

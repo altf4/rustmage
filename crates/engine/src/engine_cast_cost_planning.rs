@@ -495,6 +495,7 @@ impl FundingState<'_> {
             return false;
         }
         if self.unchanging_behold_witness_deficit(c, spec)
+            || self.stable_sacrifice_deficit(c, spec)
             || self.stable_untap_witness_deficit(c, spec)
         {
             return true;
@@ -658,6 +659,31 @@ impl FundingState<'_> {
         self.cost_witnesses_stable(c)
     }
 
+    // An opponent's creatures cannot supply a sacrifice. A target tax
+    // can change the mana price but can't fix an absent permanent. Only
+    // reject when even the broad kind filter has no controlled match and
+    // every remaining payment leaves the permanent types and control fixed.
+    fn stable_sacrifice_deficit(&self, c: &CostContext, spec: AdditionalCost) -> bool {
+        spec.kind == EffectChoiceKind::Sacrifice
+            && spec.filter.kinds != 0
+            && !spec.filter.artifact_enchantment_or_token
+            && c.clauses.iter().all(|row| {
+                row.paid
+                    || matches!(
+                        row.clause,
+                        CastCostClause::Mana | CastCostClause::Additional
+                    )
+            })
+            && !self.game.state.objects.iter().enumerate().any(|(id, _)| {
+                let id = id as CardId;
+                let object = self.object(id);
+                object.zone == Zone::Battlefield
+                    && object.controller == c.actor
+                    && CharacteristicWorld::kinds(self, id) & u16::from(spec.filter.kinds) != 0
+            })
+            && self.cost_witnesses_stable(c)
+    }
+
     fn stable_untap_witness_deficit(&self, c: &CostContext, spec: AdditionalCost) -> bool {
         let EffectChoiceKind::UntapCreatures(amount) = spec.kind else {
             return false;
@@ -764,6 +790,7 @@ impl FundingState<'_> {
                                 | AttachmentKeywords(_)
                                 | AttachmentTrigger(_)
                                 | DynamicStats(..)
+                                | NoMaximumHandSize
                                 | BaseStatSetter(..)
                                 | CostReduction(..)
                                 | GrantGraveyardEscape(_)

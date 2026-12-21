@@ -1466,3 +1466,162 @@ fn a_snow_renewal_can_pay_after_ordinary_mana_covers_the_numeric_cost() {
     assert!(game.has_subtype(spirit, "Warrior"));
     assert_eq!(game.state.players[p.index()].mana, [1, 0, 0, 0, 0, 0]);
 }
+
+#[test]
+fn a_public_target_tax_cannot_create_a_missing_sacrifice() {
+    for p in [Player::P0, Player::P1] {
+        let mut g = scenario(p);
+        g.state.players[p.index()].mana = [0; 6];
+        let spell = put(&mut g, p, "Fling", Zone::Hand);
+        let target = put(
+            &mut g,
+            p.other(),
+            "Syr Elenora, the Discerning",
+            Zone::Battlefield,
+        );
+        put(&mut g, p.other(), "The Magic Mirror", Zone::Battlefield);
+        put(&mut g, p, "Sorcerous Spyglass", Zone::Battlefield);
+        for i in 0..9 {
+            put(
+                &mut g,
+                p,
+                if i < 5 { "Mountain" } else { "Swamp" },
+                Zone::Battlefield,
+            );
+        }
+        let probe = |g: &Game| {
+            let item = g.cast_preview(
+                p,
+                spell,
+                Zone::Hand,
+                g.object_ref(spell),
+                g.state.next_stack_id,
+                [0; 6],
+            );
+            let mut a = g.payment_announcement(item, Counters::default(), None, None);
+            let price = a.cost_options().next();
+            a.cost = price;
+            a.cast_costs = Some(Box::default());
+            a.initialize_cast_costs(false);
+            let goal = g.funding_goal(&a);
+            let mut world = FundingState::from_game(g, &goal);
+            world.set_purpose(g.purpose_for_item(&a.item));
+            world.set_payment_context(&a);
+            world.additional_cost_deficit()
+        };
+        assert!(probe(&g), "no creature controlled by caster");
+        reject(&mut g, Action::AnnounceCast { card: spell });
+        let body = put(&mut g, p, "Grizzly Bears", Zone::Battlefield);
+        assert!(!probe(&g));
+        iko::branch(&mut g, Action::AnnounceCast { card: spell });
+        iko::aim(&mut g, Target::Card(target));
+        let goal = g.funding_goal(g.state.announcing.as_ref().unwrap());
+        assert_eq!((goal.generic, goal.required), (3, [0, 0, 0, 1, 0, 0]));
+        assert!(g.on_battlefield(body));
+    }
+}
+
+#[test]
+fn fixed_control_and_equipment_preserve_activation_color_bounds() {
+    use rustmage_core::cards::ChoiceColor;
+    for p in [Player::P0, Player::P1] {
+        let mut g = scenario(p);
+        g.state.players[p.index()].mana = [0; 6];
+        let king = put(&mut g, p, "Kenrith, the Returned King", Zone::Battlefield);
+        put(&mut g, p.other(), "Grizzly Bears", Zone::Graveyard);
+        for name in [
+            "Plains",
+            "Plains",
+            "Wind-Scarred Crag",
+            "Wind-Scarred Crag",
+            "Wind-Scarred Crag",
+            "Island",
+            "Forest",
+            "Arcane Signet",
+            "Arcane Signet",
+            "Arcane Signet",
+        ] {
+            put(&mut g, p, name, Zone::Battlefield);
+        }
+        let banner = put(&mut g, p, "Heraldic Banner", Zone::Battlefield);
+        g.set_entry_value(
+            g.object_ref(banner),
+            EntryChoiceValue::Color(ChoiceColor::White),
+        );
+        let goal = FundingGoal {
+            source: Some((
+                g.object_ref(king),
+                4,
+                Counters::default(),
+                g.object_view(king).card,
+                None,
+                ActivationCostRoute::Printed,
+            )),
+            ..spell_goal(p, [0, 0, 1, 0, 0, 0], 4)
+        };
+        let check = |g: &Game, description: &str| {
+            let world = FundingState::from_game(g, &goal);
+            assert!(
+                world.fixed_mana_cannot_pay(&goal),
+                "no black with {description}"
+            );
+            let mut visited = HashSet::new();
+            assert!(!world.reachable(&goal, &mut visited));
+            assert!(visited.is_empty());
+        };
+        check(&g, "unassigned Signets");
+        let mace = put(&mut g, p, "Mace of the Valiant", Zone::Battlefield);
+        g.state.objects[mace as usize].attached_to = Some(g.object_ref(king));
+        check(&g, "a scaling Equipment");
+        let talisman = put(&mut g, p.other(), "Wishclaw Talisman", Zone::Battlefield);
+        g.record_control(g.object_ref(talisman), p, None);
+        assert_eq!(g.object_view(talisman).controller, p);
+        check(&g, "transferred control of a Talisman");
+        let action = Action::AnnounceActivate {
+            card: king,
+            ability: 4,
+            counter_payment: Counters::default(),
+        };
+        reject(&mut g, action.clone());
+        let land = put(&mut g, p.other(), "Swamp", Zone::Battlefield);
+        g.record_control(g.object_ref(land), p, None);
+        assert!(!FundingState::from_game(&g, &goal).fixed_mana_cannot_pay(&goal));
+        iko::branch(&mut g, action);
+    }
+}
+
+#[test]
+fn a_passive_attachment_stat_does_not_invalidate_a_conversion_bound() {
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let bear = put(&mut g, p, "Grizzly Bears", Zone::Battlefield);
+    let aura = put(&mut g, p, "Kenrith's Transformation", Zone::Hand);
+    cast(&mut g, aura, Some(Target::Card(bear)));
+    settle(&mut g);
+    for _ in 0..4 {
+        put(&mut g, p, "Forest", Zone::Battlefield);
+    }
+    let signpost = put(&mut g, p, "Signpost Scarecrow", Zone::Battlefield);
+    let spell = put(&mut g, p, "Signpost Scarecrow", Zone::Hand);
+    let mace = put(&mut g, p.other(), "Mace of the Valiant", Zone::Battlefield);
+    g.state.objects[mace as usize].attached_to = Some(g.object_ref(bear));
+    g.state.players[p.index()].mana = [0; 6];
+    let goal = spell_goal(p, [0; 6], 4);
+    let world = spell_world(&g, spell, &goal);
+    assert!(!world.fixed_mana_cannot_pay(&goal));
+    assert!(world.filter_input_deficit(&goal, g.object_ref(signpost), 0, [1, 0, 0, 0, 0, 0]));
+    act(&mut g, Action::AnnounceCast { card: spell });
+    assert!(
+        !g.legal_actions()
+            .iter()
+            .any(|a| matches!(a,Action::AnnounceMana{card,..} if *card==signpost))
+    );
+    put(&mut g, p, "Forest", Zone::Battlefield);
+    assert!(
+        g.legal_actions()
+            .iter()
+            .any(|a| matches!(a, Action::AnnounceMana {card,..} if *card == signpost))
+    );
+    let world = spell_world(&g, spell, &goal);
+    assert!(!world.filter_input_deficit(&goal, g.object_ref(signpost), 0, [1, 0, 0, 0, 0, 0]));
+}
