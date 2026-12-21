@@ -11,6 +11,8 @@ use rustmage_core::protocol::{Request, Session};
 use std::collections::HashSet;
 use support::*;
 
+const FOOD: Card = Card::from_catalogue_id(5246);
+
 #[test]
 fn projected_payments_keep_order_and_stop_at_the_first_witness() {
     let mut seen = Vec::new();
@@ -599,6 +601,78 @@ fn transformed_creature_does_not_force_hybrid_tap_permutations() {
             })
             .collect();
         assert_eq!(splits, vec![1, 2]);
+    }
+}
+
+#[test]
+fn opposing_geese_do_not_force_a_search_for_restricted_hybrid_payments() {
+    for p in [Player::P0, Player::P1] {
+        let mut g = scenario(p);
+        g.state.players[p.index()].mana = [0; 6];
+        let rider = put(&mut g, p, "Resolute Rider", Zone::Battlefield);
+        let land = put(&mut g, p, "Tournament Grounds", Zone::Battlefield);
+        for name in ["Swamp", "Swamp", "Plains", "Plains", "Plains"] {
+            put(&mut g, p, name, Zone::Battlefield);
+        }
+        let goose = put(&mut g, p.other(), "Gilded Goose", Zone::Battlefield);
+        let goal = FundingGoal {
+            source: Some((
+                g.object_ref(rider),
+                1,
+                Counters::default(),
+                g.object_view(rider).card,
+                None,
+                ActivationCostRoute::Printed,
+            )),
+            ..spell_goal(p, [0, 0, 3, 0, 0, 0], 0)
+        };
+        // The colored mana from Tournament Grounds cannot pay for the ability.
+        let mut visited = HashSet::new();
+        let world = FundingState::from_game(&g, &goal);
+        assert!(!world.reachable(&goal, &mut visited));
+        assert!(visited.is_empty(), "searched {} worlds", visited.len());
+
+        let choose_cost = |mut game: Game, expected: &[u16]| {
+            act(
+                &mut game,
+                Action::AnnounceActivate {
+                    card: rider,
+                    ability: 1,
+                    counter_payment: Counters::default(),
+                },
+            );
+            let mut menu = vec![Action::Concede];
+            for &cost in expected {
+                menu.push(Action::ChooseActivationCost { cost });
+            }
+            assert_eq!(game.legal_actions(), menu);
+            let black = Action::ChooseActivationCost { cost: 0 };
+            if expected.contains(&0) {
+                iko::branch(&mut game, black);
+            } else {
+                reject(&mut game, black);
+            }
+        };
+        choose_cost(g.clone(), &[1, 2, 3]);
+
+        // An opposing Aura still grants its ability to the payer's land.
+        for name in ["Grafted Growth", "Lithoform Blight"] {
+            let mut enchanted = g.clone();
+            let aura = put(&mut enchanted, p.other(), name, Zone::Battlefield);
+            enchanted.state.objects[aura as usize].attached_to = Some(g.object_ref(land));
+            choose_cost(enchanted, &[0, 1, 2, 3]);
+        }
+
+        // A controlled permanent can inherit the opponent's mana ability.
+        spawn(&mut g, p, FOOD, Zone::Battlefield);
+        let mut borrowed = g.clone();
+        put(&mut borrowed, p, "Drana and Linvala", Zone::Battlefield);
+        choose_cost(borrowed, &[0, 1, 2, 3]);
+
+        // Changing control of the Goose also makes its Food payment relevant.
+        g.record_control(g.object_ref(goose), p, None);
+        g.state.objects[goose as usize].summoning_sick = false;
+        choose_cost(g, &[0, 1, 2, 3]);
     }
 }
 
@@ -1671,7 +1745,6 @@ fn dynamic_power_preserves_threshold_production_bounds() {
 
 #[test]
 fn food_costs_share_layer_queries_and_preserve_each_legal_goose() {
-    const FOOD: Card = Card::from_catalogue_id(5246);
     let p = Player::P1;
     let mut game = scenario(p);
     for _ in 0..2 {

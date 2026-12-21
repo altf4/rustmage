@@ -5334,14 +5334,16 @@ impl<'g> FundingState<'g> {
             {
                 return false;
             }
-            if check_sources && object.controller != goal.actor {
-                // This player's payments cannot acquire opposing producers.
+            // Control is fixed here and borrowing has been ruled out. Opposing
+            // static effects still matter above. Count mana abilities granted
+            // by those effects on the payer's own permanents below.
+            if object.controller != goal.actor {
                 continue;
             }
             let mut tap_colors = [0u128; 6];
             let mut tap_quantity = 0;
             let mut can_filter = false;
-            if object.controller == goal.actor && !object.tapped {
+            if !object.tapped {
                 if let Some(color) = query.intrinsic_mana(id) {
                     tap_colors[color] = 1;
                     tap_quantity = 1;
@@ -5401,7 +5403,7 @@ impl<'g> FundingState<'g> {
                         return false;
                     }
                     filters = true;
-                    if !cost.tap && object.controller == goal.actor {
+                    if !cost.tap {
                         // This source can filter repeatedly even while tapped.
                         // A locked output supplies a color, never extra quantity.
                         conversion_limit = u128::MAX;
@@ -5413,7 +5415,7 @@ impl<'g> FundingState<'g> {
                                 }
                             }
                         }
-                    } else if object.controller == goal.actor && !object.tapped {
+                    } else if !object.tapped {
                         // Count the gross output, but credit a specific color
                         // only when charging for that selected activation.
                         can_filter = true;
@@ -5453,8 +5455,7 @@ impl<'g> FundingState<'g> {
                 };
                 // The route audit above uses all printed templates. In
                 // this fixed world a removed printed ability cannot return.
-                if object.controller != goal.actor
-                    || (cost.tap && object.tapped)
+                if (cost.tap && object.tapped)
                     || !ability_world::CharacteristicWorld::printed_abilities_available(self, id)
                 {
                     continue;
