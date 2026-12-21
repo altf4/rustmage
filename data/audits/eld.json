@@ -185,6 +185,16 @@
         "tests/eld_rules_scenarios/casting.rs::fires_uses_the_same_flash_surcharge_as_a_paid_muldrotha_cast",
         "tests/eld_rules_scenarios/casting.rs::fires_uses_a_separate_one_spell_grant_above_the_land_limit_without_adamant"
       ]
+    },
+    {
+      "revision": "bdd7e65644f36c8e40f4fe34e5571e378aa8378e",
+      "dependency_audit": "https://github.com/altf4/rustmage/issues/742#issuecomment-7901905860",
+      "obligations": [
+        "Reject unaffordable hybrid costs for Resolute Rider without enumerating taps when an opponent controls Gilded Goose. Respect Tournament Grounds restrictions, mana abilities granted by opposing Auras, inherited mana abilities and changes in control."
+      ],
+      "tests": [
+        "tests/affordability_performance.rs::opposing_geese_do_not_force_a_search_for_restricted_hybrid_payments"
+      ]
     }
   ],
   "xmage_sources": {
