@@ -1687,7 +1687,7 @@ pub(super) trait CharacteristicWorld {
     }
 
     fn has_ability_removal(&self) -> bool {
-        subtypes::nonbasic_land_type_setters(self).next().is_some()
+        self.has_ability_removal_except_chosen_land_types()
             || self.static_sources().iter().any(|&id| {
                 self.object(id).zone == Zone::Battlefield
                     && self
@@ -1708,6 +1708,13 @@ pub(super) trait CharacteristicWorld {
                         Some(EntryChoiceValue::BasicLandType(_))
                     )
             })
+    }
+
+    /// A land's own entry choice lasts for its incarnation. A query that
+    /// counts that land separately may still need to exclude all other
+    /// effects that can suppress abilities, including global land setters.
+    fn has_ability_removal_except_chosen_land_types(&self) -> bool {
+        subtypes::nonbasic_land_type_setters(self).next().is_some()
             || self.roles().is_some_and(|state| {
                 state
                     .resolved_ability_modifications

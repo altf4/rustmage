@@ -290,24 +290,43 @@ fn hartford_linked_craft_cannot_tap_a_late_return() {
     let offered = |game: &Game| {
         game.visit_activations(jewel, p, true, &mut |action| action == announce(jewel))
     };
-    for lands in 4..=6 {
-        let saved = g.snapshot();
-        TEST_FUNDING_EXPANSIONS.set(0);
-        GROUPS.set(0);
-        let start = std::time::Instant::now();
-        assert!(!offered(&g));
-        let states = TEST_FUNDING_EXPANSIONS.get();
-        eprintln!(
-            "linked craft {lands} lands {:?} states={states}",
-            start.elapsed()
+    let passage = |game: &mut Game, player| {
+        let id = put(game, player, "Multiversal Passage", Zone::Battlefield);
+        game.set_entry_value(
+            game.object_ref(id),
+            EntryChoiceValue::BasicLandType(rustmage_core::cards::BasicLandType::Forest),
         );
-        assert_eq!(g.snapshot(), saved);
-        assert_eq!(states, 0);
-        assert_eq!(GROUPS.get(), 0);
-        put(&mut g, p, "Island", Zone::Battlefield);
+    };
+    // The opponent's chosen basic type suppresses the Passage's printed
+    // abilities. It cannot change the payer's available taps.
+    let mut opposing = g.clone();
+    passage(&mut opposing, p.other());
+    for game in [&mut g, &mut opposing] {
+        for lands in 4..=6 {
+            let saved = game.snapshot();
+            TEST_FUNDING_EXPANSIONS.set(0);
+            GROUPS.set(0);
+            let start = std::time::Instant::now();
+            assert!(!offered(game));
+            let states = TEST_FUNDING_EXPANSIONS.get();
+            eprintln!(
+                "linked craft {lands} lands {:?} states={states}",
+                start.elapsed()
+            );
+            assert_eq!(game.snapshot(), saved);
+            assert_eq!(states, 0);
+            assert_eq!(GROUPS.get(), 0);
+            if lands == 6 {
+                // A choice on the payer's side does supply the seventh mana.
+                let mut own = game.clone();
+                passage(&mut own, p);
+                assert!(offered(&own));
+            }
+            put(game, p, "Island", Zone::Battlefield);
+        }
+        // Seven lands and the Jewel itself fund the activation.
+        assert!(offered(game));
     }
-    // Seven lands and the Jewel itself fund the activation.
-    assert!(offered(&g));
 }
 
 #[test]

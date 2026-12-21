@@ -1627,7 +1627,8 @@ impl FundingState<'_> {
         let Some(needed) = self.ordered_activation_total() else {
             return false;
         };
-        !self.tap_life_cost_can_be_replaced(true)
+        !self.has_ability_removal_except_chosen_land_types()
+            && !self.tap_life_cost_can_be_replaced(true)
             && !returned_auras::has_rows(self)
             && self.fixed_payment_inventory(|a| {
                 Self::tap_mana_cost(a, true) && matches!(a.program, [Instruction::AddMana(_)])

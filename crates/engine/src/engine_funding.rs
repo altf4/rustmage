@@ -5705,37 +5705,39 @@ impl<'g> FundingState<'g> {
         {
             return true;
         }
-        // Sacrificing a removal provider or a source-bound copy's source can
-        // restore a producer or a discount absent from the current inventory.
-        // Inspect projected rows, including hidden source-bound copy layers.
-        if ability_world::CharacteristicWorld::has_ability_removal(self)
-            || self
-                .temporary_copy_rows_state()
-                .as_ref()
-                .is_some_and(|rows| {
-                    rows.iter().any(|row| {
-                        self.object(row.object.card).zone == Zone::Battlefield
-                            && self.reference(row.object.card) == row.object
-                            && row
-                                .layers
-                                .iter()
-                                .any(|layer| layer.value.deadline.source().is_some())
-                    })
+        // A source-bound copy can restore a producer or discount. Check
+        // projected rows, including hidden source-bound copy layers.
+        if self
+            .temporary_copy_rows_state()
+            .as_ref()
+            .is_some_and(|rows| {
+                rows.iter().any(|row| {
+                    self.object(row.object.card).zone == Zone::Battlefield
+                        && self.reference(row.object.card) == row.object
+                        && row
+                            .layers
+                            .iter()
+                            .any(|layer| layer.value.deadline.source().is_some())
                 })
+            })
         {
+            return true;
+        }
+        // A tap-only quantity bound counts chosen basic land types, even
+        // though they remove printed abilities. Try it before the general
+        // fallback for removals that a sacrifice could undo.
+        let linked = !self.game.state.exile_links.is_empty();
+        if linked && !borrower && tap.is_none() && self.linked_activation_shortfall() {
+            return false;
+        }
+        if ability_world::CharacteristicWorld::has_ability_removal(self) {
             return true;
         }
         if !borrower && input == 0 && !self.joint_colors_possible(goal) {
             return false;
         }
-        // Only a quantity shortfall in a tap-only activation window can
-        // rule out payment across a possible linked return. Preserve exact
-        // transitions for borrowed abilities and nested payments.
-        if borrowed_activations::has_shared_links(self.game) {
+        if linked || borrowed_activations::has_shared_links(self.game) {
             return true;
-        }
-        if !self.game.state.exile_links.is_empty() {
-            return borrower || tap.is_some() || !self.linked_activation_shortfall();
         }
         // The bound already includes the full output of each possible tap.
         // A committed input consumes mana in addition to the parent payment.
