@@ -128,6 +128,18 @@
         "tests/affordability_performance.rs::fixed_control_and_equipment_preserve_activation_color_bounds",
         "tests/affordability_performance.rs::dynamic_power_preserves_threshold_production_bounds"
       ]
+    },
+    {
+      "revision": "2fa8fda6d5ab64e9fa5153bf2da2d5fbb6be99f3",
+      "dependency_audit": "https://github.com/altf4/rustmage/issues/742#issuecomment-7897745459",
+      "obligations": [
+        "Check keyword requirements only when present. Share one ability evaluation for sacrifice restrictions in the same mana menu and recompute it after a payment. Retain color announcements and choices deferred until after paying, including when several sources compete for one Food."
+      ],
+      "tests": [
+        "tests/affordability_performance.rs::food_costs_share_layer_queries_and_preserve_each_legal_goose",
+        "tests/eld_rules_scenarios/mana.rs::a_live_food_subtype_can_pay_for_mana_during_another_payment",
+        "tests/eld_card_scenarios/gold_green.rs::goose_feeds_its_mana_ability_during_casting_and_can_instead_tap_to_make_more_food"
+      ]
     }
   ],
   "xmage_sources": {
