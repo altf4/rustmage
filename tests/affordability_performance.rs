@@ -1934,6 +1934,10 @@ fn fixed_control_and_equipment_preserve_activation_color_bounds() {
         g.record_control(g.object_ref(talisman), p, None);
         assert_eq!(g.object_view(talisman).controller, p);
         check(&g, "transferred control of a Talisman");
+        // An unrelated blocking restriction used to make Kenrith try
+        // every order of the remaining taps for a missing color.
+        put(&mut g, p, "Beloved Princess", Zone::Battlefield);
+        check(&g, "a power restriction on blockers");
         put(&mut g, p, "Silverwing Squadron", Zone::Battlefield);
         check(&g, "a creature with characteristic-defining power");
         let bear = put(&mut g, p, "Grizzly Bears", Zone::Battlefield);

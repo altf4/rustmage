@@ -110,11 +110,19 @@ fn forests(lands: usize) -> (Game, CardId) {
 
 #[test]
 fn live_filter_cannot_buy_an_extra_unit() {
-    let (g, card) = forests(8);
+    let (mut g, card) = forests(8);
     let (actions, states) = menu(&g, "tapped filter");
     assert!(actions.contains(&Action::AnnounceCast { card }));
     assert!(states <= 32, "expanded {states} states");
     check_range(&g, card, 6);
+
+    for name in ["Brazen Borrower", "Rampart Smasher"] {
+        put(&mut g, P.other(), name, Zone::Battlefield);
+        let (with_blocker, states) = menu(&g, name);
+        assert_eq!(with_blocker, actions);
+        assert!(states <= 32, "{name} expanded {states} states");
+        check_range(&g, card, 6);
+    }
 }
 
 fn off_color_lands(lands: usize) -> (Game, CardId) {

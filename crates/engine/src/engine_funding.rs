@@ -5463,6 +5463,27 @@ impl<'g> FundingState<'g> {
                         {
                             false
                         }
+                        // These predicates only restrict the choice of blockers.
+                        // Reading power, keywords or subtypes in combat cannot
+                        // change a mana source during payment.
+                        StaticAbilityFragment::CannotBeBlockedIfSourcePowerAtMost(_)
+                        | StaticAbilityFragment::CannotBeBlockedByCreaturesWithLessPower
+                        | StaticAbilityFragment::CannotBeBlockedByCreaturesWithPowerAtLeast(_)
+                        | StaticAbilityFragment::AttachedCannotBeBlockedByPowerAtLeast(_)
+                        | StaticAbilityFragment::CannotBeBlockedByCreaturesWithKeyword(_)
+                        | StaticAbilityFragment::CannotBeBlockedByNamelessCreatures
+                        | StaticAbilityFragment::CannotBeBlockedByEnchantedOrEnchantmentCreatures
+                        | StaticAbilityFragment::CannotBeBlockedByArtifactCreatures
+                        | StaticAbilityFragment::CannotBeBlockedBySubtype(_)
+                        | StaticAbilityFragment::CanOnlyBlockOrBeBlockedBySubtype(_)
+                        | StaticAbilityFragment::CanBlockOnlyFlying
+                        | StaticAbilityFragment::ControlledSubtypeCannotBeBlockedByKeyword { .. }
+                        | StaticAbilityFragment::ControlledSubtypeCannotBeBlockedBySubtype { .. }
+                        | StaticAbilityFragment::ControlledSubtypesBlockedOnlyByGroup(_)
+                        | StaticAbilityFragment::SubtypeCannotBeBlockedBySubtype { .. }
+                        | StaticAbilityFragment::ControlledCreaturesCannotBeBlockedByPower { .. }
+                        | StaticAbilityFragment::ControlledCreaturesCannotBeBlockedIfPowerOrToughnessAtMost(_)
+                        | StaticAbilityFragment::ControlledCreaturesWithPowerAtLeastMaxOneBlocker(_) => false,
                         StaticAbilityFragment::ControlledPermanentWard { .. }
                         | StaticAbilityFragment::LookAtLibraryTop
                         | StaticAbilityFragment::CastFromLibraryTop(_)
@@ -5490,13 +5511,6 @@ impl<'g> FundingState<'g> {
                         | StaticAbilityFragment::ScalingModifier(..)
                         | StaticAbilityFragment::ControlledCreatureScaling { .. }
                         | StaticAbilityFragment::ControlledCreatureRecipientScaling { .. }
-                        | StaticAbilityFragment::CannotBeBlockedByCreaturesWithLessPower
-                        | StaticAbilityFragment::ControlledSubtypeCannotBeBlockedByKeyword {
-                            ..
-                        }
-                        | StaticAbilityFragment::ControlledCreaturesWithPowerAtLeastMaxOneBlocker(
-                            _,
-                        )
                         | StaticAbilityFragment::AttachedUntap(_)
                         | StaticAbilityFragment::CostReduction(..)
                         | StaticAbilityFragment::Replacement(
