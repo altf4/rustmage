@@ -140,6 +140,18 @@
         "tests/eld_rules_scenarios/mana.rs::a_live_food_subtype_can_pay_for_mana_during_another_payment",
         "tests/eld_card_scenarios/gold_green.rs::goose_feeds_its_mana_ability_during_casting_and_can_instead_tap_to_make_more_food"
       ]
+    },
+    {
+      "revision": "119a562b7fab52741a90735e809e40fd02ea38a4",
+      "dependency_audit": "https://github.com/altf4/rustmage/issues/742#issuecomment-7898041484",
+      "obligations": [
+        "Bound a tap that must spend one mana to make one without discarding its possible colors. Preserve all discounts, extra mana, alternative taps, pending mana payments and the full X range after an earlier Dance of the Manse."
+      ],
+      "tests": [
+        "tests/affordability_performance.rs::animated_mana_filters_cannot_increase_dance_of_the_manses_x",
+        "tests/affordability_performance.rs::tap_filter_preserves_discounts_color_choices_and_late_payment",
+        "tests/affordability_performance.rs::an_extra_mana_effect_can_turn_a_tap_filter_into_a_net_producer"
+      ]
     }
   ],
   "xmage_sources": {

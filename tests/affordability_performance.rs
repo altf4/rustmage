@@ -1795,6 +1795,12 @@ fn animated_mana_filters_cannot_increase_dance_of_the_manses_x() {
         "the Eggs each cost a mana to make a mana"
     );
     assert_eq!(world.total_mana_upper(), 6);
+    // If the caller has separately included a proposed activation's
+    // input in its total, count gross tap outputs to avoid charging twice.
+    assert_eq!(
+        world.mana_upper_until(8, world.tap_mana_effects_upper(false), true),
+        8
+    );
     act(&mut g, Action::AnnounceCast { card });
     reject(&mut g, Action::ChooseX { value: 5 });
     act(&mut g, Action::ChooseX { value: 4 });
