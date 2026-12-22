@@ -466,11 +466,7 @@ impl<'g> Search<'_, 'g> {
         {
             return self.insufficient_alone(moves);
         }
-        if ordered {
-            // Finite steps can gain life or change the available objects.
-            // Explore their actual effects before ruling out an ordered cost.
-            return false;
-        }
+        let mut can_gain_life = false;
         let mut world = self.world.clone();
         if !self.world.fixed_payment_inventory(|a| {
             FundingState::tap_or_filter(a)
@@ -516,6 +512,7 @@ impl<'g> Search<'_, 'g> {
                 if ability.cost.tap && object.tapped {
                     continue;
                 }
+                can_gain_life |= matches!(ability.mana_followup(), Some(ManaFollowup::GainLife(_)));
                 self.world.production_upper(production).visit(|mana| {
                     let upper = if ability.cost.tap {
                         mana
@@ -526,6 +523,17 @@ impl<'g> Search<'_, 'g> {
                     false
                 });
             }
+        }
+        // A paid tap can open a nested payment. Even unlimited mana cannot
+        // add counters, and only a usable life-gain ability can supply life.
+        if self
+            .world
+            .missing_life_or_counters(self.goal, can_gain_life)
+        {
+            return true;
+        }
+        if ordered {
+            return false;
         }
         // Taps, including the permitted life gain without replacements,
         // cannot remove a static prohibition.

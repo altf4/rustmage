@@ -1253,6 +1253,14 @@ fn check_renewable_progress(
     }));
 }
 
+// Castle's second ability can open a nested mana payment. It cannot
+// supply missing life or counters, even with free input mana.
+fn mana_inventories(mut game: Game, player: Player) -> [Game; 2] {
+    let original = game.clone();
+    put(&mut game, player, "Castle Garenbrig", Zone::Battlefield);
+    [original, game]
+}
+
 // Inspect just the first renewal. A regression here must not recurse into
 // an unlimited sequence of mana activations.
 fn check_life_renewals(
@@ -1260,7 +1268,7 @@ fn check_life_renewals(
     goal: &FundingGoal,
     source: CardId,
     missing_cost: bool,
-    henge_tapped: bool,
+    no_remedy: bool,
 ) {
     use rustmage_core::engine::funding::planner::Search;
     let first = world
@@ -1282,11 +1290,16 @@ fn check_life_renewals(
                 .iter()
                 .any(|step| search.renewable_color(step).is_some())
         );
+        let deferred = !search.moves(true).is_empty();
         assert_eq!(
             search.renewable_shortfall(&moves),
-            missing_cost && henge_tapped
+            missing_cost && no_remedy,
+            "deferred={deferred}",
         );
-        assert_eq!(search.can_postpone_renewals(&moves), missing_cost);
+        assert_eq!(
+            search.can_postpone_renewals(&moves),
+            missing_cost && !deferred
+        );
         true
     }));
 }
@@ -1312,11 +1325,40 @@ fn a_free_filter_cannot_replace_phyrexian_life_for_plot() {
     );
     let request = *game.plot_payment().unwrap();
     let goal = request.goal();
-    for (life, tapped) in [(1, true), (1, false), (2, true)] {
-        game.state.players[p.index()].life = life;
-        game.state.objects[henge as usize].tapped = tapped;
-        let world = FundingState::from_game(&game, &goal);
-        check_life_renewals(&world, &goal, source, life < 2, tapped);
+    for mut game in mana_inventories(game, p) {
+        for (life, tapped) in [(1, true), (1, false), (2, true)] {
+            game.state.players[p.index()].life = life;
+            game.state.objects[henge as usize].tapped = tapped;
+            let world = FundingState::from_game(&game, &goal);
+            check_life_renewals(&world, &goal, source, life < 2, tapped);
+        }
+    }
+}
+
+#[test]
+fn a_free_filter_cannot_replace_phyrexian_life_for_embalm() {
+    let p = Player::P0;
+    let (mut game, source) = free_filter(p);
+    let henge = put(&mut game, p, "The Great Henge", Zone::Battlefield);
+    let card = put(&mut game, p, "Omnath, Locus of All", Zone::Graveyard);
+    let goal = FundingGoal {
+        source: Some((
+            game.object_ref(card),
+            embalm::ACTIVATION_INDEX,
+            Counters::default(),
+            game.object_view(card).card,
+            None,
+            ActivationCostRoute::PhyrexianLife,
+        )),
+        ..spell_goal(p, [1, 1, 0, 1, 1, 0], 0)
+    };
+    for mut game in mana_inventories(game, p) {
+        for (life, tapped) in [(1, true), (1, false), (2, true)] {
+            game.state.players[p.index()].life = life;
+            game.state.objects[henge as usize].tapped = tapped;
+            let world = FundingState::from_game(&game, &goal);
+            check_life_renewals(&world, &goal, source, life < 2, tapped);
+        }
     }
 }
 
@@ -1350,19 +1392,21 @@ fn check_ordered_spell_life(name: &str, method: CastMethod, fee: u32, grant: Opt
     }
     a.initialize_cast_costs(convoke::item_cost_potential(&game, &a.item));
     let goal = game.funding_goal(&a);
-    for (life, tapped) in [(fee, true), (fee - 1, true), (fee - 1, false)] {
-        game.state.players[p.index()].life = i128::from(life);
-        game.state.objects[henge as usize].tapped = tapped;
-        let mut world = FundingState::from_game_with_convoke(
-            &game,
-            &goal,
-            convoke::item_potential(&game, &a.item),
-        );
-        world.set_purpose(game.purpose_for_item(&a.item));
-        world.set_payment_context(&a);
-        assert!(world.has_cost_rows());
-        assert_eq!(world.has_contributions(), grant.is_some());
-        check_life_renewals(&world, &goal, source, life < fee, tapped);
+    for mut game in mana_inventories(game, p) {
+        for (life, tapped) in [(fee, true), (fee - 1, true), (fee - 1, false)] {
+            game.state.players[p.index()].life = i128::from(life);
+            game.state.objects[henge as usize].tapped = tapped;
+            let mut world = FundingState::from_game_with_convoke(
+                &game,
+                &goal,
+                convoke::item_potential(&game, &a.item),
+            );
+            world.set_purpose(game.purpose_for_item(&a.item));
+            world.set_payment_context(&a);
+            assert!(world.has_cost_rows());
+            assert_eq!(world.has_contributions(), grant.is_some());
+            check_life_renewals(&world, &goal, source, life < fee, tapped);
+        }
     }
 }
 
@@ -1402,6 +1446,7 @@ fn a_free_filter_cannot_replace_dawnhand_counters_or_blitz_life() {
     let p = Player::P0;
     let (mut game, source) = free_filter(p);
     let dawnhand = put(&mut game, p, "Dawnhand Dissident", Zone::Battlefield);
+    let henge = put(&mut game, p, "The Great Henge", Zone::Battlefield);
     let card = put(&mut game, p, "Tenacious Underdog", Zone::Exile);
     let mut item = game.cast_preview(
         p,
@@ -1417,14 +1462,30 @@ fn a_free_filter_cannot_replace_dawnhand_counters_or_blitz_life() {
     a.select_cost(0);
     a.initialize_cast_costs(false);
     let goal = game.funding_goal(&a);
-    for (life, counters) in [(2, 3), (1, 3), (20, 2)] {
-        let mut current = game.clone();
-        current.state.players[p.index()].life = life;
-        current.add_counter(dawnhand, CounterKind::PlusOne, counters);
-        let mut world = FundingState::from_game(&current, &goal);
-        world.set_purpose(current.purpose_for_item(&a.item));
-        world.set_payment_context(&a);
-        check_life_renewals(&world, &goal, source, life < 2 || counters < 3, true);
+    for game in mana_inventories(game, p) {
+        for (life, counters, tapped) in [
+            (2, 3, true),
+            (1, 3, true),
+            (1, 3, false),
+            (20, 2, true),
+            (20, 2, false),
+        ] {
+            let mut current = game.clone();
+            current.state.objects[henge as usize].tapped = tapped;
+            current.state.players[p.index()].life = life;
+            current.add_counter(dawnhand, CounterKind::PlusOne, counters);
+            let mut world = FundingState::from_game(&current, &goal);
+            world.set_purpose(current.purpose_for_item(&a.item));
+            world.set_payment_context(&a);
+            // The Henge can gain life but cannot supply counters.
+            check_life_renewals(
+                &world,
+                &goal,
+                source,
+                life < 2 || counters < 3,
+                tapped || counters < 3,
+            );
+        }
     }
 }
 

@@ -259,6 +259,48 @@ impl FundingState<'_> {
             && (costs.mana.is_some() || !self.has_ordered_convoke())
     }
 
+    /// Only for a fixed inventory with no counter production or life
+    /// replacement. Treat a possible life gain as large enough for any cost.
+    pub(super) fn missing_life_or_counters(&self, goal: &FundingGoal, can_gain_life: bool) -> bool {
+        if let Some(request) = self.required_plot_payment {
+            return !can_gain_life && !request.can_pay_life(self);
+        }
+        if let Some((_, _, _, _, _, route)) = &goal.source {
+            return !can_gain_life
+                && route.extra_life() != 0
+                && self.life < i128::from(route.extra_life());
+        }
+        let Some(costs) = &self.cast_costs else {
+            return false;
+        };
+        let mut life = 0i128;
+        let mut counters = 0u128;
+        for row in costs.clauses.iter().filter(|row| !row.paid) {
+            match row.clause {
+                CastCostClause::Mana => (),
+                CastCostClause::Life(n) | CastCostClause::AlternativeLife(n) => {
+                    life += i128::from(n)
+                }
+                CastCostClause::OriginCounters(n) => counters += u128::from(n),
+                _ => return false,
+            }
+        }
+        if !can_gain_life && life > 0 && self.life < life {
+            return true;
+        }
+        if counters == 0 {
+            return false;
+        }
+        // Count even counters on ineligible permanents as available.
+        for index in 0..self.game.state.objects.len() {
+            let id = index as CardId;
+            if self.object(id).zone == Zone::Battlefield {
+                counters = counters.saturating_sub(self.counter_amounts(id).total());
+            }
+        }
+        counters != 0
+    }
+
     /// Keep a fixed mana requirement for reveals, graveyard exiles, craft and
     /// witnessed returns. The fixed-world proof separately excludes departures
     /// that could restore mana sources or change an attached recipient.
