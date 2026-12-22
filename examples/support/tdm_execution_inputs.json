@@ -19818,7 +19818,7 @@
     "src/card_definitions/trk/qo_nos.json": "87f39d1eeee1823e74a30d4387613f4da5d42634e9f0c3767f9533555cf83154",
     "src/card_definitions/trk/qo_nos.rs": "7fa5292ad66f6527272eaa4bb7620b89ba567d64900a567f551715a9d69323ad",
     "src/card_definitions/trk/quark_humble_proprietor.json": "ed880ab2a8fd15b36fb7540e8bc0d0605311d4d6f6a91ae2907ce90f6e4b379f",
-    "src/card_definitions/trk/quark_humble_proprietor.rs": "ef0b50bfa915d9ee6a1f420b0b55d68cfea554d53271fd909c70b299a68ca987",
+    "src/card_definitions/trk/quark_humble_proprietor.rs": "08631443ce31463fba2656753167d57b7853638cb24051e04364fcdf6545677e",
     "src/card_definitions/trk/quark_s_bar.json": "b14a78bab64d22264d1da5ae21de7cb9ab1426f73ce81913c5a7fbb968869ecc",
     "src/card_definitions/trk/quark_s_bar.rs": "c2dfd0a7ed8129a27c2731e92e236666274ac645dc9ea47d71bdb024ccc2c4f7",
     "src/card_definitions/trk/ravenous_cosmozoan.json": "60ce0a595e8d5f395d88abae25d53456e2a4270a85bcd5323f33b055eb450ac3",
@@ -21735,7 +21735,7 @@
     "src/card_definitions/znr/zulaport_duelist.rs": "e525d3d2263f311016d0cd29c60d60dada023d1f971206d29050835fc8ac303b",
     "src/catalogue.rs": "c4b3e7fcfaa6f5a43519943d2354cb20185d2f71e0f0545dd5fb7c53575a3c9a",
     "src/ffi.rs": "b66683ffcbb5b4ebc77f43d42fb4c5d8bfed3817a6777006bac85e0126093096",
-    "src/generated/catalogue.rs": "7dc68693b92f18b3a86ac88bad5dfdb6cdb2e2ebd88b40f54d0cceda783f0e4b",
+    "src/generated/catalogue.rs": "731d9176561acc2aa0191d078b5a53217845338afae3d9d976df0430f39da774",
     "src/lib.rs": "7a445c5463cead3f718527ab46e032ffd499d337f19c0a408e005a175981dd9b",
     "tests/tdm_complete_games.rs": "c32cb72ee1eaa343fa6b4dc350fb03a2fa5401c9fc10bb3f5ff14d705cb82173"
   },
