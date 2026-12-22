@@ -795,6 +795,21 @@ fn scan(root: &Path) -> BTreeSet<String> {
         ("engine_ability_world.rs", "attachment_sources", "rows"),
         ("engine_ability_world.rs", "static_sources", "rows"),
         ("engine_auto_tap.rs", "auto_tap_branch", "check_work"),
+        (
+            "engine_auto_tap.rs",
+            "build_auto_tap_branch",
+            "bounded_tap_interactions",
+        ),
+        (
+            "engine_auto_tap.rs",
+            "build_auto_tap_branch",
+            "during_visit",
+        ),
+        (
+            "engine_auto_tap.rs",
+            "auto_tap_inventory_world",
+            "has_other_ability_effects",
+        ),
         ("engine_continuous_control.rs", "controllers", "product"),
         (
             "engine_counter_removal.rs",

@@ -1744,7 +1744,13 @@ pub(super) fn evaluate_if_needed<W: CharacteristicWorld + ?Sized>(
 }
 
 pub(super) fn needs_ability_evaluation<W: CharacteristicWorld + ?Sized>(world: &W) -> bool {
-    world.has_ability_removal() || returned_auras::has_rows(world)
+    world.has_ability_removal() || has_other_ability_effects(world)
+}
+
+// A chosen basic land type replaces abilities only on that land. Pricing
+// can admit that case on a bounded board, but no other layer exception.
+pub(super) fn has_other_ability_effects<W: CharacteristicWorld + ?Sized>(world: &W) -> bool {
+    returned_auras::has_rows(world)
         || world.game().state.linked_choices.as_ref().is_some_and(|state| {
             state.links.iter().any(|link| {
                 let id = link.source.card;

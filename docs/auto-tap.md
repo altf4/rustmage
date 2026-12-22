@@ -159,6 +159,12 @@ the place of a permanent in that count. The same limits apply to a
 secondary payment check. A mixed board can have up to 256 objects in
 total, including both libraries.
 
+A basic land type chosen as a land entered is already known. On a bounded
+board the helper reads the resulting mana ability of Multiversal Passage.
+It never chooses the type, decides whether to pay life on entry, or
+reinstates printed abilities that the type change removed. An additional
+effect changing abilities can still require manual payment.
+
 On larger battlefields the helper can only pay a standalone mana-only
 spell with plain basic lands and at most 256 objects off the battlefield.
 It hands off before building a payment for potential contributors or

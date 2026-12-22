@@ -189,6 +189,95 @@ fn opposing_passage_leaves_the_payers_island_available_for_opt() {
 }
 
 #[test]
+fn own_passage_uses_the_type_already_chosen_by_its_payer() {
+    for p in [Player::P0, Player::P1] {
+        let mut game = window(p);
+        let passage = put(&mut game, p, "Multiversal Passage", Zone::Hand);
+        act(&mut game, Action::PlayLand { card: passage });
+        act(
+            &mut game,
+            Action::ChooseEntryValue {
+                value: EntryChoiceValue::BasicLandType(BasicLandType::Island),
+            },
+        );
+        act(&mut game, Action::ChooseEntryLife { pay: true });
+        let life = game.state.players[p.index()].life;
+        let source = game.object_ref(passage);
+        let mut other_layer = game.clone();
+        put(&mut other_layer, p.other(), "Food Fight", Zone::Battlefield);
+        announce_spell(&mut other_layer, p, "Opt");
+        hand_off_before_pricing(&mut other_layer);
+
+        announce_spell(&mut game, p, "Opt");
+        let (_, revision, id) = request(&game);
+        let snapshot = game.snapshot();
+        let protected = AutoTapOptions {
+            protected_sources: vec![source],
+            ..Default::default()
+        };
+        let plan = game.auto_pay_mana(p, revision, id, &protected).unwrap();
+        assert_eq!(plan.status, AutoTapStatus::InsufficientSupportedMana);
+        assert!(plan.actions.is_empty());
+        assert_eq!(game.snapshot(), snapshot);
+        assert_eq!(game.revision(), revision);
+
+        let paid = verified_payment(&mut game, &Default::default());
+        let blue = [0, 1, 0, 0, 0, 0];
+        assert_eq!(
+            paid.actions,
+            [
+                Action::TapGrantedMana {
+                    card: passage,
+                    grantor: source,
+                    production: blue
+                },
+                Action::PayCosts { payment: blue }
+            ]
+        );
+        assert_eq!(game.state.players[p.index()].life, life);
+    }
+}
+
+#[test]
+fn chosen_type_inventory_inspects_each_ready_source_once() {
+    let p = Player::P0;
+    for n in [1, 4, 8, 9] {
+        let mut g = window(p);
+        let mut island = 0;
+        for i in 0..n {
+            let id = put(&mut g, p, "Multiversal Passage", Zone::Battlefield);
+            let kind = if i + 1 == n {
+                island = id;
+                BasicLandType::Island
+            } else {
+                BasicLandType::Forest
+            };
+            g.set_entry_value(g.object_ref(id), EntryChoiceValue::BasicLandType(kind));
+        }
+        announce_spell(&mut g, p, "Opt");
+        if n == 9 {
+            hand_off_before_pricing(&mut g);
+            continue;
+        }
+        let (_, rev, attempt) = request(&g);
+        Game::take_auto_tap_inventory_counts();
+        Game::take_auto_tap_projection_count();
+        let preview = g
+            .plan_mana_payment(p, rev, attempt, &Default::default())
+            .unwrap();
+        assert_eq!(
+            preview.status,
+            AutoTapStatus::Completed,
+            "{n} chosen land types"
+        );
+        assert_eq!(Game::take_auto_tap_inventory_counts(), (n, n));
+        assert_eq!(Game::take_auto_tap_projection_count(), 1);
+        assert_eq!(verified_payment(&mut g, &Default::default()), preview);
+        assert!(g.object_view(island).tapped);
+    }
+}
+
+#[test]
 fn missing_color_protected_source_or_wrong_actor_preserves_the_window() {
     let player = Player::P0;
     let mut game = window(player);

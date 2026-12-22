@@ -113,7 +113,7 @@ impl Game {
     /// providers from the index consulted during pricing; the real game still validates
     /// each selected action. Only cheap, unconditional source guards are priced against
     /// this narrower index. A dense, interacting layer state is left to manual payment.
-    fn auto_tap_inventory_world(&self, payer: Player) -> Option<Cow<'_, Game>> {
+    fn auto_tap_inventory_world(&self, payer: Player, direct: bool) -> Option<Cow<'_, Game>> {
         use crate::cards::StaticAbilityFragment as F;
         let state = &self.state;
         if state.roles.as_ref().is_some_and(|r| {
@@ -179,7 +179,19 @@ impl Game {
             }
             Cow::Owned(world)
         };
-        (!ability_evaluation::needs_ability_evaluation(world.as_ref())).then_some(world)
+        // The payer may already have chosen a type for Multiversal Passage.
+        // On a bounded board keep the land in the index and read its live
+        // grant. Do not restore printed abilities or suppress any layer.
+        // Larger inventories still require the ordinary layer-free path.
+        let removal = if direct {
+            world
+                .as_ref()
+                .has_ability_removal_except_chosen_land_types()
+        } else {
+            world.as_ref().has_ability_removal()
+        };
+        (!removal && !ability_evaluation::has_other_ability_effects(world.as_ref()))
+            .then_some(world)
     }
 
     /// Positive values indicate a recognized benefit, negative values an immediate
@@ -642,8 +654,8 @@ impl Game {
         {
             return Ok((result, None));
         }
-        let inventory = self.auto_tap_inventory_world(payer);
         let direct = self.bounded_tap_interactions();
+        let inventory = self.auto_tap_inventory_world(payer, direct);
         // Large boards can still yield an exact inventory shortfall. Only
         // use the narrow pricing view for that diagnostic. Never execute
         // in it or validate an action against it.
@@ -700,7 +712,9 @@ impl Game {
             }
         }
         let mut inputs = inventory.as_ref().map_or_else(TapInputs::default, |world| {
-            world.auto_tap_inputs(a, purpose, options, avoid_treasure, reserved_life)
+            ability_evaluation::during_visit(world.as_ref(), || {
+                world.auto_tap_inputs(a, purpose, options, avoid_treasure, reserved_life)
+            })
         });
         let bonus = SpendBonus {
             distinct_colors: if options.prefer_distinct_colors == 0
