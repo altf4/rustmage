@@ -1,7 +1,7 @@
 //! TMNT's casting and attacking-entry contracts on the split engine.
 
 use crate::support::*;
-use rustmage as _;
+use rustmage::{SneakPermission, SourcePlayKind};
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 

@@ -10466,19 +10466,15 @@ impl Game {
                         if !kind.consumed_on_cast_commit() {
                             self.use_source_play(actor, source, kind);
                         }
-                        if kind == SourcePlayKind::GraveyardArtifactCreatureFinality {
-                            self.record_cast_entry_counters(
-                                self.object_ref(card),
-                                CounterKind::Finality,
-                                1,
-                            );
-                        }
                         self.deferred_graveyard_source_play(source, kind)
                     }
                     None => None,
                 };
                 let mut item = self.cast_item(actor, card, [0; 6]);
                 Self::configure_sneak(&mut item);
+                if let Some(SneakPermission::Source { kind, .. }) = permission {
+                    self.record_source_cast_finality(&item, kind);
+                }
                 self.open_payment_announcement_configured(
                     item,
                     Counters::default(),
