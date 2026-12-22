@@ -553,6 +553,7 @@ impl Game {
                 .and_then(|s| self.equipment_activation_controller(s.object)),
             _ => None,
         };
+        let equipment_query = equipment.map(|actor| (actor, self.characteristic_query()));
         let mut index = group;
         while let Some(spec) = completion.plan.group(index) {
             let exact = self.exact_x_targets(completion.item, index);
@@ -604,12 +605,12 @@ impl Game {
                                 | (u128::from(tied) << 2)
                                 | (u128::from(own && controller != Some(player)) << 1)
                                 | u128::from(creature && controller.is_none());
-                            let discount = match (equipment, candidate) {
-                                (Some(actor), Target::Card(id))
+                            let discount = match (equipment_query.as_ref(), candidate) {
+                                (Some((actor, query)), Target::Card(id))
                                     if !bound_objects
                                         .contains(linear::identity(Some(self.object_ref(id)))) =>
                                 {
-                                    self.equipment_target_reduction_for_controller(actor, id)
+                                    query.equipment_target_reduction_for_controller(*actor, id)
                                 }
                                 _ => 0,
                             };
@@ -1217,6 +1218,20 @@ impl Game {
         if !self.exact_x_targets_fundable(a, extra, finished) {
             return false;
         }
+        self.price_announcement_targets(a, plan, cost, offspring, extra, finished)
+    }
+
+    // The candidate menu has already checked the exact-X quota once for
+    // all choices. Callers without a prepared pool use the wrapper above.
+    pub(super) fn price_announcement_targets(
+        &self,
+        a: &Announcement,
+        plan: Option<TargetPlan>,
+        cost: Option<ManaCost>,
+        offspring: Option<bool>,
+        extra: Option<Target>,
+        finished: bool,
+    ) -> bool {
         if let StackKind::ActivatedAbility { ability } = a.item.kind
             && (Self::activation_target_sensitive(
                 a.item

@@ -10,28 +10,18 @@ pub struct SourceCounterQuantityView {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 fn read_counter_amount(value: AmountValue, kinds: &mut Vec<CounterKind>) {
-    match value {
-        AmountValue::SourceTotalCounters => {
-            for kind in CounterKind::ALL {
-                if !kinds.contains(&kind) {
-                    kinds.push(kind);
+    for leaf in value.leaves() {
+        match leaf {
+            AmountValue::SourceTotalCounters => {
+                for kind in CounterKind::ALL {
+                    if !kinds.contains(&kind) {
+                        kinds.push(kind);
+                    }
                 }
             }
+            AmountValue::SourceCounterQuantity(kind) if !kinds.contains(&kind) => kinds.push(kind),
+            _ => (),
         }
-        AmountValue::SourceCounterQuantity(kind) => {
-            if !kinds.contains(&kind) {
-                kinds.push(kind);
-            }
-        }
-        AmountValue::Multiple { value, .. } | AmountValue::Divided { value, .. } => {
-            read_counter_amount(*value, kinds)
-        }
-        AmountValue::Sum(values) => {
-            for value in values {
-                read_counter_amount(*value, kinds);
-            }
-        }
-        _ => (),
     }
 }
 
@@ -54,7 +44,14 @@ fn read_target_counter_kinds(targets: TargetPlan, kinds: &mut Vec<CounterKind>) 
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 fn read_counter_kinds(program: &[Instruction], kinds: &mut Vec<CounterKind>) {
-    for instruction in program {
+    for part in linear::printed(program) {
+        let instruction = match part {
+            linear::Printed::Instruction(step) => step,
+            linear::Printed::Targets(targets) => {
+                read_target_counter_kinds(targets, kinds);
+                continue;
+            }
+        };
         match *instruction {
             Instruction::AddMana(production) => {
                 if let Some(kind) = production.source_counter_kind() {
@@ -67,17 +64,6 @@ fn read_counter_kinds(program: &[Instruction], kinds: &mut Vec<CounterKind>) {
                     if !kinds.contains(&kind) {
                         kinds.push(kind);
                     }
-                }
-            }
-            Instruction::Modal(modes)
-            | Instruction::ModalRandom(modes)
-            | Instruction::ModalOnce(modes)
-            | Instruction::ModalOncePerTurn(modes)
-            | Instruction::ModalUpToX { modes, .. }
-            | Instruction::ModalUpToStat { modes, .. } => {
-                for mode in modes {
-                    read_counter_kinds(mode.program, kinds);
-                    read_target_counter_kinds(mode.targets, kinds);
                 }
             }
             Instruction::SelectLibraryTo(effect)

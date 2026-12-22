@@ -79,6 +79,11 @@ them. Keep actual manual activations and their normal rules checks available.
 Document the bound, test an adversarial success and failure with deterministic
 work counts, and test the manual route through play. Include combat, targeting,
 activated abilities, additional costs and other decisions in this review.
+
+Keep new public query paths within `Game::check_work`. Charge repeated scans
+and products through `legality_work` before doing the work. A successful
+source audit cannot establish that an unmetered callback is linear. Check
+that the player can use the raw action when indexed suggestions run out.
 Follow [the legality contract](../../docs/legality.md) and the scaling tests in
 the testing reference before declaring a shared mechanic complete.
 

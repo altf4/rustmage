@@ -98,34 +98,24 @@ impl Game {
     fn milled_selection(&self) -> Option<&MilledSelection> {
         self.state.resolving.as_ref()?.milled_selection.as_deref()
     }
-    pub(super) fn is_milled_selection_candidate(&self, object: ObjectRef) -> bool {
-        let Some(choice) = self.milled_selection() else {
-            return false;
-        };
-        choice.selected.len() < choice.maximum
-            && !choice.selected.contains(&object)
-            && self
-                .state
-                .resolving
-                .as_ref()
-                .unwrap()
-                .milled
-                .contains(&object)
-            && self.milled_matches(choice.owner, choice.spec.filter, object)
+    /// The cohort itself supplies membership. Index only earlier selections
+    /// and preserve the original order of all remaining public cards.
+    pub(super) fn milled_candidates(&self) -> impl Iterator<Item = ObjectRef> + '_ {
+        let frame = self.state.resolving.as_ref().unwrap();
+        let choice = frame.milled_selection.as_deref().unwrap();
+        let chosen = linear::IdSet::objects(&choice.selected);
+        frame.milled.iter().copied().filter(move |&object| {
+            choice.selected.len() < choice.maximum
+                && !chosen.contains(linear::identity(Some(object)))
+                && self.milled_matches(choice.owner, choice.spec.filter, object)
+        })
     }
     pub(super) fn can_finish_milled_selection(&self) -> bool {
         let Some(choice) = self.milled_selection() else {
             return false;
         };
         choice.selected.len() >= usize::from(choice.minimum)
-            || !self
-                .state
-                .resolving
-                .as_ref()
-                .unwrap()
-                .milled
-                .iter()
-                .any(|&object| self.is_milled_selection_candidate(object))
+            || self.milled_candidates().next().is_none()
     }
     pub(super) fn milled_selection_view(&self, viewer: Player) -> Option<MilledSelectionView> {
         let choice = self.milled_selection()?;
@@ -149,16 +139,7 @@ impl Game {
                 .filter(|&object| self.public_milled_object(object))
                 .collect(),
             selected: choice.selected.clone(),
-            candidates: self
-                .state
-                .resolving
-                .as_ref()
-                .unwrap()
-                .milled
-                .iter()
-                .copied()
-                .filter(|&object| self.is_milled_selection_candidate(object))
-                .collect(),
+            candidates: self.choice_hint(|| self.milled_candidates().collect()),
         })
     }
     pub(super) fn start_milled_selection(&mut self, spec: MilledSelectionSpec) -> bool {
@@ -223,7 +204,10 @@ impl Game {
         true
     }
     pub(super) fn select_milled(&mut self, object: ObjectRef) {
-        assert!(self.is_milled_selection_candidate(object));
+        assert!(
+            self.milled_candidates()
+                .any(|candidate| candidate == object)
+        );
         let choice = self
             .state
             .resolving

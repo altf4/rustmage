@@ -237,7 +237,9 @@ fn tap_group_sources_and_convoke_share_the_untapped_creature_pool() {
             .contains(&Action::AnnounceCast { card: web })
     );
     let black = [0, 0, 1, 0, 0, 0];
-    for pair in creatures.chunks_exact(2) {
+    let (pairs, remainder) = creatures.as_chunks::<2>();
+    assert!(remainder.is_empty());
+    for pair in pairs {
         choose(
             &mut game,
             |a| matches!(a,Action::AnnounceMana{card,production,..} if *card==source && [black,EMPTY].contains(production)),

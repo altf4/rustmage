@@ -1151,81 +1151,100 @@ impl Game {
         frame.alternating.is_none() || exact_library_card(&self.state.objects, frame.owner, object)
     }
 
-    pub(super) fn library_selection_candidate(
-        &self,
-        frame: &LibrarySelection,
-        object: ObjectRef,
-    ) -> bool {
-        if !frame.eligible.contains(&object)
-            || !self.library_selection_object_available(frame, object)
-        {
-            return false;
-        }
-        if let Some(colors) = frame.available_colors {
-            let mut reachable = 1u32;
-            for reference in frame.selected.iter().chain(std::iter::once(&object)) {
-                let colors = self.object_view(reference.card).colors & colors;
-                let mut next = 0u32;
-                for used in 0u8..32 {
-                    if reachable & (1u32 << used) == 0 {
-                        continue;
-                    }
-                    for bit in [1u8, 2, 4, 8, 16] {
-                        if colors & bit != 0 && used & bit == 0 {
-                            next |= 1u32 << (used | bit);
-                        }
-                    }
+    /// Batch eligibility and selected-card constraints for both the public
+    /// choice view and the action visitor. Keep the original reveal order.
+    pub(super) fn library_candidates<'a>(
+        &'a self,
+        frame: &'a LibrarySelection,
+    ) -> impl Iterator<Item = ObjectRef> + 'a {
+        let eligible = linear::IdSet::objects(&frame.eligible);
+        let mut spent = 0u128;
+        let mut powers = linear::IdSet::default();
+        let query = self.characteristic_query();
+        match frame.spec.count {
+            LibrarySelectionCount::DistinctPower => {
+                for r in &frame.selected {
+                    powers.insert(query.stats(r.card).power.cast_unsigned());
                 }
-                reachable = next;
             }
-            if reachable == 0 {
+            LibrarySelectionCount::ManaValueBudget { .. } => {
+                for r in &frame.selected {
+                    spent +=
+                        u128::from(self.state.objects[r.card as usize].card.fixed_mana_value());
+                }
+            }
+            _ => {}
+        }
+        frame.remaining.iter().copied().filter(move |&object| {
+            if !eligible.contains(linear::identity(Some(object)))
+                || !self.library_selection_object_available(frame, object)
+            {
                 return false;
             }
-        }
-        match frame.spec.count {
-            LibrarySelectionCount::OnePerKindGroup([first, second]) => {
-                let kinds = self.current_kinds(object.card);
-                match frame.selected.as_slice() {
-                    [] => kinds & (first | second) != 0,
-                    [previous] => {
-                        let earlier = self.current_kinds(previous.card);
-                        earlier & first != 0 && kinds & second != 0
-                            || earlier & second != 0 && kinds & first != 0
+            if let Some(colors) = frame.available_colors {
+                if frame.selected.len() >= colors.count_ones() as usize {
+                    return false;
+                }
+                let mut reachable = 1u32;
+                for reference in frame.selected.iter().chain(std::iter::once(&object)) {
+                    let colors = self.object_view(reference.card).colors & colors;
+                    let mut next = 0u32;
+                    for used in 0u8..32 {
+                        if reachable & (1u32 << used) == 0 {
+                            continue;
+                        }
+                        for bit in [1u8, 2, 4, 8, 16] {
+                            if colors & bit != 0 && used & bit == 0 {
+                                next |= 1u32 << (used | bit);
+                            }
+                        }
                     }
-                    _ => false,
+                    reachable = next;
+                }
+                if reachable == 0 {
+                    return false;
                 }
             }
-            LibrarySelectionCount::DistinctCardTypes(kinds) => {
-                let masks: Vec<_> = frame
-                    .selected
-                    .iter()
-                    .chain(std::iter::once(&object))
-                    .map(|reference| self.current_kinds(reference.card) & kinds)
-                    .collect();
-                card_type_assignment::distinct_type_assignment(&masks)
+            match frame.spec.count {
+                LibrarySelectionCount::OnePerKindGroup([first, second]) => {
+                    let kinds = self.current_kinds(object.card);
+                    match frame.selected.as_slice() {
+                        [] => kinds & (first | second) != 0,
+                        [previous] => {
+                            let earlier = self.current_kinds(previous.card);
+                            earlier & first != 0 && kinds & second != 0
+                                || earlier & second != 0 && kinds & first != 0
+                        }
+                        _ => false,
+                    }
+                }
+                LibrarySelectionCount::DistinctCardTypes(kinds) => {
+                    if frame.selected.len() >= kinds.count_ones() as usize {
+                        return false;
+                    }
+                    let masks: Vec<_> = frame
+                        .selected
+                        .iter()
+                        .chain(std::iter::once(&object))
+                        .map(|reference| self.current_kinds(reference.card) & kinds)
+                        .collect();
+                    card_type_assignment::distinct_type_assignment(&masks)
+                }
+                LibrarySelectionCount::DistinctPower => {
+                    !powers.contains(query.stats(object.card).power.cast_unsigned())
+                }
+                LibrarySelectionCount::ManaValueBudget { maximum_total, .. } => {
+                    spent
+                        + u128::from(
+                            self.state.objects[object.card as usize]
+                                .card
+                                .fixed_mana_value(),
+                        )
+                        <= u128::from(maximum_total)
+                }
+                _ => true,
             }
-            LibrarySelectionCount::DistinctPower => {
-                let query = self.characteristic_query();
-                let power = query.stats(object.card).power;
-                frame
-                    .selected
-                    .iter()
-                    .all(|selected| query.stats(selected.card).power != power)
-            }
-            LibrarySelectionCount::ManaValueBudget { maximum_total, .. } => {
-                frame
-                    .selected
-                    .iter()
-                    .copied()
-                    .chain([object])
-                    .map(|r| {
-                        u128::from(self.state.objects[r.card as usize].card.fixed_mana_value())
-                    })
-                    .sum::<u128>()
-                    <= u128::from(maximum_total)
-            }
-            _ => true,
-        }
+        })
     }
     pub(super) fn choose_library_selection(&mut self, card: CardId) {
         let f = self
@@ -2314,13 +2333,15 @@ impl Game {
             } else {
                 &f.selected
             };
-            let revealed: std::collections::HashSet<_> =
-                f.remaining.iter().chain(hidden_choices).copied().collect();
+            let mut revealed = linear::IdSet::objects(&f.remaining);
+            for &object in hidden_choices {
+                revealed.insert(linear::identity(Some(object)));
+            }
             self.state.players[f.owner.index()]
                 .library
                 .iter()
                 .rev()
-                .filter(|&&id| revealed.contains(&self.object_ref(id)))
+                .filter(|&&id| revealed.contains(linear::identity(Some(self.object_ref(id)))))
                 .take(revealed.len())
                 .map(|&id| self.object_view(id))
                 .collect()
@@ -2333,13 +2354,11 @@ impl Game {
         };
         Some(LibrarySelectionView {
             remaining,
-            candidates: f
-                .remaining
-                .iter()
-                .filter(|r| !private_picks && !private_order && visible(r))
-                .copied()
-                .filter(|&r| self.library_selection_candidate(f, r))
-                .collect(),
+            candidates: if private_picks || private_order || !can_look {
+                Vec::new()
+            } else {
+                self.choice_hint(|| self.library_candidates(f).collect())
+            },
             selected: f
                 .selected
                 .iter()

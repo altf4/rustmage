@@ -230,42 +230,44 @@ impl Game {
     }
 
     pub fn waterbend_choice(&self) -> Option<WaterbendChoiceView> {
-        if matches!(self.state.pending, Pending::ResolutionMana { .. }) {
-            let resolution = self.state.resolving.as_ref()?;
-            let request = resolution.mana_payment.as_ref()?;
-            let selection = request.waterbend.as_ref()?.selected.as_ref()?;
-            let remaining = request.remaining_mana();
-            return Some(WaterbendChoiceView {
-                source: resolution.item.source?.object,
-                selected: selection.clone(),
-                remaining,
-                can_pay: convoke::payable_in(
-                    self,
-                    request.payer,
-                    mana_lots::Purpose::Other,
-                    self.available_mana(request.payer, mana_lots::Purpose::Other)
-                        .map(u128::from),
-                    self.mana_lots(request.payer),
-                    remaining.colored,
-                    remaining.generic,
-                    &[0; 32],
-                ),
-            });
-        }
-        let announcement = self.state.announcing.as_ref()?;
-        matches!(
-            announcement.tap_payment()?.kind,
-            TapPaymentKind::Waterbend(_)
-        )
-        .then(|| self.tap_payment_view())
-        .flatten()
+        self.choice_hint(|| {
+            if matches!(self.state.pending, Pending::ResolutionMana { .. }) {
+                let resolution = self.state.resolving.as_ref()?;
+                let request = resolution.mana_payment.as_ref()?;
+                let selection = request.waterbend.as_ref()?.selected.as_ref()?;
+                let remaining = request.remaining_mana();
+                return Some(WaterbendChoiceView {
+                    source: resolution.item.source?.object,
+                    selected: selection.clone(),
+                    remaining,
+                    can_pay: convoke::payable_in(
+                        self,
+                        request.payer,
+                        mana_lots::Purpose::Other,
+                        self.available_mana(request.payer, mana_lots::Purpose::Other)
+                            .map(u128::from),
+                        self.mana_lots(request.payer),
+                        remaining.colored,
+                        remaining.generic,
+                        &[0; 32],
+                    ),
+                });
+            }
+            let announcement = self.state.announcing.as_ref()?;
+            matches!(
+                announcement.tap_payment()?.kind,
+                TapPaymentKind::Waterbend(_)
+            )
+            .then(|| self.tap_payment_view())
+            .flatten()
+        })
     }
 
     pub fn creature_tap_payment(&self) -> Option<ActivationTapPaymentView> {
         if !matches!(self.state.pending, Pending::CreatureTapPayment { .. }) {
             return None;
         }
-        self.tap_payment_view()
+        self.choice_hint(|| self.tap_payment_view())
     }
 
     fn tap_payment_view(&self) -> Option<ActivationTapPaymentView> {

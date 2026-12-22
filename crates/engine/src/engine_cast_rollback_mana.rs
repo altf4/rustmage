@@ -1157,12 +1157,17 @@ impl Game {
         }
         // Other costs may have been reversed. Move only cards present in both
         // libraries, retaining the slots of any restored cards.
-        use std::collections::BTreeSet;
         let library = &mut self.state.players[player.index()].library;
-        let present: BTreeSet<_> = library.iter().copied().collect();
-        let shuffled: BTreeSet<_> = order.iter().copied().collect();
-        let slots = library.iter_mut().filter(|id| shuffled.contains(*id));
-        let retained = order.iter().filter(|id| present.contains(*id));
+        let mut present = linear::IdSet::default();
+        let mut shuffled = linear::IdSet::default();
+        for &id in library.iter() {
+            present.insert(id);
+        }
+        for &id in order.iter() {
+            shuffled.insert(id);
+        }
+        let slots = library.iter_mut().filter(|id| shuffled.contains(**id));
+        let retained = order.iter().filter(|id| present.contains(**id));
         for (slot, &card) in slots.zip(retained) {
             *slot = card;
         }

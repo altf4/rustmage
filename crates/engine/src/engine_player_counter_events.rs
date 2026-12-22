@@ -72,7 +72,9 @@ impl PlayerCounterEvents {
     }
     /// Recompute APNAP among unprocessed descendants after a redirection.
     pub fn prioritize_active_from(&mut self, first: usize, active: Player) {
-        self.events[first..].sort_by_key(|event| event.player != active);
+        let mut suffix = self.events.split_off(first);
+        linear::order(&mut suffix, |event| u128::from(event.player != active));
+        self.events.append(&mut suffix);
     }
     pub fn event_mut(&mut self, index: usize) -> &mut PlayerCounterEvent {
         &mut self.events[index]

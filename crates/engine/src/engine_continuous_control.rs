@@ -132,6 +132,14 @@ pub(super) fn controllers<W: super::ability_world::CharacteristicWorld + ?Sized>
                 }),
         );
     }
+    let mut timestamps = vec![None; world.game().state.objects.len()];
+    if let Some(roles) = world.roles() {
+        for row in &roles.ability_timestamps {
+            if present(row.source) {
+                timestamps[row.source.card as usize].get_or_insert(row.timestamp);
+            }
+        }
+    }
     for &id in world.attachment_sources() {
         let aura = object(id);
         let source = ObjectRef {
@@ -144,11 +152,7 @@ pub(super) fn controllers<W: super::ability_world::CharacteristicWorld + ?Sized>
         let Some(target) = aura.attached_to.filter(|&r| present(r)) else {
             continue;
         };
-        let timestamp = world
-            .roles()
-            .and_then(|r| r.ability_timestamps.iter().find(|r| r.source == source))
-            .expect("registered layer-two source")
-            .timestamp;
+        let timestamp = timestamps[id as usize].expect("registered layer-two source");
         effects.push(AppliedControl {
             object: target,
             controller: aura.controller,
@@ -158,68 +162,75 @@ pub(super) fn controllers<W: super::ability_world::CharacteristicWorld + ?Sized>
         });
     }
     linear::order(&mut effects, |r| u128::from(r.timestamp));
-    // An Aura's effect depends on any effect changing its own controller. Apply
-    // independent effects first regardless of timestamp. In a dependency loop,
-    // ignore the cyclic dependencies and use timestamp order (CR613.8).
-    while !effects.is_empty() {
+    // Direct writes (including auras whose controller cannot change)
+    // are independent. Their targets may overlap. Use the last write in
+    // timestamp order and charge no dependency graph for these boards.
+    let n = world.game().state.objects.len();
+    let mut base = vec![usize::MAX; n];
+    for (index, row) in result.iter().enumerate() {
+        base[row.object.card as usize] = index;
+    }
+    let mut written = vec![false; n];
+    for e in &effects {
+        written[e.object.card as usize] = true;
+    }
+    let independent = effects.iter().all(|e| {
+        let input = e
+            .source
+            .or_else(|| e.source_condition.map(|(source, _)| source));
+        input.is_none_or(|r| !written[r.card as usize])
+    });
+    let mut pending = vec![true; effects.len()];
+    let times: Vec<_> = effects.iter().map(|effect| effect.timestamp).collect();
+    for i in 0..effects.len() {
         let controller_of = |reference: ObjectRef| {
             result
-                .iter()
-                .find(|row| row.object == reference)
+                .get(base[reference.card as usize])
                 .map_or_else(|| object(reference.card).controller, |row| row.controller)
         };
-        let produces =
-            |effect: AppliedControl| effect.source.map_or(effect.controller, controller_of);
-        // CR613.8a requires an actual change to what the dependent effect does.
-        // A control assignment to the controller already projected is no dependency.
-        // Rebuild this relation after every effect, as required by CR613.8c.
-        let depends = |index: usize, other: usize| {
-            index != other
-                && (effects[index].source.is_some_and(|source| {
-                    effects[other].object == source
-                        && produces(effects[other]) != controller_of(source)
-                }) || effects[index]
-                    .source_condition
-                    .is_some_and(|(source, expected)| {
-                        effects[other].object == source
-                            && (produces(effects[other]) == expected)
-                                != (controller_of(source) == expected)
-                    }))
-        };
-        let reaches = |start: usize, goal: usize| {
-            let mut seen = vec![false; effects.len()];
-            let mut pending = vec![start];
-            while let Some(index) = pending.pop() {
-                if seen[index] {
+        let produces = |e: AppliedControl| e.source.map_or(e.controller, controller_of);
+        let chosen = if independent {
+            i
+        } else {
+            // CR 613.8 requires a change to what an effect does. Use one
+            // component pass per change, never one reachability search per pair.
+            legality_work::product(effects.len(), effects.len());
+            let mut dependencies = vec![Vec::new(); effects.len()];
+            for (index, effect) in effects.iter().enumerate().filter(|(j, _)| pending[*j]) {
+                let Some(source) = effect
+                    .source
+                    .or_else(|| effect.source_condition.map(|row| row.0))
+                else {
                     continue;
-                }
-                seen[index] = true;
-                for next in 0..effects.len() {
-                    if depends(index, next) {
-                        if next == goal {
-                            return true;
-                        }
-                        pending.push(next);
+                };
+                let before = controller_of(source);
+                for (other, &candidate) in effects.iter().enumerate() {
+                    if index == other || !pending[other] || candidate.object != source {
+                        continue;
+                    }
+                    let after = produces(candidate);
+                    let changes = effect
+                        .source_condition
+                        .map_or(after != before, |(_, expected)| {
+                            (after == expected) != (before == expected)
+                        });
+                    if changes {
+                        dependencies[index].push(other);
                     }
                 }
             }
-            false
+            ability_order::next_effect(&pending, &dependencies, &times)
         };
-        let chosen = (0..effects.len())
-            .find(|&index| {
-                !(0..effects.len()).any(|other| depends(index, other) && !reaches(other, index))
-            })
-            .unwrap_or(0);
-        let controller = produces(effects[chosen]);
-        let applies = effects[chosen]
+        pending[chosen] = false;
+        let effect = effects[chosen];
+        if effect
             .source_condition
-            .is_none_or(|(source, expected)| controller_of(source) == expected);
-        let effect = effects.remove(chosen);
-        if !applies {
-            continue;
-        }
-        if let Some(row) = result.iter_mut().find(|row| row.object == effect.object) {
-            row.controller = controller;
+            .is_none_or(|(source, expected)| controller_of(source) == expected)
+        {
+            let controller = produces(effect);
+            if let Some(row) = result.get_mut(base[effect.object.card as usize]) {
+                row.controller = controller;
+            }
         }
     }
     result

@@ -110,14 +110,16 @@ impl Game {
         }
         let a = self.state.announcing.as_ref()?;
         let frame = a.convoke.as_ref()?;
-        if !self.item_delve(&a.item) && frame.delved.is_empty() {
-            return None;
-        }
-        Some(DelveChoiceView {
-            spell: a.item.source?.object,
-            selected: frame.delved.clone(),
-            remaining: frame.remaining,
-            can_pay: self.mana_payment_domain().is_some(),
+        self.choice_hint(|| {
+            if !self.item_delve(&a.item) && frame.delved.is_empty() {
+                return None;
+            }
+            Some(DelveChoiceView {
+                spell: a.item.source?.object,
+                selected: frame.delved.clone(),
+                remaining: frame.remaining,
+                can_pay: self.mana_payment_domain().is_some(),
+            })
         })
     }
     pub(super) fn choose_delver(&mut self, object: ObjectRef) {

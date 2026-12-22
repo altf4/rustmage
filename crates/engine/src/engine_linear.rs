@@ -1,6 +1,62 @@
 //! Fixed-width ordering and membership, and single-pass evaluation of
 //! immutable card predicates.
 
+/// Walk the printed program, including nested modes, in source order.
+/// A mode's targets follow its program to preserve the order of the
+/// public counter facts captured for a spell.
+pub(super) enum Printed<'a> {
+    Instruction(&'a super::Instruction),
+    Targets(super::TargetPlan),
+}
+
+pub(super) fn printed(mut program: &[super::Instruction]) -> impl Iterator<Item = Printed<'_>> {
+    use super::Instruction;
+    enum Rest<'a> {
+        Program(&'a [Instruction]),
+        Mode(&'a super::SpellMode),
+        Targets(super::TargetPlan),
+    }
+    let mut rest = Vec::new();
+    std::iter::from_fn(move || {
+        loop {
+            if let Some((first, tail)) = program.split_first() {
+                program = tail;
+                match first {
+                    Instruction::Modal(modes)
+                    | Instruction::ModalRandom(modes)
+                    | Instruction::ModalOnce(modes)
+                    | Instruction::ModalOncePerTurn(modes)
+                    | Instruction::ModalUpToX { modes, .. }
+                    | Instruction::ModalUpToStat { modes, .. } => {
+                        rest.push(Rest::Program(tail));
+                        rest.extend(modes.iter().rev().map(Rest::Mode));
+                        program = &[];
+                    }
+                    _ => return Some(Printed::Instruction(first)),
+                }
+            } else {
+                match rest.pop()? {
+                    Rest::Program(tail) => program = tail,
+                    Rest::Mode(mode) => {
+                        rest.push(Rest::Targets(mode.targets));
+                        program = mode.program;
+                    }
+                    Rest::Targets(targets) => return Some(Printed::Targets(targets)),
+                }
+            }
+        }
+    })
+}
+
+pub(super) fn instructions(
+    program: &[super::Instruction],
+) -> impl Iterator<Item = &super::Instruction> {
+    printed(program).filter_map(|part| match part {
+        Printed::Instruction(step) => Some(step),
+        Printed::Targets(_) => None,
+    })
+}
+
 // A printed formula is a tree of refinements and sums. Traverse its
 // actual operands from left to right, keeping just the outstanding
 // operations. A literal (the usual case) needs no allocation.
@@ -97,61 +153,50 @@ pub(super) fn stat(value: super::StatValue, read: impl Fn(super::StatValue) -> i
     )
 }
 
-pub(super) enum Term<T: 'static> {
-    Leaf,
-    Refine(T),
-    Any(&'static [T]),
-    All(&'static [T]),
-}
+pub(super) use crate::cards::predicates::{Term, evaluate};
 
-/// Evaluate an authored expression on one object. Frames contain only the
-/// remaining clauses of that expression. Every clause is read at most once,
-/// preserving short-circuit order and checking a base before its refinement.
-pub(super) fn evaluate<T: Copy + 'static>(
-    mut term: T,
-    children: impl Fn(T) -> Term<T>,
-    test: impl Fn(T) -> bool,
-) -> bool {
-    let mut pending = Vec::new();
-    loop {
-        let mut value = match children(term) {
-            Term::Leaf => test(term),
-            Term::Refine(base) => {
-                pending.push(Term::Refine(term));
-                term = base;
-                continue;
-            }
-            Term::Any(terms) => {
-                pending.push(Term::Any(terms));
-                false
-            }
-            Term::All(terms) => {
-                pending.push(Term::All(terms));
-                true
-            }
-        };
-        loop {
-            match pending.pop() {
-                None => return value,
-                Some(Term::Refine(next)) if value => value = test(next),
-                Some(Term::Any([first, rest @ ..])) if !value => {
-                    pending.push(Term::Any(rest));
-                    term = *first;
-                    break;
+/// Maximum matching to a fixed set of type or subtype slots. Each input
+/// names its eligible slots with one machine word. Keep the mask of each
+/// occupant so displacing it never requires revisiting the input list.
+/// A slot is discovered at most once per input. No stack or backtracking.
+pub(super) fn filled_slots(masks: impl Iterator<Item = u64>, slots: usize) -> usize {
+    debug_assert!(slots <= u64::BITS as usize);
+    let mut owners = [0u64; 64];
+    let mut count = 0;
+    for mask in masks {
+        if count == slots {
+            break;
+        }
+        let mut pending = mask;
+        let mut seen = mask;
+        let mut predecessor = [None; 64];
+        while pending != 0 {
+            let mut slot = pending.trailing_zeros() as usize;
+            pending &= pending - 1;
+            if owners[slot] == 0 {
+                while let Some(previous) = predecessor[slot] {
+                    owners[slot] = owners[previous];
+                    slot = previous;
                 }
-                Some(Term::All([first, rest @ ..])) if value => {
-                    pending.push(Term::All(rest));
-                    term = *first;
-                    break;
-                }
-                _ => (),
+                owners[slot] = mask;
+                count += 1;
+                break;
+            }
+            let mut next = owners[slot] & !seen;
+            seen |= next;
+            pending |= next;
+            while next != 0 {
+                predecessor[next.trailing_zeros() as usize] = Some(slot);
+                next &= next - 1;
             }
         }
     }
+    count
 }
 
 // Stable ordering for rules IDs. Each pass uses a constant number of buckets.
 pub(super) fn order<T>(values: &mut Vec<T>, key: impl Fn(&T) -> u128) {
+    super::legality_work::charge(values.len());
     if values.is_sorted_by_key(&key) {
         return;
     }
@@ -189,10 +234,29 @@ where
         .filter_map(move |(i, value)| (i < EDGE || i >= EDGE + skip).then_some(value))
 }
 
+pub(super) fn card_ids(ids: &[super::CardId]) -> IdSet {
+    let mut selected = IdSet::default();
+    for &id in ids {
+        selected.insert(id);
+    }
+    selected
+}
+
 pub(super) fn identity(r: Option<super::ObjectRef>) -> u128 {
     r.map_or(0, |r| {
         1 + ((u128::from(r.card) << 64) | u128::from(r.generation))
     })
+}
+#[cfg(feature = "test-support")]
+thread_local! {
+    static MEMBERSHIP_WORK: std::cell::Cell<(usize,usize)> = const { std::cell::Cell::new((0,0)) };
+}
+#[cfg(feature = "test-support")]
+impl super::Game {
+    /// Inserts and probes, irrespective of the order or numeric values of the keys.
+    pub fn take_membership_work() -> (usize, usize) {
+        MEMBERSHIP_WORK.replace((0, 0))
+    }
 }
 
 /// Numeric membership without comparison trees or hash-collision chains.
@@ -217,7 +281,7 @@ impl IdSet {
         ids
     }
     pub(super) fn len(&self) -> usize {
-        self.nodes.len().div_ceil(2)
+        Vec::len(&self.nodes).div_ceil(2)
     }
     fn leaf(&self, key: u128) -> u128 {
         let mut i = 0;
@@ -229,10 +293,16 @@ impl IdSet {
         }
     }
     pub(super) fn contains(&self, key: impl Into<u128>) -> bool {
+        super::legality_work::charge(1);
+        #[cfg(feature = "test-support")]
+        MEMBERSHIP_WORK.set((MEMBERSHIP_WORK.get().0, MEMBERSHIP_WORK.get().1 + 1));
         let key = key.into();
         !self.nodes.is_empty() && self.leaf(key) == key
     }
     pub(super) fn insert(&mut self, key: impl Into<u128>) -> bool {
+        super::legality_work::charge(1);
+        #[cfg(feature = "test-support")]
+        MEMBERSHIP_WORK.set((MEMBERSHIP_WORK.get().0 + 1, MEMBERSHIP_WORK.get().1));
         let key = key.into();
         if self.nodes.is_empty() {
             self.nodes.push(Node::Leaf(key));
@@ -259,6 +329,14 @@ impl IdSet {
         };
         true
     }
+}
+
+/// The catalogue and its face names are fixed independently of the board.
+/// Split and canonicalize as in card_names::same_name.
+pub(super) fn name_keys(name: &'static str) -> impl Iterator<Item = &'static str> {
+    name.split(" // ")
+        .filter(|n| !n.is_empty())
+        .map(crate::card_names::comparison_key)
 }
 
 pub(super) fn target(value: super::Target) -> u128 {

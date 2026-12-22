@@ -88,6 +88,11 @@ impl Game {
         spec: AdditionalCost,
         object: ObjectRef,
     ) -> bool {
+        legality_work::charge(
+            a.additional_group
+                .as_ref()
+                .map_or(0, |selection| selection.len()),
+        );
         let mut selected = a.additional_group.as_deref().cloned().unwrap_or_default();
         if a.additional_group_complete || selected.contains(&object) {
             return false;

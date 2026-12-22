@@ -375,6 +375,10 @@ fn a_departed_animated_mountain_receipt_adds_its_frozen_tap_bonus_exactly_once()
                 act(branch, choice);
             }
             assert_eq!(branch.object_view(source).zone, Zone::Graveyard);
+            Game::limit_next_legality_check(0);
+            let limited = branch.observe(p);
+            assert!(limited.manual_actions && limited.actions.is_empty());
+            assert!(limited.mana_choices.is_empty());
             assert_eq!(branch.observe(p).mana_choices.len(), 5);
             reject(
                 branch,

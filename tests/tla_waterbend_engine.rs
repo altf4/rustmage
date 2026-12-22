@@ -617,7 +617,14 @@ fn scalar_x_counts_one_tap_per_land_with_flexible_grants_and_earthbending() {
             Zone::Battlefield,
         );
     }
-    act(&mut game, Action::AnnounceCast { card: spell });
+    ability_evaluation::EVALUATION_COUNT.set(0);
+    let announced = game.apply(actor, Action::AnnounceCast { card: spell });
+    let passes = ability_evaluation::EVALUATION_COUNT.get();
+    announced.unwrap();
+    assert!(
+        passes <= 2 * (1 + u32::BITS as usize),
+        "evaluated {passes} layers"
+    );
     assert_eq!(
         game.x_choice().unwrap().intervals,
         [XInterval {
@@ -627,6 +634,32 @@ fn scalar_x_counts_one_tap_per_land_with_flexible_grants_and_earthbending() {
     );
     reject(&mut game, Action::ChooseX { value: 13 });
     act(&mut game, Action::ChooseX { value: 12 });
+    ability_evaluation::EVALUATION_COUNT.set(0);
+    let payment = game.legal_action_space();
+    let payment_layers = ability_evaluation::EVALUATION_COUNT.get();
+    assert!(
+        payment_layers <= 3 * payment.choices.len() + 2,
+        "payment repeated {payment_layers} complete layer evaluations"
+    );
+    assert!(
+        !payment.manual_actions,
+        "payment stopped after {} actions, {payment_layers} layer evaluations",
+        payment.choices.len()
+    );
+    assert!(
+        payment
+            .choices
+            .iter()
+            .any(|a| matches!(a, Action::TapGrantedMana { card, .. } if *card == animated_land))
+    );
+    // The last suggestion must survive both forms of validation,
+    // including all the entries skipped by the index.
+    let last = payment.choices.len() - 1;
+    let mut indexed = game.clone();
+    indexed.apply_index(actor, game.revision(), last).unwrap();
+    let mut direct = game.clone();
+    direct.apply(actor, payment.choices[last].clone()).unwrap();
+    assert_eq!(indexed.snapshot(), direct.snapshot());
     choose(
         &mut game,
         |action| matches!(action, Action::ActivateMana { card, production: [0, 0, 0, 0, 2, 0], .. } if *card == audience),

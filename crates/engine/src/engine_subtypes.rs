@@ -600,7 +600,7 @@ pub use rustmage_card_types::engine::PLANESWALKER_TYPES;
 impl rustmage_card_types::engine::SubtypeQuery for GrantedSubtypes {
     #[inline]
     fn has(self, card: Card, name: &str) -> bool {
-        self.has(card, name)
+        GrantedSubtypes::has(self, card, name)
     }
 }
 

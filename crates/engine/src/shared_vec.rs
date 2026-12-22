@@ -7,6 +7,12 @@ use std::sync::Arc;
 pub(crate) struct SharedVec<T>(Arc<Vec<T>>);
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl<T> SharedVec<T> {
+    /// Reserve one complete pass before lending the iterator to a query.
+    #[inline]
+    pub(crate) fn iter(&self) -> std::slice::Iter<'_, T> {
+        crate::engine::legality_work::charge(self.0.len());
+        self.0.iter()
+    }
     pub(crate) fn ptr_eq(&self, other: &Self) -> bool {
         Arc::ptr_eq(&self.0, &other.0)
     }
@@ -33,6 +39,7 @@ impl<T> FromIterator<T> for SharedVec<T> {
 impl<T> Deref for SharedVec<T> {
     type Target = Vec<T>;
     fn deref(&self) -> &Self::Target {
+        crate::engine::legality_work::charge(1);
         &self.0
     }
 }

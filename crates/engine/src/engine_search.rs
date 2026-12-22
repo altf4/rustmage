@@ -50,6 +50,54 @@ pub(super) struct SearchChoice {
     pub destination_pending: bool,
 }
 
+// The immutable catalogue bounds the number and length of name keys.
+// Compare physical names when *both* cards have Oracle rows, preserving
+// the display-name fallback for test cards and other missing entries.
+#[derive(Default)]
+struct SelectedNames {
+    physical: std::collections::BTreeSet<&'static str>,
+    display: std::collections::BTreeSet<&'static str>,
+    missing: std::collections::BTreeSet<&'static str>,
+}
+
+/// These facts only depend on the searching player and the state at
+/// the start of the visit. Avoid reading unrelated zones for filters
+/// that do not need them.
+#[derive(Default)]
+struct SearchFacts {
+    graveyard: std::cell::OnceCell<SelectedNames>,
+    lands: std::cell::OnceCell<[bool; subtypes::LAND_TYPES.len()]>,
+    auras: std::cell::OnceCell<std::collections::BTreeSet<&'static str>>,
+    rooms: std::cell::OnceCell<std::collections::BTreeSet<&'static str>>,
+}
+
+impl SelectedNames {
+    fn insert(&mut self, card: Card, display: &'static str) {
+        self.display.extend(linear::name_keys(display));
+        if let Some(names) = outside_names::names(card) {
+            self.physical
+                .extend(names.iter().flat_map(|n| linear::name_keys(n)));
+        } else {
+            self.missing.extend(linear::name_keys(display));
+        }
+    }
+    fn different(&self, card: Card, display: &'static str) -> bool {
+        let compare = if let Some(names) = outside_names::names(card) {
+            if names
+                .iter()
+                .flat_map(|n| linear::name_keys(n))
+                .any(|key| self.physical.contains(key))
+            {
+                return false;
+            }
+            &self.missing
+        } else {
+            &self.display
+        };
+        !linear::name_keys(display).any(|key| compare.contains(key))
+    }
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl SearchChoice {
     pub(super) fn searchable_cards<'a>(
@@ -115,10 +163,11 @@ impl SearchChoice {
         std::iter::once(SearchDestination::Hand).chain(other)
     }
 
-    pub(super) fn qualifies_for_open_role(
+    fn qualifies_for_open_role(
         &self,
         game: &Game,
         player: Player,
+        facts: &SearchFacts,
         candidate: CardId,
     ) -> bool {
         let Some(roles) = self.paired_qualities else {
@@ -127,21 +176,45 @@ impl SearchChoice {
         let Some(&first) = self.selected.first() else {
             return true;
         };
-        let matches = |role: usize, id| game.card_search_filter_matches(roles[role], player, id);
+        let matches = |role: usize, id| game.matches_indexed_filter(facts, roles[role], player, id);
         (matches(0, first) && matches(1, candidate)) || (matches(1, first) && matches(0, candidate))
     }
 
-    pub(super) fn power_allows(&self, game: &Game, candidate: CardId) -> bool {
-        if !self.distinct_powers || self.selected.is_empty() {
-            return true;
+    /// Build the exclusions once for the whole visit. A new candidate
+    /// only needs lookups for its identity, power and printed names.
+    pub(super) fn remaining_cards<'a>(
+        &'a self,
+        game: &'a Game,
+        player: Player,
+    ) -> impl Fn(CardId) -> bool + 'a {
+        let facts = SearchFacts::default();
+        let ids = linear::card_ids(&self.selected);
+        let query = (self.distinct_powers && !self.selected.is_empty())
+            .then(|| game.characteristic_query());
+        let mut powers = linear::IdSet::default();
+        let mut names = SelectedNames::default();
+        for &id in &self.selected {
+            if let Some(view) = &query {
+                powers.insert(view.stats(id).power.cast_unsigned());
+            }
+            if self.different_names {
+                let card = game.state.objects[id as usize].card;
+                names.insert(card, card.name());
+            }
         }
-        let query = game.characteristic_query();
-        let power = query.stats(candidate).power;
-        self.selected
-            .iter()
-            .all(|&id| query.stats(id).power != power)
+        move |candidate| {
+            !ids.contains(candidate)
+                && game.matches_indexed_filter(&facts, self.spec.filter, player, candidate)
+                && self.qualifies_for_open_role(game, player, &facts, candidate)
+                && query.as_ref().is_none_or(|view| {
+                    !powers.contains(view.stats(candidate).power.cast_unsigned())
+                })
+                && (!self.different_names || {
+                    let card = game.state.objects[candidate as usize].card;
+                    names.different(card, card.name())
+                })
+        }
     }
-
     pub(super) fn colors_allow(&self, game: &Game, candidate: CardId) -> bool {
         if self.distinct_colors == 0 {
             return true;
@@ -188,6 +261,16 @@ impl Game {
         player: Player,
         id: CardId,
     ) -> bool {
+        self.matches_indexed_filter(&SearchFacts::default(), filter, player, id)
+    }
+
+    fn matches_indexed_filter(
+        &self,
+        facts: &SearchFacts,
+        filter: crate::cards::SearchFilter,
+        player: Player,
+        id: CardId,
+    ) -> bool {
         use crate::cards::SearchFilter;
         linear::evaluate(
             filter,
@@ -206,20 +289,16 @@ impl Game {
                         return false;
                     }
                     let candidate = self.state.objects[id as usize].card;
-                    self.state.objects.iter().enumerate().any(|(index, card)| {
-                        card.zone == Zone::Graveyard
-                            && card.owner == player
-                            && card.is_card()
-                            && outside_names::different(candidate, card.card).map_or_else(
-                                || {
-                                    crate::card_names::same_name(
-                                        self.object_name(id),
-                                        self.object_name(index as CardId),
-                                    )
-                                },
-                                |different| !different,
-                            )
-                    })
+                    let names = facts.graveyard.get_or_init(|| {
+                        let mut names = SelectedNames::default();
+                        for (i, o) in self.state.objects.iter().enumerate() {
+                            if o.zone == Zone::Graveyard && o.owner == player && o.is_card() {
+                                names.insert(o.card, self.object_name(i as CardId));
+                            }
+                        }
+                        names
+                    });
+                    !names.different(candidate, self.object_name(id))
                 }
                 SearchFilter::SharesSacrificedCreatureTypeAtManaValue(value) => {
                     self.current_kinds(id) & 1 != 0
@@ -243,17 +322,29 @@ impl Game {
                 }
                 SearchFilter::BasicLandWithoutControlledLandType => {
                     let card = self.state.objects[id as usize].card;
-                    card.is_basic_land()
-                        && !subtypes::LAND_TYPES.iter().any(|subtype| {
-                            self.has_subtype(id, subtype)
-                                && self.state.objects.iter().enumerate().any(|(i, object)| {
-                                    let other = i as CardId;
-                                    object.controller == player
-                                        && self.on_battlefield(other)
-                                        && self.current_kinds(other) & 2 != 0
-                                        && self.has_subtype(other, subtype)
-                                })
-                        })
+                    if !card.is_basic_land() {
+                        return false;
+                    }
+                    let present = facts.lands.get_or_init(|| {
+                        let mut found = [false; subtypes::LAND_TYPES.len()];
+                        for (i, object) in self.state.objects.iter().enumerate() {
+                            let other = i as CardId;
+                            if object.controller == player
+                                && self.on_battlefield(other)
+                                && self.current_kinds(other) & 2 != 0
+                            {
+                                let types = self.granted_subtypes(other);
+                                for (slot, kind) in found.iter_mut().zip(subtypes::LAND_TYPES) {
+                                    *slot |= types.has(object.card, kind);
+                                }
+                            }
+                        }
+                        found
+                    });
+                    !present
+                        .iter()
+                        .zip(subtypes::LAND_TYPES)
+                        .any(|(&seen, kind)| seen && self.has_subtype(id, kind))
                 }
                 SearchFilter::RoomWithoutSharedName
                 | SearchFilter::AuraWithoutSharedNameAtMost(_) => {
@@ -267,14 +358,28 @@ impl Game {
                         "Room"
                     };
                     let card = self.state.objects[id as usize].card;
-                    self.has_subtype(id, subtype)
-                        && !self.state.objects.iter().enumerate().any(|(id, object)| {
-                            let id = id as CardId;
-                            object.zone == Zone::Battlefield
+                    if !self.has_subtype(id, subtype) {
+                        return false;
+                    }
+                    let names = if subtype == "Room" {
+                        &facts.rooms
+                    } else {
+                        &facts.auras
+                    };
+                    let present = names.get_or_init(|| {
+                        let mut found = std::collections::BTreeSet::new();
+                        for (i, object) in self.state.objects.iter().enumerate() {
+                            let other = i as CardId;
+                            if object.zone == Zone::Battlefield
                                 && object.controller == player
-                                && self.has_subtype(id, subtype)
-                                && crate::card_names::same_name(card.name(), self.object_name(id))
-                        })
+                                && self.has_subtype(other, subtype)
+                            {
+                                found.extend(linear::name_keys(self.object_name(other)));
+                            }
+                        }
+                        found
+                    });
+                    !linear::name_keys(card.name()).any(|name| present.contains(name))
                 }
                 SearchFilter::AnyOf(_) | SearchFilter::AllOf(_) => unreachable!(),
                 SearchFilter::Subtype(subtype) => self.has_subtype(id, subtype),

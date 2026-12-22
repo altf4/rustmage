@@ -428,7 +428,7 @@ pub(super) fn spends_any_type<W: ability_world::CharacteristicWorld + ?Sized>(
                 matches!(f, StaticAbilityFragment::ForeignStashPlay)
             }))
 }
-fn activation_spends_any_color<W: ability_world::CharacteristicWorld + ?Sized>(
+pub(super) fn activation_spends_any_color<W: ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
     player: Player,
     source: ObjectRef,
@@ -601,7 +601,7 @@ impl PaymentRequirements {
         }
     }
 
-    fn substitute(mut self, symbols: usize) -> Self {
+    pub(super) fn substitute(mut self, symbols: usize) -> Self {
         for amount in &mut self.required[..symbols] {
             self.generic += u64::from(std::mem::take(amount));
         }

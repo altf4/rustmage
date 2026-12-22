@@ -414,27 +414,28 @@ impl SpellView {
         }
     }
     pub(super) fn capture_chosen_cost_creature_departure(&mut self, before: &[&ObjectView]) {
-        if let Some(event) = &mut self.event_object
-            && let Some(view) = before.iter().find(|view| view.reference == event.object)
-        {
-            let power = match &mut event.facts {
-                EventObjectFacts::ChosenCostCreaturePower(power)
-                    if matches!(view.zone, Zone::Battlefield | Zone::Exile) =>
-                {
-                    Some(power)
+        self.visit_copy_chain_mut(|item| {
+            if let Some(event) = &mut item.event_object
+                && let Some(view) = before.iter().find(|view| view.reference == event.object)
+            {
+                let power = match &mut event.facts {
+                    EventObjectFacts::ChosenCostCreaturePower(power)
+                        if matches!(view.zone, Zone::Battlefield | Zone::Exile) =>
+                    {
+                        Some(power)
+                    }
+                    EventObjectFacts::RevealedCostCreature { power, .. }
+                        if view.zone == Zone::Hand =>
+                    {
+                        Some(power)
+                    }
+                    _ => None,
+                };
+                if let Some(power) = power {
+                    *power = if view.is_creature() { view.power } else { 0 };
                 }
-                EventObjectFacts::RevealedCostCreature { power, .. } if view.zone == Zone::Hand => {
-                    Some(power)
-                }
-                _ => None,
-            };
-            if let Some(power) = power {
-                *power = if view.is_creature() { view.power } else { 0 };
             }
-        }
-        if let Some(copy) = &mut self.copy_event {
-            copy.spell.capture_chosen_cost_creature_departure(before);
-        }
+        });
     }
     pub(super) fn uses_chosen_cost_power(&self) -> bool {
         self.program().is_some_and(|(_, program)| {
@@ -483,18 +484,8 @@ impl SpellView {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 fn uses_event_subtype(program: &[Instruction]) -> bool {
-    program.iter().any(|instruction| match instruction {
-        Instruction::IfEventObjectSubtype { .. } => true,
-        Instruction::Modal(modes)
-        | Instruction::ModalRandom(modes)
-        | Instruction::ModalOnce(modes)
-        | Instruction::ModalOncePerTurn(modes)
-        | Instruction::ModalUpToX { modes, .. }
-        | Instruction::ModalUpToStat { modes, .. } => {
-            modes.iter().any(|mode| uses_event_subtype(mode.program))
-        }
-        _ => false,
-    })
+    linear::instructions(program)
+        .any(|instruction| matches!(instruction, Instruction::IfEventObjectSubtype { .. }))
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]

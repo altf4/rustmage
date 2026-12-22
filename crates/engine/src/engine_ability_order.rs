@@ -318,7 +318,7 @@ fn intrinsic_toxic<W: ability_world::CharacteristicWorld + ?Sized>(
 /// Find a dependency-free component, with timestamp order ONLY inside an actual
 /// cycle. In particular an older dependent outside a cycle must still wait.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-fn next_effect(pending: &[bool], dependencies: &[Vec<usize>], times: &[u64]) -> usize {
+pub(super) fn next_effect(pending: &[bool], dependencies: &[Vec<usize>], times: &[u64]) -> usize {
     // Iterative Kosaraju avoids a call-stack limit on large legal effect sets.
     let n = pending.len();
     let mut seen = vec![false; n];
@@ -399,6 +399,25 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
     let mut pending = vec![true; effects.len()];
     let mut started = vec![false; effects.len()];
     let times: Vec<_> = effects.iter().map(|e| e.timestamp).collect();
+    // Even an unsuccessful dependency check can inspect every recipient
+    // and every conditional grant of the other effect.
+    let mut width = effects.len();
+    let mut probes = effects.len();
+    for effect in effects {
+        width = width
+            .saturating_add(effect.recipients.len())
+            .saturating_add(effect.grants().len());
+        probes = probes.saturating_add(
+            effect
+                .grants()
+                .iter()
+                .filter(|row| row.condition != GrantCondition::Always)
+                .count(),
+        );
+        if let LayerSixAction::InheritActivations { donors, .. } = &effect.action {
+            probes = probes.saturating_add(donors.len());
+        }
+    }
     loop {
         // Abilities removed before their effect starts cannot supply an effect.
         // A source's earlier-layer effect or a resolving instruction is exempt.
@@ -410,6 +429,7 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
         if !pending.iter().any(|&p| p) {
             break;
         }
+        legality_work::product(width, probes);
         let mut dependencies = vec![Vec::new(); effects.len()];
         for (i, effect) in effects.iter().enumerate() {
             if !pending[i]

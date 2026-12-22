@@ -151,7 +151,7 @@ class ValidatorTests(unittest.TestCase):
         self.assertEqual(second['changed'], [])
         required_phases = {'source pins', 'format', 'card format', 'script contracts',
                            'clippy', 'native assurance', 'release build',
-                           'simulation sample', 'Python assurance'}
+                           'simulation sample', 'fixture macro', 'Python assurance'}
         self.assertTrue(required_phases.issubset({phase['name'] for phase in first['phases']}))
         self.assertEqual([phase['name'] for phase in first['phases']],
                          [phase['name'] for phase in second['phases']])
@@ -236,6 +236,8 @@ class ValidatorTests(unittest.TestCase):
                 self.assertEqual(timeouts[lint_index], lint_budget)
                 release_index = next(i for i, (command, _) in enumerate(commands)
                                      if command[:2] == ['cargo', 'build'])
+                self.assertIn(['cargo', 'test', '-p', 'rustmage-test-access', '--test', 'fixture'],
+                              [command for command, _ in commands])
                 self.assertEqual(commands[release_index][0],
                                  ['cargo', 'build', '--release', '--lib', '--bin', 'benchmark'])
                 self.assertEqual(timeouts[release_index], release_budget)

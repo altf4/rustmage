@@ -84,6 +84,11 @@ pub(super) trait CharacteristicWorld {
         own.is_some() && own >= greatest[player.other().index()]
     }
     fn game(&self) -> &Game;
+    // Only an immutable borrow inside a scoped visitor can reuse its
+    // own ability evaluation. Other overlays keep independent queries.
+    fn layer_owner(&self) -> Option<ability_evaluation::LayerOwner> {
+        None
+    }
     fn day_night(&self) -> Option<crate::cards::DayNight> {
         self.game().state.day_night
     }
@@ -146,13 +151,13 @@ pub(super) trait CharacteristicWorld {
         self.game().state.players[player.index()].enduring_story
     }
     fn static_sources(&self) -> &[CardId] {
-        &self.game().state.static_sources
+        legality_work::rows(&self.game().state.static_sources)
     }
     fn trigger_multiplier_sources(&self) -> &[CardId] {
         trigger_multiplicity::TriggerMultiplicityState::providers(self.game())
     }
     fn attachment_sources(&self) -> &[CardId] {
-        &self.game().state.attachment_sources
+        legality_work::rows(&self.game().state.attachment_sources)
     }
     fn controls(&self) -> Option<&continuous_control::ControlState> {
         self.game().state.controls.as_deref()
@@ -942,9 +947,20 @@ pub(super) trait CharacteristicWorld {
     fn snow(&self, id: CardId) -> bool {
         let recipe = self.recipe(id);
         (recipe.top().is_snow() || recipe.exceptions.add_snow) && !self.face_down(id)
-            || self.attachment_rule_applies(id, |fragment| {
-                matches!(fragment, StaticAbilityFragment::AttachedSnow)
+// Type changes start before ability removal (CR 613.6).
+// A layer-six condition may itself read snow. Resolve the
+// printed type group here without re-entering that evaluation.
+|| self.object(id).zone == Zone::Battlefield
+    && self.attachment_sources().iter().any(|&source| {
+        let provider = self.object(source);
+        provider.attached_to == Some(self.reference(id))
+            && self.recipe(source).definition.static_ability_groups().iter().any(|group| {
+                group.first_layer == crate::cards::AbilityLayer::Type
+                    && group.fragments.iter().any(|f| matches!(f, StaticAbilityFragment::AttachedSnow))
+                    && entry_modes::group_enabled(self, self.reference(source), group)
             })
+            && self.attached(self.reference(source), id)
+    })
     }
     fn intrinsic_mana_color(&self, id: CardId) -> Option<usize> {
         self.intrinsic_mana_color_with_layers(id, None)
@@ -2688,6 +2704,9 @@ pub(super) trait CharacteristicWorld {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CharacteristicWorld for Game {
+    fn layer_owner(&self) -> Option<ability_evaluation::LayerOwner> {
+        Some(ability_evaluation::LayerOwner::Board(self))
+    }
     fn game(&self) -> &Game {
         self
     }
@@ -3018,10 +3037,8 @@ impl ManaInWorld for ManaProduction {
         source: CardId,
         controller: Player,
     ) -> Self {
-        match self {
-            Self::Tagged { production, .. } => {
-                production.in_world_for_controller(world, source, controller)
-            }
+        match self.base() {
+            Self::Tagged { .. } => unreachable!("mana tags were removed by base"),
             Self::TapSourcePowerChoice { mask } => {
                 let amount = u32::try_from(power_after_source_tap(world, source).max(0))
                     .capacity("mana representation exhausted");

@@ -427,9 +427,17 @@ impl Game {
         attacker: CardId,
         available: &[CardId],
     ) -> Option<usize> {
+        if available.is_empty() {
+            return None;
+        }
         let mut best = None;
         let mut queries = 0;
-        for attack in &self.state.attackers {
+        for (i, attack) in self.state.attackers.iter().enumerate() {
+            // A minimum or a restriction can inspect the whole board even
+            // when no blocker could fill the bundle and we skip every pair.
+            if i == PAIR_PROBES {
+                return best.or(Some(1));
+            }
             let one = self.attacker_at_most_one_blocker(attack.card);
             let needed = if attack.card == attacker {
                 if one {

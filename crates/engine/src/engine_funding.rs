@@ -6,8 +6,15 @@ use std::rc::Rc;
 #[doc(hidden)]
 #[path = "engine_funding_planner.rs"]
 pub mod planner;
+#[path = "engine_funding_sources.rs"]
+mod sources;
 #[path = "engine_funding_tap_trace.rs"]
 mod tap_trace;
+#[cfg(feature = "test-support")]
+thread_local! {
+    /// Whole-world source checks across all inventory builds on this thread.
+    pub static TEST_SOURCE_PROBES: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
 use planner::linked_planner;
 pub(super) use tap_trace::TapTrace;
 #[doc(hidden)]
@@ -244,6 +251,11 @@ pub(super) struct FundingState<'g> {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl ability_world::CharacteristicWorld for FundingState<'_> {
+    fn layer_owner(&self) -> Option<ability_evaluation::LayerOwner> {
+        Some(ability_evaluation::LayerOwner::Funding(
+            std::ptr::from_ref(self).cast(),
+        ))
+    }
     fn prospective_entrant(&self) -> Option<CardId> {
         self.prospective_entrant
     }
@@ -380,9 +392,11 @@ impl ability_world::CharacteristicWorld for FundingState<'_> {
         &self.copy_recipes
     }
     fn static_sources(&self) -> &[CardId] {
-        self.entry_projection
-            .as_ref()
-            .map_or(&self.game.state.static_sources, |p| &p.static_sources)
+        legality_work::rows(
+            self.entry_projection
+                .as_ref()
+                .map_or(&self.game.state.static_sources, |p| &p.static_sources),
+        )
     }
     fn trigger_multiplier_sources(&self) -> &[CardId] {
         self.entry_projection.as_ref().map_or_else(
@@ -391,11 +405,13 @@ impl ability_world::CharacteristicWorld for FundingState<'_> {
         )
     }
     fn attachment_sources(&self) -> &[CardId] {
-        self.entry_projection
-            .as_ref()
-            .map_or(&self.game.state.attachment_sources, |p| {
-                &p.attachment_sources
-            })
+        legality_work::rows(
+            self.entry_projection
+                .as_ref()
+                .map_or(&self.game.state.attachment_sources, |p| {
+                    &p.attachment_sources
+                }),
+        )
     }
     fn roles(&self) -> Option<&roles::RoleState> {
         self.entry_projection
@@ -495,6 +511,7 @@ impl ability_world::CharacteristicWorld for FundingState<'_> {
         self.game
     }
     fn object(&self, id: CardId) -> &Object {
+        legality_work::charge(1);
         self.resources
             .get(self.resource_by_id[id as usize])
             .map_or(&self.game.state.objects[id as usize], |r| &r.object)
@@ -574,6 +591,8 @@ impl ExternalManaCost {
 #[derive(Clone)]
 pub struct FundingMove {
     resource: usize,
+    /// Index of this mode's first equivalent producer before action ordering.
+    proof: usize,
     ability: Option<u16>,
     mana_activation_life_increase: u64,
     grantor: Option<ObjectRef>,
@@ -606,6 +625,16 @@ impl FundingMove {
         self.external.is_some() || self.deferred_cost().is_some()
     }
 
+    // The key identifies the exact offered mode. A second grant from
+    // the same source need not have the same cost.
+    fn sacrifices_granted_source(&self) -> bool {
+        self.ability.is_none()
+            && self.grantor.is_some()
+            && self
+                .output
+                .as_ref()
+                .is_some_and(|o| o.instance.ability == Card::GRANTED_SACRIFICE_MANA)
+    }
     fn template_grant(&self) -> Option<ObjectRef> {
         let grantor = self.grantor?;
         let ability = self.ability?;
@@ -1271,6 +1300,7 @@ impl<'g> FundingState<'g> {
         }
     }
     fn from_game_with_convoke(game: &'g Game, goal: &FundingGoal, convoke: bool) -> Self {
+        legality_work::charge(game.state.objects.len());
         let activation_tap_payment =
             goal.source
                 .as_ref()
@@ -2170,7 +2200,15 @@ impl<'g> FundingState<'g> {
         only: Option<usize>,
         proposed: Option<&Action>,
     ) -> Vec<FundingMove> {
-        let mut moves = Vec::new();
+        ability_evaluation::during_visit(self, || self.collect_mana_moves(goal, only, proposed))
+    }
+    fn collect_mana_moves(
+        &self,
+        goal: &FundingGoal,
+        only: Option<usize>,
+        proposed: Option<&Action>,
+    ) -> Vec<FundingMove> {
+        let mut moves: Vec<FundingMove> = Vec::new();
         if !self.mana_window_open(goal) {
             return moves;
         }
@@ -2194,14 +2232,33 @@ impl<'g> FundingState<'g> {
             .map(Vec::as_slice)
             .filter(|g| g.len() <= cast_cost_planning::MAX_DEPARTURES)
             .unwrap_or_default();
-        let sources = only.map_or(0..self.resources.len(), |i| i..i + 1);
-        for resource in sources {
+        let mut classes = sources::Sources::new(self, goal, active);
+        let mut spans = vec![0usize..0; self.resources.len()];
+        for resource in 0..only.map_or(self.resources.len(), |i| i + 1) {
+            let Some(first) = classes.representative(self, resource) else {
+                continue;
+            };
+            if only.is_some_and(|selected| selected != resource) {
+                continue;
+            }
             let entry = &self.resources[resource];
             let object = &entry.object;
             let id = entry.id;
-            if object.zone != Zone::Battlefield
-                || object.controller != goal.actor
-                || self.named_activation_generic_increase(id) != 0
+            if first != resource && only.is_none() {
+                for i in spans[first].clone() {
+                    let step = moves[i].for_copy(
+                        resource,
+                        self.reference(self.resources[first].id),
+                        self.reference(id),
+                    );
+                    moves.push(step);
+                }
+                continue;
+            }
+            let start = moves.len();
+            #[cfg(feature = "test-support")]
+            TEST_SOURCE_PROBES.set(TEST_SOURCE_PROBES.get() + 1);
+            if self.named_activation_generic_increase(id) != 0
                 || self.activation_prohibited(goal.actor, id)
             {
                 continue;
@@ -2248,6 +2305,7 @@ impl<'g> FundingState<'g> {
                 recipe.visit_at_start_with_fixed_choice(self, id, late, |production| {
                     moves.push(FundingMove {
                         resource,
+                        proof: moves.len(),
                         ability,
                         mana_activation_life_increase: extra_life,
                         grantor: granted,
@@ -2292,7 +2350,7 @@ impl<'g> FundingState<'g> {
                 && tap_ready
                 && proposed.is_none_or(|a| matches!(a, Action::TapGrantedMana { .. }))
             {
-                for grant in query.mana_grants(id) {
+                for grant in query.mana_grants(id).into_iter().take(sources::MAX_GRANTS) {
                     if !ordinary_mana::recipe(grant.production)
                         || grant.sacrifice && self.sacrifice_payment_prohibited(id)
                         || proposed.is_some_and(|a| !matches!(a, Action::TapGrantedMana{grantor,..} if *grantor == grant.source)
@@ -2374,7 +2432,7 @@ impl<'g> FundingState<'g> {
             if tap_ready
                 && proposed.is_none_or(|a| matches!(a, Action::AnnounceGrantedManaTemplate { .. }))
             {
-                for (grant, index) in query.mana_templates(id) {
+                for (grant, index) in query.mana_templates(id).take(sources::MAX_GRANTS) {
                     let giver = grant.granting_card;
                     let ability = giver.activation(index);
                     if !ordinary_mana::activation(giver,index,ability)
@@ -2488,6 +2546,7 @@ impl<'g> FundingState<'g> {
                 ) && self.fixed_mana_choice_can_be_late(id, definition, index);
                 offer(*recipe, Some(index), key(index, grant), late, None);
             }
+            spans[resource] = start..moves.len();
         }
         moves
     }
@@ -2514,8 +2573,8 @@ impl<'g> FundingState<'g> {
     fn can_fund_mana_ability(&self, step: &FundingMove) -> bool {
         !step.has_pending_cost() || self.visit_applied(step, &mut |_| true)
     }
-    /// An action can have several funding witnesses. Show it once after a
-    /// witness succeeds, then let payment choose among the viable allocations.
+    /// One viability proof per source mode, including a negative result.
+    /// Emit each physical action in the requested order.
     fn visit_distinct_actions(
         &self,
         goal: &FundingGoal,
@@ -2523,31 +2582,37 @@ impl<'g> FundingState<'g> {
         mut viable: impl FnMut(&FundingMove) -> bool,
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
-        if let Some(action) = proposed {
-            let card = match *action {
-                Action::TapMana { card }
-                | Action::TapGrantedMana { card, .. }
-                | Action::ActivateMana { card, .. }
-                | Action::AnnounceMana { card, .. }
-                | Action::AnnounceGrantedMana { card, .. } => card,
-                Action::AnnounceGrantedManaTemplate { source, .. }
-                | Action::AnnounceSelfGrantedMana { source, .. } => source.card,
-                _ => return false,
-            };
-            let Some(&index) = self.resource_by_id.get(card as usize) else {
-                return false;
-            };
-            if index >= self.resources.len() {
-                return false;
+        ability_evaluation::during_visit(self, || {
+            if let Some(action) = proposed {
+                let card = match *action {
+                    Action::TapMana { card }
+                    | Action::TapGrantedMana { card, .. }
+                    | Action::ActivateMana { card, .. }
+                    | Action::AnnounceMana { card, .. }
+                    | Action::AnnounceGrantedMana { card, .. } => card,
+                    Action::AnnounceGrantedManaTemplate { source, .. }
+                    | Action::AnnounceSelfGrantedMana { source, .. } => source.card,
+                    _ => return false,
+                };
+                let Some(&index) = self.resource_by_id.get(card as usize) else {
+                    return false;
+                };
+                if index >= self.resources.len() {
+                    return false;
+                }
+                return self
+                    .mana_moves_for(goal, Some(index), None)
+                    .iter()
+                    .any(|step| {
+                        self.action(step) == *action && viable(step) && emit(action.clone())
+                    });
             }
-            return self
-                .mana_moves_for(goal, Some(index), None)
-                .iter()
-                .any(|step| self.action(step) == *action && viable(step) && emit(action.clone()));
-        }
-        self.action_moves(goal)
-            .into_iter()
-            .any(|step| viable(&step) && emit(self.action(&step)))
+            let actions = self.action_moves(goal);
+            let mut proofs = vec![None; actions.len()];
+            actions.into_iter().any(|step| {
+                *proofs[step.proof].get_or_insert_with(|| viable(&step)) && emit(self.action(&step))
+            })
+        })
     }
     /// Test the requested activation directly. Alternative payments, costs
     /// that change other objects and renewed sources are never proposed.
@@ -2558,67 +2623,10 @@ impl<'g> FundingState<'g> {
         mut reachable: impl FnMut(&Self) -> bool,
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
-        // A plain basic land with no local effect is interchangeable with
-        // the other copies of its definition. Prove one per class and
-        // keep emitting the individual actions in original order.
-        let standalone = proposed.is_none()
-            && goal.source.is_none()
-            && goal.reserve.is_none()
-            && self.cast_costs.is_none()
-            && self.entry_projection.is_none()
-            && self.cost_group.is_none()
-            && self.sacrifice_group.is_empty()
-            && !self.has_contributions()
-// Auras can populate the timestamp registry even when they
-// affect only a creature. Exclude the endpoints of every edge
-// below. An unrelated Aura must not prevent sharing land proofs.
-&& self.game.state.roles.as_ref().is_none_or(|r| {
-    r.basic_land_types.is_empty() && r.animations.is_empty()
-    && r.creature_types.is_empty() && r.keyword_effects.is_empty()
-    && r.resolved_ability_modifications.is_empty() && r.merged.is_none()
-    && r.melded_permanents.is_empty() && r.harnessed.is_empty()
-})
-&& self.game.state.copy_recipes.is_none()
-&& self.game.state.temporary_copies.is_none()
-            && self.game.state.self_granted_abilities.is_none()
-            && self
-                .static_sources()
-                .iter()
-                .all(|&id| self.object(id).attached_to.is_some());
-        let mut attached = Vec::new();
-        if standalone {
-            attached.resize(self.resource_by_id.len(), false);
-            for r in &self.resources {
-                if let Some(target) = r.object.attached_to {
-                    attached[target.card as usize] = true;
-                    attached[r.id as usize] = true;
-                }
-            }
-        }
-        let mut basics = [None; 12];
         self.visit_distinct_actions(
             goal,
             proposed,
-            |step| {
-                let r = &self.resources[step.resource];
-                let fungible = standalone
-                    && step.ability.is_none()
-                    && step.grantor.is_none()
-                    && r.object.card.is_basic_land()
-                    && !attached[r.id as usize]
-                    && r.object.card.activations().is_empty()
-                    && r.object.card.mana_color().is_some();
-                if !fungible {
-                    return self.visit_applied(step, &mut reachable);
-                }
-                let color = step
-                    .production
-                    .iter()
-                    .position(|&n| n != 0)
-                    .expect("basic mana");
-                let idx = color + 6 * usize::from(r.object.card.is_snow());
-                *basics[idx].get_or_insert_with(|| self.visit_applied(step, &mut reachable))
-            },
+            |step| self.visit_applied(step, &mut reachable),
             emit,
         )
     }
@@ -2745,8 +2753,7 @@ impl<'g> FundingState<'g> {
         for row in continuous_control::controllers(self) {
             if let Some(resource) = self
                 .resources
-                .iter_mut()
-                .find(|resource| resource.id == row.object.card)
+                .get_mut(self.resource_by_id[row.object.card as usize])
                 && resource.object.controller != row.controller
             {
                 resource.object.controller = row.controller;
@@ -2869,6 +2876,7 @@ impl<'g> FundingState<'g> {
     fn apply(
         &mut self,
         step: &FundingMove,
+        before: &Self,
         preserve_departure_counters: bool,
         paid_life: Option<&Self>,
     ) -> (ManaTapBonus, Option<ObjectRef>) {
@@ -2883,14 +2891,9 @@ impl<'g> FundingState<'g> {
         }
         let id = self.resources[step.resource].id;
         let template_grant = step.template_grant();
-        let sacrifice_grant = template_grant.is_none()
-            && step.grantor.is_some_and(|source| {
-                ability_world::CharacteristicWorld::granted_mana(self, id)
-                    .iter()
-                    .any(|g| g.source == source && g.sacrifice)
-            });
+        let sacrifice_grant = step.sacrifices_granted_source();
         let artifact_activation = step.frozen.as_ref().map_or_else(
-            || self.is_exact_artifact_permanent(self.reference(id)),
+            || before.is_exact_artifact_permanent(before.reference(id)),
             |f| f.began_as_artifact,
         );
         let rules = step.ability.map(|index| {
@@ -3832,8 +3835,8 @@ impl<'g> FundingState<'g> {
     }
     /// Bound each source's alternative taps once for quantity and independently
     /// for each color. A one-mana filter pays for its input out of that quantity.
-    /// Dynamic sources, entries and characteristic changes fall back to
-    /// exact search. These bounds never remove mana lots or payment choices.
+    /// The bound is inconclusive for dynamic sources, entries and
+    /// characteristic changes. It never removes lots or payment choices.
     fn fixed_mana_cannot_pay(&self, goal: &FundingGoal) -> bool {
         self.fixed_taps_cannot_pay(goal, &[])
     }
@@ -3894,7 +3897,7 @@ impl<'g> FundingState<'g> {
                     && source_linked_effects::active(self, row)
             }))
             // Source links create a projection even before the first move.
-            // Keep actual entries and other projected changes on exact search.
+            // Entries and other projected changes invalidate this bound.
             && self.entry_projection.as_deref().is_none_or(|p| {
                 !p.roles.source_linked_effects.is_empty()
                     && p.entered.is_empty()
@@ -3975,7 +3978,7 @@ impl<'g> FundingState<'g> {
                 .iter()
                 .any(|link| self.fixed_mana_link_can_return(goal, link.source))
             // Craft can remove an Aura and restore its recipient's colors or
-            // intrinsic mana. Retain exact search for attached cost worlds.
+            // intrinsic mana. Omit this bound for attached costs.
             || (self
                 .cast_costs
                 .as_deref()
@@ -4211,8 +4214,8 @@ impl<'g> FundingState<'g> {
                     if grant.sacrifice || web_creature {
                         return false;
                     }
-                    // Count even restricted grants. The exact search applies
-                    // the recipient's tag and whether it can pay this goal.
+                    // Count restricted grants too. A concrete allocation
+                    // checks the recipient's tag and payment purpose.
                     let Some((colors, quantity)) = tap_mana_bounds(grant.production.base()) else {
                         return false;
                     };
@@ -4365,8 +4368,8 @@ impl<'g> FundingState<'g> {
             quantity = quantity.saturating_add(tap_quantity);
         }
         if filters || !committed.is_empty() {
-            // An otherwise unusable lot may still pay for a conversion. Keep
-            // those worlds, changing sources and contributions on exact search.
+            // A restricted lot may pay for a conversion. Skip this bound
+            // for such lots, changing sources and contributions.
             if !filters
                 || excluded_mana
                 || !matches!(purpose, mana_lots::Purpose::Spell(spell) if !spell.opposing_ice_exile)
@@ -4594,7 +4597,7 @@ impl<'g> FundingState<'g> {
             return true;
         }
         // Removing Time counters can enable guarded mana abilities that are
-        // absent from the current readiness bounds. Use exact search in that case.
+        // absent from the current readiness bounds. Skip this test then.
         if self.named_counters.as_ref().is_some_and(|rows| {
             rows.iter().any(|row| {
                 let object = row.object();
@@ -5075,11 +5078,14 @@ impl<'g> FundingState<'g> {
         evidence: Option<u64>,
         completion: &mut dyn FnMut(&Self) -> bool,
     ) -> bool {
-        (linked_planner().reachable)(planner::Search {
-            world: self,
-            goal,
-            evidence,
-            completion,
+        legality_work::charge(self.resources.len().saturating_add(self.lots.len()));
+        ability_evaluation::during_visit(self, || {
+            (linked_planner().reachable)(planner::Search {
+                world: self,
+                goal,
+                evidence,
+                completion,
+            })
         })
     }
     // For an unresolved color, grant the symbol in every color. The net
@@ -5097,8 +5103,8 @@ impl<'g> FundingState<'g> {
     }
 
     // In a fixed window the spell and its proposed mana ability must
-    // both be paid from one inventory. Keep exact search for ordered
-    // costs, nonmana contributions and changing sources.
+    // both be paid from one inventory. This bound does not cover ordered
+    // costs, nonmana contributions or changing sources.
     fn tap_input_deficit(&self, spell: &FundingGoal, child: &FundingGoal, output: Mana) -> bool {
         if let Some((source, index, _, card, None, ActivationCostRoute::Printed)) = &child.source
             && spell.actor == child.actor
@@ -5298,6 +5304,83 @@ impl Game {
         state.required_face_up = Some(object);
         state.reachable(&goal)
     }
+    fn pure_contributor_cost(goal: &FundingGoal, a: &Announcement) -> bool {
+        goal.required == [0; 6]
+            && goal.generic == 0
+            && a.activation_generic_increase == 0
+            && goal
+                .source
+                .as_ref()
+                .is_some_and(|(_, ability, _, definition, ..)| {
+                    !definition.activation(*ability).cost.mana_component
+                })
+    }
+
+    /// For ordinary crew and saddle the funding world is identical for
+    /// every candidate. Compute eligible power and the chosen total once.
+    /// A cost with a separate mana component still checks the exact prefix.
+    pub(super) fn visit_contributors(
+        &self,
+        proposed: Option<&Action>,
+        emit: &mut dyn FnMut(Action) -> bool,
+    ) -> bool {
+        let a = self.state.announcing.as_ref().unwrap();
+        let goal = self.funding_goal(a);
+        let mut world = FundingState::from_game(self, &goal);
+        world.set_purpose(self.purpose_for_item(&a.item));
+        let choice = world.contributors.as_ref().unwrap();
+        let ordinary = Self::pure_contributor_cost(&goal, a);
+        if ordinary
+            && !(goal.activation_life_payable(&world)
+                && world.obligations(&goal)
+                && world.reserved_costs_payable(&goal))
+        {
+            return false;
+        }
+        let mut options = Vec::new();
+        let Some((paid, maximum)) = choice.powers(&world, |object, base, bonus, positive| {
+            let action = if choice.saddle {
+                Action::ChooseSaddler { object }
+            } else {
+                Action::ChooseCrewer { object }
+            };
+            if proposed.is_none_or(|a| *a == action) {
+                options.push((action, object, base, bonus, positive));
+            }
+        }) else {
+            return false;
+        };
+        for (action, object, base, bonus, positive) in options {
+            let payable = if ordinary {
+                let mut power = maximum;
+                if !positive {
+                    power.add(base);
+                    power.add(bonus);
+                }
+                power.enough(choice.minimum)
+            } else {
+                legality_work::charge(choice.selected.len());
+                let mut selected = choice.selected.clone();
+                selected.push(object);
+                self.contributor_selection_fundable(&selected, false)
+            };
+            if payable && emit(action) {
+                return true;
+            }
+        }
+        let finish = if choice.saddle {
+            Action::FinishSaddle
+        } else {
+            Action::FinishCrew
+        };
+        proposed.is_none_or(|a| *a == finish)
+            && (if ordinary {
+                paid.enough(choice.minimum)
+            } else {
+                self.contributor_selection_fundable(&choice.selected, true)
+            })
+            && emit(finish)
+    }
     pub(super) fn contributor_selection_fundable(
         &self,
         selected: &[ObjectRef],
@@ -5317,16 +5400,7 @@ impl Game {
         selection.selected = selected.to_vec();
         selection.complete = complete;
         world.set_purpose(self.purpose_for_item(&a.item));
-        if goal.required == [0; 6]
-            && goal.generic == 0
-            && a.activation_generic_increase == 0
-            && goal
-                .source
-                .as_ref()
-                .is_some_and(|(_, ability, _, definition, ..)| {
-                    !definition.activation(*ability).cost.mana_component
-                })
-        {
+        if Self::pure_contributor_cost(&goal, a) {
             return goal.activation_life_payable(&world)
                 && world.obligations(&goal)
                 && world.reserved_costs_payable(&goal)
@@ -6712,6 +6786,10 @@ impl Game {
     }
     /// Complete coupled allocation constraints after every nonmana selection.
     pub fn mana_payment_domain(&self) -> Option<ManaPaymentDomain> {
+        self.check_work(|| self.read_mana_payment_domain())
+            .flatten()
+    }
+    fn read_mana_payment_domain(&self) -> Option<ManaPaymentDomain> {
         if matches!(
             self.state.pending,
             Pending::AttackPayment { .. } | Pending::BlockPayment { .. }
@@ -7362,13 +7440,8 @@ impl Game {
                 .choice
                 .as_ref()
                 .unwrap();
-            for (id, _) in self.state.objects.iter().enumerate() {
-                if self.effect_choice_candidate(
-                    choice,
-                    request.payer,
-                    self.object_ref(id as CardId),
-                ) && emit(Action::Discard { card: id as CardId })
-                {
+            for object in self.effect_candidates(choice, request.payer) {
+                if emit(Action::Discard { card: object.card }) {
                     return true;
                 }
             }
@@ -7395,13 +7468,15 @@ impl Game {
                 };
                 // All choices at this step have the same aggregate cost. One
                 // funding query suffices regardless of the number of spells.
+                let mut selected = linear::IdSet::default();
+                for &id in &group.selected {
+                    selected.insert(id);
+                }
                 let mut candidates = self
                     .state
                     .stack
                     .iter()
-                    .filter(|item| {
-                        item.controller == request.payer && !group.selected.contains(&item.id)
-                    })
+                    .filter(|item| item.controller == request.payer && !selected.contains(item.id))
                     .peekable();
                 return candidates.peek().is_some()
                     && self.can_fund_for(goal, mana_lots::Purpose::Other)

@@ -1522,6 +1522,10 @@ fn expire_mana_amounts(
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn mana_lot_spend_range(&self) -> Option<ManaLotSpendRange> {
+        self.check_work(|| self.read_mana_lot_spend_range())
+            .flatten()
+    }
+    fn read_mana_lot_spend_range(&self) -> Option<ManaLotSpendRange> {
         if !matches!(self.state.pending, Pending::ManaLotSpend { .. }) {
             return None;
         }
@@ -1790,8 +1794,10 @@ impl Game {
         &mut self,
         actor: Player,
         action: Action,
+        before: &mut dyn FnMut(&Game, &Action),
     ) -> Result<(), Error> {
         if action == Action::Concede {
+            before(self, &action);
             self.state.mana_lots.as_mut().unwrap().choice = None;
             return self.apply_transaction(actor, action);
         }
@@ -1814,6 +1820,7 @@ impl Game {
         {
             return Err(Error::IllegalAction);
         }
+        before(self, &action);
         let mut choice = self
             .state
             .mana_lots

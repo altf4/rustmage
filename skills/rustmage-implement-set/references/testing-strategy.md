@@ -74,6 +74,12 @@ then verify the new menu, actual payment and final state. Include a positive
 simple source and preserve independent raw/index and restore behavior. Record
 optimized timings for context. Wall-clock thresholds cannot enforce a bound.
 
+Exercise `manual_actions` when a menu can be partial. Verify a named raw
+proposal and a rejected one, indexed agreement across the exposed prefix,
+and unchanged state on a forced handoff. Add new query boundaries to
+`crates/test-access/tests/legality.rs`. Run its `fixture` suite and the
+owning rules tests through the resource guard before set acceptance.
+
 ## Use cached focused runs while authoring
 
 The engine, per-set definitions and integration tests compile separately. Complete

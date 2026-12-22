@@ -1836,6 +1836,10 @@ fn pay_hylda(game: &mut Game) {
             payment: [0, 0, 0, 0, 0, 1],
         },
     );
+    Game::limit_next_legality_check(0);
+    let limited = game.observe(game.actor().unwrap());
+    assert!(limited.manual_actions && limited.actions.is_empty());
+    assert!(limited.mode_choices.is_empty());
     assert_eq!(game.observe(game.actor().unwrap()).mode_choices.len(), 3);
 }
 

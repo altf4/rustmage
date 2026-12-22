@@ -107,19 +107,26 @@ impl Game {
         self.state.announcing.as_mut().unwrap().plan = plan;
         self.continue_announcement_choices(false);
     }
-    pub(super) fn visit_teamwork_payments(&self, emit: &mut impl FnMut(Action) -> bool) -> bool {
+    pub(super) fn visit_teamwork_payments(
+        &self,
+        proposed: Option<&Action>,
+        emit: &mut impl FnMut(Action) -> bool,
+    ) -> bool {
         let a = self.state.announcing.as_ref().unwrap();
         let selected = &a.cast_costs.as_ref().unwrap().teammates;
+        let used = linear::IdSet::objects(selected);
         for (id, o) in self.state.objects.iter().enumerate() {
             let object = self.object_ref(id as CardId);
-            if o.zone != Zone::Battlefield
+            if proposed.is_some_and(|a| *a != Action::ChooseTeammate { object })
+                || o.zone != Zone::Battlefield
                 || o.controller != a.item.controller
                 || o.tapped
                 || !self.is_creature(id as CardId)
-                || selected.contains(&object)
+                || used.contains(linear::identity(Some(object)))
             {
                 continue;
             }
+            legality_work::charge(selected.len());
             let mut next = selected.clone();
             next.push(object);
             if self.teamwork_prefix_fundable(&next, false)
@@ -128,7 +135,9 @@ impl Game {
                 return true;
             }
         }
-        self.teamwork_prefix_fundable(selected, true) && emit(Action::FinishTeamwork)
+        proposed.is_none_or(|a| *a == Action::FinishTeamwork)
+            && self.teamwork_prefix_fundable(selected, true)
+            && emit(Action::FinishTeamwork)
     }
     pub(super) fn choose_teammate(&mut self, object: ObjectRef) {
         self.state
@@ -174,21 +183,23 @@ impl Game {
         }
         let a = self.state.announcing.as_ref()?;
         let selected = &a.cast_costs.as_ref()?.teammates;
-        let mut sum = saddle::PowerSum::default();
-        for r in selected {
-            sum.add(self.stats(r.card).power);
-        }
-        Some(TeamworkChoiceView {
-            minimum: a
-                .item
-                .source
-                .expect("cost announcement has object source")
-                .card
-                .teamwork()?
-                .minimum,
-            selected: selected.clone(),
-            selected_power: sum.represented(),
-            can_finish: self.teamwork_prefix_fundable(selected, true),
+        self.choice_hint(|| {
+            let mut sum = saddle::PowerSum::default();
+            for r in selected {
+                sum.add(self.stats(r.card).power);
+            }
+            Some(TeamworkChoiceView {
+                minimum: a
+                    .item
+                    .source
+                    .expect("cost announcement has object source")
+                    .card
+                    .teamwork()?
+                    .minimum,
+                selected: selected.clone(),
+                selected_power: sum.represented(),
+                can_finish: self.teamwork_prefix_fundable(selected, true),
+            })
         })
     }
 }

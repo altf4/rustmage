@@ -4,6 +4,32 @@ use super::*;
 use crate::cards::CastFilter;
 
 const SCALAR_X_END: u64 = u32::MAX as u64 + 1;
+/// Probe near the board size before bisecting a vast numeric range.
+/// This is a hint, never a ceiling. If the probe succeeds, the rest
+/// of the range stays available, including a full u32 mana pool.
+fn last_payable(mut low: u32, mut high: u32, objects: usize, can_pay: impl Fn(u32) -> bool) -> u32 {
+    let hint = u32::try_from(objects)
+        .unwrap_or(u32::MAX)
+        .saturating_mul(2)
+        .max(16);
+    if hint < (high - low) / 2 {
+        let pivot = low + hint;
+        if can_pay(pivot) {
+            low = pivot;
+        } else {
+            high = pivot - 1;
+        }
+    }
+    while low < high {
+        let mid = low + (high - low).div_ceil(2);
+        if can_pay(mid) {
+            low = mid;
+        } else {
+            high = mid - 1;
+        }
+    }
+    low
+}
 
 pub(super) trait ScalarXFilter {
     fn add_scalar_x_cuts(self, card: Card, cuts: &mut Vec<u64>);
@@ -487,14 +513,9 @@ impl Game {
                 let value = |i: u32| first + i * stride;
                 let (mut left, mut right) = (0, (hi - first) / stride);
                 if fundable(first) {
-                    while left < right {
-                        let mid = left + (right - left).div_ceil(2);
-                        if fundable(value(mid)) {
-                            left = mid;
-                        } else {
-                            right = mid - 1;
-                        }
-                    }
+                    let left = last_payable(left, right, self.state.objects.len(), |i| {
+                        fundable(value(i))
+                    });
                     Some(XInterval {
                         minimum: first,
                         maximum: value(left),
@@ -607,15 +628,12 @@ impl Game {
             if !fundable(low) {
                 continue;
             }
-            let (mut payable, mut high) = (low, (pair[1] - 1) as u32);
-            while payable < high {
-                let mid = payable + (high - payable).div_ceil(2);
-                if fundable(mid) {
-                    payable = mid;
-                } else {
-                    high = mid - 1;
-                }
-            }
+            let payable = last_payable(
+                low,
+                (pair[1] - 1) as u32,
+                self.state.objects.len(),
+                fundable,
+            );
             if let Some(last) = intervals.last_mut()
                 && last.maximum.checked_add(1) == Some(low)
             {
@@ -636,18 +654,10 @@ impl Game {
         if !fundable(0) {
             return Vec::new();
         }
-        let (mut low, mut high) = (0u64, u64::from(u32::MAX));
-        while low < high {
-            let mid = low + (high - low).div_ceil(2);
-            if fundable(mid as u32) {
-                low = mid;
-            } else {
-                high = mid - 1;
-            }
-        }
+        let low = last_payable(0, u32::MAX, self.state.objects.len(), fundable);
         vec![XInterval {
             minimum: 0,
-            maximum: low as u32,
+            maximum: low,
         }]
     }
     fn casualty_x_intervals(&self) -> Vec<XInterval> {
@@ -702,6 +712,9 @@ impl Game {
     }
 
     pub fn x_choice(&self) -> Option<XChoiceView> {
+        self.check_work(|| self.read_x_choice()).flatten()
+    }
+    fn read_x_choice(&self) -> Option<XChoiceView> {
         if matches!(self.state.pending, Pending::FaceUpPayment { .. }) {
             return self.face_up_x_choice();
         }

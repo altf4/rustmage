@@ -722,6 +722,24 @@ mod room_effects {
     }
 
     #[test]
+    fn type_slots_reassign_a_full_chain_without_reusing_a_card() {
+        use rustmage_core::engine::card_type_assignment::{
+            distinct_type_assignment, maximum_distinct_type_count,
+        };
+        let mut masks = (0..15).map(|shift| 3u16 << shift).collect::<Vec<_>>();
+        masks.push(1);
+        assert!(distinct_type_assignment(&masks));
+        assert_eq!(maximum_distinct_type_count(&masks), 16);
+        // Sixteen nonempty rows but one fewer reachable slot.
+        masks[14] = 1 << 14;
+        assert!(!distinct_type_assignment(&masks));
+        masks.extend([1u16; 4096]);
+        assert_eq!(maximum_distinct_type_count(&masks), 15);
+        masks.push(1 << 15);
+        assert_eq!(maximum_distinct_type_count(&masks), 16);
+    }
+
+    #[test]
     fn mandatory_sacrifices_assign_different_types_to_the_maximum_possible_group() {
         let _rules = fixtures(&GROUP_SACRIFICE);
         let p = Player::P0;

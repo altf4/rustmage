@@ -630,9 +630,13 @@ pub mod battlefield_groups;
 #[doc(hidden)]
 #[path = "engine_blocking.rs"]
 pub mod blocking;
+#[path = "engine_combat_menu.rs"]
+mod combat_menu;
 #[doc(hidden)]
 #[path = "engine_combat_restrictions.rs"]
 pub mod combat_restrictions;
+#[path = "engine_legality_work.rs"]
+pub(crate) mod legality_work;
 pub use combat_restrictions::AttackPaymentView;
 use combat_restrictions::CombatDeclaration;
 pub type BlockPaymentView = AttackPaymentView;
@@ -4309,6 +4313,10 @@ pub struct LegalActionSpace {
     pub special_mana_payments: Vec<ManaPaymentChoice>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub mana_split: Option<ManaSplitChoiceView>,
+    /// Indexed suggestions may be incomplete. Callers can submit a
+    /// specific raw action for independent validation.
+    #[serde(skip_serializing_if = "is_false")]
+    pub manual_actions: bool,
     pub choices: Vec<Action>,
     pub x_choice: Option<XChoiceView>,
     pub damage_assignment: Option<DamageAssignmentRange>,
@@ -4853,6 +4861,10 @@ pub struct Observation {
     pub damage_source: Option<CardId>,
     pub damage_assignment: Option<DamageAssignmentRange>,
     pub outcome: Option<Outcome>,
+    /// Indexed suggestions may be incomplete. Callers can submit a
+    /// specific raw action for independent validation.
+    #[serde(skip_serializing_if = "is_false")]
+    pub manual_actions: bool,
     pub actions: Vec<Action>,
 }
 
@@ -5635,12 +5647,19 @@ impl Game {
         self.semantic_actor().map(|p| self.decision_controller(p))
     }
 
-    /// Complete legal space, including damage assignments and scalar-X intervals.
+    /// Indexed suggestions and numeric domains. If manual_actions is set,
+    /// a raw proposal can name a source or pair outside the indexed rows.
     pub fn legal_action_space(&self) -> LegalActionSpace {
-        self.action_space_with_choices(self.legal_actions())
+        let mut choices = Vec::new();
+        let manual = self.collect_actions(&mut choices);
+        self.action_space_with_choices(choices, manual)
     }
 
-    fn action_space_with_choices(&self, choices: Vec<Action>) -> LegalActionSpace {
+    fn action_space_with_choices(
+        &self,
+        choices: Vec<Action>,
+        manual_actions: bool,
+    ) -> LegalActionSpace {
         LegalActionSpace {
             target_amount: self.target_amount_choice(),
             counter_removal: self.counter_removal_domain(),
@@ -5649,6 +5668,7 @@ impl Game {
             mana_payment: self.mana_payment_domain(),
             special_mana_payments: special_mana_payments(&choices),
             mana_split: self.mana_split_choice(),
+            manual_actions,
             choices,
             x_choice: self.x_choice(),
             damage_assignment: self.damage_assignment_range(),
@@ -5656,6 +5676,10 @@ impl Game {
     }
     /// Exact bounds without allocating or enumerating numeric damage amounts.
     pub fn damage_assignment_range(&self) -> Option<DamageAssignmentRange> {
+        self.check_work(|| self.read_damage_assignment_range())
+            .flatten()
+    }
+    fn read_damage_assignment_range(&self) -> Option<DamageAssignmentRange> {
         if self.state.pending != Pending::Damage {
             return None;
         }
@@ -5680,22 +5704,27 @@ impl Game {
             maximum: choice.remaining,
         })
     }
-    /// Reuse a caller-owned buffer of concrete indexed choices. Numeric ranges
-    /// up to 64 wide are exhaustive; larger numeric domains provide bounded
-    /// representatives. Use legal_action_space for the complete parametric space.
+    /// Reuse the caller's buffer. See legal_action_space for partial
+    /// menus and numeric domains.
     pub fn legal_actions_into(&self, out: &mut Vec<Action>) {
+        self.collect_actions(out);
+    }
+    fn collect_actions(&self, out: &mut Vec<Action>) -> bool {
         out.clear();
         if self.semantic_actor().is_none() {
-            return;
+            return false;
         }
-        self.visit_actions(|a| {
-            out.push(a);
-            false
-        });
+        self.check_work(|| {
+            self.visit_actions(|a| {
+                out.push(a);
+                false
+            })
+        })
+        .is_none()
+            || self.manual_combat()
     }
 
-    /// Concrete indexed choices; large numeric domains are represented completely
-    /// by legal_action_space(), not enumerated in this vector.
+    /// Concrete indexed suggestions in deterministic order.
     pub fn legal_actions(&self) -> Vec<Action> {
         let mut actions = Vec::new();
         self.legal_actions_into(&mut actions);
@@ -5705,7 +5734,7 @@ impl Game {
     /// Mutation happens only after complete validation. Rejected actions leave state
     /// and revision unchanged. No user-supplied IDs are used to index before validation.
     pub fn apply(&mut self, actor: Player, action: Action) -> Result<(), Error> {
-        self.apply_primitive(actor, action, None)
+        self.apply_primitive(actor, action, None, &mut |_, _| {})
     }
 
     fn apply_primitive(
@@ -5713,6 +5742,7 @@ impl Game {
         actor: Player,
         action: Action,
         taps: Option<&funding::TapTrace<'_>>,
+        before: &mut dyn FnMut(&Game, &Action),
     ) -> Result<(), Error> {
         // Conceding is always the caller's own choice, even while controlled.
         if action != Action::Concede && self.state.outcome.is_none() && self.actor() != Some(actor)
@@ -5732,9 +5762,9 @@ impl Game {
         let revision = self.revision;
         let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
             if matches!(self.state.pending, Pending::ManaLotSpend { .. }) {
-                self.apply_mana_lot_choice(actor, action)?;
+                self.apply_mana_lot_choice(actor, action, before)?;
             } else {
-                self.apply_transaction_with_taps(actor, action, taps)?;
+                self.apply_transaction_with_taps(actor, action, taps, before)?;
             }
             self.remember_opposing_face_down_creatures();
             // Suspended programs defer SBAs, but every committed observation must
@@ -5839,7 +5869,7 @@ impl Game {
         }
     }
     fn apply_transaction(&mut self, actor: Player, action: Action) -> Result<(), Error> {
-        self.apply_transaction_with_taps(actor, action, None)
+        self.apply_transaction_with_taps(actor, action, None, &mut |_, _| {})
     }
 
     fn apply_transaction_with_taps(
@@ -5847,11 +5877,13 @@ impl Game {
         actor: Player,
         action: Action,
         taps: Option<&funding::TapTrace<'_>>,
+        before: &mut dyn FnMut(&Game, &Action),
     ) -> Result<(), Error> {
         if self.state.outcome.is_some() {
             return Err(Error::GameOver);
         }
         if action == Action::Concede {
+            before(self, &action);
             let mut lost = [false; 2];
             lost[actor.index()] = true;
             self.chosen_player_loss_triggers(lost);
@@ -5860,53 +5892,62 @@ impl Game {
             if self.semantic_actor() != Some(actor) {
                 return Err(Error::WrongActor);
             }
-            let legal = if let Some(taps) = taps {
-                taps.validates(self, &action)
-            } else if let Action::PayCosts { payment } = &action {
-                self.mana_payment_domain()
-                    .is_some_and(|d| d.contains(*payment))
-            } else if let Action::PayAttackCost { payment } | Action::PayBlockCost { payment } =
-                &action
-            {
-                self.state.combat_payment.as_ref().is_some_and(|context| {
-                    self.state.pending == context.pending()
-                        && action == context.payment_action(*payment)
-                        && self
-                            .mana_payment_domain()
+            let legal = self
+                .check_work(|| {
+                    if let Some(taps) = taps {
+                        taps.validates(self, &action)
+                    } else if let Action::PayCosts { payment } = &action {
+                        self.mana_payment_domain()
                             .is_some_and(|d| d.contains(*payment))
-                })
-            } else if let Action::ChooseCounterRemoval { counters } = &action {
-                self.counter_removal_domain()
-                    .is_some_and(|domain| domain.contains(counters))
-            } else if let Action::ChooseSourceCounterAmount { amount } = &action {
-                self.source_counter_choice()
-                    .is_some_and(|domain| domain.contains(*amount))
-            } else if let Action::AllocateTargetAmount { amount } = &action {
-                self.target_amount_choice()
-                    .is_some_and(|d| *amount >= d.minimum && *amount <= d.maximum)
-            } else if let Action::ChooseX { value } = &action {
-                self.x_choice()
-                    .is_some_and(|domain| domain.contains(*value))
-            } else if let Action::ChooseMana { production } = &action
-                && matches!(
-                    self.state.pending,
-                    Pending::EffectMana {
-                        production: ManaProduction::Split(_),
-                        ..
+                    } else if let Action::PayAttackCost { payment }
+                    | Action::PayBlockCost { payment } = &action
+                    {
+                        self.state.combat_payment.as_ref().is_some_and(|context| {
+                            self.state.pending == context.pending()
+                                && action == context.payment_action(*payment)
+                                && self
+                                    .mana_payment_domain()
+                                    .is_some_and(|d| d.contains(*payment))
+                        })
+                    } else if let Action::ChooseCounterRemoval { counters } = &action {
+                        self.counter_removal_domain()
+                            .is_some_and(|domain| domain.contains(counters))
+                    } else if let Action::ChooseSourceCounterAmount { amount } = &action {
+                        self.source_counter_choice()
+                            .is_some_and(|domain| domain.contains(*amount))
+                    } else if let Action::AllocateTargetAmount { amount } = &action {
+                        self.target_amount_choice()
+                            .is_some_and(|d| *amount >= d.minimum && *amount <= d.maximum)
+                    } else if let Action::ChooseX { value } = &action {
+                        self.x_choice()
+                            .is_some_and(|domain| domain.contains(*value))
+                    } else if let Action::ChooseMana { production } = &action
+                        && matches!(
+                            self.state.pending,
+                            Pending::EffectMana {
+                                production: ManaProduction::Split(_),
+                                ..
+                            }
+                        )
+                    {
+                        self.mana_split_production_legal(*production)
+                    } else if let Action::AssignDamage { target, amount } = &action {
+                        self.damage_assignment_range().is_some_and(|range| {
+                            *target == range.target
+                                && *amount >= range.minimum
+                                && *amount <= range.maximum
+                        })
+                    } else {
+                        self.visit_requested_actions(Some(&action), |a| a == action)
                     }
-                )
-            {
-                self.mana_split_production_legal(*production)
-            } else if let Action::AssignDamage { target, amount } = &action {
-                self.damage_assignment_range().is_some_and(|range| {
-                    *target == range.target && *amount >= range.minimum && *amount <= range.maximum
                 })
-            } else {
-                self.visit_requested_actions(Some(&action), |a| a == action)
-            };
+                .unwrap_or(false);
             if !legal {
                 return Err(Error::IllegalAction);
             }
+            // A replay frame owns the entire pre-action menu. Only collect
+            // it after the proposal passed validation and before mutation.
+            before(self, &action);
             self.prepare_cast_rollback(actor, &action);
             self.capture_cast_mana_action(actor, &action);
             self.clear_zone_reveals();
@@ -6055,17 +6096,14 @@ impl Game {
         if self.actor() != Some(actor) {
             return Err(Error::WrongActor);
         }
-        let mut n = 0;
         let mut found = None;
-        self.visit_actions(|a| {
-            if n == index {
+        self.check_work(|| {
+            self.visit_actions_at(None, index, |a| {
                 found = Some(a);
                 true
-            } else {
-                n += 1;
-                false
-            }
-        });
+            });
+        })
+        .ok_or(Error::IllegalAction)?;
         found.ok_or(Error::IllegalAction)
     }
 
@@ -6209,22 +6247,54 @@ impl Game {
     fn visit_requested_actions(
         &self,
         proposed: Option<&Action>,
+        emit: impl FnMut(Action) -> bool,
+    ) -> bool {
+        self.visit_actions_at(proposed, 0, emit)
+    }
+    fn visit_actions_at(
+        &self,
+        proposed: Option<&Action>,
+        index: usize,
         mut emit: impl FnMut(Action) -> bool,
     ) -> bool {
-        // Entry choices use the current, concrete batch. Never play out
-        // other choices to determine the outcome of a pending declaration.
-        if self.state.mana_lots.is_none() {
-            return self.visit_unfiltered_actions(proposed, &mut emit);
-        }
-        self.visit_unfiltered_actions(proposed, &mut |action| {
-            proposed.is_none_or(|a| *a == action)
-                && self.mana_action_payable(&action)
-                && emit(action)
+        let skip = std::cell::Cell::new(index);
+        ability_evaluation::during_visit(self, || {
+            // Entry choices use the current, concrete batch. Never play out
+            // other choices to determine the outcome of a pending declaration.
+            self.visit_unfiltered_actions(&skip, proposed, &mut |action| {
+                // Charge the same prefix for listing and indexed lookup.
+                // A whole combat or conspire row is skippable by index.
+                // Raw validation never gets credit for output.
+                if proposed.is_some()
+                    || !matches!(
+                        action,
+                        Action::Attack { .. }
+                            | Action::AttackBattle { .. }
+                            | Action::AttackPlaneswalker { .. }
+                            | Action::Block { .. }
+                            | Action::PayConspire { .. }
+                    )
+                {
+                    legality_work::charge(1);
+                }
+                if self.state.mana_lots.is_some()
+                    && (proposed.is_some_and(|a| *a != action)
+                        || !self.mana_action_payable(&action))
+                {
+                    return false;
+                }
+                if skip.get() != 0 {
+                    skip.set(skip.get() - 1);
+                    return false;
+                }
+                emit(action)
+            })
         })
     }
 
     fn visit_unfiltered_actions(
         &self,
+        skip: &std::cell::Cell<usize>,
         proposed: Option<&Action>,
         mut emit: &mut dyn FnMut(Action) -> bool,
     ) -> bool {
@@ -6238,7 +6308,7 @@ impl Game {
         // This query is read-only: identical fixed spell costs share a funding
         // result. Cache capacity affects work only, never the admitted action set.
         type SpellFundingCacheEntry = (Mana, u32, Card, bool, bool);
-        let mut spell_funding_cache: [Option<SpellFundingCacheEntry>; 8] = [None; 8];
+        let mut spell_funding_cache: Vec<SpellFundingCacheEntry> = Vec::new();
         match s.pending {
             Pending::OutsideEntryReplacement { .. } => {
                 if self.visit_outside_entry_replacements(&mut emit) {
@@ -6350,6 +6420,11 @@ impl Game {
             }
             Pending::CopiedSagaLore { .. } => {
                 let choice = self.copied_saga_lore_choice().unwrap();
+                if let Some(a) = proposed {
+                    return matches!(*a, Action::ChooseCopiedSagaLore { object, amount }
+                        if object == choice.object && amount <= choice.maximum)
+                        && emit(a.clone());
+                }
                 for amount in 0..=choice.maximum {
                     if emit(Action::ChooseCopiedSagaLore {
                         object: choice.object,
@@ -6402,18 +6477,24 @@ impl Game {
                 }
             }
             Pending::Crew { .. } => {
-                if self.visit_crew_actions(&mut emit) {
+                if self.visit_crew_actions(proposed, emit) {
                     return true;
                 }
             }
             Pending::BlightIntent { .. } => {
                 for pay in [false, true] {
-                    if self.blight_intent_fundable(pay) && emit(Action::ChooseBlight { pay }) {
+                    if proposed
+                        .is_none_or(|a| matches!(a, Action::ChooseBlight{pay:want} if *want==pay))
+                        && self.blight_intent_fundable(pay)
+                        && emit(Action::ChooseBlight { pay })
+                    {
                         return true;
                     }
                 }
             }
-            Pending::BlightPayment { .. } => return self.visit_blight_payments(&mut emit),
+            Pending::BlightPayment { .. } => {
+                return self.visit_blight_payments(proposed, &mut emit);
+            }
             Pending::SneakReturnCost { .. } => return self.visit_sneak_return_cost(&mut emit),
             Pending::WebSlingingReturnCost { .. } => {
                 return self.visit_web_slinging_return_cost(&mut emit);
@@ -6431,10 +6512,10 @@ impl Game {
                 }
             }
             Pending::TeamworkPayment { .. } => {
-                return self.visit_teamwork_payments(&mut emit);
+                return self.visit_teamwork_payments(proposed, &mut emit);
             }
             Pending::Saddle { .. } => {
-                if self.visit_saddle_actions(&mut emit) {
+                if self.visit_saddle_actions(proposed, emit) {
                     return true;
                 }
             }
@@ -6694,6 +6775,18 @@ impl Game {
             Pending::SacrificeNumber {
                 minimum, maximum, ..
             } => {
+                if let Some(a) = proposed {
+                    return matches!(*a, Action::ChooseSacrificeNumber { value }
+                        if (minimum..=maximum).contains(&value))
+                        && emit(a.clone());
+                }
+                if skip.get() != 0 {
+                    return u16::try_from(skip.replace(0))
+                        .ok()
+                        .and_then(|offset| minimum.checked_add(offset))
+                        .filter(|&value| value <= maximum)
+                        .is_some_and(|value| emit(Action::ChooseSacrificeNumber { value }));
+                }
                 if (minimum..=maximum).any(|value| emit(Action::ChooseSacrificeNumber { value })) {
                     return true;
                 }
@@ -6701,6 +6794,18 @@ impl Game {
             Pending::PowerThreshold {
                 minimum, maximum, ..
             } => {
+                if let Some(a) = proposed {
+                    return matches!(*a, Action::ChoosePowerThreshold { value }
+                        if (minimum..=maximum).contains(&value))
+                        && emit(a.clone());
+                }
+                if skip.get() != 0 {
+                    return u16::try_from(skip.replace(0))
+                        .ok()
+                        .and_then(|offset| minimum.checked_add(offset))
+                        .filter(|&value| value <= maximum)
+                        .is_some_and(|value| emit(Action::ChoosePowerThreshold { value }));
+                }
                 for value in minimum..=maximum {
                     if emit(Action::ChoosePowerThreshold { value }) {
                         return true;
@@ -6824,11 +6929,13 @@ impl Game {
             }
             Pending::Proliferate { player } => {
                 let sequence = s.resolving.as_ref().unwrap().proliferate.as_ref().unwrap();
-                for (id, _) in s.objects.iter().enumerate() {
+                let selected = linear::IdSet::objects(&sequence.permanents);
+                let counters = live_counters::Index::new(&s.named_counters, s.objects.len());
+                for (id, current) in s.objects.iter().enumerate() {
                     let object = self.object_ref(id as CardId);
                     if self.on_battlefield(object.card)
-                        && self.counter_amounts(object.card).has_any()
-                        && !sequence.permanents.contains(&object)
+                        && counters.amounts(object, current.counters).has_any()
+                        && !selected.contains(linear::identity(Some(object)))
                         && emit(Action::ProliferatePermanent { object })
                     {
                         return true;
@@ -6963,166 +7070,161 @@ impl Game {
                 {
                     return true;
                 }
-                for (index, _) in s.objects.iter().enumerate() {
-                    let object = self.object_ref(index as CardId);
-                    if self.effect_choice_candidate(choice, player, object) {
-                        let action = match choice.kind.payment_kind() {
-                            EffectChoiceKind::ExileGraveyard
-                                if choice.kind == EffectChoiceKind::ExileGraveyardLinked =>
-                            {
-                                Action::SelectResolutionExile { object }
-                            }
-                            EffectChoiceKind::KeepSharedCreatureTypes => {
-                                Action::ChooseSharedCreature { object }
-                            }
-                            EffectChoiceKind::GraveyardCreatures { .. }
-                            | EffectChoiceKind::GraveyardPermanentFromEachPlayer { .. }
-                            | EffectChoiceKind::TargetGraveyardPermanentToBattlefield { .. }
-                            | EffectChoiceKind::GraveyardTargetForHand
-                            | EffectChoiceKind::ReturnDifferentNamedPermanents
-                            | EffectChoiceKind::ControllerGraveyardNonlegendaryCreature {
-                                ..
-                            }
-                            | EffectChoiceKind::ReturnRememberedCreature
-                            | EffectChoiceKind::ReturnGraveyardToHand { .. } => {
-                                Action::SelectGraveyardReturn { object }
-                            }
-                            EffectChoiceKind::ReturnToHand
-                            | EffectChoiceKind::ReturnCombatDamageContributor
-                            | EffectChoiceKind::DrawChosenCreatureToxic
-                            | EffectChoiceKind::GrowEquippedOrControlledNamedByHand(_)
-                            | EffectChoiceKind::UnattachEquipmentTapBearer(_)
-                            | EffectChoiceKind::CountersOnTarget { .. }
-                            | EffectChoiceKind::CounterDistribution { .. }
-                            | EffectChoiceKind::CounterDistributionForPlayer { .. }
-                            | EffectChoiceKind::RememberedEntrantCounter(_)
-                            | EffectChoiceKind::DeployRevealedSearchResult { .. }
-                            | EffectChoiceKind::KeepCreaturesByPowerForEachPlayer(_)
-                            | EffectChoiceKind::KeepOneCreatureForEachPlayerThenSacrifice
-                            | EffectChoiceKind::KeepNonlandTypesThenSacrifice { .. }
-                            | EffectChoiceKind::KeepNonlandThenReturnOthers
-                            | EffectChoiceKind::KeepCreaturesWithinTotalPower(_)
-                            | EffectChoiceKind::ExileOpposingPermanentsByEachPlayer(_)
-                            | EffectChoiceKind::DestroyNonbasicLandsForEachPlayer
-                            | EffectChoiceKind::DamageAmongTargetGroup { .. }
-                            | EffectChoiceKind::AttachedEquipmentToDestroy { .. }
-                            | EffectChoiceKind::RemoveLoreForSourceCounters(_)
-                            | EffectChoiceKind::ReturnCraftedCreatureAttacking
-                            | EffectChoiceKind::DeployFromHandOrGraveyard { .. }
-                            | EffectChoiceKind::DeployFromHandOrGraveyardAtMost { .. }
-                            | EffectChoiceKind::DeployAttachmentToSource
-                            | EffectChoiceKind::RememberPermanents { .. }
-                            | EffectChoiceKind::RememberPermanentsMatching(_)
-                            | EffectChoiceKind::RememberAnyPermanents
-                            | EffectChoiceKind::TransferSuspectToEventCreature
-                            | EffectChoiceKind::ExileFaceUpDisguiseCreatures
-                            | EffectChoiceKind::SaddleRider(_)
-                            | EffectChoiceKind::ReturnAttachmentRecipient { .. }
-                            | EffectChoiceKind::ReturnDiscardedByManaValue { .. }
-                            | EffectChoiceKind::BlinkControlledCreatures
-                            | EffectChoiceKind::TransformAnyControlledWithSubtypes(_)
-                            | EffectChoiceKind::ExileControlledPermanentsRemember
-                            | EffectChoiceKind::ExileOwnedControlledPermanentsRemember
-                            | EffectChoiceKind::ShuffleFromEachGraveyard
-                            | EffectChoiceKind::CopyDifferentNamedPermanents
-                            | EffectChoiceKind::ExileControlledUntilSourceLeaves { .. }
-                            | EffectChoiceKind::CloakFromHand
-                            | EffectChoiceKind::TurnControlledCreatureFaceUp
-                            | EffectChoiceKind::TransformPermanent(_)
-                            | EffectChoiceKind::AttemptTransformPermanent(_)
-                            | EffectChoiceKind::OrderTransformations(_)
-                            | EffectChoiceKind::OrderExiledTypeReplacements
-                            | EffectChoiceKind::ReturnToHandCounting
-                            | EffectChoiceKind::ReturnToHandCountingOtherSubtype(_)
-                            | EffectChoiceKind::MoveFaceUpExileToGraveyard { .. }
-                            | EffectChoiceKind::MoveExiledAdventureToGraveyard { .. }
-                            | EffectChoiceKind::OrderOwnGraveyardTargetsOnTop
-                            | EffectChoiceKind::DamageChosenPermanent(_)
-                            | EffectChoiceKind::MoveOwnedGraveyardCard { .. }
-                            | EffectChoiceKind::ExileDiscardBatchForCast
-                            | EffectChoiceKind::ReturnOwnedCounteredExileToHand(_)
-                            | EffectChoiceKind::CopyOtherControlledCastTarget
-                            | EffectChoiceKind::CopyControlledNonlegendaryPermanent { .. }
-                            | EffectChoiceKind::CopyRememberedExileCastFree { .. }
-                            | EffectChoiceKind::ReturnRememberedExileToLibrary
-                            | EffectChoiceKind::ExcludeExiledCardFromCast { .. }
-                            | EffectChoiceKind::TapAnyUntappedPermanents
-                            | EffectChoiceKind::PhaseOutControlledPermanents { .. }
-                            | EffectChoiceKind::MeldPartner(_)
-                            | EffectChoiceKind::OwnedMeldPartner(..) => {
-                                Action::ChooseEffectObject { object }
-                            }
-                            EffectChoiceKind::ColorCounter { .. } => {
-                                Action::ChooseColorCounter { object }
-                            }
-                            EffectChoiceKind::Blight(_) | EffectChoiceKind::BlightCost(_) => {
-                                Action::Blight { object }
-                            }
-                            EffectChoiceKind::AmassGoblins(_) => Action::ChooseArmy { object },
-                            EffectChoiceKind::EmpowerJace(_) => Action::ChooseJace { object },
-                            EffectChoiceKind::PowerDifferenceBoost => {
-                                Action::ChoosePowerDifferenceCreature { object }
-                            }
-                            EffectChoiceKind::EquipmentRecipient
-                            | EffectChoiceKind::ControlledAttachmentRecipient(_)
-                            | EffectChoiceKind::RememberedEquipmentRecipient
-                            | EffectChoiceKind::ReflexiveEquipmentRecipient { .. } => {
-                                Action::ChooseEquipmentRecipient { recipient: object }
-                            }
-                            EffectChoiceKind::LinkedCreature { .. } => {
-                                Action::ChooseLinkedCreature { object }
-                            }
-                            EffectChoiceKind::HandExileCopy
-                            | EffectChoiceKind::HandCreature
-                            | EffectChoiceKind::HandCreatureAttacking { .. }
-                            | EffectChoiceKind::HandCreatureHasteSacrifice { .. }
-                            | EffectChoiceKind::HandCreatures { .. } => {
-                                Action::PutHandCreature { object }
-                            }
-                            EffectChoiceKind::HandCreatureAndLand
-                            | EffectChoiceKind::HandPermanent { .. } => {
-                                Action::PutHandPermanent { object }
-                            }
-                            EffectChoiceKind::HandLand { .. } => Action::PutHandLand { object },
-                            EffectChoiceKind::LandCards { .. }
-                            | EffectChoiceKind::DiscardedLand { .. }
-                            | EffectChoiceKind::UntapLands { .. } => Action::SelectLand { object },
-                            EffectChoiceKind::Sacrifice
-                            | EffectChoiceKind::ExileGreatestManaValue
-                            | EffectChoiceKind::SacrificeGreatestManaValue
-                            | EffectChoiceKind::ExileGraveyard
-                            | EffectChoiceKind::TapPermanents(_)
-                            | EffectChoiceKind::HandToTop => Action::Sacrifice { object },
-                            EffectChoiceKind::ExileGraveyardCards(_)
-                            | EffectChoiceKind::ExileSourceAndNamed { .. }
-                            | EffectChoiceKind::ExileCardFromAnyGraveyard
-                            | EffectChoiceKind::ExileCreatureAndGraveyard
-                            | EffectChoiceKind::ExileControlled
-                            | EffectChoiceKind::ExileControlledLinked
-                            | EffectChoiceKind::CoverUpGraveyardCard
-                            | EffectChoiceKind::CoverUpSearch { .. }
-                            | EffectChoiceKind::NamedSearch { .. }
-                            | EffectChoiceKind::CopyExiledTriggerCreature
-                            | EffectChoiceKind::ExileGraveyardCreaturesReflexive { .. } => {
-                                Action::SelectResolutionExile { object }
-                            }
-                            EffectChoiceKind::HandPlot { .. } | EffectChoiceKind::ExileFromHand => {
-                                Action::SelectResolutionExile { object }
-                            }
-                            EffectChoiceKind::BottomHand => Action::BottomHandCard { object },
-                            EffectChoiceKind::Discard => Action::Discard { card: object.card },
-                            EffectChoiceKind::SacrificeOrDiscard { .. } => {
-                                if s.objects[index].zone == Zone::Hand {
-                                    Action::Discard { card: object.card }
-                                } else {
-                                    Action::Sacrifice { object }
-                                }
-                            }
-                            _ => unreachable!("forage has its own choice"),
-                        };
-                        if emit(action) {
-                            return true;
+                for object in self.effect_candidates(choice, player) {
+                    let action = match choice.kind.payment_kind() {
+                        EffectChoiceKind::ExileGraveyard
+                            if choice.kind == EffectChoiceKind::ExileGraveyardLinked =>
+                        {
+                            Action::SelectResolutionExile { object }
                         }
+                        EffectChoiceKind::KeepSharedCreatureTypes => {
+                            Action::ChooseSharedCreature { object }
+                        }
+                        EffectChoiceKind::GraveyardCreatures { .. }
+                        | EffectChoiceKind::GraveyardPermanentFromEachPlayer { .. }
+                        | EffectChoiceKind::TargetGraveyardPermanentToBattlefield { .. }
+                        | EffectChoiceKind::GraveyardTargetForHand
+                        | EffectChoiceKind::ReturnDifferentNamedPermanents
+                        | EffectChoiceKind::ControllerGraveyardNonlegendaryCreature { .. }
+                        | EffectChoiceKind::ReturnRememberedCreature
+                        | EffectChoiceKind::ReturnGraveyardToHand { .. } => {
+                            Action::SelectGraveyardReturn { object }
+                        }
+                        EffectChoiceKind::ReturnToHand
+                        | EffectChoiceKind::ReturnCombatDamageContributor
+                        | EffectChoiceKind::DrawChosenCreatureToxic
+                        | EffectChoiceKind::GrowEquippedOrControlledNamedByHand(_)
+                        | EffectChoiceKind::UnattachEquipmentTapBearer(_)
+                        | EffectChoiceKind::CountersOnTarget { .. }
+                        | EffectChoiceKind::CounterDistribution { .. }
+                        | EffectChoiceKind::CounterDistributionForPlayer { .. }
+                        | EffectChoiceKind::RememberedEntrantCounter(_)
+                        | EffectChoiceKind::DeployRevealedSearchResult { .. }
+                        | EffectChoiceKind::KeepCreaturesByPowerForEachPlayer(_)
+                        | EffectChoiceKind::KeepOneCreatureForEachPlayerThenSacrifice
+                        | EffectChoiceKind::KeepNonlandTypesThenSacrifice { .. }
+                        | EffectChoiceKind::KeepNonlandThenReturnOthers
+                        | EffectChoiceKind::KeepCreaturesWithinTotalPower(_)
+                        | EffectChoiceKind::ExileOpposingPermanentsByEachPlayer(_)
+                        | EffectChoiceKind::DestroyNonbasicLandsForEachPlayer
+                        | EffectChoiceKind::DamageAmongTargetGroup { .. }
+                        | EffectChoiceKind::AttachedEquipmentToDestroy { .. }
+                        | EffectChoiceKind::RemoveLoreForSourceCounters(_)
+                        | EffectChoiceKind::ReturnCraftedCreatureAttacking
+                        | EffectChoiceKind::DeployFromHandOrGraveyard { .. }
+                        | EffectChoiceKind::DeployFromHandOrGraveyardAtMost { .. }
+                        | EffectChoiceKind::DeployAttachmentToSource
+                        | EffectChoiceKind::RememberPermanents { .. }
+                        | EffectChoiceKind::RememberPermanentsMatching(_)
+                        | EffectChoiceKind::RememberAnyPermanents
+                        | EffectChoiceKind::TransferSuspectToEventCreature
+                        | EffectChoiceKind::ExileFaceUpDisguiseCreatures
+                        | EffectChoiceKind::SaddleRider(_)
+                        | EffectChoiceKind::ReturnAttachmentRecipient { .. }
+                        | EffectChoiceKind::ReturnDiscardedByManaValue { .. }
+                        | EffectChoiceKind::BlinkControlledCreatures
+                        | EffectChoiceKind::TransformAnyControlledWithSubtypes(_)
+                        | EffectChoiceKind::ExileControlledPermanentsRemember
+                        | EffectChoiceKind::ExileOwnedControlledPermanentsRemember
+                        | EffectChoiceKind::ShuffleFromEachGraveyard
+                        | EffectChoiceKind::CopyDifferentNamedPermanents
+                        | EffectChoiceKind::ExileControlledUntilSourceLeaves { .. }
+                        | EffectChoiceKind::CloakFromHand
+                        | EffectChoiceKind::TurnControlledCreatureFaceUp
+                        | EffectChoiceKind::TransformPermanent(_)
+                        | EffectChoiceKind::AttemptTransformPermanent(_)
+                        | EffectChoiceKind::OrderTransformations(_)
+                        | EffectChoiceKind::OrderExiledTypeReplacements
+                        | EffectChoiceKind::ReturnToHandCounting
+                        | EffectChoiceKind::ReturnToHandCountingOtherSubtype(_)
+                        | EffectChoiceKind::MoveFaceUpExileToGraveyard { .. }
+                        | EffectChoiceKind::MoveExiledAdventureToGraveyard { .. }
+                        | EffectChoiceKind::OrderOwnGraveyardTargetsOnTop
+                        | EffectChoiceKind::DamageChosenPermanent(_)
+                        | EffectChoiceKind::MoveOwnedGraveyardCard { .. }
+                        | EffectChoiceKind::ExileDiscardBatchForCast
+                        | EffectChoiceKind::ReturnOwnedCounteredExileToHand(_)
+                        | EffectChoiceKind::CopyOtherControlledCastTarget
+                        | EffectChoiceKind::CopyControlledNonlegendaryPermanent { .. }
+                        | EffectChoiceKind::CopyRememberedExileCastFree { .. }
+                        | EffectChoiceKind::ReturnRememberedExileToLibrary
+                        | EffectChoiceKind::ExcludeExiledCardFromCast { .. }
+                        | EffectChoiceKind::TapAnyUntappedPermanents
+                        | EffectChoiceKind::PhaseOutControlledPermanents { .. }
+                        | EffectChoiceKind::MeldPartner(_)
+                        | EffectChoiceKind::OwnedMeldPartner(..) => {
+                            Action::ChooseEffectObject { object }
+                        }
+                        EffectChoiceKind::ColorCounter { .. } => {
+                            Action::ChooseColorCounter { object }
+                        }
+                        EffectChoiceKind::Blight(_) | EffectChoiceKind::BlightCost(_) => {
+                            Action::Blight { object }
+                        }
+                        EffectChoiceKind::AmassGoblins(_) => Action::ChooseArmy { object },
+                        EffectChoiceKind::EmpowerJace(_) => Action::ChooseJace { object },
+                        EffectChoiceKind::PowerDifferenceBoost => {
+                            Action::ChoosePowerDifferenceCreature { object }
+                        }
+                        EffectChoiceKind::EquipmentRecipient
+                        | EffectChoiceKind::ControlledAttachmentRecipient(_)
+                        | EffectChoiceKind::RememberedEquipmentRecipient
+                        | EffectChoiceKind::ReflexiveEquipmentRecipient { .. } => {
+                            Action::ChooseEquipmentRecipient { recipient: object }
+                        }
+                        EffectChoiceKind::LinkedCreature { .. } => {
+                            Action::ChooseLinkedCreature { object }
+                        }
+                        EffectChoiceKind::HandExileCopy
+                        | EffectChoiceKind::HandCreature
+                        | EffectChoiceKind::HandCreatureAttacking { .. }
+                        | EffectChoiceKind::HandCreatureHasteSacrifice { .. }
+                        | EffectChoiceKind::HandCreatures { .. } => {
+                            Action::PutHandCreature { object }
+                        }
+                        EffectChoiceKind::HandCreatureAndLand
+                        | EffectChoiceKind::HandPermanent { .. } => {
+                            Action::PutHandPermanent { object }
+                        }
+                        EffectChoiceKind::HandLand { .. } => Action::PutHandLand { object },
+                        EffectChoiceKind::LandCards { .. }
+                        | EffectChoiceKind::DiscardedLand { .. }
+                        | EffectChoiceKind::UntapLands { .. } => Action::SelectLand { object },
+                        EffectChoiceKind::Sacrifice
+                        | EffectChoiceKind::ExileGreatestManaValue
+                        | EffectChoiceKind::SacrificeGreatestManaValue
+                        | EffectChoiceKind::ExileGraveyard
+                        | EffectChoiceKind::TapPermanents(_)
+                        | EffectChoiceKind::HandToTop => Action::Sacrifice { object },
+                        EffectChoiceKind::ExileGraveyardCards(_)
+                        | EffectChoiceKind::ExileSourceAndNamed { .. }
+                        | EffectChoiceKind::ExileCardFromAnyGraveyard
+                        | EffectChoiceKind::ExileCreatureAndGraveyard
+                        | EffectChoiceKind::ExileControlled
+                        | EffectChoiceKind::ExileControlledLinked
+                        | EffectChoiceKind::CoverUpGraveyardCard
+                        | EffectChoiceKind::CoverUpSearch { .. }
+                        | EffectChoiceKind::NamedSearch { .. }
+                        | EffectChoiceKind::CopyExiledTriggerCreature
+                        | EffectChoiceKind::ExileGraveyardCreaturesReflexive { .. } => {
+                            Action::SelectResolutionExile { object }
+                        }
+                        EffectChoiceKind::HandPlot { .. } | EffectChoiceKind::ExileFromHand => {
+                            Action::SelectResolutionExile { object }
+                        }
+                        EffectChoiceKind::BottomHand => Action::BottomHandCard { object },
+                        EffectChoiceKind::Discard => Action::Discard { card: object.card },
+                        EffectChoiceKind::SacrificeOrDiscard { .. } => {
+                            if s.objects[object.card as usize].zone == Zone::Hand {
+                                Action::Discard { card: object.card }
+                            } else {
+                                Action::Sacrifice { object }
+                            }
+                        }
+                        _ => unreachable!("forage has its own choice"),
+                    };
+                    if emit(action) {
+                        return true;
                     }
                 }
             }
@@ -7272,16 +7374,23 @@ impl Game {
                 {
                     return true;
                 }
+                let chosen = match s.pending {
+                    Pending::EffectDiscard { .. } => {
+                        s.resolving.as_ref().unwrap().selected_discards[actor.index()].as_slice()
+                    }
+                    Pending::Discard => s.cleanup_discards.as_slice(),
+                    _ => &[],
+                };
+                let selected = linear::card_ids(chosen);
+                let requested = match proposed {
+                    Some(Action::Bottom { card } | Action::Discard { card }) => Some(*card),
+                    None => None,
+                    _ => return false,
+                };
                 for (i, obj) in s.objects.iter().enumerate() {
                     if obj.owner == actor && obj.zone == Zone::Hand && obj.is_card() {
-                        if matches!(s.pending, Pending::EffectDiscard { .. })
-                            && s.resolving.as_ref().unwrap().selected_discards[actor.index()]
-                                .contains(&(i as CardId))
-                        {
-                            continue;
-                        }
-                        if s.pending == Pending::Discard
-                            && s.cleanup_discards.contains(&(i as CardId))
+                        if requested.is_some_and(|id| id != i as CardId)
+                            || selected.contains(i as CardId)
                         {
                             continue;
                         }
@@ -8284,7 +8393,6 @@ impl Game {
                             let own_hand = obj.zone == Zone::Hand && obj.owner == actor;
                             let cached = spell_funding_cache
                                 .iter()
-                                .flatten()
                                 .find(|(required, amount, definition, from_hand, _)| {
                                     *required == colored
                                         && *amount == generic
@@ -8305,10 +8413,9 @@ impl Game {
                                     },
                                     self.spell_mana_purpose_for_card(actor, card, obj.card),
                                 );
-                                if let Some(slot) =
-                                    spell_funding_cache.iter_mut().find(|slot| slot.is_none())
-                                {
-                                    *slot = Some((colored, generic, obj.card, own_hand, result));
+                                if spell_funding_cache.len() < 64 {
+                                    spell_funding_cache
+                                        .push((colored, generic, obj.card, own_hand, result));
                                 }
                                 result
                             }
@@ -8497,80 +8604,7 @@ impl Game {
                 {
                     return true;
                 }
-                let named = match proposed {
-                    Some(
-                        Action::Attack { card }
-                        | Action::AttackPlaneswalker { card, .. }
-                        | Action::AttackBattle { card, .. },
-                    ) => Some(*card),
-                    Some(_) => return false,
-                    None => None,
-                };
-                let mut selected = vec![false; s.objects.len()];
-                for attack in &s.selected_attackers {
-                    selected[attack.card as usize] = true;
-                }
-                let check_completion = self.has_combat_company_rule(actor)
-                    || self.opposing_attack_requirements(actor) != 0
-                    || self.has_player_attack_requirements(actor);
-                let can_add = |card, defender| {
-                    self.can_attack_defender(card, defender)
-                        && (!check_completion
-                            || self.attack_choice_extendable(actor, card, defender))
-                };
-                let mut battles = Vec::new();
-                let mut walkers = Vec::new();
-                for (i, o) in s.objects.iter().enumerate() {
-                    if o.zone != Zone::Battlefield {
-                        continue;
-                    }
-                    let id = i as CardId;
-                    let r = self.object_ref(id);
-                    if proposed.is_none_or(
-                        |a| matches!(a,Action::AttackBattle{defender,..} if *defender==r),
-                    ) && self.battle_can_be_attacked_by(r, actor)
-                    {
-                        battles.push(r);
-                    }
-                    if o.controller == actor.other()
-                        && proposed.is_none_or(
-                            |a| matches!(a,Action::AttackPlaneswalker{defender,..} if *defender==r),
-                        )
-                        && self.current_kinds(id) & 64 != 0
-                        && self.attack_slot_free(r, None)
-                    {
-                        walkers.push(r);
-                    }
-                }
-                for (i, used) in selected.into_iter().enumerate() {
-                    let card = i as CardId;
-                    if used
-                        || named.is_some_and(|n| n != card)
-                        || !self.can_declare_attacker(actor, card)
-                    {
-                        continue;
-                    }
-                    if proposed.is_none_or(|a| matches!(a, Action::Attack { .. }))
-                        && can_add(card, CombatDefender::Player(actor.other()))
-                        && emit(Action::Attack { card })
-                    {
-                        return true;
-                    }
-                    for &defender in &battles {
-                        if can_add(card, CombatDefender::Battle(defender))
-                            && emit(Action::AttackBattle { card, defender })
-                        {
-                            return true;
-                        }
-                    }
-                    for &defender in &walkers {
-                        if can_add(card, CombatDefender::Planeswalker(defender))
-                            && emit(Action::AttackPlaneswalker { card, defender })
-                        {
-                            return true;
-                        }
-                    }
-                }
+                return self.visit_attack_pairs(actor, proposed, skip, emit);
             }
             Pending::Enlist { player } => {
                 if self.visit_enlist_actions(player, &mut emit) {
@@ -8620,33 +8654,7 @@ impl Game {
                     Some(_) => return false,
                     None => None,
                 };
-                let mut taken = vec![false; s.objects.len()];
-                for &(b, _) in &s.selected_blocks {
-                    taken[b as usize] = true;
-                }
-                for (i, used) in taken.into_iter().enumerate() {
-                    let blocker = i as CardId;
-                    if used
-                        || pair.is_some_and(|(b, _)| b != blocker)
-                        || !self.can_be_blocker(blocker)
-                    {
-                        continue;
-                    }
-                    for attacker in &s.attackers {
-                        if pair.is_none_or(|(_, a)| attacker.card == a)
-                            && self.can_block_pair(blocker, attacker.card)
-                            && self
-                                .minimum_block_declaration_with(blocker, attacker.card, tax != 0)
-                                .is_some_and(&mut fundable)
-                            && emit(Action::Block {
-                                blocker,
-                                attacker: attacker.card,
-                            })
-                        {
-                            return true;
-                        }
-                    }
-                }
+                return self.visit_block_pairs(pair, tax != 0, &mut fundable, skip, emit);
             }
             Pending::Damage => {
                 let choice = s.damage_choices.last().expect("damage choice");
@@ -8716,25 +8724,7 @@ impl Game {
                     }
                 }
             }
-            Pending::BeholdType { .. } => {
-                if self.behold_type_fundable(None)
-                    && emit(Action::ChooseBeholdType {
-                        creature_type: None,
-                    })
-                {
-                    return true;
-                }
-                for name in crate::CREATURE_TYPES {
-                    let kind = crate::cards::CreatureType::from_name(name).unwrap();
-                    if self.behold_type_fundable(Some(kind))
-                        && emit(Action::ChooseBeholdType {
-                            creature_type: Some(kind),
-                        })
-                    {
-                        return true;
-                    }
-                }
-            }
+            Pending::BeholdType { .. } => return self.visit_behold_types(proposed, emit),
             Pending::Conspire { .. } => {
                 for pay in [false, true] {
                     if self.conspire_intent_fundable(pay) && emit(Action::ChooseConspire { pay }) {
@@ -8742,7 +8732,9 @@ impl Game {
                     }
                 }
             }
-            Pending::ConspirePayment { .. } => return self.visit_conspire_payments(&mut emit),
+            Pending::ConspirePayment { .. } => {
+                return self.visit_conspire_payments(proposed, skip, &mut emit);
+            }
             Pending::Casualty { .. } => {
                 for pay in [false, true] {
                     if self.casualty_intent_fundable(pay) && emit(Action::ChooseCasualty { pay }) {
@@ -8943,58 +8935,65 @@ impl Game {
             Pending::Retarget { .. } => return self.visit_retarget_actions(&mut emit),
             Pending::Targets { .. } => {
                 let announcement = s.announcing.as_ref().unwrap();
-                let count = announcement
-                    .item
-                    .targets
-                    .iter()
-                    .filter(|bound| bound.group == announcement.group)
-                    .count();
+                let requested = match proposed {
+                    None | Some(Action::FinishTargets) => None,
+                    Some(
+                        Action::ChooseTarget { target }
+                        | Action::ChooseTargetCardType { target, .. }
+                        | Action::ChooseTargetColor { target, .. },
+                    ) => Some(*target),
+                    _ => return false,
+                };
+                let mut count = 0;
+                let mut taken = linear::IdSet::default();
+                let mut used = 0u16;
+                let slots = announcement.item.target_type_slots.as_deref();
+                for (i, bound) in announcement.item.targets.iter().enumerate() {
+                    if bound.group == announcement.group {
+                        count += 1;
+                        taken.insert(linear::target(bound.target));
+                        if let Some(slot) = slots.and_then(|s| s.get(i)) {
+                            used |= *slot;
+                        }
+                    }
+                }
+                let pairs = self.disjoint_announcement_pools(announcement);
                 let remaining_power = self.target_power_remaining(announcement);
                 // The target plan supplies the minimum even for a positive division.
-                if count >= usize::from(announcement.spec.min)
+                if requested.is_none()
+                    && count >= usize::from(announcement.spec.min)
                     && remaining_power.is_none_or(|left| left >= 0)
                     && self
                         .exact_x_targets(&announcement.item, announcement.group)
                         .is_none_or(|required| count == required)
-                    && self.disjoint_announcement_targets_available(announcement, None)
+                    && pairs.iter().all(|pair| pair.fits(None))
                     && self.announcement_target_fundable(announcement, None, None, None, None, true)
                     && emit(Action::FinishTargets)
                 {
                     return true;
                 }
-                if count < announcement.spec.max {
-                    let power_limit = if let Some(left) = remaining_power {
-                        let Some(limit) = self.next_target_power_limit(announcement, count, left)
-                        else {
-                            return false;
-                        };
-                        Some(limit)
-                    } else {
-                        None
+                if count < announcement.spec.max && (proposed.is_none() || requested.is_some()) {
+                    let Some(eligible) =
+                        self.next_targets(announcement, count, &taken, remaining_power)
+                    else {
+                        return false;
                     };
                     return self.visit_item_targets(
                         &announcement.item,
                         announcement.spec.rule,
                         |target| {
+                            if requested.is_some_and(|wanted| wanted != target)
+                                || !eligible(target)
+                                || !legality_work::rows(&pairs)
+                                    .iter()
+                                    .all(|pair| pair.fits(Some((announcement.group, target))))
+                            {
+                                return false;
+                            }
                             if let Some(mask) =
                                 self.target_slot_mask(announcement.spec.rule, target)
                             {
-                                if announcement.item.targets.iter().any(|bound| {
-                                    bound.group == announcement.group && bound.target == target
-                                }) {
-                                    return false;
-                                }
-                                let used = announcement.item.target_type_slots.as_ref().map_or(
-                                    0,
-                                    |slots| {
-                                        slots
-                                            .iter()
-                                            .zip(&announcement.item.targets)
-                                            .filter(|(_, bound)| bound.group == announcement.group)
-                                            .fold(0u16, |mask, (slot, _)| mask | *slot)
-                                    },
-                                );
-                                if !self.announcement_target_fundable(
+                                if !self.price_announcement_targets(
                                     announcement,
                                     None,
                                     None,
@@ -9028,34 +9027,14 @@ impl Game {
                                 }
                                 return false;
                             }
-                            let compatible = if let Some(limit) = power_limit {
-                                matches!(target, Target::Card(id) if self.stats(id).power <= limit)
-                            } else {
-                                self.target_group_compatible(
-                                    announcement.spec.rule,
-                                    announcement.group,
-                                    &announcement.item.targets,
-                                    target,
-                                )
-                            };
-                            compatible
-                                && self.can_complete_target_group_after(announcement, target, count)
-                                && !announcement.item.targets.iter().any(|bound| {
-                                    bound.group == announcement.group && bound.target == target
-                                })
-                                && self.disjoint_announcement_targets_available(
-                                    announcement,
-                                    Some(target),
-                                )
-                                && self.announcement_target_fundable(
-                                    announcement,
-                                    None,
-                                    None,
-                                    None,
-                                    Some(target),
-                                    false,
-                                )
-                                && emit(Action::ChooseTarget { target })
+                            self.price_announcement_targets(
+                                announcement,
+                                None,
+                                None,
+                                None,
+                                Some(target),
+                                false,
+                            ) && emit(Action::ChooseTarget { target })
                         },
                     );
                 }
@@ -9083,10 +9062,8 @@ impl Game {
                 if self.can_finish_milled_selection() && emit(Action::FinishMilledSelection) {
                     return true;
                 }
-                for &object in &s.resolving.as_ref().unwrap().milled {
-                    if self.is_milled_selection_candidate(object)
-                        && emit(Action::SelectMilled { object })
-                    {
+                for object in self.milled_candidates() {
+                    if emit(Action::SelectMilled { object }) {
                         return true;
                     }
                 }
@@ -9140,13 +9117,14 @@ impl Game {
                         }
                     }
                 } else if let Some(selected) = &choice.distributed {
+                    let distributed = linear::card_ids(selected);
                     if let Some(cohort) = &choice.revealed_cohort {
                         let to_hand = choice.spec.destination
                             == crate::SearchDestination::OpponentChosenHandRestGraveyard;
                         let mut has_candidate = false;
                         for &object in cohort.iter() {
                             if choice.exact_revealed_card(self, player.other(), object)
-                                && !selected.contains(&object.card)
+                                && !distributed.contains(object.card)
                             {
                                 has_candidate = true;
                                 let action = if to_hand {
@@ -9168,7 +9146,7 @@ impl Game {
                             } => Action::ChooseSearchGraveyard { card },
                             _ => Action::ChooseSearchBattlefield { card },
                         };
-                        if !selected.contains(&card) && emit(action) {
+                        if !distributed.contains(card) && emit(action) {
                             return true;
                         }
                     }
@@ -9182,26 +9160,11 @@ impl Game {
                     if u64::try_from(choice.selected.len()).expect("search length")
                         < choice.spec.maximum
                     {
+                        let available = choice.remaining_cards(self, player);
                         for card in choice.searchable_cards(self, player) {
                             if s.objects[card as usize].is_card()
-                                && self.card_search_filter_matches(choice.spec.filter, player, card)
-                                && !choice.selected.contains(&card)
+                                && available(card)
                                 && choice.colors_allow(self, card)
-                                && choice.power_allows(self, card)
-                                && choice.qualifies_for_open_role(self, player, card)
-                                && (!choice.different_names
-                                    || !choice.selected.iter().any(|&id| {
-                                        let prior = s.objects[id as usize].card;
-                                        let next = s.objects[card as usize].card;
-                                        !outside_names::different(prior, next).unwrap_or_else(
-                                            || {
-                                                !crate::card_names::same_name(
-                                                    prior.name(),
-                                                    next.name(),
-                                                )
-                                            },
-                                        )
-                                    }))
                                 && emit(Action::ChooseSearch { card })
                             {
                                 return true;
@@ -9236,10 +9199,8 @@ impl Game {
                         return true;
                     }
                     if !f.random && f.selected.len() < f.maximum {
-                        for r in &f.remaining {
-                            if self.library_selection_candidate(f, *r)
-                                && emit(Action::SelectLibrary { card: r.card })
-                            {
+                        for r in self.library_candidates(f) {
+                            if emit(Action::SelectLibrary { card: r.card }) {
                                 return true;
                             }
                         }
@@ -15458,6 +15419,7 @@ impl Game {
         let makes_decision = self.actor() == Some(viewer);
         let choice_player = self.choice_information_player(viewer);
         let query = self.characteristic_query();
+        let known_hand = linear::IdSet::objects(&s.known_hand);
         let objects = s
             .objects
             .iter()
@@ -15468,7 +15430,8 @@ impl Game {
                     && o.zone != Zone::Library
                     && (o.zone != Zone::Hand
                         || self.shares_information(viewer, o.owner)
-                        || s.known_hand.contains(&self.object_ref(*i as CardId)))
+                        || known_hand
+                            .contains(linear::identity(Some(self.object_ref(*i as CardId)))))
             })
             .map(|(i, _)| {
                 let mut object = query.object_view(i as CardId);
@@ -15495,10 +15458,28 @@ impl Game {
             player: p.player,
             generic: p.generic,
         };
-        let actions = if makes_decision {
-            self.legal_actions()
+        let mut actions = Vec::new();
+        let manual_actions = makes_decision && self.collect_actions(&mut actions);
+        // Prices, modes and colors describe the rows the visitor admitted.
+        // Do not make a second funding query when building an observation.
+        // A controlled player still sees their own choices, even though
+        // only the controller receives the actionable menu.
+        let mut shared_rows = Vec::new();
+        let detail_rows = if makes_decision {
+            &actions
         } else {
-            Vec::new()
+            if owns_choice
+                && matches!(
+                    s.pending,
+                    Pending::SpellCost { .. }
+                        | Pending::ActivationCost { .. }
+                        | Pending::Modes { .. }
+                        | Pending::EffectMana { .. }
+                )
+            {
+                self.collect_actions(&mut shared_rows);
+            }
+            &shared_rows
         };
         Observation {
             special_mana_payments: special_mana_payments(&actions),
@@ -16407,15 +16388,16 @@ impl Game {
                         .copied()
                         .filter(|&object| self.public_milled_object(object))
                         .collect(),
-                    candidates: s
-                        .resolving
-                        .as_ref()
-                        .unwrap()
-                        .milled
-                        .iter()
-                        .copied()
-                        .filter(|&object| self.can_recover_milled(player, filter, object))
-                        .collect(),
+                    candidates: self.choice_hint(|| {
+                        s.resolving
+                            .as_ref()
+                            .unwrap()
+                            .milled
+                            .iter()
+                            .copied()
+                            .filter(|&object| self.can_recover_milled(player, filter, object))
+                            .collect()
+                    }),
                 }),
                 _ => None,
             },
@@ -16812,9 +16794,17 @@ impl Game {
                     Pending::SpellCost { .. } | Pending::ActivationCost { .. }
                 ) {
                 let a = s.announcing.as_ref().unwrap();
+                let mut accepted = detail_rows
+                    .iter()
+                    .filter_map(|row| match *row {
+                        Action::ChooseSpellCost { cost }
+                        | Action::ChooseActivationCost { cost } => Some(usize::from(cost)),
+                        _ => None,
+                    })
+                    .peekable();
                 a.cost_choices()
                     .enumerate()
-                    .filter(|(index, _)| self.announcement_cost_choice_fundable(a, *index))
+                    .filter(|(index, _)| accepted.next_if_eq(index).is_some())
                     .map(|(index, cost)| SpellCostChoiceView {
                         index: index as u16,
                         cost,
@@ -16833,11 +16823,14 @@ impl Game {
             mode_choices: if owns_choice && matches!(s.pending, Pending::Modes { .. }) {
                 let item = &s.announcing.as_ref().unwrap().item;
                 let modes = item.modes().expect("modal announcement");
-                modes
+                detail_rows
                     .iter()
-                    .enumerate()
-                    .filter(|(index, _)| {
-                        self.mode_choice_fundable(s.announcing.as_ref().unwrap(), *index)
+                    .filter_map(|row| {
+                        let Action::ChooseMode { mode } = *row else {
+                            return None;
+                        };
+                        let index = usize::from(mode);
+                        Some((index, &modes[index]))
                     })
                     .map(|(index, mode)| ModeChoiceView {
                         mode: index as u16,
@@ -16852,15 +16845,16 @@ impl Game {
             },
             mana_split: owns_choice.then(|| self.mana_split_choice()).flatten(),
             mana_tap_bonus_source: self.mana_tap_bonus_source(),
-            mana_choices: {
-                let mut options = Vec::new();
-                if owns_choice {
-                    self.visit_effect_mana_choices(|mana| {
-                        options.push(mana);
-                        false
-                    });
-                }
-                options
+            mana_choices: if owns_choice && matches!(s.pending, Pending::EffectMana { .. }) {
+                detail_rows
+                    .iter()
+                    .filter_map(|row| match *row {
+                        Action::ChooseMana { production } => Some(production),
+                        _ => None,
+                    })
+                    .collect()
+            } else {
+                Vec::new()
             },
             library_selection: self.library_selection_view(viewer),
             resolution_card_type: self.resolution_card_type(),
@@ -17126,6 +17120,7 @@ impl Game {
                 None
             },
             outcome: s.outcome,
+            manual_actions,
             actions,
         }
     }

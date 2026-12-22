@@ -56,62 +56,16 @@ pub(super) fn material_group_matches<W: ability_world::CharacteristicWorld + ?Si
         slots.len() <= u64::BITS as usize,
         "craft subtype slots exhausted"
     );
-    let choices = selected
-        .iter()
-        .map(|object| {
-            let subtypes = world.subtypes(object.card);
-            slots
-                .iter()
-                .enumerate()
-                .fold(0u64, |mask, (index, subtype)| {
-                    mask | (u64::from(subtypes.has(world.definition(object.card), subtype))
-                        << index)
-                })
-        })
-        .collect::<Vec<_>>();
-    // A slot can be reassigned through an alternating path. Both sides
-    // are bounded by one u64 of printed slots. Record predecessors once
-    // and walk them backwards instead of recursively trying permutations.
-    let mut owner = [None; 64];
-    let mut assigned = [None; 64];
-    for start in 0..choices.len() {
-        let mut predecessor = [None; 64];
-        let mut pending = 1u64 << start;
-        let mut seen = 0u64;
-        let mut available = None;
-        while pending != 0 {
-            let card = pending.trailing_zeros() as usize;
-            pending &= pending - 1;
-            let mut new = choices[card] & !seen;
-            seen |= new;
-            while new != 0 {
-                let slot = new.trailing_zeros() as usize;
-                new &= new - 1;
-                predecessor[slot] = Some(card);
-                if let Some(other) = owner[slot] {
-                    pending |= 1u64 << other;
-                } else {
-                    available = Some(slot);
-                    break;
-                }
-            }
-            if available.is_some() {
-                break;
-            }
-        }
-        let Some(mut slot) = available else {
-            return false;
-        };
-        loop {
-            let card = predecessor[slot].expect("visited slot");
-            owner[slot] = Some(card);
-            let Some(old) = assigned[card].replace(slot) else {
-                break;
-            };
-            slot = old;
-        }
-    }
-    true
+    let choices = selected.iter().map(|object| {
+        let subtypes = world.subtypes(object.card);
+        slots
+            .iter()
+            .enumerate()
+            .fold(0u64, |mask, (index, subtype)| {
+                mask | (u64::from(subtypes.has(world.definition(object.card), subtype)) << index)
+            })
+    });
+    linear::filled_slots(choices, slots.len()) == selected.len()
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]

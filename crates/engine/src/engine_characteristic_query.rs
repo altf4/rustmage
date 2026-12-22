@@ -11,7 +11,7 @@ use std::ops::RangeBounds;
 pub(super) struct CharacteristicQuery<'a, W: CharacteristicWorld + ?Sized = Game> {
     world: &'a W,
     game: &'a Game,
-    evaluation: Option<AbilityEvaluation>,
+    evaluation: Option<std::rc::Rc<AbilityEvaluation>>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl<W: CharacteristicWorld + ?Sized> std::ops::Deref for CharacteristicQuery<'_, W> {
@@ -44,12 +44,12 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
     /// mana they supplement. A successor gets a fresh query of its own.
     pub(super) fn intrinsic_mana(&self, id: CardId) -> Option<usize> {
         self.world
-            .intrinsic_mana_color_with_layers(id, self.evaluation.as_ref())
+            .intrinsic_mana_color_with_layers(id, self.evaluation.as_deref())
     }
 
     pub(super) fn mana_grants(&self, id: CardId) -> Vec<ability_order::GrantedManaAbility> {
         self.world
-            .granted_mana_with_layers(id, self.evaluation.as_ref())
+            .granted_mana_with_layers(id, self.evaluation.as_deref())
     }
     /// Read granted activation templates from the shared layer result. Do
     /// not rebuild every object's layers for each prospective Treasure.

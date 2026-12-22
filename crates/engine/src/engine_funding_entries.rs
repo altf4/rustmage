@@ -1486,7 +1486,7 @@ impl<'g> FundingState<'g> {
             && self.counter_count(self.resources[step.resource].id, CounterKind::Finality) == 0
         {
             let mut next = self.clone();
-            let (bonus, tap_source) = next.apply(step, false, paid);
+            let (bonus, tap_source) = next.apply(step, self, false, paid);
             let receipt = bonus.with_event_effects(&next, self.actor, tap_source);
             if let Some(production) = next.singleton_output(step, &receipt)
                 && let Some(replaced) = receipt.replace_production(production)
@@ -1539,7 +1539,7 @@ impl<'g> FundingState<'g> {
         // Keep the post-payment counter snapshot until replacement planning.
         // Paying away the final Finality counter must differ from sacrificing
         // a permanent which still has one after the counter cost.
-        let (bonus, tap_source) = next.apply(step, true, paid);
+        let (bonus, tap_source) = next.apply(step, self, true, paid);
         let departed = source.object.zone != next.object(source.id).zone;
         let destination = next.object(source.id).zone;
         if departed {

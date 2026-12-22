@@ -10,7 +10,9 @@ struct Body {
     file: String,
     name: String,
     method: bool,
-    calls: Vec<(String, bool)>,
+    arity: usize,
+    executes: bool,
+    calls: Vec<(String, bool, bool, usize)>,
     nested: Vec<usize>,
     prohibited: BTreeSet<String>,
 }
@@ -20,6 +22,7 @@ struct Code {
     file: String,
     bodies: Vec<Body>,
     current: Option<usize>,
+    game: bool,
 }
 
 impl Code {
@@ -29,12 +32,23 @@ impl Code {
         self.visit_file(&parsed);
     }
 
-    fn function(&mut self, name: &syn::Ident, block: &syn::Block, method: bool) {
+    fn function(&mut self, sig: &syn::Signature, block: &syn::Block) {
+        let method = sig.receiver().is_some();
         let index = self.bodies.len();
         self.bodies.push(Body {
             file: self.file.clone(),
-            name: name.to_string(),
+            name: sig.ident.to_string(),
+            arity: sig.inputs.len() - usize::from(method),
             method,
+            // Resolving a committed event or reseeding a fork can resume
+            // another program. Keep mutable planners and visitors in scope.
+            executes: self.game
+                && sig
+                    .receiver()
+                    .is_some_and(|r| matches!(r.kind, syn::ReceiverKind::Reference(_, _, Some(_))))
+                && !self.file.starts_with("engine_auto_tap")
+                && !self.file.contains("funding")
+                && !sig.ident.to_string().starts_with("visit_"),
             ..Body::default()
         });
         let parent = self.current.replace(index);
@@ -48,11 +62,18 @@ impl Code {
         self.current = parent;
     }
 
-    fn call(&mut self, ident: &syn::Ident, local: bool) {
+    fn call(&mut self, ident: &syn::Ident, local: bool, method: bool, arity: usize) {
         let Some(index) = self.current else {
             return;
         };
         let name = ident.to_string();
+        if self.bodies[index].name == "observe"
+            && (name.ends_with("_fundable") || name == "visit_effect_mana_choices")
+        {
+            self.bodies[index]
+                .prohibited
+                .insert(format!("repeated menu check: {name}"));
+        }
         if matches!(
             name.as_str(),
             "sort"
@@ -71,73 +92,90 @@ impl Code {
         ) {
             self.bodies[index].prohibited.insert(name.clone());
         }
-        self.bodies[index].calls.push((name, local));
+        self.bodies[index].calls.push((name, local, method, arity));
     }
 
     fn issues(&self) -> BTreeSet<String> {
         // Only resolve calls unambiguously. A method on another type with the
         // same name is common in the borrowed CharacteristicWorld interfaces.
-        let mut names: BTreeMap<&str, Vec<usize>> = BTreeMap::new();
+        let mut names: BTreeMap<(&str, bool, usize), Vec<usize>> = BTreeMap::new();
         for (i, f) in self.bodies.iter().enumerate() {
-            names.entry(&f.name).or_default().push(i);
+            names
+                .entry((&f.name, f.method, f.arity))
+                .or_default()
+                .push(i);
         }
         let mut errors = BTreeSet::new();
         let mut edges = vec![Vec::new(); self.bodies.len()];
         for (i, f) in self.bodies.iter().enumerate() {
+            if f.executes {
+                continue;
+            }
             edges[i].extend_from_slice(&f.nested);
-            for (name, local) in &f.calls {
-                if *local && name == &f.name {
+            for (name, local, method, arity) in &f.calls {
+                if *local && name == &f.name && *method == f.method && *arity == f.arity {
                     edges[i].push(i);
-                } else if let Some(&[to]) = names.get(name.as_str()).map(Vec::as_slice) {
-                    let target = &self.bodies[to];
-                    // Dynamic dispatch into unrelated rule execution is not
-                    // a proven call edge. Follow same-file helpers and calls
-                    // between legality modules with unambiguous names.
-                    if (i != to || !f.method)
-                        && (target.file == f.file || monitored(&target.file, &target.name))
-                    {
-                        edges[i].push(to);
+                } else if let Some(&[to]) = names
+                    .get(&(name.as_str(), *method, *arity))
+                    .map(Vec::as_slice)
+                    // A child receiver can continue the very same search.
+                    // Qualified free calls can refer to generated functions.
+                    && (i != to || *method)
+                {
+                    edges[i].push(to);
+                }
+            }
+        }
+        // Check every helper, including new files and private local functions.
+        // Kosaraju's two iterative passes visit every call edge twice.
+        let mut reverse = vec![Vec::new(); edges.len()];
+        let mut seen = vec![false; edges.len()];
+        let mut order = Vec::new();
+        for (i, f) in self.bodies.iter().enumerate() {
+            if !f.executes && !f.prohibited.is_empty() {
+                errors.insert(format!("{}::{} uses {:?}", f.file, f.name, f.prohibited));
+            }
+            for &to in &edges[i] {
+                reverse[to].push(i);
+            }
+            if !seen[i] {
+                seen[i] = true;
+                let mut stack = vec![(i, edges[i].as_slice())];
+                while let Some((at, pending)) = stack.pop() {
+                    if let Some((&next, rest)) = pending.split_first() {
+                        stack.push((at, rest));
+                        if !std::mem::replace(&mut seen[next], true) {
+                            stack.push((next, edges[next].as_slice()));
+                        }
+                    } else {
+                        order.push(at);
                     }
                 }
             }
         }
-        // Include helpers without a special name in the same source file.
-        let mut covered = vec![false; edges.len()];
-        let mut work: Vec<_> = self
-            .bodies
-            .iter()
-            .enumerate()
-            .filter(|(_, f)| monitored(&f.file, &f.name))
-            .map(|(i, _)| i)
-            .collect();
-        while let Some(i) = work.pop() {
-            if std::mem::replace(&mut covered[i], true) {
+        let mut component = vec![usize::MAX; edges.len()];
+        for i in order.into_iter().rev() {
+            if component[i] != usize::MAX {
                 continue;
             }
-            work.extend_from_slice(&edges[i]);
-        }
-        // Iterative reachability catches mutual recursion across files.
-        let mut visited = vec![usize::MAX; edges.len()];
-        for (start, f) in self.bodies.iter().enumerate() {
-            if !covered[start] {
-                continue;
-            }
-            if !f.prohibited.is_empty() {
-                errors.insert(format!("{}::{} uses {:?}", f.file, f.name, f.prohibited));
-            }
-            let mut work = vec![start];
-            visited[start] = start;
-            while let Some(i) = work.pop() {
-                for &to in &edges[i] {
-                    if to == start {
-                        errors.insert(format!(
-                            "{}::{} calls itself via {}",
-                            f.file, f.name, self.bodies[i].name
-                        ));
-                    } else if visited[to] != start {
-                        visited[to] = start;
-                        work.push(to);
+            component[i] = i;
+            let mut stack = vec![i];
+            while let Some(at) = stack.pop() {
+                for &from in &reverse[at] {
+                    if component[from] == usize::MAX {
+                        component[from] = i;
+                        stack.push(from);
                     }
+                }
+            }
+        }
+        for (i, f) in self.bodies.iter().enumerate() {
+            for &from in &reverse[i] {
+                if component[from] == component[i] {
+                    errors.insert(format!(
+                        "{}::{} calls itself via {}",
+                        f.file, f.name, self.bodies[from].name
+                    ));
                 }
             }
         }
@@ -146,20 +184,28 @@ impl Code {
 }
 
 impl<'ast> Visit<'ast> for Code {
+    fn visit_item_impl(&mut self, item: &'ast syn::ItemImpl) {
+        let game = matches!(&*item.self_ty, syn::Type::Path(p)
+    if p.path.segments.last().is_some_and(|s| s.ident == "Game" || s.ident == "State"));
+        let previous = std::mem::replace(&mut self.game, game);
+        visit::visit_item_impl(self, item);
+        self.game = previous;
+    }
     fn visit_item_fn(&mut self, f: &'ast syn::ItemFn) {
-        self.function(&f.sig.ident, &f.block, false);
+        self.function(&f.sig, &f.block);
     }
     fn visit_impl_item_fn(&mut self, f: &'ast syn::ImplItemFn) {
-        self.function(&f.sig.ident, &f.block, true);
+        self.function(&f.sig, &f.block);
     }
     fn visit_trait_item_fn(&mut self, f: &'ast syn::TraitItemFn) {
         if let Some(block) = &f.default {
-            self.function(&f.sig.ident, block, true);
+            self.function(&f.sig, block);
         }
     }
     fn visit_expr_while(&mut self, expr: &'ast syn::ExprWhile) {
-        // A resizable worklist can reintroduce a search without using the
-        // call stack. Only exclude walks over the existing printed expression.
+        // A resizable worklist can reintroduce a search without using
+        // the call stack. The two formula walks and the second pass over
+        // an existing dependency graph consume each input edge once.
         if let Some(index) = self.current
             && let syn::Expr::Let(condition) = &*expr.cond
             && let syn::Expr::MethodCall(call) = &*condition.expr
@@ -171,7 +217,9 @@ impl<'ast> Visit<'ast> for Code {
             let body = &mut self.bodies[index];
             if !matches!(
                 (body.file.as_str(), body.name.as_str()),
-                ("engine_scalar_x.rs", "add_scalar_x_cuts") | ("engine_nonmana_x.rs", "affine_x")
+                ("engine_scalar_x.rs", "add_scalar_x_cuts")
+                    | ("engine_nonmana_x.rs", "affine_x")
+                    | ("engine_ability_order.rs", "next_effect")
             ) {
                 body.prohibited.insert("worklist loop".to_owned());
             }
@@ -185,148 +233,51 @@ impl<'ast> Visit<'ast> for Code {
             self.call(
                 &segment.ident,
                 p.path.segments.len() == 1 || p.path.segments[0].ident == "Self",
+                false,
+                c.args.len(),
             );
         }
         visit::visit_expr_call(self, c);
     }
     fn visit_expr_method_call(&mut self, c: &'ast syn::ExprMethodCall) {
+        // A list of earlier choices can grow with the board. Index it
+        // before emitting actions instead of rescanning it for every row.
+        // Range membership (including numeric declarations) is constant.
+        if c.method == "contains"
+            && let Some(i) = self.current
+            && matches!(
+                self.bodies[i].name.as_str(),
+                "visit_unfiltered_actions"
+                    | "indexed_effect_candidate"
+                    | "library_candidates"
+                    | "entry_exile_candidates"
+                    | "is_candidate"
+                    | "hand_candidates"
+                    | "milled_candidates"
+            )
+            && !matches!(&*c.receiver, syn::Expr::Paren(p) if matches!(&*p.expr,syn::Expr::Range(_)))
+            && c.args
+                .first()
+                .is_some_and(|a| matches!(a, syn::Expr::Reference(_)))
+        {
+            self.bodies[i]
+                .prohibited
+                .insert("unchecked slice membership in the action loop".to_owned());
+        }
         let local = matches!(&*c.receiver,syn::Expr::Path(p) if p.path.is_ident("self"));
-        self.call(&c.method, local);
+        self.call(&c.method, local, true, c.args.len());
         visit::visit_expr_method_call(self, c);
     }
 }
 
-fn monitored(file: &str, name: &str) -> bool {
-    file.starts_with("funding/")
-        || [
-            "engine_funding",
-            "engine_search.rs",
-            "engine_auto_tap",
-            "engine_cast_payments",
-            "engine_activations",
-            "engine_cast_rollback_mana",
-            "engine_equip_costs",
-            "engine_self_granted_activations",
-            "engine_borrowed_activations",
-            "engine_combat",
-            "engine_attack",
-            "engine_source_counter",
-            "engine_defilers",
-            "engine_target_",
-            "engine_crew",
-            "engine_counter_",
-            "engine_tax",
-            "engine_equipment",
-            "engine_modal",
-            "engine_zone_search",
-            "engine_mana",
-            "engine_cast_timing",
-            "engine_cast_permissions",
-            "engine_cast_routes",
-            "engine_cast_cost",
-            "engine_evidence",
-            "engine_kicker",
-            "engine_command",
-            "engine_action",
-            "engine_library_selection",
-            "engine_card_search",
-            "engine_land_play",
-            "engine_hand_size",
-            "engine_entries",
-            "engine_entry_choices",
-            "engine_ordinary_mana",
-            "engine_block",
-            "engine_combat_restrictions",
-            "engine_cast_cost_planning",
-            "engine_target_costs",
-            "engine_variable_costs",
-            "engine_additional_costs",
-            "engine_convoke",
-            "engine_harmonize",
-            "engine_mana_",
-            "engine_counter_removal",
-            "engine_behold",
-            "engine_craft",
-            "engine_targeting",
-            "engine_zone_replacements",
-            "engine_life_gain",
-            "engine_spell_costs",
-            "engine_activation_target_costs",
-            "engine_scalar_x",
-            "engine_nonmana_x",
-            "engine_source_counter_cost",
-            "engine_improvise",
-            "engine_delve",
-            "engine_waterbend",
-            "engine_resolution_mana",
-            "engine_characteristic_query",
-            "engine_characteristic_layers",
-            "engine_tap_mana",
-            "engine_payment",
-            "engine_forag",
-            "engine_stat_values",
-            "engine_combat_allocations",
-        ]
-        .iter()
-        .any(|prefix| file.starts_with(prefix))
-        || [
-            "fundable",
-            "payment",
-            "any_leaf",
-            "can_activate",
-            "can_attack",
-            "can_block",
-            "alternative_cost",
-            "representatives",
-            "can_pay",
-            "mana_output",
-            "sacrifice_candidates",
-            "afford",
-            "check_",
-            "eligib",
-            "visit_",
-            "guard_available",
-            "_legal",
-            "_available",
-            "_payable",
-            "counter_outcomes",
-            "can_fund",
-            "can_cast",
-            "legal_action",
-            "proposable",
-            "available_target",
-            "target_completion",
-            "requirements",
-            "declaration",
-            "assign_block",
-            "choice_fundable",
-            "amounts",
-            "price_bands",
-            "intervals",
-            "add_exclusive_masks",
-            "kind_timeline",
-            "basic_land_timeline",
-            "hand_entry_order_for",
-            "chosen_source_objects",
-            "face_down_exile_links",
-            "face_down_exile_counters",
-            "activation_cost",
-            "activation_target",
-            "payment_rows",
-            "payable_in",
-            "projected_",
-            "_funding",
-            "mana_moves",
-            "_domain",
-            "auto_tap",
-        ]
-        .iter()
-        .any(|part| name.contains(part))
-}
-
 fn scan(root: &Path) -> BTreeSet<String> {
     let mut code = Code::default();
-    for (directory, prefix) in [("src", ""), ("funding/src", "funding/")] {
+    for (directory, prefix) in [
+        ("src", ""),
+        ("funding/src", "funding/"),
+        ("card-types/src", "card-types/"),
+        ("actions/src", "actions/"),
+    ] {
         let base = root.join(directory);
         let mut directories = vec![base.clone()];
         while let Some(current) = directories.pop() {
@@ -350,7 +301,109 @@ fn scan(root: &Path) -> BTreeSet<String> {
             }
         }
     }
-    code.issues()
+    // A source audit can pass even if the public API no longer enters
+    // the shared allowance. Keep the boundaries and precharges explicit
+    // so that a refactor which drops a guard requires a review here.
+    const REQUIRED: &[(&str, &str, &str)] = &[
+        ("engine_ability_order.rs", "apply_layer_six", "product"),
+        ("engine_ability_world.rs", "attachment_sources", "rows"),
+        ("engine_ability_world.rs", "static_sources", "rows"),
+        ("engine_auto_tap.rs", "auto_tap_branch", "check_work"),
+        ("engine_continuous_control.rs", "controllers", "product"),
+        (
+            "engine_counter_removal.rs",
+            "counter_removal_domain",
+            "check_work",
+        ),
+        ("engine_funding.rs", "attachment_sources", "rows"),
+        ("engine_funding.rs", "from_game_with_convoke", "charge"),
+        (
+            "engine_funding.rs",
+            "reachable_with_completion",
+            "during_visit",
+        ),
+        (
+            "engine_funding.rs",
+            "visit_distinct_actions",
+            "during_visit",
+        ),
+        ("engine_funding.rs", "mana_moves_for", "during_visit"),
+        ("engine.rs", "visit_actions_at", "during_visit"),
+        (
+            "engine_entry_devour.rs",
+            "entry_devour_candidates",
+            "reserved_objects",
+        ),
+        ("engine_entry_exiles.rs", "entry_exile_candidates", "insert"),
+        ("engine_funding.rs", "mana_payment_domain", "check_work"),
+        ("engine_funding.rs", "object", "charge"),
+        ("engine_funding.rs", "reachable_with_completion", "charge"),
+        ("engine_funding.rs", "static_sources", "rows"),
+        ("engine_linear.rs", "order", "charge"),
+        ("engine_mana_lots.rs", "mana_lot_spend_range", "check_work"),
+        ("engine_mana_output.rs", "mana_split_choice", "check_work"),
+        ("engine_scalar_x.rs", "x_choice", "check_work"),
+        (
+            "engine_source_counter_cost.rs",
+            "source_counter_choice",
+            "check_work",
+        ),
+        (
+            "engine_target_allocations.rs",
+            "target_amount_choice",
+            "check_work",
+        ),
+        ("engine_crew.rs", "crew_choice", "choice_hint"),
+        ("engine_saddle.rs", "saddle_choice", "choice_hint"),
+        ("engine_teamwork.rs", "teamwork_choice", "choice_hint"),
+        ("engine_convoke.rs", "convoke_choice", "choice_hint"),
+        ("engine_improvise.rs", "improvise_choice", "choice_hint"),
+        ("engine_delve.rs", "delve_choice", "choice_hint"),
+        ("engine_waterbend.rs", "waterbend_choice", "choice_hint"),
+        ("engine_hand_choices.rs", "hand_choice_view", "choice_hint"),
+        (
+            "engine_library_selection.rs",
+            "library_selection_view",
+            "choice_hint",
+        ),
+        ("engine_entry_devour.rs", "entry_devour_view", "choice_hint"),
+        ("engine_entry_exiles.rs", "entry_exile_view", "choice_hint"),
+        (
+            "engine_milled_selection.rs",
+            "milled_selection_view",
+            "choice_hint",
+        ),
+        (
+            "engine_effect_choices.rs",
+            "effect_choice_view",
+            "choice_hint",
+        ),
+        ("engine_waterbend.rs", "creature_tap_payment", "choice_hint"),
+        (
+            "engine_entry_devour.rs",
+            "entry_replacement_entrant_view",
+            "choice_hint",
+        ),
+        ("engine_legality_work.rs", "choice_hint", "check_work"),
+        ("engine_legality_work.rs", "choice_hint", "during_visit"),
+        ("engine.rs", "apply_transaction_with_taps", "check_work"),
+        ("engine.rs", "observe", "collect_actions"),
+        ("engine.rs", "collect_actions", "check_work"),
+        ("engine.rs", "damage_assignment_range", "check_work"),
+        ("engine.rs", "indexed_action", "check_work"),
+        ("engine.rs", "visit_actions_at", "charge"),
+        ("shared_vec.rs", "deref", "charge"),
+        ("shared_vec.rs", "iter", "charge"),
+    ];
+    let mut issues = code.issues();
+    for &(file, function, hook) in REQUIRED {
+        if !code.bodies.iter().any(|f| {
+            f.file == file && f.name == function && f.calls.iter().any(|(name, ..)| name == hook)
+        }) {
+            issues.insert(format!("{file}::{function} must call {hook}"));
+        }
+    }
+    issues
 }
 
 #[test]
@@ -371,8 +424,56 @@ fn payment_and_legality_kernels_have_no_search_cycles_or_unbounded_sorts() {
 }
 
 #[test]
+fn a_new_branch_of_the_shared_menu_must_index_prior_choices() {
+    let mut code = Code::default();
+    code.parse(
+        "engine.rs",
+        r#"impl Game{
+        fn visit_unfiltered_actions(&self) {
+            for card in self.hand.iter(){
+                if self.chosen.contains(&card) {continue;}
+            }
+        }
+            fn observe(&self) {
+                if self.mode_choice_fundable(0) {emit();}
+            }
+    }"#,
+    );
+    let issues = code.issues();
+    assert!(
+        issues
+            .iter()
+            .any(|issue| issue.contains("unchecked slice membership")),
+        "{issues:?}"
+    );
+    assert!(
+        issues
+            .iter()
+            .any(|issue| issue.contains("repeated menu check")),
+        "{issues:?}"
+    );
+    let mut indexed = Code::default();
+    indexed.parse("engine.rs",r#"impl Game{
+        fn visit_unfiltered_actions(&self){
+            if (minimum..=maximum).contains(&value) && chosen.contains(linear::identity(Some(object))) {emit();}
+        }
+    }"#);
+    assert!(indexed.issues().is_empty());
+}
+
+#[test]
 fn new_search_helpers_and_hidden_callback_sorts_are_detected() {
     let mut code = Code::default();
+    code.parse(
+        "unfamiliar.rs",
+        r#"
+        impl Game {
+            fn finish_event(&mut self) { self.finish_event() }
+            fn visit_alternative(&mut self) { self.visit_alternative() }
+        }
+        "#,
+    );
+    assert!(code.bodies[0].executes, "event continuation");
     code.parse(
         "engine_funding_x.rs",
         r#"
@@ -384,27 +485,35 @@ fn new_search_helpers_and_hidden_callback_sorts_are_detected() {
             fn propose(&self) { self.visit(|items| items.sort_unstable_by_key(key)); }
         }
         fn unrelated() { let example = "unrelated()"; }
+        fn later(){ first_helper(); }
+        impl Game { fn check_plan(&mut self){self.check_plan();} }
         fn via_collection(){while let Some(state)=work.pop(){work.extend(state.next());}}
+        impl Choice { fn search(&self){ self.child.search(); } }
         fn subset(){candidates.iter().powerset();}
         fn duplicate() { }
     "#,
     );
     code.parse(
         "other.rs",
-        "fn can_cast(){ fn duplicate(){duplicate();} inner(); } fn inner(){ values.sort(); }",
+        "fn can_cast(){ fn duplicate(){duplicate();} inner(); } fn first_helper(){later();} fn inner(){ values.sort(); }",
     );
     let issues = code.issues();
-    assert_eq!(issues.len(), 9, "{issues:?}");
+    assert_eq!(issues.len(), 14, "{issues:?}");
     for name in [
+        "visit_alternative",
         "nested",
         "first",
         "second",
         "available",
         "propose",
         "via_collection",
+        "search",
         "subset",
         "inner",
         "duplicate",
+        "later",
+        "first_helper",
+        "check_plan",
     ] {
         assert!(
             issues

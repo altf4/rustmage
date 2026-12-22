@@ -34,8 +34,8 @@ fn paired_taps(paired: u128, spare: u128) -> u128 {
     paired.min((paired + spare) / 2)
 }
 
-/// Reject impossible payments only. The exact search is responsible for
-/// accepting a plan and checking that it completes every enclosing cost.
+/// A negative bound only. A successful payment still needs a checked
+/// allocation that meets every enclosing cost.
 fn tap_deficit(bounds: &TapBounds) -> bool {
     match *bounds {
         TapBounds::Filters {

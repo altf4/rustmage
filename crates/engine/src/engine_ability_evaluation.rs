@@ -10,6 +10,130 @@ use super::ability_world::CharacteristicWorld;
 use super::*;
 use crate::cards::{AbilityLayer, StaticAbilityFragment};
 
+// Share a layer result only for the duration of the immutable borrow
+// that produced it. The real board and a funding projection can be live
+// simultaneously. A different projection always gets a fresh scope.
+// Addresses are compared only, never dereferenced or persisted.
+use std::cell::RefCell;
+use std::rc::Rc;
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum LayerOwner {
+    Board(*const Game),
+    Funding(*const ()),
+}
+
+struct Layers {
+    owner: LayerOwner,
+    needed: Option<bool>,
+    ordinary: Option<Rc<AbilityEvaluation>>,
+    inherited: Option<Rc<AbilityEvaluation>>,
+    controlled_subtypes: Vec<(Player, &'static [&'static str], bool)>,
+}
+thread_local! {
+    static MENU: RefCell<Option<Layers>> = const { RefCell::new(None) };
+static PAYMENT:RefCell<Option<Layers>>=const{RefCell::new(None)};
+}
+type Scope = &'static std::thread::LocalKey<RefCell<Option<Layers>>>;
+impl LayerOwner {
+    fn scope(self) -> Scope {
+        match self {
+            Self::Board(_) => &MENU,
+            Self::Funding(_) => &PAYMENT,
+        }
+    }
+}
+
+pub(super) fn during_visit<T>(world: &impl CharacteristicWorld, visit: impl FnOnce() -> T) -> T {
+    let Some(owner) = world.layer_owner() else {
+        return visit();
+    };
+    let scope = owner.scope();
+    if scope.with_borrow(|current| current.as_ref().is_some_and(|layers| layers.owner == owner)) {
+        return visit();
+    }
+    struct Restore(Scope, Option<Layers>);
+    impl Drop for Restore {
+        fn drop(&mut self) {
+            self.0.set(self.1.take());
+        }
+    }
+    let _scope = Restore(
+        scope,
+        scope.replace(Some(Layers {
+            owner,
+            needed: None,
+            ordinary: None,
+            inherited: None,
+            controlled_subtypes: Vec::new(),
+        })),
+    );
+    visit()
+}
+
+fn current<W: CharacteristicWorld + ?Sized, T>(
+    world: &W,
+    use_layers: impl FnOnce(&mut Layers) -> T,
+) -> Option<T> {
+    let owner = world.layer_owner()?;
+    owner.scope().with_borrow_mut(|active| {
+        active
+            .as_mut()
+            .filter(|view| view.owner == owner)
+            .map(use_layers)
+    })
+}
+
+/// A subtype guard asks about the player's board, independent of the
+/// particular land. Reuse both a positive and a negative answer only
+/// within this menu, including when a raw action ends the visit early.
+pub(super) fn controls_subtype(game: &Game, actor: Player, types: &'static [&'static str]) -> bool {
+    if let Some(found) = current(game, |view| {
+        view.controlled_subtypes
+            .iter()
+            .find_map(|&(p, names, found)| (actor == p && names == types).then_some(found))
+    })
+    .flatten()
+    {
+        return found;
+    }
+    #[cfg(feature = "test-support")]
+    SUBTYPE_SCANS.set(SUBTYPE_SCANS.get() + 1);
+    let found = game.state.objects.iter().enumerate().any(|(id, o)| {
+        if o.zone != Zone::Battlefield || o.controller != actor {
+            return false;
+        }
+        let values = game.granted_subtypes(id as CardId);
+        types.iter().any(|s| values.has(o.card, s))
+    });
+    current(game, |view| {
+        if view.controlled_subtypes.len() < 64 {
+            view.controlled_subtypes.push((actor, types, found));
+        }
+    });
+    found
+}
+
+fn shared_layers<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    inherited: bool,
+) -> Rc<AbilityEvaluation> {
+    fn slot(view: &mut Layers, inherited: bool) -> &mut Option<Rc<AbilityEvaluation>> {
+        if inherited {
+            &mut view.inherited
+        } else {
+            &mut view.ordinary
+        }
+    }
+    if let Some(set) = current(world, |view| slot(view, inherited).clone()).flatten() {
+        return set;
+    }
+    let set = Rc::new(evaluate(world, inherited));
+    current(world, |view| *slot(view, inherited) = Some(Rc::clone(&set)));
+    set
+}
+
 /// One live qualifier for actual, full-layer, and projected funding queries.
 pub(super) fn controlled_subtype_keywords<W: CharacteristicWorld + ?Sized>(
     world: &W,
@@ -82,6 +206,8 @@ pub(super) struct EvaluatedAbilityGroup {
 pub(super) struct AbilityEvaluation {
     pub result: LayerSixResult,
     pub groups: Vec<EvaluatedAbilityGroup>,
+    // Groups are appended in printed order, contiguous for a given source.
+    first_group: Vec<usize>,
     /// Layer-seven portions of static abilities acquired by Equipment.
     equipped_bonuses: Vec<(CardId, usize, Stats)>,
 }
@@ -100,8 +226,8 @@ impl AbilityEvaluation {
     pub fn group_available(&self, source: ObjectRef, group: usize) -> bool {
         let row = self
             .groups
-            .iter()
-            .find(|r| r.source == source && r.group == group)
+            .get(self.first_group[source.card as usize] + group)
+            .filter(|r| r.source == source && r.group == group)
             .expect("bound immutable static-effect group");
         row.enabled
             && (row.first_layer < AbilityLayer::Ability
@@ -1105,8 +1231,15 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn evaluate_if_needed<W: CharacteristicWorld + ?Sized>(
     world: &W,
-) -> Option<AbilityEvaluation> {
-    needs_ability_evaluation(world).then(|| evaluate_abilities(world))
+) -> Option<Rc<AbilityEvaluation>> {
+    let needed = current(world, |view| view.needed)
+        .flatten()
+        .unwrap_or_else(|| {
+            let needed = needs_ability_evaluation(world);
+            current(world, |view| view.needed = Some(needed));
+            needed
+        });
+    needed.then(|| evaluate_abilities(world))
 }
 
 pub(super) fn needs_ability_evaluation<W: CharacteristicWorld + ?Sized>(world: &W) -> bool {
@@ -1249,18 +1382,23 @@ pub(super) fn needs_ability_evaluation<W: CharacteristicWorld + ?Sized>(world: &
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 std::thread_local! {
     pub(super) static EVALUATION_COUNT: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    pub(super) static SUBTYPE_SCANS: std::cell::Cell<usize> = const {std::cell::Cell::new(0)};
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-pub(super) fn evaluate_abilities<W: CharacteristicWorld + ?Sized>(world: &W) -> AbilityEvaluation {
-    evaluate(world, false)
+pub(super) fn evaluate_abilities<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+) -> Rc<AbilityEvaluation> {
+    shared_layers(world, false)
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-pub(super) fn evaluate_inherited<W: CharacteristicWorld + ?Sized>(world: &W) -> AbilityEvaluation {
+pub(super) fn evaluate_inherited<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+) -> Rc<AbilityEvaluation> {
     // Inheritance grants only activated abilities. It cannot change an ordinary
     // keyword, printed-ability, or static-effect availability query.
-    evaluate(world, true)
+    shared_layers(world, true)
 }
 
 fn basic_land_mana(source: ObjectRef, color: usize) -> GrantedManaAbility {
@@ -1284,6 +1422,19 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
     let game = world.game();
     let mut effects = Vec::new();
     let mut groups = Vec::new();
+    let mut first_group = vec![0; game.state.objects.len()];
+    let mut times = vec![None; game.state.objects.len()];
+    if let Some(roles) = world.roles() {
+        for row in &roles.ability_timestamps {
+            if world.reference(row.source.card) == row.source {
+                times[row.source.card as usize].get_or_insert(row.timestamp);
+            }
+        }
+    }
+    let provider_time = |source: ObjectRef| {
+        times[source.card as usize]
+            .expect("layer6 static provider has a shared entry/attachment timestamp")
+    };
     let mut equipped_bonuses = Vec::new();
     let mut objects: Vec<_> = game
         .state
@@ -1374,6 +1525,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                 action,
             });
         }
+        first_group[i] = groups.len();
         for (group, origin) in world
             .recipe(id)
             .definition
@@ -1554,7 +1706,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                 effects.push(LayerSixEffect {
                     provider: Some(id),
                     started_earlier: origin.first_layer < AbilityLayer::Ability,
-                    timestamp: timestamp(world, source),
+                    timestamp: provider_time(source),
                     recipients,
                     action: LayerSixAction::InheritActivations {
                         line: origin.line,
@@ -1568,7 +1720,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                 None
             };
             let effect = if enabled && (removes || removes_keywords || provides) {
-                let time = timestamp(world, source);
+                let time = provider_time(source);
                 let recipients: Vec<_> = if removes_loyalty_creature {
                     (0..game.state.objects.len())
                         .map(|id| id as CardId)
@@ -1934,6 +2086,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
     let mut evaluation = AbilityEvaluation {
         result: apply_layer_six(world, objects, &effects),
         groups,
+        first_group,
         equipped_bonuses,
     };
     apply_rule_effects(world, &mut evaluation);
@@ -2044,7 +2197,7 @@ pub struct AbilityAvailabilityView {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
-    pub(super) fn evaluated_abilities(&self) -> Option<AbilityEvaluation> {
+    pub(super) fn evaluated_abilities(&self) -> Option<Rc<AbilityEvaluation>> {
         evaluate_if_needed(self)
     }
     pub(super) fn printed_abilities_available(&self, id: CardId) -> bool {

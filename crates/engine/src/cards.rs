@@ -598,15 +598,18 @@ impl TargetRule {
     /// Group relationships still apply when an outer rule narrows each individual target.
     #[doc(hidden)]
     pub fn group_constraint(self) -> Option<TargetGroupConstraint> {
-        match self {
-            Self::Grouped { constraint, .. } => Some(constraint),
-            Self::Filtered { base, .. }
-            | Self::OtherThanEventObject { base, .. }
-            | Self::ManaValueExactly { base, .. }
-            | Self::ManaValueAtMost { base, .. }
-            | Self::PowerAtMostX { base, .. }
-            | Self::ManaValueLessThanX { base, .. } => base.group_constraint(),
-            _ => None,
+        let mut rule = self;
+        loop {
+            match rule {
+                Self::Grouped { constraint, .. } => return Some(constraint),
+                Self::Filtered { base, .. }
+                | Self::OtherThanEventObject { base, .. }
+                | Self::ManaValueExactly { base, .. }
+                | Self::ManaValueAtMost { base, .. }
+                | Self::PowerAtMostX { base, .. }
+                | Self::ManaValueLessThanX { base, .. } => rule = *base,
+                _ => return None,
+            }
         }
     }
     pub const fn creature_you_control() -> Self {
@@ -2101,6 +2104,70 @@ pub enum SearchFilter {
     NonSubtype(&'static str),
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+/// Shared traversal of immutable card clauses. Engine code supplies live
+/// characteristics, while printed checks can use the same evaluator.
+#[doc(hidden)]
+pub mod predicates {
+    pub enum Term<T: 'static> {
+        Leaf,
+        Require(bool, T),
+        Refine(T),
+        Any(&'static [T]),
+        All(&'static [T]),
+    }
+
+    /// Evaluate an authored expression on one object. Frames contain only the
+    /// remaining clauses of that expression. Every clause is read at most once,
+    /// preserving short-circuit order and checking a base before its refinement.
+    pub fn evaluate<T: Copy + 'static>(
+        mut term: T,
+        children: impl Fn(T) -> Term<T>,
+        test: impl Fn(T) -> bool,
+    ) -> bool {
+        let mut pending = Vec::new();
+        loop {
+            let mut value = match children(term) {
+                Term::Leaf => test(term),
+                Term::Require(false, _) => false,
+                Term::Require(true, child) => {
+                    term = child;
+                    continue;
+                }
+                Term::Refine(base) => {
+                    pending.push(Term::Refine(term));
+                    term = base;
+                    continue;
+                }
+                Term::Any(terms) => {
+                    pending.push(Term::Any(terms));
+                    false
+                }
+                Term::All(terms) => {
+                    pending.push(Term::All(terms));
+                    true
+                }
+            };
+            loop {
+                match pending.pop() {
+                    None => return value,
+                    Some(Term::Refine(next)) if value => value = test(next),
+                    Some(Term::Any([first, rest @ ..])) if !value => {
+                        pending.push(Term::Any(rest));
+                        term = *first;
+                        break;
+                    }
+                    Some(Term::All([first, rest @ ..])) if value => {
+                        pending.push(Term::All(rest));
+                        term = *first;
+                        break;
+                    }
+                    _ => (),
+                }
+            }
+        }
+    }
+}
+
 impl SearchFilter {
     #[doc(hidden)]
     pub fn matches(self, card: Card) -> bool {
@@ -2109,76 +2176,81 @@ impl SearchFilter {
 
     #[doc(hidden)]
     pub fn matches_with_kinds(self, card: Card, kinds: impl Fn() -> u16 + Copy) -> bool {
-        match self {
-            Self::Any => true,
-            Self::Snow => card.is_snow(),
-            Self::HasDisturb => card.disturb_cost().is_some(),
-            Self::HasFlashback => card.flashback_cost().is_some(),
-            Self::NoAbilities => !card.has_rules_abilities(),
-            Self::HasManaAbility => card.has_printed_mana_ability(),
-            Self::Colorless => card.colors() == 0,
-            Self::InstantOrSorceryNameInOwnGraveyard => false,
-            Self::ColorCount(count) => count.matches(card.colors()),
-            Self::KindsSharingColors {
-                kinds: allowed,
-                colors,
-            } => kinds() & allowed != 0 && card.colors() & colors != 0,
-            Self::Colors(colors) => card.colors() & colors != 0,
-            Self::Nonland => kinds() & 2 == 0,
-            Self::ManaValue { minimum, maximum } => {
-                (minimum..=maximum).contains(&card.fixed_mana_value())
-            }
-            Self::KindsManaValue {
-                kinds: allowed,
-                minimum,
-                maximum,
-            } => kinds() & allowed != 0 && (minimum..=maximum).contains(&card.fixed_mana_value()),
-            Self::SharesSacrificedCreatureTypeAtManaValue(_) => false,
-            Self::AnyOf(filters) => filters
-                .iter()
-                .any(|filter| filter.matches_with_kinds(card, kinds)),
-            Self::AllOf(filters) => filters
-                .iter()
-                .all(|filter| filter.matches_with_kinds(card, kinds)),
-            Self::Name(name) => crate::card_names::same_name(card.name(), name),
-            Self::NotNamed(name) => crate::engine::outside_names::names(card).map_or_else(
-                || !crate::card_names::same_name(card.name(), name),
-                |names| {
-                    !names
-                        .iter()
-                        .any(|other| crate::card_names::same_name(other, name))
-                },
-            ),
-            Self::KindsWithName {
-                kinds: allowed,
-                name,
-            } => kinds() & allowed != 0 && crate::card_names::same_name(card.name(), name),
-            Self::Kinds(allowed) => kinds() & allowed != 0,
-            // Card characteristics in the library; flashback is not flash.
-            // Dynamic outside-battlefield ability grants remain gated.
-            Self::Keyword(keyword) => card.keywords().contains(keyword),
-            Self::BasicLandWithoutControlledLandType => card.is_basic_land(),
-            Self::RoomWithoutSharedName => card.has_subtype("Room"),
-            Self::AuraWithoutSharedNameAtMost(maximum) => {
-                card.has_subtype("Aura") && card.fixed_mana_value() <= maximum
-            }
-            Self::BasicLand => kinds() & 2 != 0 && card.is_basic_land(),
-            Self::Land => kinds() & 2 != 0,
-            Self::Creature => kinds() & 1 != 0,
-            Self::CreaturePowerOrToughnessAtLeast(minimum) => {
-                kinds() & 1 != 0
-                    && matches!(card.effect(), Effect::Creature(power, toughness)
+        predicates::evaluate(
+            self,
+            |filter| match filter {
+                Self::AnyOf(rows) => predicates::Term::Any(rows),
+                Self::AllOf(rows) => predicates::Term::All(rows),
+                _ => predicates::Term::Leaf,
+            },
+            |filter| match filter {
+                Self::Any => true,
+                Self::Snow => card.is_snow(),
+                Self::HasDisturb => card.disturb_cost().is_some(),
+                Self::HasFlashback => card.flashback_cost().is_some(),
+                Self::NoAbilities => !card.has_rules_abilities(),
+                Self::HasManaAbility => card.has_printed_mana_ability(),
+                Self::Colorless => card.colors() == 0,
+                Self::InstantOrSorceryNameInOwnGraveyard => false,
+                Self::ColorCount(count) => count.matches(card.colors()),
+                Self::KindsSharingColors {
+                    kinds: allowed,
+                    colors,
+                } => kinds() & allowed != 0 && card.colors() & colors != 0,
+                Self::Colors(colors) => card.colors() & colors != 0,
+                Self::Nonland => kinds() & 2 == 0,
+                Self::ManaValue { minimum, maximum } => {
+                    (minimum..=maximum).contains(&card.fixed_mana_value())
+                }
+                Self::KindsManaValue {
+                    kinds: allowed,
+                    minimum,
+                    maximum,
+                } => {
+                    kinds() & allowed != 0 && (minimum..=maximum).contains(&card.fixed_mana_value())
+                }
+                Self::SharesSacrificedCreatureTypeAtManaValue(_) => false,
+                Self::AnyOf(_) | Self::AllOf(_) => unreachable!(),
+                Self::Name(name) => crate::card_names::same_name(card.name(), name),
+                Self::NotNamed(name) => crate::engine::outside_names::names(card).map_or_else(
+                    || !crate::card_names::same_name(card.name(), name),
+                    |names| {
+                        !names
+                            .iter()
+                            .any(|other| crate::card_names::same_name(other, name))
+                    },
+                ),
+                Self::KindsWithName {
+                    kinds: allowed,
+                    name,
+                } => kinds() & allowed != 0 && crate::card_names::same_name(card.name(), name),
+                Self::Kinds(allowed) => kinds() & allowed != 0,
+                // Card characteristics in the library; flashback is not flash.
+                // Dynamic outside-battlefield ability grants remain gated.
+                Self::Keyword(keyword) => card.keywords().contains(keyword),
+                Self::BasicLandWithoutControlledLandType => card.is_basic_land(),
+                Self::RoomWithoutSharedName => card.has_subtype("Room"),
+                Self::AuraWithoutSharedNameAtMost(maximum) => {
+                    card.has_subtype("Aura") && card.fixed_mana_value() <= maximum
+                }
+                Self::BasicLand => kinds() & 2 != 0 && card.is_basic_land(),
+                Self::Land => kinds() & 2 != 0,
+                Self::Creature => kinds() & 1 != 0,
+                Self::CreaturePowerOrToughnessAtLeast(minimum) => {
+                    kinds() & 1 != 0
+                        && matches!(card.effect(), Effect::Creature(power, toughness)
                     if power.max(toughness) >= minimum)
-            }
-            Self::CreatureColorCount(count) => {
-                kinds() & 1 != 0 && card.colors().count_ones() == u32::from(count)
-            }
-            Self::Legendary => card.is_legendary(),
-            Self::Artifact => kinds() & 16 != 0,
-            Self::Enchantment => kinds() & 32 != 0,
-            Self::Subtype(subtype) => card.has_subtype(subtype),
-            Self::NonSubtype(subtype) => !card.has_subtype(subtype),
-        }
+                }
+                Self::CreatureColorCount(count) => {
+                    kinds() & 1 != 0 && card.colors().count_ones() == u32::from(count)
+                }
+                Self::Legendary => card.is_legendary(),
+                Self::Artifact => kinds() & 16 != 0,
+                Self::Enchantment => kinds() & 32 != 0,
+                Self::Subtype(subtype) => card.has_subtype(subtype),
+                Self::NonSubtype(subtype) => !card.has_subtype(subtype),
+            },
+        )
     }
 }
 
@@ -9339,19 +9411,40 @@ impl Instruction {
         self,
         predicate: impl Fn(AmountValue) -> bool + Copy,
     ) -> bool {
-        match self {
-            Self::CreateTokensEnteringWithCounters { counters, .. } => counters.any_leaf(predicate),
-            Self::Modal(modes)
-            | Self::ModalRandom(modes)
-            | Self::ModalOnce(modes)
-            | Self::ModalOncePerTurn(modes)
-            | Self::ModalUpToX { modes, .. }
-            | Self::ModalUpToStat { modes, .. } => modes.iter().any(|mode| {
-                mode.program
-                    .iter()
-                    .any(|instruction| instruction.reads_token_entry_counter_amount(predicate))
-            }),
-            _ => false,
+        // Read each printed instruction once, in its original order.
+        let mut program = std::slice::from_ref(&self);
+        let mut pending = Vec::new();
+        loop {
+            let Some((instruction, rest)) = program.split_first() else {
+                let Some(next) = pending.pop() else {
+                    return false;
+                };
+                program = next;
+                continue;
+            };
+            program = rest;
+            match *instruction {
+                Self::CreateTokensEnteringWithCounters { counters, .. }
+                    if counters.any_leaf(predicate) =>
+                {
+                    return true;
+                }
+                Self::Modal(modes)
+                | Self::ModalRandom(modes)
+                | Self::ModalOnce(modes)
+                | Self::ModalOncePerTurn(modes)
+                | Self::ModalUpToX { modes, .. }
+                | Self::ModalUpToStat { modes, .. } => {
+                    if let Some((first, others)) = modes.split_first() {
+                        if !program.is_empty() {
+                            pending.push(program);
+                        }
+                        pending.extend(others.iter().rev().map(|mode| mode.program));
+                        program = first.program;
+                    }
+                }
+                _ => {}
+            }
         }
     }
 }
@@ -9729,27 +9822,25 @@ pub enum AmountValue {
 
 impl AmountValue {
     #[doc(hidden)]
-    pub fn any_leaf(self, predicate: impl Fn(Self) -> bool + Copy) -> bool {
-        let mut current = self;
+    pub fn any_leaf(self, predicate: impl FnMut(Self) -> bool) -> bool {
+        self.leaves().any(predicate)
+    }
+
+    #[doc(hidden)]
+    pub fn leaves(self) -> impl Iterator<Item = Self> {
+        let mut current = Some(self);
         let mut others = Vec::new();
-        loop {
-            current = match current {
-                Self::Multiple { value, .. } | Self::Divided { value, .. } => *value,
-                Self::Sum([first, rest @ ..]) => {
-                    others.extend(rest.iter().rev().copied());
-                    *first
-                }
-                other => {
-                    if !matches!(other, Self::Sum(_)) && predicate(other) {
-                        return true;
+        std::iter::from_fn(move || {
+            loop {
+                match current.take().or_else(|| others.pop())? {
+                    Self::Multiple { value, .. } | Self::Divided { value, .. } => {
+                        current = Some(*value)
                     }
-                    let Some(next) = others.pop() else {
-                        return false;
-                    };
-                    next
+                    Self::Sum(terms) => others.extend(terms.iter().rev().copied()),
+                    leaf => return Some(leaf),
                 }
-            };
-        }
+            }
+        })
     }
 }
 
@@ -11049,16 +11140,22 @@ impl NamedCounters {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl<'de> Deserialize<'de> for NamedCounters {
     fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        // Keep discriminant order, which differs from the allocation
+        // order in ALL. Each kind can occur at most once.
         let mut values = Vec::<(CounterKind, u64)>::deserialize(deserializer)?;
-        values.sort_unstable_by_key(|(kind, _)| *kind);
-        if values.is_empty()
-            || values.iter().any(|(kind, n)| !kind.is_named() || *n == 0)
-            || values.windows(2).any(|pair| pair[0].0 == pair[1].0)
-        {
-            return Err(serde::de::Error::custom(
-                "named counters must be distinct, nonzero named kinds",
-            ));
+        let mut ordered = [None; CounterKind::ALL.len()];
+        let invalid =
+            || serde::de::Error::custom("named counters must be distinct, nonzero named kinds");
+        if values.is_empty() || values.len() > ordered.len() {
+            return Err(invalid());
         }
+        for (kind, n) in values.drain(..) {
+            let slot = ordered.get_mut(kind as usize).ok_or_else(invalid)?;
+            if !kind.is_named() || n == 0 || slot.replace((kind, n)).is_some() {
+                return Err(invalid());
+            }
+        }
+        values.extend(ordered.into_iter().flatten());
         values.shrink_to_fit();
         Ok(Self(values))
     }
@@ -11465,6 +11562,25 @@ pub enum CastFilter {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CastFilter {
+    #[doc(hidden)]
+    pub fn clause(self, card: Card, mana_value: u64) -> predicates::Term<Self> {
+        use predicates::Term;
+        match self {
+            Self::AnyOf(filters) => Term::Any(filters),
+            Self::Colors { filter, mask } => Term::Require(card.colors() & mask != 0, *filter),
+            Self::ManaSymbols { filter, color } => {
+                Term::Require(card.mana_symbols_of_color(color) > 0, *filter)
+            }
+            Self::ManaValueMaximum { filter, maximum } => {
+                Term::Require(mana_value <= maximum, *filter)
+            }
+            Self::ManaValueMinimum { filter, minimum } => {
+                Term::Require(mana_value >= minimum, *filter)
+            }
+            _ => Term::Leaf,
+        }
+    }
+
     pub fn matches(self, card: Card) -> bool {
         self.matches_mana_value(card, card.fixed_mana_value())
     }
@@ -11506,109 +11622,71 @@ impl CastFilter {
         has_subtype: impl Fn(&str) -> bool + Copy,
         has_any_keyword: impl Fn(Keywords) -> bool + Copy,
     ) -> bool {
-        match self {
-            Self::Any => true,
-            Self::Permanent => kinds & (PERMANENT_KINDS & !2) != 0,
-            Self::Colorless => card.colors() == 0,
-            Self::ColorCount(count) => count.matches(card.colors()),
-            Self::HasAnyKeyword(keywords) => has_any_keyword(keywords),
-            Self::CreatureWithKeyword(keywords) => kinds & 1 != 0 && has_any_keyword(keywords),
-            Self::HasX => card.x_symbols() > 0,
-            Self::CreatureAdventure => kinds & 1 != 0 && card.adventure_spell().is_some(),
-            Self::PermanentAdventure => {
-                card.adventure_spell().is_some()
-                    && card.kind_mask() & (1 | 2 | 16 | 32 | 64 | 256) != 0
-            }
-            // Contextual cast observers use Game::cast_filter_matches instead.
-            Self::PreparedSpell
-            | Self::NotOwnedByYou
-            | Self::NotOwnedByCaster
-            | Self::CasterOffTurn { .. }
-            | Self::SourceChosenColor
-            | Self::SourceChosenCreatureType
-            | Self::SourceChosenCardType
-            | Self::CreaturePowerAtLeast(_)
-            | Self::CreatureToughnessGreaterThanPower
-            | Self::CreatureManaValueEqualsSourcePower
-            | Self::CreatureTypeUnsharedWithBattlefieldAndGraveyard
-            | Self::SourceChosenManaValueParity
-            | Self::SourceChosenNumberMatchesSpell
-            | Self::SubtypeNamedByTemporaryExile(_)
-            | Self::TargetCount { .. }
-            | Self::Targeted { .. }
-            | Self::OnlyTargeted { .. }
-            | Self::InstantSorceryOrdinal(_)
-            | Self::NonCreatureOrdinal(_)
-            | Self::FirstMulticolored
-            | Self::Kicked
-            | Self::NoManaSpent
-            | Self::FirstKicked
-            | Self::FirstQualifiedCreature(_) => false,
-            Self::Multicolored => card.colors().count_ones() >= 2,
-            Self::MulticoloredInstantSorcery => {
-                Self::InstantSorcery.matches(card) && card.colors().count_ones() >= 2
-            }
-            Self::Colors { filter, mask } => {
-                card.colors() & mask != 0
-                    && filter.matches_characteristics(
-                        card,
-                        mana_value,
-                        kinds,
-                        has_subtype,
-                        has_any_keyword,
-                    )
-            }
-            Self::ManaSymbols { filter, color } => {
-                card.mana_symbols_of_color(color) > 0
-                    && filter.matches_characteristics(
-                        card,
-                        mana_value,
-                        kinds,
-                        has_subtype,
-                        has_any_keyword,
-                    )
-            }
-            Self::ManaValueMaximum { filter, maximum } => {
-                filter.matches_characteristics(
-                    card,
-                    mana_value,
-                    kinds,
-                    has_subtype,
-                    has_any_keyword,
-                ) && mana_value <= maximum
-            }
-            Self::Creature => kinds & 1 != 0,
-            Self::Noncreature => kinds & 1 == 0,
-            Self::Convoke => card.has_convoke(),
-            Self::Legendary => card.is_legendary(),
-            Self::InstantSorcery => kinds & (4 | 8) != 0,
-            Self::Instant => kinds & 8 != 0,
-            Self::Sorcery => kinds & 4 != 0,
-            Self::Artifact => kinds & 16 != 0,
-            Self::Planeswalker => kinds & 64 != 0,
-            Self::Enchantment => kinds & 32 != 0,
-            Self::Subtype(subtype) => has_subtype(subtype),
-            Self::CreatureSubtype(subtype) => kinds & 1 != 0 && has_subtype(subtype),
-            Self::Outlaw => OUTLAW_SUBTYPES.iter().copied().any(has_subtype),
-            Self::AnyOf(filters) => filters.iter().any(|filter| {
-                filter.matches_characteristics(
-                    card,
-                    mana_value,
-                    kinds,
-                    has_subtype,
-                    has_any_keyword,
-                )
-            }),
-            Self::ManaValueMinimum { filter, minimum } => {
-                filter.matches_characteristics(
-                    card,
-                    mana_value,
-                    kinds,
-                    has_subtype,
-                    has_any_keyword,
-                ) && mana_value >= minimum
-            }
-        }
+        predicates::evaluate(
+            self,
+            |f| f.clause(card, mana_value),
+            |filter| match filter {
+                Self::Any => true,
+                Self::Permanent => kinds & (PERMANENT_KINDS & !2) != 0,
+                Self::Colorless => card.colors() == 0,
+                Self::ColorCount(count) => count.matches(card.colors()),
+                Self::HasAnyKeyword(keywords) => has_any_keyword(keywords),
+                Self::CreatureWithKeyword(keywords) => kinds & 1 != 0 && has_any_keyword(keywords),
+                Self::HasX => card.x_symbols() > 0,
+                Self::CreatureAdventure => kinds & 1 != 0 && card.adventure_spell().is_some(),
+                Self::PermanentAdventure => {
+                    card.adventure_spell().is_some()
+                        && card.kind_mask() & (1 | 2 | 16 | 32 | 64 | 256) != 0
+                }
+                // Contextual cast observers use Game::cast_filter_matches instead.
+                Self::PreparedSpell
+                | Self::NotOwnedByYou
+                | Self::NotOwnedByCaster
+                | Self::CasterOffTurn { .. }
+                | Self::SourceChosenColor
+                | Self::SourceChosenCreatureType
+                | Self::SourceChosenCardType
+                | Self::CreaturePowerAtLeast(_)
+                | Self::CreatureToughnessGreaterThanPower
+                | Self::CreatureManaValueEqualsSourcePower
+                | Self::CreatureTypeUnsharedWithBattlefieldAndGraveyard
+                | Self::SourceChosenManaValueParity
+                | Self::SourceChosenNumberMatchesSpell
+                | Self::SubtypeNamedByTemporaryExile(_)
+                | Self::TargetCount { .. }
+                | Self::Targeted { .. }
+                | Self::OnlyTargeted { .. }
+                | Self::InstantSorceryOrdinal(_)
+                | Self::NonCreatureOrdinal(_)
+                | Self::FirstMulticolored
+                | Self::Kicked
+                | Self::NoManaSpent
+                | Self::FirstKicked
+                | Self::FirstQualifiedCreature(_) => false,
+                Self::Multicolored => card.colors().count_ones() >= 2,
+                Self::MulticoloredInstantSorcery => {
+                    card.kind_mask() & (4 | 8) != 0 && card.colors().count_ones() >= 2
+                }
+                Self::Colors { .. }
+                | Self::ManaSymbols { .. }
+                | Self::ManaValueMaximum { .. }
+                | Self::ManaValueMinimum { .. }
+                | Self::AnyOf(_) => unreachable!(),
+                Self::Creature => kinds & 1 != 0,
+                Self::Noncreature => kinds & 1 == 0,
+                Self::Convoke => card.has_convoke(),
+                Self::Legendary => card.is_legendary(),
+                Self::InstantSorcery => kinds & (4 | 8) != 0,
+                Self::Instant => kinds & 8 != 0,
+                Self::Sorcery => kinds & 4 != 0,
+                Self::Artifact => kinds & 16 != 0,
+                Self::Planeswalker => kinds & 64 != 0,
+                Self::Enchantment => kinds & 32 != 0,
+                Self::Subtype(subtype) => has_subtype(subtype),
+                Self::CreatureSubtype(subtype) => kinds & 1 != 0 && has_subtype(subtype),
+                Self::Outlaw => OUTLAW_SUBTYPES.iter().copied().any(has_subtype),
+            },
+        )
     }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -13031,11 +13109,11 @@ impl TriggerCondition {
     };
 
     #[doc(hidden)]
-    pub fn without_incarnation_limit(self) -> Self {
-        match self {
-            Self::OncePerIncarnation(event) => event.without_incarnation_limit(),
-            condition => condition,
+    pub fn without_incarnation_limit(mut self) -> Self {
+        while let Self::OncePerIncarnation(event) = self {
+            self = *event;
         }
+        self
     }
 
     #[doc(hidden)]
@@ -13074,41 +13152,11 @@ impl TriggerCondition {
         Some((kind, offset))
     }
 
-    fn find_cast_condition(self, test: fn(Self) -> bool) -> Option<Self> {
-        if test(self) {
-            Some(self)
-        } else {
-            match self {
-                Self::InZone { event, .. }
-                | Self::Granted(event)
-                | Self::CopiedTemplate(event)
-                | Self::OncePerTurn(event)
-                | Self::OncePerIncarnation(event)
-                | Self::DuringOpponentsTurn(event)
-                | Self::CastFromHand(event)
-                | Self::CastFromExile(event)
-                | Self::CastFromOwnGraveyard(event)
-                | Self::PlayFromOutsideOwnHand(event)
-                | Self::ManaSpentBelowValue(event)
-                | Self::ManaSpentAboveSourcePower(event)
-                | Self::TreasureManaSpent(event)
-                | Self::SnowManaMatchingSpellColor(event)
-                | Self::ManaSpent { event, .. }
-                | Self::CreatureManaSpent { event, .. }
-                | Self::When { event, .. }
-                | Self::InterveningIf { event, .. } => event.find_cast_condition(test),
-                _ => None,
-            }
-        }
-    }
+    /// Visit each printed qualifier and the underlying event once. Keep
+    /// wrapper order, since a copy can change which source grants a trigger.
     #[doc(hidden)]
-    pub fn creature_mana_spent_minimum(self) -> Option<std::num::NonZeroU64> {
-        match self {
-            Self::CreatureManaSpent { minimum, event } => Some(
-                event
-                    .creature_mana_spent_minimum()
-                    .map_or(minimum, |nested| minimum.max(nested)),
-            ),
+    pub fn clauses(self) -> impl Iterator<Item = Self> {
+        std::iter::successors(Some(self), |clause| match *clause {
             Self::InZone { event, .. }
             | Self::Granted(event)
             | Self::CopiedTemplate(event)
@@ -13119,50 +13167,40 @@ impl TriggerCondition {
             | Self::CastFromExile(event)
             | Self::CastFromOwnGraveyard(event)
             | Self::PlayFromOutsideOwnHand(event)
+            | Self::ManaSpentBelowValue(event)
+            | Self::ManaSpentAboveSourcePower(event)
             | Self::TreasureManaSpent(event)
             | Self::SnowManaMatchingSpellColor(event)
-            | Self::ManaSpentAboveSourcePower(event)
-            | Self::ManaSpentBelowValue(event)
             | Self::ManaSpent { event, .. }
+            | Self::CreatureManaSpent { event, .. }
             | Self::When { event, .. }
-            | Self::InterveningIf { event, .. } => event.creature_mana_spent_minimum(),
+            | Self::InterveningIf { event, .. } => Some(*event),
             _ => None,
-        }
+        })
+    }
+
+    fn find_cast_condition(self, test: fn(Self) -> bool) -> Option<Self> {
+        self.clauses().find(|&clause| test(clause))
+    }
+    #[doc(hidden)]
+    pub fn creature_mana_spent_minimum(self) -> Option<std::num::NonZeroU64> {
+        self.clauses()
+            .filter_map(|clause| match clause {
+                Self::CreatureManaSpent { minimum, .. } => Some(minimum),
+                _ => None,
+            })
+            .max()
     }
     /// The ownership bit distinguishes the actor's own hand from another hand.
     #[doc(hidden)]
     pub fn matches_play_origin(self, origin: Option<(Zone, bool)>) -> bool {
-        match self {
-            Self::CastFromHand(event) => {
-                origin == Some((Zone::Hand, true)) && event.matches_play_origin(origin)
-            }
-            Self::CastFromExile(event) => {
-                origin.is_some_and(|(zone, _)| zone == Zone::Exile)
-                    && event.matches_play_origin(origin)
-            }
-            Self::CastFromOwnGraveyard(event) => {
-                origin == Some((Zone::Graveyard, true)) && event.matches_play_origin(origin)
-            }
-            Self::PlayFromOutsideOwnHand(event) => {
-                origin.is_some_and(|origin| origin != (Zone::Hand, true))
-                    && event.matches_play_origin(origin)
-            }
-            Self::InZone { event, .. }
-            | Self::Granted(event)
-            | Self::CopiedTemplate(event)
-            | Self::OncePerTurn(event)
-            | Self::OncePerIncarnation(event)
-            | Self::DuringOpponentsTurn(event)
-            | Self::TreasureManaSpent(event)
-            | Self::SnowManaMatchingSpellColor(event)
-            | Self::ManaSpentAboveSourcePower(event)
-            | Self::ManaSpentBelowValue(event)
-            | Self::ManaSpent { event, .. }
-            | Self::CreatureManaSpent { event, .. }
-            | Self::When { event, .. }
-            | Self::InterveningIf { event, .. } => event.matches_play_origin(origin),
+        self.clauses().all(|clause| match clause {
+            Self::CastFromHand(_) => origin == Some((Zone::Hand, true)),
+            Self::CastFromExile(_) => origin.is_some_and(|(zone, _)| zone == Zone::Exile),
+            Self::CastFromOwnGraveyard(_) => origin == Some((Zone::Graveyard, true)),
+            Self::PlayFromOutsideOwnHand(_) => origin.is_some_and(|o| o != (Zone::Hand, true)),
             _ => true,
-        }
+        })
     }
     #[doc(hidden)]
     pub fn minimum_dealt_damage(self) -> Option<u128> {
@@ -13174,155 +13212,55 @@ impl TriggerCondition {
     }
     #[doc(hidden)]
     pub fn origin(self) -> Option<TargetZone> {
-        match self {
+        self.clauses().find_map(|clause| match clause {
             Self::InZone { zone, .. } => Some(zone),
-            Self::Granted(event)
-            | Self::CopiedTemplate(event)
-            | Self::OncePerTurn(event)
-            | Self::OncePerIncarnation(event)
-            | Self::DuringOpponentsTurn(event)
-            | Self::CastFromHand(event)
-            | Self::CastFromExile(event)
-            | Self::CastFromOwnGraveyard(event)
-            | Self::PlayFromOutsideOwnHand(event)
-            | Self::TreasureManaSpent(event)
-            | Self::SnowManaMatchingSpellColor(event)
-            | Self::ManaSpentAboveSourcePower(event)
-            | Self::ManaSpentBelowValue(event)
-            | Self::ManaSpent { event, .. }
-            | Self::CreatureManaSpent { event, .. }
-            | Self::When { event, .. }
-            | Self::InterveningIf { event, .. } => event.origin(),
             _ => None,
-        }
+        })
     }
     #[doc(hidden)]
     pub fn mana_spent_rule(self) -> Option<(u64, bool)> {
-        match self {
+        self.clauses().find_map(|clause| match clause {
             Self::ManaSpent {
                 minimum, increment, ..
             } => Some((minimum, increment)),
-            Self::InZone { event: e, .. }
-            | Self::Granted(e)
-            | Self::CopiedTemplate(e)
-            | Self::OncePerTurn(e)
-            | Self::OncePerIncarnation(e)
-            | Self::DuringOpponentsTurn(e)
-            | Self::CastFromHand(e)
-            | Self::CastFromExile(e)
-            | Self::CastFromOwnGraveyard(e)
-            | Self::PlayFromOutsideOwnHand(e)
-            | Self::TreasureManaSpent(e)
-            | Self::SnowManaMatchingSpellColor(e)
-            | Self::ManaSpentAboveSourcePower(e)
-            | Self::ManaSpentBelowValue(e)
-            | Self::CreatureManaSpent { event: e, .. }
-            | Self::When { event: e, .. }
-            | Self::InterveningIf { event: e, .. } => e.mana_spent_rule(),
             _ => None,
-        }
+        })
     }
 
     #[doc(hidden)]
     pub fn is_granted(self) -> bool {
-        match self {
-            Self::Granted(_) | Self::GrantedAttacks => true,
-            Self::InZone { event: e, .. }
-            | Self::OncePerTurn(e)
-            | Self::OncePerIncarnation(e)
-            | Self::DuringOpponentsTurn(e)
-            | Self::CastFromHand(e)
-            | Self::CastFromExile(e)
-            | Self::CastFromOwnGraveyard(e)
-            | Self::PlayFromOutsideOwnHand(e)
-            | Self::When { event: e, .. }
-            | Self::InterveningIf { event: e, .. }
-            | Self::TreasureManaSpent(e)
-            | Self::SnowManaMatchingSpellColor(e)
-            | Self::ManaSpentAboveSourcePower(e)
-            | Self::ManaSpentBelowValue(e)
-            | Self::ManaSpent { event: e, .. }
-            | Self::CreatureManaSpent { event: e, .. } => e.is_granted(),
-            _ => false,
-        }
+        self.clauses()
+            .take_while(|c| !matches!(c, Self::CopiedTemplate(_)))
+            .any(|c| matches!(c, Self::Granted(_) | Self::GrantedAttacks))
     }
     #[doc(hidden)]
     pub fn requires_opponents_turn(self) -> bool {
-        match self {
-            Self::DuringOpponentsTurn(_) => true,
-            Self::InZone { event, .. }
-            | Self::CastFromHand(event)
-            | Self::CastFromExile(event)
-            | Self::CastFromOwnGraveyard(event)
-            | Self::PlayFromOutsideOwnHand(event)
-            | Self::Granted(event)
-            | Self::CopiedTemplate(event)
-            | Self::OncePerTurn(event)
-            | Self::OncePerIncarnation(event)
-            | Self::TreasureManaSpent(event)
-            | Self::SnowManaMatchingSpellColor(event)
-            | Self::ManaSpentAboveSourcePower(event)
-            | Self::ManaSpentBelowValue(event)
-            | Self::ManaSpent { event, .. }
-            | Self::CreatureManaSpent { event, .. }
-            | Self::When { event, .. }
-            | Self::InterveningIf { event, .. } => event.requires_opponents_turn(),
-            _ => false,
-        }
+        self.clauses()
+            .any(|c| matches!(c, Self::DuringOpponentsTurn(_)))
     }
     #[doc(hidden)]
     pub fn event(self) -> Self {
-        match self {
+        match self.clauses().last().expect("trigger event") {
             Self::SelfDiesWithCounters | Self::SelfDiesWithCounterAtLeast { .. } => Self::SelfDies,
             Self::SpellCastMatchingSourceCounters { relation, .. } => Self::SpellCast {
                 relation,
                 filter: CastFilter::Any,
                 ordinal: None,
             },
-            Self::InZone { event, .. }
-            | Self::Granted(event)
-            | Self::CopiedTemplate(event)
-            | Self::OncePerTurn(event)
-            | Self::OncePerIncarnation(event)
-            | Self::DuringOpponentsTurn(event)
-            | Self::CastFromHand(event)
-            | Self::CastFromExile(event)
-            | Self::CastFromOwnGraveyard(event)
-            | Self::PlayFromOutsideOwnHand(event)
-            | Self::When { event, .. }
-            | Self::InterveningIf { event, .. }
-            | Self::TreasureManaSpent(event)
-            | Self::SnowManaMatchingSpellColor(event)
-            | Self::ManaSpentAboveSourcePower(event)
-            | Self::ManaSpentBelowValue(event)
-            | Self::ManaSpent { event, .. }
-            | Self::CreatureManaSpent { event, .. } => event.event(),
             event => event,
         }
     }
     #[doc(hidden)]
     pub fn trigger_limit(self) -> Option<TriggerLimit> {
-        match self {
-            Self::OncePerIncarnation(_) => Some(TriggerLimit::Incarnation),
-            Self::OncePerTurn(event) => event.trigger_limit().or(Some(TriggerLimit::Turn)),
-            Self::InZone { event, .. }
-            | Self::Granted(event)
-            | Self::CopiedTemplate(event)
-            | Self::When { event, .. }
-            | Self::InterveningIf { event, .. }
-            | Self::TreasureManaSpent(event)
-            | Self::SnowManaMatchingSpellColor(event)
-            | Self::ManaSpentAboveSourcePower(event)
-            | Self::ManaSpentBelowValue(event)
-            | Self::ManaSpent { event, .. }
-            | Self::CreatureManaSpent { event, .. }
-            | Self::DuringOpponentsTurn(event)
-            | Self::CastFromHand(event)
-            | Self::CastFromExile(event)
-            | Self::CastFromOwnGraveyard(event)
-            | Self::PlayFromOutsideOwnHand(event) => event.trigger_limit(),
-            _ => None,
+        let mut limit = None;
+        for clause in self.clauses() {
+            match clause {
+                Self::OncePerIncarnation(_) => return Some(TriggerLimit::Incarnation),
+                Self::OncePerTurn(_) => limit = Some(TriggerLimit::Turn),
+                _ => (),
+            }
         }
+        limit
     }
 }
 
@@ -13465,11 +13403,14 @@ impl ActivationGuard {
     }
     #[doc(hidden)]
     pub fn reveals_secret_creature_type(self) -> bool {
-        match self {
-            Self::OncePerIncarnation(guard) => guard.reveals_secret_creature_type(),
-            Self::RevealChosenSecretCreatureType => true,
-            _ => false,
+        matches!(self.condition(), Self::RevealChosenSecretCreatureType)
+    }
+
+    fn condition(mut self) -> Self {
+        while let Self::OncePerIncarnation(guard) = self {
+            self = *guard;
         }
+        self
     }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -13481,8 +13422,8 @@ impl ActivationGuard {
 
     #[doc(hidden)]
     pub fn subtypes(self) -> &'static [&'static str] {
-        match self {
-            Self::OncePerIncarnation(guard) => guard.subtypes(),
+        match self.condition() {
+            Self::OncePerIncarnation(_) => unreachable!("condition stripped the wrapper"),
             Self::SourcePowerAtLeast(_)
             | Self::AttachedToCreature
             | Self::SourceLacksKeyword(_)

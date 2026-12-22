@@ -44,15 +44,28 @@ pub struct DecisionEvidence {
     shuffles: [usize; 2],
 }
 
+#[cfg(feature = "test-support")]
+thread_local! {
+    static CAPTURES: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+#[cfg(feature = "test-support")]
+impl SearchGame {
+    pub fn take_frame_captures() -> usize {
+        CAPTURES.replace(0)
+    }
+}
+
 impl DecisionEvidence {
     fn capture(game: &Game, viewer: Player) -> Self {
+        #[cfg(feature = "test-support")]
+        CAPTURES.set(CAPTURES.get() + 1);
         let mut view = game.observe(viewer);
         view.revision = 0;
         let observation = serde_json::to_vec(&view)
             .expect("observation wire format")
             .into_boxed_slice();
         let space = (view.actor == Some(viewer)).then(|| {
-            serde_json::to_vec(&game.action_space_with_choices(view.actions))
+            serde_json::to_vec(&game.action_space_with_choices(view.actions, view.manual_actions))
                 .expect("legal action wire format")
                 .into_boxed_slice()
         });
@@ -108,7 +121,7 @@ impl Registration {
         viewer: Player,
     ) -> Self {
         let mut main = config.decks[viewer.index()].clone();
-        main.sort_unstable_by_key(|c| c.index());
+        super::linear::order(&mut main, |c| c.index() as u128);
         Self {
             viewer,
             commanders,
@@ -298,8 +311,8 @@ impl SearchChance {
     fn permute(&mut self, cards: &mut [CardId], order: &[CardId]) {
         let mut expected = cards.to_vec();
         let mut supplied = order.to_vec();
-        expected.sort_unstable();
-        supplied.sort_unstable();
+        super::linear::order(&mut expected, |&id| u128::from(id));
+        super::linear::order(&mut supplied, |&id| u128::from(id));
         if expected == supplied {
             cards.copy_from_slice(order);
         } else {
@@ -594,7 +607,17 @@ impl SearchGame {
     }
 
     pub fn apply(&mut self, actor: Player, action: Action) -> Result<(), Error> {
-        self.apply_recorded(actor, action, Self::capture_frames(&self.game))
+        let mut frames = None;
+        self.game
+            .apply_primitive(actor, action.clone(), None, &mut |game, _| {
+                frames = Some(Self::capture_frames(game));
+            })?;
+        self.record_action(
+            actor,
+            action,
+            frames.expect("accepted action has a pre-action frame"),
+        );
+        Ok(())
     }
 
     fn apply_recorded(

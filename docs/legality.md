@@ -59,7 +59,50 @@ snow and generic. Switching an assignment moves capacity in chunks. It
 does not try permutations of taps. See [automatic mana payment](auto-tap.md)
 for the separate policy limits and return statuses.
 
+For proposal funding, equivalent sources share a proof while retaining
+individual identities. The bounded inventory considers up to 64 source
+classes and up to 16 entries in each grant or template list. Unmodified
+basic lands of the same type can share one class. A source with a
+state-dependent guard can require its own check. Activate excess sources
+at priority to add their mana before declaring the spell.
+
+## Partial menus and the work limit
+
+Use `Game::legal_action_space` to read `manual_actions`. The deciding
+player's observation carries the same flag. When true, concrete suggestions
+can be incomplete. Existing indices still address the returned rows.
+A player may submit a raw action naming the object or pair directly.
+An omitted suggestion alone does not make a move illegal. Raw validation
+checks the actual proposal and can decline it if that check is too costly.
+A complex mana source still needs its own activation before declaration.
+
+[The shared allowance](../crates/engine/src/engine_legality_work.rs)
+covers a top-level query and all its nested checks. It starts with 262,144
+units plus 8,192 per object, stack entry and mana lot. Mana payment windows
+get a single fixed allowance of 2,097,152 extra units for the source table
+and its color choices. No nested check refreshes these limits. Units measure
+operations such as shared table reads and rows examined. Before a query
+builds a dependency matrix, it reserves the product of the input counts.
+If the next operation would exceed the allowance, a menu keeps its prefix,
+a raw check declines the proposal and automatic payment hands control back
+to the player without committing any steps. There is no retry with a
+higher allowance.
+
+Cost, mode and mana labels come from the accepted rows of the same menu.
+Independent choice hints, such as whether a crew can finish, use the same
+bound. At the limit those optional hints or candidate lists may be absent.
+
+Enter `Game::check_work` for new public queries. Reserve work with
+`legality_work::charge` or `product` before growing inner loops or
+allocations. The shared allowance cannot count arbitrary code in a helper.
+Use direct bounds and tests for each new path. Keep actual rules resolution
+separate from checking a proposal.
+
 ## Combat
+
+Combat menus consider at most 64 distinct rows on each side. Identical
+combatants can share a row when no external effect or existing declaration
+distinguishes them. A player can supply a raw pair beyond that menu.
 
 The player supplies attacker and blocker pairs. Check each pair and
 declaration restrictions, including minimum numbers of blockers. For
@@ -90,7 +133,8 @@ an incomplete computation omitted an alternative.
 The [source audit](../crates/test-access/tests/legality.rs) runs in
 `scripts/validate.py` during CI and set acceptance. It parses Rust, flags
 comparison sorts in covered code, and checks direct calls and unambiguous
-helper calls for cycles. Extend its coverage when adding entry points or
+helper calls for cycles. It also checks for missing work guards at the
+public boundaries and expensive inner scans. Extend its coverage for new
 modules. It cannot resolve every dynamically dispatched method, macro or
 function pointer, or prove the work performed by a loop. Reviewers must
 trace callbacks and require deterministic work-count tests alongside the

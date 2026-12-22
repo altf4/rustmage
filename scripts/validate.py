@@ -236,8 +236,11 @@ def main(argv=None):
         commands.append(('Standard gameplay', [str(benchmark), '--standard-smoke', '1'], 30))
     # The native runner selects only the root package. Run the legality
     # source audit and fixture macro tests during set acceptance and in CI.
+    # Linux release validation reserves room for a separate production
+    # build. The native tests have already compiled the macro crate.
+    fixture_timeout = 45 if sys.platform.startswith('linux') and args.release else 120
     commands.append(('fixture macro', ['cargo', 'test', '-p', 'rustmage-test-access',
-                                       '--test', 'fixture'], 120))
+                                       '--test', 'fixture'], fixture_timeout))
     if args.python != 'none':
         commands.append(('Python assurance', [sys.executable, 'scripts/python_tests.py',
                                                '--suite', args.python,

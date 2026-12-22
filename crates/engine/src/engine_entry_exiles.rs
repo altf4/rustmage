@@ -40,15 +40,23 @@ pub(super) fn filter_matches<W: ability_world::CharacteristicWorld + ?Sized>(
     filter: SearchFilter,
     id: CardId,
 ) -> bool {
-    match filter {
-        SearchFilter::AnyOf(filters) => filters.iter().any(|&f| filter_matches(world, f, id)),
-        SearchFilter::AllOf(filters) => filters.iter().all(|&f| filter_matches(world, f, id)),
-        SearchFilter::NonSubtype(subtype) => !world.subtypes(id).has(world.definition(id), subtype),
-        SearchFilter::NoAbilities if world.reference(id) == world.game().object_ref(id) => {
-            !world.game().object_has_rules_abilities(id)
-        }
-        _ => filter.matches(world.definition(id)),
-    }
+    linear::evaluate(
+        filter,
+        |filter| match filter {
+            SearchFilter::AnyOf(filters) => linear::Term::Any(filters),
+            SearchFilter::AllOf(filters) => linear::Term::All(filters),
+            _ => linear::Term::Leaf,
+        },
+        |filter| match filter {
+            SearchFilter::NonSubtype(subtype) => {
+                !world.subtypes(id).has(world.definition(id), subtype)
+            }
+            SearchFilter::NoAbilities if world.reference(id) == world.game().object_ref(id) => {
+                !world.game().object_has_rules_abilities(id)
+            }
+            _ => filter.matches(world.definition(id)),
+        },
+    )
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
@@ -77,6 +85,17 @@ impl Game {
             return Vec::new();
         }
         let spec = m.before.card.entry_exile_counters().unwrap();
+        let mut reserved = linear::IdSet::default();
+        for other in &batch.moves {
+            if !other.skipped && other.destination == Zone::Battlefield {
+                reserved.insert(linear::identity(Some(other.before.reference)));
+            }
+            if let Some(prep) = &other.exile_preparation {
+                for &reference in &prep.selected {
+                    reserved.insert(linear::identity(Some(reference)));
+                }
+            }
+        }
         self.state
             .objects
             .iter()
@@ -87,18 +106,7 @@ impl Game {
                     && o.owner == m.controller
                     && o.is_card()
                     && filter_matches(self, spec.filter, id as CardId)
-                    && !selected.contains(&object)
-                    && !batch.moves.iter().any(|other| {
-                        other
-                            .exile_preparation
-                            .as_ref()
-                            .is_some_and(|p| p.selected.contains(&object))
-                    })
-                    && !batch.moves.iter().any(|other| {
-                        !other.skipped
-                            && other.destination == Zone::Battlefield
-                            && other.before.reference == object
-                    }))
+                    && !reserved.contains(linear::identity(Some(object))))
                 .then_some(object)
             })
             .collect()
@@ -172,7 +180,7 @@ impl Game {
                 .exile_preparation
                 .as_ref()
                 .map_or_else(Vec::new, |p| p.selected.clone()),
-            candidates: self.entry_exile_candidates(),
+            candidates: self.choice_hint(|| self.entry_exile_candidates()),
         })
     }
 }

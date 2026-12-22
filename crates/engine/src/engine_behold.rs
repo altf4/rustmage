@@ -42,6 +42,58 @@ impl Announcement {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    /// Count available witnesses once across the controller's hand and
+    /// battlefield. Only a type with enough distinct present witnesses
+    /// warrants a complete cost check. Do not speculate about future entries.
+    pub(super) fn visit_behold_types(
+        &self,
+        proposed: Option<&Action>,
+        emit: &mut dyn FnMut(Action) -> bool,
+    ) -> bool {
+        let wanted = match proposed {
+            Some(Action::ChooseBeholdType { creature_type }) => Some(*creature_type),
+            Some(_) => return false,
+            None => None,
+        };
+        let mut offer = |creature_type| {
+            wanted.is_none_or(|kind| kind == creature_type)
+                && self.behold_type_fundable(creature_type)
+                && emit(Action::ChooseBeholdType { creature_type })
+        };
+        if offer(None) {
+            return true;
+        }
+        if wanted == Some(None) {
+            return false;
+        }
+        let item = &self.state.announcing.as_ref().unwrap().item;
+        let source = item.source.unwrap();
+        let EffectChoiceKind::OptionalBeholdType(amount) =
+            source.card.additional_cost().unwrap().kind
+        else {
+            unreachable!("behold type payment")
+        };
+        let mut counts = vec![0usize; crate::CREATURE_TYPES.len()];
+        for (i, object) in self.state.objects.iter().enumerate() {
+            if (object.zone == Zone::Hand && object.owner == item.controller
+                || object.zone == Zone::Battlefield && object.controller == item.controller)
+                && self.object_ref(i as CardId) != source.object
+            {
+                for kind in self
+                    .granted_subtypes(i as CardId)
+                    .creature_type_set(object.card)
+                    .indices()
+                {
+                    counts[kind] += 1;
+                }
+            }
+        }
+        crate::CREATURE_TYPES.iter().zip(counts).any(|(name, n)| {
+            n >= usize::from(amount)
+                && offer(Some(crate::cards::CreatureType::from_name(name).unwrap()))
+        })
+    }
+
     pub(super) fn behold_type_fundable(&self, kind: Option<crate::cards::CreatureType>) -> bool {
         let mut a = self.state.announcing.as_ref().unwrap().clone();
         let cast = a.item.cast.as_mut().unwrap();

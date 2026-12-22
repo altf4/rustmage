@@ -8,45 +8,11 @@
 /// avoids making the answer depend on the order of earlier choices.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn distinct_type_assignment(masks: &[u16]) -> bool {
-    if masks.len() > u16::BITS as usize {
-        return false;
-    }
-    let mut owners = [None; 16];
-    for index in 0..masks.len() {
-        if !augment(index, masks, &mut owners, &mut 0) {
-            return false;
-        }
-    }
-    true
+    masks.len() <= u16::BITS as usize && maximum_distinct_type_count(masks) as usize == masks.len()
 }
 
 /// Maximum number of different type slots the available objects can fill.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn maximum_distinct_type_count(masks: &[u16]) -> u32 {
-    let mut owners = [None; 16];
-    let mut count = 0;
-    for index in 0..masks.len() {
-        if augment(index, masks, &mut owners, &mut 0) {
-            count += 1;
-            if count == u16::BITS {
-                break;
-            }
-        }
-    }
-    count
-}
-
-fn augment(index: usize, masks: &[u16], owners: &mut [Option<usize>; 16], seen: &mut u16) -> bool {
-    let mut available = masks[index] & !*seen;
-    while available != 0 {
-        let bit = available.trailing_zeros() as usize;
-        let flag = 1u16 << bit;
-        available &= !flag;
-        *seen |= flag;
-        if owners[bit].is_none_or(|old| augment(old, masks, owners, seen)) {
-            owners[bit] = Some(index);
-            return true;
-        }
-    }
-    false
+    super::linear::filled_slots(masks.iter().copied().map(u64::from), u16::BITS as usize) as u32
 }

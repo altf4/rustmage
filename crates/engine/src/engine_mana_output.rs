@@ -395,6 +395,9 @@ impl Game {
     }
 
     pub fn mana_split_choice(&self) -> Option<ManaSplitChoiceView> {
+        self.check_work(|| self.read_mana_split_choice()).flatten()
+    }
+    fn read_mana_split_choice(&self) -> Option<ManaSplitChoiceView> {
         let Pending::EffectMana {
             player,
             production: ManaProduction::Split(split),

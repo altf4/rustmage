@@ -6,7 +6,6 @@ use super::ability_order::{
 use super::ability_world::CharacteristicWorld;
 use super::*;
 use crate::cards::StaticAbilityFragment;
-use std::collections::{BTreeMap, BTreeSet};
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -310,8 +309,9 @@ pub(super) fn abilities<W: CharacteristicWorld + ?Sized>(
     if object.zone != Zone::Battlefield || !may_receive(world, id) {
         return Vec::new();
     }
-    let mut evaluation = ability_evaluation::evaluate_inherited(world);
-    std::mem::take(&mut evaluation.result.objects[id as usize].inherited)
+    ability_evaluation::evaluate_inherited(world).result.objects[id as usize]
+        .inherited
+        .clone()
 }
 
 /// Spend as any color only on an instance granted by this exact, active line.
@@ -415,8 +415,8 @@ impl Game {
         ability_evaluation::evaluate_inherited(self)
             .result
             .objects
-            .into_iter()
-            .flat_map(|object| object.inherited)
+            .iter()
+            .flat_map(|object| object.inherited.iter().copied())
             .map(|ability| {
                 let donor = &self.state.objects[ability.donor.card as usize];
                 let private = donor.zone == Zone::Library
@@ -654,7 +654,7 @@ impl DonorInventory {
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-pub(super) struct DonorInventories(BTreeMap<CardId, DonorInventory>);
+pub(super) struct DonorInventories(Vec<Option<Box<DonorInventory>>>);
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl DonorInventories {
@@ -662,20 +662,26 @@ impl DonorInventories {
         world: &W,
         effects: &[LayerSixEffect],
     ) -> Self {
-        let donors: BTreeSet<_> = effects
-            .iter()
-            .filter_map(|effect| match &effect.action {
-                LayerSixAction::InheritActivations { donors, .. } => Some(donors.iter().copied()),
-                _ => None,
-            })
-            .flatten()
-            .collect();
-        Self(
-            donors
-                .into_iter()
-                .map(|id| (id, DonorInventory::new(world, id)))
-                .collect(),
-        )
+        // Allocate the ID index only when a real donor appears.
+        let mut by_id: Vec<Option<Box<DonorInventory>>> = Vec::new();
+        for effect in effects {
+            let LayerSixAction::InheritActivations { donors, .. } = &effect.action else {
+                continue;
+            };
+            for &id in donors {
+                if by_id.is_empty() {
+                    by_id.resize_with(world.game().state.objects.len(), || None);
+                }
+                by_id[id as usize].get_or_insert_with(|| Box::new(DonorInventory::new(world, id)));
+            }
+        }
+        Self(by_id)
+    }
+
+    fn inventory(&self, id: CardId) -> &DonorInventory {
+        self.0[id as usize]
+            .as_deref()
+            .expect("indexed layer-six donor")
     }
 
     pub(super) fn is_empty(&self) -> bool {
@@ -690,7 +696,7 @@ impl DonorInventories {
         objects: &[LayerSixObject],
         filter: AbilityFilter,
     ) -> bool {
-        let inventory = &self.0[&donor];
+        let inventory = self.inventory(donor);
         let state = &objects[donor as usize];
         let recipient = effect.recipients.contains(&donor);
         let eligible = |template: Template| filter.permits(template);
@@ -712,9 +718,10 @@ impl DonorInventories {
             } => {
                 recipient
                     && donors.iter().any(|&id| {
-                        self.0[&id].visit(world, &objects[id as usize], |template| {
-                            filter.permits(template) && provider_filter.permits(template)
-                        })
+                        self.inventory(id)
+                            .visit(world, &objects[id as usize], |template| {
+                                filter.permits(template) && provider_filter.permits(template)
+                            })
                     })
             }
             LayerSixAction::Remove => recipient && inventory.visit(world, state, eligible),
@@ -773,39 +780,40 @@ impl DonorInventories {
         let mut inherited = Vec::new();
         for &id in donors {
             let donor = world.reference(id);
-            self.0[&id].visit(world, &objects[id as usize], |template| {
-                if !filter.permits(template) {
-                    return false;
-                }
-                let mut ability = BorrowedDescriptor {
-                    source,
-                    grantor: None,
-                    donor,
-                    zone: Zone::Battlefield,
-                    definition: template.definition,
-                    ability: template.ability,
-                    slot: 0,
-                    link: None,
-                    used: false,
-                    once_per_turn: false,
-                    acquisition: 0,
-                    inherited: Some(Acquisition {
-                        borrower_origin,
-                        line,
-                        spend_any_color,
+            self.inventory(id)
+                .visit(world, &objects[id as usize], |template| {
+                    if !filter.permits(template) {
+                        return false;
+                    }
+                    let mut ability = BorrowedDescriptor {
+                        source,
+                        grantor: None,
                         donor,
-                        ability: template.origin,
-                    }),
-                    mana: template.mana,
-                    attachment: template.attachment.map(|grant| AttachmentTriggerView {
-                        recipient: source,
-                        ..grant
-                    }),
-                };
-                borrowed_activations::assign_slot(world, slots, &mut ability);
-                inherited.push(ability);
-                false
-            });
+                        zone: Zone::Battlefield,
+                        definition: template.definition,
+                        ability: template.ability,
+                        slot: 0,
+                        link: None,
+                        used: false,
+                        once_per_turn: false,
+                        acquisition: 0,
+                        inherited: Some(Acquisition {
+                            borrower_origin,
+                            line,
+                            spend_any_color,
+                            donor,
+                            ability: template.origin,
+                        }),
+                        mana: template.mana,
+                        attachment: template.attachment.map(|grant| AttachmentTriggerView {
+                            recipient: source,
+                            ..grant
+                        }),
+                    };
+                    borrowed_activations::assign_slot(world, slots, &mut ability);
+                    inherited.push(ability);
+                    false
+                });
         }
         borrowed_activations::assign_inherited_links(slots, &mut inherited);
         objects[recipient as usize].inherited.extend(inherited);

@@ -117,18 +117,20 @@ impl Game {
         }
         let a = self.state.announcing.as_ref()?;
         let f = a.convoke.as_ref()?;
-        if !self.item_improvise(&a.item) && f.improvised.is_empty() {
-            return None;
-        }
-        Some(ImproviseChoiceView {
-            spell: a
-                .item
-                .source
-                .expect("cost announcement has object source")
-                .object,
-            selected: f.improvised.clone(),
-            remaining: f.remaining,
-            can_pay: self.mana_payment_domain().is_some(),
+        self.choice_hint(|| {
+            if !self.item_improvise(&a.item) && f.improvised.is_empty() {
+                return None;
+            }
+            Some(ImproviseChoiceView {
+                spell: a
+                    .item
+                    .source
+                    .expect("cost announcement has object source")
+                    .object,
+                selected: f.improvised.clone(),
+                remaining: f.remaining,
+                can_pay: self.mana_payment_domain().is_some(),
+            })
         })
     }
     pub(super) fn choose_improviser(&mut self, object: ObjectRef) {

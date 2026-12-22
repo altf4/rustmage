@@ -81,10 +81,11 @@ links the immutable catalogue and the planner separately.
 | Generated catalogue tables only | Catalogue and downstream targets. Core and all sets stay fresh. |
 | Shared card types | Actions, core, planner, all sets, catalogue and downstream targets. |
 
-The [mana planner](crates/engine/funding/src/lib.rs) owns the search order,
-payment enumeration and numeric bounds. The engine owns projected state, move
+The [mana planner](crates/engine/funding/src/lib.rs) owns allocation,
+payment options and numeric bounds. The engine owns projected state, move
 generation and the checks that accept a payment. The top-level library links
-the planner through the [borrowed search interface](crates/engine/src/engine_funding_planner.rs).
+the planner through the [borrowed interface](crates/engine/src/engine_funding_planner.rs).
+Follow the [linear legality contract](docs/legality.md) for every new decision.
 Add `--timings` to the Cargo test command to inspect which packages were rebuilt.
 
 ## Examples and bindings

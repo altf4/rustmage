@@ -643,8 +643,8 @@ pub(super) fn refreshed_slots<W: CharacteristicWorld + ?Sized>(world: &W) -> Slo
         }
     }
     if has_inheritance {
-        for object in ability_evaluation::evaluate_inherited(world).result.objects {
-            for ability in object.inherited {
+        for object in &ability_evaluation::evaluate_inherited(world).result.objects {
+            for &ability in &object.inherited {
                 remember_slot(&mut rows, ability.slot_row());
             }
         }

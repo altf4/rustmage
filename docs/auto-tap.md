@@ -67,8 +67,12 @@ on the same declined request.
 ## Observations and recovery
 
 Observation schema 257 adds the optional `attempt`, `last_attempt_outcome` and
-`special_mana_payments` fields. Use the current actor's observation. The
-payer and the player controlling their decisions can see the active attempt.
+`special_mana_payments` fields. Use the current actor's observation.
+When `manual_actions` is true, indexed choices can be partial. A player
+can submit a raw action directly, subject to the same
+[legality checks](legality.md).
+
+The payer and the player controlling their decisions can see the active attempt.
 Read `attempt_id` from that view after announcing. IDs are local to the payer.
 Do not infer them from revisions or the stack object in `context`. A child
 mana activation identifies the suspended attempt in `parent_attempt_id`.

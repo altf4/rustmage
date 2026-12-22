@@ -52,6 +52,7 @@ impl Slot {
     }
 }
 
+#[derive(Clone)]
 struct Output {
     source: usize,
     life: u32,
@@ -267,7 +268,13 @@ impl<'g> Search<'_, 'g> {
         for r in &w.sacrifice_group {
             reserved[r.card as usize] = true;
         }
-        for step in modes {
+        // The producer is still one physical slot. Replace only its source
+        // identity when the first mode already priced the same tap event.
+        let mut priced: Vec<Option<usize>> = vec![None; modes.len()];
+        // All color choices of the same tap have one event. Whether
+        // the producer sacrifices itself can change that event.
+        let mut receipts = [None, None];
+        for (index, step) in modes.into_iter().enumerate() {
             let source = step.resource;
             let entry = &w.resources[source];
             let production = step.production;
@@ -278,6 +285,16 @@ impl<'g> Search<'_, 'g> {
                 inventory.finish_source(start, payment.purpose);
                 start = inventory.outputs.len();
                 last = Some(source);
+                receipts = [None, None];
+            }
+            if step.proof != index {
+                if let Some(prior) = priced[step.proof] {
+                    let mut result = inventory.outputs[prior].clone();
+                    result.source = source;
+                    result.quality = step.quality;
+                    inventory.outputs.push(result);
+                }
+                continue;
             }
             let cost = step.ability.map_or(
                 ActivationCost {
@@ -292,13 +309,7 @@ impl<'g> Search<'_, 'g> {
                         .cost
                 },
             );
-            let sacrifice = cost.sacrifice
-                || step.ability.is_none()
-                    && step.grantor.is_some_and(|grantor| {
-                        w.granted_mana(entry.id)
-                            .iter()
-                            .any(|g| g.source == grantor && g.sacrifice)
-                    });
+            let sacrifice = cost.sacrifice || step.sacrifices_granted_source();
             if sacrifice
                 && (w.sacrifice_payment_prohibited(entry.id)
                     || self.goal.reserve.is_some_and(|(r, _)| r.card == entry.id)
@@ -317,12 +328,14 @@ impl<'g> Search<'_, 'g> {
                 mana_lots::quality_from_world(w, ManaProduction::Fixed(production), entry.id)
             });
             let (mana, bonus) = if cost.tap {
-                let event = mana_tap_bonus::capture(w, w.actor, entry.id).payment_event(
-                    w,
-                    w.actor,
-                    Some(w.reference(entry.id)),
-                    sacrifice,
-                );
+                let event = receipts[usize::from(sacrifice)].get_or_insert_with(|| {
+                    mana_tap_bonus::capture(w, w.actor, entry.id).payment_event(
+                        w,
+                        w.actor,
+                        Some(w.reference(entry.id)),
+                        sacrifice,
+                    )
+                });
                 let Some(amount) = event.replace_production(production) else {
                     continue;
                 };
@@ -342,6 +355,7 @@ impl<'g> Search<'_, 'g> {
             if life == UNAVAILABLE {
                 continue;
             }
+            priced[index] = Some(inventory.outputs.len());
             inventory.outputs.push(Output {
                 source,
                 life,
@@ -433,9 +447,11 @@ impl<'g> Search<'_, 'g> {
             }
         }
         let mut finish = |world: &FundingState<'g>| {
-            world.obligations(self.goal)
-                && world.can_finish(self.goal, self.evidence, &world.planner_payment(self.goal))
-                && (self.completion)(world)
+            ability_evaluation::during_visit(world, || {
+                world.obligations(self.goal)
+                    && world.can_finish(self.goal, self.evidence, &world.planner_payment(self.goal))
+                    && (self.completion)(world)
+            })
         };
         if departing.is_empty() {
             finish(&next)

@@ -45,6 +45,45 @@ fn attempt_resolution(game: &mut Game) {
 }
 
 #[test]
+fn matching_pair_indexes_both_controllers_once() {
+    let _rules = fixture_rules::activate(&[(Card::Shock, &MATCHING_PAIR)]);
+    let p = Player::P0;
+    for n in [16, 128, 512] {
+        let mut game = scenario(p);
+        let spell = put(&mut game, p, "Shock", Zone::Hand);
+        let isolated = put(&mut game, p, "Bear Cub", Zone::Battlefield);
+        let rest: Vec<_> = (0..n)
+            .map(|_| put(&mut game, p.other(), "Bear Cub", Zone::Battlefield))
+            .collect();
+        act(&mut game, Action::AnnounceCast { card: spell });
+        Game::take_target_walks();
+        let menu = game.legal_action_space();
+        let visits = Game::take_target_walks();
+        assert!(!menu.manual_actions);
+        assert_eq!(
+            menu.choices[1..],
+            rest.iter().copied().map(choose_target).collect::<Vec<_>>()
+        );
+        assert!(visits <= 2, "{n} candidates took {visits} target walks");
+        let before = game.snapshot();
+        assert_eq!(
+            game.apply(p, choose_target(isolated)),
+            Err(Error::IllegalAction)
+        );
+        assert_eq!(game.snapshot(), before);
+        assert!(Game::take_target_walks() <= 2);
+        let mut by_index = game.clone();
+        by_index.apply_index(p, game.revision(), n).unwrap();
+        game.apply(p, choose_target(rest[n - 1])).unwrap();
+        assert_eq!(game.snapshot(), by_index.snapshot());
+        let choices = game.legal_actions();
+        assert_eq!(choices.len(), n);
+        assert!(!choices.contains(&choose_target(isolated)));
+        assert!(!choices.contains(&choose_target(rest[n - 1])));
+    }
+}
+
+#[test]
 fn matching_pair_uses_live_control_and_the_target_controller_chooses() {
     let _rules = fixture_rules::activate(&[(Card::Shock, &MATCHING_PAIR)]);
     for player in [Player::P0, Player::P1] {

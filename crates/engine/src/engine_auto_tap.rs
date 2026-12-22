@@ -577,9 +577,12 @@ impl Game {
         // Source queries can encounter the same recoverable numeric limits as a raw action.
         // Planning never owns the live state; expose any such failure through the ordinary API.
         match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-            limits::bounded(|| {
-                self.build_auto_tap_branch(actor, revision, attempt_id, options, before_action)
+            self.check_work(|| {
+                limits::bounded(|| {
+                    self.build_auto_tap_branch(actor, revision, attempt_id, options, before_action)
+                })
             })
+            .flatten()
             .unwrap_or_else(|| Ok((AutoTapResult::new(attempt_id, revision), None)))
         })) {
             Ok(result) => result,
@@ -764,8 +767,7 @@ impl Game {
             {
                 return Ok((result, None));
             }
-            before_action(&branch, &action);
-            match branch.apply_primitive(actor, action.clone(), Some(&proof)) {
+            match branch.apply_primitive(actor, action.clone(), Some(&proof), before_action) {
                 Ok(()) => actions.push(action),
                 Err(Error::IllegalAction | Error::WrongActor | Error::GameOver) => {
                     return Ok((result, None));
@@ -797,8 +799,7 @@ impl Game {
         {
             return Ok((result, None));
         }
-        before_action(&branch, &pay);
-        match branch.apply(actor, pay.clone()) {
+        match branch.apply_primitive(actor, pay.clone(), None, before_action) {
             Ok(()) => actions.push(pay.clone()),
             Err(Error::IllegalAction | Error::WrongActor | Error::GameOver) => {
                 return Ok((result, None));
@@ -819,8 +820,7 @@ impl Game {
                 values.get(next).copied().unwrap_or(range.maximum)
             });
             let action = Action::ChooseManaLotSpend { amount };
-            before_action(&branch, &action);
-            branch.apply(actor, action.clone())?;
+            branch.apply_primitive(actor, action.clone(), None, before_action)?;
             actions.push(action);
         }
         // Mana abilities can complete by resuming their parent without entering the stack.

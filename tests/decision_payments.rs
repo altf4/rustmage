@@ -383,12 +383,13 @@ fn companion_abort_forks_after_filtering_and_between_independent_tap_reversals()
     for (payment, legal) in [([3, 0, 0, 0, 0, 0], true), ([u32::MAX; 6], false)] {
         let proposed = Action::PayCompanion { payment };
         let mut checked = 0;
-        let found = many.visit_unfiltered_actions(Some(&proposed), &mut |a| {
-            if matches!(a, Action::PayCompanion { .. }) {
-                checked += 1;
-            }
-            a == proposed
-        });
+        let found =
+            many.visit_unfiltered_actions(&std::cell::Cell::new(0), Some(&proposed), &mut |a| {
+                if matches!(a, Action::PayCompanion { .. }) {
+                    checked += 1;
+                }
+                a == proposed
+            });
         assert_eq!(found, legal);
         assert_eq!(checked, usize::from(legal));
         let mut branch = many.clone();

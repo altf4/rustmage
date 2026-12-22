@@ -270,6 +270,21 @@ pub(crate) fn settle(g: &mut Game) {
     panic!("48-action resolution budget exhausted");
 }
 
+/// Membership work must not scale with the numeric position of a choice.
+#[track_caller]
+pub(crate) fn check_numeric_proposal(game: &Game, action: Action, expected: bool) {
+    let mut visited = 0;
+    let found =
+        game.visit_unfiltered_actions(&std::cell::Cell::new(0), Some(&action), &mut |candidate| {
+            if candidate != Action::Concede {
+                visited += 1;
+            }
+            action == candidate
+        });
+    assert_eq!(found, expected, "{action:?}");
+    assert_eq!(visited, usize::from(expected), "{action:?}");
+}
+
 #[track_caller]
 pub(crate) fn reject(g: &mut Game, action: Action) {
     let before = g.snapshot();

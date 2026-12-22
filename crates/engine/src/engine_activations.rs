@@ -474,15 +474,8 @@ impl Game {
             ActivationGuard::SubtypeEnteredUnderYourControl(types) => {
                 self.subtype_entered_under_control(actor, types)
             }
-            ActivationGuard::ControlSubtypeAny(_) => {
-                self.state.objects.iter().enumerate().any(|(id, o)| {
-                    o.zone == Zone::Battlefield
-                        && o.controller == actor
-                        && guard
-                            .subtypes()
-                            .iter()
-                            .any(|s| self.has_subtype(id as CardId, s))
-                })
+            ActivationGuard::ControlSubtypeAny(types) => {
+                ability_evaluation::controls_subtype(self, actor, types)
             }
         }
     }
@@ -891,9 +884,31 @@ impl Game {
                 ability,
                 self.counter_amounts(card),
                 |counter_payment| {
-                    let packet = self.activation_packet(actor, card, index as u16);
+                    // A tap whose only cost is the source was checked for legality
+                    // above. It needs neither an announcement snapshot nor a second
+                    // inventory of the whole board. Retain the normal paths for
+                    // taxes, choices, additional costs and mana payment rows.
+                    let just_tap = ability.cost.tap
+                        && !ability.cost.sacrifice
+                        && ability.cost.life == 0
+                        && ability.targets == TargetPlan::NONE
+                        && ordinary_mana::activation(object.card, index as u16, ability)
+                        && matches!(
+                            ability.program,
+                            [Instruction::AddMana(
+                                ManaProduction::Fixed(_) | ManaProduction::Choice { .. }
+                            )]
+                        )
+                        && !ability.has_phyrexian_activation_cost()
+                        && object.card.activation_snow_cost(index as u16) == 0
+                        && ability_world::CharacteristicWorld::mana_activation_life_increase(
+                            self, card,
+                        ) == 0;
+                    let packet = std::cell::LazyCell::new(|| {
+                        self.activation_packet(actor, card, index as u16)
+                    });
                     let equipment_target_discount =
-                        self.item_has_equipment_activation_target_discount(&packet);
+                        !just_tap && self.item_has_equipment_activation_target_discount(&packet);
                     let fundable = || {
                         if equipment_target_discount {
                             return self.initial_activation_packet_target_fundable(
@@ -903,6 +918,9 @@ impl Game {
                         }
                         self.activation_mana_costs(actor, card, object.card, index as u16, 0)
                             .any(|cost| {
+                                if just_tap && cost.colored == [0; 6] && cost.generic == 0 {
+                                    return true;
+                                }
                                 self.initial_activation_target_fundable(
                                     FundingGoal {
                                         reserve: None,
@@ -923,7 +941,8 @@ impl Game {
                             })
                     };
                     let modes = ability.modes();
-                    let targets_available = ability.declares_target_value_x()
+                    let targets_available = just_tap
+                        || ability.declares_target_value_x()
                         || modes.map_or_else(
                             || self.item_targets_available(&packet, ability.targets),
                             |modes| {

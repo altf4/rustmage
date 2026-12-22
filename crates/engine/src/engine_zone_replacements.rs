@@ -1612,7 +1612,7 @@ impl Game {
         self.state.zone_rules.get_or_insert_default().replay =
             Some(Box::new(Replay { base, next: 0 }));
         let result = if matches!(self.state.pending, Pending::ManaLotSpend { .. }) {
-            self.apply_mana_lot_choice(actor, action)
+            self.apply_mana_lot_choice(actor, action, &mut |_, _| {})
         } else {
             self.apply_transaction(actor, action)
         };

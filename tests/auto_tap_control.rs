@@ -22,6 +22,84 @@ pub(super) fn rhythm_funding(g: &Game, card: CardId, x: u32) -> (FundingState<'_
 }
 
 #[test]
+fn requiting_hex_blight_menu() {
+    use rustmage_core::engine::funding::{
+        cast_cost_planning::TEST_BLIGHT_SUBJECT_ROWS as ROWS, planner::units::TEST_UNIT_STEPS,
+    };
+    let p = Player::P0;
+    let mixed = [
+        "Blood Crypt",
+        "Blood Crypt",
+        "Gloomlake Verge",
+        "Mountain",
+        "Riverpyre Verge",
+        "Riverpyre Verge",
+        "Shipwreck Marsh",
+        "Steam Vents",
+        "Steam Vents",
+        "Swamp",
+    ];
+    for (lands, has_creature) in [
+        (vec!["Swamp"; 8], false),
+        (vec!["Swamp"; 10], false),
+        (vec!["Swamp"; 12], false),
+        (vec!["Swamp"; 14], false),
+        (vec!["Swamp"; 14], true),
+        (mixed.to_vec(), false),
+        (vec!["Swamp"; 128], false),
+        (vec!["Swamp"; 512], false),
+    ] {
+        let mut g = scenario(p);
+        for player in &mut g.state.players {
+            player.mana = [0; 6];
+        }
+        g.state.turn = 22;
+        let hex = put(&mut g, p, "Requiting Hex", Zone::Hand);
+        for name in &lands {
+            put(&mut g, p, name, Zone::Battlefield);
+        }
+        if has_creature {
+            let id = put(&mut g, p, "Llanowar Elves", Zone::Battlefield);
+            g.state.objects[id as usize].tapped = true;
+        }
+        put(&mut g, p.other(), "Llanowar Elves", Zone::Battlefield);
+        act(&mut g, Action::AnnounceCast { card: hex });
+        assert!(matches!(g.state.pending, Pending::BlightIntent { .. }));
+        ROWS.set(0);
+        TEST_UNIT_STEPS.set(0);
+        TEST_PAYMENT_PROJECTIONS.set(0);
+        let start = std::time::Instant::now();
+        let v = g.observe(p);
+        let n = lands.len();
+        let rows = ROWS.get();
+        let steps = TEST_UNIT_STEPS.get();
+        let projections = TEST_PAYMENT_PROJECTIONS.get();
+        eprintln!(
+            "{n} lands, creature={has_creature}, {:?}, {rows} subject rows, {steps} mana rows, {projections} projections",
+            start.elapsed()
+        );
+        assert!(!v.manual_actions);
+        assert!(v.actions.contains(&Action::Concede));
+        assert!(v.actions.contains(&Action::ChooseBlight { pay: false }));
+        let pay = Action::ChooseBlight { pay: true };
+        assert_eq!(v.actions.contains(&pay), has_creature);
+        assert_eq!(v.actions.len(), if has_creature { 3 } else { 2 });
+        assert!(
+            // Each of the two decisions can inspect the whole input once,
+            // including library and hand records in the funding world.
+            rows > 0 && rows <= 2 * g.state.objects.len(),
+            "{n} lands inspected {rows} subject rows"
+        );
+        assert!(steps <= 4 * (n + 3) && projections <= 4);
+        if !has_creature {
+            let before = g.snapshot();
+            assert_eq!(g.apply(p, pay), Err(Error::IllegalAction));
+            assert_eq!(before, g.snapshot());
+        }
+    }
+}
+
+#[test]
 fn natures_rhythm_with_pollinator() {
     let p = Player::P0;
     let mut g = scenario(p);

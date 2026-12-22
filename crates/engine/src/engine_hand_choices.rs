@@ -780,11 +780,24 @@ impl Game {
         });
         true
     }
-    fn hand_choice_candidate(&self, interaction: &HandInteraction, reference: ObjectRef) -> bool {
-        if !interaction.candidates.contains(&reference)
-            || interaction.selected.contains(&reference)
-            || self.object_ref(reference.card) != reference
-        {
+    /// Candidates and selections are independent ordered cohorts. Preserve
+    /// order while excluding previously chosen incarnations in one pass.
+    fn hand_candidates<'a>(
+        &'a self,
+        interaction: &'a HandInteraction,
+    ) -> impl Iterator<Item = ObjectRef> + 'a {
+        let selected = linear::IdSet::objects(&interaction.selected);
+        interaction
+            .candidates
+            .iter()
+            .copied()
+            .filter(move |&reference| {
+                !selected.contains(linear::identity(Some(reference)))
+                    && self.hand_choice_matches(interaction, reference)
+            })
+    }
+    fn hand_choice_matches(&self, interaction: &HandInteraction, reference: ObjectRef) -> bool {
+        if self.object_ref(reference.card) != reference {
             return false;
         }
         let o = &self.state.objects[reference.card as usize];
@@ -901,16 +914,11 @@ impl Game {
         if interaction.kind.optional() && emit(Action::ChooseHandCard { object: None }) {
             return true;
         }
-        interaction
-            .candidates
-            .iter()
-            .copied()
-            .filter(|&r| self.hand_choice_candidate(interaction, r))
-            .any(|object| {
-                emit(Action::ChooseHandCard {
-                    object: Some(object),
-                })
+        self.hand_candidates(interaction).any(|object| {
+            emit(Action::ChooseHandCard {
+                object: Some(object),
             })
+        })
     }
     pub(super) fn choose_hand_card(&mut self, object: Option<ObjectRef>) {
         if self.hand_deployment_active() {
@@ -932,7 +940,11 @@ impl Game {
                 return;
             }
             let mut revealed = std::mem::take(&mut interaction.selected);
-            revealed.retain(|&object| self.hand_choice_candidate(&interaction, object));
+            let allowed = linear::IdSet::objects(&interaction.candidates);
+            revealed.retain(|&object| {
+                allowed.contains(linear::identity(Some(object)))
+                    && self.hand_choice_matches(&interaction, object)
+            });
             self.reveal_hand_refs(&revealed);
             let item = self.state.resolving.as_ref().unwrap().item.clone();
             self.queue_reflexive_objects(&item, ability, revealed);
@@ -1295,12 +1307,7 @@ impl Game {
             victim: interaction.victim,
             required: interaction.required,
             selected: interaction.selected.clone(),
-            candidates: interaction
-                .candidates
-                .iter()
-                .copied()
-                .filter(|&r| self.hand_choice_candidate(interaction, r))
-                .collect(),
+            candidates: self.choice_hint(|| self.hand_candidates(interaction).collect()),
             inspected_cards: matches!(
                 interaction.kind,
                 HandChoiceKind::LookOnly

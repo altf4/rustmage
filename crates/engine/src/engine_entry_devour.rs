@@ -132,12 +132,28 @@ pub(super) fn replacement_entrant_group(
         .collect()
 }
 
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-pub(super) fn is_candidate(
+// Each old incarnation can be reserved by just one entrant.
+// Index the batch once, including previous selections on skipped moves.
+fn reserved_objects(moves: &[entries::EntryMove]) -> linear::IdSet {
+    let mut ids = linear::IdSet::default();
+    for other in moves {
+        if !other.skipped {
+            ids.insert(linear::identity(Some(other.before.reference)));
+        }
+        if let Some(prep) = &other.devour_preparation {
+            for &reference in &prep.selected {
+                ids.insert(linear::identity(Some(reference)));
+            }
+        }
+    }
+    ids
+}
+fn is_candidate(
     world: &impl CharacteristicWorld,
     moves: &[entries::EntryMove],
     index: usize,
     id: CardId,
+    reserved: &linear::IdSet,
 ) -> bool {
     let object = world.object(id);
     let movement = &moves[index];
@@ -148,13 +164,7 @@ pub(super) fn is_candidate(
     let spec = movement.before.card.devour().expect("Devour selection");
     world.kinds(id) & spec.kinds != 0
         && !world.sacrifice_prohibited(id)
-        && !moves.iter().any(|other| {
-            (!other.skipped && other.before.reference == reference)
-                || other
-                    .devour_preparation
-                    .as_ref()
-                    .is_some_and(|prep| prep.selected.contains(&reference))
-        })
+        && !reserved.contains(linear::identity(Some(reference)))
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -218,9 +228,10 @@ impl Game {
             return Vec::new();
         };
         let moves = &self.state.entry_batch.as_ref().unwrap().moves;
+        let reserved = reserved_objects(moves);
         (0..self.state.objects.len())
             .map(|id| id as CardId)
-            .filter(|&id| is_candidate(self, moves, index, id))
+            .filter(|&id| is_candidate(self, moves, index, id, &reserved))
             .map(|id| self.object_ref(id))
             .collect()
     }
@@ -351,12 +362,11 @@ impl Game {
                 .is_some_and(|view| view.printed_abilities_available())
         };
         let moves = &self.state.entry_batch.as_ref().unwrap().moves;
-        if needs_devour(movement)
-            && movement.devour_preparation.is_none()
-            && abilities()
-            && (0..self.state.objects.len())
-                .any(|id| is_candidate(self, moves, index, id as CardId))
-        {
+        if needs_devour(movement) && movement.devour_preparation.is_none() && abilities() && {
+            let reserved = reserved_objects(moves);
+            (0..self.state.objects.len())
+                .any(|id| is_candidate(self, moves, index, id as CardId, &reserved))
+        } {
             return Some(EntryReplacementEffectKind::Devour);
         }
         if movement.early_entry_choice.is_none()
@@ -423,16 +433,18 @@ impl Game {
         }
         let batch = self.state.entry_batch.as_ref()?;
         let viewers = self.information_mask(viewer);
-        Some(
-            self.entry_replacement_entrant_indices()
-                .into_iter()
-                .filter_map(|index| {
-                    let movement = &batch.moves[index];
-                    entries::visible_mask(movement, viewers, &self.state.known_hand)
-                        .then_some(movement.before.reference)
-                })
-                .collect(),
-        )
+        self.choice_hint(|| {
+            Some(
+                self.entry_replacement_entrant_indices()
+                    .into_iter()
+                    .filter_map(|index| {
+                        let movement = &batch.moves[index];
+                        entries::visible_mask(movement, viewers, &self.state.known_hand)
+                            .then_some(movement.before.reference)
+                    })
+                    .collect(),
+            )
+        })
     }
 
     pub(super) fn current_entry_replacement_order(
@@ -592,7 +604,7 @@ impl Game {
                 .devour_preparation
                 .as_ref()
                 .map_or_else(Vec::new, |prep| prep.selected.clone()),
-            candidates: self.entry_devour_candidates(),
+            candidates: self.choice_hint(|| self.entry_devour_candidates()),
         })
     }
 

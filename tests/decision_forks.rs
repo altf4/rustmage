@@ -86,9 +86,13 @@ fn owned_evidence_is_independent_of_live_secrets_and_randomness() {
             .all(|o| o.card == Card::Mountain)
     );
     let snapshot = raw.snapshot();
+    SearchGame::take_frame_captures();
     assert_eq!(raw.apply(P1, Action::Keep), Err(Error::WrongActor));
     assert_eq!(raw.apply(P0, Action::Pass), Err(Error::IllegalAction));
     assert_eq!(raw.snapshot(), snapshot);
+    // A rejected raw proposal has no replay output. In particular it
+    // must not serialize every choice in a potentially large menu.
+    assert_eq!(SearchGame::take_frame_captures(), 0);
     let i = raw
         .game()
         .legal_actions()
@@ -97,7 +101,9 @@ fn owned_evidence_is_independent_of_live_secrets_and_randomness() {
         .unwrap();
     raw.apply_at(&pa, Action::Mulligan).unwrap();
     assert_eq!(indexed.snapshot(), snapshot);
+    SearchGame::take_frame_captures();
     indexed.apply_index(P0, 0, i).unwrap();
+    assert_eq!(SearchGame::take_frame_captures(), 2);
     for host in [&mut raw, &mut indexed] {
         host.apply(P1, Action::Keep).unwrap();
         assert_eq!(host.game().decision_kind(), Some(DecisionKind::Bottom));

@@ -57,33 +57,16 @@ fn collect(condition: TriggerCondition, result: &mut Vec<&'static str>) {
             }
         }
     }
-    match condition {
-        TriggerCondition::AtStep { guard: value, .. } => guard(value, result),
-        TriggerCondition::When {
-            guard: value,
-            event,
+    for clause in condition.clauses() {
+        match clause {
+            TriggerCondition::AtStep { guard: value, .. }
+            | TriggerCondition::When { guard: value, .. }
+            | TriggerCondition::InterveningIf { guard: value, .. } => guard(value, result),
+            TriggerCondition::CopiedTemplate(_)
+            | TriggerCondition::ManaSpentAboveSourcePower(_)
+            | TriggerCondition::ManaSpentBelowValue(_) => break,
+            _ => (),
         }
-        | TriggerCondition::InterveningIf {
-            guard: value,
-            event,
-        } => {
-            guard(value, result);
-            collect(*event, result);
-        }
-        TriggerCondition::InZone { event, .. }
-        | TriggerCondition::Granted(event)
-        | TriggerCondition::OncePerTurn(event)
-        | TriggerCondition::OncePerIncarnation(event)
-        | TriggerCondition::DuringOpponentsTurn(event)
-        | TriggerCondition::CastFromHand(event)
-        | TriggerCondition::CastFromExile(event)
-        | TriggerCondition::CastFromOwnGraveyard(event)
-        | TriggerCondition::PlayFromOutsideOwnHand(event)
-        | TriggerCondition::TreasureManaSpent(event)
-        | TriggerCondition::SnowManaMatchingSpellColor(event)
-        | TriggerCondition::ManaSpent { event, .. }
-        | TriggerCondition::CreatureManaSpent { event, .. } => collect(*event, result),
-        _ => (),
     }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]

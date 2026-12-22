@@ -420,6 +420,40 @@ fn exact_allocation_can_be_outside_the_indexed_representatives() {
 // The whole public request includes validating the returned trace. Counting
 // just the inventory scan or just recursive search misses quadratic replays.
 #[test]
+fn a_shared_work_limit_leaves_raw_choices_and_payment_state_intact() {
+    let p = Player::P0;
+    let mut game = window(p);
+    let first = put(&mut game, p, "Forest", Zone::Battlefield);
+    put(&mut game, p, "Forest", Zone::Battlefield);
+    let card = put(&mut game, p, "Grizzly Bears", Zone::Hand);
+    let root = game.snapshot();
+    let choices = game.legal_action_space();
+    assert!(!choices.manual_actions);
+    Game::limit_next_legality_check(0);
+    let partial = game.legal_action_space();
+    assert!(partial.manual_actions && choices.choices.starts_with(&partial.choices));
+    assert!(!partial.choices.contains(&Action::AnnounceCast { card }));
+    assert_eq!(game.snapshot(), root);
+    let mut branch = game.clone();
+    branch.apply(p, Action::TapMana { card: first }).unwrap();
+    assert!(branch.state.objects[first as usize].tapped);
+
+    game.apply(p, Action::AnnounceCast { card }).unwrap();
+    let (_, revision, id) = request(&game);
+    let before = game.snapshot();
+    let options = AutoTapOptions::default();
+    Game::limit_next_legality_check(0);
+    let plan = game.plan_mana_payment(p, revision, id, &options).unwrap();
+    assert_eq!(plan.status, AutoTapStatus::NeedsDecision);
+    assert!(plan.actions.is_empty() && plan.payment.is_none());
+    Game::limit_next_legality_check(0);
+    assert_eq!(game.auto_pay_mana(p, revision, id, &options), Ok(plan));
+    assert_eq!(game.snapshot(), before);
+    assert_eq!(game.revision(), revision);
+    verified_payment(&mut game, &options);
+}
+
+#[test]
 fn preview_and_commit_do_not_solve_every_remaining_suffix() {
     use rustmage_core::engine::funding::planner::{
         TEST_PAYMENT_PROJECTIONS,

@@ -9,7 +9,7 @@ fn packed_lands() -> &'static str {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 static LANDS: OnceLock<Box<[CardName]>> = OnceLock::new();
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-fn lands() -> &'static [CardName] {
+fn land_names() -> &'static [CardName] {
     LANDS.get_or_init(|| {
         packed_lands()
             .lines()
@@ -84,7 +84,9 @@ impl CardName {
         same_name(self.as_str(), name)
     }
     pub fn is_land(self) -> bool {
-        lands().binary_search_by_key(&self.0, |name| name.0).is_ok()
+        land_names()
+            .binary_search_by_key(&self.0, |name| name.0)
+            .is_ok()
     }
     pub fn is_basic_land(self) -> bool {
         static BASIC_LANDS: OnceLock<Box<[CardName]>> = OnceLock::new();
@@ -100,7 +102,7 @@ impl CardName {
             .is_ok()
     }
     pub fn lands() -> impl Iterator<Item = Self> {
-        lands().iter().copied()
+        land_names().iter().copied()
     }
     pub fn all() -> impl Iterator<Item = Self> {
         (0..names().len() as u32).map(Self)

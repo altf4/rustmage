@@ -1393,6 +1393,131 @@ fn renewable_ordinary_mana_preserves_snow_and_colorless_requirements() {
 }
 
 #[test]
+fn guarded_producers_beyond_the_payment_window_remain_manual_at_priority() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    game.state.players[p.index()].mana = [0; 6];
+    let mut last = 0;
+    for _ in 0..65 {
+        last = put(&mut game, p, "Wastewood Verge", Zone::Battlefield);
+    }
+    let goal = spell_goal(p, [0; 6], 65);
+    let world = FundingState::from_game(&game, &goal);
+    assert!(!world.reachable(&goal));
+    ability_evaluation::SUBTYPE_SCANS.set(0);
+    let manual = game
+        .legal_actions()
+        .into_iter()
+        .find(|a| matches!(a, Action::ActivateMana { card, ability: 0, .. } if *card == last))
+        .unwrap();
+    assert_eq!(ability_evaluation::SUBTYPE_SCANS.get(), 1);
+    assert!(!world.visit_spell_payment_moves(&goal, Some(&manual), |_| true, &mut |_| true));
+    assert!(!world.visit_spell_payment_moves(&goal, None, |_| true, &mut |a| a == manual));
+    act(&mut game, manual);
+    assert!(game.state.objects[last as usize].tapped);
+    let world = FundingState::from_game(&game, &goal);
+    assert!(world.reachable(&goal));
+    // A different position can expose the conditional black output.
+    put(&mut game, p, "Forest", Zone::Battlefield);
+    ability_evaluation::SUBTYPE_SCANS.set(0);
+    let alternatives = game
+        .legal_actions()
+        .into_iter()
+        .filter(|a| matches!(a, Action::ActivateMana { ability: 1, .. }))
+        .count();
+    assert_eq!(alternatives, 64);
+    assert_eq!(ability_evaluation::SUBTYPE_SCANS.get(), 1);
+}
+
+#[test]
+fn repeated_payment_modes_share_success_and_failure_without_losing_source_identity() {
+    let p = Player::P0;
+    for name in ["Starting Town", "Buried Treasure", "Overgrown Tomb"] {
+        for count in [16, 128, 256] {
+            let mut game = scenario(p);
+            game.state.players[p.index()].mana = [0; 6];
+            let ids = (0..count)
+                .map(|_| put(&mut game, p, name, Zone::Battlefield))
+                .collect::<Vec<_>>();
+            let before = game.snapshot();
+            for (cost, payable) in [(3, true), (count + 1, false)] {
+                let goal = spell_goal(p, [0; 6], cost);
+                let world = FundingState::from_game(&game, &goal);
+                use rustmage_core::engine::funding::TEST_SOURCE_PROBES;
+                TEST_SOURCE_PROBES.set(0);
+                let mut queries = 0;
+                let mut shown = Vec::new();
+                world.visit_spell_payment_moves(
+                    &goal,
+                    None,
+                    |next| {
+                        queries += 1;
+                        next.reachable(&goal)
+                    },
+                    &mut |a| {
+                        shown.push(a);
+                        false
+                    },
+                );
+                // Five colors, possibly colorless, and a late color choice
+                // which can itself have five results. Zero modes are not free.
+                eprintln!(
+                    "{name} x{count}, cost {cost}, {queries} checks, {} actions",
+                    shown.len()
+                );
+                assert!(
+                    queries <= 12,
+                    "{name} x{count}, cost {cost}: {queries} checks"
+                );
+                let probes = TEST_SOURCE_PROBES.get();
+                assert!(
+                    probes <= 1 + queries,
+                    "{name} x{count}, cost {cost}: {probes} provider checks"
+                );
+                if payable {
+                    let moves = world.action_moves(&goal);
+                    assert_eq!(
+                        shown,
+                        moves.iter().map(|m| world.action(m)).collect::<Vec<_>>()
+                    );
+                    let last = if name == "Overgrown Tomb" {
+                        assert_eq!(shown.len(), ids.len() * 2);
+                        shown
+                            .iter()
+                            .find(|a| {
+                                matches!(a, Action::TapGrantedMana { card, grantor, .. }
+                            if Some(card) == ids.last() && *grantor == game.object_ref(*card))
+                            })
+                            .unwrap()
+                    } else {
+                        assert!(shown.len() >= ids.len() * 5);
+                        let last = shown.last().unwrap();
+                        assert!(
+                            matches!(last, Action::ActivateMana { card, .. } if Some(card) == ids.last())
+                        );
+                        last
+                    };
+                    let mut checks = 0;
+                    assert!(world.visit_spell_payment_moves(
+                        &goal,
+                        Some(last),
+                        |next| {
+                            checks += 1;
+                            next.reachable(&goal)
+                        },
+                        &mut |a| a == *last
+                    ));
+                    assert_eq!(checks, 1);
+                } else {
+                    assert!(shown.is_empty());
+                }
+            }
+            assert_eq!(game.snapshot(), before);
+        }
+    }
+}
+
+#[test]
 fn basic_land_payment_queries_share_proofs_but_keep_each_action_in_order() {
     let p = Player::P0;
     let mut game = scenario(p);
@@ -1433,20 +1558,16 @@ fn basic_land_payment_queries_share_proofs_but_keep_each_action_in_order() {
         }
         let mut ordinary = Vec::new();
         let mut checks = 0;
-        world.visit_distinct_actions(
-            &goal,
-            None,
-            |step| {
-                world.visit_applied(step, &mut |next| {
-                    checks += 1;
-                    next.reachable(&goal)
-                })
-            },
-            &mut |a| {
-                ordinary.push(a);
-                false
-            },
-        );
+        // Price each concrete land independently as a reference for the
+        // grouped listing. The production path must not repeat this work.
+        for step in world.action_moves(&goal) {
+            if world.visit_applied(&step, &mut |next| {
+                checks += 1;
+                next.reachable(&goal)
+            }) {
+                ordinary.push(world.action(&step));
+            }
+        }
         assert_eq!(checks, 10);
         let before = child.snapshot();
         let mut verified = Vec::new();
@@ -1794,6 +1915,78 @@ fn treasure_and_an_unpaid_tap_cannot_convert_ordinary_mana_into_snow() {
     assert!(FundingState::from_game(&game, &goal).reachable(&goal));
 }
 
+#[test]
+fn one_priority_menu_shares_current_layers_across_all_mana_sources() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let bear = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+    let change = put(&mut game, p, "Kenrith's Transformation", Zone::Hand);
+    cast(&mut game, change, Some(Target::Card(bear)));
+    settle(&mut game);
+    // The draw put a Forest in hand. No spell or source costs need
+    // hypothetical worlds here. The number of taps can grow freely.
+    let count = || ability_evaluation::EVALUATION_COUNT.with(std::cell::Cell::get);
+    let mut lands = Vec::new();
+    for size in [4, 64, 256] {
+        while lands.len() < size {
+            lands.push(put(&mut game, p, "Forest", Zone::Battlefield));
+        }
+        let before = count();
+        let actions = game.legal_actions();
+        let reads = count() - before;
+        let taps: Vec<_> = actions
+            .iter()
+            .filter_map(|action| match action {
+                Action::TapMana { card } => Some(*card),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(taps, lands);
+        assert!(
+            reads <= 1,
+            "{size} taps evaluated the current layers {reads} times"
+        );
+
+        // An early return and a different game must not retain stale layers.
+        let mut child = game.clone();
+        act(
+            &mut child,
+            Action::TapMana {
+                card: lands[size - 1],
+            },
+        );
+        assert!(!child.legal_actions().contains(&Action::TapMana {
+            card: lands[size - 1]
+        }));
+        child.move_object(change, Zone::Graveyard);
+        assert!(!child.has_subtype(bear, "Elk"));
+        assert_eq!(game.legal_actions(), actions);
+        assert!(game.has_subtype(bear, "Elk"));
+    }
+}
+
+#[test]
+fn snow_attachments_are_type_facts_even_when_layer_six_is_active() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let bear = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+    let change = put(&mut game, p, "Kenrith's Transformation", Zone::Hand);
+    cast(&mut game, change, Some(Target::Card(bear)));
+    settle(&mut game);
+    assert!(game.has_subtype(bear, "Elk"));
+    let land = put(&mut game, p, "Forest", Zone::Battlefield);
+    let aura = put(&mut game, p, "Glittering Frost", Zone::Hand);
+    cast(&mut game, aura, Some(Target::Card(land)));
+    settle(&mut game);
+    // Snow is an input to conditions evaluated in layer six.
+    let count = || ability_evaluation::EVALUATION_COUNT.with(std::cell::Cell::get);
+    let before = count();
+    assert!(ability_world::CharacteristicWorld::snow(&game, land));
+    assert!(!ability_world::CharacteristicWorld::snow(&game, bear));
+    assert_eq!(count() - before, 0);
+    game.move_object(aura, Zone::Graveyard);
+    assert!(!ability_world::CharacteristicWorld::snow(&game, land));
+}
 #[test]
 fn a_snow_renewal_can_pay_after_ordinary_mana_covers_the_numeric_cost() {
     let p = Player::P1;
@@ -2355,12 +2548,16 @@ fn raw_cast_and_activation_check_only_the_supplied_distribution() {
     ] {
         let expected = menu.contains(&proposed);
         let mut visited = 0;
-        let found = game.visit_unfiltered_actions(Some(&proposed), &mut |action| {
-            if matches!(action, Action::Cast { .. } | Action::Activate { .. }) {
-                visited += 1;
-            }
-            action == proposed
-        });
+        let found = game.visit_unfiltered_actions(
+            &std::cell::Cell::new(0),
+            Some(&proposed),
+            &mut |action| {
+                if matches!(action, Action::Cast { .. } | Action::Activate { .. }) {
+                    visited += 1;
+                }
+                action == proposed
+            },
+        );
         assert_eq!(found, expected, "{proposed:?}");
         assert_eq!(visited, usize::from(expected), "checking {proposed:?}");
         let mut branch = game.clone();
@@ -2388,4 +2585,53 @@ fn raw_cast_and_activation_check_only_the_supplied_distribution() {
         126
     );
     assert_eq!(game.snapshot(), before);
+}
+
+#[test]
+fn equivalent_spells_after_the_first_eight_share_one_affordability_check() {
+    use rustmage_core::engine::funding::TEST_SOURCE_PROBES;
+    let p = Player::P1;
+    let mut game = scenario(p);
+    game.state.players[p.index()].mana = [0; 6];
+    for _ in 0..6 {
+        put(&mut game, p, "Forest", Zone::Battlefield);
+    }
+    for name in [
+        "Llanowar Elves",
+        "Savannah Lions",
+        "Hill Giant",
+        "Serra Angel",
+        "Bear Cub",
+        "Colossal Dreadmaw",
+        "Shivan Dragon",
+        "Opt",
+        "Divination",
+    ] {
+        put(&mut game, p, name, Zone::Hand);
+    }
+    let mut bears = Vec::new();
+    let mut baseline = None;
+    for count in [1, 32, 192] {
+        while bears.len() < count {
+            bears.push(put(&mut game, p, "Grizzly Bears", Zone::Hand));
+        }
+        let before = game.snapshot();
+        TEST_SOURCE_PROBES.set(0);
+        let actions = game.legal_actions();
+        let probes = TEST_SOURCE_PROBES.get();
+        let first = *baseline.get_or_insert(probes);
+        assert!(
+            first > 0 && probes == first,
+            "{probes} source checks for {count} copies, first {first}"
+        );
+        let offered = actions
+            .iter()
+            .filter_map(|a| match a {
+                Action::AnnounceCast { card } if *card >= bears[0] => Some(*card),
+                _ => None,
+            })
+            .collect::<Vec<_>>();
+        assert_eq!(offered, bears);
+        assert_eq!(game.snapshot(), before);
+    }
 }

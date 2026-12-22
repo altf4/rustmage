@@ -9,6 +9,7 @@ thread_local! {
     /// Count complete graveyard groups projected while looking for a later cost.
     pub static TEST_GRAVEYARD_GROUP_PROJECTIONS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     pub static TEST_CRAFT_GROUP_PROJECTIONS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    pub static TEST_BLIGHT_SUBJECT_ROWS:std::cell::Cell<usize>=const{std::cell::Cell::new(0)};
 }
 
 // Each projected rule may inspect the whole board. Check a fixed number
@@ -426,8 +427,8 @@ impl FundingState<'_> {
             && self.fixed_payment_inventory(|ability| {
                 // Gaining life can change which producers are usable, but
                 // cannot put a card in the graveyard. Triggered abilities
-                // wait until casting finishes. Keep damage, counter changes,
-                // sacrifices and other effects on the exact search path.
+                // wait until casting finishes. Avoid this bound for damage,
+                // counter changes, sacrifices and other effects.
                 Self::only_tap_mana(ability)
                     || (Self::tap_mana_cost(ability, false)
                         && matches!(
@@ -689,7 +690,7 @@ impl FundingState<'_> {
         !possible
     }
     /// Only a fixed witness set permits rejecting an absent chosen subtype
-    /// before mana search. This also handles mandatory single behold/exile costs.
+    /// before allocating mana. This also handles mandatory single behold/exile costs.
     fn unchanging_behold_witness_deficit(&self, c: &CostContext, spec: AdditionalCost) -> bool {
         let required = match spec.kind.payment_kind() {
             EffectChoiceKind::BeholdMany(amount) => usize::from(amount),
@@ -836,7 +837,7 @@ impl FundingState<'_> {
             .additional
             .is_some_and(|spec| spec.kind == EffectChoiceKind::ExileControlledOrGraveyard);
         // Explicitly recognize read-only production. In particular, source
-        // recoloring and future production families retain exact search.
+        // recoloring and new production types must opt in explicitly.
         let read_only_output = |production: ManaProduction| {
             matches!(
                 production.base(),
@@ -1839,10 +1840,9 @@ impl FundingState<'_> {
         available < u128::from(printed) + u128::from(alternative)
     }
 
-    /// At this funding node the mana window is closed. Further mana moves
-    /// are explored by the caller, each with a fresh pool and payment world.
-    /// Graveyard exile cannot itself produce mana or release a battlefield
-    /// source's linked cards. Keep the exact search for uncertain contributors.
+    /// Here the mana window is closed. Graveyard exile cannot itself
+    /// produce mana or release a source's linked cards. An uncertain
+    /// contributor makes the bound inconclusive.
     fn escape_mana_bound(&self, c: &CostContext, reserve: Option<u16>) -> Option<bool> {
         let cost = c.mana?;
         // Ordinary, untagged mana remains spendable regardless of which cards
@@ -2239,16 +2239,14 @@ impl FundingState<'_> {
                 }
             }
             CastCostClause::Blight { amount, selected } => {
-                for resource in &self.resources {
+                for (slot, resource) in self.resources.iter().enumerate() {
                     let reference = self.reference(resource.id);
                     if selected.is_some_and(|wanted| wanted != reference) {
                         continue;
                     }
-                    if self.visit_blight_cost_projection(
-                        reference,
-                        u32::from(amount),
-                        &mut |next| accept(next, &later, &rest),
-                    ) {
+                    if self.visit_blight_cost_projection(slot, u32::from(amount), &mut |next| {
+                        accept(next, &later, &rest)
+                    }) {
                         return true;
                     }
                 }
@@ -2887,12 +2885,12 @@ impl FundingState<'_> {
             spec.kind = kind;
         }
         if let EffectChoiceKind::BlightCost(amount) = spec.kind.payment_kind() {
-            return self.resources.iter().any(|resource| {
+            return self.resources.iter().enumerate().any(|(slot, resource)| {
                 let object = self.reference(resource.id);
                 self.cost_object(spec, object, c.source)
                     && (!c.exact || c.selected == [object])
                     && (c.selected.is_empty() || c.selected == [object])
-                    && self.visit_blight_cost_projection(object, amount, &mut |next| {
+                    && self.visit_blight_cost_projection(slot, amount, &mut |next| {
                         accept(next, later, remaining)
                     })
             });
@@ -3762,6 +3760,8 @@ impl Game {
     }
     pub(in crate::engine) fn visit_conspire_payments(
         &self,
+        proposed: Option<&Action>,
+        skip: &std::cell::Cell<usize>,
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
         let Pending::ConspirePayment { instance, .. } = self.state.pending else {
@@ -3774,16 +3774,59 @@ impl Game {
             .filter(|&index| world.conspire_candidate(a.item.controller, colors, index))
             .map(|index| world.reference(world.resources[index].id))
             .collect();
-        linear::order(&mut candidates, |object| u128::from(object.card));
-        for (at, &first) in candidates.iter().enumerate() {
-            for &second in &candidates[at + 1..] {
-                let objects = [first, second];
+        // If the only other cost is ordinary floating mana, tapping a
+        // particular pair cannot affect the price. Prove it once, then each
+        // sorted suffix is exactly a row of legal choices.
+        let ctx = world.cast_costs.as_ref().unwrap();
+        let independent = ctx.clauses.iter().all(|row| {
+            row.paid
+                || row.clause == CastCostClause::Conspire(instance)
+                || (row.clause == CastCostClause::Mana
+                    && world.lots.is_empty()
+                    && !world.has_contributions())
+        });
+        if independent && !world.cost_completion() {
+            return false;
+        }
+        let mut check = |objects: [ObjectRef; 2]| {
+            if !independent {
+                // Interacting costs need an exact check. Reserve a full copy
+                // before constructing it, including when no choice is emitted.
+                legality_work::charge(
+                    world
+                        .resources
+                        .len()
+                        .saturating_add(world.lots.len())
+                        .saturating_add(1),
+                );
                 let mut choice = world.clone();
                 choice.cast_costs.as_mut().unwrap().conspire[usize::from(instance)].objects =
                     Some(objects);
-                if choice.cost_completion() && emit(Action::PayConspire { objects }) {
-                    return true;
+                if !choice.cost_completion() {
+                    return false;
                 }
+            }
+            emit(Action::PayConspire { objects })
+        };
+        if let Some(action) = proposed {
+            let Action::PayConspire { objects } = action else {
+                return false;
+            };
+            return objects[0].card < objects[1].card
+                && objects
+                    .iter()
+                    .all(|candidate| candidates.contains(candidate))
+                && check(*objects);
+        }
+        linear::order(&mut candidates, |object| u128::from(object.card));
+        for (at, &first) in candidates.iter().enumerate() {
+            let row = &candidates[at + 1..];
+            if independent && skip.get() >= row.len() {
+                skip.set(skip.get() - row.len());
+                continue;
+            }
+            if row.iter().any(|&second| check([first, second])) {
+                return true;
             }
         }
         false
@@ -4288,13 +4331,16 @@ impl FundingState<'_> {
     /// Enumerate the exact pre-SBA counter worlds produced by paying a blight cost.
     fn visit_blight_cost_projection(
         &self,
-        subject: ObjectRef,
+        slot: usize,
         amount: u32,
         emit: &mut dyn FnMut(&Self) -> bool,
     ) -> bool {
-        let Some(row) = self.resources.iter().find(|r| r.id == subject.card) else {
-            return false;
-        };
+        // Both callers already have the projected row. Looking it up by
+        // scanning the same table per land made an impossible blight quadratic.
+        #[cfg(feature = "test-support")]
+        TEST_BLIGHT_SUBJECT_ROWS.set(TEST_BLIGHT_SUBJECT_ROWS.get() + 1);
+        let row = &self.resources[slot];
+        let subject = self.reference(row.id);
         if row.object.zone != Zone::Battlefield
             || row.object.generation != subject.generation
             || row.object.controller != self.actor
@@ -4338,11 +4384,7 @@ impl FundingState<'_> {
                 for kind in CounterKind::ALL {
                     counters.add(kind, placed.get(kind));
                 }
-                let resource = next
-                    .resources
-                    .iter_mut()
-                    .find(|r| r.id == subject.card)
-                    .unwrap();
+                let resource = &mut next.resources[slot];
                 resource.object.counters = counters.hot();
                 live_counters::set(&mut next.named_counters, subject, counters.into_named());
                 emit(&next)

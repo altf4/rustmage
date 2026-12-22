@@ -77,6 +77,10 @@ impl CounterRemovalDomain {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub fn counter_removal_domain(&self) -> Option<CounterRemovalDomain> {
+        self.check_work(|| self.read_counter_removal_domain())
+            .flatten()
+    }
+    fn read_counter_removal_domain(&self) -> Option<CounterRemovalDomain> {
         if self.state.outcome.is_some()
             || !matches!(self.state.pending, Pending::TargetCounterRemoval { .. })
         {

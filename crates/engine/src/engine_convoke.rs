@@ -271,30 +271,32 @@ impl Game {
         }
         let a = self.state.announcing.as_ref()?;
         let f = a.convoke.as_ref()?;
-        if !self.item_convoke(&a.item) {
-            return None;
-        }
-        let pool = self.available_mana(a.item.controller, self.purpose_for_item(&a.item));
-        let can_pay = self.mana_payment_domain().is_some()
-            && payable_in(
-                self,
-                a.item.controller,
-                self.purpose_for_item(&a.item),
-                pool.map(u128::from),
-                self.mana_lots(a.item.controller),
-                f.remaining.colored,
-                f.remaining.generic,
-                &[0; 32],
-            );
-        Some(ConvokeChoiceView {
-            spell: a
-                .item
-                .source
-                .expect("cost announcement has object source")
-                .object,
-            selected: f.selected.clone(),
-            remaining: f.remaining,
-            can_pay,
+        self.choice_hint(|| {
+            if !self.item_convoke(&a.item) {
+                return None;
+            }
+            let pool = self.available_mana(a.item.controller, self.purpose_for_item(&a.item));
+            let can_pay = self.mana_payment_domain().is_some()
+                && payable_in(
+                    self,
+                    a.item.controller,
+                    self.purpose_for_item(&a.item),
+                    pool.map(u128::from),
+                    self.mana_lots(a.item.controller),
+                    f.remaining.colored,
+                    f.remaining.generic,
+                    &[0; 32],
+                );
+            Some(ConvokeChoiceView {
+                spell: a
+                    .item
+                    .source
+                    .expect("cost announcement has object source")
+                    .object,
+                selected: f.selected.clone(),
+                remaining: f.remaining,
+                can_pay,
+            })
         })
     }
     pub(super) fn begin_convoke(&mut self) {

@@ -153,7 +153,7 @@ check_record!(
     LegalActionSpace,
     switch [],
     replay [
-        choices, target_amount, counter_removal, source_counter_choice, mana_lot_spend,
+        choices, manual_actions, target_amount, counter_removal, source_counter_choice, mana_lot_spend,
         mana_payment, special_mana_payments, mana_split, x_choice, damage_assignment
     ]
 );

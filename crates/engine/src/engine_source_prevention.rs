@@ -67,29 +67,22 @@ impl SourcePreventionState {
 }
 
 pub(super) fn condition_refers_to_attachment(condition: TriggerCondition) -> bool {
-    match condition {
-        TriggerCondition::When { guard, event }
-        | TriggerCondition::InterveningIf { guard, event } => {
-            guard == StepGuard::AttachedControllerTurn || condition_refers_to_attachment(*event)
-        }
-        TriggerCondition::AtStep { guard, .. } => guard == StepGuard::AttachedControllerTurn,
-        TriggerCondition::InZone { event, .. }
-        | TriggerCondition::Granted(event)
-        | TriggerCondition::OncePerTurn(event)
-        | TriggerCondition::OncePerIncarnation(event)
-        | TriggerCondition::DuringOpponentsTurn(event)
-        | TriggerCondition::CastFromHand(event)
-        | TriggerCondition::CastFromExile(event)
-        | TriggerCondition::CastFromOwnGraveyard(event)
-        | TriggerCondition::PlayFromOutsideOwnHand(event)
-        | TriggerCondition::TreasureManaSpent(event)
-        | TriggerCondition::SnowManaMatchingSpellColor(event)
-        | TriggerCondition::ManaSpent { event, .. }
-        | TriggerCondition::CreatureManaSpent { event, .. } => {
-            condition_refers_to_attachment(*event)
-        }
-        _ => false,
-    }
+    condition
+        .clauses()
+        .take_while(|c| {
+            !matches!(
+                c,
+                TriggerCondition::CopiedTemplate(_)
+                    | TriggerCondition::ManaSpentAboveSourcePower(_)
+                    | TriggerCondition::ManaSpentBelowValue(_)
+            )
+        })
+        .any(|clause| match clause {
+            TriggerCondition::When { guard, .. }
+            | TriggerCondition::InterveningIf { guard, .. }
+            | TriggerCondition::AtStep { guard, .. } => guard == StepGuard::AttachedControllerTurn,
+            _ => false,
+        })
 }
 fn attached_instruction(instruction: &Instruction) -> bool {
     match instruction {

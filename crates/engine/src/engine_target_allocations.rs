@@ -130,6 +130,10 @@ impl Game {
         a.plan = plan;
     }
     pub(super) fn target_amount_choice(&self) -> Option<TargetAmountChoiceView> {
+        self.check_work(|| self.read_target_amount_choice())
+            .flatten()
+    }
+    fn read_target_amount_choice(&self) -> Option<TargetAmountChoiceView> {
         if !matches!(self.state.pending, Pending::TargetAmount { .. }) {
             return None;
         }

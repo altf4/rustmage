@@ -636,34 +636,20 @@ fn guard_uses_facts(guard: StepGuard) -> bool {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 fn condition_uses_facts(condition: TriggerCondition) -> bool {
-    match condition {
-        TriggerCondition::AtStep { guard, .. } => guard_uses_facts(guard),
-        TriggerCondition::SpellCast {
-            filter: CastFilter::FirstQualifiedCreature(_) | CastFilter::FirstKicked,
-            ..
-        }
-        | TriggerCondition::BendsYou => true,
-        TriggerCondition::When { guard, event }
-        | TriggerCondition::InterveningIf { guard, event } => {
-            guard_uses_facts(guard) || condition_uses_facts(*event)
-        }
-        TriggerCondition::InZone { event, .. }
-        | TriggerCondition::Granted(event)
-        | TriggerCondition::OncePerTurn(event)
-        | TriggerCondition::OncePerIncarnation(event)
-        | TriggerCondition::DuringOpponentsTurn(event)
-        | TriggerCondition::CastFromHand(event)
-        | TriggerCondition::CastFromExile(event)
-        | TriggerCondition::CastFromOwnGraveyard(event)
-        | TriggerCondition::PlayFromOutsideOwnHand(event)
-        | TriggerCondition::TreasureManaSpent(event)
-        | TriggerCondition::SnowManaMatchingSpellColor(event)
-        | TriggerCondition::ManaSpentAboveSourcePower(event)
-        | TriggerCondition::ManaSpentBelowValue(event)
-        | TriggerCondition::ManaSpent { event, .. }
-        | TriggerCondition::CreatureManaSpent { event, .. } => condition_uses_facts(*event),
-        _ => false,
-    }
+    condition
+        .clauses()
+        .take_while(|c| !matches!(c, TriggerCondition::CopiedTemplate(_)))
+        .any(|clause| match clause {
+            TriggerCondition::AtStep { guard, .. } => guard_uses_facts(guard),
+            TriggerCondition::SpellCast {
+                filter: CastFilter::FirstQualifiedCreature(_) | CastFilter::FirstKicked,
+                ..
+            }
+            | TriggerCondition::BendsYou => true,
+            TriggerCondition::When { guard, .. }
+            | TriggerCondition::InterveningIf { guard, .. } => guard_uses_facts(guard),
+            _ => false,
+        })
 }
 fn trigger_uses_facts(ability: &TriggeredAbility) -> bool {
     condition_uses_facts(ability.condition)
