@@ -18,7 +18,7 @@ fn azula_exiles_exact_opposing_choices_and_casts_with_flash_and_flexible_mana() 
     let opponent = player.other();
     let mut game = scenario(player);
     let azula = put(&mut game, player, "Azula, Cunning Usurper", Zone::Hand);
-    let creature = put(&mut game, opponent, "Bear Cub", Zone::Battlefield);
+    let creature = put(&mut game, opponent, "Girder Goons", Zone::Battlefield);
     let own_creature = put(&mut game, player, "Bear Cub", Zone::Battlefield);
     let sorcery = put(&mut game, opponent, "Divination", Zone::Graveyard);
     let land = put(&mut game, opponent, "Forest", Zone::Graveyard);
@@ -44,6 +44,25 @@ fn azula_exiles_exact_opposing_choices_and_casts_with_flash_and_flexible_mana() 
     act(&mut game, second);
     finish_effect(&mut game);
     assert_eq!(game.object_view(sorcery).zone, Zone::Exile);
+    let mut blitz = game.clone();
+    let action = Action::AnnounceLinkedAlternative {
+        object: game.object_ref(creature),
+        source: game.object_ref(azula),
+        method: CastMethod::Blitz,
+    };
+    blitz.state.players[player.index()].mana = [0, 0, 0, 3, 0, 0];
+    reject(&mut blitz, action.clone());
+    blitz.state.players[player.index()].mana[3] = 4;
+    blitz.state.active = opponent;
+    reject(&mut blitz, action.clone());
+    blitz.state.active = player;
+    act(&mut blitz, action);
+    pay(&mut blitz);
+    assert_eq!(blitz.state.players[player.index()].mana, [0; 6]);
+    drain(&mut blitz);
+    assert_eq!(blitz.object_view(creature).controller, player);
+    assert!(blitz.keywords(creature).contains(Keywords::HASTE));
+
     let cast_it = Action::AnnounceLinkedPaid {
         object: game.object_ref(sorcery),
         source: game.object_ref(azula),
@@ -122,6 +141,73 @@ fn hama_mills_before_choosing_and_waterbends_only_with_continuous_control() {
     assert_eq!(game.object_view(spell).owner, opponent);
     assert_eq!(game.object_view(spell).zone, Zone::Graveyard);
     assert_eq!(draws(&game, player), 2);
+}
+
+#[test]
+fn iroh_grants_flashback_to_proposed_spells() {
+    let p = Player::P0;
+    for name in ["Lier, Disciple of the Drowned", "Iroh, Grand Lotus"] {
+        let mut g = scenario(p);
+        let provider = put(&mut g, p, name, Zone::Battlefield);
+        let opt = put(&mut g, p, "Opt", Zone::Graveyard);
+        let adventure = put(&mut g, p, "Picklock Prankster", Zone::Graveyard);
+        let omen = put(&mut g, p, "Dirgur Island Dragon", Zone::Graveyard);
+        let back = put(
+            &mut g,
+            p,
+            "Blex, Vexing Pest // Search for Blex",
+            Zone::Graveyard,
+        );
+        let actions = g.legal_actions();
+        assert!(actions.contains(&Action::AnnounceGrantedFlashback {
+            card: opt,
+            flash_surcharge: false,
+        }));
+        for (card, face) in [
+            (adventure, CastFace::Adventure),
+            (omen, CastFace::Omen),
+            (back, CastFace::Back),
+        ] {
+            let cast = Action::AnnounceFaceFlashback {
+                card,
+                face,
+                flash_surcharge: false,
+            };
+            assert!(actions.contains(&cast), "{name} must grant {face:?}");
+            if name == "Iroh, Grand Lotus" {
+                let mut off_turn = g.clone();
+                off_turn.state.active = p.other();
+                reject(&mut off_turn, cast);
+            }
+        }
+
+        // Only Free the Fae is an instant. Flashback must still exile the
+        // card if its source goes away before the Adventure is countered.
+        reject(
+            &mut g,
+            Action::AnnounceGrantedFlashback {
+                card: adventure,
+                flash_surcharge: false,
+            },
+        );
+        act(
+            &mut g,
+            Action::AnnounceFaceFlashback {
+                card: adventure,
+                face: CastFace::Adventure,
+                flash_surcharge: false,
+            },
+        );
+        pay(&mut g);
+        let spell = g.state.stack.last().unwrap();
+        let id = spell.id;
+        let cast = spell.cast.unwrap();
+        assert_eq!(cast.face, CastFace::Adventure);
+        assert_eq!(cast.method, CastMethod::GrantedFlashback);
+        g.move_object(provider, Zone::Hand);
+        assert!(g.counter_stack_item(id, false));
+        assert_eq!(g.object_view(adventure).zone, Zone::Exile);
+    }
 }
 
 #[test]

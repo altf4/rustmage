@@ -205,6 +205,9 @@ impl FundingState<'_> {
                 &self.lots,
                 purpose,
             )
+            // A mana source may itself cost life. Recheck the chosen
+            // Plot payment against the remaining life total.
+            && self.required_plot_payment.is_none_or(|request| request.can_complete(self))
             && goal.activation_life_payable(self)
             && activation_counter_placement_payable(self, goal)
             && source_exile_payable(self, goal)

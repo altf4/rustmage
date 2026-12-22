@@ -168,6 +168,224 @@ fn finish_exile_blitz_costs(game: &mut Game) {
 }
 
 #[test]
+fn graveyard_blitz() {
+    let p = Player::P0;
+    for source in ["", "The Holodeck", "Muldrotha, the Gravetide"] {
+        let mut g = scenario(p);
+        let zone = if source.is_empty() {
+            Zone::Hand
+        } else {
+            put(&mut g, p, source, Zone::Battlefield);
+            Zone::Graveyard
+        };
+        let id = put(&mut g, p, "Girder Goons", zone);
+        g.state.players[p.index()].mana = [0, 0, 1, 0, 0, 3];
+        let before = g.snapshot();
+        let actions = g.legal_actions();
+        let index = actions
+            .iter()
+            .position(|a| {
+                matches!(a,
+            Action::AnnounceBlitz { object } | Action::AnnounceBlitzWithOrigin {object,..}
+                if object.card == id)
+            })
+            .unwrap_or_else(|| panic!("missing Blitz for {source}"));
+        let mut branch = g.clone();
+        branch.apply_index(p, branch.revision(), index).unwrap();
+        act(&mut g, actions[index].clone());
+        assert_eq!(branch.snapshot(), g.snapshot());
+        pay(&mut g);
+        assert_eq!(
+            g.state.stack.last().unwrap().cast.unwrap().method,
+            CastMethod::Blitz
+        );
+        settle(&mut g);
+        assert!(g.keywords(id).contains(Keywords::HASTE));
+        assert_eq!(g.state.players[p.index()].mana, [0; 6]);
+        let second = put(&mut g, p, "Girder Goons", Zone::Graveyard);
+        g.state.players[p.index()].mana = [0, 0, 1, 0, 0, 3];
+        assert!(!g.legal_actions().iter().any(
+            |a| matches!(a,Action::AnnounceBlitzWithOrigin {object,..} if object.card==second)
+        ));
+        branch.restore(&before).unwrap();
+        assert_eq!(branch.legal_actions(), actions);
+    }
+}
+
+#[test]
+fn noctis_keeps_both_graveyard_and_blitz_life_payments() {
+    let p = Player::P0;
+    for (name, mana, life) in [
+        ("Girder Goons", [0, 0, 1, 0, 0, 3], 3),
+        ("Tenacious Underdog", [0, 0, 2, 0, 0, 2], 5),
+    ] {
+        let mut g = scenario(p);
+        put(&mut g, p, "Noctis, Prince of Lucis", Zone::Battlefield);
+        put(&mut g, p, "Encroaching Mycosynth", Zone::Battlefield);
+        let card = put(&mut g, p, name, Zone::Graveyard);
+        let action = Action::AnnounceBlitzWithOrigin {
+            object: g.object_ref(card),
+            origin: PaidCastOrigin::GraveyardLife {
+                life: 3,
+                entry_counter: Some(CounterKind::Finality),
+            },
+            flash_surcharge: false,
+        };
+        g.state.players[p.index()].mana = mana;
+        g.state.players[p.index()].life = life - 1;
+        reject(&mut g, action.clone());
+        g.state.players[p.index()].life = 20;
+        act(&mut g, action);
+        act(&mut g, Action::BeginOrderedCosts);
+        choose_cost(&mut g, CastCostClause::Life(3));
+        if life == 5 {
+            choose_cost(&mut g, CastCostClause::Life(2));
+        }
+        choose_cost(&mut g, CastCostClause::Mana);
+        pay(&mut g);
+        assert_eq!(g.state.players[p.index()].life, 20 - life);
+        assert_eq!(g.state.players[p.index()].mana, [0; 6]);
+        settle(&mut g);
+        assert_eq!(g.counter_count(card, CounterKind::Finality), 1);
+        assert!(g.keywords(card).contains(Keywords::HASTE));
+    }
+}
+
+#[test]
+fn osteomancer_payable_blitz() {
+    let p = Player::P0;
+    for mana in [[0, 0, 1, 0, 0, 4], [0, 0, 1, 0, 0, 3]] {
+        let mut g = scenario(p);
+        let adept = put(&mut g, p, "Osteomancer Adept", Zone::Battlefield);
+        choose(
+            &mut g,
+            |a| matches!(a, Action::Activate { card, .. } if *card == adept),
+        );
+        settle(&mut g);
+        let food = put(&mut g, p, "Gingerbrute", Zone::Battlefield);
+        let card = put(&mut g, p, "Girder Goons", Zone::Graveyard);
+        g.state.players[p.index()].mana = mana;
+        let action = Action::AnnounceGraveyardPaid {
+            object: g.object_ref(card),
+            permission: g.observe(p).paid_graveyard_cast_permissions[0].id,
+            face: CastFace::Normal,
+            method: CastMethod::Blitz,
+            flash_surcharge: false,
+        };
+        let mut no_food = g.clone();
+        no_food.move_object(food, Zone::Exile);
+        reject(&mut no_food, action.clone());
+        act(&mut g, action);
+        pay(&mut g);
+        choose_cost(&mut g, CastCostClause::OriginForage);
+        act(
+            &mut g,
+            Action::ChooseForageRoute {
+                route: ForageRoute::Food,
+            },
+        );
+        let object = g.object_ref(food);
+        act(&mut g, Action::ChooseForage { object });
+        settle(&mut g);
+        assert_eq!(g.object_view(food).zone, Zone::Graveyard);
+        assert_eq!(g.counter_count(card, CounterKind::Finality), 1);
+        assert!(g.keywords(card).contains(Keywords::HASTE));
+        assert_eq!(g.state.players[p.index()].mana[5], mana[5] - 3);
+    }
+}
+
+#[test]
+fn holodeck_outside_blitz() {
+    let p = Player::P0;
+    let configured = Game::new_with_outside(
+        Config {
+            decks: [vec![Card::Forest; 7], vec![Card::Forest; 7]],
+            seed: 20261023,
+            starting_player: p,
+            deck_rules: DeckRules::Freeform,
+        },
+        OutsideGameConfig {
+            mode: OutsideGameMode::CasualCollection,
+            pools: [vec![Card::from_name("Girder Goons").unwrap()], vec![]],
+        },
+    )
+    .unwrap();
+    let mut g = scenario(p);
+    g.state.outside_game = configured.state.outside_game;
+    put(&mut g, p, "The Holodeck", Zone::Battlefield);
+    g.state.players[p.index()].mana = [0, 0, 1, 0, 0, 3];
+    choose(&mut g, |a| {
+        matches!(a, Action::SelectOutsideSourcePlay { .. })
+    });
+    choose(&mut g, |a| {
+        matches!(a, Action::AnnounceBlitzWithOrigin { .. })
+    });
+    pay(&mut g);
+    let card = g.state.stack.last().unwrap().source.unwrap().id;
+    settle(&mut g);
+    assert_eq!(g.object_view(card).zone, Zone::Battlefield);
+    assert!(g.keywords(card).contains(Keywords::HASTE));
+    assert_eq!(g.observe(p).source_play_uses.len(), 1);
+    assert_eq!(g.state.players[p.index()].mana, [0; 6]);
+}
+
+#[test]
+fn lightstall_tax_applies_to_blitz() {
+    let p = Player::P0;
+    let mut offered = Vec::new();
+    for generic in [3, 4, 5] {
+        let name = "Girder Goons";
+        let mut g = scenario(p.other());
+        let inquisitor = put(&mut g, p.other(), "Lightstall Inquisitor", Zone::Hand);
+        let id = put(&mut g, p, name, Zone::Hand);
+        put(&mut g, p, "Bear Cub", Zone::Hand);
+        cast(&mut g, inquisitor, None);
+        for _ in 0..4 {
+            act(&mut g, Action::Pass);
+        }
+        let object = g.object_ref(id);
+        act(&mut g, Action::SelectResolutionExile { object });
+        for _ in 0..80 {
+            if g.state.active == p && g.state.step == Step::Main1 {
+                break;
+            }
+            choose(&mut g, |a| {
+                matches!(
+                    a,
+                    Action::Pass
+                        | Action::FinishAttackers
+                        | Action::FinishBlockers
+                        | Action::PutTrigger { .. }
+                )
+            });
+        }
+        assert_eq!(g.actor(), Some(p));
+        assert_eq!(g.state.step, Step::Main1);
+        assert_eq!(g.object_view(id).zone, Zone::Exile);
+        g.state.players[0].mana = [0, 0, 1, 0, 0, generic];
+        let actions = g.legal_actions();
+        offered.push(
+            actions
+                .iter()
+                .filter(|a| !matches!(a, Action::Concede | Action::Pass | Action::PlayLand { .. }))
+                .count(),
+        );
+        if generic >= 4 {
+            choose(&mut g, |a| {
+                matches!(a, Action::AnnounceBlitzWithOrigin {
+                object, origin: PaidCastOrigin::TaxedExile { .. }, ..
+            } if object.card == id)
+            });
+            pay(&mut g);
+            settle(&mut g);
+            assert!(g.keywords(id).contains(Keywords::HASTE));
+            assert_eq!(g.state.players[p.index()].mana[5], generic - 4);
+        }
+    }
+    assert_eq!(offered, [0, 1, 2]);
+}
+
+#[test]
 fn blitz_from_the_library_top_keeps_its_life_and_counter_costs() {
     const TOP_PERMISSION: CardRules = CardRules {
         effect: Effect::Permanent,

@@ -43,6 +43,13 @@ A printed life cost can be paid if life payment is allowed. A trigger firing
 does not by itself make a source complex. The auto-tapper still respects
 its caller's preferences and only commits actions it can validate.
 
+Reserve all life costs on the proposed route together. For example,
+casting Tenacious Underdog with Noctis and Blitz requires both three life
+and two life. A Starting Town paying for a Phyrexian plot must leave
+enough life to finish it. The Great Henge gains life as a separate effect.
+Activate it before the proposal and check the actual life total, including
+any replacement or prevention. The same applies to damage from a pain land.
+
 Molt Tender must exile a graveyard card. Activate it at priority, choose
 the card and color, and finish any actual decisions. Its mana then counts
 toward a spell. The same rule applies to tapping or sacrificing another
@@ -275,7 +282,10 @@ The [source audit](../crates/test-access/tests/legality.rs) runs in
 `scripts/validate.py` during CI and set acceptance. It parses Rust, flags
 comparison sorts in covered code, and checks direct calls and unambiguous
 helper calls for cycles. It also checks for missing work guards at the
-public boundaries and expensive inner scans. It rejects raw vectors in
+public boundaries and expensive inner scans. It checks that variants in
+the priority action families have a matching `Game::priority_card` arm.
+When a new action belongs to a different pending decision, test that decision
+and record the exception. The audit rejects raw vectors in
 state, pending decisions and selection types, including boxed and optional
 tables. It flags variable-length table initializers without a charge,
 variable prefix scans and repeated membership checks on a growing local

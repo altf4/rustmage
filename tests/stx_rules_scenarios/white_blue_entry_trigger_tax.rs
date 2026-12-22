@@ -98,6 +98,122 @@ fn pass_pair(game: &mut Game) {
 }
 
 #[test]
+fn norn_and_konrad() {
+    let p = Player::P0;
+    let q = p.other();
+    let mut observed = vec![];
+    for provider in [
+        None,
+        Some((p, "Hushbringer")),
+        Some((p, "Elesh Norn, Mother of Machines")),
+        Some((q, "Elesh Norn, Mother of Machines")),
+    ] {
+        let mut g = scenario(p);
+        put(&mut g, p, "Syr Konrad, the Grim", Zone::Battlefield);
+        if let Some((player, name)) = provider {
+            put(&mut g, player, name, Zone::Battlefield);
+        }
+        let bear = put(&mut g, p, "Bear Cub", Zone::Graveyard);
+        let spell = put(&mut g, p, "Zombify", Zone::Hand);
+        cast(&mut g, spell, Some(Target::Card(bear)));
+        pass_pair(&mut g);
+        assert_eq!(g.object_view(bear).zone, Zone::Battlefield);
+        order(&mut g);
+        settle(&mut g);
+        observed.push(g.state.players[q.index()].life);
+    }
+    assert_eq!(observed, [19, 20, 18, 20]);
+}
+
+#[test]
+fn proctor_sees_graveyard_departure_caused_by_entry() {
+    let p = Player::P0;
+    let q = Player::P1;
+    for name in ["Spirited Companion", "Bear Cub"] {
+        let mut g = scenario(p);
+        put(&mut g, q, "Strict Proctor", Zone::Battlefield);
+        if name == "Bear Cub" {
+            put(&mut g, p, "Syr Konrad, the Grim", Zone::Battlefield);
+        }
+        let card = put(&mut g, p, name, Zone::Graveyard);
+        let spell = put(&mut g, p, "Zombify", Zone::Hand);
+        cast(&mut g, spell, Some(Target::Card(card)));
+        for _ in 0..4 {
+            act(&mut g, Action::Pass);
+        }
+        assert_eq!(g.object_view(card).zone, Zone::Battlefield);
+        let tax = g.observe(p).resolution_payment;
+        assert_eq!(
+            tax.map(|pay| (pay.payer, pay.cost.generic)),
+            Some((p, 2)),
+            "{name}"
+        );
+        act(&mut g, Action::DeclineResolutionMana);
+        settle(&mut g);
+        assert_eq!(g.state.players[p.index()].cards_drawn_this_turn, 0);
+        assert_eq!(g.state.players[q.index()].life, 20);
+    }
+}
+
+#[test]
+fn playing_a_land_from_the_graveyard_triggers_both_twice() {
+    let p = Player::P0;
+    let mut observed = Vec::new();
+    for extra in [None, Some("Ancient Greenwarden"), Some("Traveling Chocobo")] {
+        let mut g = scenario(p);
+        put(&mut g, p, "Perennial Behemoth", Zone::Battlefield);
+        if let Some(name) = extra {
+            put(&mut g, p, name, Zone::Battlefield);
+        }
+        let insect = put(&mut g, p, "Kazandu Nectarpot", Zone::Battlefield);
+        let geist = put(&mut g, p, "Willow Geist", Zone::Battlefield);
+        let land = put(&mut g, p, "Forest", Zone::Graveyard);
+        act(&mut g, Action::PlayLand { card: land });
+        let counts = [insect, geist].map(|id| {
+            g.state
+                .stack
+                .iter()
+                .chain(&g.state.ordering_triggers)
+                .filter(|item| item.source.is_some_and(|s| s.id == id))
+                .count()
+        });
+        order(&mut g);
+        settle(&mut g);
+        let expected = if extra.is_some() { 3 } else { 2 };
+        assert_eq!(stats(&g, geist), (expected, expected));
+        observed.push(counts);
+    }
+    assert_eq!(observed, [[1, 1], [2, 2], [2, 2]]);
+}
+
+#[test]
+fn returning_to_hand_does_not_count_as_an_entry() {
+    let p = Player::P0;
+    for controller in [p, p.other()] {
+        let mut g = scenario(p);
+        put(
+            &mut g,
+            controller,
+            "Elesh Norn, Mother of Machines",
+            Zone::Battlefield,
+        );
+        put(&mut g, p.other(), "Strict Proctor", Zone::Battlefield);
+        put(&mut g, p, "Syr Konrad, the Grim", Zone::Battlefield);
+        let geist = put(&mut g, p, "Willow Geist", Zone::Battlefield);
+        let bear = put(&mut g, p, "Bear Cub", Zone::Graveyard);
+        let spell = put(&mut g, p, "Dryad's Revival", Zone::Hand);
+        cast(&mut g, spell, Some(Target::Card(bear)));
+        pass_pair(&mut g);
+        order(&mut g);
+        assert_eq!(g.state.stack.len(), 2);
+        settle(&mut g);
+        assert_eq!(g.object_view(bear).zone, Zone::Hand);
+        assert_eq!(stats(&g, geist), (2, 2));
+        assert_eq!(g.state.players[p.other().index()].life, 19);
+    }
+}
+
+#[test]
 fn each_creature_entering_in_a_batch_gets_an_independently_taxed_turn_callback() {
     let opt = Card::from_name("Opt").unwrap();
     let _rules = fixture_rules::activate(&[

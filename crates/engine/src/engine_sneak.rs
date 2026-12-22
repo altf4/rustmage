@@ -204,12 +204,16 @@ impl Game {
         }
         false
     }
+    pub(super) fn sneak_window(&self, actor: Player, card: CardId) -> bool {
+        self.state.active == actor
+            && self.state.step == Step::Blockers
+            && self.has_sneak_cost(actor, card)
+    }
+
     pub(super) fn sneak_cast_available(&self, actor: Player, card: CardId) -> bool {
         let o = &self.state.objects[card as usize];
-        if self.state.active != actor
-            || self.state.step != Step::Blockers
-            || o.is_token()
-            || !self.has_sneak_cost(actor, card)
+        if o.is_token()
+            || !self.sneak_window(actor, card)
             || !(o.zone == Zone::Hand && o.owner == actor && o.is_card()
                 || self.can_cast_exiled_face(actor, card, CastFace::Normal, o.card)
                 || self.can_cast_library_top(actor, card)

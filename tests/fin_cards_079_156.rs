@@ -176,6 +176,47 @@ fn graha_draws_once_from_the_first_controlled_creature_or_artifact_batch() {
 }
 
 #[test]
+fn giott_dwarf_and_equipment() {
+    let p = Player::P0;
+    let mut counts = vec![];
+    for (name, nexus) in [
+        ("Rabbit Battery", false),
+        ("Bear Cub", true),
+        ("Rabbit Battery", true),
+    ] {
+        let mut g = scenario(p);
+        put(&mut g, p, "Giott, King of the Dwarves", Zone::Battlefield);
+        if nexus {
+            put(&mut g, p, "Maskwood Nexus", Zone::Battlefield);
+        }
+        let discard = put(&mut g, p, "Forest", Zone::Hand);
+        let entrant = put(&mut g, p, name, Zone::Hand);
+        cast(&mut g, entrant, None);
+        pass_pair(&mut g);
+        assert_eq!(g.has_subtype(entrant, "Dwarf"), nexus);
+        assert_eq!(
+            g.has_subtype(entrant, "Equipment"),
+            name == "Rabbit Battery"
+        );
+        while matches!(g.state.pending, Pending::OrderTriggers { .. }) {
+            choose(&mut g, |a| matches!(a, Action::PutTrigger { .. }));
+        }
+        counts.push(g.state.stack.len());
+        if nexus && name == "Rabbit Battery" {
+            pass_pair(&mut g);
+            act(&mut g, Action::DeclineEffectPayment);
+            assert_eq!(g.state.stack.len(), 1);
+            pass_pair(&mut g);
+            act(&mut g, Action::Discard { card: discard });
+            settle(&mut g);
+            assert_eq!(g.object_view(discard).zone, Zone::Graveyard);
+            assert_eq!(g.hand_count(p), 1);
+        }
+    }
+    assert_eq!(counts, [1, 1, 2]);
+}
+
+#[test]
 fn giott_can_decline_its_entry_and_discard_to_draw_for_an_equipment() {
     let p = Player::P0;
     let mut game = scenario(p);

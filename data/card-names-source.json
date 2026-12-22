@@ -701,7 +701,13 @@
     "Zimone the Calculating // Simple Subtraction"
   ],
   "rule": "CR201.4 and 201.4g: Oracle card names, including interchangeable original names. Split, adventure, flip, meld and double-faced alternatives are separate names. Digital-only names and CR201.6 cosmetic alternate titles are excluded.",
-  "name_count": 35292,
-  "packed_sha256": "885dcb75ced43678c01a69b231eb0e9fe91a13a643734882619486b396739ae8",
-  "interchangeable_names": "data/interchangeable-card-names-source.json"
+  "name_count": 35511,
+  "packed_sha256": "8a50062ea0bec42d9fbbed20d2de5ce5f0bf462da47caf8415f2817e6441c7d3",
+  "interchangeable_names": "data/interchangeable-card-names-source.json",
+  "standard_supplement": {
+    "source": "data/standard/cards.json",
+    "as_of": "2026-11-14",
+    "cards_sha256": "8ec8f5bfe381d96fbea5cf233f1d208b0ee5f8042baf611ac35eec9fc684eac6",
+    "rule": "Include the individual Oracle face names from the pinned Standard inventory."
+  }
 }

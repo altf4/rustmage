@@ -26,6 +26,8 @@ struct Code {
     current: Option<usize>,
     game: bool,
     unmetered: BTreeSet<String>,
+    priority_variants: BTreeSet<String>,
+    priority_matches: BTreeSet<String>,
     // Follow fields across private helper types, including enum payloads.
     table_roots: BTreeSet<String>,
     table_links: BTreeMap<String, BTreeSet<String>>,
@@ -167,6 +169,11 @@ impl Code {
                 .push(i);
         }
         let mut errors = self.unmetered.clone();
+        for missing in self.priority_variants.difference(&self.priority_matches) {
+            errors.insert(format!(
+                "Game::priority_card must handle {missing} for raw validation"
+            ));
+        }
         self.check_tables(&mut errors);
         let mut edges = vec![Vec::new(); self.bodies.len()];
         for (i, f) in self.bodies.iter().enumerate() {
@@ -478,7 +485,61 @@ impl<'ast> Visit<'ast> for Code {
         }
         visit::visit_expr_call(self, c);
     }
+
+    fn visit_pat_struct(&mut self, pat: &'ast syn::PatStruct) {
+        if self
+            .current
+            .is_some_and(|i| self.bodies[i].name == "priority_card")
+            && pat
+                .path
+                .segments
+                .first()
+                .is_some_and(|s| s.ident == "Action")
+            && let Some(name) = pat.path.segments.last()
+        {
+            self.priority_matches.insert(name.ident.to_string());
+        }
+        visit::visit_pat_struct(self, pat);
+    }
     fn visit_macro(&mut self, node: &'ast syn::Macro) {
+        if node.path.is_ident("define_actions") {
+            // The shared priority visitor skips all other cards for a raw
+            // proposal. Omitting a new variant makes an offered move fail
+            // on replay. Other pending decisions have their own validators.
+            let variants = node
+                .parse_body_with(
+                    syn::punctuated::Punctuated::<syn::Variant, syn::Token![,]>::parse_terminated,
+                )
+                .expect("parse the action vocabulary");
+            for variant in variants {
+                let name = variant.ident.to_string();
+                if !variant.fields.is_empty()
+                    && [
+                        "Announce",
+                        "Play",
+                        "Activate",
+                        "Cast",
+                        "Begin",
+                        "Tap",
+                        "AttemptHidden",
+                    ]
+                    .iter()
+                    .any(|&prefix| name.starts_with(prefix))
+                    && !matches!(
+                        name.as_str(),
+                        "AnnounceSelectedOutsidePermanent"
+                            | "AnnounceSelectedOutsideSpell"
+                            | "BeginOnBattlefield"
+                            | "CastExiledDuringResolution"
+                            | "CastRevealedDuringResolution"
+                            | "CastFreeDuringResolution"
+                            | "PlayResolutionLandBack"
+                    )
+                {
+                    self.priority_variants.insert(name);
+                }
+            }
+        }
         if node.path.segments.last().is_some_and(|s| s.ident == "vec")
             && let Some(i) = self.current
             && let Ok(count) = node.parse_body_with(|input: syn::parse::ParseStream<'_>| {
@@ -1247,8 +1308,22 @@ fn scan(root: &Path) -> BTreeSet<String> {
             "validates",
             "visit_requested_actions",
         ),
+        (
+            "engine_cast_route_costs.rs",
+            "visit_graveyard_life_casts",
+            "rows",
+        ),
+        (
+            "engine_cast_route_costs.rs",
+            "visit_graveyard_life_casts",
+            "insert",
+        ),
     ];
     let mut issues = code.issues();
+    assert!(
+        code.priority_variants.contains("AnnounceCast"),
+        "missing action vocabulary"
+    );
     for &(file, function, hook) in REQUIRED {
         if !code.bodies.iter().any(|f| {
             f.file == file && f.name == function && f.calls.iter().any(|(name, ..)| name == hook)
@@ -1440,6 +1515,32 @@ fn nested_state_vectors_and_new_legality_visitors_cannot_hide_unmetered_scans() 
     "#,
     );
     assert!(bounded.issues().is_empty());
+}
+
+#[test]
+fn new_priority_actions_need_a_direct_raw_route() {
+    let mut code = Code::default();
+    code.parse(
+        "actions/lib.rs",
+        r#"define_actions! {
+        PlayLand { card: CardId }, AnnounceBlitzWithOrigin { object: ObjectRef },
+        BeginConvoke, PlayResolutionLandBack { object: ObjectRef },
+    }"#,
+    );
+    code.parse(
+        "engine.rs",
+        r#"impl Game {
+        fn priority_card(a: Action) -> Option<CardId> {
+            match a { Action::PlayLand { card } => Some(card), _ => None }
+        }
+    }"#,
+    );
+    assert_eq!(
+        code.issues(),
+        BTreeSet::from([
+            "Game::priority_card must handle AnnounceBlitzWithOrigin for raw validation".into()
+        ])
+    );
 }
 
 #[test]

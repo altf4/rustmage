@@ -112,6 +112,21 @@ pub struct PrintedManaCost {
     pub options: Vec<super::ManaCost>,
     pub x_symbols: u32,
 }
+/// Base mana declarations for a grant that copies a card's mana cost.
+/// A Phyrexian symbol starts with its primary color. Callers expand the
+/// authored symbols into mana and life choices before checking funding.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub fn granted_cost(card: Card, mana: &str) -> Option<PrintedManaCost> {
+    if card.has_phyrexian_spell_cost() {
+        let (colored, generic) = card.cost();
+        return Some(PrintedManaCost {
+            options: vec![ManaCost { colored, generic }],
+            x_symbols: u32::from(card.x_symbols()),
+        });
+    }
+    printed_cost(mana)
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub fn printed_cost(cost: &str) -> Option<PrintedManaCost> {
     use super::ManaCost;

@@ -587,8 +587,8 @@ impl Game {
             !other_face && self.has_graveyard_cast(player, card, GraveyardCastKind::FlashbackZero);
         let mut fixed = Vec::new();
         {
-            let physical = object.card;
-            let own_turn = self.state.active == player && !other_face;
+            // Continuous grants see the spell being proposed (CR 601.3e).
+            let own_turn = self.state.active == player;
             for &source in &self.state.static_sources {
                 let provider = &self.state.objects[source as usize];
                 if provider.zone != Zone::Battlefield || provider.controller != player {
@@ -614,8 +614,7 @@ impl Game {
                         StaticAbilityFragment::OwnTurnGraveyardFlashbackExceptSubtype(subtype)
                             if own_turn
                                 && !printed
-                                && physical.kind_mask() & (4 | 8) != 0
-                                && !physical.has_subtype(subtype)
+                                && !definition.has_subtype(subtype)
                                 && available() =>
                         {
                             printed = true;
@@ -624,7 +623,8 @@ impl Game {
                             subtype,
                             cost,
                         } if own_turn
-                            && physical.has_subtype(subtype)
+                            && !other_face
+                            && definition.has_subtype(subtype)
                             && !(zero && cost == ManaCost::ZERO)
                             && available() =>
                         {
@@ -1142,10 +1142,11 @@ impl Game {
                 || !self.discarded_to_graveyard_this_turn(card)
                 || match method {
                     CastMethod::Mayhem => definition.mayhem_cost_options().is_none(),
-                    CastMethod::GrantedMayhem => {
-                        crate::cards::mana_symbols::printed_cost(definition.info().mana_cost)
-                            .is_none()
-                    }
+                    CastMethod::GrantedMayhem => crate::cards::mana_symbols::granted_cost(
+                        definition,
+                        definition.info().mana_cost,
+                    )
+                    .is_none(),
                     _ => unreachable!("Mayhem method"),
                 })
         {
@@ -1212,7 +1213,10 @@ impl Game {
         if exact_paid_resolution_offer {
             self.configure_paid_resolution_offer(&mut item);
         }
+        // Selecting a linked counter cost also selects its permission. Do
+        // not inherit spending privileges from a separate exile grant.
         if linked_exile_paid.is_some()
+            || object.zone == Zone::Exile && origin_counter_cost.is_some()
             || source_alternative && method == CastMethod::LinkedExileCounterCost
         {
             Self::configure_linked_paid_cast(&mut item, linked_exile_paid);
@@ -1504,6 +1508,17 @@ impl Game {
         if let Some(threshold) = evidence_threshold {
             a.add_origin_evidence_cost(threshold);
         }
+        // The blitz cost and the permission can each require life. Keep them
+        // as separate costs, in the same order as the committed announcement.
+        let blitz_life = if method == CastMethod::Blitz {
+            let Some(spec) = definition.blitz_spec() else {
+                return false;
+            };
+            a.add_origin_life_cost(spec.life);
+            spec.life > 0
+        } else {
+            false
+        };
         let life = warp
             .map(|spec| spec.life)
             .filter(|&life| life != 0)
@@ -1520,10 +1535,9 @@ impl Game {
                 | CastMethod::WebSlinging
                 | CastMethod::BeamMeUp
                 | CastMethod::BeamMeUpGranted(_)
-        ) || origin_counter_cost.is_some()
-            && method == CastMethod::Free
-            && object.zone == Zone::Exile
+        ) || origin_counter_cost.is_some() && object.zone == Zone::Exile
             || origin_additional_cost.is_some()
+            || blitz_life
             || life.is_some() && warp.is_none()
             || origin_discard
             || graveyard_exile.is_some()

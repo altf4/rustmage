@@ -870,7 +870,28 @@ impl Game {
                 }
                 let card = i as CardId;
                 let front_types = self.current_kinds(card) & !spent_types;
+                // Start with the proposed face-down spell, then apply type grants
+                // such as Encroaching Mycosynth before checking available slots.
+                let disguise_types = if !casting_prohibited
+                    && let Some(face) = self.disguise_cast_definition(card)
+                    && (sorcery || self.cast_timing_granted(actor, face))
+                {
+                    self.spell_face_kinds_for(actor, self.object_ref(card), face) & !spent_types
+                } else {
+                    0
+                };
+                let can_disguise = disguise_types != 0 && self.disguise_mana_fundable(actor, card);
                 for permanent_type in PermanentType::ALL {
+                    if can_disguise
+                        && disguise_types & permanent_type.mask() != 0
+                        && emit(Action::AnnounceDisguiseGraveyard {
+                            card,
+                            permission,
+                            permanent_type,
+                        })
+                    {
+                        return true;
+                    }
                     if front_types & permanent_type.mask() == 0 {
                         continue;
                     }
@@ -896,28 +917,10 @@ impl Game {
                                 false,
                             )
                     };
-                    if permanent_type == PermanentType::Creature
-                        && !casting_prohibited
-                        && (sorcery
-                            || self.cast_timing_granted(
-                                actor,
-                                Card::from_name("@face-down/disguise")
-                                    .expect("pinned catalogue identity"),
-                            ))
-                        && self.disguise_mana_fundable(actor, card)
-                        && emit(Action::AnnounceDisguiseGraveyard {
-                            card,
-                            permission,
-                            permanent_type,
-                        })
-                    {
-                        return true;
-                    }
                     if permanent_type != PermanentType::Land
                         && !object.card.is_land()
                         && !casting_prohibited
-                        && self.has_sneak_cost(actor, card)
-                        && self.state.step == Step::Blockers
+                        && self.sneak_window(actor, card)
                         && self.permitted_cast_available(
                             actor,
                             card,
@@ -928,7 +931,10 @@ impl Game {
                         )
                         && emit(Action::AnnounceSneak {
                             card,
-                            permission: Some((permission, permanent_type)),
+                            permission: Some(SneakPermission::GraveyardType(
+                                permission,
+                                permanent_type,
+                            )),
                         })
                     {
                         return true;
@@ -984,6 +990,19 @@ impl Game {
                         return true;
                     }
                 }
+                if spent_types & PermanentType::Land.mask() == 0
+                    && sorcery
+                    && self.can_play_modal_land_back(actor, object.card)
+                    && !ability_world::CharacteristicWorld::direct_entry_prohibited(self, card)
+                    && emit(Self::permitted_land_play(
+                        self.object_ref(card),
+                        LandPlayPermission::GraveyardType { source: permission },
+                        CastFace::Back,
+                    ))
+                {
+                    return true;
+                }
+
                 if casting_prohibited {
                     continue;
                 }

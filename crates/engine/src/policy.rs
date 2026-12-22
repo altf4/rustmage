@@ -466,6 +466,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::AnnounceGraveyardFlashSurcharge { .. }
             | Action::AnnounceWarp { .. }
             | Action::AnnounceBlitz { .. }
+            | Action::AnnounceBlitzWithOrigin { .. }
             | Action::AnnounceGrantedWarp { .. }
             | Action::AnnounceDisguise { .. }
             | Action::AnnounceLinkedAlternative { .. }
@@ -498,6 +499,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::AnnounceLinkedPaid { .. }
             | Action::AnnounceExileAllowance { .. }
             | Action::AnnounceExileAllowanceBlitz { .. }
+            | Action::AnnounceExileAllowanceAlternative { .. }
             | Action::AnnounceLinkedWaterbend { .. }
             | Action::AnnounceLinkedExileCounterCost { .. }
             | Action::AnnounceFlashback { .. }
@@ -726,6 +728,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::PlayLinkedFreeLand { .. }
             | Action::PlayLinkedPaidLand { .. }
             | Action::PlayLandBack { .. }
+            | Action::PlayPermittedLandBack { .. }
             | Action::PlayResolutionLandBack { .. }
             | Action::PlayCollectedExileLand { .. }
             | Action::PlayGraveyardPermanent {

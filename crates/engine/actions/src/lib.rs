@@ -384,6 +384,11 @@ pub enum PaidCastOrigin {
     PaidResolution,
 }
 
+// Older actions only represented the filtered graveyard grant.
+fn filtered_graveyard_play() -> SourcePlayKind {
+    SourcePlayKind::FilteredGraveyardPlay
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum SourcePlayKind {
     GraveyardArtifactCreatureFinality,
@@ -392,6 +397,36 @@ pub enum SourcePlayKind {
     FilteredGraveyardPlay,
     GraveyardCastSacrificeCreature,
     CollectedExile,
+}
+
+/// A land play that must preserve the specific grant used for it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum LandPlayPermission {
+    GraveyardType {
+        source: ObjectRef,
+    },
+    GraveyardSource {
+        source: ObjectRef,
+        kind: SourcePlayKind,
+    },
+    CollectedExile {
+        source: ObjectRef,
+    },
+    ExileAllowance {
+        allowance: u64,
+    },
+    TaxedExile,
+}
+
+/// Keep the original tuple representation for type-based permissions.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum SneakPermission {
+    GraveyardType(ObjectRef, PermanentType),
+    Source {
+        source: ObjectRef,
+        kind: SourcePlayKind,
+    },
 }
 
 /// The existing Web-slinging action uses the same independent paid origins.
@@ -611,7 +646,12 @@ define_actions! {
     AnnounceGraveyardFinality { card: CardId, sneak: bool },
     AnnounceGraveyardFace { object: ObjectRef, face: CastFace, flash_surcharge: bool, origin: PaidCastOrigin },
     AnnounceSourceGraveyard { card: CardId, source: ObjectRef, play_kind: SourcePlayKind, face: CastFace, flash_surcharge: bool },
-    AnnounceSourceGraveyardDisguise { card: CardId, source: ObjectRef },
+    AnnounceSourceGraveyardDisguise {
+        card: CardId,
+        source: ObjectRef,
+        #[serde(default = "filtered_graveyard_play")]
+        play_kind: SourcePlayKind,
+    },
     PlaySourceGraveyardLand { card: CardId, source: ObjectRef, play_kind: SourcePlayKind },
     SelectOutsideSourcePlay { source: ObjectRef, selection: Selection },
     SelectGrantedOutsidePlay { selection: Selection },
@@ -754,6 +794,7 @@ define_actions! {
     AnnounceLinkedPaid { object: ObjectRef, source: ObjectRef, face: CastFace, flash_surcharge: bool },
     AnnounceExileAllowance { object: ObjectRef, allowance: u64, face: CastFace, flash_surcharge: bool },
     AnnounceExileAllowanceBlitz { object: ObjectRef, allowance: u64 },
+    AnnounceExileAllowanceAlternative { object: ObjectRef, allowance: u64, method: CastMethod },
     PlayExileAllowanceLand { object: ObjectRef, allowance: u64 },
     PlayCollectedExileLand { object: ObjectRef, source: ObjectRef },
     PlayLinkedFreeLand { object: ObjectRef, source: ObjectRef, face: CastFace },
@@ -773,6 +814,7 @@ define_actions! {
     },
     // Play the land back face of a modal double-faced card from an authorized zone.
     PlayLandBack { card: CardId },
+    PlayPermittedLandBack { object: ObjectRef, permission: LandPlayPermission },
     TapMana {
         card: CardId,
     },
@@ -869,6 +911,7 @@ define_actions! {
     AnnounceGraveyardFlashSurcharge { card: CardId },
     AnnounceWarp { card: CardId },
     AnnounceBlitz { object: ObjectRef },
+    AnnounceBlitzWithOrigin { object: ObjectRef, origin: PaidCastOrigin, flash_surcharge: bool },
     AnnounceGrantedWarp {
         card: CardId,
         face: CastFace,
@@ -880,7 +923,7 @@ define_actions! {
     AnnounceDisguiseGraveyard { card: CardId, permission: ObjectRef, permanent_type: PermanentType },
     AnnounceSneak { card: CardId,
         #[serde(skip_serializing_if = "Option::is_none")]
-        permission: Option<(ObjectRef, PermanentType)> },
+        permission: Option<SneakPermission> },
     AnnounceAdventure { card: CardId },
     AnnounceCleave { card: CardId, face: CastFace, flash_surcharge: bool, origin: PaidCastOrigin },
     AnnounceMutate {
@@ -922,6 +965,8 @@ define_actions! {
     AnnounceLibraryTopPlot {
         object: ObjectRef,
         cost: ManaCost,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        phyrexian_life: Option<std::num::NonZeroU16>,
         x_symbols: Option<std::num::NonZeroU32>,
     },
     PayPlot { payment: Mana },

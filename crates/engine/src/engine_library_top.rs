@@ -229,6 +229,7 @@ impl Game {
                             CastMethod::Normal,
                             CastMethod::Free,
                             CastMethod::Blitz,
+                            CastMethod::Sneak,
                             CastMethod::Cleave,
                         ]
                     };
@@ -243,6 +244,9 @@ impl Game {
                                 self.turn_or_filtered_free_cast_available(actor, card, definition)
                             }
                             CastMethod::Blitz => blitz.is_some(),
+                            CastMethod::Sneak => {
+                                face == CastFace::Normal && self.sneak_window(actor, card)
+                            }
                             CastMethod::Cleave => definition.cleave().is_some(),
                             _ => unreachable!("library-top casting method"),
                         };
@@ -250,6 +254,9 @@ impl Game {
                             continue;
                         }
                         for flash_surcharge in [false, true] {
+                            if method == CastMethod::Sneak && flash_surcharge {
+                                continue;
+                            }
                             if self.permitted_cast_with_alternative(
                                 actor,
                                 card,
@@ -259,9 +266,7 @@ impl Game {
                                 flash_surcharge,
                                 None,
                                 None,
-                                blitz
-                                    .filter(|spec| method == CastMethod::Blitz && spec.life > 0)
-                                    .map(|spec| spec.life),
+                                None,
                                 false,
                                 cast_permissions::OriginAlternative {
                                     library_top: Some(permission),
@@ -525,6 +530,7 @@ impl Game {
             action,
             Action::PlayLand { .. }
                 | Action::PlayLandBack { .. }
+                | Action::PlayPermittedLandBack { .. }
                 | Action::PlayTaxedExileLand { .. }
                 | Action::PlayGraveyardPermanent {
                     permanent_type: PermanentType::Land,

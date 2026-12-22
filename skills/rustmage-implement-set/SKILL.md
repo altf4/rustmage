@@ -78,6 +78,8 @@ them. Keep actual manual activations and their normal rules checks available.
 Check that combining two sources preserves each one's output. If one
 source leaving would change another, require manual preparation for
 the interaction. Keep ordinary Treasures eligible.
+Reserve all life costs together. Resolve life gain or damage from a mana
+ability at priority before relying on the resulting life total.
 
 Document the bound, test an adversarial success and failure with deterministic
 work counts, and test the manual route through play. Include combat, targeting,
@@ -85,6 +87,8 @@ activated abilities, additional costs and other decisions in this review.
 At a fixed limit, check both the last supported case and the next one.
 Keep the player's complete declaration separate from the bounded alternatives
 used to check it. Preserve mandatory choices and proven requirements.
+Register new card-specific priority actions in `Game::priority_card`.
+Exercise the same proposed object through a raw move, indexed play and replay.
 
 Keep new public queries within `Game::check_work`. Use `legality_work::Rows`
 or `SharedVec` for variable-length tables in state and selections, including

@@ -5674,6 +5674,45 @@ fn dawnhand_remove(g: &mut Game, object: ObjectRef, kinds: &[CounterKind]) {
     }
 }
 #[test]
+fn dawnhand_requires_blitz_life_mana_and_counters_in_the_same_transaction() {
+    let p = Player::P0;
+    let mut g = hexing_setup(p);
+    let (source, card, reference) = dawnhand_link(&mut g, p, "Tenacious Underdog");
+    let cast = Action::AnnounceBlitzWithOrigin {
+        object: g.object_ref(card),
+        origin: PaidCastOrigin::LinkedExileCounters { source: reference },
+        flash_surcharge: false,
+    };
+    g.state.players[0].mana = [0, 0, 2, 0, 0, 2];
+    g.add_counter(source, CounterKind::PlusOne, 2);
+    reject(&mut g, cast.clone());
+    g.add_counter(source, CounterKind::PlusOne, 1);
+    g.state.players[0].life = 1;
+    reject(&mut g, cast.clone());
+    g.state.players[0].life = 20;
+    // A separate permission to spend mana as though it were any type
+    // must not make the counter-based spell affordable.
+    let mut overlap = g.clone();
+    let object = overlap.object_ref(card);
+    overlap
+        .grant_exile_play_permission_with_expiry(p, object, None, ExilePlayExpiry::WhileExiled)
+        .unwrap()
+        .spend_any_mana = true;
+    overlap.state.players[0].mana = [0, 4, 0, 0, 0, 0];
+    reject(&mut overlap, cast.clone());
+    checked(&mut overlap, Action::AnnounceBlitz { object });
+    checked(&mut g, cast);
+    choose_ordered_cost(&mut g, |c| c == CastCostClause::Life(2));
+    dawnhand_remove(&mut g, reference, &[CounterKind::PlusOne; 3]);
+    kindle_pay(&mut g);
+    assert_eq!(g.counter_amounts(source).total(), 0);
+    assert_eq!(g.state.players[0].mana, [0; 6]);
+    assert_eq!(g.state.players[0].life, 18);
+    settle(&mut g);
+    assert!(g.keywords(card).contains(Keywords::HASTE));
+}
+
+#[test]
 fn dawnhand_paid_activations_tap_blight_surveillance_privacy_and_exact_graveyard_link() {
     for p in [Player::P0, Player::P1] {
         let mut g = hexing_setup(p);
@@ -5754,6 +5793,104 @@ fn dawnhand_paid_activations_tap_blight_surveillance_privacy_and_exact_graveyard
         ));
     }
 }
+#[test]
+fn dawnhand_uses_the_disguised_spell_and_still_requires_three_counters() {
+    let p = Player::P0;
+    let mut g = hexing_setup(p);
+    let (source, card, reference) = dawnhand_link(&mut g, p, "Branch of Vitu-Ghazi");
+    let cast = Action::AnnounceLinkedAlternative {
+        object: g.object_ref(card),
+        source: reference,
+        method: CastMethod::Disguise,
+    };
+    g.state.players[0].mana = [0, 0, 0, 0, 0, 3];
+    g.add_counter(source, CounterKind::PlusOne, 2);
+    reject(&mut g, cast.clone());
+    g.add_counter(source, CounterKind::PlusOne, 1);
+    g.state.players[0].mana[5] = 2;
+    reject(&mut g, cast.clone());
+    g.state.players[0].mana[5] = 3;
+    checked(&mut g, cast);
+    dawnhand_remove(&mut g, reference, &[CounterKind::PlusOne; 3]);
+    kindle_pay(&mut g);
+    assert_eq!(g.counter_amounts(source).total(), 0);
+    assert_eq!(g.state.players[0].mana, [0; 6]);
+    settle(&mut g);
+    assert!(g.is_face_down(g.object_ref(card)));
+}
+
+#[test]
+fn dawnhand_accepts_sneak_with_the_attack_return_and_counters() {
+    let p = Player::P0;
+    let mut g = hexing_setup(p);
+    let (source, card, reference) = dawnhand_link(&mut g, p, "Leonardo, Cutting Edge");
+    let bear = named(&mut g, p, "Bear Cub", Zone::Battlefield);
+    let attacker = g.object_ref(bear);
+    g.state.objects[bear as usize].summoning_sick = false;
+    for _ in 0..20 {
+        if g.state.pending == Pending::Attackers {
+            break;
+        }
+        checked(&mut g, Action::Pass);
+    }
+    checked(&mut g, Action::Attack { card: bear });
+    checked(&mut g, Action::FinishAttackers);
+    for _ in 0..20 {
+        if g.state.pending == Pending::Blockers {
+            break;
+        }
+        checked(&mut g, Action::Pass);
+    }
+    checked(&mut g, Action::FinishBlockers);
+    g.state.players[0].mana = [1, 0, 0, 0, 0, 0];
+    let cast = Action::AnnounceLinkedAlternative {
+        object: g.object_ref(card),
+        source: reference,
+        method: CastMethod::Sneak,
+    };
+    g.add_counter(source, CounterKind::PlusOne, 2);
+    reject(&mut g, cast.clone());
+    g.add_counter(source, CounterKind::PlusOne, 1);
+    g.state.players[0].mana = [0; 6];
+    reject(&mut g, cast.clone());
+    g.state.players[0].mana = [1, 0, 0, 0, 0, 0];
+    // A separate permission to spend mana as though it were any type
+    // must not make the counter-based spell affordable.
+    let mut overlap = g.clone();
+    let object = overlap.object_ref(card);
+    overlap
+        .grant_exile_play_permission_with_expiry(p, object, None, ExilePlayExpiry::WhileExiled)
+        .unwrap()
+        .spend_any_mana = true;
+    overlap.state.players[0].mana = [0, 1, 0, 0, 0, 0];
+    reject(&mut overlap, cast.clone());
+    checked(
+        &mut overlap,
+        Action::AnnounceSneak {
+            card,
+            permission: None,
+        },
+    );
+    checked(&mut g, cast);
+    let mut counters_first = g.clone();
+    dawnhand_remove(&mut counters_first, reference, &[CounterKind::PlusOne; 3]);
+    pay_additional(&mut counters_first, attacker);
+    kindle_pay(&mut counters_first);
+    assert_eq!(counters_first.counter_amounts(source).total(), 0);
+    assert_eq!(counters_first.object_view(bear).zone, Zone::Hand);
+    assert_eq!(counters_first.state.players[0].mana, [0; 6]);
+    pay_additional(&mut g, attacker);
+    dawnhand_remove(&mut g, reference, &[CounterKind::PlusOne; 3]);
+    kindle_pay(&mut g);
+    assert_eq!(g.counter_amounts(source).total(), 0);
+    assert_eq!(g.object_view(bear).zone, Zone::Hand);
+    assert_eq!(g.state.players[0].mana, [0; 6]);
+    settle(&mut g);
+    assert_eq!(g.object_view(card).zone, Zone::Battlefield);
+    assert!(g.object_view(card).tapped);
+    assert!(g.state.attackers.iter().any(|row| row.card == card));
+}
+
 #[test]
 fn dawnhand_mixed_named_counter_payment_is_additional_to_mana_and_owned() {
     for p in [Player::P0, Player::P1] {

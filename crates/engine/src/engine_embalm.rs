@@ -86,28 +86,10 @@ impl Game {
         if rows.is_empty() {
             return false;
         }
-        if !self
-            .activation_mana_costs(actor, id, card.card, ACTIVATION_INDEX, 0)
-            .any(|cost| {
-                self.activation_can_fund(
-                    FundingGoal {
-                        actor,
-                        required: cost.colored,
-                        generic: cost.generic,
-                        reserve: None,
-                        source: Some((
-                            self.object_ref(id),
-                            ACTIVATION_INDEX,
-                            Counters::default(),
-                            card.card,
-                            None,
-                            ActivationCostRoute::Printed,
-                        )),
-                    },
-                    None,
-                )
-            })
-        {
+        // Use the same declaration and funding checks as the real activation,
+        // including Phyrexian life payments and the graveyard exile cost.
+        let packet = self.activation_packet(actor, id, ACTIVATION_INDEX);
+        if !self.initial_activation_packet_target_fundable(&packet, &Counters::default()) {
             return false;
         }
         rows.into_iter().any(|row| {

@@ -32,6 +32,7 @@ mod bug_hunt_simultaneous_damage;
 mod bug_hunt_spell_departure;
 mod bug_hunt_target_creature_form;
 mod bug_hunt_teamwork;
+mod bug_hunt_token_names;
 mod bug_hunt_transform_copy;
 mod bug_hunt_zone_controller;
 mod bug_hunt_zone_replacement_order;

@@ -134,27 +134,56 @@ impl Game {
         {
             return false;
         }
+        // Preserve provider order and the first matching route for each
+        // price. A failed filter must not suppress a later permission.
+        let reference = self.object_ref(card);
+        let distinct_prices = |definition| {
+            let mut offered = linear::IdSet::default();
+            legality_work::rows(rules)
+                .iter()
+                .filter_map(move |&(filter, life, counter)| {
+                    let key = (u128::from(life) << 32) | counter.map_or(0, |kind| 1 + kind as u128);
+                    if offered.contains(key)
+                        || !self.proposed_spell_matches(actor, reference, definition, filter)
+                    {
+                        return None;
+                    }
+                    offered.insert(key);
+                    Some((life, counter))
+                })
+        };
+        if let Some(spell) = self.disguise_cast_definition(card) {
+            for (life, entry_counter) in distinct_prices(spell) {
+                if self.permitted_cast_with_origin_rules(
+                    actor,
+                    card,
+                    CastMethod::Disguise,
+                    CastFace::Normal,
+                    sorcery,
+                    false,
+                    None,
+                    None,
+                    Some(life),
+                    false,
+                ) && emit(Action::AnnounceGraveyardWithLife {
+                    object: reference,
+                    face: CastFace::Normal,
+                    method: CastMethod::Disguise,
+                    flash_surcharge: false,
+                    life,
+                    entry_counter,
+                }) {
+                    return true;
+                }
+            }
+        }
         for (face, definition) in
             CastFace::choices(object.card).map(|face| (face, face.definition(object.card)))
         {
             let Some(definition) = definition.filter(|d| !d.is_land()) else {
                 continue;
             };
-            let mut offered = linear::IdSet::default();
-            for &(filter, life, entry_counter) in rules {
-                let key =
-                    (u128::from(life) << 32) | entry_counter.map_or(0, |kind| 1 + kind as u128);
-                if offered.contains(key)
-                    || !self.proposed_spell_matches(
-                        actor,
-                        self.object_ref(card),
-                        definition,
-                        filter,
-                    )
-                {
-                    continue;
-                }
-                offered.insert(key);
+            for (life, entry_counter) in distinct_prices(definition) {
                 if self.visit_paid_cast_alternative_face(
                     actor,
                     card,
@@ -318,8 +347,13 @@ impl Game {
         flash_surcharge: bool,
         (life, entry_counter): (Option<u32>, Option<CounterKind>),
     ) {
-        let mut item = self.cast_item(actor, card, [0; 6]);
-        self.set_cast_face(&mut item, face);
+        let mut item = if method == CastMethod::Disguise {
+            self.cast_disguised_item(actor, card)
+        } else {
+            let mut item = self.cast_item(actor, card, [0; 6]);
+            self.set_cast_face(&mut item, face);
+            item
+        };
         let cast = item.cast.as_mut().unwrap();
         cast.method = method;
         cast.flash_surcharge = flash_surcharge;
