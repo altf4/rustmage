@@ -312,7 +312,13 @@ fn one_required_blocker_cannot_score_more_by_enabling_many_menace_bundles() {
     declare(&mut game, &attackers);
     pass_pair(&mut game);
     assert_eq!(game.state.pending, Pending::Blockers);
+    Game::take_block_pair_checks();
     assert_eq!(game.maximum_weighted_block_requirements(&[]), Some(1));
+    let pairs = Game::take_block_pair_checks();
+    assert!(
+        pairs <= 4 * (attackers.len() + blockers.len()),
+        "visited {pairs} pairs for one requirement"
+    );
     let first = attackers[0];
     assert_eq!(
         game.maximum_weighted_block_requirements(&[(blockers[0], first), (blockers[1], first)]),

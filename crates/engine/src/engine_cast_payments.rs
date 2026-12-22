@@ -74,157 +74,22 @@ impl ManaPaymentDomain {
     }
     /// Exhaustive for spaces up to 64 points, bounded for larger numeric spaces.
     pub(super) fn representatives(&self, mut emit: impl FnMut(Mana)) {
-        if let Some(locked) = self.nongeneric {
-            locked.representatives(*self, emit);
+        if self.snow.is_some() || self.snow_as_any_color.is_some() || self.nongeneric.is_some() {
+            self.nongeneric
+                .unwrap_or(NongenericPaymentConstraint {
+                    symbols: self.required,
+                    restricted: [0; 6],
+                    restricted_snow: [0; 6],
+                })
+                .representatives(*self, emit);
             return;
         }
-        if let Some(snow) = self.snow_as_any_color {
-            self.snow_color_representatives(snow, emit);
-            return;
-        }
-        fn visit(
-            d: &ManaPaymentDomain,
-            i: usize,
-            left: u64,
-            snow_left: u32,
-            mut paid: Mana,
-            count: &mut usize,
-            emit: &mut impl FnMut(Mana),
-        ) {
-            if *count == 64 || u64::from(snow_left) > left {
-                return;
-            }
-            if i == 5 {
-                if u64::from(d.available[i] - d.required[i]) >= left
-                    && (left as u32).min(d.snow.map_or(0, |snow| snow.available[i])) >= snow_left
-                {
-                    paid[i] += left as u32;
-                    *count += 1;
-                    emit(paid);
-                }
-                return;
-            }
-            let spare = d.available[i] - d.required[i];
-            // Prune impossible branches before iterating. Work is bounded by
-            // six components and the number of emitted representatives.
-            let remaining_capacity: u64 = (i + 1..6)
-                .map(|j| u64::from(d.available[j] - d.required[j]))
-                .sum();
-            let snow_here = d.snow.map_or(0, |snow| snow.available[i]);
-            let snow_later = d.snow.map_or(0, |snow| {
-                (i + 1..6)
-                    .map(|j| u64::from(snow.available[j].min(d.available[j] - d.required[j])))
-                    .sum()
-            });
-            let minimum_snow = u64::from(snow_left).saturating_sub(snow_later) as u32;
-            if minimum_snow > snow_here {
-                return;
-            }
-            let minimum = left
-                .saturating_sub(remaining_capacity)
-                .max(u64::from(minimum_snow));
-            let maximum = u64::from(spare)
-                .min(left)
-                .min(left.saturating_sub(u64::from(snow_left.saturating_sub(snow_here))));
-            for amount in minimum..=maximum {
-                let mana = amount as u32;
-                paid[i] = d.required[i] + mana;
-                visit(
-                    d,
-                    i + 1,
-                    left - amount,
-                    snow_left.saturating_sub(mana.min(snow_here)),
-                    paid,
-                    count,
-                    emit,
-                );
-                if *count == 64 {
-                    break;
-                }
-            }
-        }
-        if (0..6).any(|i| self.available[i] < self.required[i]) {
-            return;
-        }
-        visit(
-            self,
-            0,
-            self.generic_total(),
-            self.snow.map_or(0, |snow| snow.required),
-            self.required,
-            &mut 0,
-            &mut emit,
-        );
-    }
-
-    fn snow_color_representatives(&self, snow: Mana, mut emit: impl FnMut(Mana)) {
-        fn visit(
-            available: &[u64],
-            useful: &[u64],
-            left: u64,
-            needed: u64,
-            mut paid: Mana,
-            emitted: &mut usize,
-            emit: &mut impl FnMut(Mana),
-        ) {
-            let Some((&capacity, later)) = available.split_first() else {
-                *emitted += 1;
-                emit(paid);
-                return;
-            };
-            if left < needed {
-                return;
-            }
-            // Each useful unit covers a colored symbol. A component's first
-            // units pay their own color, then its snow surplus can cover others.
-            let ceiling = useful[0];
-            let later_useful: u64 = useful[1..].iter().sum();
-            let minimum_useful = needed.saturating_sub(later_useful);
-            if minimum_useful > ceiling {
-                return;
-            }
-            let minimum = minimum_useful.max(left.saturating_sub(later.iter().sum()));
-            let maximum = capacity.min(left).min(left - needed + ceiling);
-            let color = 6 - available.len();
-            let base = paid[color];
-            for amount in minimum..=maximum {
-                paid[color] = base + amount as u32;
-                visit(
-                    later,
-                    &useful[1..],
-                    left - amount,
-                    needed.saturating_sub(ceiling.min(amount)),
-                    paid,
-                    emitted,
-                    emit,
-                );
-                if *emitted == 64 {
-                    break;
-                }
-            }
-        }
-
-        let colorless = self.required[5];
-        if self.available[5] < colorless {
-            return;
-        }
-        let mut available = self.available.map(u64::from);
-        available[5] -= u64::from(colorless);
-        let mut useful = std::array::from_fn::<_, 6, _>(|i| {
-            available[i].min(u64::from(self.required[i]) + u64::from(snow[i]))
+        let mut remaining = 64;
+        PaymentRows::new(self.available, None).visit(self.required, self.generic_total(), |paid| {
+            emit(paid);
+            remaining -= 1;
+            remaining == 0
         });
-        useful[5] = available[5].min(u64::from(snow[5]));
-        let mut paid = [0; 6];
-        paid[5] = colorless;
-        visit(
-            &available,
-            &useful,
-            self.total_cost() - u64::from(colorless),
-            self.required[..5].iter().copied().map(u64::from).sum(),
-            paid,
-            &mut 0,
-            &mut emit,
-        );
     }
 }
 

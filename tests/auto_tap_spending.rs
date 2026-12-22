@@ -296,7 +296,9 @@ fn a_filter_with_alternative_lot_allocations_is_left_to_the_payer() {
             ..Quality::ORDINARY
         }),
     );
-    act(&mut game, Action::AnnounceCast { card: spell });
+    let declare = Action::AnnounceCast { card: spell };
+    assert!(!game.legal_actions().contains(&declare));
+    reject(&mut game, declare.clone());
     act(
         &mut game,
         Action::AnnounceMana {
@@ -306,24 +308,15 @@ fn a_filter_with_alternative_lot_allocations_is_left_to_the_payer() {
             production: white,
         },
     );
-    // Either green can pay the filter. Trying all splits and checking
-    // the parent once per split does not belong in an automatic request.
-    let id = game.attempt_view(p).unwrap().attempt_id;
-    let revision = game.revision();
-    let root = game.snapshot();
-    let options = AutoTapOptions::default();
-    let plan = game.plan_mana_payment(p, revision, id, &options).unwrap();
-    assert_eq!(plan.status, AutoTapStatus::NeedsDecision);
-    assert!(plan.actions.is_empty() && plan.payment.is_none());
-    assert_eq!(game.auto_pay_mana(p, revision, id, &options).unwrap(), plan);
-    assert_eq!(game.snapshot(), root);
-    assert_eq!(game.revision(), revision);
+    // Explicitly pay for the converter before announcing the spell.
+    assert_eq!(game.attempt_view(p).unwrap().parent_attempt_id, None);
 
     act(&mut game, Action::PayCosts { payment: green });
     for amount in [0, 1] {
         let mut branch = game.clone();
         act(&mut branch, Action::ChooseManaLotSpend { amount });
-        assert_eq!(branch.attempt_view(p).unwrap().parent_attempt_id, None);
+        assert!(branch.attempt_view(p).is_none());
+        act(&mut branch, declare.clone());
         act(
             &mut branch,
             Action::PayCosts {
@@ -335,7 +328,7 @@ fn a_filter_with_alternative_lot_allocations_is_left_to_the_payer() {
 }
 
 #[test]
-fn nested_mana_does_not_spend_life_reserved_for_the_parent() {
+fn a_mana_filter_cannot_be_nested_to_spend_life_reserved_for_an_activation() {
     let p = Player::P0;
     for life in [3, 4] {
         let mut game = scenario(p);
@@ -343,7 +336,7 @@ fn nested_mana_does_not_spend_life_reserved_for_the_parent() {
         game.state.players[0].mana = [0; 6];
         let dredger = put(&mut game, p, "Treasure Dredger", Zone::Battlefield);
         let shores = put(&mut game, p, "Unknown Shores", Zone::Battlefield);
-        put(&mut game, p, "Myr Convert", Zone::Battlefield);
+        let convert = put(&mut game, p, "Myr Convert", Zone::Battlefield);
         act(
             &mut game,
             Action::AnnounceActivate {
@@ -352,7 +345,7 @@ fn nested_mana_does_not_spend_life_reserved_for_the_parent() {
                 counter_payment: Default::default(),
             },
         );
-        act(
+        reject(
             &mut game,
             Action::AnnounceMana {
                 card: shores,
@@ -361,23 +354,18 @@ fn nested_mana_does_not_spend_life_reserved_for_the_parent() {
                 production: BLUE,
             },
         );
-        let before = game.snapshot();
+        assert!(!game.object_view(shores).tapped);
         let options = AutoTapOptions {
             allow_life_payment: true,
             ..Default::default()
         };
-        let child = pay_selected(&mut game, &options);
-        if life == 3 {
-            assert_eq!(child.status, AutoTapStatus::InsufficientSupportedMana);
-            assert_eq!(game.snapshot(), before);
-        } else {
-            assert_eq!(child.status, AutoTapStatus::Completed);
-            assert_eq!(
-                pay_selected(&mut game, &options).status,
-                AutoTapStatus::Completed
-            );
-            assert_eq!(game.state.players[0].life, 1);
-        }
+        assert_eq!(
+            pay_selected(&mut game, &options).status,
+            AutoTapStatus::Completed
+        );
+        assert_eq!(game.state.players[0].life, life - 1);
+        assert!(game.object_view(shores).tapped);
+        assert!(!game.object_view(convert).tapped);
     }
 }
 

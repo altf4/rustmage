@@ -197,24 +197,26 @@ fn entry_replacement_orders_with_doubler_in_real_and_projected_worlds() {
     };
     let world = FundingState::from_game(&game, &goal);
     let mut projected = Vec::new();
-    world.visit_entry_moves(vec![movement.clone()], true, None, &mut |next| {
-        projected.push((
-            next.counter_count(entrant, CounterKind::PlusOne),
-            next.counter_count(entrant, CounterKind::Stun),
-        ));
-        false
-    });
+    let printed = Action::ChooseReplacement {
+        source: game.object_ref(doubler),
+        ability: 0,
+    };
+    let resolved = Action::ChooseResolvedCounterReplacement { effect };
+    for action in [printed.clone(), resolved.clone()] {
+        world.after_entries(vec![movement.clone()], &[action], &mut |next| {
+            projected.push((
+                next.counter_count(entrant, CounterKind::PlusOne),
+                next.counter_count(entrant, CounterKind::Stun),
+            ));
+            false
+        });
+    }
     projected.sort_unstable();
     projected.dedup();
     assert_eq!(projected, [(5, 2), (6, 2)]);
 
     game.stage_entries(vec![movement], None);
     assert!(game.advance_entries());
-    let printed = Action::ChooseReplacement {
-        source: game.object_ref(doubler),
-        ability: 0,
-    };
-    let resolved = Action::ChooseResolvedCounterReplacement { effect };
     assert_eq!(
         game.observe(player.other())
             .replacement_choice

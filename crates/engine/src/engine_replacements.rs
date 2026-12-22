@@ -1625,76 +1625,28 @@ pub(super) fn counter_outcomes<W: super::ability_world::CharacteristicWorld + ?S
     refresh: &dyn Fn(&CounterPlacement) -> CounterPlacement,
     emit: &mut dyn FnMut(&Counters) -> bool,
 ) -> bool {
-    // Recomputing replacement orders includes stacking resolved
-    // counter increases. Stop before even the first speculative order.
+    // The payer chooses replacement order during the real event. A preview
+    // may follow a short, forced sequence. Never guess an order or build a tree.
+    const MAX_FORCED: usize = 8;
     auto_tap::limits::manual_only();
-    let placement = refresh(placement);
-    if placement_prohibited(world, &placement) {
-        return emit(&Counters::default());
+    if used.len() > MAX_FORCED {
+        return false;
     }
-    let choices = counter_replacements(world, &placement, used);
-    if choices.is_empty() {
-        return emit(&placement.amount);
-    }
-    for (index, &choice) in choices.iter().enumerate() {
-        // Identical resolved additions are interchangeable for funding. The live
-        // menu still identifies each resolution independently.
-        if let CounterReplacement::Resolved(effect) = choice
-            && choices[..index].iter().any(|prior| matches!(prior,
-                CounterReplacement::Resolved(prior) if prior.kind == effect.kind && prior.amount == effect.amount))
-        {
-            continue;
+    let mut next = placement.clone();
+    loop {
+        next = refresh(&next);
+        if placement_prohibited(world, &next) {
+            return emit(&Counters::default());
         }
-        if let CounterReplacement::ResolvedPermanent(effect) = choice
-            && choices[..index].iter().any(|prior| {
-                matches!(prior,
-                CounterReplacement::ResolvedPermanent(prior) if prior.amount == effect.amount)
-            })
-        {
-            continue;
+        let choices = counter_replacements(world, &next, used);
+        match choices.as_slice() {
+            [] => return emit(&next.amount),
+            [only] if used.len() < MAX_FORCED => {
+                only.apply(&mut next);
+                used.push(only.id());
+            }
+            _ => return false,
         }
-        let mut next = placement.clone();
-        choice.apply(&mut next);
-        used.push(choice.id());
-        if counter_outcomes(world, &next, used, refresh, emit) {
-            return true;
-        }
-        used.pop();
-    }
-    false
-}
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[derive(Clone)]
-pub(super) struct CounterPreview {
-    pub index: usize,
-    pub placement: CounterPlacement,
-    pub used: Vec<CounterReplacementId>,
-}
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-impl Game {
-    pub(super) fn projected_entry_counter(
-        &self,
-        choice: Option<CounterReplacementId>,
-    ) -> Option<CounterPreview> {
-        let Event::Counters(batch) = self.state.replacements.as_ref()?.active.as_ref()? else {
-            return None;
-        };
-        let mut placement = batch.placements[batch.next].clone();
-        let index = placement.entry_index?;
-        let mut used = batch.used.clone();
-        if let Some(id) = choice {
-            let effect = self
-                .counter_replacements(&placement, &used)
-                .into_iter()
-                .find(|effect| effect.id() == id)?;
-            effect.apply(&mut placement);
-            used.push(id);
-        }
-        Some(CounterPreview {
-            index,
-            placement,
-            used,
-        })
     }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -3163,7 +3115,9 @@ impl Game {
             }
             return;
         }
-        placements.sort_by_key(|p| (p.controller != self.state.active, p.object.card));
+        linear::order(&mut placements, |p| {
+            (u128::from(p.controller != self.state.active) << 64) | u128::from(p.object.card)
+        });
         if self.state.replacements.is_none()
             && self_effects.is_empty()
             && placements

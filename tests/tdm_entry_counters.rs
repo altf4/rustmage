@@ -365,7 +365,7 @@ fn entry(g: &mut Game, moves: Vec<entries::EntryMove>) {
 fn projected(g: &Game, moves: &[entries::EntryMove], kind: CounterKind) -> Vec<Vec<u64>> {
     let world = FundingState::from_game(g, &goal(moves[0].controller));
     let mut out = Vec::new();
-    world.visit_entry_moves(moves.to_vec(), true, None, &mut |next| {
+    world.after_entries(moves.to_vec(), &[], &mut |next| {
         out.push(
             moves
                 .iter()

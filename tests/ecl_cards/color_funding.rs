@@ -100,7 +100,7 @@ fn ecl_green_fixed_color_timeline_matches_funding_aura_order_expiry_and_incarnat
 }
 
 #[test]
-fn ecl_green_fixed_colors_distinguish_otherwise_identical_funding_resource_keys() {
+fn ecl_green_fixed_colors_distinguish_otherwise_identical_funding_resources() {
     for p in [Player::P0, Player::P1] {
         let mut g = setup(p);
         let first = named(&mut g, p, "Forest", Zone::Battlefield);
@@ -142,12 +142,12 @@ fn ecl_green_fixed_colors_distinguish_otherwise_identical_funding_resource_keys(
             ability_world::controlled_colors(&left, p),
             ability_world::controlled_colors(&right, p)
         );
-        assert!(left.key(&goal) != right.key(&goal));
+        assert_ne!(left.object(first).zone, right.object(first).zone);
     }
 }
 
 #[test]
-fn ecl_green_wickermaw_funding_color_overrides_are_owned_keyed_and_feed_dynamic_mana() {
+fn ecl_green_wickermaw_funding_color_overrides_are_owned_and_feed_dynamic_mana() {
     for p in [Player::P0, Player::P1] {
         let mut g = setup(p);
         let wicker = named(&mut g, p, "Foraging Wickermaw", Zone::Battlefield);
@@ -162,21 +162,28 @@ fn ecl_green_wickermaw_funding_color_overrides_are_owned_keyed_and_feed_dynamic_
             reserve: None,
         };
         let world = FundingState::from_game(&g, &goal);
-        let moves = world.moves(&goal);
-        let blue_move = moves
-            .iter()
-            .find(|step| {
-                world.resources[step.resource].id == wicker && step.production == [0, 1, 0, 0, 0, 0]
-            })
-            .unwrap();
-        let red_move = moves
-            .iter()
-            .find(|step| {
-                world.resources[step.resource].id == wicker && step.production == [0, 0, 0, 1, 0, 0]
-            })
-            .unwrap();
-        let mut blue = applied(&world, blue_move);
-        let mut red = applied(&world, red_move);
+        assert!(
+            world
+                .moves(&goal)
+                .iter()
+                .all(|step| world.resources[step.resource].id != wicker)
+        );
+        let mut blue_game = g.clone();
+        let mut red_game = g.clone();
+        crate::ecl_scenarios::convert(
+            &mut blue_game,
+            wicker,
+            [0, 0, 0, 0, 0, 1],
+            [0, 1, 0, 0, 0, 0],
+        );
+        crate::ecl_scenarios::convert(
+            &mut red_game,
+            wicker,
+            [0, 0, 0, 0, 0, 1],
+            [0, 0, 0, 1, 0, 0],
+        );
+        let mut blue = FundingState::from_game(&blue_game, &goal);
+        let mut red = FundingState::from_game(&red_game, &goal);
         assert_eq!(world.colors(wicker), 0);
         assert_eq!(blue.colors(wicker), 2);
         assert_eq!(red.colors(wicker), 8);
@@ -195,7 +202,7 @@ fn ecl_green_wickermaw_funding_color_overrides_are_owned_keyed_and_feed_dynamic_
         );
         blue.mana = [0; 6];
         red.mana = [0; 6];
-        assert!(blue.key(&goal) != red.key(&goal));
+        assert_ne!(blue.colors(wicker), red.colors(wicker));
     }
 }
 
@@ -461,7 +468,10 @@ fn ecl_green_behold_many_provisional_reserves_are_owned_and_distinguish_intercha
         let ordinary = applied(&world, third);
         assert!(reserved.obligations(&goal));
         assert_eq!(reserved.mana, ordinary.mana);
-        assert!(reserved.key(&goal) != ordinary.key(&goal));
+        assert_ne!(
+            reserved.object(creatures[0]).tapped,
+            ordinary.object(creatures[0]).tapped
+        );
         let second = reserved
             .moves(&goal)
             .into_iter()

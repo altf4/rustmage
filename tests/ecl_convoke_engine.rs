@@ -323,6 +323,15 @@ fn sacrificing_public_suppressor_or_exiler_restores_convoke_for_the_same_cast() 
         g.state.players[p.index()].mana = [0; 6];
         assert!(!convoke::available(&g, p, definition, false));
         assert!(convoke::potential(&g, definition, false));
+        let reserve = if linked_return {
+            // The chooser can't count an exiled body's future entry. An already
+            // payable spell can still use the returned grant once it is live.
+            reject(&mut g, Action::AnnounceCast { card: spell });
+            [0, 0, 2, 0, 0, 4]
+        } else {
+            [0; 6]
+        };
+        g.state.players[p.index()].mana = reserve;
         act(&mut g, Action::AnnounceCast { card: spell });
         assert!(
             g.cast_cost_world(g.state.announcing.as_ref().unwrap())
@@ -346,7 +355,9 @@ fn sacrificing_public_suppressor_or_exiler_restores_convoke_for_the_same_cast() 
             .iter()
             .position(|r| r.clause == CastCostClause::Additional)
             .unwrap() as u16;
-        reject(&mut g, Action::ChooseCastCost { clause: mana });
+        if !linked_return {
+            reject(&mut g, Action::ChooseCastCost { clause: mana });
+        }
         act(&mut g, Action::ChooseCastCost { clause: additional });
         let object = g.object_ref(binder);
         act(&mut g, Action::ChooseAdditionalCost { object });
@@ -367,7 +378,7 @@ fn sacrificing_public_suppressor_or_exiler_restores_convoke_for_the_same_cast() 
         act(&mut g, Action::PayCosts { payment: [0; 6] });
         assert_eq!(g.object_view(spell).zone, Zone::Stack);
         assert!(donors.iter().all(|(id, _)| g.object_view(*id).tapped));
-        assert_eq!(g.state.players[p.index()].mana, [0; 6]);
+        assert_eq!(g.state.players[p.index()].mana, reserve);
         settle(&mut g);
         assert_eq!(g.object_view(spell).zone, Zone::Battlefield);
     }

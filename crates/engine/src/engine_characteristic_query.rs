@@ -51,6 +51,25 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         self.world
             .granted_mana_with_layers(id, self.evaluation.as_ref())
     }
+    /// Read granted activation templates from the shared layer result. Do
+    /// not rebuild every object's layers for each prospective Treasure.
+    pub(super) fn mana_templates(
+        &self,
+        id: CardId,
+    ) -> impl Iterator<Item = (ability_order::GrantedAbilityKey, u16)> + '_ {
+        self.evaluation
+            .iter()
+            .flat_map(move |e| e.result.objects[id as usize].grants.iter())
+            .filter_map(|&grant| {
+                let ability_order::GrantedAbilityKind::ActivatedTemplate(index) = grant.kind else {
+                    return None;
+                };
+                grant
+                    .granting_card
+                    .granted_mana_template(Some(index))
+                    .then_some((grant, index))
+            })
+    }
 
     /// Count actual surviving triggered instances through the ordered ability
     /// timeline, after provider suppression and recipient ability removal.
@@ -200,7 +219,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             })
             .map(|id| self.stats(id).power)
             .collect();
-        powers.sort_unstable();
+        linear::order(&mut powers, |&p| (p as u128) ^ (1 << 127));
         powers.dedup();
         powers.len()
     }

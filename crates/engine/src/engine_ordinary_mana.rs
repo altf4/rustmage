@@ -1,0 +1,83 @@
+//! A payment can use floating mana and sources with a self-contained cost.
+//! Other mana abilities are still available to the player at priority. In
+//! particular, an ordinary trigger is not part of the activation cost.
+use super::*;
+use crate::cards::{ActivationOrigin, StaticAbilityFragment};
+
+/// Triggering an ability is harmless here. Replacing a payment or its
+/// resulting life loss can invalidate every later cost in the proposed plan.
+/// Read possible providers once, outside the inventory loop. Include disabled
+/// providers because a payment can expose them.
+pub(super) fn life_costs_simple<W: ability_world::CharacteristicWorld + ?Sized>(
+    world: &W,
+    actor: Player,
+) -> bool {
+    !world.static_sources().iter().any(|&id| {
+        let source = world.object(id);
+        source.zone == Zone::Battlefield
+            && world
+                .definition(id)
+                .static_ability_groups()
+                .iter()
+                .flat_map(|g| g.fragments)
+                .any(|f| match f {
+                    StaticAbilityFragment::OpponentLifeLossDoubleOnOwnTurn => {
+                        source.controller != actor && source.controller == world.game().state.active
+                    }
+                    StaticAbilityFragment::ReplaceLifePaymentWithLibraryExile
+                    | StaticAbilityFragment::TransformOnLethalLifeLoss { .. } => {
+                        source.controller == actor
+                    }
+                    _ => false,
+                })
+    })
+}
+
+pub(super) fn recipe(recipe: ManaProduction) -> bool {
+    matches!(
+        recipe.base(),
+        ManaProduction::Fixed(_)
+            | ManaProduction::Choice { .. }
+            | ManaProduction::ChosenColor
+            | ManaProduction::ChosenColorAmount(_)
+            | ManaProduction::CommanderIdentity
+            | ManaProduction::CountSubtype { .. }
+            | ManaProduction::ColorsAmongControlledPermanents
+            | ManaProduction::TapLegendaryPermanentColor
+            | ManaProduction::SourceColorsWithOtherActivation
+            | ManaProduction::SourceColors
+            | ManaProduction::ChoiceStat { .. }
+            | ManaProduction::SourcePower { .. }
+            | ManaProduction::TapSourcePowerChoice { .. }
+            | ManaProduction::TapGreatestControlledCreaturePower { .. }
+            | ManaProduction::TapChoiceAtCreaturePowerThreshold { .. }
+            | ManaProduction::TapManaAtCreaturePowerThreshold { .. }
+            | ManaProduction::MonocoloredPermanentColors
+            | ManaProduction::CraftMaterialColors
+            | ManaProduction::LinkedExileCardColor
+            | ManaProduction::Devotion
+            | ManaProduction::ColorAmounts(_)
+            | ManaProduction::Combination { amount: 0..=5, .. }
+            | ManaProduction::DistinctColorPair { .. }
+    )
+}
+
+/// Whitelist the whole cost. A future additional-cost kind is manual by
+/// default, including costs that happen to have a unique eligible object.
+pub(super) fn activation(card: Card, index: u16, ability: &ActivatedAbility) -> bool {
+    let cost = ability.cost;
+    ability.origin == ActivationOrigin::Battlefield
+        && (cost.tap || cost.sacrifice)
+        && cost
+            == (ActivationCost {
+                tap: cost.tap,
+                sacrifice: cost.sacrifice,
+                life: cost.life,
+                ..ActivationCost::ZERO
+            })
+        && !ability.has_x_cost()
+        && !ability.exhaust
+        && !ability.sorcery
+        && card.activation_put_counter(index).is_none()
+        && matches!(ability.program, [Instruction::AddMana(output)] if recipe(*output))
+}

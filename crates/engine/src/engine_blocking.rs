@@ -1,6 +1,57 @@
-//! Pairwise evasion and exact completion of incremental blocker declarations.
+//! Pairwise evasion and incremental blocker declarations.
 use super::*;
 use crate::cards::StaticAbilityFragment;
+
+// New bundles beyond this width must wait for an earlier bundle to finish.
+// This is independent of total army size. Each slot is one actual blocker.
+pub(super) const OPEN_SLOTS: usize = 6;
+const PAIR_PROBES: usize = 192;
+
+/// Hall's condition on a fixed slot alphabet. Each candidate contributes
+/// exactly once, even if it could cover every open slot.
+fn cover_block_slots(game: &Game, slots: &[CardId], available: &[CardId]) -> bool {
+    if slots.len() > OPEN_SLOTS || slots.len() > available.len() {
+        return false;
+    }
+    if slots.is_empty() {
+        return true;
+    }
+    let mut count = [0usize; 1 << OPEN_SLOTS];
+    let n = available.len().min(PAIR_PROBES / slots.len());
+    for &blocker in &available[..n] {
+        let mut mask = 0;
+        for (j, &attacker) in slots.iter().enumerate() {
+            if game.can_block_pair(blocker, attacker) {
+                mask |= 1 << j;
+            }
+        }
+        count[mask] += 1;
+    }
+    let size = 1 << slots.len();
+    for bit in 0..slots.len() {
+        for mask in 0..size {
+            if mask & (1 << bit) != 0 {
+                count[mask] += count[mask ^ (1 << bit)];
+            }
+        }
+    }
+    // With unexamined candidates, leave the remaining pairs to the
+    // player. FinishBlockers always checks that every slot was filled.
+    n < available.len()
+        || (1..size).all(|mask| n - count[size - 1 - mask] >= mask.count_ones() as usize)
+}
+
+#[cfg(feature = "test-support")]
+thread_local! {
+    static PAIR_CHECKS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+#[cfg(feature = "test-support")]
+impl Game {
+    pub fn take_block_pair_checks() -> usize {
+        PAIR_CHECKS.replace(0)
+    }
+}
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
@@ -127,6 +178,8 @@ impl Game {
     }
 
     pub(super) fn can_block_pair(&self, blocker: CardId, attacker: CardId) -> bool {
+        #[cfg(feature = "test-support")]
+        PAIR_CHECKS.set(PAIR_CHECKS.get() + 1);
         let Some(b) = self.state.objects.get(blocker as usize) else {
             return false;
         };
@@ -297,57 +350,119 @@ impl Game {
         }
     }
 
-    pub(super) fn blocks_complete(&self, taxed: bool) -> bool {
-        !matches!(self.state.selected_blocks.as_slice(), [(sole, _)]
-            if self.combat_requires_company(*sole))
-            && (taxed || self.block_requirements_complete())
-            && self.state.attackers.iter().all(|a| {
-                let count = self
-                    .state
-                    .selected_blocks
-                    .iter()
-                    .filter(|&&(_, id)| id == a.card)
-                    .count();
-                (count == 0 || count >= self.minimum_blockers(a.card))
-                    && (!self.attacker_at_most_one_blocker(a.card) || count <= 1)
-            })
+    fn open_slots(&self) -> impl Iterator<Item = CardId> + '_ {
+        self.state
+            .combat_rules
+            .as_deref()
+            .into_iter()
+            .flat_map(|r| r.unfilled_blocks.iter().copied().flatten())
     }
 
-    /// Additional blockers needed to accompany one already legal block pair.
-    pub(super) fn minimum_blocking_company(
+    fn block_slots_with(&self, attacker: CardId) -> Option<[Option<CardId>; OPEN_SLOTS]> {
+        let mut slots = self
+            .state
+            .combat_rules
+            .as_ref()
+            .map_or([None; OPEN_SLOTS], |r| r.unfilled_blocks);
+        let occupied = self
+            .state
+            .selected_blocks
+            .iter()
+            .any(|&(_, a)| a == attacker);
+        let one = self.attacker_at_most_one_blocker(attacker);
+        if occupied {
+            if one {
+                return None;
+            }
+            if let Some(slot) = slots.iter_mut().find(|s| **s == Some(attacker)) {
+                *slot = None;
+            }
+        } else {
+            let minimum = self.minimum_blockers(attacker);
+            if minimum > 1 && one {
+                return None;
+            }
+            for _ in 1..minimum {
+                *slots.iter_mut().find(|slot| slot.is_none())? = Some(attacker);
+            }
+        }
+        Some(slots)
+    }
+
+    pub(super) fn record_block(&mut self, blocker: CardId, attacker: CardId) {
+        let slots = self.block_slots_with(attacker).expect("validated block");
+        if self.state.combat_rules.is_some() || slots.iter().any(Option::is_some) {
+            self.state
+                .combat_rules
+                .get_or_insert_with(Default::default)
+                .unfilled_blocks = slots;
+        }
+        self.state.selected_blocks.push((blocker, attacker));
+    }
+
+    pub(super) fn clear_block_declaration(&mut self) {
+        self.state.selected_blocks.clear();
+        if let Some(rules) = &mut self.state.combat_rules {
+            rules.unfilled_blocks.fill(None);
+        }
+    }
+
+    pub(super) fn blocks_complete(&self, taxed: bool) -> bool {
+        self.open_slots().next().is_none()
+            && !matches!(self.state.selected_blocks.as_slice(),[(sole,_)] if self.combat_requires_company(*sole))
+            && (taxed || self.block_requirements_complete())
+    }
+
+    pub(super) fn can_restart_blocks(&self, taxed: bool) -> bool {
+        !self.state.selected_blocks.is_empty()
+            && (taxed
+                || self.open_slots().next().is_some()
+                || matches!(self.state.selected_blocks.as_slice(),[(sole,_)] if self.combat_requires_company(*sole))
+                || !self.block_requirements_complete())
+    }
+
+    fn minimum_blocking_company(
         &self,
         blocker: CardId,
         attacker: CardId,
         available: &[CardId],
     ) -> Option<usize> {
-        self.state
-            .attackers
-            .iter()
-            .filter_map(|attack| {
-                let max_one = self.attacker_at_most_one_blocker(attack.card);
-                let needed = if attack.card == attacker {
-                    if max_one {
-                        return None;
-                    }
-                    1
-                } else {
-                    self.minimum_blockers(attack.card)
-                };
-                if max_one && needed > 1 {
-                    return None;
+        let mut best = None;
+        let mut queries = 0;
+        for attack in &self.state.attackers {
+            let one = self.attacker_at_most_one_blocker(attack.card);
+            let needed = if attack.card == attacker {
+                if one {
+                    continue;
                 }
-                (available
-                    .iter()
-                    .filter(|&&id| id != blocker && self.can_block_pair(id, attack.card))
-                    .take(needed)
-                    .count()
-                    == needed)
-                    .then_some(needed)
-            })
-            .min()
+                1
+            } else {
+                self.minimum_blockers(attack.card)
+            };
+            if one && needed > 1 || available.len() < needed {
+                continue;
+            }
+            let mut found = 0;
+            for &id in available {
+                if queries == PAIR_PROBES {
+                    return best.or(Some(1));
+                }
+                queries += 1;
+                if id != blocker && self.can_block_pair(id, attack.card) {
+                    found += 1;
+                    if found == needed {
+                        best = Some(best.map_or(needed, |old: usize| old.min(needed)));
+                        break;
+                    }
+                }
+            }
+            if best == Some(1) {
+                break;
+            }
+        }
+        best
     }
 
-    /// Minimum size of a structurally legal declaration extending this choice.
     pub(super) fn minimum_block_declaration_with(
         &self,
         blocker: CardId,
@@ -355,62 +470,38 @@ impl Game {
         taxed: bool,
     ) -> Option<usize> {
         let selected = self.state.selected_blocks.len() + 1;
-        if self.attacker_at_most_one_blocker(attacker)
-            && self
-                .state
-                .selected_blocks
-                .iter()
-                .any(|&(_, id)| id == attacker)
-        {
-            return None;
-        }
         let needs: Vec<_> = self
-            .state
-            .attackers
-            .iter()
-            .filter_map(|a| {
-                let minimum = self.minimum_blockers(a.card);
-                let count = self
-                    .state
-                    .selected_blocks
-                    .iter()
-                    .filter(|&&(_, id)| id == a.card)
-                    .count()
-                    + usize::from(a.card == attacker);
-                (count > 0 && count < minimum).then(|| (a.card, minimum - count))
-            })
-            .flat_map(|(id, remaining)| std::iter::repeat_n(id, remaining))
+            .block_slots_with(attacker)?
+            .into_iter()
+            .flatten()
             .collect();
-        let needs_company =
-            selected == 1 && needs.is_empty() && self.combat_requires_company(blocker);
-        if needs.is_empty() && !needs_company {
+        let company = selected == 1 && needs.is_empty() && self.combat_requires_company(blocker);
+        if needs.is_empty() && !company {
             return (taxed || self.block_requirements_preserved(blocker, attacker))
                 .then_some(selected);
         }
-        if needs
-            .iter()
-            .any(|&id| self.attacker_at_most_one_blocker(id))
-        {
-            return None;
+        let mut taken = vec![false; self.state.objects.len()];
+        taken[blocker as usize] = true;
+        for &(id, _) in &self.state.selected_blocks {
+            taken[id as usize] = true;
         }
         let available: Vec<_> = self
             .state
             .objects
             .iter()
             .enumerate()
-            .filter_map(|(id, _)| {
-                let id = id as CardId;
-                (id != blocker
-                    && !self.state.selected_blocks.iter().any(|&(b, _)| b == id)
-                    && (needs_company && self.can_be_blocker(id)
-                        || needs.iter().any(|&a| self.can_block_pair(id, a))))
-                .then_some(id)
+            .filter_map(|(id, o)| {
+                (!taken[id]
+                    && o.zone == Zone::Battlefield
+                    && o.controller != self.state.active
+                    && !o.tapped)
+                    .then_some(id as CardId)
             })
             .collect();
-        let extra = if needs_company {
+        let extra = if company {
             self.minimum_blocking_company(blocker, attacker, &available)?
         } else {
-            if !combat_allocations::cover_block_slots(self, &needs, &available) {
+            if !cover_block_slots(self, &needs, &available) {
                 return None;
             }
             needs.len()
@@ -434,8 +525,12 @@ impl Game {
         self.self_block_triggers(&declared, first_new_block);
         self.opponent_blocker_triggers(actor, &declared);
         let mut newly_blocked = Vec::new();
+        let mut blocked = vec![false; self.state.objects.len()];
+        for &(_, a) in &self.state.blocks {
+            blocked[a as usize] = true;
+        }
         for attacker in &mut self.state.attackers {
-            let blocked = self.state.blocks.iter().any(|&(_, a)| a == attacker.card);
+            let blocked = blocked[attacker.card as usize];
             if blocked && !attacker.blocked {
                 newly_blocked.push(attacker.card);
             }

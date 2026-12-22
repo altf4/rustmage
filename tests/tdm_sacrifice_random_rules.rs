@@ -369,7 +369,7 @@ fn one_sacrifice_x_free_cast_declares_nonmana_x_and_still_pays_the_matching_perm
 }
 
 #[test]
-fn one_sacrifice_x_preflights_an_exact_witness_returned_by_a_mana_ability() {
+fn sacrifice_x_uses_a_returned_witness_only_after_the_mana_ability_resolves() {
     const PRODUCER: CardRules = CardRules {
         effect: Effect::Permanent,
         activated: &[ActivatedAbility {
@@ -405,15 +405,7 @@ fn one_sacrifice_x_preflights_an_exact_witness_returned_by_a_mana_ability() {
         return_zone: Zone::Battlefield,
         ability_origin: None,
     });
-    act(&mut game, action);
-    assert_eq!(
-        game.x_choice().unwrap().intervals,
-        vec![XInterval {
-            minimum: 4,
-            maximum: 4
-        }]
-    );
-    act(&mut game, Action::ChooseX { value: 4 });
+    reject(&mut game, action.clone());
     assert_eq!(game.object_view(archive).zone, Zone::Exile);
     act(
         &mut game,
@@ -426,6 +418,15 @@ fn one_sacrifice_x_preflights_an_exact_witness_returned_by_a_mana_ability() {
         },
     );
     assert_eq!(game.object_view(archive).zone, Zone::Battlefield);
+    act(&mut game, action);
+    assert_eq!(
+        game.x_choice().unwrap().intervals,
+        vec![XInterval {
+            minimum: 4,
+            maximum: 4
+        }]
+    );
+    act(&mut game, Action::ChooseX { value: 4 });
     finish_sacrifice(&mut game, archive);
     settle(&mut game);
     assert_eq!(game.object_view(producer).zone, Zone::Graveyard);
@@ -1010,14 +1011,14 @@ fn nonmana_x_acquired_ability_keeps_the_recipient_as_exact_cost_source() {
 }
 
 #[test]
-fn nonmana_x_full_proposal_can_gain_its_only_sacrifice_witness_from_a_taxed_mana_child() {
+fn taxed_nonmana_x_requires_the_returned_sacrifice_material_up_front() {
     const TAX_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::NamedActivationGenericIncrease(1)],
     }];
     const TAX: CardRules = CardRules {
-        effect: Effect::Permanent,
+        effect: Effect::Creature(2, 1),
         static_groups: TAX_GROUPS,
         extras: &CardExtras {
             static_ability_groups: TAX_GROUPS,
@@ -1088,10 +1089,7 @@ fn nonmana_x_full_proposal_can_gain_its_only_sacrifice_witness_from_a_taxed_mana
         no_window.state.objects[target as usize].zone,
         Zone::Battlefield
     );
-    act(&mut g, activate(source));
-    assert!(g.x_choice().unwrap().contains(2));
-    act(&mut g, Action::ChooseX { value: 2 });
-    choose_target(&mut g, target);
+    reject(&mut g, activate(source));
     assert_eq!(g.state.objects[material as usize].zone, Zone::Exile);
     act(
         &mut g,
@@ -1105,6 +1103,19 @@ fn nonmana_x_full_proposal_can_gain_its_only_sacrifice_witness_from_a_taxed_mana
     );
     assert_eq!(g.state.objects[material as usize].zone, Zone::Battlefield);
     assert_eq!(g.state.objects[producer as usize].zone, Zone::Graveyard);
+    assert!(g.on_battlefield(tax));
+    act(&mut g, activate(source));
+    assert_eq!(
+        g.state
+            .announcing
+            .as_ref()
+            .unwrap()
+            .activation_generic_increase,
+        1
+    );
+    assert!(g.x_choice().unwrap().contains(2));
+    act(&mut g, Action::ChooseX { value: 2 });
+    choose_target(&mut g, target);
     finish_sacrifice(&mut g, material);
     assert_eq!(g.state.players[0].mana, [0; 6]);
     settle(&mut g);

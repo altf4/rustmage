@@ -112,6 +112,9 @@ fn graveyard_mana_can_filter_the_last_generic_mana_to_fund_a_spell() {
     assert_eq!(manual.object_view(source).zone, Zone::Exile);
     assert_eq!(manual.state.players[p.index()].mana, red);
     assert!(manual.state.stack.is_empty());
+    reject(&mut g, Action::AnnounceCast { card: shock });
+    act(&mut g, mana);
+    assert_eq!(g.snapshot(), manual.snapshot());
     act(&mut g, Action::AnnounceCast { card: shock });
     act(
         &mut g,
@@ -122,7 +125,6 @@ fn graveyard_mana_can_filter_the_last_generic_mana_to_fund_a_spell() {
     if g.legal_actions().contains(&Action::FinishTargets) {
         act(&mut g, Action::FinishTargets);
     }
-    act(&mut g, mana);
     act(&mut g, Action::PayCosts { payment: red });
     settle(&mut g);
     assert_eq!(g.object_view(source).zone, Zone::Exile);

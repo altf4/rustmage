@@ -194,16 +194,45 @@ fn lifelink_freezes_one_gain_per_source_before_any_damage_results_commit() {
 }
 
 #[test]
-fn projected_amounts_collapse_equivalent_orderings() {
-    let _rules = fixture_rules::activate(&[(Card::from_name("Swiftfoot Boots").unwrap(), &DOUBLE)]);
+fn ambiguous_life_gains_require_a_real_player_choice() {
+    let _rules = fixture_rules::activate(&[
+        (Card::from_name("Swiftfoot Boots").unwrap(), &DOUBLE),
+        (Card::from_name("Opt").unwrap(), &GAIN),
+    ]);
     let player = Player::P1;
     let mut game = scenario(player);
-    for _ in 0..2 {
-        put(&mut game, player, "Swiftfoot Boots", Zone::Battlefield);
-        put(&mut game, player, "Angel of Vitality", Zone::Battlefield);
+    let doubles = [0, 1].map(|_| put(&mut game, player, "Swiftfoot Boots", Zone::Battlefield));
+    let adds = [0, 1].map(|_| put(&mut game, player, "Angel of Vitality", Zone::Battlefield));
+    let goal = funding::FundingGoal {
+        actor: player,
+        required: [0; 6],
+        generic: 0,
+        reserve: None,
+        source: None,
+    };
+    let before = game.snapshot();
+    let projected = funding::FundingState::from_game(&game, &goal);
+    assert!(!projected.visit_projected_life_gains(&[(player, 3)], &mut |_| true));
+    assert!(!game.visit_projected_event(&|g| g.gain_life(player, 3), &mut |_| true));
+    assert_eq!(game.snapshot(), before);
+
+    resolve_spell(&mut game, player, "Opt");
+    let [a, b] = adds;
+    let [d, e] = doubles;
+    for (order, amount) in [
+        (&[d, e][..], 14),
+        (&[d, a, e][..], 15),
+        (&[d, a, b][..], 16),
+        (&[a, d, e][..], 17),
+        (&[a, d, b][..], 18),
+        (&[a, b][..], 20),
+    ] {
+        let mut branch = game.clone();
+        for &id in order {
+            let action = choose_effect(&branch, id);
+            act(&mut branch, action);
+        }
+        assert_eq!(life(&branch, player), 20 + amount);
+        assert_eq!(branch.hand_count(player), 1);
     }
-    assert_eq!(
-        rustmage_core::engine::life_gain::replacement_amounts(&game, player, 3),
-        [14, 15, 16, 17, 18, 20]
-    );
 }

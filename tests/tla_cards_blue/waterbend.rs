@@ -564,7 +564,7 @@ fn a_paid_mana_ability_can_leave_the_last_generic_for_waterbend() {
         let bow = put(&mut game, p, "Short Bow", Zone::Battlefield);
         let shores = put(&mut game, p, "Unknown Shores", Zone::Battlefield);
         game.state.players[p.index()].mana = [0, 1, 0, 0, 0, 5];
-        act(&mut game, Action::AnnounceCast { card: spirit });
+        reject(&mut game, Action::AnnounceCast { card: spirit });
         let filter = Action::AnnounceMana {
             card: shores,
             ability: 1,
@@ -583,6 +583,7 @@ fn a_paid_mana_ability_can_leave_the_last_generic_for_waterbend() {
         );
         assert_eq!(game.state.players[p.index()].mana, [0, 2, 0, 0, 0, 4]);
         assert!(game.object_view(shores).tapped);
+        act(&mut game, Action::AnnounceCast { card: spirit });
         act(&mut game, Action::BeginWaterbend);
         choose_waterbender(&mut game, bow);
         pay(&mut game);

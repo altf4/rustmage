@@ -27,12 +27,27 @@ pub(super) fn material_group_matches<W: ability_world::CharacteristicWorld + ?Si
     if materials
         .maximum()
         .is_some_and(|maximum| selected.len() > maximum)
-        || selected
-            .iter()
-            .enumerate()
-            .any(|(index, object)| selected[..index].contains(object))
     {
         return false;
+    }
+    if matches!(materials, CraftMaterials::DistinctSubtypes(_)) {
+        // These printed slots have a fixed maximum width (64). Avoid
+        // allocating an arena-sized index for every provisional subtype.
+        if selected
+            .iter()
+            .enumerate()
+            .any(|(i, o)| selected[..i].contains(o))
+        {
+            return false;
+        }
+    } else {
+        let mut seen = vec![false; world.game().state.objects.len()];
+        if selected
+            .iter()
+            .any(|r| std::mem::replace(&mut seen[r.card as usize], true))
+        {
+            return false;
+        }
     }
     let CraftMaterials::DistinctSubtypes(slots) = materials else {
         return true;
@@ -54,21 +69,49 @@ pub(super) fn material_group_matches<W: ability_world::CharacteristicWorld + ?Si
                 })
         })
         .collect::<Vec<_>>();
-    fn assign(choices: &[u64], used: u64) -> bool {
-        let Some((&mask, later)) = choices.split_first() else {
-            return true;
-        };
-        let mut available = mask & !used;
-        while available != 0 {
-            let slot = 1u64 << available.trailing_zeros();
-            if assign(later, used | slot) {
-                return true;
+    // A slot can be reassigned through an alternating path. Both sides
+    // are bounded by one u64 of printed slots. Record predecessors once
+    // and walk them backwards instead of recursively trying permutations.
+    let mut owner = [None; 64];
+    let mut assigned = [None; 64];
+    for start in 0..choices.len() {
+        let mut predecessor = [None; 64];
+        let mut pending = 1u64 << start;
+        let mut seen = 0u64;
+        let mut available = None;
+        while pending != 0 {
+            let card = pending.trailing_zeros() as usize;
+            pending &= pending - 1;
+            let mut new = choices[card] & !seen;
+            seen |= new;
+            while new != 0 {
+                let slot = new.trailing_zeros() as usize;
+                new &= new - 1;
+                predecessor[slot] = Some(card);
+                if let Some(other) = owner[slot] {
+                    pending |= 1u64 << other;
+                } else {
+                    available = Some(slot);
+                    break;
+                }
             }
-            available &= !slot;
+            if available.is_some() {
+                break;
+            }
         }
-        false
+        let Some(mut slot) = available else {
+            return false;
+        };
+        loop {
+            let card = predecessor[slot].expect("visited slot");
+            owner[slot] = Some(card);
+            let Some(old) = assigned[card].replace(slot) else {
+                break;
+            };
+            slot = old;
+        }
     }
-    assign(&choices, 0)
+    true
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -130,7 +173,7 @@ impl Game {
             && world.printed_abilities_available(material.card)
         {
             return self
-                .stat_value_in_world(world, power.value, material, object.owner)
+                .stat_with_craft_power(world, power.value, material, object.owner, &|| 0)
                 .checked_mul(power.multiplier)
                 .and_then(|value| value.checked_add(power.offset))
                 .capacity("craft material power exhausted");

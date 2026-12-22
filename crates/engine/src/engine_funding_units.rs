@@ -1,92 +1,78 @@
-//! Borrowed facts for matching one-use mana sources. Only the engine
-//! interprets abilities or makes moves. The planner sees a resource index
-//! and the alternative demands that a single unit can meet.
+//! Price independent mana modes once for a concrete cost. Every mode on a
+//! physical source belongs to one slot. No part of this query chooses a
+//! payment object or follows an activation to discover more resources.
 use super::*;
 
-// Low six bits are WUBRGC. High bits distinguish shared object demands.
-// An unfamiliar set of demands that won't fit leaves the proof incomplete.
-pub const GENERIC: u16 = 1 << 6;
-pub const INPUT: u16 = 1 << 7;
-pub const OBJECT: u16 = 1 << 8;
-
-#[derive(Clone, Copy, Default, PartialEq, Eq)]
-pub struct UnitCost {
-    /// A converter input, a payment object, or zero when only life is due.
-    pub input: u16,
-    pub life: u16,
-}
-
-#[derive(Default)]
-struct ObjectCosts(Vec<(Zone, crate::cards::SacrificeFilter)>);
-
-impl ObjectCosts {
-    fn demand(&mut self, zone: Zone, spec: AdditionalCost) -> Option<u16> {
-        let key = (zone, spec.filter);
-        let index = self
-            .0
-            .iter()
-            .position(|k| *k == key)
-            .unwrap_or(self.0.len());
-        let bit = 1u16.checked_shl(OBJECT.trailing_zeros() + index as u32)?;
-        if index == self.0.len() {
-            self.0.push(key);
-        }
-        Some(bit)
-    }
-
-    // Kinds and token status stay fixed in this fragment. Other predicates
-    // can only remove candidates. Recheck the full filter during replay.
-    fn eligible(&self, world: &FundingState<'_>, source: usize) -> u16 {
-        if self.0.is_empty() {
-            return 0;
-        }
-        let entry = &world.resources[source];
-        let mut mask = 0;
-        let kinds = world.kinds(entry);
-        for (i, &(zone, filter)) in self.0.iter().enumerate() {
-            if entry.object.zone == zone
-                && filter.matches_kinds_and_token(kinds, entry.object.is_token())
-            {
-                mask |= OBJECT << i;
-            }
-        }
-        mask
-    }
-}
+pub const PRICES: usize = 8;
+pub const UNAVAILABLE: u32 = u32::MAX;
+const SNOW: usize = 6;
+const GENERIC: usize = 7;
+pub type Price = [u32; PRICES];
 
 pub struct Slot {
-    pub source: usize,
-    pub ordinary: u16,
-    /// Pay this cost in place of an ordinary use to get one of these outputs.
-    pub trade: Option<(UnitCost, u16)>,
+    pub amount: u64,
+    pub price: Price,
+    pub mode: [Option<usize>; PRICES],
+}
+impl Slot {
+    fn new(amount: u64) -> Self {
+        Self {
+            amount,
+            price: [UNAVAILABLE; PRICES],
+            mode: [None; PRICES],
+        }
+    }
+    fn offer(&mut self, symbol: usize, life: u32, mode: Option<usize>) {
+        if life < self.price[symbol] {
+            self.price[symbol] = life;
+            self.mode[symbol] = mode;
+        }
+    }
+    fn add(
+        &mut self,
+        color: usize,
+        snow: bool,
+        locked: bool,
+        life: u32,
+        mode: Option<usize>,
+        snow_as_any: bool,
+    ) {
+        self.offer(color, life, mode);
+        if snow {
+            self.offer(SNOW, life, mode);
+            if snow_as_any {
+                for i in 0..5 {
+                    self.offer(i, life, mode);
+                }
+            }
+        }
+        if !locked {
+            self.offer(GENERIC, life, mode);
+        }
+    }
+}
+
+struct Output {
+    source: usize,
+    life: u32,
+    sacrifice: bool,
+    tap: bool,
+    mana: Mana,
+    bonus: mana_tap_bonus::TapBonusOutput,
+    quality: Option<mana_lots::Quality>,
 }
 
 pub struct Inventory {
-    pub pool: [u128; 6],
-    pub nongeneric: [u128; 6],
-    pub life: u128,
+    pub need: [u64; PRICES],
     pub slots: Vec<Slot>,
-    /// A partial inventory can still demonstrate a legal payment.
-    pub complete: bool,
-}
-
-#[derive(Default)]
-pub struct Plan {
-    pub steps: Vec<Step>,
-    /// Units of the initial pool specifically allocated to conversions.
-    pub inputs: [u64; 6],
-}
-
-pub struct Step {
-    pub source: usize,
-    pub output: u16,
-    pub cost: UnitCost,
-    pub object: Option<usize>,
+    pub contributions: bool,
+    snow_as_any: bool,
+    outputs: Vec<Output>,
 }
 
 #[cfg(feature = "test-support")]
 thread_local! {
-    /// Concrete steps attempted outside the ordinary search expansion count.
+    /// Rows read by all ordinary payment allocations on this thread.
     pub static TEST_UNIT_STEPS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     pub static TEST_UNIT_ALLOCATIONS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
@@ -97,316 +83,364 @@ pub fn record_allocation() {
     TEST_UNIT_ALLOCATIONS.set(TEST_UNIT_ALLOCATIONS.get() + 1);
 }
 
-impl Slot {
-    fn offer(&mut self, price: UnitCost, mask: u16) -> Option<()> {
-        match &mut self.trade {
-            Some((cost, output)) if *cost == price => *output |= mask,
-            Some(_) => return None,
-            None => self.trade = Some((price, mask)),
-        }
-        Some(())
-    }
-}
-
-impl FundingState<'_> {
-    fn unit_output(
-        &self,
-        id: CardId,
-        recipe: ManaProduction,
-        purpose: mana_lots::Purpose,
-    ) -> Option<u16> {
-        let colors = match recipe.base() {
-            ManaProduction::Fixed(mana) if mana.into_iter().map(u64::from).sum::<u64>() == 1 => {
-                1 << mana.iter().position(|n| *n == 1)?
-            }
-            ManaProduction::Choice { mask, amount: 1 }
-            | ManaProduction::Combination { mask, amount: 1 } => u16::from(mask & 63),
-            _ => return None,
-        };
-        // Preserve the option of paying a child even if the parent cannot
-        // spend this unit. Replay checks that particular activation's purpose.
-        if matches!(recipe, ManaProduction::Tagged { .. }) || purpose.treasure_only() {
-            let quality = mana_lots::quality_from_world(self, recipe, id)?;
-            if !quality.eligible(purpose) {
-                return Some(INPUT);
-            }
-            if quality.restriction == mana_lots::ManaRestrictionView::Nongeneric {
-                return Some(colors);
-            }
-        }
-        Some(colors | GENERIC | INPUT)
-    }
-
-    fn add_unit_source(
-        &self,
-        goal: &FundingGoal,
-        purpose: mana_lots::Purpose,
-        source: usize,
-        slots: &mut Vec<Slot>,
-        objects: &mut ObjectCosts,
-    ) -> Option<()> {
-        let entry = &self.resources[source];
-        let id = entry.id;
-        let object = &entry.object;
-        if object.zone == Zone::Graveyard && object.owner == self.actor && object.is_card() {
-            if self.zone_move_prevented(self.reference(id), Zone::Exile) {
-                return None;
-            }
-            slots.push(Slot {
-                source,
-                ordinary: OBJECT,
-                trade: None,
-            });
-        }
-        if object.zone != Zone::Battlefield || object.controller != self.actor {
-            return Some(());
-        }
-        let untapped = !object.tapped && !goal.reserves_source_tap(self.reference(id));
-        let mut tap = Slot {
-            source,
-            // Resolve the marker after collecting every object filter.
-            ordinary: OBJECT,
-            trade: None,
-        };
-        if untapped {
-            if let Some(color) = self.intrinsic_mana_color(id) {
-                tap.ordinary |= 1 << color | GENERIC | INPUT;
-            }
-            for grant in self.granted_mana(id) {
-                if grant.sacrifice {
-                    return None;
-                }
-                tap.ordinary |= self.unit_output(id, grant.production, purpose)?;
-            }
-        }
-        for (index, ability, borrowed, acquired, template) in self.mana_activations(id) {
-            let cost = ability.cost;
-            if cost.tap && !untapped {
+impl Inventory {
+    fn pool(&mut self, world: &FundingState<'_>, payment: &Payment) {
+        let mut snow = [0u128; 6];
+        let mut locked = [0u128; 6];
+        let mut both = [0u128; 6];
+        for lot in &world.lots {
+            let q = lot.quality;
+            if !q.eligible(payment.purpose) {
                 continue;
             }
-            // This fragment only taps, pays life, consumes a graveyard
-            // card or sacrifices a plain token. No source can untap or
-            // re-enter. Check non-tap abilities even on a tapped permanent.
-            if borrowed.is_some()
-                || acquired.is_some()
-                || template.is_some()
-                || cost.remove.is_some()
-                || cost.loyalty.is_some()
-                || cost.exile_self
-                || cost.discard
-                || ability.exhaust
-                || object.card.activation_put_counter(index).is_some()
-                || (cost.sacrifice
-                    && (!cost.tap
-                        || !object.is_token()
-                        || !object.card.static_ability_groups().is_empty()
-                        || !self.attachment_sources().is_empty()
-                        || !self.game.state.exile_links.is_empty()))
-            {
-                return None;
-            }
-            let [Instruction::AddMana(recipe)] = ability.program else {
-                return None;
+            let totals = match (
+                q.snow_source,
+                q.restriction == mana_lots::ManaRestrictionView::Nongeneric,
+            ) {
+                (true, true) => &mut both,
+                (true, false) => &mut snow,
+                (false, true) => &mut locked,
+                (false, false) => continue,
             };
-            let mask = self.unit_output(id, *recipe, purpose)?;
-            if !cost.tap && !ability.once_per_turn {
-                return None;
-            }
-            let input = if cost.mana_options().any(|cost| cost != ManaCost::ZERO) {
-                if !cost.mana_component
-                    || cost.generic != 1
-                    || cost.colored != [0; 6]
-                    || !cost.alternatives.is_empty()
-                    || cost.additional.is_some()
-                    || !self.no_activation_discount(id, index)
-                {
-                    return None;
-                }
-                // Chaining one-for-one filters can only consume the original
-                // input. Allow every input for the final converter instead.
-                INPUT
-            } else if let Some(extra) = cost.additional {
-                let zone = match extra.kind.payment_kind() {
-                    EffectChoiceKind::TapPermanents(1) => Zone::Battlefield,
-                    EffectChoiceKind::ExileGraveyard => Zone::Graveyard,
-                    _ => return None,
-                };
-                objects.demand(zone, extra)?
-            } else {
-                0
-            };
-            let price = UnitCost {
-                input,
-                life: cost.life,
-            };
-            let output = if input == INPUT { mask & !INPUT } else { mask };
-            let trade = (price != UnitCost::default()).then_some((price, output));
-            if !cost.tap {
-                if object.used_abilities & 1u64.checked_shl(u32::from(index))? == 0 {
-                    slots.push(Slot {
-                        source,
-                        ordinary: if trade.is_none() { mask } else { 0 },
-                        trade,
-                    });
-                }
-            } else if let Some((price, output)) = trade {
-                tap.offer(price, output)?;
-            } else {
-                tap.ordinary |= mask;
+            for (total, amount) in totals.iter_mut().zip(lot.amounts) {
+                *total += amount;
             }
         }
-        if untapped {
-            slots.push(tap);
+        for (color, amount) in payment.pool.into_iter().enumerate() {
+            let plain = amount - both[color] - locked[color] - snow[color];
+            for (n, frozen, restricted) in [
+                (both[color], true, true),
+                (locked[color], false, true),
+                (snow[color], true, false),
+                (plain, false, false),
+            ] {
+                if n != 0 {
+                    let mut slot = Slot::new(u64::try_from(n).unwrap_or(u64::MAX));
+                    slot.add(color, frozen, restricted, 0, None, self.snow_as_any);
+                    self.slots.push(slot);
+                }
+            }
         }
-        Some(())
+    }
+
+    fn finish_source(&mut self, start: usize, purpose: mana_lots::Purpose) {
+        let modes = &self.outputs[start..];
+        if modes.is_empty() {
+            return;
+        }
+        let mut choice = Slot::new(1);
+        // Multiple mana from a single choice cannot be split between
+        // mutually exclusive modes. Commit to one concrete bundle if one
+        // is needed, using the still outstanding symbols as a tie breaker.
+        let bundled = modes.iter().any(|m| {
+            m.mana
+                .into_iter()
+                .chain(m.bonus.total)
+                .map(u64::from)
+                .sum::<u64>()
+                > 1
+        });
+        if bundled {
+            let (mode, output) = modes
+                .iter()
+                .enumerate()
+                .max_by_key(|(_, m)| {
+                    let colored = (0..6)
+                        .map(|i| {
+                            self.need[i].min(u64::from(m.mana[i]) + u64::from(m.bonus.total[i]))
+                        })
+                        .sum::<u64>();
+                    let amount = m
+                        .mana
+                        .into_iter()
+                        .chain(m.bonus.total)
+                        .map(u64::from)
+                        .sum::<u64>();
+                    (
+                        colored,
+                        amount.min(self.need[GENERIC]),
+                        std::cmp::Reverse(m.life),
+                        amount,
+                    )
+                })
+                .unwrap();
+            // Record triggered mana separately so it keeps its own snow
+            // status and spending restriction.
+            let mut plain = output.bonus.total;
+            for (_, lot) in &output.bonus.lots {
+                for (total, n) in plain.iter_mut().zip(lot) {
+                    *total -= *n;
+                }
+            }
+            let packets = [(output.quality, output.mana), (None, plain)]
+                .into_iter()
+                .chain(output.bonus.lots.iter().map(|&(q, mana)| (Some(q), mana)));
+            for (quality, mana) in packets {
+                if quality.is_some_and(|q| !q.eligible(purpose)) {
+                    continue;
+                }
+                let snow = quality.is_some_and(|q| q.snow_source);
+                let locked = quality
+                    .is_some_and(|q| q.restriction == mana_lots::ManaRestrictionView::Nongeneric);
+                for (color, amount) in mana.into_iter().enumerate() {
+                    if amount == 0 {
+                        continue;
+                    }
+                    let mut fixed = Slot::new(u64::from(amount));
+                    fixed.add(
+                        color,
+                        snow,
+                        locked,
+                        output.life,
+                        Some(start + mode),
+                        self.snow_as_any,
+                    );
+                    self.slots.push(fixed);
+                }
+            }
+            return;
+        }
+        for (i, output) in modes.iter().enumerate() {
+            let snow = output.quality.is_some_and(|q| q.snow_source);
+            let locked = output
+                .quality
+                .is_some_and(|q| q.restriction == mana_lots::ManaRestrictionView::Nongeneric);
+            for (color, amount) in output.mana.into_iter().enumerate() {
+                if amount != 0 {
+                    choice.add(
+                        color,
+                        snow,
+                        locked,
+                        output.life,
+                        Some(start + i),
+                        self.snow_as_any,
+                    );
+                }
+            }
+        }
+        if choice.price != [UNAVAILABLE; PRICES] {
+            self.slots.push(choice);
+        }
     }
 }
 
-impl Search<'_, '_> {
-    /// Overestimate by ignoring guards and relaxing compound costs.
-    /// If a cost can introduce new production or restore a discount, decline
-    /// the entire proof. Exact search will reconsider each successor.
+impl<'g> Search<'_, 'g> {
     pub fn unit_inventory(&self, payment: &Payment) -> Option<Inventory> {
         let w = self.world;
-        // Gross sufficiency does not imply spendability when some units
-        // cannot pay generic mana. Let matching see those lots too.
-        if (payable(payment.pool, payment.required, payment.generic)
-            && !payment_symbols::restricted(&w.lots))
-            || !w.mana_window_open(self.goal)
-            || w.has_contributions()
-            || w.mana_inventory_can_change(self.goal)
-            || w.needs_stationary_source_check()
-            || w.dynamic_tap_context(self.goal)
-            || w.cast_costs
-                .as_ref()
-                .is_some_and(|c| !c.only_mana_remaining())
-            || self.goal.snow_cost() != 0
-            || payment.required != self.goal.required
-            || cast_origins::spends_snow_as_any_color(w, w.actor, payment.purpose)
-            || w.tap_life_cost_can_be_replaced(true)
-            // A library retained for a possible life replacement cannot
-            // supply a borrower here. No admitted move touches that zone.
-            || w.resources.iter().any(|r| {
-                r.object.zone != Zone::Library && r.object.card.graveyard_activation_scope().is_some()
-            })
-            || w.active_melds().next().is_some()
-            || w.active_merges().next().is_some()
-            || returned_auras::has_rows(w)
-            || w.game.state.objects.iter().enumerate().any(|(id, _)| {
-                let id = id as CardId;
-                let o = w.object(id);
-                o.zone == Zone::Command
-                    || o.zone == Zone::Battlefield && !w.fixed_tap_characteristics(id)
-            })
-        {
+        if !w.mana_window_open(self.goal) {
             return None;
         }
-        let mut slots = Vec::with_capacity(w.resources.len());
-        let mut objects = ObjectCosts::default();
-        let mut complete = true;
-        for source in 0..w.resources.len() {
-            let before = slots.len();
-            if w.add_unit_source(self.goal, payment.purpose, source, &mut slots, &mut objects)
-                .is_none()
+        let mut inventory = Inventory {
+            need: [0; PRICES],
+            slots: Vec::with_capacity(w.resources.len()),
+            outputs: Vec::new(),
+            contributions: w.has_contributions(),
+            snow_as_any: payment.required[..5] != [0; 5]
+                && cast_origins::spends_snow_as_any_color(w, w.actor, payment.purpose),
+        };
+        inventory.need[..6].copy_from_slice(&payment.required.map(u64::from));
+        inventory.need[SNOW] = u64::from(self.goal.snow_cost());
+        inventory.need[GENERIC] = payment.generic.checked_sub(inventory.need[SNOW])?;
+        inventory.pool(w, payment);
+        let mut last = None;
+        let mut start = 0;
+        let mut reserved = vec![false; w.game.state.objects.len()];
+        let mut taps = vec![false; reserved.len()];
+        for r in w.game.enlist_contributors() {
+            reserved[r.card as usize] = true;
+            taps[r.card as usize] = true;
+        }
+        let modes = w.moves(self.goal);
+        if let Some(context) = &w.cast_costs {
+            context.reserve_taps(w, &modes, &mut taps);
+        }
+        if let Some((spec, refs)) = &w.cost_group {
+            for r in refs {
+                if matches!(spec.kind.payment_kind(), EffectChoiceKind::TapPermanents(_)) {
+                    taps[r.card as usize] = true;
+                }
+                if spec.kind.payment_kind().sacrifices_permanent_as_cost() {
+                    reserved[r.card as usize] = true;
+                }
+            }
+        }
+        for r in &w.sacrifice_group {
+            reserved[r.card as usize] = true;
+        }
+        for step in modes {
+            let source = step.resource;
+            let entry = &w.resources[source];
+            let production = step.production;
+            if production == [0; 6] || taps[entry.id as usize] {
+                continue;
+            }
+            if last != Some(source) {
+                inventory.finish_source(start, payment.purpose);
+                start = inventory.outputs.len();
+                last = Some(source);
+            }
+            let cost = step.ability.map_or(
+                ActivationCost {
+                    tap: true,
+                    ..ActivationCost::ZERO
+                },
+                |index| {
+                    step.frozen
+                        .as_ref()
+                        .map_or(entry.object.card, |f| f.definition)
+                        .activation(index)
+                        .cost
+                },
+            );
+            let sacrifice = cost.sacrifice
+                || step.ability.is_none()
+                    && step.grantor.is_some_and(|grantor| {
+                        w.granted_mana(entry.id)
+                            .iter()
+                            .any(|g| g.source == grantor && g.sacrifice)
+                    });
+            if sacrifice
+                && (w.sacrifice_payment_prohibited(entry.id)
+                    || self.goal.reserve.is_some_and(|(r, _)| r.card == entry.id)
+                    || self
+                        .goal
+                        .source
+                        .as_ref()
+                        .is_some_and(|(r, i, _, definition, ..)| {
+                            r.card == entry.id && requires_source(definition.activation(*i))
+                        })
+                    || reserved[entry.id as usize])
             {
-                // A complex producer is optional. We can still try the
-                // other sources, but cannot reject the goal on this basis.
-                slots.truncate(before);
-                complete = false;
+                continue;
             }
-        }
-        let automatic = crate::engine::auto_tap::limits::active();
-        for slot in &mut slots {
-            if automatic {
-                // A nested query or a recorded menu may prove a payment with
-                // free taps. Ignore optional trades and partner assignments.
-                // This leaves only the 128 fixed color/generic masks. If any
-                // route was omitted, failure is unknown, never a rejection.
-                complete &= slot.trade.take().is_none();
-                slot.ordinary &= INPUT - 1;
-            } else if slot.ordinary & OBJECT != 0 {
-                slot.ordinary = (slot.ordinary & !OBJECT) | objects.eligible(w, slot.source);
+            let quality = step.quality.or_else(|| {
+                mana_lots::quality_from_world(w, ManaProduction::Fixed(production), entry.id)
+            });
+            let (mana, bonus) = if cost.tap {
+                let event = mana_tap_bonus::capture(w, w.actor, entry.id).payment_event(
+                    w,
+                    w.actor,
+                    Some(w.reference(entry.id)),
+                    sacrifice,
+                );
+                let Some(amount) = event.replace_production(production) else {
+                    continue;
+                };
+                (amount, event.singleton(amount).unwrap_or_default())
+            } else {
+                (production, Default::default())
+            };
+            // A restricted producer can still trigger unrestricted mana.
+            // The base and each bonus lot are tested independently in finish_source.
+            if quality.is_some_and(|q| !q.eligible(payment.purpose)) && bonus.total == [0; 6] {
+                continue;
             }
+            let Ok(life) = u32::try_from(step.mana_activation_life_increase + u64::from(cost.life))
+            else {
+                continue;
+            };
+            if life == UNAVAILABLE {
+                continue;
+            }
+            inventory.outputs.push(Output {
+                source,
+                life,
+                sacrifice,
+                tap: cost.tap,
+                mana,
+                bonus,
+                quality,
+            });
         }
-        let nongeneric = payment_symbols::Supply::eligible(payment.pool, &w.lots, payment.purpose)
-            .map_or([0; 6], |s| s.nongeneric());
-        Some(Inventory {
-            pool: w.mana,
-            life: u128::try_from(w.life).unwrap_or_default(),
-            nongeneric,
-            slots,
-            complete,
-        })
+        inventory.finish_source(start, payment.purpose);
+        // Preserve an Aura, type grant or other material when an equivalent
+        // payment can use a tap that leaves its producer on the battlefield.
+        if inventory.outputs.iter().any(|m| m.sacrifice) {
+            linear::order(&mut inventory.slots, |slot| {
+                u128::from(
+                    slot.mode
+                        .iter()
+                        .flatten()
+                        .any(|&i| inventory.outputs[i].sacrifice),
+                )
+            });
+        }
+        #[cfg(feature = "test-support")]
+        TEST_UNIT_STEPS.set(TEST_UNIT_STEPS.get() + w.resources.len());
+        Some(inventory)
     }
 
-    /// Never reuse a move built in another world. Generate only the selected
-    /// source and pay its actual costs, including lot allocation and headroom.
-    /// A failed candidate leaves ordinary search and its visited set untouched.
-    pub fn replay_units(&mut self, mut plan: Plan) -> bool {
-        let mut current = None;
-        for choice in plan.steps {
-            crate::engine::auto_tap::limits::charge();
-            #[cfg(feature = "test-support")]
-            TEST_UNIT_STEPS.set(TEST_UNIT_STEPS.get() + 1);
-            let world = current.as_ref().unwrap_or(self.world);
-            let object = choice
-                .object
-                .map(|slot| world.reference(world.resources[slot].id));
-            let mut successor = None;
-            for step in world.mana_moves_for(
-                self.goal,
-                false,
-                Some(false),
-                Some((choice.source, object)),
-                None,
-            ) {
-                if (choice.output < GENERIC
-                    && step.production[choice.output.trailing_zeros() as usize] == 0)
-                    || (choice.cost.input == INPUT) != (step.payment != [0; 6])
-                    || step
-                        .payment
-                        .iter()
-                        .zip(plan.inputs)
-                        .any(|(&n, reserved)| n > reserved)
-                    || !match (&step.external, object) {
-                        (None, None) => true,
-                        (Some(cost), Some(object)) => cost.selection.objects() == [object],
-                        _ => false,
-                    }
-                {
-                    continue;
-                }
-                if world.visit_applied_for(&step, Some(self.goal), &mut |next| {
-                    // The ordinary move order prioritizes missing colors.
-                    // A generic slot must not spend life reserved for a
-                    // different source's colored output.
-                    if world.life.saturating_sub(next.life) > i128::from(choice.cost.life)
-                        || !next.search_obligations(self.goal)
-                    {
-                        return false;
-                    }
-                    successor = Some(next.clone());
-                    true
-                }) {
-                    // The child's generic payment must leave the parent's
-                    // colored units untouched, including floating mana.
-                    for (i, reserved) in plan.inputs.iter_mut().enumerate() {
-                        *reserved -= step.payment[i];
-                        if choice.output == INPUT {
-                            *reserved += u64::from(step.production[i]);
-                        }
-                    }
-                    break;
-                }
+    /// Check a single joint assignment on one owned copy. Mark its costs
+    /// directly. No cloning or evaluating the entire world per selected tap.
+    pub fn check_units(&mut self, inventory: Inventory, plan: Vec<usize>) -> bool {
+        if plan.is_empty() {
+            return false;
+        }
+        #[cfg(feature = "test-support")]
+        TEST_PAYMENT_PROJECTIONS.set(TEST_PAYMENT_PROJECTIONS.get() + 1);
+        crate::engine::auto_tap::limits::charge();
+        let mut next = self.world.clone();
+        let mut used = vec![false; next.resources.len()];
+        let mut departing = Vec::new();
+        let material = next.cast_costs.is_some()
+            || next.cost_group.is_some()
+            || next.has_contributions()
+            || !next.sacrifice_group.is_empty()
+            || self.goal.reserve.is_some();
+        for i in plan {
+            let m = &inventory.outputs[i];
+            if std::mem::replace(&mut used[m.source], true) {
+                continue;
             }
-            if successor.is_none() {
+            if !next.completed_mana_fits(m.mana, m.bonus.total) {
                 return false;
             }
-            current = successor;
+            let object = &mut next.resources[m.source].object;
+            if m.tap {
+                object.tapped = true;
+            }
+            if m.sacrifice {
+                // A token or an object exiled instead of dying is not a
+                // reusable graveyard material. Consult the existing zone
+                // rules once for the selected batch when this can matter.
+                if material {
+                    departing.push(next.reference(next.resources[m.source].id));
+                } else {
+                    object.zone = Zone::Outside;
+                }
+            }
+            next.life -= i128::from(m.life);
+            if next.life < 0 && m.life != 0 {
+                return false;
+            }
+            for ((held, amount), extra) in next.mana.iter_mut().zip(m.mana).zip(m.bonus.total) {
+                *held += u128::from(amount) + u128::from(extra);
+            }
+            for &(quality, mana) in &m.bonus.lots {
+                next.lots.push(mana_lots::Lot {
+                    quality,
+                    amounts: mana.map(u128::from),
+                });
+            }
+            // One ephemeral lot per source. Merging each one into the list
+            // would scan an ever-growing prefix. The real game handles its
+            // own event, triggers, lot identity and spending when activated.
+            if let Some(quality) = m.quality {
+                next.lots.push(mana_lots::Lot {
+                    quality,
+                    amounts: m.mana.map(u128::from),
+                });
+            }
         }
-        current.is_some_and(|world| {
-            world.can_finish(self.goal, self.evidence, &world.planner_payment(self.goal))
-                && (self.completion)(&world)
-        })
+        let mut finish = |world: &FundingState<'g>| {
+            world.obligations(self.goal)
+                && world.can_finish(self.goal, self.evidence, &world.planner_payment(self.goal))
+                && (self.completion)(world)
+        };
+        if departing.is_empty() {
+            finish(&next)
+        } else {
+            next.cost_departures(&departing, Zone::Graveyard, &mut finish)
+        }
     }
 }

@@ -86,7 +86,7 @@ impl FundingState<'_> {
             p.copy_origins.retain(|(r, _)| *r != source);
             p.copy_origins
                 .push((source, active.map(|layer| layer.value.origin)));
-            p.copy_origins.sort_by_key(|(r, _)| *r);
+            linear::order(&mut p.copy_origins, |(r, _)| linear::identity(Some(*r)));
             p.static_sources.retain(|&id| id != source.card);
             p.attachment_sources.retain(|&id| id != source.card);
             p.roles

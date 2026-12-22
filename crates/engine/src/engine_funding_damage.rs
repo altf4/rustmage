@@ -199,7 +199,7 @@ impl FundingState<'_> {
         // Synchronizing the faces may open more transform choices.
         auto_tap::limits::manual_only();
         let mut sources: Vec<_> = sources().collect();
-        sources.sort_unstable();
+        linear::order(&mut sources, |&id| u128::from(id));
         sources.dedup();
         let mut game = self.projected_event_game();
         game.state.bound_sources = Some(sources.into());
@@ -303,29 +303,7 @@ impl FundingState<'_> {
     }
 }
 
+// A pending replacement or transform belongs to the actual player.
 fn visit_choices(game: &Game, emit: &mut dyn FnMut(&Game) -> bool) -> bool {
-    if game.state.replacements.is_none() {
-        if game.state.transform_choices.is_some() {
-            let mut ready = game.clone();
-            if ready.advance_transform_choices() {
-                return ready.visit_transform_actions(&mut |action| {
-                    let mut branch = ready.clone();
-                    branch.finish_transform_choice(action);
-                    visit_choices(&branch, emit)
-                });
-            }
-            return emit(&ready);
-        }
-        return emit(game);
-    }
-    let actor = game.semantic_actor().expect("affected player");
-    game.visit_replacement_actions(&mut |action| {
-        game.visit_projected_event(
-            &|branch| {
-                branch.apply_legal(actor, action.clone());
-                branch.advance_replacements(false);
-            },
-            &mut |next| visit_choices(next, emit),
-        )
-    })
+    game.state.replacements.is_none() && game.state.transform_choices.is_none() && emit(game)
 }

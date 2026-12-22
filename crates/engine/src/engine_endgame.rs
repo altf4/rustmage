@@ -133,7 +133,7 @@ impl Game {
         self.state.blocking.clear();
         self.state.blocks.clear();
         self.state.selected_attackers.clear();
-        self.state.selected_blocks.clear();
+        self.clear_block_declaration();
         self.state.first_strikers.clear();
         self.state.hits.clear();
         self.state.damage_choices.clear();

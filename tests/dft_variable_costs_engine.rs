@@ -568,12 +568,22 @@ fn tender_cannot_offer_a_prohibited_exile_as_mana() {
 
         // Once the prohibition leaves, the same card can pay the cost.
         g.move_object(blocker, Zone::Hand);
-        assert!(g.legal_actions().contains(&cast));
+        assert!(!g.legal_actions().contains(&cast));
+        assert!(g.legal_actions().contains(&activate));
+        reject(&mut g, cast.clone());
         act(&mut g, activate);
         select(&mut g, fuel);
         pay(&mut g);
         assert_eq!(g.object_view(fuel).zone, Zone::Exile);
         assert_eq!(g.state.players[p.index()].mana, [0, 0, 0, 0, 1, 0]);
+        assert!(g.legal_actions().contains(&cast));
+        act(&mut g, cast);
+        act(&mut g, Action::ChooseX { value: 0 });
+        assert!(
+            !g.legal_actions()
+                .iter()
+                .any(|action| matches!(action, Action::AnnounceMana {card, ..} if *card == tender))
+        );
     }
 }
 
@@ -594,17 +604,21 @@ fn sacrificing_the_prohibition_for_mana_can_enable_tender() {
         counter_payment: Default::default(),
         production: [0, 0, 0, 0, 1, 0],
     };
-    act(&mut g, Action::AnnounceCast { card: spell });
-    act(&mut g, Action::ChooseX { value: 0 });
+    let cast = Action::AnnounceCast { card: spell };
+    reject(&mut g, cast.clone());
     assert!(!g.legal_actions().contains(&activate));
     choose(
         &mut g,
         |a| matches!(a, Action::ActivateMana { card, .. } if *card == blocker),
     );
     assert_eq!(g.object_view(blocker).zone, Zone::Graveyard);
+    assert!(g.legal_actions().contains(&activate));
+    reject(&mut g, cast.clone());
     act(&mut g, activate);
     select(&mut g, fuel);
     pay(&mut g);
+    act(&mut g, cast);
+    act(&mut g, Action::ChooseX { value: 0 });
     act(&mut g, Action::TapMana { card: forest });
     pay(&mut g);
     assert_eq!(g.object_view(fuel).zone, Zone::Exile);
@@ -775,7 +789,7 @@ fn an_all_illegal_sideswipe_target_fizzles_without_its_conditional_draw() {
 }
 
 #[test]
-fn disjunctive_external_mana_cost_has_the_same_projected_and_real_destination() {
+fn disjunctive_external_sacrifice_is_manual_and_uses_the_chosen_destination() {
     const SACRIFICE_MANA: CardRules = CardRules {
         effect: Effect::Creature(2, 2),
         activated: &[ability(
@@ -804,11 +818,7 @@ fn disjunctive_external_mana_cost_has_the_same_projected_and_real_destination() 
     let material = put(&mut g, p, "Clamorous Ironclad", Zone::Battlefield);
     let spell = put(&mut g, p, "Short Bow", Zone::Hand);
     g.state.players[p.index()].mana = [0; 6];
-    assert!(
-        g.legal_actions()
-            .contains(&Action::AnnounceCast { card: spell })
-    );
-    act(&mut g, Action::AnnounceCast { card: spell });
+    reject(&mut g, Action::AnnounceCast { card: spell });
     choose(
         &mut g,
         |a| matches!(a, Action::AnnounceMana {card,..} if *card == producer),
@@ -817,6 +827,7 @@ fn disjunctive_external_mana_cost_has_the_same_projected_and_real_destination() 
     pay(&mut g);
     assert_eq!(g.object_view(material).zone, Zone::Graveyard);
     assert_eq!(g.state.players[p.index()].mana, [0, 0, 2, 0, 0, 0]);
+    act(&mut g, Action::AnnounceCast { card: spell });
     pay(&mut g);
     drain(&mut g);
     assert_eq!(g.object_view(spell).zone, Zone::Battlefield);

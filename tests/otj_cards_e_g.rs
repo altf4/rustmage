@@ -86,9 +86,45 @@ fn eriette_takes_the_exact_aura_recipient_until_the_attachment_ends() {
         payment.state.objects[id as usize].tapped = true;
     }
     payment.state.objects[too_costly as usize].tapped = true;
-    put(&mut payment, payer, "Thornvault Forager", Zone::Battlefield);
-    put(&mut payment, payer, "Gene Pollinator", Zone::Battlefield);
+    let forager = put(&mut payment, payer, "Thornvault Forager", Zone::Battlefield);
+    let pollinator = put(&mut payment, payer, "Gene Pollinator", Zone::Battlefield);
     let card = put(&mut payment, payer, "Nature's Rhythm", Zone::Hand);
+    reject(&mut payment, Action::AnnounceCast { card });
+    let green = [0, 0, 0, 0, 1, 0];
+    let two = [0, 0, 0, 0, 2, 0];
+    choose(
+        &mut payment,
+        |action| matches!(action,Action::AnnounceMana{card,ability:1,production,..} if *card==forager && [two,[0;6]].contains(production)),
+    );
+    act(
+        &mut payment,
+        Action::ChooseForageRoute {
+            route: ForageRoute::Food,
+        },
+    );
+    let object = payment.object_ref(aura);
+    act(&mut payment, Action::ChooseForage { object });
+    pay(&mut payment);
+    if matches!(payment.state.pending, Pending::EffectMana { .. }) {
+        act(&mut payment, Action::ChooseMana { production: two });
+    }
+    assert_eq!(payment.object_view(eligible).controller, payer);
+    act(
+        &mut payment,
+        Action::AnnounceMana {
+            card: pollinator,
+            ability: 0,
+            counter_payment: Counters::default(),
+            production: green,
+        },
+    );
+    let object = payment.object_ref(eligible);
+    act(&mut payment, Action::ChooseAdditionalCost { object });
+    pay(&mut payment);
+    assert_eq!(
+        payment.state.players[payer.index()].mana,
+        [0, 0, 0, 0, 3, 0]
+    );
     act(&mut payment, Action::AnnounceCast { card });
     act(&mut payment, Action::ChooseX { value: 1 });
 

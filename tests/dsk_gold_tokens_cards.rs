@@ -193,7 +193,7 @@ fn twitching_doll_funds_a_spell_and_uses_all_departure_counters_for_spiders() {
     next_main(&mut game, player);
     let spell = put(&mut game, player, "Bear Cub", Zone::Hand);
     game.state.players[player.index()].mana = [0, 0, 0, 0, 0, 1];
-    act(&mut game, Action::AnnounceCast { card: spell });
+    reject(&mut game, Action::AnnounceCast { card: spell });
     act(
         &mut game,
         Action::ActivateMana {
@@ -207,6 +207,7 @@ fn twitching_doll_funds_a_spell_and_uses_all_departure_counters_for_spiders() {
     assert!(game.state.stack.is_empty());
     assert!(game.object_view(doll).tapped);
     assert_eq!(game.counter_count(doll, CounterKind::Nest), 2);
+    act(&mut game, Action::AnnounceCast { card: spell });
     pay(&mut game);
     settle(&mut game);
     assert_eq!(game.object_view(spell).zone, Zone::Battlefield);

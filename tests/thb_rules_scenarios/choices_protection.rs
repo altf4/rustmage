@@ -67,10 +67,9 @@ fn entry_number_is_automatic_public_and_projected_without_spending_randomness() 
     };
     let snapshot = g.snapshot();
     let mut values = Vec::new();
-    FundingState::from_game(&g, &goal).visit_entry_moves(
+    FundingState::from_game(&g, &goal).after_entries(
         vec![g.entry_move(preview, Zone::Battlefield, false)],
-        true,
-        None,
+        &[],
         &mut |world| {
             values.push(world.protection_exception(preview));
             false
@@ -208,7 +207,7 @@ fn a_simultaneous_entry_projects_distinct_rolls_in_active_player_order() {
     };
     let before = g.snapshot();
     let mut projected = Vec::new();
-    FundingState::from_game(&g, &goal).visit_entry_moves(moves.clone(), true, None, &mut |world| {
+    FundingState::from_game(&g, &goal).after_entries(moves.clone(), &[], &mut |world| {
         projected.push([own, foreign].map(|id| world.protection_exception(id)));
         false
     });

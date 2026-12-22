@@ -125,17 +125,14 @@ fn retaining_redirected_damage_keeps_the_original_counter_losses_and_lifelink() 
         p,
         spell,
     )));
-    act(&mut game, Action::AnnounceCast { card: spell });
-    act(
-        &mut game,
-        Action::ChooseTarget {
-            target: Target::Player(p.other()),
-        },
-    );
-    act(&mut game, activate(floor, COLORLESS));
+    reject(&mut game, Action::AnnounceCast { card: spell });
+    record_mana_receipt(&mut game, activate(floor, COLORLESS));
     assert_eq!(game.loyalty_removed_by_damage(walker, 1), 1);
     assert!(game.keywords(source).contains(PAINLAND.keywords));
-    act(&mut game, activate(source, RED));
+    let mut priority = game.clone();
+    act(&mut priority, activate(source, RED));
+    assert_eq!(priority.object_view(walker).zone, Zone::Graveyard);
+    record_mana_receipt(&mut game, activate(source, RED));
     let assert_hit = |g: &Game, step: &str| {
         assert_eq!(g.object_ref(walker), recipient);
         assert_eq!(g.counter_count(walker, CounterKind::Loyalty), 0);
@@ -156,10 +153,9 @@ fn retaining_redirected_damage_keeps_the_original_counter_losses_and_lifelink() 
         assert_eq!(history[0].view.source, g.object_ref(source));
         assert_eq!(history[0].view.amount, 1);
     };
-    assert_hit(&game, "during payment");
-    // A third independent producer leaves an observable decision after the hit
-    // is kept and before the next SBA can remove the zero-loyalty permanent.
-    act(&mut game, Action::TapMana { card: forest });
+    assert_hit(&game, "original");
+    // The third receipt leaves an observable step before the next SBA.
+    record_mana_receipt(&mut game, Action::TapMana { card: forest });
     game.finish_cast_rollback(false);
     act(&mut game, Action::ChooseManaRollback { keep: false });
     assert_eq!(game.object_view(floor).zone, Zone::Battlefield);

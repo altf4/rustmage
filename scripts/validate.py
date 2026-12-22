@@ -234,10 +234,10 @@ def main(argv=None):
         commands.append(('simulation sample', [str(benchmark), str(args.games)], 15))
     if args.test_artifacts:
         commands.append(('Standard gameplay', [str(benchmark), '--standard-smoke', '1'], 30))
-        # The native runner selects only the root package. Exercise the fixture
-        # macro's own integration test in CI using the same guarded target.
-        commands.append(('fixture macro', ['cargo', 'test', '-p', 'rustmage-test-access',
-                                           '--test', 'fixture'], 120))
+    # The native runner selects only the root package. Run the legality
+    # source audit and fixture macro tests during set acceptance and in CI.
+    commands.append(('fixture macro', ['cargo', 'test', '-p', 'rustmage-test-access',
+                                       '--test', 'fixture'], 120))
     if args.python != 'none':
         commands.append(('Python assurance', [sys.executable, 'scripts/python_tests.py',
                                                '--suite', args.python,

@@ -496,7 +496,7 @@ impl Game {
                         && self.can_block_pair(blocker, attacker)
                 })
         {
-            self.state.selected_blocks.clear();
+            self.clear_block_declaration();
         }
         // Undone proposal triggers disappear; retain the original priority holder.
         if self.state.resolving.is_none() && self.state.pending == Pending::Priority {

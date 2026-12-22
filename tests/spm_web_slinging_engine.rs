@@ -377,13 +377,27 @@ fn ordinary_land_taps_do_not_create_a_web_return_witness() {
     for _ in 0..10 {
         put(&mut game, player, "Forest", Zone::Battlefield);
     }
-    put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    let giant = put(&mut game, player, "Hill Giant", Zone::Battlefield);
     let spell = put(&mut game, player, "Grizzly Bears", Zone::Hand);
     let alternative = web(spell, CastFace::Normal);
     reject(&mut game, alternative.clone());
 
     // The same untapped creature can now contribute to the Parents' mana
     // ability, making the subsequent return possible.
-    put(&mut game, player, "Supportive Parents", Zone::Battlefield);
+    let parents = put(&mut game, player, "Supportive Parents", Zone::Battlefield);
+    reject(&mut game, alternative.clone());
+    let green = [0, 0, 0, 0, 1, 0];
+    choose(
+        &mut game,
+        |a| matches!(a,Action::AnnounceMana{card,production,..} if *card==parents && [green,[0;6]].contains(production)),
+    );
+    for id in [parents, giant] {
+        let object = game.object_ref(id);
+        act(&mut game, Action::ChooseAdditionalCost { object });
+    }
+    pay(&mut game);
+    if matches!(game.state.pending, Pending::EffectMana { .. }) {
+        act(&mut game, Action::ChooseMana { production: green });
+    }
     act(&mut game, alternative);
 }

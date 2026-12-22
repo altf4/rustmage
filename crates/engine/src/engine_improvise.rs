@@ -65,6 +65,7 @@ pub(super) fn masks<W: CharacteristicWorld + ?Sized>(
     excluded: &[ObjectRef],
 ) -> [u64; 32] {
     let mut masks = [0; 32];
+    let excluded = linear::IdSet::objects(excluded);
     for id in 0..world.game().state.objects.len() {
         let id = id as CardId;
         let o = world.object(id);
@@ -72,7 +73,7 @@ pub(super) fn masks<W: CharacteristicWorld + ?Sized>(
         if o.zone != Zone::Battlefield
             || o.controller != player
             || o.tapped
-            || excluded.contains(&r)
+            || excluded.contains(linear::identity(Some(r)))
         {
             continue;
         }
@@ -152,8 +153,9 @@ impl Game {
         };
         (f.delved.is_empty()
             || self.item_delve(&a.item)
+                && !self.graveyard_exiles_prohibited()
                 && f.delved.iter().all(|&object| {
-                    super::delve::eligible(
+                    super::delve::is_material(
                         self,
                         a.item.controller,
                         object,

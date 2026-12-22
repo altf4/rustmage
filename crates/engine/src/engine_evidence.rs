@@ -517,7 +517,11 @@ impl Game {
             })
             && self.evidence_selection_fundable(Some(r), false)
     }
-    pub(super) fn visit_evidence_actions(&self, emit: &mut impl FnMut(Action) -> bool) -> bool {
+    pub(super) fn visit_evidence_actions(
+        &self,
+        proposed: Option<&Action>,
+        emit: &mut impl FnMut(Action) -> bool,
+    ) -> bool {
         let e = self.evidence_selection();
         if e.optional && emit(Action::DeclineEvidence) {
             return true;
@@ -530,12 +534,17 @@ impl Game {
         }
         for id in 0..self.state.objects.len() {
             let object = self.object_ref(id as CardId);
+            if proposed.is_some_and(
+                |a| !matches!(a, Action::ChooseEvidence { object: wanted } if *wanted == object),
+            ) {
+                continue;
+            }
             if self.evidence_candidate(object) && emit(Action::ChooseEvidence { object }) {
                 return true;
             }
         }
         if self.state.announcing.is_some() && !self.cast_costs_mana_paid() {
-            return self.visit_cost_payment(emit);
+            return self.visit_cost_payment(proposed, emit);
         }
         false
     }

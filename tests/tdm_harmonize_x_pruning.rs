@@ -274,17 +274,14 @@ fn chosen_basic_land_types_share_one_tap() {
             green.required[4] = 1;
             let world = FundingState::from_game(&g, &green);
             assert_eq!(world.total_mana_upper(), 1, "{name}");
-            assert!(world.reachable(&green, &mut Default::default()), "{name}");
-            assert!(
-                !world.reachable(&goal(p, 2), &mut Default::default()),
-                "{name}"
-            );
+            assert!(world.reachable(&green), "{name}");
+            assert!(!world.reachable(&goal(p, 2)), "{name}");
         }
     }
 }
 
 #[test]
-fn pruning_non_tap_sacrifice_can_follow_intrinsic_tap_and_remains_additive() {
+fn intrinsic_tap_can_precede_a_non_tap_sacrifice_at_priority() {
     const SOURCE: CardRules = CardRules {
         effect: Effect::Permanent,
         activated: &[ActivatedAbility {
@@ -311,8 +308,9 @@ fn pruning_non_tap_sacrifice_can_follow_intrinsic_tap_and_remains_additive() {
             3,
             "intrinsic tap and a separate non-tap sacrifice can both contribute"
         );
-        act(&mut g, Action::AnnounceCast { card: spell });
+        reject(&mut g, Action::AnnounceCast { card: spell });
         act(&mut g, Action::TapMana { card: source });
+        act(&mut g, Action::AnnounceCast { card: spell });
         act(
             &mut g,
             Action::ActivateMana {
@@ -331,7 +329,7 @@ fn pruning_non_tap_sacrifice_can_follow_intrinsic_tap_and_remains_additive() {
 }
 
 #[test]
-fn pruning_real_repeatable_positive_engine_retains_its_unbounded_upper() {
+fn repeatable_positive_engine_requires_explicit_conversions_before_casting() {
     const SOURCE: CardRules = CardRules {
         effect: Effect::Creature(2, 1),
         activated: &[ActivatedAbility {
@@ -357,19 +355,21 @@ fn pruning_real_repeatable_positive_engine_retains_its_unbounded_upper() {
             FundingState::from_game(&g, &goal(p, u32::MAX)).total_mana_upper(),
             u128::MAX
         );
-        act(&mut g, Action::AnnounceCast { card: spell });
+        reject(&mut g, Action::AnnounceCast { card: spell });
         for payment in [[0, 0, 0, 0, 0, 1], [0, 1, 0, 0, 0, 0]] {
             act(
                 &mut g,
-                Action::ActivateMana {
+                Action::AnnounceMana {
                     card: source,
                     ability: 0,
                     counter_payment: Counters::default(),
-                    payment,
+
                     production: [0, 2, 0, 0, 0, 0],
                 },
             );
+            act(&mut g, Action::PayCosts { payment });
         }
+        act(&mut g, Action::AnnounceCast { card: spell });
         pay(&mut g);
         settle(&mut g);
         assert_eq!(g.state.players[p.index()].cards_drawn_this_turn, 2);
@@ -570,7 +570,7 @@ const BLANK_AURA: CardRules = CardRules {
 };
 
 #[test]
-fn restoration_hidden_printed_producer_is_not_pruned_before_its_blanker_can_be_sacrificed() {
+fn player_must_sacrifice_a_blanker_to_restore_the_hidden_producer_before_casting() {
     const PRODUCER: CardRules = CardRules {
         effect: Effect::Creature(2, 2),
         activated: &[ActivatedAbility {
@@ -627,12 +627,7 @@ fn restoration_hidden_printed_producer_is_not_pruned_before_its_blanker_can_be_s
             0,
             "current availability deliberately cannot see the future restored producer"
         );
-        assert!(
-            g.legal_actions()
-                .contains(&Action::AnnounceCast { card: spell }),
-            "ability-removal restoration must bypass current-inventory quantity pruning"
-        );
-        act(&mut g, Action::AnnounceCast { card: spell });
+        reject(&mut g, Action::AnnounceCast { card: spell });
         act(
             &mut g,
             Action::AnnounceMana {
@@ -645,6 +640,7 @@ fn restoration_hidden_printed_producer_is_not_pruned_before_its_blanker_can_be_s
         let object = g.object_ref(aura);
         act(&mut g, Action::ChooseAdditionalCost { object });
         pay(&mut g);
+        act(&mut g, Action::AnnounceCast { card: spell });
         act(
             &mut g,
             Action::ActivateMana {
@@ -663,7 +659,7 @@ fn restoration_hidden_printed_producer_is_not_pruned_before_its_blanker_can_be_s
 }
 
 #[test]
-fn restoration_future_exhaust_discount_keeps_tap_capacity_conservative() {
+fn restored_exhaust_discount_applies_when_manually_activating_the_land() {
     const LAND: CardRules = CardRules {
         effect: Effect::Permanent,
         activated: &[ActivatedAbility {
@@ -716,7 +712,7 @@ fn restoration_future_exhaust_discount_keeps_tap_capacity_conservative() {
             world.total_mana_upper() >= 4,
             "ignoring future discounts while taking current net-tap max would wrongly give3"
         );
-        act(&mut g, Action::AnnounceCast { card: spell });
+        reject(&mut g, Action::AnnounceCast { card: spell });
         act(
             &mut g,
             Action::ActivateMana {
@@ -729,14 +725,16 @@ fn restoration_future_exhaust_discount_keeps_tap_capacity_conservative() {
         );
         act(
             &mut g,
-            Action::ActivateMana {
+            Action::AnnounceMana {
                 card: land,
                 ability: 0,
                 counter_payment: Counters::default(),
-                payment: ZERO,
+
                 production: [0, 0, 0, 3, 0, 0],
             },
         );
+        pay(&mut g);
+        act(&mut g, Action::AnnounceCast { card: spell });
         pay(&mut g);
         settle(&mut g);
         assert_eq!(g.object_view(spell).zone, Zone::Battlefield);
@@ -745,7 +743,7 @@ fn restoration_future_exhaust_discount_keeps_tap_capacity_conservative() {
 }
 
 #[test]
-fn restoration_source_bound_copy_can_expose_a_larger_tap_output() {
+fn player_must_end_the_copy_before_casting_with_the_restored_output() {
     const PHYSICAL: CardRules = CardRules {
         effect: Effect::Permanent,
         activated: &[ActivatedAbility {
@@ -810,15 +808,11 @@ fn restoration_source_bound_copy_can_expose_a_larger_tap_output() {
         let spell = put(&mut g, p, "Divination", Zone::Hand);
         g.state.players[p.index()].mana = ZERO;
         let world = FundingState::from_game(&g, &goal(p, 3));
-        eprintln!(
-            "source_bound_copy_current_upper={}",
-            world.total_mana_upper()
-        );
         assert!(
             world.optimistic(&goal(p, 3)),
             "expiring copy may expose a larger underlying producer"
         );
-        act(&mut g, Action::AnnounceCast { card: spell });
+        reject(&mut g, Action::AnnounceCast { card: spell });
         act(
             &mut g,
             Action::ActivateMana {
@@ -830,6 +824,7 @@ fn restoration_source_bound_copy_can_expose_a_larger_tap_output() {
             },
         );
         assert_eq!(g.state.objects[land as usize].card, Card::Forest);
+        act(&mut g, Action::AnnounceCast { card: spell });
         act(
             &mut g,
             Action::ActivateMana {

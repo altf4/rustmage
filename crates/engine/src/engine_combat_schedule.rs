@@ -82,7 +82,7 @@ impl Game {
         if recipients.is_empty() {
             return;
         }
-        recipients.sort_unstable_by_key(|object| object.card);
+        linear::order(&mut recipients, |r| u128::from(r.card));
         recipients.dedup();
         self.state
             .combat_rules

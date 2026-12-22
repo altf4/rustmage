@@ -1404,12 +1404,14 @@ impl Game {
                 });
             }
         }
-        tap_events.sort_by_key(|event| {
-            (
-                moves[event.index].controller != self.state.active,
-                event.index,
-            )
-        });
+        // Each list starts in move order. One stable APNAP partition
+        // preserves that order within each controller's choices.
+        let controller_order = |&i: &usize| u128::from(moves[i].controller != self.state.active);
+        linear::order(&mut tap_events, |event| controller_order(&event.index));
+        let mut tapped = vec![false; moves.len()];
+        for event in &tap_events {
+            tapped[event.index] = true;
+        }
         let mut choices: Vec<_> = moves
             .iter()
             .enumerate()
@@ -1421,11 +1423,11 @@ impl Game {
                         || m.needs_aura_attachment()
                         || matches!(m.intrinsic_entry_tapped(), EntryTapped::PayLife(_))
                             && m.life_paid.is_none()
-                            && !tap_events.iter().any(|event| event.index == *i))
+                            && !tapped[*i])
             })
             .map(|(i, _)| i)
             .collect();
-        choices.sort_by_key(|&i| (moves[i].controller != self.state.active, i));
+        linear::order(&mut choices, controller_order);
         // Counter replacement choices are APNAP independently of the move order.
         // Preserve moves and existing Aura/life indices for the simultaneous commit.
         let mut counter_order = moves
@@ -1436,7 +1438,7 @@ impl Game {
             })
             .map(|(i, _)| i)
             .collect::<Vec<_>>();
-        counter_order.sort_by_key(|&i| (moves[i].controller != self.state.active, i));
+        linear::order(&mut counter_order, controller_order);
         let riot_grant = riot::grants_riot(self);
         let mut riot_order: Vec<_> = moves
             .iter()
@@ -1444,7 +1446,7 @@ impl Game {
             .filter_map(|(i, movement)| riot::potential(movement, riot_grant).then_some(i))
             .collect();
         if !riot_order.is_empty() {
-            riot_order.sort_by_key(|&i| (moves[i].controller != self.state.active, i));
+            linear::order(&mut riot_order, controller_order);
             batch.riot = Some(Box::new(riot::ChoiceOrder {
                 order: riot_order,
                 next: 0,
@@ -3281,19 +3283,18 @@ impl Game {
                     .any(|n| *n > 0))
     }
     fn entry_timestamp_indices(&self, batch: &EntryBatch) -> Vec<usize> {
-        let mut ids: Vec<_> = batch
+        let hand_has_limit = batch
             .moves
             .iter()
-            .enumerate()
-            .filter_map(|(i, m)| {
-                (Self::entry_has_timestamp(m)
-                    || (batch.moves.iter().any(|m| {
-                        Self::hand_entry(m) && m.before.card.has_finite_hand_size_setting()
-                    }) && Self::hand_entry(m)))
+            .any(|m| Self::hand_entry(m) && m.before.card.has_finite_hand_size_setting());
+        let mut ids = Vec::new();
+        for controller in [self.state.active, self.state.active.other()] {
+            ids.extend(batch.moves.iter().enumerate().filter_map(|(i, m)| {
+                (m.controller == controller
+                    && (Self::entry_has_timestamp(m) || hand_has_limit && Self::hand_entry(m)))
                 .then_some(i)
-            })
-            .collect();
-        ids.sort_by_key(|&i| batch.moves[i].controller != self.state.active);
+            }));
+        }
         ids
     }
     fn entry_needs_timestamp_choice(&self, batch: &EntryBatch) -> bool {
@@ -3308,10 +3309,14 @@ impl Game {
     }
     fn remaining_timestamp_indices(&self) -> Vec<usize> {
         let batch = self.state.entry_batch.as_ref().unwrap();
+        let mut chosen = vec![false; batch.moves.len()];
+        for &i in &batch.timestamp_order {
+            chosen[i] = true;
+        }
         let ids: Vec<_> = self
             .entry_timestamp_indices(batch)
             .into_iter()
-            .filter(|i| !batch.timestamp_order.contains(i))
+            .filter(|&i| !chosen[i])
             .collect();
         let Some(&first) = ids.first() else {
             return ids;
@@ -3450,9 +3455,9 @@ impl Game {
             })
             .map(|(index, _)| index)
             .collect();
-        batch
-            .counter_order
-            .sort_by_key(|&i| (batch.moves[i].controller != active, i));
+        linear::order(&mut batch.counter_order, |&i| {
+            u128::from(batch.moves[i].controller != active)
+        });
     }
     fn add_entry_counter_bonuses(&self, moves: &mut [EntryMove]) {
         apply_player_entry_counter_grants(self, moves, |m| self.ghost_entry_preview(m));

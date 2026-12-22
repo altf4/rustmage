@@ -196,15 +196,20 @@ fn simultaneous_graveyard_entries_and_self_copy_match_projected_entry() {
     };
     let world = FundingState::from_game(&game, &goal);
     let mut preview = None;
-    world.visit_entry_moves(moves.clone(), true, None, &mut |next| {
-        if next.object(land).card == Card::Forest {
-            assert_eq!(next.object(donor).zone, Zone::Battlefield);
-            preview =
-                Some(characteristic_query::CharacteristicQuery::in_world(next).object_view(land));
-            return true;
-        }
-        false
-    });
+    world.after_entries(
+        moves.clone(),
+        &[copy(game.object_ref(donor))],
+        &mut |next| {
+            if next.object(land).card == Card::Forest {
+                assert_eq!(next.object(donor).zone, Zone::Battlefield);
+                preview = Some(
+                    characteristic_query::CharacteristicQuery::in_world(next).object_view(land),
+                );
+                return true;
+            }
+            false
+        },
+    );
 
     game.stage_entries(moves, None);
     assert!(game.advance_entries());

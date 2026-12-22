@@ -509,7 +509,7 @@ fn artifact_sacrifices_qualify_the_payer_even_when_the_destination_is_exile() {
 }
 
 #[test]
-fn fast_mana_sacrifices_enable_history_guarded_mana_during_funding() {
+fn actual_sacrifices_enable_history_guarded_mana_at_the_next_check() {
     const BLUE: Mana = [0, 1, 0, 0, 0, 0];
     const TWO_COLORLESS: Mana = [0, 0, 0, 0, 0, 2];
     const fn guarded_mana(value: StatValue) -> ActivatedAbility {
@@ -573,8 +573,9 @@ fn fast_mana_sacrifices_enable_history_guarded_mana_during_funding() {
         };
         reject(&mut game, mana(producer, TWO_COLORLESS));
 
-        act(&mut game, announce);
+        reject(&mut game, announce.clone());
         act(&mut game, mana(fuel, BLUE));
+        act(&mut game, announce);
         act(&mut game, mana(producer, TWO_COLORLESS));
         pay(&mut game);
         for _ in 0..2 {

@@ -820,7 +820,7 @@ impl Game {
                 )
             })
             .collect();
-        links.sort_unstable_by_key(|link| link.marker);
+        linear::order(&mut links, |r| u128::from(r.marker));
         links
     }
     pub(super) fn face_down_exile_counters(
@@ -848,7 +848,7 @@ impl Game {
             })
             .collect();
         // Physical arena order can identify a card publicly known before a shuffle.
-        markers.sort_unstable_by_key(|row| row.marker);
+        linear::order(&mut markers, |r| u128::from(r.marker));
         markers
     }
     pub(super) fn face_down_exile_marker(&self, object: ObjectRef) -> Option<u64> {

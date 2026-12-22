@@ -382,7 +382,7 @@ fn equipment_grants_keep_exact_equipment_costs_and_use_the_inheritors_tap() {
 }
 
 #[test]
-fn land_type_and_attachment_mana_use_the_inheritor_in_actual_and_projected_payment() {
+fn inherited_land_and_attachment_mana_use_the_inheritor_before_the_cast() {
     let mimic = named("Grizzly Bears");
     let aura_card = named("Ringing Strike Mastery");
     let _rules = fixture_rules::activate(&[(mimic, &MIMIC), (aura_card, &AURA_MANA)]);
@@ -420,21 +420,22 @@ fn land_type_and_attachment_mana_use_the_inheritor_in_actual_and_projected_payme
         let mut absent = game.clone();
         absent.move_object(donor, Zone::Exile);
         reject(&mut absent, action.clone());
+        reject(&mut game, action.clone());
+        let mana = Action::AnnounceInheritedMana {
+            source: row.source,
+            slot: row.slot,
+            counter_payment: Counters::default(),
+            production,
+        };
+        act(&mut game, mana.clone());
+        pay(&mut game);
+        assert!(game.object_view(source).tapped);
+        assert_eq!(game.state.players[PLAYER.index()].mana, production);
+        reject(&mut game, mana);
         act(&mut game, action);
         if let Some(target) = target {
             act(&mut game, Action::ChooseTarget { target });
         }
-        let mana = Action::ActivateInheritedMana {
-            source: row.source,
-            slot: row.slot,
-            counter_payment: Counters::default(),
-            payment: ZERO,
-            production,
-        };
-        act(&mut game, mana.clone());
-        assert!(game.object_view(source).tapped);
-        assert_eq!(game.state.players[PLAYER.index()].mana, production);
-        reject(&mut game, mana);
         pay(&mut game);
         settle(&mut game);
         assert_eq!(game.state.players[PLAYER.index()].mana, ZERO);

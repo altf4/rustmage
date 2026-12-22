@@ -211,7 +211,7 @@ fn prohibition_and_inheritance_follow_real_creature_abilities_and_exact_spending
 }
 
 #[test]
-fn projected_funding_and_direct_payment_use_the_copied_mana_abilitys_color_permission() {
+fn inherited_mana_uses_the_copied_color_permission_before_casting() {
     let provider_card = Card::from_name("Bear Cub").unwrap();
     let donor_card = Card::from_name("Hill Giant").unwrap();
     let _rules = fixture_rules::activate(&[(provider_card, &PROVIDER), (donor_card, &DONOR)]);
@@ -227,20 +227,26 @@ fn projected_funding_and_direct_payment_use_the_copied_mana_abilitys_color_permi
     no_donor.move_object(donor, Zone::Graveyard);
     reject(&mut no_donor, announce_spell.clone());
 
-    act(&mut game, announce_spell);
+    reject(&mut game, announce_spell.clone());
     act(
         &mut game,
-        Action::ActivateInheritedMana {
+        Action::AnnounceInheritedMana {
             source: row.source,
             slot: row.slot,
             counter_payment: Counters::default(),
-            payment: [0, 0, 1, 0, 0, 0],
             production: [0, 2, 0, 0, 0, 0],
+        },
+    );
+    act(
+        &mut game,
+        Action::PayCosts {
+            payment: [0, 0, 1, 0, 0, 0],
         },
     );
     assert!(game.object_view(provider).tapped);
     assert!(!game.object_view(donor).tapped);
     assert_eq!(game.state.players[player.index()].mana, [0, 2, 0, 0, 0, 0]);
+    act(&mut game, announce_spell);
     pay(&mut game);
     let receipt = game.state.stack.last().unwrap().cast.unwrap();
     assert_eq!(receipt.payment, [0, 1, 0, 0, 0, 0]);

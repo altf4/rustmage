@@ -387,14 +387,8 @@ fn retained_mana_damage_preserves_the_settled_history_after_cast_rollback() {
         player,
         spell,
     )));
-    act(&mut game, Action::AnnounceCast { card: spell });
-    act(
-        &mut game,
-        Action::ChooseTarget {
-            target: Target::Player(player.other()),
-        },
-    );
-    act(
+    reject(&mut game, Action::AnnounceCast { card: spell });
+    record_mana_receipt(
         &mut game,
         Action::ActivateMana {
             card: producer,

@@ -23,6 +23,8 @@ decision. Exact copies of a live `Game` contain both players' secrets.
 
 For [automatic mana payment](docs/auto-tap.md), both `Game` and `SearchGame`
 can preview or apply a locked cost while validating each underlying action.
+[Legality and payment checks](docs/legality.md) use present information and
+bounded plans. Generate mana with complex costs before declaring a cast.
 
 The engine is available through a native Rust API and in-process Python bindings.
 Your application supplies the bot, learning algorithm, and reward function;

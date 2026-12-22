@@ -258,7 +258,7 @@ fn prospective_land_entry_sees_its_own_provider_but_not_simultaneous_peers() {
     };
     let forecast = FundingState::from_game(&game, &goal);
     let mut projected = None;
-    forecast.visit_entry_moves(moves, true, None, &mut |world| {
+    forecast.after_entries(moves, &[], &mut |world| {
         let query = characteristic_query::CharacteristicQuery::in_world(world);
         projected = Some([provider, peer].map(|id| {
             let entry = query.object_view(id);

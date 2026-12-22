@@ -278,7 +278,7 @@ fn ecl_green_battler_ward_paid_declined_and_source_leaves() {
     }
 }
 #[test]
-fn ecl_green_drum_funding_requires_distinct_untapped_creatures_and_resumes_outer_spell() {
+fn ecl_green_drums_require_distinct_untapped_creatures_before_the_spell() {
     for p in [Player::P0, Player::P1] {
         for creatures in 0..=2 {
             let mut g = setup(p);
@@ -295,42 +295,20 @@ fn ecl_green_drum_funding_requires_distinct_untapped_creatures_and_resumes_outer
             g.state.players[p.index()].mana = [0; 6];
             let spell = named(&mut g, p, "Bear Cub", Zone::Hand);
             let announce = Action::AnnounceCast { card: spell };
-            assert_eq!(g.legal_actions().contains(&announce), creatures == 2);
+            reject(&mut g, announce.clone());
+            for (&drum, witness) in drums.iter().zip(&witnesses) {
+                crate::ecl_scenarios::drum_mana(&mut g, drum, *witness, [0, 0, 0, 0, 1, 0]);
+            }
             if creatures != 2 {
                 reject(&mut g, announce);
+                assert!(
+                    !g.legal_actions()
+                        .iter()
+                        .any(|a| matches!(a,Action::AnnounceMana{card,..} if drums.contains(card)))
+                );
                 continue;
             }
             checked(&mut g, announce);
-            for _ in 0..2 {
-                let announce = g
-                    .legal_actions()
-                    .into_iter()
-                    .find(|a| matches!(a, Action::AnnounceMana { .. }))
-                    .unwrap();
-                checked(&mut g, announce);
-                let choose = g
-                    .legal_actions()
-                    .into_iter()
-                    .find(|a| matches!(a, Action::ChooseAdditionalCost { .. }))
-                    .unwrap();
-                if let Action::ChooseAdditionalCost { object } = &choose {
-                    assert!(witnesses.contains(&object.card));
-                }
-                checked(&mut g, choose);
-                pay(&mut g);
-                if matches!(g.state.pending, Pending::EffectMana { .. }) {
-                    let output = g
-                        .legal_actions()
-                        .into_iter()
-                        .find(|a| matches!(a, Action::ChooseMana { .. }))
-                        .unwrap();
-                    checked(&mut g, output);
-                }
-                assert_eq!(
-                    g.state.announcing.as_ref().unwrap().item.source.unwrap().id,
-                    spell
-                );
-            }
             pay(&mut g);
             settle(&mut g);
             assert_eq!(g.object_view(spell).zone, Zone::Battlefield);
@@ -2645,7 +2623,7 @@ fn ecl_green_wickermaw_paid_surveillance_private_choice_and_once_per_turn_color_
     }
 }
 #[test]
-fn ecl_green_wickermaw_color_change_enables_later_bloom_tender_in_same_guided_funding() {
+fn ecl_green_wickermaw_must_recolor_before_bloom_tender_funds_the_spell() {
     for p in [Player::P0, Player::P1] {
         let mut g = setup(p);
         let wicker = named(&mut g, p, "Foraging Wickermaw", Zone::Battlefield);
@@ -2655,10 +2633,10 @@ fn ecl_green_wickermaw_color_change_enables_later_bloom_tender_in_same_guided_fu
         g.state.players[p.index()].mana = [0; 6];
         reject(&mut g, Action::AnnounceCast { card: spell });
         g.state.players[p.index()].mana = [0, 0, 0, 0, 0, 1];
-        checked(&mut g, Action::AnnounceCast { card: spell });
-        let convert = g.legal_actions().into_iter().find(|action| matches!(action, Action::ActivateMana { card, production, .. } if *card == wicker && *production == [0,1,0,0,0,0])).unwrap();
-        checked(&mut g, convert);
+        reject(&mut g, Action::AnnounceCast { card: spell });
+        crate::ecl_scenarios::convert(&mut g, wicker, [0, 0, 0, 0, 0, 1], [0, 1, 0, 0, 0, 0]);
         assert_eq!(g.object_view(wicker).colors, 2);
+        checked(&mut g, Action::AnnounceCast { card: spell });
         assert_eq!(
             g.state.announcing.as_ref().unwrap().item.source.unwrap().id,
             spell

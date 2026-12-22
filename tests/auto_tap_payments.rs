@@ -422,13 +422,13 @@ fn exact_allocation_can_be_outside_the_indexed_representatives() {
 #[test]
 fn preview_and_commit_do_not_solve_every_remaining_suffix() {
     use rustmage_core::engine::funding::planner::{
-        TEST_FUNDING_EXPANSIONS,
+        TEST_PAYMENT_PROJECTIONS,
         units::{TEST_UNIT_ALLOCATIONS, TEST_UNIT_STEPS},
     };
     let reset = || {
         Game::take_auto_tap_inventory_counts();
         Game::take_auto_tap_projection_count();
-        TEST_FUNDING_EXPANSIONS.set(0);
+        TEST_PAYMENT_PROJECTIONS.set(0);
         TEST_UNIT_ALLOCATIONS.set(0);
         TEST_UNIT_STEPS.set(0);
     };
@@ -467,7 +467,7 @@ fn preview_and_commit_do_not_solve_every_remaining_suffix() {
             // One projection and one check against the executing branch.
             let expected = if needed >= 12 { 0 } else { 2 * needed as usize };
             assert_eq!(Game::take_auto_tap_projection_count(), expected);
-            assert_eq!(TEST_FUNDING_EXPANSIONS.get(), 0, "{lands} lands");
+            assert_eq!(TEST_PAYMENT_PROJECTIONS.get(), 0, "{lands} lands");
             assert_eq!(TEST_UNIT_STEPS.get(), 0, "{lands} lands");
             assert_eq!(TEST_UNIT_ALLOCATIONS.get(), 0, "{lands} lands");
         };
@@ -670,7 +670,7 @@ fn selected_evidence_stays_manual_even_with_a_prefunded_payment() {
 }
 
 #[test]
-fn graveyard_filter_cannot_rebuild_a_large_suspended_payment() {
+fn a_large_graveyard_filter_payment_is_separate_from_the_later_spell() {
     let p = Player::P0;
     let mut game = window(p);
     let first = put(&mut game, p, "Island", Zone::Battlefield);
@@ -679,10 +679,9 @@ fn graveyard_filter_cannot_rebuild_a_large_suspended_payment() {
     }
     let lantern = put(&mut game, p, "Jack-o'-Lantern", Zone::Graveyard);
     let discard = put(&mut game, p, "Mountain", Zone::Hand);
-    announce_spell(&mut game, p, "Electric Revelation");
-    let object = game.object_ref(discard);
-    act(&mut game, Action::ChooseAdditionalCost { object });
-    let parent = game.attempt_view(p).unwrap().attempt_id;
+    let spell = put(&mut game, p, "Electric Revelation", Zone::Hand);
+    let cast = Action::AnnounceCast { card: spell };
+    reject(&mut game, cast.clone());
     act(
         &mut game,
         Action::AnnounceMana {
@@ -692,11 +691,9 @@ fn graveyard_filter_cannot_rebuild_a_large_suspended_payment() {
             production: [0, 0, 0, 1, 0, 0],
         },
     );
-    assert_eq!(
-        game.attempt_view(p).unwrap().parent_attempt_id,
-        Some(parent)
-    );
-    hand_off_before_pricing(&mut game);
+    let attempt = game.attempt_view(p).unwrap();
+    assert_eq!(attempt.parent_attempt_id, None);
+    assert_eq!(attempt.locked_cost.unwrap().generic, 1);
     act(&mut game, Action::TapMana { card: first });
     act(
         &mut game,
@@ -704,7 +701,14 @@ fn graveyard_filter_cannot_rebuild_a_large_suspended_payment() {
             payment: [0, 1, 0, 0, 0, 0],
         },
     );
-    assert_eq!(game.attempt_view(p).unwrap().attempt_id, parent);
+    assert_eq!(game.state.players[p.index()].mana, [0, 0, 0, 1, 0, 0]);
+    act(&mut game, cast);
+    let object = game.object_ref(discard);
+    act(&mut game, Action::ChooseAdditionalCost { object });
+    let next = game.attempt_view(p).unwrap();
+    assert!(next.parent_attempt_id.is_none());
+    assert_ne!(next.attempt_id, attempt.attempt_id);
+    hand_off_before_pricing(&mut game);
 }
 
 #[test]
@@ -887,18 +891,16 @@ fn only_a_tap_that_releases_a_linked_card_needs_a_decision() {
 }
 
 #[test]
-fn a_filter_must_not_search_for_a_parents_graveyard_payment() {
-    use rustmage_core::engine::funding::planner::{
-        TEST_FUNDING_EXPANSIONS,
-        units::{TEST_UNIT_ALLOCATIONS, TEST_UNIT_STEPS},
-    };
+fn a_filter_cannot_spend_a_future_graveyard_payment() {
     let p = Player::P0;
     let mut game = window(p);
     let shores = put(&mut game, p, "Unknown Shores", Zone::Battlefield);
     let tender = put(&mut game, p, "Molt Tender", Zone::Battlefield);
     let fuel = put(&mut game, p, "Island", Zone::Graveyard);
     game.state.players[0].mana = [1, 0, 0, 0, 1, 0];
-    announce_spell(&mut game, p, "Nyxborn Courser");
+    let spell = put(&mut game, p, "Nyxborn Courser", Zone::Hand);
+    let cast = Action::AnnounceCast { card: spell };
+    reject(&mut game, cast.clone());
     let white = [1, 0, 0, 0, 0, 0];
     let green = [0, 0, 0, 0, 1, 0];
     act(
@@ -910,62 +912,37 @@ fn a_filter_must_not_search_for_a_parents_graveyard_payment() {
             production: white,
         },
     );
-    let (_, rev, id) = request(&game);
-    let before = game.snapshot();
-    // The filter's input is already floating. Checking the *parent*,
-    // however, would require searching counts of paid activations.
-    for commit in [false, true] {
-        TEST_FUNDING_EXPANSIONS.set(0);
-        TEST_UNIT_ALLOCATIONS.set(0);
-        TEST_UNIT_STEPS.set(0);
-        let options = AutoTapOptions::default();
-        let plan = if commit {
-            game.auto_pay_mana(p, rev, id, &options)
-        } else {
-            game.plan_mana_payment(p, rev, id, &options)
-        }
-        .unwrap();
-        assert_eq!(plan.status, AutoTapStatus::NeedsDecision);
-        assert!(plan.actions.is_empty() && plan.payment.is_none());
-        assert_eq!(TEST_FUNDING_EXPANSIONS.get(), 0);
-        assert!(TEST_UNIT_ALLOCATIONS.get() <= 1);
-        assert_eq!(TEST_UNIT_STEPS.get(), 0);
-        assert_eq!(game.snapshot(), before);
-        assert_eq!(game.revision(), rev);
-    }
+    assert!(game.attempt_view(p).unwrap().parent_attempt_id.is_none());
+    let manual = Action::AnnounceMana {
+        card: tender,
+        ability: 1,
+        counter_payment: Default::default(),
+        production: green,
+    };
+    reject(&mut game, manual.clone());
     act(&mut game, Action::PayCosts { payment: green });
-    act(
-        &mut game,
-        Action::AnnounceMana {
-            card: tender,
-            ability: 1,
-            counter_payment: Default::default(),
-            production: green,
-        },
-    );
+    reject(&mut game, cast.clone());
+    act(&mut game, manual);
     let object = game.object_ref(fuel);
     act(&mut game, Action::ChooseAdditionalCost { object });
     pay(&mut game);
     assert_eq!(game.object_view(fuel).zone, Zone::Exile);
+    act(&mut game, cast);
     verified_payment(&mut game, &AutoTapOptions::default());
 }
 
 #[test]
-fn nested_filter_keeps_the_enclosing_cost_payable_and_replays_after_restore() {
+fn filter_spending_before_cast_preserves_independent_attempts_and_restore() {
     let p = Player::P0;
     let mut game = window(p);
     let shores = put(&mut game, p, "Unknown Shores", Zone::Battlefield);
     let white = [1, 0, 0, 0, 0, 0];
 
-    // The filter must spend red or green. Its own one-mana cost also accepts
-    // white, but that leaves only one white for the enclosing spell.
+    // The player is responsible for preserving white for the future spell.
     game.state.players[0].mana = [1, 0, 0, 1, 1, 0];
-    announce_spell(&mut game, p, "Nyxborn Courser");
-    let parent = game.observe(p).attempt.unwrap();
-    assert_eq!(parent.stage, AttemptStage::GenerateMana);
-    assert_eq!(parent.context, Some(game.observe(p).announcing.unwrap().id));
-    assert_eq!(parent.locked_cost.unwrap().colored, [2, 0, 0, 0, 0, 0]);
-    assert!(parent.parent_attempt_id.is_none());
+    let spell = put(&mut game, p, "Nyxborn Courser", Zone::Hand);
+    let cast = Action::AnnounceCast { card: spell };
+    reject(&mut game, cast.clone());
     let open = game.snapshot();
     let child_action = Action::AnnounceMana {
         card: shores,
@@ -975,8 +952,7 @@ fn nested_filter_keeps_the_enclosing_cost_payable_and_replays_after_restore() {
     };
     act(&mut game, child_action.clone());
     let child = game.observe(p).attempt.unwrap();
-    assert_eq!(child.parent_attempt_id, Some(parent.attempt_id));
-    assert_ne!(child.attempt_id, parent.attempt_id);
+    assert!(child.parent_attempt_id.is_none());
     assert_eq!(child.locked_cost.unwrap().generic, 1);
     assert!(game.observe(p.other()).attempt.is_none());
     assert!(game.observe(p.other()).payment_request.is_none());
@@ -984,11 +960,13 @@ fn nested_filter_keeps_the_enclosing_cost_payable_and_replays_after_restore() {
     let before = game.snapshot();
     let rev = game.revision();
     let options = AutoTapOptions::default();
+    let mut wrong_color = game.clone();
+    act(&mut wrong_color, Action::PayCosts { payment: white });
+    reject(&mut wrong_color, cast.clone());
     assert_eq!(
-        game.auto_pay_mana(p, rev, parent.attempt_id, &options),
+        game.auto_pay_mana(p, rev, child.attempt_id + 1, &options),
         Err(Error::StaleRevision)
     );
-    reject(&mut game, Action::PayCosts { payment: white });
     assert_eq!(
         game.auto_pay_mana_with_limit(p, rev, child.attempt_id, &options, 0),
         Err(Error::StepLimitExceeded)
@@ -997,10 +975,7 @@ fn nested_filter_keeps_the_enclosing_cost_payable_and_replays_after_restore() {
     assert_eq!(game.revision(), rev);
     let mut manual = game.clone();
     let result = verified_payment(&mut game, &options);
-    assert!(matches!(
-        result.payment,
-        Some([0, 0, 0, 1, 0, 0] | [0, 0, 0, 0, 1, 0])
-    ));
+    assert!(result.payment.is_some());
     act(
         &mut manual,
         Action::PayCosts {
@@ -1009,11 +984,29 @@ fn nested_filter_keeps_the_enclosing_cost_payable_and_replays_after_restore() {
     );
     assert_eq!(game.snapshot(), manual.snapshot());
     let resumed = game.observe(p);
-    assert_eq!(resumed.attempt, Some(parent));
+    assert!(resumed.attempt.is_none());
     let receipt = resumed.last_attempt_outcome.unwrap();
     assert_eq!(receipt.attempt_id, child.attempt_id);
     assert_eq!(receipt.outcome, AttemptOutcome::Completed);
     assert!(game.observe(p.other()).last_attempt_outcome.is_none());
+    if result.payment == Some(white) {
+        // A standalone filter has no instruction to preserve white.
+        reject(&mut game, cast.clone());
+        game.restore(&before).unwrap();
+        act(
+            &mut game,
+            Action::PayCosts {
+                payment: [0, 0, 0, 1, 0, 0],
+            },
+        );
+    }
+    act(&mut game, cast);
+    let parent = game.observe(p).attempt.unwrap();
+    assert_ne!(parent.attempt_id, child.attempt_id);
+    assert_eq!(parent.stage, AttemptStage::GenerateMana);
+    assert_eq!(parent.context, Some(game.observe(p).announcing.unwrap().id));
+    assert_eq!(parent.locked_cost.unwrap().colored, [2, 0, 0, 0, 0, 0]);
+    assert!(parent.parent_attempt_id.is_none());
     verified_payment(&mut game, &options);
     assert_eq!(
         game.observe(p).last_attempt_outcome.unwrap().attempt_id,
@@ -1021,7 +1014,7 @@ fn nested_filter_keeps_the_enclosing_cost_payable_and_replays_after_restore() {
     );
 
     game.restore(&open).unwrap();
-    assert_eq!(game.observe(p).attempt, Some(parent));
+    assert!(game.observe(p).attempt.is_none());
     assert!(game.observe(p).last_attempt_outcome.is_none());
     act(&mut game, child_action);
     assert_eq!(game.observe(p).attempt, Some(child));

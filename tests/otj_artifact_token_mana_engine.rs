@@ -94,16 +94,18 @@ fn a_tapped_and_sacrificed_token_can_fund_a_spell_with_only_the_bonus() {
     unfunded.move_object(provider.card, Zone::Graveyard);
     reject(&mut unfunded, Action::AnnounceCast { card: spell });
 
-    act(&mut game, Action::AnnounceCast { card: spell });
+    reject(&mut game, Action::AnnounceCast { card: spell });
     act(&mut game, activate(token, 0));
     assert!(!game.on_battlefield(token));
     assert_eq!(game.observe(player).mana_tap_bonus_source, Some(provider));
-    reject(
-        &mut game,
+    let mut other = game.clone();
+    act(
+        &mut other,
         Action::ChooseMana {
             production: COLORLESS,
         },
     );
+    reject(&mut other, Action::AnnounceCast { card: spell });
     let choice = Action::ChooseMana { production: BLUE };
     let saved = game.snapshot();
     let index = game
@@ -140,6 +142,7 @@ fn a_tapped_and_sacrificed_token_can_fund_a_spell_with_only_the_bonus() {
         mana_lots::ManaRestrictionView::Unrestricted
     );
     assert!(!bonus.quality.treasure_source);
+    act(&mut game, Action::AnnounceCast { card: spell });
     pay(&mut game);
     assert_eq!(game.state.players[player.index()].mana, BLUE_COLORLESS);
     assert_eq!(game.state.stack.last().unwrap().source.unwrap().id, spell);

@@ -983,7 +983,7 @@ fn delve_uses_the_same_total_from_hand_exile_and_permitted_library_top() {
 }
 
 #[test]
-fn mana_child_must_preserve_its_ancestors_distinct_delve_resources() {
+fn graveyard_mana_requires_priority_even_with_spare_delve_resources() {
     let _scope = fixture_rules::activate(&[
         (named("Bear Cub"), &DELVE),
         (named("Fanatical Firebrand"), &GRAVE_MANA),
@@ -998,22 +998,23 @@ fn mana_child_must_preserve_its_ancestors_distinct_delve_resources() {
             .collect();
         let spell = put(&mut g, p, "Quick Study", Zone::Hand);
         g.state.players[p.index()].mana = [0, 1, 0, 0, 0, 0];
-        act(&mut g, Action::AnnounceCast { card: spell });
         let child = Action::AnnounceMana {
             card: producer,
             ability: 0,
             counter_payment: Counters::default(),
             production: [0, 1, 0, 0, 0, 0],
         };
+        let mut casting = g.clone();
+        act(&mut casting, Action::AnnounceCast { card: spell });
+        reject(&mut casting, child.clone());
         if extra_fuel {
             act(&mut g, child);
             additional(&mut g, fuel[2]);
             pay(&mut g);
             assert_eq!(g.object_view(fuel[2]).zone, Zone::Exile);
             assert!(g.state.mana_announcement_stack.is_none());
-        } else {
-            reject(&mut g, child);
         }
+        act(&mut g, Action::AnnounceCast { card: spell });
         start_delve(&mut g);
         delver(&mut g, fuel[0]);
         delver(&mut g, fuel[1]);
@@ -1204,7 +1205,7 @@ fn delve_obeys_a_live_graveyard_exile_prohibition() {
 }
 
 #[test]
-fn a_proposed_graveyard_spell_cannot_pay_a_mana_childs_graveyard_cost() {
+fn graveyard_mana_must_be_paid_before_harmonize_and_leave_enough_delve_fuel() {
     let _scope = fixture_rules::activate(&[
         (Card::GrizzlyBears, &GRANT),
         (named("Bear Cub"), &DELVE),
@@ -1227,17 +1228,18 @@ fn a_proposed_graveyard_spell_cannot_pay_a_mana_childs_graveyard_cost() {
         g.state.players[p.index()].mana = [0, 0, 0, 0, 0, if delve { 1 } else { 3 }];
         assert!(
             !g.legal_actions().contains(&granted(spell)),
-            "the proposed spell has left the graveyard before a mana child's exile cost; delve={delve}"
+            "a graveyard payment must be made before the cast; delve={delve}"
         );
         let material = put(&mut g, p, "Forest", Zone::Graveyard);
-        act(&mut g, granted(spell));
-        act(&mut g, Action::ChooseHarmonizer { object: None });
+        reject(&mut g, granted(spell));
         choose(
             &mut g,
             |a| matches!(a, Action::AnnounceMana {card, ..} if *card == producer),
         );
         additional(&mut g, material);
         pay(&mut g);
+        act(&mut g, granted(spell));
+        act(&mut g, Action::ChooseHarmonizer { object: None });
         if delve {
             start_delve(&mut g);
             for id in fuel {

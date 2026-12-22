@@ -1,3 +1,5 @@
+mod legality;
+
 use rustmage_test_access::fixture;
 
 mod hidden {

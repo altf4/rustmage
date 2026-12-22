@@ -85,6 +85,7 @@ struct TapInputs {
     followups: Vec<ManaCost>,
 }
 
+// The automated trace requires a stable output before executing each choice.
 pub(super) fn deterministic_output(recipe: ManaProduction) -> bool {
     matches!(
         recipe.base(),
@@ -260,6 +261,8 @@ impl Game {
     ) -> TapInputs {
         let payer = a.item.controller;
         let mut inputs = TapInputs::default();
+        let allow_life =
+            options.allow_life_payment && ordinary_mana::life_costs_simple(self, payer);
         // One slot per live ID. Duplicate and stale caller hints do not
         // affect the cost of looking up each source.
         let mut reserved = vec![false; self.state.objects.len()];
@@ -320,7 +323,15 @@ impl Game {
             {
                 continue;
             }
-            if !open || object.tapped || reserved[index] {
+            if !open
+                || reserved[index]
+                || object.tapped
+                    && !object
+                        .card
+                        .activations()
+                        .iter()
+                        .any(|a| a.cost.sacrifice && !a.cost.tap)
+            {
                 continue;
             }
             #[cfg(feature = "test-support")]
@@ -336,10 +347,13 @@ impl Game {
                 ));
             });
             let creature = self.is_creature(id);
-            if creature
-                && object.summoning_sick
-                && !self.activation_keywords(id).contains(Keywords::HASTE)
-                || self.mana_activation_life_increase(id) != 0
+            let tap_ready = !object.tapped
+                && (!creature
+                    || !object.summoning_sick
+                    || self.activation_keywords(id).contains(Keywords::HASTE));
+            let extra_life = i128::from(self.mana_activation_life_increase(id));
+            let life_available = self.state.players[payer.index()].life - reserved_life;
+            if (extra_life != 0 && (!allow_life || life_available <= extra_life))
                 || self.named_activation_generic_increase(id) != 0
                 || self.activation_prohibited(payer, id)
             {
@@ -349,7 +363,8 @@ impl Game {
             if treasure && avoid_treasure {
                 continue;
             }
-            let expendable = treasure && object.is_token() && !creature && options.allow_treasure;
+            let may_sacrifice =
+                || (!treasure || options.allow_treasure) && !self.sacrifice_prohibited(id);
             let mut source = Source {
                 modes: Vec::new(),
                 creature,
@@ -358,23 +373,36 @@ impl Game {
                 followup_eligible: true,
             };
             let mut actions = Vec::new();
-            self.visit_intrinsic_mana(id, payer, &mut |action| {
-                if matches!(action, Action::TapMana { .. }) && !purpose.treasure_only() {
-                    let mut mana = [0; 6];
-                    mana[self.intrinsic_mana_color(id).unwrap()] = 1;
-                    source.modes.push(Mode {
-                        mana,
-                        pain: false,
-                        sacrifice: false,
-                    });
-                    actions.push(action);
-                }
-                false
-            });
+            if tap_ready
+                && !purpose.treasure_only()
+                && let Some(color) = self.intrinsic_mana_color(id)
+                && self.printed_abilities_available(id)
+            {
+                let mut mana = [0; 6];
+                mana[color] = 1;
+                source.modes.push(Mode {
+                    mana,
+                    pain: extra_life != 0,
+                    sacrifice: false,
+                });
+                actions.push(if extra_life == 0 {
+                    Action::TapMana { card: id }
+                } else {
+                    Action::ActivateMana {
+                        card: id,
+                        ability: Card::intrinsic_mana_activation_index(color),
+                        payment: [0; 6],
+                        counter_payment: Counters::default(),
+                        production: mana,
+                    }
+                });
+            }
             // These grants include additional basic land types on duals and triomes.
             for grant in self.granted_mana(id) {
-                if !deterministic_output(grant.production)
-                    || grant.sacrifice && (!expendable || self.sacrifice_prohibited(id))
+                if !tap_ready
+                    || extra_life != 0
+                    || !deterministic_output(grant.production)
+                    || grant.sacrifice && !may_sacrifice()
                 {
                     continue;
                 }
@@ -441,23 +469,12 @@ impl Game {
                     continue;
                 };
                 if object.card.legacy_subtype_mana_activation(index)
-                    || !deterministic_output(*recipe)
-                    || !cost.tap
-                    || cost.colored != [0; 6]
-                    || cost.generic != 0
-                    || !cost.alternatives.is_empty()
-                    || cost.additional.is_some()
-                    || cost.remove.is_some()
-                    || cost.loyalty.is_some()
-                    || cost.discard
-                    || cost.exile_self
-                    || ability.has_x_cost()
-                    || object.card.activation_put_counter(index).is_some()
+                    || !ordinary_mana::activation(object.card, index, ability)
                     || (cost.life != 0
-                        && (!options.allow_life_payment
-                            || self.state.players[payer.index()].life
-                                <= reserved_life + i128::from(cost.life)))
-                    || cost.sacrifice && !expendable
+                        && (!allow_life || life_available <= extra_life + i128::from(cost.life)))
+                    || !deterministic_output(*recipe)
+                    || cost.tap && !tap_ready
+                    || cost.sacrifice && !may_sacrifice()
                     || !self.activation_cost_available(
                         id,
                         ability,
@@ -479,7 +496,7 @@ impl Game {
                 }
                 source.variable |= matches!(recipe.base(), ManaProduction::CountSubtype { .. });
                 output(*recipe, id).visit(|mana| {
-                    let pain = cost.life != 0;
+                    let pain = cost.life != 0 || extra_life != 0;
                     if mana != [0; 6] {
                         source.modes.push(Mode {
                             mana,
@@ -723,7 +740,7 @@ impl Game {
             .iter()
             .map(|&(source, mode)| inputs.actions[source][mode].clone())
             .collect();
-        let Some(proof) = self.prove_tap_trace(&selected, solution.payment) else {
+        let Some(proof) = self.prove_tap_trace(&selected) else {
             return Ok((result, None));
         };
         // One branch executes the selected actions. A rejected payment or an unexpected
@@ -736,6 +753,7 @@ impl Game {
                 && let Action::ActivateMana { card, ability, .. } = &action
                 && branch.state.players[payer.index()].life
                     <= reserved_life
+                        + i128::from(branch.mana_activation_life_increase(*card))
                         + i128::from(
                             branch.state.objects[*card as usize]
                                 .card

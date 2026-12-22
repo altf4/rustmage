@@ -110,10 +110,6 @@ fn used(effect: u64, moves: &[EntryMove]) -> bool {
     })
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-pub(super) fn any_used<W: CharacteristicWorld + ?Sized>(world: &W, moves: &[EntryMove]) -> bool {
-    rows(world).iter().any(|row| used(row.effect, moves))
-}
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn retire_used(roles: &mut roles::RoleState, moves: &[EntryMove]) {
     if let Some(rows) = &mut roles.next_entry_copies
         && rows.iter().any(|row| used(row.effect, moves))

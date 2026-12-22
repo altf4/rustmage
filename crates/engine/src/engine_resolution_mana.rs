@@ -1043,7 +1043,7 @@ impl Game {
                 ));
                 false
             });
-            choices.sort_unstable_by_key(|r| (r.card, r.generation));
+            linear::order(&mut choices, |&r| linear::identity(Some(r)));
             choices.dedup();
             choices
         } else {

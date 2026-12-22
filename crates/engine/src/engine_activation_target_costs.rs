@@ -207,14 +207,12 @@ impl Game {
                 })
             });
         let mut discount = matching_target.map_or(0, |rule| u64::from(rule.generic));
-        for (index, target) in item.targets.iter().enumerate() {
+        let mut counted = linear::IdSet::default();
+        for target in &item.targets {
             if !self.same_target_object(*target) {
                 continue;
             }
-            if !item.targets[..index]
-                .iter()
-                .any(|previous| previous.object == target.object)
-            {
+            if counted.insert(linear::identity(target.object)) {
                 discount = discount.saturating_add(
                     self.equipment_activation_target_reduction(source.object, target.target),
                 );
@@ -543,8 +541,25 @@ impl Game {
         if a.item.mode.is_none()
             && let Some(modes) = a.item.modes()
         {
-            return (0..modes.len()).any(|index| self.mode_choice_fundable(a, index));
+            return (0..modes.len()).any(|index| {
+                if !self.mode_admitted(a, index, false) {
+                    return false;
+                }
+                let mut proposal = a.clone();
+                proposal.item.mode = Some(u16::try_from(index).expect("mode index"));
+                proposal.plan = self.target_spec(&proposal.item);
+                self.price_equipment_mode(&proposal, extra, finished)
+            });
         }
+        self.price_equipment_mode(a, extra, finished)
+    }
+
+    fn price_equipment_mode(
+        &self,
+        a: &Announcement,
+        extra: Option<Target>,
+        finished: bool,
+    ) -> bool {
         let StackKind::ActivatedAbility { ability } = a.item.kind else {
             unreachable!("equipment activation");
         };
@@ -687,6 +702,7 @@ impl Game {
         ability: u16,
         actor: Player,
         counter_payment: &Counters,
+        proposed: Option<&Action>,
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
         let definition = self.state.objects[card as usize].card;
@@ -710,7 +726,17 @@ impl Game {
                 self.payment_announcement(packet, counter_payment.clone(), None, None);
             let options = proposal.cost_options().count();
             return self.visit_targets(spec.rule, actor, source, |target| {
-                let mut seen = std::collections::HashSet::new();
+                let mut rows = match proposed {
+                    None => PaymentRows::new(self.state.players[actor.index()].mana, None),
+                    Some(Action::Activate {
+                        target: Some(t),
+                        payment,
+                        ..
+                    }) if *t == target => {
+                        PaymentRows::new(self.state.players[actor.index()].mana, Some(*payment))
+                    }
+                    Some(_) => return false,
+                };
                 for slot in 0..options {
                     proposal.select_cost(slot);
                     for total in self
@@ -723,26 +749,17 @@ impl Game {
                         if !self.activation_packet_fundable(&selected) {
                             continue;
                         }
-                        let mut done = false;
                         let payment_cost =
                             cast_origins::activation_payment_cost(self, actor, source, None, total);
-                        payments(
-                            self.state.players[actor.index()].mana,
-                            payment_cost.required,
-                            payment_cost.generic,
-                            |payment| {
-                                if !done && seen.insert(payment) {
-                                    done = emit(Action::Activate {
-                                        card,
-                                        ability,
-                                        target: Some(target),
-                                        payment,
-                                        counter_payment: counter_payment.clone(),
-                                    });
-                                }
-                            },
-                        );
-                        if done {
+                        if rows.visit(payment_cost.required, payment_cost.generic, |payment| {
+                            emit(Action::Activate {
+                                card,
+                                ability,
+                                target: Some(target),
+                                payment,
+                                counter_payment: counter_payment.clone(),
+                            })
+                        }) {
                             return true;
                         }
                     }
@@ -751,7 +768,17 @@ impl Game {
             });
         }
         self.visit_targets(spec.rule, actor, source, |target| {
-            let mut done = false;
+            let mut rows = match proposed {
+                None => PaymentRows::new(self.state.players[actor.index()].mana, None),
+                Some(Action::Activate {
+                    target: Some(t),
+                    payment,
+                    ..
+                }) if *t == target => {
+                    PaymentRows::new(self.state.players[actor.index()].mana, Some(*payment))
+                }
+                Some(_) => return false,
+            };
             for base in self.activation_mana_costs(actor, card, definition, ability, 0) {
                 let total =
                     self.activation_target_total(actor, source, definition, ability, target, base);
@@ -776,27 +803,19 @@ impl Game {
                 }
                 let payment_cost =
                     cast_origins::activation_payment_cost(self, actor, source, None, total);
-                payments(
-                    self.state.players[actor.index()].mana,
-                    payment_cost.required,
-                    payment_cost.generic,
-                    |payment| {
-                        if !done {
-                            done = emit(Action::Activate {
-                                card,
-                                ability,
-                                target: Some(target),
-                                payment,
-                                counter_payment: counter_payment.clone(),
-                            });
-                        }
-                    },
-                );
-                if done {
-                    break;
+                if rows.visit(payment_cost.required, payment_cost.generic, |payment| {
+                    emit(Action::Activate {
+                        card,
+                        ability,
+                        target: Some(target),
+                        payment,
+                        counter_payment: counter_payment.clone(),
+                    })
+                }) {
+                    return true;
                 }
             }
-            done
+            false
         })
     }
 }

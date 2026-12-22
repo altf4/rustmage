@@ -742,10 +742,9 @@ fn a_source_type_addition_is_battlefield_only_and_keeps_attached_land_mana_avail
     };
     let funding = FundingState::from_game(&game, &goal);
     let mut projected = Vec::new();
-    funding.visit_entry_moves(
+    funding.after_entries(
         vec![game.entry_move(source, Zone::Battlefield, false)],
-        true,
-        None,
+        &[],
         &mut |next| {
             projected.push(CharacteristicWorld::kinds(next, source));
             false

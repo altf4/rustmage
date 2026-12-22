@@ -1,6 +1,6 @@
 //! Reductions and the total cost locked before mana abilities/payment.
 use super::*;
-use crate::cards::{CastFilter, SpellReductionAmount, StaticAbilityFragment};
+use crate::cards::{CastFilter, SpellReductionAmount};
 use ability_world::CharacteristicWorld;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -62,105 +62,26 @@ impl SpellCostReduction {
     }
 }
 
-/// Retain printed effect boundaries only while locking a concrete spell total.
-/// Ordinary funding queries use the aggregate minimum without this allocation.
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[derive(Default)]
-pub(super) struct ReductionOrder {
-    groups: Vec<(Option<(CardId, usize)>, [u64; 6], bool)>,
-    pub(super) alternatives: Vec<ManaCost>,
-}
-
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-impl ReductionOrder {
-    fn add(&mut self, key: Option<(CardId, usize)>, amounts: [u64; 6], matching_only: bool) {
-        if amounts == [0; 6] {
-            return;
-        }
-        if let Some((_, total, _)) = self
-            .groups
-            .iter_mut()
-            .find(|(id, _, only)| *id == key && *only == matching_only)
-        {
-            for (slot, amount) in total.iter_mut().zip(amounts) {
-                *slot = slot.saturating_add(amount);
-            }
-        } else {
-            self.groups.push((key, amounts, matching_only));
-        }
-    }
-
-    fn finish(&mut self, reduction: SpellCostReduction, base: Mana, raw: u64) {
-        let Some(minimum) = reduction.apply(base, raw) else {
-            return;
+// CR 601.2f. The caster can apply matching-only reductions before or
+// after the ordinary reductions that can spill into generic. These two
+// orders witness the least and greatest totals without permuting effects.
+// A multicolor effect always stays together. No intermediate total is
+// inferred merely because it falls between those endpoints.
+impl SpellCostReduction {
+    fn endpoint_costs(self, base: Mana, raw: u64) -> Vec<ManaCost> {
+        let Some(least) = self.apply(base, raw) else {
+            return Vec::new();
         };
-        let mut disputed = base;
-        let mut fixed_used = 0u64;
-        for (index, cost) in disputed.iter_mut().enumerate() {
-            if reduction.matching.get(index).copied().unwrap_or(0) == 0
-                || reduction.colored[index] == 0
-            {
-                fixed_used += u64::from(*cost).min(reduction.colored[index]);
-                *cost = 0;
-            }
-        }
-        if disputed == [0; 6] || raw <= reduction.generic {
-            return;
-        }
-        // Every ordinary reduction either pays a colored symbol or spills to generic.
-        // Only applications which remove a disputed colored symbol can change the result.
-        let mut effects = std::collections::BTreeMap::new();
-        for &(_, mut amounts, only) in &self.groups {
-            for (amount, cost) in amounts.iter_mut().zip(disputed) {
-                if cost == 0 {
-                    *amount = 0;
-                }
-            }
-            if amounts != [0; 6] {
-                *effects.entry((amounts, only)).or_insert(0usize) += 1;
-            }
-        }
-        let (effects, remaining): (Vec<_>, Vec<_>) = effects.into_iter().unzip();
-        let ordinary: u128 = reduction.colored.into_iter().map(u128::from).sum();
-        let raw = u128::from(raw - reduction.generic);
-        let mut work = vec![(disputed, remaining, fixed_used)];
-        let mut visited = std::collections::HashSet::new();
-        let mut totals = std::collections::BTreeSet::new();
-        while let Some((cost, remaining, used)) = work.pop() {
-            if !visited.insert((cost, remaining.clone(), used)) {
-                continue;
-            }
-            let mut applied = false;
-            for (index, &(amounts, only)) in effects.iter().enumerate() {
-                if remaining[index] == 0 {
-                    continue;
-                }
-                let mut next = cost;
-                let mut removed = 0;
-                for (slot, amount) in next.iter_mut().zip(amounts) {
-                    let taken = amount.min(u64::from(*slot));
-                    *slot -= taken as u32;
-                    removed += taken;
-                }
-                if removed != 0 {
-                    applied = true;
-                    let mut counts = remaining.clone();
-                    counts[index] -= 1;
-                    work.push((next, counts, if only { used } else { used + removed }));
-                }
-            }
-            if !applied {
-                let generic = raw.saturating_sub(ordinary - u128::from(used));
-                if let Ok(generic) = u32::try_from(generic) {
-                    totals.insert(generic);
-                }
-            }
-        }
-        if totals.len() > 1 {
-            self.alternatives = totals
-                .into_iter()
-                .map(|generic| ManaCost { generic, ..minimum })
-                .collect();
+        let spill = self
+            .colored
+            .into_iter()
+            .zip(base)
+            .fold(self.generic, |total, (n, required)| {
+                total.saturating_add(n.saturating_sub(u64::from(required)))
+            });
+        match u32::try_from(raw.saturating_sub(spill)) {
+            Ok(generic) if generic > least.generic => vec![least, ManaCost { generic, ..least }],
+            _ => Vec::new(),
         }
     }
 }
@@ -188,10 +109,10 @@ impl Game {
         {
             return Vec::new();
         }
-        let mut order = ReductionOrder::default();
+        let mut order = Vec::new();
         match self.target_proposal_with_order(a, base, a.plan, None, true, extra, Some(&mut order))
         {
-            Some(_) => order.alternatives,
+            Some(_) => order,
             None => Vec::new(),
         }
     }
@@ -349,19 +270,13 @@ impl Game {
         discount: ManaCost,
         extra_reduction: u64,
         traits: SpellCostTraits,
-        mut order: Option<&mut ReductionOrder>,
+        order: Option<&mut Vec<ManaCost>>,
     ) -> Option<ManaCost> {
         let raw = u64::from(base.generic)
             .checked_add(extra_generic)?
             .checked_add(self.spell_generic_tax_at_value(actor, id, definition, mana_value))?;
-        let mut reduction = self.spell_reduction_with_traits(
-            actor,
-            id,
-            mana_value,
-            definition,
-            traits,
-            order.as_deref_mut(),
-        );
+        let mut reduction =
+            self.spell_reduction_with_traits(actor, id, mana_value, definition, traits);
         reduction.generic = reduction
             .generic
             .saturating_add(u64::from(discount.generic))
@@ -370,8 +285,7 @@ impl Game {
             *total = total.saturating_add(u64::from(amount));
         }
         if let Some(order) = order {
-            order.add(None, discount.colored.map(u64::from), false);
-            order.finish(reduction, base.colored, raw);
+            *order = reduction.endpoint_costs(base.colored, raw);
         }
         reduction.apply(base.colored, raw)
     }
@@ -919,7 +833,6 @@ impl Game {
             definition.fixed_mana_value(),
             definition,
             self.spell_cost_traits(id),
-            None,
         )
     }
 
@@ -947,7 +860,6 @@ impl Game {
         mana_value: u64,
         definition: Card,
         traits: SpellCostTraits,
-        order: Option<&mut ReductionOrder>,
     ) -> SpellCostReduction {
         if definition.cost_reductions().is_empty()
             && self.state.static_sources.is_empty()
@@ -966,9 +878,9 @@ impl Game {
             };
         }
         if let Some(world) = self.cast_departure(self.object_ref(id), actor) {
-            self.spell_reduction_in_world(&world, actor, id, mana_value, definition, traits, order)
+            self.spell_reduction_in_world(&world, actor, id, mana_value, definition, traits)
         } else {
-            self.spell_reduction_in_world(self, actor, id, mana_value, definition, traits, order)
+            self.spell_reduction_in_world(self, actor, id, mana_value, definition, traits)
         }
     }
 
@@ -988,7 +900,6 @@ impl Game {
         mana_value: u64,
         definition: Card,
         traits: SpellCostTraits,
-        mut order: Option<&mut ReductionOrder>,
     ) -> SpellCostReduction {
         let recipient = world.object(id);
         let kinds = characteristic_layers::add_nonland_permanent_artifact(
@@ -1224,29 +1135,10 @@ impl Game {
                 .generic
                 .saturating_add(affinity_grants.saturating_mul(artifacts));
         }
-        let mut include = |rule: &crate::cards::SpellReduction,
-                           source: CardId,
-                           card: Card,
-                           index: usize| {
-            let group = || {
-                // Multiple color components printed on one line are applied together.
-                let line = card.static_ability_groups().iter().position(|group| group.fragments.iter()
-                    .any(|f| matches!(f, StaticAbilityFragment::CostReduction(slot, _) if usize::from(*slot) == index)));
-                Some((
-                    source,
-                    line.unwrap_or(card.static_ability_groups().len() + index),
-                ))
-            };
+        let mut include = |rule: &crate::cards::SpellReduction, source: CardId| {
             if let SpellReductionAmount::MatchingColors(colors) = rule.amount {
                 for (sum, amount) in reduction.matching.iter_mut().zip(colors) {
                     *sum = sum.saturating_add(u64::from(amount));
-                }
-                if let Some(order) = order.as_deref_mut() {
-                    let mut amounts = [0; 6];
-                    for (slot, amount) in amounts.iter_mut().zip(colors) {
-                        *slot = u64::from(amount);
-                    }
-                    order.add(group(), amounts, true);
                 }
                 return;
             }
@@ -1266,14 +1158,11 @@ impl Game {
                 for (sum, amount) in reduction.colored.iter_mut().zip(colored) {
                     *sum = sum.saturating_add(amount);
                 }
-                if let Some(order) = order.as_deref_mut() {
-                    order.add(group(), colored, false);
-                }
             }
         };
-        for (index, rule) in definition.cost_reductions().iter().enumerate() {
+        for rule in definition.cost_reductions() {
             if rule.source_only && applies(rule, id) {
-                include(rule, id, definition, index);
+                include(rule, id);
             }
         }
         for &source in &self.state.static_sources {
@@ -1288,7 +1177,7 @@ impl Game {
                 if rule.source_only || !world.fragment_available(source, |fragment| matches!(fragment,
                     crate::cards::StaticAbilityFragment::CostReduction(slot, _) if usize::from(*slot) == index)) { continue; }
                 if applies(rule, source) {
-                    include(rule, source, object.card, index);
+                    include(rule, source);
                 }
             }
         }

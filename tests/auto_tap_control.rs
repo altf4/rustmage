@@ -1,7 +1,9 @@
 //! Payment bounds and real interaction after spending or reserving a land.
 use crate::support::*;
 use rustmage::{AutoTapOptions, AutoTapStatus};
-use rustmage_core::engine::funding::{FundingGoal, FundingState, planner::TEST_FUNDING_EXPANSIONS};
+use rustmage_core::engine::funding::{
+    FundingGoal, FundingState, planner::TEST_PAYMENT_PROJECTIONS,
+};
 use rustmage_core::engine::*;
 
 pub(super) fn rhythm_funding(g: &Game, card: CardId, x: u32) -> (FundingState<'_>, FundingGoal) {
@@ -48,10 +50,10 @@ fn natures_rhythm_with_pollinator() {
     assert!(!world.optimistic(&goal));
 
     let before = g.snapshot();
-    TEST_FUNDING_EXPANSIONS.set(0);
+    TEST_PAYMENT_PROJECTIONS.set(0);
     let start = std::time::Instant::now();
     let view = g.observe(p);
-    let expanded = TEST_FUNDING_EXPANSIONS.get();
+    let expanded = TEST_PAYMENT_PROJECTIONS.get();
     eprintln!(
         "returned in {:?}, {} actions, {expanded} states expanded",
         start.elapsed(),
@@ -74,11 +76,22 @@ fn natures_rhythm_with_pollinator() {
         hidden.state.objects[top as usize].card = rustmage::Card::from_name(name).unwrap();
         let (world, goal) = rhythm_funding(&hidden, card, 9);
         assert!(!world.optimistic(&goal), "hidden {name} disabled pruning");
-        TEST_FUNDING_EXPANSIONS.set(0);
+        TEST_PAYMENT_PROJECTIONS.set(0);
         assert_eq!(hidden.observe(p).actions, view.actions);
-        assert!(TEST_FUNDING_EXPANSIONS.get() <= 32);
+        assert!(TEST_PAYMENT_PROJECTIONS.get() <= 32);
     }
 
+    let manual = Action::AnnounceMana {
+        card: pollinator,
+        ability: 0,
+        counter_payment: Default::default(),
+        production: [0, 0, 0, 0, 1, 0],
+    };
+    let mut prepared = g.clone();
+    act(&mut prepared, manual.clone());
+    let object = prepared.object_ref(swamp);
+    act(&mut prepared, Action::ChooseAdditionalCost { object });
+    pay(&mut prepared);
     let cast = Action::AnnounceCast { card };
     let index = view.actions.iter().position(|a| *a == cast).unwrap();
     let mut indexed = g.clone();
@@ -97,19 +110,11 @@ fn natures_rhythm_with_pollinator() {
     reject(&mut g, Action::ChooseX { value: 9 });
     act(&mut g, Action::ChooseX { value: 8 });
 
-    // The Pollinator can still convert the Swamp's tap to green at the limit.
-    act(
-        &mut g,
-        Action::AnnounceMana {
-            card: pollinator,
-            ability: 0,
-            counter_payment: Default::default(),
-            production: [0, 0, 0, 0, 1, 0],
-        },
-    );
-    let object = g.object_ref(swamp);
-    act(&mut g, Action::ChooseAdditionalCost { object });
-    pay(&mut g);
+    reject(&mut g, manual);
+    // The same high-X spell can be paid after the player converts the Swamp.
+    let mut g = prepared;
+    act(&mut g, Action::AnnounceCast { card });
+    act(&mut g, Action::ChooseX { value: 8 });
     pay_with_exact_budget(&mut g, 10); // Seven lands, two Treasures, then pay.
     assert_eq!(g.object_view(card).zone, Zone::Stack);
     assert_eq!(g.state.stack.last().unwrap().x, Some(8));
@@ -117,32 +122,17 @@ fn natures_rhythm_with_pollinator() {
 }
 
 #[test]
-fn pollinator_capacity_matches_exhaustive_taps() {
-    // These sources only tap or sacrifice. Walk their legal moves directly,
-    // without the affordability search or its pruning.
-    fn exhaustive(world: &FundingState<'_>, goal: &FundingGoal) -> u128 {
-        let mut best = if world.mana[4] >= 2 {
-            world.mana.iter().sum()
-        } else {
-            0
-        };
-        for step in world.moves(goal) {
-            world.visit_applied(&step, &mut |next| {
-                best = best.max(exhaustive(next, goal));
-                false
-            });
-        }
-        best
-    }
-
+fn pollinator_partners_only_count_their_independent_outputs() {
     let p = Player::P1;
-    for (partner, tapped) in [
-        ("Grizzly Bears", false),
-        ("Grizzly Bears", true),
-        ("Gene Pollinator", false),
-        ("Swamp", false),
-        ("Scene of the Crime", false), // Can also tap alone for colorless.
-        ("Gilded Lotus", false),
+    // A Forest and a Treasure cover the two green symbols. A potential
+    // partner can contribute only an independently available ability.
+    for (partner, tapped, maximum) in [
+        ("Grizzly Bears", false, 0),
+        ("Grizzly Bears", true, 0),
+        ("Gene Pollinator", false, 0),
+        ("Swamp", false, 1),
+        ("Scene of the Crime", false, 1),
+        ("Gilded Lotus", false, 3),
     ] {
         let mut g = scenario(p);
         g.state.players[p.index()].mana = [0; 6];
@@ -152,19 +142,16 @@ fn pollinator_capacity_matches_exhaustive_taps() {
         spawn(&mut g, p, crate::treasure(), Zone::Battlefield);
         let other = put(&mut g, p, partner, Zone::Battlefield);
         g.state.objects[other as usize].tapped = tapped;
-        let (world, goal) = rhythm_funding(&g, card, 0);
-        let maximum = exhaustive(&world, &goal);
-        assert_eq!(
-            world.total_mana_upper(),
-            maximum,
-            "{partner}, tapped={tapped}"
-        );
+        let (world, goal) = rhythm_funding(&g, card, maximum);
+        assert!(world.reachable(&goal));
+        let (_, excess) = rhythm_funding(&g, card, maximum + 1);
+        assert!(!world.reachable(&excess));
         act(&mut g, Action::AnnounceCast { card });
         assert_eq!(
             g.x_choice().unwrap().intervals,
             [XInterval {
                 minimum: 0,
-                maximum: u32::try_from(maximum - 2).unwrap(),
+                maximum,
             }],
             "{partner}, tapped={tapped}"
         );
@@ -191,8 +178,7 @@ fn pollinator_preserves_a_discounted_non_tap_mana_ability() {
     for id in [tezzeret, worker] {
         g.state.objects[id as usize].tapped = true;
     }
-    // Keep the exact search for the free activation both with the Pollinator
-    // and when library cards are retained for potential life payments.
+    // Even a discounted filter is an explicit action before the cast.
     let mut hidden = g.clone();
     put(
         &mut hidden,
@@ -203,7 +189,9 @@ fn pollinator_preserves_a_discounted_non_tap_mana_ability() {
     put(&mut hidden, p, "Mirran Safehouse", Zone::Library);
     put(&mut g, p, "Gene Pollinator", Zone::Battlefield);
     for mut g in [g, hidden] {
-        announce_rhythm(&mut g, 0);
+        g.state.players[p.index()].mana = [0; 6];
+        let card = put(&mut g, p, "Nature's Rhythm", Zone::Hand);
+        reject(&mut g, Action::AnnounceCast { card });
         act(
             &mut g,
             Action::ActivateMana {
@@ -214,6 +202,8 @@ fn pollinator_preserves_a_discounted_non_tap_mana_ability() {
                 production: [0, 0, 0, 0, 1, 0],
             },
         );
+        act(&mut g, Action::AnnounceCast { card });
+        act(&mut g, Action::ChooseX { value: 0 });
         act(&mut g, Action::TapMana { card: forest });
         pay(&mut g);
         assert_eq!(g.state.stack.last().unwrap().x, Some(0));

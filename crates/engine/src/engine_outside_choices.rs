@@ -178,8 +178,10 @@ pub struct OutsideEntryReplacementView {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 struct NameIndex {
     total: usize,
-    single: std::collections::HashMap<&'static str, usize>,
-    pairs: std::collections::HashMap<(&'static str, &'static str), usize>,
+    // Both maps are keyed by single or paired printed names, with
+    // bounded depth independent of sideboard size.
+    single: std::collections::BTreeMap<&'static str, usize>,
+    pairs: std::collections::BTreeMap<(&'static str, &'static str), usize>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl NameIndex {
@@ -189,7 +191,9 @@ impl NameIndex {
             .iter()
             .map(|name| crate::card_names::comparison_key(name))
             .collect();
-        names.sort_unstable();
+        if names.len() == 2 && names[0] > names[1] {
+            names.swap(0, 1);
+        }
         names.dedup();
         names
     }

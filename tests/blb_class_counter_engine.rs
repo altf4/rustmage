@@ -309,7 +309,7 @@ fn entry_counters_and_granted_ward_agree_in_projected_and_live_worlds() {
                 (1, 0)
             };
             let mut outcomes = Vec::new();
-            world.visit_entry_moves(vec![movement.clone()], true, None, &mut |next| {
+            world.after_entries(vec![movement.clone()], &[], &mut |next| {
                 let query = CharacteristicQuery::in_world(next);
                 let grants = query.static_ward_grants(entrant);
                 assert!(grants.iter().all(|grant| grant.grantor.card == provider));

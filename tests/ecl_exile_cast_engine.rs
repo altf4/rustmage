@@ -1392,15 +1392,16 @@ fn linked_counter_permission_reserves_counters_against_mana_abilities() {
             face: CastFace::Normal,
             flash_surcharge: false,
         };
+        reject(&mut g, action.clone());
+        choose(
+            &mut g,
+            |a| matches!(a, Action::ActivateMana { card, .. } if *card == donor),
+        );
         if amount == 7 {
             reject(&mut g, action);
             continue;
         }
         act(&mut g, action);
-        choose(
-            &mut g,
-            |a| matches!(a, Action::ActivateMana { card, .. } if *card == donor),
-        );
         assert_eq!(g.counter_count(donor, CounterKind::PlusOne), 3);
         pay_origin_counters(&mut g, donor, CounterKind::PlusOne);
         assert_eq!(g.counter_count(donor, CounterKind::PlusOne), 0);
@@ -1549,15 +1550,29 @@ fn linked_counter_shortfall_can_be_repaired_by_a_mana_ability() {
             face: CastFace::Normal,
             flash_surcharge: false,
         };
+        reject(&mut g, cast.clone());
+        if !succeeds && provider == Some("Goldvein Pick") {
+            reject(
+                &mut g,
+                Action::ActivateMana {
+                    card: source,
+                    ability: 0,
+                    counter_payment: Counters::default(),
+                    payment: [0; 6],
+                    production: [0, 0, 0, 0, 2, 0],
+                },
+            );
+            continue;
+        }
+        choose(
+            &mut g,
+            |a| matches!(a, Action::ActivateMana { card, .. } if *card == source),
+        );
         if !succeeds {
             reject(&mut g, cast);
             continue;
         }
         act(&mut g, cast);
-        choose(
-            &mut g,
-            |a| matches!(a, Action::ActivateMana { card, .. } if *card == source),
-        );
         assert_eq!(g.counter_count(source, CounterKind::Flying), 3);
         pay_origin_counters(&mut g, source, CounterKind::Flying);
         drain(&mut g);

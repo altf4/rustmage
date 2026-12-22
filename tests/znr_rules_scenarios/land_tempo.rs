@@ -253,7 +253,7 @@ fn zero_x_still_applies_to_controlled_entries_until_cleanup_and_matches_the_fund
     };
     let funding = FundingState::from_game(&game, &goal);
     let mut projected = None;
-    funding.visit_entry_moves(moves.clone(), true, None, &mut |world| {
+    funding.after_entries(moves.clone(), &[], &mut |world| {
         let query = characteristic_query::CharacteristicQuery::in_world(world);
         projected = Some([own, foreign].map(|id| query.object_view(id).tapped));
         true
@@ -409,6 +409,9 @@ fn the_aura_strips_old_land_types_and_gives_both_mana_abilities_to_the_land_cont
     assert!(colorless.object_view(basic).tapped && colorless.state.stack.is_empty());
 
     let opt = put(&mut game, controller, "Opt", Zone::Hand);
+    let mut short = game.clone();
+    short.state.players[controller.index()].life = 0;
+    reject(&mut short, Action::AnnounceCast { card: opt });
     act(&mut game, Action::AnnounceCast { card: opt });
     resolve_mana_route(&mut game, blue, BLUE);
     assert_eq!(game.state.players[controller.index()].mana, BLUE);

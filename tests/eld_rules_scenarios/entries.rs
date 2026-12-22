@@ -194,14 +194,12 @@ fn prospective_characteristics_gate_entry_counters_in_both_worlds() {
         let entrant = put(&mut game, player, name, Zone::Hand);
         let movement = game.entry_move(entrant, Zone::Battlefield, false);
         let world = FundingState::from_game(&game, &GOAL);
-        assert!(
-            world.visit_entry_moves(vec![movement], true, None, &mut |next| {
-                let view =
-                    characteristic_query::CharacteristicQuery::in_world(next).object_view(entrant);
-                assert_eq!(view.counters.plus_one, expected, "{name}");
-                true
-            })
-        );
+        assert!(world.after_entries(vec![movement], &[], &mut |next| {
+            let view =
+                characteristic_query::CharacteristicQuery::in_world(next).object_view(entrant);
+            assert_eq!(view.counters.plus_one, expected, "{name}");
+            true
+        }));
         assert_eq!(game.object_view(entrant).zone, Zone::Hand);
         game.stage_entries(
             vec![game.entry_move(entrant, Zone::Battlefield, false)],

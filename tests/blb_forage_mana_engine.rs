@@ -133,7 +133,7 @@ fn priority_forage_checks_sickness_and_can_sacrifice_tapped_food_for_split_mana(
 }
 
 #[test]
-fn either_exact_forage_route_funds_a_cast_and_retains_or_reverses_its_mana_event() {
+fn both_prepaid_forage_routes_survive_reversal_of_later_mana() {
     let _rules = fixture_rules::activate(&[(named("Grizzly Bears"), &FORAGER)]);
     for p in [Player::P0, Player::P1] {
         for selected_route in [ForageRoute::Food, ForageRoute::ExileThree] {
@@ -148,8 +148,7 @@ fn either_exact_forage_route_funds_a_cast_and_retains_or_reverses_its_mana_event
             } else {
                 grave_cards(&mut g, p).to_vec()
             };
-            g.begin_combat_rollback(p);
-            start_targeted_spell(&mut g, spell, Target::Player(p.other()));
+            reject(&mut g, Action::AnnounceCast { card: spell });
             child(&mut g, source, SPLIT);
             assert_eq!(g.observe(p).forage.unwrap().routes, vec![selected_route]);
             route(&mut g, selected_route);
@@ -172,35 +171,40 @@ fn either_exact_forage_route_funds_a_cast_and_retains_or_reverses_its_mana_event
             assert_eq!(g.apply_index(p, revision, index), Err(Error::StaleRevision));
             act(&mut g, last);
             finish_mana(&mut g, SPLIT);
-            assert!(matches!(g.state.pending, Pending::PayCosts { player } if player == p));
+            assert_eq!(g.state.pending, Pending::Priority);
             assert!(g.state.stack.is_empty());
             assert_eq!(g.state.players[p.index()].mana, SPLIT);
 
             let mut failed = g.clone();
+            // Only the independent tap made during the cast can be reversed.
+            let forest = put(&mut failed, p, "Forest", Zone::Battlefield);
+            failed.begin_combat_rollback(p);
+            start_targeted_spell(&mut failed, spell, Target::Player(p.other()));
+            act(&mut failed, Action::TapMana { card: forest });
             failed.finish_cast_rollback(false);
             assert_eq!(failed.state.pending, Pending::ManaRollback { player: p });
             let mut stale = failed.clone();
-            stale.state.objects[choices[0] as usize].generation += 1;
+            stale.state.objects[forest as usize].generation += 1;
             reject(&mut stale, Action::ChooseManaRollback { keep: true });
             for keep in [false, true] {
                 let mut branch = failed.clone();
                 act(&mut branch, Action::ChooseManaRollback { keep });
-                assert_eq!(branch.object_view(source).tapped, keep);
-                assert_eq!(
-                    branch.state.players[p.index()].mana,
-                    if keep { SPLIT } else { EMPTY }
-                );
+                assert!(branch.object_view(source).tapped);
+                assert_eq!(branch.object_view(forest).tapped, keep);
+                let mut expected_mana = SPLIT;
+                expected_mana[4] += u32::from(keep);
+                assert_eq!(branch.state.players[p.index()].mana, expected_mana);
                 assert_eq!(branch.object_view(spell).zone, Zone::Hand);
-                let expected = match (selected_route, keep) {
-                    (ForageRoute::Food, false) => Zone::Battlefield,
-                    (ForageRoute::Food, true) | (ForageRoute::ExileThree, false) => Zone::Graveyard,
-                    (ForageRoute::ExileThree, true) => Zone::Exile,
-                    (ForageRoute::Black, _) => unreachable!(),
+                let expected = match selected_route {
+                    ForageRoute::Food => Zone::Graveyard,
+                    ForageRoute::ExileThree => Zone::Exile,
+                    ForageRoute::Black => unreachable!(),
                 };
                 for &object in &choices {
                     assert_eq!(branch.object_view(object).zone, expected);
                 }
             }
+            start_targeted_spell(&mut g, spell, Target::Player(p.other()));
             pay(&mut g);
             settle(&mut g);
             assert_eq!(g.state.players[p.other().index()].life, 17);
@@ -210,7 +214,7 @@ fn either_exact_forage_route_funds_a_cast_and_retains_or_reverses_its_mana_event
 }
 
 #[test]
-fn paying_ward_during_resolution_can_use_forage_and_resume_the_same_payment() {
+fn mana_from_forage_must_be_ready_before_the_ward_payment() {
     let _rules = fixture_rules::activate(&[(named("Grizzly Bears"), &FORAGER)]);
     for p in [Player::P0, Player::P1] {
         let mut g = scenario(p);
@@ -220,6 +224,11 @@ fn paying_ward_during_resolution_can_use_forage_and_resume_the_same_payment() {
         let shock = put(&mut g, p, "Shock", Zone::Hand);
         g.state.players[p.index()].mana = [0, 0, 0, 1, 0, 0];
         cast(&mut g, shock, Some(Target::Card(warded)));
+        child(&mut g, source, SPLIT);
+        route(&mut g, ForageRoute::Food);
+        let food = pick(&g, food);
+        act(&mut g, food);
+        finish_mana(&mut g, SPLIT);
         for _ in 0..8 {
             if g.legal_actions().contains(&Action::DeclineResolutionMana) {
                 break;
@@ -228,11 +237,15 @@ fn paying_ward_during_resolution_can_use_forage_and_resume_the_same_payment() {
         }
         assert_eq!(g.state.pending, Pending::ResolutionMana { player: p });
         let stack = g.state.stack.clone();
-        child(&mut g, source, SPLIT);
-        route(&mut g, ForageRoute::Food);
-        let food = pick(&g, food);
-        act(&mut g, food);
-        finish_mana(&mut g, SPLIT);
+        reject(
+            &mut g,
+            Action::AnnounceMana {
+                card: source,
+                ability: 1,
+                counter_payment: Counters::default(),
+                production: SPLIT,
+            },
+        );
         assert_eq!(g.state.pending, Pending::ResolutionMana { player: p });
         assert_eq!(g.state.stack, stack);
         act(&mut g, Action::PayResolutionMana { payment: SPLIT });
@@ -242,7 +255,7 @@ fn paying_ward_during_resolution_can_use_forage_and_resume_the_same_payment() {
 }
 
 #[test]
-fn nested_route_keeps_a_food_mana_source_when_the_parent_needs_it() {
+fn the_player_can_preserve_food_as_a_source_for_the_next_spell() {
     let _rules = fixture_rules::activate(&[
         (named("Grizzly Bears"), &FORAGER),
         (named("Candy Trail"), &FOOD_MANA),
@@ -255,20 +268,21 @@ fn nested_route_keeps_a_food_mana_source_when_the_parent_needs_it() {
     let fodder = grave_cards(&mut g, p);
     let target = put(&mut g, p.other(), "Hill Giant", Zone::Battlefield);
     let spell = put(&mut g, p, "Murder", Zone::Hand);
-    start_targeted_spell(&mut g, spell, Target::Card(target));
+    reject(&mut g, Action::AnnounceCast { card: spell });
     child(&mut g, source, BLACKS);
-    reject(
-        &mut g,
-        Action::ChooseForageRoute {
-            route: ForageRoute::Food,
-        },
-    );
+    let mut wrong = g.clone();
+    route(&mut wrong, ForageRoute::Food);
+    let choice = pick(&wrong, food);
+    act(&mut wrong, choice);
+    finish_mana(&mut wrong, BLACKS);
+    reject(&mut wrong, Action::AnnounceCast { card: spell });
     route(&mut g, ForageRoute::ExileThree);
     for object in fodder {
         let action = pick(&g, object);
         act(&mut g, action);
     }
     finish_mana(&mut g, BLACKS);
+    start_targeted_spell(&mut g, spell, Target::Card(target));
     choose(
         &mut g,
         |a| matches!(a, Action::ActivateMana { card, .. } if *card == food),

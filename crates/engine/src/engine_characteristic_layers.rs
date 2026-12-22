@@ -640,7 +640,7 @@ fn kind_timeline<W: CharacteristicWorld + ?Sized>(
                 .map(|timestamp| (timestamp, CardTypeChange::LoyaltyPlaneswalkerCreature)),
         );
     }
-    changes.sort_by_key(|c| c.0);
+    linear::order(&mut changes, |c| u128::from(c.0));
     if let Some(timestamp) = other_creatures_food_timestamp(world, id)
         && let Some(creature_since) = kind_scope_timestamp(result, &changes, 1)
     {
@@ -672,7 +672,7 @@ fn kind_timeline<W: CharacteristicWorld + ?Sized>(
             changes.extend(subtypes.map(|kind| (time, CardTypeChange::CreatureLand(kind))));
         }
         if changes.len() != base_changes {
-            changes.sort_by_key(|effect| effect.0);
+            linear::order(&mut changes, |c| u128::from(c.0));
         }
     }
     // An effect that changes whether this object is a nonland permanent
@@ -715,7 +715,7 @@ fn kind_timeline<W: CharacteristicWorld + ?Sized>(
         );
     }
     if changes.len() != prior_count {
-        changes.sort_by_key(|change| change.0);
+        linear::order(&mut changes, |c| u128::from(c.0));
     }
     (result, changes)
 }

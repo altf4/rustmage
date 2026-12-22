@@ -121,7 +121,7 @@ fn skeleton_return_suppresses_intrinsic_entry_rules_in_the_actual_and_projected_
         },
     );
     let mut projections = 0;
-    funding.visit_entry_moves(vec![projected_entry], true, None, &mut |world| {
+    funding.after_entries(vec![projected_entry], &[], &mut |world| {
         projections += 1;
         assert!(!world.object(returned).tapped);
         assert_eq!(world.object(forest).zone, Zone::Battlefield);
@@ -294,8 +294,12 @@ fn reanimation_adds_subtypes_for_entry_observers_and_keeps_printed_types() {
             source: None,
         },
     );
-    assert!(
-        funding.visit_entry_moves(projected_entries, true, None, &mut |world| {
+    assert!(funding.after_entries(
+        projected_entries,
+        &[Action::ChooseEntryTimestamp {
+            object: game.object_ref(bear)
+        }],
+        &mut |world| {
             for (card, printed_subtype) in [(bear, "Bear"), (elf, "Elf")] {
                 let definition = world.object(card).card;
                 let subtypes = world.subtypes(card);
@@ -304,8 +308,8 @@ fn reanimation_adds_subtypes_for_entry_observers_and_keeps_printed_types() {
                 assert_eq!(world.counter_count(card, CounterKind::PlusOne), 0);
             }
             true
-        })
-    );
+        }
+    ));
 
     announce(&mut game, spell, &[Target::Card(bear), Target::Card(elf)]);
     let mut stale = game.clone();

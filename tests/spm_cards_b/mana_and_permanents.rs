@@ -283,7 +283,7 @@ fn supportive_parents_fund_a_paid_spell_by_tapping_two_untapped_creatures() {
     let witness = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
     let land = put(&mut game, player, "Forest", Zone::Battlefield);
     let spell = put(&mut game, player, "Healer's Hawk", Zone::Hand);
-    act(&mut game, Action::AnnounceCast { card: spell });
+    reject(&mut game, Action::AnnounceCast { card: spell });
     let white = [1, 0, 0, 0, 0, 0];
     choose(&mut game, |action| {
         matches!(action,
@@ -303,6 +303,7 @@ fn supportive_parents_fund_a_paid_spell_by_tapping_two_untapped_creatures() {
     }
     assert!(game.object_view(parents).tapped && game.object_view(witness).tapped);
     assert!(game.state.stack.is_empty());
+    act(&mut game, Action::AnnounceCast { card: spell });
     pay(&mut game);
     settle(&mut game);
     assert_eq!(game.object_view(spell).zone, Zone::Battlefield);

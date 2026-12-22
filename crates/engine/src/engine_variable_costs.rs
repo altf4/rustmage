@@ -55,33 +55,32 @@ impl Game {
         exact: bool,
     ) -> bool {
         let minimum = usize::from(spec.kind.variable_cost_minimum().expect("ranged cost"));
-        if chosen.iter().enumerate().any(|(i, &r)| {
-            chosen[..i].contains(&r)
-                || Self::variable_cost_source_conflict(&goal, r)
-                || !self.additional_candidate_for_funding(spec, goal.actor, source, r)
-        }) {
+        if exact && chosen.len() < minimum {
             return false;
         }
-        if chosen.len() >= minimum {
-            return self.can_fund_cost_group(goal, purpose, spec, chosen);
-        }
-        if exact {
-            return false;
-        }
-        // Only fill the mandatory minimum. Larger groups are selected by the
-        // player one object at a time, rather than enumerating their power set.
-        (0..self.state.objects.len()).any(|id| {
-            let object = self.object_ref(id as CardId);
-            if chosen.contains(&object)
-                || Self::variable_cost_source_conflict(&goal, object)
-                || !self.additional_candidate_for_funding(spec, goal.actor, source, object)
-            {
+        let mut selected = chosen.to_vec();
+        let mut used = vec![false; self.state.objects.len()];
+        let eligible = |r| {
+            !Self::variable_cost_source_conflict(&goal, r)
+                && self.additional_candidate_for_funding(spec, goal.actor, source, r)
+        };
+        for &r in chosen {
+            if std::mem::replace(&mut used[r.card as usize], true) || !eligible(r) {
                 return false;
             }
-            let mut next = chosen.to_vec();
-            next.push(object);
-            self.variable_cost_group_fundable(goal.clone(), purpose, spec, source, &next, false)
-        })
+        }
+        // Select only the missing minimum once. Optional extras remain
+        // individual player choices and get checked with the same predicate.
+        for (id, taken) in used.into_iter().enumerate() {
+            if selected.len() >= minimum {
+                break;
+            }
+            let r = self.object_ref(id as CardId);
+            if !taken && eligible(r) {
+                selected.push(r);
+            }
+        }
+        selected.len() >= minimum && self.can_fund_cost_group(goal, purpose, spec, &selected)
     }
     pub(super) fn variable_cost_candidate_available(
         &self,

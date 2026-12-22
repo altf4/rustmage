@@ -327,16 +327,22 @@ fn a_simultaneous_graveyard_entrant_is_a_blueprint_in_game_and_funding() {
     };
     let funding = FundingState::from_game(&game, &goal);
     let mut projection = None;
-    funding.visit_entry_moves(moves.clone(), true, None, &mut |world| {
-        if world.object(entrant).card == definition("Helpful Hunter") {
-            assert_eq!(world.object(donor).zone, Zone::Battlefield);
-            projection = Some(
-                characteristic_query::CharacteristicQuery::in_world(world).object_view(entrant),
-            );
-            return true;
-        }
-        false
-    });
+    funding.after_entries(
+        moves.clone(),
+        &[Action::ChooseEntryCopy {
+            object: Some(selected),
+        }],
+        &mut |world| {
+            if world.object(entrant).card == definition("Helpful Hunter") {
+                assert_eq!(world.object(donor).zone, Zone::Battlefield);
+                projection = Some(
+                    characteristic_query::CharacteristicQuery::in_world(world).object_view(entrant),
+                );
+                return true;
+            }
+            false
+        },
+    );
 
     game.stage_entries(moves, None);
     assert!(game.advance_entries());
@@ -511,10 +517,11 @@ fn unlinked_graveyard_copy_preserves_a_transformed_entry_in_actual_and_projected
     let mut funding = FundingState::from_game(&game, &goal);
     funding.prepare_entry_projection();
     let mut projected = None;
-    assert!(funding.visit_entry_moves(
+    assert!(funding.after_entries(
         vec![move_to_battlefield.clone()],
-        true,
-        None,
+        &[Action::ChooseEntryCopy {
+            object: Some(donor_reference)
+        }],
         &mut |world| {
             if world.object(entrant).card != definition("Llanowar Elves") {
                 return false;

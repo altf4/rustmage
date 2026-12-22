@@ -538,13 +538,11 @@ fn subtype_exclusion_agrees_for_live_projected_and_token_entries() {
             };
             let mut world = FundingState::from_game(&game, &goal);
             world.prepare_entry_projection();
-            assert!(
-                world.visit_entry_moves(vec![movement], true, None, &mut |next| {
-                    assert_eq!(next.object(card).zone, Zone::Battlefield);
-                    assert_eq!(next.object(card).tapped, tapped);
-                    true
-                })
-            );
+            assert!(world.after_entries(vec![movement], &[], &mut |next| {
+                assert_eq!(next.object(card).zone, Zone::Battlefield);
+                assert_eq!(next.object(card).tapped, tapped);
+                true
+            }));
             cast(&mut game, card, None);
             settle(&mut game);
             assert_eq!(game.object_view(card).zone, Zone::Battlefield);

@@ -230,39 +230,25 @@ impl Game {
         proposal.cost = Some(cost);
         let selection = proposal.defiler_selection.get_or_insert_with(Box::default);
         selection.next = selection.offers.len();
-        if !proposal.needs_kicker()
-            && !proposal.needs_offspring()
-            && !(proposal.forage.is_none()
-                && proposal
-                    .additional_cost()
-                    .is_some_and(forage::is_forage_cost))
-        {
-            let base = Self::announcement_base_cost(&proposal);
-            for (count, required) in remaining.iter_mut().zip(base.colored) {
-                *count = (*count).min(required);
+        // A player can decline every remaining offer. Otherwise use a
+        // single witness for the unpaid colored pips. Each real offer is
+        // still checked separately when the player accepts or declines it.
+        if self.price_after_defilers(&proposal, cost) {
+            return Some(true);
+        }
+        let base = Self::announcement_base_cost(&proposal);
+        let pool = self.state.players[a.item.controller.index()].mana;
+        let mut paid = 0;
+        for (color, offers) in remaining.into_iter().enumerate() {
+            let count = offers.min(base.colored[color].saturating_sub(pool[color]));
+            if count as usize > funding::cast_cost_planning::MAX_COST_CLAUSES - paid {
+                return Some(false);
+            }
+            paid += count as usize;
+            for _ in 0..count {
+                proposal.add_defiler_life(color);
             }
         }
-        Some(self.visit_defiler_completions(&proposal, cost, &remaining, 0))
-    }
-
-    fn visit_defiler_completions(
-        &self,
-        proposal: &Announcement,
-        cost: ManaCost,
-        counts: &[u32; 5],
-        color: usize,
-    ) -> bool {
-        let Some(relative) = counts[color..].iter().position(|&count| count > 0) else {
-            return self.announcement_cost_fundable(proposal, cost);
-        };
-        let color = color + relative;
-        if self.visit_defiler_completions(proposal, cost, counts, color + 1) {
-            return true;
-        }
-        let mut proposal = proposal.clone();
-        (0..counts[color]).any(|_| {
-            proposal.add_defiler_life(color);
-            self.visit_defiler_completions(&proposal, cost, counts, color + 1)
-        })
+        Some(paid != 0 && self.price_after_defilers(&proposal, cost))
     }
 }

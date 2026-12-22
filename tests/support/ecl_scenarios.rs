@@ -3,6 +3,40 @@
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
+pub(super) fn convert(g: &mut Game, card: CardId, payment: Mana, production: Mana) {
+    checked(
+        g,
+        Action::AnnounceMana {
+            card,
+            ability: 0,
+            counter_payment: Counters::default(),
+            production,
+        },
+    );
+    checked(g, Action::PayCosts { payment });
+    if matches!(g.state.pending, Pending::ManaLotSpend { .. }) {
+        // Spend the Elemental-only lot while the converter is an eligible source.
+        checked(g, Action::ChooseManaLotSpend { amount: 1 });
+    }
+    assert_eq!(g.state.pending, Pending::Priority);
+}
+
+pub(super) fn drum_mana(g: &mut Game, card: CardId, witness: CardId, production: Mana) {
+    checked(
+        g,
+        Action::AnnounceMana {
+            card,
+            ability: 0,
+            counter_payment: Counters::default(),
+            production,
+        },
+    );
+    let object = g.object_ref(witness);
+    checked(g, Action::ChooseAdditionalCost { object });
+    checked(g, Action::PayCosts { payment: [0; 6] });
+    assert_eq!(g.state.pending, Pending::Priority);
+}
+
 pub(super) fn spawn(g: &mut Game, player: Player, card: Card, zone: Zone) -> CardId {
     crate::support::spawn(g, player, card, zone)
 }

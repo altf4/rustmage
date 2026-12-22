@@ -2,7 +2,7 @@ use super::*;
 const COLORLESS: Mana = [0, 0, 0, 0, 0, 1];
 
 #[test]
-fn mana_requires_the_source_and_a_distinct_eligible_tap_during_spell_payment() {
+fn mana_requires_the_source_and_a_distinct_eligible_tap_before_spell_payment() {
     let p = Player::P0;
     let mut g = scenario(p);
     let source = put(&mut g, p, "Moonsnare Prototype", Zone::Battlefield);
@@ -20,7 +20,7 @@ fn mana_requires_the_source_and_a_distinct_eligible_tap_during_spell_payment() {
     reject(&mut g, start.clone());
     let own = put(&mut g, p, "Bear Cub", Zone::Battlefield);
     g.state.objects[own as usize].summoning_sick = true;
-    act(&mut g, start);
+    reject(&mut g, start.clone());
     let saved = g.snapshot();
     let idx = g.legal_actions().iter().position(|a| *a == mana).unwrap();
     let mut branch = g.clone();
@@ -35,6 +35,7 @@ fn mana_requires_the_source_and_a_distinct_eligible_tap_during_spell_payment() {
     act(&mut g, Action::ChooseAdditionalCost { object });
     pay(&mut g);
     assert!(g.object_view(own).tapped && g.object_view(source).tapped);
+    act(&mut g, start);
     pay(&mut g);
     settle(&mut g);
     assert!(g.on_battlefield(spell));

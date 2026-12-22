@@ -127,7 +127,7 @@ fn no_opposing_objects_creates_no_payment_prompt() {
 }
 
 #[test]
-fn locked_stack_payments_keep_nested_contributor_choices_fundable() {
+fn locked_stack_payments_count_prior_contributions_before_selection() {
     let _rules = fixture_rules::activate(&[(Card::Shock, &DENIAL)]);
     let p = Player::P0;
     let mut g = scenario(p);
@@ -141,9 +141,10 @@ fn locked_stack_payments_keep_nested_contributor_choices_fundable() {
     let denial = put(&mut g, p.other(), "Shock", Zone::Hand);
     cast(&mut g, denial, None);
     g.state.players[p.index()].mana = [0, 0, 0, 0, 2, 0];
-    pair(&mut g);
-    branch(&mut g, select(id));
-    branch(&mut g, Action::ConfirmStackPayments);
+    let mut no_drum = g.clone();
+    pair(&mut no_drum);
+    reject(&mut no_drum, select(id));
+    act(&mut g, Action::Pass);
     let green = [0, 0, 0, 0, 1, 0];
     let activate = g
         .legal_actions()
@@ -154,14 +155,24 @@ fn locked_stack_payments_keep_nested_contributor_choices_fundable() {
         })
         .unwrap();
     branch(&mut g, activate);
-    let object = g.object_ref(elf);
-    reject(&mut g, Action::ChooseAdditionalCost { object });
+    let mut spent = g.clone();
+    let object = spent.object_ref(elf);
+    branch(&mut spent, Action::ChooseAdditionalCost { object });
+    pay(&mut spent);
+    if matches!(spent.state.pending, Pending::EffectMana { .. }) {
+        branch(&mut spent, Action::ChooseMana { production: green });
+    }
+    pair(&mut spent);
+    reject(&mut spent, select(id));
     let object = g.object_ref(bears);
     branch(&mut g, Action::ChooseAdditionalCost { object });
     pay(&mut g);
     if matches!(g.state.pending, Pending::EffectMana { .. }) {
         branch(&mut g, Action::ChooseMana { production: green });
     }
+    pair(&mut g);
+    branch(&mut g, select(id));
+    branch(&mut g, Action::ConfirmStackPayments);
     branch(&mut g, Action::TapMana { card: elf });
     branch(
         &mut g,

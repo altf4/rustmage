@@ -5,7 +5,7 @@ use rustmage as _;
 use rustmage_core::cards::authored::{CardRules, one};
 use rustmage_core::engine::funding::{FundingGoal, FundingState};
 use rustmage_core::{cards::*, engine::*};
-use std::collections::{BTreeSet, HashSet};
+use std::collections::BTreeSet;
 
 const WHITE: Mana = [1, 0, 0, 0, 0, 0];
 const BLUE: Mana = [0, 1, 0, 0, 0, 0];
@@ -137,7 +137,7 @@ fn the_enchanted_lands_controller_chooses_any_color_and_keeps_the_base_output() 
 }
 
 #[test]
-fn two_attached_choices_fund_distinct_colored_pips_and_resume_the_enclosing_cast() {
+fn two_attached_choices_fund_distinct_colored_pips_before_declaring_the_cast() {
     let aura_card = Card::from_name("Pacifism").unwrap();
     let spell_card = Card::from_name("No More Lies").unwrap(); // {W}{U}
     let _rules = fixture_rules::activate(&[(aura_card, &AURA), (spell_card, &DRAW)]);
@@ -157,42 +157,43 @@ fn two_attached_choices_fund_distinct_colored_pips_and_resume_the_enclosing_cast
         reserve: None,
     };
     let one = FundingState::from_game(&game, &goal);
-    assert!(!one.reachable(&goal, &mut HashSet::new()));
+    assert!(!one.reachable(&goal));
     reject(&mut game, Action::AnnounceCast { card: spell });
 
     let second = put(&mut game, payer.other(), "Pacifism", Zone::Battlefield);
     game.state.objects[second as usize].attached_to = Some(game.object_ref(land));
     let both = FundingState::from_game(&game, &goal);
-    assert!(both.reachable(&goal, &mut HashSet::new()));
-    let tap = both
-        .moves(&goal)
-        .into_iter()
-        .find(|step| both.resources[step.resource].id == land)
-        .unwrap();
-    let mut projected = BTreeSet::new();
-    both.visit_applied(&tap, &mut |next| {
-        projected.insert(next.mana);
-        false
-    });
-    assert_eq!(projected.len(), 15);
-    assert!(projected.contains(&[1, 1, 0, 0, 1, 0]));
-    assert!(projected.iter().all(|mana| mana[5] == 0));
-
-    act(&mut game, Action::AnnounceCast { card: spell });
+    assert!(!both.reachable(&goal));
+    reject(&mut game, Action::AnnounceCast { card: spell });
     act(&mut game, Action::TapMana { card: land });
     assert_eq!(
         game.observe(payer).mana_tap_bonus_source,
         Some(game.object_ref(first))
     );
-    assert_eq!(mana_choices(&game), BTreeSet::from([WHITE, BLUE]));
-    reject(&mut game, Action::ChooseMana { production: RED });
+    let colors = BTreeSet::from([WHITE, BLUE, BLACK, RED, GREEN]);
+    assert_eq!(mana_choices(&game), colors);
+    let mut totals = BTreeSet::new();
+    for &a in &colors {
+        let mut branch = game.clone();
+        act(&mut branch, Action::ChooseMana { production: a });
+        assert_eq!(mana_choices(&branch), colors);
+        for &b in &colors {
+            let mut done = branch.clone();
+            act(&mut done, Action::ChooseMana { production: b });
+            totals.insert(done.state.players[payer.index()].mana);
+        }
+    }
+    assert_eq!(totals.len(), 15);
+    assert!(totals.contains(&[1, 1, 0, 0, 1, 0]));
+    assert!(totals.iter().all(|mana| mana[5] == 0));
     act(&mut game, Action::ChooseMana { production: BLUE });
     assert_eq!(
         game.observe(payer).mana_tap_bonus_source,
         Some(game.object_ref(second))
     );
-    assert_eq!(mana_choices(&game), BTreeSet::from([WHITE]));
+    assert_eq!(mana_choices(&game), colors);
     act(&mut game, Action::ChooseMana { production: WHITE });
+    act(&mut game, Action::AnnounceCast { card: spell });
     assert!(matches!(game.state.pending, Pending::PayCosts { .. }));
     pay(&mut game);
     settle(&mut game);

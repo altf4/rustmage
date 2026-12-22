@@ -26,7 +26,7 @@ impl FundingState<'_> {
         let source = self.resources.iter().position(|r| r.id == card)?;
         // Use the same public action shape and once-per-activation checks as
         // action_moves. Do not open a nested mana or object payment.
-        self.mana_moves_for(goal, true, Some(false), Some((source, None)), Some(action))
+        self.mana_moves_for(goal, Some(source), Some(action))
             .into_iter()
             .find(|step| {
                 step.external.is_none()
@@ -48,7 +48,6 @@ impl Game {
     pub(in crate::engine) fn prove_tap_trace<'a>(
         &self,
         actions: &'a [Action],
-        payment: Mana,
     ) -> Option<TapTrace<'a>> {
         let a = self.state.announcing.as_ref()?;
         let proof = TapTrace {
@@ -69,7 +68,7 @@ impl Game {
         for action in actions {
             let step = state.proposed_tap(&goal, action)?;
             let mut successor = None;
-            state.visit_applied_for(&step, Some(&goal), &mut |next| {
+            state.visit_applied(&step, &mut |next| {
                 if next.search_obligations(&goal) {
                     successor = Some(next.clone());
                 }
@@ -79,7 +78,7 @@ impl Game {
         }
         let evidence = a.evidence.as_ref().map(|e| e.threshold);
         (state.can_finish(&goal, evidence, &state.planner_payment(&goal))
-            && state.complete_funding_continuation_for(&goal, Some(payment)))
+            && state.cost_completion())
         .then_some(proof)
     }
 }

@@ -1,5 +1,5 @@
-//! Explicit scalar declarations and complete interval domains. Work is bounded by
-//! immutable threshold breakpoints and logarithmic funding queries per segment, never X.
+//! Price a fixed number of distinct intervals, each using at most a
+//! fixed number of probes per bit of a u32. Never iterate up to X.
 use super::*;
 use crate::cards::CastFilter;
 
@@ -21,28 +21,31 @@ impl ScalarXFilter for CastFilter {
                 .div_ceil(symbols)
                 .min(SCALAR_X_END)
         };
-        match self {
-            Self::ManaValueMinimum { filter, minimum } => {
-                cuts.push(cut(minimum));
-                filter.add_scalar_x_cuts(card, cuts);
-            }
-            Self::ManaValueMaximum { filter, maximum } => {
-                if let Some(first_excluded) = maximum.checked_add(1) {
-                    cuts.push(cut(first_excluded));
+        let mut pending = vec![self];
+        while let Some(value) = pending.pop() {
+            match value {
+                Self::ManaValueMinimum { filter, minimum } => {
+                    cuts.push(cut(minimum));
+                    pending.push(*filter);
                 }
-                filter.add_scalar_x_cuts(card, cuts);
-            }
-            Self::AnyOf(filters) => {
-                for filter in filters {
-                    filter.add_scalar_x_cuts(card, cuts);
+                Self::ManaValueMaximum { filter, maximum } => {
+                    if let Some(first_excluded) = maximum.checked_add(1) {
+                        cuts.push(cut(first_excluded));
+                    }
+                    pending.push(*filter);
                 }
+                Self::AnyOf(filters) => {
+                    for filter in filters {
+                        pending.push(*filter);
+                    }
+                }
+                Self::Colors { filter, .. }
+                | Self::ManaSymbols { filter, .. }
+                | Self::TargetCount { filter, .. }
+                | Self::Targeted { filter, .. }
+                | Self::CasterOffTurn { filter } => pending.push(*filter),
+                _ => {}
             }
-            Self::Colors { filter, .. }
-            | Self::ManaSymbols { filter, .. }
-            | Self::TargetCount { filter, .. }
-            | Self::Targeted { filter, .. }
-            | Self::CasterOffTurn { filter } => filter.add_scalar_x_cuts(card, cuts),
-            _ => {}
         }
     }
 }
@@ -415,7 +418,7 @@ impl Game {
         }
         let count_discount = current.is_some_and(|a| self.add_target_price_x_cuts(a, &mut cuts));
         cuts.retain(|&cut| (minimum..=end).contains(&cut));
-        cuts.sort_unstable();
+        linear::order(&mut cuts, |&v| u128::from(v));
         cuts.dedup();
         let fundable = |x| {
             if check_protection {
@@ -444,7 +447,7 @@ impl Game {
                 return candidate
                     .cost_options()
                     .filter(|cost| a.cost.is_none_or(|locked| locked == *cost))
-                    .any(|cost| self.announcement_cost_fundable(&candidate, cost));
+                    .any(|cost| self.announced_x_fundable(&candidate, cost));
             }
             card.cost_options()
                 .filter(|&base| {
@@ -464,7 +467,7 @@ impl Game {
                         })
                 })
         };
-        for ends in cuts.windows(2) {
+        for ends in linear::price_bands(cuts.windows(2)) {
             let lo = ends[0] as u32;
             let hi = (ends[1] - 1) as u32;
             if ordinary_library
@@ -569,7 +572,7 @@ impl Game {
             }
             probe
                 .cost_options()
-                .any(|cost| self.announcement_cost_fundable(&probe, cost))
+                .any(|cost| self.announced_x_fundable(&probe, cost))
         };
         // Each contributor to a grouped tap or discard cost is a distinct object,
         // including cards that could enter during an intervening mana ability.
@@ -595,11 +598,11 @@ impl Game {
                 }
                 false
             });
-            boundaries.sort_unstable();
+            linear::order(&mut boundaries, |&v| u128::from(v));
             boundaries.dedup();
         }
         let mut intervals: Vec<XInterval> = Vec::new();
-        for pair in boundaries.windows(2) {
+        for pair in linear::price_bands(boundaries.windows(2)) {
             let low = pair[0] as u32;
             if !fundable(low) {
                 continue;
@@ -791,7 +794,37 @@ impl Game {
         })
     }
     pub(super) fn item_amount(&self, value: AmountValue, item: &SpellView) -> u128 {
-        match value {
+        let moved_count = || {
+            u128::from(
+                self.state
+                    .resolving
+                    .as_ref()
+                    .unwrap()
+                    .moved_count
+                    .expect("quantity requires a saved resolution count"),
+            )
+        };
+        let source_counter = |kind| {
+            item.source
+                .and_then(|source| self.source_counter_quantity_live(source.object, kind))
+                .map(u128::from)
+                .unwrap_or_else(|| {
+                    item.source_counter_lki
+                        .as_ref()
+                        .and_then(|facts| facts.iter().find(|fact| fact.kind == kind))
+                        .map_or(0, |fact| u128::from(fact.count))
+                })
+        };
+        let x = || {
+            u128::from(
+                item.paid_additional_cost
+                    .as_ref()
+                    .and_then(|cost| cost.total_mana_value)
+                    .or(item.loyalty_x)
+                    .unwrap_or_else(|| u64::from(item.x.unwrap_or(0))),
+            )
+        };
+        linear::amount(value, |value| match value {
             AmountValue::Opponents => {
                 self.program_players(PlayerSet::Opponent, item).count() as u128
             }
@@ -823,16 +856,9 @@ impl Game {
                         && self.current_kinds(object.card) & kinds != 0
                 })
                 .count() as u128,
-            AmountValue::MovedCount | AmountValue::RememberedCount => u128::from(
-                self.state
-                    .resolving
-                    .as_ref()
-                    .unwrap()
-                    .moved_count
-                    .expect("quantity requires a saved resolution count"),
-            ),
+            AmountValue::MovedCount | AmountValue::RememberedCount => moved_count(),
             AmountValue::MovedCountShortfall(target) => {
-                u128::from(target).saturating_sub(self.item_amount(AmountValue::MovedCount, item))
+                u128::from(target).saturating_sub(moved_count())
             }
             AmountValue::RememberedExileManaValue => self
                 .exact_remembered_exile()
@@ -1367,20 +1393,10 @@ impl Game {
                 .source_counter_payment
                 .filter(|payment| payment.paid && payment.kind == kind)
                 .map_or(0, |payment| u128::from(payment.amount)),
-            AmountValue::SourceTotalCounters => CounterKind::ALL
-                .into_iter()
-                .map(|kind| self.item_amount(AmountValue::SourceCounterQuantity(kind), item))
-                .sum(),
-            AmountValue::SourceCounterQuantity(kind) => item
-                .source
-                .and_then(|source| self.source_counter_quantity_live(source.object, kind))
-                .map(u128::from)
-                .unwrap_or_else(|| {
-                    item.source_counter_lki
-                        .as_ref()
-                        .and_then(|facts| facts.iter().find(|fact| fact.kind == kind))
-                        .map_or(0, |fact| u128::from(fact.count))
-                }),
+            AmountValue::SourceTotalCounters => {
+                CounterKind::ALL.into_iter().map(source_counter).sum()
+            }
+            AmountValue::SourceCounterQuantity(kind) => source_counter(kind),
             AmountValue::SourceToughness => self.source_toughness(item),
             AmountValue::EquippedCreaturesYouControl => {
                 self.equipped_creature_count(item.controller)
@@ -1404,11 +1420,6 @@ impl Game {
             AmountValue::LifeEventAmount => {
                 item.life_event.expect("saved life event").amount.max(0) as u128
             }
-            AmountValue::Sum(values) => values.iter().fold(0u128, |total, value| {
-                total
-                    .checked_add(self.item_amount(*value, item))
-                    .capacity("effect sum exhausted")
-            }),
             AmountValue::ReflexiveTargetLimit => {
                 u128::from(item.reflexive_target_limit.unwrap_or(0))
             }
@@ -1421,15 +1432,9 @@ impl Game {
                     .and_then(|facts| facts.resolution_x)
                     .unwrap_or(0),
             ),
-            AmountValue::ChosenX => u128::from(
-                item.paid_additional_cost
-                    .as_ref()
-                    .and_then(|cost| cost.total_mana_value)
-                    .or(item.loyalty_x)
-                    .unwrap_or_else(|| u64::from(item.x.unwrap_or(0))),
-            ),
+            AmountValue::ChosenX => x(),
             AmountValue::ChosenXWithThresholdMultiplier { minimum, factor } => {
-                let x = self.item_amount(AmountValue::ChosenX, item);
+                let x = x();
                 x * if x >= u128::from(minimum) {
                     u128::from(factor)
                 } else {
@@ -1497,16 +1502,12 @@ impl Game {
                         && self.has_subtype(reference.card, subtype)
                 })
                 .count() as u128,
-            AmountValue::Divided { value, divisor } => {
-                self.item_amount(*value, item) / u128::from(divisor.get())
+            AmountValue::Divided { .. } | AmountValue::Multiple { .. } | AmountValue::Sum(_) => {
+                unreachable!()
             }
-            AmountValue::Multiple { value, factor } => self
-                .item_amount(*value, item)
-                .checked_mul(u128::from(factor))
-                .capacity("effect amount representation exhausted"),
             other => item.source.map_or(0, |source| {
                 self.amount_value(other, source.object, item.controller)
             }),
-        }
+        })
     }
 }

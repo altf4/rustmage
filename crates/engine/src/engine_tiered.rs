@@ -71,6 +71,23 @@ impl Game {
                         .is_some_and(|cost| self.spell_can_fund(actor, id, cost))
             })
     }
+    pub(super) fn mode_admitted(
+        &self,
+        a: &Announcement,
+        index: usize,
+        kicker_changes_targets: bool,
+    ) -> bool {
+        let mode = &a.item.modes().expect("modal announcement")[index];
+        !(a.item
+            .mode_count_and_limit(index)
+            .is_some_and(|(count, limit)| u32::from(count) > limit)
+            || !self.item_mode_eligible(&a.item, index)
+            || !self.teamwork_mode_allowed(&a.item, index)
+            || !self.blight_mode_allowed(&a.item, index)
+            || !self.modal_choice_unused(&a.item, index)
+            || !kicker_changes_targets && !self.mode_targets_available(&a.item, index, mode))
+    }
+
     pub(super) fn mode_choice_fundable(&self, a: &Announcement, index: usize) -> bool {
         let mode = &a.item.modes().expect("modal announcement")[index];
         let kicker_changes_targets = a.item.kind == StackKind::Spell
@@ -78,15 +95,7 @@ impl Game {
             && a.item
                 .source
                 .is_some_and(|source| source.card.kicked_targets().is_some());
-        if a.item
-            .mode_count_and_limit(index)
-            .is_some_and(|(count, limit)| u32::from(count) > limit)
-            || !self.item_mode_eligible(&a.item, index)
-            || !self.teamwork_mode_allowed(&a.item, index)
-            || !self.blight_mode_allowed(&a.item, index)
-            || !self.modal_choice_unused(&a.item, index)
-            || !kicker_changes_targets && !self.mode_targets_available(&a.item, index, mode)
-        {
+        if !self.mode_admitted(a, index, kicker_changes_targets) {
             return false;
         }
         if kicker_changes_targets

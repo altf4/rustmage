@@ -1,5 +1,9 @@
 # Automatic mana payment
 
+Generate mana from complex abilities at priority, before starting the cast.
+For example, activate Molt Tender and choose the graveyard card to exile.
+Once that action finishes, its mana is available in the pool.
+
 Use this optional helper after the player has chosen a spell or activation,
 modes, targets, X and other declarations. For example, when casting Boom Box
 with Counterspell in hand, two Islands, a Plains and a Mountain, the default
@@ -125,11 +129,9 @@ applying a manual action is a separate operation.
   projection. Raising `max_steps` cannot raise this limit.
 - A suspended payment or an evidence frame can require another funding
   check. The request shares an allowance of 64 checks across all frames,
-  projected steps and engine transitions. A secondary allocation uses
-  only free sources, with at most 128 color and generic masks. It can
-  prove a payment, but cannot reject one by ignoring a paid ability.
-  The helper stops before alternative activation counts, recursive funding
-  search, material subsets or competing splits of a nested mana payment.
+  projected steps and engine transitions. A secondary allocation uses a
+  fixed set of eight payment roles. Manual and automatic requests share
+  the [legality rules](legality.md) for complex sources.
 - An unsupported request returns `NeedsDecision` with no actions or payment.
   An insufficient inventory returns `InsufficientSupportedMana`. Nothing
   commits in either case, including partial histories. A `SearchGame` can
@@ -155,14 +157,11 @@ For example, casting Nature's Rhythm with 12 untapped Forests and X = 10
 would take 12 taps and a payment. Choose a legal tap manually and request
 a plan again at the new revision. The 11 remaining taps and payment fit.
 
-Recording a game can require a handoff even when the pool covers the
-spell. Suppose you cast Opt with blue mana floating and an untapped
-Shivan Reef. A plain `Game` can spend the blue. A `SearchGame` also
-needs the exact menu for that decision, including the Reef's damage
-ability. The helper hands off before looking for damage replacement
-orders. The player can still spend the floating blue directly. The
-same rule applies to counter placements, such as the point counter
-on Strixhaven Stadium, and to mana abilities with other follow-up effects.
+A direct effect of a mana ability can matter before the enclosing payment
+finishes. For example, Shivan Reef can deal damage to its controller. Use
+its damage ability in advance to get colored mana. Its independent tap for
+colorless mana remains available. A separate triggered ability that sees
+a tap or sacrifice can trigger normally.
 
 A single mana lot can represent many delayed triggers. For example, two
 Nyxbloom Ancients let Pyromancer's Goggles produce nine red mana with
@@ -172,26 +171,23 @@ the triggers, even if the Ancients have since left the battlefield.
 
 ## How the menu checks affordability
 
-A legal cast can require a choice the auto-tapper leaves to the player.
-For example, Molt Tender can make the second green for Nature's Rhythm
-when a Forest and a graveyard card are available. The player chooses the
-card to exile. After that activation, automatic payment can tap the Forest
-and finish the cast.
+The menu checks the current pool and self-contained sources. A tap,
+a life cost, and sacrificing the source itself can qualify. This includes
+Treasure. Two abilities on the same permanent share a physical source.
+Life costs share the payer's life total. The menu can offer choices the
+optional payment policy declines.
 
-For fixed one-unit sources the funding planner assigns colors, generic
-mana, eligible partner taps, graveyard cards and conversion inputs together.
-A tap can serve only one role, even if several abilities grant it different
-outputs. A conversion needs an actual input. Two abilities that each charge
-life share the payer's life total. The menu can use a payment
-only after the engine has replayed its steps in a speculative world and
-checked the enclosing costs.
+With one Forest, an untapped Molt Tender and a card in the graveyard, the
+menu can offer Tender's activation. It cannot count that activation toward
+Nature's Rhythm. Float the green mana first. With that green and the
+untapped Forest, the spell can be announced for X = 0 and the remaining
+mana can be paid automatically.
 
-The planner can rule out a payment only when its inventory covers every
-legal route and even the relaxed assignment fails. For example, the planner
-can count a potential partner by permanent type and leave any required
-keywords to the engine. If a sequence fails or a cost might change the available
-sources, the engine continues the exact search. No time limit decides
-whether an action is legal.
+The engine checks a bounded payment witness. It never tries alternative
+sequences of activations or simulates future replacement choices. Some
+legal casts therefore require earlier preparation, including using a
+filter or a mana ability that consumes another object. See the
+[legality contract](legality.md) for the full scope.
 
 ## Python and JSON
 

@@ -350,11 +350,9 @@ fn identical_leyline_grants_keep_both_exact_payment_actions() {
 
     let saved = game.snapshot();
     let revision = game.revision();
-    use rustmage_core::engine::funding::planner::TEST_GRANT_REUSES;
-    TEST_GRANT_REUSES.set(0);
     let actions = game.legal_actions();
     // Each grant independently offers every five-unit split containing red.
-    // Their feasibility is shared. Their identity and order stay observable.
+    // Both grants retain their identity and order.
     let grants = actions
         .iter()
         .filter_map(|a| match a {
@@ -372,7 +370,6 @@ fn identical_leyline_grants_keep_both_exact_payment_actions() {
         assert_eq!(left.1, right.1);
         assert!(left.1[3] > 0);
     }
-    assert!(TEST_GRANT_REUSES.get() >= 70);
     let production = [0, 4, 0, 1, 0, 0];
     for &grantor in &grantors {
         let action = Action::TapGrantedMana {

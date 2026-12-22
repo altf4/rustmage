@@ -60,7 +60,7 @@ fn mana(card: CardId, ability: u16, production: Mana) -> Action {
 }
 
 #[test]
-fn the_last_counter_unlocks_projected_funding_and_zero_still_produces_mana() {
+fn the_last_counter_unlocks_manual_funding_and_zero_still_produces_mana() {
     let _rules =
         fixture_rules::activate(&[(Card::from_name("Hidden Cataract").unwrap(), &GUARDED)]);
     let p = Player::P0;
@@ -75,12 +75,17 @@ fn the_last_counter_unlocks_projected_funding_and_zero_still_produces_mana() {
     let spell = put(&mut game, p, "Pond Prophet", Zone::Hand);
     game.add_counter(source, CounterKind::Time, 1);
     reject(&mut game, mana(source, 1, GREEN));
-    act(&mut game, Action::AnnounceCast { card: spell });
-    if matches!(game.state.pending, Pending::SpellCost { .. }) {
-        choose(&mut game, |action| {
-            matches!(action, Action::ChooseSpellCost { .. })
-        });
-    }
+    let declaration = Action::AnnounceCast { card: spell };
+    assert!(!game.legal_actions().contains(&declaration));
+    reject(&mut game, declaration.clone());
+    let finish = |branch: &mut Game| {
+        act(branch, mana(source, 1, GREEN));
+        act(branch, declaration.clone());
+        if matches!(branch.state.pending, Pending::SpellCost { .. }) {
+            choose(branch, |a| matches!(a, Action::ChooseSpellCost { .. }));
+        }
+        pay(branch);
+    };
     let action = mana(source, 0, BLUE);
     let index = game
         .legal_actions()
@@ -96,16 +101,14 @@ fn the_last_counter_unlocks_projected_funding_and_zero_still_produces_mana() {
     assert_eq!(game.counter_count(source, CounterKind::Time), 0);
     assert!(game.state.stack.is_empty());
     for branch in [&mut game, &mut indexed] {
-        act(branch, mana(source, 1, GREEN));
-        pay(branch);
+        finish(branch);
         assert_eq!(branch.object_view(spell).zone, Zone::Stack);
     }
     assert_eq!(game.snapshot(), indexed.snapshot());
     indexed.restore(&saved).unwrap();
     assert_eq!(indexed.counter_count(source, CounterKind::Time), 1);
     act(&mut indexed, action.clone());
-    act(&mut indexed, mana(source, 1, GREEN));
-    pay(&mut indexed);
+    finish(&mut indexed);
     assert_eq!(game.snapshot(), indexed.snapshot());
     for branch in [&mut game, &mut indexed] {
         settle(branch);
@@ -117,7 +120,7 @@ fn the_last_counter_unlocks_projected_funding_and_zero_still_produces_mana() {
 }
 
 #[test]
-fn failed_cast_can_keep_or_reverse_the_completed_counter_removal_with_its_mana() {
+fn failed_cast_preserves_prior_mana_and_its_completed_counter_removal() {
     let _rules = fixture_rules::activate(&[(Card::from_name("Hidden Cataract").unwrap(), &LAND)]);
     let p = Player::P0;
     let mut game = scenario(p);
@@ -173,6 +176,8 @@ fn failed_cast_can_keep_or_reverse_the_completed_counter_removal_with_its_mana()
     game.add_counter(source, CounterKind::Time, 1);
     let spell = put(&mut game, p, "Candy Grapple", Zone::Hand);
     game.state.players[p.index()].mana = BLACK;
+    reject(&mut game, Action::AnnounceCast { card: spell });
+    act(&mut game, mana(source, 0, BLUE));
     act(&mut game, Action::AnnounceCast { card: spell });
     let sacrifice = Some(game.object_ref(prison));
     act(&mut game, Action::ChooseBargain { sacrifice });
@@ -183,7 +188,6 @@ fn failed_cast_can_keep_or_reverse_the_completed_counter_removal_with_its_mana()
             target: Target::Card(enemy),
         },
     );
-    act(&mut game, mana(source, 0, BLUE));
     assert_eq!(game.counter_count(source, CounterKind::Time), 0);
     pay(&mut game);
     let clause = game
@@ -196,33 +200,25 @@ fn failed_cast_can_keep_or_reverse_the_completed_counter_removal_with_its_mana()
         .unwrap() as u16;
     act(&mut game, Action::ChooseCastCost { clause });
     let object = game.object_ref(silver);
-    act(&mut game, Action::ChooseAuraAttachment { object });
-    assert!(matches!(game.state.pending, Pending::ManaRollback { .. }));
-    assert!(game.observe(p.other()).mana_rollback.is_none());
+    let action = Action::ChooseAuraAttachment { object };
     let saved = game.snapshot();
-    for keep in [false, true] {
-        let mut raw = game.clone();
-        let mut indexed = game.clone();
-        indexed.restore(&saved).unwrap();
-        let action = Action::ChooseManaRollback { keep };
-        let index = indexed
-            .legal_actions()
-            .iter()
-            .position(|candidate| *candidate == action)
-            .unwrap();
-        let revision = indexed.revision();
-        act(&mut raw, action);
-        indexed.apply_index(p, revision, index).unwrap();
-        assert_eq!(raw.snapshot(), indexed.snapshot());
-        assert_eq!(raw.object_view(spell).zone, Zone::Hand);
-        assert_eq!(raw.object_view(source).tapped, keep);
-        assert_eq!(
-            raw.counter_count(source, CounterKind::Time),
-            u64::from(!keep)
-        );
-        assert_eq!(
-            raw.state.players[p.index()].mana,
-            [0, u32::from(keep), 1, 0, 0, 0]
-        );
-    }
+    let mut indexed = game.clone();
+    indexed.restore(&saved).unwrap();
+    let index = indexed
+        .legal_actions()
+        .iter()
+        .position(|a| *a == action)
+        .unwrap();
+    let revision = indexed.revision();
+    act(&mut game, action);
+    assert_eq!(indexed.actor(), Some(p.other()));
+    indexed.apply_index(p.other(), revision, index).unwrap();
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    assert_eq!(game.state.pending, Pending::Priority);
+    assert!(game.observe(p).mana_rollback.is_none());
+    assert!(game.observe(p.other()).mana_rollback.is_none());
+    assert_eq!(game.object_view(spell).zone, Zone::Hand);
+    assert!(game.object_view(source).tapped);
+    assert_eq!(game.counter_count(source, CounterKind::Time), 0);
+    assert_eq!(game.state.players[p.index()].mana, [0, 1, 1, 0, 0, 0]);
 }

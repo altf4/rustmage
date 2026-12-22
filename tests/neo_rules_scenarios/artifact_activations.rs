@@ -172,7 +172,7 @@ fn only_artifact_permanents_count_and_the_history_predates_the_cost_reducer() {
 }
 
 #[test]
-fn mana_window_locks_outer_discount_and_projected_producers_only_get_one_first_activation() {
+fn artifact_filters_use_the_first_activation_discount_only_once_before_payment() {
     let _rules = fixture();
     let p = Player::P0;
     let mut g = scenario(p);
@@ -180,17 +180,26 @@ fn mana_window_locks_outer_discount_and_projected_producers_only_get_one_first_a
     put(&mut g, p, "Doubling Season", Zone::Battlefield);
     let source = put(&mut g, p, "Short Bow", Zone::Battlefield);
     let white = put(&mut g, p, "Candy Trail", Zone::Battlefield);
-    put(&mut g, p, "Goldvein Pick", Zone::Battlefield);
+    let red = put(&mut g, p, "Goldvein Pick", Zone::Battlefield);
     let spell = put(&mut g, p, "Lightning Helix", Zone::Hand);
     reject(&mut g, Action::AnnounceCast { card: spell });
     let mut spell_branch = g.clone();
     spell_branch.state.players[p.index()].mana = [0, 0, 0, 0, 0, 2];
+    reject(&mut spell_branch, Action::AnnounceCast { card: spell });
+    for id in [white, red] {
+        let action = mana_action(&spell_branch, id);
+        act(&mut spell_branch, action);
+    }
+    assert_eq!(
+        spell_branch.state.players[p.index()].mana,
+        [1, 0, 0, 1, 0, 0]
+    );
     act(&mut spell_branch, Action::AnnounceCast { card: spell });
-    // The outer activation reserves the first-use reduction before its mana window.
-    // The inner producer therefore still costs two, even though it finishes first.
+    // Activating the producer first consumes the discount. The subsequent
+    // nonmana activation must now pay the full two generic and white.
     reject(&mut g, announce(source, 1));
     g.state.players[p.index()].mana = [0, 0, 0, 0, 0, 2];
-    act(&mut g, announce(source, 1));
+    reject(&mut g, announce(source, 1));
     let action = mana_action(&g, white);
     act(&mut g, action);
     assert!(
@@ -198,6 +207,7 @@ fn mana_window_locks_outer_discount_and_projected_producers_only_get_one_first_a
             .turn_facts
             .artifact_activated_this_turn
     );
+    act(&mut g, announce(source, 1));
     pay(&mut g);
     settle(&mut g);
     assert_eq!(g.state.players[p.index()].life, 21);
@@ -297,9 +307,14 @@ fn artifact_activation_uses_announcement_types_when_a_cost_removes_the_type_chan
             let probe = put(&mut g, p, "Short Bow", Zone::Battlefield);
             let outer = put(&mut g, p, "Gingerbrute", Zone::Hand);
             g.state.players[p.index()].mana = [0; 6];
-            if mana {
+            let receipt = if mana {
                 g.begin_combat_rollback(p);
-                act(&mut g, Action::AnnounceCast { card: outer });
+                g.state.cast_rollback.take()
+            } else {
+                None
+            };
+            if mana {
+                reject(&mut g, Action::AnnounceCast { card: outer });
                 act(
                     &mut g,
                     Action::AnnounceMana {
@@ -325,7 +340,12 @@ fn artifact_activation_uses_announcement_types_when_a_cost_removes_the_type_chan
             branch.apply_index(p, g.revision(), idx).unwrap();
             act(&mut g, pick);
             assert_eq!(branch.snapshot(), g.snapshot());
-            pay_if_needed(&mut g);
+            if mana {
+                g.state.cast_rollback = receipt;
+                record_mana_receipt(&mut g, Action::PayCosts { payment: [0; 6] });
+            } else {
+                pay_if_needed(&mut g);
+            }
             assert_eq!(g.object_view(modifier).zone, Zone::Graveyard);
             assert!(g.object_view(outlet).tapped);
             assert_eq!(g.object_view(outlet).kinds & 16 == 0, began_as_artifact);
@@ -349,7 +369,8 @@ fn artifact_activation_uses_announcement_types_when_a_cost_removes_the_type_chan
                     assert_eq!(rollback.object_view(modifier).zone == Zone::Graveyard, keep);
                     assert_eq!(rollback.object_view(outlet).tapped, keep);
                 }
-                pay(&mut g);
+                g.state.cast_rollback = None;
+                crate::support::announce(&mut g, outer, &[]);
             }
             settle(&mut g);
             put(&mut g, p, "Doubling Season", Zone::Battlefield);

@@ -223,8 +223,8 @@ fn projected_entry_uses_the_same_exact_payment_limit() {
     let _rules = fixture_rules::activate(&[(named("Spyglass Siren"), &COPY_ENTRY)]);
     let player = Player::P0;
     let mut game = scenario(player);
-    put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
-    put(
+    let small = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let large = put(
         &mut game,
         player.other(),
         "Aven Interrupter",
@@ -242,12 +242,22 @@ fn projected_entry_uses_the_same_exact_payment_limit() {
         source: None,
     };
     let world = FundingState::from_game(&game, &goal);
-    let mut choices = Vec::new();
-    world.visit_entry_moves(vec![movement], true, None, &mut |branch| {
-        choices.push(branch.object(incoming).card);
-        false
-    });
-    assert!(choices.contains(&named("Spyglass Siren")));
-    assert!(choices.contains(&Card::GrizzlyBears));
-    assert!(!choices.contains(&named("Aven Interrupter")));
+    let mut real = game.clone();
+    real.stage_entries(vec![movement.clone()], None);
+    assert!(real.advance_entries());
+    let invalid = choice(&real, large);
+    reject(&mut real, invalid);
+    for (object, expected) in [
+        (None, named("Spyglass Siren")),
+        (Some(game.object_ref(small)), Card::GrizzlyBears),
+    ] {
+        assert!(world.after_entries(
+            vec![movement.clone()],
+            &[Action::ChooseEntryCopy { object }],
+            &mut |branch| {
+                assert_eq!(branch.object(incoming).card, expected);
+                true
+            }
+        ));
+    }
 }

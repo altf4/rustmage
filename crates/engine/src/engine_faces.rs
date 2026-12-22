@@ -625,7 +625,9 @@ impl Game {
         objects: Vec<ObjectRef>,
         watch: continuous_control::ControlWatch,
     ) {
-        choices.sort_by_key(|c| c.controller != self.state.active);
+        linear::order(&mut choices, |c| {
+            u128::from(c.controller != self.state.active)
+        });
         assert!(self.state.transform_choices.is_none());
         self.state.transform_choices = Some(Box::new(TransformBatch {
             choices: choices.into(),

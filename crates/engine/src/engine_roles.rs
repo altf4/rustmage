@@ -17,7 +17,7 @@ pub(super) fn same_inert_loop_timestamps(before: &State, after: &State, ids: &[C
         }) {
             return None;
         }
-        sources.sort_unstable();
+        linear::order(&mut sources, |&id| u128::from(id));
         value.clock = 0;
         value.ability_timestamps.clear();
         (value == RoleState::default()).then_some(sources)

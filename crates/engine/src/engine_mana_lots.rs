@@ -819,7 +819,7 @@ pub(super) struct ManaState {
     /// not ended. Only exact source identity remains observable (CR609.7a).
     #[allow(clippy::box_collection)]
     pub inert_copy_sources: Option<Box<Vec<ObjectRef>>>,
-    pub prepared: Option<Vec<Vec<Mana>>>,
+    pub prepared: Option<Vec<payment_symbols::Cost>>,
     pub effect_quality: Option<Quality>,
     pub announcement_quality: Option<(ObjectRef, Quality)>,
     pub trace: Option<SpendRequest>,
@@ -853,89 +853,15 @@ pub(super) struct SpendRequest {
     purpose: Purpose,
     payment: Mana,
     lots: SharedVec<Lot>,
-    guide: Option<Box<SpendGuide>>,
+    costs: Vec<payment_symbols::Cost>,
     ordinary: [u128; 6],
     /// Public spending rules can group multiple exact producer receipts.
     groups: Vec<SpendingLot>,
     group_by_lot: Vec<Option<usize>>,
-    distinguish_creature_mana: bool,
     fungible: [u128; 6],
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[derive(Clone, Debug, PartialEq, Eq)]
-struct SpendGuide {
-    /// Each row gives a viable total debit per projected quality. Slot zero
-    /// includes ordinary mana, including units without a producer receipt.
-    totals: Vec<Vec<Mana>>,
-    group_class: Vec<usize>,
-}
-
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-impl SpendGuide {
-    fn new(request: &SpendRequest, witnesses: Vec<Vec<Mana>>) -> Self {
-        let (classes, class_by_lot) =
-            group_lots(&request.lots, request.distinguish_creature_mana, |_| false);
-        let class = |row: usize| class_by_lot[row].map_or(0, |index| index + 1);
-        let group_class = request
-            .groups
-            .iter()
-            .map(|group| class(group.first))
-            .collect();
-        let totals = witnesses
-            .into_iter()
-            .map(|witness| {
-                debug_assert_eq!(witness.len(), request.lots.len());
-                let mut totals = vec![[0; 6]; classes.len() + 1];
-                totals[0] = request.payment;
-                for (row, paid) in witness.into_iter().enumerate() {
-                    let class = class(row);
-                    if class != 0 {
-                        for (color, amount) in paid.into_iter().enumerate() {
-                            totals[class][color] += amount;
-                            totals[0][color] -= amount;
-                        }
-                    }
-                }
-                totals
-            })
-            .collect();
-        Self {
-            totals,
-            group_class,
-        }
-    }
-
-    fn owned_bytes(&self) -> usize {
-        std::mem::size_of::<Self>()
-            + self.group_class.len() * std::mem::size_of::<usize>()
-            + self.totals.len() * std::mem::size_of::<Vec<Mana>>()
-            + self
-                .totals
-                .iter()
-                .map(|plan| plan.len() * std::mem::size_of::<Mana>())
-                .sum::<usize>()
-    }
-}
-
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl SpendRequest {
-    fn bounds(&self, position: usize, color: usize, remaining: u128) -> (u32, u32) {
-        let lot = &self.groups[position].lot;
-        if !lot.quality.eligible(self.purpose) {
-            return (0, 0);
-        }
-        let future = self.groups[position + 1..]
-            .iter()
-            .filter(|group| group.lot.quality.eligible(self.purpose))
-            .fold(self.fungible[color], |total, group| {
-                total + group.lot.amounts[color]
-            });
-        (
-            u32::try_from(remaining.saturating_sub(future)).expect("concrete payment"),
-            u32::try_from(remaining.min(lot.amounts[color])).expect("concrete payment"),
-        )
-    }
-
     fn concrete_allocation(&self, spent: &[Mana], mut remaining: [u128; 6]) -> Vec<Mana> {
         for (left, ordinary) in remaining.iter_mut().zip(self.ordinary) {
             *left = left.saturating_sub(ordinary);
@@ -951,14 +877,29 @@ impl SpendRequest {
         .collect()
     }
 
+    fn distribution(&self) -> payment_symbols::Allocation {
+        payment_symbols::Allocation::new(
+            self.fungible,
+            self.groups.iter().map(|g| &g.lot),
+            self.purpose,
+        )
+    }
     fn default_allocation(&self) -> Vec<Mana> {
         let mut spent = vec![[0; 6]; self.groups.len()];
         let mut remaining = self.payment.map(u128::from);
+        let mut supply = self.distribution();
         for (position, group) in spent.iter_mut().enumerate() {
-            for (color, left) in remaining.iter_mut().enumerate() {
-                let (minimum, _) = self.bounds(position, color, *left);
-                group[color] = minimum;
-                *left -= u128::from(minimum);
+            let lot = &self.groups[position].lot;
+            if !lot.quality.eligible(self.purpose) {
+                continue;
+            }
+            for (color, value) in group.iter_mut().enumerate() {
+                let (minimum, _) = supply
+                    .bounds(lot, color, remaining, self.costs.first().copied())
+                    .expect("validated payment has a debit");
+                *value = u32::try_from(minimum).expect("concrete payment");
+                remaining[color] -= minimum;
+                supply.commit(lot, color, minimum);
             }
         }
         self.concrete_allocation(&spent, remaining)
@@ -973,112 +914,89 @@ pub(super) struct SpendChoice {
     spent: Vec<Mana>,
     remaining: [u128; 6],
     cursor: usize,
+    supply: payment_symbols::Allocation,
 }
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl SpendChoice {
-    fn guided_capacity(
-        &self,
-        guide: &SpendGuide,
-        position: usize,
-        color: usize,
-    ) -> (usize, u128, u128) {
-        let class = guide.group_class[position];
-        let paid = self.spent[..position]
-            .iter()
-            .zip(&guide.group_class)
-            .filter(|(_, group)| **group == class)
-            .map(|(amount, _)| u128::from(amount[color]))
-            .sum();
-        let later = self.request.groups[position + 1..]
-            .iter()
-            .zip(&guide.group_class[position + 1..])
-            .filter(|(_, group)| **group == class)
-            .map(|(group, _)| group.lot.amounts[color])
-            .sum::<u128>();
-        let ordinary = if class == 0 {
-            self.request.fungible[color]
+    fn intervals(&self) -> Vec<(u32, u32)> {
+        let lot = &self.request.groups[self.cursor / 6].lot;
+        if !lot.quality.eligible(self.request.purpose) {
+            return vec![(0, 0)];
+        }
+        let mut intervals = Vec::new();
+        let mut add = |cost| {
+            if let Some((lo, hi)) = self
+                .supply
+                .bounds(lot, self.cursor % 6, self.remaining, cost)
+            {
+                intervals.push((
+                    u32::try_from(lo).expect("concrete payment"),
+                    u32::try_from(hi).expect("concrete payment"),
+                ));
+            }
+        };
+        if self.request.costs.is_empty() {
+            add(None);
         } else {
-            0
-        };
-        (class, paid, later + ordinary)
-    }
-
-    fn constrain_guide(&mut self, position: usize, color: usize, amount: u32) {
-        let Some(guide) = &self.request.guide else {
-            return;
-        };
-        let (class, paid, later) = self.guided_capacity(guide, position, color);
-        let paid = paid + u128::from(amount);
-        let guide = self.request.guide.as_mut().unwrap();
-        guide
-            .totals
-            .retain(|plan| (paid..=paid + later).contains(&u128::from(plan[class][color])));
-        debug_assert!(!guide.totals.is_empty());
-    }
-
-    fn bounds(&self, position: usize, color: usize) -> (u32, u32, Option<Vec<u32>>) {
-        if let Some(guide) = &self.request.guide {
-            let (class, paid, later) = self.guided_capacity(guide, position, color);
-            let capacity = self.request.groups[position].lot.amounts[color];
-            let mut ranges: Vec<_> = guide
-                .totals
-                .iter()
-                .map(|plan| {
-                    let debit = u128::from(plan[class][color]) - paid;
-                    let minimum =
-                        u32::try_from(debit.saturating_sub(later)).expect("concrete payment");
-                    let maximum = u32::try_from(debit.min(capacity)).expect("concrete payment");
-                    debug_assert!(minimum <= maximum);
-                    (minimum, maximum)
-                })
-                .collect();
-            ranges.sort_unstable();
-            let mut joined: Vec<(u32, u32)> = Vec::new();
-            for (lower, upper) in ranges {
-                if let Some((_, previous)) = joined.last_mut()
-                    && lower <= previous.saturating_add(1)
-                {
-                    *previous = (*previous).max(upper);
-                } else {
-                    joined.push((lower, upper));
-                }
+            for &cost in &self.request.costs {
+                add(Some(cost));
             }
-            let minimum = joined
-                .first()
-                .expect("guided allocation remains feasible")
-                .0;
-            let maximum = joined.last().unwrap().1;
-            let values = (joined.len() > 1).then(|| {
-                joined
-                    .into_iter()
-                    .flat_map(|(lower, upper)| lower..=upper)
-                    .collect()
+        }
+        debug_assert!(!intervals.is_empty());
+        intervals
+    }
+
+    fn commit(&mut self, amount: u32) {
+        let position = self.cursor / 6;
+        let color = self.cursor % 6;
+        let lot = &self.request.groups[position].lot;
+        if lot.quality.eligible(self.request.purpose) {
+            let selected = u128::from(amount);
+            self.request.costs.retain(|&cost| {
+                self.supply
+                    .bounds(lot, color, self.remaining, Some(cost))
+                    .is_some_and(|(lo, hi)| (lo..=hi).contains(&selected))
             });
-            return (minimum, maximum, values);
+            self.supply.commit(lot, color, selected);
+            self.remaining[color] -= selected;
         }
-        let (minimum, maximum) = self.request.bounds(position, color, self.remaining[color]);
-        (minimum, maximum, None)
+        self.spent[position][color] = amount;
+        self.cursor += 1;
     }
-    fn range(&mut self) -> Option<ManaLotSpendRange> {
+
+    fn advance(&mut self) -> bool {
         while self.cursor < self.request.groups.len() * 6 {
-            let position = self.cursor / 6;
-            let color = self.cursor % 6;
-            let (minimum, maximum, values) = self.bounds(position, color);
-            if minimum != maximum {
-                return Some(ManaLotSpendRange {
-                    action: self.action.clone(),
-                    lot: self.request.groups[position].first,
-                    color,
-                    minimum,
-                    maximum,
-                    values,
-                });
+            let ranges = self.intervals();
+            let amount = ranges[0].0;
+            if ranges.iter().any(|&r| r != (amount, amount)) {
+                return true;
             }
-            self.spent[position][color] = minimum;
-            self.remaining[color] -= u128::from(minimum);
-            self.cursor += 1;
+            self.commit(amount);
         }
-        None
+        false
+    }
+
+    fn bounds(&self) -> (u32, u32, Option<Vec<u32>>) {
+        let mut ranges = self.intervals();
+        linear::order(&mut ranges, |r| u128::from(r.0));
+        let mut joined: Vec<(u32, u32)> = Vec::new();
+        for (lower, upper) in ranges {
+            if let Some((_, previous)) = joined.last_mut()
+                && lower <= previous.saturating_add(1)
+            {
+                *previous = (*previous).max(upper);
+            } else {
+                joined.push((lower, upper));
+            }
+        }
+        let minimum = joined[0].0;
+        let maximum = joined.last().unwrap().1;
+        // Materialize separated display ranges only for the public menu.
+        // A single raw choice is checked directly against the intervals.
+        let values =
+            (joined.len() > 1).then(|| joined.into_iter().flat_map(|(a, b)| a..=b).collect());
+        (minimum, maximum, values)
     }
 }
 
@@ -1136,28 +1054,6 @@ pub(super) fn available(pool: [u128; 6], lots: &[Lot], purpose: Purpose) -> [u12
 }
 /// Remaining feasible interval when the preceding lots are already fixed.
 /// `ordinary` excludes every tagged lot, including ineligible lots.
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-pub(super) fn allocation_range(
-    lots: &[Lot],
-    ordinary: [u128; 6],
-    purpose: Purpose,
-    remaining: [u128; 6],
-    lot_index: usize,
-    color: usize,
-) -> (u128, u128) {
-    let lot = &lots[lot_index];
-    if !lot.quality.eligible(purpose) {
-        return (0, 0);
-    }
-    let future = lots[lot_index + 1..]
-        .iter()
-        .filter(|lot| lot.quality.eligible(purpose))
-        .fold(ordinary[color], |total, lot| total + lot.amounts[color]);
-    (
-        remaining[color].saturating_sub(future),
-        remaining[color].min(lot.amounts[color]),
-    )
-}
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn ordinary(pool: [u128; 6], lots: &[Lot]) -> [u128; 6] {
     let mut result = pool;
@@ -1633,7 +1529,7 @@ impl Game {
         let position = choice.cursor / 6;
         let lot = choice.request.groups[position].first;
         let color = choice.cursor % 6;
-        let (minimum, maximum, values) = choice.bounds(position, color);
+        let (minimum, maximum, values) = choice.bounds();
         Some(ManaLotSpendRange {
             action: choice.action.clone(),
             lot,
@@ -1871,6 +1767,7 @@ impl Game {
             return;
         };
         let mut choice = SpendChoice {
+            supply: request.distribution(),
             spent: vec![[0; 6]; request.groups.len()],
             remaining: request.payment.map(u128::from),
             cursor: 0,
@@ -1878,7 +1775,7 @@ impl Game {
             pending: checkpoint.pending.clone(),
             request,
         };
-        if choice.range().is_none() {
+        if !choice.advance() {
             self.compact_mana_lots();
             return;
         }
@@ -1904,8 +1801,17 @@ impl Game {
         let Action::ChooseManaLotSpend { amount } = action else {
             return Err(Error::IllegalAction);
         };
-        let range = self.mana_lot_spend_range().ok_or(Error::IllegalAction)?;
-        if !range.contains(amount) {
+        let choice = self
+            .state
+            .mana_lots
+            .as_ref()
+            .and_then(|s| s.choice.as_ref())
+            .ok_or(Error::IllegalAction)?;
+        if !choice
+            .intervals()
+            .iter()
+            .any(|&(lo, hi)| (lo..=hi).contains(&amount))
+        {
             return Err(Error::IllegalAction);
         }
         let mut choice = self
@@ -1916,12 +1822,8 @@ impl Game {
             .choice
             .take()
             .unwrap();
-        let position = choice.cursor / 6;
-        choice.spent[position][range.color] = amount;
-        choice.remaining[range.color] -= u128::from(amount);
-        choice.cursor += 1;
-        choice.constrain_guide(position, range.color, amount);
-        if choice.range().is_some() {
+        choice.commit(amount);
+        if choice.advance() {
             self.state.mana_lots.as_mut().unwrap().choice = Some(choice);
             self.revision = self.revision.checked_add(1).capacity("revision exhausted");
             return Ok(());
@@ -2121,8 +2023,8 @@ impl Game {
             }
             let state = self.state.mana_lots.as_mut().unwrap();
             assert!(state.trace.is_none(), "one committed payment per action");
-            let mut request = SpendRequest {
-                guide: None,
+            let request = SpendRequest {
+                costs: state.prepared.take().unwrap_or_default(),
                 actor,
                 purpose,
                 payment,
@@ -2130,21 +2032,9 @@ impl Game {
                 ordinary,
                 groups,
                 group_by_lot,
-                distinguish_creature_mana,
                 fungible,
             };
-            let selected = if let Some(witnesses) = state.prepared.take() {
-                if auto_tap::limits::active() && witnesses.len() > 1 {
-                    // Comparing distinct viable plans and merging their spend
-                    // ranges belongs to the manual allocation menu.
-                    auto_tap::limits::hand_off();
-                }
-                let witness = witnesses.first().expect("validated guided payment").clone();
-                request.guide = Some(Box::new(SpendGuide::new(&request, witnesses)));
-                witness
-            } else {
-                request.default_allocation()
-            };
+            let selected = request.default_allocation();
             if !request.groups.is_empty() {
                 state.trace = Some(request);
             }
@@ -2351,30 +2241,56 @@ fn group_lots(
     distinguish_creature_mana: bool,
     mut keep_producer: impl FnMut(ObjectRef) -> bool,
 ) -> (Vec<SpendingLot>, Vec<Option<usize>>) {
-    let mut groups: Vec<SpendingLot> = Vec::new();
-    let mut by_lot = Vec::with_capacity(lots.len());
-    for (index, lot) in lots.iter().enumerate() {
-        let key = Quality {
+    // Only object incarnations and numeric thresholds have an open
+    // domain. Group them by stable radix passes before comparing the
+    // remaining (fixed catalogue) flags. Restore first-seen menu order.
+    let keys: Vec<_> = lots
+        .iter()
+        .map(|lot| Quality {
             producer: lot.quality.producer.filter(|&source| keep_producer(source)),
             creature_source: distinguish_creature_mana && lot.quality.creature_source,
             ..lot.quality
-        };
+        })
+        .collect();
+    let numeric = |q: Quality| match q.restriction {
+        ManaRestrictionView::SpellManaValueAtLeast(n)
+        | ManaRestrictionView::SpellManaValueAtLeastOrX(n)
+        | ManaRestrictionView::CreatureSpellManaValueAtLeastOrX(n) => n,
+        _ => 0,
+    };
+    let identity = |q: Quality| (q.producer, q.copy_source.map(|s| s.object), numeric(q));
+    let mut order: Vec<_> = (0..keys.len()).collect();
+    linear::order(&mut order, |&i| u128::from(numeric(keys[i])));
+    linear::order(&mut order, |&i| linear::identity(keys[i].producer));
+    linear::order(&mut order, |&i| {
+        linear::identity(keys[i].copy_source.map(|s| s.object))
+    });
+    let mut groups: Vec<SpendingLot> = Vec::new();
+    let mut first = vec![None; lots.len()];
+    let mut start = 0;
+    let mut last = None;
+    for index in order {
+        let key = keys[index];
         if key == Quality::ORDINARY {
-            by_lot.push(None);
             continue;
         }
-        if let Some(group) = groups
-            .iter()
-            .position(|group| group.lot.quality.same_rules(key))
+        let id = identity(key);
+        if last != Some(id) {
+            start = groups.len();
+            last = Some(id);
+        }
+        let lot = &lots[index];
+        if let Some(group) = groups[start..]
+            .iter_mut()
+            .find(|g| g.lot.quality.same_rules(key))
         {
-            let row = &mut groups[group];
-            row.count += 1;
-            for (total, amount) in row.lot.amounts.iter_mut().zip(lot.amounts) {
+            group.count += 1;
+            for (total, amount) in group.lot.amounts.iter_mut().zip(lot.amounts) {
                 *total += amount;
             }
-            by_lot.push(Some(group));
+            first[index] = Some(group.first);
         } else {
-            by_lot.push(Some(groups.len()));
+            first[index] = Some(index);
             groups.push(SpendingLot {
                 first: index,
                 count: 1,
@@ -2385,7 +2301,15 @@ fn group_lots(
             });
         }
     }
-    (groups, by_lot)
+    linear::order(&mut groups, |g| g.first as u128);
+    let mut positions = vec![0; lots.len()];
+    for (i, g) in groups.iter().enumerate() {
+        positions[g.first] = i;
+    }
+    (
+        groups,
+        first.into_iter().map(|r| r.map(|i| positions[i])).collect(),
+    )
 }
 
 /// Assign the payment of each group to real producer rows in stable order.
@@ -2413,8 +2337,7 @@ fn lift_spending_allocation(
     allocation
 }
 
-/// Enumerate distinct funding allocations and retain one exact witness per
-/// spending group. The common empty-pool case emits without recursion.
+/// Produce one deterministic allocation. Live debits remain player choices.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn visit_allocations(
     game: &Game,
@@ -2429,7 +2352,7 @@ pub(super) fn visit_allocations(
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn visit_cost_allocations(
-    game: &Game,
+    _game: &Game,
     pool: [u128; 6],
     lots: &[Lot],
     purpose: Purpose,
@@ -2450,96 +2373,30 @@ pub(super) fn visit_cost_allocations(
     {
         return;
     }
-    fn walk(
-        lots: &[Lot],
-        ordinary: [u128; 6],
-        purpose: Purpose,
-        remaining: &mut [u128; 6],
-        selected: &mut Vec<[u64; 6]>,
-        cursor: usize,
-        emit: &mut impl FnMut(Vec<[u64; 6]>),
-    ) {
-        if cursor == lots.len() * 6 {
-            emit(selected.clone());
-            return;
-        }
-        let lot = cursor / 6;
-        let color = cursor % 6;
-        let (minimum, maximum) = allocation_range(lots, ordinary, purpose, *remaining, lot, color);
-        if minimum < maximum && auto_tap::limits::active() {
-            // The next cost could distinguish every split. An exact menu
-            // may explore them, but an automatic request must not branch.
-            auto_tap::limits::hand_off();
-        }
-        for amount in minimum..=maximum {
-            selected[lot][color] = u64::try_from(amount).expect("funding payment bound");
-            remaining[color] -= amount;
-            walk(
-                lots,
-                ordinary,
-                purpose,
-                remaining,
-                selected,
-                cursor + 1,
-                emit,
-            );
-            remaining[color] += amount;
-        }
-    }
-    let (groups, group_by_lot) =
-        group_lots(lots, game.distinguishes_creature_mana(lots), |_| false);
-    let mut grouped: Vec<_> = groups.into_iter().map(|group| group.lot).collect();
-    let fungible = payable_ordinary(pool, &grouped, purpose);
-    if let Some(cost) = cost {
-        for lot in &mut grouped {
-            cost.cap_lot(lot);
-        }
-        let mut remaining = payment.map(u128::from);
-        for lot in grouped.iter().filter(|lot| lot.quality.eligible(purpose)) {
-            for (left, held) in remaining.iter_mut().zip(lot.amounts) {
-                *left = left.saturating_sub(held);
-            }
-        }
-        if remaining
-            .into_iter()
-            .zip(fungible)
-            .any(|(left, held)| left > held)
-        {
-            return;
-        }
-    }
-    let unattributed = payable_ordinary(pool, lots, purpose);
-    let mut lift = |grouped_spend: Vec<[u64; 6]>| {
-        let mut remaining = payment.map(u128::from);
-        let spent = grouped_spend
-            .into_iter()
-            .map(|allocation| {
-                let allocation = allocation.map(u128::from);
-                for (left, used) in remaining.iter_mut().zip(allocation) {
-                    *left -= used;
-                }
-                allocation
-            })
-            .collect();
-        for (left, ordinary) in remaining.iter_mut().zip(unattributed) {
-            *left = left.saturating_sub(ordinary);
-        }
-        let allocation = lift_spending_allocation(lots, &group_by_lot, spent, remaining);
-        if cost.is_none_or(|cost| {
-            payment_symbols::Supply::allocated(payment, lots, &allocation).accepts(cost, payment)
-        }) {
-            emit(allocation);
-        }
-    };
-    walk(
-        &grouped,
-        fungible,
+    let mut left = payment.map(u128::from);
+    let mut selected = vec![[0; 6]; lots.len()];
+    let mut supply = payment_symbols::Allocation::new(
+        payable_ordinary(pool, lots, purpose),
+        lots.iter(),
         purpose,
-        &mut payment.map(u128::from),
-        &mut vec![[0; 6]; grouped.len()],
-        0,
-        &mut lift,
     );
+    for (row, lot) in lots.iter().enumerate() {
+        if !lot.quality.eligible(purpose) {
+            continue;
+        }
+        for color in 0..6 {
+            let Some((lo, hi)) = supply.bounds(lot, color, left, cost) else {
+                return;
+            };
+            if lo != hi && auto_tap::limits::active() {
+                auto_tap::limits::hand_off();
+            }
+            selected[row][color] = u64::try_from(lo).expect("funding payment bound");
+            supply.commit(lot, color, lo);
+            left[color] -= lo;
+        }
+    }
+    emit(selected);
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -2627,15 +2484,6 @@ impl Game {
         }
     }
     pub(super) fn mana_lot_bytes(&self) -> usize {
-        fn plans_bytes(plans: &Option<Vec<Vec<Mana>>>) -> usize {
-            plans.as_ref().map_or(0, |plans| {
-                plans.len() * std::mem::size_of::<Vec<Mana>>()
-                    + plans
-                        .iter()
-                        .map(|plan| plan.len() * std::mem::size_of::<Mana>())
-                        .sum::<usize>()
-            })
-        }
         let Some(state) = &self.state.mana_lots else {
             return 0;
         };
@@ -2654,7 +2502,10 @@ impl Game {
                 .iter()
                 .map(|pool| pool.len() * std::mem::size_of::<Lot>())
                 .sum::<usize>()
-            + plans_bytes(&state.prepared)
+            + state
+                .prepared
+                .as_ref()
+                .map_or(0, |costs| std::mem::size_of_val(costs.as_slice()))
             + state
                 .replay
                 .as_ref()
@@ -2665,11 +2516,7 @@ impl Game {
                     + choice.request.groups.len() * std::mem::size_of::<SpendingLot>()
                     + choice.request.group_by_lot.len() * std::mem::size_of::<Option<usize>>()
                     + choice.request.lots.len() * std::mem::size_of::<Lot>()
-                    + choice
-                        .request
-                        .guide
-                        .as_ref()
-                        .map_or(0, |guide| guide.owned_bytes())
+                    + std::mem::size_of_val(choice.request.costs.as_slice())
                     + match &choice.action {
                         Action::Activate {
                             counter_payment, ..

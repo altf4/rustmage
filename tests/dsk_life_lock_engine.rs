@@ -464,7 +464,7 @@ fn player_aura_follows_actual_damage_batches_and_ends_its_live_restriction_on_de
     assert_eq!(aura_view.zone, Zone::Graveyard);
     assert_eq!(aura_view.attached_to_player, None);
     assert_eq!(game.state.players[enchanted.index()].life, 8);
-    assert_eq!(life_gain::replacement_amounts(&game, enchanted, 3), vec![3]);
+    assert_eq!(life_gain::projected_gain(&game, enchanted, 3), Some(3));
 }
 
 #[test]
@@ -572,20 +572,11 @@ fn noncast_player_aura_chooses_through_hexproof_and_keeps_exact_owned_attachment
             source: None,
         },
     );
-    assert_eq!(
-        life_gain::replacement_amounts(&funding, opponent, 3),
-        vec![0]
-    );
-    assert_eq!(
-        life_gain::replacement_amounts(&funding, controller, 3),
-        vec![3]
-    );
+    assert_eq!(life_gain::projected_gain(&funding, opponent, 3), Some(0));
+    assert_eq!(life_gain::projected_gain(&funding, controller, 3), Some(3));
     assert!(
         funding.cost_departures(&[aura_ref], Zone::Graveyard, &mut |projected| {
-            assert_eq!(
-                life_gain::replacement_amounts(projected, opponent, 3),
-                vec![3]
-            );
+            assert_eq!(life_gain::projected_gain(projected, opponent, 3), Some(3));
             true
         })
     );
@@ -615,5 +606,5 @@ fn noncast_player_aura_chooses_through_hexproof_and_keeps_exact_owned_attachment
     assert_eq!(raw.object_view(protection).zone, Zone::Battlefield);
     assert_eq!(raw.object_view(aura).zone, Zone::Graveyard);
     assert_eq!(raw.object_view(aura).attached_to_player, None);
-    assert_eq!(life_gain::replacement_amounts(&raw, opponent, 3), vec![3]);
+    assert_eq!(life_gain::projected_gain(&raw, opponent, 3), Some(3));
 }

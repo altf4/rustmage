@@ -1,10 +1,9 @@
-//! Exact, bounded source-power mana choices and their guided funding continuations.
+//! Exact, bounded source-power choices. The player supplies the split before the cast.
 use crate::support::*;
 use rustmage as _;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::engine::funding::{FundingGoal, FundingState};
 use rustmage_core::{cards::*, engine::*};
-use std::collections::HashSet;
 
 const ZERO: Mana = [0; 6];
 const SPLIT_ABILITY: ActivatedAbility = ActivatedAbility {
@@ -217,7 +216,7 @@ const RED_FILTER: CardRules = CardRules {
 };
 
 #[test]
-fn guided_split_checks_the_disjoint_feasible_allocations() {
+fn mana_splits_are_declared_before_choosing_a_filter_and_spell() {
     let _rules = fixture_rules::activate(&[
         (Card::GrizzlyBears, &SPLITTER),
         (Card::from_name("Gilded Lotus").unwrap(), &BLUE_FILTER),
@@ -229,24 +228,38 @@ fn guided_split_checks_the_disjoint_feasible_allocations() {
     let blue = put(&mut game, player, "Gilded Lotus", Zone::Battlefield);
     let red = put(&mut game, player, "Swiftfoot Boots", Zone::Battlefield);
     let spell = put(&mut game, player, "Llanowar Elves", Zone::Hand);
-    act(&mut game, Action::AnnounceCast { card: spell });
+    reject(&mut game, Action::AnnounceCast { card: spell });
     act(&mut game, start_mana(source));
     let space = game.legal_action_space();
     let domain = space.mana_split.unwrap();
-    assert!(domain.guided);
+    assert!(!domain.guided);
     let mixed = [0, 1, 0, 1, 0, 0];
     assert!(domain.contains_allocation(mixed));
-    assert!(!game.mana_split_production_legal(mixed));
-    assert!(space.choices.contains(&choose_mana(0, 2)));
-    assert!(space.choices.contains(&choose_mana(2, 0)));
-    reject(&mut game, choose_mana(1, 1));
+    assert!(game.mana_split_production_legal(mixed));
+    let mut stranded = game.clone();
+    act(&mut stranded, choose_mana(1, 1));
+    reject(&mut stranded, Action::AnnounceCast { card: spell });
+    assert!(
+        !stranded
+            .legal_actions()
+            .iter()
+            .any(|a| matches!(a,Action::AnnounceMana{card,..} if *card==blue || *card==red))
+    );
 
     act(&mut game, choose_mana(2, 0));
-    assert_eq!(game.state.pending, Pending::PayCosts { player });
-    choose(
+    assert_eq!(game.state.pending, Pending::Priority);
+    reject(&mut game, Action::AnnounceCast { card: spell });
+    act(
         &mut game,
-        |action| matches!(action, Action::ActivateMana { card, .. } if *card == blue),
+        Action::AnnounceMana {
+            card: blue,
+            ability: 0,
+            counter_payment: Counters::default(),
+            production: [0, 0, 0, 0, 1, 0],
+        },
     );
+    pay(&mut game);
+    act(&mut game, Action::AnnounceCast { card: spell });
     pay(&mut game);
     settle(&mut game);
     assert!(game.object_view(blue).tapped);
@@ -268,14 +281,19 @@ fn projected_large_split_prunes_impossible_total_without_materializing_moves() {
         source: None,
     };
     let world = FundingState::from_game(&game, &goal);
-    assert_eq!(world.moves(&goal).len(), 1);
-    assert!(!world.reachable(&goal, &mut HashSet::new()));
+    assert!(world.moves(&goal).is_empty());
+    assert!(!world.reachable(&goal));
 
     let available = FundingGoal {
         required: [0, 500_000, 0, 500_001, 0, 0],
-        ..goal
+        ..goal.clone()
     };
-    assert!(world.reachable(&available, &mut HashSet::new()));
+    assert!(!world.reachable(&available));
     assert_eq!(game.state.players[player.index()].mana, ZERO);
     assert!(!game.object_view(source).tapped);
+    act(&mut game, start_mana(source));
+    act(&mut game, choose_mana(500_000, 500_001));
+    let paid = FundingState::from_game(&game, &available);
+    assert!(paid.reachable(&available));
+    assert!(!paid.reachable(&goal));
 }

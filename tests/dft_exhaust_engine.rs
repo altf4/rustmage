@@ -278,7 +278,7 @@ fn refueler_permission_is_own_turn_before_first_event_and_never_clears_spent_his
 }
 
 #[test]
-fn projected_mana_consumes_one_reuse_but_preserves_enclosing_starting_authorization() {
+fn using_the_exhaust_waiver_for_mana_precludes_the_second_activation() {
     const OUTER: CardRules = CardRules {
         effect: Effect::Creature(2, 2),
         activated: &[ability(
@@ -311,10 +311,14 @@ fn projected_mana_consumes_one_reuse_but_preserves_enclosing_starting_authorizat
     g.state.objects[source as usize].used_abilities = 1;
     g.state.objects[second as usize].used_abilities = 1;
     g.state.players[p.index()].mana = [0; 6];
-    assert!(
-        activation_available(&g, outer, 0),
-        "one waived exhaust mana activation can fund3"
-    );
+    assert!(!activation_available(&g, outer, 0));
+    let mut manual = g.clone();
+    mana(&mut manual, source);
+    assert!(fact(&manual, p));
+    assert_eq!(manual.state.players[p.index()].mana, [0, 0, 0, 0, 3, 0]);
+    assert!(!activation_available(&manual, second, 0));
+    assert!(!activation_available(&manual, outer, 0));
+    g.state.players[p.index()].mana = [0, 0, 0, 0, 3, 0];
     act(
         &mut g,
         Action::AnnounceActivate {
@@ -330,19 +334,13 @@ fn projected_mana_consumes_one_reuse_but_preserves_enclosing_starting_authorizat
             .unwrap()
             .exhaust_reuse_authorized
     );
-    mana(&mut g, source);
-    assert!(fact(&g, p));
-    assert!(!activation_available(&g, second, 0));
-    assert!(
-        g.legal_actions()
-            .iter()
-            .any(|a| matches!(a, Action::PayCosts { .. })),
-        "a later mana event must not invalidate the already declared exhaust"
-    );
+    assert!(!activation_available(&g, source, 0));
+    assert!(!fact(&g, p));
     pay(&mut g);
     drain(&mut g);
     assert_eq!(g.object_view(outer).counters.plus_one, 1);
-    // A fresh search cannot combine two spent exhaust sources under one override.
+    assert!(fact(&g, p));
+    // A single waiver cannot pay for two spent exhaust activations.
     let mut other = scenario(p);
     put(&mut other, p, "Goblin Piker", Zone::Battlefield);
     for _ in 0..2 {
@@ -769,7 +767,7 @@ fn distinct_borrowed_exhaust_abilities_retain_donor_slot_history_and_reuse_indep
 }
 
 #[test]
-fn kept_mana_rollback_preserves_exhaust_event_fact_and_exact_original_observer_packet() {
+fn pre_cast_exhaust_and_its_observer_survive_both_rollback_choices() {
     let _rules = fixture_rules::activate(&[
         (Card::LlanowarElves, &EXHAUST_MANA),
         (Card::HillGiant, &OBSERVER),
@@ -804,6 +802,11 @@ fn kept_mana_rollback_preserves_exhaust_event_fact_and_exact_original_observer_p
         g.state.objects[observer as usize].growth.power = -3;
         let spell = put(&mut g, p, "Candy Grapple", Zone::Hand);
         g.state.players[p.index()].mana = [0, 0, 1, 0, 1, 0];
+        let land = put(&mut g, p, "Forest", Zone::Battlefield);
+        let initial = g.state.players[p.index()].life;
+        mana(&mut g, source);
+        drain(&mut g);
+        assert_eq!(g.state.players[p.index()].life, initial + 1);
         act(&mut g, Action::AnnounceCast { card: spell });
         let sacrifice = Some(g.object_ref(prison));
         act(&mut g, Action::ChooseBargain { sacrifice });
@@ -814,7 +817,7 @@ fn kept_mana_rollback_preserves_exhaust_event_fact_and_exact_original_observer_p
                 target: Target::Card(enemy),
             },
         );
-        mana(&mut g, source);
+        act(&mut g, Action::TapMana { card: land });
         assert!(fact(&g, p));
         pay(&mut g);
         let clause = g
@@ -830,15 +833,11 @@ fn kept_mana_rollback_preserves_exhaust_event_fact_and_exact_original_observer_p
         act(&mut g, Action::ChooseAuraAttachment { object });
         assert!(matches!(g.state.pending, Pending::ManaRollback { .. }));
         act(&mut g, Action::ChooseManaRollback { keep });
-        assert_eq!(fact(&g, p), keep);
-        assert_eq!(g.object_view(source).exhausted_abilities & 1 != 0, keep);
-        assert_eq!(g.object_view(source).tapped, keep);
-        let life = g.state.players[p.index()].life;
+        assert!(fact(&g, p));
+        assert_ne!(g.object_view(source).exhausted_abilities & 1, 0);
+        assert!(g.object_view(source).tapped);
+        assert_eq!(g.object_view(land).tapped, keep);
         drain(&mut g);
-        assert_eq!(
-            g.state.players[p.index()].life,
-            life + if keep { 1 } else { 0 },
-            "retained event queues one original observer, reversal queues none"
-        );
+        assert_eq!(g.state.players[p.index()].life, initial + 1);
     }
 }

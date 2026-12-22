@@ -193,8 +193,7 @@ fn ordinary_mana_can_pay_to_filter_through_a_treasure() {
         g.state.players[p.index()].mana = WHITE;
         reject(&mut g, cast.clone());
         g.state.players[p.index()].mana = [2, 0, 0, 0, 0, 0];
-        assert!(g.legal_actions().contains(&cast));
-        act(&mut g, cast);
+        reject(&mut g, cast.clone());
         // Neither white mana can pay the spell. Both can pay for the
         // activated abilities, including when the input is paid separately.
         let first = Action::AnnounceMana {
@@ -208,9 +207,6 @@ fn ordinary_mana_can_pay_to_filter_through_a_treasure() {
             legal.contains(&first),
             "a separate filter announcement remains legal"
         );
-        let goal = g.funding_goal(g.state.announcing.as_ref().unwrap());
-        let world = rustmage_core::engine::funding::FundingState::from_game(&g, &goal);
-        assert!(world.optimistic(&goal));
         act(&mut g, first);
         act(&mut g, Action::PayCosts { payment: WHITE });
         act(
@@ -223,6 +219,11 @@ fn ordinary_mana_can_pay_to_filter_through_a_treasure() {
                 counter_payment: Counters::default(),
             },
         );
+        assert!(g.legal_actions().contains(&cast));
+        act(&mut g, cast);
+        let goal = g.funding_goal(g.state.announcing.as_ref().unwrap());
+        let world = rustmage_core::engine::funding::FundingState::from_game(&g, &goal);
+        assert!(world.optimistic(&goal));
         act(
             &mut g,
             Action::PayCosts {

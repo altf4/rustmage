@@ -1203,6 +1203,7 @@ pub(super) fn needs_ability_evaluation<W: CharacteristicWorld + ?Sized>(world: &
                     group.fragments.iter().any(|fragment| match fragment {
                         StaticAbilityFragment::AttachmentRule(_)
                         | StaticAbilityFragment::AttachmentConditionalTrigger { .. }
+                        | StaticAbilityFragment::AttachmentManaActivation(_)
                         | StaticAbilityFragment::RemoveAttachedKeywords(_)
                         | StaticAbilityFragment::RemoveAttachedKeywordsIf { .. } => true,
                         StaticAbilityFragment::AttachmentEntryTurnKeywords(_) => {

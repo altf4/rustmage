@@ -5,7 +5,6 @@ use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::cards::*;
 use rustmage_core::engine::funding::FundingState;
 use rustmage_core::engine::*;
-use std::collections::HashSet;
 const CREATURES: SacrificeFilter = SacrificeFilter {
     keywords: Keywords::NONE,
     source_only: false,
@@ -254,9 +253,13 @@ fn behold_funding_probe(
     world.set_purpose(g.purpose_for_item(&a.item));
     world.set_payment_context(&a);
     let deficit = world.additional_cost_deficit();
-    let mut visited = HashSet::new();
-    let payable = world.reachable(&goal, &mut visited);
-    (deficit, payable, visited.len())
+    rustmage_core::engine::funding::planner::TEST_PAYMENT_PROJECTIONS.set(0);
+    let payable = world.reachable(&goal);
+    (
+        deficit,
+        payable,
+        rustmage_core::engine::funding::planner::TEST_PAYMENT_PROJECTIONS.get(),
+    )
 }
 
 #[test]
@@ -509,7 +512,7 @@ fn behold_bound_allows_mana_tapping_and_current_changeling_type_and_control() {
 }
 
 #[test]
-fn behold_witness_deficit_falls_back_for_a_mana_source_linked_return() {
+fn behold_counts_a_linked_return_only_once_the_elf_has_entered() {
     const MANA: CardRules = CardRules {
         effect: Effect::Permanent,
         activated: &[ActivatedAbility {
@@ -550,19 +553,8 @@ fn behold_witness_deficit_falls_back_for_a_mana_source_linked_return() {
         });
         g.state.players[p.index()].mana = [0; 6];
         let elf = CreatureType::from_name("Elf").unwrap();
-        let (deficit, payable, _) = behold_funding_probe(&g, p, source, Some(elf));
-        assert!(
-            !deficit && payable,
-            "the missing second Elf enters during mana payment"
-        );
-        act(&mut g, Action::AnnounceCast { card: source });
-        act(
-            &mut g,
-            Action::ChooseBeholdType {
-                creature_type: Some(elf),
-            },
-        );
-        act(&mut g, Action::ChooseX { value: 0 });
+        let (_, payable, _) = behold_funding_probe(&g, p, source, Some(elf));
+        assert!(!payable);
         act(
             &mut g,
             Action::ActivateMana {
@@ -576,6 +568,16 @@ fn behold_witness_deficit_falls_back_for_a_mana_source_linked_return() {
         assert_eq!(g.object_view(mana).zone, Zone::Graveyard);
         assert_eq!(g.object_view(returning).zone, Zone::Battlefield);
         assert_ne!(g.object_ref(returning), original);
+        let (deficit, payable, _) = behold_funding_probe(&g, p, source, Some(elf));
+        assert!(!deficit && payable);
+        act(&mut g, Action::AnnounceCast { card: source });
+        act(
+            &mut g,
+            Action::ChooseBeholdType {
+                creature_type: Some(elf),
+            },
+        );
+        act(&mut g, Action::ChooseX { value: 0 });
         finish_cast(&mut g);
         assert_eq!(g.object_view(source).zone, Zone::Stack);
         assert_eq!(g.state.players[p.index()].mana, [0; 6]);

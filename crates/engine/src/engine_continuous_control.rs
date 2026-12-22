@@ -157,7 +157,7 @@ pub(super) fn controllers<W: super::ability_world::CharacteristicWorld + ?Sized>
             timestamp,
         });
     }
-    effects.sort_by_key(|row| row.timestamp);
+    linear::order(&mut effects, |r| u128::from(r.timestamp));
     // An Aura's effect depends on any effect changing its own controller. Apply
     // independent effects first regardless of timestamp. In a dependency loop,
     // ignore the cyclic dependencies and use timestamp order (CR613.8).

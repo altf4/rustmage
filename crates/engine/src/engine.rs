@@ -254,10 +254,10 @@ use crate::cards::{
     DamageQualification, DamageSubject, Effect, EffectChoiceKind, EmblemInfo, EntryChoiceKind,
     EntryChoiceValue, EntryCounterAmount, EntryTapped, InitialCounters, Instruction, ManaCost,
     ManaProduction, MillAmount, MilledCount, MilledDestination, MilledFilter, MilledSelectionSpec,
-    NamedCounters, PlayerSet, RecoveryFilter, ResolvedStatValue, ReturnKind, RoomDoor,
+    NamedCounters, PaymentRows, PlayerSet, RecoveryFilter, ResolvedStatValue, ReturnKind, RoomDoor,
     SacrificeFilter, SaddleRiderEffect, SearchSpec, SpellMode, StatExpr, StatValue, Stats,
     StepGuard, StepValue, Subject, TargetGroupConstraint, TargetPlan, TargetPredicate, TargetRule,
-    TargetSpec, TargetZone, TriggerCondition, TriggerStep, payments,
+    TargetSpec, TargetZone, TriggerCondition, TriggerStep,
 };
 #[doc(hidden)]
 #[path = "engine_milled_selection.rs"]
@@ -585,6 +585,10 @@ pub mod waterbend;
 pub use improvise::ImproviseChoiceView;
 #[path = "engine_auto_tap.rs"]
 mod auto_tap;
+#[path = "engine_linear.rs"]
+mod linear;
+#[path = "engine_ordinary_mana.rs"]
+mod ordinary_mana;
 #[path = "engine_payment_attempt.rs"]
 mod payment_attempt;
 #[path = "engine_special_mana_payments.rs"]
@@ -5861,10 +5865,6 @@ impl Game {
             } else if let Action::PayCosts { payment } = &action {
                 self.mana_payment_domain()
                     .is_some_and(|d| d.contains(*payment))
-                    && self.mana_parent_fundable(
-                        self.state.announcing.as_ref().and_then(|a| a.additional),
-                        Some(*payment),
-                    )
             } else if let Action::PayAttackCost { payment } | Action::PayBlockCost { payment } =
                 &action
             {
@@ -5902,7 +5902,7 @@ impl Game {
                     *target == range.target && *amount >= range.minimum && *amount <= range.maximum
                 })
             } else {
-                self.visit_actions(|a| a == action)
+                self.visit_requested_actions(Some(&action), |a| a == action)
             };
             if !legal {
                 return Err(Error::IllegalAction);
@@ -5910,7 +5910,6 @@ impl Game {
             self.prepare_cast_rollback(actor, &action);
             self.capture_cast_mana_action(actor, &action);
             self.clear_zone_reveals();
-            self.prepare_mana_allocations(&action);
             self.prepare_symbol_allocations(actor, &action);
             self.prepare_library_visibility(&action);
             self.apply_legal(actor, action);
@@ -6070,24 +6069,165 @@ impl Game {
         found.ok_or(Error::IllegalAction)
     }
 
-    fn visit_actions(&self, mut emit: impl FnMut(Action) -> bool) -> bool {
-        if self.state.entry_batch.is_some() {
-            return self.visit_unfiltered_actions(&mut |action| {
-                self.mana_action_payable(&action)
-                    && self.cast_entry_action_fundable(&action)
-                    && emit(action)
-            });
-        }
+    /// For a raw priority action, inspect only the object named by the
+    /// proposal. An attached ability is enumerated from its grantor.
+    fn priority_card(proposal: &Action) -> Option<CardId> {
+        Some(match *proposal {
+            Action::AnnounceCounterGraveyard { card }
+            | Action::AnnounceGraveyardAdditionalCosts { card }
+            | Action::AnnounceGraveyardFinality { card, .. }
+            | Action::AnnounceSourceGraveyard { card, .. }
+            | Action::AnnounceSourceGraveyardDisguise { card, .. }
+            | Action::PlaySourceGraveyardLand { card, .. }
+            | Action::AnnounceLinkedFree { card, .. }
+            | Action::AnnounceLinkedExileCounterCost { card, .. }
+            | Action::PlayLand { card, .. }
+            | Action::PlayLandBack { card }
+            | Action::TapMana { card, .. }
+            | Action::TapGrantedMana { card, .. }
+            | Action::AnnounceGrantedMana { card, .. }
+            | Action::AnnounceCast { card, .. }
+            | Action::PlayGraveyardPermanent { card, .. }
+            | Action::AnnounceGraveyardBack { card, .. }
+            | Action::AnnounceGraveyardRoom { card, .. }
+            | Action::AnnounceFree { card, .. }
+            | Action::AnnounceFreeCounterGraveyard { card, .. }
+            | Action::AnnounceFreeGraveyardAdditionalCosts { card, .. }
+            | Action::AnnounceFreeGraveyardPermanent { card, .. }
+            | Action::AnnounceExileFree { card, .. }
+            | Action::AnnounceExileFreeWithBottomReplacement { card, .. }
+            | Action::AnnounceFreeFromPermission { card, .. }
+            | Action::AnnounceGrantedFlashback { card, .. }
+            | Action::AnnounceGrantedZeroFlashback { card, .. }
+            | Action::AnnounceFaceFlashback { card, .. }
+            | Action::AnnounceGrantedFixedFlashback { card, .. }
+            | Action::AnnounceExile { card, .. }
+            | Action::AnnounceExileLife { card, .. }
+            | Action::AnnounceLibraryLife { card, .. }
+            | Action::AnnounceAirbend { card, .. }
+            | Action::AnnounceFlashSurcharge { card }
+            | Action::AnnounceGraveyardFlashSurcharge { card }
+            | Action::AnnounceWarp { card }
+            | Action::AnnounceGrantedWarp { card, .. }
+            | Action::AnnounceDisguise { card }
+            | Action::AnnounceDisguiseGraveyard { card, .. }
+            | Action::AnnounceSneak { card, .. }
+            | Action::AnnounceAdventure { card }
+            | Action::AnnounceCleave { card, .. }
+            | Action::AnnounceMutate { card, .. }
+            | Action::AnnounceWebSlinging { card, .. }
+            | Action::AnnounceBeamMeUp { card, .. }
+            | Action::AnnounceOmen { card }
+            | Action::AnnounceRoom { card, .. }
+            | Action::AnnounceSplit { card, .. }
+            | Action::AnnounceBack { card }
+            | Action::AnnouncePrototype { card, .. }
+            | Action::AnnouncePlot { card }
+            | Action::AnnouncePlotted { card }
+            | Action::AnnouncePlottedFace { card, .. }
+            | Action::AnnounceFlashback { card, .. }
+            | Action::AnnounceHarmonize { card }
+            | Action::AnnounceGrantedHarmonize { card, .. }
+            | Action::AnnounceMayhem { card }
+            | Action::AnnounceGrantedMayhem { card, .. }
+            | Action::AnnounceGraveyardBorrowedAbility { card, .. }
+            | Action::AnnounceGraveyardBorrowedMana { card, .. }
+            | Action::ActivateGraveyardBorrowedMana { card, .. }
+            | Action::AnnounceBorrowedAbility { card, .. }
+            | Action::AnnounceBorrowedMana { card, .. }
+            | Action::ActivateBorrowedMana { card, .. }
+            | Action::AnnounceActivate { card, .. }
+            | Action::AnnounceMana { card, .. }
+            | Action::Cast { card, .. }
+            | Action::BeginCast { card, .. }
+            | Action::Activate { card, .. }
+            | Action::ActivateMana { card, .. }
+            | Action::BeginActivate { card, .. } => card,
+            Action::AnnounceGraveyardFace { object, .. }
+            | Action::AnnounceGraveyardPaid { object, .. }
+            | Action::PlayGrantedGraveyardLand { object, .. }
+            | Action::AnnounceJumpStart { object, .. }
+            | Action::AnnounceEscape { object, .. }
+            | Action::AnnounceGraveyardWithLife { object, .. }
+            | Action::AnnounceSelfGraveyardWithCounter { object, .. }
+            | Action::AnnounceLinkedPaid { object, .. }
+            | Action::AnnounceExileAllowance { object, .. }
+            | Action::AnnounceExileAllowanceBlitz { object, .. }
+            | Action::PlayExileAllowanceLand { object, .. }
+            | Action::PlayCollectedExileLand { object, .. }
+            | Action::PlayLinkedFreeLand { object, .. }
+            | Action::PlayLinkedPaidLand { object, .. }
+            | Action::AnnounceLinkedWaterbend { object, .. }
+            | Action::AnnounceTaxedExile { object, .. }
+            | Action::PlayTaxedExileLand { object }
+            | Action::AnnounceExileForZero { object, .. }
+            | Action::AnnounceFreeWithOrigin { object, .. }
+            | Action::AnnounceCastWithManaAlternative { object, .. }
+            | Action::AnnouncePrintedManaAndGraveyardExile { object, .. }
+            | Action::AnnouncePrintedManaAlternative { object, .. }
+            | Action::AnnounceCastWithTreasureAlternative { object, .. }
+            | Action::AnnounceCastWithEvidenceAlternative { object, .. }
+            | Action::AnnounceLibraryTop { object, .. }
+            | Action::AnnounceBlitz { object }
+            | Action::AnnounceLinkedAlternative { object, .. }
+            | Action::BeginRoomUnlock { object, .. }
+            | Action::AnnounceForetell { object }
+            | Action::AnnounceDisturb { object, .. }
+            | Action::AnnounceForetold { object, .. }
+            | Action::AnnounceLibraryTopPlot { object, .. }
+            | Action::BeginFaceUp { object, .. }
+            | Action::BeginFaceUpX { object, .. } => object.card,
+            Action::AnnounceSourceGrant { source, .. }
+            | Action::AnnounceExiledCopyGrant { source }
+            | Action::AnnouncePlaneswalkerGrant { source, .. }
+            | Action::AnnounceArtifactFood { source, .. }
+            | Action::AnnounceGraveyardGrant { source, .. }
+            | Action::AnnounceCreatureGrant { source, .. }
+            | Action::AnnounceLandGrant { source, .. }
+            | Action::AnnounceSubtypeGrant { source, .. }
+            | Action::AnnounceRetainedCopyAbility { source }
+            | Action::AnnounceEmbalm { source, .. }
+            | Action::AnnounceSelfGrantedAbility { source, .. }
+            | Action::AnnounceSelfGrantedMana { source, .. }
+            | Action::AttemptHiddenLinkedPlay { source, .. }
+            | Action::AttemptHiddenLinkedDisguise { source, .. }
+            | Action::AnnounceGrantedManaTemplate { source, .. }
+            | Action::AnnounceInheritedAbility { source, .. }
+            | Action::AnnounceInheritedMana { source, .. }
+            | Action::ActivateInheritedMana { source, .. } => source.card,
+            Action::AnnounceAttachedAbility { grantor, .. }
+            | Action::AnnounceReturnedAuraAbility { grantor } => grantor.card,
+            _ => return None,
+        })
+    }
+    fn visit_actions(&self, emit: impl FnMut(Action) -> bool) -> bool {
+        self.visit_requested_actions(None, emit)
+    }
+
+    // A raw request constrains the same generator before expensive checks.
+    // Listing and indexed lookup retain their original order and early exit.
+    fn visit_requested_actions(
+        &self,
+        proposed: Option<&Action>,
+        mut emit: impl FnMut(Action) -> bool,
+    ) -> bool {
+        // Entry choices use the current, concrete batch. Never play out
+        // other choices to determine the outcome of a pending declaration.
         if self.state.mana_lots.is_none() {
-            return self.visit_unfiltered_actions(&mut emit);
+            return self.visit_unfiltered_actions(proposed, &mut emit);
         }
-        self.visit_unfiltered_actions(&mut |action| {
-            self.mana_action_payable(&action) && emit(action)
+        self.visit_unfiltered_actions(proposed, &mut |action| {
+            proposed.is_none_or(|a| *a == action)
+                && self.mana_action_payable(&action)
+                && emit(action)
         })
     }
 
-    // Share this generator across action listing, legality checks, and indexed lookup.
-    fn visit_unfiltered_actions(&self, mut emit: &mut dyn FnMut(Action) -> bool) -> bool {
+    fn visit_unfiltered_actions(
+        &self,
+        proposed: Option<&Action>,
+        mut emit: &mut dyn FnMut(Action) -> bool,
+    ) -> bool {
         let s = &self.state;
         let Some(actor) = self.semantic_actor() else {
             return false;
@@ -6252,7 +6392,7 @@ impl Game {
             | Pending::Delve { .. }
             | Pending::Waterbend { .. }
             | Pending::CreatureTapPayment { .. } => {
-                if self.visit_convoke_actions(&mut emit) {
+                if self.visit_convoke_actions(proposed, &mut emit) {
                     return true;
                 }
             }
@@ -6375,7 +6515,7 @@ impl Game {
                 }
             }
             Pending::Evidence { .. } => {
-                if self.visit_evidence_actions(&mut emit) {
+                if self.visit_evidence_actions(proposed, &mut emit) {
                     return true;
                 }
             }
@@ -6392,7 +6532,7 @@ impl Game {
                 }
             }
             Pending::ResolutionMana { .. } => {
-                if self.visit_resolution_payment(&mut emit) {
+                if self.visit_resolution_payment(proposed, &mut emit) {
                     return true;
                 }
             }
@@ -7004,7 +7144,7 @@ impl Game {
             }
             Pending::AdditionalCost { .. } => {
                 if s.announcing.as_ref().unwrap().paying_escape().is_some() {
-                    return self.visit_escape_exiles(&mut emit);
+                    return self.visit_escape_exiles(proposed, &mut emit);
                 }
                 if let Some(clause) = s.announcing.as_ref().unwrap().ordered_origin_object_cost() {
                     return self.visit_origin_object_cost(clause, &mut emit);
@@ -7047,7 +7187,7 @@ impl Game {
                 }
             }
             Pending::PlotPayment { .. } => {
-                if self.visit_plot_payment(&mut emit) {
+                if self.visit_plot_payment(proposed, &mut emit) {
                     return true;
                 }
             }
@@ -7059,13 +7199,15 @@ impl Game {
                     .face_up_payment()
                     .is_some_and(|request| request.x_symbols.is_some());
                 if (variable && self.visit_x_actions(&mut emit))
-                    || (!variable && self.visit_face_up_payment(&mut emit))
+                    || (!variable && self.visit_face_up_payment(proposed, &mut emit))
                 {
                     return true;
                 }
             }
             Pending::RoomUnlockPayment { .. } => {
-                if emit(Action::AbortRoomUnlock) || self.visit_room_unlock_payment(&mut emit) {
+                if emit(Action::AbortRoomUnlock)
+                    || self.visit_room_unlock_payment(proposed, &mut emit)
+                {
                     return true;
                 }
             }
@@ -7075,7 +7217,7 @@ impl Game {
                 }
             }
             Pending::PayCosts { .. } => {
-                if self.visit_cost_payment(&mut emit) {
+                if self.visit_cost_payment(proposed, &mut emit) {
                     return true;
                 }
             }
@@ -7113,7 +7255,8 @@ impl Game {
                 return self.visit_companion_choices(player, minimum, emit);
             }
             Pending::CompanionPayment { player } => {
-                return emit(Action::AbortCompanion) || self.visit_companion_payment(player, emit);
+                return emit(Action::AbortCompanion)
+                    || self.visit_companion_payment(player, proposed, emit);
             }
             Pending::Mulligan(p) => {
                 if emit(Action::Keep) {
@@ -7309,8 +7452,12 @@ impl Game {
                 {
                     return true;
                 }
+                let requested = proposed.and_then(Self::priority_card);
                 for (i, obj) in s.objects.iter().enumerate() {
                     let card = i as CardId;
+                    if proposed.is_some() && requested != Some(card) {
+                        continue;
+                    }
                     // An opposing attachment can grant an ability to this
                     // actor's permanent. The grant checks the recipient's
                     // controller; ordinary source actions keep their own filter.
@@ -7321,7 +7468,8 @@ impl Game {
                                 && obj.card.activations().iter().any(|ability| {
                                     ability.origin == ActivationOrigin::OpponentBattlefieldAsSorcery
                                 })
-                                && self.visit_activations(card, actor, sorcery, &mut emit))
+                                && self
+                                    .visit_activations(card, actor, sorcery, proposed, &mut emit))
                     {
                         return true;
                     }
@@ -7439,7 +7587,7 @@ impl Game {
                         Zone::Command => {
                             if obj.controller == actor
                                 && obj.card.is_emblem()
-                                && self.visit_activations(card, actor, sorcery, &mut emit)
+                                && self.visit_activations(card, actor, sorcery, proposed, &mut emit)
                             {
                                 return true;
                             }
@@ -7523,7 +7671,7 @@ impl Game {
                         return true;
                     }
                     if matches!(obj.zone, Zone::Battlefield | Zone::Hand | Zone::Graveyard)
-                        && self.visit_activations(card, actor, sorcery, &mut emit)
+                        && self.visit_activations(card, actor, sorcery, proposed, &mut emit)
                     {
                         return true;
                     }
@@ -8182,6 +8330,13 @@ impl Game {
                     {
                         continue;
                     }
+                    let requested_payment = match proposed {
+                        None => None,
+                        Some(Action::Cast { payment, .. } | Action::BeginCast { payment, .. }) => {
+                            Some(*payment)
+                        }
+                        Some(_) => continue,
+                    };
                     let purpose = self.spell_mana_purpose_for_card(actor, card, obj.card);
                     let pool = self.available_mana(actor, purpose);
                     let payment_cost = |cost: ManaCost| {
@@ -8214,6 +8369,12 @@ impl Game {
                         if let Some(spec) = plan.and_then(|p| p.single()).filter(|s| s.max <= 1) {
                             let mut done = false;
                             let mut offer = |target: Option<Target>| {
+                                if proposed.is_some_and(
+                                    |a| !matches!(a, Action::Cast {target:t,..} if *t==target),
+                                ) {
+                                    return false;
+                                }
+                                let mut rows = PaymentRows::new(pool, requested_payment);
                                 let bound = target.map(|t| self.bind_target(t));
                                 let targets = bound.as_slice();
                                 for base in obj.card.cost_options() {
@@ -8223,14 +8384,12 @@ impl Game {
                                         continue;
                                     };
                                     let (required, generic) = payment_cost(total);
-                                    payments(pool, required, generic, |payment| {
-                                        if !done {
-                                            done = emit(Action::Cast {
-                                                card,
-                                                target,
-                                                payment,
-                                            });
-                                        }
+                                    done = rows.visit(required, generic, |payment| {
+                                        emit(Action::Cast {
+                                            card,
+                                            target,
+                                            payment,
+                                        })
                                     });
                                     if done {
                                         break;
@@ -8276,41 +8435,34 @@ impl Game {
                         // Modal spells use the staged path: mode, targets, payment.
                         continue;
                     }
-                    let mut done = false;
-                    obj.card.spell_payments(
-                        pool,
-                        |cost| payment_cost(reduction.apply_to_printed(cost)),
-                        |payment| {
-                            if done {
-                                return;
-                            }
+                    let mut rows = PaymentRows::new(pool, requested_payment);
+                    for cost in obj.card.cost_options() {
+                        let (required, generic) = payment_cost(reduction.apply_to_printed(cost));
+                        if rows.visit(required, generic, |payment| {
                             let plan = match obj.card.effect() {
                                 Effect::Spell(plan, _) | Effect::Aura(plan) => plan,
                                 _ => TargetPlan::NONE,
                             };
                             let Some(spec) = plan.single() else {
-                                if self.cast_targets_available(plan, actor, self.object_ref(card)) {
-                                    done = emit(Action::BeginCast { card, payment });
-                                }
-                                return;
+                                return self.cast_targets_available(
+                                    plan,
+                                    actor,
+                                    self.object_ref(card),
+                                ) && emit(Action::BeginCast { card, payment });
                             };
                             let source = self.object_ref(card);
                             if spec.max > 1 {
-                                if self.cast_targets_available(plan, actor, source) {
-                                    done = emit(Action::BeginCast { card, payment });
-                                }
-                            } else {
-                                if spec.min == 0
-                                    && emit(Action::Cast {
-                                        card,
-                                        target: None,
-                                        payment,
-                                    })
-                                {
-                                    done = true;
-                                }
-                                if !done && spec.max > 0 {
-                                    done = self.visit_cast_targets(
+                                return self.cast_targets_available(plan, actor, source)
+                                    && emit(Action::BeginCast { card, payment });
+                            }
+                            (spec.min == 0
+                                && emit(Action::Cast {
+                                    card,
+                                    target: None,
+                                    payment,
+                                }))
+                                || (spec.max > 0
+                                    && self.visit_cast_targets(
                                         spec.rule,
                                         actor,
                                         source,
@@ -8322,13 +8474,10 @@ impl Game {
                                                 payment,
                                             })
                                         },
-                                    );
-                                }
-                            }
-                        },
-                    );
-                    if done {
-                        return true;
+                                    ))
+                        }) {
+                            return true;
+                        }
                     }
                 }
             }
@@ -8348,6 +8497,19 @@ impl Game {
                 {
                     return true;
                 }
+                let named = match proposed {
+                    Some(
+                        Action::Attack { card }
+                        | Action::AttackPlaneswalker { card, .. }
+                        | Action::AttackBattle { card, .. },
+                    ) => Some(*card),
+                    Some(_) => return false,
+                    None => None,
+                };
+                let mut selected = vec![false; s.objects.len()];
+                for attack in &s.selected_attackers {
+                    selected[attack.card as usize] = true;
+                }
                 let check_completion = self.has_combat_company_rule(actor)
                     || self.opposing_attack_requirements(actor) != 0
                     || self.has_player_attack_requirements(actor);
@@ -8356,43 +8518,53 @@ impl Game {
                         && (!check_completion
                             || self.attack_choice_extendable(actor, card, defender))
                 };
-                // Freeze the small defending set once, not one arena scan per
-                // candidate attacker. No allocation occurs when there are none.
-                let walkers: Vec<_> = s
-                    .objects
-                    .iter()
-                    .enumerate()
-                    .filter(|(id, o)| {
-                        o.controller == actor.other()
-                            && o.zone == Zone::Battlefield
-                            && self.current_kinds(*id as CardId) & 64 != 0
-                    })
-                    .map(|(i, _)| self.object_ref(i as CardId))
-                    .collect();
-                for (i, _) in s.objects.iter().enumerate() {
+                let mut battles = Vec::new();
+                let mut walkers = Vec::new();
+                for (i, o) in s.objects.iter().enumerate() {
+                    if o.zone != Zone::Battlefield {
+                        continue;
+                    }
+                    let id = i as CardId;
+                    let r = self.object_ref(id);
+                    if proposed.is_none_or(
+                        |a| matches!(a,Action::AttackBattle{defender,..} if *defender==r),
+                    ) && self.battle_can_be_attacked_by(r, actor)
+                    {
+                        battles.push(r);
+                    }
+                    if o.controller == actor.other()
+                        && proposed.is_none_or(
+                            |a| matches!(a,Action::AttackPlaneswalker{defender,..} if *defender==r),
+                        )
+                        && self.current_kinds(id) & 64 != 0
+                        && self.attack_slot_free(r, None)
+                    {
+                        walkers.push(r);
+                    }
+                }
+                for (i, used) in selected.into_iter().enumerate() {
                     let card = i as CardId;
-                    if !self.can_declare_attacker(actor, card)
-                        || s.selected_attackers.iter().any(|a| a.card == card)
+                    if used
+                        || named.is_some_and(|n| n != card)
+                        || !self.can_declare_attacker(actor, card)
                     {
                         continue;
                     }
-                    if can_add(card, CombatDefender::Player(actor.other()))
+                    if proposed.is_none_or(|a| matches!(a, Action::Attack { .. }))
+                        && can_add(card, CombatDefender::Player(actor.other()))
                         && emit(Action::Attack { card })
                     {
                         return true;
                     }
-                    for (i, _) in s.objects.iter().enumerate() {
-                        let defender = self.object_ref(i as CardId);
-                        if self.battle_can_be_attacked_by(defender, actor)
-                            && can_add(card, CombatDefender::Battle(defender))
+                    for &defender in &battles {
+                        if can_add(card, CombatDefender::Battle(defender))
                             && emit(Action::AttackBattle { card, defender })
                         {
                             return true;
                         }
                     }
                     for &defender in &walkers {
-                        if self.attack_slot_free(defender, None)
-                            && can_add(card, CombatDefender::Planeswalker(defender))
+                        if can_add(card, CombatDefender::Planeswalker(defender))
                             && emit(Action::AttackPlaneswalker { card, defender })
                         {
                             return true;
@@ -8406,12 +8578,16 @@ impl Game {
                 }
             }
             Pending::AttackPayment { .. } => {
-                if emit(Action::AbortAttackPayment) || self.visit_combat_tax_payment(&mut emit) {
+                if emit(Action::AbortAttackPayment)
+                    || self.visit_combat_tax_payment(proposed, &mut emit)
+                {
                     return true;
                 }
             }
             Pending::BlockPayment { .. } => {
-                if emit(Action::AbortBlockPayment) || self.visit_combat_tax_payment(&mut emit) {
+                if emit(Action::AbortBlockPayment)
+                    || self.visit_combat_tax_payment(proposed, &mut emit)
+                {
                     return true;
                 }
             }
@@ -8436,19 +8612,29 @@ impl Game {
                 {
                     return true;
                 }
-                if tax != 0 && !s.selected_blocks.is_empty() && emit(Action::CancelBlockDeclaration)
-                {
+                if self.can_restart_blocks(tax != 0) && emit(Action::CancelBlockDeclaration) {
                     return true;
                 }
-                for (i, _) in s.objects.iter().enumerate() {
+                let pair = match proposed {
+                    Some(Action::Block { blocker, attacker }) => Some((*blocker, *attacker)),
+                    Some(_) => return false,
+                    None => None,
+                };
+                let mut taken = vec![false; s.objects.len()];
+                for &(b, _) in &s.selected_blocks {
+                    taken[b as usize] = true;
+                }
+                for (i, used) in taken.into_iter().enumerate() {
                     let blocker = i as CardId;
-                    if !self.can_be_blocker(blocker)
-                        || s.selected_blocks.iter().any(|&(b, _)| b == blocker)
+                    if used
+                        || pair.is_some_and(|(b, _)| b != blocker)
+                        || !self.can_be_blocker(blocker)
                     {
                         continue;
                     }
                     for attacker in &s.attackers {
-                        if self.can_block_pair(blocker, attacker.card)
+                        if pair.is_none_or(|(_, a)| attacker.card == a)
+                            && self.can_block_pair(blocker, attacker.card)
                             && self
                                 .minimum_block_declaration_with(blocker, attacker.card, tax != 0)
                                 .is_some_and(&mut fundable)
@@ -8574,6 +8760,13 @@ impl Game {
                 return self.visit_casualty_payments(&mut emit);
             }
             Pending::Bargain { .. } => {
+                if let Some(a) = proposed {
+                    let Action::ChooseBargain { sacrifice } = *a else {
+                        return false;
+                    };
+                    return self.bargain_choice_fundable(s.announcing.as_ref().unwrap(), sacrifice)
+                        && emit(a.clone());
+                }
                 return self.visit_bargain_choices(s.announcing.as_ref().unwrap(), |sacrifice| {
                     emit(Action::ChooseBargain { sacrifice })
                 });
@@ -11218,10 +11411,8 @@ impl Game {
             Action::PayAttackCost { payment } | Action::PayBlockCost { payment } => {
                 self.pay_combat_tax(actor, payment)
             }
-            Action::Block { blocker, attacker } => {
-                self.state.selected_blocks.push((blocker, attacker))
-            }
-            Action::CancelBlockDeclaration => self.state.selected_blocks.clear(),
+            Action::Block { blocker, attacker } => self.record_block(blocker, attacker),
+            Action::CancelBlockDeclaration => self.clear_block_declaration(),
             Action::FinishBlockers => {
                 let generic = self.block_declaration_tax(
                     self.block_tax_per_creature(),

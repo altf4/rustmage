@@ -1,4 +1,4 @@
-//! A live cost prohibition may change during the mana-ability window.
+//! A player can remove a live cost prohibition with mana before announcing.
 
 use crate::support::*;
 use rustmage as _;
@@ -57,10 +57,7 @@ fn the_reserved_artifact_can_be_paid_after_mana_removes_the_prohibition() {
     assert!(still_prohibited.on_battlefield(prohibition));
     assert!(still_prohibited.on_battlefield(altar));
 
-    act(&mut game, announce);
-    let reserve = sacrifice(&game, altar);
-    act(&mut game, reserve);
-    assert!(game.on_battlefield(altar));
+    reject(&mut game, announce.clone());
     assert!(game.on_battlefield(prohibition));
     act(
         &mut game,
@@ -72,7 +69,10 @@ fn the_reserved_artifact_can_be_paid_after_mana_removes_the_prohibition() {
         },
     );
     let wrong = sacrifice(&game, other_creature);
-    reject(&mut game, wrong);
+    let mut other = game.clone();
+    act(&mut other, wrong);
+    pay(&mut other);
+    reject(&mut other, announce.clone());
     let release = sacrifice(&game, prohibition);
     let checkpoint = game.snapshot();
     let revision = game.revision();
@@ -96,6 +96,9 @@ fn the_reserved_artifact_can_be_paid_after_mana_removes_the_prohibition() {
         assert_eq!(branch.object_view(prohibition).zone, Zone::Graveyard);
         assert!(branch.on_battlefield(altar) && branch.object_view(altar).tapped);
         assert_eq!(branch.state.players[p.index()].mana, [0, 1, 0, 0, 0, 3]);
+        act(branch, announce.clone());
+        let reserve = sacrifice(branch, altar);
+        act(branch, reserve);
         pay(branch);
         assert_eq!(branch.object_view(altar).zone, Zone::Graveyard);
         assert_eq!(branch.object_view(spell).zone, Zone::Stack);
@@ -139,13 +142,7 @@ fn an_activation_can_fund_its_own_sacrifice_after_the_prohibition_leaves() {
             counter_payment: Counters::default(),
         },
     );
-    act(&mut prefunded, announce.clone());
-    reject(
-        &mut prefunded,
-        Action::PayCosts {
-            payment: [0, 0, 0, 0, 0, 2],
-        },
-    );
+    reject(&mut prefunded, announce.clone());
     assert!(prefunded.on_battlefield(map));
 
     let mut no_removal = game.clone();
@@ -153,6 +150,21 @@ fn an_activation_can_fund_its_own_sacrifice_after_the_prohibition_leaves() {
     no_removal.state.players[p.index()].mana[5] = 2;
     reject(&mut no_removal, announce.clone());
 
+    reject(&mut game, announce.clone());
+    act(
+        &mut game,
+        Action::AnnounceMana {
+            card: altar,
+            ability: 0,
+            counter_payment: Counters::default(),
+            production: [0, 0, 0, 0, 0, 3],
+        },
+    );
+    let release = sacrifice(&game, prohibition);
+    act(&mut game, release);
+    pay(&mut game);
+    assert_eq!(game.object_view(prohibition).zone, Zone::Graveyard);
+    assert!(!game.object_view(map).tapped);
     let before = game.snapshot();
     let revision = game.revision();
     let index = game
@@ -172,20 +184,6 @@ fn an_activation_can_fund_its_own_sacrifice_after_the_prohibition_leaves() {
     act(&mut indexed, announce);
 
     for branch in [&mut game, &mut indexed] {
-        act(
-            branch,
-            Action::AnnounceMana {
-                card: altar,
-                ability: 0,
-                counter_payment: Counters::default(),
-                production: [0, 0, 0, 0, 0, 3],
-            },
-        );
-        let release = sacrifice(branch, prohibition);
-        act(branch, release);
-        pay(branch);
-        assert_eq!(branch.object_view(prohibition).zone, Zone::Graveyard);
-        assert!(!branch.object_view(map).tapped);
         pay(branch);
         assert_eq!(branch.object_view(map).zone, Zone::Graveyard);
         assert_eq!(branch.state.players[p.index()].mana, [0, 0, 0, 0, 0, 1]);
@@ -246,13 +244,7 @@ fn a_borrowed_activation_checks_sacrifice_permission_on_its_recipient() {
     let mut no_removal = game.clone();
     no_removal.state.objects[altar as usize].tapped = true;
     reject(&mut no_removal, borrow.clone());
-    act(&mut game, borrow);
-    act(
-        &mut game,
-        Action::ChooseTarget {
-            target: Target::Card(artifact),
-        },
-    );
+    reject(&mut game, borrow.clone());
     act(
         &mut game,
         Action::AnnounceMana {
@@ -265,6 +257,13 @@ fn a_borrowed_activation_checks_sacrifice_permission_on_its_recipient() {
     let release = sacrifice(&game, prohibition);
     act(&mut game, release);
     pay(&mut game);
+    act(&mut game, borrow);
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(artifact),
+        },
+    );
     pay(&mut game);
     settle(&mut game);
     assert_eq!(game.object_view(prohibition).zone, Zone::Graveyard);
@@ -338,7 +337,7 @@ fn the_equipped_subtype_grant_tracks_the_recipient_and_live_attachments() {
     };
     assert_eq!(read_projection(&funding), actual(&game));
     let mut projected = None;
-    funding.visit_entry_moves(departures.clone(), true, None, &mut |world| {
+    funding.after_entries(departures.clone(), &[], &mut |world| {
         projected = Some(read_projection(world));
         true
     });

@@ -78,30 +78,30 @@ impl Game {
                 let mut proposal = a.clone();
                 proposal.item.mode = Some(u16::try_from(index).expect("mode index"));
                 proposal.plan = mode.targets;
-                self.behold_announcement_fundable(&proposal, cost)
+                self.price_behold_mode(&proposal, cost)
             });
         }
+        self.price_behold_mode(a, cost)
+    }
+    fn price_behold_mode(&self, a: &Announcement, cost: ManaCost) -> bool {
+        let mut proposal = a.clone();
         if a.needs_bargain() {
-            return [false, true].into_iter().any(|pay| {
-                let mut proposal = a.clone();
-                proposal.item.cast.as_mut().unwrap().bargain = Some(pay);
-                self.behold_announcement_fundable(&proposal, cost)
-            });
+            let source = a.item.source.expect("behold spell");
+            let sacrifice = (source.card.bargain_reduction() != 0)
+                .then(|| self.bargain_witness(a.item.controller, source.object))
+                .flatten();
+            proposal.item.cast.as_mut().unwrap().bargain = Some(sacrifice.is_some());
+            proposal.additional = sacrifice;
         }
         if a.has_ordered_origin_payment() && a.needs_evidence() {
-            return [false, true].into_iter().any(|pay| {
-                let mut proposal = a.clone();
-                proposal.item.cast.as_mut().unwrap().evidence = Some(pay);
-                self.behold_announcement_fundable(&proposal, cost)
-            });
+            proposal.item.cast.as_mut().unwrap().evidence = Some(false);
         }
-        let mut proposal = a.clone();
         proposal.cost = Some(cost);
-        if let Some(result) = proposal.undeclared_forage_fundable(|declared| {
-            self.behold_announcement_fundable(declared, cost)
-        }) {
-            return result;
-        }
+        proposal
+            .undeclared_forage_fundable(|declared| self.price_behold_cost(declared.clone()))
+            .unwrap_or_else(|| self.price_behold_cost(proposal))
+    }
+    fn price_behold_cost(&self, mut proposal: Announcement) -> bool {
         proposal.cast_costs.get_or_insert_with(Default::default);
         proposal.initialize_cast_costs(convoke::item_cost_potential(self, &proposal.item));
         let plan = if proposal.plan == TargetPlan::NONE {

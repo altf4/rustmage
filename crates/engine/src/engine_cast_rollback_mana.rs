@@ -420,33 +420,16 @@ impl Game {
         let Some(event) = rollback.events.get(replay.index) else {
             return false;
         };
-        if !keep && event.irreversible {
-            return false;
+        if !keep {
+            // An irreversible event may depend on any earlier receipt. Freeze
+            // that prefix, then let the player reverse each remaining activation.
+            // Never try subsets or replay hypothetical later choices.
+            return !rollback.events[replay.index..]
+                .iter()
+                .any(|event| event.irreversible);
         }
-        let mut branch = Game {
-            state: self.state.clone(),
-            revision: self.revision,
-        };
-        (!keep || branch.replay_completed_mana_event(event))
-            && branch.mana_rollback_suffix(&rollback.events[replay.index + 1..])
-    }
-    fn mana_rollback_suffix(&self, events: &[ManaEvent]) -> bool {
-        // Every reversible suffix can be declined immediately. Only future
-        // irreversible activations constrain earlier retention decisions.
-        if !events.iter().any(|e| e.irreversible) {
-            return true;
-        }
-        let Some((event, rest)) = events.split_first() else {
-            return true;
-        };
-        if !event.irreversible && self.mana_rollback_suffix(rest) {
-            return true;
-        }
-        let mut branch = Game {
-            state: self.state.clone(),
-            revision: self.revision,
-        };
-        branch.replay_completed_mana_event(event) && branch.mana_rollback_suffix(rest)
+        let mut branch = self.clone();
+        branch.replay_completed_mana_event(event)
     }
     pub(super) fn choose_mana_rollback(&mut self, keep: bool) {
         let (event, last) = {

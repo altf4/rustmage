@@ -347,7 +347,7 @@ fn convoke_and_conspire_cannot_spend_the_same_matching_creatures() {
 }
 
 #[test]
-fn conspire_can_be_funded_by_mana_abilities_that_recolor_its_future_donors() {
+fn conspire_can_use_donors_recolored_before_casting() {
     const WICKER: CardRules = CardRules {
         effect: Effect::Creature(2, 2),
         activated: &[ActivatedAbility {
@@ -379,18 +379,26 @@ fn conspire_can_be_funded_by_mana_abilities_that_recolor_its_future_donors() {
     let second = put(&mut g, Player::P0, "Grizzly Bears", Zone::Battlefield);
     let spell = put(&mut g, Player::P0, "Divination", Zone::Hand);
     g.state.players[0].mana = [0, 0, 0, 0, 0, 3];
+    reject(&mut g, Action::AnnounceCast { card: spell });
+    for card in [first, second] {
+        act(
+            &mut g,
+            Action::AnnounceMana {
+                card,
+                ability: 0,
+                counter_payment: Counters::default(),
+                production: [0, 1, 0, 0, 0, 0],
+            },
+        );
+        act(
+            &mut g,
+            Action::PayCosts {
+                payment: [0, 0, 0, 0, 0, 1],
+            },
+        );
+    }
     act(&mut g, Action::AnnounceCast { card: spell });
     act(&mut g, Action::ChooseConspire { pay: true });
-    let action = |card, production| Action::ActivateMana {
-        card,
-        ability: 0,
-        payment: [0, 0, 0, 0, 0, 1],
-        production,
-        counter_payment: Counters::default(),
-    };
-    reject(&mut g, action(first, [0, 0, 0, 1, 0, 0]));
-    act(&mut g, action(first, [0, 1, 0, 0, 0, 0]));
-    act(&mut g, action(second, [0, 1, 0, 0, 0, 0]));
     finish_cast(&mut g);
     assert!(g.state.objects[first as usize].tapped && g.state.objects[second as usize].tapped);
     finish(&mut g);

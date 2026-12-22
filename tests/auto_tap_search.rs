@@ -208,7 +208,7 @@ fn a_face_down_exile_cannot_change_a_recorded_payment() {
 fn check_floating_payment(mut live: SearchGame, source: u32, ability: u16) {
     live.apply(P0, Action::TapMana { card: 1 }).unwrap();
     let game = live.game();
-    assert!(game.legal_actions().iter().any(|a| {
+    assert!(!game.legal_actions().iter().any(|a| {
         matches!(a, Action::ActivateMana { card, ability: index, .. }
             if *card == source && *index == ability)
     }));
@@ -226,15 +226,15 @@ fn check_floating_payment(mut live: SearchGame, source: u32, ability: u16) {
     let plan = live
         .plan_mana_payment(P0, revision, attempt, &options)
         .unwrap();
-    assert_eq!(plan.status, AutoTapStatus::NeedsDecision);
-    assert!(plan.actions.is_empty() && plan.payment.is_none());
+    assert_eq!(plan, plain);
+    assert_eq!(live.snapshot(), root);
+    let mut manual = live.clone();
+    manual.apply(P0, pay).unwrap();
     assert_eq!(
         live.auto_pay_mana(P0, revision, attempt, &options),
         Ok(plan)
     );
-    assert_eq!(live.snapshot(), root);
-    assert_eq!(live.game().revision(), revision);
-    live.apply(P0, pay).unwrap();
+    assert_eq!(live.snapshot(), manual.snapshot());
     assert!(live.game().attempt_view(P0).is_none());
 }
 
@@ -272,14 +272,14 @@ fn an_unselected_stadium_cannot_start_a_counter_projection_for_evidence() {
 #[test]
 fn a_large_pre_action_menu_leaves_both_histories_unchanged() {
     // Too many active objects to construct the first pre-action menu.
-    check_evidence_handoff("Grizzly Bears", 22, 20);
+    check_evidence_plan("Grizzly Bears", 22, 20, AutoTapStatus::NeedsDecision);
 }
 
 #[test]
-fn the_evidence_work_limit_is_shared_across_all_frames() {
-    // The first frame fits. Later frames of the same payment would
-    // repeatedly ask for witnesses for every remaining mana source.
-    check_evidence_handoff("Gigantosaurus", 11, 12);
+fn identical_basic_lands_share_proofs_across_recorded_payment_choices() {
+    // Recording each pre-action menu needs at most one extra proof
+    // for the remaining equivalent sources.
+    check_evidence_plan("Gigantosaurus", 17, 20, AutoTapStatus::Completed);
 }
 
 fn evidence_deal(name: &str, minimum_lands: usize, deck: usize, opponent: Vec<Card>) -> SearchGame {
@@ -324,9 +324,10 @@ fn evidence_deal(name: &str, minimum_lands: usize, deck: usize, opponent: Vec<Ca
     live
 }
 
-fn check_evidence_handoff(name: &str, minimum_lands: usize, deck: usize) {
+fn check_evidence_plan(name: &str, minimum_lands: usize, deck: usize, expected: AutoTapStatus) {
     use rustmage_core::engine::funding::planner::{
-        TEST_FUNDING_EXPANSIONS, units::TEST_UNIT_STEPS,
+        TEST_PAYMENT_PROJECTIONS,
+        units::{TEST_UNIT_ALLOCATIONS, TEST_UNIT_STEPS},
     };
     let mut live = evidence_deal(name, minimum_lands, deck, vec![Card::Island; 32]);
     let rev = live.game().revision();
@@ -340,32 +341,55 @@ fn check_evidence_handoff(name: &str, minimum_lands: usize, deck: usize) {
         .plan_mana_payment(P0, rev, id, &options)
         .unwrap();
     assert_eq!(raw.status, AutoTapStatus::Completed);
-    TEST_FUNDING_EXPANSIONS.set(0);
+    TEST_PAYMENT_PROJECTIONS.set(0);
     TEST_UNIT_STEPS.set(0);
+    TEST_UNIT_ALLOCATIONS.set(0);
     let plan = live.plan_mana_payment(P0, rev, id, &options).unwrap();
-    assert_eq!(TEST_FUNDING_EXPANSIONS.get(), 0);
+    assert!(TEST_PAYMENT_PROJECTIONS.get() <= TEST_UNIT_ALLOCATIONS.get());
     let steps = TEST_UNIT_STEPS.get();
-    assert!(steps <= 64);
+    let allocations = TEST_UNIT_ALLOCATIONS.get();
+    assert!(allocations <= 64);
+    assert!(steps <= allocations * live.game().state.objects.len());
     assert_eq!(steps != 0, name == "Gigantosaurus");
-    assert_eq!(plan.status, AutoTapStatus::NeedsDecision);
-    assert!(plan.actions.is_empty() && plan.payment.is_none());
-    for limit in [0, usize::MAX] {
-        TEST_UNIT_STEPS.set(0);
+    assert_eq!(
+        plan.status, expected,
+        "{steps} inspected, {allocations} allocations"
+    );
+    assert_eq!(live.snapshot(), root);
+    assert_eq!(live.game().revision(), rev);
+    assert_eq!(live.recorded_view_bytes(), bytes);
+    let mut assisted = live.clone();
+    if expected == AutoTapStatus::Completed {
+        assert_eq!(plan, raw);
+        assert!(allocations <= 5, "{allocations} allocations");
         assert_eq!(
-            live.auto_pay_mana_with_limit(P0, rev, id, &options, limit),
+            assisted.auto_pay_mana(P0, rev, id, &options),
             Ok(plan.clone())
         );
-        assert_eq!(TEST_UNIT_STEPS.get(), steps);
-        assert_eq!(live.snapshot(), root);
-        assert_eq!(live.game().revision(), rev);
-        assert_eq!(live.recorded_view_bytes(), bytes);
-        assert_eq!(live.search_position(P0, rev).unwrap(), position);
+    } else {
+        assert!(plan.actions.is_empty() && plan.payment.is_none());
+        for limit in [0, usize::MAX] {
+            TEST_UNIT_STEPS.set(0);
+            assert_eq!(
+                live.auto_pay_mana_with_limit(P0, rev, id, &options, limit),
+                Ok(plan.clone())
+            );
+            assert_eq!(TEST_UNIT_STEPS.get(), steps);
+            assert_eq!(live.snapshot(), root);
+            assert_eq!(live.game().revision(), rev);
+            assert_eq!(live.recorded_view_bytes(), bytes);
+            assert_eq!(live.search_position(P0, rev).unwrap(), position);
+        }
     }
     for action in raw.actions {
         live.apply(P0, action).unwrap();
     }
     assert!(live.game().attempt_view(P0).is_none());
     assert!(live.recorded_view_bytes() > bytes);
+    if expected == AutoTapStatus::Completed {
+        assert_eq!(assisted.snapshot(), live.snapshot());
+        assert_eq!(assisted.recorded_view_bytes(), live.recorded_view_bytes());
+    }
 }
 
 #[test]

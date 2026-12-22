@@ -12,7 +12,7 @@ fn mana(id: CardId, cost: u32, production: Mana) -> Action {
 }
 
 #[test]
-fn egg_draws_and_can_be_eaten_or_sacrificed_to_filter_during_a_cast() {
+fn egg_draws_and_can_be_eaten_or_sacrificed_to_filter_before_a_cast() {
     let mut g = scenario(P0);
     let id = put(&mut g, P0, "Golden Egg", Zone::Hand);
     let top = put(&mut g, P0, "Island", Zone::Library);
@@ -44,19 +44,14 @@ fn egg_draws_and_can_be_eaten_or_sacrificed_to_filter_during_a_cast() {
         assert!(child.state.stack.is_empty());
     }
     let shock = put(&mut g, P0, "Shock", Zone::Hand);
-    branch(&mut g, Action::AnnounceCast { card: shock });
-    aim(&mut g, Target::Player(P1));
+    let cast = Action::AnnounceCast { card: shock };
+    reject(&mut g, cast.clone());
     let red = [0, 0, 0, 1, 0, 0];
+    branch(&mut g, mana(id, 1, red));
+    branch(&mut g, cast);
+    aim(&mut g, Target::Player(P1));
     let options = rustmage::AutoTapOptions::default();
     let attempt = g.attempt_view(P0).unwrap().attempt_id;
-    let root = g.snapshot();
-    let revision = g.revision();
-    let suggestion = g.auto_pay_mana(P0, revision, attempt, &options).unwrap();
-    assert!(suggestion.actions.is_empty() && suggestion.payment.is_none());
-    assert_eq!(g.snapshot(), root);
-    assert_eq!(g.revision(), revision);
-    // Whether to sacrifice the Food for mana belongs to the player.
-    branch(&mut g, mana(id, 1, red));
     let mut assisted = g.clone();
     let result = assisted
         .auto_pay_mana(P0, g.revision(), attempt, &options)

@@ -97,6 +97,19 @@ impl ManaTapBonus {
         actor: Player,
         source: Option<ObjectRef>,
     ) -> ManaTapReceipt {
+        self.payment_event(world, actor, source, false)
+    }
+
+    /// The payer loses an attached Aura and the source's own static
+    /// abilities when it sacrifices the source to activate it. Preserve
+    /// the tap-time types for other permanents' triggered mana.
+    pub(super) fn payment_event<W: CharacteristicWorld + ?Sized>(
+        self,
+        world: &W,
+        actor: Player,
+        source: Option<ObjectRef>,
+        sacrificed: bool,
+    ) -> ManaTapReceipt {
         let mut receipt = ManaTapReceipt {
             base: self,
             ..ManaTapReceipt::default()
@@ -110,7 +123,9 @@ impl ManaTapBonus {
         // CR106.12: providers must be active when the ability produces mana.
         // A source that departed while paying costs keeps its tap-time identity.
         let object = world.object(permanent.card);
-        let live = world.reference(permanent.card) == permanent && object.zone == Zone::Battlefield;
+        let live = !sacrificed
+            && world.reference(permanent.card) == permanent
+            && object.zone == Zone::Battlefield;
         let kinds = live.then(|| world.kinds(permanent.card));
         let land_kind = kinds.map_or(self.land_at_tap, |kinds| {
             (kinds & 2 != 0).then(|| LandAtTap::from_card(world.definition(permanent.card)))
@@ -122,7 +137,7 @@ impl ManaTapBonus {
         let query = characteristic_query::CharacteristicQuery::in_world(world);
         for &source in world.static_sources() {
             let provider = world.object(source);
-            if provider.zone != Zone::Battlefield {
+            if sacrificed && source == permanent.card || provider.zone != Zone::Battlefield {
                 continue;
             }
             let native = world
@@ -329,22 +344,49 @@ fn visit_bonus_options(
     options: &[TapBonusOption],
     emit: &mut impl FnMut(&TapBonusOutput) -> bool,
 ) -> bool {
-    let Some((current, rest)) = options.split_first() else {
+    if options.is_empty() {
         return emit(output);
+    }
+    auto_tap::limits::manual_only();
+    // For several independent choices use one uniform color witness per
+    // mana type. Do not try the Cartesian product of choices. Each real
+    // bonus is still selected by the player after the tap.
+    let [current] = options else {
+        return (0..6).any(|color| {
+            let mut candidate = output.clone();
+            for option in options {
+                let mut mana = [0; 6];
+                match option.production.base() {
+                    ManaProduction::Choice { mask, amount }
+                    | ManaProduction::Combination { mask, amount }
+                        if mask & (1 << color) != 0 =>
+                    {
+                        mana[color] = amount
+                    }
+                    _ => return false,
+                }
+                if candidate.total[color].checked_add(mana[color]).is_none() {
+                    return false;
+                }
+                candidate.add(mana, option.quality);
+            }
+            emit(&candidate)
+        });
     };
-    // Same-type bonuses from a multi-color output can add choices too.
-    // Never search their Cartesian product for a representable allocation.
-    if auto_tap::limits::active() {
-        auto_tap::limits::hand_off();
+    if matches!(
+        current.production.base(),
+        ManaProduction::Combination { amount: 5.., .. } | ManaProduction::Split(_)
+    ) {
+        return false;
     }
     let total = output.total;
-    let lot_count = output.lots.len();
+    let len = output.lots.len();
     current.production.visit(|mana| {
         output.add(mana, current.quality);
-        let found = visit_bonus_options(output, rest, emit);
+        let done = emit(output);
         output.total = total;
-        output.lots.truncate(lot_count);
-        found
+        output.lots.truncate(len);
+        done
     })
 }
 

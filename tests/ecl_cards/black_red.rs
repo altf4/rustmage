@@ -5952,21 +5952,20 @@ fn dawnhand_after_printed_exile_returns_fresh_counter_donor_before_cast_complete
         });
         let donor = named(&mut g, p, "Gigantosaurus", Zone::Battlefield);
         g.add_counter(donor, CounterKind::PlusOne, 1);
+        // A future linked return is not evidence that a cost can be paid.
+        // Supply a present witness, then actually pay using the returned Auntie.
+        reject(
+            &mut g,
+            Action::AnnounceLinkedExileCounterCost {
+                card,
+                source: reference,
+                face: CastFace::Normal,
+                flash_surcharge: false,
+            },
+        );
+        g.add_counter(donor, CounterKind::PlusOne, 2);
         dawnhand_announce(&mut g, card, reference);
         checked(&mut g, Action::BeginOrderedCosts);
-        let counters = g
-            .state
-            .announcing
-            .as_ref()
-            .unwrap()
-            .cast_costs
-            .as_ref()
-            .unwrap()
-            .clauses
-            .iter()
-            .position(|row| matches!(row.clause, CastCostClause::OriginCounters(_)))
-            .unwrap() as u16;
-        reject(&mut g, Action::ChooseCastCost { clause: counters });
         choose_ordered_cost(&mut g, |clause| clause == CastCostClause::Additional);
         pay_additional(&mut g, hunter_ref);
         for _ in 0..20 {
@@ -5982,6 +5981,7 @@ fn dawnhand_after_printed_exile_returns_fresh_counter_donor_before_cast_complete
         dawnhand_remove(&mut g, auntie_ref, &[CounterKind::MinusOne; 2]);
         let donor_ref = g.object_ref(donor);
         dawnhand_remove(&mut g, donor_ref, &[CounterKind::PlusOne]);
+        assert_eq!(g.counter_count(donor, CounterKind::PlusOne), 2);
         kindle_pay(&mut g);
         assert!(g.state.announcing.is_none());
         settle(&mut g);
@@ -6003,11 +6003,7 @@ fn dawnhand_counter_mana_funding_cannot_double_spend_reserved_counters() {
                 face: CastFace::Normal,
                 flash_surcharge: false,
             };
-            if count == 7 {
-                reject(&mut g, action);
-                continue;
-            }
-            checked(&mut g, action);
+            reject(&mut g, action.clone());
             let r = g.object_ref(ramos);
             let mana = g
                 .legal_actions()
@@ -6015,7 +6011,12 @@ fn dawnhand_counter_mana_funding_cannot_double_spend_reserved_counters() {
                 .find(|a| matches!(a, Action::ActivateMana { card, .. } if *card == ramos))
                 .unwrap();
             checked(&mut g, mana);
-            assert_eq!(g.counter_count(ramos, CounterKind::PlusOne), 3);
+            assert_eq!(g.counter_count(ramos, CounterKind::PlusOne), count - 5);
+            if count == 7 {
+                reject(&mut g, action);
+                continue;
+            }
+            checked(&mut g, action);
             dawnhand_remove(&mut g, r, &[CounterKind::PlusOne; 3]);
             kindle_pay(&mut g);
             assert_eq!(g.counter_count(ramos, CounterKind::PlusOne), 0);

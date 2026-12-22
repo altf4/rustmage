@@ -183,74 +183,80 @@ impl Game {
         chosen_type: Option<crate::cards::CreatureType>,
     ) -> bool {
         let c = self.state.objects[id as usize].card;
-        match filter {
-            LibrarySelectionFilter::ResolutionChosenCardType => self
-                .resolution_card_type()
-                .is_some_and(|kind| kind.matches(self.current_kinds(id), c)),
-            LibrarySelectionFilter::SourceChosenCreatureType => {
-                chosen_type.is_some_and(|kind| self.has_subtype(id, kind.name()))
-            }
-            LibrarySelectionFilter::Legendary => {
-                ability_world::CharacteristicWorld::legendary(self, id)
-            }
-            LibrarySelectionFilter::Snow => ability_world::CharacteristicWorld::snow(self, id),
-            LibrarySelectionFilter::Nonlegendary => {
-                !ability_world::CharacteristicWorld::legendary(self, id)
-            }
-            LibrarySelectionFilter::DoubleFaced => c.back_face().is_some(),
-            LibrarySelectionFilter::HasX => c.x_symbols() > 0,
-            LibrarySelectionFilter::HasKicker => c.has_kicker(),
-            LibrarySelectionFilter::Any => true,
-            LibrarySelectionFilter::Permanent => {
-                self.current_kinds(id) & crate::cards::PERMANENT_KINDS != 0
-            }
-            LibrarySelectionFilter::NonlandPermanent => {
-                crate::cards::CastFilter::Permanent.matches(c)
-            }
-            LibrarySelectionFilter::ManaValueAtMost(maximum) => {
-                self.object_mana_value(id) <= maximum
-            }
-            LibrarySelectionFilter::ManaValueAtLeast(minimum) => {
-                self.object_mana_value(id) >= minimum
-            }
-            LibrarySelectionFilter::Kinds(mask) => self.current_kinds(id) & mask != 0,
-            LibrarySelectionFilter::ExcludingKinds(mask) => self.current_kinds(id) & mask == 0,
-            LibrarySelectionFilter::Subtype(subtype) => self.has_subtype(id, subtype),
-            LibrarySelectionFilter::SharesSourceCreatureType => {
-                use ability_world::CharacteristicWorld;
-                let Some(source) = self.state.resolving.as_ref().and_then(|r| r.item.source) else {
-                    return false;
-                };
-                let query = self.characteristic_query();
-                let types = if self.on_battlefield(source.id)
-                    && self.object_ref(source.id) == source.object
-                {
-                    query
-                        .subtypes(source.id)
-                        .creature_type_set(query.definition(source.id))
-                } else {
-                    source
-                        .facts
-                        .granted_subtypes
-                        .creature_type_set(source.facts.card)
-                };
-                types.intersects(query.subtypes(id).creature_type_set(query.definition(id)))
-            }
-            LibrarySelectionFilter::NonSubtype(subtype) => !self.has_subtype(id, subtype),
-            LibrarySelectionFilter::Keyword(keyword) => self.keywords(id).contains(keyword),
-            LibrarySelectionFilter::ColorCount(count) => {
-                count.matches(ability_world::CharacteristicWorld::colors(self, id))
-            }
-            LibrarySelectionFilter::AnyOf(filters) => filters
-                .iter()
-                .any(|filter| self.library_selection_matches(*filter, id, chosen_type)),
-            LibrarySelectionFilter::AllOf(filters) => filters
-                .iter()
-                .all(|filter| self.library_selection_matches(*filter, id, chosen_type)),
-            LibrarySelectionFilter::CreaturePowerAtMost(power) => {
-                c.is_creature() && self.stats(id).power <= i128::from(power)
-            }
-        }
+        linear::evaluate(
+            filter,
+            |filter| match filter {
+                LibrarySelectionFilter::AnyOf(rows) => linear::Term::Any(rows),
+                LibrarySelectionFilter::AllOf(rows) => linear::Term::All(rows),
+                _ => linear::Term::Leaf,
+            },
+            |filter| match filter {
+                LibrarySelectionFilter::ResolutionChosenCardType => self
+                    .resolution_card_type()
+                    .is_some_and(|kind| kind.matches(self.current_kinds(id), c)),
+                LibrarySelectionFilter::SourceChosenCreatureType => {
+                    chosen_type.is_some_and(|kind| self.has_subtype(id, kind.name()))
+                }
+                LibrarySelectionFilter::Legendary => {
+                    ability_world::CharacteristicWorld::legendary(self, id)
+                }
+                LibrarySelectionFilter::Snow => ability_world::CharacteristicWorld::snow(self, id),
+                LibrarySelectionFilter::Nonlegendary => {
+                    !ability_world::CharacteristicWorld::legendary(self, id)
+                }
+                LibrarySelectionFilter::DoubleFaced => c.back_face().is_some(),
+                LibrarySelectionFilter::HasX => c.x_symbols() > 0,
+                LibrarySelectionFilter::HasKicker => c.has_kicker(),
+                LibrarySelectionFilter::Any => true,
+                LibrarySelectionFilter::Permanent => {
+                    self.current_kinds(id) & crate::cards::PERMANENT_KINDS != 0
+                }
+                LibrarySelectionFilter::NonlandPermanent => {
+                    crate::cards::CastFilter::Permanent.matches(c)
+                }
+                LibrarySelectionFilter::ManaValueAtMost(maximum) => {
+                    self.object_mana_value(id) <= maximum
+                }
+                LibrarySelectionFilter::ManaValueAtLeast(minimum) => {
+                    self.object_mana_value(id) >= minimum
+                }
+                LibrarySelectionFilter::Kinds(mask) => self.current_kinds(id) & mask != 0,
+                LibrarySelectionFilter::ExcludingKinds(mask) => self.current_kinds(id) & mask == 0,
+                LibrarySelectionFilter::Subtype(subtype) => self.has_subtype(id, subtype),
+                LibrarySelectionFilter::SharesSourceCreatureType => {
+                    use ability_world::CharacteristicWorld;
+                    let Some(source) = self.state.resolving.as_ref().and_then(|r| r.item.source)
+                    else {
+                        return false;
+                    };
+                    let query = self.characteristic_query();
+                    let types = if self.on_battlefield(source.id)
+                        && self.object_ref(source.id) == source.object
+                    {
+                        query
+                            .subtypes(source.id)
+                            .creature_type_set(query.definition(source.id))
+                    } else {
+                        source
+                            .facts
+                            .granted_subtypes
+                            .creature_type_set(source.facts.card)
+                    };
+                    types.intersects(query.subtypes(id).creature_type_set(query.definition(id)))
+                }
+                LibrarySelectionFilter::NonSubtype(subtype) => !self.has_subtype(id, subtype),
+                LibrarySelectionFilter::Keyword(keyword) => self.keywords(id).contains(keyword),
+                LibrarySelectionFilter::ColorCount(count) => {
+                    count.matches(ability_world::CharacteristicWorld::colors(self, id))
+                }
+                LibrarySelectionFilter::AnyOf(_) | LibrarySelectionFilter::AllOf(_) => {
+                    unreachable!()
+                }
+                LibrarySelectionFilter::CreaturePowerAtMost(power) => {
+                    c.is_creature() && self.stats(id).power <= i128::from(power)
+                }
+            },
+        )
     }
     pub(super) fn start_top_land_selection(
         &mut self,
@@ -2175,7 +2181,8 @@ impl Game {
         let controller = self.state.resolving.as_ref().unwrap().item.controller;
         // CR 701.58e: each card from the same library is cloaked separately.
         // Keep the selected order across entry and replacement continuations.
-        while let Some(object) = frame.selected.pop() {
+        for _ in 0..frame.selected.len() {
+            let object = frame.selected.pop().expect("remaining cloak selection");
             let entry = if frame.public {
                 self.face_down_entry(object, controller, FaceDownCause::Cloak, false)
             } else {

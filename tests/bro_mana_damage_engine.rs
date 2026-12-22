@@ -56,15 +56,37 @@ fn mana(card: CardId) -> Action {
 }
 
 #[test]
-fn self_damage_waits_for_priority_and_tracks_the_source_through_rollback() {
+fn self_damage_resolves_at_priority_and_survives_later_rollback() {
     let land = Card::from_name("Hidden Cataract").unwrap();
     let _rules = fixture_rules::activate(&[(land, &LAND)]);
     let p = Player::P0;
     let mut game = scenario(p);
-    game.state.players[p.index()].life = 1;
+    game.state.players[p.index()].life = 2;
     game.state.players[p.index()].mana = [0; 6];
     let source = spawn(&mut game, p, land, Zone::Battlefield);
     let spell = put(&mut game, p, "Shock", Zone::Hand);
+    reject(&mut game, Action::AnnounceCast { card: spell });
+    let mut lethal = game.clone();
+    lethal.state.players[p.index()].life = 1;
+    act(&mut lethal, mana(source));
+    assert!(lethal.state.outcome.is_some());
+    let saved = game.snapshot();
+    let mut indexed = game.clone();
+    let action = mana(source);
+    let i = indexed
+        .legal_actions()
+        .iter()
+        .position(|a| *a == action)
+        .unwrap();
+    indexed.apply_index(p, indexed.revision(), i).unwrap();
+    act(&mut game, action);
+    assert_eq!(indexed.snapshot(), game.snapshot());
+    assert_eq!(game.state.players[p.index()].life, 1);
+    assert_eq!(game.state.players[p.index()].mana, RED);
+    assert!(game.state.objects[source as usize].dealt_damage_this_incarnation);
+    assert!(game.state.outcome.is_none());
+    assert!(game.state.stack.is_empty());
+    let forest = put(&mut game, p, "Forest", Zone::Battlefield);
     game.state.cast_rollback = Some(Box::new(cast_rollback::CastRollback::new(
         game.state.clone(),
         p,
@@ -77,42 +99,26 @@ fn self_damage_waits_for_priority_and_tracks_the_source_through_rollback() {
             target: Target::Player(p.other()),
         },
     );
-    let saved = game.snapshot();
-    let mut indexed = game.clone();
-    let action = mana(source);
-    let i = indexed
-        .legal_actions()
-        .iter()
-        .position(|a| *a == action)
-        .unwrap();
-    indexed.apply_index(p, indexed.revision(), i).unwrap();
-    act(&mut game, action);
-    assert_eq!(indexed.snapshot(), game.snapshot());
-    assert_eq!(game.state.players[p.index()].life, 0);
-    assert_eq!(game.state.players[p.index()].mana, RED);
-    assert!(game.state.objects[source as usize].dealt_damage_this_incarnation);
-    assert!(game.state.outcome.is_none());
-    assert!(game.state.stack.is_empty());
     let mut paid = game.clone();
     pay(&mut paid);
-    assert!(paid.state.outcome.is_some());
+    assert_eq!(paid.object_view(spell).zone, Zone::Stack);
 
+    act(&mut game, Action::TapMana { card: forest });
     game.finish_cast_rollback(false);
     for keep in [false, true] {
         let mut branch = game.clone();
         act(&mut branch, Action::ChooseManaRollback { keep });
+        assert_eq!(branch.state.players[p.index()].life, 1);
+        assert!(branch.object_view(source).tapped);
+        assert!(branch.state.objects[source as usize].dealt_damage_this_incarnation);
+        assert_eq!(branch.object_view(forest).tapped, keep);
         assert_eq!(
-            branch.state.players[p.index()].life,
-            if keep { 0 } else { 1 }
-        );
-        assert_eq!(branch.state.objects[source as usize].tapped, keep);
-        assert_eq!(
-            branch.state.objects[source as usize].dealt_damage_this_incarnation,
-            keep
+            branch.state.players[p.index()].mana,
+            [0, 0, 0, 1, u32::from(keep), 0]
         );
     }
     indexed.restore(&saved).unwrap();
-    assert_eq!(indexed.state.players[p.index()].life, 1);
+    assert_eq!(indexed.state.players[p.index()].life, 2);
     assert!(!indexed.state.objects[source as usize].tapped);
 }
 
@@ -163,7 +169,7 @@ const PROTECTION: CardRules = CardRules {
 };
 
 #[test]
-fn projected_funding_preserves_life_needed_for_the_enclosing_activation() {
+fn prior_painland_damage_can_leave_insufficient_life_for_an_activation() {
     let land = Card::from_name("Hidden Cataract").unwrap();
     let fee = Card::from_name("Short Bow").unwrap();
     let shield = Card::from_name("Opt").unwrap();
@@ -186,8 +192,12 @@ fn projected_funding_preserves_life_needed_for_the_enclosing_activation() {
         g.state.players[p.index()].mana = [0; 6];
     }
     reject(&mut game, announce.clone());
-    act(&mut protected, announce);
+    act(&mut game, mana(source));
+    assert_eq!(game.state.players[p.index()].life, 1);
+    reject(&mut game, announce.clone());
+    reject(&mut protected, announce.clone());
     act(&mut protected, mana(source));
+    act(&mut protected, announce);
     assert_eq!(protected.state.players[p.index()].life, 2);
     assert!(!protected.state.objects[source as usize].dealt_damage_this_incarnation);
     pay(&mut protected);
@@ -228,14 +238,8 @@ fn selective_rollback_keeps_actual_damage_when_a_multiplier_sacrifice_is_reverse
         p,
         spell,
     )));
-    act(&mut game, Action::AnnounceCast { card: spell });
-    act(
-        &mut game,
-        Action::ChooseTarget {
-            target: Target::Player(p.other()),
-        },
-    );
-    act(
+    reject(&mut game, Action::AnnounceCast { card: spell });
+    record_mana_receipt(
         &mut game,
         Action::ActivateMana {
             card: multiplier,
@@ -245,7 +249,7 @@ fn selective_rollback_keeps_actual_damage_when_a_multiplier_sacrifice_is_reverse
             production: SAC_MANA,
         },
     );
-    act(&mut game, mana(source));
+    record_mana_receipt(&mut game, mana(source));
     assert_eq!(game.state.players[p.index()].life, 19);
     game.finish_cast_rollback(false);
     act(&mut game, Action::ChooseManaRollback { keep: false });
@@ -310,7 +314,7 @@ const FEE: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 #[test]
-fn the_same_payment_can_unlock_its_required_colored_mana_through_prior_damage() {
+fn manual_damage_enables_the_real_colored_source_before_payment() {
     let producer = Card::from_name("Hidden Cataract").unwrap();
     let fee = Card::from_name("Short Bow").unwrap();
     let multiplier = Card::from_name("Candy Trail").unwrap();
@@ -355,6 +359,10 @@ fn the_same_payment_can_unlock_its_required_colored_mana_through_prior_damage() 
         if required_sources == 2 {
             sources.push(put(&mut g, p, "Hill Giant", Zone::Battlefield));
         }
+        reject(&mut g, announce.clone());
+        for id in sources {
+            act(&mut g, mana(id));
+        }
         let before = g.snapshot();
         let index = g
             .legal_actions()
@@ -367,9 +375,6 @@ fn the_same_payment_can_unlock_its_required_colored_mana_through_prior_damage() 
         assert_eq!(g.snapshot(), indexed.snapshot());
         indexed.restore(&before).unwrap();
         assert_eq!(indexed.snapshot(), before);
-        for id in sources {
-            act(&mut g, mana(id));
-        }
         act(&mut g, gated);
         pay(&mut g);
         settle(&mut g);
@@ -453,7 +458,7 @@ fn only_actual_hits_credit_the_exact_source_and_unlock_opposing_damage_guards() 
 }
 
 #[test]
-fn a_lifelink_painland_unlocks_a_numerical_life_gain_mana_guard_during_payment() {
+fn a_lifelink_painland_unlocks_a_numerical_life_gain_mana_guard_before_payment() {
     const LINK: CardRules = CardRules {
         keywords: Keywords::LIFELINK,
         ..PAINFUL_CREATURE
@@ -492,10 +497,11 @@ fn a_lifelink_painland_unlocks_a_numerical_life_gain_mana_guard_during_payment()
     reject(&mut game, announce.clone());
     spawn(&mut game, p, multiplier, Zone::Battlefield);
     reject(&mut game, gated.clone());
-    act(&mut game, announce);
+    reject(&mut game, announce.clone());
     act(&mut game, mana(source));
     assert_eq!(game.state.players[p.index()].life_gained_this_turn, 3);
     assert_eq!(game.state.players[p.index()].life_lost_this_turn, 3);
+    act(&mut game, announce);
     act(&mut game, gated);
     pay(&mut game);
     settle(&mut game);

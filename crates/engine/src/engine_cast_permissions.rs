@@ -1549,7 +1549,10 @@ impl Game {
                 return self.visit_sacrifice_value_x(choice, |_| true);
             }
             if bargain_changes_targets {
-                return self.visit_bargain_choices(choice, |_| true);
+                return self.bargain_choice_fundable(choice, None)
+                    || self
+                        .bargain_witness(actor, self.object_ref(card))
+                        .is_some_and(|r| self.bargain_choice_fundable(choice, Some(r)));
             }
             if kicker_changes_targets {
                 return definition

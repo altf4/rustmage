@@ -119,6 +119,31 @@ impl Game {
         }
     }
 
+    pub(super) fn any_harmonizer_fundable(&self, a: &Announcement) -> bool {
+        if self.harmonize_choice_fundable(a, None) {
+            return true;
+        }
+        // Price one best contributor, without rebuilding the cast world or
+        // funding the entire proposal once per creature.
+        let player = a.item.controller;
+        let source = a.item.source.expect("harmonize source");
+        let departure = self.cast_departure(source.object, player);
+        self.state
+            .objects
+            .iter()
+            .enumerate()
+            .filter_map(|(id, _)| {
+                let object = self.object_ref(id as CardId);
+                let discount = if let Some(w) = &departure {
+                    contribution(w, player, object)
+                } else {
+                    contribution(self, player, object)
+                }?;
+                Some((discount, object))
+            })
+            .max_by_key(|&(n, object)| (n, std::cmp::Reverse(object.card)))
+            .is_some_and(|(_, r)| self.harmonize_choice_fundable(a, Some(r)))
+    }
     pub(super) fn harmonize_choice_fundable(
         &self,
         a: &Announcement,
@@ -131,11 +156,10 @@ impl Game {
             },
             None => 0,
         };
-        if let Some(result) = a
-            .undeclared_forage_fundable(|declared| self.harmonize_choice_fundable(declared, object))
-        {
-            return result;
-        }
+        a.undeclared_forage_fundable(|declared| self.price_harmonize(declared, object, discount))
+            .unwrap_or_else(|| self.price_harmonize(a, object, discount))
+    }
+    fn price_harmonize(&self, a: &Announcement, object: Option<ObjectRef>, discount: u64) -> bool {
         let source = a.item.source.expect("harmonize has a source");
         if self.announcement_requires_target_payment(a) {
             let mut proposal = a.clone();

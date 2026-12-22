@@ -345,14 +345,15 @@ impl Game {
 
     pub(super) fn activation_guard_available(
         &self,
-        guard: ActivationGuard,
+        mut guard: ActivationGuard,
         source: CardId,
         actor: Player,
     ) -> bool {
+        while let ActivationGuard::OncePerIncarnation(inner) = guard {
+            guard = *inner;
+        }
         match guard {
-            ActivationGuard::OncePerIncarnation(guard) => {
-                self.activation_guard_available(*guard, source, actor)
-            }
+            ActivationGuard::OncePerIncarnation(_) => unreachable!(),
             ActivationGuard::AttachedToCreature => equipment::attached_to_creature(self, source),
             ActivationGuard::SourceLacksKeyword(keyword) => {
                 !self.keywords(source).contains(keyword)
@@ -837,6 +838,7 @@ impl Game {
         card: CardId,
         actor: Player,
         sorcery: bool,
+        proposed: Option<&Action>,
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
         let object = &self.state.objects[card as usize];
@@ -996,6 +998,32 @@ impl Game {
                     {
                         return false;
                     }
+                    let requested = match proposed {
+                        None => None,
+                        Some(
+                            Action::Activate {
+                                ability,
+                                payment,
+                                counter_payment: wanted,
+                                ..
+                            }
+                            | Action::BeginActivate {
+                                ability,
+                                payment,
+                                counter_payment: wanted,
+                                ..
+                            }
+                            | Action::ActivateMana {
+                                ability,
+                                payment,
+                                counter_payment: wanted,
+                                ..
+                            },
+                        ) if usize::from(*ability) == index && *wanted == counter_payment => {
+                            Some(*payment)
+                        }
+                        Some(_) => return false,
+                    };
                     if equipment_target_discount
                         && (modes.is_some()
                             || ability.has_x_cost()
@@ -1026,6 +1054,7 @@ impl Game {
                             index as u16,
                             actor,
                             &counter_payment,
+                            proposed,
                             emit,
                         );
                     }
@@ -1041,8 +1070,8 @@ impl Game {
                     if ability.cost.additional.is_some() {
                         return false;
                     }
-                    let mut done = false;
-                    let mut seen = std::collections::HashSet::new();
+                    let mut rows =
+                        PaymentRows::new(self.state.players[actor.index()].mana, requested);
                     for cost in
                         self.activation_mana_costs(actor, card, object.card, index as u16, 0)
                     {
@@ -1053,92 +1082,72 @@ impl Game {
                             None,
                             cost,
                         );
-                        payments(
-                            self.state.players[actor.index()].mana,
-                            cost.required,
-                            cost.generic,
-                            |payment| {
-                                if done
-                                    || (!ability.cost.alternatives.is_empty()
-                                        && !seen.insert(payment))
-                                {
-                                    return;
-                                }
-                                if let Some(production) = ability.mana_production() {
-                                    done = self.visit_activation_mana_outputs(
-                                        production,
+                        if rows.visit(cost.required, cost.generic, |payment| {
+                            if let Some(production) = ability.mana_production() {
+                                return self.visit_activation_mana_outputs(
+                                    production,
+                                    card,
+                                    object.card,
+                                    index as u16,
+                                    |production| {
+                                        emit(Action::ActivateMana {
+                                            card,
+                                            ability: index as u16,
+                                            payment,
+                                            counter_payment: counter_payment.clone(),
+                                            production,
+                                        })
+                                    },
+                                );
+                            }
+                            let plan = ability.targets;
+                            let packet = self.activation_packet(actor, card, index as u16);
+                            let Some(spec) = plan.single() else {
+                                return self.item_targets_available(&packet, plan)
+                                    && emit(Action::BeginActivate {
                                         card,
-                                        object.card,
-                                        index as u16,
-                                        |production| {
-                                            emit(Action::ActivateMana {
-                                                card,
-                                                ability: index as u16,
-                                                payment,
-                                                counter_payment: counter_payment.clone(),
-                                                production,
-                                            })
-                                        },
-                                    );
-                                    return;
-                                }
-                                let plan = ability.targets;
-                                let packet = self.activation_packet(actor, card, index as u16);
-                                let Some(spec) = plan.single() else {
-                                    if self.item_targets_available(&packet, plan) {
-                                        done = emit(Action::BeginActivate {
-                                            card,
-                                            ability: index as u16,
-                                            payment,
-                                            counter_payment: counter_payment.clone(),
-                                        });
-                                    }
-                                    return;
-                                };
-                                if spec.max > 1 || (spec.max > 0 && ability.cost.remove.is_some()) {
-                                    let mut count = 0;
-                                    self.visit_item_targets(&packet, spec.rule, |_| {
-                                        count += 1;
-                                        false
+                                        ability: index as u16,
+                                        payment,
+                                        counter_payment: counter_payment.clone(),
                                     });
-                                    if count >= usize::from(spec.min) {
-                                        done = emit(Action::BeginActivate {
+                            };
+                            if spec.max > 1 || (spec.max > 0 && ability.cost.remove.is_some()) {
+                                let mut count = 0;
+                                self.visit_item_targets(&packet, spec.rule, |_| {
+                                    count += 1;
+                                    false
+                                });
+                                return count >= usize::from(spec.min)
+                                    && emit(Action::BeginActivate {
+                                        card,
+                                        ability: index as u16,
+                                        payment,
+                                        counter_payment: counter_payment.clone(),
+                                    });
+                            }
+                            (spec.min == 0
+                                && emit(Action::Activate {
+                                    card,
+                                    ability: index as u16,
+                                    target: None,
+                                    payment,
+                                    counter_payment: counter_payment.clone(),
+                                }))
+                                || (spec.max > 0
+                                    && self.visit_item_targets(&packet, spec.rule, |target| {
+                                        emit(Action::Activate {
                                             card,
                                             ability: index as u16,
+                                            target: Some(target),
                                             payment,
                                             counter_payment: counter_payment.clone(),
-                                        });
-                                    }
-                                } else {
-                                    if spec.min == 0 {
-                                        done = emit(Action::Activate {
-                                            card,
-                                            ability: index as u16,
-                                            target: None,
-                                            payment,
-                                            counter_payment: counter_payment.clone(),
-                                        });
-                                    }
-                                    if !done && spec.max > 0 {
-                                        done =
-                                            self.visit_item_targets(&packet, spec.rule, |target| {
-                                                emit(Action::Activate {
-                                                    card,
-                                                    ability: index as u16,
-                                                    target: Some(target),
-                                                    payment,
-                                                    counter_payment: counter_payment.clone(),
-                                                })
-                                            });
-                                    }
-                                }
-                            },
-                        );
-                        if done {
-                            break;
+                                        })
+                                    }))
+                        }) {
+                            return true;
                         }
                     }
-                    done
+                    false
                 },
             );
             if done {
@@ -1727,32 +1736,14 @@ pub(super) fn counter_payments<'a>(
         paid.add(kind, amount);
         return emit(paid);
     }
-    fn visit(
-        index: usize,
-        left: u64,
-        available: CounterAmounts<'_>,
-        paid: &mut Counters,
-        emit: &mut impl FnMut(Counters) -> bool,
-    ) -> bool {
-        let kind = CounterKind::ALL[index];
-        if index + 1 == CounterKind::ALL.len() {
-            if left > available.get(kind) {
-                return false;
-            }
-            paid.add(kind, left);
-            let done = emit(paid.clone());
-            paid.remove(kind, left);
-            return done;
-        }
-        for count in 0..=left.min(available.get(kind)) {
-            paid.add(kind, count);
-            let done = visit(index + 1, left - count, available, paid, emit);
-            paid.remove(kind, count);
-            if done {
-                return true;
+    let capacity = CounterKind::ALL.map(|kind| available.get(kind));
+    crate::cards::visit_bounded_splits(capacity, amount, |counts| {
+        let mut paid = Counters::default();
+        for (kind, n) in CounterKind::ALL.into_iter().zip(counts) {
+            if n != 0 {
+                paid.add(kind, n);
             }
         }
-        false
-    }
-    visit(0, amount, available, &mut Counters::default(), &mut emit)
+        emit(paid)
+    })
 }

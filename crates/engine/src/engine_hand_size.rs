@@ -130,7 +130,7 @@ impl HandSizeState {
             setting,
         });
         // Physical entry order and chosen timestamp order are independent.
-        self.sources.sort_by_key(|row| row.source);
+        linear::order(&mut self.sources, |r| linear::identity(Some(r.source)));
     }
     pub(super) fn assign(&mut self, source: ObjectRef) {
         if self.sources.iter().any(|v| v.source == source) {
@@ -392,12 +392,13 @@ impl Game {
             .enumerate()
             .filter_map(|(i, m)| Self::hand_entry(m).then_some(i))
             .collect();
-        ids.sort_by_key(|&i| {
-            (
-                moves[i].controller != active,
-                order.iter().position(|&j| j == i).unwrap_or(usize::MAX),
-                i,
-            )
+        let mut position = vec![usize::MAX; moves.len()];
+        for (index, &id) in order.iter().enumerate() {
+            position[id] = index;
+        }
+        // IDs are already in arena order. A stable pass preserves tied entries.
+        linear::order(&mut ids, |&i| {
+            (u128::from(moves[i].controller != active) << 64) | position[i] as u128
         });
         ids
     }

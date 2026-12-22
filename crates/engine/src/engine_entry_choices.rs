@@ -301,10 +301,11 @@ impl Game {
             batch.moves[index].counters.add(kind, count);
         }
         if batch.moves[index].counters.has_any() && !batch.counter_order.contains(&index) {
-            batch.counter_order.push(index);
-            batch
+            let key = |i: usize| (batch.moves[i].controller != self.state.active, i);
+            let position = batch
                 .counter_order
-                .sort_by_key(|&i| (batch.moves[i].controller != self.state.active, i));
+                .partition_point(|&i| key(i) < key(index));
+            batch.counter_order.insert(position, index);
         }
     }
     pub(super) fn entry_choice_view(&self, viewer: Player) -> Option<EntryChoiceView> {

@@ -71,7 +71,7 @@ fn finish_mana(game: &mut Game, production: Mana) {
 }
 
 #[test]
-fn an_exact_legendary_contributor_funds_a_parent_without_a_tap_symbol_on_the_source() {
+fn an_exact_legendary_contributor_must_tap_before_the_spell() {
     let template = Card::from_name("Springleaf Drum").unwrap();
     let _rules = fixture_rules::activate(&[(template, &RELIC)]);
     for player in [Player::P0, Player::P1] {
@@ -106,13 +106,7 @@ fn an_exact_legendary_contributor_funds_a_parent_without_a_tap_symbol_on_the_sou
         blocked.state.objects[legendary as usize].tapped = true;
         reject(&mut blocked, Action::AnnounceCast { card: spell });
 
-        act(&mut game, Action::AnnounceCast { card: spell });
-        act(
-            &mut game,
-            Action::ChooseTarget {
-                target: Target::Player(player.other()),
-            },
-        );
+        reject(&mut game, Action::AnnounceCast { card: spell });
         act(
             &mut game,
             Action::AnnounceMana {
@@ -143,6 +137,13 @@ fn an_exact_legendary_contributor_funds_a_parent_without_a_tap_symbol_on_the_sou
         assert!(game.object_view(legendary).tapped);
         assert!(!game.object_view(ordinary).tapped);
         assert_eq!(game.state.players[player.index()].mana, RED);
+        act(&mut game, Action::AnnounceCast { card: spell });
+        act(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Player(player.other()),
+            },
+        );
         pay(&mut game);
         settle(&mut game);
         assert_eq!(game.state.players[player.other().index()].life, 18);
@@ -190,7 +191,7 @@ fn an_existing_once_each_turn_mana_activation_limits_projected_and_real_payments
     let cast = Action::AnnounceCast { card: archdruid };
     reject(&mut game, cast.clone());
     let second = put(&mut game, player, "Scarecrow Guide", Zone::Battlefield);
-    act(&mut game, cast);
+    reject(&mut game, cast.clone());
     let convert = |card| Action::ActivateMana {
         card,
         ability: 0,
@@ -200,7 +201,9 @@ fn an_existing_once_each_turn_mana_activation_limits_projected_and_real_payments
     };
     act(&mut game, convert(guide));
     reject(&mut game, convert(guide));
+    reject(&mut game, cast.clone());
     act(&mut game, convert(second));
+    act(&mut game, cast);
     pay(&mut game);
     settle(&mut game);
     assert!(game.on_battlefield(archdruid));

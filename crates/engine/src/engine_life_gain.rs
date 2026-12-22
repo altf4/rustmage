@@ -1,8 +1,7 @@
-//! Amount replacements shared by real gains and speculative mana worlds.
+//! Real replacement choices and the deterministic part of a projected life gain.
 use super::ability_world::CharacteristicWorld;
 use super::*;
 use crate::cards::StaticAbilityFragment;
-use std::collections::BTreeSet;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -114,58 +113,40 @@ fn replacements<W: CharacteristicWorld + ?Sized>(
     Some(effects)
 }
 
-/// Each addition can occur in any gap between the doublers. Collapse equivalent
-/// orders before carrying alternative life totals into projected funding.
+/// A projection must be independent of the affected player's order.
+/// All doublings commute, as do all additions. Mixed effects need the
+/// real choice, even if one order would make a later cost payable.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-pub(super) fn replacement_amounts<W: CharacteristicWorld + ?Sized>(
+pub(super) fn projected_gain<W: CharacteristicWorld + ?Sized>(
     world: &W,
     player: Player,
     base: i128,
-) -> Vec<i128> {
+) -> Option<i128> {
     if base <= 0 {
-        return vec![0];
+        return Some(0);
     }
     let Some(effects) = replacements(world, player) else {
-        return vec![0];
+        return Some(0);
     };
-    remaining_amounts(base, effects)
-}
-
-impl LifeGainReplacementChoice {
-    pub(super) fn amounts_after(&self, index: usize) -> Vec<i128> {
-        let mut remaining = self.effects.clone();
-        let next = remaining.remove(index).replacement.apply(self.amount);
-        remaining_amounts(next, remaining)
-    }
-}
-
-fn remaining_amounts(base: i128, effects: Vec<LifeGainReplacementEffect>) -> Vec<i128> {
-    let doubles = effects
-        .iter()
-        .filter(|effect| effect.replacement == LifeGainReplacement::Double)
-        .count();
-    let Some(doubled) = (0..doubles).try_fold(base, |amount, _| amount.checked_mul(2)) else {
-        return Vec::new();
-    };
-    let mut amounts = BTreeSet::from([doubled]);
+    let mut amount = base;
+    let mut doubles = false;
+    let mut additions = false;
     for effect in effects {
-        let LifeGainReplacement::Add(extra) = effect.replacement else {
-            continue;
-        };
-        let contributions =
-            std::iter::successors(Some(i128::from(extra)), |amount| amount.checked_mul(2))
-                .take(doubles + 1)
-                .collect::<Vec<_>>();
-        amounts = amounts
-            .iter()
-            .flat_map(|amount| {
-                contributions
-                    .iter()
-                    .filter_map(move |extra| amount.checked_add(*extra))
-            })
-            .collect();
+        match effect.replacement {
+            LifeGainReplacement::Double => {
+                doubles = true;
+                amount = amount.checked_mul(2)?;
+            }
+            LifeGainReplacement::Add(n) => {
+                additions |= n != 0;
+                amount = amount.checked_add(i128::from(n))?;
+            }
+        }
+        if doubles && additions {
+            return None;
+        }
     }
-    amounts.into_iter().collect()
+    Some(amount)
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]

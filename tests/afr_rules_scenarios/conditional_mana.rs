@@ -240,7 +240,7 @@ const TAPPED_PROVIDER: CardRules = CardRules {
 };
 
 #[test]
-fn an_unavailable_grant_can_become_available_in_the_middle_of_a_projected_payment() {
+fn a_real_tap_must_enable_the_grant_before_announcing_the_spell() {
     let artifact = Card::from_name("Short Bow").unwrap();
     let _fixture = fixture_rules::activate(&[(artifact, &TAPPED_PROVIDER)]);
     let p = Player::P0;
@@ -276,7 +276,8 @@ fn an_unavailable_grant_can_become_available_in_the_middle_of_a_projected_paymen
     cast(&mut floated, spell, Some(Target::Player(p.other())));
     settle(&mut floated);
 
-    // The announcement must find the same two activations in its payment window.
+    reject(&mut game, announce.clone());
+    act(&mut game, blue);
     let checkpoint = game.snapshot();
     let view = game.observe(p);
     let index = view.actions.iter().position(|a| *a == announce).unwrap();
@@ -297,8 +298,6 @@ fn an_unavailable_grant_can_become_available_in_the_middle_of_a_projected_paymen
             target: Target::Player(p.other()),
         },
     );
-    assert!(!game.observe(p).actions.contains(&red));
-    act(&mut game, blue);
     assert!(game.object_view(source).tapped);
     assert!(game.observe(p).actions.contains(&red));
     act(&mut game, red);

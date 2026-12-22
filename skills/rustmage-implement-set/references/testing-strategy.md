@@ -58,6 +58,22 @@ limits before relying on them. Split or repair slow scenarios rather than raisin
 budgets or dropping obligations. Set-level complete games remain a separate,
 bounded acceptance workload.
 
+## Test worst-case work
+
+For each new legality or auto-tap path, identify what can grow independently
+(objects, effect providers, mana lots, target groups, attackers and blockers).
+Grow those inputs together as well as separately. Count the work in the actual
+inner loops, including calls made by predicates and visitors. Assert a fixed
+constant plus a fixed multiple of the input size. Count emitted menu choices
+separately from single-action validation. Exercise both a last eligible object
+and a near miss with no solution. Test numeric amounts with no per-unit loop.
+
+For complex mana, assert the proposed cast is absent and rejects a raw attempt
+without mutation. Activate the ability at priority, make the player's choices,
+then verify the new menu, actual payment and final state. Include a positive
+simple source and preserve independent raw/index and restore behavior. Record
+optimized timings for context. Wall-clock thresholds cannot enforce a bound.
+
 ## Use cached focused runs while authoring
 
 The engine, per-set definitions and integration tests compile separately. Complete

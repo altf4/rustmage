@@ -189,11 +189,26 @@ impl Game {
         source: ObjectRef,
         owner: Player,
     ) -> i128 {
+        self.stat_with_craft_power(world, value, source, owner, &|| {
+            self.craft_material_power(world, source)
+        })
+    }
+    /// A crafted permanent can read the printed power of its exiled
+    /// materials. An exiled card has no craft links of its own.
+    pub(super) fn stat_with_craft_power<W: CharacteristicWorld + ?Sized>(
+        &self,
+        world: &W,
+        value: StatValue,
+        source: ObjectRef,
+        owner: Player,
+        craft_power: &dyn Fn() -> i128,
+    ) -> i128 {
         self.stat_value_with(
             world,
             value,
             source,
             owner,
+            craft_power,
             &|| {
                 self.state.objects.iter().enumerate().map(|(id, _)| {
                     let id = id as CardId;
@@ -220,6 +235,7 @@ impl Game {
         value: StatValue,
         source: ObjectRef,
         owner: Player,
+        craft_power: &dyn Fn() -> i128,
         objects: &F,
         subtypes: &impl Fn(CardId) -> GrantedSubtypes,
         kinds: &impl Fn(CardId, &Object) -> u16,
@@ -235,24 +251,7 @@ impl Game {
         I: Iterator<Item = (CardId, &'a Object)>,
         W: CharacteristicWorld + ?Sized,
     {
-        let nested = |value| {
-            self.stat_value_with(
-                world,
-                value,
-                source,
-                owner,
-                objects,
-                subtypes,
-                kinds,
-                names,
-                colors,
-                legendary,
-                mana_value,
-                counter_count,
-                has_counters,
-            )
-        };
-        match value {
+        linear::stat(value, |value| match value {
             StatValue::Devotion(color) => {
                 i128::from(devotion_in_world(world, owner, 1 << color.index()))
             }
@@ -284,7 +283,7 @@ impl Game {
                 .unwrap_or(0)
                 .max(0),
             StatValue::ControlledNonlandNontokenSharedName => {
-                let mut seen = std::collections::HashSet::new();
+                let mut seen = std::collections::BTreeSet::new();
                 i128::from(objects().any(|(id, object)| {
                     if object.zone != Zone::Battlefield
                         || object.controller != owner
@@ -358,7 +357,7 @@ impl Game {
             StatValue::UnlockedRoomDoors => rooms::door_names(world, owner).count() as i128,
             StatValue::DifferentUnlockedRoomNames => rooms::door_names(world, owner)
                 .map(crate::card_names::comparison_key)
-                .collect::<std::collections::HashSet<_>>()
+                .collect::<std::collections::BTreeSet<_>>()
                 .len() as i128,
             StatValue::CreatureEntriesThisTurn { other } => {
                 self.creature_entries_this_turn(owner, source, other)
@@ -565,7 +564,6 @@ impl Game {
                         .map(|kind| i128::from(counter_count(source.card, kind)))
                         .sum()
                 }),
-            StatValue::Parity { value, odd } => i128::from((nested(*value) % 2 != 0) == odd),
             StatValue::SourceCounters(kind) => objects()
                 .find(|(id, object)| *id == source.card && object.generation == source.generation)
                 .map_or(0, |_| i128::from(counter_count(source.card, kind))),
@@ -611,7 +609,6 @@ impl Game {
                     })
                     .count() as i128
             }
-            StatValue::Not(value) => i128::from(nested(*value) == 0),
             StatValue::SourceEquipmentCount | StatValue::SourceAuraOrEquipmentCount => {
                 if !objects().any(|(id, object)| {
                     id == source.card
@@ -984,9 +981,6 @@ impl Game {
                         && Self::count_object_matches(filter, source, owner, id, o, subtypes, kinds)
                 })
                 .count() as i128,
-            StatValue::AtLeast { value, minimum } => {
-                i128::from(nested(*value) >= i128::from(minimum))
-            }
             StatValue::ControlledCreatureDeparturesThisTurn => i128::from(
                 self.state.players[owner.index()].controlled_creature_departures_this_turn,
             ),
@@ -1099,7 +1093,7 @@ impl Game {
             StatValue::CraftMaterialColorCount => {
                 i128::from(self.craft_colors(world, source).count_ones())
             }
-            StatValue::CraftMaterialPower => self.craft_material_power(world, source),
+            StatValue::CraftMaterialPower => craft_power(),
             StatValue::LifeLostThisTurn => i128::from(world.lost_life(owner)),
             StatValue::GrossLifeLostThisTurn => i128::try_from(world.life_lost_amount(owner))
                 .capacity("life loss count representation exhausted"),
@@ -1249,12 +1243,14 @@ impl Game {
                     })
                     .map(|(id, _)| mana_value(id))
                     .collect();
-                values.sort_unstable();
+                linear::order(&mut values, |&v| u128::from(v));
                 values.dedup();
                 values.len() as i128
             }
             StatValue::DistinctBasicOrTypedLandNames(types) => {
-                let mut names: Vec<_> = objects()
+                // Keys are immutable catalogue names. The tree depth depends on
+                // that fixed vocabulary, independently of the number of objects.
+                let names: std::collections::BTreeSet<_> = objects()
                     .filter(|&(id, land)| {
                         land.zone == Zone::Battlefield
                             && land.controller == owner
@@ -1265,24 +1261,20 @@ impl Game {
                     .map(|(id, _)| crate::card_names::comparison_key(names(id)))
                     .filter(|name| !name.is_empty())
                     .collect();
-                names.sort_unstable();
-                names.dedup();
                 names.len() as i128
             }
             StatValue::DistinctNames(filter) => {
-                let mut names: Vec<_> = objects()
+                let names: std::collections::BTreeSet<_> = objects()
                     .filter(|&(id, o)| {
                         Self::count_object_matches(filter, source, owner, id, o, subtypes, kinds)
                     })
                     .map(|(id, _)| crate::card_names::comparison_key(names(id)))
                     .filter(|name| !name.is_empty())
                     .collect();
-                names.sort_unstable();
-                names.dedup();
                 names.len() as i128
             }
             StatValue::DistinctControlledCreatureTokenNames => {
-                let mut names: Vec<_> = objects()
+                let names: std::collections::BTreeSet<_> = objects()
                     .filter(|&(id, object)| {
                         object.zone == Zone::Battlefield
                             && object.controller == owner
@@ -1292,8 +1284,6 @@ impl Game {
                     .map(|(id, _)| crate::card_names::comparison_key(names(id)))
                     .filter(|name| !name.is_empty())
                     .collect();
-                names.sort_unstable();
-                names.dedup();
                 names.len() as i128
             }
             StatValue::OwnedGraveyardOrFaceUpExileNameOrSubtype { name, subtype } => objects()
@@ -1348,13 +1338,12 @@ impl Game {
                 .filter(|(_, o)| o.zone == Zone::Graveyard && o.is_card())
                 .fold(0u16, |mask, (id, o)| mask | kinds(id, o))
                 .count_ones() as i128,
-            StatValue::GroupsOf { value, size } => nested(*value).max(0) / i128::from(size.get()),
-            StatValue::Sum(values) => values
-                .iter()
-                .map(|&value| nested(value))
-                .try_fold(0i128, i128::checked_add)
-                .capacity("stat sum exhausted"),
-        }
+            StatValue::Parity { .. }
+            | StatValue::Not(_)
+            | StatValue::AtLeast { .. }
+            | StatValue::GroupsOf { .. }
+            | StatValue::Sum(_) => unreachable!(),
+        })
     }
     pub(super) fn nonbasic_land_count(&self, controller: Player) -> usize {
         nonbasic_lands_in_world(self, controller, CastRelation::You)
@@ -1366,12 +1355,7 @@ impl Game {
         source: ObjectRef,
         owner: Player,
     ) -> u128 {
-        match value {
-            AmountValue::Sum(values) => values.iter().fold(0u128, |total, value| {
-                total
-                    .checked_add(self.amount_value(*value, source, owner))
-                    .capacity("effect sum exhausted")
-            }),
+        linear::amount(value, |value| match value {
             AmountValue::Fixed(n) => u128::from(n),
             AmountValue::SourceMutations => u128::from(self.mutation_count(source)),
             AmountValue::CrewContributorCount => self.crew_contributors(source).len() as u128,
@@ -1645,13 +1629,9 @@ impl Game {
             }
             AmountValue::OpponentLifeLossShortfall(threshold) => u128::from(threshold)
                 .saturating_sub(self.state.players[owner.other().index()].life_lost_this_turn),
-            AmountValue::Divided { value, divisor } => {
-                self.amount_value(*value, source, owner) / u128::from(divisor.get())
+            AmountValue::Divided { .. } | AmountValue::Multiple { .. } | AmountValue::Sum(_) => {
+                unreachable!()
             }
-            AmountValue::Multiple { value, factor } => self
-                .amount_value(*value, source, owner)
-                .checked_mul(u128::from(factor))
-                .capacity("effect amount representation exhausted"),
-        }
+        })
     }
 }

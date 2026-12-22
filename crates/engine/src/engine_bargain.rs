@@ -68,9 +68,29 @@ impl Game {
         cost: ManaCost,
     ) -> bool {
         self.bargain_cost_fundable(actor, card, cost, None)
-            || (0..self.state.objects.len()).any(|id| {
-                self.bargain_cost_fundable(actor, card, cost, Some(self.object_ref(id as CardId)))
+            || self
+                .bargain_witness(actor, self.object_ref(card))
+                .is_some_and(|object| self.bargain_cost_fundable(actor, card, cost, Some(object)))
+    }
+    /// Select one legal material before pricing the spell. Prefer objects
+    /// which do not themselves have printed mana abilities.
+    pub(super) fn bargain_witness(&self, actor: Player, source: ObjectRef) -> Option<ObjectRef> {
+        self.state
+            .objects
+            .iter()
+            .enumerate()
+            .filter(|(_, o)| o.controller == actor && o.zone == Zone::Battlefield)
+            .filter_map(|(id, o)| {
+                let r = self.object_ref(id as CardId);
+                self.additional_candidate(COST, actor, source, r)
+                    .then_some((r, o.card))
             })
+            .min_by_key(|(_, card)| {
+                card.activations()
+                    .iter()
+                    .any(|a| a.mana_production().is_some())
+            })
+            .map(|(r, _)| r)
     }
     pub(super) fn visit_bargain_choices(
         &self,
@@ -82,7 +102,11 @@ impl Game {
             .any(|sacrifice| self.bargain_choice_fundable(a, sacrifice) && emit(sacrifice))
     }
 
-    fn bargain_choice_fundable(&self, a: &Announcement, sacrifice: Option<ObjectRef>) -> bool {
+    pub(super) fn bargain_choice_fundable(
+        &self,
+        a: &Announcement,
+        sacrifice: Option<ObjectRef>,
+    ) -> bool {
         let source = a.item.source.expect("Bargain source");
         let changes_targets = source.card.bargain_targets().is_some();
         if changes_targets

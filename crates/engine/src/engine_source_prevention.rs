@@ -149,31 +149,11 @@ fn attached_instruction(instruction: &Instruction) -> bool {
         _ => false,
     }
 }
-fn attached_target(rule: TargetRule) -> bool {
-    match rule {
-        TargetRule::Filtered { base, predicate } => {
-            *predicate == crate::cards::TargetPredicate::OtherThanSourceAttachment
-                || attached_target(*base)
-        }
-        TargetRule::OtherThanEventObject { base, .. }
-        | TargetRule::ManaValueExactly { base, .. }
-        | TargetRule::ManaValueAtMost { base, .. }
-        | TargetRule::PowerAtMostX { base, .. }
-        | TargetRule::ManaValueLessThanX { base, .. }
-        | TargetRule::Grouped { base, .. } => attached_target(*base),
-        TargetRule::Union(rules) => rules.iter().copied().any(attached_target),
-        _ => false,
-    }
-}
-
 /// Explicit typed references only; card definitions and hidden zone contents
 /// are never scanned for prospective damage capability or private card names.
 fn packet_objects(item: &SpellView, objects: &mut Vec<ObjectRef>, stack_objects: &mut Vec<u64>) {
-    let mut add = |object| {
-        if !objects.contains(&object) {
-            objects.push(object);
-        }
-    };
+    // chosen_source_objects deduplicates the complete list in one pass.
+    let mut add = |r| objects.push(r);
     if let Some(source) = item.source {
         add(source.object);
     }
@@ -280,12 +260,9 @@ impl Game {
         let program = item.program();
         let uses_attachment = program.is_some_and(|(plan, body)| {
             body.iter().any(attached_instruction)
-                || match plan {
-                    TargetPlan::Single(spec) => attached_target(spec.rule),
-                    TargetPlan::Groups(groups) => {
-                        groups.iter().any(|spec| attached_target(spec.rule))
-                    }
-                }
+                || plan.visit_target_predicates(|p| {
+                    p == crate::cards::TargetPredicate::OtherThanSourceAttachment
+                })
         });
         let condition = match item.kind {
             StackKind::TriggeredAbility { ability } => Some(
@@ -492,9 +469,9 @@ impl Game {
                 }
             }
         }
-        objects.sort_unstable();
+        linear::order(&mut objects, |&r| linear::identity(Some(r)));
         objects.dedup();
-        stack_objects.sort_unstable();
+        linear::order(&mut stack_objects, |&id| u128::from(id));
         stack_objects.dedup();
         (objects, stack_objects)
     }

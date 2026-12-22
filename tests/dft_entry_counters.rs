@@ -98,7 +98,7 @@ fn enter(g: &mut Game, moves: Vec<entries::EntryMove>) {
 fn projected_counters(g: &Game, moves: &[entries::EntryMove]) -> Vec<Vec<u64>> {
     let world = FundingState::from_game(g, &goal(moves[0].controller));
     let mut results = Vec::new();
-    world.visit_entry_moves(moves.to_vec(), true, None, &mut |next| {
+    world.after_entries(moves.to_vec(), &[], &mut |next| {
         results.push(
             moves
                 .iter()

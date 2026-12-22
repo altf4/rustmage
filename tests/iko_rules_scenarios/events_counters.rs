@@ -269,17 +269,18 @@ fn mandatory_entry_bundles_are_replaced_before_arrival_in_actual_and_projected_w
     };
     let snapshot = g.snapshot();
     let mut projected = Vec::new();
-    FundingState::from_game(&g, &goal).visit_entry_moves(
-        vec![g.entry_move(id, Zone::Battlefield, false)],
-        true,
-        None,
-        &mut |world| {
-            let value = world.entry_value(world.reference(id)).unwrap();
-            let counters = world.counter_amounts(id).to_owned();
-            projected.push((value, counters));
-            false
-        },
-    );
+    for index in 0..3 {
+        FundingState::from_game(&g, &goal).after_entries(
+            vec![g.entry_move(id, Zone::Battlefield, false)],
+            &[mode(index)],
+            &mut |world| {
+                let value = world.entry_value(world.reference(id)).unwrap();
+                let counters = world.counter_amounts(id).to_owned();
+                projected.push((value, counters));
+                false
+            },
+        );
+    }
     assert_eq!(projected.len(), 3);
     assert_eq!(g.snapshot(), snapshot);
     cast(&mut g, id, None);

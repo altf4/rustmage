@@ -3231,7 +3231,7 @@ impl Game {
                     .flatten()
                     .map(|reference| reference.card)
                     .collect::<Vec<_>>();
-                cards.sort_unstable();
+                linear::order(&mut cards, |&id| u128::from(id));
                 cards.dedup();
                 if !cards.is_empty() {
                     let events = self.move_objects_raw(&cards, Zone::Exile);
@@ -4006,7 +4006,7 @@ impl Game {
                 | EffectChoiceKind::RememberAnyPermanents
         ) {
             let mut selected: Vec<_> = choice.selected.into_iter().flatten().collect();
-            selected.sort_unstable();
+            linear::order(&mut selected, |&r| linear::identity(Some(r)));
             self.state.resolving.as_mut().unwrap().remembered_objects =
                 (!selected.is_empty()).then(|| selected.into());
             return false;
@@ -4627,7 +4627,7 @@ impl Game {
                         .filter(|event| event.moved && event.destination == Zone::Exile)
                         .map(|event| event.after)
                         .collect();
-                    actual.sort_unstable();
+                    linear::order(&mut actual, |&r| linear::identity(Some(r)));
                     let resolving = self.state.resolving.as_mut().unwrap();
                     // Both conditional exile instructions and linked-object instructions
                     // can follow this choice. Remember only completed moves.

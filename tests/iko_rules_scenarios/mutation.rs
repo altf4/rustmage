@@ -856,7 +856,6 @@ fn projected_costs_split_all_physical_cards_once_and_retain_their_identities() {
     for destination in [Zone::Hand, Zone::Graveyard, Zone::Exile, Zone::Library] {
         assert!(
             world.cost_departures(&[g.object_ref(host)], destination, &mut |next| {
-                let key = next.key(&goal);
                 for id in [host, first, second] {
                     let projected = next.object(id);
                     let card = if id == host {
@@ -873,12 +872,9 @@ fn projected_costs_split_all_physical_cards_once_and_retain_their_identities() {
                         g.object_ref(id).generation + 1
                     );
                     assert!(next.stored_recipe(id).is_none());
-                    assert!(
-                        key.resources
-                            .iter()
-                            .any(|r| r.identity == Some((id, next.reference(id).generation))
-                                && r.definition == card.index())
-                    );
+                    assert!(next.resources.iter().any(|r| r.id == id
+                        && r.object.generation == next.reference(id).generation
+                        && r.object.card == card));
                 }
                 assert_eq!(
                     next.creatures_died(),
@@ -1305,7 +1301,15 @@ fn payment_return_remembers_the_merged_model_before_any_component_departs() {
         return_zone: Zone::Battlefield,
     });
     let before = g.snapshot();
-    let returned = projected_sacrifice(&g, p, host, other);
+    let predicted = projected_sacrifice(&g, p, host, other);
+    assert_eq!(predicted.zone, Zone::Exile);
+    let mut branch = g.clone();
+    let murder = put(&mut branch, p, "Murder", Zone::Hand);
+    cast(&mut branch, murder, Some(Target::Card(host)));
+    passes(&mut branch);
+    order_departure(&mut branch, p, Zone::Graveyard, &[host, spell]);
+    settle(&mut branch);
+    let returned = branch.object_view(other);
     assert_eq!(g.snapshot(), before);
     assert_eq!(returned.zone, Zone::Battlefield);
     assert_eq!(returned.card, Card::HillGiant);

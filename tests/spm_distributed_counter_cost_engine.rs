@@ -197,7 +197,7 @@ fn repeated_and_split_selections_pay_exact_artifacts_without_targets() {
 }
 
 #[test]
-fn mana_window_can_create_the_missing_counter_on_a_noncreature_artifact() {
+fn a_manual_mana_ability_creates_the_missing_artifact_counter_before_activation() {
     let _rules = fixture_rules::activate(&[
         (Card::from_name("Solemn Simulacrum").unwrap(), &DRAW),
         (Card::from_name("Swiftfoot Boots").unwrap(), &PRODUCE),
@@ -210,7 +210,7 @@ fn mana_window_can_create_the_missing_counter_on_a_noncreature_artifact() {
     game.add_counter(artifact, CounterKind::PlusOne, 1);
     let object = game.object_ref(artifact);
     assert!(!game.is_creature(artifact));
-    act(&mut game, draw_activation(source));
+    reject(&mut game, draw_activation(source));
     reject(&mut game, remove(object));
     // The fixed mana activation has a real additional counter-placement cost.
     let (index, mana) = game
@@ -227,18 +227,16 @@ fn mana_window_can_create_the_missing_counter_on_a_noncreature_artifact() {
     act(&mut raw, mana);
     game.apply_index(player, game.revision(), index).unwrap();
     assert_eq!(raw.snapshot(), game.snapshot());
-    if game.state.mana_announcement_stack.is_some() {
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
         pay(&mut game);
     }
     assert_eq!(game.counter_count(artifact, CounterKind::PlusOne), 2);
     assert!(game.object_view(artifact).tapped);
-    pay(&mut game);
-    choose(&mut game, |action| {
-        matches!(action, Action::ChooseCastCost { .. })
-    });
+    act(&mut game, draw_activation(source));
     act(&mut game, remove(object));
     assert_eq!(game.counter_count(artifact, CounterKind::PlusOne), 2);
     act(&mut game, remove(object));
+    pay(&mut game);
     assert_eq!(game.counter_count(artifact, CounterKind::PlusOne), 0);
     settle(&mut game);
     assert_eq!(game.hand_count(player), 1);
@@ -362,7 +360,7 @@ fn mixed_payment_uses_other_controlled_permanents_of_any_matching_type() {
 }
 
 #[test]
-fn mixed_payment_can_use_a_different_counter_kind_created_during_mana_payment() {
+fn mixed_payment_uses_a_counter_kind_created_by_a_prior_mana_activation() {
     let _rules = fixture_rules::activate(&[
         (
             Card::from_name("Solemn Simulacrum").unwrap(),
@@ -381,24 +379,22 @@ fn mixed_payment_can_use_a_different_counter_kind_created_during_mana_payment() 
     let artifact_ref = game.object_ref(artifact);
     let creature_ref = game.object_ref(creature);
 
-    act(&mut game, draw_activation(source));
+    reject(&mut game, draw_activation(source));
     reject(&mut game, remove_counter(artifact_ref, CounterKind::Charge));
     choose(&mut game, |action| {
         matches!(action,
             Action::ActivateMana { card, .. } | Action::AnnounceMana { card, .. } if *card == artifact
         )
     });
-    if game.state.mana_announcement_stack.is_some() {
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
         pay(&mut game);
     }
     assert_eq!(game.counter_count(artifact, CounterKind::Shield), 1);
-    pay(&mut game);
-    choose(&mut game, |action| {
-        matches!(action, Action::ChooseCastCost { .. })
-    });
+    act(&mut game, draw_activation(source));
     act(&mut game, remove_counter(artifact_ref, CounterKind::Charge));
     act(&mut game, remove_counter(artifact_ref, CounterKind::Shield));
     act(&mut game, remove(creature_ref));
+    pay(&mut game);
     assert_eq!(game.counter_count(artifact, CounterKind::Charge), 0);
     assert_eq!(game.counter_count(artifact, CounterKind::Shield), 0);
     assert_eq!(game.counter_count(creature, CounterKind::PlusOne), 0);

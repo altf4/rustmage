@@ -67,6 +67,14 @@ Catalogue entries or partial card implementations do not satisfy it.
 - Keep mana search and payment algorithms in `crates/engine/funding/`.
   The planner depends on core's borrowed queries. Only the top-level library
   links the implementation, so edits to the planner leave core and sets fresh.
+- Keep each legality check and the entire auto-tap request worst-case linear,
+  including raw validation, failed proposals, projections and helper callbacks.
+  Menu generation can additionally scale with emitted choices. Never search
+  recursively or enumerate alternative sequences. Leave complex choices to the
+  player. Require complex mana in the pool before declaration. Self-tap, life
+  and self-sacrifice are simple, including Treasure. Ordinary triggers are fine.
+  Read [the legality contract](docs/legality.md) and add deterministic scaling
+  checks for new paths, including combat and non-mana decisions.
 - Extend the shared legal-action generator in `Game::visit_unfiltered_actions`.
   Keep its callback non-generic so listing, legality checks and indexed lookup
   share one compiled traversal. Preserve emission order and early exit.

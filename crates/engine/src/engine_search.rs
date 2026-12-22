@@ -189,96 +189,101 @@ impl Game {
         id: CardId,
     ) -> bool {
         use crate::cards::SearchFilter;
-        match filter {
-            SearchFilter::CreaturePowerOrToughnessAtLeast(_) => {
-                self.object_search_filter_matches(filter, id)
-            }
-            SearchFilter::Snow => ability_world::CharacteristicWorld::snow(self, id),
-            SearchFilter::InstantOrSorceryNameInOwnGraveyard => {
-                if self.current_kinds(id) & (4 | 8) == 0 {
-                    return false;
+        linear::evaluate(
+            filter,
+            |filter| match filter {
+                SearchFilter::AnyOf(rows) => linear::Term::Any(rows),
+                SearchFilter::AllOf(rows) => linear::Term::All(rows),
+                _ => linear::Term::Leaf,
+            },
+            |filter| match filter {
+                SearchFilter::CreaturePowerOrToughnessAtLeast(_) => {
+                    self.object_search_filter_matches(filter, id)
                 }
-                let candidate = self.state.objects[id as usize].card;
-                self.state.objects.iter().enumerate().any(|(index, card)| {
-                    card.zone == Zone::Graveyard
-                        && card.owner == player
-                        && card.is_card()
-                        && outside_names::different(candidate, card.card).map_or_else(
-                            || {
-                                crate::card_names::same_name(
-                                    self.object_name(id),
-                                    self.object_name(index as CardId),
-                                )
-                            },
-                            |different| !different,
-                        )
-                })
-            }
-            SearchFilter::SharesSacrificedCreatureTypeAtManaValue(value) => {
-                self.current_kinds(id) & 1 != 0
-                    && self.object_mana_value(id) == value
-                    && self
-                        .state
-                        .resolving
-                        .as_ref()
-                        .and_then(|resolution| resolution.item.paid_additional_cost.as_ref())
-                        .and_then(|paid| paid.sacrificed_creature_types)
-                        .is_some_and(|types| {
-                            let candidate = self.object_view(id);
-                            types.intersects(
-                                candidate.granted_subtypes.creature_type_set(candidate.card),
-                            )
-                        })
-            }
-            SearchFilter::ColorCount(count) => count.matches(self.object_view(id).colors),
-            SearchFilter::KindsSharingColors { kinds, colors } => {
-                self.current_kinds(id) & kinds != 0 && self.object_view(id).colors & colors != 0
-            }
-            SearchFilter::BasicLandWithoutControlledLandType => {
-                let card = self.state.objects[id as usize].card;
-                card.is_basic_land()
-                    && !subtypes::LAND_TYPES.iter().any(|subtype| {
-                        self.has_subtype(id, subtype)
-                            && self.state.objects.iter().enumerate().any(|(i, object)| {
-                                let other = i as CardId;
-                                object.controller == player
-                                    && self.on_battlefield(other)
-                                    && self.current_kinds(other) & 2 != 0
-                                    && self.has_subtype(other, subtype)
-                            })
-                    })
-            }
-            SearchFilter::RoomWithoutSharedName | SearchFilter::AuraWithoutSharedNameAtMost(_) => {
-                let subtype = if let SearchFilter::AuraWithoutSharedNameAtMost(maximum) = filter {
-                    if self.object_mana_value(id) > maximum {
+                SearchFilter::Snow => ability_world::CharacteristicWorld::snow(self, id),
+                SearchFilter::InstantOrSorceryNameInOwnGraveyard => {
+                    if self.current_kinds(id) & (4 | 8) == 0 {
                         return false;
                     }
-                    "Aura"
-                } else {
-                    "Room"
-                };
-                let card = self.state.objects[id as usize].card;
-                self.has_subtype(id, subtype)
-                    && !self.state.objects.iter().enumerate().any(|(id, object)| {
-                        let id = id as CardId;
-                        object.zone == Zone::Battlefield
-                            && object.controller == player
-                            && self.has_subtype(id, subtype)
-                            && crate::card_names::same_name(card.name(), self.object_name(id))
+                    let candidate = self.state.objects[id as usize].card;
+                    self.state.objects.iter().enumerate().any(|(index, card)| {
+                        card.zone == Zone::Graveyard
+                            && card.owner == player
+                            && card.is_card()
+                            && outside_names::different(candidate, card.card).map_or_else(
+                                || {
+                                    crate::card_names::same_name(
+                                        self.object_name(id),
+                                        self.object_name(index as CardId),
+                                    )
+                                },
+                                |different| !different,
+                            )
                     })
-            }
-            SearchFilter::AnyOf(filters) => filters
-                .iter()
-                .any(|&f| self.card_search_filter_matches(f, player, id)),
-            SearchFilter::AllOf(filters) => filters
-                .iter()
-                .all(|&f| self.card_search_filter_matches(f, player, id)),
-            SearchFilter::Subtype(subtype) => self.has_subtype(id, subtype),
-            SearchFilter::NonSubtype(subtype) => !self.has_subtype(id, subtype),
-            _ => filter.matches_with_kinds(self.state.objects[id as usize].card, || {
-                self.current_kinds(id)
-            }),
-        }
+                }
+                SearchFilter::SharesSacrificedCreatureTypeAtManaValue(value) => {
+                    self.current_kinds(id) & 1 != 0
+                        && self.object_mana_value(id) == value
+                        && self
+                            .state
+                            .resolving
+                            .as_ref()
+                            .and_then(|resolution| resolution.item.paid_additional_cost.as_ref())
+                            .and_then(|paid| paid.sacrificed_creature_types)
+                            .is_some_and(|types| {
+                                let candidate = self.object_view(id);
+                                types.intersects(
+                                    candidate.granted_subtypes.creature_type_set(candidate.card),
+                                )
+                            })
+                }
+                SearchFilter::ColorCount(count) => count.matches(self.object_view(id).colors),
+                SearchFilter::KindsSharingColors { kinds, colors } => {
+                    self.current_kinds(id) & kinds != 0 && self.object_view(id).colors & colors != 0
+                }
+                SearchFilter::BasicLandWithoutControlledLandType => {
+                    let card = self.state.objects[id as usize].card;
+                    card.is_basic_land()
+                        && !subtypes::LAND_TYPES.iter().any(|subtype| {
+                            self.has_subtype(id, subtype)
+                                && self.state.objects.iter().enumerate().any(|(i, object)| {
+                                    let other = i as CardId;
+                                    object.controller == player
+                                        && self.on_battlefield(other)
+                                        && self.current_kinds(other) & 2 != 0
+                                        && self.has_subtype(other, subtype)
+                                })
+                        })
+                }
+                SearchFilter::RoomWithoutSharedName
+                | SearchFilter::AuraWithoutSharedNameAtMost(_) => {
+                    let subtype = if let SearchFilter::AuraWithoutSharedNameAtMost(maximum) = filter
+                    {
+                        if self.object_mana_value(id) > maximum {
+                            return false;
+                        }
+                        "Aura"
+                    } else {
+                        "Room"
+                    };
+                    let card = self.state.objects[id as usize].card;
+                    self.has_subtype(id, subtype)
+                        && !self.state.objects.iter().enumerate().any(|(id, object)| {
+                            let id = id as CardId;
+                            object.zone == Zone::Battlefield
+                                && object.controller == player
+                                && self.has_subtype(id, subtype)
+                                && crate::card_names::same_name(card.name(), self.object_name(id))
+                        })
+                }
+                SearchFilter::AnyOf(_) | SearchFilter::AllOf(_) => unreachable!(),
+                SearchFilter::Subtype(subtype) => self.has_subtype(id, subtype),
+                SearchFilter::NonSubtype(subtype) => !self.has_subtype(id, subtype),
+                _ => filter.matches_with_kinds(self.state.objects[id as usize].card, || {
+                    self.current_kinds(id)
+                }),
+            },
+        )
     }
 
     pub(super) fn choose_search(&mut self, card: CardId) {

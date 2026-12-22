@@ -1,4 +1,5 @@
-//! Completion search for declared nonmana clauses in the borrowed funding world.
+//! Check one payment order for declared nonmana clauses. Each submitted
+//! choice is authoritative. No permutations of objects, rows or counters.
 use super::*;
 use crate::cards::ZoneReplacementRule;
 use ability_world::CharacteristicWorld;
@@ -10,40 +11,11 @@ thread_local! {
     pub static TEST_CRAFT_GROUP_PROJECTIONS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
-/// One exact bearer/kind can pay a range of quantities. The selected prefix
-/// is immutable; only the additional quantity varies between distributions.
-#[derive(Clone, Copy)]
-struct CounterAllocation {
-    index: usize,
-    kind: CounterKind,
-    prefix: u64,
-    extra: u64,
-    take: u64,
-}
-
-impl CounterAllocation {
-    /// Walk bounded integer compositions in descending lexicographic order.
-    /// Search depth and working storage depend on distinct bearer/kind pairs.
-    fn advance(buckets: &mut [Self]) -> bool {
-        let mut suffix_taken = 0;
-        let mut room = false;
-        for index in (0..buckets.len()).rev() {
-            let bucket = &mut buckets[index];
-            if room && bucket.take > 0 {
-                bucket.take -= 1;
-                let mut distribute = suffix_taken + 1;
-                for later in &mut buckets[index + 1..] {
-                    later.take = distribute.min(later.extra);
-                    distribute -= later.take;
-                }
-                return true;
-            }
-            suffix_taken += bucket.take;
-            room |= bucket.take < bucket.extra;
-        }
-        false
-    }
-}
+// Each projected rule may inspect the whole board. Check a fixed number
+// in the declared order. Very wide payment interactions require the player
+// to supply resources or commit choices before asking for another preview.
+pub(in crate::engine) const MAX_COST_CLAUSES: usize = 16;
+pub(in crate::engine) const MAX_DEPARTURES: usize = 32;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy)]
@@ -84,6 +56,84 @@ pub(super) struct CostContext {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CostContext {
+    /// A declared teammate, harmonizer or conspire payment already owns
+    /// its tap. Reserve these before assigning any ordinary mana.
+    pub(super) fn reserve_taps(
+        &self,
+        world: &FundingState<'_>,
+        modes: &[FundingMove],
+        reserved: &mut [bool],
+    ) {
+        if self.source_tap_reserved {
+            reserved[self.source.card as usize] = true;
+        }
+        for r in &self.teammates {
+            reserved[r.card as usize] = true;
+        }
+        for row in &self.clauses {
+            if row.paid {
+                continue;
+            }
+            match row.clause {
+                CastCostClause::Harmonize(r) => reserved[r.card as usize] = true,
+                CastCostClause::Conspire(i) => {
+                    if let Some(objects) = self.conspire[usize::from(i)].objects {
+                        for r in objects {
+                            reserved[r.card as usize] = true;
+                        }
+                    }
+                }
+                _ => {}
+            }
+        }
+        // An as-yet undeclared additional tap can otherwise be spent by
+        // the allocator even if an ordinary land could cover the mana.
+        let Some(spec) = self.additional else { return };
+        let EffectChoiceKind::TapPermanents(n) = spec.kind.payment_kind() else {
+            return;
+        };
+        if !self
+            .clauses
+            .iter()
+            .any(|row| !row.paid && row.clause == CastCostClause::Additional)
+        {
+            return;
+        }
+        for r in &self.selected {
+            reserved[r.card as usize] = true;
+        }
+        let mut need = (n as usize).saturating_sub(self.selected.len());
+        if need == 0 || self.exact {
+            return;
+        }
+        let mut produces = vec![false; reserved.len()];
+        for m in modes {
+            produces[world.resources[m.resource].id as usize] = true;
+        }
+        let query = characteristic_query::CharacteristicQuery::in_world(world);
+        // Prefer nonproducers. The final payment still verifies this witness.
+        for is_producer in [false, true] {
+            for r in &world.resources {
+                let i = r.id as usize;
+                if !reserved[i]
+                    && produces[i] == is_producer
+                    && world.cost_object_with_query(
+                        spec,
+                        world.reference(r.id),
+                        self.source,
+                        Some(&query),
+                    )
+                {
+                    reserved[i] = true;
+                    need -= 1;
+                    if need == 0 {
+                        return;
+                    }
+                }
+            }
+        }
+    }
+
     pub(super) fn only_mana_remaining(&self) -> bool {
         self.clauses
             .iter()
@@ -440,7 +490,6 @@ impl FundingState<'_> {
         }
         let state = &self.game.state;
         if required == 0
-            || self.continuation.is_some()
             || self.entry_projection.is_some()
             || !state.exile_links.is_empty()
             || state.borrowed_links.is_some()
@@ -504,10 +553,7 @@ impl FundingState<'_> {
         else {
             return false;
         };
-        if !self.game.state.exile_links.is_empty()
-            || self.continuation.is_some()
-            || self.entry_projection.is_some()
-        {
+        if !self.game.state.exile_links.is_empty() || self.entry_projection.is_some() {
             return false;
         }
         if self.unchanging_behold_witness_deficit(c, spec)
@@ -755,8 +801,7 @@ impl FundingState<'_> {
     /// of controlled permanents, their types or their available mana routes.
     fn cost_witnesses_stable(&self, c: &CostContext) -> bool {
         let state = &self.game.state;
-        if self.continuation.is_some()
-            || self.entry_projection.is_some()
+        if self.entry_projection.is_some()
             || self.controls().is_some()
             || state.temporary_controls.is_some()
             || self.copy_recipes.is_some()
@@ -939,7 +984,6 @@ impl FundingState<'_> {
                 self.game
                     .contributor_requirement(&self.game.funding_goal(a))
             });
-        self.power_sensitive |= self.contributors.is_some();
         self.install_cost_context(a.and_then(CostContext::from_announcement));
         if let Some(source) = a.and_then(|a| a.item.source) {
             self.payment_source = Some(source.object);
@@ -994,11 +1038,8 @@ impl FundingState<'_> {
         }
         self.cast_costs = context;
         if self.cast_costs.is_some() {
-            self.power_sensitive = true;
-            // Manual search projects all candidates through zone changes.
-            // Automatic validation stops before such changes and cannot use
-            // a concealed card as a new mana source. Retaining one here
-            // could make its printed abilities change the evidence budget.
+            // Keep cost witnesses in ID order. Automatic validation never
+            // reads a concealed card to predict a new source.
             let automatic = auto_tap::limits::active();
             let actor = self.actor;
             let game = self.game;
@@ -1034,7 +1075,7 @@ impl FundingState<'_> {
             .position(|resource| resource.id == source.card)
             .unwrap_or_else(|| {
                 let object = self.object(source.card).clone();
-                self.resources.push(Resource {
+                self.push_resource(Resource {
                     id: source.card,
                     object,
                     attacking: false,
@@ -1133,7 +1174,9 @@ impl FundingState<'_> {
         (!additional_costs::exiles_from_graveyard(spec.kind)
             || !CharacteristicWorld::graveyard_exile_prohibited(self, r.card))
             && (spec.kind.payment_kind() != EffectChoiceKind::ReturnUnblockedAttacker
-                || (self.game.ninjutsu_attacker(self.actor, r) && self.attacking(r.card)))
+                || (self.unblocked[r.card as usize]
+                    && self.game.ninjutsu_source(self.actor, r)
+                    && self.attacking(r.card)))
             && self.reference(r.card) == r
             && (r != source
                 || !matches!(
@@ -1169,8 +1212,7 @@ impl FundingState<'_> {
     }
     fn keywords_for_cost(&self, id: CardId) -> Keywords {
         self.resources
-            .iter()
-            .find(|r| r.id == id)
+            .get(self.resource_by_id[id as usize])
             .map_or(Keywords::NONE, |r| self.keywords(r))
     }
     pub(super) fn cost_departures(
@@ -1179,9 +1221,16 @@ impl FundingState<'_> {
         requested: Zone,
         emit: &mut dyn FnMut(&Self) -> bool,
     ) -> bool {
-        if objects.iter().any(|&object| {
-            self.reference(object.card) != object || self.object(object.card).zone == Zone::Outside
-        }) {
+        if objects.len() > MAX_DEPARTURES
+            || objects.iter().any(|&object| {
+                self.reference(object.card) != object
+                    || self.object(object.card).zone == Zone::Outside
+                    || self
+                        .roles()
+                        .and_then(|roles| roles.merged_permanent(object))
+                        .is_some_and(|merge| merge.components.len() > MAX_DEPARTURES)
+            })
+        {
             return false;
         }
         // Simultaneous departures all use characteristics from the same
@@ -1331,7 +1380,8 @@ impl FundingState<'_> {
             initial.freeze_projected_entry_copy_model(object.card);
             initial.remember_payment_departure(object.card);
         }
-        let mut worlds = vec![(initial, Vec::new())];
+        let mut n = initial;
+        let mut gains = Vec::new();
         for (
             (r, choices),
             &(
@@ -1346,97 +1396,83 @@ impl FundingState<'_> {
             ),
         ) in objects.iter().zip(destinations).zip(&before_facts)
         {
-            let mut next = Vec::new();
-            for (w, gains) in worlds {
-                for &(zone, gain) in &choices {
-                    let mut n = w.clone();
-                    let Some(zone) = zone else {
-                        // No departure happened; do not retain a newly captured
-                        // departure witness for this prevented event.
-                        if !self
-                            .payment_departures
-                            .iter()
-                            .any(|departure| departure.object == *r)
-                        {
-                            n.payment_departures
-                                .retain(|departure| departure.object != *r);
-                        }
-                        next.push((n, gains.clone()));
-                        continue;
-                    };
-                    if before_zone == Zone::Battlefield && zone != Zone::Battlefield {
-                        n.permanent_left_battlefield[controller.index()] = true;
-                        n.zone_change_turn_history
-                            .record_battlefield_departure(owner, kinds, zone);
-                        if zone == Zone::Graveyard {
-                            n.zone_change_turn_history
-                                .graveyard_permanent_named_counters |=
-                                CharacteristicWorld::counter_amounts(self, r.card).named_mask();
-                        }
-                        n.void_active_this_turn |= kinds & 2 == 0;
-                    }
-                    if before_zone == Zone::Battlefield && zone == Zone::Graveyard && kinds & 1 != 0
-                    {
-                        n.controlled_creatures_died[controller.index()] = n
-                            .controlled_creatures_died[controller.index()]
-                        .checked_add(1)
-                        .capacity("virtual controlled death history exhausted");
-                        n.creatures_died = n
-                            .creatures_died
-                            .checked_add(1)
-                            .capacity("virtual death history exhausted");
-                        if !self.object(r.card).is_token() {
-                            let count = &mut n.nontoken_creatures_died;
-                            *count = count
-                                .checked_add(1)
-                                .capacity("virtual nontoken creature death history exhausted");
-                        }
-                        n.non_zombie_creature_died |= non_zombie;
-                        n.zone_change_turn_history
-                            .death_names
-                            .record(CharacteristicWorld::name(self, r.card));
-                        n.zone_change_turn_history
-                            .controlled_non_skeleton_creature_died[controller.index()] |=
-                            non_skeleton;
-                    }
-                    if before_zone == Zone::Graveyard && zone != Zone::Graveyard && was_card {
-                        let count = &mut n.graveyard_left[owner.index()];
-                        *count = count
-                            .checked_add(1)
-                            .capacity("projected graveyard departure history exhausted");
-                    }
-                    if food && zone != Zone::Battlefield {
-                        n.food_sacrificed[controller.index()] = true;
-                    }
-                    if before_zone == Zone::Battlefield && kinds & 16 != 0 {
-                        n.zone_change_turn_history
-                            .record_artifact_cost_departure(controller, requested, zone);
-                    }
-                    n.project_nonbattlefield_move(*r, zone, meld.map(|entry| entry.front_cards[0]));
-                    if let Some(entry) = meld {
-                        // The companion follows the chosen event. It does not
-                        // receive another replacement, death, or life gain.
-                        debug_assert_eq!(n.object(entry.companion.card).zone, Zone::Outside);
-                        n.project_nonbattlefield_move(
-                            entry.companion,
-                            zone,
-                            Some(entry.front_cards[1]),
-                        );
-                    }
-                    let mut gains = gains.clone();
-                    gains.extend(gain.map(|(player, amount)| (player, u16::from(amount))));
-                    next.push((n, gains));
+            // Replacement ordering is a player choice. Follow one result
+            // for this preview, without forking the entire departure batch.
+            let Some(&(zone, gain)) = choices.first() else {
+                return false;
+            };
+            let Some(zone) = zone else {
+                // No departure happened; do not retain a newly captured
+                // departure witness for this prevented event.
+                if !self
+                    .payment_departures
+                    .iter()
+                    .any(|departure| departure.object == *r)
+                {
+                    n.payment_departures
+                        .retain(|departure| departure.object != *r);
                 }
+                continue;
+            };
+            if before_zone == Zone::Battlefield && zone != Zone::Battlefield {
+                n.permanent_left_battlefield[controller.index()] = true;
+                n.zone_change_turn_history
+                    .record_battlefield_departure(owner, kinds, zone);
+                if zone == Zone::Graveyard {
+                    n.zone_change_turn_history
+                        .graveyard_permanent_named_counters |=
+                        CharacteristicWorld::counter_amounts(self, r.card).named_mask();
+                }
+                n.void_active_this_turn |= kinds & 2 == 0;
             }
-            worlds = next;
+            if before_zone == Zone::Battlefield && zone == Zone::Graveyard && kinds & 1 != 0 {
+                n.controlled_creatures_died[controller.index()] = n.controlled_creatures_died
+                    [controller.index()]
+                .checked_add(1)
+                .capacity("virtual controlled death history exhausted");
+                n.creatures_died = n
+                    .creatures_died
+                    .checked_add(1)
+                    .capacity("virtual death history exhausted");
+                if !self.object(r.card).is_token() {
+                    let count = &mut n.nontoken_creatures_died;
+                    *count = count
+                        .checked_add(1)
+                        .capacity("virtual nontoken creature death history exhausted");
+                }
+                n.non_zombie_creature_died |= non_zombie;
+                n.zone_change_turn_history
+                    .death_names
+                    .record(CharacteristicWorld::name(self, r.card));
+                n.zone_change_turn_history
+                    .controlled_non_skeleton_creature_died[controller.index()] |= non_skeleton;
+            }
+            if before_zone == Zone::Graveyard && zone != Zone::Graveyard && was_card {
+                let count = &mut n.graveyard_left[owner.index()];
+                *count = count
+                    .checked_add(1)
+                    .capacity("projected graveyard departure history exhausted");
+            }
+            if food && zone != Zone::Battlefield {
+                n.food_sacrificed[controller.index()] = true;
+            }
+            if before_zone == Zone::Battlefield && kinds & 16 != 0 {
+                n.zone_change_turn_history
+                    .record_artifact_cost_departure(controller, requested, zone);
+            }
+            n.project_nonbattlefield_move(*r, zone, meld.map(|entry| entry.front_cards[0]));
+            if let Some(entry) = meld {
+                // The companion follows the chosen event. It does not
+                // receive another replacement, death, or life gain.
+                debug_assert_eq!(n.object(entry.companion.card).zone, Zone::Outside);
+                n.project_nonbattlefield_move(entry.companion, zone, Some(entry.front_cards[1]));
+            }
+            gains.extend(gain.map(|(player, amount)| (player, u16::from(amount))));
         }
-        worlds.iter_mut().any(|(world, gains)| {
-            // Gains use the post-departure world but retain the frozen recipients.
-            world.refresh_control_projection();
-            world.prune_source_linked_projection();
-            world.refresh_enduring_projection();
-            world.visit_projected_life_gains(gains, &mut |next| next.visit_linked_returns(emit))
-        })
+        n.refresh_control_projection();
+        n.prune_source_linked_projection();
+        n.refresh_enduring_projection();
+        n.visit_projected_life_gains(&gains, &mut |next| next.visit_linked_returns(emit))
     }
     pub(super) fn project_nonbattlefield_move(
         &mut self,
@@ -1444,22 +1480,24 @@ impl FundingState<'_> {
         zone: Zone,
         meld_front: Option<Card>,
     ) -> ObjectRef {
-        debug_assert_eq!(self.reference(before.card), before);
-        let index = self
-            .resources
-            .iter()
-            .position(|row| row.id == before.card)
-            .unwrap_or_else(|| {
-                // An Outside meld component normally has no funding resource.
-                let index = self.resources.len();
-                self.resources.push(Resource {
-                    id: before.card,
-                    object: self.game.state.objects[before.card as usize].clone(),
-                    attacking: false,
-                });
-                index
-            });
+        let index = self.departing_index(before);
         self.project_resource_nonbattlefield_move(index, before, zone, meld_front)
+    }
+
+    fn departing_index(&mut self, before: ObjectRef) -> usize {
+        debug_assert_eq!(self.reference(before.card), before);
+        let index = self.resource_by_id[before.card as usize];
+        if index < self.resources.len() {
+            return index;
+        }
+        // An Outside component normally has no funding resource.
+        let index = self.resources.len();
+        self.push_resource(Resource {
+            id: before.card,
+            object: self.game.state.objects[before.card as usize].clone(),
+            attacking: false,
+        });
+        index
     }
 
     pub(super) fn project_resource_nonbattlefield_move(
@@ -1469,7 +1507,6 @@ impl FundingState<'_> {
         zone: Zone,
         meld_front: Option<Card>,
     ) -> ObjectRef {
-        let face_down_physical = self.projected_face_down_physical(before);
         // An intervening event may already have transformed a component.
         // Take this world's row, leaving the original game untouched.
         let merge = if self
@@ -1516,6 +1553,34 @@ impl FundingState<'_> {
         } else {
             zone
         };
+        let after = self.project_component(index, before, primary, meld_front, merge.as_ref());
+        // Mutate stores a flat list, including the anchor. Components
+        // cannot themselves denote separate merged permanents.
+        if let Some(row) = merge {
+            for part in &row.components {
+                if part.object != before {
+                    let i = self.departing_index(part.object);
+                    self.project_component(
+                        i,
+                        part.object,
+                        if part.token { zone } else { card_zone },
+                        Some(part.card.front_face()),
+                        None,
+                    );
+                }
+            }
+        }
+        after
+    }
+    fn project_component(
+        &mut self,
+        index: usize,
+        before: ObjectRef,
+        primary: Zone,
+        meld_front: Option<Card>,
+        merge: Option<&mutate::MergedPermanent>,
+    ) -> ObjectRef {
+        let face_down_physical = self.projected_face_down_physical(before);
         // This already selects either the payment's current layers or the
         // live game. A missing projected row can mean the copy has expired.
         let physical_copy = self
@@ -1534,7 +1599,7 @@ impl FundingState<'_> {
             .capacity("virtual generation exhausted");
         // Departure facts retain the old face. The new object has its
         // physical identity even when the melded permanent was a copy.
-        if let Some(row) = &merge {
+        if let Some(row) = merge {
             object.card = row.anchor().card;
             object.copy_kind = row.original_kind;
         } else if let Some((card, kind)) = physical_copy {
@@ -1580,24 +1645,13 @@ impl FundingState<'_> {
                 .retain(|(source, _)| *source != before);
         }
         live_counters::set(&mut self.named_counters, before, None);
-        self.project_copy_departure(before, after, from, merge.as_ref());
+        self.project_copy_departure(before, after, from, merge);
         if graveyard_arrival {
             let card = &self.resources[index].object;
             if card.is_card() && CharacteristicWorld::kinds(self, after.card) & 1 != 0 {
                 let owner = card.owner;
                 self.zone_change_turn_history
                     .record_creature_card_arrival(owner);
-            }
-        }
-        if let Some(row) = merge {
-            for part in &row.components {
-                if part.object != before {
-                    self.project_nonbattlefield_move(
-                        part.object,
-                        if part.token { zone } else { card_zone },
-                        Some(part.card.front_face()),
-                    );
-                }
             }
         }
         after
@@ -1607,30 +1661,33 @@ impl FundingState<'_> {
         gains: &[(Player, u16)],
         emit: &mut dyn FnMut(&Self) -> bool,
     ) -> bool {
-        let Some((&(player, base), later)) = gains.split_first() else {
+        if gains.is_empty() {
             return emit(self);
-        };
-        life_gain::replacement_amounts(self, player, i128::from(base))
-            .into_iter()
-            .any(|amount| {
-                let mut next = self.clone();
-                if amount > 0 {
-                    let life = if player == next.actor {
-                        &mut next.life
-                    } else {
-                        &mut next.other_life
-                    };
-                    *life = life
-                        .checked_add(amount)
-                        .capacity("projected life total exhausted");
-                    let gained = &mut next.life_gained[player.index()];
-                    *gained = gained
-                        .checked_add(amount as u128)
-                        .capacity("life gained this turn representation exhausted");
-                    next.power_sensitive = true;
-                }
-                next.visit_projected_life_gains(later, emit)
-            })
+        }
+        if gains.len() > MAX_DEPARTURES {
+            return false;
+        }
+        let mut next = self.clone();
+        for &(player, base) in gains {
+            let Some(amount) = life_gain::projected_gain(&next, player, i128::from(base)) else {
+                return false;
+            };
+            if amount > 0 {
+                let life = if player == next.actor {
+                    &mut next.life
+                } else {
+                    &mut next.other_life
+                };
+                *life = life
+                    .checked_add(amount)
+                    .capacity("projected life total exhausted");
+                let gained = &mut next.life_gained[player.index()];
+                *gained = gained
+                    .checked_add(amount as u128)
+                    .capacity("life gained this turn representation exhausted");
+            }
+        }
+        emit(&next)
     }
     pub(super) fn set_cost_counter_prefix(&mut self, selected: &[(ObjectRef, CounterKind)]) {
         if let Some(c) = &mut self.cast_costs {
@@ -1697,17 +1754,18 @@ impl FundingState<'_> {
     }
     fn complete_conspire_clause(
         &self,
+        accept: &mut dyn FnMut(&Self, &CostContext, &[usize]) -> bool,
         current: &CostContext,
         later: &CostContext,
         remaining: &[usize],
         instance: u16,
     ) -> bool {
         let colors = CharacteristicWorld::colors(self, current.source.card);
-        let complete = |[first, second]: [usize; 2]| {
+        let mut complete = |[first, second]: [usize; 2]| {
             let mut next = self.clone();
             next.resources[first].object.tapped = true;
             next.resources[second].object.tapped = true;
-            next.complete_cost_rows(later, remaining)
+            accept(&next, later, remaining)
         };
         if let Some(objects) = current.conspire[usize::from(instance)].objects {
             // A selected pair is one exact payment, not a prefix to enumerate.
@@ -1731,19 +1789,12 @@ impl FundingState<'_> {
             }
             return complete(pair);
         }
-        // Future unpaid instances still explore distinct pairs in the current
-        // projected world, after earlier mana and nonmana costs have changed it.
-        let eligible: Vec<_> = (0..self.resources.len())
-            .filter(|&index| self.conspire_candidate(current.actor, colors, index))
-            .collect();
-        for (at, &first) in eligible.iter().enumerate() {
-            for &second in &eligible[at + 1..] {
-                if complete([first, second]) {
-                    return true;
-                }
-            }
-        }
-        false
+        let mut eligible = (0..self.resources.len())
+            .filter(|&i| self.conspire_candidate(current.actor, colors, i));
+        let (Some(a), Some(b)) = (eligible.next(), eligible.next()) else {
+            return false;
+        };
+        complete([a, b])
     }
     fn combined_evidence_deficit(&self, c: &CostContext, remaining: &[usize]) -> bool {
         let Some(printed) = c.additional.and_then(evidence::threshold) else {
@@ -1767,6 +1818,10 @@ impl FundingState<'_> {
         };
         // In this packet neither evidence nor mana contributors can add a
         // graveyard card. Ignore prohibitions for a conservative upper bound.
+        let mut spent = vec![false; self.game.state.objects.len()];
+        for paid in &c.paid_evidence {
+            spent[paid.card as usize] = true;
+        }
         let available = self
             .resources
             .iter()
@@ -1777,7 +1832,7 @@ impl FundingState<'_> {
                     && object.owner == c.actor
                     && object.is_card()
                     && reference != c.source
-                    && !c.paid_evidence.contains(&reference)
+                    && !spent[reference.card as usize]
             })
             .map(|resource| u128::from(resource.object.card.fixed_mana_value()))
             .sum::<u128>();
@@ -2014,6 +2069,12 @@ impl FundingState<'_> {
         if selected.len() > usize::from(amount) || self.graveyard_exiles_prohibited() {
             return Some(false);
         }
+        let mut selected_ids = linear::IdSet::default();
+        for &object in selected {
+            if !selected_ids.insert(linear::identity(Some(object))) {
+                return Some(false);
+            }
+        }
         let mut available = 0;
         let mut prefix = 0;
         for resource in &self.resources {
@@ -2029,7 +2090,7 @@ impl FundingState<'_> {
                 continue;
             }
             available += 1;
-            prefix += usize::from(selected.contains(&object));
+            prefix += usize::from(selected_ids.contains(linear::identity(Some(object))));
             if available >= usize::from(amount) && prefix == selected.len() {
                 return Some(true);
             }
@@ -2038,6 +2099,39 @@ impl FundingState<'_> {
     }
 
     fn complete_cost_rows(&self, c: &CostContext, remaining: &[usize]) -> bool {
+        if remaining.len() > MAX_COST_CLAUSES {
+            return false;
+        }
+        let mut world = std::borrow::Cow::Borrowed(self);
+        let mut context = std::borrow::Cow::Borrowed(c);
+        let mut rows = remaining.to_vec();
+        while !rows.is_empty() {
+            let mut successor = None;
+            let advanced = world.complete_cost_row(&context, &rows, &mut |next, later, rest| {
+                if !rest.is_empty() {
+                    successor = Some((next.clone(), later.clone(), rest.to_vec()));
+                }
+                true
+            });
+            if !advanced {
+                return false;
+            }
+            let Some((next, later, rest)) = successor else {
+                return true;
+            };
+            debug_assert!(rest.len() < rows.len());
+            world = std::borrow::Cow::Owned(next);
+            context = std::borrow::Cow::Owned(later);
+            rows = rest;
+        }
+        true
+    }
+    fn complete_cost_row(
+        &self,
+        c: &CostContext,
+        remaining: &[usize],
+        accept: &mut dyn FnMut(&Self, &CostContext, &[usize]) -> bool,
+    ) -> bool {
         if auto_tap::limits::active() {
             auto_tap::limits::charge();
             if remaining.len() > 2
@@ -2060,8 +2154,8 @@ impl FundingState<'_> {
         // With only Teamwork and Mana left, these inner costs merely tap
         // contributors. They cannot add mana or restore/change a type, color,
         // provider or mana-type permission. The current Hall test is therefore
-        // an upper bound before any teammates are spent. A successful bound
-        // retains the complete ordered search and every live power evaluation.
+        // an upper bound before any teammates are spent. Each subsequent
+        // choice is checked against its live power.
         // Other costs may remove suppression or return providers, so they must
         // keep the general path even when mana is not currently payable.
         if remaining
@@ -2080,234 +2174,247 @@ impl FundingState<'_> {
         {
             return false;
         }
-        for (position, &index) in remaining.iter().enumerate() {
-            if c.active.is_some_and(|i| usize::from(i) != index) {
-                continue;
-            }
-            let clause = c.clauses[index].clause;
-            // Equivalent life clauses are separately paid, but swapping their
-            // identities cannot yield a different funding continuation.
-            if c.active.is_none()
-                && matches!(clause, CastCostClause::Life(_))
-                && remaining[..position]
-                    .iter()
-                    .any(|&earlier| c.clauses[earlier].clause == clause)
-            {
-                continue;
-            }
-            let mut rest = remaining.to_vec();
-            rest.remove(position);
-            let mut later = c.clone();
-            later.active = None;
-            if matches!(
-                c.clauses[index].clause,
+        // Respect a clause the player has begun. Otherwise use one order,
+        // leaving mana until material choices are known. Untapping requires
+        // that the taps for mana have already occurred.
+        // Pay with delve before sacrificing its provider when the existing
+        // graveyard suffices. Do not try both orders.
+        let keep_delve = c
+            .additional
+            .is_some_and(|cost| matches!(cost.kind, EffectChoiceKind::Sacrifice))
+            && remaining
+                .iter()
+                .any(|&i| c.clauses[i].clause == CastCostClause::Mana)
+            && self.delve_available()
+            && self.mana_clause_payable(c);
+        let Some((position, &index)) = remaining
+            .iter()
+            .enumerate()
+            .filter(|(_, i)| c.active.is_none_or(|active| usize::from(active) == **i))
+            .min_by_key(|(_, i)| match c.clauses[**i].clause {
+                CastCostClause::Additional if keep_delve => 4,
                 CastCostClause::Additional
-                    | CastCostClause::OriginCounters(_)
-                    | CastCostClause::OriginEvidence(_)
-            ) {
-                later.selected.clear();
-                later.exact = false;
-                later.counters.clear();
+                    if c.additional
+                        .is_some_and(|a| matches!(a.kind, EffectChoiceKind::UntapCreatures(_))) =>
+                {
+                    4
+                }
+                CastCostClause::Behold(_) | CastCostClause::RevealHandSubtype(_) => 0,
+                CastCostClause::Mana => 3,
+                CastCostClause::Escape(_)
+                | CastCostClause::CraftSource
+                | CastCostClause::OriginEvidence(_) => 2,
+                _ => 1,
+            })
+        else {
+            return false;
+        };
+        let clause = c.clauses[index].clause;
+        let mut rest = remaining.to_vec();
+        rest.remove(position);
+        let mut later = c.clone();
+        later.active = None;
+        if matches!(
+            c.clauses[index].clause,
+            CastCostClause::Additional
+                | CastCostClause::OriginCounters(_)
+                | CastCostClause::OriginEvidence(_)
+        ) {
+            later.selected.clear();
+            later.exact = false;
+            later.counters.clear();
+        }
+        match c.clauses[index].clause {
+            CastCostClause::OriginCounters(amount) => {
+                let requirement = EffectChoiceKind::RemoveCreatureCounters(amount)
+                    .counter_requirement(Some(c.source))
+                    .unwrap();
+                if self.complete_counter_cost(accept, c, &later, &rest, requirement) {
+                    return true;
+                }
             }
-            match c.clauses[index].clause {
-                CastCostClause::OriginCounters(amount) => {
-                    let requirement = EffectChoiceKind::RemoveCreatureCounters(amount)
-                        .counter_requirement(Some(c.source))
-                        .unwrap();
-                    if self.complete_counter_cost(c, &later, &rest, requirement) {
+            CastCostClause::Teamwork(minimum) => {
+                if self.complete_teamwork_clause(accept, c, &later, &rest, minimum) {
+                    return true;
+                }
+            }
+            CastCostClause::Blight { amount, selected } => {
+                for resource in &self.resources {
+                    let reference = self.reference(resource.id);
+                    if selected.is_some_and(|wanted| wanted != reference) {
+                        continue;
+                    }
+                    if self.visit_blight_cost_projection(
+                        reference,
+                        u32::from(amount),
+                        &mut |next| accept(next, &later, &rest),
+                    ) {
                         return true;
                     }
                 }
-                CastCostClause::Teamwork(minimum) => {
-                    if self.complete_teamwork_clause(c, &later, &rest, minimum) {
-                        return true;
-                    }
+            }
+            CastCostClause::Mana => {
+                if self.complete_convoke_clause(accept, c, &later, &rest) {
+                    return true;
                 }
-                CastCostClause::Blight { amount, selected } => {
-                    for resource in &self.resources {
-                        let reference = self.reference(resource.id);
-                        if selected.is_some_and(|wanted| wanted != reference) {
-                            continue;
-                        }
-                        if self.visit_blight_cost_projection(
-                            reference,
-                            u32::from(amount),
-                            &mut |next| next.complete_cost_rows(&later, &rest),
-                        ) {
-                            return true;
-                        }
-                    }
+            }
+            CastCostClause::Life(amount) | CastCostClause::AlternativeLife(amount) => {
+                if (amount == 0 || self.life >= i128::from(amount))
+                    && life_loss::cost_payment_allowed(self, c.life_cost_kind, i128::from(amount))
+                    && self.visit_life_payment(self.actor, i128::from(amount), &[], &mut |next| {
+                        accept(next, &later, &rest)
+                    })
+                {
+                    return true;
                 }
-                CastCostClause::Mana => {
-                    if self.complete_convoke_clause(c, &later, &rest) {
-                        return true;
-                    }
+            }
+            clause @ (CastCostClause::Behold(subtype)
+            | CastCostClause::RevealHandSubtype(subtype)) => {
+                let allow_battlefield = matches!(clause, CastCostClause::Behold(_));
+                if hand_choices::visit_subtype_witnesses(
+                    self,
+                    c.actor,
+                    subtype,
+                    &[c.source],
+                    allow_battlefield,
+                    |_| true,
+                ) && accept(self, &later, &rest)
+                {
+                    return true;
                 }
-                CastCostClause::Life(amount) | CastCostClause::AlternativeLife(amount) => {
-                    if (amount == 0 || self.life >= i128::from(amount))
-                        && life_loss::cost_payment_allowed(
-                            self,
-                            c.life_cost_kind,
-                            i128::from(amount),
-                        )
-                        && self.visit_life_payment(
-                            self.actor,
-                            i128::from(amount),
-                            &[],
-                            &mut |next| next.complete_cost_rows(&later, &rest),
-                        )
+            }
+            CastCostClause::Conspire(instance) => {
+                if self.complete_conspire_clause(accept, c, &later, &rest, instance) {
+                    return true;
+                }
+            }
+            CastCostClause::Casualty(instance) => {
+                let row = &c.casualty[usize::from(instance)];
+                for resource in &self.resources {
+                    let r = self.reference(resource.id);
+                    let o = &resource.object;
+                    if row.sacrifice.is_some_and(|wanted| wanted != r)
+                        || o.zone != Zone::Battlefield
+                        || o.controller != c.actor
+                        || CharacteristicWorld::kinds(self, resource.id) & 1 == 0
+                        || self.power(resource.id) < row.minimum_power()
+                        || self.sacrifice_payment_prohibited(resource.id)
+                    {
+                        continue;
+                    }
+                    if self
+                        .cost_departures(&[r], Zone::Graveyard, &mut |w| accept(w, &later, &rest))
                     {
                         return true;
                     }
                 }
-                clause @ (CastCostClause::Behold(subtype)
-                | CastCostClause::RevealHandSubtype(subtype)) => {
-                    let allow_battlefield = matches!(clause, CastCostClause::Behold(_));
-                    if hand_choices::visit_subtype_witnesses(
-                        self,
-                        c.actor,
-                        subtype,
-                        &[c.source],
-                        allow_battlefield,
-                        |_| true,
-                    ) && self.complete_cost_rows(&later, &rest)
-                    {
+            }
+            CastCostClause::Harmonize(object) => {
+                if harmonize::contribution(self, c.actor, object).is_some()
+                    && let Some(index) = self.resources.iter().position(|r| {
+                        r.id == object.card && r.object.generation == object.generation
+                    })
+                {
+                    let mut next = self.clone();
+                    next.resources[index].object.tapped = true;
+                    if accept(&next, &later, &rest) {
                         return true;
                     }
                 }
-                CastCostClause::Conspire(instance) => {
-                    if self.complete_conspire_clause(c, &later, &rest, instance) {
-                        return true;
-                    }
+            }
+            CastCostClause::CraftSource => {
+                if self.reference(c.source.card) == c.source
+                    && self.object(c.source.card).zone == Zone::Battlefield
+                    && self.cost_departures(&[c.source], Zone::Exile, &mut |world| {
+                        accept(world, &later, &rest)
+                    })
+                {
+                    return true;
                 }
-                CastCostClause::Casualty(instance) => {
-                    let row = &c.casualty[usize::from(instance)];
-                    for resource in &self.resources {
-                        let r = self.reference(resource.id);
-                        let o = &resource.object;
-                        if row.sacrifice.is_some_and(|wanted| wanted != r)
-                            || o.zone != Zone::Battlefield
-                            || o.controller != c.actor
-                            || CharacteristicWorld::kinds(self, resource.id) & 1 == 0
-                            || self.power(resource.id) < row.minimum_power()
-                            || self.sacrifice_payment_prohibited(resource.id)
-                        {
-                            continue;
-                        }
-                        if self.cost_departures(&[r], Zone::Graveyard, &mut |w| {
-                            w.complete_cost_rows(&later, &rest)
-                        }) {
-                            return true;
-                        }
-                    }
-                }
-                CastCostClause::Harmonize(object) => {
-                    if harmonize::contribution(self, c.actor, object).is_some()
-                        && let Some(index) = self.resources.iter().position(|r| {
-                            r.id == object.card && r.object.generation == object.generation
-                        })
-                    {
-                        let mut next = self.clone();
-                        next.resources[index].object.tapped = true;
-                        if next.complete_cost_rows(&later, &rest) {
-                            return true;
-                        }
-                    }
-                }
-                CastCostClause::CraftSource => {
-                    if self.reference(c.source.card) == c.source
-                        && self.object(c.source.card).zone == Zone::Battlefield
-                        && self.cost_departures(&[c.source], Zone::Exile, &mut |world| {
-                            world.complete_cost_rows(&later, &rest)
+            }
+            CastCostClause::SneakReturn(selected) => {
+                for attack in &self.game.state.attackers {
+                    let object = self.game.object_ref(attack.card);
+                    if selected.is_none_or(|wanted| wanted == object)
+                        && self.cost_object(sneak::COST, object, c.source)
+                        && self.cost_departures(&[object], Zone::Hand, &mut |world| {
+                            accept(world, &later, &rest)
                         })
                     {
                         return true;
                     }
                 }
-                CastCostClause::SneakReturn(selected) => {
-                    for attack in &self.game.state.attackers {
-                        let object = self.game.object_ref(attack.card);
-                        if selected.is_none_or(|wanted| wanted == object)
-                            && self.cost_object(sneak::COST, object, c.source)
-                            && self.cost_departures(&[object], Zone::Hand, &mut |world| {
-                                world.complete_cost_rows(&later, &rest)
-                            })
-                        {
-                            return true;
-                        }
-                    }
-                }
-                CastCostClause::WebSlingingReturn(selected) => {
-                    for resource in &self.resources {
-                        let object = self.reference(resource.id);
-                        if selected.is_none_or(|wanted| wanted == object)
-                            && self.cost_object(web_slinging::RETURN_COST, object, c.source)
-                            && (rest.is_empty()
-                                || self.cost_departures(&[object], Zone::Hand, &mut |world| {
-                                    world.complete_cost_rows(&later, &rest)
-                                }))
-                        {
-                            return true;
-                        }
-                    }
-                }
-                CastCostClause::BeamMeUpReturn(selected, provider) => {
-                    for resource in &self.resources {
-                        let object = self.reference(resource.id);
-                        if selected.is_none_or(|wanted| wanted == object)
-                            && Some(object) != provider
-                            && !self.beam_return_prohibited(object)
-                            && self.cost_object(web_slinging::BEAM_RETURN_COST, object, c.source)
-                            && (rest.is_empty()
-                                || self.cost_departures(&[object], Zone::Hand, &mut |world| {
-                                    world.complete_cost_rows(&later, &rest)
-                                }))
-                        {
-                            return true;
-                        }
-                    }
-                }
-                CastCostClause::OriginDiscard(_)
-                | CastCostClause::OriginSacrificeCreature(_)
-                | CastCostClause::OriginGraveyardExile { .. } => {
-                    let (cost, selected) = clause.origin_object_payment().unwrap();
-                    let mut payment = c.clone();
-                    payment.additional = Some(cost);
-                    payment.selected = selected.into_iter().collect();
-                    payment.exact = selected.is_some();
-                    if self.complete_additional(&payment, &later, &rest) {
+            }
+            CastCostClause::WebSlingingReturn(selected) => {
+                for resource in &self.resources {
+                    let object = self.reference(resource.id);
+                    if selected.is_none_or(|wanted| wanted == object)
+                        && self.cost_object(web_slinging::RETURN_COST, object, c.source)
+                        && (rest.is_empty()
+                            || self.cost_departures(&[object], Zone::Hand, &mut |world| {
+                                accept(world, &later, &rest)
+                            }))
+                    {
                         return true;
                     }
                 }
-                CastCostClause::OriginForage => {
-                    if self.complete_origin_forage(c, &later, &rest) {
+            }
+            CastCostClause::BeamMeUpReturn(selected, provider) => {
+                for resource in &self.resources {
+                    let object = self.reference(resource.id);
+                    if selected.is_none_or(|wanted| wanted == object)
+                        && Some(object) != provider
+                        && !self.beam_return_prohibited(object)
+                        && self.cost_object(web_slinging::BEAM_RETURN_COST, object, c.source)
+                        && (rest.is_empty()
+                            || self.cost_departures(&[object], Zone::Hand, &mut |world| {
+                                accept(world, &later, &rest)
+                            }))
+                    {
                         return true;
                     }
                 }
-                CastCostClause::Escape(amount) => {
-                    let mut payment = c.clone();
-                    payment.additional = Some(escape::exile_cost(amount));
-                    payment.selected.clone_from(&c.escape_exiles);
-                    payment.exact = payment.selected.len() == usize::from(amount);
-                    if self.complete_additional(&payment, &later, &rest) {
-                        return true;
-                    }
+            }
+            CastCostClause::OriginDiscard(_)
+            | CastCostClause::OriginSacrificeCreature(_)
+            | CastCostClause::OriginGraveyardExile { .. } => {
+                let (cost, selected) = clause.origin_object_payment().unwrap();
+                let mut payment = c.clone();
+                payment.additional = Some(cost);
+                payment.selected = selected.into_iter().collect();
+                payment.exact = selected.is_some();
+                if self.complete_additional(accept, &payment, &later, &rest) {
+                    return true;
                 }
-                CastCostClause::OriginEvidence(threshold) => {
-                    let mut payment = c.clone();
-                    payment.additional = Some(evidence::cost(threshold));
-                    if c.active.is_none() {
-                        payment.selected.clear();
-                        payment.exact = false;
-                    }
-                    if self.complete_additional(&payment, &later, &rest) {
-                        return true;
-                    }
+            }
+            CastCostClause::OriginForage => {
+                if self.complete_origin_forage(accept, c, &later, &rest) {
+                    return true;
                 }
-                CastCostClause::Additional => {
-                    if self.complete_additional(c, &later, &rest) {
-                        return true;
-                    }
+            }
+            CastCostClause::Escape(amount) => {
+                let mut payment = c.clone();
+                payment.additional = Some(escape::exile_cost(amount));
+                payment.selected.clone_from(&c.escape_exiles);
+                payment.exact = payment.selected.len() == usize::from(amount);
+                if self.complete_additional(accept, &payment, &later, &rest) {
+                    return true;
+                }
+            }
+            CastCostClause::OriginEvidence(threshold) => {
+                let mut payment = c.clone();
+                payment.additional = Some(evidence::cost(threshold));
+                if c.active.is_none() {
+                    payment.selected.clear();
+                    payment.exact = false;
+                }
+                if self.complete_additional(accept, &payment, &later, &rest) {
+                    return true;
+                }
+            }
+            CastCostClause::Additional => {
+                if self.complete_additional(accept, c, &later, &rest) {
+                    return true;
                 }
             }
         }
@@ -2320,6 +2427,7 @@ impl FundingState<'_> {
     }
     fn complete_teamwork_clause(
         &self,
+        accept: &mut dyn FnMut(&Self, &CostContext, &[usize]) -> bool,
         c: &CostContext,
         later: &CostContext,
         rest: &[usize],
@@ -2336,80 +2444,37 @@ impl FundingState<'_> {
         if !c.teammates.iter().all(|&r| eligible(r)) {
             return false;
         }
-        let candidates: Vec<_> = self
-            .resources
-            .iter()
-            .map(|r| self.reference(r.id))
-            .filter(|&r| eligible(r))
-            .collect();
-        let mut selected = c.teammates.clone();
-        self.complete_teamwork_choices(
-            later,
-            rest,
-            minimum,
-            &candidates,
-            0,
-            &mut selected,
-            c.teamwork_exact,
-        )
-    }
-    #[allow(clippy::too_many_arguments)]
-    fn complete_teamwork_choices(
-        &self,
-        later: &CostContext,
-        rest: &[usize],
-        minimum: u16,
-        candidates: &[ObjectRef],
-        at: usize,
-        selected: &mut Vec<ObjectRef>,
-        exact: bool,
-    ) -> bool {
+        let mut next = self.clone();
         let mut sum = saddle::PowerSum::default();
-        for r in selected.iter() {
+        let mut selected = vec![false; self.game.state.objects.len()];
+        for &r in &c.teammates {
+            if std::mem::replace(&mut selected[r.card as usize], true) {
+                return false;
+            }
+            let i = self.resource_by_id[r.card as usize];
+            let Some(row) = next.resources.get_mut(i) else {
+                return false;
+            };
+            row.object.tapped = true;
             sum.add(self.power(r.card));
         }
-        if sum.enough(minimum) {
-            let mut next = self.clone();
-            for r in selected.iter() {
-                let i = next.resources.iter().position(|v| v.id == r.card).unwrap();
-                next.resources[i].object.tapped = true;
-            }
-            if next.complete_cost_rows(later, rest) {
-                return true;
-            }
-        }
-        if exact {
-            return false;
-        }
-        let mut maximum = sum;
-        for r in &candidates[at..] {
-            if !selected.contains(r) {
-                maximum.add(self.power(r.card).max(0));
+        if !c.teamwork_exact {
+            for (i, resource) in self.resources.iter().enumerate() {
+                if sum.enough(minimum) {
+                    break;
+                }
+                let r = self.reference(resource.id);
+                if selected[r.card as usize] || !eligible(r) {
+                    continue;
+                }
+                let power = self.power(r.card);
+                if power > 0 {
+                    sum.add(power);
+                    next.resources[i].object.tapped = true;
+                }
             }
         }
-        if !maximum.enough(minimum) {
-            return false;
-        }
-        for i in at..candidates.len() {
-            let r = candidates[i];
-            if selected.contains(&r) {
-                continue;
-            }
-            selected.push(r);
-            if self.complete_teamwork_choices(
-                later,
-                rest,
-                minimum,
-                candidates,
-                i + 1,
-                selected,
-                false,
-            ) {
-                return true;
-            }
-            selected.pop();
-        }
-        false
+        sum.enough(minimum) && accept(&next, later, rest)
     }
     pub(super) fn has_ordered_convoke(&self) -> bool {
         self.cast_costs.as_ref().is_some_and(|c| {
@@ -2454,7 +2519,6 @@ impl FundingState<'_> {
         }
         if goal.source.is_some()
             || goal.reserve.is_some()
-            || self.continuation.is_some()
             || self.entry_projection.is_some()
             || self.controls().is_some()
             || self.payment_source.is_some()
@@ -2586,94 +2650,14 @@ impl FundingState<'_> {
     }
     fn complete_convoke_clause(
         &self,
+        accept: &mut dyn FnMut(&Self, &CostContext, &[usize]) -> bool,
         c: &CostContext,
         later: &CostContext,
         rest: &[usize],
     ) -> bool {
-        let Some(cost) = c.mana else {
-            return false;
-        };
-        let purpose = self.live_mana_purpose();
-        let pool = mana_lots::available(self.mana, &self.lots, purpose);
-        // Fail before assigning individual helpers when the current mana clause
-        // cannot be paid at all. If it is last, exact Hall matching is the whole
-        // obligation; later nonmana costs still use the original assignment walk.
-        if !self.mana_clause_payable(c) {
-            return false;
-        }
-        if rest.is_empty() {
-            return true;
-        }
-        if convoke::payable_in(
-            self,
-            c.actor,
-            purpose,
-            pool,
-            &self.lots,
-            cost.colored,
-            cost.generic,
-            &[0; 32],
-        ) && self.complete_cost_rows(later, rest)
-        {
-            return true;
-        }
-        for resource in &self.resources {
-            let object = self.reference(resource.id);
-            if self.delve_available()
-                && delve::eligible(self, c.actor, object, self.payment_source)
-                && cost.generic > 0
-            {
-                let mut context = c.clone();
-                context.mana.as_mut().unwrap().generic -= 1;
-                context.delve_selected = true;
-                if self.cost_departures(&[object], Zone::Exile, &mut |next| {
-                    next.complete_convoke_clause(&context, later, rest)
-                }) {
-                    return true;
-                }
-            }
-            if resource.object.zone != Zone::Battlefield
-                || resource.object.controller != c.actor
-                || resource.object.tapped
-            {
-                continue;
-            }
-            let colors = CharacteristicWorld::colors(self, resource.id);
-            let kinds = CharacteristicWorld::kinds(self, resource.id);
-            let (choices, substitution): (&[ConvokeContribution], bool) =
-                if self.convoke_available() && kinds & 1 != 0 {
-                    (&convoke::contributions(), false)
-                } else if self.improvise_available() && kinds & 16 != 0 {
-                    (&[ConvokeContribution::Generic], false)
-                } else if self.activation_tap_payment.is_some_and(|payment| {
-                    (c.tap_payment_used as u64) < payment.cap()
-                        && payment.eligible(self, c.actor, object)
-                }) {
-                    (&[ConvokeContribution::Generic], true)
-                } else {
-                    continue;
-                };
-            for &contribution in choices {
-                let mut remaining = cost;
-                if !contribution.apply(colors, &mut remaining) {
-                    continue;
-                }
-                let mut next = self.clone();
-                let i = next
-                    .resources
-                    .iter()
-                    .position(|r| r.id == resource.id)
-                    .unwrap();
-                next.resources[i].object.tapped = true;
-                let mut context = c.clone();
-                context.mana = Some(remaining);
-                context.tap_payment_used += usize::from(substitution);
-                if next.complete_convoke_clause(&context, later, rest) {
-                    return true;
-                }
-            }
-        }
-        false
+        // The fixed color masks account for all eligible contributions.
+        // Concrete contributor choices are validated when submitted.
+        self.mana_clause_payable(c) && accept(self, later, rest)
     }
     pub(super) fn mark_mana_clause_paid(&mut self) {
         if let Some(c) = &mut self.cast_costs {
@@ -2787,6 +2771,7 @@ impl FundingState<'_> {
     }
     fn complete_origin_forage(
         &self,
+        accept: &mut dyn FnMut(&Self, &CostContext, &[usize]) -> bool,
         current: &CostContext,
         later: &CostContext,
         remaining: &[usize],
@@ -2813,12 +2798,13 @@ impl FundingState<'_> {
                     return false;
                 }
                 payment.forage = Some(route);
-                self.complete_additional(&payment, later, remaining)
+                self.complete_additional(accept, &payment, later, remaining)
             })
     }
 
     fn complete_additional(
         &self,
+        accept: &mut dyn FnMut(&Self, &CostContext, &[usize]) -> bool,
         c: &CostContext,
         later: &CostContext,
         remaining: &[usize],
@@ -2879,7 +2865,7 @@ impl FundingState<'_> {
                 })
                 .collect::<Vec<_>>();
             return self.cost_departures(&hand, Zone::Graveyard, &mut |world| {
-                world.complete_cost_rows(later, remaining)
+                accept(world, later, remaining)
             });
         }
         if let Some(life) = spec.kind.additional_life_payment() {
@@ -2887,7 +2873,7 @@ impl FundingState<'_> {
                 && (life == 0 || self.life >= i128::from(life))
                 && life_loss::cost_payment_allowed(self, c.life_cost_kind, i128::from(life))
                 && self.visit_life_payment(self.actor, i128::from(life), &[], &mut |next| {
-                    next.complete_cost_rows(later, remaining)
+                    accept(next, later, remaining)
                 })
             {
                 return true;
@@ -2907,7 +2893,7 @@ impl FundingState<'_> {
                     && (!c.exact || c.selected == [object])
                     && (c.selected.is_empty() || c.selected == [object])
                     && self.visit_blight_cost_projection(object, amount, &mut |next| {
-                        next.complete_cost_rows(later, remaining)
+                        accept(next, later, remaining)
                     })
             });
         }
@@ -2933,7 +2919,7 @@ impl FundingState<'_> {
                 weight_minimum = Some((u128::from(minimum), CostWeight::LiveManaValue));
             }
             EffectChoiceKind::Forage | EffectChoiceKind::ForageOrBlack => match c.forage {
-                Some(ForageRoute::Black) => return self.complete_cost_rows(later, remaining),
+                Some(ForageRoute::Black) => return accept(self, later, remaining),
                 Some(ForageRoute::Food) => spec = forage::food_cost(),
                 Some(ForageRoute::ExileThree) => {
                     amount = 3;
@@ -3017,7 +3003,7 @@ impl FundingState<'_> {
             _ => return false,
         }
         if let Some(requirement) = counters {
-            return self.complete_counter_cost(c, later, remaining, requirement);
+            return self.complete_counter_cost(accept, c, later, remaining, requirement);
         }
         if any_graveyard {
             spec.filter = SacrificeFilter {
@@ -3031,7 +3017,20 @@ impl FundingState<'_> {
                 subtype: None,
             };
         }
-        let candidates = self
+        // A printed cost can already own a specific permanent while a
+        // different clause (e.g. forage) still needs its own witness.
+        let mut spent = vec![false; self.game.state.objects.len()];
+        if collecting_evidence {
+            for r in &c.paid_evidence {
+                spent[r.card as usize] = true;
+            }
+        }
+        if matches!(c.forage, Some(ForageRoute::Food | ForageRoute::ExileThree)) {
+            for r in &later.selected {
+                spent[r.card as usize] = true;
+            }
+        }
+        let mut candidates = self
             .resources
             .iter()
             .filter_map(|v| {
@@ -3039,15 +3038,118 @@ impl FundingState<'_> {
                 (self.cost_object(spec, r, c.source)
                     && (!any_graveyard
                         || r != c.source && !self.graveyard_exile_prohibited(r.card))
-                    && (!collecting_evidence || !c.paid_evidence.contains(&r))
+                    && !spent[r.card as usize]
                     && !(c.source_tap_reserved
                         && r == c.source
                         && matches!(spec.kind.payment_kind(), EffectChoiceKind::TapPermanents(_))))
                 .then_some(r)
             })
             .collect::<Vec<_>>();
-        if !c.selected.iter().all(|r| candidates.contains(r)) {
-            return false;
+        if !c.exact && matches!(spec.kind, EffectChoiceKind::ExileGraveyardCards(_)) {
+            // Preserve printed graveyard type requirements whenever enough
+            // other cards are available. Check this one prefix in the new world.
+            let protected = self
+                .static_sources()
+                .iter()
+                .filter(|&&id| {
+                    self.object(id).zone == Zone::Battlefield
+                        && self.object(id).controller == c.actor
+                })
+                .flat_map(|&id| self.definition(id).static_ability_groups())
+                .flat_map(|g| g.fragments)
+                .fold(0u16, |kinds, f| match f {
+                    StaticAbilityFragment::SourceGraveyardAllTypes { kind, .. } => kinds | kind,
+                    _ => kinds,
+                });
+            if protected != 0 {
+                linear::order(&mut candidates, |r| {
+                    u128::from(self.object(r.card).card.kind_mask() & protected != 0)
+                });
+            }
+        }
+        // A later evidence cost can use a discard. Keep a large card for
+        // that cost when paying a smaller evidence threshold first.
+        if !c.exact
+            && remaining
+                .iter()
+                .any(|&i| matches!(c.clauses[i].clause, CastCostClause::OriginEvidence(_)))
+        {
+            let mana_value =
+                |r: &ObjectRef| u128::from(self.object(r.card).card.fixed_mana_value());
+            if let Some((threshold, CostWeight::PrintedManaValue)) = weight_minimum {
+                linear::order(&mut candidates, |r| {
+                    let value = mana_value(r);
+                    if value > threshold {
+                        value
+                    } else {
+                        threshold - value
+                    }
+                });
+            } else if destination == Zone::Graveyard {
+                linear::order(&mut candidates, |r| u128::MAX - mana_value(r));
+            }
+        }
+        // Keep unblocked attackers available for sneak, as well as
+        // counter bearers and convoke contributors for later clauses.
+        if !c.exact
+            && amount == 1
+            && !candidates.is_empty()
+            && matches!(spec.kind.payment_kind(), EffectChoiceKind::Sacrifice)
+        {
+            let counters = remaining
+                .iter()
+                .any(|&i| matches!(c.clauses[i].clause, CastCostClause::OriginCounters(_)));
+            let convoke = match (self.purpose, c.mana) {
+                (mana_lots::Purpose::Spell(spell), Some(cost))
+                    if remaining
+                        .iter()
+                        .any(|&i| c.clauses[i].clause == CastCostClause::Mana)
+                        && convoke::potential(self, spell.card, spell.cast_from_exile) =>
+                {
+                    let required = cost
+                        .colored
+                        .iter()
+                        .take(5)
+                        .enumerate()
+                        .fold(0u8, |mask, (color, &n)| mask | (u8::from(n != 0) << color));
+                    Some((spell, required))
+                }
+                _ => None,
+            };
+            let sneak = remaining
+                .iter()
+                .any(|&i| matches!(c.clauses[i].clause, CastCostClause::SneakReturn(_)));
+            if counters || convoke.is_some() || sneak {
+                let (best, _) = candidates
+                    .iter()
+                    .enumerate()
+                    .min_by_key(|(_, r)| {
+                        let held = if counters {
+                            self.counter_amounts(r.card).total()
+                        } else {
+                            0
+                        };
+                        let roles = convoke.map(|(spell, required)| {
+                            let card = self.definition(r.card);
+                            (
+                                convoke::provides_convoke(card, spell.card, spell.cast_from_exile),
+                                card.colors() & required != 0,
+                            )
+                        });
+                        (sneak && self.unblocked[r.card as usize], held, roles)
+                    })
+                    .unwrap();
+                candidates.swap(0, best);
+            }
+        }
+        let mut eligible = vec![None; self.game.state.objects.len()];
+        for &r in &candidates {
+            eligible[r.card as usize] = Some(r);
+        }
+        for &r in &c.selected {
+            if eligible[r.card as usize].take() != Some(r) {
+                return false;
+            }
         }
         if let Some((minimum, weight)) = weight_minimum {
             let available = if c.exact { &c.selected } else { &candidates };
@@ -3065,9 +3167,8 @@ impl FundingState<'_> {
                 return true;
             }
         }
-        // A count of distinct unrestricted payers suffices when no other
-        // clause remains. Reject a short hand before enumerating subsets,
-        // including in the binary search over possible X declarations.
+        // A count of distinct unrestricted payers rejects a short hand
+        // immediately, including while pricing a scalar X.
         let counted_group = spec.kind.discard_group_size().is_some()
             || matches!(
                 spec.kind.payment_kind(),
@@ -3078,7 +3179,16 @@ impl FundingState<'_> {
         if counted_group && candidates.len() < amount {
             return false;
         }
-        if remaining.is_empty() && counted_group {
+        // An unrestricted pool already covering the locked total makes an
+        // independent discard group a count check, even for a very large X.
+        let only_paid_mana = spec.kind.discard_group_size().is_some()
+            && matches!(remaining, [i] if c.clauses[*i].clause==CastCostClause::Mana)
+            && self.lots.is_empty()
+            && !self.purpose.treasure_only()
+            && !c.delve_selected
+            && c.mana
+                .is_some_and(|cost| payable(self.mana, cost.colored, u64::from(cost.generic)));
+        if (remaining.is_empty() || only_paid_mana) && counted_group {
             return c.selected.len() <= amount && (!c.exact || c.selected.len() == amount);
         }
         if remaining.is_empty() && collecting_evidence {
@@ -3088,6 +3198,7 @@ impl FundingState<'_> {
         }
         let mut selected = c.selected.clone();
         self.complete_object_choices(
+            accept,
             c,
             later,
             remaining,
@@ -3096,13 +3207,13 @@ impl FundingState<'_> {
             amount,
             weight_minimum,
             &candidates,
-            0,
             &mut selected,
         )
     }
     #[allow(clippy::too_many_arguments)]
     fn complete_object_choices(
         &self,
+        accept: &mut dyn FnMut(&Self, &CostContext, &[usize]) -> bool,
         c: &CostContext,
         later: &CostContext,
         remaining: &[usize],
@@ -3111,37 +3222,81 @@ impl FundingState<'_> {
         amount: usize,
         weight_minimum: Option<(u128, CostWeight)>,
         candidates: &[ObjectRef],
-        at: usize,
         selected: &mut Vec<ObjectRef>,
     ) -> bool {
-        if !additional_costs::named_exile_group_matches(self, spec.kind, selected) {
-            return false;
-        }
         let craft_materials = spec.kind.craft_materials();
-        if craft_materials.is_some_and(|materials| {
-            materials
-                .maximum()
-                .is_some_and(|maximum| selected.len() > maximum)
-                || !craft::material_group_matches(self, materials, selected)
-        }) {
+        if !additional_costs::named_exile_group_matches(self, spec.kind, selected)
+            || craft_materials.is_some_and(|m| !craft::material_group_matches(self, m, selected))
+        {
             return false;
         }
-        let enough = weight_minimum.map_or_else(
-            || {
-                craft_materials.map_or(selected.len() == amount, |materials| {
-                    materials.accepts(selected.len())
-                })
-            },
-            |(minimum, weight)| {
-                (!spec.kind.uses_target_mana_value() || !selected.is_empty())
-                    && selected
-                        .iter()
-                        .map(|r| cost_weight(self, *r, weight))
-                        .sum::<u128>()
-                        >= minimum
-            },
+        let mut used = vec![false; self.game.state.objects.len()];
+        let distinct = matches!(
+            spec.kind.payment_kind(),
+            EffectChoiceKind::SacrificeDifferentNames(_)
         );
-        if enough {
+        if distinct && (amount > MAX_DEPARTURES || selected.len() > amount) {
+            return false;
+        }
+        let mut names = Vec::new();
+        let parts = |r: ObjectRef| {
+            self.name(r.card)
+                .split(" // ")
+                .filter(|n| !n.is_empty())
+                .map(crate::card_names::comparison_key)
+        };
+        for &r in selected.iter() {
+            if std::mem::replace(&mut used[r.card as usize], true) {
+                return false;
+            }
+            if distinct {
+                if parts(r).any(|name| names.contains(&name)) {
+                    return false;
+                }
+                names.extend(parts(r));
+            }
+        }
+        let mut value = weight_minimum.map_or(0, |(_, weight)| {
+            selected
+                .iter()
+                .map(|&r| cost_weight(self, r, weight))
+                .sum::<u128>()
+        });
+        let enough = |count: usize, value: u128| {
+            weight_minimum.map_or_else(
+                || craft_materials.map_or(count == amount, |m| m.accepts(count)),
+                |(minimum, _)| {
+                    value >= minimum && (!spec.kind.uses_target_mana_value() || count > 0)
+                },
+            )
+        };
+        if !c.exact {
+            for &r in candidates {
+                if enough(selected.len(), value) {
+                    break;
+                }
+                if used[r.card as usize] || distinct && parts(r).any(|name| names.contains(&name)) {
+                    continue;
+                }
+                selected.push(r);
+                if !additional_costs::named_exile_group_matches(self, spec.kind, selected)
+                    || craft_materials.is_some_and(|m| {
+                        matches!(m, crate::cards::CraftMaterials::DistinctSubtypes(_))
+                            && !craft::material_group_matches(self, m, selected)
+                    })
+                {
+                    selected.pop();
+                    continue;
+                }
+                if distinct {
+                    names.extend(parts(r));
+                }
+                if let Some((_, weight)) = weight_minimum {
+                    value += cost_weight(self, r, weight);
+                }
+            }
+        }
+        if enough(selected.len(), value) {
             if remaining.is_empty() {
                 return true;
             }
@@ -3162,14 +3317,14 @@ impl FundingState<'_> {
                     | EffectChoiceKind::ChooseControlledOrRevealCreature
                     | EffectChoiceKind::RevealCreatureCard
             ) {
-                self.complete_cost_rows(later, remaining)
+                accept(self, later, remaining)
             } else if matches!(spec.kind.payment_kind(), EffectChoiceKind::TapPermanents(_)) {
                 let mut next = self.clone();
                 for r in selected.iter() {
-                    let i = next.resources.iter().position(|v| v.id == r.card).unwrap();
+                    let i = next.resource_by_id[r.card as usize];
                     next.resources[i].object.tapped = true;
                 }
-                next.complete_cost_rows(later, remaining)
+                accept(&next, later, remaining)
             } else if matches!(
                 spec.kind,
                 EffectChoiceKind::ExileSourceAndNamed { .. }
@@ -3178,69 +3333,23 @@ impl FundingState<'_> {
             ) {
                 let mut batch = selected.clone();
                 batch.push(c.source);
-                self.cost_departures(&batch, destination, &mut |w| {
-                    w.complete_cost_rows(later, remaining)
-                })
+                self.cost_departures(&batch, destination, &mut |w| accept(w, later, remaining))
             } else if c.additional.and_then(evidence::threshold).is_some() {
                 let mut later = later.clone();
                 later.paid_evidence.extend_from_slice(selected);
-                self.cost_departures(selected, destination, &mut |w| {
-                    w.complete_cost_rows(&later, remaining)
-                })
+                self.cost_departures(selected, destination, &mut |w| accept(w, &later, remaining))
             } else {
-                self.cost_departures(selected, destination, &mut |w| {
-                    w.complete_cost_rows(later, remaining)
-                })
+                self.cost_departures(selected, destination, &mut |w| accept(w, later, remaining))
             };
             if success {
                 return true;
             }
         }
-        if c.exact
-            || craft_materials.is_some_and(|materials| {
-                materials
-                    .maximum()
-                    .is_some_and(|maximum| selected.len() >= maximum)
-            })
-            || weight_minimum.is_none() && selected.len() >= amount && craft_materials.is_none()
-        {
-            return false;
-        }
-        for i in at..candidates.len() {
-            let r = candidates[i];
-            if selected.contains(&r) {
-                continue;
-            }
-            if matches!(
-                spec.kind.payment_kind(),
-                EffectChoiceKind::SacrificeDifferentNames(_)
-            ) && selected
-                .iter()
-                .any(|s| crate::card_names::same_name(self.name(s.card), self.name(r.card)))
-            {
-                continue;
-            }
-            selected.push(r);
-            if self.complete_object_choices(
-                c,
-                later,
-                remaining,
-                spec,
-                destination,
-                amount,
-                weight_minimum,
-                candidates,
-                i + 1,
-                selected,
-            ) {
-                return true;
-            }
-            selected.pop();
-        }
         false
     }
     fn complete_counter_cost(
         &self,
+        accept: &mut dyn FnMut(&Self, &CostContext, &[usize]) -> bool,
         c: &CostContext,
         later: &CostContext,
         remaining: &[usize],
@@ -3256,23 +3365,42 @@ impl FundingState<'_> {
         {
             return false;
         }
-        let mut selected = Self::selected_counter_counts(&c.counters);
-        let mut buckets = Vec::new();
+        let Some(mut paid) = self.selected_counter_counts(requirement, &c.counters) else {
+            return false;
+        };
+        if paid.is_empty() {
+            paid.resize(self.resource_by_id.len(), Counters::default());
+        }
+        let mut covered = 0u128;
         let mut left = needed as u64;
+        let mut deferred = Vec::new();
+        let preserve_power = remaining
+            .iter()
+            .any(|&i| matches!(c.clauses[i].clause, CastCostClause::Casualty(_)));
+        let reserve_creatures = remaining
+            .iter()
+            .any(|&i| matches!(c.clauses[i].clause, CastCostClause::OriginCounters(_)));
+        let named = live_counters::Index::new(&self.named_counters, paid.len());
         let kinds = requirement.kind.as_slice();
         let kinds = if kinds.is_empty() {
             &CounterKind::ALL[..]
         } else {
             kinds
         };
-        for (index, resource) in self.resources.iter().enumerate() {
+        for resource in &self.resources {
             let object = self.reference(resource.id);
             if !additional_costs::counter_cost_bearer(self, self.actor, object, requirement) {
                 continue;
             }
-            let counts = self.counter_amounts(object.card);
+            let id = resource.id as usize;
+            let counts = named.amounts(object, resource.object.counters);
+            if !counts.has_any() && paid[id].is_empty() {
+                continue;
+            }
+            let defer = reserve_creatures && self.kinds(resource) & 1 != 0;
             for &kind in kinds {
-                let prefix = selected.remove(&(object, kind)).unwrap_or(0);
+                let prefix = paid[id].get(kind);
+                covered += u128::from(prefix);
                 let reserved = if object == c.source {
                     c.source_counter_reservation.get(kind)
                 } else {
@@ -3282,21 +3410,27 @@ impl FundingState<'_> {
                 let Some(extra) = available.checked_sub(prefix) else {
                     return false;
                 };
-                if extra != 0 || prefix != 0 {
-                    let take = left.min(extra);
-                    left -= take;
-                    buckets.push(CounterAllocation {
-                        index,
-                        kind,
-                        prefix,
-                        extra,
-                        take,
-                    });
+                if extra != 0 && left != 0 {
+                    if defer || preserve_power && kind == CounterKind::PlusOne {
+                        deferred.push((id, kind, extra));
+                    } else {
+                        let take = left.min(extra);
+                        left -= take;
+                        paid[id].add(kind, take);
+                    }
                 }
             }
         }
-        // A leftover prefix names a stale, excluded or otherwise ineligible bearer/kind.
-        if !selected.is_empty() || left != 0 {
+        // Preserve creature counters for a pending creature-only cost where possible.
+        for (id, kind, extra) in deferred {
+            if left == 0 {
+                break;
+            }
+            let take = left.min(extra);
+            left -= take;
+            paid[id].add(kind, take);
+        }
+        if covered != c.counters.len() as u128 || left != 0 {
             return false;
         }
         if remaining.is_empty() {
@@ -3327,21 +3461,9 @@ impl FundingState<'_> {
                 return false;
             }
         }
-        loop {
-            let mut next = self.clone();
-            for bucket in &buckets {
-                let amount = bucket.prefix + bucket.take;
-                if amount != 0 {
-                    next.project_counter_cost_removal(bucket.index, bucket.kind, amount);
-                }
-            }
-            if next.complete_cost_rows(later, remaining) {
-                return true;
-            }
-            if !CounterAllocation::advance(&mut buckets) {
-                return false;
-            }
-        }
+        let mut next = self.clone();
+        next.project_counter_payments(&paid);
+        accept(&next, later, remaining)
     }
 }
 
@@ -3410,7 +3532,7 @@ impl Game {
                 && world.reserved_costs_payable(&goal)
                 && world.cost_completion();
         }
-        world.reachable(&goal, &mut HashSet::new())
+        world.reachable(&goal)
     }
     pub(in crate::engine) fn teamwork_proposal_fundable(&self, a: &Announcement) -> bool {
         if self.announcement_requires_target_payment(a) {
@@ -3429,7 +3551,7 @@ impl Game {
             );
             world.set_purpose(self.purpose_for_item(&choice.item));
             world.set_cost_context(Some(&choice));
-            world.reachable(&goal, &mut HashSet::new())
+            world.reachable(&goal)
         })
     }
     pub(in crate::engine) fn teamwork_prefix_fundable(
@@ -3499,6 +3621,7 @@ impl Game {
     }
     pub(in crate::engine) fn visit_escape_exiles(
         &self,
+        proposed: Option<&Action>,
         emit: &mut dyn FnMut(Action) -> bool,
     ) -> bool {
         let a = self.state.announcing.as_ref().unwrap();
@@ -3508,13 +3631,22 @@ impl Game {
         if independent == Some(false) || self.graveyard_exiles_prohibited() {
             return false;
         }
+        let mut paid = linear::IdSet::default();
+        for &r in &costs.escape_exiles {
+            paid.insert(linear::identity(Some(r)));
+        }
         for (id, card) in self.state.objects.iter().enumerate() {
             if card.zone != Zone::Graveyard || card.owner != a.item.controller || !card.is_card() {
                 continue;
             }
             let object = self.object_ref(id as CardId);
             let costs = world.cast_costs.as_mut().unwrap();
-            if object == costs.source || costs.escape_exiles.contains(&object) {
+            if object == costs.source
+                || paid.contains(linear::identity(Some(object)))
+                || proposed.is_some_and(
+                    |a| !matches!(a,Action::ChooseAdditionalCost{object:o} if *o==object),
+                )
+            {
                 continue;
             }
             let completes = independent.unwrap_or_else(|| {
@@ -3642,7 +3774,7 @@ impl Game {
             .filter(|&index| world.conspire_candidate(a.item.controller, colors, index))
             .map(|index| world.reference(world.resources[index].id))
             .collect();
-        candidates.sort_unstable_by_key(|object| object.card);
+        linear::order(&mut candidates, |object| u128::from(object.card));
         for (at, &first) in candidates.iter().enumerate() {
             for &second in &candidates[at + 1..] {
                 let objects = [first, second];
@@ -3734,10 +3866,7 @@ impl Game {
             a.initialize_cast_costs(convoke::item_cost_potential(self, &a.item));
         }
         if a.item.cast.is_some_and(|c| c.method.is_harmonize()) {
-            return self.harmonize_choice_fundable(&a, None)
-                || (0..self.state.objects.len()).any(|id| {
-                    self.harmonize_choice_fundable(&a, Some(self.object_ref(id as CardId)))
-                });
+            return self.any_harmonizer_fundable(&a);
         }
         a.cost
             .into_iter()
@@ -3753,7 +3882,7 @@ impl Game {
                 );
                 world.set_purpose(self.purpose_for_item(&choice.item));
                 world.set_cost_context(Some(&choice));
-                world.reachable(&goal, &mut HashSet::new())
+                world.reachable(&goal)
             })
     }
     pub(in crate::engine) fn casualty_intent_fundable(&self, pay: bool) -> bool {
@@ -3783,10 +3912,7 @@ impl Game {
             a.initialize_cast_costs(convoke::item_cost_potential(self, &a.item));
         }
         if a.item.cast.is_some_and(|c| c.method.is_harmonize()) {
-            return self.harmonize_choice_fundable(&a, None)
-                || (0..self.state.objects.len()).any(|id| {
-                    self.harmonize_choice_fundable(&a, Some(self.object_ref(id as CardId)))
-                });
+            return self.any_harmonizer_fundable(&a);
         }
         a.cost_options().any(|cost| {
             let mut choice = a.clone();
@@ -3799,7 +3925,7 @@ impl Game {
             );
             world.set_purpose(self.purpose_for_item(&choice.item));
             world.set_cost_context(Some(&choice));
-            world.reachable(&goal, &mut HashSet::new())
+            world.reachable(&goal)
         })
     }
     /// One resource solver handles mana and ordered additional life costs, including previews before announcement.
@@ -3853,7 +3979,7 @@ impl Game {
                 paid: false,
             });
         }
-        world.reachable(&goal, &mut HashSet::new())
+        world.reachable(&goal)
     }
 }
 
@@ -3930,28 +4056,16 @@ impl Game {
         {
             return None;
         }
-        fn declarations(
-            rows: &mut [CasualtyDeclaration],
-            index: usize,
-            visit: &mut impl FnMut(&[CasualtyDeclaration]) -> bool,
-        ) -> bool {
-            if index == rows.len() {
-                return visit(rows);
-            }
-            if rows[index].declared {
-                return declarations(rows, index + 1, visit);
-            }
-            rows[index].declared = true;
-            for pay in [false, true] {
-                rows[index].pay = pay;
-                if declarations(rows, index + 1, visit) {
-                    return true;
-                }
-            }
-            rows[index].declared = false;
-            false
-        }
+        // An undeclared optional cost can be declined. Explicit choices
+        // remain binding. Never enumerate subsets of casualty grants.
         let mut grants = grants;
+        for row in &mut grants {
+            if !row.declared {
+                row.declared = true;
+                row.pay = false;
+            }
+        }
+        let casualty = &grants;
         let routes = if additional.is_some_and(forage::is_forage_cost) && route.is_none() {
             let mut v = vec![Some(ForageRoute::ExileThree), Some(ForageRoute::Food)];
             if additional.is_some_and(|s| s.kind == EffectChoiceKind::ForageOrBlack) {
@@ -3961,7 +4075,7 @@ impl Game {
         } else {
             vec![route]
         };
-        Some(declarations(&mut grants, 0, &mut |casualty| {
+        Some({
             routes.iter().any(|&chosen_route| {
                 let mut attempt = goal.clone();
                 if chosen_route == Some(ForageRoute::Black) && route.is_none() {
@@ -4097,9 +4211,9 @@ impl Game {
                 );
                 world.set_purpose(purpose);
                 world.install_cost_context(Some(Box::new(context)));
-                world.reachable(&attempt, &mut HashSet::new())
+                world.reachable(&attempt)
             })
-        }))
+        })
     }
 }
 
@@ -4165,7 +4279,7 @@ impl Game {
             teammates: Vec::new(),
             teamwork_exact: false,
         })));
-        world.reachable(&goal, &mut HashSet::new())
+        world.reachable(&goal)
     }
 }
 

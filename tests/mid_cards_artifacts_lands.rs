@@ -302,6 +302,9 @@ fn jack_o_lantern_draws_after_its_optional_target_and_can_filter_from_the_grave(
         );
         let shock = put(&mut g, p, "Shock", Zone::Hand);
         g.state.players[p.index()].mana = [0, 0, 0, 0, 0, 1];
+        reject(&mut g, Action::AnnounceCast { card: shock });
+        act(&mut g, mana(source, 1, 1, 3));
+        assert_eq!(g.object_view(source).zone, Zone::Exile);
         act(&mut g, Action::AnnounceCast { card: shock });
         act(
             &mut g,
@@ -309,8 +312,6 @@ fn jack_o_lantern_draws_after_its_optional_target_and_can_filter_from_the_grave(
                 target: Target::Player(p.other()),
             },
         );
-        act(&mut g, mana(source, 1, 1, 3));
-        assert_eq!(g.object_view(source).zone, Zone::Exile);
         act(
             &mut g,
             Action::PayCosts {

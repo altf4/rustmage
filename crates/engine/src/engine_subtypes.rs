@@ -1186,7 +1186,7 @@ pub(super) fn in_world<W: super::ability_world::CharacteristicWorld + ?Sized>(
             }
         }
     }
-    changes.sort_by_key(|row| row.0);
+    linear::order(&mut changes, |r| u128::from(r.0));
     let replacement_time = changes
         .iter()
         .rev()
@@ -1653,7 +1653,9 @@ pub(super) fn basic_land_timeline<W: super::ability_world::CharacteristicWorld +
             ability_changes: Vec::new(),
         };
     }
-    events.sort_by_key(|event| event.0);
+    linear::order(&mut events, |&((start, time), _)| {
+        (u128::from(start) << 64) | u128::from(time)
+    });
     let mut is_land = printed_land();
     let relevant = is_land
         || events

@@ -1,4 +1,4 @@
-//! Owned two-creature tap payments for a mana ability nested in other costs.
+//! Two-creature tap payments made explicitly at priority before a cast.
 use crate::support::*;
 use rustmage as _;
 use rustmage_core::cards::authored::CardRules;
@@ -103,9 +103,9 @@ fn two_summoning_sick_creatures_can_fund_the_only_cast_route_and_rollback_as_a_g
     let witness = put(&mut game, player, "Hill Giant", Zone::Battlefield);
     game.state.objects[witness as usize].summoning_sick = true;
 
-    // Keep the ordinary mana receipt for the focused failed-payment replay below.
+    reject(&mut game, announce.clone());
     game.begin_combat_rollback(player);
-    act(&mut game, announce);
+    let receipt = game.state.cast_rollback.take().unwrap();
     begin_mana(&mut game, source);
     let enemy_tap = tap_choice(&game, enemy);
     let artifact_tap = tap_choice(&game, artifact);
@@ -134,7 +134,12 @@ fn two_summoning_sick_creatures_can_fund_the_only_cast_route_and_rollback_as_a_g
         Err(Error::StaleRevision)
     );
     game.apply_index(player, game.revision(), index).unwrap();
-    pay_mana_ability(&mut game, player);
+    game.state.cast_rollback = Some(receipt);
+    record_mana_step(&mut game, Action::PayCosts { payment: EMPTY });
+    if matches!(game.state.pending, Pending::EffectMana { .. }) {
+        record_mana_receipt(&mut game, Action::ChooseMana { production: WHITE });
+    }
+    assert_eq!(game.state.players[player.index()].mana, WHITE);
     assert!(game.object_view(source).tapped && game.object_view(witness).tapped);
     assert!(!game.object_view(enemy).tapped && !game.object_view(artifact).tapped);
 
@@ -157,13 +162,15 @@ fn two_summoning_sick_creatures_can_fund_the_only_cast_route_and_rollback_as_a_g
         );
         assert_eq!(branch.object_view(spell).zone, Zone::Hand);
     }
+    game.state.cast_rollback = None;
+    act(&mut game, announce);
     pay(&mut game);
     settle(&mut game);
     assert_eq!(game.object_view(spell).zone, Zone::Battlefield);
 }
 
 #[test]
-fn nested_tap_payment_preserves_the_enclosing_activations_source_tap() {
+fn using_the_later_activations_source_for_mana_would_leave_it_tapped() {
     let _rules = fixture_rules::activate(&[
         (Card::GrizzlyBears, &TAP_TWO),
         (Card::LlanowarElves, &OUTER),
@@ -180,16 +187,22 @@ fn nested_tap_payment_preserves_the_enclosing_activations_source_tap() {
     };
     reject(&mut game, outer_activation.clone());
     let witness = put(&mut game, player, "Hill Giant", Zone::Battlefield);
-    act(&mut game, outer_activation);
+    reject(&mut game, outer_activation.clone());
     begin_mana(&mut game, source);
-    let illegal = tap_choice(&game, outer);
-    reject(&mut game, illegal);
+    let mut spent = game.clone();
+    for id in [source, outer] {
+        let tap = tap_choice(&spent, id);
+        act(&mut spent, tap);
+    }
+    pay_mana_ability(&mut spent, player);
+    reject(&mut spent, outer_activation.clone());
     for id in [source, witness] {
         let choice = tap_choice(&game, id);
         act(&mut game, choice);
     }
     pay_mana_ability(&mut game, player);
     assert!(!game.object_view(outer).tapped);
+    act(&mut game, outer_activation);
     pay(&mut game);
     assert!(game.object_view(outer).tapped);
     settle(&mut game);
@@ -202,22 +215,45 @@ fn tap_group_sources_and_convoke_share_the_untapped_creature_pool() {
     let player = Player::P0;
     let mut game = scenario(player);
     game.state.players[player.index()].mana = EMPTY;
+    let mut source = 0;
     for _ in 0..2 {
         put(&mut game, player, "Forest", Zone::Battlefield);
-        let source = new_source(&mut game, player);
+        source = new_source(&mut game, player);
         game.state.objects[source as usize].tapped = true;
     }
-    for _ in 0..5 {
-        put(&mut game, player, "Hill Giant", Zone::Battlefield);
-    }
+    let mut creatures: Vec<_> = (0..5)
+        .map(|_| put(&mut game, player, "Hill Giant", Zone::Battlefield))
+        .collect();
     put(&mut game, player.other(), "Hill Giant", Zone::Battlefield);
     let gwenom = put(&mut game, player, "Gwenom, Remorseless", Zone::Hand);
     let web = put(&mut game, player, "Web of Life and Destiny", Zone::Hand);
     reject(&mut game, Action::AnnounceCast { card: gwenom });
     reject(&mut game, Action::AnnounceCast { card: web });
 
-    put(&mut game, player, "Hill Giant", Zone::Battlefield);
-    let legal = game.legal_actions();
-    assert!(legal.contains(&Action::AnnounceCast { card: gwenom }));
-    assert!(legal.contains(&Action::AnnounceCast { card: web }));
+    creatures.push(put(&mut game, player, "Hill Giant", Zone::Battlefield));
+    reject(&mut game, Action::AnnounceCast { card: gwenom });
+    assert!(
+        game.legal_actions()
+            .contains(&Action::AnnounceCast { card: web })
+    );
+    let black = [0, 0, 1, 0, 0, 0];
+    for pair in creatures.chunks_exact(2) {
+        choose(
+            &mut game,
+            |a| matches!(a,Action::AnnounceMana{card,production,..} if *card==source && [black,EMPTY].contains(production)),
+        );
+        for &payer in pair {
+            let action = tap_choice(&game, payer);
+            act(&mut game, action);
+        }
+        pay(&mut game);
+        if matches!(game.state.pending, Pending::EffectMana { .. }) {
+            act(&mut game, Action::ChooseMana { production: black });
+        }
+        reject(&mut game, Action::AnnounceCast { card: web });
+    }
+    assert!(
+        game.legal_actions()
+            .contains(&Action::AnnounceCast { card: gwenom })
+    );
 }

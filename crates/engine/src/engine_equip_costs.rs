@@ -140,7 +140,7 @@ impl Game {
             })
             .fold(0u32, u32::saturating_add)
     }
-    fn equipment_activation_controller(&self, source: ObjectRef) -> Option<Player> {
+    pub(super) fn equipment_activation_controller(&self, source: ObjectRef) -> Option<Player> {
         (self.on_battlefield(source.card)
             && self.object_ref(source.card) == source
             && ability_world::CharacteristicWorld::is_equipment(self, source.card))
@@ -192,7 +192,11 @@ impl Game {
         self.equipment_target_reduction_for_controller(controller, id)
     }
 
-    fn equipment_target_reduction_for_controller(&self, controller: Player, id: CardId) -> u64 {
+    pub(super) fn equipment_target_reduction_for_controller(
+        &self,
+        controller: Player,
+        id: CardId,
+    ) -> u64 {
         let Some(object) = self.state.objects.get(id as usize) else {
             return 0;
         };
@@ -218,13 +222,11 @@ impl Game {
             .fold(0, u64::saturating_add)
     }
 
-    pub(super) fn announcement_cost_choice_fundable(&self, a: &Announcement, index: usize) -> bool {
-        if let Some(totals) = a.activation_order_costs() {
-            return index < totals.len();
-        }
-        let Some(cost) = a.cost_options().nth(index) else {
-            return false;
-        };
+    pub(super) fn selected_spell_route(
+        &self,
+        a: &Announcement,
+        index: usize,
+    ) -> Option<Announcement> {
         if a.independent_additional_mana().is_some() {
             let source = a.item.source.expect("object-backed spell");
             let cast = a.item.cast.expect("spell cast choice");
@@ -238,16 +240,24 @@ impl Game {
                     source.card,
                 )
             {
-                return false;
+                return None;
             }
-            let mut proposal = a.clone();
-            proposal.select_cost(index);
-            return self.announcement_cost_fundable(&proposal, cost);
         }
-        if a.has_phyrexian_spell_cost() {
-            let mut proposal = a.clone();
-            proposal.select_cost(index);
-            return self.announcement_cost_fundable(&proposal, cost);
+        let mut proposal = a.clone();
+        proposal.select_cost(index);
+        Some(proposal)
+    }
+    pub(super) fn announcement_cost_choice_fundable(&self, a: &Announcement, index: usize) -> bool {
+        if let Some(totals) = a.activation_order_costs() {
+            return index < totals.len();
+        }
+        let Some(cost) = a.cost_options().nth(index) else {
+            return false;
+        };
+        if a.independent_additional_mana().is_some() || a.has_phyrexian_spell_cost() {
+            return self
+                .selected_spell_route(a, index)
+                .is_some_and(|proposal| self.announcement_cost_fundable(&proposal, cost));
         }
         if matches!(a.item.kind, StackKind::ActivatedAbility { .. }) {
             let mut proposal = a.clone();

@@ -919,19 +919,31 @@ impl TargetPlan {
     }
     #[doc(hidden)]
     pub fn visit_target_predicates(self, mut visit: impl FnMut(TargetPredicate) -> bool) -> bool {
-        fn reads(rule: TargetRule, visit: &mut impl FnMut(TargetPredicate) -> bool) -> bool {
-            match rule {
-                TargetRule::Filtered { base, predicate } => {
-                    visit(*predicate) || reads(*base, visit)
+        fn reads(mut rule: TargetRule, visit: &mut impl FnMut(TargetPredicate) -> bool) -> bool {
+            let mut others = Vec::new();
+            loop {
+                rule = match rule {
+                    TargetRule::Filtered { base, predicate } => {
+                        if visit(*predicate) {
+                            return true;
+                        }
+                        *base
+                    }
+                    TargetRule::Grouped { base, .. }
+                    | TargetRule::OtherThanEventObject { base, .. }
+                    | TargetRule::ManaValueExactly { base, .. }
+                    | TargetRule::ManaValueAtMost { base, .. }
+                    | TargetRule::PowerAtMostX { base, .. }
+                    | TargetRule::ManaValueLessThanX { base, .. } => *base,
+                    TargetRule::Union([first, rest @ ..]) => {
+                        others.extend(rest.iter().rev().copied());
+                        *first
+                    }
+                    _ => match others.pop() {
+                        Some(next) => next,
+                        None => return false,
+                    },
                 }
-                TargetRule::Grouped { base, .. }
-                | TargetRule::OtherThanEventObject { base, .. }
-                | TargetRule::ManaValueExactly { base, .. }
-                | TargetRule::ManaValueAtMost { base, .. }
-                | TargetRule::PowerAtMostX { base, .. }
-                | TargetRule::ManaValueLessThanX { base, .. } => reads(*base, visit),
-                TargetRule::Union(rules) => rules.iter().copied().any(|rule| reads(rule, visit)),
-                _ => false,
             }
         }
         match self {
@@ -1699,10 +1711,11 @@ impl ManaProduction {
     }
     #[doc(hidden)]
     pub fn base(self) -> Self {
-        match self {
-            Self::Tagged { production, .. } => production.base(),
-            value => value,
+        let mut base = self;
+        while let Self::Tagged { production, .. } = base {
+            base = *production;
         }
+        base
     }
     #[doc(hidden)]
     pub fn split_for_power(first: ChoiceColor, second: ChoiceColor, power: i128) -> Self {
@@ -1724,9 +1737,14 @@ impl ManaProduction {
 
     #[doc(hidden)]
     pub fn visit(self, mut emit: impl FnMut(Mana) -> bool) -> bool {
-        match self {
-            Self::Tagged { production, .. } => production.visit(emit),
-            Self::AnyColorChangingSource(amount) => Self::any_color(amount).visit(emit),
+        let base = match self.base() {
+            Self::AnyColorChangingSource(amount) => Self::any_color(amount),
+            other => other,
+        };
+        match base {
+            Self::Tagged { .. } | Self::AnyColorChangingSource(_) => {
+                unreachable!("normalized mana recipe")
+            }
             Self::ChosenColor
             | Self::ChosenColorAmount(_)
             | Self::ColorsAmongControlledPermanents
@@ -1786,33 +1804,16 @@ impl ManaProduction {
                 .bounds([u32::MAX; 6])
                 .is_some_and(|(min, max)| (min..=max).any(|amount| emit(split.production(amount)))),
             Self::Combination { mask, amount } => {
-                fn combinations(
-                    mask: u8,
-                    left: u32,
-                    mana: &mut Mana,
-                    emit: &mut impl FnMut(Mana) -> bool,
-                ) -> bool {
-                    let index = mask.trailing_zeros() as usize;
-                    if index >= 6 {
-                        return left == 0 && emit(*mana);
+                let capacity = std::array::from_fn(|i| {
+                    if mask & (1 << i) != 0 {
+                        u64::from(amount)
+                    } else {
+                        0
                     }
-                    let remaining = mask & !(1 << index);
-                    if remaining == 0 {
-                        mana[index] = left;
-                        let done = emit(*mana);
-                        mana[index] = 0;
-                        return done;
-                    }
-                    for count in 0..=left {
-                        mana[index] = count;
-                        if combinations(remaining, left - count, mana, emit) {
-                            return true;
-                        }
-                    }
-                    mana[index] = 0;
-                    false
-                }
-                combinations(mask & 63, amount, &mut [0; 6], &mut emit)
+                });
+                visit_mana_splits(capacity, u64::from(amount), |mana| {
+                    emit(mana.map(|n| n as u32))
+                })
             }
             Self::Choice { mask, amount } => {
                 for index in 0..6 {
@@ -9729,10 +9730,25 @@ pub enum AmountValue {
 impl AmountValue {
     #[doc(hidden)]
     pub fn any_leaf(self, predicate: impl Fn(Self) -> bool + Copy) -> bool {
-        match self {
-            Self::Multiple { value, .. } | Self::Divided { value, .. } => value.any_leaf(predicate),
-            Self::Sum(values) => values.iter().any(|value| value.any_leaf(predicate)),
-            value => predicate(value),
+        let mut current = self;
+        let mut others = Vec::new();
+        loop {
+            current = match current {
+                Self::Multiple { value, .. } | Self::Divided { value, .. } => *value,
+                Self::Sum([first, rest @ ..]) => {
+                    others.extend(rest.iter().rev().copied());
+                    *first
+                }
+                other => {
+                    if !matches!(other, Self::Sum(_)) && predicate(other) {
+                        return true;
+                    }
+                    let Some(next) = others.pop() else {
+                        return false;
+                    };
+                    next
+                }
+            };
         }
     }
 }
@@ -15979,21 +15995,11 @@ impl Card {
         total: impl Fn(ManaCost) -> (Mana, u64),
         mut emit: impl FnMut(Mana),
     ) {
-        if !self.has_hybrid_cost() {
-            let (colored, generic) = self.cost();
-            let (required, generic) = total(ManaCost { colored, generic });
-            payments(pool, required, generic, emit);
-            return;
-        }
-        // Different hybrid assignments can consume the same pool allocation.
-        // Emit each action once, without charging fixed-cost casts an allocation.
-        let mut seen = Vec::new();
+        let mut rows = PaymentRows::new(pool, None);
         for (required, generic) in self.cost_options().map(total) {
-            payments(pool, required, generic, |payment| {
-                if !seen.contains(&payment) {
-                    seen.push(payment);
-                    emit(payment);
-                }
+            rows.visit(required, generic, |payment| {
+                emit(payment);
+                false
             });
         }
     }
@@ -16150,44 +16156,127 @@ impl<'de> Deserialize<'de> for Card {
     }
 }
 
+/// Emit each bounded six-component distribution once in lexicographic
+/// order. Fill from the right, then move one unit to the rightmost earlier
+/// component with room. At most six positions are read per emitted choice,
+/// independent of the quantity. A failed or singleton domain is constant work.
+#[doc(hidden)]
+pub fn visit_mana_splits(
+    capacity: [u64; 6],
+    total: u64,
+    emit: impl FnMut([u64; 6]) -> bool,
+) -> bool {
+    visit_bounded_splits(capacity, total, emit)
+}
+
+/// The number of columns is fixed by the rules, for example six mana
+/// types or all counter kinds. Only emit complete allocations. No work
+/// is proportional to the number of individual units or failed prefixes.
+#[doc(hidden)]
+pub fn visit_bounded_splits<const N: usize>(
+    capacity: [u64; N],
+    total: u64,
+    mut emit: impl FnMut([u64; N]) -> bool,
+) -> bool {
+    let mut result = [0; N];
+    let mut left = total;
+    loop {
+        for i in (0..N).rev() {
+            let n = left.min(capacity[i] - result[i]);
+            left -= n;
+            result[i] += n;
+        }
+        if left != 0 {
+            return false;
+        }
+        if emit(result) {
+            return true;
+        }
+        let mut advanced = false;
+        for i in (0..N).rev() {
+            if left > 0 && result[i] < capacity[i] {
+                result[i] += 1;
+                left -= 1;
+                advanced = true;
+                break;
+            }
+            left += std::mem::take(&mut result[i]);
+        }
+        if !advanced {
+            return false;
+        }
+    }
+}
+
+/// One card's printed alternatives may lead to identical payments. Keep
+/// the earlier requirements, never a growing set of emitted distributions.
+/// Raw membership tests one six-component vector against each printed row.
+#[doc(hidden)]
+pub struct PaymentRows {
+    pool: Mana,
+    wanted: Option<Mana>,
+    first: Option<(Mana, u64)>,
+    other: Vec<(Mana, u64)>,
+}
+impl PaymentRows {
+    pub fn new(pool: Mana, wanted: Option<Mana>) -> Self {
+        Self {
+            pool,
+            wanted,
+            first: None,
+            other: Vec::new(),
+        }
+    }
+    fn covers(payment: Mana, required: Mana, generic: u64) -> bool {
+        let mut extra = 0u64;
+        for i in 0..6 {
+            let Some(n) = payment[i].checked_sub(required[i]) else {
+                return false;
+            };
+            extra += u64::from(n);
+        }
+        extra == generic
+    }
+    pub fn visit(
+        &mut self,
+        required: Mana,
+        generic: u64,
+        mut emit: impl FnMut(Mana) -> bool,
+    ) -> bool {
+        if (0..6).any(|i| self.pool[i] < required[i]) {
+            return false;
+        }
+        let mut offer = |p| {
+            !self
+                .first
+                .iter()
+                .chain(&self.other)
+                .any(|&(r, g)| Self::covers(p, r, g))
+                && emit(p)
+        };
+        let done = if let Some(p) = self.wanted {
+            (0..6).all(|i| p[i] <= self.pool[i]) && Self::covers(p, required, generic) && offer(p)
+        } else {
+            let capacity = std::array::from_fn(|i| u64::from(self.pool[i] - required[i]));
+            visit_mana_splits(capacity, generic, |extra| {
+                offer(std::array::from_fn(|i| required[i] + extra[i] as u32))
+            })
+        };
+        if self.first.is_none() {
+            self.first = Some((required, generic));
+        } else {
+            self.other.push((required, generic));
+        }
+        done
+    }
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub fn payments(pool: Mana, colored: Mana, generic: u64, mut emit: impl FnMut(Mana)) {
-    if (0..6).any(|i| pool[i] < colored[i]) {
-        return;
-    }
-    if generic == 0 {
-        emit(colored);
-        return;
-    }
-    fn visit(
-        i: usize,
-        left: u64,
-        pool: Mana,
-        later: [u64; 6],
-        mut paid: Mana,
-        emit: &mut impl FnMut(Mana),
-    ) {
-        if i == 5 {
-            if u64::from(pool[i]) >= left {
-                paid[i] += left as u32;
-                emit(paid);
-            }
-            return;
-        }
-        let first = left.saturating_sub(later[i]);
-        let last = u64::from(pool[i]).min(left);
-        let old = paid[i];
-        for amount in first..=last {
-            paid[i] = old + amount as u32;
-            visit(i + 1, left - amount, pool, later, paid, emit);
-        }
-    }
-    let remaining = std::array::from_fn(|i| pool[i] - colored[i]);
-    let mut later = [0; 6];
-    for i in (0..5).rev() {
-        later[i] = later[i + 1] + u64::from(remaining[i + 1]);
-    }
-    visit(0, generic, remaining, later, colored, &mut emit);
+    PaymentRows::new(pool, None).visit(colored, generic, |payment| {
+        emit(payment);
+        false
+    });
 }
 
 /// Predefined Role characteristics are rules data, independent of printed card names.

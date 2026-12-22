@@ -203,6 +203,29 @@ fn projected_mana_uses_share_life_and_a_retained_activation_replays_its_cost() {
         spell,
     )));
     act(&mut game, Action::AnnounceCast { card: spell });
+    let mut assisted = game.clone();
+    let attempt = assisted.attempt_view(player).unwrap().attempt_id;
+    let rev = assisted.revision();
+    let before = assisted.snapshot();
+    let denied = assisted
+        .auto_pay_mana(player, rev, attempt, &Default::default())
+        .unwrap();
+    assert!(denied.actions.is_empty());
+    assert_eq!(assisted.snapshot(), before);
+    let paid = assisted
+        .auto_pay_mana(
+            player,
+            rev,
+            attempt,
+            &rustmage::AutoTapOptions {
+                allow_life_payment: true,
+                ..Default::default()
+            },
+        )
+        .unwrap();
+    assert_eq!(paid.status, rustmage::AutoTapStatus::Completed);
+    assert_eq!(assisted.state.players[player.index()].life, 1);
+    assert!(assisted.object_view(first).tapped && assisted.object_view(second).tapped);
     for source in [first, second] {
         choose(&mut game, |action| {
             matches!(action, Action::ActivateMana { card, production, .. }

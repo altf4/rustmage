@@ -340,9 +340,10 @@ fn blank_artifacts_fund_spells_through_live_and_newly_entering_grants() {
                 exiled: g.object_ref(returning),
                 return_zone: Zone::Battlefield,
             });
-            act(&mut g, announce);
+            reject(&mut g, announce.clone());
             act(&mut g, mana(seed, 0, BLUE));
             assert_eq!(g.object_view(returning).zone, Zone::Battlefield);
+            act(&mut g, announce);
             None
         } else {
             let other = put(&mut g, p, "Candy Trail", Zone::Battlefield);

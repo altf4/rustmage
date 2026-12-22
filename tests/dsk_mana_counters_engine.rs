@@ -149,7 +149,7 @@ fn apply_raw_and_indexed(game: &mut Game, action: Action) -> Game {
 }
 
 #[test]
-fn projected_funding_can_use_a_producer_enabled_by_the_replaced_mana_counter() {
+fn only_a_settled_counter_replacement_can_enable_a_second_producer() {
     let _rules = fixture_rules::activate(&[
         (named("Gingerbrute"), &GUARDED),
         (named("Hill Giant"), &PROHIBIT_CREATURE_COUNTERS),
@@ -171,14 +171,15 @@ fn projected_funding_can_use_a_producer_enabled_by_the_replaced_mana_counter() {
     );
     reject(&mut prohibited, announce.clone());
 
-    act(&mut game, announce);
+    reject(&mut game, announce.clone());
     let mut indexed = apply_raw_and_indexed(&mut game, mana(source, 0, GREEN));
     for branch in [&mut game, &mut indexed] {
-        assert!(matches!(branch.state.pending, Pending::PayCosts { .. }));
+        assert_eq!(branch.state.pending, Pending::Priority);
         assert_eq!(branch.counter_count(source, CounterKind::Nest), 2);
         assert!(branch.object_view(source).tapped);
         assert!(branch.observe(PLAYER).stack.is_empty());
         act(branch, mana(source, 1, COLORLESS));
+        act(branch, announce.clone());
         pay(branch);
         settle(branch);
         assert_eq!(branch.object_view(spell).zone, Zone::Battlefield);
@@ -229,7 +230,7 @@ fn prohibited_placement_preserves_mana_and_later_sacrifice_counts_all_counter_ki
 }
 
 #[test]
-fn failed_cast_rollback_retains_or_reverses_the_actual_replaced_counter_placement() {
+fn rollback_does_not_reverse_the_prior_replaced_counter_placement() {
     const LAND_MANA: CardRules = CardRules {
         effect: Effect::Land,
         ..MANA
@@ -289,16 +290,7 @@ fn failed_cast_rollback_retains_or_reverses_the_actual_replaced_counter_placemen
     let adder = put(&mut game, PLAYER, "Fountainport Bell", Zone::Battlefield);
     let spell = put(&mut game, PLAYER, "Candy Grapple", Zone::Hand);
     game.state.players[PLAYER.index()].mana = BLACK;
-    act(&mut game, Action::AnnounceCast { card: spell });
-    let sacrifice = Some(game.object_ref(prison));
-    act(&mut game, Action::ChooseBargain { sacrifice });
-    act(&mut game, Action::ChooseCasualty { pay: true });
-    act(
-        &mut game,
-        Action::ChooseTarget {
-            target: Target::Card(enemy),
-        },
-    );
+    reject(&mut game, Action::AnnounceCast { card: spell });
     act(&mut game, mana(source, 0, BLUE));
     assert!(matches!(game.state.pending, Pending::Replacement { .. }));
     assert_eq!(game.counter_count(source, CounterKind::Nest), 0);
@@ -315,6 +307,18 @@ fn failed_cast_rollback_retains_or_reverses_the_actual_replaced_counter_placemen
     let choose_adder = replacement(&game, adder);
     apply_raw_and_indexed(&mut game, choose_adder);
     assert_eq!(game.counter_count(source, CounterKind::Nest), 4);
+    let forest = put(&mut game, PLAYER, "Forest", Zone::Battlefield);
+    act(&mut game, Action::AnnounceCast { card: spell });
+    let sacrifice = Some(game.object_ref(prison));
+    act(&mut game, Action::ChooseBargain { sacrifice });
+    act(&mut game, Action::ChooseCasualty { pay: true });
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(enemy),
+        },
+    );
+    act(&mut game, Action::TapMana { card: forest });
     pay(&mut game);
     let clause = game
         .observe(PLAYER)
@@ -335,14 +339,12 @@ fn failed_cast_rollback_retains_or_reverses_the_actual_replaced_counter_placemen
         let indexed = apply_raw_and_indexed(&mut branch, Action::ChooseManaRollback { keep });
         for result in [&branch, &indexed] {
             assert_eq!(result.object_view(spell).zone, Zone::Hand);
-            assert_eq!(result.object_view(source).tapped, keep);
-            assert_eq!(
-                result.counter_count(source, CounterKind::Nest),
-                if keep { 4 } else { 0 }
-            );
+            assert!(result.object_view(source).tapped);
+            assert_eq!(result.counter_count(source, CounterKind::Nest), 4);
+            assert_eq!(result.object_view(forest).tapped, keep);
             assert_eq!(
                 result.state.players[PLAYER.index()].mana,
-                [0, u32::from(keep), 1, 0, 0, 0]
+                [0, 1, 1, 0, u32::from(keep), 0]
             );
         }
     }

@@ -397,7 +397,7 @@ fn an_unused_replacement_expires_at_cleanup() {
 }
 
 #[test]
-fn a_linked_entry_in_payment_exposes_only_copy_orders_that_can_complete_the_spell() {
+fn a_linked_entry_must_settle_its_copy_order_before_casting() {
     const PRODUCER: CardRules = CardRules {
         effect: Effect::Creature(2, 1),
         activated: &[ActivatedAbility {
@@ -439,6 +439,20 @@ fn a_linked_entry_in_payment_exposes_only_copy_orders_that_can_complete_the_spel
     });
     let spell = put(&mut g, p, "Pacifism", Zone::Hand);
     g.state.players[p.index()].mana = [0; 6];
+    reject(&mut g, Action::AnnounceCast { card: spell });
+    choose(
+        &mut g,
+        |a| matches!(a, Action::ActivateMana { card, ability: 0, .. } if *card == first),
+    );
+    assert!(matches!(g.state.pending, Pending::EntryCopy { .. }));
+    let mut wrong = g.clone();
+    act(&mut wrong, Action::ChooseNextEntryCopy { effect: good });
+    reject(&mut wrong, Action::AnnounceCast { card: spell });
+    act(&mut g, Action::ChooseNextEntryCopy { effect: bad });
+    assert_eq!(
+        g.object_view(incoming).card,
+        Card::from_name("Savannah Lions").unwrap()
+    );
     act(&mut g, Action::AnnounceCast { card: spell });
     act(
         &mut g,
@@ -449,17 +463,6 @@ fn a_linked_entry_in_payment_exposes_only_copy_orders_that_can_complete_the_spel
     if g.legal_actions().contains(&Action::FinishTargets) {
         act(&mut g, Action::FinishTargets);
     }
-    choose(
-        &mut g,
-        |a| matches!(a, Action::ActivateMana { card, ability: 0, .. } if *card == first),
-    );
-    assert!(matches!(g.state.pending, Pending::EntryCopy { .. }));
-    reject(&mut g, Action::ChooseNextEntryCopy { effect: good });
-    act(&mut g, Action::ChooseNextEntryCopy { effect: bad });
-    assert_eq!(
-        g.object_view(incoming).card,
-        Card::from_name("Savannah Lions").unwrap()
-    );
     choose(
         &mut g,
         |a| matches!(a, Action::ActivateMana { card, ability: 0, .. } if *card == incoming),

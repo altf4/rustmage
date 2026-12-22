@@ -58,6 +58,30 @@ before resuming dependent cards. Continue independent batches in isolated
 worktrees. Keep speculative engine changes separate from card batches and keep
 the all-Standard goal open.
 
+## Keep every legality check and auto-tap request linear
+
+During the engine audit, trace each new rule from raw validation, the indexed
+menu and the auto-tapper through all callbacks it can reach. Require worst-case
+linear time in the input for each check and for the entire auto-tap request,
+including failure, preview, recorded evidence and rollback. A menu may also
+scale with the choices it emits. No recursive search, permutations, subset
+enumeration, simulation of possible futures, or unbounded retry loops. Count
+indirect scans such as one walk over every permanent per candidate. Index once,
+use a fixed-size domain, or leave the sequence to the player.
+
+Only project independent mana sources with simple costs. Tapping the source,
+paying life and sacrificing the source itself (including Treasure) qualify.
+Triggers may fire normally. A cost involving another permanent, exiling a card
+or another stateful dependency must be paid by the player before the proposal.
+Require an explicit review of new cost and output variants before admitting
+them. Keep actual manual activations and their normal rules checks available.
+
+Document the bound, test an adversarial success and failure with deterministic
+work counts, and test the manual route through play. Include combat, targeting,
+activated abilities, additional costs and other decisions in this review.
+Follow [the legality contract](../../docs/legality.md) and the scaling tests in
+the testing reference before declaring a shared mechanic complete.
+
 ## Select complete-card work
 
 Complete one full set at a time. Foundations (FDN) is the first milestone; finish

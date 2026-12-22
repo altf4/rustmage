@@ -2,6 +2,11 @@
 use super::*;
 use crate::cards::WaterbendAdditional;
 use ability_world::CharacteristicWorld;
+#[cfg(feature = "test-support")]
+thread_local! {
+    /// Includes all secondary capacity scans performed for one contributor menu.
+    pub static TEST_TAP_CANDIDATES: std::cell::Cell<usize> = const {std::cell::Cell::new(0)};
+}
 
 pub(super) fn generic_cost(generic: u32) -> ManaCost {
     ManaCost {
@@ -88,6 +93,8 @@ impl TapPayment {
         player: Player,
         object: ObjectRef,
     ) -> bool {
+        #[cfg(feature = "test-support")]
+        TEST_TAP_CANDIDATES.set(TEST_TAP_CANDIDATES.get() + 1);
         if self.reserved_source == Some(object)
             || world
                 .game()
@@ -120,10 +127,13 @@ impl TapPayment {
             return;
         }
         let (convoke, improvise) = ordinary;
+        let excluded = linear::IdSet::objects(excluded);
         let count = (0..world.game().state.objects.len())
             .map(|id| world.reference(id as CardId))
             .filter(|object| {
-                if excluded.contains(object) || !self.eligible(world, player, *object) {
+                if excluded.contains(linear::identity(Some(*object)))
+                    || !self.eligible(world, player, *object)
+                {
                     return false;
                 }
                 // The same object can already contribute one generic mana

@@ -150,7 +150,7 @@ fn death_history_uses_last_controller_and_subtype_and_resets_next_turn() {
 }
 
 #[test]
-fn a_funding_probe_can_observe_an_earlier_death_in_its_own_branch() {
+fn a_previous_death_must_actually_enable_the_graveyard_source() {
     let skeleton = Card::from_name("Reassembling Skeleton").unwrap();
     let _rules = fixture_rules::activate(&[
         (skeleton, &GUARDED_MANA),
@@ -170,6 +170,12 @@ fn a_funding_probe_can_observe_an_earlier_death_in_its_own_branch() {
         put(&mut redirected, player, "Rest in Peace", Zone::Battlefield);
         reject(&mut redirected, Action::AnnounceCast { card: spell });
 
+        reject(&mut game, Action::AnnounceCast { card: spell });
+        act(&mut redirected, mana(fodder, [0, 0, 0, 0, 0, 1]));
+        reject(&mut redirected, black.clone());
+        act(&mut game, mana(fodder, [0, 0, 0, 0, 0, 1]));
+        assert_eq!(game.object_view(fodder).zone, Zone::Graveyard);
+        act(&mut game, black);
         act(&mut game, Action::AnnounceCast { card: spell });
         act(
             &mut game,
@@ -177,10 +183,6 @@ fn a_funding_probe_can_observe_an_earlier_death_in_its_own_branch() {
                 target: Target::Card(victim),
             },
         );
-        reject(&mut game, black.clone());
-        act(&mut game, mana(fodder, [0, 0, 0, 0, 0, 1]));
-        assert_eq!(game.object_view(fodder).zone, Zone::Graveyard);
-        act(&mut game, black);
         pay(&mut game);
         settle(&mut game);
         assert_eq!(game.object_view(producer).zone, Zone::Exile);

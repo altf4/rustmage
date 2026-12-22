@@ -34,6 +34,61 @@ pub(super) fn amounts(rows: &Rows, object: ObjectRef, hot: InitialCounters) -> C
         }),
     }
 }
+
+/// Look up named counters while visiting all bearers. Build once per pass,
+/// leave ordinary battlefields with only hot counters allocation-free.
+pub(super) struct Index<'a>(Vec<Option<&'a NamedCounterRow>>);
+impl<'a> Index<'a> {
+    pub(super) fn new(rows: &'a Rows, objects: usize) -> Self {
+        let Some(rows) = rows else {
+            return Self(Vec::new());
+        };
+        let mut slots = vec![None; objects];
+        for row in rows {
+            slots[row.object.card as usize] = Some(row);
+        }
+        Self(slots)
+    }
+
+    pub(super) fn amounts(&self, r: ObjectRef, hot: InitialCounters) -> CounterAmounts<'a> {
+        CounterAmounts {
+            hot,
+            named: self
+                .0
+                .get(r.card as usize)
+                .copied()
+                .flatten()
+                .filter(|row| row.object == r)
+                .map(|row| &row.amounts),
+        }
+    }
+}
+
+/// A removal never creates a named counter row. Compact all affected
+/// rows together, preserving canonical order and exact incarnations.
+pub(super) fn apply_removals(rows: &mut Rows, updated: &mut [Option<(ObjectRef, Counters)>]) {
+    let Some(values) = rows.as_mut() else {
+        return;
+    };
+    values.retain_mut(|row| {
+        let Some((r, _)) = &updated[row.object.card as usize] else {
+            return true;
+        };
+        if *r != row.object {
+            return true;
+        }
+        let (_, counters) = updated[row.object.card as usize].take().unwrap();
+        if let Some(named) = counters.into_named() {
+            row.amounts = *named;
+            true
+        } else {
+            false
+        }
+    });
+    if values.is_empty() {
+        *rows = None;
+    }
+}
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn set(rows: &mut Rows, object: ObjectRef, named: Option<Box<NamedCounters>>) {
     if rows.is_none() && named.is_none() {

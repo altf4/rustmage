@@ -4,7 +4,6 @@ use rustmage_core::cards::*;
 use rustmage_core::engine::ability_world::CharacteristicWorld;
 use rustmage_core::engine::funding::{FundingGoal, FundingState};
 use rustmage_core::engine::*;
-use std::collections::HashSet;
 
 fn position(p: Player, converter: bool) -> (Game, CardId, CardId) {
     let mut g = setup(p);
@@ -68,9 +67,9 @@ fn restricted_mana_rejects_impossible_aurora_and_keeps_elemental() {
         );
         let (world, goal) = world_for(&g, p, aurora);
         assert!(world.total_mana_upper() >= 7);
-        let mut visited = HashSet::new();
-        assert!(!world.reachable(&goal, &mut visited));
-        assert!(visited.is_empty());
+        rustmage_core::engine::funding::planner::TEST_PAYMENT_PROJECTIONS.set(0);
+        assert!(!world.reachable(&goal));
+        assert!(rustmage_core::engine::funding::planner::TEST_PAYMENT_PROJECTIONS.get() == 0);
         let flame = g
             .state
             .objects
@@ -92,7 +91,7 @@ fn restricted_mana_rejects_impossible_aurora_and_keeps_elemental() {
         );
         let (world, goal) = world_for(&g, p, aurora);
         assert!(
-            !world.reachable(&goal, &mut HashSet::new()),
+            !world.reachable(&goal),
             "existing restricted lots remain ineligible"
         );
         let before = g.snapshot();
@@ -119,11 +118,11 @@ fn restricted_mana_rejects_impossible_aurora_and_keeps_elemental() {
     }
 }
 #[test]
-fn restricted_mana_converter_fallback_preserves_paid_aurora_and_owned_actions() {
+fn manual_restricted_mana_conversion_preserves_paid_aurora_and_owned_actions() {
     for p in [Player::P0, Player::P1] {
         let (mut g, aurora, _) = position(p, true);
         // Freeze the six unrestricted contributions in the pool; the positive
-        // regression exercises conversion rather than unrelated color ordering.
+        // Spend one restricted mana on Wickermaw to supply the seventh.
         for object in &mut g.state.objects {
             if object.zone == Zone::Battlefield
                 && object.controller == p
@@ -134,7 +133,29 @@ fn restricted_mana_converter_fallback_preserves_paid_aurora_and_owned_actions() 
         }
         g.state.players[p.index()].mana = [0, 0, 0, 0, 6, 0];
         let (world, goal) = world_for(&g, p, aurora);
-        assert!(world.reachable(&goal, &mut HashSet::new()));
+        assert!(!world.reachable(&goal));
+        let id = |name: &str| {
+            g.state
+                .objects
+                .iter()
+                .position(|o| o.card == Card::from_name(name).unwrap())
+                .unwrap() as CardId
+        };
+        let flame = id("Flamebraider");
+        let wicker = id("Foraging Wickermaw");
+        checked(
+            &mut g,
+            Action::ActivateMana {
+                card: flame,
+                ability: 0,
+                payment: [0; 6],
+                counter_payment: Counters::default(),
+                production: [2, 0, 0, 0, 0, 0],
+            },
+        );
+        crate::ecl_scenarios::convert(&mut g, wicker, [1, 0, 0, 0, 0, 0], [0, 0, 0, 0, 1, 0]);
+        let (world, goal) = world_for(&g, p, aurora);
+        assert!(world.reachable(&goal));
         checked(&mut g, Action::AnnounceCast { card: aurora });
         for _ in 0..20 {
             if g.state.announcing.is_none() {
@@ -187,8 +208,8 @@ fn restricted_color_bound_rejects_kinbinding_with_abundant_ineligible_white() {
             world.total_mana_upper() >= 5,
             "quantity alone cannot reject this spell"
         );
-        let mut visited = HashSet::new();
-        assert!(!world.reachable(&goal, &mut visited));
+        rustmage_core::engine::funding::planner::TEST_PAYMENT_PROJECTIONS.set(0);
+        assert!(!world.reachable(&goal));
         let flame = g
             .state
             .objects
@@ -240,7 +261,7 @@ fn restricted_color_bound_rejects_kinbinding_with_abundant_ineligible_white() {
 }
 
 #[test]
-fn restricted_white_converter_fallback_keeps_actual_double_white_payment() {
+fn restricted_white_manual_conversion_keeps_actual_double_white_payment() {
     for p in [Player::P0, Player::P1] {
         let (mut g, _, _) = position(p, true);
         for object in &mut g.state.objects {
@@ -270,7 +291,16 @@ fn restricted_white_converter_fallback_keeps_actual_double_white_payment() {
             },
         );
         let (world, goal) = world_for(&g, p, spell);
-        assert!(world.reachable(&goal, &mut HashSet::new()));
+        assert!(!world.reachable(&goal));
+        let wicker = g
+            .state
+            .objects
+            .iter()
+            .position(|o| o.card == Card::from_name("Foraging Wickermaw").unwrap())
+            .unwrap() as CardId;
+        crate::ecl_scenarios::convert(&mut g, wicker, [1, 0, 0, 0, 0, 0], [1, 0, 0, 0, 0, 0]);
+        let (world, goal) = world_for(&g, p, spell);
+        assert!(world.reachable(&goal));
         checked(&mut g, Action::AnnounceCast { card: spell });
         for _ in 0..20 {
             if g.state.announcing.is_none() {
@@ -319,9 +349,9 @@ fn self_bound_mirrorform_copies_preserve_the_restricted_white_bound() {
         g.state.players[p.index()].mana = [0; 6];
         let kinbinding = named(&mut g, p, "Kinbinding", Zone::Hand);
         let (world, goal) = world_for(&g, p, kinbinding);
-        let mut visited = HashSet::new();
-        assert!(!world.reachable(&goal, &mut visited));
-        assert!(visited.is_empty());
+        rustmage_core::engine::funding::planner::TEST_PAYMENT_PROJECTIONS.set(0);
+        assert!(!world.reachable(&goal));
+        assert!(rustmage_core::engine::funding::planner::TEST_PAYMENT_PROJECTIONS.get() == 0);
         assert!(
             !g.legal_actions()
                 .contains(&Action::AnnounceCast { card: kinbinding })
@@ -406,9 +436,9 @@ fn scaling_creatures_and_fixed_ability_removal_preserve_white_mana_bound() {
         let eirdu = named(&mut g, p, "Eirdu, Carrier of Dawn", Zone::Hand);
 
         let (world, goal) = world_for(&g, p, rhys);
-        let mut visited = HashSet::new();
-        assert!(!world.reachable(&goal, &mut visited));
-        assert!(visited.is_empty());
+        rustmage_core::engine::funding::planner::TEST_PAYMENT_PROJECTIONS.set(0);
+        assert!(!world.reachable(&goal));
+        assert!(rustmage_core::engine::funding::planner::TEST_PAYMENT_PROJECTIONS.get() == 0);
         assert!(
             !g.legal_actions()
                 .contains(&Action::AnnounceCast { card: rhys })
@@ -420,10 +450,10 @@ fn scaling_creatures_and_fixed_ability_removal_preserve_white_mana_bound() {
                 .contains(&Action::AnnounceCast { card: rhys })
         );
         let (world, goal) = world_for(&g, p, eirdu);
-        let mut visited = HashSet::new();
+        rustmage_core::engine::funding::planner::TEST_PAYMENT_PROJECTIONS.set(0);
         assert_eq!(goal.required[0], 2);
-        assert!(!world.reachable(&goal, &mut visited));
-        assert!(visited.is_empty());
+        assert!(!world.reachable(&goal));
+        assert!(rustmage_core::engine::funding::planner::TEST_PAYMENT_PROJECTIONS.get() == 0);
         assert!(
             !g.legal_actions()
                 .contains(&Action::AnnounceCast { card: eirdu })
@@ -463,10 +493,10 @@ fn end_blaze_keeps_a_bounded_x_search_after_abigale_removes_abilities() {
 
         let (world, mut goal) = world_for(&g, p, spell);
         goal.generic = 8;
-        let mut visited = HashSet::new();
-        assert!(!world.reachable(&goal, &mut visited));
+        rustmage_core::engine::funding::planner::TEST_PAYMENT_PROJECTIONS.set(0);
+        assert!(!world.reachable(&goal));
         assert!(
-            visited.is_empty(),
+            rustmage_core::engine::funding::planner::TEST_PAYMENT_PROJECTIONS.get() == 0,
             "the ninth mana is ruled out before search"
         );
 
@@ -490,7 +520,7 @@ fn end_blaze_keeps_a_bounded_x_search_after_abigale_removes_abilities() {
 }
 
 #[test]
-fn absent_external_tap_witness_prunes_many_meek_attacks_but_fresh_creature_funds_actual_cost() {
+fn external_tap_is_never_projected_and_a_fresh_creature_prepays_the_actual_cost() {
     for p in [Player::P0, Player::P1] {
         let mut g = setup(p);
         for _ in 0..8 {
@@ -519,10 +549,10 @@ fn absent_external_tap_witness_prunes_many_meek_attacks_but_fresh_creature_funds
             )),
         };
         let world = FundingState::from_game(&g, &goal);
-        let mut visited = HashSet::new();
-        assert!(!world.reachable(&goal, &mut visited));
+        rustmage_core::engine::funding::planner::TEST_PAYMENT_PROJECTIONS.set(0);
+        assert!(!world.reachable(&goal));
         assert!(
-            visited.is_empty(),
+            rustmage_core::engine::funding::planner::TEST_PAYMENT_PROJECTIONS.get() == 0,
             "no creature can pay Drum's separate tap cost"
         );
         let actions = g.legal_actions();
@@ -547,6 +577,8 @@ fn absent_external_tap_witness_prunes_many_meek_attacks_but_fresh_creature_funds
         assert_eq!(g.snapshot(), before);
         let bear = named(&mut g, p, "Bear Cub", Zone::Battlefield);
         g.state.objects[bear as usize].summoning_sick = true;
+        assert_eq!(g.apply(p, action.clone()), Err(Error::IllegalAction));
+        crate::ecl_scenarios::drum_mana(&mut g, drum, bear, [0, 0, 0, 1, 0, 0]);
         checked(&mut g, action);
         for _ in 0..20 {
             if g.state.announcing.is_none() {
@@ -600,7 +632,12 @@ fn wickermaw_recoloring_tender_funds_paid_double_blue_counterspell() {
         let (world, mut goal) = world_for(&g, p, spell);
         goal.generic = 1;
         assert!(world.optimistic(&goal));
-        assert!(world.reachable(&goal, &mut HashSet::new()));
+        assert!(!world.reachable(&goal));
+        crate::ecl_scenarios::convert(&mut g, wicker, [0, 0, 0, 0, 0, 1], [0, 1, 0, 0, 0, 0]);
+        assert_eq!(g.colors(wicker), 2);
+        let (world, mut goal) = world_for(&g, p, spell);
+        goal.generic = 1;
+        assert!(world.reachable(&goal));
         let mut tapped_control = g.clone();
         tapped_control.state.objects[tender as usize].tapped = true;
         assert!(
@@ -640,17 +677,6 @@ fn wickermaw_recoloring_tender_funds_paid_double_blue_counterspell() {
         );
         assert_eq!(g.snapshot(), unpaid);
         assert_eq!(g.revision(), revision);
-        checked(
-            &mut g,
-            Action::ActivateMana {
-                card: wicker,
-                ability: 0,
-                payment: [0, 0, 0, 0, 0, 1],
-                counter_payment: Counters::default(),
-                production: [0, 1, 0, 0, 0, 0],
-            },
-        );
-        assert_eq!(g.colors(wicker), 2);
         checked(
             &mut g,
             Action::ActivateMana {

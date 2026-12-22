@@ -30,25 +30,20 @@ impl CounterRemovalDomain {
             }
         }
         if size <= 64 {
-            fn enumerate(
-                domain: &CounterRemovalDomain,
-                index: usize,
-                counters: &mut Counters,
-                emit: &mut impl FnMut(Counters) -> bool,
-            ) -> bool {
-                let Some(&kind) = CounterKind::ALL.get(index) else {
-                    return domain.contains(counters) && emit(counters.clone());
-                };
-                for amount in 0..=domain.available.get(kind) {
-                    counters.set(kind, amount);
-                    if enumerate(domain, index + 1, counters, emit) {
-                        return true;
-                    }
+            // The product is at most 64. Decode each ordinal in mixed
+            // radix, preserving the earlier lexicographic emission order.
+            for mut ordinal in 0..size {
+                let mut counters = Counters::default();
+                for kind in CounterKind::ALL.into_iter().rev() {
+                    let width = u128::from(self.available.get(kind)) + 1;
+                    counters.set(kind, (ordinal % width) as u64);
+                    ordinal /= width;
                 }
-                counters.set(kind, 0);
-                false
+                if self.contains(&counters) && emit(counters) {
+                    return true;
+                }
             }
-            return enumerate(self, 0, &mut Counters::default(), emit);
+            return false;
         }
         let mut candidates = vec![Counters::default(), self.available.clone()];
         let mut minimum = self.minimum;

@@ -160,21 +160,23 @@ fn printed_and_resolved_effects_share_ordering_on_real_and_projected_entry() {
     };
     let world = FundingState::from_game(&game, &goal);
     let mut projected = Vec::new();
-    world.visit_entry_moves(vec![movement.clone()], true, None, &mut |next| {
-        projected.push(next.counter_count(entrant, CounterKind::PlusOne));
-        false
-    });
+    let printed = Action::ChooseReplacement {
+        source: game.object_ref(doubler),
+        ability: 0,
+    };
+    let resolved = Action::ChooseResolvedCounterReplacement { effect };
+    for action in [printed.clone(), resolved.clone()] {
+        world.after_entries(vec![movement.clone()], &[action], &mut |next| {
+            projected.push(next.counter_count(entrant, CounterKind::PlusOne));
+            false
+        });
+    }
     projected.sort_unstable();
     projected.dedup();
     assert_eq!(projected, [5, 6]);
 
     game.stage_entries(vec![movement], None);
     assert!(game.advance_entries());
-    let printed = Action::ChooseReplacement {
-        source: game.object_ref(doubler),
-        ability: 0,
-    };
-    let resolved = Action::ChooseResolvedCounterReplacement { effect };
     let mut indexed = game.clone();
     let checkpoint = indexed.snapshot();
     let menu = indexed.legal_actions();
@@ -248,7 +250,7 @@ fn counter_replacement_matches_the_union_of_current_recipient_types_on_board_and
     };
     let world = FundingState::from_game(&game, &goal);
     let mut projected = Vec::new();
-    world.visit_entry_moves(vec![movement.clone()], true, None, &mut |next| {
+    world.after_entries(vec![movement.clone()], &[], &mut |next| {
         projected.push(next.counter_count(entrant, CounterKind::PlusOne));
         false
     });

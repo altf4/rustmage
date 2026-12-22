@@ -73,6 +73,20 @@ fn mana_payment_registers_before_the_cast_and_copies_the_countered_spell_once() 
     reject(&mut tapped, mana(source));
     assert!(tapped.observe(player).delayed_spell_copies.is_empty());
 
+    reject(&mut parent, announce.clone());
+    let stack_before = parent.state.stack.clone();
+    act(&mut parent, mana(source));
+    assert_eq!(parent.state.pending, Pending::Priority);
+    assert_eq!(parent.state.stack, stack_before);
+    assert_eq!(parent.state.players[player.index()].mana, BLUE);
+    assert_eq!(parent.object_view(source).zone, Zone::Exile);
+    assert_ne!(parent.object_ref(source), reference);
+    let waiting = parent.observe(player).delayed_spell_copies;
+    assert_eq!(waiting.len(), 1);
+    assert_eq!(waiting[0].source.unwrap().object, reference);
+    assert_eq!(waiting[0].controller, player);
+    reject(&mut parent, mana(source));
+
     act(&mut parent, announce);
     act(
         &mut parent,
@@ -84,19 +98,6 @@ fn mana_payment_registers_before_the_cast_and_copies_the_countered_spell_once() 
         act(&mut parent, Action::FinishTargets);
     }
     assert_eq!(parent.state.pending, Pending::PayCosts { player });
-    let stack_before = parent.state.stack.clone();
-    act(&mut parent, mana(source));
-    assert_eq!(parent.state.pending, Pending::PayCosts { player });
-    assert_eq!(parent.state.stack, stack_before);
-    assert_eq!(parent.state.players[player.index()].mana, BLUE);
-    assert_eq!(parent.object_view(source).zone, Zone::Exile);
-    assert_ne!(parent.object_ref(source), reference);
-    let waiting = parent.observe(player).delayed_spell_copies;
-    assert_eq!(waiting.len(), 1);
-    assert_eq!(waiting[0].source.unwrap().object, reference);
-    assert_eq!(waiting[0].controller, player);
-    reject(&mut parent, mana(source));
-
     pay(&mut parent);
     assert_eq!(parent.state.stack.len(), 2);
     assert!(parent.observe(player).delayed_spell_copies.is_empty());
@@ -226,21 +227,23 @@ fn retained_mana_keeps_only_its_exact_waiting_callback() {
     let reference = parent.object_ref(source);
     let attacker = put(&mut parent, player, "Grizzly Bears", Zone::Battlefield);
     act(&mut parent, mana(earlier));
-    pass_pair(&mut parent);
-    pass_pair(&mut parent);
-    assert_eq!(parent.state.pending, Pending::Attackers);
-    assert_eq!(parent.state.players[player.index()].mana, ZERO);
-    act(&mut parent, Action::Attack { card: attacker });
-    act(&mut parent, Action::FinishAttackers);
-    assert_eq!(parent.state.pending, Pending::AttackPayment { player });
-
-    act(&mut parent, mana(source));
-    assert_eq!(parent.state.pending, Pending::AttackPayment { player });
+    let mut declaring = parent.clone();
+    pass_pair(&mut declaring);
+    pass_pair(&mut declaring);
+    assert_eq!(declaring.state.pending, Pending::Attackers);
+    assert_eq!(declaring.state.players[player.index()].mana, ZERO);
+    act(&mut declaring, Action::Attack { card: attacker });
+    reject(&mut declaring, Action::FinishAttackers);
+    // Verify replay of the exact delayed callback in isolation. The actual
+    // attack payment cannot activate this exile-and-copy producer.
+    parent.state.players[player.index()].mana = ZERO;
+    parent.begin_combat_rollback(player);
+    record_mana_receipt(&mut parent, mana(source));
     let waiting = parent.observe(player).delayed_spell_copies;
     let exiled = parent.object_ref(source);
     assert_eq!(waiting.len(), 2);
     assert_eq!(waiting[1].source.unwrap().object, reference);
-    act(&mut parent, Action::AbortAttackPayment);
+    parent.finish_cast_rollback(false);
     let receipt = parent.observe(player).mana_rollback.unwrap();
     assert_eq!(receipt.source, reference);
     assert!(receipt.can_keep && receipt.can_reverse);
@@ -296,6 +299,8 @@ fn delayed_copy_count_captures_two_independently_retargeted_copies() {
     let first = put(&mut game, opponent, "Bear Cub", Zone::Battlefield);
     let second = put(&mut game, opponent, "Hill Giant", Zone::Battlefield);
     let original = put(&mut game, player, "Unsummon", Zone::Hand);
+    reject(&mut game, Action::AnnounceCast { card: original });
+    act(&mut game, mana(source));
     act(&mut game, Action::AnnounceCast { card: original });
     act(
         &mut game,
@@ -306,7 +311,6 @@ fn delayed_copy_count_captures_two_independently_retargeted_copies() {
     if game.legal_actions().contains(&Action::FinishTargets) {
         act(&mut game, Action::FinishTargets);
     }
-    act(&mut game, mana(source));
     pay(&mut game);
     act(&mut game, Action::Pass);
     let negate = put(&mut game, opponent, "Negate", Zone::Hand);

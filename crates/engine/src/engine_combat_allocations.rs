@@ -48,6 +48,9 @@ pub(super) struct CombatRulesState {
         reason = "Cold delayed packets use one pointer when absent"
     )]
     pub scheduled_combat_triggers: Option<Box<Vec<ScheduledCombatTriggerView>>>,
+    // Outstanding companions for already selected menace and minimum-three
+    // pairs. These exist only during a declaration and clone with it.
+    pub unfilled_blocks: [Option<CardId>; blocking::OPEN_SLOTS],
     pub must_be_blocked: Vec<ObjectRef>,
     pub all_blockers_required: Vec<ObjectRef>,
     pub creature_requirements: Vec<CombatRequirementRow>,
@@ -744,7 +747,7 @@ impl Game {
             None
         };
         let mut blockers = self.keyword_subjects(item, subject);
-        blockers.sort_unstable();
+        linear::order(&mut blockers, |&id| u128::from(id));
         blockers.dedup();
         let rows: Vec<_> = blockers
             .into_iter()
@@ -1052,186 +1055,5 @@ impl Announcement {
             }
             _ => false,
         }
-    }
-}
-
-// Matching handles all ordinary one-blocker requirements in polynomial time.
-// Only attackers requiring a bundle of two/three blockers need subset branching.
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-pub(super) fn cover_block_slots(game: &Game, slots: &[CardId], available: &[CardId]) -> bool {
-    fn augment(
-        game: &Game,
-        slots: &[CardId],
-        available: &[CardId],
-        slot: usize,
-        assigned: &mut [Option<usize>],
-        seen: &mut [bool],
-    ) -> bool {
-        for (b, &blocker) in available.iter().enumerate() {
-            if seen[b] || !game.can_block_pair(blocker, slots[slot]) {
-                continue;
-            }
-            seen[b] = true;
-            if assigned[b]
-                .is_none_or(|prior| augment(game, slots, available, prior, assigned, seen))
-            {
-                assigned[b] = Some(slot);
-                return true;
-            }
-        }
-        false
-    }
-    if slots.is_empty() {
-        return true;
-    }
-    if slots.len() > available.len() {
-        return false;
-    }
-    let mut assigned = vec![None; available.len()];
-    (0..slots.len()).all(|slot| {
-        augment(
-            game,
-            slots,
-            available,
-            slot,
-            &mut assigned,
-            &mut vec![false; available.len()],
-        )
-    })
-}
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-impl Game {
-    fn maximum_block_requirements(&self, selected: &[(CardId, CardId)]) -> Option<usize> {
-        if self.has_creature_block_requirements() {
-            return self.maximum_weighted_block_requirements(selected);
-        }
-        let available: Vec<_> = (0..self.state.objects.len())
-            .map(|id| id as CardId)
-            .filter(|&id| self.can_be_blocker(id) && !selected.iter().any(|&(b, _)| b == id))
-            .collect();
-        let mut slots = Vec::new();
-        let mut fixed = 0;
-        let mut normal = Vec::new();
-        let mut bundles = Vec::new();
-        for a in &self.state.attackers {
-            let count = selected.iter().filter(|&&(_, id)| id == a.card).count();
-            let weight = self.block_requirement_weight(a.card);
-            let minimum = self.minimum_blockers(a.card);
-            let max_one = self.attacker_at_most_one_blocker(a.card);
-            if count > 0 {
-                if max_one && (count > 1 || minimum > 1) {
-                    return None;
-                }
-                slots.extend(std::iter::repeat_n(a.card, minimum.saturating_sub(count)));
-                fixed += weight;
-            } else if weight > 0 && !(max_one && minimum > 1) {
-                if minimum == 1 {
-                    normal.push((a.card, weight));
-                } else {
-                    bundles.push((a.card, minimum, weight));
-                }
-            }
-        }
-        // A singleton slot can still be filled by a restricted blocker if an
-        // extra legal block is possible. That companion need not satisfy a
-        // requirement itself or block the same attacker.
-        let can_cover = |slots: &[CardId]| match (selected, slots) {
-            ([(blocker, attacker)], []) => {
-                !self.combat_requires_company(*blocker)
-                    || self
-                        .minimum_blocking_company(*blocker, *attacker, &available)
-                        .is_some()
-            }
-            ([], [attacker]) => available.iter().any(|&blocker| {
-                self.can_block_pair(blocker, *attacker)
-                    && (!self.combat_requires_company(blocker)
-                        || self
-                            .minimum_blocking_company(blocker, *attacker, &available)
-                            .is_some())
-            }),
-            _ => cover_block_slots(self, slots, &available),
-        };
-        if !can_cover(&slots) {
-            return None;
-        }
-        normal.sort_by_key(|&(_, weight)| std::cmp::Reverse(weight));
-        fn search(
-            can_cover: &impl Fn(&[CardId]) -> bool,
-            slots: &mut Vec<CardId>,
-            normal: &[(CardId, usize)],
-            bundles: &[(CardId, usize, usize)],
-            score: usize,
-        ) -> usize {
-            if let Some((&(id, minimum, weight), remaining)) = bundles.split_first() {
-                let without = search(can_cover, slots, normal, remaining, score);
-                let length = slots.len();
-                slots.extend(std::iter::repeat_n(id, minimum));
-                let with = if can_cover(slots) {
-                    search(can_cover, slots, normal, remaining, score + weight)
-                } else {
-                    0
-                };
-                slots.truncate(length);
-                without.max(with)
-            } else {
-                let length = slots.len();
-                let mut score = score;
-                for &(id, weight) in normal {
-                    slots.push(id);
-                    if can_cover(slots) {
-                        score += weight;
-                    } else {
-                        slots.pop();
-                    }
-                }
-                slots.truncate(length);
-                score
-            }
-        }
-        Some(search(&can_cover, &mut slots, &normal, &bundles, fixed))
-    }
-    pub(super) fn block_requirements_complete(&self) -> bool {
-        if !self.has_creature_block_requirements()
-            && !self
-                .state
-                .attackers
-                .iter()
-                .any(|a| self.block_requirement_weight(a.card) > 0)
-        {
-            return true;
-        }
-        let achieved: usize = self
-            .state
-            .attackers
-            .iter()
-            .filter(|a| {
-                self.state
-                    .selected_blocks
-                    .iter()
-                    .any(|&(_, id)| id == a.card)
-            })
-            .map(|a| self.block_requirement_weight(a.card))
-            .sum();
-        let creature_requirements = self
-            .state
-            .selected_blocks
-            .iter()
-            .map(|&(blocker, attacker)| self.creature_block_requirement_weight(blocker, attacker))
-            .sum::<usize>();
-        Some(achieved + creature_requirements) == self.maximum_block_requirements(&[])
-    }
-    pub(super) fn block_requirements_preserved(&self, blocker: CardId, attacker: CardId) -> bool {
-        if !self.has_creature_block_requirements()
-            && !self
-                .state
-                .attackers
-                .iter()
-                .any(|a| self.block_requirement_weight(a.card) > 0)
-        {
-            return true;
-        }
-        let mut selected = self.state.selected_blocks.clone();
-        selected.push((blocker, attacker));
-        self.maximum_block_requirements(&selected) == self.maximum_block_requirements(&[])
     }
 }
