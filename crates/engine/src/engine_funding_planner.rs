@@ -111,7 +111,7 @@ impl<'g> Search<'_, 'g> {
         use crate::engine::auto_tap::limits;
         if limits::active() {
             limits::charge();
-            if self.world.resources.len() > limits::MAX_INTERACTIONS
+            if !limits::bounded_auto_resources(self.world.resources.iter().map(|r| r.object.zone))
                 || self.world.has_contributions()
             {
                 limits::hand_off();

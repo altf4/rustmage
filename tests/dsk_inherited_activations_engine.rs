@@ -138,6 +138,59 @@ fn announcement(row: InheritedAbilityView) -> Action {
 }
 
 #[test]
+fn temporary_copy_origins_use_one_index_per_world() {
+    let mut game = scenario(PLAYER);
+    let mut copies = Vec::new();
+    for _ in 0..32 {
+        let host = put(&mut game, PLAYER, "Grizzly Bears", Zone::Battlefield);
+        let object = game.object_ref(host);
+        game.apply_temporary_copy(
+            object,
+            CopyRecipe::new(Card::HillGiant),
+            CopyDeadline::EndOfTurn,
+        );
+        copies.push((object, game.copy_ability_origin(object).unwrap()));
+    }
+    let before = game.snapshot();
+    let inspect = |g: &Game| {
+        Game::limit_next_legality_check(16 * copies.len());
+        g.check_work(|| {
+            ability_evaluation::during_visit(g, || {
+                for &(object, origin) in &copies {
+                    assert_eq!(g.copy_ability_origin(object), Some(origin));
+                    assert_eq!(
+                        ability_world::CharacteristicWorld::temporary_copy_view(g, object)
+                            .unwrap()
+                            .active_origin,
+                        origin
+                    );
+                }
+            })
+        })
+        .expect("one pass over the temporary copies");
+    };
+    inspect(&game);
+    let (object, origin) = copies[31];
+    game.apply_temporary_copy(
+        object,
+        CopyRecipe::new(Card::GoblinPiker),
+        CopyDeadline::EndOfTurn,
+    );
+    ability_evaluation::during_visit(&game, || {
+        let active = game.copy_ability_origin(object).unwrap();
+        assert_ne!(active, origin);
+        assert_eq!(
+            ability_world::CharacteristicWorld::temporary_copy_view(&game, object)
+                .unwrap()
+                .active_origin,
+            active
+        );
+    });
+    game.restore(&before).unwrap();
+    inspect(&game);
+}
+
+#[test]
 fn live_names_controllers_and_exact_donors_gate_independent_source_use() {
     let mimic = named("Grizzly Bears");
     let donor_card = named("Hill Giant");
@@ -461,6 +514,46 @@ fn animated_vacuum(game: &mut Game) -> CardId {
         AnimationTypeMode::AddCreature,
     );
     vacuum
+}
+
+#[test]
+fn inherited_slot_and_link_checks_use_the_same_allowance() {
+    let mimic = named("Grizzly Bears");
+    let _rules = fixture_rules::activate(&[(mimic, &MIMIC)]);
+    let mut game = scenario(PLAYER);
+    let recipient = spawn(&mut game, PLAYER, mimic, Zone::Battlefield);
+    for _ in 0..8 {
+        animated_vacuum(&mut game);
+    }
+    let abilities = inherited_activations::abilities(&game, recipient);
+    assert_eq!(abilities.len(), 16);
+    let rows = abilities.iter().map(|a| a.slot_row()).collect::<Vec<_>>();
+    let lookup = || {
+        let mut slot = abilities[15];
+        slot.slot = 0;
+        borrowed_activations::assign_slot(&game, &mut rows.clone(), &mut slot);
+        slot.slot
+    };
+    let pair = || {
+        let mut granted = abilities.clone();
+        for a in &mut granted {
+            a.link = None;
+        }
+        borrowed_activations::assign_inherited_links(&mut rows.clone(), &mut granted);
+        granted
+    };
+    let before = game.snapshot();
+    Game::limit_next_legality_check(0);
+    let lookup_stopped = game.check_work(lookup).is_none();
+    Game::limit_next_legality_check(0);
+    let pairing_stopped = game.check_work(pair).is_none();
+    assert!(
+        lookup_stopped && pairing_stopped,
+        "slot stopped {lookup_stopped}, pairing stopped {pairing_stopped}"
+    );
+    assert_eq!(game.check_work(lookup), Some(abilities[15].slot));
+    assert_eq!(game.check_work(pair), Some(abilities));
+    assert_eq!(game.snapshot(), before);
 }
 
 fn inherited_link_action(game: &Game, source: CardId, donor: CardId, ability: u16) -> Action {

@@ -1645,12 +1645,8 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                             .event()
                             == TriggerCondition::Ward
                     {
-                        let timestamp = self
-                            .world
-                            .roles()
-                            .and_then(|r| r.ability_timestamps.iter().find(|r| r.source == source))
-                            .expect("static Ward provider registered")
-                            .timestamp;
+                        let timestamp = ability_evaluation::provider_time(self.world, source)
+                            .expect("static Ward provider registered");
                         grants.push(GrantedAbilityView {
                             grantor: source,
                             granting_card: self.object(id).card,

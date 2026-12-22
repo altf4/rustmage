@@ -1299,23 +1299,8 @@ impl Game {
                 .announcement_quality = Some(quality);
         }
     }
-    pub(super) fn mountain_tap_bonus(&self, actor: Player, card: CardId) -> u32 {
-        let object = &self.state.objects[card as usize];
-        if object.zone == Zone::Battlefield
-            && object.controller == actor
-            && self.has_subtype(card, "Mountain")
-        {
-            self.state.players[actor.index()].mountain_mana_bonus
-        } else {
-            0
-        }
-    }
     pub(super) fn mana_tap_bonuses(&self, actor: Player, card: CardId) -> ManaTapBonus {
-        let mut mana = mana_tap_bonus::capture(self, actor, card);
-        mana.fixed[3] = mana.fixed[3]
-            .checked_add(self.mountain_tap_bonus(actor, card))
-            .capacity("mana representation exhausted");
-        mana
+        mana_tap_bonus::capture(self, actor, card)
     }
     pub(super) fn produce_tap_mana_bonus(
         &mut self,

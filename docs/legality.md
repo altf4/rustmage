@@ -66,6 +66,13 @@ basic lands of the same type can share one class. A source with a
 state-dependent guard can require its own check. Activate excess sources
 at priority to add their mana before declaring the spell.
 
+Count a physical source once per proposed payment. If an ability can
+be used repeatedly by paying life, activate any extra uses in advance.
+Ordinary Treasures remain independent. When a source also supplies a
+static effect, the proposal can sacrifice at most one such provider,
+after the other producers. If two departing providers could affect one
+another, activate one first. The menu then checks the actual new board.
+
 ## Partial menus and the work limit
 
 Use `Game::legal_action_space` to read `manual_actions`. The deciding
@@ -88,9 +95,13 @@ a raw check declines the proposal and automatic payment hands control back
 to the player without committing any steps. There is no retry with a
 higher allowance.
 
-Cost, mode and mana labels come from the accepted rows of the same menu.
-Independent choice hints, such as whether a crew can finish, use the same
-bound. At the limit those optional hints or candidate lists may be absent.
+Cost, mode, mana and object choices in a player view come from the accepted
+rows of the same menu. The view must not recheck funding for every candidate
+after the menu stops. A controlled player can still see their own choices.
+Public options such as Equipment attachments are visible to both players.
+Only the decision maker gets actions and the manual flag. Independent choice
+hints, such as whether a crew can finish, use the same bound. At the limit
+those hints or candidate lists may be absent.
 
 Enter `Game::check_work` for new public queries. Reserve work with
 `legality_work::charge` or `product` before growing inner loops or
@@ -102,6 +113,31 @@ added since the previous lookup. The shared allowance cannot count
 arbitrary code in a helper.
 Use direct bounds and tests for each new path. Keep actual rules resolution
 separate from checking a proposal.
+
+For a mandatory choice during a simultaneous event, retain the exact
+eligible entrants or replacement order when resolution pauses. Read
+that offer from the pending batch for the menu, raw proposal and player
+view. Reapply visibility rules for each viewer. Clear the offer when
+resolution continues. Rebuilding a projected world for each entrant can
+otherwise exhaust the allowance before the first choice appears.
+
+When a shield counter can prevent several simultaneous hits, check
+once whether a competing replacement could make their order matter.
+Leave the order to the affected player if the bounded check cannot tell.
+Store the decision with the damage batch. Listing the hits then needs
+one pass and validating a proposed index needs only that event and the
+current recipient.
+
+Store the chosen entrant separately from the things it could copy or
+enchant. Those candidates depend on the current board. Check the named
+candidate directly for a raw proposal and rebuild the list for a new
+view, including after a restore.
+
+For effects that depend on when a type became active, group timestamp
+queries by recipient. Order them with the fixed-width radix helper,
+walk the type changes once and return answers in provider order. Include
+equal timestamps in the test. Replaying the complete history for each
+grant multiplies the number of changes by the number of providers.
 
 Use `legality_work::Rows<T>` for an ordinary variable-length table in
 state, selections, pending announcements and mana projections. Include

@@ -141,12 +141,14 @@ pub(super) fn current_index<W: CharacteristicWorld + ?Sized>(
             .enumerate()
             .any(|(bit, &n)| n != 0 && kinds & (1 << bit) != 0)
     };
-    legality_work::rows(moves)
-        .iter()
-        .enumerate()
-        .filter(|(_, m)| needs(m))
-        .min_by_key(|(index, m)| (m.controller != active, *index))
-        .map(|(index, _)| index)
+    // APNAP, then batch order. A later entrant cannot displace
+    // the first applicable one for the same controller.
+    let moves = legality_work::rows(moves);
+    [active, active.other()].into_iter().find_map(|player| {
+        moves
+            .iter()
+            .position(|m| m.controller == player && needs(m))
+    })
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]

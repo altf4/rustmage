@@ -434,6 +434,7 @@ impl Game {
     fn visit_attachment_candidates(
         &self,
         frame: &ReturnAttachment,
+        proposed: Option<&Action>,
         mut emit: impl FnMut(ObjectRef) -> bool,
     ) -> bool {
         let Some(recipient) = frame.recipient else {
@@ -445,15 +446,21 @@ impl Game {
         {
             return false;
         }
+        let eligible = |equipment| {
+            proposed.is_none_or(|a|matches!(a,Action::ChooseEquipmentAttachment{equipment:Some(wanted)} if *wanted==equipment)) && self.equipment_can_attach(equipment,recipient)
+        };
         if let Some(equipment) = frame.exact_equipment.as_deref() {
-            return equipment.iter().copied().any(|equipment| {
-                self.equipment_can_attach(equipment, recipient) && emit(equipment)
-            });
+            return equipment
+                .iter()
+                .copied()
+                .any(|equipment| eligible(equipment) && emit(equipment));
         }
         if let Some(pairs) = &frame.pairing {
-            return pairs.available.iter().copied().any(|equipment| {
-                self.equipment_can_attach(equipment, recipient) && emit(equipment)
-            });
+            return pairs
+                .available
+                .iter()
+                .copied()
+                .any(|equipment| eligible(equipment) && emit(equipment));
         }
         let selected = frame.selected.as_ref().map(|v| linear::IdSet::objects(v));
         self.state.objects.iter().enumerate().any(|(id, object)| {
@@ -466,7 +473,7 @@ impl Game {
                 && selected
                     .as_ref()
                     .is_none_or(|ids| !ids.contains(linear::identity(Some(equipment))))
-                && self.equipment_can_attach(equipment, recipient)
+                && eligible(equipment)
                 && emit(equipment)
         })
     }
@@ -493,7 +500,7 @@ impl Game {
             .selected
             .as_ref()
             .is_some_and(|selected| !selected.is_empty())
-            || self.visit_attachment_candidates(frame, |_| true)
+            || self.visit_attachment_candidates(frame, None, |_| true)
         {
             self.state.pending = Pending::EquipmentAttachment {
                 player: frame.player,
@@ -548,6 +555,7 @@ impl Game {
     pub(super) fn visit_return_attachment_actions(
         &self,
         player: Player,
+        proposed: Option<&Action>,
         mut emit: impl FnMut(Action) -> bool,
     ) -> bool {
         let frame = self
@@ -568,7 +576,7 @@ impl Game {
         if !frame.required && emit(Action::ChooseEquipmentAttachment { equipment: None }) {
             return true;
         }
-        self.visit_attachment_candidates(frame, |equipment| {
+        self.visit_attachment_candidates(frame, proposed, |equipment| {
             emit(Action::ChooseEquipmentAttachment {
                 equipment: Some(equipment),
             })
@@ -637,25 +645,20 @@ impl Game {
         }
         self.run_program();
     }
-    pub(super) fn equipment_attachment_view(&self) -> Option<EquipmentAttachmentView> {
+    pub(super) fn equipment_attachment_view(
+        &self,
+        rows: &[Action],
+    ) -> Option<EquipmentAttachmentView> {
         let Pending::EquipmentAttachment { player } = self.state.pending else {
             return None;
         };
         let frame = self.state.resolving.as_ref()?.return_attachment.as_ref()?;
         let recipient = frame.recipient?;
-        let (candidates, prior_public_order) = if let Some(order) = &frame.order {
-            (
-                order.remaining[player.index()].to_vec(),
-                order.chosen.to_vec(),
-            )
-        } else {
-            let mut candidates = Vec::new();
-            self.visit_attachment_candidates(frame, |equipment| {
-                candidates.push(equipment);
-                false
-            });
-            (candidates, Vec::new())
-        };
+        let candidates = Self::listed_objects(rows);
+        let prior_public_order = frame
+            .order
+            .as_ref()
+            .map_or_else(Vec::new, |order| order.chosen.to_vec());
         Some(EquipmentAttachmentView {
             player,
             recipient: self.object_view(recipient.card),
@@ -786,7 +789,7 @@ impl Game {
             if frame.recipient.is_none() {
                 break;
             }
-            if self.visit_attachment_candidates(&frame, |_| true) {
+            if self.visit_attachment_candidates(&frame, None, |_| true) {
                 self.state.pending = Pending::EquipmentAttachment {
                     player: frame.player,
                 };

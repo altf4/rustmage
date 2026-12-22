@@ -279,6 +279,49 @@ fn another_real_red_source_keeps_a_green_late_output_viable() {
     }
 }
 #[test]
+fn mountain_bonus_counts_once_for_each_ordinary_tap_in_the_joint_payment() {
+    const BONUS_SPELL: CardRules = CardRules {
+        effect: Effect::Spell(TargetPlan::NONE, &[Instruction::AddMountainManaTrigger]),
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::from_name("Opt").unwrap(), &BONUS_SPELL)]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let bonus = put(&mut g, p, "Opt", Zone::Hand);
+    cast(&mut g, bonus, None);
+    settle(&mut g);
+    let sources = [0, 1].map(|_| put(&mut g, p, "Mountain", Zone::Battlefield));
+    let four = put(&mut g, p, "Hill Giant", Zone::Hand);
+    let six = put(&mut g, p, "Shivan Dragon", Zone::Hand);
+    g.state.players[p.index()].mana = [0; 6];
+    let card = Action::AnnounceCast { card: four };
+    let menu = g.legal_actions();
+    reject(&mut g, Action::AnnounceCast { card: six });
+    assert!(menu.contains(&card), "two Mountains should each produce RR");
+    let mut indexed = g.clone();
+    indexed
+        .apply_index(
+            p,
+            indexed.revision(),
+            menu.iter().position(|a| *a == card).unwrap(),
+        )
+        .unwrap();
+    act(&mut g, card);
+    assert_eq!(g.snapshot(), indexed.snapshot());
+    for (id, n) in sources.into_iter().zip([2, 4]) {
+        choose(
+            &mut g,
+            |a| matches!(a,Action::TapMana{card,..} if *card==id),
+        );
+        assert_eq!(g.state.players[0].mana, [0, 0, 0, n, 0, 0]);
+    }
+    pay(&mut g);
+    settle(&mut g);
+    assert!(g.on_battlefield(four));
+    assert_eq!(g.state.players[0].mana, [0; 6]);
+}
+
+#[test]
 fn frozen_tap_bonus_funds_red_while_the_sacrificed_sources_green_keeps_its_turn_quality() {
     const BONUS_SPELL: CardRules = CardRules {
         effect: Effect::Spell(TargetPlan::NONE, &[Instruction::AddMountainManaTrigger]),

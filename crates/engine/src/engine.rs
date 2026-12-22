@@ -6371,8 +6371,12 @@ impl Game {
             Pending::CreatureTypeChoice { .. } => {
                 return self.visit_creature_type_tokens(&mut emit);
             }
-            Pending::HandLibrarySearch { .. } => return self.visit_hand_library_search(&mut emit),
-            Pending::LibraryGraveyardSearch { .. } => return self.visit_zone_search(&mut emit),
+            Pending::HandLibrarySearch { .. } => {
+                return self.visit_hand_library_search(proposed, &mut emit);
+            }
+            Pending::LibraryGraveyardSearch { .. } => {
+                return self.visit_zone_search(proposed, &mut emit);
+            }
             Pending::MutationPlacement { .. } => {
                 return emit(Action::ChooseMutationPlacement { on_top: true })
                     || emit(Action::ChooseMutationPlacement { on_top: false });
@@ -6415,7 +6419,7 @@ impl Game {
                 }
             }
             Pending::Replacement { .. } => {
-                if self.visit_replacement_actions(&mut emit) {
+                if self.visit_replacement_actions(proposed, &mut emit) {
                     return true;
                 }
             }
@@ -6609,7 +6613,7 @@ impl Game {
                 }
             }
             Pending::ForageMethod { .. } | Pending::Forage { .. } => {
-                if self.visit_forage_actions(&mut emit) {
+                if self.visit_forage_actions(proposed, &mut emit) {
                     return true;
                 }
             }
@@ -6634,7 +6638,7 @@ impl Game {
             }
             Pending::EntryReplacementEntrant { .. } => {
                 let batch = self.state.entry_batch.as_ref().unwrap();
-                for index in self.entry_replacement_entrant_indices() {
+                for &index in self.entry_replacement_entrant_indices() {
                     let object = batch.moves[index].before.reference;
                     if emit(Action::ChooseEntryReplacementEntrant { object }) {
                         return true;
@@ -6663,7 +6667,7 @@ impl Game {
                 }
             }
             Pending::LinkedChoice { .. } => {
-                if self.visit_linked_choices(&mut emit) {
+                if self.visit_linked_choices(proposed, &mut emit) {
                     return true;
                 }
             }
@@ -6695,22 +6699,28 @@ impl Game {
                 }
             }
             Pending::EntryCopy { .. } => {
-                let index = self.current_entry_copy_index().unwrap();
+                let (index, external) = self.entry_copy_offer().unwrap();
                 let movement = &self.state.entry_batch.as_ref().unwrap().moves[index];
-                if entry_copies::needs_copy(movement)
+                if proposed.is_none_or(|a| matches!(a, Action::ChooseEntryCopy { object: None }))
+                    && entry_copies::needs_copy(movement)
                     && movement.before.card.entry_copy().unwrap().optional
                     && emit(Action::ChooseEntryCopy { object: None })
                 {
                     return true;
                 }
-                for row in
-                    next_entry_copies::applicable(self, movement, |m| self.ghost_entry_preview(m))
-                {
-                    if emit(Action::ChooseNextEntryCopy { effect: row.effect }) {
-                        return true;
+                if proposed.is_none_or(|a| matches!(a, Action::ChooseNextEntryCopy { .. })) {
+                    for &effect in external {
+                        if emit(Action::ChooseNextEntryCopy { effect }) {
+                            return true;
+                        }
                     }
                 }
-                for object in self.entry_copy_candidates(index) {
+                let only = match proposed {
+                    Some(Action::ChooseEntryCopy { object: Some(r) }) => Some(*r),
+                    Some(_) => return false,
+                    None => None,
+                };
+                for object in self.entry_copy_candidates(index, only) {
                     if emit(Action::ChooseEntryCopy {
                         object: Some(object),
                     }) {
@@ -6753,14 +6763,25 @@ impl Game {
             }
             Pending::AsTransform { .. } => return self.visit_transform_actions(&mut emit),
             Pending::AuraEntry { .. } => {
-                for player in [Player::P0, Player::P1] {
-                    if self.entry_player_candidate(player)
-                        && emit(Action::ChooseAuraPlayerAttachment { player })
-                    {
-                        return true;
+                let host = match proposed {
+                    Some(Action::ChooseAuraAttachment { object }) => Some(*object),
+                    Some(Action::ChooseAuraPlayerAttachment { player }) => {
+                        return self.entry_player_candidate(*player)
+                            && emit(Action::ChooseAuraPlayerAttachment { player: *player });
                     }
-                }
-                for object in self.aura_entry_candidates() {
+                    Some(_) => return false,
+                    None => {
+                        for player in [Player::P0, Player::P1] {
+                            if self.entry_player_candidate(player)
+                                && emit(Action::ChooseAuraPlayerAttachment { player })
+                            {
+                                return true;
+                            }
+                        }
+                        None
+                    }
+                };
+                for object in self.aura_entry_candidates(host) {
                     if emit(Action::ChooseAuraAttachment { object }) {
                         return true;
                     }
@@ -7259,18 +7280,26 @@ impl Game {
                 if let Some(clause) = s.announcing.as_ref().unwrap().ordered_origin_object_cost() {
                     return self.visit_origin_object_cost(clause, proposed, &mut emit);
                 }
-                if self.variable_cost_selection_complete()
+                if proposed.is_none_or(|a| matches!(a, Action::FinishAdditionalCostGroup))
+                    && self.variable_cost_selection_complete()
                     && emit(Action::FinishAdditionalCostGroup)
                 {
                     return true;
                 }
-                if self.craft_material_selection_complete() && emit(Action::FinishCraftMaterials) {
+                if proposed.is_none_or(|a| matches!(a, Action::FinishCraftMaterials))
+                    && self.craft_material_selection_complete()
+                    && emit(Action::FinishCraftMaterials)
+                {
                     return true;
                 }
-                if self.additional_life_available() && emit(Action::ChooseAdditionalLife) {
+                if proposed.is_none_or(|a| matches!(a, Action::ChooseAdditionalLife))
+                    && self.additional_life_available()
+                    && emit(Action::ChooseAdditionalLife)
+                {
                     return true;
                 }
-                if self.graveyard_symbol_selection_complete()
+                if proposed.is_none_or(|a| matches!(a, Action::FinishGraveyardSymbolCost))
+                    && self.graveyard_symbol_selection_complete()
                     && emit(Action::FinishGraveyardSymbolCost)
                 {
                     return true;
@@ -7283,12 +7312,13 @@ impl Game {
                     .counter_cost_spec()
                     .is_some()
                 {
-                    return self.visit_distributed_counter_cost(&mut emit)
+                    return self.visit_distributed_counter_cost(proposed, &mut emit)
                         || self.optional_counter_cost_mana(s.announcing.as_ref().unwrap())
                             && emit(Action::BeginOrderedCosts);
                 }
                 for (id, _) in s.objects.iter().enumerate() {
                     let object = self.object_ref(id as CardId);
+                    if proposed.is_some_and(|a| !matches!(a, Action::ChooseAdditionalCost {object:wanted} if *wanted == object)) {continue;}
                     if self.additional_choice_available(object)
                         && emit(Action::ChooseAdditionalCost { object })
                     {
@@ -8816,7 +8846,7 @@ impl Game {
                 }
             }
             Pending::BeholdCost { .. } => {
-                for object in self.behold_cost_candidates() {
+                for object in self.behold_cost_candidates(proposed) {
                     if emit(Action::ChooseBeholdCost { object }) {
                         return true;
                     }
@@ -9118,7 +9148,9 @@ impl Game {
                     }
                 }
             }
-            Pending::HandCardChoice { .. } => return self.visit_hand_card_choices(&mut emit),
+            Pending::HandCardChoice { .. } => {
+                return self.visit_hand_card_choices(proposed, &mut emit);
+            }
             Pending::RevealedDiscard {
                 victim,
                 excluded_kinds,
@@ -9224,7 +9256,7 @@ impl Game {
                 }
             }
             Pending::EquipmentAttachment { player } => {
-                return self.visit_return_attachment_actions(player, emit);
+                return self.visit_return_attachment_actions(player, proposed, emit);
             }
             Pending::EffectLibrarySelection { .. } => {
                 let f = s.resolving.as_ref().unwrap().selection.as_ref().unwrap();
@@ -9627,7 +9659,7 @@ impl Game {
             }
             Action::ChooseEntryCopy { object } => self.choose_entry_copy(object),
             Action::ChooseNextEntryCopy { effect } => {
-                let index = self.current_entry_copy_index().unwrap();
+                let (index, ..) = self.entry_copy_offer().unwrap();
                 self.apply_next_entry_copy(index, effect);
             }
             Action::ChooseEntryExile { object } => self.choose_entry_exile(object),
@@ -15475,6 +15507,32 @@ impl Game {
         self.advance_replacements(false);
     }
 
+    // One pending decision supplies exactly one family of object choices.
+    // Keep their emitted order. Multiple counter kinds on one object form
+    // consecutive actions, but the object appears only once in its view.
+    fn listed_objects(rows: &[Action]) -> Vec<ObjectRef> {
+        let mut objects: Vec<_> = rows
+            .iter()
+            .filter_map(|row| match *row {
+                Action::ChooseAdditionalCost { object }
+                | Action::ChooseCreatureCounterCost { object, .. }
+                | Action::ChooseEvidence { object }
+                | Action::ChooseForage { object }
+                | Action::ChooseBeholdCost { object }
+                | Action::ChooseHandCard {
+                    object: Some(object),
+                }
+                | Action::KeepPermanentType { object }
+                | Action::ChooseEquipmentAttachment {
+                    equipment: Some(object),
+                } => Some(object),
+                _ => None,
+            })
+            .collect();
+        objects.dedup();
+        objects
+    }
+
     /// Player-facing information only. Unrevealed opponent hands and RNG state
     /// are absent. Explicit library looks/searches and partial declarations are
     /// projected only to their actor; known revealed hand incarnations are public.
@@ -15486,33 +15544,66 @@ impl Game {
         let makes_decision = self.actor() == Some(viewer);
         let choice_player = self.choice_information_player(viewer);
         let query = self.characteristic_query();
-        let known_hand = linear::IdSet::objects(&s.known_hand);
-        let objects = s
-            .objects
-            .iter()
-            .enumerate()
-            .filter(|(i, o)| {
-                self.can_view_hideaway(viewer, self.object_ref(*i as CardId))
-                    && o.zone != Zone::Outside
-                    && o.zone != Zone::Library
-                    && (o.zone != Zone::Hand
-                        || self.shares_information(viewer, o.owner)
-                        || known_hand
-                            .contains(linear::identity(Some(self.object_ref(*i as CardId)))))
-            })
-            .map(|(i, _)| {
-                let mut object = query.object_view(i as CardId);
-                if let Some(top) = object.copy_recipe.and_then(|recipe| recipe.merged_top) {
-                    // Expose the visible face. The copy recipe retains the
-                    // original ability provider for clients inspecting actions.
-                    object.card = top;
-                }
-                if object.phased_out {
-                    object.zone = Zone::Battlefield;
-                }
-                object
-            })
-            .collect();
+        // Keep observation indexes separate from the menu. The amount of work
+        // available to a candidate must not depend on the viewer's knowledge.
+        // Borrow the table once. Count physical cards in both hands as we
+        // filter visibility. Each library's ordered IDs drive one separate
+        // pass of point lookups in this same slice.
+        let rows = s.objects.as_slice();
+        let mut hand_counts = [0; 2];
+        let mut show_turn_facts = self.turn_facts_public();
+        let (objects, borrowed_abilities, graveyard_borrowed_abilities, inherited_abilities) =
+            ability_evaluation::during_visit(self, || {
+                let known_hand =
+                    (!s.known_hand.is_empty()).then(|| linear::IdSet::objects(&s.known_hand));
+                let viewers = self.information_mask(viewer);
+                let objects = rows
+                    .iter()
+                    .enumerate()
+                    .filter(|(i, o)| {
+                        if matches!(o.zone, Zone::Library | Zone::Outside) {
+                            return false;
+                        }
+                        if !show_turn_facts && o.zone == Zone::Battlefield {
+                            show_turn_facts = self.observes_turn_facts(*i as CardId, o.card);
+                        }
+                        let reference = ObjectRef {
+                            card: *i as CardId,
+                            generation: o.generation,
+                        };
+                        if o.zone == Zone::Hand {
+                            let owner = o.owner.index();
+                            hand_counts[owner] += usize::from(o.is_card());
+                            if viewers & (1 << owner) == 0
+                                && known_hand.as_ref().is_none_or(|known| {
+                                    !known.contains(linear::identity(Some(reference)))
+                                })
+                            {
+                                return false;
+                            }
+                        }
+                        self.can_view_hideaway(viewer, reference)
+                    })
+                    .map(|(i, _)| {
+                        let mut object = query.object_view(i as CardId);
+                        if let Some(top) = object.copy_recipe.and_then(|recipe| recipe.merged_top) {
+                            // Expose the visible face. The copy recipe retains the
+                            // original ability provider for clients inspecting actions.
+                            object.card = top;
+                        }
+                        if object.phased_out {
+                            object.zone = Zone::Battlefield;
+                        }
+                        object
+                    })
+                    .collect();
+                (
+                    objects,
+                    self.borrowed_ability_views(),
+                    self.graveyard_borrowed_ability_views(),
+                    self.inherited_ability_views(viewer),
+                )
+            });
         let attack_payment = s
             .combat_payment
             .as_ref()
@@ -15527,22 +15618,31 @@ impl Game {
         };
         let mut actions = Vec::new();
         let manual_actions = makes_decision && self.collect_actions(&mut actions);
-        // Prices, modes and colors describe the rows the visitor admitted.
-        // Do not make a second funding query when building an observation.
-        // A controlled player still sees their own choices, even though
-        // only the controller receives the actionable menu.
+        // Reuse the admitted prefix for prices, labels and object choices.
+        // An opponent can see public choices, and a controlled player can
+        // see private details, without receiving actions or the manual flag.
         let mut shared_rows = Vec::new();
         let detail_rows = if makes_decision {
             &actions
         } else {
-            if owns_choice
-                && matches!(
-                    s.pending,
-                    Pending::SpellCost { .. }
-                        | Pending::ActivationCost { .. }
-                        | Pending::Modes { .. }
-                        | Pending::EffectMana { .. }
-                )
+            if matches!(
+                s.pending,
+                Pending::EquipmentAttachment { .. } | Pending::LinkedChoice { .. }
+            ) || self.hand_choice_visible(viewer)
+                || owns_choice
+                    && matches!(
+                        s.pending,
+                        Pending::SpellCost { .. }
+                            | Pending::ActivationCost { .. }
+                            | Pending::Modes { .. }
+                            | Pending::EffectMana { .. }
+                            | Pending::AdditionalCost { .. }
+                            | Pending::Evidence { .. }
+                            | Pending::BeholdCost { .. }
+                            | Pending::ForageMethod { .. }
+                            | Pending::LegendarySplitSearch { .. }
+                            | Pending::Forage { .. }
+                    )
             {
                 self.collect_actions(&mut shared_rows);
             }
@@ -15551,7 +15651,7 @@ impl Game {
         Observation {
             special_mana_payments: special_mana_payments(&actions),
             outside_choice: self.outside_choice_view(viewer),
-            legendary_split_search: self.legendary_split_view(viewer),
+            legendary_split_search: self.legendary_split_view(viewer, detail_rows),
             outside_entry_replacement: self.outside_entry_replacement_view(viewer),
             owned_outside: self.owned_outside_view(viewer),
             known_outside: self.known_outside_view(),
@@ -15599,7 +15699,7 @@ impl Game {
             library_cast_look: self.library_cast_look_view(viewer),
             zone_search: self.zone_search_view(viewer),
             hand_library_search: self.hand_library_search_view(viewer),
-            turn_facts: self.turn_facts_view(),
+            turn_facts: show_turn_facts.then(|| std::array::from_fn(|i| s.players[i].turn_facts)),
             paradigms: self.paradigm_views(),
             resolved_spell_names: self.resolved_spell_name_views(),
             preparations: s
@@ -15631,8 +15731,8 @@ impl Game {
                 .filter(|a| self.shares_information(viewer, a.item.controller))
                 .and_then(|a| a.casualty.as_deref())
                 .map_or_else(Vec::new, |v| v.to_vec()),
-            keep_types: self.keep_types_view(),
-            hand_choice: self.hand_choice_view(viewer),
+            keep_types: self.keep_types_view(detail_rows),
+            hand_choice: self.hand_choice_view(viewer, detail_rows),
             hand_deployment: self.public_hand_deployment_view(),
             dream_exiles: s
                 .zone_rules
@@ -15888,7 +15988,7 @@ impl Game {
             } else {
                 None
             },
-            behold_cost: self.behold_cost_view(viewer),
+            behold_cost: self.behold_cost_view(viewer, detail_rows),
             teamwork_choice: if owns_choice {
                 self.teamwork_choice()
             } else {
@@ -16445,9 +16545,9 @@ impl Game {
                 library_count: s.players[i]
                     .library
                     .iter()
-                    .filter(|&&id| s.objects[id as usize].is_card())
+                    .filter(|&&id| rows[id as usize].is_card())
                     .count(),
-                hand_count: self.hand_count(if i == 0 { Player::P0 } else { Player::P1 }),
+                hand_count: hand_counts[i],
             }),
             milled_choice: self.milled_selection_view(viewer),
             recovery_choice: match s.pending {
@@ -16500,9 +16600,9 @@ impl Game {
             entry_exile: self.entry_exile_view(viewer),
             entry_devour: self.entry_devour_view(viewer),
             entry_riot: self.entry_riot_view(viewer),
-            additional_cost: self.additional_cost_view(viewer),
-            forage: self.forage_view(viewer),
-            evidence: self.evidence_view(viewer),
+            additional_cost: self.additional_cost_view(viewer, detail_rows),
+            forage: self.forage_view(viewer, detail_rows),
+            evidence: self.evidence_view(viewer, detail_rows),
             last_evidence: s.evidence_data.as_ref().and_then(|d| d.last.clone()),
             objects,
             cycling_history: s
@@ -16527,9 +16627,9 @@ impl Game {
                 .copied()
                 .collect(),
             paid_exile_allowances: self.paid_exile_allowance_views(),
-            borrowed_abilities: self.borrowed_ability_views(),
-            graveyard_borrowed_abilities: self.graveyard_borrowed_ability_views(),
-            inherited_abilities: self.inherited_ability_views(viewer),
+            borrowed_abilities,
+            graveyard_borrowed_abilities,
+            inherited_abilities,
             cascade: s
                 .resolving
                 .as_ref()
@@ -16941,7 +17041,7 @@ impl Game {
             library_selection: self.library_selection_view(viewer),
             resolution_card_type: self.resolution_card_type(),
             entry_transform: self.entry_transform_choice_view(),
-            equipment_attachment: self.equipment_attachment_view(),
+            equipment_attachment: self.equipment_attachment_view(detail_rows),
             target_library: self.target_library_view(viewer),
             last_target_library_move: s.last_target_library_move.as_deref().copied(),
             optional_wheel_choices: s

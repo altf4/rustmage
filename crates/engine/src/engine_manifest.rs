@@ -689,21 +689,18 @@ impl Game {
             request.x.unwrap_or(0),
         );
     }
+    fn face_down_permanent_row(&self, object: ObjectRef) -> Option<&FaceDownPermanent> {
+        let rows = &self.state.manifest.as_ref()?.permanents;
+        ability_evaluation::face_down_row(self, rows, object, |row| row.object)
+    }
+
     pub(super) fn face_down_physical(&self, object: ObjectRef) -> Option<Card> {
-        self.state
-            .manifest
-            .as_ref()?
-            .permanents
-            .iter()
-            .find(|row| row.object == object)
+        self.face_down_permanent_row(object)
             .map(|row| row.underlying)
     }
 
     pub(super) fn is_face_down(&self, object: ObjectRef) -> bool {
-        self.state
-            .manifest
-            .as_ref()
-            .is_some_and(|state| state.permanents.iter().any(|row| row.object == object))
+        self.face_down_permanent_row(object).is_some()
     }
 
     pub(super) fn first_bound_face_down_permanent(&self, item: &SpellView) -> Option<ObjectRef> {
@@ -1296,12 +1293,7 @@ impl Game {
         if self.state.pending != Pending::Priority || self.semantic_actor() != Some(player) {
             return false;
         }
-        let Some(row) = self
-            .state
-            .manifest
-            .as_ref()
-            .and_then(|state| state.permanents.iter().find(|row| row.object == object))
-        else {
+        let Some(row) = self.face_down_permanent_row(object) else {
             return false;
         };
         let Some(permanent) = self.state.objects.get(object.card as usize) else {

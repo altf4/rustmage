@@ -696,7 +696,11 @@ impl Game {
         });
         self.advance_keep_types()
     }
-    fn keep_type_candidates(&self, choice: &KeepTypes) -> Vec<ObjectRef> {
+    fn keep_type_candidates(
+        &self,
+        choice: &KeepTypes,
+        proposed: Option<&Action>,
+    ) -> Vec<ObjectRef> {
         let kind = PermanentType::ALL[choice.next_type];
         self.state
             .objects
@@ -705,6 +709,7 @@ impl Game {
             .filter(|(id, o)| {
                 o.zone == Zone::Battlefield
                     && o.controller == choice.player
+&& proposed.is_none_or(|a| matches!(a, Action::KeepPermanentType{object} if *object==self.object_ref(*id as CardId)))
                     && self.current_kinds(*id as CardId) & kind.mask() != 0
             })
             .map(|(id, _)| self.object_ref(id as CardId))
@@ -723,7 +728,7 @@ impl Game {
             if choice.next_type == PermanentType::ALL.len() {
                 break;
             }
-            if !self.keep_type_candidates(choice).is_empty() {
+            if !self.keep_type_candidates(choice, None).is_empty() {
                 self.state.pending = Pending::LinkedChoice {
                     player: choice.player,
                 };
@@ -783,16 +788,20 @@ impl Game {
             self.run_program();
         }
     }
-    pub(super) fn keep_types_view(&self) -> Option<KeepTypesView> {
+    pub(super) fn keep_types_view(&self, rows: &[Action]) -> Option<KeepTypesView> {
         let choice = self.state.linked_choices.as_ref()?.keep_types.as_ref()?;
         Some(KeepTypesView {
             player: choice.player,
             permanent_type: PermanentType::ALL[choice.next_type],
             selected: choice.selected.to_vec(),
-            candidates: self.keep_type_candidates(choice),
+            candidates: Self::listed_objects(rows),
         })
     }
-    pub(super) fn visit_linked_choices(&self, mut emit: impl FnMut(Action) -> bool) -> bool {
+    pub(super) fn visit_linked_choices(
+        &self,
+        proposed: Option<&Action>,
+        mut emit: impl FnMut(Action) -> bool,
+    ) -> bool {
         let data = self.state.linked_choices.as_ref().unwrap();
         if let Some(piles) = &data.piles {
             if matches!(piles.partition, PilePartition::Battlefield { .. }) {
@@ -821,7 +830,7 @@ impl Game {
             });
         }
         let choice = data.keep_types.as_ref().unwrap();
-        self.keep_type_candidates(choice)
+        self.keep_type_candidates(choice, proposed)
             .into_iter()
             .any(|object| emit(Action::KeepPermanentType { object }))
     }

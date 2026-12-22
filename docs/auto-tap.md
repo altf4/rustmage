@@ -153,15 +153,20 @@ applying a manual action is a separate operation.
 The [work limits](../crates/engine/src/engine_auto_tap_limits.rs) also bound
 the number of objects that can interact during a state scan. For example,
 the helper can execute on up to 32 permanents with at most eight static
-providers. On larger battlefields the helper can only pay a standalone
-mana-only spell with plain basic lands. It hands off before building a
-payment for potential contributors or selected evidence, and before
-exploring choices between tap-trigger colors. The same limits apply to
-floating mana. At most 256 objects may be outside that battlefield,
-including both libraries. When recording both seats' evidence, at most 32
-objects may be active outside the libraries and outside-game zone. A
-hidden card's identity never decides how many objects fit. These limits
-apply only to the optional policy.
+providers. It counts up to 64 active objects in other zones, including
+the spell on the stack and both graveyards. A graveyard card never takes
+the place of a permanent in that count. The same limits apply to a
+secondary payment check. A mixed board can have up to 256 objects in
+total, including both libraries.
+
+On larger battlefields the helper can only pay a standalone mana-only
+spell with plain basic lands and at most 256 objects off the battlefield.
+It hands off before building a payment for potential contributors or
+selected evidence, and before exploring choices between tap-trigger
+colors. The same limits apply to floating mana. When recording both
+seats' evidence, at most 32 objects may be active outside the libraries
+and outside-game zone. A hidden card's identity never decides how many
+objects fit. These limits apply only to the optional policy.
 Rustmage requires `panic = "unwind"` for transactional rejection. The
 engine rejects builds configured to abort on panic.
 
@@ -188,6 +193,14 @@ a life cost, and sacrificing the source itself can qualify. This includes
 Treasure. Two abilities on the same permanent share a physical source.
 Life costs share the payer's life total. The menu can offer choices the
 optional payment policy declines.
+
+A proposed payment uses each source at most once, even for an ability
+that can be activated repeatedly for life. Activate extra uses first.
+Self-sacrifice can also change another producer's output. Suppose Vraska,
+the Silencer returned two Nyxbloom Ancients as Treasures. Sacrificing
+the first gives three mana. The second gives one. Activate the first
+before declaring a spell that needs both. The menu will count the three
+floating mana and the remaining Treasure.
 
 With one Forest, an untapped Molt Tender and a card in the graveyard, the
 menu can offer Tender's activation. It cannot count that activation toward

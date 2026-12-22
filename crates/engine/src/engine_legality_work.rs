@@ -218,6 +218,8 @@ thread_local! {
 #[cfg(feature = "test-support")]
 thread_local! {
     static RELATION_READS: Cell<usize> = const { Cell::new(0) };
+    // Separate menu construction, display and a single raw proposal.
+    static CHOICE_CHECKS: Cell<usize> = const { Cell::new(0) };
 }
 #[inline]
 pub(super) fn relation_reads(_rows: usize) {
@@ -225,9 +227,16 @@ pub(super) fn relation_reads(_rows: usize) {
     RELATION_READS.set(RELATION_READS.get().saturating_add(_rows));
 }
 #[cfg(feature = "test-support")]
+pub(super) fn choice_check() {
+    CHOICE_CHECKS.set(CHOICE_CHECKS.get() + 1);
+}
+#[cfg(feature = "test-support")]
 impl Game {
     pub fn take_relation_reads() -> usize {
         RELATION_READS.replace(0)
+    }
+    pub fn take_choice_checks() -> usize {
+        CHOICE_CHECKS.replace(0)
     }
 }
 
@@ -239,16 +248,28 @@ impl Game {
     }
 }
 
+// Work accounting is on the hot path for every point read. Borrow the
+// thread's counter once per debit, even when a query needs many reads.
 #[inline]
 pub(crate) fn charge(amount: usize) {
-    if let Some(left) = LEFT.get() {
-        let Some(rest) = left.checked_sub(amount) else {
-            // Drop and restore paths may themselves read shared rows.
-            LEFT.set(None);
-            std::panic::resume_unwind(Box::new(Manual));
-        };
-        LEFT.set(Some(rest));
+    if amount == 0 {
+        return;
     }
+    LEFT.with(|meter| {
+        if let Some(left) = meter.get() {
+            let Some(rest) = left.checked_sub(amount) else {
+                exhausted(meter);
+            };
+            meter.set(Some(rest));
+        }
+    });
+}
+
+#[cold]
+fn exhausted(meter: &Cell<Option<usize>>) -> ! {
+    // Drop and restore paths may themselves read shared rows.
+    meter.set(None);
+    std::panic::resume_unwind(Box::new(Manual));
 }
 
 // Sparse scratch tables grow only when a key first occurs. Charge

@@ -407,6 +407,8 @@ impl Game {
         }
     }
     fn forage_candidate(&self, r: ObjectRef) -> bool {
+        #[cfg(feature = "test-support")]
+        legality_work::choice_check();
         let Some(o) = self.state.objects.get(r.card as usize) else {
             return false;
         };
@@ -471,7 +473,11 @@ impl Game {
             _ => false,
         }
     }
-    pub(super) fn visit_forage_actions(&self, emit: &mut impl FnMut(Action) -> bool) -> bool {
+    pub(super) fn visit_forage_actions(
+        &self,
+        proposed: Option<&Action>,
+        emit: &mut impl FnMut(Action) -> bool,
+    ) -> bool {
         if self.state.announcing.is_none() && emit(Action::DeclineForage) {
             return true;
         }
@@ -482,13 +488,22 @@ impl Game {
                 ForageRoute::Food,
                 ForageRoute::Black,
             ] {
-                if self.forage_route_available(route) && emit(Action::ChooseForageRoute { route }) {
+                if proposed.is_none_or(
+                    |a| matches!(a,Action::ChooseForageRoute {route:wanted} if *wanted==route),
+                ) && self.forage_route_available(route)
+                    && emit(Action::ChooseForageRoute { route })
+                {
                     return true;
                 }
             }
         } else {
             for id in 0..self.state.objects.len() {
                 let object = self.object_ref(id as CardId);
+                if proposed.is_some_and(
+                    |a| !matches!(a, Action::ChooseForage {object:wanted} if *wanted == object),
+                ) {
+                    continue;
+                }
                 if self.forage_candidate(object) && emit(Action::ChooseForage { object }) {
                     return true;
                 }
@@ -595,7 +610,7 @@ impl Game {
             }
         }
     }
-    pub(super) fn forage_view(&self, viewer: Player) -> Option<ForageView> {
+    pub(super) fn forage_view(&self, viewer: Player, rows: &[Action]) -> Option<ForageView> {
         let viewer = self.choice_information_player(viewer);
         let player = self
             .state
@@ -638,24 +653,19 @@ impl Game {
                         .is_none_or(|costs| !costs.paying_origin_forage())
             }),
             routes: if picking_route {
-                [
-                    ForageRoute::ExileThree,
-                    ForageRoute::Food,
-                    ForageRoute::Black,
-                ]
-                .into_iter()
-                .filter(|&r| self.forage_route_available(r))
-                .collect()
+                rows.iter()
+                    .filter_map(|a| match *a {
+                        Action::ChooseForageRoute { route } => Some(route),
+                        _ => None,
+                    })
+                    .collect()
             } else {
                 Vec::new()
             },
             route: selection.and_then(|f| f.route),
             selected: selection.map_or_else(Vec::new, |f| f.selected.to_vec()),
             candidates: if choosing && !picking_route {
-                (0..self.state.objects.len())
-                    .map(|id| self.object_ref(id as CardId))
-                    .filter(|&r| self.forage_candidate(r))
-                    .collect()
+                Self::listed_objects(rows)
             } else {
                 Vec::new()
             },

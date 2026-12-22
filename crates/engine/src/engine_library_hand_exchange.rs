@@ -233,13 +233,11 @@ impl Game {
                 }
             }
     }
-    fn deployment_candidate(&self, player: Player, object: ObjectRef) -> bool {
-        let deployment = self.hand_deployment().unwrap();
-        deployment.can_select(player)
-            && self.deployment_object_eligible(player, object, deployment.mode)
-            && !legality_work::rows(&deployment.selected[player.index()]).contains(&object)
-    }
-    pub(super) fn visit_hand_deployment(&self, emit: &mut impl FnMut(Action) -> bool) -> bool {
+    pub(super) fn visit_hand_deployment(
+        &self,
+        proposed: Option<&Action>,
+        emit: &mut impl FnMut(Action) -> bool,
+    ) -> bool {
         let d = self.hand_deployment().unwrap();
         let Some(player) = d.actor() else {
             return false;
@@ -247,9 +245,16 @@ impl Game {
         if emit(Action::ChooseHandCard { object: None }) {
             return true;
         }
+        if !d.can_select(player) {
+            return false;
+        }
+        let selected = linear::IdSet::objects(&d.selected[player.index()]);
         self.state.objects.iter().enumerate().any(|(i, _)| {
             let object = self.object_ref(i as CardId);
-            self.deployment_candidate(player, object)
+            proposed.is_none_or(
+                |a| matches!(a,Action::ChooseHandCard{object: Some(wanted)} if *wanted==object),
+            ) && !selected.contains(linear::identity(Some(object)))
+                && self.deployment_object_eligible(player, object, d.mode)
                 && emit(Action::ChooseHandCard {
                     object: Some(object),
                 })
@@ -262,7 +267,11 @@ impl Game {
             selected_counts: d.counts,
         })
     }
-    pub(super) fn hand_deployment_view(&self, viewer: Player) -> Option<HandChoiceView> {
+    pub(super) fn hand_deployment_view(
+        &self,
+        viewer: Player,
+        rows: &[Action],
+    ) -> Option<HandChoiceView> {
         let d = self.hand_deployment()?;
         let actor = d.actor()?;
         if !self.shares_information(viewer, actor) {
@@ -280,16 +289,7 @@ impl Game {
             victim: Some(actor),
             required: 0,
             selected: d.selected[actor.index()].to_vec(),
-            candidates: self
-                .state
-                .objects
-                .iter()
-                .enumerate()
-                .filter_map(|(i, _)| {
-                    let r = self.object_ref(i as CardId);
-                    self.deployment_candidate(actor, r).then_some(r)
-                })
-                .collect(),
+            candidates: Self::listed_objects(rows),
             optional: true,
         })
     }

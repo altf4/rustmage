@@ -220,6 +220,78 @@ fn borrowed_action(game: &Game, host: CardId, donor: CardId) -> Action {
 }
 
 #[test]
+fn chosen_donors_share_a_visit_index_but_keep_origins_and_incarnations_separate() {
+    use borrowed_activations::{self as links, InventoryStage};
+    let _rules =
+        fixture_rules::activate(&[(Card::HillGiant, &CHOOSER), (Card::GrizzlyBears, &FIRST)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let mut pairs = Vec::new();
+    let old = put(&mut game, p, "Goblin Piker", Zone::Exile);
+    let old = game.object_ref(old);
+    for i in 0..32 {
+        let host = put(&mut game, p, "Hill Giant", Zone::Battlefield);
+        let donor = put(&mut game, p, "Grizzly Bears", Zone::Exile);
+        let source = game.object_ref(host);
+        let exiled = game.object_ref(donor);
+        let link = links::Link {
+            source,
+            origin: None,
+            exiled,
+            first_slot: 0,
+            width: links::DONOR_SLOT_WIDTH,
+            once_per_turn: false,
+            shared: false,
+            craft: false,
+            chosen_cohort: Some(100 + i),
+        };
+        let rows = game.state.borrowed_links.get_or_insert_default();
+        rows.push(links::Link {
+            origin: Some(u64::MAX),
+            exiled: old,
+            ..link
+        });
+        rows.push(links::Link {
+            source: ObjectRef {
+                generation: source.generation + 1,
+                ..source
+            },
+            exiled: old,
+            ..link
+        });
+        rows.push(link);
+        pairs.push((host, exiled));
+    }
+    let before = game.snapshot();
+    let inspect = |g: &Game| {
+        Game::limit_next_legality_check(64 * pairs.len());
+        g.check_work(|| {
+            ability_evaluation::during_visit(g, || {
+                for &(host, expected) in &pairs {
+                    assert!(!links::has_shared_links(g));
+                    let got = links::chosen_trigger_donor(g, host).unwrap();
+                    assert_eq!(got.exiled, expected);
+                    let abilities = links::inventory(g, host, InventoryStage::BeforeLayerSix);
+                    assert_eq!(abilities.len(), 1);
+                    assert_eq!(abilities[0].donor, expected);
+                }
+            })
+        })
+        .expect("one link index across the chosen grants");
+    };
+    inspect(&game);
+    let (source, donor) = pairs[31];
+    game.move_object(donor.card, Zone::Graveyard);
+    game.move_object(donor.card, Zone::Exile);
+    assert_ne!(donor, game.object_ref(donor.card));
+    ability_evaluation::during_visit(&game, || {
+        assert!(links::chosen_trigger_donor(&game, source).is_none())
+    });
+    game.restore(&before).unwrap();
+    inspect(&game);
+}
+
+#[test]
 fn linked_keyword_grants_share_entry_and_attack_cohort_and_keep_hexproof_qualification() {
     let _rules = fixture_rules::activate(&[(Card::HillGiant, &EXILE_KEYWORDS)]);
     let p = Player::P0;

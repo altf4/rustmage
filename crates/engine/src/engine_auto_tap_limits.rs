@@ -12,10 +12,33 @@ use std::cell::Cell;
 pub(super) const MAX_ACTIONS: usize = 12;
 const MAX_QUERIES: usize = 64;
 pub(in crate::engine) const MAX_INTERACTIONS: usize = 32;
+const MAX_OFF_BATTLEFIELD: usize = 2 * MAX_INTERACTIONS;
 pub(super) const MAX_PROVIDERS: usize = 8;
 // Projected objects can be looked up in the resource list for each zone
 // card. Only plain basic lands can grow independently of that cross-check.
 const MAX_OTHER_OBJECTS: usize = 256;
+
+fn active_off_battlefield(zone: Zone) -> bool {
+    !matches!(zone, Zone::Battlefield | Zone::Library | Zone::Outside)
+}
+
+/// A secondary payment check retains the spell and graveyard cards in
+/// its funding state. They count against the same limit as in the live
+/// game, separately from permanents. Keep any extra projected library
+/// or outside-game witnesses in the smaller allowance.
+pub(in crate::engine) fn bounded_auto_resources(
+    zones: impl ExactSizeIterator<Item = Zone>,
+) -> bool {
+    let count = zones.len();
+    if count <= MAX_INTERACTIONS {
+        return true;
+    }
+    if count > MAX_INTERACTIONS + MAX_OFF_BATTLEFIELD {
+        return false;
+    }
+    let other = zones.filter(|&zone| active_off_battlefield(zone)).count();
+    other <= MAX_OFF_BATTLEFIELD && count - other <= MAX_INTERACTIONS
+}
 
 thread_local! {
     static REMAINING: Cell<Option<usize>> = const { Cell::new(None) };
@@ -297,9 +320,8 @@ impl Game {
             || s.roles.as_ref().is_some_and(|r| r.ability_timestamps.len() > MAX_INTERACTIONS)
             // Outside the battlefield, only a bounded number of active
             // objects can participate in costs, triggers and zone changes.
-            || s.objects.iter().filter(|o| !matches!(o.zone,
-                Zone::Battlefield | Zone::Library | Zone::Outside
-            )).nth(2 * MAX_INTERACTIONS).is_some()
+            || s.objects.iter().filter(|o| active_off_battlefield(o.zone))
+                .nth(MAX_OFF_BATTLEFIELD).is_some()
         {
             return false;
         }

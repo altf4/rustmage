@@ -760,6 +760,15 @@ impl DamageReplacement {
         }
     }
 }
+// Record the result when the event pauses. Reading the offer must never
+// rerun every replacement and prevention rule for each simultaneous hit.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum DamageOrder {
+    Undecided,
+    Choosing,
+    Ordered,
+}
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct DamageBatch {
@@ -772,7 +781,7 @@ struct DamageBatch {
     prevention_triggers: Option<SharedVec<DamagePreventionReceipt>>,
     prevented_for_tokens: Option<SharedVec<(u64, u128)>>,
     used_preventions: legality_work::Rows<(ObjectRef, DamagePreventionKind)>,
-    ordered_event: bool,
+    order: DamageOrder,
     next: usize,
     used: legality_work::Rows<DamageReplacementId>,
 }
@@ -783,6 +792,37 @@ enum DamageCounterReceipt {
     OncePerSource(DamageSourceCounterView),
 }
 impl DamageBatch {
+    fn same_recipient_hits(&self) -> impl Iterator<Item = (usize, &DamageEvent)> + Clone {
+        let target = self.events[self.next].target;
+        self.events
+            .iter()
+            .enumerate()
+            .skip(self.next)
+            .filter(move |(_, hit)| hit.target == target && hit.amount > 0)
+    }
+
+    fn offers_damage_event(&self, index: u32) -> bool {
+        let index = index as usize;
+        self.order == DamageOrder::Choosing
+            && index >= self.next
+            && self
+                .events
+                .get(index)
+                .is_some_and(|hit| hit.amount > 0 && hit.target == self.events[self.next].target)
+    }
+
+    fn damage_event_order(&self) -> Vec<DamageEventOrderView> {
+        if self.order != DamageOrder::Choosing {
+            return Vec::new();
+        }
+        self.same_recipient_hits()
+            .map(|(index, &event)| DamageEventOrderView {
+                index: u32::try_from(index).expect("owned damage event index"),
+                event,
+            })
+            .collect()
+    }
+
     fn prevented_for_tokens_bytes(&self) -> usize {
         self.prevented_for_tokens
             .as_ref()
@@ -2786,7 +2826,9 @@ impl Game {
         }
         // A redirected packet may now share a recipient with another row.
         // Keep the packet in place with its already-applied replacements.
-        batch.ordered_event |= batch.events[batch.next].target != original_target;
+        if batch.events[batch.next].target != original_target {
+            batch.order = DamageOrder::Ordered;
+        }
         batch.used.push(choice.id());
     }
     fn apply_chosen_damage_replacement(
@@ -2881,7 +2923,7 @@ impl Game {
             prevention_triggers: None,
             prevented_for_tokens: None,
             used_preventions: Default::default(),
-            ordered_event: false,
+            order: DamageOrder::Undecided,
             next: 0,
             used: Default::default(),
         }));
@@ -4957,7 +4999,8 @@ impl Game {
                         continue;
                     }
                     let event = batch.events[batch.next];
-                    if !self.damage_event_order(batch).is_empty() {
+                    if self.needs_damage_order(batch) {
+                        batch.order = DamageOrder::Choosing;
                         self.state.pending = Pending::Replacement {
                             player: self.damage_recipient_controller(&event),
                         };
@@ -4973,7 +5016,7 @@ impl Game {
                             batch
                                 .used_preventions
                                 .retain(|(_, kind)| *kind == DamagePreventionKind::ShieldCounter);
-                            batch.ordered_event = false;
+                            batch.order = DamageOrder::Undecided;
                         }
                         1 => {
                             if let Some(only) = choices.first() {
@@ -5815,65 +5858,63 @@ impl Game {
             batch.used_preventions.push(key);
         }
     }
-    fn damage_event_order(&self, batch: &DamageBatch) -> Vec<DamageEventOrderView> {
-        if batch.ordered_event {
-            return Vec::new();
+    fn needs_damage_order(&self, batch: &DamageBatch) -> bool {
+        if batch.order != DamageOrder::Undecided {
+            return false;
         }
         let event = batch.events[batch.next];
         if event.amount <= 0 {
-            return Vec::new();
+            return false;
         }
         let Target::Card(id) = event.target else {
-            return Vec::new();
+            return false;
         };
         if self.counter_count(id, CounterKind::Shield) == 0 {
-            return Vec::new();
+            return false;
         }
         let shield = (self.object_ref(id), DamagePreventionKind::ShieldCounter);
         if batch.used_preventions.contains(&shield) {
-            return Vec::new();
+            return false;
         }
-        let hits = batch
-            .events
-            .iter()
-            .enumerate()
-            .skip(batch.next)
-            .filter(|(_, hit)| hit.target == event.target && hit.amount > 0);
-        // Packet order only matters when another effect can modify a hit
-        // before the controller applies the shield to all remaining hits.
-        if hits.clone().nth(1).is_none()
-            || !hits.clone().any(|(_, hit)| {
-                !self.damage_replacements(hit, &[]).is_empty()
-                    || self
-                        .damage_preventions(hit, &[])
-                        .into_iter()
-                        .any(|choice| choice.kind != DamagePreventionKind::ShieldCounter)
+        let mut hits = batch.same_recipient_hits();
+        if hits.clone().nth(1).is_none() {
+            return false;
+        }
+        // With a shield, the recipient can order simultaneous hits if another
+        // effect could change the result. If checking every hit would exceed
+        // the work limit, let the player order the hits explicitly.
+        self.check_work(|| {
+            ability_evaluation::during_visit(self, || {
+                hits.any(|(_, hit)| {
+                    legality_work::charge(1);
+                    #[cfg(feature = "test-support")]
+                    legality_work::choice_check();
+                    !self.damage_replacements(hit, &[]).is_empty()
+                        || self
+                            .damage_preventions(hit, &[])
+                            .into_iter()
+                            .any(|choice| choice.kind != DamagePreventionKind::ShieldCounter)
+                })
             })
-        {
-            return Vec::new();
-        }
-        hits.map(|(index, &event)| DamageEventOrderView {
-            index: u32::try_from(index).expect("owned damage event index"),
-            event,
         })
-        .collect()
+        .unwrap_or(true)
     }
     pub(super) fn choose_damage_event(&mut self, index: u32) {
         let mut state = self.state.replacements.take().unwrap();
         let Event::Damage(batch) = state.active.as_mut().unwrap() else {
             unreachable!()
         };
-        assert!(
-            self.damage_event_order(batch)
-                .iter()
-                .any(|choice| choice.index == index)
-        );
+        assert!(batch.offers_damage_event(index));
         batch.events.swap(batch.next, index as usize);
-        batch.ordered_event = true;
+        batch.order = DamageOrder::Ordered;
         self.state.replacements = Some(state);
         self.advance_replacements(true);
     }
-    pub(super) fn visit_replacement_actions(&self, emit: &mut impl FnMut(Action) -> bool) -> bool {
+    pub(super) fn visit_replacement_actions(
+        &self,
+        proposed: Option<&Action>,
+        emit: &mut impl FnMut(Action) -> bool,
+    ) -> bool {
         if self.state.replacements.is_none() {
             return self.connive_replacements().into_iter().any(|c| {
                 emit(Action::ChooseReplacement {
@@ -5905,7 +5946,15 @@ impl Game {
                 };
         }
         if let Event::Damage(batch) = active {
-            let choices = self.damage_event_order(batch);
+            if batch.order == DamageOrder::Choosing
+                && let Some(action) = proposed
+            {
+                let Action::ChooseDamageEvent { index } = *action else {
+                    return false;
+                };
+                return batch.offers_damage_event(index) && emit(action.clone());
+            }
+            let choices = batch.damage_event_order();
             if !choices.is_empty() {
                 return choices.into_iter().any(|choice| {
                     emit(Action::ChooseDamageEvent {
@@ -5987,6 +6036,9 @@ impl Game {
         if !matches!(self.state.pending, Pending::Replacement { .. }) {
             return None;
         }
+        self.choice_hint(|| self.read_replacement_choice(viewer))
+    }
+    fn read_replacement_choice(&self, viewer: Player) -> Option<ReplacementChoiceView> {
         if self.state.replacements.is_none() {
             return self.connive_replacement_choice();
         }
@@ -6022,7 +6074,7 @@ impl Game {
                 damage_event_order: Vec::new(),
             }),
             Event::Damage(batch) => {
-                let damage_event_order = self.damage_event_order(batch);
+                let damage_event_order = batch.damage_event_order();
                 let choosing_replacement = damage_event_order.is_empty();
                 let mut effects = Vec::new();
                 let mut resolved_damage_effects = Vec::new();

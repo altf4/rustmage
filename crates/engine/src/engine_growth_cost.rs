@@ -653,6 +653,7 @@ impl Game {
     }
     pub(super) fn visit_distributed_counter_cost(
         &self,
+        proposed: Option<&Action>,
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
         let a = self.state.announcing.as_ref().unwrap();
@@ -667,11 +668,16 @@ impl Game {
             .map_or_else(Vec::new, |v| v.as_ref().to_vec());
         for id in 0..self.state.objects.len() {
             let r = self.object_ref(id as CardId);
+            if proposed.is_some_and(
+                |a| !matches!(a, Action::ChooseCreatureCounterCost {object, ..} if *object==r),
+            ) {
+                continue;
+            }
             if !additional_costs::counter_cost_bearer(self, a.item.controller, r, requirement) {
                 continue;
             }
             for kind in CounterKind::ALL {
-                if requirement.kind.is_some_and(|expected| expected != kind)
+                if proposed.is_some_and(|a|!matches!(a, Action::ChooseCreatureCounterCost {counter, ..} if *counter==kind)) || requirement.kind.is_some_and(|expected| expected != kind)
                     || self.counter_count(r.card, kind) == 0
                 {
                     continue;

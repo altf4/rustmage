@@ -337,7 +337,6 @@ fn a_departed_animated_mountain_receipt_adds_its_frozen_tap_bonus_exactly_once()
         assert_eq!(stats(&g, source), (1, 1));
         let parent = put(&mut g, p, "Hill Giant", Zone::Battlefield);
         returning_copy(&mut g, p, source);
-        g.state.players[p.index()].mountain_mana_bonus = 1;
         g.state.players[p.index()].mana = [0; 6];
         let activate = Action::AnnounceActivate {
             card: parent,
@@ -345,6 +344,20 @@ fn a_departed_animated_mountain_receipt_adds_its_frozen_tap_bonus_exactly_once()
             counter_payment: Counters::default(),
         };
         reject(&mut g, activate.clone());
+        // The land's ordinary tap pays {1}{R} on its own with the bonus.
+        // Check that route separately, without using its sacrifice ability.
+        g.state.players[p.index()].mountain_mana_bonus = 1;
+        let mut land = g.clone();
+        index(&mut land, activate.clone());
+        index(&mut land, Action::TapMana { card: source });
+        assert_eq!(land.state.players[p.index()].mana, [0, 0, 0, 2, 0, 0]);
+        pay(&mut land);
+        settle(&mut land);
+        assert!(land.on_battlefield(source));
+        assert_eq!(land.counter_count(parent, CounterKind::PlusOne), 1);
+        assert_eq!(land.state.players[p.index()].mana, [0; 6]);
+        // Pay the sacrifice cost manually to exercise the departing source
+        // and verify that the bonus survives the intervening copy choice.
         act(&mut g, direct(source, [0; 6]));
         assert_eq!(
             g.state

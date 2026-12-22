@@ -124,6 +124,116 @@ fn shield_is_spent_once_per_recipient_even_with_unpreventable_hits() {
 }
 
 #[test]
+fn bounded_damage_order_falls_back_to_an_explicit_choice() {
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let target = put(&mut g, p, "Hill Giant", Zone::Battlefield);
+    g.add_counter(target, CounterKind::Shield, 1);
+    let events = ["Bear Cub", "Hill Giant"].map(|name| {
+        let id = put(&mut g, p.other(), name, Zone::Battlefield);
+        DamageEvent {
+            source: g.damage_source(id),
+            target: Target::Card(target),
+            amount: 1,
+            combat: false,
+            preventable: true,
+        }
+    });
+    g.apply_damage_batch(&events);
+    let mut direct = g.clone();
+    assert!(!direct.advance_replacements(false));
+
+    Game::limit_next_legality_check(0);
+    assert!(g.advance_replacements(false));
+    Game::take_choice_checks();
+    assert_eq!(
+        g.legal_actions(),
+        [
+            Action::Concede,
+            Action::ChooseDamageEvent { index: 0 },
+            Action::ChooseDamageEvent { index: 1 }
+        ]
+    );
+    g.apply(p, Action::ChooseDamageEvent { index: 1 }).unwrap();
+    assert_eq!(Game::take_choice_checks(), 0);
+    for branch in [&g, &direct] {
+        assert_eq!(branch.counter_count(target, CounterKind::Shield), 0);
+        assert_eq!(branch.object_view(target).damage, 0);
+    }
+}
+
+#[test]
+fn the_damage_order_offer_survives_listing_rejection_and_restore() {
+    let p = Player::P0;
+    let q = p.other();
+    for n in [2, 32, 128] {
+        let mut g = scenario(p);
+        let target = put(&mut g, q, "Fog Bank", Zone::Battlefield);
+        g.add_counter(target, CounterKind::Shield, 1);
+        // Only the last hit has a second prevention. Identifying that
+        // fact can require a complete pass over the simultaneous hits.
+        let events: Vec<_> = (0..n)
+            .map(|i| {
+                let id = put(&mut g, p, "Bear Cub", Zone::Battlefield);
+                DamageEvent {
+                    source: g.damage_source(id),
+                    target: Target::Card(target),
+                    amount: 1,
+                    combat: i + 1 == n,
+                    preventable: true,
+                }
+            })
+            .collect();
+        g.apply_damage_batch(&events);
+        Game::take_choice_checks();
+        assert!(g.advance_replacements(false));
+        let initial = Game::take_choice_checks();
+        assert!(initial > 0 && initial <= n);
+        let root = g.snapshot();
+        let revision = g.revision();
+        let offered = g.observe(q);
+        let order = offered.replacement_choice.unwrap().damage_event_order;
+        assert_eq!(order.len(), n);
+        assert_eq!(
+            g.observe(p).replacement_choice.unwrap().damage_event_order,
+            order
+        );
+        assert_eq!(g.legal_actions(), offered.actions);
+        assert_eq!(
+            Game::take_choice_checks(),
+            0,
+            "listing {n} hits repeated the ordering check"
+        );
+        assert!(matches!(
+            g.apply(q, Action::ChooseDamageEvent { index: n as u32 }),
+            Err(Error::IllegalAction)
+        ));
+        assert_eq!(g.snapshot(), root);
+        assert_eq!(g.revision(), revision);
+        let action = Action::ChooseDamageEvent {
+            index: order.last().unwrap().index,
+        };
+        let index = offered
+            .actions
+            .iter()
+            .position(|row| row == &action)
+            .unwrap();
+        let mut branch = g.clone();
+        g.apply(q, action.clone()).unwrap();
+        branch.apply_index(q, revision, index).unwrap();
+        assert_eq!(g.snapshot(), branch.snapshot());
+        branch.restore(&root).unwrap();
+        branch.apply(q, action).unwrap();
+        assert_eq!(g.snapshot(), branch.snapshot());
+        assert_eq!(Game::take_choice_checks(), 0);
+        assert!(g.legal_actions().contains(&Action::ChooseDamagePrevention {
+            source: g.object_ref(target),
+            prevention: DamagePreventionKind::CombatToRecipient
+        }));
+    }
+}
+
+#[test]
 fn competing_combat_prevention_can_preserve_a_shield() {
     let p = Player::P0;
     let mut game = scenario(p);

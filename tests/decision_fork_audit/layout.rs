@@ -107,7 +107,7 @@ check_record!(
     entries::EntryBatch,
     switch [atomic_cost, resume_entry],
     replay [
-        temporary_copy, completion, captures_result, copying, discard_context, moves, choices,
+        temporary_copy, completion, captures_result, copying, offer, discard_context, moves, choices,
         next, counter_next, entry_bonuses_ready, counter_order, timestamp_order,
         timestamps_ready, resume, shuffle_after, replacement_resume, tap_events, tap_next, riot
     ]

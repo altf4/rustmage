@@ -33,6 +33,128 @@ fn sacrifice(game: &Game, card: CardId) -> Action {
 }
 
 #[test]
+fn joint_type_checks_respect_equal_and_last_possible_timestamps() {
+    use characteristic_layers::CardTypeChange::{Add, Remove, Set};
+    let changes = [
+        (2, Set(16)),
+        (4, Add(1)),
+        (4, Remove(1)),
+        (7, Add(128)),
+        (9, Add(1)),
+        (u64::MAX, Remove(1)),
+    ];
+    let questions = [u64::MAX, 7, 4, 0, 2, 9, 1, 3, 4];
+    // Before time 4, an effect can start at the first change at time 4.
+    // At time 4 itself, both changes have already applied.
+    let times =
+        |mask| characteristic_layers::first_type_times(1, &changes, mask, questions.into_iter()).1;
+    Game::take_type_reads();
+    assert_eq!(
+        times(1),
+        [
+            None,
+            Some(9),
+            Some(9),
+            Some(0),
+            Some(4),
+            Some(9),
+            Some(1),
+            Some(4),
+            Some(9)
+        ]
+    );
+    let visits = Game::take_type_reads();
+    assert_eq!(
+        times(1 | 128),
+        [
+            Some(u64::MAX),
+            Some(7),
+            Some(7),
+            Some(0),
+            Some(4),
+            Some(9),
+            Some(1),
+            Some(4),
+            Some(7)
+        ]
+    );
+    assert!(
+        visits <= changes.len(),
+        "{visits} changes examined for a {}-event history",
+        changes.len()
+    );
+}
+#[test]
+fn forest_grants_share_one_history_before_and_after_animation() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &CREATURE_LANDS)]);
+    let p = Player::P0;
+    for n in [8, 32] {
+        let mut g = scenario(p);
+        let host = put(&mut g, p, "Transmogrant Altar", Zone::Battlefield);
+        for _ in 0..n {
+            spawn(&mut g, p, Card::GrizzlyBears, Zone::Battlefield);
+        }
+        assert!(!g.has_subtype(host, "Forest"));
+        let before = g.snapshot();
+        for _ in 0..n {
+            g.change_object_form(
+                g.object_ref(host),
+                AnimationSpec {
+                    artifact: false,
+                    creature_types: AnimationCreatureTypes::Unchanged,
+                    base: Some((2, 2)),
+                    keywords: Keywords::NONE,
+                    duration: AnimationDuration::EndOfTurn,
+                },
+                characteristic_layers::AnimationTypeMode::AddCreature,
+            );
+        }
+        let first = g.state.roles.as_ref().unwrap().animations[0].timestamp;
+        let mut expected = vec![first; n];
+        for _ in 0..n {
+            let provider = spawn(&mut g, p, Card::GrizzlyBears, Zone::Battlefield);
+            let row = g
+                .state
+                .roles
+                .as_ref()
+                .unwrap()
+                .ability_timestamps
+                .iter()
+                .find(|r| r.source.card == provider)
+                .unwrap();
+            expected.push(row.timestamp);
+        }
+        Game::take_type_reads();
+        let events = ability_evaluation::during_visit(&g, || {
+            characteristic_layers::land_kind_events(&g, host)
+        });
+        let checks = Game::take_type_reads();
+        let received: Vec<_> = events
+            .iter()
+            .filter_map(|&(time, change)| {
+                matches!(
+                    change,
+                    characteristic_layers::LandKindEvent::AddSubtype(BasicLandType::Forest)
+                )
+                .then_some(time)
+            })
+            .collect();
+        assert_eq!(received, expected);
+        assert!(g.has_subtype(host, "Forest"));
+        g.state.players[0].mana = [0; 6];
+        act(&mut g, Action::TapMana { card: host });
+        assert_eq!(g.state.players[0].mana, [0, 0, 0, 0, 1, 0]);
+        g.restore(&before).unwrap();
+        assert!(!g.has_subtype(host, "Forest"));
+        reject(&mut g, Action::TapMana { card: host });
+        assert!(
+            checks <= 10 * n,
+            "{checks} type history and provider reads for {n} animations and {} sources",
+            2 * n
+        );
+    }
+}
+#[test]
 fn the_reserved_artifact_can_be_paid_after_mana_removes_the_prohibition() {
     let _rules = fixture_rules::activate(&[
         (Card::GrizzlyBears, &CREATURE_LANDS),

@@ -857,6 +857,66 @@ fn oversized_other_zones_hand_off_before_pricing_any_source() {
 }
 
 #[test]
+fn graveyard_cards_do_not_take_the_place_of_active_mana_sources() {
+    // This one creature makes the board different from the all-basic exception.
+    // Exercise the last allowed permanent and the last outside object, including
+    // the spell on the stack. Keep a raw payment available past either boundary.
+    let p = Player::P0;
+    for (permanents, graveyard, supported) in [
+        (18, 14, true),
+        (18, 15, true),
+        (32, 63, true),
+        (33, 0, false),
+        (18, 64, false),
+    ] {
+        let mut game = window(p);
+        let first = put(&mut game, p, "Forest", Zone::Battlefield);
+        for _ in 2..permanents {
+            put(&mut game, p, "Forest", Zone::Battlefield);
+        }
+        put(&mut game, p.other(), "Hill Giant", Zone::Battlefield);
+        for _ in 0..graveyard {
+            put(&mut game, p, "Goblin Piker", Zone::Graveyard);
+        }
+        let spell = announce_spell(&mut game, p, "Llanowar Elves");
+        let (_, revision, attempt) = request(&game);
+        let root = game.snapshot();
+        let options = AutoTapOptions::default();
+        Game::take_auto_tap_inventory_counts();
+        Game::take_auto_tap_projection_count();
+        let plan = game
+            .plan_mana_payment(p, revision, attempt, &options)
+            .unwrap();
+        assert_eq!(game.snapshot(), root);
+        assert_eq!(game.revision(), revision);
+        assert!(Game::take_auto_tap_inventory_counts().0 <= permanents);
+        assert!(Game::take_auto_tap_projection_count() <= 2);
+        let tap = Action::TapMana { card: first };
+        let pay = Action::PayCosts {
+            payment: [0, 0, 0, 0, 1, 0],
+        };
+        if supported {
+            assert_eq!(
+                plan.status,
+                AutoTapStatus::Completed,
+                "{permanents} permanents and {graveyard} in graveyard"
+            );
+            assert_eq!(plan.actions, [tap, pay]);
+            assert_eq!(verified_payment(&mut game, &options), plan);
+        } else {
+            assert_eq!(plan.status, AutoTapStatus::NeedsDecision);
+            assert!(plan.actions.is_empty() && plan.payment.is_none());
+            assert_eq!(game.auto_pay_mana(p, revision, attempt, &options), Ok(plan));
+            assert_eq!(game.snapshot(), root);
+            act(&mut game, tap);
+            act(&mut game, pay);
+        }
+        assert_eq!(game.object_view(spell).zone, Zone::Stack);
+        assert!(game.object_view(first).tapped);
+    }
+}
+
+#[test]
 fn preview_is_deterministic_on_a_crowded_jeskai_board() {
     let payer = Player::P0;
     let mut game = window(payer);

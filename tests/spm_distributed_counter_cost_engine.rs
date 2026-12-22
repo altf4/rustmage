@@ -294,6 +294,22 @@ fn mixed_payment_uses_other_controlled_permanents_of_any_matching_type() {
         }
     ));
     assert!(game.observe(player.other()).additional_cost.is_none());
+    // Charge and shield are separate choices on the same object.
+    assert!(
+        observation
+            .actions
+            .contains(&remove_counter(artifact_ref, CounterKind::Shield))
+    );
+    assert!(
+        observation
+            .actions
+            .contains(&remove_counter(artifact_ref, CounterKind::Charge))
+    );
+    assert_eq!(cost.candidates, [artifact_ref, creature_ref, walker_ref]);
+    Game::limit_next_legality_check(0);
+    let partial = game.observe(player);
+    assert!(partial.manual_actions && partial.actions.is_empty());
+    assert!(partial.additional_cost.unwrap().candidates.is_empty());
 
     for (id, kind) in [
         (source, CounterKind::Indestructible),

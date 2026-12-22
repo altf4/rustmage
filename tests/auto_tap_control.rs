@@ -92,6 +92,117 @@ fn payment_projection_reads_only_the_index_and_the_required_object() {
 }
 
 #[test]
+fn a_private_view_reads_each_hidden_zone_once_and_keeps_both_counts() {
+    let p = Player::P0;
+    let mut g = scenario(p);
+    for _ in 0..128 {
+        put(&mut g, p, "Forest", Zone::Library);
+        put(&mut g, p, "Mountain", Zone::Hand);
+    }
+    let card = put(&mut g, p, "Island", Zone::Hand);
+    let before = g.snapshot();
+    let n = g.state.objects.len();
+    // One pass over object rows and each library's ordered card IDs.
+    Game::limit_next_legality_check(n + 144 + 64);
+    let view = g
+        .check_work(|| g.observe(p.other()))
+        .expect("hidden rows read only once");
+    assert!(view.objects.is_empty());
+    assert_eq!(view.players[0].library_count, 136);
+    assert_eq!(view.players[1].library_count, 8);
+    assert_eq!(view.players[0].hand_count, 129);
+    assert_eq!(view.players[1].hand_count, 0);
+    let shown = g.object_ref(card);
+    g.state.known_hand.push(shown);
+    assert_eq!(
+        g.observe(p.other())
+            .objects
+            .iter()
+            .map(|o| o.reference)
+            .collect::<Vec<_>>(),
+        [shown]
+    );
+    // A private draw after a shuffle must not inherit the old reveal.
+    g.move_object(card, Zone::Library);
+    g.shuffle_library_cards(p);
+    g.move_object(card, Zone::Hand);
+    assert_ne!(shown, g.object_ref(card));
+    assert!(g.state.known_hand.is_empty());
+    g.state.known_hand.push(shown);
+    assert!(g.observe(p.other()).objects.is_empty());
+    g.restore(&before).unwrap();
+    assert_eq!(g.observe(p).objects.len(), 129);
+}
+#[test]
+fn empty_type_effect_tables_skip_the_land_timeline() {
+    use rustmage_core::cards::{
+        AnimationCreatureTypes, AnimationDuration, AnimationSpec, Keywords,
+    };
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let id = put(&mut g, p, "Hill Giant", Zone::Battlefield);
+    Game::limit_next_legality_check(0);
+    assert_eq!(
+        g.check_work(|| subtypes::basic_land_timeline(&g, id).has_events),
+        Some(false)
+    );
+    let snap = g.snapshot();
+    g.change_object_form(
+        g.object_ref(id),
+        AnimationSpec {
+            artifact: false,
+            creature_types: AnimationCreatureTypes::Unchanged,
+            base: Some((2, 2)),
+            keywords: Keywords::NONE,
+            duration: AnimationDuration::EndOfTurn,
+        },
+        characteristic_layers::AnimationTypeMode::AddCreatureAndLand,
+    );
+    assert!(subtypes::basic_land_timeline(&g, id).has_events);
+    g.restore(&snap).unwrap();
+    assert!(!subtypes::basic_land_timeline(&g, id).has_events);
+}
+#[test]
+fn absent_copy_and_counter_tables_do_not_reread_the_source() {
+    use rustmage_core::cards::CounterKind;
+    use rustmage_core::engine::ability_world::CharacteristicWorld;
+
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let source = put(&mut g, p, "Forest", Zone::Battlefield);
+    let spell = put(&mut g, p, "Nature's Rhythm", Zone::Hand);
+    let before = g.snapshot();
+    let (world, _) = rhythm_funding(&g, spell, 0);
+
+    // Reading the generation buys nothing when the sparse tables are absent.
+    Game::limit_next_legality_check(0);
+    let empty = g.check_work(|| {
+        g.stored_recipe(source).is_none()
+            && world.stored_recipe(source).is_none()
+            && !g.face_down(source)
+            && !world.face_down(source)
+    });
+    Game::limit_next_legality_check(1);
+    let native = g.check_work(|| g.counter_count(source, CounterKind::Oil));
+    Game::limit_next_legality_check(2);
+    let projected = g.check_work(|| world.counter_count(source, CounterKind::Oil));
+    assert_eq!((empty, native, projected), (Some(true), Some(0), Some(0)));
+
+    g.set_copy_recipe(
+        g.object_ref(source),
+        CopyRecipe::new(rustmage::Card::Forest),
+    );
+    g.add_counter(source, CounterKind::Oil, 2);
+    let (changed, _) = rhythm_funding(&g, spell, 0);
+    assert!(g.stored_recipe(source).is_some());
+    assert!(changed.stored_recipe(source).is_some());
+    assert_eq!(changed.counter_count(source, CounterKind::Oil), 2);
+    g.restore(&before).unwrap();
+    assert!(g.stored_recipe(source).is_none());
+    assert_eq!(g.counter_count(source, CounterKind::Oil), 0);
+}
+
+#[test]
 fn nested_legality_tables_reserve_one_pass_when_borrowed() {
     let p = Player::P0;
     let mut g = scenario(p);

@@ -150,8 +150,29 @@ fn both_prepaid_forage_routes_survive_reversal_of_later_mana() {
             };
             reject(&mut g, Action::AnnounceCast { card: spell });
             child(&mut g, source, SPLIT);
+            Game::limit_next_legality_check(0);
+            let partial = g.observe(p);
+            assert!(partial.manual_actions && partial.actions.is_empty());
+            assert!(partial.forage.unwrap().routes.is_empty());
             assert_eq!(g.observe(p).forage.unwrap().routes, vec![selected_route]);
             route(&mut g, selected_route);
+            Game::take_choice_checks();
+            assert_eq!(
+                g.observe(p).forage.unwrap().candidates,
+                choices
+                    .iter()
+                    .map(|&id| g.object_ref(id))
+                    .collect::<Vec<_>>()
+            );
+            assert_eq!(Game::take_choice_checks(), g.state.objects.len());
+            Game::limit_next_legality_check(0);
+            let partial = g.observe(p);
+            assert!(partial.manual_actions && partial.actions.is_empty());
+            assert!(partial.forage.unwrap().candidates.is_empty());
+            assert_eq!(Game::take_choice_checks(), 0);
+            let mut raw = g.clone();
+            raw.apply(p, pick(&g, *choices.last().unwrap())).unwrap();
+            assert_eq!(Game::take_choice_checks(), 1);
             let wrong = pick(&g, foreign[0]);
             reject(&mut g, wrong);
             for &object in &choices[..choices.len() - 1] {

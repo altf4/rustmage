@@ -290,7 +290,17 @@ fn tmt_turtles_forever_reveals_only_found_cards_then_moves_exact_owned_choices()
                 outside: true,
             },
         );
+        Game::limit_next_legality_check(0);
+        let stopped = g.observe(p);
+        assert!(stopped.manual_actions && stopped.actions.is_empty());
+        let search = stopped.legendary_split_search.unwrap();
+        assert!(search.library_candidates.is_empty() && search.outside_candidates.is_empty());
+        let search = g.observe(p).legendary_split_search.unwrap();
+        assert!(search.library_candidates.contains(&g.object_ref(library)));
+        assert_eq!(search.outside_candidates, [0, 1, 2]);
         act(&mut g, Action::ChooseSearch { card: library });
+        let search = g.observe(p).legendary_split_search.unwrap();
+        assert_eq!(search.outside_candidates, [1, 2]);
         reject(&mut g, Action::ChooseOutsideCard { index: 0 });
         act(&mut g, Action::ChooseOutsideCard { index: 1 });
         act(&mut g, Action::ChooseOutsideCard { index: 2 });

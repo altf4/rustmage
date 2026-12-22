@@ -75,6 +75,9 @@ Triggers may fire normally. A cost involving another permanent, exiling a card
 or another stateful dependency must be paid by the player before the proposal.
 Require an explicit review of new cost and output variants before admitting
 them. Keep actual manual activations and their normal rules checks available.
+Check that combining two sources preserves each one's output. If one
+source leaving would change another, require manual preparation for
+the interaction. Keep ordinary Treasures eligible.
 
 Document the bound, test an adversarial success and failure with deterministic
 work counts, and test the manual route through play. Include combat, targeting,
@@ -85,6 +88,12 @@ or `SharedVec` for variable-length tables in state and selections, including
 nested fields in structs and enum variants and mana projections. Charge
 borrowed lists in public records explicitly with `legality_work::rows`.
 Index repeated lookups once per visit by exact object or ability.
+For simultaneous entries, retain a mandatory offer with its pending batch.
+Do not recompute a projection per entrant for menus, raw checks or hints.
+Test the deciding player's view, the other view and restoration.
+Build candidate lists in the player view from the menu rows already checked.
+Do not rerun funding for each label or expose choices past a work limit.
+Check public and private views, including a player under another's control.
 Preserve menu order. Include temporary vectors
 and borrowed slices when counting work. Charge scans and products before
 doing the work. Use `legality_work::table` to reserve the cost of initializing

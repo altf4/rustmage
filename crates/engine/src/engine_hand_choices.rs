@@ -151,7 +151,7 @@ pub(super) fn behold_candidates<W: ability_world::CharacteristicWorld + ?Sized>(
     entering: &[ObjectRef],
 ) -> Vec<ObjectRef> {
     let mut candidates = Vec::new();
-    visit_subtype_witnesses(world, actor, subtype, entering, true, |object| {
+    visit_subtype_witnesses(world, actor, subtype, entering, true, None, |object| {
         candidates.push(object);
         false
     });
@@ -164,6 +164,7 @@ pub(super) fn visit_subtype_witnesses<W: ability_world::CharacteristicWorld + ?S
     subtype: &str,
     excluded: &[ObjectRef],
     allow_battlefield: bool,
+    requested: Option<ObjectRef>,
     mut emit: impl FnMut(ObjectRef) -> bool,
 ) -> bool {
     let excluded = linear::IdSet::objects(excluded);
@@ -171,7 +172,9 @@ pub(super) fn visit_subtype_witnesses<W: ability_world::CharacteristicWorld + ?S
         let id = index as CardId;
         let object = world.object(id);
         let reference = world.reference(id);
-        if excluded.contains(linear::identity(Some(reference))) {
+        if requested.is_some_and(|r| r != reference)
+            || excluded.contains(linear::identity(Some(reference)))
+        {
             continue;
         }
         let matches = match object.zone {
@@ -786,6 +789,7 @@ impl Game {
     fn hand_candidates<'a>(
         &'a self,
         interaction: &'a HandInteraction,
+        proposed: Option<&'a Action>,
     ) -> impl Iterator<Item = ObjectRef> + 'a {
         let selected = linear::IdSet::objects(&interaction.selected);
         interaction
@@ -793,7 +797,7 @@ impl Game {
             .iter()
             .copied()
             .filter(move |&reference| {
-                !selected.contains(linear::identity(Some(reference)))
+proposed.is_none_or(|a| matches!(a,Action::ChooseHandCard {object:Some(wanted)} if *wanted==reference)) &&                 !selected.contains(linear::identity(Some(reference)))
                     && self.hand_choice_matches(interaction, reference)
             })
     }
@@ -900,9 +904,13 @@ impl Game {
             }
         }
     }
-    pub(super) fn visit_hand_card_choices(&self, emit: &mut impl FnMut(Action) -> bool) -> bool {
+    pub(super) fn visit_hand_card_choices(
+        &self,
+        proposed: Option<&Action>,
+        emit: &mut impl FnMut(Action) -> bool,
+    ) -> bool {
         if self.hand_deployment_active() {
-            return self.visit_hand_deployment(emit);
+            return self.visit_hand_deployment(proposed, emit);
         }
         let interaction = self
             .state
@@ -915,7 +923,7 @@ impl Game {
         if interaction.kind.optional() && emit(Action::ChooseHandCard { object: None }) {
             return true;
         }
-        self.hand_candidates(interaction).any(|object| {
+        self.hand_candidates(interaction, proposed).any(|object| {
             emit(Action::ChooseHandCard {
                 object: Some(object),
             })
@@ -1281,34 +1289,45 @@ impl Game {
         }
         self.run_program();
     }
-    pub(super) fn hand_choice_view(&self, viewer: Player) -> Option<HandChoiceView> {
+    pub(super) fn hand_choice_visible(&self, viewer: Player) -> bool {
         let Pending::HandCardChoice { player } = self.state.pending else {
-            return None;
+            return false;
         };
+        self.shares_information(viewer, player)
+            || !self.hand_deployment_active()
+                && self
+                    .state
+                    .linked_choices
+                    .as_ref()
+                    .and_then(|c| c.hand.as_ref())
+                    .is_some_and(|interaction| {
+                        matches!(
+                            interaction.kind,
+                            HandChoiceKind::ExileHandThenGraveyard { .. }
+                                | HandChoiceKind::ExileNonlandFromHandOrGraveyard
+                                | HandChoiceKind::ExileRevealedNonlandOrAnyGraveyardCard
+                        )
+                    })
+    }
+    pub(super) fn hand_choice_view(
+        &self,
+        viewer: Player,
+        rows: &[Action],
+    ) -> Option<HandChoiceView> {
+        if !self.hand_choice_visible(viewer) {
+            return None;
+        }
         if self.hand_deployment_active() {
-            return self
-                .shares_information(viewer, player)
-                .then(|| self.hand_deployment_view(viewer))
-                .flatten();
+            return self.hand_deployment_view(viewer, rows);
         }
         let interaction = self.state.linked_choices.as_ref()?.hand.as_ref()?;
-        if !self.shares_information(viewer, player)
-            && !matches!(
-                interaction.kind,
-                HandChoiceKind::ExileHandThenGraveyard { .. }
-                    | HandChoiceKind::ExileNonlandFromHandOrGraveyard
-                    | HandChoiceKind::ExileRevealedNonlandOrAnyGraveyardCard
-            )
-        {
-            return None;
-        }
         Some(HandChoiceView {
             kind: interaction.kind,
             actor: interaction.actor,
             victim: interaction.victim,
             required: interaction.required,
             selected: interaction.selected.to_vec(),
-            candidates: self.choice_hint(|| self.hand_candidates(interaction).collect()),
+            candidates: Self::listed_objects(rows),
             inspected_cards: matches!(
                 interaction.kind,
                 HandChoiceKind::LookOnly

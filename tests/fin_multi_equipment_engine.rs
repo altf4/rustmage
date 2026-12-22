@@ -129,6 +129,10 @@ fn select_any_number_then_order_only_the_simultaneous_new_attachments() {
     trigger(&mut game, recipient);
     act(&mut game, Action::Pass);
     act(&mut game, Action::Pass);
+    Game::limit_next_legality_check(0);
+    let partial = game.observe(player);
+    assert!(partial.manual_actions && partial.actions.is_empty());
+    assert!(partial.equipment_attachment.unwrap().candidates.is_empty());
     let view = game.observe(player.other()).equipment_attachment.unwrap();
     assert_eq!(view.selected, Some(vec![]));
     assert_eq!(view.candidates, vec![first, second, already]);

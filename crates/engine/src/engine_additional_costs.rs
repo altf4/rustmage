@@ -1169,6 +1169,8 @@ impl Game {
         })
     }
     pub(super) fn additional_choice_available(&self, object: ObjectRef) -> bool {
+        #[cfg(feature = "test-support")]
+        legality_work::choice_check();
         let a = self.state.announcing.as_ref().unwrap();
         let Some(spec) = a.additional_cost() else {
             return false;
@@ -2240,19 +2242,22 @@ impl Game {
             }
         }
     }
-    pub(super) fn additional_cost_view(&self, viewer: Player) -> Option<AdditionalCostView> {
+    pub(super) fn additional_cost_view(
+        &self,
+        viewer: Player,
+        rows: &[Action],
+    ) -> Option<AdditionalCostView> {
         let a = self.state.announcing.as_ref()?;
         if !self.shares_information(viewer, a.item.controller) {
             return None;
         }
+        let choosing = matches!(self.state.pending, Pending::AdditionalCost { .. });
+        let candidates = if choosing {
+            Self::listed_objects(rows)
+        } else {
+            Vec::new()
+        };
         if let Some(amount) = a.paying_escape() {
-            let mut candidates = Vec::new();
-            self.visit_escape_exiles(None, &mut |action| {
-                if let Action::ChooseAdditionalCost { object } = action {
-                    candidates.push(object);
-                }
-                false
-            });
             return Some(AdditionalCostView {
                 kind: escape::exile_cost(amount).kind,
                 selected: None,
@@ -2265,15 +2270,6 @@ impl Game {
         }
         if let Some(clause) = a.ordered_origin_object_cost() {
             let (spec, selected) = clause.origin_object_payment()?;
-            let mut candidates = Vec::new();
-            if matches!(self.state.pending, Pending::AdditionalCost { .. }) {
-                self.visit_origin_object_cost(clause, None, &mut |action| {
-                    if let Action::ChooseAdditionalCost { object } = action {
-                        candidates.push(object);
-                    }
-                    false
-                });
-            }
             return Some(AdditionalCostView {
                 kind: spec.kind,
                 selected,
@@ -2288,14 +2284,6 @@ impl Game {
         if forage::is_forage_cost(spec) || evidence::threshold(spec).is_some() {
             return None;
         }
-        let candidates = if matches!(self.state.pending, Pending::AdditionalCost { .. }) {
-            (0..self.state.objects.len())
-                .map(|id| self.object_ref(id as CardId))
-                .filter(|&r| self.additional_choice_available(r))
-                .collect()
-        } else {
-            Vec::new()
-        };
         Some(AdditionalCostView {
             kind: spec.kind,
             candidates,
@@ -2309,15 +2297,21 @@ impl Game {
                 .as_ref()
                 .map_or_else(Vec::new, |v| v.as_ref().to_vec()),
             paid: a.additional_paid,
-            can_finish_group: spec
-                .kind
-                .variable_cost_minimum()
-                .map(|_| self.variable_cost_selection_complete())
-                .or_else(|| {
-                    spec.kind
-                        .craft_materials()
-                        .map(|_| self.craft_material_selection_complete())
-                }),
+            can_finish_group: if spec.kind.variable_cost_minimum().is_some() {
+                if choosing {
+                    Some(rows.contains(&Action::FinishAdditionalCostGroup))
+                } else {
+                    self.choice_hint(|| Some(self.variable_cost_selection_complete()))
+                }
+            } else if spec.kind.craft_materials().is_some() {
+                if choosing {
+                    Some(rows.contains(&Action::FinishCraftMaterials))
+                } else {
+                    self.choice_hint(|| Some(self.craft_material_selection_complete()))
+                }
+            } else {
+                None
+            },
         })
     }
 }

@@ -606,6 +606,21 @@ fn scan(root: &Path) -> BTreeSet<String> {
     // the shared allowance. Keep the boundaries and precharges explicit
     // so that a refactor which drops a guard requires a review here.
     const REQUIRED: &[(&str, &str, &str)] = &[
+        (
+            "engine_funding_planner.rs",
+            "obligations_met",
+            "bounded_auto_resources",
+        ),
+        (
+            "engine_auto_tap_limits.rs",
+            "bounded_tap_interactions",
+            "active_off_battlefield",
+        ),
+        (
+            "engine_auto_tap_limits.rs",
+            "bounded_auto_resources",
+            "active_off_battlefield",
+        ),
         ("engine_mana_lots.rs", "spend_mana_for", "insert"),
         ("engine_mana_lots.rs", "retain_inert_copy_sources", "order"),
         (
@@ -655,6 +670,40 @@ fn scan(root: &Path) -> BTreeSet<String> {
         ),
         ("engine_targeting.rs", "target_clause", "paid_contributor"),
         ("engine_evidence.rs", "evidence_selection_total", "insert"),
+        (
+            "engine_borrowed_activations.rs",
+            "chosen_trigger_donor",
+            "link_index",
+        ),
+        (
+            "engine_borrowed_activations.rs",
+            "has_shared_links",
+            "link_index",
+        ),
+        ("engine_borrowed_activations.rs", "inventory", "link_index"),
+        (
+            "engine_borrowed_activations.rs",
+            "assign_slots",
+            "source_slots",
+        ),
+        ("engine_borrowed_activations.rs", "assign_slot", "rows"),
+        ("engine_borrowed_activations.rs", "next_identity", "rows"),
+        (
+            "engine_borrowed_activations.rs",
+            "assign_inherited_links",
+            "rows",
+        ),
+        ("engine_borrowed_activations.rs", "remember_slot", "charge"),
+        (
+            "engine_temporary_copy.rs",
+            "temporary_copy_row",
+            "temporary_copy_by_reference",
+        ),
+        (
+            "engine_ability_evaluation.rs",
+            "temporary_copy_by_reference",
+            "exact_reference_row",
+        ),
         ("engine_linked_choices.rs", "hidden_exile", "exile_index"),
         (
             "engine_linked_choices.rs",
@@ -701,6 +750,31 @@ fn scan(root: &Path) -> BTreeSet<String> {
         ("engine_next_entry_copies.rs", "applicable", "insert"),
         ("engine_next_entry_copies.rs", "current_index", "get"),
         ("engine_entry_copies.rs", "entry_copy_candidates", "insert"),
+        ("engine_entry_copies.rs", "entry_copy_view", "choice_hint"),
+        (
+            "engine_entry_copies.rs",
+            "entry_copy_candidates",
+            "entry_candidate_ids",
+        ),
+        (
+            "engine_entry_copies.rs",
+            "entry_copy_view",
+            "entry_copy_offer",
+        ),
+        ("engine_entries.rs", "aura_entry_candidates", "insert"),
+        ("engine_entries.rs", "aura_entry_view", "choice_hint"),
+        (
+            "engine_entry_devour.rs",
+            "entry_replacement_entrant_view",
+            "batch_visibility",
+        ),
+        (
+            "engine_entry_choices.rs",
+            "entry_choice_view",
+            "batch_visibility",
+        ),
+        ("engine_funding_units.rs", "unit_inventory", "capture"),
+        ("engine_mana_lots.rs", "mana_tap_bonuses", "capture"),
         (
             "engine_connive.rs",
             "connive_replacements",
@@ -804,7 +878,78 @@ fn scan(root: &Path) -> BTreeSet<String> {
         ("engine_improvise.rs", "improvise_choice", "choice_hint"),
         ("engine_delve.rs", "delve_choice", "choice_hint"),
         ("engine_waterbend.rs", "waterbend_choice", "choice_hint"),
-        ("engine_hand_choices.rs", "hand_choice_view", "choice_hint"),
+        ("engine_replacements.rs", "needs_damage_order", "check_work"),
+        (
+            "engine_replacements.rs",
+            "visit_replacement_actions",
+            "offers_damage_event",
+        ),
+        (
+            "engine_replacements.rs",
+            "replacement_choice",
+            "choice_hint",
+        ),
+        ("engine_zone_search.rs", "zone_search_view", "choice_hint"),
+        (
+            "engine_hand_library_search.rs",
+            "hand_library_search_view",
+            "choice_hint",
+        ),
+        (
+            "engine_hand_library_search.rs",
+            "visit_hand_library_search",
+            "matches_indexed_filter",
+        ),
+        (
+            "engine_legendary_split_search.rs",
+            "legendary_candidates",
+            "different",
+        ),
+        (
+            "engine_legendary_split_search.rs",
+            "visit_legendary_split_search",
+            "chosen_indices",
+        ),
+        (
+            "engine_legendary_split_search.rs",
+            "legendary_split_view",
+            "object_ref",
+        ),
+        // A player view must reuse the admitted prefix. A second,
+        // unmetered candidate scan could repeat every funding check.
+        (
+            "engine_additional_costs.rs",
+            "additional_cost_view",
+            "listed_objects",
+        ),
+        ("engine_behold.rs", "behold_cost_view", "listed_objects"),
+        ("engine_evidence.rs", "evidence_view", "listed_objects"),
+        ("engine_forage.rs", "forage_view", "listed_objects"),
+        (
+            "engine_hand_choices.rs",
+            "hand_choice_view",
+            "listed_objects",
+        ),
+        (
+            "engine_library_hand_exchange.rs",
+            "hand_deployment_view",
+            "listed_objects",
+        ),
+        (
+            "engine_linked_choices.rs",
+            "keep_types_view",
+            "listed_objects",
+        ),
+        (
+            "engine_return_attachment.rs",
+            "equipment_attachment_view",
+            "listed_objects",
+        ),
+        (
+            "engine_library_hand_exchange.rs",
+            "visit_hand_deployment",
+            "objects",
+        ),
         (
             "engine_library_selection.rs",
             "library_selection_view",
@@ -860,6 +1005,62 @@ fn scan(root: &Path) -> BTreeSet<String> {
             "ordered_card_row",
         ),
         ("engine_ability_evaluation.rs", "crewed", "exact_member"),
+        (
+            "engine_manifest.rs",
+            "visit_face_up_actions",
+            "face_down_permanent_row",
+        ),
+        (
+            "engine_manifest.rs",
+            "face_down_permanent_row",
+            "face_down_row",
+        ),
+        (
+            "engine_funding.rs",
+            "projected_face_down_physical",
+            "face_down_row",
+        ),
+        (
+            "engine_ability_evaluation.rs",
+            "face_down_row",
+            "exact_reference_row",
+        ),
+        (
+            "engine_ability_evaluation.rs",
+            "provider_time",
+            "exact_reference_row",
+        ),
+        (
+            "engine_ability_evaluation.rs",
+            "exact_reference_row",
+            "insert",
+        ),
+        (
+            "engine_characteristic_layers.rs",
+            "characteristic_sources_for_controller",
+            "provider_time",
+        ),
+        (
+            "engine_characteristic_layers.rs",
+            "kind_timeline",
+            "first_type_times",
+        ),
+        (
+            "engine_characteristic_layers.rs",
+            "changed_subtypes",
+            "first_type_times",
+        ),
+        (
+            "engine_characteristic_layers.rs",
+            "first_type_times",
+            "order",
+        ),
+        (
+            "engine_subtypes.rs",
+            "nonbasic_land_type_setters",
+            "provider_time",
+        ),
+        ("engine.rs", "observe", "during_visit"),
         ("engine_legality_work.rs", "deref", "charge"),
         ("engine_legality_work.rs", "index", "rows_read"),
         ("engine_legality_work.rs", "deref_mut", "charge"),

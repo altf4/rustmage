@@ -233,7 +233,12 @@ impl Game {
             _ => unreachable!("active behold cost"),
         }
     }
-    pub(super) fn behold_cost_candidates(&self) -> Vec<ObjectRef> {
+    pub(super) fn behold_cost_candidates(&self, proposed: Option<&Action>) -> Vec<ObjectRef> {
+        let requested = match proposed {
+            Some(Action::ChooseBeholdCost { object }) => Some(*object),
+            Some(_) => return Vec::new(),
+            None => None,
+        };
         let a = self.state.announcing.as_ref().unwrap();
         let (subtype, allow_battlefield) = self.behold_cost_requirement();
         let mut candidates = Vec::new();
@@ -243,6 +248,7 @@ impl Game {
             subtype,
             &[a.item.source.unwrap().object],
             allow_battlefield,
+            requested,
             |object| {
                 candidates.push(object);
                 false
@@ -250,14 +256,18 @@ impl Game {
         );
         candidates
     }
-    pub(super) fn behold_cost_view(&self, viewer: Player) -> Option<BeholdCostView> {
+    pub(super) fn behold_cost_view(
+        &self,
+        viewer: Player,
+        rows: &[Action],
+    ) -> Option<BeholdCostView> {
         let Pending::BeholdCost { player } = self.state.pending else {
             return None;
         };
         self.shares_information(viewer, player)
             .then(|| BeholdCostView {
                 subtype: self.behold_cost_requirement().0,
-                candidates: self.behold_cost_candidates(),
+                candidates: Self::listed_objects(rows),
             })
     }
     pub(super) fn pay_behold_cost(&mut self, object: ObjectRef) {

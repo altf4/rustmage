@@ -810,32 +810,33 @@ impl Game {
             greatest_attacker,
         }
     }
-    pub(super) fn turn_facts_view(&self) -> Option<[TurnFactsView; 2]> {
-        // Public opt-in only. Never scan hidden hands/libraries for observers.
-        // Suppression does not hide a publicly known definition; old queued packets
-        // keep the facts visible after their source leaves or changes controller.
-        let observer = self.state.players.iter().any(|p| {
+    // Check only public permanents, during the observation's existing object pass.
+    // Suppression does not hide a publicly known definition.
+    pub(super) fn observes_turn_facts(&self, id: CardId, card: Card) -> bool {
+        self.has_trigger(id, trigger_uses_facts)
+            || card.static_ability_groups().iter().any(|group| {
+                group.fragments.iter().any(|fragment| match fragment {
+                    StaticAbilityFragment::KeywordGrant(_, grant) => {
+                        grant.condition == Some(StatValue::ArtifactEnteredThisTurn)
+                    }
+                    StaticAbilityFragment::CostReduction(_, rule) => {
+                        matches!(
+                            rule.filter,
+                            CastFilter::FirstQualifiedCreature(_) | CastFilter::FirstKicked
+                        )
+                    }
+                    _ => false,
+                })
+            })
+    }
+
+    // Old queued packets keep the facts visible after their source leaves or changes controller.
+    pub(super) fn turn_facts_public(&self) -> bool {
+        self.state.players.iter().any(|p| {
             p.turn_facts.exhaust_activated_this_turn
                 || p.turn_facts.artifact_activated_this_turn
                 || p.turn_facts.coin_flipped_this_turn
                 || p.turn_facts.bent_elements != 0
-        }) || self.state.objects.iter().enumerate().any(|(id, o)| {
-            o.zone == Zone::Battlefield
-                && (self.has_trigger(id as CardId, trigger_uses_facts)
-                    || o.card.static_ability_groups().iter().any(|group| {
-                        group.fragments.iter().any(|fragment| match fragment {
-                            StaticAbilityFragment::KeywordGrant(_, grant) => {
-                                grant.condition == Some(StatValue::ArtifactEnteredThisTurn)
-                            }
-                            StaticAbilityFragment::CostReduction(_, rule) => {
-                                matches!(
-                                    rule.filter,
-                                    CastFilter::FirstQualifiedCreature(_) | CastFilter::FirstKicked
-                                )
-                            }
-                            _ => false,
-                        })
-                    }))
         }) || self
             .state
             .stack
@@ -851,7 +852,6 @@ impl Game {
                     .get(usize::from(ability))
                     .is_some_and(trigger_uses_facts),
                 _ => false,
-            });
-        observer.then(|| std::array::from_fn(|i| self.state.players[i].turn_facts))
+            })
     }
 }

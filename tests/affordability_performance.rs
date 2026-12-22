@@ -1147,6 +1147,58 @@ fn first_artifact_discount_can_fund_a_spell_from_an_empty_mana_pool() {
 }
 
 #[test]
+fn departing_treasure_multipliers_do_not_amplify_each_other_twice() {
+    let p = Player::P0;
+    let mut g = scenario(p);
+    put(&mut g, p, "Vraska, the Silencer", Zone::Battlefield);
+    let treasures = [0, 1].map(|_| {
+        let card = put(&mut g, p.other(), "Nyxbloom Ancient", Zone::Battlefield);
+        let kill = put(&mut g, p, "Murder", Zone::Hand);
+        cast(&mut g, kill, Some(Target::Card(card)));
+        for _ in 0..4 {
+            act(&mut g, Action::Pass);
+        }
+        act(
+            &mut g,
+            Action::PayResolutionMana {
+                payment: [0, 0, 0, 0, 0, 1],
+            },
+        );
+        settle(&mut g);
+        assert!(g.has_subtype(card, "Treasure"));
+        g.state.objects[card as usize].tapped = false;
+        g.object_ref(card)
+    });
+    let four = put(&mut g, p, "Hill Giant", Zone::Hand);
+    let five = put(&mut g, p, "Serra Angel", Zone::Hand);
+    g.state.players[p.index()].mana = [0; 6];
+    let too_much = Action::AnnounceCast { card: five };
+    let menu = g.legal_actions();
+    for (first, last) in [(treasures[0], treasures[1]), (treasures[1], treasures[0])] {
+        let mut path = g.clone();
+        let tap = |grantor: ObjectRef| Action::TapGrantedMana {
+            card: grantor.card,
+            grantor,
+            production: [0, 0, 0, 1, 0, 0],
+        };
+        iko::branch(&mut path, tap(first));
+        assert_eq!(path.state.players[0].mana, [0, 0, 0, 3, 0, 0]);
+        assert!(
+            path.legal_actions()
+                .contains(&Action::AnnounceCast { card: four })
+        );
+        iko::branch(&mut path, tap(last));
+        assert_eq!(path.state.players[0].mana, [0, 0, 0, 4, 0, 0]);
+        reject(&mut path, too_much.clone());
+        cast(&mut path, four, None);
+        settle(&mut path);
+        assert!(path.on_battlefield(four));
+    }
+    assert!(!menu.contains(&too_much), "only four mana in either order");
+    reject(&mut g, too_much);
+}
+
+#[test]
 fn a_discounted_filter_keeps_its_locked_cost_when_the_reducer_pays_for_it() {
     let p = Player::P0;
     let mut game = scenario(p);

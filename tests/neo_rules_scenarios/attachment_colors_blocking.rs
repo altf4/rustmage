@@ -47,6 +47,41 @@ const SET_AURA: CardRules = aura(&[StaticAbilityGroup {
 }]);
 
 #[test]
+fn attached_subtypes_share_the_recipients_animation_history() {
+    let name = "Mightstone's Animation";
+    let _rules = fixture_rules::activate(&[(Card::from_name(name).unwrap(), &ADD_AURA)]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let host = put(&mut g, p, "Hill Giant", Zone::Battlefield);
+    let n = 32;
+    for _ in 0..n {
+        let aura = put(&mut g, p, name, Zone::Battlefield);
+        g.state.objects[aura as usize].attached_to = Some(g.object_ref(host));
+        g.retimestamp_live_static_source(g.object_ref(aura));
+        g.change_object_form(
+            g.object_ref(host),
+            AnimationSpec {
+                artifact: false,
+                creature_types: AnimationCreatureTypes::Unchanged,
+                base: Some((2, 2)),
+                keywords: Keywords::NONE,
+                duration: AnimationDuration::EndOfTurn,
+            },
+            characteristic_layers::AnimationTypeMode::AddCreature,
+        );
+    }
+    Game::take_type_reads();
+    let events =
+        ability_evaluation::during_visit(&g, || characteristic_layers::subtype_changes(&g, host));
+    let reads = Game::take_type_reads();
+    assert_eq!(events.len(), n);
+    assert!(g.has_subtype(host, "Demon"));
+    assert!(
+        reads <= 10 * n,
+        "{reads} reads for {n} auras and {n} animations"
+    );
+}
+#[test]
 fn attachment_adds_color_and_subtype_with_its_own_timestamp_and_sets_base_before_counters() {
     let _rules = fixture_rules::activate(&[
         (

@@ -364,6 +364,12 @@ impl ability_world::CharacteristicWorld for FundingState<'_> {
             )
     }
     fn face_down(&self, id: CardId) -> bool {
+        if self.entry_projection.as_ref().map_or_else(
+            || self.game.state.manifest.is_none(),
+            |projection| projection.manifested.is_empty(),
+        ) {
+            return false;
+        }
         self.projected_face_down_physical(self.reference(id))
             .is_some()
     }
@@ -373,12 +379,7 @@ impl ability_world::CharacteristicWorld for FundingState<'_> {
             .map_or(&self.game.state.temporary_copies, |p| &p.temporary_copies)
     }
     fn temporary_copy_view(&self, object: ObjectRef) -> Option<TemporaryCopyView> {
-        let mut view = self
-            .temporary_copy_rows_state()
-            .as_ref()?
-            .iter()
-            .find(|row| row.object == object)?
-            .view();
+        let mut view = ability_evaluation::temporary_copy_by_reference(self, object)?.view();
         view.layers.retain(|layer| {
             layer
                 .deadline
@@ -388,6 +389,7 @@ impl ability_world::CharacteristicWorld for FundingState<'_> {
         Some(view)
     }
     fn stored_recipe(&self, id: CardId) -> Option<CopyRecipe> {
+        self.copy_recipes.as_ref()?;
         ability_evaluation::copy_recipe_row(self, self.reference(id))
     }
     fn copy_rows_state(&self) -> &copies::Rows {
@@ -519,12 +521,7 @@ impl ability_world::CharacteristicWorld for FundingState<'_> {
             .map_or(&[], |rows| rows.as_slice())
     }
     fn counter_amounts(&self, id: CardId) -> CounterAmounts<'_> {
-        live_counters::in_world(
-            self,
-            &self.named_counters,
-            self.reference(id),
-            self.object(id).counters,
-        )
+        live_counters::in_world(self, &self.named_counters, id)
     }
     fn unspent_mana(&self, player: Player) -> u128 {
         if player == self.actor {
@@ -1222,11 +1219,8 @@ impl<'g> FundingState<'g> {
         self.entry_projection.as_ref().map_or_else(
             || self.game.face_down_physical(object),
             |projection| {
-                projection
-                    .manifested
-                    .iter()
-                    .find(|(reference, _)| *reference == object)
-                    .map(|(_, card)| *card)
+                ability_evaluation::face_down_row(self, &projection.manifested, object, |row| row.0)
+                    .map(|row| row.1)
             },
         )
     }
@@ -2935,22 +2929,13 @@ impl<'g> FundingState<'g> {
         // while the source is still in its current zone and incarnation.
         let pays_tap = cost.is_none_or(|c| c.tap);
         let tap_source = pays_tap.then(|| self.reference(id));
-        let mut tap_bonus = ManaTapBonus::default();
-        if pays_tap {
-            tap_bonus = mana_tap_bonus::capture(self, self.actor, id);
-            if CharacteristicWorld::object(self, id).zone == Zone::Battlefield
-                && CharacteristicWorld::object(self, id).controller == self.actor
-                && CharacteristicWorld::subtypes(self, id)
-                    .has(CharacteristicWorld::object(self, id).card, "Mountain")
-            {
-                tap_bonus.fixed[3] = tap_bonus.fixed[3]
-                    .checked_add(self.game.state.players[self.actor.index()].mountain_mana_bonus)
-                    .capacity("mana representation exhausted");
-            }
-        }
-        if pays_tap {
+        let tap_bonus = if pays_tap {
+            let bonus = mana_tap_bonus::capture(self, self.actor, id);
             self.resources[step.resource].object.tapped = true;
-        }
+            bonus
+        } else {
+            ManaTapBonus::default()
+        };
         // Tap/counter costs are real prior states, even when the departure below
         // still needs replacement planning. Do not award from a tentative raw
         // destination in the preserve-departure path.
@@ -5198,6 +5183,7 @@ impl Game {
         FundingState::from_game(self, &goal).preview_entry_riot(movement)
     }
     pub(super) fn ghost_entry_preview(&self, movement: &entries::EntryMove) -> Option<ObjectView> {
+        legality_work::relation_reads(1);
         let goal = FundingGoal {
             actor: movement.controller,
             required: [0; 6],

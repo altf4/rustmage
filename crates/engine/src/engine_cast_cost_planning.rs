@@ -2286,6 +2286,7 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
                     subtype,
                     &[c.source],
                     allow_battlefield,
+                    None,
                     |_| true,
                 ) && accept(self, &later, &rest)
                 {

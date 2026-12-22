@@ -54,7 +54,7 @@ pub(super) struct SearchChoice {
 // Compare physical names when *both* cards have Oracle rows, preserving
 // the display-name fallback for test cards and other missing entries.
 #[derive(Default)]
-struct SelectedNames {
+pub(super) struct SelectedNames {
     physical: std::collections::BTreeSet<&'static str>,
     display: std::collections::BTreeSet<&'static str>,
     missing: std::collections::BTreeSet<&'static str>,
@@ -64,7 +64,7 @@ struct SelectedNames {
 /// the start of the visit. Avoid reading unrelated zones for filters
 /// that do not need them.
 #[derive(Default)]
-struct SearchFacts {
+pub(super) struct SearchFacts {
     graveyard: std::cell::OnceCell<SelectedNames>,
     lands: std::cell::OnceCell<[bool; subtypes::LAND_TYPES.len()]>,
     auras: std::cell::OnceCell<std::collections::BTreeSet<&'static str>>,
@@ -72,7 +72,7 @@ struct SearchFacts {
 }
 
 impl SelectedNames {
-    fn insert(&mut self, card: Card, display: &'static str) {
+    pub(super) fn insert(&mut self, card: Card, display: &'static str) {
         self.display.extend(linear::name_keys(display));
         if let Some(names) = outside_names::names(card) {
             self.physical
@@ -81,7 +81,7 @@ impl SelectedNames {
             self.missing.extend(linear::name_keys(display));
         }
     }
-    fn different(&self, card: Card, display: &'static str) -> bool {
+    pub(super) fn different(&self, card: Card, display: &'static str) -> bool {
         let compare = if let Some(names) = outside_names::names(card) {
             if names
                 .iter()
@@ -264,7 +264,7 @@ impl Game {
         self.matches_indexed_filter(&SearchFacts::default(), filter, player, id)
     }
 
-    fn matches_indexed_filter(
+    pub(super) fn matches_indexed_filter(
         &self,
         facts: &SearchFacts,
         filter: crate::cards::SearchFilter,

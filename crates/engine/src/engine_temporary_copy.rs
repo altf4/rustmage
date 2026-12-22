@@ -502,11 +502,7 @@ impl Game {
         self.refresh_combat_battle_types();
     }
     pub(super) fn temporary_copy_row(&self, object: ObjectRef) -> Option<&Row> {
-        self.state
-            .temporary_copies
-            .as_ref()?
-            .iter()
-            .find(|row| row.object == object)
+        ability_evaluation::temporary_copy_by_reference(self, object)
     }
     pub(super) fn copy_ability_origin(&self, object: ObjectRef) -> Option<u64> {
         if self.is_face_down(object) {

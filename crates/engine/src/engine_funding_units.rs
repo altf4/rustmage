@@ -424,6 +424,8 @@ impl<'g> Search<'_, 'g> {
         let mut next = self.world.clone();
         let mut used = legality_work::table(false, next.resources.len());
         let mut departing = Vec::new();
+        let mut providers = None;
+        let mut leaving_provider = false;
         let material = next.cast_costs.is_some()
             || next.cost_group.is_some()
             || next.has_contributions()
@@ -442,6 +444,18 @@ impl<'g> Search<'_, 'g> {
                 object.tapped = true;
             }
             if m.sacrifice {
+                // Price any number of ordinary Treasures and at most one departing
+                // static provider. It can be sacrificed last. Crediting two against
+                // the initial board would, for example, let two Nyxbloom Ancients
+                // returned as Treasures triple each other's production. The player
+                // can always activate the first one before declaring the spell.
+                if providers
+                    .get_or_insert_with(|| linear::IdSet::cards(self.world.static_sources()))
+                    .contains(self.world.resources[m.source].id)
+                    && std::mem::replace(&mut leaving_provider, true)
+                {
+                    return false;
+                }
                 // A token or an object exiled instead of dying is not a
                 // reusable graveyard material. Consult the existing zone
                 // rules once for the selected batch when this can matter.

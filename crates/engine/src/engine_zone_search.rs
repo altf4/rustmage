@@ -122,6 +122,8 @@ impl Game {
         self.state.linked_choices.as_ref()?.zone_search.as_deref()
     }
     fn zone_search_candidate(&self, s: &ZoneSearch, id: CardId) -> bool {
+        #[cfg(feature = "test-support")]
+        legality_work::choice_check();
         let Some(o) = self.state.objects.get(id as usize) else {
             return false;
         };
@@ -167,7 +169,11 @@ impl Game {
                 }),
         )
     }
-    pub(super) fn visit_zone_search(&self, emit: &mut impl FnMut(Action) -> bool) -> bool {
+    pub(super) fn visit_zone_search(
+        &self,
+        proposed: Option<&Action>,
+        emit: &mut impl FnMut(Action) -> bool,
+    ) -> bool {
         let s = self.zone_search().unwrap();
         if s.zones.is_none() {
             if s.may_decline_zones
@@ -184,6 +190,11 @@ impl Game {
                 }
             }
             return false;
+        }
+        let selectable =
+            |card| self.zone_search_candidate(s, card) && s.selected != Some(self.object_ref(card));
+        if let Some(&Action::ChooseSearch { card }) = proposed {
+            return selectable(card) && emit(Action::ChooseSearch { card });
         }
         let (library, graveyard) = s.zones.unwrap();
         let may_access_outside = self.decision_controller(s.player) == s.player;
@@ -215,10 +226,7 @@ impl Game {
             return true;
         }
         for (id, _) in self.state.objects.iter().enumerate() {
-            if self.zone_search_candidate(s, id as CardId)
-                && s.selected != Some(self.object_ref(id as CardId))
-                && emit(Action::ChooseSearch { card: id as CardId })
-            {
+            if selectable(id as CardId) && emit(Action::ChooseSearch { card: id as CardId }) {
                 return true;
             }
         }
@@ -342,6 +350,12 @@ impl Game {
         let s = self.zone_search()?;
         let (library, graveyard) = s.zones.unwrap_or((false, false));
         let entitled = self.shares_information(viewer, s.player);
+        let (minimum, selected) = self.choice_hint(|| {
+            Some((
+                self.zone_search_minimum(s),
+                entitled.then(|| self.zone_search_selected(s)).flatten(),
+            ))
+        })?;
         Some(ZoneSearchView {
             player: s.player,
             filter: s.filter,
@@ -353,7 +367,7 @@ impl Game {
             counter: s.counter.unwrap_or(CounterKind::PlusOne),
             counter_amount: s.counter.map_or(0, |_| u64::from(s.x)),
             haste: s.haste,
-            minimum: self.zone_search_minimum(s),
+            minimum,
             cards: (entitled && s.zones.is_some()).then(|| {
                 self.state
                     .objects
@@ -368,7 +382,7 @@ impl Game {
                     .map(|(id, _)| self.object_view(id as CardId))
                     .collect()
             }),
-            selected: entitled.then(|| self.zone_search_selected(s)).flatten(),
+            selected,
             outside_open: s.outside.as_ref().map(|outside| outside.open),
             // CR 724.4 only shares information within the game.
             outside_cards: (viewer == s.player

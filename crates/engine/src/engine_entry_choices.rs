@@ -335,11 +335,9 @@ impl Game {
         }
         let batch = self.state.entry_batch.as_ref()?;
         let movement = &batch.moves[self.current_entry_value_index()?];
-        if !entries::visible_mask(
-            movement,
-            self.information_mask(viewer),
-            &self.state.known_hand,
-        ) {
+        let visible =
+            entries::batch_visibility(self.information_mask(viewer), &self.state.known_hand);
+        if !visible(movement) {
             return None;
         }
         let kind = movement.before.card.entry_choice()?;
@@ -365,9 +363,7 @@ impl Game {
             selected: batch
                 .moves
                 .iter()
-                .filter(|m| {
-                    entries::visible_mask(m, self.information_mask(viewer), &self.state.known_hand)
-                })
+                .filter(|m| visible(m))
                 .filter_map(|m| Some((m.before.reference, m.choice?)))
                 .collect(),
         })

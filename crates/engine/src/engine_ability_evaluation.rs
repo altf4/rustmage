@@ -36,6 +36,11 @@ struct Layers {
     entries: Option<Vec<usize>>,
     recipes: Option<Vec<usize>>,
     named_counters: Option<Vec<usize>>,
+    face_down: Option<linear::IdIndex>,
+    provider_times: Option<linear::IdIndex>,
+    temporary_copies: Option<linear::IdIndex>,
+    borrowed_links: Option<Rc<borrowed_activations::LinkIndex>>,
+    source_slots: Option<linear::IdMap<Vec<usize>>>,
     crewed: Option<linear::IdSet>,
     resolution_offers: Option<linear::IdSet>,
     graveyard_entries: Option<linear::IdSet>,
@@ -64,6 +69,7 @@ impl LayerOwner {
     }
 }
 
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn during_visit<T>(world: &impl CharacteristicWorld, visit: impl FnOnce() -> T) -> T {
     let Some(owner) = world.layer_owner() else {
         return visit();
@@ -92,6 +98,11 @@ pub(super) fn during_visit<T>(world: &impl CharacteristicWorld, visit: impl FnOn
             entries: None,
             recipes: None,
             named_counters: None,
+            face_down: None,
+            provider_times: None,
+            temporary_copies: None,
+            borrowed_links: None,
+            source_slots: None,
             crewed: None,
             resolution_offers: None,
             graveyard_entries: None,
@@ -173,6 +184,140 @@ fn ordered_card_row<'a, W: CharacteristicWorld + ?Sized, T>(
         return Some(&rows[i]);
     }
     by_card(world, rows.len(), |i| &rows[i], id, table, key)
+}
+
+// A visit never shares positions between tables or across overlays.
+// The full reference keeps a replacement object in the same slot distinct.
+fn exact_reference_row<'a, W: CharacteristicWorld + ?Sized, T: 'a>(
+    world: &W,
+    scan: impl Fn() -> std::slice::Iter<'a, T>,
+    at: impl Fn(usize) -> &'a T,
+    object: ObjectRef,
+    field: fn(&mut Layers) -> &mut Option<linear::IdIndex>,
+    key: impl Fn(&T) -> ObjectRef,
+    count: impl Fn(usize),
+) -> Option<&'a T> {
+    let position = current(world, |layers| {
+        let index = field(layers).get_or_insert_with(|| {
+            let rows = scan();
+            count(rows.len());
+            let mut index = linear::IdIndex::default();
+            for (i, row) in rows.enumerate() {
+                index.insert(linear::identity(Some(key(row))), i);
+            }
+            index
+        });
+        index.get(linear::identity(Some(object)))
+    });
+    match position {
+        Some(i) => i.map(at),
+        None => {
+            let mut rows = scan();
+            count(rows.len());
+            rows.find(|row| key(row) == object)
+        }
+    }
+}
+pub(super) fn face_down_row<'a, W: CharacteristicWorld + ?Sized, T>(
+    world: &W,
+    rows: &'a legality_work::Rows<T>,
+    object: ObjectRef,
+    key: impl Fn(&T) -> ObjectRef,
+) -> Option<&'a T> {
+    if rows.is_empty() {
+        return None;
+    }
+    exact_reference_row(
+        world,
+        || rows.iter(),
+        |i| &rows[i],
+        object,
+        |layers| &mut layers.face_down,
+        key,
+        legality_work::relation_reads,
+    )
+}
+pub(super) fn provider_time<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    source: ObjectRef,
+) -> Option<u64> {
+    let rows = &world.roles()?.ability_timestamps;
+    if rows.is_empty() {
+        return None;
+    }
+    exact_reference_row(
+        world,
+        || rows.iter(),
+        |i| &rows[i],
+        source,
+        |layers| &mut layers.provider_times,
+        |row| row.source,
+        characteristic_layers::type_reads,
+    )
+    .map(|row| row.timestamp)
+}
+
+pub(super) fn temporary_copy_by_reference<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    object: ObjectRef,
+) -> Option<&temporary_copy::Row> {
+    let rows = world.temporary_copy_rows_state().as_ref()?;
+    exact_reference_row(
+        world,
+        || rows.iter(),
+        |i| &rows[i],
+        object,
+        |layers| &mut layers.temporary_copies,
+        |r| r.object,
+        legality_work::relation_reads,
+    )
+}
+
+// The exact exile links belong to the base game, even when the borrower
+// is projected. Resolve the donor's current zone in the caller's world.
+pub(super) fn link_index<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+) -> Option<Rc<borrowed_activations::LinkIndex>> {
+    let game = world.game();
+    let rows = game.state.borrowed_links.as_deref()?;
+    let index = |layers: &mut Layers| {
+        Rc::clone(
+            layers
+                .borrowed_links
+                .get_or_insert_with(|| Rc::new(borrowed_activations::LinkIndex::new(game, rows))),
+        )
+    };
+    current(world, index).or_else(|| current(game, index))
+}
+
+pub(super) fn source_slots<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    source: ObjectRef,
+) -> Vec<borrowed_activations::SlotRow> {
+    let Some(rows) = world.borrowed_slots_state() else {
+        return Vec::new();
+    };
+    current(world, |layers| {
+        let index = layers.source_slots.get_or_insert_with(|| {
+            let mut by_source = linear::IdMap::<Vec<usize>>::default();
+            for (i, row) in rows.iter().enumerate() {
+                by_source.entry(linear::identity(Some(row.source))).push(i);
+            }
+            by_source
+        });
+        index
+            .get(linear::identity(Some(source)))
+            .into_iter()
+            .flatten()
+            .map(|&i| rows[i])
+            .collect()
+    })
+    .unwrap_or_else(|| {
+        rows.iter()
+            .copied()
+            .filter(|r| r.source == source)
+            .collect()
+    })
 }
 
 pub(super) fn copy_recipe_row<W: CharacteristicWorld + ?Sized>(
@@ -611,15 +756,7 @@ impl AbilityEvaluation {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn timestamp<W: CharacteristicWorld + ?Sized>(world: &W, source: ObjectRef) -> u64 {
-    world
-        .roles()
-        .and_then(|state| {
-            state
-                .ability_timestamps
-                .iter()
-                .find(|row| row.source == source)
-                .map(|row| row.timestamp)
-        })
+    provider_time(world, source)
         .expect("layer6 static provider has a shared entry/attachment timestamp")
 }
 
@@ -647,25 +784,16 @@ fn acquired_static_effect<W: CharacteristicWorld + ?Sized>(
     let acquisition = grant.abilities[0];
     // CR 613.7a: the granted static ability uses the later of its source's
     // current timestamp and the timestamp of the granting effect.
-    let source_time = world
-        .roles()
-        .and_then(|roles| {
-            roles
-                .ability_timestamps
-                .iter()
-                .find(|row| row.source == source)
-                .map(|row| row.timestamp)
-        })
-        .or_else(|| {
-            world
-                .temporary_copy_rows_state()
-                .as_ref()?
-                .iter()
-                .find(|row| row.object == source)?
-                .layers
-                .last()
-                .map(|layer| layer.value.provider_timestamp)
-        });
+    let source_time = provider_time(world, source).or_else(|| {
+        world
+            .temporary_copy_rows_state()
+            .as_ref()?
+            .iter()
+            .find(|row| row.object == source)?
+            .layers
+            .last()
+            .map(|layer| layer.value.provider_timestamp)
+    });
     Some((
         recipient,
         LayerSixEffect {

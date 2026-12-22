@@ -296,30 +296,35 @@ impl Game {
     ) -> Option<(usize, EntryReplacementOrderView)> {
         let batch = self.state.entry_batch.as_ref()?;
         self.uncast_creature_entry_exile_source()?;
-        batch
-            .moves
-            .iter()
-            .enumerate()
-            .filter_map(|(index, movement)| {
-                if batch.moves.iter().any(|m| m.entry_replacement_selected)
-                    && !movement.entry_replacement_selected
-                    || movement.early_entry_choice.is_some()
-                    || !movement.is_uncast_card_entry(self)
-                {
-                    return None;
-                }
-                let effect = ObservableEntryEffect::for_move(movement)?;
-                if !effect.is_available(self, movement) {
-                    return None;
-                }
-                let order = self.competing_entry_replacements(index, effect.order_kind())?;
-                // Never use the presence of a private reveal candidate to decide
-                // whether to show this public order choice.
-                self.ghost_entry_preview(&movement.replacement_preview())
-                    .is_some_and(|view| view.printed_abilities_available())
-                    .then_some((index, order))
+        let selected = batch.moves.iter().any(|m| m.entry_replacement_selected);
+        [self.state.active, self.state.active.other()]
+            .into_iter()
+            .find_map(|player| {
+                batch
+                    .moves
+                    .iter()
+                    .enumerate()
+                    .find_map(|(index, movement)| {
+                        if movement.controller != player
+                            || selected && !movement.entry_replacement_selected
+                            || movement.early_entry_choice.is_some()
+                            || !movement.is_uncast_card_entry(self)
+                        {
+                            return None;
+                        }
+                        let effect = ObservableEntryEffect::for_move(movement)?;
+                        if !effect.is_available(self, movement) {
+                            return None;
+                        }
+                        let order =
+                            self.competing_entry_replacements(index, effect.order_kind())?;
+                        // Never use the presence of a private reveal candidate to decide
+                        // whether to show this public order choice.
+                        self.ghost_entry_preview(&movement.replacement_preview())
+                            .is_some_and(|view| view.printed_abilities_available())
+                            .then_some((index, order))
+                    })
             })
-            .min_by_key(|(index, _)| (batch.moves[*index].controller != self.state.active, *index))
     }
 
     fn entry_replacement_precedes(&self, earlier: usize, later: usize) -> bool {
@@ -334,7 +339,18 @@ impl Game {
         key(earlier) < key(later)
     }
 
-    pub(super) fn entry_replacement_entrant_indices(&self) -> Vec<usize> {
+    pub(super) fn entry_replacement_entrant_indices(&self) -> &[usize] {
+        match self
+            .state
+            .entry_batch
+            .as_ref()
+            .and_then(|b| b.offer.as_ref())
+        {
+            Some(entries::EntryOffer::Entrants(indices)) => indices,
+            _ => &[],
+        }
+    }
+    fn next_entry_replacement_entrant_indices(&self) -> Vec<usize> {
         let batch = self.state.entry_batch.as_ref().expect("entry batch");
         if !batch.copying
             || batch.moves.len() < 2
@@ -408,7 +424,7 @@ impl Game {
                 }
                 continue;
             }
-            let candidates = self.entry_replacement_entrant_indices();
+            let candidates = self.next_entry_replacement_entrant_indices();
             match candidates.as_slice() {
                 [] => return false,
                 &[index] => {
@@ -417,6 +433,8 @@ impl Game {
                 }
                 &[first, ..] => {
                     let player = batch.moves[first].controller;
+                    self.state.entry_batch.as_mut().unwrap().offer =
+                        Some(entries::EntryOffer::Entrants(candidates.into()));
                     self.state.pending = Pending::EntryReplacementEntrant { player };
                     return true;
                 }
@@ -432,15 +450,15 @@ impl Game {
             return None;
         }
         let batch = self.state.entry_batch.as_ref()?;
-        let viewers = self.information_mask(viewer);
+        let visible =
+            entries::batch_visibility(self.information_mask(viewer), &self.state.known_hand);
         self.choice_hint(|| {
             Some(
                 self.entry_replacement_entrant_indices()
-                    .into_iter()
-                    .filter_map(|index| {
+                    .iter()
+                    .filter_map(|&index| {
                         let movement = &batch.moves[index];
-                        entries::visible_mask(movement, viewers, &self.state.known_hand)
-                            .then_some(movement.before.reference)
+                        visible(movement).then_some(movement.before.reference)
                     })
                     .collect(),
             )
@@ -450,18 +468,10 @@ impl Game {
     pub(super) fn current_entry_replacement_order(
         &self,
     ) -> Option<(usize, EntryReplacementOrderView)> {
-        if !self.state.entry_batch.as_ref()?.copying {
-            return None;
+        match self.state.entry_batch.as_ref()?.offer.as_ref()? {
+            entries::EntryOffer::Order { index, order } => Some((*index, order.clone())),
+            _ => None,
         }
-        let devour = self.current_entry_devour_index();
-        if let Some((index, order)) = self.competing_observable_entry_replacements()
-            && devour.is_none_or(|later| self.entry_replacement_precedes(index, later))
-        {
-            return Some((index, order));
-        }
-        let index = devour?;
-        self.competing_devour_replacements(index)
-            .map(|order| (index, order))
     }
 
     pub(super) fn advance_observable_entry_order(&mut self, before: Option<usize>) -> bool {
@@ -476,13 +486,15 @@ impl Game {
             self.state.pending = Pending::EntryValue { player };
             return true;
         }
-        let Some((index, _)) = self.competing_observable_entry_replacements() else {
+        let Some((index, order)) = self.competing_observable_entry_replacements() else {
             return false;
         };
         if before.is_some_and(|later| !self.entry_replacement_precedes(index, later)) {
             return false;
         }
         let player = self.state.entry_batch.as_ref().unwrap().moves[index].controller;
+        self.state.entry_batch.as_mut().unwrap().offer =
+            Some(entries::EntryOffer::Order { index, order });
         self.state.pending = Pending::EntryReplacement { player };
         true
     }
@@ -531,7 +543,10 @@ impl Game {
                     .is_some_and(|view| view.printed_abilities_available())
             {
                 let player = movement.controller;
-                self.state.pending = if self.competing_devour_replacements(index).is_some() {
+                self.state.pending = if let Some(order) = self.competing_devour_replacements(index)
+                {
+                    self.state.entry_batch.as_mut().unwrap().offer =
+                        Some(entries::EntryOffer::Order { index, order });
                     Pending::EntryReplacement { player }
                 } else {
                     Pending::EntryDevour { player }

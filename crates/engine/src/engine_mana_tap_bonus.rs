@@ -516,12 +516,17 @@ pub(super) fn capture<W: CharacteristicWorld + ?Sized>(
     id: CardId,
 ) -> ManaTapBonus {
     let object = world.object(id);
-    let kinds = if object.zone == Zone::Battlefield && object.controller == actor {
-        world.kinds(id)
-    } else {
-        0
-    };
+    let controlled = object.zone == Zone::Battlefield && object.controller == actor;
+    let kinds = if controlled { world.kinds(id) } else { 0 };
+    // Capture each additional red once, while the Mountain is still present.
+    // Execution and both the single and joint payment checks share this event.
+    let mut fixed = [0; 6];
+    let extra = world.game().state.players[actor.index()].mountain_mana_bonus;
+    if extra != 0 && controlled && world.subtypes(id).has(object.card, "Mountain") {
+        fixed[3] = extra;
+    }
     ManaTapBonus {
+        fixed,
         land_at_tap: (kinds & 2 != 0).then(|| LandAtTap::from_card(world.definition(id))),
         artifact_token_at_tap: kinds & 16 != 0 && object.is_token(),
         creature_at_tap: kinds & 1 != 0,

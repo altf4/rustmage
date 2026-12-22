@@ -505,6 +505,8 @@ impl Game {
     }
 
     fn evidence_candidate(&self, r: ObjectRef) -> bool {
+        #[cfg(feature = "test-support")]
+        legality_work::choice_check();
         let e = self.evidence_selection();
         Some(r) != e.excluded
             && !legality_work::rows(&e.source_exiles).contains(&r)
@@ -719,7 +721,7 @@ impl Game {
             .flat_map(ZoneChange::objects_after)
             .collect()
     }
-    pub(super) fn evidence_view(&self, viewer: Player) -> Option<EvidenceView> {
+    pub(super) fn evidence_view(&self, viewer: Player, rows: &[Action]) -> Option<EvidenceView> {
         let viewer = self.choice_information_player(viewer);
         let e = self
             .state
@@ -742,10 +744,7 @@ impl Game {
             selected: e.selected.to_vec(),
             total_mana: e.total,
             candidates: if choosing {
-                (0..self.state.objects.len())
-                    .map(|id| self.object_ref(id as CardId))
-                    .filter(|&r| self.evidence_candidate(r))
-                    .collect()
+                Self::listed_objects(rows)
             } else {
                 Vec::new()
             },

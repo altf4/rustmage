@@ -47,14 +47,12 @@ impl LegendarySplitSearch {
         self.found.len().min(usize::from(self.opponent_choices))
     }
 
-    fn qualifies(&self, card: Card) -> bool {
-        card.is_creature()
-            && card.is_legendary()
-            && self.found.iter().all(|prior| {
-                outside_names::different(prior.card, card).unwrap_or_else(|| {
-                    !crate::card_names::same_name(prior.card.name(), card.name())
-                })
-            })
+    fn chosen_indices(&self) -> Vec<bool> {
+        let mut chosen = legality_work::table(false, self.found.len());
+        for &index in &self.chosen {
+            chosen[usize::from(index)] = true;
+        }
+        chosen
     }
 
     pub(super) fn owned_bytes(&self) -> usize {
@@ -139,32 +137,35 @@ impl Game {
         let outside = outside
             .then_some(self.state.outside_game.as_deref())
             .flatten();
+        let mut names = search::SelectedNames::default();
+        for prior in &search.found {
+            names.insert(prior.card, prior.card.name());
+        }
         library
             .into_iter()
             .flatten()
             .filter_map(move |&id| {
                 let object = &self.state.objects[id as usize];
-                (object.is_card() && object.owner == player && search.qualifies(object.card)).then(
-                    || Found {
-                        origin: Origin::Library(self.object_ref(id)),
-                        card: object.card,
-                    },
-                )
+                (object.is_card() && object.owner == player).then(|| Found {
+                    origin: Origin::Library(self.object_ref(id)),
+                    card: object.card,
+                })
             })
             .chain(outside.into_iter().flat_map(move |state| {
                 state.pools[player.index()]
                     .iter()
                     .copied()
                     .enumerate()
-                    .filter_map(move |(index, card)| {
-                        search.qualifies(card).then_some(Found {
-                            origin: Origin::Outside(
-                                u16::try_from(index).expect("outside pool bound"),
-                            ),
-                            card,
-                        })
+                    .map(move |(index, card)| Found {
+                        origin: Origin::Outside(u16::try_from(index).expect("outside pool bound")),
+                        card,
                     })
             }))
+            .filter(move |found| {
+                found.card.is_creature()
+                    && found.card.is_legendary()
+                    && names.different(found.card, found.card.name())
+            })
     }
 
     pub(super) fn visit_legendary_split_search(
@@ -199,8 +200,9 @@ impl Game {
                 if search.chosen.len() == search.required() {
                     return emit(Action::FinishSearch);
                 }
+                let chosen = search.chosen_indices();
                 (0..u16::try_from(search.found.len()).expect("search bound"))
-                    .filter(|index| !search.chosen.contains(index))
+                    .filter(|&index| !chosen[usize::from(index)])
                     .any(|index| emit(Action::ChooseLegendaryFound { index }))
             }
             Phase::Admitting { .. } => unreachable!("outside admission owns its decision"),
@@ -265,10 +267,9 @@ impl Game {
         let mut hand = Vec::new();
         let mut library = Vec::new();
         let mut moves = Vec::new();
+        let selected = search.chosen_indices();
         for (index, entry) in search.found.iter().enumerate() {
-            let chosen = search
-                .chosen
-                .contains(&u16::try_from(index).expect("search bound"));
+            let chosen = selected[index];
             match entry.origin {
                 Origin::Library(object) if chosen => {
                     assert_eq!(self.object_ref(object.card), object);
@@ -282,8 +283,8 @@ impl Game {
             }
         }
         // Taking a higher slot never invalidates the lower hand selections.
-        hand.sort_unstable();
-        library.sort_unstable();
+        linear::order(&mut hand, |&index| u128::from(index));
+        linear::order(&mut library, |&index| u128::from(index));
         search.phase = Phase::Admitting {
             hand: hand.into(),
             library: library.into(),
@@ -340,7 +341,11 @@ impl Game {
         false
     }
 
-    pub(super) fn legendary_split_view(&self, viewer: Player) -> Option<LegendarySplitSearchView> {
+    pub(super) fn legendary_split_view(
+        &self,
+        viewer: Player,
+        rows: &[Action],
+    ) -> Option<LegendarySplitSearchView> {
         let search = self
             .state
             .linked_choices
@@ -363,13 +368,15 @@ impl Game {
         };
         let mut library_candidates = Vec::new();
         let mut outside_candidates = Vec::new();
-        for found in self.legendary_candidates(search) {
-            match found.origin {
-                Origin::Library(object) => library_candidates.push(object),
-                Origin::Outside(index) if viewer == search.controller => {
-                    outside_candidates.push(index)
+        if matches!(search.phase, Phase::Searching { .. }) {
+            for row in rows {
+                match *row {
+                    Action::ChooseSearch { card } => library_candidates.push(self.object_ref(card)),
+                    Action::ChooseOutsideCard { index } if viewer == search.controller => {
+                        outside_candidates.push(index)
+                    }
+                    _ => {}
                 }
-                Origin::Outside(_) => {}
             }
         }
         Some(LegendarySplitSearchView {

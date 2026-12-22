@@ -771,21 +771,22 @@ pub(super) trait CharacteristicWorld {
     fn provided_origin(&self, object: ObjectRef) -> Option<u64> {
         self.game().copied_grant_origin(object)
     }
+    #[inline]
     fn face_down(&self, id: CardId) -> bool {
-        self.game().is_face_down(self.reference(id))
+        self.game().state.manifest.is_some() && self.game().is_face_down(self.reference(id))
     }
     fn temporary_copy_rows_state(&self) -> &temporary_copy::Rows {
         &self.game().state.temporary_copies
     }
     fn temporary_copy_view(&self, object: ObjectRef) -> Option<TemporaryCopyView> {
-        self.temporary_copy_rows_state()
-            .as_ref()?
-            .iter()
-            .find(|row| row.object == object)
-            .map(temporary_copy::Row::view)
+        ability_evaluation::temporary_copy_by_reference(self, object).map(temporary_copy::Row::view)
     }
+    // Resolve the exact incarnation only if there is a copy to look up.
+    #[inline]
     fn stored_recipe(&self, id: CardId) -> Option<CopyRecipe> {
-        self.game().copy_recipe(self.reference(id))
+        let game = self.game();
+        game.state.copy_recipes.as_ref()?;
+        game.copy_recipe(self.reference(id))
     }
     fn copy_rows_state(&self) -> &copies::Rows {
         &self.game().state.copy_recipes
@@ -1036,12 +1037,7 @@ pub(super) trait CharacteristicWorld {
             .map_or(&[], |rows| rows.as_slice())
     }
     fn counter_amounts(&self, id: CardId) -> CounterAmounts<'_> {
-        live_counters::in_world(
-            self,
-            &self.game().state.named_counters,
-            self.reference(id),
-            self.object(id).counters,
-        )
+        live_counters::in_world(self, &self.game().state.named_counters, id)
     }
     fn counter_count(&self, id: CardId, kind: CounterKind) -> u64 {
         self.counter_amounts(id).get(kind)

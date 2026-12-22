@@ -924,7 +924,7 @@ fn private_hand_subset_is_owned_then_grants_control_duration_instant_cast_with_a
     let _scope = fixture_rules::activate(&[(card("Short Bow"), &HAND)]);
     let mut parent = scenario(Player::P0);
     let (source, a, b) = hand_setup(&mut parent);
-    assert!(parent.hand_choice_view(Player::P0).is_none());
+    assert!(parent.observe(Player::P0).hand_choice.is_none());
     let object = Some(parent.object_ref(a));
     act(&mut parent, Action::ChooseHandCard { object });
     assert!(!parent.state.known_hand.contains(&parent.object_ref(a)));
@@ -945,7 +945,7 @@ fn private_hand_subset_is_owned_then_grants_control_duration_instant_cast_with_a
     indexed.apply_index(Player::P1, rev, index).unwrap();
     assert_eq!(raw.snapshot(), indexed.snapshot());
     assert!(raw.state.known_hand.contains(&raw.object_ref(a)));
-    assert!(raw.hand_choice_view(Player::P0).is_some());
+    assert!(raw.observe(Player::P0).hand_choice.is_some());
     let object = Some(raw.object_ref(a));
     act(&mut raw, Action::ChooseHandCard { object });
     drain(&mut raw);
@@ -972,7 +972,7 @@ fn private_hand_subset_is_owned_then_grants_control_duration_instant_cast_with_a
     assert_eq!(raw.state.players[1].life, 18);
     assert_eq!(raw.object_view(a).zone, Zone::Graveyard);
     indexed.restore(&saved).unwrap();
-    assert!(indexed.hand_choice_view(Player::P0).is_none());
+    assert!(indexed.observe(Player::P0).hand_choice.is_none());
 }
 const COUNTER_LINK: CardRules = CardRules {
     effect: Effect::Creature(2, 3),

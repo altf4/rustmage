@@ -37,15 +37,27 @@ pub(super) fn amounts(rows: &Rows, object: ObjectRef, hot: InitialCounters) -> C
 
 /// Look up a row in the current board or its funding overlay. Separate
 /// snapshots still use `amounts` with their own immutable backing storage.
+#[inline]
 pub(super) fn in_world<'a, W: ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
     rows: &'a Rows,
-    object: ObjectRef,
-    hot: InitialCounters,
+    id: CardId,
 ) -> CounterAmounts<'a> {
+    // The hot counters and the incarnation belong to the same object,
+    // including in a virtual payment world. Read that row once.
+    let row = world.object(id);
+    let named = if rows.is_some() {
+        let object = ObjectRef {
+            card: id,
+            generation: row.generation,
+        };
+        ability_evaluation::named_counter_row(world, rows, object).map(|r| &r.amounts)
+    } else {
+        None
+    };
     CounterAmounts {
-        hot,
-        named: ability_evaluation::named_counter_row(world, rows, object).map(|row| &row.amounts),
+        hot: row.counters,
+        named,
     }
 }
 
@@ -158,12 +170,7 @@ pub(super) fn owned_bytes(rows: &Rows) -> usize {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn counter_amounts(&self, id: CardId) -> CounterAmounts<'_> {
-        in_world(
-            self,
-            &self.state.named_counters,
-            self.object_ref(id),
-            self.state.objects[id as usize].counters,
-        )
+        in_world(self, &self.state.named_counters, id)
     }
     /// Current counters of the exact live incarnation, in any zone.
     pub(super) fn counter_count(&self, id: CardId, kind: CounterKind) -> u64 {
