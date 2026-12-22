@@ -1,7 +1,7 @@
 //! TMNT's casting and attacking-entry contracts on the split engine.
 
 use crate::support::*;
-use rustmage as _;
+use rustmage::{SneakPermission, SourcePlayKind};
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
@@ -66,6 +66,257 @@ fn finish_simple_sneak(g: &mut Game, attacker: ObjectRef) {
     }
     act(g, Action::ChooseAdditionalCost { object: attacker });
     pay(g);
+}
+
+fn finish_permitted_sneak(g: &mut Game, bear: CardId, id: CardId, action: Action) {
+    let p = Player::P0;
+    let attacker = g.object_ref(bear);
+    let wire = serde_json::to_value(&action).unwrap();
+    if matches!(
+        action,
+        Action::AnnounceSneak {
+            permission: Some(SneakPermission::GraveyardType(..)),
+            ..
+        }
+    ) {
+        assert!(wire["permission"].is_array());
+    }
+    assert_eq!(serde_json::from_value::<Action>(wire).unwrap(), action);
+    checked_branch(g, action);
+    finish_simple_sneak(g, attacker);
+    assert_eq!(g.object_view(bear).zone, Zone::Hand);
+    assert_eq!(g.state.players[p.index()].mana, [0; 6]);
+    assert_eq!(
+        g.state.stack.last().unwrap().cast.as_ref().unwrap().method,
+        CastMethod::Sneak
+    );
+    settle(g);
+    if g.state.objects[id as usize].card.is_creature() {
+        assert_eq!(g.object_view(id).zone, Zone::Battlefield);
+        assert!(g.state.objects[id as usize].tapped);
+        assert!(
+            g.state.attackers.iter().any(
+                |row| row.card == id && row.defender == Some(CombatDefender::Player(p.other()))
+            )
+        );
+        assert!(g.source_sneaked_this_turn(g.object_ref(id)));
+    } else {
+        assert_eq!(g.object_view(id).zone, Zone::Graveyard);
+        assert_eq!(g.state.players[p.index()].cards_drawn_this_turn, 2);
+    }
+}
+
+#[test]
+fn sneak_from_the_top() {
+    let p = Player::P0;
+    for (source, name) in [
+        ("One with the Multiverse", "Donatello's Technique"),
+        ("Johann, Apprentice Sorcerer", "Donatello's Technique"),
+        ("Assemble the Players", "Leonardo, Cutting Edge"),
+    ] {
+        let mut g = scenario(p);
+        let bear = put(&mut g, p, "Bear Cub", Zone::Battlefield);
+        put(&mut g, p, source, Zone::Battlefield);
+        let spell = put(&mut g, p, name, Zone::Library);
+        attack_unblocked(&mut g, bear);
+        g.state.players[p.index()].mana = if name.starts_with("Donatello") {
+            [0, 1, 0, 0, 0, 0]
+        } else {
+            [1, 0, 0, 0, 0, 0]
+        };
+        let action = g
+            .legal_actions()
+            .into_iter()
+            .find(|a| match a {
+                Action::AnnounceSneak { card, .. } => *card == spell,
+                Action::AnnounceLibraryTop {
+                    object,
+                    method: CastMethod::Sneak,
+                    ..
+                } => object.card == spell,
+                _ => false,
+            })
+            .unwrap_or_else(|| panic!("missing sneak from {source}"));
+        let limited = matches!(action, Action::AnnounceLibraryTop { .. });
+        finish_permitted_sneak(&mut g, bear, spell, action);
+        assert_eq!(limited, source != "One with the Multiverse");
+        assert_eq!(
+            g.observe(p).used_library_top_cast_permissions.len(),
+            usize::from(limited)
+        );
+    }
+}
+
+#[test]
+fn sneak_from_graveyard() {
+    let p = Player::P0;
+    for source in ["Muldrotha, the Gravetide", "Serra Paragon", "The Holodeck"] {
+        let mut g = scenario(p);
+        let bear = put(&mut g, p, "Bear Cub", Zone::Battlefield);
+        put(&mut g, p, source, Zone::Battlefield);
+        let id = put(&mut g, p, "Leonardo, Cutting Edge", Zone::Graveyard);
+        attack_unblocked(&mut g, bear);
+        g.state.players[p.index()].mana = [1, 0, 0, 0, 0, 0];
+        let action = g
+            .legal_actions()
+            .into_iter()
+            .find(
+                |a| matches!(a, Action::AnnounceSneak { card, permission: Some(_) } if *card == id),
+            )
+            .unwrap_or_else(|| panic!("missing sneak from {source}"));
+        let mut no_attacker = g.clone();
+        no_attacker.move_object(bear, Zone::Hand);
+        reject(&mut no_attacker, action.clone());
+        finish_permitted_sneak(&mut g, bear, id, action);
+        if source != "Muldrotha, the Gravetide" {
+            assert_eq!(g.observe(p).source_play_uses.len(), 1);
+        }
+    }
+}
+
+#[test]
+fn sneak_from_overflow_keeps_the_finality_counter_on_the_new_object() {
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let bear = put(&mut g, p, "Bear Cub", Zone::Battlefield);
+    let source = put(&mut g, p, "Overflow Submatrix", Zone::Battlefield);
+    let id = put(&mut g, p, "Leonardo, Cutting Edge", Zone::Graveyard);
+    attack_unblocked(&mut g, bear);
+    g.state.players[p.index()].mana = [1, 0, 0, 0, 0, 0];
+    let action = Action::AnnounceSneak {
+        card: id,
+        permission: Some(SneakPermission::Source {
+            source: g.object_ref(source),
+            kind: SourcePlayKind::GraveyardArtifactCreatureFinality,
+        }),
+    };
+    reject(&mut g, action.clone());
+    put(&mut g, p, "Encroaching Mycosynth", Zone::Battlefield);
+    finish_permitted_sneak(&mut g, bear, id, action);
+    assert_eq!(g.observe(p).source_play_uses.len(), 1);
+    assert_eq!(g.counter_count(id, CounterKind::Finality), 1);
+    g.move_object(id, Zone::Graveyard);
+    assert_eq!(g.object_view(id).zone, Zone::Exile);
+}
+
+#[test]
+fn holodeck_outside_sneak() {
+    let p = Player::P0;
+    let name = "Leonardo, Cutting Edge";
+    let mana = [1, 0, 0, 0, 0, 0];
+    let configured = Game::new_with_outside(
+        Config {
+            decks: [vec![Card::Forest; 7], vec![Card::Forest; 7]],
+            seed: 20261023,
+            starting_player: p,
+            deck_rules: DeckRules::Freeform,
+        },
+        OutsideGameConfig {
+            mode: OutsideGameMode::CasualCollection,
+            pools: [vec![Card::from_name(name).unwrap()], vec![]],
+        },
+    )
+    .unwrap();
+    let mut g = scenario(p);
+    g.state.outside_game = configured.state.outside_game;
+    put(&mut g, p, "The Holodeck", Zone::Battlefield);
+
+    let bear = put(&mut g, p, "Bear Cub", Zone::Battlefield);
+    attack_unblocked(&mut g, bear);
+    g.state.players[p.index()].mana = mana;
+    choose(&mut g, |a| {
+        matches!(a, Action::SelectOutsideSourcePlay { .. })
+    });
+    let action = g
+        .legal_actions()
+        .into_iter()
+        .find(|a| {
+            matches!(
+                a,
+                Action::AnnounceSneak {
+                    permission: None,
+                    ..
+                }
+            )
+        })
+        .unwrap();
+    let Action::AnnounceSneak { card, .. } = action else {
+        unreachable!()
+    };
+    finish_permitted_sneak(&mut g, bear, card, action);
+    assert_eq!(g.observe(p).source_play_uses.len(), 1);
+}
+
+fn sneak_from_exile(collector: bool) {
+    let p = Player::P0;
+    for (name, mana) in [
+        ("Girder Goons", [0, 0, 1, 0, 0, 3]),
+        ("Leonardo, Cutting Edge", [1, 0, 0, 0, 0, 0]),
+    ] {
+        let mut g = scenario(p);
+        let bear = put(&mut g, p, "Bear Cub", Zone::Battlefield);
+        let owner = if collector { p.other() } else { p };
+        let id = put(&mut g, owner, name, Zone::Library);
+        if collector {
+            let evelyn = put(&mut g, p, "Evelyn, the Covetous", Zone::Hand);
+            cast(&mut g, evelyn, None);
+            settle(&mut g);
+            assert_eq!(g.counter_count(id, CounterKind::Collection), 1);
+        } else {
+            let witness = put(&mut g, p, "Unlucky Witness", Zone::Battlefield);
+            let spell = put(&mut g, p, "Murder", Zone::Hand);
+            cast(&mut g, spell, Some(Target::Card(witness)));
+            settle(&mut g);
+            assert_eq!(g.observe(p).paid_exile_allowances[0].remaining, 1);
+        }
+        assert_eq!(g.object_view(id).zone, Zone::Exile);
+        let method = if name == "Girder Goons" {
+            CastMethod::Blitz
+        } else {
+            CastMethod::Sneak
+        };
+        let exact = |a: &Action| match a {
+            Action::AnnounceLinkedAlternative {
+                object, method: m, ..
+            } => collector && object.card == id && method == *m,
+            Action::AnnounceExileAllowanceAlternative {
+                object, method: m, ..
+            } => !collector && object.card == id && method == *m,
+            Action::AnnounceExileAllowanceBlitz { object, .. } => {
+                !collector && object.card == id && method == CastMethod::Blitz
+            }
+            _ => false,
+        };
+        if method == CastMethod::Sneak {
+            assert!(!g.legal_actions().iter().any(exact));
+            attack_unblocked(&mut g, bear);
+        }
+        g.state.players[p.index()].mana = mana;
+        let action = g.legal_actions().into_iter().find(exact).unwrap();
+        if method == CastMethod::Blitz {
+            act(&mut g, action);
+            pay(&mut g);
+            settle(&mut g);
+            assert_eq!(g.object_view(id).zone, Zone::Battlefield);
+        } else {
+            finish_permitted_sneak(&mut g, bear, id, action);
+        }
+        if collector {
+            assert_eq!(g.observe(p).source_play_uses.len(), 1);
+        } else {
+            assert!(g.observe(p).paid_exile_allowances.is_empty());
+        }
+    }
+}
+
+#[test]
+fn witness_casts_with_sneak() {
+    sneak_from_exile(false);
+}
+
+#[test]
+fn evelyn_casts_with_sneak() {
+    sneak_from_exile(true);
 }
 
 #[test]

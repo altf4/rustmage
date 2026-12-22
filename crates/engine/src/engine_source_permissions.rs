@@ -537,6 +537,31 @@ impl Game {
                             }
                             let graveyard_source =
                                 self.deferred_graveyard_source_play(source, kind);
+                            if face == CastFace::Normal
+                                && self.sneak_window(actor, card)
+                                && self.permitted_cast_with_alternative(
+                                    actor,
+                                    card,
+                                    CastMethod::Sneak,
+                                    face,
+                                    sorcery,
+                                    false,
+                                    None,
+                                    None,
+                                    None,
+                                    false,
+                                    cast_permissions::OriginAlternative {
+                                        graveyard_source,
+                                        ..Default::default()
+                                    },
+                                )
+                                && emit(Action::AnnounceSneak {
+                                    card,
+                                    permission: Some(SneakPermission::Source { source, kind }),
+                                })
+                            {
+                                return true;
+                            }
                             for flash_surcharge in [false, true] {
                                 if self.permitted_cast_with_alternative(
                                     actor,
@@ -683,45 +708,39 @@ impl Game {
         {
             return true;
         }
-        if offer.source.is_none() {
-            for (method, action) in [
-                (
-                    CastMethod::Sneak,
-                    Action::AnnounceSneak {
-                        card,
-                        permission: None,
-                    },
-                ),
-                (
-                    CastMethod::Blitz,
-                    Action::AnnounceBlitz {
-                        object: offer.object,
-                    },
-                ),
-            ] {
-                let available = match method {
-                    CastMethod::Sneak => {
-                        self.state.active == actor
-                            && self.state.step == Step::Blockers
-                            && self.has_sneak_cost(actor, card)
-                    }
-                    CastMethod::Blitz => definition.blitz_spec().is_some(),
-                    _ => unreachable!(),
-                };
-                if available
-                    && self.permitted_cast_available(
-                        actor,
-                        card,
-                        method,
-                        CastFace::Normal,
-                        sorcery,
-                        false,
-                    )
-                    && emit(action)
-                {
-                    return true;
-                }
-            }
+        if (offer.source.is_none()
+            || SourcePlayKind::GraveyardOrOutsidePermanent.accepts(definition))
+            && self.sneak_window(actor, card)
+            && self.permitted_cast_available(
+                actor,
+                card,
+                CastMethod::Sneak,
+                CastFace::Normal,
+                sorcery,
+                false,
+            )
+            && emit(Action::AnnounceSneak {
+                card,
+                permission: None,
+            })
+        {
+            return true;
+        }
+        if offer.source.is_none()
+            && definition.blitz_spec().is_some()
+            && self.permitted_cast_available(
+                actor,
+                card,
+                CastMethod::Blitz,
+                CastFace::Normal,
+                sorcery,
+                false,
+            )
+            && emit(Action::AnnounceBlitz {
+                object: offer.object,
+            })
+        {
+            return true;
         }
         for face in CastFace::choices(definition) {
             if !face.definition(definition).is_some_and(|d| {

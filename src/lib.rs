@@ -121,7 +121,7 @@ pub use rustmage_core::engine::{
 };
 pub use rustmage_core::engine::{
     ExileZeroOrigin, ExileZeroUseView, LandPlayPermission, PaidCastOrigin, PaidExileAllowance,
-    SourcePlayKind,
+    SneakPermission, SourcePlayKind,
 };
 pub use rustmage_core::policy;
 pub use rustmage_core::protocol;

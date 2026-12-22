@@ -1264,6 +1264,7 @@ fn is_zero_u32(value: &u32) -> bool {
 
 pub use rustmage_actions::CastFace;
 pub use rustmage_actions::CastMethod;
+pub use rustmage_actions::SneakPermission;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize)]
@@ -10093,7 +10094,9 @@ impl Game {
                 cast.method = method;
                 cast.flash_surcharge = flash_surcharge;
                 let definition = item.source.unwrap().card;
-                if method == CastMethod::Cleave {
+                if method == CastMethod::Sneak {
+                    Self::configure_sneak(&mut item);
+                } else if method == CastMethod::Cleave {
                     Self::set_fixed_alternative_x(&mut item);
                 }
                 if matches!(method, CastMethod::Free | CastMethod::Blitz)
@@ -10454,12 +10457,35 @@ impl Game {
                 if self.state.outside_play.is_some() {
                     assert_eq!(self.commit_outside_source_play(), card);
                 }
-                if let Some((source, kind)) = permission {
-                    self.consume_graveyard_type(source, kind);
-                }
+                let graveyard_source = match permission {
+                    Some(SneakPermission::GraveyardType(source, kind)) => {
+                        self.consume_graveyard_type(source, kind);
+                        None
+                    }
+                    Some(SneakPermission::Source { source, kind }) => {
+                        if !kind.consumed_on_cast_commit() {
+                            self.use_source_play(actor, source, kind);
+                        }
+                        self.deferred_graveyard_source_play(source, kind)
+                    }
+                    None => None,
+                };
                 let mut item = self.cast_item(actor, card, [0; 6]);
                 Self::configure_sneak(&mut item);
-                self.open_payment_announcement(item, Counters::default(), None);
+                if let Some(SneakPermission::Source { kind, .. }) = permission {
+                    self.record_source_cast_finality(&item, kind);
+                }
+                self.open_payment_announcement_configured(
+                    item,
+                    Counters::default(),
+                    None,
+                    None,
+                    |announcement| {
+                        announcement.limited_cast_permission = graveyard_source
+                            .map(LimitedCastPermission::GraveyardSource)
+                            .map(Box::new);
+                    },
+                );
             }
             Action::AnnounceDisguise { card }
             | Action::AnnounceDisguiseGraveyard { card, .. }

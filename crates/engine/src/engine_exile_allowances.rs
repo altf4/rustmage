@@ -222,8 +222,7 @@ impl Game {
         Some(&grant.view)
     }
 
-    // Evaluate a face-down spell against the permission before inspecting
-    // the front face, which may even be a land.
+    // Check the proposed spell, which can differ from the front face.
     fn exile_allowance_alternative(
         &self,
         grant: &PaidExileAllowance,
@@ -235,6 +234,9 @@ impl Game {
         }
         let spell = match method {
             CastMethod::Disguise => self.disguise_cast_definition(object.card)?,
+            CastMethod::Sneak if self.sneak_window(grant.player, object.card) => {
+                self.state.objects[object.card as usize].card
+            }
             _ => return None,
         };
         Self::exile_allowance_cast_receipt(grant, spell, CastFace::Normal)
@@ -320,21 +322,22 @@ impl Game {
                 continue;
             }
             let allowance = grant.id;
-            let method = CastMethod::Disguise;
-            if let Some(permission) = self.exile_allowance_alternative(grant, object, method)
-                && self.paid_exile_alternative_available(
-                    player,
-                    object,
-                    method,
-                    linked_source_casts::LinkedAlternative::Paid(permission),
-                )
-                && emit(Action::AnnounceExileAllowanceAlternative {
-                    object,
-                    allowance,
-                    method,
-                })
-            {
-                return true;
+            for method in [CastMethod::Disguise, CastMethod::Sneak] {
+                if let Some(permission) = self.exile_allowance_alternative(grant, object, method)
+                    && self.paid_exile_alternative_available(
+                        player,
+                        object,
+                        method,
+                        linked_source_casts::LinkedAlternative::Paid(permission),
+                    )
+                    && emit(Action::AnnounceExileAllowanceAlternative {
+                        object,
+                        allowance,
+                        method,
+                    })
+                {
+                    return true;
+                }
             }
             for face in CastFace::choices(physical) {
                 let Some(receipt) = Self::exile_allowance_cast_receipt(grant, physical, face)

@@ -215,6 +215,7 @@ impl Game {
                             CastMethod::Normal,
                             CastMethod::Free,
                             CastMethod::Blitz,
+                            CastMethod::Sneak,
                             CastMethod::Cleave,
                         ]
                     };
@@ -229,6 +230,9 @@ impl Game {
                                 self.turn_or_filtered_free_cast_available(actor, card, definition)
                             }
                             CastMethod::Blitz => blitz.is_some(),
+                            CastMethod::Sneak => {
+                                face == CastFace::Normal && self.sneak_window(actor, card)
+                            }
                             CastMethod::Cleave => definition.cleave().is_some(),
                             _ => unreachable!("library-top casting method"),
                         };
@@ -236,6 +240,9 @@ impl Game {
                             continue;
                         }
                         for flash_surcharge in [false, true] {
+                            if method == CastMethod::Sneak && flash_surcharge {
+                                continue;
+                            }
                             if self.permitted_cast_with_alternative(
                                 actor,
                                 card,

@@ -905,8 +905,7 @@ impl Game {
                     if permanent_type != PermanentType::Land
                         && !object.card.is_land()
                         && !casting_prohibited
-                        && self.has_sneak_cost(actor, card)
-                        && self.state.step == Step::Blockers
+                        && self.sneak_window(actor, card)
                         && self.permitted_cast_available(
                             actor,
                             card,
@@ -917,7 +916,10 @@ impl Game {
                         )
                         && emit(Action::AnnounceSneak {
                             card,
-                            permission: Some((permission, permanent_type)),
+                            permission: Some(SneakPermission::GraveyardType(
+                                permission,
+                                permanent_type,
+                            )),
                         })
                     {
                         return true;

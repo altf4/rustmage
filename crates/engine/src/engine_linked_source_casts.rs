@@ -884,18 +884,12 @@ impl Game {
             CastMethod::Sneak => self.state.objects.get(object.card as usize)?.card,
             _ => return None,
         };
-        if let Some(grant) = self.linked_paid_spell_permission(player, source, object, spell)
-            && (method == CastMethod::Disguise
-                || grant.grants_flash
-                || matches!(grant.usage, Some(LinkedExilePaidUse::Class { .. })))
-        {
-            return Some(LinkedAlternative::Paid(grant));
-        }
-        if method != CastMethod::Disguise {
-            return None;
-        }
-        self.linked_counter_spell_permission(player, source, object.card, spell)
-            .map(LinkedAlternative::RemoveCounters)
+        self.linked_paid_spell_permission(player, source, object, spell)
+            .map(LinkedAlternative::Paid)
+            .or_else(|| {
+                self.linked_counter_spell_permission(player, source, object.card, spell)
+                    .map(LinkedAlternative::RemoveCounters)
+            })
     }
 
     fn visit_linked_alternatives(
@@ -907,10 +901,7 @@ impl Game {
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
         let card = object.card;
-        let sneak = (self.state.active == player
-            && self.state.step == Step::Blockers
-            && self.has_sneak_cost(player, card))
-        .then_some(CastMethod::Sneak);
+        let sneak = self.sneak_window(player, card).then_some(CastMethod::Sneak);
         for method in allow_disguise
             .then_some(CastMethod::Disguise)
             .into_iter()
