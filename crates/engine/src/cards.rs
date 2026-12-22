@@ -15118,7 +15118,7 @@ impl Card {
     pub fn activation_cost_options(self, index: u16) -> mana_symbols::ManaOptions {
         if index == crate::engine::embalm::ACTIVATION_INDEX {
             mana_symbols::ManaOptions::Printed(
-                mana_symbols::printed_cost(self.info().mana_cost)
+                mana_symbols::granted_cost(self, self.info().mana_cost)
                     .map_or_else(Vec::new, |c| c.options)
                     .into_iter(),
             )
@@ -15129,7 +15129,7 @@ impl Card {
     #[doc(hidden)]
     pub fn activation_x_symbols(self, index: u16) -> u32 {
         if index == crate::engine::embalm::ACTIVATION_INDEX {
-            mana_symbols::printed_cost(self.info().mana_cost).map_or(0, |c| c.x_symbols)
+            mana_symbols::granted_cost(self, self.info().mana_cost).map_or(0, |c| c.x_symbols)
         } else {
             self.activation(index).x_symbols()
         }

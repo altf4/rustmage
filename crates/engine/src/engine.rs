@@ -10585,9 +10585,10 @@ impl Game {
             Action::AnnounceLibraryTopPlot {
                 object,
                 cost,
+                phyrexian_life,
                 x_symbols,
             } => {
-                self.begin_library_top_plot(actor, object, cost, x_symbols);
+                self.begin_library_top_plot(actor, object, cost, phyrexian_life, x_symbols);
             }
             Action::AnnounceForetell { object } => self.begin_foretell(actor, object),
             Action::PayPlot { payment } | Action::PayForetell { payment } => {

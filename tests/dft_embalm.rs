@@ -242,6 +242,98 @@ fn an_embalmed_token_and_a_copy_of_it_keep_copiable_color_type_and_no_mana_cost(
     g.move_object(lord, Zone::Hand);
 }
 #[test]
+fn embalm_omnath_from_graveyard() {
+    let p = Player::P0;
+    for (name, mana, life) in [
+        ("Bear Cub", [0, 0, 0, 0, 1, 1], 0),
+        ("Omnath, Locus of All", [1, 1, 1, 1, 1, 0], 0),
+        ("Omnath, Locus of All", [1, 1, 0, 1, 1, 0], 2),
+    ] {
+        let mut g = scenario(p);
+        let card = put(&mut g, p, name, Zone::Graveyard);
+        let cloth = put(&mut g, p, "Cursecloth Wrappings", Zone::Battlefield);
+        act(
+            &mut g,
+            Action::AnnounceActivate {
+                card: cloth,
+                ability: 0,
+                counter_payment: Counters::default(),
+            },
+        );
+        act(
+            &mut g,
+            Action::ChooseTarget {
+                target: Target::Card(card),
+            },
+        );
+        pay(&mut g);
+        settle(&mut g);
+        let source = g.object_ref(card);
+        assert!(
+            g.embalm_views()
+                .unwrap()
+                .iter()
+                .any(|row| row.object == source)
+        );
+        g.state.players[p.index()].mana = mana;
+
+        let announce = action(&g, card);
+        if life != 0 {
+            let mut short = g.clone();
+            short.state.players[p.index()].life = 1;
+            reject(&mut short, announce.clone());
+            let mut prohibited = g.clone();
+            put(&mut prohibited, p, "Karn's Sylex", Zone::Battlefield);
+            reject(&mut prohibited, announce.clone());
+
+            // The mana is already available. The life can come from a mana ability.
+            let henge = put(&mut short, p, "The Great Henge", Zone::Battlefield);
+            act(&mut short, announce.clone());
+            choose(&mut short, |a| {
+                matches!(a, Action::ChooseActivationCost { .. })
+            });
+            reject(&mut short, Action::PayCosts { payment: mana });
+            choose(
+                &mut short,
+                |a| matches!(a, Action::ActivateMana { card, .. } if *card == henge),
+            );
+            assert_eq!(short.state.players[p.index()].life, 3);
+            pay(&mut short);
+            assert_eq!(short.state.players[p.index()].life, 1);
+            assert_eq!(short.state.players[p.index()].mana, [0, 0, 0, 0, 2, 0]);
+            assert_eq!(short.object_view(card).zone, Zone::Exile);
+            finish(&mut short);
+            assert_eq!(tokens(&short).len(), 1);
+        }
+        act(&mut g, announce);
+        if name != "Bear Cub" {
+            let route = if life == 0 {
+                ActivationCostRoute::Printed
+            } else {
+                ActivationCostRoute::PhyrexianLife
+            };
+            let cost = g
+                .observe(p)
+                .cost_choices
+                .iter()
+                .find(|row| row.activation_route == Some(route))
+                .unwrap()
+                .index;
+            act(&mut g, Action::ChooseActivationCost { cost });
+        }
+        assert_eq!(g.state.players[p.index()].life, 20);
+        assert_eq!(g.object_view(card).zone, Zone::Graveyard);
+        pay(&mut g);
+        assert_eq!(g.state.players[p.index()].life, 20 - life);
+        assert_eq!(g.state.players[p.index()].mana, [0; 6]);
+        assert_eq!(g.object_view(card).zone, Zone::Exile);
+        finish(&mut g);
+        assert_eq!(tokens(&g).len(), 1);
+        assert_eq!(g.object_view(tokens(&g)[0]).name, name);
+    }
+}
+
+#[test]
 fn embalm_pays_hybrid_and_twobrid_printed_symbols_without_using_spell_alternatives() {
     const PLAIN: CardRules = CardRules {
         effect: Effect::Creature(4, 4),

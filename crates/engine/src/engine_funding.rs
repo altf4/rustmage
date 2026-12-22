@@ -98,12 +98,19 @@ impl FundingGoal {
         self.source
             .as_ref()
             .is_none_or(|(_, index, _, definition, _, route)| {
-                life_loss::activation_payment_allowed(
-                    world,
-                    definition.activation(*index),
-                    *route,
-                    world.game().mana_activation_life_increase_for_goal(self),
-                )
+                let ability = definition.activation(*index);
+                let increase = world.game().mana_activation_life_increase_for_goal(self);
+                // A Phyrexian payment can become affordable during the mana window.
+                // Check the full amount in the world where costs will be paid.
+                if route.extra_life() != 0
+                    && world.life(self.actor)
+                        < i128::from(ability.cost.life)
+                            + i128::from(route.extra_life())
+                            + i128::from(increase)
+                {
+                    return false;
+                }
+                life_loss::activation_payment_allowed(world, ability, *route, increase)
             })
     }
 
@@ -200,6 +207,7 @@ pub(super) struct FundingState<'g> {
     exhaust_source_reuse_authorized: bool,
     source_use_independent: bool,
     required_face_up: Option<ObjectRef>,
+    required_plot_payment: Option<&'g PlotPaymentView>,
     pub(super) contributors: Option<Box<crew::ContributorSelection>>,
     // Sparse last-known facts for exact enclosing sources that leave a speculative world.
     payment_departures: Vec<PaymentDeparture>,
@@ -1039,7 +1047,7 @@ fn source_obligations<W: CharacteristicWorld + ?Sized>(
     exhaust_reuse_authorized: bool,
     independent_use: bool,
 ) -> bool {
-    let Some((source, index, counters, definition, slot, route)) = goal.source.as_ref() else {
+    let Some((source, index, counters, definition, slot, _)) = goal.source.as_ref() else {
         return true;
     };
     let mut readiness = *definition.activation(*index);
@@ -1058,7 +1066,6 @@ fn source_obligations<W: CharacteristicWorld + ?Sized>(
     }
     let ability = &readiness;
     let life_cost = i128::from(ability.cost.life)
-        + i128::from(route.extra_life())
         + if ability.mana_production().is_some() {
             i128::from(mana_activation_life_increase)
         } else {
@@ -1936,6 +1943,14 @@ impl<'g> FundingState<'g> {
             payment_source: goal.source.as_ref().map(|(source, ..)| *source),
             payment_mana_life_increase: game.mana_activation_life_increase_for_goal(goal),
             required_face_up: game.face_up_payment().map(|request| request.object),
+            required_plot_payment: match game.state.pending {
+                Pending::PlotPayment { player }
+                    if player == goal.actor && goal.source.is_none() =>
+                {
+                    game.plot_payment()
+                }
+                _ => None,
+            },
             contributors: game.contributor_requirement(goal),
             payment_departures: Vec::new(),
             watched_sources: Vec::new(),
@@ -4299,8 +4314,8 @@ impl<'g> FundingState<'g> {
                     })
                     || self.continuation.as_ref().is_some_and(|c| c.selects(r.id))
                     || self
-                        .game
-                        .plot_payment()
+                        .required_plot_payment
+                        .or_else(|| self.game.plot_payment())
                         .is_some_and(|request| request.object.card == r.id)
                     || self.power_sensitive
                     || self
@@ -6215,6 +6230,7 @@ impl<'g> FundingState<'g> {
         self.exhaust_source_reuse_authorized = parent.exhaust_source_reuse_authorized;
         self.source_use_independent = parent.source_use_independent;
         self.required_face_up = parent.required_face_up;
+        self.required_plot_payment = parent.required_plot_payment;
         self.contributors = parent.contributors.clone();
         self.convoke = parent.convoke;
         self.activation_tap_payment = parent.activation_tap_payment;
@@ -6338,6 +6354,7 @@ impl<'g> FundingState<'g> {
         child.exhaust_source_reuse_authorized = exhaust::reuse_available(self, output.controller);
         child.source_use_independent = key.self_grant.is_some();
         child.required_face_up = None;
+        child.required_plot_payment = None;
         child.contributors = None;
         child.convoke = false;
         child.activation_tap_payment = None;
@@ -8736,9 +8753,8 @@ impl Game {
         let goal = request.goal();
         let mut state = FundingState::from_game(self, &goal);
         state.set_purpose(request.purpose());
-        state.reachable_with_completion(&goal, None, &mut HashSet::new(), &mut |world| {
-            request.source_is_current(world) && world.cost_completion()
-        })
+        state.required_plot_payment = Some(&request);
+        state.reachable(&goal, &mut HashSet::new())
     }
 
     pub(super) fn visit_plot_payment(&self, emit: &mut impl FnMut(Action) -> bool) -> bool {
@@ -8748,14 +8764,18 @@ impl Game {
         }
         let goal = request.goal();
         let state = FundingState::from_game(self, &goal);
-        if state.visit_available_payments(&goal, |payment| {
-            let payment = concrete_payment(payment);
-            emit(if request.foretell {
-                Action::PayForetell { payment }
-            } else {
-                Action::PayPlot { payment }
+        // Mana abilities can still gain the life needed for a Phyrexian symbol.
+        // Only an immediate payment requires enough life in the current world.
+        if request.can_pay_life(self)
+            && state.visit_available_payments(&goal, |payment| {
+                let payment = concrete_payment(payment);
+                emit(if request.foretell {
+                    Action::PayForetell { payment }
+                } else {
+                    Action::PayPlot { payment }
+                })
             })
-        }) {
+        {
             return true;
         }
         state.visit_distinct_actions(
@@ -9828,12 +9848,11 @@ impl FundingState<'_> {
         if let Pending::FaceUpPayment { .. } = pending {
             next.required_face_up = self.game.face_up_payment().map(|r| r.object);
         }
+        if let Pending::PlotPayment { .. } = pending {
+            next.required_plot_payment = self.game.plot_payment();
+        }
         next.reachable_with_completion(&goal, None, &mut HashSet::new(), &mut |world| {
             let valid = match pending {
-                Pending::PlotPayment { .. } => world
-                    .game
-                    .plot_payment()
-                    .is_some_and(|request| request.source_is_current(world)),
                 Pending::RoomUnlockPayment { .. } => world
                     .game
                     .state

@@ -159,6 +159,91 @@ fn granted(card: CardId, face: CastFace) -> Action {
 }
 
 #[test]
+fn granted_mayhem_phyrexian_mana() {
+    let p = Player::P0;
+    for (name, mana, life) in [
+        ("Divination", [0, 1, 0, 0, 0, 0], 0),
+        ("Jace, the Perfected Mind", [0, 2, 0, 0, 0, 0], 0),
+        ("Jace, the Perfected Mind", [0, 1, 0, 0, 0, 0], 2),
+        ("Omnath, Locus of All", [1, 1, 1, 1, 1, 0], 0),
+        ("Omnath, Locus of All", [1, 1, 0, 1, 1, 0], 2),
+    ] {
+        let mut g = scenario(p);
+        let norman = put(
+            &mut g,
+            p,
+            "Norman Osborn // Green Goblin",
+            Zone::Battlefield,
+        );
+        act(
+            &mut g,
+            Action::AnnounceActivate {
+                card: norman,
+                ability: 0,
+                counter_payment: Counters::default(),
+            },
+        );
+        pay(&mut g);
+        settle(&mut g);
+        assert_eq!(g.object_view(norman).name, "Green Goblin");
+        let id = put(&mut g, p, name, Zone::Hand);
+        let thrill = put(&mut g, p, "Thrill of Possibility", Zone::Hand);
+        act(&mut g, Action::AnnounceCast { card: thrill });
+        let object = g.object_ref(id);
+        act(&mut g, Action::ChooseAdditionalCost { object });
+        pay(&mut g);
+        settle(&mut g);
+        assert_eq!(g.object_view(id).zone, Zone::Graveyard);
+
+        g.state.players[p.index()].mana = mana;
+        let before = g.state.players[p.index()].life;
+        let action = granted(id, CastFace::Normal);
+        if life != 0 {
+            let mut short = g.clone();
+            short.state.players[p.index()].life = 1;
+            reject(&mut short, action.clone());
+        }
+        act(&mut g, action);
+        if name != "Divination" {
+            let cost = g
+                .observe(p)
+                .cost_choices
+                .iter()
+                .find(|row| row.phyrexian_life.unwrap_or(0) == life)
+                .unwrap_or_else(|| panic!("missing cost for {name} with {mana:?}"))
+                .index;
+            act(&mut g, Action::ChooseSpellCost { cost });
+            assert_eq!(g.state.players[p.index()].life, before);
+        }
+        for _ in 0..8 {
+            if g.state.announcing.is_none() {
+                break;
+            }
+            choose(&mut g, |a| {
+                matches!(
+                    a,
+                    Action::BeginOrderedCosts
+                        | Action::ChooseCastCost { .. }
+                        | Action::PayCosts { .. }
+                )
+            });
+        }
+        let cast = g.state.stack.last().unwrap().cast.unwrap();
+        assert_eq!(cast.method, CastMethod::GrantedMayhem);
+        assert_eq!(u32::from(cast.phyrexian_life), life);
+        assert_eq!(g.state.players[p.index()].mana, [0; 6]);
+        assert_eq!(g.state.players[p.index()].life, before - i128::from(life));
+        settle(&mut g);
+        if name.starts_with("Jace") {
+            assert_eq!(
+                g.counter_count(id, CounterKind::Loyalty),
+                if life == 0 { 5 } else { 3 }
+            );
+        }
+    }
+}
+
+#[test]
 fn printed_hybrid_uses_both_colors_and_owned_cost_branches() {
     let _rules = fixture_rules::activate(&[(card("Opt"), &HYBRID)]);
     for player in [Player::P0, Player::P1] {

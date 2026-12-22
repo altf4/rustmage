@@ -4,7 +4,7 @@ mod iko;
 mod support;
 
 use rustmage as _;
-use rustmage_core::cards::{Card, Counters, EntryChoiceValue};
+use rustmage_core::cards::{Card, CounterKind, Counters, EntryChoiceValue};
 use rustmage_core::engine::funding::{FundingGoal, FundingState};
 use rustmage_core::engine::*;
 use rustmage_core::protocol::{Request, Session};
@@ -1251,6 +1251,293 @@ fn check_renewable_progress(
         );
         true
     }));
+}
+
+// Castle's second ability can open a nested mana payment. It cannot
+// supply missing life or counters, even with free input mana.
+fn mana_inventories(mut game: Game, player: Player) -> [Game; 2] {
+    let original = game.clone();
+    put(&mut game, player, "Castle Garenbrig", Zone::Battlefield);
+    [game, original]
+}
+
+// Inspect just the first renewal. A regression here must not recurse into
+// an unlimited sequence of mana activations.
+fn check_life_renewals(
+    world: &FundingState<'_>,
+    goal: &FundingGoal,
+    source: CardId,
+    missing_cost: bool,
+    no_remedy: bool,
+) {
+    use rustmage_core::engine::funding::planner::Search;
+    let first = world
+        .moves(goal)
+        .into_iter()
+        .find(|step| world.resources[step.resource].id == source)
+        .unwrap();
+    assert!(world.visit_applied_for(&first, Some(goal), &mut |next| {
+        let search = Search {
+            world: next,
+            goal,
+            evidence: None,
+            visited: &mut HashSet::new(),
+            completion: &mut |w| w.cost_completion(),
+        };
+        let moves = search.moves(false);
+        assert!(
+            moves
+                .iter()
+                .any(|step| search.renewable_color(step).is_some())
+        );
+        let deferred = !search.moves(true).is_empty();
+        assert_eq!(
+            search.renewable_shortfall(&moves),
+            missing_cost && no_remedy,
+            "deferred={deferred}",
+        );
+        assert_eq!(
+            search.can_postpone_renewals(&moves),
+            missing_cost && !deferred
+        );
+        true
+    }));
+}
+
+#[test]
+fn a_free_filter_cannot_replace_phyrexian_life_for_plot() {
+    use rustmage_core::cards::ManaCost;
+
+    let p = Player::P0;
+    let (mut game, source) = free_filter(p);
+    put(&mut game, p, "Fblthp, Lost on the Range", Zone::Battlefield);
+    let henge = put(&mut game, p, "The Great Henge", Zone::Battlefield);
+    let jace = put(&mut game, p, "Jace, the Perfected Mind", Zone::Library);
+    game.begin_library_top_plot(
+        p,
+        game.object_ref(jace),
+        ManaCost {
+            colored: [0, 1, 0, 0, 0, 0],
+            generic: 2,
+        },
+        std::num::NonZeroU16::new(2),
+        None,
+    );
+    let request = *game.plot_payment().unwrap();
+    let goal = request.goal();
+    for mut game in mana_inventories(game, p) {
+        for (life, tapped) in [(1, true), (1, false), (2, true)] {
+            game.state.players[p.index()].life = life;
+            game.state.objects[henge as usize].tapped = tapped;
+            let world = FundingState::from_game(&game, &goal);
+            check_life_renewals(&world, &goal, source, life < 2, tapped);
+        }
+    }
+}
+
+#[test]
+fn a_free_filter_cannot_replace_phyrexian_life_for_embalm() {
+    let p = Player::P0;
+    let (mut game, source) = free_filter(p);
+    let henge = put(&mut game, p, "The Great Henge", Zone::Battlefield);
+    let card = put(&mut game, p, "Omnath, Locus of All", Zone::Graveyard);
+    let goal = FundingGoal {
+        source: Some((
+            game.object_ref(card),
+            embalm::ACTIVATION_INDEX,
+            Counters::default(),
+            game.object_view(card).card,
+            None,
+            ActivationCostRoute::PhyrexianLife,
+        )),
+        ..spell_goal(p, [1, 1, 0, 1, 1, 0], 0)
+    };
+    for mut game in mana_inventories(game, p) {
+        for (life, tapped) in [(1, true), (1, false), (2, true)] {
+            game.state.players[p.index()].life = life;
+            game.state.objects[henge as usize].tapped = tapped;
+            let world = FundingState::from_game(&game, &goal);
+            check_life_renewals(&world, &goal, source, life < 2, tapped);
+        }
+        put(&mut game, p.other(), "Karn's Sylex", Zone::Battlefield);
+        game.state.players[p.index()].life = 20;
+        let world = FundingState::from_game(&game, &goal);
+        check_life_renewals(&world, &goal, source, true, true);
+    }
+}
+
+#[test]
+fn a_free_filter_cannot_repeat_a_life_gain_tap() {
+    let p = Player::P0;
+    let (mut game, source) = free_filter(p);
+    put(&mut game, p, "Castle Garenbrig", Zone::Battlefield);
+    put(&mut game, p, "The Great Henge", Zone::Battlefield);
+    put(&mut game, p, "Noctis, Prince of Lucis", Zone::Battlefield);
+    put(&mut game, p, "Encroaching Mycosynth", Zone::Battlefield);
+    let card = put(&mut game, p, "Tenacious Underdog", Zone::Graveyard);
+    let mut item = game.cast_preview(
+        p,
+        card,
+        Zone::Graveyard,
+        game.object_ref(card),
+        game.state.next_stack_id,
+        [0; 6],
+    );
+    item.cast.as_mut().unwrap().method = CastMethod::Blitz;
+    let mut a = game.payment_announcement(item, Counters::default(), None, None);
+    a.add_origin_life_cost(3); // Noctis
+    a.add_origin_life_cost(2); // Blitz
+    a.select_cost(0);
+    a.initialize_cast_costs(false);
+    let goal = game.funding_goal(&a);
+    game.state.players[p.index()].life = 1;
+    // The two payments need five life in all. A single Henge gains two
+    // unless The Wind Crystal doubles it. The Sylex forbids either payment.
+    for (extra, can_pay) in [
+        (None, false),
+        (Some("The Wind Crystal"), true),
+        (Some("Karn's Sylex"), false),
+    ] {
+        if let Some(name) = extra {
+            put(&mut game, p, name, Zone::Battlefield);
+        }
+        let mut world = FundingState::from_game(&game, &goal);
+        world.set_purpose(game.purpose_for_item(&a.item));
+        world.set_payment_context(&a);
+        assert!(!world.deferred_moves(&goal).is_empty());
+        check_life_renewals(&world, &goal, source, true, !can_pay);
+    }
+}
+
+fn check_ordered_spell_life(name: &str, method: CastMethod, fee: u32, grant: Option<&str>) {
+    let p = Player::P0;
+    let (mut game, source) = free_filter(p);
+    if let Some(grant) = grant {
+        put(&mut game, p, grant, Zone::Battlefield);
+    }
+    let henge = put(&mut game, p, "The Great Henge", Zone::Battlefield);
+    let card = put(&mut game, p, name, Zone::Graveyard);
+    let mut item = game.cast_preview(
+        p,
+        card,
+        Zone::Graveyard,
+        game.object_ref(card),
+        game.state.next_stack_id,
+        [0; 6],
+    );
+    item.cast.as_mut().unwrap().method = method;
+    let mut a = game.payment_announcement(item, Counters::default(), None, None);
+    if method == CastMethod::Blitz {
+        // Noctis adds three life alongside the selected blitz cost.
+        a.add_origin_life_cost(fee);
+        a.select_cost(0);
+    } else {
+        let index = (0..a.cost_options().count())
+            .find(|&i| a.phyrexian_spell_life_for_index(i) == Some(fee))
+            .unwrap();
+        a.select_cost(index);
+    }
+    a.initialize_cast_costs(convoke::item_cost_potential(&game, &a.item));
+    let goal = game.funding_goal(&a);
+    for mut game in mana_inventories(game, p) {
+        for (life, tapped) in [(fee, true), (fee - 1, true), (fee - 1, false)] {
+            game.state.players[p.index()].life = i128::from(life);
+            game.state.objects[henge as usize].tapped = tapped;
+            let mut world = FundingState::from_game_with_convoke(
+                &game,
+                &goal,
+                convoke::item_potential(&game, &a.item),
+            );
+            world.set_purpose(game.purpose_for_item(&a.item));
+            world.set_payment_context(&a);
+            assert!(world.has_cost_rows());
+            assert_eq!(world.has_contributions(), grant.is_some());
+            check_life_renewals(&world, &goal, source, life < fee, tapped);
+        }
+    }
+}
+
+#[test]
+fn a_free_filter_cannot_replace_ordered_spell_life() {
+    check_ordered_spell_life(
+        "Jace, the Perfected Mind",
+        CastMethod::GrantedMayhem,
+        2,
+        None,
+    );
+    check_ordered_spell_life("Girder Goons", CastMethod::Blitz, 3, None);
+}
+
+#[test]
+fn a_free_filter_cannot_replace_life_with_convoke() {
+    check_ordered_spell_life(
+        "Girder Goons",
+        CastMethod::Blitz,
+        3,
+        Some("Eirdu, Carrier of Dawn"),
+    );
+}
+
+#[test]
+fn a_free_filter_cannot_replace_life_with_improvise() {
+    check_ordered_spell_life(
+        "Jace, the Perfected Mind",
+        CastMethod::GrantedMayhem,
+        2,
+        Some("Ironheart, Clever Champion"),
+    );
+}
+
+#[test]
+fn a_free_filter_cannot_replace_dawnhand_counters_or_blitz_life() {
+    let p = Player::P0;
+    let (mut game, source) = free_filter(p);
+    let dawnhand = put(&mut game, p, "Dawnhand Dissident", Zone::Battlefield);
+    let henge = put(&mut game, p, "The Great Henge", Zone::Battlefield);
+    let opponent = put(&mut game, p.other(), "Grizzly Bears", Zone::Battlefield);
+    game.add_counter(opponent, CounterKind::PlusOne, 1);
+    // A counter on our noncreature is no more useful than the opponent's.
+    game.add_counter(henge, CounterKind::PlusOne, 1);
+    let card = put(&mut game, p, "Tenacious Underdog", Zone::Exile);
+    let mut item = game.cast_preview(
+        p,
+        card,
+        Zone::Exile,
+        game.object_ref(card),
+        game.state.next_stack_id,
+        [0; 6],
+    );
+    item.cast.as_mut().unwrap().method = CastMethod::Blitz;
+    let mut a = game.payment_announcement(item, Counters::default(), None, Some(3));
+    a.add_origin_life_cost(2);
+    a.select_cost(0);
+    a.initialize_cast_costs(false);
+    let goal = game.funding_goal(&a);
+    for game in mana_inventories(game, p) {
+        for (life, counters, tapped) in [
+            (2, 3, true),
+            (1, 3, true),
+            (1, 3, false),
+            (20, 2, true),
+            (20, 2, false),
+        ] {
+            let mut current = game.clone();
+            current.state.objects[henge as usize].tapped = tapped;
+            current.state.players[p.index()].life = life;
+            current.add_counter(dawnhand, CounterKind::PlusOne, counters);
+            let mut world = FundingState::from_game(&current, &goal);
+            world.set_purpose(current.purpose_for_item(&a.item));
+            world.set_payment_context(&a);
+            // The Henge can gain life but cannot supply counters.
+            check_life_renewals(
+                &world,
+                &goal,
+                source,
+                life < 2 || counters < 3,
+                tapped || counters < 3,
+            );
+        }
+    }
 }
 
 #[test]

@@ -965,6 +965,8 @@ define_actions! {
     AnnounceLibraryTopPlot {
         object: ObjectRef,
         cost: ManaCost,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        phyrexian_life: Option<std::num::NonZeroU16>,
         x_symbols: Option<std::num::NonZeroU32>,
     },
     PayPlot { payment: Mana },

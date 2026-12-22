@@ -311,15 +311,17 @@ impl<'g> Search<'_, 'g> {
                 .map(|quantity| quantity.saturating_mul(u32::MAX));
             world.add_completed_mana(upper, step.quality);
         }
+        // Each renewable lot dominates every smaller supply of that quality.
+        // A locked spell still needs a legal order for all its remaining costs.
         !world.can_finish(self.goal, self.evidence, &self.payment_in(&world))
+            || world.has_cost_rows() && !world.cost_completion()
     }
 
     /// When more free mana cannot complete the payment on its own, an
     /// independent zero-mana action can go first. Check *every* successor:
     /// for example, a sacrifice must not remove or reprice the free source.
     pub fn can_postpone_renewals(&self, moves: &[FundingMove]) -> bool {
-        if self.world.has_contributions()
-            || self.world.has_cost_rows()
+        if !self.world.can_bound_renewals()
             || !self.moves(true).is_empty()
             || !self.insufficient_alone(moves)
         {
@@ -450,10 +452,11 @@ impl<'g> Search<'_, 'g> {
     /// output for free. The generous pool can still prove a shortage before
     /// opening nested payment windows.
     pub fn renewable_shortfall(&self, moves: &[FundingMove]) -> bool {
-        if self.world.has_contributions() || self.world.has_cost_rows() {
+        if !self.world.can_bound_renewals() {
             return false;
         }
-        if self.restricted_supply_shortfall() {
+        let ordered = self.world.has_cost_rows();
+        if !ordered && self.restricted_supply_shortfall() {
             return true;
         }
         if moves
@@ -463,7 +466,6 @@ impl<'g> Search<'_, 'g> {
         {
             return self.insufficient_alone(moves);
         }
-        let mut world = self.world.clone();
         if !self.world.fixed_payment_inventory(|a| {
             FundingState::tap_or_filter(a)
                 || (FundingState::tap_mana_cost(a)
@@ -481,6 +483,12 @@ impl<'g> Search<'_, 'g> {
         {
             return false;
         }
+        let stable_effects = self
+            .world
+            .roles()
+            .is_none_or(|r| r.animations.is_empty() && r.live_static.is_empty())
+            && !self.world.has_ability_removal();
+        let mut world = self.world.clone();
         for resource in &self.world.resources {
             let object = &resource.object;
             let id = resource.id;
@@ -501,12 +509,16 @@ impl<'g> Search<'_, 'g> {
                 output[color] = 1;
                 world.add_completed_mana(output, quality);
             }
+            let mut gain = 0;
             for ability in object.card.activations() {
                 let Some(production) = ability.mana_production() else {
                     continue;
                 };
                 if ability.cost.tap && object.tapped {
                     continue;
+                }
+                if let Some(ManaFollowup::GainLife(amount)) = ability.mana_followup() {
+                    gain = gain.max(amount);
                 }
                 self.world.production_upper(production).visit(|mana| {
                     let upper = if ability.cost.tap {
@@ -518,18 +530,33 @@ impl<'g> Search<'_, 'g> {
                     false
                 });
             }
+            if gain != 0 {
+                // Each source can tap at most once. Give it its most
+                // favorable replacement order, even if its input is unaffordable.
+                world.life = if stable_effects {
+                    let amount = life_gain::replacement_amounts(
+                        self.world,
+                        self.goal.actor,
+                        i128::from(gain),
+                    )
+                    .into_iter()
+                    .max()
+                    .unwrap_or(i128::MAX);
+                    world.life.saturating_add(amount)
+                } else {
+                    i128::MAX
+                };
+            }
         }
-        // Taps, including the permitted life gain without replacements,
-        // cannot remove a static prohibition.
-        // Keep sacrifices, borrowed abilities and temporary type changes
-        // on the full path, where a source may leave before the cost is paid.
-        if !self.world.reserved_costs_payable(self.goal)
-            && self
-                .world
-                .roles()
-                .is_none_or(|r| r.animations.is_empty() && r.live_static.is_empty())
-            && !self.world.has_ability_removal()
-        {
+        if world.missing_life_or_counters(self.goal, stable_effects) {
+            return true;
+        }
+        if ordered {
+            return false;
+        }
+        // Use the actual life total for the independent mana tests below.
+        world.life = self.world.life;
+        if stable_effects && !self.world.reserved_costs_payable(self.goal) {
             return true;
         }
         let payment = self.payment_in(&world);
@@ -630,6 +657,9 @@ impl FundingState<'_> {
                 &self.lots,
                 purpose,
             )
+            // Renewable mana probes call can_finish without the completion
+            // callback. No amount of extra mana can cover a missing life payment.
+            && self.required_plot_payment.is_none_or(|request| request.can_complete(self))
             && goal.activation_life_payable(self)
             && activation_counter_placement_payable(self, goal)
             && source_exile_payable(self, goal)

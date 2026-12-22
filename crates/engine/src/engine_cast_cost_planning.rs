@@ -247,6 +247,77 @@ impl FundingState<'_> {
             .is_some_and(|c| !c.clauses.is_empty())
     }
 
+    /// With a locked spell payment, cost_completion checks all remaining
+    /// costs together, including convoke or improvise and every legal order.
+    /// A nested mana ability instead has to replay its parent continuation.
+    pub(super) fn can_bound_renewals(&self) -> bool {
+        let Some(costs) = self.cast_costs.as_deref().filter(|c| !c.clauses.is_empty()) else {
+            return !self.has_contributions();
+        };
+        self.continuation.is_none()
+            && matches!(self.purpose, mana_lots::Purpose::Spell(_))
+            && (costs.mana.is_some() || !self.has_ordered_convoke())
+    }
+
+    /// The caller has supplied every possible life gain in a fixed mana
+    /// inventory. No payment can add counters or replace a life payment.
+    pub(super) fn missing_life_or_counters(
+        &self,
+        goal: &FundingGoal,
+        stable_effects: bool,
+    ) -> bool {
+        if let Some(request) = self.required_plot_payment {
+            return !request.can_pay_life(self);
+        }
+        if let Some((_, _, _, _, _, route)) = &goal.source {
+            return if stable_effects {
+                !goal.activation_life_payable(self)
+            } else {
+                route.extra_life() != 0 && self.life < i128::from(route.extra_life())
+            };
+        }
+        let Some(costs) = &self.cast_costs else {
+            return false;
+        };
+        let mut life = 0i128;
+        let mut counters = 0u128;
+        for row in costs.clauses.iter().filter(|row| !row.paid) {
+            match row.clause {
+                CastCostClause::Mana => (),
+                CastCostClause::Life(n) | CastCostClause::AlternativeLife(n) => {
+                    life += i128::from(n)
+                }
+                CastCostClause::OriginCounters(n) => counters += u128::from(n),
+                _ => return false,
+            }
+        }
+        if life > 0
+            && (self.life < life
+                || stable_effects
+                    && !life_loss::cost_payment_allowed(self, costs.life_cost_kind, life))
+        {
+            return true;
+        }
+        if counters == 0 {
+            return false;
+        }
+        // OriginCounters is paid from creatures the payer controls. When
+        // animations or ability changes could alter a type, overcount all
+        // permanents they control. No action in this inventory changes control.
+        for index in 0..self.game.state.objects.len() {
+            let id = index as CardId;
+            let object = self.object(id);
+            if object.zone != Zone::Battlefield || object.controller != self.actor {
+                continue;
+            }
+            let count = self.counter_amounts(id).total();
+            if count > 0 && (!stable_effects || CharacteristicWorld::kinds(self, id) & 1 != 0) {
+                counters = counters.saturating_sub(count);
+            }
+        }
+        counters != 0
+    }
+
     /// Keep a fixed mana requirement for reveals, graveyard exiles, craft and
     /// witnessed returns. The fixed-world proof separately excludes departures
     /// that could restore mana sources or change an attached recipient.

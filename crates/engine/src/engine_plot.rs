@@ -25,6 +25,8 @@ pub struct PlotPaymentView {
     pub source_card: Card,
     pub controller: Player,
     pub cost: ManaCost,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub phyrexian_life: Option<std::num::NonZeroU16>,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub from_library: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
@@ -55,10 +57,7 @@ impl PlotPaymentView {
         }
     }
 
-    pub(super) fn source_is_current<W: ability_world::CharacteristicWorld + ?Sized>(
-        self,
-        world: &W,
-    ) -> bool {
+    pub(super) fn source_is_current<W: CharacteristicWorld + ?Sized>(self, world: &W) -> bool {
         let object = world.object(self.object.card);
         let source_zone = if self.from_library {
             Zone::Library
@@ -69,6 +68,15 @@ impl PlotPaymentView {
             && object.zone == source_zone
             && object.owner == self.controller
             && object.is_card()
+    }
+
+    pub(super) fn can_pay_life<W: CharacteristicWorld + ?Sized>(self, world: &W) -> bool {
+        self.phyrexian_life
+            .is_none_or(|life| world.life(self.controller) >= i128::from(life.get()))
+    }
+
+    pub(super) fn can_complete<W: CharacteristicWorld + ?Sized>(self, world: &W) -> bool {
+        self.source_is_current(world) && self.can_pay_life(world)
     }
 
     fn choose_x(mut self, x: u32) -> Self {
@@ -109,18 +117,7 @@ impl GrantedForetellCost {
         let mana = printed
             .split_once(" // ")
             .map_or(printed, |(front, _)| front);
-        let terms = crate::cards::mana_symbols::printed_cost(mana).or_else(|| {
-            // Phyrexian declarations, including life, are handled by the normal
-            // announcement route using the selected face's authored symbols.
-            if !definition.has_phyrexian_spell_cost() {
-                return None;
-            }
-            let (colored, generic) = definition.cost();
-            Some(crate::cards::mana_symbols::PrintedManaCost {
-                options: vec![ManaCost { colored, generic }],
-                x_symbols: u32::from(definition.x_symbols()),
-            })
-        })?;
+        let terms = crate::cards::mana_symbols::granted_cost(definition, mana)?;
         Some(Self {
             printed: terms,
             reduction,
@@ -226,6 +223,7 @@ impl Game {
                 actor,
                 self.state.objects[card as usize].card.plot_cost().unwrap(),
             ),
+            phyrexian_life: None,
             from_library: false,
             foretell: false,
             hand_foretell_grant: None,
@@ -258,12 +256,14 @@ impl Game {
             return false;
         }
         let object = self.object_ref(id);
-        let mut visit = |cost, x_symbols| {
+        let mut visit = |cost, life, x_symbols| {
+            let phyrexian_life = std::num::NonZeroU16::new(life);
             self.plot_payment_fundable(PlotPaymentView {
                 object,
                 source_card: source.card,
                 controller: actor,
                 cost,
+                phyrexian_life,
                 from_library: true,
                 foretell: false,
                 hand_foretell_grant: None,
@@ -271,11 +271,12 @@ impl Game {
             }) && emit(Action::AnnounceLibraryTopPlot {
                 object,
                 cost,
+                phyrexian_life,
                 x_symbols,
             })
         };
         let intrinsic = source.card.plot_cost();
-        if intrinsic.is_some_and(|cost| visit(cost, None)) {
+        if intrinsic.is_some_and(|cost| visit(cost, 0, None)) {
             return true;
         }
         let mana_cost = source.card.info().mana_cost;
@@ -292,15 +293,26 @@ impl Game {
             Some((front, _)) => front,
             None => mana_cost,
         };
-        let Some(printed) = crate::cards::mana_symbols::printed_cost(mana_cost) else {
+        let Some(printed) = crate::cards::mana_symbols::granted_cost(source.card, mana_cost) else {
             // A nonexistent mana cost is unpayable, unlike an explicit {0}.
             return false;
         };
         let x_symbols = std::num::NonZeroU32::new(printed.x_symbols);
-        printed
-            .options
+        let mut offer = |cost, life| {
+            (life != 0 || x_symbols.is_some() || intrinsic != Some(cost))
+                && visit(cost, life, x_symbols)
+        };
+        printed.options.into_iter().any(|base| {
+            if !source.card.has_phyrexian_spell_cost() {
+                return offer(base, 0);
+            }
+            crate::cards::mana_symbols::phyrexian_payment_options(
+                base,
+                source.card.phyrexian_spell_symbols(),
+            )
             .into_iter()
-            .any(|cost| (x_symbols.is_some() || intrinsic != Some(cost)) && visit(cost, x_symbols))
+            .any(|(cost, life)| offer(cost, life))
+        })
     }
 
     pub(super) fn begin_library_top_plot(
@@ -308,6 +320,7 @@ impl Game {
         actor: Player,
         object: ObjectRef,
         cost: ManaCost,
+        phyrexian_life: Option<std::num::NonZeroU16>,
         x_symbols: Option<std::num::NonZeroU32>,
     ) {
         self.start_plot_payment(PlotPaymentView {
@@ -315,6 +328,7 @@ impl Game {
             source_card: self.state.objects[object.card as usize].card,
             controller: actor,
             cost,
+            phyrexian_life,
             from_library: true,
             foretell: false,
             hand_foretell_grant: None,
@@ -372,6 +386,11 @@ impl Game {
         } else {
             let event = self.move_object(pending.object.card, Zone::Exile);
             self.commit_plotted_move(&event);
+            // Exile the plotted card before paying life so a replacement
+            // such as Ashiok cannot exile it to pay the same cost twice.
+            if let Some(life) = pending.phyrexian_life {
+                self.pay_life(pending.controller, i128::from(life.get()));
+            }
         }
         self.clear_empty_plot_state();
         self.state.pending = Pending::Priority;
@@ -507,6 +526,7 @@ impl Game {
                 colored: [0; 6],
                 generic: 2u32.saturating_sub(permissions.reduction),
             },
+            phyrexian_life: None,
             from_library: false,
             foretell: true,
             hand_foretell_grant: permissions.grant,
