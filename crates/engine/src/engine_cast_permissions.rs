@@ -587,8 +587,8 @@ impl Game {
             !other_face && self.has_graveyard_cast(player, card, GraveyardCastKind::FlashbackZero);
         let mut fixed = Vec::new();
         {
-            let physical = object.card;
-            let own_turn = self.state.active == player && !other_face;
+            // Continuous grants see the spell being proposed (CR 601.3e).
+            let own_turn = self.state.active == player;
             for &source in &self.state.static_sources {
                 let provider = &self.state.objects[source as usize];
                 if provider.zone != Zone::Battlefield || provider.controller != player {
@@ -614,8 +614,7 @@ impl Game {
                         StaticAbilityFragment::OwnTurnGraveyardFlashbackExceptSubtype(subtype)
                             if own_turn
                                 && !printed
-                                && physical.kind_mask() & (4 | 8) != 0
-                                && !physical.has_subtype(subtype)
+                                && !definition.has_subtype(subtype)
                                 && available() =>
                         {
                             printed = true;
@@ -624,7 +623,8 @@ impl Game {
                             subtype,
                             cost,
                         } if own_turn
-                            && physical.has_subtype(subtype)
+                            && !other_face
+                            && definition.has_subtype(subtype)
                             && !fixed.contains(&cost)
                             && !(zero && cost == ManaCost::ZERO)
                             && available() =>

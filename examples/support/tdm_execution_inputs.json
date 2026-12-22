@@ -188,7 +188,7 @@
     "crates/engine/src/engine_cast_mana_recording.rs": "1e625ea28a1ae1ca5d9a056f3900e7e57cb5c7a15918abdc71bcd783df776108",
     "crates/engine/src/engine_cast_origins.rs": "616df6972db4f7c45cb48559ac16c5888cf21b83a6ed9f2ffd6789222e6e6c1f",
     "crates/engine/src/engine_cast_payments.rs": "8f0b0fbb67fff91091d4a251b5b7d8a0fb6d799264e7a92aa7a35a95f3ca0bbc",
-    "crates/engine/src/engine_cast_permissions.rs": "321300887782a614d45d6fb1a9805899e5cffb821a17f4c7ccb16b481f3b3dac",
+    "crates/engine/src/engine_cast_permissions.rs": "aba482775d9eeb1e1333b4f3cdefc87f3fdcb22eaba654567efddb91409a1bc8",
     "crates/engine/src/engine_cast_rollback.rs": "d99533ac0f9566c0f9b7e4eeed11ab2d296aab509fe8466291198b33b14b3704",
     "crates/engine/src/engine_cast_rollback_mana.rs": "e012ac681bc2e0af2ca5bdb7474e6f80730ecd369a7046788758e5f991a1e000",
     "crates/engine/src/engine_cast_route_costs.rs": "29396357dc835ff58322c1982a81d07d2e490bd84387f13646ec67093ee88319",

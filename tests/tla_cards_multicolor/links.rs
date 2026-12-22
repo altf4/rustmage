@@ -144,6 +144,73 @@ fn hama_mills_before_choosing_and_waterbends_only_with_continuous_control() {
 }
 
 #[test]
+fn iroh_grants_flashback_to_proposed_spells() {
+    let p = Player::P0;
+    for name in ["Lier, Disciple of the Drowned", "Iroh, Grand Lotus"] {
+        let mut g = scenario(p);
+        let provider = put(&mut g, p, name, Zone::Battlefield);
+        let opt = put(&mut g, p, "Opt", Zone::Graveyard);
+        let adventure = put(&mut g, p, "Picklock Prankster", Zone::Graveyard);
+        let omen = put(&mut g, p, "Dirgur Island Dragon", Zone::Graveyard);
+        let back = put(
+            &mut g,
+            p,
+            "Blex, Vexing Pest // Search for Blex",
+            Zone::Graveyard,
+        );
+        let actions = g.legal_actions();
+        assert!(actions.contains(&Action::AnnounceGrantedFlashback {
+            card: opt,
+            flash_surcharge: false,
+        }));
+        for (card, face) in [
+            (adventure, CastFace::Adventure),
+            (omen, CastFace::Omen),
+            (back, CastFace::Back),
+        ] {
+            let cast = Action::AnnounceFaceFlashback {
+                card,
+                face,
+                flash_surcharge: false,
+            };
+            assert!(actions.contains(&cast), "{name} must grant {face:?}");
+            if name == "Iroh, Grand Lotus" {
+                let mut off_turn = g.clone();
+                off_turn.state.active = p.other();
+                reject(&mut off_turn, cast);
+            }
+        }
+
+        // Only Free the Fae is an instant. Flashback must still exile the
+        // card if its source goes away before the Adventure is countered.
+        reject(
+            &mut g,
+            Action::AnnounceGrantedFlashback {
+                card: adventure,
+                flash_surcharge: false,
+            },
+        );
+        act(
+            &mut g,
+            Action::AnnounceFaceFlashback {
+                card: adventure,
+                face: CastFace::Adventure,
+                flash_surcharge: false,
+            },
+        );
+        pay(&mut g);
+        let spell = g.state.stack.last().unwrap();
+        let id = spell.id;
+        let cast = spell.cast.unwrap();
+        assert_eq!(cast.face, CastFace::Adventure);
+        assert_eq!(cast.method, CastMethod::GrantedFlashback);
+        g.move_object(provider, Zone::Hand);
+        assert!(g.counter_stack_item(id, false));
+        assert_eq!(g.object_view(adventure).zone, Zone::Exile);
+    }
+}
+
+#[test]
 fn iroh_grants_two_printed_cost_routes_and_keeps_casts_exiling_after_departure() {
     let player = Player::P0;
     let mut game = scenario(player);
