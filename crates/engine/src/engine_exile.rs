@@ -1027,7 +1027,7 @@ impl Game {
                     return true;
                 }
             }
-            if current.card.is_land() || offered.contains(&surcharge) {
+            if offered.contains(&surcharge) {
                 continue;
             }
             offered.push(surcharge);

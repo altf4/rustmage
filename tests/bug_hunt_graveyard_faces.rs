@@ -51,6 +51,27 @@ fn muldrotha_uses_disguised_type() {
                 permanent_type,
             }));
         }
+        let artifact = Action::AnnounceDisguiseGraveyard {
+            card: other,
+            permission,
+            permanent_type: PermanentType::Artifact,
+        };
+        reject(&mut g, artifact.clone());
+        put(&mut g, p, "Encroaching Mycosynth", Zone::Battlefield);
+        reject(&mut g, disguise(other));
+        act(&mut g, artifact);
+        pay(&mut g);
+        settle(&mut g);
+        assert_eq!(stats(&g, other), (2, 2));
+        g.state.players[p.index()].mana[5] = 3;
+        reject(
+            &mut g,
+            Action::PlayGraveyardPermanent {
+                card: equipment,
+                permission,
+                permanent_type: PermanentType::Artifact,
+            },
+        );
         indexed.restore(&checkpoint).unwrap();
         assert!(indexed.legal_actions().contains(&disguise(other)));
     }

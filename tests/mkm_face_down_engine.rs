@@ -708,6 +708,121 @@ fn disguise_from_graveyard() {
 }
 
 #[test]
+fn noctis_charges_life_for_a_disguised_artifact_and_gives_it_finality() {
+    let p = Player::P0;
+    let mut g = scenario(p);
+    put(&mut g, p, "Noctis, Prince of Lucis", Zone::Battlefield);
+    let card = put(&mut g, p, "Concealed Weapon", Zone::Graveyard);
+    let action = Action::AnnounceGraveyardWithLife {
+        object: g.object_ref(card),
+        face: CastFace::Normal,
+        method: CastMethod::Disguise,
+        flash_surcharge: false,
+        life: 3,
+        entry_counter: Some(CounterKind::Finality),
+    };
+    g.state.players[0].mana = [0, 0, 0, 0, 0, 3];
+    reject(&mut g, action.clone());
+    put(&mut g, p, "Encroaching Mycosynth", Zone::Battlefield);
+    g.state.players[0].life = 2;
+    reject(&mut g, action.clone());
+    g.state.players[0].life = 20;
+    act(&mut g, action);
+    pay(&mut g);
+    let clause = g
+        .observe(p)
+        .cast_costs
+        .unwrap()
+        .clauses
+        .iter()
+        .position(|row| row.clause == CastCostClause::Life(3) && !row.paid)
+        .unwrap() as u16;
+    act(&mut g, Action::ChooseCastCost { clause });
+    settle(&mut g);
+    assert_eq!(g.state.players[0].mana, [0; 6]);
+    assert_eq!(g.state.players[0].life, 17);
+    assert!(g.is_face_down(g.object_ref(card)));
+    assert_eq!(g.counter_count(card, CounterKind::Finality), 1);
+}
+
+#[test]
+fn overflow_gives_a_disguised_artifact_finality() {
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let source = put(&mut g, p, "Overflow Submatrix", Zone::Battlefield);
+    let id = put(&mut g, p, "Branch of Vitu-Ghazi", Zone::Graveyard);
+    g.state.players[p.index()].mana = [0, 0, 0, 0, 0, 3];
+    let cast = Action::AnnounceSourceGraveyardDisguise {
+        card: id,
+        source: g.object_ref(source),
+        play_kind: SourcePlayKind::GraveyardArtifactCreatureFinality,
+    };
+    reject(&mut g, cast.clone());
+    put(&mut g, p, "Encroaching Mycosynth", Zone::Battlefield);
+    act(&mut g, cast);
+    pay(&mut g);
+    settle(&mut g);
+    assert!(g.is_face_down(g.object_ref(id)));
+    assert_eq!(g.counter_count(id, CounterKind::Finality), 1);
+    assert_eq!(g.state.players[p.index()].mana, [0; 6]);
+    let uses = g.observe(p).source_play_uses;
+    assert_eq!(uses.len(), 1);
+    assert_eq!(uses[0].source, g.object_ref(source));
+    assert_eq!(
+        uses[0].kind,
+        SourcePlayKind::GraveyardArtifactCreatureFinality
+    );
+    g.move_object(id, Zone::Graveyard);
+    assert_eq!(g.object_view(id).zone, Zone::Exile);
+}
+
+#[test]
+fn inquisitor_offers_a_land_play_and_a_taxed_disguised_spell() {
+    let p = Player::P0;
+    let mut g = scenario(p.other());
+    let name = "Branch of Vitu-Ghazi";
+    let inquisitor = put(&mut g, p.other(), "Lightstall Inquisitor", Zone::Hand);
+    let id = put(&mut g, p, name, Zone::Hand);
+    put(&mut g, p, "Bear Cub", Zone::Hand);
+    cast(&mut g, inquisitor, None);
+    for _ in 0..4 {
+        act(&mut g, Action::Pass);
+    }
+    let object = g.object_ref(id);
+    act(&mut g, Action::SelectResolutionExile { object });
+    for _ in 0..80 {
+        if g.state.active == p && g.state.step == Step::Main1 {
+            break;
+        }
+        choose(&mut g, |a| {
+            matches!(
+                a,
+                Action::Pass
+                    | Action::FinishAttackers
+                    | Action::FinishBlockers
+                    | Action::PutTrigger { .. }
+            )
+        });
+    }
+    assert_eq!(g.actor(), Some(p));
+    assert_eq!(g.state.step, Step::Main1);
+    assert_eq!(g.object_view(id).zone, Zone::Exile);
+    g.state.players[p.index()].mana = [0, 0, 0, 0, 0, 4];
+    let object = g.object_ref(id);
+    let mut land = g.clone();
+    act(&mut land, Action::PlayTaxedExileLand { object });
+    assert!(land.object_view(id).tapped);
+    let action = Action::AnnounceTaxedExile {
+        object,
+        face: CastFace::Normal,
+        method: CastMethod::Disguise,
+        flash_surcharge: false,
+        surcharge: std::num::NonZeroU32::new(1).unwrap(),
+    };
+    resolve_exile_alternative(&mut g, id, name, action);
+}
+
+#[test]
 fn witness_casts_with_disguise() {
     let p = Player::P0;
     for (name, mana) in [

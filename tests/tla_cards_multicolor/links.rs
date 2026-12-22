@@ -18,7 +18,7 @@ fn azula_exiles_exact_opposing_choices_and_casts_with_flash_and_flexible_mana() 
     let opponent = player.other();
     let mut game = scenario(player);
     let azula = put(&mut game, player, "Azula, Cunning Usurper", Zone::Hand);
-    let creature = put(&mut game, opponent, "Bear Cub", Zone::Battlefield);
+    let creature = put(&mut game, opponent, "Girder Goons", Zone::Battlefield);
     let own_creature = put(&mut game, player, "Bear Cub", Zone::Battlefield);
     let sorcery = put(&mut game, opponent, "Divination", Zone::Graveyard);
     let land = put(&mut game, opponent, "Forest", Zone::Graveyard);
@@ -44,6 +44,25 @@ fn azula_exiles_exact_opposing_choices_and_casts_with_flash_and_flexible_mana() 
     act(&mut game, second);
     finish_effect(&mut game);
     assert_eq!(game.object_view(sorcery).zone, Zone::Exile);
+    let mut blitz = game.clone();
+    let action = Action::AnnounceLinkedAlternative {
+        object: game.object_ref(creature),
+        source: game.object_ref(azula),
+        method: CastMethod::Blitz,
+    };
+    blitz.state.players[player.index()].mana = [0, 0, 0, 3, 0, 0];
+    reject(&mut blitz, action.clone());
+    blitz.state.players[player.index()].mana[3] = 4;
+    blitz.state.active = opponent;
+    reject(&mut blitz, action.clone());
+    blitz.state.active = player;
+    act(&mut blitz, action);
+    pay(&mut blitz);
+    assert_eq!(blitz.state.players[player.index()].mana, [0; 6]);
+    drain(&mut blitz);
+    assert_eq!(blitz.object_view(creature).controller, player);
+    assert!(blitz.keywords(creature).contains(Keywords::HASTE));
+
     let cast_it = Action::AnnounceLinkedPaid {
         object: game.object_ref(sorcery),
         source: game.object_ref(azula),
