@@ -864,6 +864,18 @@ impl Game {
         true
     }
 
+    // Global requirements permit reversible defender choices. Completion
+    // can recheck the first COMBATANTS choices even on an oversized board.
+    // Check any later choice as it arrives. Pair-specific and company
+    // requirements still apply at the original point of selection.
+    pub(super) fn check_attack_choice_now(&self, actor: Player) -> bool {
+        self.has_combat_company_rule(actor)
+            || self.opposing_attack_requirements(actor) != 0
+            || self.has_player_attack_requirements(actor)
+            || self.state.selected_attackers.len() >= COMBATANTS
+                && self.global_attack_requirements()[actor.index()] != 0
+    }
+
     pub(super) fn attack_choice_extendable(
         &self,
         actor: Player,
@@ -1002,40 +1014,56 @@ impl Game {
         {
             let taxes = std::cell::OnceCell::new();
             let player_required = !bounded && self.player_attack_preference(actor) != 0;
+            let player = CombatDefender::Player(actor.other());
+            // This is the same free alternative checked at selection for
+            // every pair after the prefix. A player never has to pay a tax.
+            if player_required
+                && chosen.iter().take(COMBATANTS).any(|a| {
+                    a.defender != Some(player)
+                        && taxes
+                            .get_or_init(|| self.attack_controller_taxes(actor.other()))
+                            .0
+                            == 0
+                        && self.can_attack_defender(a.card, player)
+                })
+            {
+                return false;
+            }
             let all = player_required || self.has_global_attack_requirement(actor);
+            let others = std::cell::OnceCell::new();
             let mut extra = 0;
             return self
                 .attack_requirement_sources(all)
-                // Each selected attacker has already been checked. Look
-                // beyond them for the next independently required attack.
                 .filter(|&id| {
                     !selected[id as usize] && self.combat_candidate(id, 1, false, &mut extra)
                 })
                 .take(COMBATANTS)
                 .all(|id| {
-                    (!player_required && !self.attacks_each_combat(id))
+                    let any_defender = self.attack_requirement_count::<1>(id) != 0;
+                    if (!any_defender
+                        && !player_required
+                        && self.player_attack_requirement_count(id) == 0)
                         || !self.can_declare_attacker(actor, id)
-                        || {
-                            let &(player_cost, walker_cost) =
-                                taxes.get_or_init(|| self.attack_controller_taxes(actor.other()));
-                            if !bounded {
-                                // The player decides assignments that require
-                                // matching, a tax or a second creature.
-                                (chosen.is_empty() && self.attack_requires_company(id))
-                                    || player_cost != 0
-                                    || !self.can_attack_defender(
-                                        id,
-                                        CombatDefender::Player(actor.other()),
-                                    )
-                            } else {
-                                !self.can_attack_free_defender(
-                                    actor,
-                                    id,
-                                    player_cost == 0,
-                                    walker_cost == 0,
-                                )
-                            }
-                        }
+                        || chosen.is_empty() && self.attack_requires_company(id)
+                    {
+                        return true;
+                    }
+                    let &(player_cost, walker_cost) =
+                        taxes.get_or_init(|| self.attack_controller_taxes(actor.other()));
+                    if player_cost == 0 && self.can_attack_defender(id, player) {
+                        return false;
+                    }
+                    if !any_defender {
+                        // A requirement to attack a particular player does
+                        // not compel attacking that player's planeswalker.
+                        return true;
+                    }
+                    let (battles, walkers) =
+                        others.get_or_init(|| self.attack_defenders(actor, None, false));
+                    !battles
+                        .iter()
+                        .chain(walkers.iter().filter(|_| walker_cost == 0))
+                        .any(|&d| self.can_attack_defender(id, d))
                 });
         }
         self.attack_requirement_score(actor, chosen)

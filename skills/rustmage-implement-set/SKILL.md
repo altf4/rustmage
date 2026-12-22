@@ -88,7 +88,9 @@ used to check it. Preserve mandatory choices and proven requirements.
 
 Keep new public queries within `Game::check_work`. Use `legality_work::Rows`
 or `SharedVec` for variable-length tables in state and selections, including
-nested fields in structs and enum variants and mana projections. Charge
+nested fields in structs and enum variants, mana projections and temporary
+ability or dependency tables. Separate checks for the presence of an ability
+from listing every instance. Index inactive links as well as live grants. Charge
 borrowed lists in public records explicitly with `legality_work::rows`.
 Index repeated lookups once per visit by exact object or ability.
 For simultaneous entries, retain a mandatory offer with its pending batch.

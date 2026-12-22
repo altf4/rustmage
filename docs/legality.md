@@ -146,6 +146,23 @@ slot. Identical intrinsic taps on the same source can share an eligibility
 check. Emit each actual donor in its original position. A donor returning
 to the graveyard needs a new slot even if the card name is unchanged.
 
+While ordering ability effects, a dependency check asks whether a grant
+adds or removes an eligible activation. Index the loyalty and nonloyalty
+abilities of each donor by grantor and acquisition. Consult current grants
+on each pass. A removed ability cannot contribute through a stale result.
+Keep the original rows for listing the actual instances in order. Repeated
+passes must never walk every inactive link, even for a rejected proposal.
+Charge reads of the saved layer and temporary ability lists just as for
+persistent state. Include the contents of grant lists when calculating
+the work of a dependency pass.
+
+When all effects add unconditional abilities, use stable timestamp
+order. An acquired keyword can follow its matching grant after checking
+the full grant identity. A removal, conditional grant or other dependency
+requires the metered ordering pass. Index surviving self-grants by
+recipient and timestamp within the same immutable world. Sum Equipment
+bonuses once per wearer, including only effects that actually started.
+
 Use `legality_work::Rows<T>` for an ordinary variable-length table in
 state, selections, pending announcements and mana projections. Include
 nested records such as exile permissions and crew histories. The wrapper
@@ -222,6 +239,15 @@ individual attack requirements. Check unassigned candidates for a free,
 independently legal attack on the opposing player. A permanent that needs
 a type change to become a creature uses a separate bounded allowance.
 Unrelated lands cannot hide an ordinary creature's required attack.
+If an attacker must attack any defender, look for a free battle or
+planeswalker using the same defender list as the menu. An instruction
+to attack a specific player alone does not create that obligation.
+
+When a global effect prefers a player, the first 64 choices of defender
+can still be provisional. Recheck them on completion. Check any later
+pair when it is selected. This preserves cancellation and keeps a
+requirement from disappearing in a long declaration. Never compel an
+attacker to pay an optional tax.
 
 ## Regression gates
 

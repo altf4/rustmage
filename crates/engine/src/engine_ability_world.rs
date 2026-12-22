@@ -2411,7 +2411,7 @@ pub(super) trait CharacteristicWorld {
                 fresh = ability_evaluation::evaluate_abilities(self);
                 &fresh
             };
-            let mut result = evaluation.result.objects[id as usize].mana.clone();
+            let mut result = evaluation.result.objects[id as usize].mana.to_vec();
             if evaluation.result.objects[id as usize].printed
                 && self.kinds(id) & 2 != 0
                 && !(!self.definition(id).is_land()

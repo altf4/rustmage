@@ -1749,10 +1749,10 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
     pub(super) fn self_grant_available(&self, source: ObjectRef, timestamp: u64) -> bool {
         self.on_battlefield(source.card)
             && self.object_ref(source.card) == source
-            && self.evaluation.as_ref().is_none_or(|value| {
-                legality_work::rows(&value.result.objects[source.card as usize].self_grants)
-                    .contains(&timestamp)
-            })
+            && self
+                .evaluation
+                .as_ref()
+                .is_none_or(|value| value.has_self_grant(source.card, timestamp))
     }
     pub(super) fn granted_target_tax(&self, id: CardId) -> u64 {
         self.evaluation.as_ref().map_or(0, |evaluation| {

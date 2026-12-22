@@ -342,6 +342,11 @@ impl<'ast> Visit<'ast> for Code {
             || matches!(
                 name.as_str(),
                 "Object"
+                    | "AbilityEvaluation"
+                    | "LayerSixResult"
+                    | "LayerSixObject"
+                    | "DonorInventory"
+                    | "DonorInventories"
                     | "Announcement"
                     | "CrewPayment"
                     | "SaddlePayment"
@@ -385,6 +390,15 @@ impl<'ast> Visit<'ast> for Code {
         let shared = self.file == "shared_vec.rs" && name == "SharedVec";
         if !shared && (root || !matches!(item.vis, syn::Visibility::Public(_))) {
             for field in &item.fields {
+                // These private vectors store the compressed numerical
+                // index itself. Its generic value types remain in the walk.
+                if self.file == "engine_linear.rs"
+                    && field.ident.as_ref().is_some_and(|id| {
+                        name == "IdIndex" && id == "nodes" || name == "IdMap" && id == "values"
+                    })
+                {
+                    continue;
+                }
                 self.table_field(
                     &name,
                     &field
@@ -487,6 +501,28 @@ impl<'ast> Visit<'ast> for Code {
             }
         }
         visit::visit_macro(self, node);
+    }
+
+    fn visit_expr_field(&mut self, field: &'ast syn::ExprField) {
+        if let Some(i) = self.current {
+            let body = &mut self.bodies[i];
+            if body.file == "engine_inherited_activations.rs"
+                && matches!(
+                    body.name.as_str(),
+                    "effect_changes_abilities"
+                        | "has_activation"
+                        | "has_printed_activation"
+                        | "grant_has_activation"
+                        | "borrowed_activation"
+                        | "self_activation"
+                )
+                && matches!(&field.member, syn::Member::Named(name) if name == "borrowed" || name == "self_granted")
+            {
+                body.prohibited
+                    .insert("dependency checks must use indexed activation kinds".to_owned());
+            }
+        }
+        visit::visit_expr_field(self, field);
     }
 
     fn visit_expr_method_call(&mut self, c: &'ast syn::ExprMethodCall) {
@@ -727,6 +763,21 @@ fn scan(root: &Path) -> BTreeSet<String> {
             "attack_requirement_sources",
         ),
         (
+            "engine_combat_menu.rs",
+            "visit_attack_pairs",
+            "check_attack_choice_now",
+        ),
+        (
+            "engine_combat_menu.rs",
+            "visit_attack_pairs",
+            "attack_defenders",
+        ),
+        (
+            "engine_combat_restrictions.rs",
+            "attack_declaration_complete",
+            "attack_defenders",
+        ),
+        (
             "engine_borrowed_activations.rs",
             "chosen_trigger_donor",
             "link_index",
@@ -848,6 +899,52 @@ fn scan(root: &Path) -> BTreeSet<String> {
             "add_bonus_lots",
         ),
         ("engine_ability_order.rs", "apply_layer_six", "product"),
+        (
+            "engine_ability_order.rs",
+            "apply_layer_six",
+            "independent_grants",
+        ),
+        ("engine_ability_order.rs", "independent_grants", "order"),
+        (
+            "engine_characteristic_query.rs",
+            "self_grant_available",
+            "has_self_grant",
+        ),
+        ("engine_ability_evaluation.rs", "has_self_grant", "contains"),
+        ("engine_legality_work.rs", "append_rows", "charge"),
+        ("engine_linear.rs", "get", "charge"),
+        ("engine_linear.rs", "insert", "charge"),
+        (
+            "engine_ability_evaluation.rs",
+            "equipped_creature_bonus",
+            "get",
+        ),
+        (
+            "engine_inherited_activations.rs",
+            "effect_changes_abilities",
+            "has_activation",
+        ),
+        (
+            "engine_inherited_activations.rs",
+            "effect_changes_abilities",
+            "self_activation",
+        ),
+        (
+            "engine_inherited_activations.rs",
+            "grant_has_activation",
+            "borrowed_activation",
+        ),
+        (
+            "engine_inherited_activations.rs",
+            "has_printed_activation",
+            "borrowed_activation",
+        ),
+        (
+            "engine_inherited_activations.rs",
+            "borrowed_activation",
+            "get",
+        ),
+        ("engine_inherited_activations.rs", "self_activation", "get"),
         ("engine_ability_world.rs", "attachment_sources", "rows"),
         ("engine_ability_world.rs", "static_sources", "rows"),
         ("engine_auto_tap.rs", "auto_tap_branch", "check_work"),
@@ -1191,6 +1288,9 @@ fn private_tables_and_rescans_are_detected_outside_visit_functions() {
         struct CustomMechanic { previous: Box<[Option<Vec<CardId>>; 2]> }
         struct CostSelection { chosen: Vec<Ref> }
         struct Announcement { pending: Option<Vec<Ref>> }
+        struct LayerSixObject { inherited: Vec<Descriptor> }
+        struct DonorInventory { borrowed: Option<Box<Vec<Descriptor>>> }
+        struct AbilityEvaluation { bonuses: Vec<EquipmentBonus> }
         fn target_clause(){ contributors.contains(&object) }
         fn selection_total(){ selected[..index].contains(&id) }
         fn previous(){ rows[..*index].iter().any(|row|row.key==key) }
@@ -1227,11 +1327,25 @@ fn private_tables_and_rescans_are_detected_outside_visit_functions() {
         fn active_modes(){ let available=std::vec![[false;6];count]; }
         "#,
     );
+    code.parse(
+        "engine_inherited_activations.rs",
+        r#"
+        impl DonorInventory {
+            fn grant_has_activation(&self) { self.borrowed.iter().any(eligible) }
+            fn effect_changes_abilities(&self) { self.self_granted.iter().any(active) }
+        }
+    "#,
+    );
     let issues = code.issues();
     for pattern in [
         "NewState::links",
         "CostSelection::chosen",
         "Announcement::pending",
+        "DonorInventory::borrowed",
+        "LayerSixObject::inherited",
+        "AbilityEvaluation::bonuses",
+        "grant_has_activation",
+        "effect_changes_abilities",
         "target_clause",
         "selection_total",
         "previous",
@@ -1271,6 +1385,17 @@ fn private_tables_and_rescans_are_detected_outside_visit_functions() {
         fn colors(){ mana[..5].iter().any(|n|*n!=0) }
         fn total(){ legality_work::rows(&selected[..index]).contains(&id) }
     "#);
+    safe.parse(
+        "engine_inherited_activations.rs",
+        r#"
+        struct LayerSixObject { inherited: legality_work::Rows<Descriptor> }
+        struct DonorInventory { borrowed: legality_work::Rows<Descriptor> }
+        impl DonorInventory {
+            fn grant_has_activation(&self){ self.borrowed_kinds.get(key) }
+            fn visit(&self){ self.borrowed.iter().any(emit) }
+        }
+    "#,
+    );
     assert!(safe.issues().is_empty(), "{:?}", safe.issues());
 }
 

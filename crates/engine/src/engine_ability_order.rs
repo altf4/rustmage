@@ -86,11 +86,11 @@ pub(super) struct LayerSixObject {
     pub riot_instances: usize,
     pub granted_riot_instances: usize,
     pub granted_toxic: u64,
-    pub grants: Vec<GrantedAbilityKey>,
+    pub grants: legality_work::Rows<GrantedAbilityKey>,
     /// Independently acquired self-owned static/activated ability instances.
-    pub self_grants: Vec<u64>,
-    pub mana: Vec<GrantedManaAbility>,
-    pub inherited: Vec<super::BorrowedDescriptor>,
+    pub self_grants: legality_work::Rows<u64>,
+    pub mana: legality_work::Rows<GrantedManaAbility>,
+    pub inherited: legality_work::Rows<super::BorrowedDescriptor>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl LayerSixObject {
@@ -219,9 +219,9 @@ pub(super) struct LayerSixEffect {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug)]
 pub(super) struct LayerSixResult {
-    pub objects: Vec<LayerSixObject>,
+    pub objects: legality_work::Rows<LayerSixObject>,
     /// A static effect that starts in layer6 keeps its later-layer fragments.
-    pub started: Vec<bool>,
+    pub started: legality_work::Rows<bool>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl LayerSixEffect {
@@ -380,6 +380,70 @@ pub(super) fn next_effect(pending: &[bool], dependencies: &[Vec<usize>], times: 
         .expect("nonempty dependency graph has a sink component")
 }
 
+// With only unconditional grants, nothing can remove a provider or
+// change a condition. Preserve timestamp order for the grants themselves.
+// An acquired keyword can wait until after its grant. No row can observe
+// another keyword, and the keyword mask and instance counts are additive.
+fn independent_grants(
+    effects: &[LayerSixEffect],
+    objects: &[LayerSixObject],
+) -> Option<std::vec::IntoIter<usize>> {
+    let mut order = Vec::new();
+    let mut acquired = Vec::new();
+    for (i, effect) in effects.iter().enumerate() {
+        if !effect.active(objects) {
+            return None;
+        }
+        match &effect.action {
+            LayerSixAction::Grant { .. } | LayerSixAction::GrantSelf(_) => {}
+            LayerSixAction::GrantEach(rows)
+                if rows.iter().all(|r| r.condition == GrantCondition::Always) => {}
+            LayerSixAction::AcquiredStaticKeywords {
+                source,
+                acquisition,
+                ..
+            } => {
+                acquired.push((i, *source, acquisition));
+                continue;
+            }
+            _ => return None,
+        }
+        order.push(i);
+    }
+    linear::order(&mut order, |&i| u128::from(effects[i].timestamp));
+    if !acquired.is_empty() {
+        // Index each printed grant by provider, recipient and fragment.
+        // Check the complete key (including generation and timestamp)
+        // before treating the acquired keyword as certain to start.
+        let key = |id: CardId, grant: &GrantedAbilityKey| {
+            let (line, part) = grant.fragment?;
+            Some(
+                (u128::from(grant.source.card) << 64)
+                    | (u128::from(id) << 32)
+                    | (u128::from(line) << 16)
+                    | u128::from(part),
+            )
+        };
+        let mut grants = linear::IdMap::<Option<&GrantedAbilityKey>>::default();
+        for effect in effects {
+            for row in effect.grants() {
+                for grant in &row.abilities {
+                    if let Some(slot) = key(row.recipient, grant) {
+                        *grants.entry(slot) = Some(grant);
+                    }
+                }
+            }
+        }
+        for (i, source, grant) in acquired {
+            if grants.get(key(source, grant)?).copied().flatten() != Some(grant) {
+                return None;
+            }
+            order.push(i);
+        }
+    }
+    Some(order.into_iter())
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
@@ -407,118 +471,137 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
         width = width
             .saturating_add(effect.recipients.len())
             .saturating_add(effect.grants().len());
-        probes = probes.saturating_add(
-            effect
-                .grants()
-                .iter()
-                .filter(|row| row.condition != GrantCondition::Always)
-                .count(),
-        );
+        // Charge nested grant lists even when a dependency probe fails
+        // on the very last ability. Live state tables charge their own reads.
+        for row in effect.grants() {
+            width = width
+                .saturating_add(row.abilities.len())
+                .saturating_add(row.mana.len());
+            probes = probes.saturating_add(usize::from(row.condition != GrantCondition::Always));
+        }
+        if let LayerSixAction::Grant { abilities, .. } = &effect.action {
+            width = width.saturating_add(abilities.len());
+            legality_work::product(abilities.len(), effect.recipients.len());
+        }
         if let LayerSixAction::InheritActivations { donors, .. } = &effect.action {
             probes = probes.saturating_add(donors.len());
         }
     }
+    legality_work::charge(width);
+    let mut independent = independent_grants(effects, &objects);
     loop {
-        // Abilities removed before their effect starts cannot supply an effect.
-        // A source's earlier-layer effect or a resolving instruction is exempt.
-        for (i, effect) in effects.iter().enumerate() {
-            if pending[i] && !effect.active(&objects) {
-                pending[i] = false;
-            }
-        }
-        if !pending.iter().any(|&p| p) {
-            break;
-        }
-        legality_work::product(width, probes);
-        let mut dependencies = legality_work::table(Vec::new(), effects.len());
-        for (i, effect) in effects.iter().enumerate() {
-            if !pending[i]
-                || (effect.started_earlier
-                    && !matches!(effect.action, LayerSixAction::InheritActivations { .. })
-                    && !effect
-                        .grants()
-                        .iter()
-                        .any(|grant| grant.condition != GrantCondition::Always))
-            {
-                continue;
-            }
-            let acquired = match effect.action {
-                LayerSixAction::SelfGrantedMana {
-                    acquisition, mana, ..
-                } => Some((mana.source.card, acquisition)),
-                LayerSixAction::SelfGrantedKeywords {
-                    source,
-                    acquisition,
-                    ..
-                } => Some((source, acquisition)),
-                _ => None,
-            };
-            let static_grant = match effect.action {
-                LayerSixAction::AcquiredStaticKeywords {
-                    source,
-                    acquisition,
-                    ..
-                } => Some((source, acquisition)),
-                _ => None,
-            };
-            let Some(source) = effect
-                .provider
-                .or_else(|| acquired.map(|(source, _)| source))
-                .or_else(|| static_grant.map(|(source, _)| source))
-            else {
-                continue;
-            };
-            for (j, other) in effects.iter().enumerate() {
-                if i == j || !pending[j] {
-                    continue;
-                }
-                let source_dependency = !effect.started_earlier
-                    && other.recipients.contains(&source)
-                    && match other.action {
-                        LayerSixAction::Remove | LayerSixAction::RemoveAndGrant(_) => true,
-                        LayerSixAction::RemovePrintedAndGrant(_) => {
-                            acquired.is_none() && static_grant.is_none()
-                        }
-                        LayerSixAction::GrantSelf(timestamp) => {
-                            acquired.is_some_and(|(_, acquisition)| timestamp == acquisition)
-                        }
-                        _ => false,
-                    };
-                let gains_static_ability = static_grant.is_some_and(|(source, grant)| {
-                    other
-                        .grants()
-                        .iter()
-                        .any(|row| row.recipient == source && row.abilities.contains(&grant))
-                });
-                let donor_dependency = match &effect.action {
-                    LayerSixAction::InheritActivations {
-                        donors: observed,
-                        filter,
-                        ..
-                    } => observed.iter().any(|&donor| {
-                        donors.effect_changes_abilities(world, other, donor, &objects, *filter)
-                    }),
-                    _ => false,
+        let next =
+            if let Some(order) = &mut independent {
+                let Some(next) = order.next() else {
+                    break;
                 };
-                let grant_dependency = effect.grants().iter().any(|row| {
-                    let object = &objects[row.recipient as usize];
-                    match row.condition {
-                        GrantCondition::Always => false,
-                        GrantCondition::Toxic => {
-                            other.changes_toxic_presence(world, row.recipient, object)
+                next
+            } else {
+                // Abilities removed before their effect starts cannot supply an effect.
+                // A source's earlier-layer effect or a resolving instruction is exempt.
+                for (i, effect) in effects.iter().enumerate() {
+                    if pending[i] && !effect.active(&objects) {
+                        pending[i] = false;
+                    }
+                }
+                if !pending.iter().any(|&p| p) {
+                    break;
+                }
+                legality_work::product(width, probes);
+                let mut dependencies = legality_work::table(Vec::new(), effects.len());
+                for (i, effect) in effects.iter().enumerate() {
+                    if !pending[i]
+                        || (effect.started_earlier
+                            && !matches!(effect.action, LayerSixAction::InheritActivations { .. })
+                            && !effect
+                                .grants()
+                                .iter()
+                                .any(|grant| grant.condition != GrantCondition::Always))
+                    {
+                        continue;
+                    }
+                    let acquired = match effect.action {
+                        LayerSixAction::SelfGrantedMana {
+                            acquisition, mana, ..
+                        } => Some((mana.source.card, acquisition)),
+                        LayerSixAction::SelfGrantedKeywords {
+                            source,
+                            acquisition,
+                            ..
+                        } => Some((source, acquisition)),
+                        _ => None,
+                    };
+                    let static_grant = match effect.action {
+                        LayerSixAction::AcquiredStaticKeywords {
+                            source,
+                            acquisition,
+                            ..
+                        } => Some((source, acquisition)),
+                        _ => None,
+                    };
+                    let Some(source) = effect
+                        .provider
+                        .or_else(|| acquired.map(|(source, _)| source))
+                        .or_else(|| static_grant.map(|(source, _)| source))
+                    else {
+                        continue;
+                    };
+                    for (j, other) in effects.iter().enumerate() {
+                        if i == j || !pending[j] {
+                            continue;
                         }
-                        GrantCondition::Keyword(keyword) => {
-                            other.changes_keyword_presence(world, row.recipient, object, keyword)
+                        let source_dependency = !effect.started_earlier
+                            && other.recipients.contains(&source)
+                            && match other.action {
+                                LayerSixAction::Remove | LayerSixAction::RemoveAndGrant(_) => true,
+                                LayerSixAction::RemovePrintedAndGrant(_) => {
+                                    acquired.is_none() && static_grant.is_none()
+                                }
+                                LayerSixAction::GrantSelf(timestamp) => acquired
+                                    .is_some_and(|(_, acquisition)| timestamp == acquisition),
+                                _ => false,
+                            };
+                        let gains_static_ability = static_grant.is_some_and(|(source, grant)| {
+                            other.grants().iter().any(|row| {
+                                row.recipient == source && row.abilities.contains(&grant)
+                            })
+                        });
+                        let donor_dependency = match &effect.action {
+                            LayerSixAction::InheritActivations {
+                                donors: observed,
+                                filter,
+                                ..
+                            } => observed.iter().any(|&donor| {
+                                donors.effect_changes_abilities(other, donor, &objects, *filter)
+                            }),
+                            _ => false,
+                        };
+                        let grant_dependency = effect.grants().iter().any(|row| {
+                            let object = &objects[row.recipient as usize];
+                            match row.condition {
+                                GrantCondition::Always => false,
+                                GrantCondition::Toxic => {
+                                    other.changes_toxic_presence(world, row.recipient, object)
+                                }
+                                GrantCondition::Keyword(keyword) => other.changes_keyword_presence(
+                                    world,
+                                    row.recipient,
+                                    object,
+                                    keyword,
+                                ),
+                            }
+                        });
+                        if source_dependency
+                            || gains_static_ability
+                            || donor_dependency
+                            || grant_dependency
+                        {
+                            dependencies[i].push(j);
                         }
                     }
-                });
-                if source_dependency || gains_static_ability || donor_dependency || grant_dependency
-                {
-                    dependencies[i].push(j);
                 }
-            }
-        }
-        let next = next_effect(&pending, &dependencies, &times);
+                next_effect(&pending, &dependencies, &times)
+            };
         let effect = &effects[next];
         pending[next] = false;
         if let LayerSixAction::AcquiredStaticKeywords {
@@ -527,7 +610,7 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
             keywords,
         } = effect.action
         {
-            if objects[source as usize].grants.contains(&acquisition) {
+            if independent.is_some() || objects[source as usize].grants.contains(&acquisition) {
                 started[next] = true;
                 for &recipient in &effect.recipients {
                     objects[recipient as usize].grant_keywords(keywords);
@@ -614,8 +697,8 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
                     .granted_toxic
                     .checked_add(u64::from(row.toxic))
                     .capacity("toxic value exhausted");
-                object.grants.extend_from_slice(&row.abilities);
-                object.mana.extend_from_slice(&row.mana);
+                object.grants.append_rows(&row.abilities);
+                object.mana.append_rows(&row.mana);
             }
             continue;
         }
@@ -678,10 +761,13 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
                     abilities,
                 } => {
                     object.grant_keywords(*keywords);
-                    object.grants.extend_from_slice(abilities);
+                    object.grants.append_rows(abilities);
                 }
             }
         }
     }
-    LayerSixResult { objects, started }
+    LayerSixResult {
+        objects: objects.into(),
+        started: started.into(),
+    }
 }

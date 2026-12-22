@@ -93,6 +93,15 @@ impl<T> Default for Rows<T> {
     }
 }
 
+impl<T: Copy> Rows<T> {
+    // Appending to owned storage never scans its existing prefix. Pay
+    // for the input once, including when several grants share a recipient.
+    pub(super) fn append_rows(&mut self, added: &[T]) {
+        charge(added.len());
+        self.0.extend_from_slice(added);
+    }
+}
+
 impl<T: Clone> Clone for Rows<T> {
     fn clone(&self) -> Self {
         charge(self.len());

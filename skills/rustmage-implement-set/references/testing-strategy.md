@@ -76,10 +76,16 @@ Cover the recheck after a real choice. If a failed payment can restore
 private information, test the exact visible objects on both branches.
 Index receipts and previously seen objects before looping over them.
 For borrowed abilities, grow the donor and recipient counts independently.
-Verify the last raw donor, slot lifetime and both views. For combat, include
+Verify the last raw donor, slot lifetime and both views. Vary the number
+of timestamped effects separately from borrowed cards. Check a chain
+of removals that leaves no ability, then verify which grants can still
+contribute after a later effect. Count reads of cached layers too.
+For combat, include
 large boards with unrelated lands before a required attacker or blocker.
 Test a completed declaration longer than the assignment table, a known
 better alternative, a legal tie and cancellation after a rejected finish.
+Check reversible attacker choices separately from finishing a declaration.
+Include a tax, a free alternative and the first pair past the limit.
 
 For complex mana, assert the proposed cast is absent and rejects a raw attempt
 without mutation. Activate the ability at priority, make the player's choices,

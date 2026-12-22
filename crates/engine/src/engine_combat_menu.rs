@@ -202,31 +202,15 @@ impl Game {
         false
     }
 
-    pub(super) fn visit_attack_pairs(
+    // Both the pair menu and completed declarations can use this
+    // bounded inventory. Occupied single-attacker slots are unavailable.
+    pub(super) fn attack_defenders(
         &self,
         actor: Player,
         proposed: Option<&Action>,
-        skip: &Cell<usize>,
-        emit: &mut dyn FnMut(Action) -> bool,
-    ) -> bool {
+        plain: bool,
+    ) -> (Vec<CombatDefender>, Vec<CombatDefender>) {
         let s = &self.state;
-        let named = match proposed {
-            Some(
-                Action::Attack { card }
-                | Action::AttackPlaneswalker { card, .. }
-                | Action::AttackBattle { card, .. },
-            ) => Some(*card),
-            Some(_) => return false,
-            None => None,
-        };
-        let mut selected = legality_work::table(false, s.objects.len());
-        for attack in &s.selected_attackers {
-            selected[attack.card as usize] = true;
-        }
-        let plain = proposed.is_none() && self.plain_armies();
-        let check_completion = self.has_combat_company_rule(actor)
-            || self.has_global_attack_requirement(actor)
-            || self.has_player_attack_requirements(actor);
         let mut battles = Vec::new();
         let mut walkers = Vec::new();
         let mut inspected = 0;
@@ -265,6 +249,33 @@ impl Game {
                 walkers.push(CombatDefender::Planeswalker(r));
             }
         }
+        (battles, walkers)
+    }
+
+    pub(super) fn visit_attack_pairs(
+        &self,
+        actor: Player,
+        proposed: Option<&Action>,
+        skip: &Cell<usize>,
+        emit: &mut dyn FnMut(Action) -> bool,
+    ) -> bool {
+        let s = &self.state;
+        let named = match proposed {
+            Some(
+                Action::Attack { card }
+                | Action::AttackPlaneswalker { card, .. }
+                | Action::AttackBattle { card, .. },
+            ) => Some(*card),
+            Some(_) => return false,
+            None => None,
+        };
+        let mut selected = legality_work::table(false, s.objects.len());
+        for attack in &s.selected_attackers {
+            selected[attack.card as usize] = true;
+        }
+        let plain = proposed.is_none() && self.plain_armies();
+        let check_completion = self.check_attack_choice_now(actor);
+        let (battles, walkers) = self.attack_defenders(actor, proposed, plain);
         let mut attackers = Groups::default();
         let mut rows: Vec<Vec<CombatDefender>> = Vec::new();
         let mut extra = 0;

@@ -776,22 +776,30 @@ pub(super) struct EvaluatedAbilityGroup {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) struct AbilityEvaluation {
     pub result: LayerSixResult,
-    pub groups: Vec<EvaluatedAbilityGroup>,
+    pub groups: legality_work::Rows<EvaluatedAbilityGroup>,
     // Groups are appended in printed order, contiguous for a given source.
-    first_group: Vec<usize>,
+    first_group: legality_work::Rows<usize>,
     /// Layer-seven portions of static abilities acquired by Equipment.
-    equipped_bonuses: Vec<(CardId, usize, Stats)>,
+    equipped_bonuses: legality_work::Rows<Stats>,
+    active_self_grants: linear::IdSet,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl AbilityEvaluation {
+    // Each evaluation covers one incarnation of each object. Callers
+    // validate the supplied ObjectRef against that world before lookup.
+    fn acquisition_key(recipient: CardId, time: u64) -> u128 {
+        (u128::from(recipient) << 64) | u128::from(time)
+    }
+    pub(super) fn has_self_grant(&self, recipient: CardId, time: u64) -> bool {
+        self.active_self_grants
+            .contains(Self::acquisition_key(recipient, time))
+    }
+
     pub fn equipped_creature_bonus(&self, recipient: CardId) -> Stats {
-        let mut total = Stats::default();
-        for &(bearer, effect, stats) in &self.equipped_bonuses {
-            if bearer == recipient && self.result.started[effect] {
-                total += stats;
-            }
-        }
-        total
+        self.equipped_bonuses
+            .get(recipient as usize)
+            .copied()
+            .unwrap_or_default()
     }
 
     pub fn group_available(&self, source: ObjectRef, group: usize) -> bool {
@@ -2025,10 +2033,10 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                     + usize::from(copied.contains(Keywords::RIOT)),
                 granted_riot_instances: 0,
                 granted_toxic: 0,
-                grants: Vec::new(),
-                self_grants: Vec::new(),
-                inherited: Vec::new(),
-                mana: Vec::new(),
+                grants: Default::default(),
+                self_grants: Default::default(),
+                inherited: Default::default(),
+                mana: Default::default(),
             }
         })
         .collect();
@@ -2643,11 +2651,33 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
         }
     }
     returned_auras::append_effects(world, &mut effects);
+    let result = apply_layer_six(world, objects, &effects);
+    // Repeated power and toughness queries see the same enabled effects.
+    // Sum each active Equipment bonus once in the original order.
+    let mut bonuses = Vec::new();
+    for (recipient, effect, stats) in equipped_bonuses {
+        if result.started[effect] {
+            legality_work::grow_with(&mut bonuses, recipient as usize + 1, Stats::default);
+            bonuses[recipient as usize] += stats;
+        }
+    }
+    let mut active_self_grants = linear::IdSet::default();
+    if effects
+        .iter()
+        .any(|e| matches!(e.action, LayerSixAction::GrantSelf(_)))
+    {
+        for (i, object) in result.objects.iter().enumerate() {
+            for &time in &object.self_grants {
+                active_self_grants.insert(AbilityEvaluation::acquisition_key(i as CardId, time));
+            }
+        }
+    }
     let mut evaluation = AbilityEvaluation {
-        result: apply_layer_six(world, objects, &effects),
-        groups,
-        first_group,
-        equipped_bonuses,
+        active_self_grants,
+        result,
+        groups: groups.into(),
+        first_group: first_group.into(),
+        equipped_bonuses: bonuses.into(),
     };
     apply_rule_effects(world, &mut evaluation);
     evaluation
@@ -2784,7 +2814,7 @@ impl ObjectView {
         rule: GrantedStaticRule,
     ) -> bool {
         self.abilities.as_ref().is_some_and(|value| {
-            value.grants.iter().any(|grant| {
+            legality_work::rows(&value.grants).iter().any(|grant| {
                 grant.grantor == grantor
                     && grant.granting_card == granting_card
                     && grant.static_rule == Some(rule)
@@ -2799,7 +2829,7 @@ impl ObjectView {
         timestamp: Option<u64>,
     ) -> bool {
         self.abilities.as_ref().is_none_or(|value| {
-            value.grants.iter().any(|grant| {
+            legality_work::rows(&value.grants).iter().any(|grant| {
                 grant.grantor == grantor
                     && grant.granting_card == granting_card
                     && grant.ability == Some(ability)
