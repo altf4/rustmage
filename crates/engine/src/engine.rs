@@ -10248,6 +10248,18 @@ impl Game {
             Action::AnnounceGraveyardPaid {
                 object,
                 permission,
+                method: CastMethod::Blitz,
+                flash_surcharge,
+                ..
+            } => self.start_blitz_with_origin(
+                actor,
+                object,
+                PaidCastOrigin::GraveyardPaid { object, permission },
+                flash_surcharge,
+            ),
+            Action::AnnounceGraveyardPaid {
+                object,
+                permission,
                 face,
                 method,
                 flash_surcharge,
@@ -10501,22 +10513,23 @@ impl Game {
             } => {
                 self.start_linked_alternative(actor, object, source, method);
             }
+            Action::AnnounceBlitzWithOrigin {
+                object,
+                origin,
+                flash_surcharge,
+            } => {
+                self.start_blitz_with_origin(actor, object, origin, flash_surcharge);
+            }
             Action::AnnounceBlitz { object } => {
                 if self.state.outside_play.is_some() {
                     assert_eq!(self.commit_outside_source_play(), object.card);
                 }
                 if matches!(self.state.pending, Pending::ResolutionCasts { .. }) {
-                    let spec = self.state.objects[object.card as usize]
-                        .card
-                        .blitz_spec()
-                        .expect("approved paid resolution Blitz");
-                    self.start_paid_cast_alternative(
+                    self.start_blitz_with_origin(
                         actor,
-                        object.card,
-                        CastFace::Normal,
-                        PaidCastAlternative::Blitz(spec),
-                        false,
+                        object,
                         PaidCastOrigin::PaidResolution,
+                        false,
                     );
                 } else {
                     self.start_blitz_cast(actor, object.card, None);

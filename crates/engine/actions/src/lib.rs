@@ -889,6 +889,7 @@ define_actions! {
     AnnounceGraveyardFlashSurcharge { card: CardId },
     AnnounceWarp { card: CardId },
     AnnounceBlitz { object: ObjectRef },
+    AnnounceBlitzWithOrigin { object: ObjectRef, origin: PaidCastOrigin, flash_surcharge: bool },
     AnnounceGrantedWarp {
         card: CardId,
         face: CastFace,

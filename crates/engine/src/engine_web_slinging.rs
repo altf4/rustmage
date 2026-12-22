@@ -526,8 +526,19 @@ impl Game {
                 || physical.self_graveyard_alternative_mana().is_none())
                 && offers_normal_mana
         });
-        let blitz = (origin == PaidCastOrigin::PaidResolution
-            && face == CastFace::Normal
+        // Ordinary, linked exile and library permissions already offer their
+        // own Blitz actions. These routes must carry the granting permission
+        // through payment, including additional costs and entry counters.
+        let blitz = (matches!(
+            origin,
+            PaidCastOrigin::PaidResolution
+                | PaidCastOrigin::GraveyardType { .. }
+                | PaidCastOrigin::SourcePlay { .. }
+                | PaidCastOrigin::GraveyardPaid { .. }
+                | PaidCastOrigin::GraveyardFinality
+                | PaidCastOrigin::TaxedExile { .. }
+                | PaidCastOrigin::LinkedExileCounters { .. }
+        ) && face == CastFace::Normal
             && offers_normal_mana)
             .then(|| definition.blitz_spec())
             .flatten();
@@ -708,8 +719,24 @@ impl Game {
                         flash_surcharge,
                         origin,
                     },
-                    PaidCastAlternative::Blitz(_) => Action::AnnounceBlitz {
-                        object: self.object_ref(card),
+                    PaidCastAlternative::Blitz(_) => match origin {
+                        PaidCastOrigin::PaidResolution => Action::AnnounceBlitz {
+                            object: self.object_ref(card),
+                        },
+                        PaidCastOrigin::GraveyardPaid { object, permission } => {
+                            Action::AnnounceGraveyardPaid {
+                                object,
+                                permission,
+                                face,
+                                method,
+                                flash_surcharge,
+                            }
+                        }
+                        _ => Action::AnnounceBlitzWithOrigin {
+                            object: self.object_ref(card),
+                            origin,
+                            flash_surcharge,
+                        },
                     },
                     PaidCastAlternative::Cleave(_) => Action::AnnounceCleave {
                         card,
