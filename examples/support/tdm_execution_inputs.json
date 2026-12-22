@@ -160,7 +160,7 @@
     "crates/engine/src/engine_attachment_death.rs": "1aa9d791293d5b2044b22f87dd1357a5946102368aacb7c86de7f5c38a729046",
     "crates/engine/src/engine_attack_trigger_observers.rs": "5bffce304938cd2d36fa20a5358db36111784dead1fd57ec096e7f2969c71c69",
     "crates/engine/src/engine_attacking_exile.rs": "05aaae9f82d910903d1a0080ca38dc3445548ddedcf50bd3102fd4f86dfbbb28",
-    "crates/engine/src/engine_auto_tap.rs": "e918fe729eeeb9b449ca284b24d1027d4d0542d5965495dba2637801f882be95",
+    "crates/engine/src/engine_auto_tap.rs": "04c9c5cd4ee70ba5bdba4c3828fd73f1fb16727be5b3bc1f5e243d051e905b57",
     "crates/engine/src/engine_auto_tap_followup.rs": "e9187d4f080a927e1a51a5e6b2e001e76fd7b87d35321312a8227478695fc727",
     "crates/engine/src/engine_auto_tap_limits.rs": "1f1c2a23458d5acc2056226427d3bea5384b1a55b9539a0f9acd6e98184803cd",
     "crates/engine/src/engine_backup.rs": "e93c2125221603706880d8bdb59badba190cf6885d8964cdff80c9c1bdc855ed",

@@ -164,6 +164,10 @@ board the helper reads the resulting mana ability of Multiversal Passage.
 It never chooses the type, decides whether to pay life on entry, or
 reinstates printed abilities that the type change removed. An additional
 effect changing abilities can still require manual payment.
+A max speed ability on the permanent itself can be ignored for pricing
+when it grants only a non-mana activation, as on Perilous Snare. A grant
+that adds a mana ability, as on Muraganda Raceway, still requires manual
+play.
 
 On larger battlefields the helper can only pay a standalone mana-only
 spell with plain basic lands and at most 256 objects off the battlefield.

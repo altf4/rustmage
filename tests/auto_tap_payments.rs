@@ -278,6 +278,77 @@ fn chosen_type_inventory_inspects_each_ready_source_once() {
 }
 
 #[test]
+fn nonmana_max_speed_grants_leave_basic_taps_available() {
+    // Hartford game 5. The Snare's counter ability and the card
+    // already exiled with it have no bearing on a land's output.
+    for (p, speed) in [(Player::P0, 3), (Player::P1, 4)] {
+        for n in [1, 8, 9] {
+            let mut g = window(p);
+            let island = put(&mut g, p, "Island", Zone::Battlefield);
+            let mut linked = Vec::new();
+            for _ in 0..n {
+                let snare = put(&mut g, p, "Perilous Snare", Zone::Battlefield);
+                let captive = put(&mut g, p.other(), "Grizzly Bears", Zone::Exile);
+                g.state.exile_links.push(ExileLink {
+                    ability_origin: None,
+                    source: g.object_ref(snare),
+                    exiled: g.object_ref(captive),
+                    return_zone: Zone::Battlefield,
+                });
+                linked.push((snare, captive));
+            }
+            g.state.players[p.index()].speed = speed;
+            announce_spell(&mut g, p, "Opt");
+            if n == 9 {
+                hand_off_before_pricing(&mut g);
+                continue;
+            }
+            let (_, revision, id) = request(&g);
+            Game::take_auto_tap_inventory_counts();
+            let plan = g
+                .plan_mana_payment(p, revision, id, &Default::default())
+                .unwrap();
+            assert_eq!(plan.status, AutoTapStatus::Completed);
+            assert_eq!(Game::take_auto_tap_inventory_counts(), (n + 1, 0));
+            assert_eq!(
+                plan.actions.first(),
+                Some(&Action::TapMana { card: island })
+            );
+            assert_eq!(verified_payment(&mut g, &Default::default()), plan);
+            for (snare, captive) in linked {
+                assert!(!g.object_view(snare).tapped);
+                assert_eq!(g.object_view(captive).zone, Zone::Exile);
+            }
+        }
+    }
+}
+
+#[test]
+fn max_speed_pricing_keeps_the_granted_ability_separate_from_the_printed_mana() {
+    let p = Player::P0;
+    for land in ["Avishkar Raceway", "Muraganda Raceway"] {
+        let mut g = window(p);
+        let id = put(&mut g, p, land, Zone::Battlefield);
+        put(&mut g, p, "Forest", Zone::Battlefield);
+        g.state.players[p.index()].speed = 4;
+        announce_spell(&mut g, p, "Grizzly Bears");
+        if land == "Muraganda Raceway" {
+            // Max speed grants a real second mana ability here.
+            hand_off_before_pricing(&mut g);
+            assert!(
+                g.legal_actions()
+                    .iter()
+                    .any(|row| matches!(row,Action::ActivateMana{card,ability:1,..} if *card==id))
+            );
+        } else {
+            let paid = verified_payment(&mut g, &Default::default());
+            assert_eq!(paid.payment, Some([0, 0, 0, 0, 1, 1]));
+            assert!(g.object_view(id).tapped);
+        }
+    }
+}
+
+#[test]
 fn missing_color_protected_source_or_wrong_actor_preserves_the_window() {
     let player = Player::P0;
     let mut game = window(player);

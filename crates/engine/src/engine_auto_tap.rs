@@ -134,22 +134,29 @@ impl Game {
             let groups = object.card.static_ability_groups();
             let price_neutral = !groups.is_empty()
                 && groups.iter().all(|group| {
-                    group.fragments.iter().all(|fragment| {
-                        // A chosen basic land type changes only its own source. Even
-                        // subtype-counting mana recipes inspect only the payer's board.
-                        matches!(
-                            fragment,
-                            F::DeathBaronLord
-                                | F::StaticModifier(..)
-                                | F::ScalingModifier(..)
-                                | F::IntrinsicKeywords(_)
-                                | F::ControlledCreatureScaling { .. }
-                                | F::ControlledLegendaryCreatureBonus(_)
-                                | F::ControlledCreatureBonusPerSubtype { .. }
-                                | F::CreatureGroupBonus { .. }
-                                | F::CreatureGroupScaling { .. }
-                        ) || (matches!(fragment, F::ChosenBasicLandType)
-                            && object.controller != payer)
+                    group.fragments.iter().all(|fragment| match fragment {
+                        // A chosen type can affect a subtype-counting source only
+                        // on the payer's own board.
+                        F::ChosenBasicLandType => object.controller != payer,
+                        // Starting the engine happens on entry. Max speed can grant
+                        // this permanent an unrelated activated ability. Exclude the
+                        // provider from pricing only when the grant is not a mana ability.
+                        F::SourceMaxSpeedActivation(slot) => object
+                            .card
+                            .activations()
+                            .get(usize::from(*slot))
+                            .is_some_and(|ability| ability.mana_production().is_none()),
+                        F::StartYourEngines
+                        | F::DeathBaronLord
+                        | F::StaticModifier(..)
+                        | F::ScalingModifier(..)
+                        | F::IntrinsicKeywords(_)
+                        | F::ControlledCreatureScaling { .. }
+                        | F::ControlledLegendaryCreatureBonus(_)
+                        | F::ControlledCreatureBonusPerSubtype { .. }
+                        | F::CreatureGroupBonus { .. }
+                        | F::CreatureGroupScaling { .. } => true,
+                        _ => false,
                     })
                 });
             if !price_neutral {
