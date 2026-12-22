@@ -1055,7 +1055,7 @@ impl Game {
             self.state.pending_triggers.push(item);
         }
         if !retained.is_empty() {
-            self.state.delayed_returns = Some(Box::new(retained));
+            self.state.delayed_returns = Some(Box::new(retained.into()));
         }
     }
     pub(super) fn event_card_can_return_from_graveyard(&self, item: &SpellView) -> bool {

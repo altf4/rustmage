@@ -228,10 +228,7 @@ pub(super) fn cull_bytes(cull: &Option<Box<NightmareCull>>) -> usize {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn graveyard_entry_this_turn(&self, object: ObjectRef) -> bool {
-        self.state.graveyard_entries.as_ref().is_some_and(|rows| {
-            rows.binary_search_by_key(&object.card, |r| r.card)
-                .is_ok_and(|at| rows[at] == object)
-        })
+        ability_evaluation::entered_graveyard(self, object)
     }
     /// Called only after a real successful transition, with its final destination.
     pub(super) fn copy_characteristic_zone_commit(

@@ -81,6 +81,47 @@ fn verified_payment(game: &mut Game, options: &AutoTapOptions) -> AutoTapResult 
 }
 
 #[test]
+fn gilded_lotus_uses_the_remaining_color_after_two_white_taps() {
+    for player in [Player::P0, Player::P1] {
+        let mut game = window(player);
+        let plains = put(&mut game, player, "Plains", Zone::Battlefield);
+        let gate = put(&mut game, player, "Orzhov Guildgate", Zone::Battlefield);
+        let lotus = put(&mut game, player, "Gilded Lotus", Zone::Battlefield);
+        announce_spell(&mut game, player, "Aron, Benalia's Ruin");
+        let mut automatic = game.clone();
+        let result = verified_payment(&mut automatic, &AutoTapOptions::default());
+        assert_eq!(result.payment, Some([2, 0, 1, 0, 0, 0]));
+        act(&mut game, Action::TapMana { card: plains });
+        let white=game.legal_actions().into_iter().find(|a| matches!(a,Action::ActivateMana{card,production:[1,0,0,0,0,0],..} if *card==gate)).expect("the Lotus can supply black");
+        act(&mut game, white);
+        choose(
+            &mut game,
+            |a| matches!(a,Action::ActivateMana{card,production:[0,0,3,0,0,0],..} if *card==lotus),
+        );
+        pay(&mut game);
+        assert_eq!(game.state.players[player.index()].mana, [0, 0, 2, 0, 0, 0]);
+    }
+}
+
+#[test]
+fn gilded_lotus_leaves_fixed_colors_to_their_only_producers() {
+    for battlefield in [
+        ["Gilded Lotus", "Plains", "Plains"],
+        ["Plains", "Plains", "Gilded Lotus"],
+    ] {
+        let p = Player::P0;
+        let mut game = window(p);
+        for name in battlefield {
+            put(&mut game, p, name, Zone::Battlefield);
+        }
+        announce_spell(&mut game, p, "Aron, Benalia's Ruin");
+        let paid = verified_payment(&mut game, &AutoTapOptions::default());
+        assert_eq!(paid.payment, Some([2, 0, 1, 0, 0, 0]));
+        assert_eq!(game.state.players[p.index()].mana, [0, 0, 2, 0, 0, 0]);
+    }
+}
+
+#[test]
 fn jeskai_three_duals_and_overlap_pay_the_actual_cast_in_both_seats() {
     for player in [Player::P0, Player::P1] {
         for lands in [

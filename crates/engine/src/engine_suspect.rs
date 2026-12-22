@@ -55,10 +55,7 @@ impl Game {
             return false;
         }
         self.record_suspect_keywords(object);
-        let objects = self
-            .state
-            .suspected
-            .get_or_insert_with(|| Box::new(Vec::new()));
+        let objects = self.state.suspected.get_or_insert_default();
         match objects.binary_search_by_key(&object.card, |r| r.card) {
             Ok(index) => objects[index] = object,
             Err(index) => objects.insert(index, object),
@@ -95,7 +92,7 @@ impl Game {
             && item.event_object.as_ref().is_some_and(|event| {
                 event.object == recipient
                     || event.semantic_objects.as_ref().is_some_and(|objects| {
-                        objects.contains(&DamageSourceRef::Object(recipient))
+                        legality_work::rows(objects).contains(&DamageSourceRef::Object(recipient))
                     })
             })
             && self.can_become_suspected(recipient)

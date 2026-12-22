@@ -21,6 +21,165 @@ thread_local! {
     static LEFT: Cell<Option<usize>> = const { Cell::new(None) };
 }
 
+/// Plain vectors in state can be reached through many layers of borrowed
+/// queries. Debit a scan when the vector escapes as a slice, including
+/// `iter`, `contains`, a borrowed `for` loop, or a helper taking `&[T]`.
+/// Keep the same storage and clone semantics as Vec. Point lookups must
+/// stay cheap even when the caller visits every index.
+#[repr(transparent)]
+#[derive(Debug, Eq)]
+pub struct Rows<T>(Vec<T>);
+
+impl<T: PartialEq> PartialEq for Rows<T> {
+    fn eq(&self, other: &Self) -> bool {
+        charge(self.len());
+        self.0 == other.0
+    }
+}
+
+// The test fixtures compare declarations directly with their expected
+// arrays or vectors, including order and duplicate entries.
+#[cfg(feature = "test-support")]
+impl<T: PartialEq, const N: usize> PartialEq<[T; N]> for Rows<T> {
+    fn eq(&self, other: &[T; N]) -> bool {
+        self.as_slice() == other
+    }
+}
+
+#[cfg(feature = "test-support")]
+impl<T: PartialEq> PartialEq<Vec<T>> for Rows<T> {
+    fn eq(&self, other: &Vec<T>) -> bool {
+        self.as_slice() == other.as_slice()
+    }
+}
+
+impl<T> Rows<T> {
+    pub fn push(&mut self, row: T) {
+        Vec::push(&mut self.0, row)
+    }
+    pub fn len(&self) -> usize {
+        Vec::len(&self.0)
+    }
+    pub fn is_empty(&self) -> bool {
+        Vec::is_empty(&self.0)
+    }
+    pub fn first(&self) -> Option<&T> {
+        charge(1);
+        <[T]>::first(&self.0)
+    }
+    pub fn last(&self) -> Option<&T> {
+        charge(1);
+        <[T]>::last(&self.0)
+    }
+    pub fn get(&self, index: usize) -> Option<&T> {
+        charge(1);
+        <[T]>::get(&self.0, index)
+    }
+}
+
+impl<T> Default for Rows<T> {
+    fn default() -> Self {
+        Self(Vec::new())
+    }
+}
+
+impl<T: Clone> Clone for Rows<T> {
+    fn clone(&self) -> Self {
+        charge(self.len());
+        Self(self.0.to_vec())
+    }
+}
+
+impl<T> From<Vec<T>> for Rows<T> {
+    fn from(rows: Vec<T>) -> Self {
+        Self(rows)
+    }
+}
+
+impl<T> FromIterator<T> for Rows<T> {
+    fn from_iter<I: IntoIterator<Item = T>>(items: I) -> Self {
+        Self(Vec::from_iter(items))
+    }
+}
+
+impl<T> std::ops::Deref for Rows<T> {
+    type Target = Vec<T>;
+    #[inline]
+    fn deref(&self) -> &Self::Target {
+        charge(self.len());
+        &self.0
+    }
+}
+
+impl<T> std::ops::DerefMut for Rows<T> {
+    fn deref_mut(&mut self) -> &mut Self::Target {
+        charge(self.len());
+        &mut self.0
+    }
+}
+
+// Index includes range syntax. A range can escape to another helper as
+// an ordinary slice. Reserve the length borrowed, including for rows[..].
+pub(crate) trait IndexWork {
+    fn rows_read(&self) -> usize;
+}
+impl<T> IndexWork for T {
+    fn rows_read(&self) -> usize {
+        1
+    }
+}
+impl<T> IndexWork for [T] {
+    fn rows_read(&self) -> usize {
+        self.len()
+    }
+}
+
+impl<T, I: std::slice::SliceIndex<[T]>> std::ops::Index<I> for Rows<T>
+where
+    I::Output: IndexWork,
+{
+    type Output = I::Output;
+    fn index(&self, i: I) -> &Self::Output {
+        let rows = &self.0[i];
+        charge(IndexWork::rows_read(rows));
+        rows
+    }
+}
+impl<T, I: std::slice::SliceIndex<[T]>> std::ops::IndexMut<I> for Rows<T>
+where
+    I::Output: IndexWork,
+{
+    fn index_mut(&mut self, i: I) -> &mut Self::Output {
+        let rows = &mut self.0[i];
+        charge(IndexWork::rows_read(rows));
+        rows
+    }
+}
+
+impl<'a, T> IntoIterator for &'a Rows<T> {
+    type Item = &'a T;
+    type IntoIter = std::slice::Iter<'a, T>;
+    fn into_iter(self) -> Self::IntoIter {
+        self.iter()
+    }
+}
+impl<'a, T> IntoIterator for &'a mut Rows<T> {
+    type Item = &'a mut T;
+    type IntoIter = std::slice::IterMut<'a, T>;
+    fn into_iter(self) -> Self::IntoIter {
+        charge(self.len());
+        self.0.iter_mut()
+    }
+}
+impl<T> IntoIterator for Rows<T> {
+    type Item = T;
+    type IntoIter = std::vec::IntoIter<T>;
+    fn into_iter(self) -> Self::IntoIter {
+        charge(self.len());
+        self.0.into_iter()
+    }
+}
+
 // Some callback chains have only bool as their return channel. "No" would
 // become "yes" under negation. Leave the whole check before answering it,
 // just like a manual handoff during auto-tap. Catch no other signal.
@@ -62,6 +221,7 @@ pub(super) fn rows<T>(rows: &[T]) -> &[T] {
     rows
 }
 
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     // Optional candidate lists and finish hints are legality queries too.
     // Keep their work bounded when read independently of the action menu.

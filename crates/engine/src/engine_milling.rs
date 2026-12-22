@@ -250,7 +250,7 @@ impl Game {
         self.state
             .resolving
             .as_ref()
-            .is_some_and(|resolution| resolution.milled.contains(&object))
+            .is_some_and(|resolution| legality_work::rows(&resolution.milled).contains(&object))
             && self.public_milled_object(object)
             && self
                 .state

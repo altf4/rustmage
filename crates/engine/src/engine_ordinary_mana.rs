@@ -67,7 +67,7 @@ pub(super) fn recipe(recipe: ManaProduction) -> bool {
 pub(super) fn activation(card: Card, index: u16, ability: &ActivatedAbility) -> bool {
     let cost = ability.cost;
     ability.origin == ActivationOrigin::Battlefield
-        && (cost.tap || cost.sacrifice)
+        && (cost.tap || cost.sacrifice || cost.life != 0)
         && cost
             == (ActivationCost {
                 tap: cost.tap,

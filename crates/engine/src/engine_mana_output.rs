@@ -452,7 +452,7 @@ impl Game {
         });
         let points = [min, min + (max - min) / 2, max, preferred];
         for (index, &amount) in points.iter().enumerate() {
-            if points[..index].contains(&amount) {
+            if legality_work::rows(&points[..index]).contains(&amount) {
                 continue;
             }
             let mana = split.production(amount);

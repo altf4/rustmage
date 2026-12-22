@@ -412,7 +412,7 @@ impl Game {
         };
         let f = self.forage_selection();
         let p = self.semantic_actor().unwrap();
-        if self.object_ref(r.card) != r || f.selected.contains(&r) {
+        if self.object_ref(r.card) != r || legality_work::rows(&f.selected).contains(&r) {
             return false;
         }
         if let Some(a) = &self.state.announcing

@@ -703,6 +703,21 @@ impl Game {
             _ => false,
         })
     }
+    // Only rights handled by the ordinary priority traversal belong
+    // here. Dedicated limited casts, life casts and plots have separate visitors.
+    pub(super) fn library_top_play_origin(&self, player: Player) -> bool {
+        land_origin_available(self, player, Zone::Library)
+            || has_fragment_from(self, Some(player), |id, fragment| match fragment {
+                StaticAbilityFragment::CastCreatureFromLibraryTop
+                | StaticAbilityFragment::CastCreatureOfChosenTypeFromLibraryTop
+                | StaticAbilityFragment::CastFromLibraryTop(_)
+                | StaticAbilityFragment::CastSubtypesFromLibraryTopWithCounter(_) => true,
+                StaticAbilityFragment::CastFromLibraryTopIf { .. } => {
+                    library_cast_guard(self, player, id, fragment)
+                }
+                _ => false,
+            })
+    }
     pub(super) fn can_play_static_land(&self, player: Player, card: CardId) -> bool {
         self.can_play_static_land_face(player, card, self.state.objects[card as usize].card)
     }
@@ -1408,13 +1423,7 @@ impl Game {
     ) -> bool {
         self.is_exact_face_up_exile_card(object)
             && self.current_kinds(object.card) & excluded_kinds == 0
-            && self
-                .state
-                .resolving
-                .as_ref()
-                .unwrap()
-                .milled
-                .contains(&object)
+            && legality_work::rows(&self.state.resolving.as_ref().unwrap().milled).contains(&object)
     }
 
     pub(super) fn choose_remembered_exile_to_copy(

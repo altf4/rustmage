@@ -57,6 +57,54 @@ fn printed(card: CardId) -> Action {
 }
 
 #[test]
+fn repeated_flashback_grants_preserve_distinct_prices_in_provider_order() {
+    const BLUE: ManaCost = ManaCost {
+        colored: [0, 1, 0, 0, 0, 0],
+        generic: 0,
+    };
+    const COLORLESS: ManaCost = ManaCost {
+        colored: [0, 0, 0, 0, 0, 1],
+        generic: 0,
+    };
+    const fn offer(cost: ManaCost) -> StaticAbilityFragment {
+        StaticAbilityFragment::OwnTurnGraveyardSubtypeFlashback {
+            subtype: "Lesson",
+            cost,
+        }
+    }
+    const ALTERNATIVES: CardRules = CardRules {
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Ability,
+            fragments: &[offer(COLORLESS), offer(ONE), offer(BLUE), offer(COLORLESS)],
+        }],
+        ..GRANTER
+    };
+    let _rules = fixture_rules::activate(&[
+        (Card::HillGiant, &ALTERNATIVES),
+        (Card::from_name("Accumulate Wisdom").unwrap(), &LESSON),
+    ]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    for _ in 0..24 {
+        put(&mut g, p, "Hill Giant", Zone::Battlefield);
+    }
+    let lesson = put(&mut g, p, "Accumulate Wisdom", Zone::Graveyard);
+    g.state.players[p.index()].mana = [0, 1, 0, 0, 0, 1];
+    let prices: Vec<_> = g
+        .legal_actions()
+        .into_iter()
+        .filter_map(|a| match a {
+            Action::AnnounceGrantedFixedFlashback { card, cost, .. } if card == lesson => {
+                Some(cost)
+            }
+            _ => None,
+        })
+        .collect();
+    assert_eq!(prices, [COLORLESS, ONE, BLUE]);
+}
+
+#[test]
 fn live_lesson_flashback_requires_own_turn_control_and_own_graveyard() {
     let _rules = fixture();
     for player in [Player::P0, Player::P1] {

@@ -422,13 +422,7 @@ pub(super) fn kinds<W: CharacteristicWorld + ?Sized>(
         && remove_creature_timestamp(world, id).is_none()
         && source_type_forms(world, id).next().is_none()
     {
-        if world
-            .game()
-            .state
-            .crew
-            .as_ref()
-            .is_some_and(|c| c.animated.binary_search(&world.reference(id)).is_ok())
-        {
+        if ability_evaluation::crewed(world.game(), world.reference(id)) {
             result |= 17;
         }
         return result;
@@ -624,12 +618,7 @@ fn kind_timeline<W: CharacteristicWorld + ?Sized>(
             changes.push((row.timestamp, CardTypeChange::Add(added)));
         }
     }
-    if world
-        .game()
-        .state
-        .crew
-        .as_ref()
-        .is_some_and(|c| c.animated.binary_search(&world.reference(id)).is_ok())
+    if ability_evaluation::crewed(world.game(), world.reference(id))
         && !animations(world, id).any(|r| r.artifact && !r.preserve_card_types)
     {
         result |= 17;

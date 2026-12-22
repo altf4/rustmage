@@ -30,6 +30,16 @@ struct Layers {
     ordinary: Option<Rc<AbilityEvaluation>>,
     inherited: Option<Rc<AbilityEvaluation>>,
     controlled_subtypes: Vec<(Player, &'static [&'static str], bool)>,
+    attackers: Option<Vec<usize>>,
+    blockers: Option<Vec<usize>>,
+    entries: Option<Vec<usize>>,
+    recipes: Option<Vec<usize>>,
+    named_counters: Option<Vec<usize>>,
+    crewed: Option<linear::IdSet>,
+    graveyard_entries: Option<linear::IdSet>,
+    ignores_defender: Option<linear::IdSet>,
+    cannot_block: Option<linear::IdSet>,
+    attacked: Option<linear::IdSet>,
 }
 thread_local! {
     static MENU: RefCell<Option<Layers>> = const { RefCell::new(None) };
@@ -67,6 +77,16 @@ pub(super) fn during_visit<T>(world: &impl CharacteristicWorld, visit: impl FnOn
             ordinary: None,
             inherited: None,
             controlled_subtypes: Vec::new(),
+            attackers: None,
+            blockers: None,
+            entries: None,
+            recipes: None,
+            named_counters: None,
+            crewed: None,
+            graveyard_entries: None,
+            ignores_defender: None,
+            cannot_block: None,
+            attacked: None,
         })),
     );
     visit()
@@ -83,6 +103,208 @@ fn current<W: CharacteristicWorld + ?Sized, T>(
             .filter(|view| view.owner == owner)
             .map(use_layers)
     })
+}
+
+/// Index by physical card once per immutable visit. Overlays that do not
+/// share a layer owner read their own rows against the same work allowance.
+fn by_card<'a, W: CharacteristicWorld + ?Sized, T: 'a>(
+    world: &W,
+    count: usize,
+    row: impl Fn(usize) -> &'a T,
+    id: CardId,
+    table: fn(&mut Layers) -> &mut Option<Vec<usize>>,
+    key: impl Fn(&T) -> CardId,
+) -> Option<&'a T> {
+    if count == 0 {
+        return None;
+    }
+    let position = current(world, |layers| {
+        let index = table(layers).get_or_insert_with(|| {
+            let n = world.game().state.objects.len();
+            legality_work::charge(n);
+            let mut index = vec![usize::MAX; n];
+            legality_work::charge(count);
+            for i in (0..count).rev() {
+                index[key(row(i)) as usize] = i;
+            }
+            index
+        });
+        index.get(id as usize).copied().unwrap_or(usize::MAX)
+    });
+    match position {
+        Some(i) => (i < count).then(|| row(i)),
+        None => {
+            legality_work::charge(count);
+            (0..count).map(row).find(|r| key(r) == id)
+        }
+    }
+}
+
+// Mutation and snapshot code can read a single sorted row without
+// constructing a table. An immutable menu can inspect every card, so
+// build a dense index once and retain the incarnation check at the use.
+fn ordered_card_row<'a, W: CharacteristicWorld + ?Sized, T>(
+    world: &W,
+    rows: &'a SharedVec<T>,
+    id: CardId,
+    table: fn(&mut Layers) -> &mut Option<Vec<usize>>,
+    key: impl Fn(&T) -> CardId,
+) -> Option<&'a T> {
+    if current(world, |_| ()).is_none() {
+        // A query on a separate overlay still pays to borrow the rows.
+        let i = rows.binary_search_by_key(&id, key).ok()?;
+        return Some(&rows[i]);
+    }
+    by_card(world, rows.len(), |i| &rows[i], id, table, key)
+}
+
+pub(super) fn copy_recipe_row<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    object: ObjectRef,
+) -> Option<CopyRecipe> {
+    let rows = world.copy_rows_state().as_ref()?;
+    ordered_card_row(
+        world,
+        rows,
+        object.card,
+        |l| &mut l.recipes,
+        |r| r.object.card,
+    )
+    .filter(|r| r.object == object)
+    .map(|r| r.recipe)
+}
+
+pub(super) fn named_counter_row<'a, W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    rows: &'a live_counters::Rows,
+    object: ObjectRef,
+) -> Option<&'a live_counters::NamedCounterRow> {
+    ordered_card_row(
+        world,
+        rows.as_ref()?,
+        object.card,
+        |l| &mut l.named_counters,
+        |r| r.object().card,
+    )
+    .filter(|r| r.object() == object)
+}
+
+pub(super) fn attacker(game: &Game, id: CardId) -> Option<&Attacker> {
+    by_card(
+        game,
+        game.state.attackers.len(),
+        |i| &game.state.attackers[i],
+        id,
+        |l| &mut l.attackers,
+        |a| a.card,
+    )
+}
+pub(super) fn blocking(game: &Game, id: CardId) -> bool {
+    by_card(
+        game,
+        game.state.blocking.len(),
+        |i| &game.state.blocking[i],
+        id,
+        |l| &mut l.blockers,
+        |&id| id,
+    )
+    .is_some()
+}
+pub(super) fn entry<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    object: ObjectRef,
+) -> Option<entry_choices::ChoiceRow> {
+    let entries = world.entry_rows().as_ref()?;
+    by_card(
+        world,
+        entries.len(),
+        |i| &entries[i],
+        object.card,
+        |l| &mut l.entries,
+        |r| {
+            #[cfg(feature = "test-support")]
+            ability_world::TEST_ENTRY_READS.set(ability_world::TEST_ENTRY_READS.get() + 1);
+            r.object.card
+        },
+    )
+    .copied()
+    .filter(|r| r.object == object)
+}
+
+fn exact_member<'a>(
+    game: &Game,
+    read: impl Fn() -> &'a [ObjectRef],
+    object: ObjectRef,
+    table: fn(&mut Layers) -> &mut Option<linear::IdSet>,
+    fallback: impl FnOnce(&[ObjectRef]) -> bool,
+) -> bool {
+    // A SharedVec coerced to a slice before this call would reserve a
+    // complete scan per lookup, even when we hit the menu's index.
+    current(game, |layers| {
+        table(layers)
+            .get_or_insert_with(|| linear::IdSet::objects(read()))
+            .contains(linear::identity(Some(object)))
+    })
+    .unwrap_or_else(|| fallback(legality_work::rows(read())))
+}
+
+pub(super) fn crewed(game: &Game, object: ObjectRef) -> bool {
+    game.state.crew.as_ref().is_some_and(|crew| {
+        exact_member(
+            game,
+            || &crew.animated,
+            object,
+            |l| &mut l.crewed,
+            |rows| rows.binary_search(&object).is_ok(),
+        )
+    })
+}
+pub(super) fn entered_graveyard(game: &Game, object: ObjectRef) -> bool {
+    game.state.graveyard_entries.as_ref().is_some_and(|rows| {
+        exact_member(
+            game,
+            || rows,
+            object,
+            |l| &mut l.graveyard_entries,
+            |rows| {
+                rows.binary_search_by_key(&object.card, |r| r.card)
+                    .is_ok_and(|i| rows[i] == object)
+            },
+        )
+    })
+}
+pub(super) fn ignores_defender(game: &Game, id: CardId) -> bool {
+    game.state.combat_rules.as_ref().is_some_and(|rules| {
+        let object = game.object_ref(id);
+        exact_member(
+            game,
+            || &rules.attack_without_defender,
+            object,
+            |l| &mut l.ignores_defender,
+            |rows| rows.contains(&object),
+        )
+    })
+}
+pub(super) fn cannot_block(game: &Game, id: CardId) -> bool {
+    game.state.combat_rules.as_ref().is_some_and(|rules| {
+        let object = game.object_ref(id);
+        exact_member(
+            game,
+            || &rules.cannot_block_this_combat,
+            object,
+            |l| &mut l.cannot_block,
+            |rows| rows.contains(&object),
+        )
+    })
+}
+pub(super) fn attacked(game: &Game, object: ObjectRef) -> bool {
+    exact_member(
+        game,
+        || &game.state.attacked_this_turn,
+        object,
+        |l| &mut l.attacked,
+        |rows| rows.contains(&object),
+    )
 }
 
 /// A subtype guard asks about the player's board, independent of the

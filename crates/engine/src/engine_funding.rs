@@ -339,7 +339,11 @@ impl ability_world::CharacteristicWorld for FundingState<'_> {
         let object = self.reference(id);
         self.entry_projection
             .as_ref()
-            .and_then(|p| p.copy_origins.iter().find(|(source, _)| *source == object))
+            .and_then(|p| {
+                legality_work::rows(&p.copy_origins)
+                    .iter()
+                    .find(|(source, _)| *source == object)
+            })
             .map_or_else(
                 || self.game.copy_ability_origin(object),
                 |(_, origin)| *origin,
@@ -383,10 +387,7 @@ impl ability_world::CharacteristicWorld for FundingState<'_> {
         Some(view)
     }
     fn stored_recipe(&self, id: CardId) -> Option<CopyRecipe> {
-        let reference = self.reference(id);
-        let rows = self.copy_recipes.as_ref()?;
-        let index = rows.binary_search_by_key(&id, |row| row.object.card).ok()?;
-        (rows[index].object == reference).then_some(rows[index].recipe)
+        ability_evaluation::copy_recipe_row(self, self.reference(id))
     }
     fn copy_rows_state(&self) -> &copies::Rows {
         &self.copy_recipes
@@ -419,17 +420,10 @@ impl ability_world::CharacteristicWorld for FundingState<'_> {
             .map(|p| &p.roles)
             .or(self.game.state.roles.as_deref())
     }
-    fn entry_values(&self) -> &[entry_choices::ChoiceRow] {
-        self.entry_projection.as_ref().map_or_else(
-            || {
-                self.game
-                    .state
-                    .entry_values
-                    .as_deref()
-                    .map_or(&[] as &[entry_choices::ChoiceRow], |rows| rows.as_slice())
-            },
-            |p| p.entry_values.as_slice(),
-        )
+    fn entry_rows(&self) -> &entry_choices::Rows {
+        self.entry_projection
+            .as_ref()
+            .map_or(&self.game.state.entry_values, |p| &p.entry_values)
     }
     fn controls(&self) -> Option<&continuous_control::ControlState> {
         self.entry_projection
@@ -525,7 +519,8 @@ impl ability_world::CharacteristicWorld for FundingState<'_> {
             .map_or(&[], |rows| rows.as_slice())
     }
     fn counter_amounts(&self, id: CardId) -> CounterAmounts<'_> {
-        live_counters::amounts(
+        live_counters::in_world(
+            self,
             &self.named_counters,
             self.reference(id),
             self.object(id).counters,
@@ -2021,11 +2016,9 @@ impl<'g> FundingState<'g> {
                     )
                     .is_some()
             }
-            ActivationGuard::SourceAttackedThisTurn | ActivationGuard::Boast => self
-                .game
-                .state
-                .attacked_this_turn
-                .contains(&self.reference(source)),
+            ActivationGuard::SourceAttackedThisTurn | ActivationGuard::Boast => {
+                ability_evaluation::attacked(self.game, self.reference(source))
+            }
             ActivationGuard::ControlCreatureToughnessAtLeast(minimum) => {
                 activations::controls_tough_creature(self, actor, minimum)
             }
@@ -2229,7 +2222,7 @@ impl<'g> FundingState<'g> {
             .state
             .self_granted_abilities
             .as_deref()
-            .map(Vec::as_slice)
+            .map(|grants| grants.as_slice())
             .filter(|g| g.len() <= cast_cost_planning::MAX_DEPARTURES)
             .unwrap_or_default();
         let mut classes = sources::Sources::new(self, goal, active);
@@ -2776,7 +2769,7 @@ impl<'g> FundingState<'g> {
             .copied()
             .collect();
         if let Some(p) = &mut self.entry_projection {
-            p.roles.source_linked_effects = retained;
+            p.roles.source_linked_effects = retained.into();
         }
     }
     fn expire_projected_blighted_land(&mut self, recipient: ObjectRef) {
@@ -5450,8 +5443,7 @@ impl Game {
 
     pub(super) fn can_fund_for(&self, goal: FundingGoal, purpose: mana_lots::Purpose) -> bool {
         if let mana_lots::Purpose::Spell(spell) = purpose
-            && self
-                .prohibited_cast_values(goal.actor)
+            && legality_work::rows(self.prohibited_cast_values(goal.actor))
                 .contains(&spell.mana_value)
         {
             return false;
@@ -7068,11 +7060,9 @@ impl Game {
         })
     }
     fn manual_mana_fundable(&self, candidate: &Announcement) -> bool {
-        if candidate
-            .item
-            .mana_activation_key()
-            .is_some_and(|key| self.active_mana_activation_keys().contains(&key))
-        {
+        if candidate.item.mana_activation_key().is_some_and(|key| {
+            legality_work::rows(&self.active_mana_activation_keys()).contains(&key)
+        }) {
             return false;
         }
         let goal = self.funding_goal(candidate);

@@ -140,9 +140,11 @@ impl Game {
             let Some(definition) = definition.filter(|d| !d.is_land()) else {
                 continue;
             };
-            let mut offered = Vec::new();
+            let mut offered = linear::IdSet::default();
             for &(filter, life, entry_counter) in rules {
-                if offered.contains(&(life, entry_counter))
+                let key =
+                    (u128::from(life) << 32) | entry_counter.map_or(0, |kind| 1 + kind as u128);
+                if offered.contains(key)
                     || !self.proposed_spell_matches(
                         actor,
                         self.object_ref(card),
@@ -152,7 +154,7 @@ impl Game {
                 {
                     continue;
                 }
-                offered.push((life, entry_counter));
+                offered.insert(key);
                 if self.visit_paid_cast_alternative_face(
                     actor,
                     card,

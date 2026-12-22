@@ -5,6 +5,41 @@ use rustmage as _;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
+#[test]
+fn hidden_card_identity_cannot_change_the_visible_legality_cutoff() {
+    fn minimum(game: &Game) -> usize {
+        let (mut low, mut high) = (0, 1 << 20);
+        while low < high {
+            let mid = (low + high) / 2;
+            Game::limit_next_legality_check(mid);
+            if game.legal_action_space().manual_actions {
+                low = mid + 1;
+            } else {
+                high = mid;
+            }
+        }
+        assert!(low < 1 << 20);
+        low
+    }
+    let player = Player::P0;
+    for (owner, zone) in [
+        (player.other(), Zone::Library),
+        (player, Zone::Library),
+        (player.other(), Zone::Exile),
+    ] {
+        let mut game = scenario(player);
+        let card = put(&mut game, owner, "Opt", zone);
+        if zone == Zone::Exile {
+            game.remember_face_down_exile(game.object_ref(card), 1 << owner.index(), None);
+        }
+        let before = game.legal_actions();
+        let allowance = minimum(&game);
+        game.state.objects[card as usize].card = Card::Forest;
+        assert_eq!(game.legal_actions(), before);
+        assert_eq!(minimum(&game), allowance, "{owner:?} {zone:?}");
+    }
+}
+
 const LAND_RECOVERY: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {

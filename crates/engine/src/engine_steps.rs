@@ -164,7 +164,7 @@ impl Game {
                 .partition(|row| row.controller == self.state.active);
             self.state.pending_triggers.extend(ready);
             if !remaining.is_empty() {
-                self.state.delayed_main_mana = Some(Box::new(remaining));
+                self.state.delayed_main_mana = Some(Box::new(remaining.into()));
             }
         }
         if step == Step::Main1 {

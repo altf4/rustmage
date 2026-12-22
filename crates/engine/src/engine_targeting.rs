@@ -3710,6 +3710,28 @@ impl Game {
         target: Target,
         qualification: Option<TargetSourceCharacteristics<'_>>,
     ) -> bool {
+        self.target_candidate_matches(
+            world,
+            rule,
+            controller,
+            source,
+            (target, None),
+            qualification,
+        )
+    }
+
+    /// The stack traversal already holds the corresponding spell or
+    /// ability. Reuse it across all predicates of this target rule.
+    fn target_candidate_matches<W: CharacteristicWorld + ?Sized>(
+        &self,
+        world: &W,
+        rule: TargetRule,
+        controller: Player,
+        source: ObjectRef,
+        candidate: (Target, Option<&SpellView>),
+        qualification: Option<TargetSourceCharacteristics<'_>>,
+    ) -> bool {
+        let target = candidate.0;
         let lookup = |id: CardId| {
             self.state
                 .objects
@@ -3750,8 +3772,20 @@ impl Game {
                 | TargetRule::ManaValueAtMost { base, .. } => linear::Term::Refine(*base),
                 _ => linear::Term::Leaf,
             },
-            |rule| self.target_clause(world, rule, controller, source, target, qualification),
+            |rule| self.target_clause(world, rule, controller, source, candidate, qualification),
         )
+    }
+
+    fn stack_candidate(
+        &self,
+        known: Option<&SpellView>,
+        mut matches: impl FnMut(&SpellView) -> bool,
+    ) -> bool {
+        if let Some(item) = known {
+            matches(item)
+        } else {
+            self.stack_items_for_targets().any(matches)
+        }
     }
 
     fn target_clause<W: CharacteristicWorld + ?Sized>(
@@ -3760,9 +3794,10 @@ impl Game {
         rule: TargetRule,
         controller: Player,
         source: ObjectRef,
-        target: Target,
+        candidate: (Target, Option<&SpellView>),
         qualification: Option<TargetSourceCharacteristics<'_>>,
     ) -> bool {
+        let (target, stack_item) = candidate;
         let lookup = |id: CardId| {
             self.state
                 .objects
@@ -3956,7 +3991,7 @@ impl Game {
                     && matches!(target, Target::Spell(_) | Target::Stack(_))
                 {
                     // Use the actual spell's characteristics, including X and copies.
-                    return self.stack_items_for_targets().any(|item| {
+                    return self.stack_candidate(stack_item, |item| {
                         let selected = match target {
                             Target::Spell(id) => {
                                 !item.is_copy && item.source.is_some_and(|s| s.id == id)
@@ -4121,7 +4156,7 @@ impl Game {
                             attached.is_some_and(|r| self.object_ref(id) != r)
                         }
                     }
-                    TargetPredicate::Blocking => self.state.blocking.contains(&id),
+                    TargetPredicate::Blocking => ability_evaluation::blocking(self, id),
                     TargetPredicate::BlockingSource => {
                         self.state.blocks.contains(&(id, source.card))
                             && world.reference(id) == self.object_ref(id)
@@ -4178,14 +4213,14 @@ impl Game {
                         self.permanent_blocked_this_turn(world.reference(id))
                     }
                     TargetPredicate::Nonattacking => {
-                        !self.state.attackers.iter().any(|a| a.card == id)
+                        ability_evaluation::attacker(self, id).is_none()
                     }
                     TargetPredicate::AttackingAlone => {
                         self.state.attackers.len() == 1 && self.state.attackers[0].card == id
                     }
                     TargetPredicate::AttackingOrBlocking => {
-                        self.state.attackers.iter().any(|a| a.card == id)
-                            || self.state.blocking.contains(&id)
+                        ability_evaluation::attacker(self, id).is_some()
+                            || ability_evaluation::blocking(self, id)
                     }
                     TargetPredicate::Untapped => object.zone == Zone::Battlefield && !object.tapped,
                     TargetPredicate::TappedAsCastTarget => {
@@ -4277,10 +4312,10 @@ impl Game {
                         || self.target_source_name(world, source, qualification),
                     )
             }
-            Target::Stack(id) => self.stack_items_for_targets().any(|item| {
+            Target::Stack(id) => self.stack_candidate(stack_item, |item| {
                 item.id == id && self.stack_target_rule_matches(rule, item, controller)
             }),
-            Target::Spell(id) => self.stack_items_for_targets().any(|item| {
+            Target::Spell(id) => self.stack_candidate(stack_item, |item| {
                 item.kind == StackKind::Spell
                     && item
                         .source
@@ -4453,31 +4488,41 @@ impl Game {
         }
     }
 
+    pub(super) fn visit_requested_item_targets(
+        &self,
+        item: &SpellView,
+        rule: TargetRule,
+        requested: Option<Target>,
+        emit: impl FnMut(Target) -> bool,
+    ) -> bool {
+        self.visit_qualified_item_targets(
+            item,
+            rule,
+            TargetSourceCharacteristics::initial_selection(item),
+            requested,
+            emit,
+        )
+    }
     pub(super) fn visit_item_targets(
         &self,
         item: &SpellView,
         rule: TargetRule,
         emit: impl FnMut(Target) -> bool,
     ) -> bool {
-        #[cfg(feature = "test-support")]
-        TARGET_WALKS.set(TARGET_WALKS.get() + 1);
-        self.visit_qualified_item_targets(
-            item,
-            rule,
-            TargetSourceCharacteristics::initial_selection(item),
-            emit,
-        )
+        self.visit_requested_item_targets(item, rule, None, emit)
     }
     pub(super) fn visit_retarget_candidates(
         &self,
         item: &SpellView,
         rule: TargetRule,
+        requested: Option<Target>,
         emit: impl FnMut(Target) -> bool,
     ) -> bool {
         self.visit_qualified_item_targets(
             item,
             rule,
             TargetSourceCharacteristics::from_item(item),
+            requested,
             emit,
         )
     }
@@ -4486,10 +4531,15 @@ impl Game {
         item: &SpellView,
         rule: TargetRule,
         qualification: TargetSourceCharacteristics<'_>,
+        requested: Option<Target>,
         mut emit: impl FnMut(Target) -> bool,
     ) -> bool {
+        #[cfg(feature = "test-support")]
+        if requested.is_none() {
+            TARGET_WALKS.set(TARGET_WALKS.get() + 1);
+        }
         let source = item.target_source();
-        let qualification = Some(qualification);
+        let query = (Some(qualification), requested);
         let filter = |target| {
             target != Target::Stack(item.id)
                 && self.paid_cost_target_matches(item, target)
@@ -4498,16 +4548,16 @@ impl Game {
         if item.kind == StackKind::Spell
             && let Some(world) = self.cast_departure(source, item.controller)
         {
-            return self.visit_targets_in_world(
+            return self.visit_target_candidates(
                 &world,
                 rule,
                 item.controller,
                 source,
-                qualification,
+                query,
                 filter,
             );
         }
-        self.visit_targets_in_world(self, rule, item.controller, source, qualification, filter)
+        self.visit_target_candidates(self, rule, item.controller, source, query, filter)
     }
     pub(super) fn visit_targets(
         &self,
@@ -4540,38 +4590,41 @@ impl Game {
         controller: Player,
         source: ObjectRef,
         qualification: Option<TargetSourceCharacteristics<'_>>,
+        emit: impl FnMut(Target) -> bool,
+    ) -> bool {
+        self.visit_target_candidates(world, rule, controller, source, (qualification, None), emit)
+    }
+
+    fn visit_target_candidates<W: CharacteristicWorld + ?Sized>(
+        &self,
+        world: &W,
+        rule: TargetRule,
+        controller: Player,
+        source: ObjectRef,
+        (qualification, requested): (Option<TargetSourceCharacteristics<'_>>, Option<Target>),
         mut emit: impl FnMut(Target) -> bool,
     ) -> bool {
         if rule == TargetRule::None {
             return false;
         }
         let rule = self.live_mana_value_target_rule(world, rule, source, controller);
-        for player in [Player::P0, Player::P1] {
-            let target = Target::Player(player);
-            if self.target_matches_in_world(world, rule, controller, source, target, qualification)
-                && emit(target)
-            {
-                return true;
+        if let Some(target @ (Target::Card(_) | Target::Player(_))) = requested {
+            if matches!(target,Target::Card(id) if id as usize >= self.state.objects.len()) {
+                return false;
             }
+            return self.target_matches_in_world(
+                world,
+                rule,
+                controller,
+                source,
+                target,
+                qualification,
+            ) && emit(target);
         }
-        for id in 0..self.state.objects.len() {
-            let target = Target::Card(id as CardId);
-            if self.target_matches_in_world(world, rule, controller, source, target, qualification)
-                && emit(target)
-            {
-                return true;
-            }
-        }
-        for item in self.stack_items_for_targets() {
-            {
-                let target = if item.kind == StackKind::Spell && !item.is_copy {
-                    let Some(source) = item.source else {
-                        continue;
-                    };
-                    Target::Spell(source.id)
-                } else {
-                    Target::Stack(item.id)
-                };
+        if requested.is_none() {
+            legality_work::charge(self.state.objects.len());
+            for player in [Player::P0, Player::P1] {
+                let target = Target::Player(player);
                 if self.target_matches_in_world(
                     world,
                     rule,
@@ -4583,6 +4636,43 @@ impl Game {
                 {
                     return true;
                 }
+            }
+            for id in 0..self.state.objects.len() {
+                let target = Target::Card(id as CardId);
+                if self.target_matches_in_world(
+                    world,
+                    rule,
+                    controller,
+                    source,
+                    target,
+                    qualification,
+                ) && emit(target)
+                {
+                    return true;
+                }
+            }
+        }
+        for item in self.stack_items_for_targets() {
+            let target = if item.kind == StackKind::Spell && !item.is_copy {
+                let Some(source) = item.source else {
+                    continue;
+                };
+                Target::Spell(source.id)
+            } else {
+                Target::Stack(item.id)
+            };
+            if requested.is_none_or(|wanted| wanted == target)
+                && self.target_candidate_matches(
+                    world,
+                    rule,
+                    controller,
+                    source,
+                    (target, Some(item)),
+                    qualification,
+                )
+                && emit(target)
+            {
+                return true;
             }
         }
         false

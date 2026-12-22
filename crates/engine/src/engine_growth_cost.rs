@@ -289,7 +289,9 @@ impl Game {
                     _ => continue,
                 };
                 let ability = giver.card.activation(index);
-                if ability.guard == ActivationGuard::Boast && offered_boasts.contains(&index) {
+                if ability.guard == ActivationGuard::Boast
+                    && legality_work::rows(&offered_boasts).contains(&index)
+                {
                     continue;
                 }
                 if CharacteristicWorld::activation_prohibited(self, actor, card)
@@ -431,7 +433,7 @@ impl Game {
             let timestamp = self.next_role_timestamp();
             self.state
                 .temporary_abilities
-                .get_or_insert_with(|| Box::new(Vec::new()))
+                .get_or_insert_default()
                 .push(TemporaryAbilityView {
                     recipient: source.object,
                     grantor: source.object,

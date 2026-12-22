@@ -361,7 +361,7 @@ impl Game {
                     grant.allow_all_card_types
                         && grant.player == player
                         && grant.expiry.active(self.state.turn)
-                        && grant.objects.contains(&object)
+                        && legality_work::rows(&grant.objects).contains(&object)
                 })
                 .any(|grant| {
                     emit(Action::PlayExileAllowanceLand {

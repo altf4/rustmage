@@ -3317,7 +3317,7 @@ struct State {
     mana_lots: Option<Box<mana_lots::ManaState>>,
     controls: Option<Box<continuous_control::ControlState>>,
     #[allow(clippy::box_collection)]
-    temporary_controls: Option<Box<Vec<TemporaryControlView>>>,
+    temporary_controls: Option<Box<legality_work::Rows<TemporaryControlView>>>,
     casting_prohibited: bool,
     noncreature_casting_prohibited: bool,
     /// Remaining spells under resolved effects. Static rules are evaluated live.
@@ -3325,15 +3325,15 @@ struct State {
     damage_prevention_prohibited: bool,
     life_gain_prohibited: bool,
     #[allow(clippy::box_collection)]
-    temporary_abilities: Option<Box<Vec<TemporaryAbilityView>>>,
+    temporary_abilities: Option<Box<legality_work::Rows<TemporaryAbilityView>>>,
     #[allow(clippy::box_collection)]
-    self_granted_abilities: Option<Box<Vec<self_granted::Row>>>,
+    self_granted_abilities: Option<Box<legality_work::Rows<self_granted::Row>>>,
     #[allow(clippy::box_collection)]
-    suspected: Option<Box<Vec<ObjectRef>>>,
+    suspected: Option<Box<legality_work::Rows<ObjectRef>>>,
     #[allow(clippy::box_collection)]
-    solved_cases: Option<Box<Vec<ObjectRef>>>,
+    solved_cases: Option<Box<legality_work::Rows<ObjectRef>>>,
     #[allow(clippy::box_collection)]
-    death_exile_replacements: Option<Box<Vec<ExileDeathReplacementView>>>,
+    death_exile_replacements: Option<Box<legality_work::Rows<ExileDeathReplacementView>>>,
     roles: Option<Box<roles::RoleState>>,
     hand_size: Option<Box<hand_size::HandSizeState>>,
     replacements: Option<Box<replacements::ReplacementState>>,
@@ -3341,16 +3341,16 @@ struct State {
     // Sparse registry: keep an eight-byte pointer in the common empty state
     // rather than an inline Vec header for games with no delayed obligation.
     #[allow(clippy::box_collection)]
-    delayed_sacrifices: Option<Box<Vec<mobilize::DelayedBatch>>>,
+    delayed_sacrifices: Option<Box<legality_work::Rows<mobilize::DelayedBatch>>>,
     // Cold pointer keeps games without delayed returns allocation-free.
     #[allow(clippy::box_collection)]
-    delayed_returns: Option<Box<Vec<return_links::DelayedReturn>>>,
+    delayed_returns: Option<Box<legality_work::Rows<return_links::DelayedReturn>>>,
     // Sparse delayed obligations keep the common state compact.
     #[allow(clippy::box_collection)]
-    earthbend_returns: Option<Box<Vec<earthbend::EarthbendReturn>>>,
+    earthbend_returns: Option<Box<legality_work::Rows<earthbend::EarthbendReturn>>>,
     mobilize: Option<Box<mobilize::MobilizePlan>>,
     exertions: exert::Rows,
-    saddle_history: Vec<saddle::SaddleHistory>,
+    saddle_history: legality_work::Rows<saddle::SaddleHistory>,
     saddle_payment: Option<Box<saddle::SaddlePayment>>,
     crew: Option<Box<crew::CrewState>>,
     objects: SharedVec<Object>,
@@ -3368,7 +3368,7 @@ struct State {
     first_counter_kind_events: Option<SharedVec<(ObjectRef, CounterKind)>>,
     cast_entry_counters: cast_entry_counters::Rows,
     entry_values: entry_choices::Rows,
-    noted_life: Option<Box<Vec<(ObjectRef, i128)>>>,
+    noted_life: Option<Box<legality_work::Rows<(ObjectRef, i128)>>>,
     entered_this_turn: Option<SharedVec<EntryTurnFact>>,
     entered_creature_types: Option<std::sync::Arc<[subtypes::CreatureTypeSet; 2]>>,
     creature_entry_history: Option<SharedVec<CreatureEntryHistoryView>>,
@@ -3382,25 +3382,25 @@ struct State {
     nightmare_cull: Option<Box<copy_characteristics::NightmareCull>>,
     stack_copy_data: Option<Box<stack_copies::CopyState>>,
     #[allow(clippy::box_collection)]
-    delayed_artifact_copies: Option<Box<Vec<SpellView>>>,
+    delayed_artifact_copies: Option<Box<legality_work::Rows<SpellView>>>,
     #[allow(clippy::box_collection)]
-    delayed_attack_this_turn: Option<Box<Vec<SpellView>>>,
+    delayed_attack_this_turn: Option<Box<legality_work::Rows<SpellView>>>,
     declared_attack_history: Option<Box<declared_attack_history::DeclaredAttackHistory>>,
     #[allow(clippy::box_collection)]
-    delayed_target_events: Option<Box<Vec<DelayedTargetTriggerView>>>,
+    delayed_target_events: Option<Box<legality_work::Rows<DelayedTargetTriggerView>>>,
     // Keep this rarely used state out of the hot State allocation.
     #[allow(clippy::box_collection)]
-    delayed_opponent_attack_until_next_turn: Option<Box<Vec<SpellView>>>,
+    delayed_opponent_attack_until_next_turn: Option<Box<legality_work::Rows<SpellView>>>,
     #[allow(
         clippy::box_collection,
         reason = "Rare delayed main-phase packets use one pointer in ordinary states"
     )]
-    delayed_main_mana: Option<Box<Vec<SpellView>>>,
+    delayed_main_mana: Option<Box<legality_work::Rows<SpellView>>>,
     #[allow(
         clippy::box_collection,
         reason = "Rare delayed upkeep packets use one pointer in ordinary states"
     )]
-    delayed_upkeep_tokens: Option<Box<Vec<SpellView>>>,
+    delayed_upkeep_tokens: Option<Box<legality_work::Rows<SpellView>>>,
     modal_history: modal_history::Rows,
     cycling_history: Option<SharedVec<CyclingHistoryView>>,
     face_changes: faces::Rows,
@@ -3414,48 +3414,48 @@ struct State {
     creatures_died_this_turn: u64,
     nontoken_creatures_died_this_turn: u64,
     non_zombie_creature_died_this_turn: bool,
-    free_tokens: Vec<CardId>,
-    static_sources: Vec<CardId>,
-    cast_sources: Vec<CardId>,
+    free_tokens: legality_work::Rows<CardId>,
+    static_sources: legality_work::Rows<CardId>,
+    cast_sources: legality_work::Rows<CardId>,
     expend_sources: expend::Sources,
     bend_sources: bending::Sources,
     activation_observers: Option<SharedVec<CardId>>,
-    attack_sources: Vec<CardId>,
-    tap_sources: Vec<CardId>,
-    damage_sources: Vec<CardId>,
-    discard_sources: Vec<CardId>,
+    attack_sources: legality_work::Rows<CardId>,
+    tap_sources: legality_work::Rows<CardId>,
+    damage_sources: legality_work::Rows<CardId>,
+    discard_sources: legality_work::Rows<CardId>,
     // Indexed draw, search and discover observers.
-    draw_sources: Vec<CardId>,
-    cleanup_discards: Vec<CardId>,
-    triggered_this_turn: Vec<TriggerUse>,
+    draw_sources: legality_work::Rows<CardId>,
+    cleanup_discards: legality_work::Rows<CardId>,
+    triggered_this_turn: legality_work::Rows<TriggerUse>,
     counted_resolutions: Option<SharedVec<AbilityResolutionCount>>,
     creature_type_casts: Option<SharedVec<turn_facts::CreatureTypeCast>>,
-    step_sources: Vec<CardId>,
-    life_sources: Vec<CardId>,
-    scry_sources: Vec<CardId>,
-    counter_sources: Vec<CardId>,
-    death_sources: Vec<CardId>,
+    step_sources: legality_work::Rows<CardId>,
+    life_sources: legality_work::Rows<CardId>,
+    scry_sources: legality_work::Rows<CardId>,
+    counter_sources: legality_work::Rows<CardId>,
+    death_sources: legality_work::Rows<CardId>,
     ability_target_sources: ability_target_events::Sources,
-    attachment_sources: Vec<CardId>,
-    exile_links: Vec<ExileLink>,
-    exile_permissions: Vec<ExilePlayPermission>,
+    attachment_sources: legality_work::Rows<CardId>,
+    exile_links: legality_work::Rows<ExileLink>,
+    exile_permissions: legality_work::Rows<ExilePlayPermission>,
     #[allow(
         clippy::box_collection,
         reason = "Cold rule state keeps one pointer in games without this mechanic"
     )]
-    hand_play_bans: Option<Box<Vec<Player>>>,
+    hand_play_bans: Option<Box<legality_work::Rows<Player>>>,
     #[allow(
         clippy::box_collection,
         reason = "Cold rule state keeps one pointer in games without this mechanic"
     )]
-    borrowed_links: Option<Box<Vec<borrowed_activations::Link>>>,
+    borrowed_links: Option<Box<legality_work::Rows<borrowed_activations::Link>>>,
     graveyard_borrowing: graveyard_borrowing::Rows,
     borrowed_slots: borrowed_activations::SlotRows,
     #[allow(
         clippy::box_collection,
         reason = "Cold rule state keeps one pointer in games without this mechanic"
     )]
-    borrowed_uses: Option<Box<Vec<borrowed_activations::Use>>>,
+    borrowed_uses: Option<Box<legality_work::Rows<borrowed_activations::Use>>>,
     granted_exhaust_uses: exhaust::GrantUses,
     used_free_hand_permissions: Option<SharedVec<ObjectRef>>,
     graveyard_cast_permissions: cast_permissions::Rows,
@@ -3463,7 +3463,7 @@ struct State {
     turn_cast_grants: Option<Box<[turn_cast_grants::PlayerTurnCastGrants; 2]>>,
     /// Exact stack item IDs protected by resolved next-spell effects.
     #[allow(clippy::box_collection)]
-    uncounterable_spell_ids: Option<Box<Vec<u64>>>,
+    uncounterable_spell_ids: Option<Box<legality_work::Rows<u64>>>,
     graveyard_type_uses: Option<SharedVec<GraveyardTypeUse>>,
     source_play_uses: Option<SharedVec<SourcePlayUse>>,
     outside_play: Option<source_permissions::OutsidePlay>,
@@ -3495,32 +3495,32 @@ struct State {
     sba_batch: Option<Box<sba::SbaBatch>>,
     entry_batch: Option<Box<entries::EntryBatch>>,
     mulligan_round: [bool; 2],
-    stack: Vec<SpellView>,
+    stack: legality_work::Rows<SpellView>,
     resolving: Option<Resolution>,
     announcing: Option<Announcement>,
     #[allow(
         clippy::box_collection,
         reason = "Cold nested mana frames keep ordinary states sparse"
     )]
-    mana_announcement_stack: Option<Box<Vec<mana_announcements::ManaAnnouncement>>>,
+    mana_announcement_stack: Option<Box<legality_work::Rows<mana_announcements::ManaAnnouncement>>>,
     payment_sequence: [u64; 2],
     last_attempt_outcome: [Option<AttemptOutcomeView>; 2],
-    pending_triggers: Vec<SpellView>,
+    pending_triggers: legality_work::Rows<SpellView>,
     trigger_multiplicity: Option<Box<trigger_multiplicity::TriggerMultiplicityState>>,
-    ordering_triggers: Vec<SpellView>,
+    ordering_triggers: legality_work::Rows<SpellView>,
     next_stack_id: u64,
     passes: u8,
     land_played: bool,
     continuous_land_plays_used: u64,
     attack_declared: bool,
-    attackers: Vec<Attacker>,
-    blocking: Vec<CardId>, // Remains blocking even after its attacker leaves combat.
-    blocks: Vec<(CardId, CardId)>, // blocker, attacker
-    selected_attackers: Vec<Attacker>,
-    selected_blocks: Vec<(CardId, CardId)>,
-    hits: Vec<DamageEvent>,
-    damage_choices: Vec<DamageChoice>,
-    first_strikers: Vec<CardId>,
+    attackers: legality_work::Rows<Attacker>,
+    blocking: legality_work::Rows<CardId>, // Remains blocking even after its attacker leaves combat.
+    blocks: legality_work::Rows<(CardId, CardId)>, // blocker, attacker
+    selected_attackers: legality_work::Rows<Attacker>,
+    selected_blocks: legality_work::Rows<(CardId, CardId)>,
+    hits: legality_work::Rows<DamageEvent>,
+    damage_choices: legality_work::Rows<DamageChoice>,
+    first_strikers: legality_work::Rows<CardId>,
     outcome: Option<Outcome>,
 }
 
@@ -5332,30 +5332,30 @@ impl Game {
                 creatures_died_this_turn: 0,
                 nontoken_creatures_died_this_turn: 0,
                 non_zombie_creature_died_this_turn: false,
-                free_tokens: Vec::new(),
-                static_sources: Vec::new(),
-                cast_sources: Vec::new(),
+                free_tokens: Default::default(),
+                static_sources: Default::default(),
+                cast_sources: Default::default(),
                 expend_sources: None,
                 bend_sources: None,
                 activation_observers: None,
-                attack_sources: Vec::new(),
-                tap_sources: Vec::new(),
-                damage_sources: Vec::new(),
-                discard_sources: Vec::new(),
-                draw_sources: Vec::new(),
-                cleanup_discards: Vec::new(),
-                triggered_this_turn: Vec::new(),
+                attack_sources: Default::default(),
+                tap_sources: Default::default(),
+                damage_sources: Default::default(),
+                discard_sources: Default::default(),
+                draw_sources: Default::default(),
+                cleanup_discards: Default::default(),
+                triggered_this_turn: Default::default(),
                 counted_resolutions: None,
                 creature_type_casts: None,
-                step_sources: Vec::new(),
-                life_sources: Vec::new(),
-                scry_sources: Vec::new(),
-                counter_sources: Vec::new(),
-                death_sources: Vec::new(),
+                step_sources: Default::default(),
+                life_sources: Default::default(),
+                scry_sources: Default::default(),
+                counter_sources: Default::default(),
+                death_sources: Default::default(),
                 ability_target_sources: None,
-                attachment_sources: Vec::new(),
-                exile_links: Vec::new(),
-                exile_permissions: Vec::new(),
+                attachment_sources: Default::default(),
+                exile_links: Default::default(),
+                exile_permissions: Default::default(),
                 hand_play_bans: None,
                 borrowed_links: None,
                 graveyard_borrowing: None,
@@ -5396,7 +5396,7 @@ impl Game {
                 earthbend_returns: None,
                 mobilize: None,
                 exertions: None,
-                saddle_history: Vec::new(),
+                saddle_history: Default::default(),
                 saddle_payment: None,
                 crew: None,
                 last_target_library_move: None,
@@ -5411,30 +5411,30 @@ impl Game {
                 pending,
                 sba_batch: None,
                 entry_batch: None,
-                stack: Vec::new(),
+                stack: Default::default(),
                 resolving: None,
                 announcing: None,
                 activation_payment: None,
                 mana_announcement_stack: None,
                 payment_sequence: [0; 2],
                 last_attempt_outcome: [None; 2],
-                pending_triggers: Vec::new(),
+                pending_triggers: Default::default(),
                 trigger_multiplicity: None,
-                ordering_triggers: Vec::new(),
+                ordering_triggers: Default::default(),
                 next_stack_id: 0,
                 passes: 0,
                 mulligan_round: [false; 2],
                 land_played: false,
                 continuous_land_plays_used: 0,
                 attack_declared: false,
-                attackers: Vec::new(),
-                blocking: Vec::new(),
-                blocks: Vec::new(),
-                selected_attackers: Vec::new(),
-                selected_blocks: Vec::new(),
-                hits: Vec::new(),
-                damage_choices: Vec::new(),
-                first_strikers: Vec::new(),
+                attackers: Default::default(),
+                blocking: Default::default(),
+                blocks: Default::default(),
+                selected_attackers: Default::default(),
+                selected_blocks: Default::default(),
+                hits: Default::default(),
+                damage_choices: Default::default(),
+                first_strikers: Default::default(),
                 outcome: None,
             },
         };
@@ -5897,8 +5897,14 @@ impl Game {
                     if let Some(taps) = taps {
                         taps.validates(self, &action)
                     } else if let Action::PayCosts { payment } = &action {
-                        self.mana_payment_domain()
-                            .is_some_and(|d| d.contains(*payment))
+                        self.state.announcing.is_some()
+                            && !matches!(
+                                self.state.pending,
+                                Pending::AttackPayment { .. } | Pending::BlockPayment { .. }
+                            )
+                            && self
+                                .mana_payment_domain()
+                                .is_some_and(|d| d.contains(*payment))
                     } else if let Action::PayAttackCost { payment }
                     | Action::PayBlockCost { payment } = &action
                     {
@@ -6258,6 +6264,7 @@ impl Game {
         mut emit: impl FnMut(Action) -> bool,
     ) -> bool {
         let skip = std::cell::Cell::new(index);
+        let mut pool = None;
         ability_evaluation::during_visit(self, || {
             // Entry choices use the current, concrete batch. Never play out
             // other choices to determine the outcome of a pending declaration.
@@ -6279,7 +6286,7 @@ impl Game {
                 }
                 if self.state.mana_lots.is_some()
                     && (proposed.is_some_and(|a| *a != action)
-                        || !self.mana_action_payable(&action))
+                        || !self.mana_action_payable(&action, &mut pool))
                 {
                     return false;
                 }
@@ -6495,12 +6502,14 @@ impl Game {
             Pending::BlightPayment { .. } => {
                 return self.visit_blight_payments(proposed, &mut emit);
             }
-            Pending::SneakReturnCost { .. } => return self.visit_sneak_return_cost(&mut emit),
+            Pending::SneakReturnCost { .. } => {
+                return self.visit_sneak_return_cost(proposed, &mut emit);
+            }
             Pending::WebSlingingReturnCost { .. } => {
-                return self.visit_web_slinging_return_cost(&mut emit);
+                return self.visit_web_slinging_return_cost(proposed, &mut emit);
             }
             Pending::BeamMeUpReturnCost { .. } => {
-                return self.visit_beam_me_up_return_cost(&mut emit);
+                return self.visit_beam_me_up_return_cost(proposed, &mut emit);
             }
             Pending::TeamworkIntent { .. } => {
                 let a = s.announcing.as_ref().unwrap();
@@ -7249,7 +7258,7 @@ impl Game {
                     return self.visit_escape_exiles(proposed, &mut emit);
                 }
                 if let Some(clause) = s.announcing.as_ref().unwrap().ordered_origin_object_cost() {
-                    return self.visit_origin_object_cost(clause, &mut emit);
+                    return self.visit_origin_object_cost(clause, proposed, &mut emit);
                 }
                 if self.variable_cost_selection_complete()
                     && emit(Action::FinishAdditionalCostGroup)
@@ -7562,9 +7571,40 @@ impl Game {
                     return true;
                 }
                 let requested = proposed.and_then(Self::priority_card);
+                // The work cutoff is observable. Resolve origin permissions and
+                // the physical top once, before consulting any hidden face.
+                let own_top = std::cell::OnceCell::new();
+                let foreign_top = std::cell::OnceCell::new();
                 for (i, obj) in s.objects.iter().enumerate() {
                     let card = i as CardId;
                     if proposed.is_some() && requested != Some(card) {
+                        continue;
+                    }
+                    if obj.zone == Zone::Library {
+                        let top = if obj.owner == actor {
+                            own_top.get_or_init(|| {
+                                let top = self.top_library_card(actor)?;
+                                (limited_hand_casts
+                                    .iter()
+                                    .any(|&(_, hand_or_top)| hand_or_top)
+                                    || self.library_top_play_origin(actor))
+                                .then_some(top)
+                            })
+                        } else {
+                            foreign_top.get_or_init(|| {
+                                s.players[actor.index()]
+                                    .opposing_library_top_play
+                                    .then(|| self.top_library_card(actor.other()))
+                                    .flatten()
+                            })
+                        };
+                        if *top != Some(card) {
+                            continue;
+                        }
+                    }
+                    if obj.zone == Zone::Exile
+                        && !self.can_view_hideaway(actor, self.object_ref(card))
+                    {
                         continue;
                     }
                     // An opposing attachment can grant an ability to this
@@ -8589,14 +8629,18 @@ impl Game {
                 }
             }
             Pending::Attackers => {
-                if self.attack_declaration_complete(actor)
+                if proposed.is_none_or(|a| matches!(a, Action::FinishAttackers))
+                    && self.attack_declaration_complete(actor)
                     && self.attack_declaration_fundable(actor)
                     && emit(Action::FinishAttackers)
                 {
                     return true;
                 }
-                if !s.selected_attackers.is_empty()
-                    && (self.has_global_attack_requirement(actor)
+                if proposed.is_none_or(|a| matches!(a, Action::CancelAttackDeclaration))
+                    && !s.selected_attackers.is_empty()
+                    && (self.manual_combat()
+                        || !self.attack_declaration_has_company(&s.selected_attackers)
+                        || self.has_global_attack_requirement(actor)
                         || self.has_player_attack_requirements(actor)
                         || self.has_attack_tax_provider()
                         || self.has_planeswalker_attack_limit_provider())
@@ -8749,7 +8793,7 @@ impl Game {
                 return self.visit_cast_cost_clauses(&mut emit);
             }
             Pending::CasualtyPayment { .. } => {
-                return self.visit_casualty_payments(&mut emit);
+                return self.visit_casualty_payments(proposed, &mut emit);
             }
             Pending::Bargain { .. } => {
                 if let Some(a) = proposed {
@@ -8932,7 +8976,7 @@ impl Game {
                     }
                 }
             }
-            Pending::Retarget { .. } => return self.visit_retarget_actions(&mut emit),
+            Pending::Retarget { .. } => return self.visit_retarget_actions(proposed, &mut emit),
             Pending::Targets { .. } => {
                 let announcement = s.announcing.as_ref().unwrap();
                 let requested = match proposed {
@@ -8944,6 +8988,10 @@ impl Game {
                     ) => Some(*target),
                     _ => return false,
                 };
+                if matches!(requested, Some(Target::Card(id)|Target::Spell(id)) if id as usize >= s.objects.len())
+                {
+                    return false;
+                }
                 let mut count = 0;
                 let mut taken = linear::IdSet::default();
                 let mut used = 0u16;
@@ -8978,12 +9026,12 @@ impl Game {
                     else {
                         return false;
                     };
-                    return self.visit_item_targets(
+                    return self.visit_requested_item_targets(
                         &announcement.item,
                         announcement.spec.rule,
+                        requested,
                         |target| {
-                            if requested.is_some_and(|wanted| wanted != target)
-                                || !eligible(target)
+                            if !eligible(target)
                                 || !legality_work::rows(&pairs)
                                     .iter()
                                     .all(|pair| pair.fits(Some((announcement.group, target))))
@@ -13016,15 +13064,32 @@ impl Game {
             });
         }
         for item in [
-            state.delayed_artifact_copies.as_deref_mut(),
-            state.delayed_attack_this_turn.as_deref_mut(),
-            state.delayed_opponent_attack_until_next_turn.as_deref_mut(),
-            state.delayed_main_mana.as_deref_mut(),
-            state.delayed_upkeep_tokens.as_deref_mut(),
             state
-                .combat_rules
-                .as_mut()
-                .and_then(|rules| rules.begin_combat_this_turn.as_deref_mut()),
+                .delayed_artifact_copies
+                .as_deref_mut()
+                .map(|v| v.as_mut_slice()),
+            state
+                .delayed_attack_this_turn
+                .as_deref_mut()
+                .map(|v| v.as_mut_slice()),
+            state
+                .delayed_opponent_attack_until_next_turn
+                .as_deref_mut()
+                .map(|v| v.as_mut_slice()),
+            state
+                .delayed_main_mana
+                .as_deref_mut()
+                .map(|v| v.as_mut_slice()),
+            state
+                .delayed_upkeep_tokens
+                .as_deref_mut()
+                .map(|v| v.as_mut_slice()),
+            state.combat_rules.as_mut().and_then(|rules| {
+                rules
+                    .begin_combat_this_turn
+                    .as_deref_mut()
+                    .map(Vec::as_mut_slice)
+            }),
         ]
         .into_iter()
         .flatten()
@@ -14257,7 +14322,7 @@ impl Game {
             roles.opposing_noncreature_tax_until_next_turn[self.state.active.index()] = 0;
             if let Some(values) = &mut roles.prohibited_opponent_cast_values {
                 values[self.state.active.index()].clear();
-                if values.iter().all(Vec::is_empty) {
+                if values.iter().all(|v| v.is_empty()) {
                     roles.prohibited_opponent_cast_values = None;
                 }
             }
@@ -15618,13 +15683,14 @@ impl Game {
             chosen_creature_links: s
                 .roles
                 .as_ref()
-                .map_or_else(Vec::new, |roles| roles.chosen_creature_links.clone()),
+                .map_or_else(Vec::new, |roles| roles.chosen_creature_links.to_vec()),
             casting_prohibited: self.casting_prohibited_for(viewer),
             noncreature_casting_prohibited: self.noncreature_casting_prohibited_for(viewer),
             prohibited_opponent_cast_values: s
                 .roles
                 .as_ref()
-                .and_then(|roles| roles.prohibited_opponent_cast_values.clone()),
+                .and_then(|roles| roles.prohibited_opponent_cast_values.as_deref())
+                .map(|v| Box::new(v.each_ref().map(|rows| rows.to_vec()))),
             prohibited_opponent_cast_names: s
                 .roles
                 .as_ref()
@@ -15653,7 +15719,7 @@ impl Game {
             merge_departure_orders: s
                 .roles
                 .as_ref()
-                .map_or_else(Vec::new, |roles| roles.merge_departure_orders.clone()),
+                .map_or_else(Vec::new, |roles| roles.merge_departure_orders.to_vec()),
             melded_permanents: self.melded_views(),
             merged_permanents: self.merged_views(viewer),
             mutation_placement: match &self.state.pending {
@@ -15663,7 +15729,7 @@ impl Game {
             meld_departure_orders: s
                 .roles
                 .as_ref()
-                .map_or_else(Vec::new, |roles| roles.meld_departure_orders.clone()),
+                .map_or_else(Vec::new, |roles| roles.meld_departure_orders.to_vec()),
             zone_reveals: self.zone_reveals(),
             revealed_library_batch: s
                 .resolving
@@ -15756,7 +15822,11 @@ impl Game {
                 .map_or_else(Vec::new, |rows| {
                     rows.iter().map(|r| r.view.clone()).collect()
                 }),
-            delayed_upkeep_tokens: self.state.delayed_upkeep_tokens.as_deref().cloned(),
+            delayed_upkeep_tokens: self
+                .state
+                .delayed_upkeep_tokens
+                .as_deref()
+                .map(|rows| rows.to_vec()),
             delayed_steps: s
                 .linked_choices
                 .as_ref()
@@ -15766,7 +15836,7 @@ impl Game {
                 .state
                 .delayed_main_mana
                 .as_deref()
-                .cloned()
+                .map(|rows| rows.to_vec())
                 .unwrap_or_default(),
             declared_attack_history: self
                 .state
@@ -15778,24 +15848,28 @@ impl Game {
                 .creature_entry_history
                 .as_ref()
                 .map(|rows| rows.to_vec()),
-            delayed_target_events: self.state.delayed_target_events.as_deref().cloned(),
+            delayed_target_events: self
+                .state
+                .delayed_target_events
+                .as_deref()
+                .map(|rows| rows.to_vec()),
             delayed_attack_this_turn: self
                 .state
                 .delayed_attack_this_turn
                 .as_deref()
-                .cloned()
+                .map(|rows| rows.to_vec())
                 .unwrap_or_default(),
             delayed_opponent_attack_until_next_turn: self
                 .state
                 .delayed_opponent_attack_until_next_turn
                 .as_deref()
-                .cloned()
+                .map(|rows| rows.to_vec())
                 .unwrap_or_default(),
             delayed_artifact_copies: self
                 .state
                 .delayed_artifact_copies
                 .as_deref()
-                .cloned()
+                .map(|rows| rows.to_vec())
                 .unwrap_or_default(),
             delayed_sacrifices: self
                 .state
@@ -15827,25 +15901,22 @@ impl Game {
             solved_cases: s
                 .solved_cases
                 .as_ref()
-                .map_or_else(Vec::new, |v| v.as_ref().clone()),
-            suspected: s
-                .suspected
-                .as_ref()
-                .map_or_else(Vec::new, |v| v.as_ref().clone()),
+                .map_or_else(Vec::new, |v| v.to_vec()),
+            suspected: s.suspected.as_ref().map_or_else(Vec::new, |v| v.to_vec()),
             temporary_controls: s
                 .temporary_controls
                 .as_ref()
-                .map_or_else(Vec::new, |v| v.as_ref().clone()),
+                .map_or_else(Vec::new, |v| v.to_vec()),
             self_granted_abilities: self.self_granted_ability_views(),
             granted_exhaust_uses: s.granted_exhaust_uses.as_ref().map(|rows| rows.to_vec()),
             temporary_abilities: s
                 .temporary_abilities
                 .as_ref()
-                .map_or_else(Vec::new, |grants| grants.as_ref().clone()),
+                .map_or_else(Vec::new, |grants| grants.to_vec()),
             death_exile_replacements: s
                 .death_exile_replacements
                 .as_ref()
-                .map_or_else(Vec::new, |rules| rules.as_ref().clone()),
+                .map_or_else(Vec::new, |rules| rules.to_vec()),
             exile_opposing_creature_deaths: {
                 let flags = [Player::P0, Player::P1]
                     .map(|p| s.players[p.index()].exile_opposing_creature_deaths);
@@ -15854,7 +15925,7 @@ impl Game {
             animations: s
                 .roles
                 .as_ref()
-                .map_or_else(Vec::new, |r| r.animations.clone()),
+                .map_or_else(Vec::new, |r| r.animations.to_vec()),
             cast_entry_counters: s
                 .cast_entry_counters
                 .as_ref()
@@ -16408,7 +16479,11 @@ impl Game {
                 .as_ref()
                 .and_then(|r| r.chosen_card_name),
             entry_value: self.entry_choice_view(viewer),
-            noted_life: self.state.noted_life.clone(),
+            noted_life: self
+                .state
+                .noted_life
+                .as_deref()
+                .map(|rows| Box::new(rows.to_vec())),
             aura_entry: self.aura_entry_view(viewer),
             as_transform: self.current_transform_choice().map(|c| c.object),
             entry_life: self.entry_life_view(viewer),
@@ -16434,7 +16509,7 @@ impl Game {
                 .modal_history
                 .as_ref()
                 .map_or_else(Vec::new, |rows| rows.to_vec()),
-            exile_links: s.exile_links.clone(),
+            exile_links: s.exile_links.to_vec(),
             limited_exile_plays: self.limited_exile_plays(),
             library_cast_with_entry_counter: s
                 .announcing
@@ -16535,7 +16610,7 @@ impl Game {
             next_controller_untap_locks: s
                 .roles
                 .as_ref()
-                .map_or_else(Vec::new, |roles| roles.next_controller_untap_locks.clone()),
+                .map_or_else(Vec::new, |roles| roles.next_controller_untap_locks.to_vec()),
             next_untap_kind_locks: s.roles.as_ref().and_then(|roles| {
                 (roles.next_untap_kind_locks != [0; 2]).then_some(roles.next_untap_kind_locks)
             }),
@@ -16557,7 +16632,7 @@ impl Game {
             room_choice: s.room_choice(),
             last_manifest_dread: s.manifest.as_ref().and_then(|m| m.last_event.clone()),
             last_turned_face_up: s.manifest.as_ref().and_then(|m| m.last_face_up),
-            triggered_this_turn: s.triggered_this_turn.clone(),
+            triggered_this_turn: s.triggered_this_turn.to_vec(),
             counted_resolutions: s
                 .counted_resolutions
                 .as_ref()
@@ -16578,25 +16653,25 @@ impl Game {
             base_stat_effects: s
                 .roles
                 .as_ref()
-                .map_or_else(Vec::new, |r| r.base_stats.clone()),
+                .map_or_else(Vec::new, |r| r.base_stats.to_vec()),
             until_next_turn_stats: s
                 .roles
                 .as_ref()
-                .map_or_else(Vec::new, |r| r.until_next_turn_stats.clone()),
+                .map_or_else(Vec::new, |r| r.until_next_turn_stats.to_vec()),
             live_static_sources: self
                 .state
                 .roles
                 .as_ref()
-                .map_or_else(Vec::new, |r| r.live_static.clone()),
+                .map_or_else(Vec::new, |r| r.live_static.to_vec()),
             resolved_stat_subjects: s
                 .roles
                 .as_ref()
-                .map_or_else(Vec::new, |r| r.stat_subjects.clone()),
+                .map_or_else(Vec::new, |r| r.stat_subjects.to_vec()),
             hand_size_timeline: self.hand_size_timeline(),
             ability_source_timestamps: s
                 .roles
                 .as_ref()
-                .map_or_else(Vec::new, |r| r.ability_timestamps.clone()),
+                .map_or_else(Vec::new, |r| r.ability_timestamps.to_vec()),
             keyword_effects: self.keyword_effect_views(viewer),
             source_linked_effects: self.source_linked_effect_views(),
             damage_source_choice: self.damage_source_choice(viewer),
@@ -16610,15 +16685,15 @@ impl Game {
                 .state
                 .roles
                 .as_ref()
-                .map_or_else(Vec::new, |roles| roles.player_damage_shields.clone()),
+                .map_or_else(Vec::new, |roles| roles.player_damage_shields.to_vec()),
             creature_damage_shields: s
                 .roles
                 .as_ref()
-                .map_or_else(Vec::new, |roles| roles.creature_damage_shields.clone()),
+                .map_or_else(Vec::new, |roles| roles.creature_damage_shields.to_vec()),
             token_doublers: s
                 .roles
                 .as_ref()
-                .map_or_else(Vec::new, |roles| roles.token_doublers.clone()),
+                .map_or_else(Vec::new, |roles| roles.token_doublers.to_vec()),
             creature_damage_redirections: s
                 .roles
                 .as_ref()
@@ -16627,27 +16702,27 @@ impl Game {
             damage_doublers: s
                 .roles
                 .as_ref()
-                .map_or_else(Vec::new, |roles| roles.damage_doublers.clone()),
+                .map_or_else(Vec::new, |roles| roles.damage_doublers.to_vec()),
             noncombat_damage_increases: s
                 .roles
                 .as_ref()
-                .map_or_else(Vec::new, |roles| roles.noncombat_damage_increases.clone()),
+                .map_or_else(Vec::new, |roles| roles.noncombat_damage_increases.to_vec()),
             player_or_battle_damage_increases: s.roles.as_ref().map_or_else(Vec::new, |roles| {
-                roles.player_or_battle_damage_increases.clone()
+                roles.player_or_battle_damage_increases.to_vec()
             }),
             creature_counter_increases: s
                 .roles
                 .as_ref()
-                .map_or_else(Vec::new, |roles| roles.creature_counter_increases.clone()),
+                .map_or_else(Vec::new, |roles| roles.creature_counter_increases.to_vec()),
             permanent_counter_increases: s
                 .roles
                 .as_ref()
-                .map_or_else(Vec::new, |roles| roles.permanent_counter_increases.clone()),
+                .map_or_else(Vec::new, |roles| roles.permanent_counter_increases.to_vec()),
             resolved_ability_modifications: self.resolved_ability_modification_views(),
             role_timestamps: s
                 .roles
                 .as_ref()
-                .map_or_else(Vec::new, |r| r.attached.clone()),
+                .map_or_else(Vec::new, |r| r.attached.to_vec()),
             legend_choices: s
                 .sba_batch
                 .as_ref()
@@ -17065,7 +17140,7 @@ impl Game {
             known_library_top: std::array::from_fn(|i| {
                 self.observe_library_top(viewer, if i == 0 { Player::P0 } else { Player::P1 })
             }),
-            waiting_triggers: s.ordering_triggers.clone(),
+            waiting_triggers: s.ordering_triggers.to_vec(),
             optional_effect_discards: self.optional_effect_discards(),
             effect_discards: s
                 .resolving
@@ -17090,22 +17165,22 @@ impl Game {
                 && matches!(s.pending, Pending::Attackers | Pending::Enlist { .. }))
                 || attack_payment
             {
-                s.selected_attackers.clone()
+                s.selected_attackers.to_vec()
             } else {
-                s.attackers.clone()
+                s.attackers.to_vec()
             },
             blocking: if (owns_choice && s.pending == Pending::Blockers) || block_payment {
                 s.selected_blocks.iter().map(|&(b, _)| b).collect()
             } else {
-                s.blocking.clone()
+                s.blocking.to_vec()
             },
             blocks: if (owns_choice && s.pending == Pending::Blockers) || block_payment {
-                s.selected_blocks.clone()
+                s.selected_blocks.to_vec()
             } else {
-                s.blocks.clone()
+                s.blocks.to_vec()
             },
             damage_assigned: if owns_choice {
-                s.hits.clone()
+                s.hits.to_vec()
             } else {
                 Vec::new()
             },

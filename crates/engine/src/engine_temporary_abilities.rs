@@ -62,7 +62,7 @@ impl Game {
         let turn = self.state.turn;
         self.state
             .temporary_abilities
-            .get_or_insert_with(|| Box::new(Vec::new()))
+            .get_or_insert_default()
             .extend(abilities.iter().map(|&ability| {
                 assert!(
                     granting_card.triggers()[usize::from(ability)]
@@ -338,7 +338,7 @@ impl Game {
         };
         self.state
             .temporary_abilities
-            .get_or_insert_with(|| Box::new(Vec::new()))
+            .get_or_insert_default()
             .push(grant);
     }
     /// Preserve each active grant's exact recipient, slot and timestamp.

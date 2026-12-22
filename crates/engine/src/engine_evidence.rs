@@ -507,13 +507,13 @@ impl Game {
     fn evidence_candidate(&self, r: ObjectRef) -> bool {
         let e = self.evidence_selection();
         Some(r) != e.excluded
-            && !e.source_exiles.contains(&r)
+            && !legality_work::rows(&e.source_exiles).contains(&r)
             && self.evidence_card(e.player, r)
-            && !e.selected.contains(&r)
+            && !legality_work::rows(&e.selected).contains(&r)
             && self.state.announcing.as_ref().is_none_or(|a| {
                 a.cast_costs
                     .as_ref()
-                    .is_none_or(|costs| !costs.paid_evidence.contains(&r))
+                    .is_none_or(|costs| !legality_work::rows(&costs.paid_evidence).contains(&r))
             })
             && self.evidence_selection_fundable(Some(r), false)
     }

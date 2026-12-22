@@ -88,13 +88,8 @@ impl Game {
         spec: AdditionalCost,
         object: ObjectRef,
     ) -> bool {
-        legality_work::charge(
-            a.additional_group
-                .as_ref()
-                .map_or(0, |selection| selection.len()),
-        );
         let mut selected = a.additional_group.as_deref().cloned().unwrap_or_default();
-        if a.additional_group_complete || selected.contains(&object) {
+        if a.additional_group_complete || legality_work::rows(&selected).contains(&object) {
             return false;
         }
         let source = a.item.source.expect("cost source").object;
@@ -162,8 +157,9 @@ impl Game {
         let selected = a.additional_group.as_deref().expect("selected ranged cost");
         assert!(a.additional_group_complete);
         assert!(selected.len() >= usize::from(spec.kind.variable_cost_minimum().unwrap()));
-        assert!(selected.iter().enumerate().all(|(i, &r)| {
-            !selected[..i].contains(&r)
+        let mut used = linear::IdSet::default();
+        assert!(selected.iter().all(|&r| {
+            used.insert(linear::identity(Some(r)))
                 && self.additional_candidate(spec, a.item.controller, source, r)
         }));
         if self.object_ref(source.card) == source && self.on_battlefield(source.card) {

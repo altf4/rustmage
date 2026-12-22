@@ -401,10 +401,9 @@ impl Game {
                 .is_some()
             }
             ActivationGuard::Always => true,
-            ActivationGuard::SourceAttackedThisTurn | ActivationGuard::Boast => self
-                .state
-                .attacked_this_turn
-                .contains(&self.object_ref(source)),
+            ActivationGuard::SourceAttackedThisTurn | ActivationGuard::Boast => {
+                ability_evaluation::attacked(self, self.object_ref(source))
+            }
             ActivationGuard::ControlCreatureToughnessAtLeast(minimum) => {
                 activations::controls_tough_creature(self, actor, minimum)
             }

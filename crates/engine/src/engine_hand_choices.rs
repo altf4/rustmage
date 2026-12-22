@@ -166,11 +166,12 @@ pub(super) fn visit_subtype_witnesses<W: ability_world::CharacteristicWorld + ?S
     allow_battlefield: bool,
     mut emit: impl FnMut(ObjectRef) -> bool,
 ) -> bool {
+    let excluded = linear::IdSet::objects(excluded);
     for index in 0..world.game().state.objects.len() {
         let id = index as CardId;
         let object = world.object(id);
         let reference = world.reference(id);
-        if excluded.contains(&reference) {
+        if excluded.contains(linear::identity(Some(reference))) {
             continue;
         }
         let matches = match object.zone {

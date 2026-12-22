@@ -22,6 +22,90 @@ pub(super) fn rhythm_funding(g: &Game, card: CardId, x: u32) -> (FundingState<'_
 }
 
 #[test]
+fn state_slices_cannot_bypass_the_shared_work_limit() {
+    fn count<T>(slice: &[T]) -> usize {
+        slice.len()
+    }
+    let mut g = scenario(Player::P0);
+    for _ in 0..48 {
+        put(&mut g, Player::P0, "Death Baron", Zone::Battlefield);
+    }
+    let sources = &g.state.static_sources;
+    let objects = &g.state.objects;
+    let n = sources.len();
+    let m = objects.len();
+    assert!(m >= n && n >= 48);
+    // A range lends only the selected rows. Coercion to a slice lends
+    // the whole table, including when it has shared storage.
+    let twice = |rows, read: &dyn Fn() -> usize| {
+        Game::limit_next_legality_check(rows + 2);
+        g.check_work(|| read() + read())
+    };
+    assert_eq!(
+        [
+            twice(n, &|| count(&sources[..])),
+            twice(m, &|| count(&objects[..])),
+            twice(m, &|| count(objects)),
+            twice(n - 5, &|| count(&sources[5..])),
+            twice(m - 5, &|| count(&objects[5..])),
+        ],
+        [None; 5]
+    );
+
+    // A point lookup or two-element slice must stay constant time.
+    Game::limit_next_legality_check(6);
+    assert_eq!(
+        g.check_work(|| {
+            let id = sources[0];
+            let _ = &objects[id as usize];
+            count(&objects[..2]) + count(&sources[..2])
+        }),
+        Some(4)
+    );
+}
+
+#[test]
+fn repeated_rule_table_scans_share_the_legal_query_budget() {
+    let p = Player::P0;
+    let mut g = scenario(p);
+    for _ in 0..48 {
+        put(&mut g, p, "Death Baron", Zone::Battlefield);
+    }
+    let sources = &g.state.static_sources;
+    let n = sources.len();
+    assert!(n >= 48);
+    let missing = CardId::MAX;
+    // Each way of borrowing the same table must debit the same root,
+    // including a nested query and a slice read by another helper.
+    Game::limit_next_legality_check(n + 2);
+    assert_eq!(
+        g.check_work(|| {
+            assert!(!sources.contains(&missing));
+            g.check_work(|| sources.iter().position(|&id| id == missing))
+        }),
+        None
+    );
+    Game::limit_next_legality_check(n + 2);
+    assert_eq!(
+        g.check_work(|| {
+            let explicit: &[CardId] = sources;
+            assert_eq!(explicit.len(), n);
+            for &id in sources {
+                assert_ne!(id, missing);
+            }
+        }),
+        None
+    );
+    // An indexed pass must fit. No partial debit leaks into the next call.
+    Game::limit_next_legality_check(n + 2);
+    assert_eq!(
+        g.check_work(|| (0..n).all(|i| sources[i] != missing)),
+        Some(true)
+    );
+    assert_eq!(g.check_work(|| sources.contains(&missing)), Some(false));
+}
+
+#[test]
 fn requiting_hex_blight_menu() {
     use rustmage_core::engine::funding::{
         cast_cost_planning::TEST_BLIGHT_SUBJECT_ROWS as ROWS, planner::units::TEST_UNIT_STEPS,

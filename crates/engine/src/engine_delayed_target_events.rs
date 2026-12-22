@@ -429,7 +429,7 @@ impl Game {
             }
         }
         if !retained.is_empty() {
-            self.state.delayed_target_events = Some(Box::new(retained));
+            self.state.delayed_target_events = Some(Box::new(retained.into()));
         }
     }
     pub(super) fn delayed_target_control_losses(

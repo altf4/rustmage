@@ -513,7 +513,7 @@ impl Game {
         definition: Card,
         surcharge: u32,
     ) -> bool {
-        !self.prohibited_cast_values(player).contains(&0)
+        !legality_work::rows(self.prohibited_cast_values(player)).contains(&0)
             && self.spell_creature_type_limit_allows(player, definition, GrantedSubtypes::default)
             && 3u32.checked_add(surcharge).is_some_and(|generic| {
                 self.spell_can_fund_for_definition(

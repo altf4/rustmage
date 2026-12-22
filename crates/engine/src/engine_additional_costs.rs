@@ -1176,7 +1176,7 @@ impl Game {
             return a
                 .additional_group
                 .as_ref()
-                .is_none_or(|group| !group.contains(&object))
+                .is_none_or(|group| !legality_work::rows(group).contains(&object))
                 && self.additional_candidate(
                     spec,
                     a.item.controller,
@@ -1218,7 +1218,7 @@ impl Game {
                 )
             {
                 let mut selected = a.additional_group.as_deref().cloned().unwrap_or_default();
-                if selected.contains(&object) {
+                if legality_work::rows(&selected).contains(&object) {
                     return false;
                 }
                 if matches!(
@@ -1242,7 +1242,7 @@ impl Game {
                 .additional_group
                 .as_ref()
                 .map_or_else(Vec::new, |g| g.to_vec());
-            if selected.contains(&object)
+            if legality_work::rows(&selected).contains(&object)
                 || selected.iter().any(|r| {
                     crate::card_names::same_name(
                         self.object_view(r.card).name(),
@@ -1287,7 +1287,7 @@ impl Game {
                 .additional_group
                 .as_ref()
                 .map_or_else(Vec::new, |g| g.to_vec());
-            if selected.contains(&object)
+            if legality_work::rows(&selected).contains(&object)
                 || !self.additional_reservation_candidate(
                     spec,
                     a.item.controller,
@@ -2266,7 +2266,7 @@ impl Game {
             let (spec, selected) = clause.origin_object_payment()?;
             let mut candidates = Vec::new();
             if matches!(self.state.pending, Pending::AdditionalCost { .. }) {
-                self.visit_origin_object_cost(clause, &mut |action| {
+                self.visit_origin_object_cost(clause, None, &mut |action| {
                     if let Action::ChooseAdditionalCost { object } = action {
                         candidates.push(object);
                     }

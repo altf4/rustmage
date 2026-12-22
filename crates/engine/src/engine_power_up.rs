@@ -218,7 +218,7 @@ impl Game {
         ability: u16,
         slot: Option<u64>,
     ) -> bool {
-        !definition.power_up_abilities().contains(&ability)
+        !legality_work::rows(definition.power_up_abilities()).contains(&ability)
             || !self.power_up_prohibited_this_turn()
                 && u64::from(self.power_up_count(object, definition, ability, slot))
                     < self.power_up_limit(object.card)

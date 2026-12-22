@@ -27,10 +27,7 @@ impl Game {
         if !case::is_live(self, object) || self.case_solved(object) {
             return;
         }
-        self.state
-            .solved_cases
-            .get_or_insert_with(|| Box::new(Vec::new()))
-            .push(object);
+        self.state.solved_cases.get_or_insert_default().push(object);
 
         // A queued solve is credited to its ability controller, who can differ
         // from the current controller of the Case.

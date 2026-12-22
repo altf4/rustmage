@@ -218,6 +218,29 @@ pub(super) fn order<T>(values: &mut Vec<T>, key: impl Fn(&T) -> u128) {
     }
 }
 
+/// Remove duplicate granted prices without changing which provider wins
+/// a tie. Seven u32 amounts take two stable radix keys, including high
+/// bits. No dependence on the magnitude of a price.
+pub(super) fn distinct_costs(costs: Vec<super::ManaCost>) -> Vec<super::ManaCost> {
+    if costs.len() < 2 {
+        return costs;
+    }
+    let mut indexed: Vec<_> = costs.into_iter().enumerate().collect();
+    let pack = |v: u128, x: u32| (v << 32) | u128::from(x);
+    order(&mut indexed, |(_, p)| {
+        p.colored[..4].iter().copied().fold(0, pack)
+    });
+    order(&mut indexed, |(_, p)| {
+        p.colored[4..]
+            .iter()
+            .copied()
+            .fold(u128::from(p.generic), pack)
+    });
+    indexed.dedup_by_key(|(_, p)| *p);
+    order(&mut indexed, |(i, _)| *i as u128);
+    indexed.into_iter().map(|(_, price)| price).collect()
+}
+
 /// A price may depend on an exact amount or on the interval between
 /// two discontinuities. Bound the *number of world-wide probes*, not
 /// the amount, and never merge across an omitted boundary. Keep both ends

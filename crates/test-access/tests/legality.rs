@@ -23,6 +23,7 @@ struct Code {
     bodies: Vec<Body>,
     current: Option<usize>,
     game: bool,
+    unmetered: BTreeSet<String>,
 }
 
 impl Code {
@@ -105,7 +106,7 @@ impl Code {
                 .or_default()
                 .push(i);
         }
-        let mut errors = BTreeSet::new();
+        let mut errors = self.unmetered.clone();
         let mut edges = vec![Vec::new(); self.bodies.len()];
         for (i, f) in self.bodies.iter().enumerate() {
             if f.executes {
@@ -183,7 +184,67 @@ impl Code {
     }
 }
 
+// A field added to a snapshot should not silently bypass charging as
+// soon as a helper accepts a slice. Inspect through Option, Box and arrays.
+#[derive(Default)]
+struct HasRawVec(bool);
+impl<'ast> Visit<'ast> for HasRawVec {
+    fn visit_path_segment(&mut self, part: &'ast syn::PathSegment) {
+        self.0 |= part.ident == "Vec";
+        visit::visit_path_segment(self, part);
+    }
+}
+
+fn candidate_check(name: &str) -> bool {
+    name.starts_with("visit_")
+        || name.starts_with("can_")
+        || [
+            "_candidate",
+            "_candidates",
+            "_choice",
+            "_choices",
+            "_fundable",
+            "_available",
+            "_payable",
+        ]
+        .iter()
+        .any(|suffix| name.ends_with(suffix))
+}
+
+fn metered_membership(receiver: &syn::Expr) -> bool {
+    let syn::Expr::Call(call) = receiver else {
+        return false;
+    };
+    let syn::Expr::Path(path) = &*call.func else {
+        return false;
+    };
+    let mut parts = path.path.segments.iter().rev();
+    parts.next().is_some_and(|part| part.ident == "rows")
+        && parts
+            .next()
+            .is_some_and(|part| part.ident == "legality_work")
+}
+
 impl<'ast> Visit<'ast> for Code {
+    fn visit_item_struct(&mut self, item: &'ast syn::ItemStruct) {
+        if (self.file == "engine.rs"
+            && (item.ident == "State" || item.ident == "PlayerState" || item.ident == "Object"))
+            || (self.file == "engine_roles.rs" && item.ident == "RoleState")
+        {
+            for field in &item.fields {
+                let mut raw = HasRawVec::default();
+                raw.visit_type(&field.ty);
+                if raw.0 {
+                    self.unmetered.insert(format!(
+                        "{}::{} contains unmetered Vec. Use legality_work::Rows or SharedVec",
+                        item.ident,
+                        field.ident.as_ref().unwrap()
+                    ));
+                }
+            }
+        }
+        visit::visit_item_struct(self, item);
+    }
     fn visit_item_impl(&mut self, item: &'ast syn::ItemImpl) {
         let game = matches!(&*item.self_ty, syn::Type::Path(p)
     if p.path.segments.last().is_some_and(|s| s.ident == "Game" || s.ident == "State"));
@@ -245,16 +306,8 @@ impl<'ast> Visit<'ast> for Code {
         // Range membership (including numeric declarations) is constant.
         if c.method == "contains"
             && let Some(i) = self.current
-            && matches!(
-                self.bodies[i].name.as_str(),
-                "visit_unfiltered_actions"
-                    | "indexed_effect_candidate"
-                    | "library_candidates"
-                    | "entry_exile_candidates"
-                    | "is_candidate"
-                    | "hand_candidates"
-                    | "milled_candidates"
-            )
+            && candidate_check(&self.bodies[i].name)
+            && !metered_membership(&c.receiver)
             && !matches!(&*c.receiver, syn::Expr::Paren(p) if matches!(&*p.expr,syn::Expr::Range(_)))
             && c.args
                 .first()
@@ -393,7 +446,47 @@ fn scan(root: &Path) -> BTreeSet<String> {
         ("engine.rs", "indexed_action", "check_work"),
         ("engine.rs", "visit_actions_at", "charge"),
         ("shared_vec.rs", "deref", "charge"),
+        ("shared_vec.rs", "index", "rows_read"),
+        ("shared_vec.rs", "deref_mut", "charge"),
+        ("shared_vec.rs", "eq", "charge"),
         ("shared_vec.rs", "iter", "charge"),
+        ("shared_vec.rs", "as_slice", "charge"),
+        ("shared_vec.rs", "contains", "as_slice"),
+        ("engine_ability_evaluation.rs", "entry", "entry_rows"),
+        (
+            "engine_ability_evaluation.rs",
+            "ordered_card_row",
+            "by_card",
+        ),
+        (
+            "engine_ability_evaluation.rs",
+            "copy_recipe_row",
+            "ordered_card_row",
+        ),
+        (
+            "engine_ability_evaluation.rs",
+            "named_counter_row",
+            "ordered_card_row",
+        ),
+        ("engine_ability_evaluation.rs", "crewed", "exact_member"),
+        ("engine_legality_work.rs", "deref", "charge"),
+        ("engine_legality_work.rs", "index", "rows_read"),
+        ("engine_legality_work.rs", "deref_mut", "charge"),
+        ("engine_legality_work.rs", "eq", "charge"),
+        ("engine_legality_work.rs", "clone", "charge"),
+        ("engine_mana_lots.rs", "available", "charge"),
+        ("engine_mana_lots.rs", "mana_lots", "rows"),
+        ("engine_replacements.rs", "remaining_self_effects", "insert"),
+        (
+            "engine_replacements.rs",
+            "visit_replacement_actions",
+            "remaining_self_effects",
+        ),
+        (
+            "engine_funding_tap_trace.rs",
+            "validates",
+            "visit_requested_actions",
+        ),
     ];
     let mut issues = code.issues();
     for &(file, function, hook) in REQUIRED {
@@ -421,6 +514,49 @@ fn payment_and_legality_kernels_have_no_search_cycles_or_unbounded_sorts() {
         "Check docs/legality.md\n{}",
         issues.into_iter().collect::<Vec<_>>().join("\n")
     );
+}
+
+#[test]
+fn nested_state_vectors_and_new_legality_visitors_cannot_hide_unmetered_scans() {
+    let mut code = Code::default();
+    code.parse(
+        "engine.rs",
+        r#"
+        struct State { paid: Option<Box<Vec<Ref>>>, orders: [std::vec::Vec<u32>; 2] }
+        struct PlayerState { library: Vec<CardId> }
+        struct Object { selected: Box<Vec<u32>> }
+        fn visit_new_step() { if prior.contains(&id) { emit(id) } }
+        fn alternate_fundable() { votes.contains(&id) }
+        fn some_candidate() { ids.contains(&id) }
+    "#,
+    );
+    code.parse("engine_roles.rs", "struct RoleState { attached: Vec<Id> }");
+    let issues = code.issues();
+    assert_eq!(
+        issues
+            .iter()
+            .filter(|x| x.contains("unmetered Vec"))
+            .count(),
+        5,
+        "{issues:?}"
+    );
+    assert_eq!(
+        issues
+            .iter()
+            .filter(|x| x.contains("unchecked slice membership"))
+            .count(),
+        3,
+        "{issues:?}"
+    );
+    let mut bounded = Code::default();
+    bounded.parse(
+        "engine.rs",
+        r#"
+        struct State { paid: Option<Box<legality_work::Rows<Ref>>>, orders: SharedVec<u32> }
+        fn visit_new_step() { if legality_work::rows(&prior).contains(&id) { emit(id) } }
+    "#,
+    );
+    assert!(bounded.issues().is_empty());
 }
 
 #[test]

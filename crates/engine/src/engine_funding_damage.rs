@@ -84,12 +84,12 @@ impl FundingState<'_> {
         game.state.named_counters = self.named_counters.clone();
         game.state.copy_recipes = self.copy_recipes.clone();
         game.state.counter_placement_history = self.counter_placement_history.clone();
-        game.state.static_sources = self.static_sources().to_vec();
-        game.state.attachment_sources = self.attachment_sources().to_vec();
+        game.state.static_sources = self.static_sources().to_vec().into();
+        game.state.attachment_sources = self.attachment_sources().to_vec().into();
         game.state.roles = self.roles().cloned().map(Box::new);
         game.state.controls = self.controls().cloned().map(Box::new);
         if let Some(p) = &self.entry_projection {
-            game.state.entry_values = Some(p.entry_values.clone().into());
+            game.state.entry_values = p.entry_values.clone();
             game.state.temporary_copies = p.temporary_copies.clone();
             game.state.entered_this_turn = Some(p.entered.clone().into());
             game.state.battle_protectors = Some(p.battle_protectors.clone().into());
@@ -139,8 +139,8 @@ impl FundingState<'_> {
         next.counter_placement_history = result.state.counter_placement_history.clone();
         let projected = next.entry_projection.as_mut().unwrap();
         next.copy_recipes = result.state.copy_recipes.clone();
-        projected.static_sources = result.state.static_sources.clone();
-        projected.attachment_sources = result.state.attachment_sources.clone();
+        projected.static_sources = result.state.static_sources.to_vec();
+        projected.attachment_sources = result.state.attachment_sources.to_vec();
         projected.temporary_copies = result.state.temporary_copies.clone();
         projected.controls = result
             .state

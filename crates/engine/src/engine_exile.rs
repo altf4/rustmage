@@ -1003,7 +1003,7 @@ impl Game {
         let object = self.object_ref(card);
         let permissions = &self.state.exile_permissions;
         let first = permissions.partition_point(|permission| permission.object.card < card);
-        let mut offered = Vec::new();
+        let mut offered = linear::IdSet::default();
         for permission in &permissions[first..] {
             if permission.object.card != card {
                 break;
@@ -1015,7 +1015,7 @@ impl Game {
                 || permission.player != actor
                 || !permission.expiry.active(self.state.turn)
                 || !self.exile_permission_guard(permission)
-                || offered.contains(&surcharge)
+                || !offered.insert(surcharge.get())
             {
                 continue;
             }
@@ -1030,7 +1030,6 @@ impl Game {
                             > self.state.continuous_land_plays_used)
                     && emit(Action::PlayTaxedExileLand { object });
             }
-            offered.push(surcharge);
             if !casting_prohibited
                 && !self.nonhand_cast_prohibited(actor)
                 && self.visit_taxed_exile_casts(

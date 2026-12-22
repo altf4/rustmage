@@ -72,6 +72,12 @@ fn matching_pair_indexes_both_controllers_once() {
         );
         assert_eq!(game.snapshot(), before);
         assert!(Game::take_target_walks() <= 2);
+        reject(&mut game, choose_target(CardId::MAX));
+        assert_eq!(
+            Game::take_target_walks(),
+            0,
+            "invalid ID should bypass target enumeration"
+        );
         let mut by_index = game.clone();
         by_index.apply_index(p, game.revision(), n).unwrap();
         game.apply(p, choose_target(rest[n - 1])).unwrap();

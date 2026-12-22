@@ -245,10 +245,7 @@ impl Game {
             facts: source.facts,
             attachment: item.source_attachment,
         };
-        let batches = self
-            .state
-            .delayed_sacrifices
-            .get_or_insert_with(|| Box::new(Vec::new()));
+        let batches = self.state.delayed_sacrifices.get_or_insert_default();
         batches
             .try_reserve(1)
             .capacity("delayed sacrifice allocation exhausted");
@@ -317,7 +314,7 @@ impl Game {
         };
         self.state
             .delayed_sacrifices
-            .get_or_insert_with(|| Box::new(Vec::new()))
+            .get_or_insert_default()
             .push(batch);
     }
     pub(super) fn begin_delayed_sacrifice_turn(&mut self) {
@@ -364,7 +361,7 @@ impl Game {
             _ => false,
         });
         if !later.is_empty() {
-            self.state.delayed_sacrifices = Some(Box::new(later));
+            self.state.delayed_sacrifices = Some(Box::new(later.into()));
         }
         self.state
             .pending_triggers

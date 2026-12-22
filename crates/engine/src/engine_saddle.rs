@@ -138,7 +138,7 @@ impl Game {
         object: ObjectRef,
         effect: SaddleRiderEffect,
     ) -> bool {
-        self.saddle_contributors(mount).contains(&object)
+        legality_work::rows(self.saddle_contributors(mount)).contains(&object)
             && self.on_battlefield(object.card)
             && self.object_ref(object.card) == object
             && self.is_creature(object.card)

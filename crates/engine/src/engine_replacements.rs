@@ -330,6 +330,35 @@ struct CounterBatch {
     next: usize,
     used: Vec<CounterReplacementId>,
 }
+
+impl CounterBatch {
+    // A replacement can be used at most once for this event. Preserve
+    // the original identities across redirected and split events.
+    fn remaining_self_effects(
+        &self,
+        player: Player,
+        kind: PlayerCounterKind,
+    ) -> Vec<SelfPlayerCounterReplacement> {
+        let event = &self.player_events.events()[self.next_player];
+        if event.amount == 0 {
+            return Vec::new();
+        }
+        let key = |origin: u64, effect: u16| (u128::from(origin) << 16) | u128::from(effect);
+        let mut applied = linear::IdSet::default();
+        for e in &event.applied_self {
+            applied.insert(key(e.origin_stack_id, e.index));
+        }
+        legality_work::rows(&self.self_effects)
+            .iter()
+            .filter(|e| {
+                e.player == player
+                    && e.kind == kind
+                    && !applied.contains(key(e.origin_stack_id, e.effect))
+            })
+            .copied()
+            .collect()
+    }
+}
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum CounterReplacementId {
@@ -670,21 +699,24 @@ impl TokenBatch {
     }
 
     fn has_matching_group(&self, kinds: u16) -> bool {
-        self.groups
+        legality_work::rows(&self.groups)
             .iter()
             .enumerate()
             .any(|(index, group)| group.amount > 0 && self.group_matches_kinds(index, kinds))
     }
 
     fn first_group_with_subtype(&self, subtype: &str) -> Option<&TokenGroupView> {
-        self.groups.iter().enumerate().find_map(|(index, group)| {
-            (group.amount > 0
-                && self.recipes.get(index).copied().flatten().map_or_else(
-                    || group.token.has_subtype(subtype),
-                    |recipe| subtypes::token_recipe_has_subtype(recipe, subtype),
-                ))
-            .then_some(group)
-        })
+        legality_work::rows(&self.groups)
+            .iter()
+            .enumerate()
+            .find_map(|(index, group)| {
+                (group.amount > 0
+                    && self.recipes.get(index).copied().flatten().map_or_else(
+                        || group.token.has_subtype(subtype),
+                        |recipe| subtypes::token_recipe_has_subtype(recipe, subtype),
+                    ))
+                .then_some(group)
+            })
     }
 
     fn multiply_groups(&mut self, kinds: u16, factor: u32) {
@@ -1244,12 +1276,53 @@ fn modify_counter(spec: ReplacementSpec, p: &mut CounterPlacement) {
     // CR614.16: a replacement effect itself can make a non-effect event eligible.
     p.effect = true;
 }
+// Each printed replacement is identified by its source incarnation and
+// ability slot. A resolved effect has a separate, unique serial. Build
+// these keys once per event, keeping the provider order of the menu.
+fn printed_key((object, slot): (ObjectRef, u16)) -> u128 {
+    (linear::identity(Some(object)) << 16) | u128::from(slot)
+}
+fn resolved_key(serial: u64) -> u128 {
+    (1 << 127) | u128::from(serial)
+}
+fn applied<T: Copy>(rows: &[T], key: fn(T) -> u128) -> impl Fn(T) -> bool + use<T> {
+    let mut seen = linear::IdSet::default();
+    for &row in legality_work::rows(rows) {
+        seen.insert(key(row));
+    }
+    move |row| seen.contains(key(row))
+}
+
+// Shield serials are unique within each kind of resolved prevention.
+// Source-bound shields instead use the exact incarnation. Protection
+// keywords never consult the event's list of consumed shields.
+fn prevention_key(source: ObjectRef, kind: DamagePreventionKind) -> Option<u128> {
+    use DamagePreventionKind::*;
+    let (tag, value): (u8, u128) = match kind {
+        ChosenSource(id) => (0, id.into()),
+        CombatSourceForTokens(id) => (1, id.into()),
+        ControlledCreaturesThisTurn(id) => (2, id.into()),
+        CreatureSourcesThisTurn(id) => (3, id.into()),
+        ShieldCounter => (4, linear::identity(Some(source))),
+        ProtectionEverything => (5, linear::identity(Some(source))),
+        ThisTurn => (6, linear::identity(Some(source))),
+        UntilNextTurn => (7, linear::identity(Some(source))),
+        SourceLinkedDamage => (8, linear::identity(Some(source))),
+        _ => return None,
+    };
+    Some((u128::from(tag) << 120) | value)
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn counter_replacements<W: super::ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
     p: &CounterPlacement,
     used: &[CounterReplacementId],
 ) -> Vec<CounterReplacement> {
+    let applied = applied(used, |effect| match effect {
+        CounterReplacementId::Printed(source, slot) => printed_key((source, slot)),
+        CounterReplacementId::Resolved(id) => resolved_key(id),
+    });
     let mut out = Vec::new();
     for id in world.static_source_candidates() {
         let provider = world.object(id);
@@ -1272,7 +1345,7 @@ pub(super) fn counter_replacements<W: super::ability_world::CharacteristicWorld 
             };
             let ability = u16::try_from(index).expect("immutable replacement index");
             if applies
-                && !used.contains(&CounterReplacementId::Printed(reference, ability))
+                && !applied(CounterReplacementId::Printed(reference, ability))
                 && (if definition != provider.card {
                     world.printed_abilities_available(id)
                 } else {
@@ -1296,7 +1369,7 @@ pub(super) fn counter_replacements<W: super::ability_world::CharacteristicWorld 
         for (index, spec) in p.card.replacement_effects().iter().enumerate() {
             let ability = u16::try_from(index).expect("immutable replacement index");
             if *spec == ReplacementSpec::Compleated
-                && !used.contains(&CounterReplacementId::Printed(p.object, ability))
+                && !applied(CounterReplacementId::Printed(p.object, ability))
             {
                 out.push(CounterReplacement::Printed(ReplacementEffectView {
                     source: p.object,
@@ -1321,7 +1394,7 @@ pub(super) fn counter_replacements<W: super::ability_world::CharacteristicWorld 
                 .filter_map(|effect| {
                     (effect.controller == p.controller
                         && p.amount.get(effect.kind) > 0
-                        && !used.contains(&CounterReplacementId::Resolved(effect.id)))
+                        && !applied(CounterReplacementId::Resolved(effect.id)))
                     .then_some(CounterReplacement::Resolved(effect))
                 }),
         );
@@ -1338,7 +1411,7 @@ pub(super) fn counter_replacements<W: super::ability_world::CharacteristicWorld 
                 .copied()
                 .filter_map(|effect| {
                     (effect.controller == p.controller
-                        && !used.contains(&CounterReplacementId::Resolved(effect.id)))
+                        && !applied(CounterReplacementId::Resolved(effect.id)))
                     .then_some(CounterReplacement::ResolvedPermanent(effect))
                 }),
         );
@@ -1371,9 +1444,10 @@ impl Game {
         if batch.amount == 0 {
             return Vec::new();
         }
+        let applied = applied(&batch.used, printed_key);
         let world = self.characteristic_query();
         let mut out = Vec::new();
-        for &id in &self.state.static_sources {
+        for &id in legality_work::rows(&self.state.static_sources) {
             let object = &self.state.objects[id as usize];
             if object.zone != Zone::Battlefield {
                 continue;
@@ -1390,7 +1464,7 @@ impl Game {
                 };
                 let ability = u16::try_from(index).expect("replacement index");
                 if related
-                    && !batch.used.contains(&(reference, ability))
+                    && !applied((reference, ability))
                     && ability_world::CharacteristicWorld::fragment_available(
                         &world,
                         id,
@@ -1544,9 +1618,10 @@ impl Game {
         if amount == 0 {
             return Vec::new();
         }
+        let applied = applied(used, printed_key);
         let world = self.characteristic_query();
         let mut out = Vec::new();
-        for &id in &self.state.static_sources {
+        for &id in legality_work::rows(&self.state.static_sources) {
             let object = &self.state.objects[id as usize];
             if object.zone != Zone::Battlefield {
                 continue;
@@ -1576,7 +1651,7 @@ impl Game {
                     ),
                 };
                 if applies
-                    && !used.contains(&(reference, ability))
+                    && !applied((reference, ability))
                     && ability_world::CharacteristicWorld::fragment_available(
                         &world,
                         id,
@@ -1863,8 +1938,12 @@ impl Game {
         if event.amount <= 0 {
             return Vec::new();
         }
+        let applied = applied(used, |effect| match effect {
+            DamageReplacementId::Printed(source, slot) => printed_key((source, slot)),
+            DamageReplacementId::Resolved(id) => resolved_key(id),
+        });
         let mut out = Vec::new();
-        for &id in &self.state.static_sources {
+        for &id in legality_work::rows(&self.state.static_sources) {
             if !self.on_battlefield(id) {
                 continue;
             }
@@ -1872,7 +1951,7 @@ impl Game {
             let source = self.object_ref(id);
             for (index, &spec) in object.card.replacement_effects().iter().enumerate() {
                 let ability = u16::try_from(index).expect("immutable replacement index");
-                if used.contains(&DamageReplacementId::Printed(source, ability))
+                if applied(DamageReplacementId::Printed(source, ability))
                     || !self.continuous_fragment_available(id, |f| {
                         matches!(f, crate::cards::StaticAbilityFragment::Replacement(slot, _) if usize::from(*slot) == index)
                     })
@@ -2098,7 +2177,7 @@ impl Game {
                                 && target != effect.recipient.card
                                 && self.object_ref(effect.recipient.card) == effect.recipient
                                 && self.can_receive_damage(effect.recipient.card)
-                                && !used.contains(&DamageReplacementId::Resolved(effect.id))
+                                && !applied(DamageReplacementId::Resolved(effect.id))
                         })
                         .map(DamageReplacement::Redirect),
                 );
@@ -2107,7 +2186,7 @@ impl Game {
                 let recipient = self.damage_recipient_controller(event);
                 out.extend(roles.damage_doublers.iter().copied().filter_map(|effect| {
                     (effect.recipient == recipient
-                        && !used.contains(&DamageReplacementId::Resolved(effect.id)))
+                        && !applied(DamageReplacementId::Resolved(effect.id)))
                     .then_some(DamageReplacement::Resolved(effect))
                 }));
             }
@@ -2127,7 +2206,7 @@ impl Game {
                         .iter()
                         .copied()
                         .filter_map(|effect| {
-                            (!used.contains(&DamageReplacementId::Resolved(effect.id)))
+                            (!applied(DamageReplacementId::Resolved(effect.id)))
                                 .then_some(DamageReplacement::IncreaseToPlayerOrBattle(effect))
                         }),
                 );
@@ -2140,7 +2219,7 @@ impl Game {
                         .copied()
                         .filter_map(|effect| {
                             (effect.controller == event.source.controller
-                                && !used.contains(&DamageReplacementId::Resolved(effect.id)))
+                                && !applied(DamageReplacementId::Resolved(effect.id)))
                             .then_some(DamageReplacement::Increase(effect))
                         }),
                 );
@@ -2156,12 +2235,21 @@ impl Game {
         if event.amount <= 0 {
             return Vec::new();
         }
+        let mut consumed = linear::IdSet::default();
+        for &(source, kind) in legality_work::rows(used) {
+            if let Some(key) = prevention_key(source, kind) {
+                consumed.insert(key);
+            }
+        }
+        let applied = |source, kind| {
+            consumed.contains(prevention_key(source, kind).expect("consumable shield"))
+        };
         let prevention_allowed = self.damage_prevention_allowed(event);
         let mut out = Vec::new();
         if let Target::Card(id) = event.target {
             let source = self.object_ref(id);
             let kind = DamagePreventionKind::ShieldCounter;
-            let used_for_batch = used.contains(&(source, kind));
+            let used_for_batch = applied(source, kind);
             if (!used_for_batch && self.counter_count(id, CounterKind::Shield) > 0)
                 || (used_for_batch && prevention_allowed)
             {
@@ -2178,7 +2266,7 @@ impl Game {
         out.extend(
             self.source_prevention_candidates(event)
                 .into_iter()
-                .filter(|choice| !used.contains(&(choice.source, choice.kind))),
+                .filter(|choice| !applied(choice.source, choice.kind)),
         );
         if !prevention_allowed {
             return out;
@@ -2198,7 +2286,10 @@ impl Game {
                         DamagePreventionKind::ProtectionCardName(name)
                     }
                 };
-                if !out.iter().any(|choice| choice.kind == kind) {
+                if !legality_work::rows(&out)
+                    .iter()
+                    .any(|choice| choice.kind == kind)
+                {
                     out.push(DamagePreventionView {
                         source: self.object_ref(source),
                         source_card: self.state.objects[source as usize].card,
@@ -2217,7 +2308,7 @@ impl Game {
                 };
                 let creature_source =
                     event.source.facts.battlefield && event.source.facts.is_creature();
-                out.extend(roles.creature_damage_shields.iter().filter_map(|shield| {
+                out.extend(legality_work::rows(&roles.creature_damage_shields).iter().filter_map(|shield| {
                     let controlled_creature = creature_controller == Some(shield.controller);
                     let (applies, kind) = match shield.scope {
                         CreatureDamageShieldScope::Source => (
@@ -2265,7 +2356,7 @@ impl Game {
                             DamagePreventionKind::CreatureSourcesThisTurn(shield.id),
                         ),
                     };
-                    (applies && !used.contains(&(shield.source, kind))).then_some(
+                    (applies && !applied(shield.source, kind)).then_some(
                         DamagePreventionView {
                             source: shield.source,
                             source_card: shield.source_card,
@@ -2274,7 +2365,7 @@ impl Game {
                     )
                 }));
             }
-            for shield in &roles.player_damage_shields {
+            for shield in legality_work::rows(&roles.player_damage_shields) {
                 let kind = if shield.protection_from_everything {
                     DamagePreventionKind::ProtectionEverything
                 } else if shield.expires_turn.is_some() {
@@ -2283,7 +2374,7 @@ impl Game {
                     DamagePreventionKind::UntilNextTurn
                 };
                 if event.target == Target::Player(shield.controller)
-                    && !used.contains(&(shield.source, kind))
+                    && !applied(shield.source, kind)
                 {
                     out.push(DamagePreventionView {
                         source: shield.source,
@@ -2292,11 +2383,11 @@ impl Game {
                     });
                 }
             }
-            for row in &roles.source_linked_effects {
+            for row in legality_work::rows(&roles.source_linked_effects) {
                 if row.kind == SourceLinkedEffectKind::PreventDamageBy
                     && source_linked_effects::active(self, row)
                     && row.recipient == event.source.reference
-                    && !used.contains(&(row.source, DamagePreventionKind::SourceLinkedDamage))
+                    && !applied(row.source, DamagePreventionKind::SourceLinkedDamage)
                 {
                     out.push(DamagePreventionView {
                         source: row.source,
@@ -3868,7 +3959,11 @@ impl Game {
         if b.groups.iter().all(|g| g.amount == 0) {
             return out;
         }
-        for &id in &self.state.static_sources {
+        let applied = applied(&b.used, |effect| match effect {
+            TokenReplacement::Printed(row) => printed_key((row.source, row.ability)),
+            TokenReplacement::Resolved(row) => resolved_key(row.id),
+        });
+        for &id in legality_work::rows(&self.state.static_sources) {
             let o = &self.state.objects[id as usize];
             if o.zone != Zone::Battlefield || o.controller != b.player {
                 continue;
@@ -3901,7 +3996,7 @@ impl Game {
                     source_card: o.card,
                     ability,
                 });
-                if applicable && !b.used.contains(&choice) {
+                if applicable && !applied(choice) {
                     out.push(choice);
                 }
             }
@@ -3914,7 +4009,7 @@ impl Game {
                     .copied()
                     .filter(|effect| effect.controller == b.player)
                     .map(TokenReplacement::Resolved)
-                    .filter(|choice| !b.used.contains(choice)),
+                    .filter(|choice| !applied(*choice)),
             );
         }
         out
@@ -4895,22 +4990,7 @@ impl Game {
                             batch.used.clear();
                             continue;
                         }
-                        let own: Vec<_> = batch
-                            .self_effects
-                            .iter()
-                            .filter(|effect| {
-                                amount != 0
-                                    && effect.player == player
-                                    && effect.kind == kind
-                                    && !batch.player_events.events()[batch.next_player]
-                                        .applied_self
-                                        .contains(&player_counter_events::EffectIdentity {
-                                            origin_stack_id: effect.origin_stack_id,
-                                            index: effect.effect,
-                                        })
-                            })
-                            .copied()
-                            .collect();
+                        let own = batch.remaining_self_effects(player, kind);
                         match own.as_slice() {
                             [only] => {
                                 apply_own_player_counter_replacement(
@@ -5511,20 +5591,9 @@ impl Game {
         };
         let (player, kind) = current_player_counter(batch, self.state.active).unwrap();
         let selected = batch
-            .self_effects
-            .iter()
-            .find(|e| {
-                e.effect == effect
-                    && e.player == player
-                    && e.kind == kind
-                    && !batch.player_events.events()[batch.next_player]
-                        .applied_self
-                        .contains(&player_counter_events::EffectIdentity {
-                            origin_stack_id: e.origin_stack_id,
-                            index: effect,
-                        })
-            })
-            .copied()
+            .remaining_self_effects(player, kind)
+            .into_iter()
+            .find(|e| e.effect == effect)
             .unwrap();
         apply_own_player_counter_replacement(batch, selected, self.state.active);
         self.state.replacements = Some(state);
@@ -5858,22 +5927,7 @@ impl Game {
         if let Event::Counters(batch) = active
             && let Some((player, kind)) = current_player_counter(batch, self.state.active)
         {
-            let amount = batch.player_events.events()[batch.next_player].amount;
-            let own: Vec<_> = batch
-                .self_effects
-                .iter()
-                .filter(|effect| {
-                    amount != 0
-                        && effect.player == player
-                        && effect.kind == kind
-                        && !batch.player_events.events()[batch.next_player]
-                            .applied_self
-                            .contains(&player_counter_events::EffectIdentity {
-                                origin_stack_id: effect.origin_stack_id,
-                                index: effect.effect,
-                            })
-                })
-                .collect();
+            let own = batch.remaining_self_effects(player, kind);
             if !own.is_empty() {
                 return own.into_iter().any(|effect| {
                     emit(Action::ChooseSelfCounterReplacement {
@@ -6044,6 +6098,8 @@ impl Game {
                 if current_player_counter(batch, self.state.active).is_some() =>
             {
                 let (player, kind) = current_player_counter(batch, self.state.active).unwrap();
+                let self_counter_effects = batch.remaining_self_effects(player, kind);
+                let has_self_replacement = !self_counter_effects.is_empty();
                 Some(ReplacementChoiceView {
                     resolved_damage_effects: Vec::new(),
                     creature_damage_redirections: Vec::new(),
@@ -6052,21 +6108,7 @@ impl Game {
                     resolved_counter_effects: Vec::new(),
                     resolved_token_effects: Vec::new(),
                     resolved_permanent_counter_effects: Vec::new(),
-                    self_counter_effects: batch
-                        .self_effects
-                        .iter()
-                        .filter(|e| {
-                            e.player == player
-                                && e.kind == kind
-                                && !batch.player_events.events()[batch.next_player]
-                                    .applied_self
-                                    .contains(&player_counter_events::EffectIdentity {
-                                        origin_stack_id: e.origin_stack_id,
-                                        index: e.effect,
-                                    })
-                        })
-                        .copied()
-                        .collect(),
+                    self_counter_effects,
                     kind: "PlayerCounters",
                     object: None,
                     counters: None,
@@ -6083,16 +6125,7 @@ impl Game {
                     tokens: Vec::new(),
                     copy_recipes: Vec::new(),
                     role_attachments: Vec::new(),
-                    effects: if batch.self_effects.iter().any(|e| {
-                        e.player == player
-                            && e.kind == kind
-                            && !batch.player_events.events()[batch.next_player]
-                                .applied_self
-                                .contains(&player_counter_events::EffectIdentity {
-                                    origin_stack_id: e.origin_stack_id,
-                                    index: e.effect,
-                                })
-                    }) {
+                    effects: if has_self_replacement {
                         Vec::new()
                     } else {
                         self.player_counter_replacements(

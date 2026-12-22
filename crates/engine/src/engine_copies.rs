@@ -412,8 +412,7 @@ impl Game {
         (rows[index].object == object).then_some(index)
     }
     pub(super) fn copy_recipe(&self, object: ObjectRef) -> Option<CopyRecipe> {
-        let index = self.copy_recipe_index(object)?;
-        Some(self.state.copy_recipes.as_ref().unwrap()[index].recipe)
+        ability_evaluation::copy_recipe_row(self, object)
     }
     pub(super) fn set_copy_recipe(&mut self, object: ObjectRef, recipe: CopyRecipe) {
         assert_eq!(self.object_ref(object.card), object);

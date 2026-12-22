@@ -184,7 +184,7 @@ impl Game {
             };
             self.state
                 .temporary_controls
-                .get_or_insert_with(|| Box::new(Vec::new()))
+                .get_or_insert_default()
                 .push(effect);
             self.record_control_expiring(
                 effect.object,

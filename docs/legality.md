@@ -98,6 +98,23 @@ allocations. The shared allowance cannot count arbitrary code in a helper.
 Use direct bounds and tests for each new path. Keep actual rules resolution
 separate from checking a proposal.
 
+Use `legality_work::Rows<T>` for an ordinary variable-length table in
+`PlayerState`, `Object`, `State` or `RoleState`. It keeps the storage of `Vec<T>`. Use `SharedVec<T>`
+when branches should share storage until mutation. Borrowing a whole table,
+iterating, comparing or testing membership charges a complete pass. Indexing
+a range charges the number of rows borrowed. A point read stays constant
+time. Reserve the full cost of a possible copy on write even on a unique
+branch so that holding a snapshot cannot change a decision. The audit checks
+for raw vectors even inside an optional or boxed field of these structs.
+
+For a borrowed slice or a temporary list, charge the scan at the point
+of use with `legality_work::rows`. If checks for multiple candidates
+consult the same list, build a dense index or a fixed-width key set once
+per visit. For example, a replacement event indexes applied effects by
+stack ID and effect number, then visits the original effects in order.
+A helper that accepts an indexed table must preserve point access. Taking
+the whole slice on each lookup would exhaust the allowance prematurely.
+
 ## Combat
 
 Combat menus consider at most 64 distinct rows on each side. Identical

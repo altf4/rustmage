@@ -35,6 +35,20 @@ pub(super) fn amounts(rows: &Rows, object: ObjectRef, hot: InitialCounters) -> C
     }
 }
 
+/// Look up a row in the current board or its funding overlay. Separate
+/// snapshots still use `amounts` with their own immutable backing storage.
+pub(super) fn in_world<'a, W: ability_world::CharacteristicWorld + ?Sized>(
+    world: &W,
+    rows: &'a Rows,
+    object: ObjectRef,
+    hot: InitialCounters,
+) -> CounterAmounts<'a> {
+    CounterAmounts {
+        hot,
+        named: ability_evaluation::named_counter_row(world, rows, object).map(|row| &row.amounts),
+    }
+}
+
 /// Look up named counters while visiting all bearers. Build once per pass,
 /// leave ordinary battlefields with only hot counters allocation-free.
 pub(super) struct Index<'a>(Vec<Option<&'a NamedCounterRow>>);
@@ -144,7 +158,8 @@ pub(super) fn owned_bytes(rows: &Rows) -> usize {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn counter_amounts(&self, id: CardId) -> CounterAmounts<'_> {
-        amounts(
+        in_world(
+            self,
             &self.state.named_counters,
             self.object_ref(id),
             self.state.objects[id as usize].counters,

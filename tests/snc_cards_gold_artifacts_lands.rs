@@ -1169,6 +1169,58 @@ fn interceptor_connives_before_choosing_the_spell_and_toluz_links_discarded_card
 }
 
 #[test]
+fn masked_bandits_grant_never_spreads_to_an_identical_forest() {
+    let p = Player::P0;
+    for granted in [0, 1] {
+        let mut game = scenario(p);
+        let forests = [
+            put(&mut game, p, "Forest", Zone::Battlefield),
+            put(&mut game, p, "Forest", Zone::Battlefield),
+        ];
+        let source = put(&mut game, p, "Masked Bandits", Zone::Hand);
+        announce_ability(&mut game, source, 0);
+        act(&mut game, target(forests[granted]));
+        pay(&mut game);
+        settle(&mut game);
+        game.state.players[p.index()].mana = [0; 6];
+        let cost = |black| funding::FundingGoal {
+            actor: p,
+            required: [0, 0, black, 0, 0, 0],
+            generic: 2 - black,
+            reserve: None,
+            source: None,
+        };
+        assert!(game.can_fund(cost(1)));
+        assert!(!game.can_fund(cost(2)));
+        let one = put(&mut game, p, "Tenacious Underdog", Zone::Hand);
+        let two = put(&mut game, p, "Murder", Zone::Hand);
+        put(&mut game, p.other(), "Bear Cub", Zone::Battlefield);
+        game.state.players[p.index()].mana = [0, 0, 0, 0, 0, 1];
+        let bad = Action::AnnounceCast { card: two };
+        reject(&mut game, bad.clone());
+        assert!(!game.legal_actions().contains(&bad));
+        game.state.players[p.index()].mana = [0; 6];
+        act(&mut game, Action::AnnounceCast { card: one });
+        let black = |card| Action::TapGrantedMana {
+            card,
+            grantor: game.object_ref(source),
+            production: [0, 0, 1, 0, 0, 0],
+        };
+        let legal = black(forests[granted]);
+        let other = black(forests[1 - granted]);
+        reject(&mut game, other);
+        act(&mut game, legal);
+        act(
+            &mut game,
+            Action::TapMana {
+                card: forests[1 - granted],
+            },
+        );
+        pay(&mut game);
+    }
+}
+
+#[test]
 fn spara_family_fixers_grant_their_exact_mana_sets_and_pay_for_the_exact_exile() {
     let p = Player::P0;
     for (name, mask) in [

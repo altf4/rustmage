@@ -1000,8 +1000,8 @@ impl FundingState<'_> {
             for selected in frame.objects() {
                 if let Some(r) = self
                     .resources
-                    .iter_mut()
-                    .find(|r| r.id == selected.card && r.object.generation == selected.generation)
+                    .get_mut(self.resource_by_id[selected.card as usize])
+                    && r.object.generation == selected.generation
                 {
                     r.object.tapped = true;
                 }
@@ -1708,6 +1708,8 @@ impl FundingState<'_> {
     }
 
     pub(in crate::engine) fn cost_completion(&self) -> bool {
+        // Completion may project this whole world, even for one named row.
+        legality_work::charge(self.resource_by_id.len());
         let Some(context) = &self.cast_costs else {
             return true;
         };
@@ -1744,6 +1746,18 @@ impl FundingState<'_> {
                 .mana_upper_until(needed, self.tap_mana_effects_upper(false), false)
                 .0
                 < needed
+    }
+    fn casualty_eligible(
+        &self,
+        actor: Player,
+        row: &CasualtyDeclaration,
+        resource: &Resource,
+    ) -> bool {
+        resource.object.zone == Zone::Battlefield
+            && resource.object.controller == actor
+            && CharacteristicWorld::kinds(self, resource.id) & 1 != 0
+            && self.power(resource.id) >= row.minimum_power()
+            && !self.sacrifice_payment_prohibited(resource.id)
     }
     fn conspire_candidate(&self, actor: Player, colors: u8, index: usize) -> bool {
         let resource = &self.resources[index];
@@ -2288,15 +2302,17 @@ impl FundingState<'_> {
             }
             CastCostClause::Casualty(instance) => {
                 let row = &c.casualty[usize::from(instance)];
-                for resource in &self.resources {
+                let candidates = match row.sacrifice {
+                    Some(r) => self
+                        .resources
+                        .get(self.resource_by_id[r.card as usize])
+                        .map_or(&[][..], std::slice::from_ref),
+                    None => self.resources.as_slice(),
+                };
+                for resource in candidates {
                     let r = self.reference(resource.id);
-                    let o = &resource.object;
                     if row.sacrifice.is_some_and(|wanted| wanted != r)
-                        || o.zone != Zone::Battlefield
-                        || o.controller != c.actor
-                        || CharacteristicWorld::kinds(self, resource.id) & 1 == 0
-                        || self.power(resource.id) < row.minimum_power()
-                        || self.sacrifice_payment_prohibited(resource.id)
+                        || !self.casualty_eligible(c.actor, row, resource)
                     {
                         continue;
                     }
@@ -2849,9 +2865,13 @@ impl FundingState<'_> {
                 == amount;
         }
         if spec.kind == EffectChoiceKind::DiscardHand {
-            // Whole-hand costs select no individual resource and remain payable
-            // after any legal mana children. Project their actual current group
-            // before proving later ordered costs or an outer announcement.
+            // The last clause always discards the current hand as one batch.
+            // No later cost observes a projected world. In particular there
+            // is no material selection or limit on the size of this hand.
+            if remaining.is_empty() {
+                return true;
+            }
+            // Only project departures if another ordered clause needs them.
             let hand = self
                 .resources
                 .iter()
@@ -3248,7 +3268,7 @@ impl FundingState<'_> {
                 return false;
             }
             if distinct {
-                if parts(r).any(|name| names.contains(&name)) {
+                if parts(r).any(|name| legality_work::rows(&names).contains(&name)) {
                     return false;
                 }
                 names.extend(parts(r));
@@ -3273,7 +3293,9 @@ impl FundingState<'_> {
                 if enough(selected.len(), value) {
                     break;
                 }
-                if used[r.card as usize] || distinct && parts(r).any(|name| names.contains(&name)) {
+                if used[r.card as usize]
+                    || distinct && parts(r).any(|name| legality_work::rows(&names).contains(&name))
+                {
                     continue;
                 }
                 selected.push(r);
@@ -3668,18 +3690,23 @@ impl Game {
     pub(in crate::engine) fn visit_origin_object_cost(
         &self,
         clause: CastCostClause,
+        proposed: Option<&Action>,
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
         let a = self.state.announcing.as_ref().unwrap();
-        let world = self.cast_cost_world(a);
+        let mut choice = self.cast_cost_world(a);
         let (payment, _) = clause.origin_object_payment().unwrap();
         let source = a.item.source.expect("object cost source").object;
         for id in 0..self.state.objects.len() {
             let object = self.object_ref(id as CardId);
+            if proposed
+                .is_some_and(|a| !matches!(a, Action::ChooseAdditionalCost{object:r} if *r==object))
+            {
+                continue;
+            }
             if !self.additional_candidate(payment, a.item.controller, source, object) {
                 continue;
             }
-            let mut choice = world.clone();
             let costs = choice.cast_costs.as_mut().unwrap();
             let active = usize::from(costs.active.unwrap());
             costs.clauses[active].clause = clause.with_origin_object(object);
@@ -3692,13 +3719,18 @@ impl Game {
 
     pub(in crate::engine) fn visit_sneak_return_cost(
         &self,
+        proposed: Option<&Action>,
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
         let a = self.state.announcing.as_ref().unwrap();
-        let world = self.cast_cost_world(a);
+        let mut choice = self.cast_cost_world(a);
         for attack in &self.state.attackers {
             let object = self.object_ref(attack.card);
-            let mut choice = world.clone();
+            if proposed
+                .is_some_and(|a| !matches!(a, Action::PaySneakReturn{object:r} if *r==object))
+            {
+                continue;
+            }
             let costs = choice.cast_costs.as_mut().unwrap();
             let active = usize::from(costs.active.unwrap());
             costs.clauses[active].clause = CastCostClause::SneakReturn(Some(object));
@@ -3710,16 +3742,21 @@ impl Game {
     }
     pub(in crate::engine) fn visit_web_slinging_return_cost(
         &self,
+        proposed: Option<&Action>,
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
         let announcement = self.state.announcing.as_ref().unwrap();
-        let world = self.cast_cost_world(announcement);
+        let mut choice = self.cast_cost_world(announcement);
         for (id, permanent) in self.state.objects.iter().enumerate() {
             if permanent.zone != Zone::Battlefield || !permanent.tapped {
                 continue;
             }
             let object = self.object_ref(id as CardId);
-            let mut choice = world.clone();
+            if proposed
+                .is_some_and(|a| !matches!(a, Action::PayWebSlingingReturn{object:r} if *r==object))
+            {
+                continue;
+            }
             let costs = choice.cast_costs.as_mut().unwrap();
             let active = usize::from(costs.active.unwrap());
             costs.clauses[active].clause = CastCostClause::WebSlingingReturn(Some(object));
@@ -3731,16 +3768,21 @@ impl Game {
     }
     pub(in crate::engine) fn visit_beam_me_up_return_cost(
         &self,
+        proposed: Option<&Action>,
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
         let announcement = self.state.announcing.as_ref().unwrap();
-        let world = self.cast_cost_world(announcement);
+        let mut choice = self.cast_cost_world(announcement);
         for (id, permanent) in self.state.objects.iter().enumerate() {
             if permanent.zone != Zone::Battlefield {
                 continue;
             }
             let object = self.object_ref(id as CardId);
-            let mut choice = world.clone();
+            if proposed
+                .is_some_and(|a| !matches!(a, Action::PayBeamMeUpReturn{object:r} if *r==object))
+            {
+                continue;
+            }
             let costs = choice.cast_costs.as_ref().unwrap();
             let active = usize::from(costs.active.unwrap());
             let provider = match costs.clauses[active].clause {
@@ -3833,6 +3875,7 @@ impl Game {
     }
     pub(in crate::engine) fn visit_casualty_payments(
         &self,
+        proposed: Option<&Action>,
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
         let instance = match self.state.pending {
@@ -3840,13 +3883,29 @@ impl Game {
             _ => return false,
         };
         let a = self.state.announcing.as_ref().unwrap();
-        let world = self.cast_cost_world(a);
+        let mut world = self.cast_cost_world(a);
+        let idx = usize::from(instance);
+        let mut check = |object: ObjectRef| {
+            let Some(&slot) = world.resource_by_id.get(object.card as usize) else {
+                return false;
+            };
+            let Some(resource) = world.resources.get(slot) else {
+                return false;
+            };
+            let costs = world.cast_costs.as_ref().unwrap();
+            if resource.object.generation != object.generation
+                || !world.casualty_eligible(costs.actor, &costs.casualty[idx], resource)
+            {
+                return false;
+            }
+            world.cast_costs.as_mut().unwrap().casualty[idx].sacrifice = Some(object);
+            world.cost_completion() && emit(Action::PayCasualty { object })
+        };
+        if let Some(action) = proposed {
+            return matches!(action,Action::PayCasualty{object} if check(*object));
+        }
         for id in 0..self.state.objects.len() {
-            let object = self.object_ref(id as CardId);
-            let mut choice = world.clone();
-            choice.cast_costs.as_mut().unwrap().casualty[usize::from(instance)].sacrifice =
-                Some(object);
-            if choice.cost_completion() && emit(Action::PayCasualty { object }) {
+            if check(self.object_ref(id as CardId)) {
                 return true;
             }
         }

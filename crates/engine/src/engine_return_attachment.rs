@@ -449,6 +449,7 @@ impl Game {
                 self.equipment_can_attach(equipment, recipient) && emit(equipment)
             });
         }
+        let selected = frame.selected.as_ref().map(|v| linear::IdSet::objects(v));
         self.state.objects.iter().enumerate().any(|(id, object)| {
             let equipment = self.object_ref(id as CardId);
             object.controller == frame.player
@@ -456,10 +457,9 @@ impl Game {
                     frame.callback,
                     Some(AttachmentCallback::UnattachAtNextEndStep(_))
                 ) || object.attached_to != Some(recipient))
-                && frame
-                    .selected
+                && selected
                     .as_ref()
-                    .is_none_or(|selected| !selected.contains(&equipment))
+                    .is_none_or(|ids| !ids.contains(linear::identity(Some(equipment))))
                 && self.equipment_can_attach(equipment, recipient)
                 && emit(equipment)
         })

@@ -10,6 +10,33 @@ fn flashback(g: &mut Game, card: CardId, targets: &[Target], materials: &[CardId
 }
 
 #[test]
+fn a_life_only_mana_source_can_fund_flashback_but_not_a_spell_from_hand() {
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let lord = put(&mut g, p, "Lord of the Forsaken", Zone::Battlefield);
+    let hand = put(&mut g, p, "Lightning Strike", Zone::Hand);
+    let grave = put(&mut g, p, "Rotten Reunion", Zone::Graveyard);
+    g.state.players[p.index()].mana = [0, 0, 0, 1, 0, 0];
+    reject(&mut g, Action::AnnounceCast { card: hand });
+    g.state.players[p.index()].mana = [0, 0, 1, 0, 0, 0];
+    act(&mut g, Action::AnnounceFlashback { card: grave });
+    targets_done(&mut g);
+    let payment = Action::ActivateMana {
+        card: lord,
+        ability: 1,
+        counter_payment: Counters::default(),
+        payment: [0; 6],
+        production: [0, 0, 0, 0, 0, 1],
+    };
+    assert!(g.legal_actions().contains(&payment));
+    act(&mut g, payment);
+    assert_eq!(life(&g, p), 19);
+    costs(&mut g, &[]);
+    settle(&mut g);
+    assert_eq!(g.object_view(grave).zone, Zone::Exile);
+}
+
+#[test]
 fn triskaidekaphile_uses_the_exact_upkeep_hand_and_grants_unlimited_cleanup() {
     let p = Player::P0;
     let mut g = scenario(p);

@@ -301,6 +301,43 @@ fn hurkyl_checks_preexisting_cast_history_and_limits_each_revealed_card_type() {
         assert_eq!(g.object_view(ids[i]).zone, Zone::Hand);
     }
 }
+
+#[test]
+fn used_free_cast_permissions_are_indexed_once_per_priority_query() {
+    let player = Player::P0;
+    for n in [16, 128] {
+        let mut game = scenario(player);
+        for _ in 0..n {
+            let source = put(
+                &mut game,
+                player,
+                "One with the Multiverse",
+                Zone::Battlefield,
+            );
+            let permission = game.object_ref(source);
+            game.state
+                .used_free_hand_permissions
+                .get_or_insert_default()
+                .push(permission);
+        }
+        Game::take_membership_work();
+        assert!(game.limited_free_hand_permissions(player).is_empty());
+        let (entries, lookups) = Game::take_membership_work();
+        assert_eq!((entries, lookups), (n, n));
+        let last = game
+            .state
+            .used_free_hand_permissions
+            .as_mut()
+            .unwrap()
+            .pop()
+            .unwrap();
+        assert_eq!(
+            game.limited_free_hand_permissions(player),
+            vec![(last, true)]
+        );
+    }
+}
+
 #[test]
 fn multiverse_shares_one_free_cast_between_hand_and_top_and_allows_a_top_land() {
     let p = Player::P0;

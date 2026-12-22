@@ -306,6 +306,17 @@ impl Eldraine {
 
 impl Mechanics for Eldraine {
     fn preferred_action(&self, before: &Observation, actions: &[Action]) -> Option<usize> {
+        // Pair the Oven's activation preference below with its actual cost
+        // choice. The first eligible creature can be an unrelated token.
+        if before.announcing.as_ref().is_some_and(|s| {
+            s.source_identity().is_some_and(|(_, card)| card.name() == "Witch's Oven")
+        }) && let Some(cat) = field(before).find(|o| {
+            o.controller == before.viewer && o.name() == "Cauldron Familiar"
+        }) && let Some(index) = actions.iter().position(|a| {
+            matches!(a, Action::ChooseAdditionalCost { object } if *object == cat.reference)
+        }) {
+            return Some(index);
+        }
         // Exercise a split hybrid price whenever one is affordable.
         if let Some(i) = actions.iter().position(|a| {
             let Action::ChooseSpellCost { cost } = a else {

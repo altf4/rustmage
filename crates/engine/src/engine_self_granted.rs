@@ -60,7 +60,7 @@ impl Row {
 // Preserve the optional cold-state allocation used by State.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[allow(clippy::box_collection)]
-pub(super) fn owned_bytes(rows: &Option<Box<Vec<Row>>>) -> usize {
+pub(super) fn owned_bytes(rows: &Option<Box<legality_work::Rows<Row>>>) -> usize {
     rows.as_ref().map_or(0, |rows| {
         std::mem::size_of::<Vec<Row>>() + rows.len() * std::mem::size_of::<Row>()
     })

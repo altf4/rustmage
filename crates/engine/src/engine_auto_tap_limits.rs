@@ -318,7 +318,7 @@ impl Game {
             .is_none()
     }
 
-    fn plain_basic_board(&self) -> bool {
+    pub(in crate::engine) fn plain_basic_board(&self) -> bool {
         let s = &self.state;
         s.static_sources.is_empty()
             && s.attachment_sources.is_empty()

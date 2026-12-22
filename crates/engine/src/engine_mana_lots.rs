@@ -1029,10 +1029,24 @@ pub(super) fn available_snow(lots: &[Lot], purpose: Purpose) -> [u128; 6] {
     }
     total
 }
+#[cfg(feature = "test-support")]
+thread_local! {
+    static POOL_READS: std::cell::Cell<usize> = const {std::cell::Cell::new(0)};
+}
+#[cfg(feature = "test-support")]
+impl Game {
+    /// Number of tagged rows passed through purpose restriction checks.
+    pub fn take_mana_pool_reads() -> usize {
+        POOL_READS.replace(0)
+    }
+}
 /// Restrictions are separable by color once the purpose is fixed. Each ordinary
 /// unit is the residual of the total pool after subtracting all explicit lots.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn available(pool: [u128; 6], lots: &[Lot], purpose: Purpose) -> [u128; 6] {
+    #[cfg(feature = "test-support")]
+    POOL_READS.set(POOL_READS.get() + lots.len());
+    legality_work::charge(lots.len());
     if purpose.treasure_only() {
         let mut result = [0; 6];
         for lot in lots.iter().filter(|lot| lot.quality.eligible(purpose)) {
@@ -1056,6 +1070,7 @@ pub(super) fn available(pool: [u128; 6], lots: &[Lot], purpose: Purpose) -> [u12
 /// `ordinary` excludes every tagged lot, including ineligible lots.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn ordinary(pool: [u128; 6], lots: &[Lot]) -> [u128; 6] {
+    legality_work::charge(lots.len());
     let mut result = pool;
     for lot in lots {
         for (amount, tagged) in result.iter_mut().zip(lot.amounts) {
@@ -1117,10 +1132,9 @@ impl Game {
             .map_or_else(Vec::new, |roots| roots.clone())
     }
     pub(super) fn mana_lots(&self, actor: Player) -> &[Lot] {
-        self.state
-            .mana_lots
-            .as_ref()
-            .map_or(&[], |state| &state.pools[actor.index()])
+        self.state.mana_lots.as_ref().map_or(&[], |state| {
+            legality_work::rows(&state.pools[actor.index()])
+        })
     }
     pub(super) fn available_mana(&self, actor: Player, purpose: Purpose) -> Mana {
         let pool = self.state.players[actor.index()].mana;
@@ -2150,11 +2164,25 @@ impl Game {
     }
 }
 
+/// Reuse the eligibility proof for all color splits of the same payment.
+/// Kept on the stack of one immutable visit, never across a mutation.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) struct PaymentPool {
+    actor: Player,
+    purpose: Purpose,
+    available: Mana,
+    supply: Option<payment_symbols::Supply>,
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     /// Concrete color payments still use the established public actions. Their
     /// eligibility depends on what is being paid for, including raw shortcuts.
-    pub(super) fn mana_action_payable(&self, action: &Action) -> bool {
+    pub(super) fn mana_action_payable(
+        &self,
+        action: &Action,
+        last: &mut Option<PaymentPool>,
+    ) -> bool {
         let Some(actor) = self.semantic_actor() else {
             return false;
         };
@@ -2163,9 +2191,31 @@ impl Game {
             Ok(None) => return true,
             Err(_) => return false,
         };
-        let pool = self.available_mana(actor, purpose);
-        payment.iter().zip(pool).all(|(paid, held)| *paid <= held)
-            && self.payment_symbols_allow(actor, action, purpose, payment, pool)
+        if payment == [0; 6] {
+            return true;
+        }
+        let cache = match last {
+            Some(cache) if cache.actor == actor && cache.purpose == purpose => cache,
+            _ => {
+                let available = self.available_mana(actor, purpose);
+                let supply = payment_symbols::Supply::eligible(
+                    available.map(u128::from),
+                    self.mana_lots(actor),
+                    purpose,
+                );
+                last.insert(PaymentPool {
+                    actor,
+                    purpose,
+                    available,
+                    supply,
+                })
+            }
+        };
+        payment
+            .iter()
+            .zip(cache.available)
+            .all(|(paid, held)| *paid <= held)
+            && self.payment_symbols_allow(actor, action, purpose, payment, cache.supply)
     }
 
     pub(super) fn action_payment(

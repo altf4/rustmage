@@ -1,6 +1,6 @@
-//! An automatic plan supplies its own witness for the rest of the payment.
-//! Project that one sequence in order. The ordinary action list has no such
-//! witness and still asks whether *some* continuation exists for each tap.
+//! An automatic plan supplies a concrete witness for the entire payment.
+//! Plain basic lands can use that witness directly. More complicated
+//! producers must also pass the same check as a manual tap.
 
 use super::*;
 
@@ -11,6 +11,7 @@ pub(in crate::engine) struct TapTrace<'a> {
     revision: u64,
     attempt: u64,
     actions: &'a [Action],
+    basic: bool,
 }
 
 impl FundingState<'_> {
@@ -54,6 +55,9 @@ impl Game {
             revision: self.revision(),
             attempt: a.attempt_id,
             actions,
+            // New mana can create bookkeeping for the tapped lands. That
+            // alone does not invalidate the proof for this fixed trace.
+            basic: self.plain_basic_board() && self.mana_lots(a.item.controller).is_empty(),
         };
         if actions.is_empty() {
             return Some(proof);
@@ -98,8 +102,16 @@ impl TapTrace<'_> {
             || self.attempt != a.attempt_id
             || !matches!(game.state.pending, Pending::PayCosts { player } if player == a.item.controller)
             || game.state.entry_batch.is_some()
-            || game.state.mana_lots.is_some() && !game.mana_action_payable(action)
         {
+            return false;
+        }
+        // A legal whole sequence can still include a tap that the ordinary
+        // checker cannot certify from its prefix (e.g. an indivisible
+        // multi-color choice). Never commit such a recommendation.
+        if !self.basic {
+            return game.visit_requested_actions(Some(action), |candidate| candidate == *action);
+        }
+        if game.state.mana_lots.is_some() && !game.mana_action_payable(action, &mut None) {
             return false;
         }
         let goal = game.funding_goal(a);

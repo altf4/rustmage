@@ -100,6 +100,7 @@ pub(super) struct Supply {
 }
 
 pub(super) fn restricted(lots: &[Lot]) -> bool {
+    legality_work::charge(lots.len());
     lots.iter()
         .any(|lot| lot.quality.restriction == ManaRestrictionView::Nongeneric)
 }
@@ -134,6 +135,7 @@ impl Supply {
             return None;
         }
         let mut supply = Self::with_total(total);
+        legality_work::charge(lots.len());
         for lot in lots.iter().filter(|lot| lot.quality.eligible(purpose)) {
             supply.add(lot, lot.amounts);
         }
@@ -577,13 +579,9 @@ impl Game {
         action: &Action,
         purpose: Purpose,
         payment: Mana,
-        available: Mana,
+        supply: Option<Supply>,
     ) -> bool {
-        if payment == [0; 6] {
-            return true;
-        }
-        let lots = self.mana_lots(actor);
-        let Some(supply) = Supply::eligible(available.map(u128::from), lots, purpose) else {
+        let Some(supply) = supply else {
             return true;
         };
         self.payment_symbol_costs(actor, action, purpose, |cost| {

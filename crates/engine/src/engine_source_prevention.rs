@@ -552,9 +552,10 @@ impl Game {
         let state = roles.source_prevention.as_mut().unwrap();
         let (choice, ability) = state.choice.take().expect("source choice");
         assert!(match chosen {
-            DamageSourceRef::Object(object) => choice.candidates.contains(&object),
+            DamageSourceRef::Object(object) =>
+                legality_work::rows(&choice.candidates).contains(&object),
             DamageSourceRef::StackObject { stack_object } =>
-                choice.stack_objects.contains(&stack_object),
+                legality_work::rows(&choice.stack_objects).contains(&stack_object),
         });
         state.shields.push(Shield {
             view: ChosenSourceShieldView {

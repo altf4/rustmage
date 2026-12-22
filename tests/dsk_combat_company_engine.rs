@@ -106,6 +106,28 @@ fn two_restricted_attackers_can_attack_different_defenders() {
     reject(&mut game, solo_walker);
     assert!(game.legal_actions().contains(&Action::FinishAttackers));
 
+    let mut large = game.clone();
+    for _ in 0..64 {
+        put(&mut large, player, "Forest", Zone::Battlefield);
+    }
+    reject(&mut large, attack(first));
+    assert!(!large.legal_actions().contains(&attack(first)));
+    assert!(large.legal_actions().contains(&Action::FinishAttackers));
+
+    let companion = put(&mut large, player, TOKEN, Zone::Battlefield);
+    act(&mut large, attack(first));
+    reject(&mut large, Action::FinishAttackers);
+    assert!(
+        large
+            .legal_actions()
+            .contains(&Action::CancelAttackDeclaration)
+    );
+    act(&mut large, Action::CancelAttackDeclaration);
+    act(&mut large, attack(companion));
+    act(&mut large, attack(first));
+    act(&mut large, Action::FinishAttackers);
+    assert_eq!(large.state.attackers.len(), 2);
+
     let other = put(&mut game, player, TOKEN, Zone::Battlefield);
     let before = game.snapshot();
     let index = game

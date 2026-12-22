@@ -295,8 +295,8 @@ pub(super) fn apply_choice(
         if tracks_replacement(definition) {
             preparation.applied.push(used);
         }
-        preparation.done =
-            tracks_replacement(recipe.definition) && preparation.applied.contains(&object);
+        preparation.done = tracks_replacement(recipe.definition)
+            && legality_work::rows(&preparation.applied).contains(&object);
     }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]

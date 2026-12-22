@@ -103,7 +103,7 @@ pub(super) struct EntryProjection {
     pub roles: roles::RoleState,
     pub hand_size: hand_size::HandSizeState,
     pub controls: continuous_control::ControlState,
-    pub entry_values: Vec<entry_choices::ChoiceRow>,
+    pub entry_values: entry_choices::Rows,
     pub order: Vec<ObjectRef>,
     /// Every committed entry, independent of whether it provides a timestamped
     /// continuous effect. Power-up and public entry facts use this exact history.
@@ -155,7 +155,7 @@ impl EntryProjection {
             roles: w.roles().cloned().unwrap_or_default(),
             hand_size,
             controls: w.controls().cloned().unwrap_or_default(),
-            entry_values: w.entry_values().to_vec(),
+            entry_values: w.entry_rows().clone(),
             order: Vec::new(),
             entered: Vec::new(),
             craft_materials: Vec::new(),
@@ -715,13 +715,16 @@ impl FundingState<'_> {
             {
                 let source = next.reference(m.before.id);
                 let origin = next.ability_origin(source.card);
-                next.entry_projection.as_mut().unwrap().entry_values.push(
-                    entry_choices::ChoiceRow {
+                next.entry_projection
+                    .as_mut()
+                    .unwrap()
+                    .entry_values
+                    .get_or_insert_default()
+                    .push(entry_choices::ChoiceRow {
                         object: source,
                         value,
                         origin,
-                    },
-                );
+                    });
             }
         }
         for &i in order {

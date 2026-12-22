@@ -126,8 +126,12 @@ applying a manual action is a separate operation.
 - Discovery scans objects and indexes protected incarnations by card ID.
   The allocator uses six mana types, 64 subset counts, a fixed shortlist
   of follow-ups and advancing cursors. It spends floating mana in chunks.
-- The helper projects only the selected sequence. Every source is rechecked
-  when its action executes on a private branch. Validating a primitive can
+- The helper projects one selected sequence. On a plain basic-land board
+  with no tracked mana lots, that sequence establishes the continuation
+  after each tap. On other boards each tap must also pass the same check
+  as a manual action. An indivisible output such as Gilded Lotus considers
+  colors still needed after floating mana and fixed single-mana sources.
+  Validating a primitive can
   scan the state, so the entire trace is limited to 12 primitives including
   payment and any mana-lot decisions. A longer tap list hands off before
   projection. Raising `max_steps` cannot raise this limit.
@@ -154,8 +158,8 @@ including both libraries. When recording both seats' evidence, at most 32
 objects may be active outside the libraries and outside-game zone. A
 hidden card's identity never decides how many objects fit. These limits
 apply only to the optional policy.
-A build with `panic = "abort"` hands off every request because the engine
-cannot unwind a rejected private branch in that configuration.
+Rustmage requires `panic = "unwind"` for transactional rejection. The
+engine rejects builds configured to abort on panic.
 
 For example, casting Nature's Rhythm with 12 untapped Forests and X = 10
 would take 12 taps and a payment. Choose a legal tap manually and request

@@ -857,7 +857,7 @@ fn add_cross_zone_creature_subtypes<W: super::ability_world::CharacteristicWorld
     }) {
         mask.set_flag(ALL_CREATURE_TYPES, true);
     }
-    for row in world.entry_values() {
+    for row in legality_work::rows(world.entry_values()) {
         let EntryChoiceValue::CreatureType(typ) = row.value else {
             continue;
         };

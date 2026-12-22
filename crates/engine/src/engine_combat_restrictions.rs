@@ -256,7 +256,7 @@ impl Game {
     fn after_attacker_taps<T>(&self, attackers: &[Attacker], f: impl FnOnce(&Game) -> T) -> T {
         let mut preview = self.clone();
         if attackers != preview.state.selected_attackers.as_slice() {
-            preview.state.selected_attackers = attackers.to_vec();
+            preview.state.selected_attackers = attackers.to_vec().into();
         }
         preview.tap_selected_attackers();
         preview.refresh_enduring_stories();
@@ -303,7 +303,7 @@ impl Game {
         let keywords = self.keywords(id);
         (!object.summoning_sick || keywords.contains(Keywords::HASTE))
             && (!keywords.contains(Keywords::DEFENDER)
-                || self.state.combat_rules.as_ref().is_some_and(|rules| rules.attack_without_defender.contains(&self.object_ref(id)))
+                || ability_evaluation::ignores_defender(self,id)
                 || self.state.static_sources.iter().copied().any(|source| {
                     self.state.objects[source as usize].controller == actor
                         && self.active_rule_fragment(source,|fragment| match fragment {
@@ -665,7 +665,7 @@ impl Game {
             self.state.objects[id as usize].controller == player && self.attack_requires_company(id)
         })
     }
-    fn attack_declaration_has_company(&self, attacks: &[Attacker]) -> bool {
+    pub(super) fn attack_declaration_has_company(&self, attacks: &[Attacker]) -> bool {
         !matches!(attacks, [sole] if self.attack_requires_company(sole.card))
     }
     fn attack_requirement_score(&self, actor: Player, attacks: &[Attacker]) -> usize {
@@ -865,10 +865,30 @@ impl Game {
             defender: Some(defender),
             blocked: false,
         });
-        if !self.bounded_attack_assignment(actor) {
-            return true;
-        }
         let company = self.attack_declaration_has_company(&chosen);
+        if !self.bounded_attack_assignment(actor) {
+            if company {
+                return true;
+            }
+            // A lone attacker must have a potential companion. Inspect
+            // a bounded prefix, including animated permanents. Beyond it
+            // the declaration is provisional and can always be cancelled.
+            return self
+                .state
+                .objects
+                .iter()
+                .enumerate()
+                .filter(|(i, o)| {
+                    *i != card as usize
+                        && o.zone == Zone::Battlefield
+                        && o.controller == actor
+                        && !o.tapped
+                })
+                .enumerate()
+                .any(|(probe, (i, _))| {
+                    probe == COMBATANTS || self.can_declare_attacker(actor, i as CardId)
+                });
+        }
         let taxed = self.has_attack_tax_provider();
         if !taxed
             && company

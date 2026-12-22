@@ -425,7 +425,7 @@ pub(super) fn modifier_bonus<W: CharacteristicWorld + ?Sized>(
 impl<W: CharacteristicWorld + ?Sized> super::characteristic_query::CharacteristicQuery<'_, W> {
     pub(super) fn chosen_bonus(&self, target: CardId) -> Stats {
         let mut result = Stats::default();
-        for row in self.entry_values() {
+        for row in legality_work::rows(self.entry_values()) {
             let source = row.object.card;
             if self.object_ref(source) != row.object {
                 continue;

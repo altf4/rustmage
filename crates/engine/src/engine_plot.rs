@@ -254,7 +254,7 @@ impl Game {
             return false;
         };
         let source = &self.state.objects[id as usize];
-        if !source.is_card() || source.card.is_land() || !self.can_plot_library_top(actor) {
+        if !source.is_card() || !self.can_plot_library_top(actor) || source.card.is_land() {
             return false;
         }
         let object = self.object_ref(id);

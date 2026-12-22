@@ -232,7 +232,7 @@ impl Game {
         let deployment = self.hand_deployment().unwrap();
         deployment.can_select(player)
             && self.deployment_object_eligible(player, object, deployment.mode)
-            && !deployment.selected[player.index()].contains(&object)
+            && !legality_work::rows(&deployment.selected[player.index()]).contains(&object)
     }
     pub(super) fn visit_hand_deployment(&self, emit: &mut impl FnMut(Action) -> bool) -> bool {
         let d = self.hand_deployment().unwrap();

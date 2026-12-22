@@ -169,7 +169,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                 self.granted_subtypes(id),
                 object.controller == controller,
                 self.object_ref(id) == source,
-                self.state.attackers.iter().any(|a| a.card == id),
+                ability_evaluation::attacker(self, id).is_some(),
             )
             && (filter.keyword == Keywords::NONE || self.keywords(id).contains(filter.keyword))
     }
@@ -1065,7 +1065,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             keywords = keywords.union(Keywords::MENACE).union(Keywords::CANT_BLOCK);
         }
         let reference = self.object_ref(id);
-        let attacking = self.state.attackers.iter().any(|a| a.card == id);
+        let attacking = ability_evaluation::attacker(self, id).is_some();
         for source in CharacteristicWorld::static_source_candidates(self) {
             let object = self.object(source);
             if object.zone != Zone::Battlefield
@@ -1754,8 +1754,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         self.on_battlefield(source.card)
             && self.object_ref(source.card) == source
             && self.evaluation.as_ref().is_none_or(|value| {
-                value.result.objects[source.card as usize]
-                    .self_grants
+                legality_work::rows(&value.result.objects[source.card as usize].self_grants)
                     .contains(&timestamp)
             })
     }
@@ -2133,8 +2132,8 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for CharacteristicQuer
     fn roles(&self) -> Option<&roles::RoleState> {
         self.world.roles()
     }
-    fn entry_values(&self) -> &[entry_choices::ChoiceRow] {
-        self.world.entry_values()
+    fn entry_rows(&self) -> &entry_choices::Rows {
+        self.world.entry_rows()
     }
     fn entry_controller_this_turn(&self, source: ObjectRef) -> Option<Player> {
         self.world.entry_controller_this_turn(source)

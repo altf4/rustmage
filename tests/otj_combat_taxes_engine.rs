@@ -108,6 +108,59 @@ fn a_live_power_threshold_waives_defender_without_removing_it() {
 }
 
 #[test]
+fn attack_tax_splits_share_one_mana_inventory() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &TAX)]);
+    let p = Player::P0;
+    for n in [12usize, 48] {
+        let mut game = scenario(p);
+        game.state.players[p.index()].mana = [0; 6];
+        put(&mut game, p.other(), "Grizzly Bears", Zone::Battlefield);
+        let army: Vec<_> = (0..n)
+            .map(|_| put(&mut game, p, "Bear Cub", Zone::Battlefield))
+            .collect();
+        for _ in 0..n {
+            for name in ["Plains", "Island"] {
+                let card = put(&mut game, p, name, Zone::Battlefield);
+                act(&mut game, Action::TapMana { card });
+            }
+        }
+        assert_eq!(game.mana_lots(p).len(), 2 * n);
+        attackers(&mut game);
+        for card in army {
+            act(&mut game, Action::Attack { card });
+        }
+        act(&mut game, Action::FinishAttackers);
+        assert_eq!(game.state.pending, Pending::AttackPayment { player: p });
+        Game::take_mana_pool_reads();
+        let menu = game.legal_action_space();
+        let rows = Game::take_mana_pool_reads();
+        assert!(!menu.manual_actions);
+        assert_eq!(
+            menu.choices
+                .iter()
+                .filter(|a| matches!(a, Action::PayAttackCost { .. }))
+                .count(),
+            n + 1
+        );
+        assert!(rows <= 16 * n, "{rows} reads for {n} attackers");
+        let before = game.snapshot();
+        let result = game.apply_index(p, game.revision(), menu.choices.len());
+        assert!(result.is_err());
+        assert_eq!(game.snapshot(), before);
+        assert!(Game::take_mana_pool_reads() <= 16 * n);
+        let mut by_index = game.clone();
+        let index = menu
+            .choices
+            .iter()
+            .rposition(|a| matches!(a, Action::PayAttackCost { .. }))
+            .unwrap();
+        by_index.apply_index(p, by_index.revision(), index).unwrap();
+        act(&mut game, menu.choices[index].clone());
+        assert_eq!(game.snapshot(), by_index.snapshot());
+    }
+}
+
+#[test]
 fn attack_tax_stacks_for_the_player_and_their_walkers_and_excludes_battles() {
     let _rules = fixture_rules::activate(&[
         (Card::GrizzlyBears, &TAX),
@@ -160,6 +213,12 @@ fn attack_tax_stacks_for_the_player_and_their_walkers_and_excludes_battles() {
             reject(
                 &mut paid,
                 Action::PayBlockCost {
+                    payment: [0, 0, 0, 0, 2, 0],
+                },
+            );
+            reject(
+                &mut paid,
+                Action::PayCosts {
                     payment: [0, 0, 0, 0, 2, 0],
                 },
             );
@@ -258,6 +317,12 @@ fn attacking_providers_tax_all_blockers_and_the_receipt_owns_payment_and_restore
     reject(
         &mut base,
         Action::PayAttackCost {
+            payment: [0, 0, 0, 0, 2, 0],
+        },
+    );
+    reject(
+        &mut base,
+        Action::PayCosts {
             payment: [0, 0, 0, 0, 2, 0],
         },
     );

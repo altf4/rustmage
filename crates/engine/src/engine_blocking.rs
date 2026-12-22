@@ -160,9 +160,7 @@ impl Game {
                 && b.controller == self.state.active.other()
                 && !rules.is_some_and(|rules| {
                     rules.cannot_block_this_turn[b.controller.index()]
-                        || rules
-                            .cannot_block_this_combat
-                            .contains(&self.object_ref(id))
+                        || ability_evaluation::cannot_block(self, id)
                 })
                 && self.is_creature(id)
                 && self.current_kinds(id) & crate::cards::BATTLE_KIND == 0

@@ -124,11 +124,14 @@ impl Inventory {
         }
     }
 
-    fn finish_source(&mut self, start: usize, purpose: mana_lots::Purpose) {
-        let modes = &self.outputs[start..];
-        if modes.is_empty() {
-            return;
-        }
+    fn finish_source(
+        &mut self,
+        range: std::ops::Range<usize>,
+        purpose: mana_lots::Purpose,
+        outstanding: &mut [u64; 6],
+    ) {
+        let start = range.start;
+        let modes = &self.outputs[range];
         let mut choice = Slot::new(1);
         // Multiple mana from a single choice cannot be split between
         // mutually exclusive modes. Commit to one concrete bundle if one
@@ -148,7 +151,7 @@ impl Inventory {
                 .max_by_key(|(_, m)| {
                     let colored = (0..6)
                         .map(|i| {
-                            self.need[i].min(u64::from(m.mana[i]) + u64::from(m.bonus.total[i]))
+                            outstanding[i].min(u64::from(m.mana[i]) + u64::from(m.bonus.total[i]))
                         })
                         .sum::<u64>();
                     let amount = m
@@ -197,6 +200,7 @@ impl Inventory {
                         self.snow_as_any,
                     );
                     self.slots.push(fixed);
+                    outstanding[color] = outstanding[color].saturating_sub(u64::from(amount));
                 }
             }
             return;
@@ -243,8 +247,13 @@ impl<'g> Search<'_, 'g> {
         inventory.need[SNOW] = u64::from(self.goal.snow_cost());
         inventory.need[GENERIC] = payment.generic.checked_sub(inventory.need[SNOW])?;
         inventory.pool(w, payment);
+        // Keep the allocator's goal intact. A later bundle only ranks colors
+        // still missing after floating mana and earlier fixed production.
+        let mut outstanding = std::array::from_fn(|i| {
+            inventory.need[i].saturating_sub(u64::try_from(payment.pool[i]).unwrap_or(u64::MAX))
+        });
         let mut last = None;
-        let mut start = 0;
+        let mut starts = Vec::new();
         let mut reserved = vec![false; w.game.state.objects.len()];
         let mut taps = vec![false; reserved.len()];
         for r in w.game.enlist_contributors() {
@@ -282,8 +291,7 @@ impl<'g> Search<'_, 'g> {
                 continue;
             }
             if last != Some(source) {
-                inventory.finish_source(start, payment.purpose);
-                start = inventory.outputs.len();
+                starts.push(inventory.outputs.len());
                 last = Some(source);
                 receipts = [None, None];
             }
@@ -366,7 +374,27 @@ impl<'g> Search<'_, 'g> {
                 quality,
             });
         }
-        inventory.finish_source(start, payment.purpose);
+        starts.push(inventory.outputs.len());
+        let groups = starts
+            .windows(2)
+            .map(|p| p[0]..p[1])
+            .filter(|r| !r.is_empty());
+        // A land with exactly one ordinary output can only supply that
+        // color. Count these before flexible bundles, even when the
+        // bundle entered first. Keep the original order of payment slots.
+        for range in groups.clone() {
+            if let [fixed] = &inventory.outputs[range]
+                && fixed.bonus.total == [0; 6]
+                && fixed.mana.into_iter().map(u64::from).sum::<u64>() == 1
+            {
+                for (need, amount) in outstanding.iter_mut().zip(fixed.mana) {
+                    *need = need.saturating_sub(u64::from(amount));
+                }
+            }
+        }
+        for range in groups {
+            inventory.finish_source(range, payment.purpose, &mut outstanding);
+        }
         // Preserve an Aura, type grant or other material when an equivalent
         // payment can use a tap that leaves its producer on the battlefield.
         if inventory.outputs.iter().any(|m| m.sacrifice) {

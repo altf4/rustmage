@@ -1082,15 +1082,18 @@ impl Game {
             return false;
         };
         let candidates = self.resolution_cost_objects(request.payer, request.life, required);
+        let available = linear::IdSet::objects(&candidates);
         let selected = choices
             .objects
             .iter()
-            .filter(|object| candidates.contains(object))
+            .filter(|&&r| available.contains(linear::identity(Some(r))))
             .count();
+        let used = linear::IdSet::objects(&choices.objects);
         candidates.len() >= usize::from(required.count)
             && selected < usize::from(required.count)
             && candidates.into_iter().any(|object| {
-                !choices.objects.contains(&object) && emit(Action::ChooseAdditionalCost { object })
+                !used.contains(linear::identity(Some(object)))
+                    && emit(Action::ChooseAdditionalCost { object })
             })
     }
 

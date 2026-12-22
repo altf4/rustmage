@@ -15,6 +15,7 @@ thread_local! {
     /// Test-only provider identity; the query still uses live control and ability layers.
     pub(super) static TEST_SACRIFICE_PROHIBITOR: std::cell::Cell<Option<ObjectRef>> = const { std::cell::Cell::new(None) };
     pub(super) static TEST_EXILE_PROHIBITOR: std::cell::Cell<Option<ObjectRef>> = const { std::cell::Cell::new(None) };
+    pub(super) static TEST_ENTRY_READS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -189,26 +190,23 @@ pub(super) trait CharacteristicWorld {
     fn roles(&self) -> Option<&roles::RoleState> {
         self.game().state.roles.as_deref()
     }
+    fn entry_rows(&self) -> &entry_choices::Rows {
+        &self.game().state.entry_values
+    }
     fn entry_values(&self) -> &[entry_choices::ChoiceRow] {
-        self.game()
-            .state
-            .entry_values
-            .as_deref()
+        self.entry_rows()
+            .as_ref()
             .map_or(&[], |rows| rows.as_slice())
     }
     fn raw_entry_value(&self, object: ObjectRef) -> Option<EntryChoiceValue> {
-        self.entry_values()
-            .iter()
-            .find(|r| r.object == object)
-            .map(|r| r.value)
+        ability_evaluation::entry(self, object).map(|r| r.value)
     }
     fn entry_value(&self, object: ObjectRef) -> Option<EntryChoiceValue> {
         // Fresh choices belong to the copied ability’s acquisition, not merely
         // its physical object. Older choices remain dormant under a later copy.
-        self.entry_values()
-            .iter()
-            .find(|row| row.object == object && row.origin == self.ability_origin(object.card))
-            .map(|row| row.value)
+        ability_evaluation::entry(self, object)
+            .filter(|r| r.origin == self.ability_origin(object.card))
+            .map(|r| r.value)
     }
 
     /// Costs use the actual source's current name, independent of the card
@@ -706,12 +704,13 @@ pub(super) trait CharacteristicWorld {
                 if provider.zone != Zone::Battlefield {
                     return total;
                 }
-                let named = matches!(self.entry_value(self.reference(source)),
-                    Some(EntryChoiceValue::CardName(chosen)) if self.rules_name_matches(id, chosen));
+                // Most static providers have no name-dependent tax. In
+                // particular a land-type choice never needs a name lookup.
+                let named = || {
+                    matches!(self.entry_value(self.reference(source)),
+                    Some(EntryChoiceValue::CardName(chosen)) if self.rules_name_matches(id, chosen))
+                };
                 let opposing_walker = walker && self.object(id).controller != provider.controller;
-                if !named && !opposing_walker {
-                    return total;
-                }
                 provider
                     .card
                     .static_ability_groups()
@@ -720,16 +719,25 @@ pub(super) trait CharacteristicWorld {
                     .fold(total, |total, fragment| {
                         use crate::cards::StaticAbilityFragment::*;
                         let amount = match *fragment {
-                            OpponentPlaneswalkerLoyaltyActivationTax(amount) if opposing_walker => amount,
-                            NamedActivationGenericIncrease(amount) if named => amount,
-                            NamedNonmanaActivationGenericIncrease(amount) if named && !mana_ability => {
+                            OpponentPlaneswalkerLoyaltyActivationTax(amount) if opposing_walker => {
+                                amount
+                            }
+                            NamedActivationGenericIncrease(amount) if named() => amount,
+                            NamedNonmanaActivationGenericIncrease(amount)
+                                if !mana_ability && named() =>
+                            {
                                 amount
                             }
                             _ => return total,
                         };
-                        if query.get_or_init(|| characteristic_query::CharacteristicQuery::in_world(self)).continuous_fragment_available(source, |candidate| {
-                            std::ptr::eq(candidate, fragment)
-                        }) {
+                        if query
+                            .get_or_init(|| {
+                                characteristic_query::CharacteristicQuery::in_world(self)
+                            })
+                            .continuous_fragment_available(source, |candidate| {
+                                std::ptr::eq(candidate, fragment)
+                            })
+                        {
                             total
                                 .checked_add(amount)
                                 .capacity("activation cost increase exhausted")
@@ -785,9 +793,10 @@ pub(super) trait CharacteristicWorld {
     fn static_source_candidates(&self) -> Vec<CardId> {
         let mut sources = self.static_sources().to_vec();
         if let Some(rows) = self.copy_rows_state() {
+            let mut visited = linear::card_ids(&sources);
             for row in rows.iter() {
                 let id = row.object.card;
-                if self.reference(id) == row.object && !sources.contains(&id) {
+                if self.reference(id) == row.object && visited.insert(id) {
                     sources.push(id);
                 }
             }
@@ -1027,7 +1036,8 @@ pub(super) trait CharacteristicWorld {
             .map_or(&[], |rows| rows.as_slice())
     }
     fn counter_amounts(&self, id: CardId) -> CounterAmounts<'_> {
-        live_counters::amounts(
+        live_counters::in_world(
+            self,
             &self.game().state.named_counters,
             self.reference(id),
             self.object(id).counters,
@@ -1068,12 +1078,7 @@ pub(super) trait CharacteristicWorld {
         {
             return None;
         }
-        self.game()
-            .state
-            .attackers
-            .iter()
-            .find(|row| row.card == id)?
-            .defender
+        ability_evaluation::attacker(self.game(), id)?.defender
     }
 
     /// Effective string name in this actual or speculative object world.
@@ -2717,10 +2722,7 @@ impl CharacteristicWorld for Game {
         self.state.players[player.index()].life
     }
     fn attacking(&self, id: CardId) -> bool {
-        self.state
-            .attackers
-            .iter()
-            .any(|attacker| attacker.card == id)
+        ability_evaluation::attacker(self, id).is_some()
     }
 }
 
@@ -3360,8 +3362,8 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for SourceTappedWorld<
     fn roles(&self) -> Option<&roles::RoleState> {
         self.parent.roles()
     }
-    fn entry_values(&self) -> &[entry_choices::ChoiceRow] {
-        self.parent.entry_values()
+    fn entry_rows(&self) -> &entry_choices::Rows {
+        self.parent.entry_rows()
     }
     fn stored_recipe(&self, id: CardId) -> Option<CopyRecipe> {
         self.parent.stored_recipe(id)

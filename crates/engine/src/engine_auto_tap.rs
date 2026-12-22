@@ -173,7 +173,7 @@ impl Game {
             Cow::Borrowed(self)
         } else {
             let mut world = self.clone();
-            world.state.static_sources = interacting;
+            world.state.static_sources = interacting.into();
             if crowded && let Some(roles) = &mut world.state.roles {
                 roles.ability_timestamps.clear();
             }
@@ -330,7 +330,7 @@ impl Game {
                         .card
                         .activations()
                         .iter()
-                        .any(|a| a.cost.sacrifice && !a.cost.tap)
+                        .any(|a| (a.cost.sacrifice || a.cost.life != 0) && !a.cost.tap)
             {
                 continue;
             }
