@@ -5755,6 +5755,32 @@ fn dawnhand_paid_activations_tap_blight_surveillance_privacy_and_exact_graveyard
     }
 }
 #[test]
+fn dawnhand_uses_the_disguised_spell_and_still_requires_three_counters() {
+    let p = Player::P0;
+    let mut g = hexing_setup(p);
+    let (source, card, reference) = dawnhand_link(&mut g, p, "Branch of Vitu-Ghazi");
+    let cast = Action::AnnounceLinkedAlternative {
+        object: g.object_ref(card),
+        source: reference,
+        method: CastMethod::Disguise,
+    };
+    g.state.players[0].mana = [0, 0, 0, 0, 0, 3];
+    g.add_counter(source, CounterKind::PlusOne, 2);
+    reject(&mut g, cast.clone());
+    g.add_counter(source, CounterKind::PlusOne, 1);
+    g.state.players[0].mana[5] = 2;
+    reject(&mut g, cast.clone());
+    g.state.players[0].mana[5] = 3;
+    checked(&mut g, cast);
+    dawnhand_remove(&mut g, reference, &[CounterKind::PlusOne; 3]);
+    kindle_pay(&mut g);
+    assert_eq!(g.counter_amounts(source).total(), 0);
+    assert_eq!(g.state.players[0].mana, [0; 6]);
+    settle(&mut g);
+    assert!(g.is_face_down(g.object_ref(card)));
+}
+
+#[test]
 fn dawnhand_mixed_named_counter_payment_is_additional_to_mana_and_owned() {
     for p in [Player::P0, Player::P1] {
         let mut g = hexing_setup(p);
