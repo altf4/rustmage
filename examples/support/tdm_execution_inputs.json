@@ -6500,7 +6500,7 @@
     "src/card_definitions/fin/gilgamesh_master_at_arms.json": "29c1da55c654233e4eb7c73dfa018a31336a39b0c9ca8eb86703804dbae6fa7b",
     "src/card_definitions/fin/gilgamesh_master_at_arms.rs": "98c8ebae1968af40a734dcdb679718d251828faf1ef93098f9816df213e47c96",
     "src/card_definitions/fin/giott_king_of_the_dwarves.json": "e367f228c14a2c005c6098aa2150abfe0aee08d720cc9db05cc2edc9f49d7342",
-    "src/card_definitions/fin/giott_king_of_the_dwarves.rs": "784c7ae085f2bd47e676279f596039ccdf87abda111dffa8a4cb3363c1bb7cd5",
+    "src/card_definitions/fin/giott_king_of_the_dwarves.rs": "7120a4eddcb8da4a6ebd27299a04463f30f89001776147a619c6ef53f640cfaa",
     "src/card_definitions/fin/gladiolus_amicitia.json": "64201cbc07c694e791840a4ee79c1d30d6a7647e38a4969c3a2c759cff642a4d",
     "src/card_definitions/fin/gladiolus_amicitia.rs": "84dbd1e76a606d1f1c4052fb0c154bdbb7769469c5b518aabb9573b2079fba0a",
     "src/card_definitions/fin/gogo_master_of_mimicry.json": "39c3a88947eff3cb465ab68747db93a1aae2dc3f8d4a7ae2d6ede35a1ca712d7",
@@ -21735,7 +21735,7 @@
     "src/card_definitions/znr/zulaport_duelist.rs": "e525d3d2263f311016d0cd29c60d60dada023d1f971206d29050835fc8ac303b",
     "src/catalogue.rs": "c4b3e7fcfaa6f5a43519943d2354cb20185d2f71e0f0545dd5fb7c53575a3c9a",
     "src/ffi.rs": "b66683ffcbb5b4ebc77f43d42fb4c5d8bfed3817a6777006bac85e0126093096",
-    "src/generated/catalogue.rs": "46ae12b6c91355e85f48f039ac7542b2fa5201a796e68d5a9b6c592c653fb287",
+    "src/generated/catalogue.rs": "4942913b0603919286cbc75e0c5e1b4e3a117346297cee07ec721c9d70e4e3a4",
     "src/lib.rs": "7a445c5463cead3f718527ab46e032ffd499d337f19c0a408e005a175981dd9b",
     "tests/tdm_complete_games.rs": "c32cb72ee1eaa343fa6b4dc350fb03a2fa5401c9fc10bb3f5ff14d705cb82173"
   },
