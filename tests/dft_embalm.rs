@@ -285,6 +285,25 @@ fn embalm_omnath_from_graveyard() {
             let mut prohibited = g.clone();
             put(&mut prohibited, p, "Karn's Sylex", Zone::Battlefield);
             reject(&mut prohibited, announce.clone());
+
+            // The mana is already available. The life can come from a mana ability.
+            let henge = put(&mut short, p, "The Great Henge", Zone::Battlefield);
+            act(&mut short, announce.clone());
+            choose(&mut short, |a| {
+                matches!(a, Action::ChooseActivationCost { .. })
+            });
+            reject(&mut short, Action::PayCosts { payment: mana });
+            choose(
+                &mut short,
+                |a| matches!(a, Action::ActivateMana { card, .. } if *card == henge),
+            );
+            assert_eq!(short.state.players[p.index()].life, 3);
+            pay(&mut short);
+            assert_eq!(short.state.players[p.index()].life, 1);
+            assert_eq!(short.state.players[p.index()].mana, [0, 0, 0, 0, 2, 0]);
+            assert_eq!(short.object_view(card).zone, Zone::Exile);
+            finish(&mut short);
+            assert_eq!(tokens(&short).len(), 1);
         }
         act(&mut g, announce);
         if name != "Bear Cub" {

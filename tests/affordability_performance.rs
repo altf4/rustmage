@@ -1254,6 +1254,58 @@ fn check_renewable_progress(
 }
 
 #[test]
+fn a_free_filter_cannot_replace_phyrexian_life_for_plot() {
+    use rustmage_core::cards::ManaCost;
+    use rustmage_core::engine::funding::planner::Search;
+
+    let p = Player::P0;
+    let (mut game, source) = free_filter(p);
+    put(&mut game, p, "Fblthp, Lost on the Range", Zone::Battlefield);
+    let henge = put(&mut game, p, "The Great Henge", Zone::Battlefield);
+    let jace = put(&mut game, p, "Jace, the Perfected Mind", Zone::Library);
+    // Inspect one step and the pruning decisions directly. Never recurse into
+    // unlimited mana production while testing the termination condition.
+    game.begin_library_top_plot(
+        p,
+        game.object_ref(jace),
+        ManaCost {
+            colored: [0, 1, 0, 0, 0, 0],
+            generic: 2,
+        },
+        std::num::NonZeroU16::new(2),
+        None,
+    );
+    let request = *game.plot_payment().unwrap();
+    let goal = request.goal();
+    for (life, tapped) in [(1, true), (1, false), (2, true)] {
+        game.state.players[p.index()].life = life;
+        game.state.objects[henge as usize].tapped = tapped;
+        let world = FundingState::from_game(&game, &goal);
+        let first = world
+            .moves(&goal)
+            .into_iter()
+            .find(|step| world.resources[step.resource].id == source)
+            .unwrap();
+        assert!(world.visit_applied_for(&first, Some(&goal), &mut |next| {
+            let search = Search {
+                world: next,
+                goal: &goal,
+                evidence: None,
+                visited: &mut HashSet::new(),
+                completion: &mut |world| request.can_complete(world),
+            };
+            let moves = search.moves(false);
+            assert!(moves.iter().any(|m| search.renewable_color(m).is_some()));
+            assert_eq!(search.renewable_shortfall(&moves), tapped && life < 2);
+            if !tapped {
+                assert!(search.can_postpone_renewals(&moves));
+            }
+            true
+        }));
+    }
+}
+
+#[test]
 fn a_free_filter_cannot_replace_a_forbidden_sacrifice() {
     let p = Player::P1;
     let (mut game, source) = free_filter(p);

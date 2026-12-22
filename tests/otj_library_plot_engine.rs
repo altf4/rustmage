@@ -148,6 +148,61 @@ fn phyrexian_plot_reserves_life_through_mana_abilities() {
 }
 
 #[test]
+fn phyrexian_plot_can_gain_the_needed_life_while_generating_mana() {
+    let p = Player::P0;
+    for (blue, generic) in [(1, 0), (1, 2), (0, 2)] {
+        let mut g = scenario(p);
+        put(&mut g, p, "Fblthp, Lost on the Range", Zone::Battlefield);
+        let henge = put(&mut g, p, "The Great Henge", Zone::Battlefield);
+        let id = put(&mut g, p, "Jace, the Perfected Mind", Zone::Library);
+        let island = (blue == 0).then(|| put(&mut g, p, "Island", Zone::Battlefield));
+        g.state.players[p.index()].mana = [0, blue, 0, 0, 0, generic];
+        g.state.players[p.index()].life = 1;
+        let plot = Action::AnnounceLibraryTopPlot {
+            object: g.object_ref(id),
+            cost: ManaCost {
+                colored: [0, 1, 0, 0, 0, 0],
+                generic: 2,
+            },
+            phyrexian_life: std::num::NonZeroU16::new(2),
+            x_symbols: None,
+        };
+        let mut short = g.clone();
+        short.state.objects[henge as usize].tapped = true;
+        reject(&mut short, plot.clone());
+        crate::otj_e_l::apply_raw_and_index(&mut g, plot);
+        if let Some(card) = island {
+            // The first mana ability can leave the life payment outstanding.
+            crate::otj_e_l::apply_raw_and_index(&mut g, Action::TapMana { card });
+        }
+        assert!(
+            !g.legal_actions()
+                .iter()
+                .any(|a| matches!(a, Action::PayPlot { .. }))
+        );
+        if generic == 2 {
+            let payment = g.state.players[p.index()].mana;
+            reject(&mut g, Action::PayPlot { payment });
+        }
+        crate::otj_e_l::apply_raw_and_index(
+            &mut g,
+            Action::ActivateMana {
+                card: henge,
+                ability: 0,
+                counter_payment: Counters::default(),
+                payment: [0; 6],
+                production: [0, 0, 0, 0, 2, 0],
+            },
+        );
+        assert_eq!(g.state.players[p.index()].life, 3);
+        pay_plot(&mut g);
+        assert_eq!(g.state.players[p.index()].life, 1);
+        assert_eq!(g.state.players[p.index()].mana.iter().sum::<u32>(), generic);
+        assert_eq!(g.object_view(id).zone, Zone::Exile);
+    }
+}
+
+#[test]
 fn phyrexian_plot_exiles_its_source_before_ashiok_replaces_payment() {
     let p = Player::P0;
     let mut g = scenario(p);
