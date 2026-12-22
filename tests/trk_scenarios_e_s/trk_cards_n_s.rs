@@ -343,6 +343,22 @@ fn modal_rogue_ai_and_rok_tahk_create_the_chosen_effect_and_murf() {
 }
 
 #[test]
+fn spock_printed_stats_and_lethal_damage() {
+    let mut g = scenario(Player::P0);
+    let id = put(
+        &mut g,
+        Player::P0,
+        "Spock, Always Your Friend",
+        Zone::Battlefield,
+    );
+    let spell = put(&mut g, Player::P0, "Pyroclasm", Zone::Hand);
+    let printed = stats(&g, id);
+    cast(&mut g, spell, None);
+    settle(&mut g);
+    assert_eq!((printed, g.object_view(id).zone), ((2, 2), Zone::Graveyard));
+}
+
+#[test]
 fn saru_protects_another_creature_only_and_syndicate_landfall_stacks_counters() {
     let mut game = scenario(Player::P0);
     let bearer = put(&mut game, Player::P0, "Bear Cub", Zone::Battlefield);

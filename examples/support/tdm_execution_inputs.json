@@ -19884,7 +19884,7 @@
     "src/card_definitions/trk/species_8472.json": "a0a7e3ea224982fbd376f5ff1f6ab6018dd296078bfe2e3a8e44ec93e1d6c459",
     "src/card_definitions/trk/species_8472.rs": "1c0af437706c1a11f12dc1a8194992f5ee8af3863a266a58d83bd477f2105fc8",
     "src/card_definitions/trk/spock_always_your_friend.json": "fd19c3d9c8369b15c027649ad077c65fa56e70f0ecf6b6c8e37efcf75c55fd8d",
-    "src/card_definitions/trk/spock_always_your_friend.rs": "7e5d94a45c45b7f7aef5fcd7c30ac487e22d715b4d412f9d5003156ee1839af0",
+    "src/card_definitions/trk/spock_always_your_friend.rs": "3e45c1eb76be9ef4822f1773a91402ac79ae017bd802a42046568b3f7fbaf517",
     "src/card_definitions/trk/stable_wormhole.json": "0457eeb946e96ea310b572766691781b183fe48752162043cc3968b75d578201",
     "src/card_definitions/trk/stable_wormhole.rs": "6089022c80e8f81a6da8ac9c0ef44a8c46e56b31696e32a10d484eb63029ee57",
     "src/card_definitions/trk/starfleet_academy.json": "7a30410d9dc6a6f9441bc47dcc1dd4d684ab81ad073bf475773529b9bce9f4fd",
@@ -21735,7 +21735,7 @@
     "src/card_definitions/znr/zulaport_duelist.rs": "e525d3d2263f311016d0cd29c60d60dada023d1f971206d29050835fc8ac303b",
     "src/catalogue.rs": "c4b3e7fcfaa6f5a43519943d2354cb20185d2f71e0f0545dd5fb7c53575a3c9a",
     "src/ffi.rs": "b66683ffcbb5b4ebc77f43d42fb4c5d8bfed3817a6777006bac85e0126093096",
-    "src/generated/catalogue.rs": "731d9176561acc2aa0191d078b5a53217845338afae3d9d976df0430f39da774",
+    "src/generated/catalogue.rs": "46ae12b6c91355e85f48f039ac7542b2fa5201a796e68d5a9b6c592c653fb287",
     "src/lib.rs": "7a445c5463cead3f718527ab46e032ffd499d337f19c0a408e005a175981dd9b",
     "tests/tdm_complete_games.rs": "c32cb72ee1eaa343fa6b4dc350fb03a2fa5401c9fc10bb3f5ff14d705cb82173"
   },
