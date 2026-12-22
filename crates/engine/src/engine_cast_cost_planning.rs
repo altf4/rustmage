@@ -247,22 +247,16 @@ impl FundingState<'_> {
             .is_some_and(|c| !c.clauses.is_empty())
     }
 
-    // A repeatable mana filter cannot change which life payments are legal.
-    // Keep the general search for costs that can change the battlefield or
-    // the resources available to another cost.
-    pub(super) fn only_mana_and_life_unpaid(&self) -> bool {
-        let Some(costs) = self.cast_costs.as_deref() else {
-            return false;
+    /// With a locked spell payment, cost_completion checks all remaining
+    /// costs together, including convoke or improvise and every legal order.
+    /// A nested mana ability instead has to replay its parent continuation.
+    pub(super) fn can_bound_renewals(&self) -> bool {
+        let Some(costs) = self.cast_costs.as_deref().filter(|c| !c.clauses.is_empty()) else {
+            return !self.has_contributions();
         };
-        let mut life = false;
-        for row in costs.clauses.iter().filter(|row| !row.paid) {
-            match row.clause {
-                CastCostClause::Mana if costs.mana.is_some() => {}
-                CastCostClause::Life(_) | CastCostClause::AlternativeLife(_) => life = true,
-                _ => return false,
-            }
-        }
-        life
+        self.continuation.is_none()
+            && matches!(self.purpose, mana_lots::Purpose::Spell(_))
+            && (costs.mana.is_some() || !self.has_ordered_convoke())
     }
 
     /// Keep a fixed mana requirement for reveals, graveyard exiles, craft and

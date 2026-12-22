@@ -301,10 +301,6 @@ impl<'g> Search<'_, 'g> {
     /// Even allowing each renewable unit a full pool of its own cannot
     /// create snow, change who made the mana, or remove a prohibition.
     fn insufficient_alone(&self, moves: &[FundingMove]) -> bool {
-        let ordered = self.world.has_cost_rows();
-        if ordered && !self.world.only_mana_and_life_unpaid() {
-            return false;
-        }
         let mut world = self.world.clone();
         for step in moves
             .iter()
@@ -315,17 +311,17 @@ impl<'g> Search<'_, 'g> {
                 .map(|quantity| quantity.saturating_mul(u32::MAX));
             world.add_completed_mana(upper, step.quality);
         }
-        // A mana witness alone does not pay ordered life costs. Run the
-        // actual payment rules, including replacements and prohibitions.
+        // Each renewable lot dominates every smaller supply of that quality.
+        // A locked spell still needs a legal order for all its remaining costs.
         !world.can_finish(self.goal, self.evidence, &self.payment_in(&world))
-            || ordered && !world.cost_completion()
+            || world.has_cost_rows() && !world.cost_completion()
     }
 
     /// When more free mana cannot complete the payment on its own, an
     /// independent zero-mana action can go first. Check *every* successor:
     /// for example, a sacrifice must not remove or reprice the free source.
     pub fn can_postpone_renewals(&self, moves: &[FundingMove]) -> bool {
-        if self.world.has_contributions()
+        if !self.world.can_bound_renewals()
             || !self.moves(true).is_empty()
             || !self.insufficient_alone(moves)
         {
@@ -456,7 +452,7 @@ impl<'g> Search<'_, 'g> {
     /// output for free. The generous pool can still prove a shortage before
     /// opening nested payment windows.
     pub fn renewable_shortfall(&self, moves: &[FundingMove]) -> bool {
-        if self.world.has_contributions() {
+        if !self.world.can_bound_renewals() {
             return false;
         }
         let ordered = self.world.has_cost_rows();
@@ -471,8 +467,8 @@ impl<'g> Search<'_, 'g> {
             return self.insufficient_alone(moves);
         }
         if ordered {
-            // Finite sources may gain life. Do not grant their mana without
-            // also accounting for those effects in an ordered payment.
+            // Finite steps can gain life or change the available objects.
+            // Explore their actual effects before ruling out an ordered cost.
             return false;
         }
         let mut world = self.world.clone();
