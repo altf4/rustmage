@@ -536,6 +536,7 @@ impl Game {
                 | PaidCastOrigin::SourcePlay { .. }
                 | PaidCastOrigin::GraveyardPaid { .. }
                 | PaidCastOrigin::GraveyardFinality
+                | PaidCastOrigin::GraveyardLife { .. }
                 | PaidCastOrigin::TaxedExile { .. }
                 | PaidCastOrigin::LinkedExileCounters { .. }
         ) && face == CastFace::Normal
@@ -676,10 +677,6 @@ impl Game {
             }
             let method = choice.method(origin);
             let cost = choice.mana_base();
-            let life = match choice {
-                PaidCastAlternative::Blitz(spec) => (spec.life != 0).then_some(spec.life),
-                _ => terms.life,
-            };
             for flash_surcharge in [false, true] {
                 if flash_surcharge
                     && (origin == PaidCastOrigin::PaidResolution
@@ -696,7 +693,7 @@ impl Game {
                     flash_surcharge,
                     terms.counters,
                     terms.additional,
-                    life,
+                    terms.life,
                     method == CastMethod::Free
                         && self.state.objects[card as usize].zone == Zone::Exile,
                     cast_permissions::OriginAlternative {

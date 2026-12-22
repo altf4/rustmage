@@ -5690,6 +5690,17 @@ fn dawnhand_requires_blitz_life_mana_and_counters_in_the_same_transaction() {
     g.state.players[0].life = 1;
     reject(&mut g, cast.clone());
     g.state.players[0].life = 20;
+    // A separate permission to spend mana as though it were any type
+    // must not make the counter-based spell affordable.
+    let mut overlap = g.clone();
+    let object = overlap.object_ref(card);
+    overlap
+        .grant_exile_play_permission_with_expiry(p, object, None, ExilePlayExpiry::WhileExiled)
+        .unwrap()
+        .spend_any_mana = true;
+    overlap.state.players[0].mana = [0, 4, 0, 0, 0, 0];
+    reject(&mut overlap, cast.clone());
+    checked(&mut overlap, Action::AnnounceBlitz { object });
     checked(&mut g, cast);
     choose_ordered_cost(&mut g, |c| c == CastCostClause::Life(2));
     dawnhand_remove(&mut g, reference, &[CounterKind::PlusOne; 3]);
