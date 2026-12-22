@@ -48,7 +48,7 @@ impl Game {
             _ => false,
         };
         authorized
-            && self.blitz_cast_fundable(actor, card, sorcery, spec, None)
+            && self.blitz_cast_fundable(actor, card, sorcery, None)
             && emit(Action::AnnounceBlitz {
                 object: self.object_ref(card),
             })
@@ -64,9 +64,8 @@ impl Game {
         self.state.objects[card as usize]
             .card
             .blitz_spec()
-            .is_some_and(|spec| {
-                self.blitz_cast_fundable(actor, card, sorcery, spec, Some(approval))
-            })
+            .is_some()
+            && self.blitz_cast_fundable(actor, card, sorcery, Some(approval))
     }
 
     fn blitz_cast_fundable(
@@ -74,7 +73,6 @@ impl Game {
         actor: Player,
         card: CardId,
         sorcery: bool,
-        spec: BlitzSpec,
         approval: Option<LinkedExilePaidCast>,
     ) -> bool {
         self.permitted_cast_with_alternative(
@@ -86,13 +84,34 @@ impl Game {
             false,
             None,
             None,
-            (spec.life > 0).then_some(spec.life),
+            None,
             false,
             cast_permissions::OriginAlternative {
                 linked_exile_paid: approval,
                 ..Default::default()
             },
         )
+    }
+
+    pub(super) fn start_blitz_with_origin(
+        &mut self,
+        actor: Player,
+        object: ObjectRef,
+        origin: PaidCastOrigin,
+        flash_surcharge: bool,
+    ) {
+        let spec = self.state.objects[object.card as usize]
+            .card
+            .blitz_spec()
+            .expect("approved Blitz alternative");
+        self.start_paid_cast_alternative(
+            actor,
+            object.card,
+            CastFace::Normal,
+            PaidCastAlternative::Blitz(spec),
+            flash_surcharge,
+            origin,
+        );
     }
 
     pub(super) fn start_blitz_cast(

@@ -526,8 +526,20 @@ impl Game {
                 || physical.self_graveyard_alternative_mana().is_none())
                 && offers_normal_mana
         });
-        let blitz = (origin == PaidCastOrigin::PaidResolution
-            && face == CastFace::Normal
+        // Ordinary, linked exile and library permissions already offer their
+        // own Blitz actions. These routes must carry the granting permission
+        // through payment, including additional costs and entry counters.
+        let blitz = (matches!(
+            origin,
+            PaidCastOrigin::PaidResolution
+                | PaidCastOrigin::GraveyardType { .. }
+                | PaidCastOrigin::SourcePlay { .. }
+                | PaidCastOrigin::GraveyardPaid { .. }
+                | PaidCastOrigin::GraveyardFinality
+                | PaidCastOrigin::GraveyardLife { .. }
+                | PaidCastOrigin::TaxedExile { .. }
+                | PaidCastOrigin::LinkedExileCounters { .. }
+        ) && face == CastFace::Normal
             && offers_normal_mana)
             .then(|| definition.blitz_spec())
             .flatten();
@@ -665,10 +677,6 @@ impl Game {
             }
             let method = choice.method(origin);
             let cost = choice.mana_base();
-            let life = match choice {
-                PaidCastAlternative::Blitz(spec) => (spec.life != 0).then_some(spec.life),
-                _ => terms.life,
-            };
             for flash_surcharge in [false, true] {
                 if flash_surcharge
                     && (origin == PaidCastOrigin::PaidResolution
@@ -685,7 +693,7 @@ impl Game {
                     flash_surcharge,
                     terms.counters,
                     terms.additional,
-                    life,
+                    terms.life,
                     method == CastMethod::Free
                         && self.state.objects[card as usize].zone == Zone::Exile,
                     cast_permissions::OriginAlternative {
@@ -708,8 +716,24 @@ impl Game {
                         flash_surcharge,
                         origin,
                     },
-                    PaidCastAlternative::Blitz(_) => Action::AnnounceBlitz {
-                        object: self.object_ref(card),
+                    PaidCastAlternative::Blitz(_) => match origin {
+                        PaidCastOrigin::PaidResolution => Action::AnnounceBlitz {
+                            object: self.object_ref(card),
+                        },
+                        PaidCastOrigin::GraveyardPaid { object, permission } => {
+                            Action::AnnounceGraveyardPaid {
+                                object,
+                                permission,
+                                face,
+                                method,
+                                flash_surcharge,
+                            }
+                        }
+                        _ => Action::AnnounceBlitzWithOrigin {
+                            object: self.object_ref(card),
+                            origin,
+                            flash_surcharge,
+                        },
                     },
                     PaidCastAlternative::Cleave(_) => Action::AnnounceCleave {
                         card,

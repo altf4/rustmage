@@ -799,10 +799,6 @@ impl Game {
         let card = object.card;
         let source = permission.source;
         if face == CastFace::Normal
-            && matches!(
-                permission.usage,
-                Some(LinkedExilePaidUse::Collection { .. } | LinkedExilePaidUse::Class { .. })
-            )
             && self.exile_blitz_available(player, card, sorcery, permission)
             && emit(Action::AnnounceLinkedAlternative {
                 object,
@@ -944,15 +940,6 @@ impl Game {
         if method == CastMethod::Blitz {
             let permission = self
                 .linked_paid_permission(player, source, object, CastFace::Normal)
-                .filter(|grant| {
-                    matches!(
-                        grant.usage,
-                        Some(
-                            LinkedExilePaidUse::Collection { .. }
-                                | LinkedExilePaidUse::Class { .. }
-                        )
-                    )
-                })
                 .expect("approved linked Blitz");
             self.start_blitz_cast(player, object.card, Some(permission));
             return;
