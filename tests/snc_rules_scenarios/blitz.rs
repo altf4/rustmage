@@ -213,6 +213,45 @@ fn graveyard_blitz() {
 }
 
 #[test]
+fn noctis_keeps_both_graveyard_and_blitz_life_payments() {
+    let p = Player::P0;
+    for (name, mana, life) in [
+        ("Girder Goons", [0, 0, 1, 0, 0, 3], 3),
+        ("Tenacious Underdog", [0, 0, 2, 0, 0, 2], 5),
+    ] {
+        let mut g = scenario(p);
+        put(&mut g, p, "Noctis, Prince of Lucis", Zone::Battlefield);
+        put(&mut g, p, "Encroaching Mycosynth", Zone::Battlefield);
+        let card = put(&mut g, p, name, Zone::Graveyard);
+        let action = Action::AnnounceBlitzWithOrigin {
+            object: g.object_ref(card),
+            origin: PaidCastOrigin::GraveyardLife {
+                life: 3,
+                entry_counter: Some(CounterKind::Finality),
+            },
+            flash_surcharge: false,
+        };
+        g.state.players[p.index()].mana = mana;
+        g.state.players[p.index()].life = life - 1;
+        reject(&mut g, action.clone());
+        g.state.players[p.index()].life = 20;
+        act(&mut g, action);
+        act(&mut g, Action::BeginOrderedCosts);
+        choose_cost(&mut g, CastCostClause::Life(3));
+        if life == 5 {
+            choose_cost(&mut g, CastCostClause::Life(2));
+        }
+        choose_cost(&mut g, CastCostClause::Mana);
+        pay(&mut g);
+        assert_eq!(g.state.players[p.index()].life, 20 - life);
+        assert_eq!(g.state.players[p.index()].mana, [0; 6]);
+        settle(&mut g);
+        assert_eq!(g.counter_count(card, CounterKind::Finality), 1);
+        assert!(g.keywords(card).contains(Keywords::HASTE));
+    }
+}
+
+#[test]
 fn osteomancer_payable_blitz() {
     let p = Player::P0;
     for mana in [[0, 0, 1, 0, 0, 4], [0, 0, 1, 0, 0, 3]] {

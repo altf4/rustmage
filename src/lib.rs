@@ -120,7 +120,8 @@ pub use rustmage_core::engine::{
     SearchPosition, SearchReplay, SearchSnapshot,
 };
 pub use rustmage_core::engine::{
-    ExileZeroOrigin, ExileZeroUseView, PaidCastOrigin, PaidExileAllowance,
+    ExileZeroOrigin, ExileZeroUseView, LandPlayPermission, PaidCastOrigin, PaidExileAllowance,
+    SourcePlayKind,
 };
 pub use rustmage_core::policy;
 pub use rustmage_core::protocol;

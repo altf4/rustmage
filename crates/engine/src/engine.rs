@@ -10378,13 +10378,7 @@ impl Game {
                 let mut item = self.cast_item(actor, card, [0; 6]);
                 self.set_cast_face(&mut item, face);
                 item.cast.as_mut().unwrap().flash_surcharge = flash_surcharge;
-                if play_kind == SourcePlayKind::GraveyardArtifactCreatureFinality {
-                    self.record_cast_entry_counters(
-                        item.source.unwrap().object,
-                        CounterKind::Finality,
-                        1,
-                    );
-                }
+                self.record_source_cast_finality(&item, play_kind);
                 self.open_payment_announcement_configured(
                     item,
                     Counters::default(),
@@ -10501,7 +10495,7 @@ impl Game {
             | Action::AnnounceDisguiseGraveyard { card, .. }
             | Action::AnnounceSourceGraveyardDisguise { card, .. } => {
                 if self.state.outside_play.is_some() {
-                    assert_eq!(self.commit_outside_source_play(), card);
+                    assert_eq!(self.commit_outside_disguise(), card);
                 }
                 let graveyard_source = match action {
                     Action::AnnounceSourceGraveyardDisguise {
@@ -10527,6 +10521,9 @@ impl Game {
                 }
                 let mut item = self.cast_disguised_item(actor, card);
                 item.cast.as_mut().unwrap().method = CastMethod::Disguise;
+                if let Action::AnnounceSourceGraveyardDisguise { play_kind, .. } = action {
+                    self.record_source_cast_finality(&item, play_kind);
+                }
                 if during_resolution {
                     let free = self.state.resolution_free_casts.as_mut().unwrap();
                     if free.casts_remaining.is_some() || free.remaining_mana_value.is_some() {
