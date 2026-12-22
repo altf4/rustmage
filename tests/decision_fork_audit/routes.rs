@@ -1,15 +1,59 @@
 use super::*;
 
 pub(super) fn exercise(audit: &mut Audit) {
-    {
-        let mut t = Deal::new(&["The Holodeck"])
-            .pool(&["Basilica Stalker"])
+    // Extrapolate leaves two publicly known cards outside. Playing a
+    // face-down creature can only obscure the one with disguise.
+    let mut opponent = None;
+    for (slot, name) in [(0, "Basilica Stalker"), (1, "Bubble Smuggler")] {
+        let reveal = "Extrapolate the Impossible";
+        let mut t = Deal::new(&["The Holodeck", reveal, reveal])
+            .pool(&[
+                "Basilica Stalker",
+                "Forest",
+                "Bubble Smuggler",
+                "Island",
+                "Plains",
+            ])
             .start(audit);
+        for index in [0, 2] {
+            t.resolve(reveal);
+            t.act(Action::ChooseOutsideCard { index });
+            t.act(Action::ChooseOutsideCard { index: index + 1 });
+            t.act(Action::ChooseOutsideRevealed { index: 1 });
+        }
         t.resolve("The Holodeck");
-        t.pick(|a| matches!(a, Action::SelectOutsideSourcePlay { .. }));
+        t.act(Action::SelectOutsideSourcePlay {
+            source: t.game().object_ref(t.id("The Holodeck")),
+            selection: outside_choices::Selection::Pool(slot),
+        });
+        assert_eq!(
+            t.game().observe(P1).known_outside.unwrap()[0],
+            [named("Basilica Stalker"), Card::Island]
+        );
+        let public = |t: &Trial<'_>| serde_json::to_value(t.game().observe(P1)).unwrap();
+        let selected = public(&t);
         t.pick(|a| matches!(a, Action::AnnounceDisguise { .. }));
+        let announced = public(&t);
         t.finish_payment();
+        let paid = public(&t);
+        assert!(
+            t.game().observe(P1).face_down_spells[0]
+                .underlying
+                .is_none()
+        );
         t.pass();
+        assert_eq!(
+            t.game().observe(P0).face_down_permanents[0].underlying,
+            Some(named(name))
+        );
+        let view = t.game().observe(P1);
+        assert_eq!(view.known_outside.unwrap()[0], [Card::Island]);
+        assert!(view.face_down_permanents[0].underlying.is_none());
+        let observed = [selected, announced, paid, public(&t)];
+        if let Some(first) = &opponent {
+            assert_eq!(first, &observed);
+        }
+        opponent = Some(observed);
     }
 
     {
