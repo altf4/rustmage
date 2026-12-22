@@ -5674,6 +5674,45 @@ fn dawnhand_remove(g: &mut Game, object: ObjectRef, kinds: &[CounterKind]) {
     }
 }
 #[test]
+fn dawnhand_requires_blitz_life_mana_and_counters_in_the_same_transaction() {
+    let p = Player::P0;
+    let mut g = hexing_setup(p);
+    let (source, card, reference) = dawnhand_link(&mut g, p, "Tenacious Underdog");
+    let cast = Action::AnnounceBlitzWithOrigin {
+        object: g.object_ref(card),
+        origin: PaidCastOrigin::LinkedExileCounters { source: reference },
+        flash_surcharge: false,
+    };
+    g.state.players[0].mana = [0, 0, 2, 0, 0, 2];
+    g.add_counter(source, CounterKind::PlusOne, 2);
+    reject(&mut g, cast.clone());
+    g.add_counter(source, CounterKind::PlusOne, 1);
+    g.state.players[0].life = 1;
+    reject(&mut g, cast.clone());
+    g.state.players[0].life = 20;
+    // A separate permission to spend mana as though it were any type
+    // must not make the counter-based spell affordable.
+    let mut overlap = g.clone();
+    let object = overlap.object_ref(card);
+    overlap
+        .grant_exile_play_permission_with_expiry(p, object, None, ExilePlayExpiry::WhileExiled)
+        .unwrap()
+        .spend_any_mana = true;
+    overlap.state.players[0].mana = [0, 4, 0, 0, 0, 0];
+    reject(&mut overlap, cast.clone());
+    checked(&mut overlap, Action::AnnounceBlitz { object });
+    checked(&mut g, cast);
+    choose_ordered_cost(&mut g, |c| c == CastCostClause::Life(2));
+    dawnhand_remove(&mut g, reference, &[CounterKind::PlusOne; 3]);
+    kindle_pay(&mut g);
+    assert_eq!(g.counter_amounts(source).total(), 0);
+    assert_eq!(g.state.players[0].mana, [0; 6]);
+    assert_eq!(g.state.players[0].life, 18);
+    settle(&mut g);
+    assert!(g.keywords(card).contains(Keywords::HASTE));
+}
+
+#[test]
 fn dawnhand_paid_activations_tap_blight_surveillance_privacy_and_exact_graveyard_link() {
     for p in [Player::P0, Player::P1] {
         let mut g = hexing_setup(p);

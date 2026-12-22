@@ -364,6 +364,16 @@ fn land_face_paragon() {
     let mut g = scenario(p);
     let source = put(&mut g, p, "Serra Paragon", Zone::Battlefield);
     let id = put(&mut g, p, MAMMOTH, Zone::Graveyard);
+    assert!(
+        g.legal_actions()
+            .contains(&rustmage::Action::PlayPermittedLandBack {
+                object: g.object_ref(id),
+                permission: rustmage::LandPlayPermission::GraveyardSource {
+                    source: g.object_ref(source),
+                    kind: rustmage::SourcePlayKind::FilteredGraveyardPlay,
+                },
+            })
+    );
     play_valley(&mut g, id);
     assert_eq!(g.observe(p).source_play_uses.len(), 1);
     let grant = g.observe(p).temporary_abilities[0];

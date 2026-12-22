@@ -245,9 +245,7 @@ impl Game {
                                 flash_surcharge,
                                 None,
                                 None,
-                                blitz
-                                    .filter(|spec| method == CastMethod::Blitz && spec.life > 0)
-                                    .map(|spec| spec.life),
+                                None,
                                 false,
                                 cast_permissions::OriginAlternative {
                                     library_top: Some(permission),
