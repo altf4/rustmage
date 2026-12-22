@@ -55,7 +55,7 @@ pub(super) struct EntryMove {
         clippy::box_collection,
         reason = "Rare craft entry context retains one pointer on ordinary entries"
     )]
-    pub craft_materials: Option<Box<Vec<ObjectRef>>>,
+    pub craft_materials: Option<Box<legality_work::Rows<ObjectRef>>>,
     /// Physical card hidden behind face-down entry characteristics.
     pub face_down: Option<manifest::FaceDownEntry>,
     pub controller: Player,
@@ -125,7 +125,7 @@ pub(super) struct EntryMove {
     pub phyrexian_life: u16,
     pub evoked: bool,
     pub cast_for_impending: bool,
-    pub linked_cast_exile: Vec<ObjectRef>,
+    pub linked_cast_exile: legality_work::Rows<ObjectRef>,
     pub cast_event: Option<Box<CastPaymentEvent>>,
     pub convokers: Option<SharedVec<ObjectRef>>,
     /// Additive type effect following the exact spell into the prospective entry.
@@ -300,7 +300,7 @@ pub(super) struct AtomicCostCheckpoint {
     pub before: Box<State>,
     pub bytes: usize,
     pub failure_pc: Option<usize>,
-    pub components: Vec<(ObjectRef, Zone)>,
+    pub components: legality_work::Rows<(ObjectRef, Zone)>,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -334,12 +334,30 @@ enum EntryCompletion {
         clippy::box_collection,
         reason = "Only linked returns carry these packets"
     )]
-    LinkedExileReturns(Box<Vec<DelayedTargetTriggerView>>),
+    LinkedExileReturns(Box<legality_work::Rows<DelayedTargetTriggerView>>),
     RememberMovesTo(Zone),
     RememberMovedObjectsTo(Zone),
     GainReturnedToughness(Player),
     ExiledTypeReplacements,
     RememberRevealedLibrarySingleton(Box<[ObjectRef]>),
+}
+
+/// These choices are determined while resolving the actual entry event.
+/// Keep their exact order with the pending batch. Listing, validation and
+/// private hints must never rebuild a whole projected world per entrant.
+/// No choice survives the next step of entry resolution.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(super) enum EntryOffer {
+    Copy {
+        index: usize,
+        external: legality_work::Rows<u64>,
+    },
+    Entrants(legality_work::Rows<usize>),
+    Order {
+        index: usize,
+        order: EntryReplacementOrderView,
+    },
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -350,14 +368,15 @@ pub(super) struct EntryBatch {
     completion: Option<EntryCompletion>,
     pub captures_result: bool,
     pub copying: bool,
+    pub offer: Option<EntryOffer>,
     pub discard_context: Option<discard_events::DiscardContext>,
-    pub moves: Vec<EntryMove>,
-    pub choices: Vec<usize>,
+    pub moves: legality_work::Rows<EntryMove>,
+    pub choices: legality_work::Rows<usize>,
     pub next: usize,
     pub counter_next: usize,
     pub entry_bonuses_ready: bool,
-    pub counter_order: Vec<usize>,
-    pub timestamp_order: Vec<usize>,
+    pub counter_order: legality_work::Rows<usize>,
+    pub timestamp_order: legality_work::Rows<usize>,
     pub timestamps_ready: bool,
     pub resume: Option<Pending>,
     pub shuffle_after: Option<Player>,
@@ -366,7 +385,7 @@ pub(super) struct EntryBatch {
     /// A devour sacrifice can return linked cards before its entrant arrives.
     pub resume_entry: Option<Box<EntryBatch>>,
     /// Allocated only for events with competing untapped-entry replacements.
-    pub tap_events: Vec<EntryTapEvent>,
+    pub tap_events: legality_work::Rows<EntryTapEvent>,
     pub tap_next: usize,
     pub riot: Option<Box<riot::ChoiceOrder>>,
 }
@@ -734,7 +753,7 @@ impl EntryMove {
             phyrexian_life: 0,
             evoked: false,
             cast_for_impending: false,
-            linked_cast_exile: Vec::new(),
+            linked_cast_exile: Default::default(),
             cast_event: None,
             convokers: None,
             cast_added_creature_types: &[],
@@ -753,6 +772,13 @@ impl EntryMove {
 impl EntryBatch {
     pub fn bytes(&self) -> usize {
         std::mem::size_of::<Self>()
+            + match &self.offer {
+                Some(EntryOffer::Copy { external, .. }) => {
+                    external.len() * std::mem::size_of::<u64>()
+                }
+                Some(EntryOffer::Entrants(indices)) => indices.len() * std::mem::size_of::<usize>(),
+                _ => 0,
+            }
             + self.atomic_cost.as_ref().map_or(0, |a| {
                 std::mem::size_of::<AtomicCostCheckpoint>()
                     + a.bytes
@@ -884,17 +910,30 @@ pub(super) fn visible(m: &EntryMove, viewer: Player, known_hand: &[ObjectRef]) -
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn visible_mask(m: &EntryMove, viewers: u8, known_hand: &[ObjectRef]) -> bool {
+    visible_origin(m, viewers) || known_hand.contains(&m.before.reference)
+}
+fn visible_origin(m: &EntryMove, viewers: u8) -> bool {
     m.public_origin
         || viewers & (1 << m.before.owner.index()) != 0
-        || known_hand.contains(&m.before.reference)
         || !matches!(m.before.zone, Zone::Hand | Zone::Library)
+}
+/// An item known before the batch must still be the same incarnation.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn batch_visibility(
+    viewers: u8,
+    known_hand: &[ObjectRef],
+) -> impl Fn(&EntryMove) -> bool + use<> {
+    let known = linear::IdSet::objects(known_hand);
+    move |m| {
+        visible_origin(m, viewers) || known.contains(linear::identity(Some(m.before.reference)))
+    }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl EntryBatch {
-    fn selected_life(&self, viewers: u8, known_hand: &[ObjectRef]) -> Vec<EntryLifeSelection> {
+    fn selected_life(&self, visible: &dyn Fn(&EntryMove) -> bool) -> Vec<EntryLifeSelection> {
         self.moves
             .iter()
-            .filter(|m| visible_mask(m, viewers, known_hand))
+            .filter(|m| visible(m))
             .filter_map(|m| {
                 let EntryTapped::PayLife(cost) = m.before.card.entry_tapped() else {
                     return None;
@@ -910,12 +949,11 @@ impl EntryBatch {
     }
     fn selected_player_attachments(
         &self,
-        viewers: u8,
-        known_hand: &[ObjectRef],
+        visible: &dyn Fn(&EntryMove) -> bool,
     ) -> Vec<AuraPlayerAttachmentView> {
         self.moves
             .iter()
-            .filter(|movement| visible_mask(movement, viewers, known_hand))
+            .filter(|m| visible(m))
             .filter_map(|movement| {
                 Some(AuraPlayerAttachmentView {
                     aura: movement.before.reference,
@@ -927,12 +965,11 @@ impl EntryBatch {
     }
     fn selected_attachments(
         &self,
-        viewers: u8,
-        known_hand: &[ObjectRef],
+        visible: &dyn Fn(&EntryMove) -> bool,
     ) -> Vec<AuraAttachmentView> {
         self.moves
             .iter()
-            .filter(|m| visible_mask(m, viewers, known_hand))
+            .filter(|m| visible(m))
             .filter_map(|m| {
                 Some(AuraAttachmentView {
                     aura: m.before.reference,
@@ -1037,8 +1074,8 @@ impl Game {
         moves: Vec<EntryMove>,
         triggers: Vec<DelayedTargetTriggerView>,
     ) {
-        let completion =
-            (!triggers.is_empty()).then(|| EntryCompletion::LinkedExileReturns(Box::new(triggers)));
+        let completion = (!triggers.is_empty())
+            .then(|| EntryCompletion::LinkedExileReturns(Box::new(triggers.into())));
         self.stage_entries_inner(moves, None, None, None, None, completion);
     }
     pub(super) fn stage_exile_for_type_replacements(&mut self, moves: Vec<EntryMove>) {
@@ -1175,20 +1212,21 @@ impl Game {
             completion,
             captures_result,
             copying: true,
+            offer: None,
             discard_context,
-            moves,
-            choices: Vec::new(),
+            moves: moves.into(),
+            choices: Default::default(),
             next: 0,
             counter_next: 0,
             entry_bonuses_ready: false,
-            counter_order: Vec::new(),
-            timestamp_order: Vec::new(),
+            counter_order: Default::default(),
+            timestamp_order: Default::default(),
             timestamps_ready: false,
             resume: None,
             shuffle_after,
             replacement_resume: None,
             resume_entry: None,
-            tap_events: Vec::new(),
+            tap_events: Default::default(),
             tap_next: 0,
             riot: None,
         };
@@ -1321,7 +1359,7 @@ impl Game {
             {
                 tap_events.push(EntryTapEvent {
                     index,
-                    effects: Vec::new(),
+                    effects: Default::default(),
                     payment: None,
                     reveal: Some(reveal),
                 });
@@ -1398,18 +1436,20 @@ impl Game {
                 }
                 tap_events.push(EntryTapEvent {
                     index,
-                    effects,
+                    effects: effects.into(),
                     payment: None,
                     reveal: None,
                 });
             }
         }
-        tap_events.sort_by_key(|event| {
-            (
-                moves[event.index].controller != self.state.active,
-                event.index,
-            )
-        });
+        // Each list starts in move order. One stable APNAP partition
+        // preserves that order within each controller's choices.
+        let controller_order = |&i: &usize| u128::from(moves[i].controller != self.state.active);
+        linear::order(&mut tap_events, |event| controller_order(&event.index));
+        let mut tapped = legality_work::table(false, moves.len());
+        for event in &tap_events {
+            tapped[event.index] = true;
+        }
         let mut choices: Vec<_> = moves
             .iter()
             .enumerate()
@@ -1421,11 +1461,11 @@ impl Game {
                         || m.needs_aura_attachment()
                         || matches!(m.intrinsic_entry_tapped(), EntryTapped::PayLife(_))
                             && m.life_paid.is_none()
-                            && !tap_events.iter().any(|event| event.index == *i))
+                            && !tapped[*i])
             })
             .map(|(i, _)| i)
             .collect();
-        choices.sort_by_key(|&i| (moves[i].controller != self.state.active, i));
+        linear::order(&mut choices, controller_order);
         // Counter replacement choices are APNAP independently of the move order.
         // Preserve moves and existing Aura/life indices for the simultaneous commit.
         let mut counter_order = moves
@@ -1436,7 +1476,7 @@ impl Game {
             })
             .map(|(i, _)| i)
             .collect::<Vec<_>>();
-        counter_order.sort_by_key(|&i| (moves[i].controller != self.state.active, i));
+        linear::order(&mut counter_order, controller_order);
         let riot_grant = riot::grants_riot(self);
         let mut riot_order: Vec<_> = moves
             .iter()
@@ -1444,16 +1484,16 @@ impl Game {
             .filter_map(|(i, movement)| riot::potential(movement, riot_grant).then_some(i))
             .collect();
         if !riot_order.is_empty() {
-            riot_order.sort_by_key(|&i| (moves[i].controller != self.state.active, i));
+            linear::order(&mut riot_order, controller_order);
             batch.riot = Some(Box::new(riot::ChoiceOrder {
-                order: riot_order,
+                order: riot_order.into(),
                 next: 0,
             }));
         }
         batch.moves = moves;
-        batch.choices = choices;
-        batch.counter_order = counter_order;
-        batch.tap_events = tap_events;
+        batch.choices = choices.into();
+        batch.counter_order = counter_order.into();
+        batch.tap_events = tap_events.into();
         batch.tap_next = 0;
         batch.copying = false;
         if batch.choices.is_empty()
@@ -1817,7 +1857,7 @@ impl Game {
         if !batch.timestamps_ready {
             // No group has multiple objects, so APNAP determines the order uniquely.
             assert!(!self.entry_needs_timestamp_choice(&batch));
-            timestamp_order = self.entry_timestamp_indices(&batch);
+            timestamp_order = self.entry_timestamp_indices(&batch).into();
         }
         batch.timestamp_order = timestamp_order.clone();
         batch.timestamps_ready = true;
@@ -2536,7 +2576,7 @@ impl Game {
         }
         let revealed_library = match batch.completion {
             Some(EntryCompletion::LinkedExileReturns(rows)) => {
-                self.queue_linked_exile_return_triggers(*rows, &events);
+                self.queue_linked_exile_return_triggers((*rows).into(), &events);
                 None
             }
             Some(EntryCompletion::RememberRevealedLibrarySingleton(revealed)) => Some(revealed),
@@ -2703,6 +2743,7 @@ impl Game {
                 batch.resume = Some(self.state.pending.clone());
             }
             if batch.copying {
+                batch.offer = None;
                 if self.advance_entry_copies() {
                     return true;
                 }
@@ -2823,7 +2864,7 @@ impl Game {
                             .into_iter()
                             .any(|player| self.entry_player_candidate(player))
                     } else {
-                        self.aura_entry_candidates().next().is_some()
+                        self.aura_entry_candidates(None).next().is_some()
                     };
                 if eligible {
                     self.state.pending = Pending::AuraEntry { player: owner };
@@ -2995,24 +3036,55 @@ impl Game {
         }
         false
     }
+    // A raw proposal selects one incarnation, even if its card slot was reused.
+    pub(super) fn entry_candidate_ids(&self, only: Option<ObjectRef>) -> std::ops::Range<usize> {
+        match only {
+            None => 0..self.state.objects.len(),
+            Some(r) => {
+                let id = r.card as usize;
+                if self
+                    .state
+                    .objects
+                    .get(id)
+                    .is_some_and(|o| o.generation == r.generation)
+                {
+                    id..id + 1
+                } else {
+                    0..0
+                }
+            }
+        }
+    }
     // One immutable traversal represents one prospective entrant. Its
     // characteristics are independent of the host being considered. Do not
     // project the battlefield until a potential recipient makes it necessary.
-    fn aura_hosts<'a>(&'a self, movement: &'a EntryMove) -> impl Iterator<Item = ObjectRef> + 'a {
+    fn aura_hosts<'a>(
+        &'a self,
+        movement: &'a EntryMove,
+        only: Option<ObjectRef>,
+    ) -> impl Iterator<Item = ObjectRef> + 'a {
         let preview = std::cell::LazyCell::new(move || {
             self.ghost_entry_preview(&movement.replacement_preview())
         });
-        (0..self.state.objects.len())
+        self.entry_candidate_ids(only)
             .map(|id| self.object_ref(id as CardId))
             .filter(move |&target| {
                 movement.can_enter_attached_to(self, target, || preview.as_ref())
             })
     }
-    pub(super) fn aura_entry_candidates(&self) -> impl Iterator<Item = ObjectRef> + '_ {
+    pub(super) fn aura_entry_candidates(
+        &self,
+        only: Option<ObjectRef>,
+    ) -> impl Iterator<Item = ObjectRef> + '_ {
         let batch = self.state.entry_batch.as_ref().unwrap();
         let movement = &batch.moves[batch.choices[batch.next]];
-        self.aura_hosts(movement)
-            .filter(|target| batch.moves.iter().all(|m| m.before.id != target.card))
+        let mut entering = linear::IdSet::default();
+        legality_work::relation_reads(batch.moves.len());
+        for m in &batch.moves {
+            entering.insert(m.before.id);
+        }
+        self.aura_hosts(movement, only)
+            .filter(move |target| !entering.contains(target.card))
     }
 
     pub(super) fn can_offer_aura_for_controlled_creature(
@@ -3029,7 +3101,7 @@ impl Game {
         let mut movement = self.entry_move(id, Zone::Battlefield, false);
         movement.controller = controller;
         movement.attach_to_controlled_creature = true;
-        self.aura_hosts(&movement).next().is_some()
+        self.aura_hosts(&movement, None).next().is_some()
     }
     /// A resolving optional return cannot choose an impossible entry. Include
     /// the prospective controller when checking an Aura's enchant restriction.
@@ -3055,7 +3127,7 @@ impl Game {
                 )
             })
         } else {
-            self.aura_hosts(&movement).next().is_some()
+            self.aura_hosts(&movement, None).next().is_some()
         }
     }
     pub(super) fn entry_player_candidate(&self, player: Player) -> bool {
@@ -3175,11 +3247,8 @@ impl Game {
         } else {
             batch.moves.get(*batch.choices.get(batch.next)?)?
         };
-        if !visible_mask(
-            movement,
-            self.information_mask(viewer),
-            &self.state.known_hand,
-        ) {
+        let visible = batch_visibility(self.information_mask(viewer), &self.state.known_hand);
+        if !visible(movement) {
             return None;
         }
         let EntryTapped::PayLife(cost) = movement.before.card.entry_tapped() else {
@@ -3190,11 +3259,9 @@ impl Game {
             card: movement.before.card,
             cost,
             already_tapped: movement.tapped,
-            selected: batch.selected_life(self.information_mask(viewer), &self.state.known_hand),
-            selected_attachments: batch
-                .selected_attachments(self.information_mask(viewer), &self.state.known_hand),
-            selected_player_attachments: batch
-                .selected_player_attachments(self.information_mask(viewer), &self.state.known_hand),
+            selected: batch.selected_life(&visible),
+            selected_attachments: batch.selected_attachments(&visible),
+            selected_player_attachments: batch.selected_player_attachments(&visible),
         })
     }
     pub(super) fn aura_entry_view(&self, viewer: Player) -> Option<AuraEntryView> {
@@ -3207,27 +3274,23 @@ impl Game {
         } else {
             batch.moves.get(*batch.choices.get(batch.next)?)?
         };
-        if !visible_mask(
-            movement,
-            self.information_mask(viewer),
-            &self.state.known_hand,
-        ) {
+        let visible = batch_visibility(self.information_mask(viewer), &self.state.known_hand);
+        if !visible(movement) {
             return None;
         }
         Some(AuraEntryView {
             aura: movement.before.reference,
             card: movement.before.card,
-            candidates: self.aura_entry_candidates().collect(),
-            player_candidates: [Player::P0, Player::P1]
-                .into_iter()
-                .filter(|&player| self.entry_player_candidate(player))
-                .collect(),
-            selected: batch
-                .selected_attachments(self.information_mask(viewer), &self.state.known_hand),
-            selected_player_attachments: batch
-                .selected_player_attachments(self.information_mask(viewer), &self.state.known_hand),
-            selected_life: batch
-                .selected_life(self.information_mask(viewer), &self.state.known_hand),
+            candidates: self.choice_hint(|| self.aura_entry_candidates(None).collect()),
+            player_candidates: self.choice_hint(|| {
+                [Player::P0, Player::P1]
+                    .into_iter()
+                    .filter(|&player| self.entry_player_candidate(player))
+                    .collect()
+            }),
+            selected: batch.selected_attachments(&visible),
+            selected_player_attachments: batch.selected_player_attachments(&visible),
+            selected_life: batch.selected_life(&visible),
         })
     }
 }
@@ -3281,19 +3344,18 @@ impl Game {
                     .any(|n| *n > 0))
     }
     fn entry_timestamp_indices(&self, batch: &EntryBatch) -> Vec<usize> {
-        let mut ids: Vec<_> = batch
+        let hand_has_limit = batch
             .moves
             .iter()
-            .enumerate()
-            .filter_map(|(i, m)| {
-                (Self::entry_has_timestamp(m)
-                    || (batch.moves.iter().any(|m| {
-                        Self::hand_entry(m) && m.before.card.has_finite_hand_size_setting()
-                    }) && Self::hand_entry(m)))
+            .any(|m| Self::hand_entry(m) && m.before.card.has_finite_hand_size_setting());
+        let mut ids = Vec::new();
+        for controller in [self.state.active, self.state.active.other()] {
+            ids.extend(batch.moves.iter().enumerate().filter_map(|(i, m)| {
+                (m.controller == controller
+                    && (Self::entry_has_timestamp(m) || hand_has_limit && Self::hand_entry(m)))
                 .then_some(i)
-            })
-            .collect();
-        ids.sort_by_key(|&i| batch.moves[i].controller != self.state.active);
+            }));
+        }
         ids
     }
     fn entry_needs_timestamp_choice(&self, batch: &EntryBatch) -> bool {
@@ -3308,10 +3370,14 @@ impl Game {
     }
     fn remaining_timestamp_indices(&self) -> Vec<usize> {
         let batch = self.state.entry_batch.as_ref().unwrap();
+        let mut chosen = legality_work::table(false, batch.moves.len());
+        for &i in &batch.timestamp_order {
+            chosen[i] = true;
+        }
         let ids: Vec<_> = self
             .entry_timestamp_indices(batch)
             .into_iter()
-            .filter(|i| !batch.timestamp_order.contains(i))
+            .filter(|&i| !chosen[i])
             .collect();
         let Some(&first) = ids.first() else {
             return ids;
@@ -3382,13 +3448,8 @@ impl Game {
         };
         // Entry remains a single transaction. Ordering continuous sources must
         // not publish cards that are still selected in a private library/hand.
-        let visible_index = |&i: &usize| {
-            visible_mask(
-                &batch.moves[i],
-                self.information_mask(viewer),
-                &self.state.known_hand,
-            )
-        };
+        let visible = batch_visibility(self.information_mask(viewer), &self.state.known_hand);
+        let visible_index = |&i: &usize| visible(&batch.moves[i]);
         let candidates: Vec<_> = self
             .remaining_timestamp_indices()
             .into_iter()
@@ -3450,9 +3511,9 @@ impl Game {
             })
             .map(|(index, _)| index)
             .collect();
-        batch
-            .counter_order
-            .sort_by_key(|&i| (batch.moves[i].controller != active, i));
+        linear::order(&mut batch.counter_order, |&i| {
+            u128::from(batch.moves[i].controller != active)
+        });
     }
     fn add_entry_counter_bonuses(&self, moves: &mut [EntryMove]) {
         apply_player_entry_counter_grants(self, moves, |m| self.ghost_entry_preview(m));

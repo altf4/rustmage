@@ -1409,6 +1409,22 @@ fn terra_recovers_its_milled_enchantment_and_esper_copies_a_saga_then_returns() 
         game.object_view(original).card
     );
     assert!(game.keywords(copy.card).contains(Keywords::HASTE));
+    check_numeric_proposal(
+        &game,
+        Action::ChooseCopiedSagaLore {
+            object: copy,
+            amount: 3,
+        },
+        true,
+    );
+    check_numeric_proposal(
+        &game,
+        Action::ChooseCopiedSagaLore {
+            object: copy,
+            amount: 4,
+        },
+        false,
+    );
     reject(
         &mut game,
         Action::ChooseCopiedSagaLore {

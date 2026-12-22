@@ -59,6 +59,15 @@ impl Game {
         actor: Player,
         targets_source: impl Fn(ObjectRef) -> bool,
     ) -> (i64, u64, u64) {
+        self.visit_target_mana_rates(actor, targets_source, |_, _| {})
+    }
+
+    fn visit_target_mana_rates(
+        &self,
+        actor: Player,
+        targets_source: impl Fn(ObjectRef) -> bool,
+        mut charge: impl FnMut(CardId, u64),
+    ) -> (i64, u64, u64) {
         use crate::cards::StaticAbilityFragment::{
             ControlledPermanentTargetTax, ControlledSpellsTargetingCreatureReduction,
             OpponentSpellsTargetingSourceGenericCost, OpposingSpellTaxPerControlledKeywordCreature,
@@ -68,6 +77,9 @@ impl Game {
         let mut creature_discount = 0u64;
         let mut source_increase = 0u64;
         let mut counted_grants = false;
+        // A provider contributes a rate, not a new traversal of all
+        // recipients. Aggregate duplicate keyword conditions first.
+        let mut taxes: Vec<(Keywords, u64)> = Vec::new();
         let mut query = None;
         for &id in &self.state.static_sources {
             let object = &self.state.objects[id as usize];
@@ -105,8 +117,9 @@ impl Game {
                                     && recipient.controller != actor
                                     && targets_source(self.object_ref(target))
                                 {
-                                    source_increase = source_increase
-                                        .saturating_add(query.granted_target_tax(target));
+                                    let fee = query.granted_target_tax(target);
+                                    source_increase = source_increase.saturating_add(fee);
+                                    charge(target, fee);
                                 }
                             }
                             continue;
@@ -119,24 +132,17 @@ impl Game {
                             {
                                 continue;
                             }
-                            // Visit each recipient once. The predicate recognizes the
-                            // bound battlefield incarnation, not just its physical card.
-                            let count = self
-                                .state
-                                .objects
-                                .iter()
-                                .enumerate()
-                                .filter(|&(target, creature)| {
-                                    let target = target as CardId;
-                                    creature.zone == Zone::Battlefield
-                                        && creature.controller == object.controller
-                                        && targets_source(self.object_ref(target))
-                                        && self.is_creature(target)
-                                        && query.keywords(target).contains(keyword)
-                                })
-                                .count() as u64;
-                            source_increase = source_increase
-                                .saturating_add(count.saturating_mul(u64::from(generic)));
+                            if let Some((_, total)) = taxes.iter_mut().find(|(k, _)| *k == keyword)
+                            {
+                                *total = total.saturating_add(u64::from(generic));
+                            } else {
+                                // Each condition is a printed keyword. Keep the lookup independent
+                                // of provider count, even for unsupported custom combinations.
+                                if taxes.len() == u64::BITS as usize {
+                                    return (per_target, 0, u64::MAX);
+                                }
+                                taxes.push((keyword, u64::from(generic)));
+                            }
                             continue;
                         }
                         _ => continue,
@@ -149,6 +155,29 @@ impl Game {
                         per_target = per_target.saturating_add(i64::from(rate));
                         creature_discount = creature_discount.saturating_add(u64::from(discount));
                         source_increase = source_increase.saturating_add(increase);
+                        if increase != 0 {
+                            charge(id, increase);
+                        }
+                    }
+                }
+            }
+        }
+        if !taxes.is_empty() {
+            let query = query.unwrap();
+            for (i, object) in self.state.objects.iter().enumerate() {
+                let id = i as CardId;
+                if object.zone != Zone::Battlefield
+                    || object.controller == actor
+                    || !targets_source(self.object_ref(id))
+                    || !self.is_creature(id)
+                {
+                    continue;
+                }
+                let keywords = query.keywords(id);
+                for &(keyword, fee) in &taxes {
+                    if keywords.contains(keyword) {
+                        source_increase = source_increase.saturating_add(fee);
+                        charge(id, fee);
                     }
                 }
             }
@@ -191,8 +220,10 @@ impl Game {
         if targets.is_empty() && extra.is_none() {
             return (0, 0);
         }
+        let targeted = Self::target_objects(targets);
         let (rate, creature_discount, source_increase) = self.target_mana_rates(actor, |source| {
-            extra == Some(Target::Card(source.card)) || Self::targets_source(targets, source)
+            extra == Some(Target::Card(source.card))
+                || targeted.contains(linear::identity(Some(source)))
         });
         let discount = if creature_discount > 0 && self.targets_creature(targets, extra, None) {
             creature_discount
@@ -202,12 +233,19 @@ impl Game {
         if rate == 0 {
             return (source_increase, discount);
         }
+        let mut seen = linear::IdSet::default();
         let mut count = 0u64;
-        for (index, bound) in targets.iter().enumerate() {
-            if !targets[..index]
-                .iter()
-                .any(|previous| previous.target == bound.target && previous.object == bound.object)
-            {
+        for bound in targets {
+            let key = match bound.target {
+                Target::Card(id) | Target::Spell(id) => {
+                    (linear::target(bound.target) >> 64) << 96
+                        | u128::from(id) << 64
+                        | u128::from(bound.object.map_or(0, |r| r.generation))
+                }
+                Target::Stack(id) => (3 << 96) | u128::from(id),
+                Target::Player(player) => player.index() as u128,
+            };
+            if seen.insert(key) {
                 count += 1;
             }
         }
@@ -408,8 +446,7 @@ impl Game {
         // Independent target occurrences can bind the same permanent (CR 115.3).
         // Each chosen occurrence contributes its current value before payment.
         Some(
-            a.item
-                .targets
+            legality_work::rows(&a.item.targets)
                 .iter()
                 .filter_map(|bound| bound.object)
                 .map(|object| self.object_mana_value(object.card))
@@ -418,17 +455,22 @@ impl Game {
         )
     }
 
-    fn targets_source(targets: &[BoundTarget], provider: ObjectRef) -> bool {
-        targets.iter().any(|bound| {
-            bound.target == Target::Card(provider.card) && bound.object == Some(provider)
-        })
+    fn target_objects(targets: &[BoundTarget]) -> linear::IdSet {
+        let mut selected = linear::IdSet::default();
+        for bound in legality_work::rows(targets) {
+            if matches!(bound.target, Target::Card(_)) {
+                selected.insert(linear::identity(bound.object));
+            }
+        }
+        selected
     }
 
     pub(super) fn locked_target_life_costs(&self, a: &Announcement) -> Vec<u32> {
         let mut fees = Vec::new();
         if !a.item.targets.is_empty() {
+            let selected = Self::target_objects(&a.item.targets);
             self.visit_opposing_target_life_costs(a.item.controller, |source, amount| {
-                if Self::targets_source(&a.item.targets, source) {
+                if selected.contains(linear::identity(Some(source))) {
                     fees.push(amount);
                 }
                 false
@@ -443,63 +485,188 @@ impl Game {
         targets: &mut Vec<BoundTarget>,
         group: u16,
         closed: bool,
-        first_candidate: usize,
         test: &mut impl FnMut(&[BoundTarget]) -> bool,
     ) -> bool {
-        let Some(spec) = completion.plan.group(group) else {
-            return test(targets);
+        // One witness in printed group order. A paid optional target
+        // never makes a witness cheaper than a free one of the same kind.
+        let mut life = legality_work::table(0u64, self.state.objects.len());
+        self.visit_opposing_target_life_costs(completion.item.controller, |r, n| {
+            life[r.card as usize] = life[r.card as usize].saturating_add(u64::from(n));
+            false
+        });
+        let mut mana = legality_work::table(0u64, life.len());
+        let rate = if completion.item.kind == StackKind::Spell {
+            self.visit_target_mana_rates(
+                completion.item.controller,
+                |_| true,
+                |id, amount| {
+                    mana[id as usize] = mana[id as usize].saturating_add(amount);
+                },
+            )
+            .0
+        } else {
+            0
         };
-        let count = targets.iter().filter(|bound| bound.group == group).count();
-        let exact = self.exact_x_targets(completion.item, group);
-        let min = exact.unwrap_or(usize::from(spec.min));
-        let max = exact.map_or(spec.max, |count| count.min(spec.max));
-        if count > max || min > max {
-            return false;
-        }
-        if count >= min
-            && self.costed_target_completion(completion, targets, group + 1, false, 0, test)
+        // Price target-dependent discounts in one traversal of the target
+        // rule, so ties in the base fee favor the matching recipient.
+        let mut reduced = linear::IdSet::default();
+        let mut increased = linear::IdSet::default();
+        if completion.item.kind == StackKind::Spell
+            && let Some(source) = completion.item.source
         {
-            return true;
+            for (rule, set) in [
+                (
+                    source.card.target_cost_reduction().map(|r| r.rule),
+                    &mut reduced,
+                ),
+                (
+                    source.card.target_cost_increase().map(|r| r.rule),
+                    &mut increased,
+                ),
+            ] {
+                if let Some(rule) = rule {
+                    self.visit_cast_targets(
+                        rule,
+                        completion.item.controller,
+                        source.object,
+                        source.card,
+                        |target| {
+                            set.insert(linear::target(target));
+                            false
+                        },
+                    );
+                }
+            }
         }
-        if closed || count == max {
-            return false;
+        let mut distinct = linear::IdSet::default();
+        for bound in targets.iter() {
+            distinct.insert(linear::target(bound.target));
         }
-        let one_more_creature = count >= min && !completion.optional_targets_help;
-        let any_creature = one_more_creature
-            && completion.discount_for_creature
-            && !self.targets_creature(targets, None, None);
-        let own_creature = one_more_creature
-            && completion.discount_for_own_creature
-            && !self.targets_creature(targets, None, Some(completion.item.controller));
-        if one_more_creature && !any_creature && !own_creature {
-            return false;
-        }
-        let mut index = 0;
-        self.visit_item_targets(completion.item, spec.rule, |target| {
-            let candidate = index;
-            index += 1;
-            if candidate < first_candidate
-                || one_more_creature
-                    && !self
-                        .target_creature_controller(target)
-                        .is_some_and(|player| {
-                            any_creature || own_creature && player == completion.item.controller
-                        })
-                || targets
-                    .iter()
-                    .any(|b| b.group == group && b.target == target)
-                || !self.target_group_compatible(spec.rule, group, targets, target)
-            {
+        // A recipient already bound in a different group pays its distinct-
+        // target tax only once.
+        let mut bound_objects = Self::target_objects(targets);
+        let equipment = match completion.item.kind {
+            StackKind::ActivatedAbility { .. } => completion
+                .item
+                .source
+                .and_then(|s| self.equipment_activation_controller(s.object)),
+            _ => None,
+        };
+        let equipment_query = equipment.map(|actor| (actor, self.characteristic_query()));
+        let mut index = group;
+        while let Some(spec) = completion.plan.group(index) {
+            let exact = self.exact_x_targets(completion.item, index);
+            let minimum = exact.unwrap_or(usize::from(spec.min));
+            let maximum = exact.map_or(spec.max, |n| n.min(spec.max));
+            let mut selected = linear::IdSet::default();
+            for t in targets.iter().filter(|t| t.group == index) {
+                selected.insert(linear::target(t.target));
+            }
+            let mut count = selected.len();
+            if count > maximum || minimum > maximum {
                 return false;
             }
-            let mut bound = self.bind_target(target);
-            bound.group = group;
-            targets.push(bound);
-            let reachable =
-                self.costed_target_completion(completion, targets, group, false, index, test);
-            targets.pop();
-            reachable
-        })
+            if count < maximum && !(index == group && closed) {
+                let mut candidates = Vec::new();
+                let mut creature =
+                    completion.discount_for_creature && !self.targets_creature(targets, None, None);
+                let player = completion.item.controller;
+                let mut own = completion.discount_for_own_creature
+                    && !self.targets_creature(targets, None, Some(player));
+                if count < minimum || completion.optional_targets_help || creature || own {
+                    self.visit_item_targets(completion.item, spec.rule, |candidate| {
+                        if !selected.contains(linear::target(candidate)) {
+                            let fee = match candidate {
+                                Target::Card(id)
+                                    if !bound_objects
+                                        .contains(linear::identity(Some(self.object_ref(id)))) =>
+                                {
+                                    u128::from(life[id as usize].min(u64::from(u32::MAX))) << 64
+                                        | u128::from(mana[id as usize])
+                                }
+                                _ => 0,
+                            };
+                            let controller = if creature || own {
+                                self.target_creature_controller(candidate)
+                            } else {
+                                None
+                            };
+                            let new_target = !distinct.contains(linear::target(candidate));
+                            let tied = if rate < 0 {
+                                !new_target
+                            } else {
+                                rate > 0 && new_target
+                            };
+                            let adjusted = linear::target(candidate);
+                            let rank = (fee << 5)
+                                | (u128::from(increased.contains(adjusted)) << 4)
+                                | (u128::from(!reduced.contains(adjusted)) << 3)
+                                | (u128::from(tied) << 2)
+                                | (u128::from(own && controller != Some(player)) << 1)
+                                | u128::from(creature && controller.is_none());
+                            let discount = match (equipment_query.as_ref(), candidate) {
+                                (Some((actor, query)), Target::Card(id))
+                                    if !bound_objects
+                                        .contains(linear::identity(Some(self.object_ref(id)))) =>
+                                {
+                                    query.equipment_target_reduction_for_controller(*actor, id)
+                                }
+                                _ => 0,
+                            };
+                            candidates.push((rank, candidate, controller, discount));
+                        }
+                        false
+                    });
+                    // An already bound permanent cannot reduce the price twice.
+                    if equipment.is_some() {
+                        linear::order(&mut candidates, |e| u128::from(u64::MAX - e.3));
+                    }
+                    linear::order(&mut candidates, |entry| entry.0);
+                }
+                for (rank, target, controller, _) in candidates {
+                    if count == maximum {
+                        break;
+                    }
+                    if count >= minimum
+                        && (rank >> 4 != 0
+                            || (!completion.optional_targets_help
+                                && !(creature && controller.is_some()
+                                    || own && controller == Some(player))))
+                    {
+                        continue;
+                    }
+                    // Compatibility may read each member of a constrained
+                    // prefix. Never repeat that scan for an unbounded group.
+                    if spec.rule.group_constraint().is_some()
+                        && (targets.len() > 32
+                            || !self.target_group_compatible(spec.rule, index, targets, target))
+                    {
+                        continue;
+                    }
+                    if !selected.insert(linear::target(target)) {
+                        continue;
+                    }
+                    distinct.insert(linear::target(target));
+                    let mut bound = self.bind_target(target);
+                    bound.group = index;
+                    if let Some(object) = bound.object {
+                        bound_objects.insert(linear::identity(Some(object)));
+                    }
+                    targets.push(bound);
+                    creature &= controller.is_none();
+                    own &= controller != Some(player);
+                    count += 1;
+                }
+            }
+            if count < minimum {
+                return false;
+            }
+            let Some(next) = index.checked_add(1) else {
+                return false;
+            };
+            index = next;
+        }
+        test(targets)
     }
 
     pub(super) fn visit_costed_activation_target_completions(
@@ -509,7 +676,7 @@ impl Game {
         finished: bool,
         emit: &mut impl FnMut(&[BoundTarget]) -> bool,
     ) -> bool {
-        let mut targets = a.item.targets.clone();
+        let mut targets = legality_work::rows(&a.item.targets).to_vec();
         if let Some(target) = extra {
             let mut bound = self.bind_target(target);
             bound.group = a.group;
@@ -522,7 +689,7 @@ impl Game {
             discount_for_creature: false,
             discount_for_own_creature: false,
         };
-        self.costed_target_completion(&completion, &mut targets, a.group, finished, 0, emit)
+        self.costed_target_completion(&completion, &mut targets, a.group, finished, emit)
     }
 
     pub(super) fn target_payment_fundable(
@@ -539,6 +706,7 @@ impl Game {
             providers.push((source, amount));
             false
         });
+        legality_work::charge(a.item.targets.len());
         let mut proposal = a.clone();
         proposal.cost = Some(cost);
         if let Some(offspring) = offspring {
@@ -551,7 +719,7 @@ impl Game {
             .and_then(|reference| self.harmonizer_discount(&proposal.item, reference))
             .unwrap_or(0);
         let reduction = Self::announcement_optional_reduction(&proposal).saturating_add(discount);
-        let mut targets = a.item.targets.clone();
+        let mut targets = legality_work::rows(&a.item.targets).to_vec();
         if let Some(target) = extra {
             let mut bound = self.bind_target(target);
             bound.group = a.group;
@@ -569,7 +737,7 @@ impl Game {
         };
         proposal.group = u16::MAX;
         let mut fund = |targets: &[BoundTarget]| {
-            proposal.item.targets = targets.to_vec();
+            proposal.item.targets = legality_work::rows(targets).to_vec();
             let Some(total) =
                 self.target_proposal_total(&proposal, base, plan, None, true, reduction)
             else {
@@ -582,8 +750,11 @@ impl Game {
                 choice.lock_target_evidence(threshold);
             }
             choice.initialize_cast_costs(convoke::item_cost_potential(self, &choice.item));
+            let selected = Self::target_objects(targets);
             choice.add_target_life_costs(providers.iter().filter_map(|&(provider, amount)| {
-                Self::targets_source(targets, provider).then_some(amount)
+                selected
+                    .contains(linear::identity(Some(provider)))
+                    .then_some(amount)
             }));
             self.harmonize_proposal_fundable(&choice, harmonizer, total)
         };
@@ -610,8 +781,12 @@ impl Game {
             }
             let preferred = if change_per_target < 0 { max } else { min };
             if !finished && targets.len() < preferred {
+                let mut selected = linear::IdSet::default();
+                for bound in &targets {
+                    selected.insert(linear::target(bound.target));
+                }
                 self.visit_item_targets(&a.item, spec.rule, |candidate| {
-                    if !targets.iter().any(|bound| bound.target == candidate) {
+                    if selected.insert(linear::target(candidate)) {
                         targets.push(self.bind_target(candidate));
                     }
                     targets.len() == preferred
@@ -619,7 +794,7 @@ impl Game {
             }
             return targets.len() >= min && fund(&targets);
         }
-        self.costed_target_completion(&completion, &mut targets, a.group, finished, 0, &mut fund)
+        self.costed_target_completion(&completion, &mut targets, a.group, finished, &mut fund)
     }
 
     pub(super) fn target_payment_announcement_fundable(
@@ -639,32 +814,33 @@ impl Game {
                     .unwrap()
                     .choose_kicker(slots, independent);
                 proposal.plan = self.target_spec(&proposal.item);
-                self.target_payment_announcement_fundable(&proposal, cost)
+                self.price_target_intent(&proposal, cost)
             });
         }
+        self.price_target_intent(a, cost)
+    }
+
+    fn price_target_intent(&self, a: &Announcement, cost: ManaCost) -> bool {
+        let mut proposed = a.clone();
         if a.needs_bargain() || a.needs_evidence() || a.needs_gift() || a.needs_blight() {
-            return [false, true].into_iter().any(|pay| {
-                let mut proposal = a.clone();
-                let cast = proposal.item.cast.as_mut().unwrap();
-                if a.needs_bargain() {
-                    cast.bargain = Some(pay);
-                } else if a.needs_evidence() {
-                    cast.evidence = Some(pay);
-                } else if a.needs_gift() {
-                    cast.gift = Some(if pay {
-                        GiftDeclaration::Promised {
-                            beneficiary: a.item.controller.other(),
-                        }
-                    } else {
-                        GiftDeclaration::Declined
-                    });
-                } else {
-                    cast.blight = Some(pay);
-                }
-                proposal.plan = self.target_spec(&proposal.item);
-                self.target_payment_announcement_fundable(&proposal, cost)
-            });
+            // An unchosen optional cost never justifies looking ahead to
+            // another optional cost. Check the player's choice when supplied.
+            let cast = proposed.item.cast.as_mut().unwrap();
+            if a.needs_bargain() {
+                cast.bargain = Some(false);
+            }
+            if a.needs_evidence() {
+                cast.evidence = Some(false);
+            }
+            if a.needs_gift() {
+                cast.gift = Some(GiftDeclaration::Declined);
+            }
+            if a.needs_blight() {
+                cast.blight = Some(false);
+            }
+            proposed.plan = self.target_spec(&proposed.item);
         }
+        let a = &proposed;
         if a.item.mode.is_none()
             && let Some(modes) = a.item.modes()
         {
@@ -678,11 +854,14 @@ impl Game {
                 let mut proposal = a.clone();
                 proposal.item.mode = Some(u16::try_from(index).expect("mode index"));
                 proposal.plan = self.target_spec(&proposal.item);
-                Self::with_tiered_mana(cost, &proposal.item).is_some_and(|total| {
-                    self.target_payment_announcement_fundable(&proposal, total)
-                })
+                Self::with_tiered_mana(cost, &proposal.item)
+                    .is_some_and(|total| self.price_target_mode(&proposal, total))
             });
         }
+        self.price_target_mode(a, cost)
+    }
+    fn price_target_mode(&self, a: &Announcement, cost: ManaCost) -> bool {
+        let source = a.item.source.expect("spell cost source");
         if let Some(index) = a.item.mode.map(usize::from)
             && (!self.teamwork_mode_allowed(&a.item, index)
                 || !self.blight_mode_allowed(&a.item, index))
@@ -706,10 +885,7 @@ impl Game {
         if cast.method.is_harmonize() && a.harmonizer.is_none() {
             let mut proposal = a.clone();
             proposal.cost = Some(cost);
-            return self.harmonize_choice_fundable(&proposal, None)
-                || (0..self.state.objects.len()).any(|id| {
-                    self.harmonize_choice_fundable(&proposal, Some(self.object_ref(id as CardId)))
-                });
+            return self.any_harmonizer_fundable(&proposal);
         }
         let mut proposal = a.clone();
         proposal.cost = Some(cost);
@@ -729,14 +905,16 @@ impl Game {
     ) -> Option<bool> {
         let matches =
             |target| self.cast_target_matches(rule, c.actor, c.source, c.definition, target);
-        let mut qualifies = c
-            .chosen
+        let mut qualifies = legality_work::rows(c.chosen)
             .iter()
             .any(|b| self.same_target_object(*b) && matches(b.target))
             || c.extra.is_some_and(matches);
         let mut group = 0;
         while let Some(spec) = c.plan.group(group) {
-            let count = c.chosen.iter().filter(|b| b.group == group).count()
+            let count = legality_work::rows(c.chosen)
+                .iter()
+                .filter(|b| b.group == group)
+                .count()
                 + usize::from(group == c.group && c.extra.is_some());
             if count > spec.max {
                 return None;
@@ -750,11 +928,13 @@ impl Game {
                 let mut available = 0;
                 let mut can_qualify = false;
                 let mut nonmatching = 0usize;
+                let mut taken = linear::IdSet::default();
+                for bound in c.chosen.iter().filter(|b| b.group == group) {
+                    taken.insert(linear::target(bound.target));
+                }
                 self.visit_cast_targets(spec.rule, c.actor, c.source, c.definition, |target| {
                     if target == Target::Card(c.source.card)
-                        || c.chosen
-                            .iter()
-                            .any(|b| b.group == group && b.target == target)
+                        || taken.contains(linear::target(target))
                         || group == c.group && c.extra == Some(target)
                     {
                         return false;
@@ -830,7 +1010,7 @@ impl Game {
         extra: Option<Target>,
         finished: bool,
         reduction: u64,
-        order: Option<&mut spell_costs::ReductionOrder>,
+        order: Option<&mut Vec<ManaCost>>,
     ) -> Option<ManaCost> {
         let source = a.item.source.expect("spell cost source");
         let c = Completion {
@@ -838,7 +1018,7 @@ impl Game {
             source: a.item.target_source(),
             definition: source.card,
             plan,
-            chosen: &a.item.targets,
+            chosen: legality_work::rows(&a.item.targets),
             group: a.group,
             extra,
             finished,
@@ -1040,6 +1220,20 @@ impl Game {
         if !self.exact_x_targets_fundable(a, extra, finished) {
             return false;
         }
+        self.price_announcement_targets(a, plan, cost, offspring, extra, finished)
+    }
+
+    // The candidate menu has already checked the exact-X quota once for
+    // all choices. Callers without a prepared pool use the wrapper above.
+    pub(super) fn price_announcement_targets(
+        &self,
+        a: &Announcement,
+        plan: Option<TargetPlan>,
+        cost: Option<ManaCost>,
+        offspring: Option<bool>,
+        extra: Option<Target>,
+        finished: bool,
+    ) -> bool {
         if let StackKind::ActivatedAbility { ability } = a.item.kind
             && (Self::activation_target_sensitive(
                 a.item
@@ -1065,7 +1259,7 @@ impl Game {
         {
             return modes.iter().enumerate().any(|(index, mode)| {
                 self.item_mode_eligible(&a.item, index)
-                    && self.announcement_target_fundable(
+                    && self.price_target_plan(
                         a,
                         Some(mode.targets),
                         cost,
@@ -1075,6 +1269,18 @@ impl Game {
                     )
             });
         }
+        self.price_target_plan(a, plan, cost, offspring, extra, finished)
+    }
+    fn price_target_plan(
+        &self,
+        a: &Announcement,
+        plan: Option<TargetPlan>,
+        cost: Option<ManaCost>,
+        offspring: Option<bool>,
+        extra: Option<Target>,
+        finished: bool,
+    ) -> bool {
+        let target_payment = self.announcement_requires_target_payment(a);
         let plan = plan.unwrap_or_else(|| {
             if a.plan == TargetPlan::NONE {
                 self.target_spec(&a.item)
@@ -1162,7 +1368,7 @@ impl Game {
             source: a.item.target_source(),
             definition: a.item.source.expect("cost source").card,
             plan: a.plan,
-            chosen: &a.item.targets,
+            chosen: legality_work::rows(&a.item.targets),
             group: a.group,
             extra: None,
             finished: false,

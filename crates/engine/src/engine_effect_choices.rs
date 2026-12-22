@@ -48,7 +48,7 @@ pub(super) struct EffectChoice {
     pub amount: u32,
     pub source: ObjectRef,
     pub required: [u32; 2],
-    pub selected: [Vec<ObjectRef>; 2],
+    pub selected: [legality_work::Rows<ObjectRef>; 2],
     pub skip_to: Option<usize>,
     pub greatest_value: [Option<i128>; 2],
     negative_power_totals: [i128; 2],
@@ -63,9 +63,37 @@ pub(super) struct EffectChoice {
 impl EffectChoice {
     pub fn bytes(&self) -> usize {
         std::mem::size_of::<Self>()
-            + (self.selected.iter().map(Vec::len).sum::<usize>()
+            + (self
+                .selected
+                .iter()
+                .map(legality_work::Rows::len)
+                .sum::<usize>()
                 + self.discarded.as_ref().map_or(0, |rows| rows.len()))
                 * std::mem::size_of::<ObjectRef>()
+    }
+}
+/// Per-decision index of previous, exact incarnations. Candidates are
+/// always emitted in object order, independent of their index keys.
+#[derive(Default)]
+struct EffectPicks {
+    selected: linear::IdSet,
+    cohort: linear::IdSet,
+    names: std::collections::BTreeSet<&'static str>,
+    owners: [usize; 2],
+    controllers: [usize; 2],
+    targets: [bool; 2],
+    spent: u64,
+    power: i128,
+}
+impl EffectPicks {
+    fn contains(&self, object: ObjectRef) -> bool {
+        self.selected.contains(linear::identity(Some(object)))
+    }
+    fn member(&self, object: ObjectRef) -> bool {
+        self.cohort.contains(linear::identity(Some(object)))
+    }
+    fn shares_name(&self, name: &'static str) -> bool {
+        linear::name_keys(name).any(|key| self.names.contains(key))
     }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -121,7 +149,7 @@ impl Game {
             amount: 1,
             source,
             required,
-            selected,
+            selected: selected.map(Into::into),
             skip_to: None,
             greatest_value: [None; 2],
             negative_power_totals: [0; 2],
@@ -148,7 +176,7 @@ impl Game {
                 .expect("effect choice requires object source")
                 .object,
             required,
-            selected: std::array::from_fn(|_| Vec::new()),
+            selected: Default::default(),
             skip_to: None,
             greatest_value: [None; 2],
             negative_power_totals: [0; 2],
@@ -194,7 +222,7 @@ impl Game {
                 .expect("effect choice requires object source")
                 .object,
             required,
-            selected: std::array::from_fn(|_| Vec::new()),
+            selected: Default::default(),
             skip_to,
             greatest_value: [None; 2],
             negative_power_totals: [0; 2],
@@ -239,6 +267,171 @@ impl Game {
         )
     }
 
+    fn effect_picks(&self, choice: &EffectChoice, player: Player) -> EffectPicks {
+        use EffectChoiceKind as K;
+        let chosen = &choice.selected[player.index()];
+        let mut picks = EffectPicks {
+            selected: linear::IdSet::objects(chosen),
+            power: choice.negative_power_totals[player.index()],
+            ..EffectPicks::default()
+        };
+        for r in chosen {
+            let o = &self.state.objects[r.card as usize];
+            picks.owners[o.owner.index()] += 1;
+            picks.controllers[o.controller.index()] += 1;
+            match choice.kind {
+                K::KeepCreaturesWithinTotalPower(_) => {
+                    picks.power = picks
+                        .power
+                        .checked_add(self.stats(r.card).power.max(0))
+                        .capacity("combined creature power exhausted")
+                }
+                K::CopyDifferentNamedPermanents | K::ReturnDifferentNamedPermanents => picks
+                    .names
+                    .extend(linear::name_keys(self.object_name(r.card))),
+                _ if matches!(choice.kind.payment_kind(), K::GraveyardCreatures { .. }) => {
+                    picks.spent = picks.spent.saturating_add(o.card.fixed_mana_value())
+                }
+                _ => {}
+            }
+        }
+        if let Some(resolution) = &self.state.resolving {
+            let item = &resolution.item;
+            let cohort: Option<&[ObjectRef]> = match choice.kind {
+                K::OrderOwnGraveyardTargetsOnTop => {
+                    // Forever Young can bind an entire graveyard. Recheck each
+                    // binding once, then keep the normal card order for suggestions.
+                    let targets = legality_work::rows(&item.targets);
+                    legality_work::relation_reads(targets.len());
+                    for &bound in targets {
+                        if let Some(object) = bound.object
+                            && self.valid_library_target(item, bound)
+                        {
+                            picks.cohort.insert(linear::identity(Some(object)));
+                        }
+                    }
+                    None
+                }
+                K::GraveyardTargetForHand | K::TargetGraveyardPermanentToBattlefield { .. } => {
+                    for target in self.graveyard_return_targets(item) {
+                        picks.cohort.insert(linear::identity(Some(target)));
+                    }
+                    None
+                }
+                _ if matches!(choice.kind.payment_kind(), K::LandCards { .. }) => {
+                    for owner in [Player::P0, Player::P1] {
+                        picks.targets[owner.index()] =
+                            self.land_selection_owner_matches(player, owner);
+                    }
+                    None
+                }
+                K::ReturnTargetPlayersCreatures | K::ExileTargetPlayersGreatestPowerCreature => {
+                    for target in self.program_players(PlayerSet::Targeted, item) {
+                        picks.targets[target.index()] = true;
+                    }
+                    None
+                }
+                K::ReturnCombatDamageContributor => {
+                    if let Some(event) = &item.event_object
+                        && matches!(event.facts, EventObjectFacts::CombatDamageCohort { .. })
+                    {
+                        picks.cohort.insert(linear::identity(Some(event.object)));
+                        if let Some(sources) = &event.semantic_objects {
+                            for &source in sources.iter() {
+                                if let DamageSourceRef::Object(object) = source {
+                                    picks.cohort.insert(linear::identity(Some(object)));
+                                }
+                            }
+                        }
+                    }
+                    None
+                }
+                K::SacrificeBlockingEventAttacker => {
+                    if let Some(attacker) = item.entering_object
+                        && self.object_ref(attacker.card) == attacker
+                    {
+                        for &(blocker, attacking) in &self.state.blocks {
+                            if attacking == attacker.card {
+                                picks
+                                    .cohort
+                                    .insert(linear::identity(Some(self.object_ref(blocker))));
+                            }
+                        }
+                    }
+                    None
+                }
+                K::ExcludeExiledCardFromCast { .. } | K::ReturnRememberedExileToLibrary => {
+                    Some(&resolution.milled)
+                }
+                K::RememberedEntrantCounter(_)
+                | K::ReturnRememberedCreature
+                | K::ReturnDiscardedByManaValue { .. } => resolution
+                    .remembered_objects
+                    .as_ref()
+                    .map(|rows| rows.as_slice()),
+                K::ReturnManifestGraveyardToHand => item
+                    .manifest_event
+                    .as_ref()
+                    .filter(|e| e.player == player)
+                    .map(|e| e.graveyard_cards.as_slice()),
+                K::ExileDiscardBatchForCast => {
+                    item.event_object.as_ref().and_then(|e| match &e.facts {
+                        EventObjectFacts::DiscardGraveyardArrivals(arrivals) => Some(&arrivals[..]),
+                        _ => None,
+                    })
+                }
+                K::CountersOnTarget { group, .. }
+                | K::DamageAmongTargetGroup { group, .. }
+                | K::SacrificeAmongTargetGroup(group) => {
+                    for bound in legality_work::rows(&item.targets) {
+                        if bound.group == group
+                            && let Some(object) = bound.object
+                            && (bound.target == Target::Card(object.card)
+                                || matches!(choice.kind, K::SacrificeAmongTargetGroup(_)))
+                        {
+                            picks.cohort.insert(linear::identity(Some(object)));
+                        }
+                    }
+                    None
+                }
+                K::DeployRevealedSearchResult { .. } => {
+                    for r in self.revealed_search_cards() {
+                        picks.cohort.insert(linear::identity(Some(r)));
+                    }
+                    None
+                }
+                _ if choice.kind.payment_kind() == K::CopyExiledTriggerCreature => item
+                    .exiled_trigger_cards
+                    .as_ref()
+                    .map(|rows| rows.as_slice()),
+                _ if matches!(choice.kind.payment_kind(), K::DiscardedLand { .. }) => {
+                    choice.discarded.as_deref()
+                }
+                _ => None,
+            };
+            if let Some(rows) = cohort {
+                picks.cohort = linear::IdSet::objects(rows);
+            }
+        }
+        picks
+    }
+
+    pub(super) fn effect_candidates<'a>(
+        &'a self,
+        choice: &'a EffectChoice,
+        player: Player,
+    ) -> impl Iterator<Item = ObjectRef> + 'a {
+        let picks = self.effect_picks(choice, player);
+        self.state
+            .objects
+            .iter()
+            .enumerate()
+            .filter_map(move |(i, _)| {
+                let object = self.object_ref(i as CardId);
+                self.indexed_effect_candidate(choice, player, object, true, &picks)
+                    .then_some(object)
+            })
+    }
     pub(super) fn effect_choice_candidate(
         &self,
         choice: &EffectChoice,
@@ -255,6 +448,23 @@ impl Game {
         object: ObjectRef,
         enforce_sacrifice_prohibition: bool,
     ) -> bool {
+        self.indexed_effect_candidate(
+            choice,
+            player,
+            object,
+            enforce_sacrifice_prohibition,
+            &self.effect_picks(choice, player),
+        )
+    }
+
+    fn indexed_effect_candidate(
+        &self,
+        choice: &EffectChoice,
+        player: Player,
+        object: ObjectRef,
+        enforce_sacrifice_prohibition: bool,
+        picks: &EffectPicks,
+    ) -> bool {
         if matches!(
             choice.kind,
             EffectChoiceKind::ExcludeExiledCardFromCast { .. }
@@ -264,8 +474,8 @@ impl Game {
             let card = &self.state.objects[object.card as usize];
             return card.zone == Zone::Exile
                 && self.object_ref(object.card) == object
-                && resolution.milled.contains(&object)
-                && !choice.selected[player.index()].contains(&object)
+                && picks.member(object)
+                && !picks.contains(object)
                 && if choice.kind == EffectChoiceKind::ReturnRememberedExileToLibrary {
                     card.is_card() && !self.exiled_face_down(object)
                 } else {
@@ -293,13 +503,11 @@ impl Game {
                 && self.object_ref(object.card) == object
                 && self.on_battlefield(object.card)
                 && self.is_creature(object.card)
-                && self
-                    .program_players(PlayerSet::Targeted, item)
-                    .any(|target| target == self.state.objects[object.card as usize].controller)
+                && picks.targets[self.state.objects[object.card as usize].controller.index()]
                 && (choice.kind != EffectChoiceKind::ExileTargetPlayersGreatestPowerCreature
                     || choice.greatest_value[player.index()]
                         == Some(self.stats(object.card).power))
-                && !choice.selected[player.index()].contains(&object);
+                && !picks.contains(object);
         }
         if choice.kind == EffectChoiceKind::CopyOtherControlledCastTarget {
             let item = &self.state.resolving.as_ref().unwrap().item;
@@ -334,13 +542,7 @@ impl Game {
             return item.controller == player
                 && self.on_battlefield(object.card)
                 && self.object_ref(object.card) == object
-                && item.event_object.as_ref().is_some_and(|event| {
-                    matches!(event.facts, EventObjectFacts::CombatDamageCohort { .. })
-                        && (event.object == object
-                            || event.semantic_objects.as_ref().is_some_and(|objects| {
-                                objects.contains(&DamageSourceRef::Object(object))
-                            }))
-                });
+                && picks.member(object);
         }
         if let EffectChoiceKind::TransformAnyControlledWithSubtypes(subtypes) = choice.kind {
             return self.on_battlefield(object.card)
@@ -349,7 +551,7 @@ impl Game {
                 && subtypes
                     .iter()
                     .all(|subtype| self.has_subtype(object.card, subtype))
-                && !choice.selected[player.index()].contains(&object);
+                && !picks.contains(object);
         }
         if let EffectChoiceKind::TransformPermanent(filter)
         | EffectChoiceKind::OrderTransformations(filter) = choice.kind
@@ -360,7 +562,7 @@ impl Game {
                     EffectChoiceKind::TransformPermanent(_) => item.controller == player,
                     _ => {
                         self.state.objects[object.card as usize].controller == player
-                            && !choice.selected[player.index()].contains(&object)
+                            && !picks.contains(object)
                     }
                 };
         }
@@ -403,7 +605,7 @@ impl Game {
                 && choice.selected[player.index()].is_empty();
         }
         if let EffectChoiceKind::SaddleRider(effect) = choice.kind {
-            return !choice.selected[player.index()].contains(&object)
+            return !picks.contains(object)
                 && self.saddle_rider_candidate(choice.source, player, object, effect);
         }
         if let Some(bearer_kinds) = choice.kind.resolution_counter_kinds() {
@@ -416,16 +618,7 @@ impl Game {
         ) {
             return false;
         }
-        if choice.kind == EffectChoiceKind::SacrificeBlockingEventAttacker
-            && !self
-                .state
-                .resolving
-                .as_ref()
-                .and_then(|r| r.item.entering_object)
-                .is_some_and(|attacker| {
-                    self.object_ref(attacker.card) == attacker
-                        && self.state.blocks.contains(&(object.card, attacker.card))
-                })
+        if choice.kind == EffectChoiceKind::SacrificeBlockingEventAttacker && !picks.member(object)
         {
             return false;
         }
@@ -461,7 +654,7 @@ impl Game {
                 && self.object_ref(object.card) == object
                 && self.current_kinds(object.card) & kinds != 0
                 && selected.len() < maximum as usize
-                && !selected.contains(&object);
+                && !picks.contains(object);
         }
         if let EffectChoiceKind::KeepNonlandTypesThenSacrifice {
             by_controller,
@@ -502,19 +695,15 @@ impl Game {
         }
         if choice.kind == EffectChoiceKind::DestroyNonbasicLandsForEachPlayer {
             return self.nonbasic_land_choice(object)
-                && choice.selected[player.index()].iter().all(|selected| {
-                    self.state.objects[selected.card as usize].controller != o.controller
-                });
+                && picks.controllers[o.controller.index()] == 0;
         }
         if choice.kind.ordered_permanent_choice() {
-            return self.ordered_permanent_candidate(choice, player, object);
+            return self.ordered_permanent_candidate(choice, player, object, picks);
         }
         if choice.kind.chooses_one_creature_per_controller() {
             return self.object_ref(object.card) == object
                 && self.creature_survives_sweep(object.card, choice.kind)
-                && choice.selected[player.index()].iter().all(|survivor| {
-                    self.state.objects[survivor.card as usize].controller != o.controller
-                });
+                && picks.controllers[o.controller.index()] == 0;
         }
         if let EffectChoiceKind::ReturnAttachmentRecipient { attachment } = choice.kind {
             return choice.selected[player.index()].is_empty()
@@ -567,7 +756,7 @@ impl Game {
                 && o.controller == player
                 && self.object_ref(object.card) == object
                 && self.is_creature(object.card)
-                && !choice.selected[player.index()].contains(&object)
+                && !picks.contains(object)
                 && (matches!(
                     choice.kind,
                     EffectChoiceKind::Blight(_) | EffectChoiceKind::BlightCost(0)
@@ -596,52 +785,32 @@ impl Game {
             choice.kind,
             EffectChoiceKind::DeployRevealedSearchResult { .. }
         ) {
-            return !choice.selected[player.index()].contains(&object)
-                && self.revealed_search_cards().any(|r| r == object);
+            return !picks.contains(object) && picks.member(object);
         }
         if matches!(choice.kind, EffectChoiceKind::RememberedEntrantCounter(_)) {
             return self.on_battlefield(object.card)
                 && self.object_ref(object.card) == object
-                && self.state.resolving.as_ref().is_some_and(|resolution| {
-                    resolution.item.controller == player
-                        && resolution
-                            .remembered_objects
-                            .as_ref()
-                            .is_some_and(|objects| objects.contains(&object))
-                });
-        }
-        if let EffectChoiceKind::CountersOnTarget { group, .. }
-        | EffectChoiceKind::DamageAmongTargetGroup { group, .. } = choice.kind
-        {
-            // Resolution has already discarded illegal targets. This choice
-            // follows those exact permanents through any earlier instructions.
-            return o.zone == Zone::Battlefield
-                && self.object_ref(object.card) == object
-                && !choice.selected[player.index()].contains(&object)
                 && self
                     .state
                     .resolving
                     .as_ref()
-                    .unwrap()
-                    .item
-                    .targets
-                    .iter()
-                    .any(|bound| {
-                        bound.group == group
-                            && bound.target == Target::Card(object.card)
-                            && bound.object == Some(object)
-                    });
+                    .is_some_and(|resolution| resolution.item.controller == player)
+                && picks.member(object);
         }
-        if let EffectChoiceKind::SacrificeAmongTargetGroup(group) = choice.kind
-            && !self
-                .state
-                .resolving
-                .as_ref()
-                .unwrap()
-                .item
-                .targets
-                .iter()
-                .any(|bound| bound.group == group && bound.object == Some(object))
+        if matches!(
+            choice.kind,
+            EffectChoiceKind::CountersOnTarget { .. }
+                | EffectChoiceKind::DamageAmongTargetGroup { .. }
+        ) {
+            // Resolution has already discarded illegal targets. This choice
+            // follows those exact permanents through any earlier instructions.
+            return o.zone == Zone::Battlefield
+                && self.object_ref(object.card) == object
+                && !picks.contains(object)
+                && picks.member(object);
+        }
+        if matches!(choice.kind, EffectChoiceKind::SacrificeAmongTargetGroup(_))
+            && !picks.member(object)
         {
             return false;
         }
@@ -650,8 +819,7 @@ impl Game {
                 && self.crafted_exiled_creature(choice.source, object);
         }
         if choice.kind == EffectChoiceKind::ExileFaceUpDisguiseCreatures {
-            return !choice.selected[player.index()].contains(&object)
-                && self.face_up_disguise_creature(player, object);
+            return !picks.contains(object) && self.face_up_disguise_creature(player, object);
         }
         if choice.kind == EffectChoiceKind::TransferSuspectToEventCreature {
             let item = &self.state.resolving.as_ref().unwrap().item;
@@ -664,23 +832,15 @@ impl Game {
                 && o.is_card()
                 && self.object_ref(object.card) == object
                 && self.current_kinds(object.card) & 1 != 0
-                && self
-                    .state
-                    .resolving
-                    .as_ref()
-                    .unwrap()
-                    .item
-                    .exiled_trigger_cards
-                    .as_ref()
-                    .is_some_and(|cards| cards.contains(&object))
-                && !choice.selected[player.index()].contains(&object);
+                && picks.member(object)
+                && !picks.contains(object);
         }
         if choice.kind.payment_kind() == EffectChoiceKind::CoverUpGraveyardCard {
             return o.zone == Zone::Graveyard
                 && o.owner != player
                 && o.is_card()
                 && self.object_ref(object.card) == object
-                && !choice.selected[player.index()].contains(&object);
+                && !picks.contains(object);
         }
         if let EffectChoiceKind::NamedSearch {
             owner,
@@ -696,7 +856,7 @@ impl Game {
                 && matches!(o.zone, Zone::Graveyard | Zone::Hand | Zone::Library)
                 && self.object_ref(object.card) == object
                 && outside_names::matches(o.card, name)
-                && !choice.selected[player.index()].contains(&object);
+                && !picks.contains(object);
         }
         if let EffectChoiceKind::CoverUpSearch { owner, name, .. } = choice.kind.payment_kind() {
             return o.owner == owner
@@ -704,7 +864,7 @@ impl Game {
                 && matches!(o.zone, Zone::Graveyard | Zone::Hand | Zone::Library)
                 && self.object_ref(object.card) == object
                 && crate::card_names::same_name(o.card.name(), name)
-                && !choice.selected[player.index()].contains(&object);
+                && !picks.contains(object);
         }
         if let Some((pair, condition)) = meld::selected_pair(choice.kind) {
             return meld::matching_partner(
@@ -714,7 +874,7 @@ impl Game {
                 player,
                 pair.partner.name(),
                 condition,
-            ) && !choice.selected[player.index()].contains(&object);
+            ) && !picks.contains(object);
         }
         if choice.kind == EffectChoiceKind::ReturnManifestGraveyardToHand {
             return o.zone == Zone::Graveyard
@@ -722,15 +882,7 @@ impl Game {
                 && o.is_card()
                 && self.object_ref(object.card) == object
                 && choice.selected[player.index()].is_empty()
-                && self.state.resolving.as_ref().is_some_and(|resolution| {
-                    resolution
-                        .item
-                        .manifest_event
-                        .as_ref()
-                        .is_some_and(|event| {
-                            event.player == player && event.graveyard_cards.contains(&object)
-                        })
-                });
+                && picks.member(object);
         }
         if let EffectChoiceKind::ReturnGraveyardToHandMatching(filter)
         | EffectChoiceKind::ReturnGraveyardToHandAsCost(filter)
@@ -752,7 +904,7 @@ impl Game {
                     choice.kind,
                     EffectChoiceKind::ReturnGraveyardToHandAsCost(_)
                 ) || !self.zone_move_prevented(object, Zone::Hand))
-                && !choice.selected[player.index()].contains(&object);
+                && !picks.contains(object);
         }
         let graveyard_filter = match choice.kind {
             EffectChoiceKind::ReturnGraveyardToHand { kinds }
@@ -773,9 +925,7 @@ impl Game {
                     self,
                     object.card,
                 ))
-                && !choice.selected[player.index()]
-                    .iter()
-                    .any(|prior| self.state.objects[prior.card as usize].owner == o.owner);
+                && picks.owners[o.owner.index()] == 0;
         }
         if choice.kind == EffectChoiceKind::ReturnDifferentNamedPermanents {
             if o.owner != player
@@ -785,23 +935,14 @@ impl Game {
                 return false;
             }
             let name = self.object_name(object.card);
-            return !name.is_empty()
-                && choice.selected[player.index()].iter().all(|prior| {
-                    prior != &object
-                        && !crate::card_names::same_name(name, self.object_name(prior.card))
-                });
+            return !name.is_empty() && !picks.contains(object) && !picks.shares_name(name);
         }
         if choice.kind == EffectChoiceKind::ShuffleFromEachGraveyard {
-            let selected = &choice.selected[player.index()];
             return o.zone == Zone::Graveyard
                 && o.is_card()
                 && self.object_ref(object.card) == object
-                && !selected.contains(&object)
-                && selected
-                    .iter()
-                    .filter(|prior| self.state.objects[prior.card as usize].owner == o.owner)
-                    .count()
-                    < choice.amount as usize;
+                && !picks.contains(object)
+                && picks.owners[o.owner.index()] < choice.amount as usize;
         }
         if let Some((kinds, subtype)) = graveyard_filter {
             return o.zone == Zone::Graveyard
@@ -811,7 +952,7 @@ impl Game {
                 && ((kinds == 0 && subtype.is_none())
                     || self.current_kinds(object.card) & kinds != 0
                     || subtype.is_some_and(|subtype| self.has_subtype(object.card, subtype)))
-                && !choice.selected[player.index()].contains(&object);
+                && !picks.contains(object);
         }
         let allowed_other_graveyard_card = || {
             !choice.filter.other
@@ -829,7 +970,7 @@ impl Game {
                 || o.owner != player
                 || !o.is_card()
                 || self.object_ref(object.card) != object
-                || choice.selected[player.index()].contains(&object)
+                || picks.contains(object)
             {
                 return false;
             }
@@ -837,18 +978,26 @@ impl Game {
                 EffectChoiceKind::MoveOwnedGraveyardCard { kinds, to_bottom } => {
                     (kinds == 0 || self.current_kinds(object.card) & kinds != 0)
                         && allowed_other_graveyard_card()
-                        && (to_bottom || !ability_world::CharacteristicWorld::graveyard_exile_prohibited(self, object.card))
+                        && (to_bottom
+                            || !ability_world::CharacteristicWorld::graveyard_exile_prohibited(
+                                self,
+                                object.card,
+                            ))
                 }
-                _ => self.state.resolving.as_ref().and_then(|r| r.item.event_object.as_ref()).is_some_and(|e| {
-                    matches!(&e.facts, EventObjectFacts::DiscardGraveyardArrivals(arrivals) if arrivals.contains(&object))
-                }) && !ability_world::CharacteristicWorld::graveyard_exile_prohibited(self, object.card),
+                _ => {
+                    picks.member(object)
+                        && !ability_world::CharacteristicWorld::graveyard_exile_prohibited(
+                            self,
+                            object.card,
+                        )
+                }
             };
         }
         if choice.kind.payment_kind() == EffectChoiceKind::ExileCardFromAnyGraveyard {
             return o.zone == Zone::Graveyard
                 && o.is_card()
                 && self.object_ref(object.card) == object
-                && !choice.selected[player.index()].contains(&object)
+                && !picks.contains(object)
                 && match choice.kind {
                     EffectChoiceKind::ExileNoncreatureNonlandFromGraveyard { owner } => {
                         o.owner == owner && self.current_kinds(object.card) & 3 == 0
@@ -867,10 +1016,7 @@ impl Game {
         ) {
             return self.state.resolving.as_ref().unwrap().item.controller == player
                 && self.object_ref(object.card) == object
-                && choice
-                    .discarded
-                    .as_ref()
-                    .is_some_and(|rows| rows.contains(&object))
+                && picks.member(object)
                 && matches!(
                     o.zone,
                     Zone::Graveyard | Zone::Exile | Zone::Battlefield | Zone::Stack | Zone::Command
@@ -884,7 +1030,7 @@ impl Game {
                 player,
                 object,
                 Some(name),
-            ) && !choice.selected[player.index()].contains(&object);
+            ) && !picks.contains(object);
         }
         if matches!(
             choice.kind,
@@ -895,7 +1041,7 @@ impl Game {
                 && o.is_card()
                 && o.card.is_creature()
                 && self.object_ref(object.card) == object
-                && !choice.selected[player.index()].contains(&object)
+                && !picks.contains(object)
                 && !ability_world::CharacteristicWorld::graveyard_exile_prohibited(
                     self,
                     object.card,
@@ -905,7 +1051,7 @@ impl Game {
             if ability_world::CharacteristicWorld::graveyard_exile_prohibited(self, object.card) {
                 return false;
             }
-            return !choice.selected[player.index()].contains(&object)
+            return !picks.contains(object)
                 && self.resolution_payment_candidate(
                     AdditionalCost {
                         kind: choice.kind,
@@ -933,24 +1079,17 @@ impl Game {
                 && self.untap_allowed(object.card, untap_rules::UntapCause::Effect)
                 && self.current_kinds(object.card) & 2 != 0
                 && self.object_ref(object.card) == object
-                && !choice.selected[player.index()].contains(&object)
+                && !picks.contains(object)
                 && choice.selected[player.index()].len() < usize::from(maximum);
         }
         if choice.kind == EffectChoiceKind::GraveyardTargetForHand {
-            let resolution = self.state.resolving.as_ref().unwrap();
-            return choice.selected[player.index()].is_empty()
-                && self
-                    .graveyard_return_targets(&resolution.item)
-                    .any(|target| target == object);
+            return choice.selected[player.index()].is_empty() && picks.member(object);
         }
         if let EffectChoiceKind::TargetGraveyardPermanentToBattlefield { maximum_mana_value } =
             choice.kind
         {
-            let item = &self.state.resolving.as_ref().unwrap().item;
             return choice.selected[player.index()].is_empty()
-                && self
-                    .graveyard_return_targets(item)
-                    .any(|target| target == object)
+                && picks.member(object)
                 && self.graveyard_target_can_enter(object, player, maximum_mana_value);
         }
         if let EffectChoiceKind::ControllerGraveyardNonlegendaryCreature { .. } = choice.kind {
@@ -966,9 +1105,7 @@ impl Game {
         } = choice.kind.payment_kind()
         {
             let selected = &choice.selected[player.index()];
-            let spent = selected.iter().fold(0u64, |sum, r| {
-                sum.saturating_add(self.state.objects[r.card as usize].card.fixed_mana_value())
-            });
+            let spent = picks.spent;
             return o.zone == Zone::Graveyard
                 && (o.owner == player || self.graveyard_return_allows_either_owner())
                 && o.is_card()
@@ -982,7 +1119,7 @@ impl Game {
                     self.card_search_filter_matches(*filter, player, object.card)
                         && self.graveyard_target_can_enter(object, player, u64::MAX)
                 })
-                && !selected.contains(&object)
+                && !picks.contains(object)
                 && selected.len() < maximum as usize
                 && o.card.fixed_mana_value() <= total_mana_value.saturating_sub(spent)
                 && (self.graveyard_aura_return_delay().is_none()
@@ -1000,12 +1137,7 @@ impl Game {
                 && !self.exiled_face_down(object)
                 && self.current_kinds(object.card) & kinds != 0
                 && (u64::from(minimum)..=u64::from(maximum)).contains(&value)
-                && self
-                    .state
-                    .resolving
-                    .as_ref()
-                    .and_then(|r| r.remembered_objects.as_ref())
-                    .is_some_and(|cards| cards.contains(&object))
+                && picks.member(object)
                 && choice.selected[player.index()]
                     .last()
                     .is_none_or(|last| self.object_mana_value(last.card) < value);
@@ -1016,22 +1148,15 @@ impl Game {
                 && o.card.is_creature()
                 && self.object_ref(object.card) == object
                 && choice.selected[player.index()].is_empty()
-                && self
-                    .state
-                    .resolving
-                    .as_ref()
-                    .unwrap()
-                    .remembered_objects
-                    .as_ref()
-                    .is_some_and(|receipts| receipts.binary_search(&object).is_ok());
+                && picks.member(object);
         }
         if let EffectChoiceKind::LandCards { maximum, .. } = choice.kind.payment_kind() {
-            return self.land_selection_owner_matches(player, o.owner)
+            return picks.targets[o.owner.index()]
                 && o.is_card()
                 && self.object_ref(object.card) == object
                 && self.land_selection_zone(o.zone)
                 && o.card.is_land()
-                && !choice.selected[player.index()].contains(&object)
+                && !picks.contains(object)
                 && choice.selected[player.index()].len() < maximum as usize;
         }
         if matches!(
@@ -1074,7 +1199,7 @@ impl Game {
                 && o.is_card()
                 && o.card.is_creature()
                 && self.object_ref(object.card) == object
-                && !choice.selected[player.index()].contains(&object)
+                && !picks.contains(object)
                 && choice.selected[player.index()].len() < usize::from(maximum);
         }
         if choice.kind == EffectChoiceKind::BlinkControlledCreatures {
@@ -1082,7 +1207,7 @@ impl Game {
                 && o.controller == player
                 && self.is_creature(object.card)
                 && self.object_ref(object.card) == object
-                && !choice.selected[player.index()].contains(&object);
+                && !picks.contains(object);
         }
         if let EffectChoiceKind::ReturnOwnedCounteredExileToHand(counter) = choice.kind {
             return o.zone == Zone::Exile
@@ -1093,13 +1218,10 @@ impl Game {
                 && choice.selected[player.index()].is_empty();
         }
         if choice.kind == EffectChoiceKind::OrderOwnGraveyardTargetsOnTop {
-            let item = &self.state.resolving.as_ref().unwrap().item;
             return o.zone == Zone::Graveyard
                 && o.owner == player
-                && !choice.selected[player.index()].contains(&object)
-                && item.targets.iter().any(|bound| {
-                    bound.object == Some(object) && self.valid_library_target(item, *bound)
-                });
+                && !picks.contains(object)
+                && picks.member(object);
         }
         if let EffectChoiceKind::MoveFaceUpExileToGraveyard { owner }
         | EffectChoiceKind::MoveExiledAdventureToGraveyard { owner } = choice.kind
@@ -1121,7 +1243,7 @@ impl Game {
             return o.owner == player
                 && o.is_card()
                 && self.object_ref(object.card) == object
-                && !choice.selected[player.index()].contains(&object)
+                && !picks.contains(object)
                 && match choice.kind {
                     EffectChoiceKind::SacrificeOrDiscardCreature => o.card.is_creature(),
                     _ => !nonland || !o.card.is_land(),
@@ -1150,7 +1272,7 @@ impl Game {
         let entitled_player = if hand_choice { o.owner } else { o.controller };
         if (entitled_player != player && choice.kind != EffectChoiceKind::RememberAnyPermanents)
             || self.object_ref(object.card) != object
-            || choice.selected[player.index()].contains(&object)
+            || picks.contains(object)
         {
             return false;
         }
@@ -1256,11 +1378,7 @@ impl Game {
         let kinds = self.current_kinds(object.card);
         if choice.kind == EffectChoiceKind::CopyDifferentNamedPermanents {
             let name = self.object_name(object.card);
-            if name.is_empty()
-                || choice.selected[player.index()]
-                    .iter()
-                    .any(|prior| crate::card_names::same_name(name, self.object_name(prior.card)))
-            {
+            if name.is_empty() || picks.shares_name(name) {
                 return false;
             }
         }
@@ -1347,7 +1465,7 @@ impl Game {
                 .expect("effect choice requires object source")
                 .object,
             required: [0; 2],
-            selected: std::array::from_fn(|_| Vec::new()),
+            selected: Default::default(),
             skip_to: None,
             greatest_value: [None; 2],
             negative_power_totals: [0; 2],
@@ -1445,7 +1563,7 @@ impl Game {
                 .expect("effect choice requires object source")
                 .object,
             required: [0; 2],
-            selected: std::array::from_fn(|_| Vec::new()),
+            selected: Default::default(),
             skip_to: Some(pc),
             greatest_value: [None; 2],
             negative_power_totals: [0; 2],
@@ -2061,7 +2179,7 @@ impl Game {
         &'a self,
         item: &'a SpellView,
     ) -> impl Iterator<Item = ObjectRef> + 'a {
-        item.targets
+        legality_work::rows(&item.targets)
             .iter()
             .filter_map(|bound| bound.object)
             .filter(move |&object| {
@@ -2099,11 +2217,9 @@ impl Game {
         battlefield: Option<ObjectRef>,
     ) -> Vec<entries::EntryMove> {
         let mut moves = Vec::<entries::EntryMove>::new();
+        let mut seen = linear::IdSet::default();
         for object in self.graveyard_return_targets(item) {
-            if moves
-                .iter()
-                .any(|movement| movement.before.reference == object)
-            {
+            if !seen.insert(linear::identity(Some(object))) {
                 continue;
             }
             let destination = if battlefield == Some(object) {
@@ -2312,9 +2428,12 @@ impl Game {
         match resolution.program.get(resolution.pc.saturating_sub(1)) {
             Some(Instruction::MayChooseAnyGraveyardLandReturn { .. }) => true,
             Some(Instruction::ChooseTargetPlayerGraveyardLandReturn { .. }) => {
-                resolution.item.targets.iter().any(|bound| {
-                    bound.group == resolution.target_group && bound.target == Target::Player(owner)
-                })
+                legality_work::rows(&resolution.item.targets)
+                    .iter()
+                    .any(|bound| {
+                        bound.group == resolution.target_group
+                            && bound.target == Target::Player(owner)
+                    })
             }
             _ => owner == player,
         }
@@ -2387,7 +2506,7 @@ impl Game {
             amount: 1,
             source,
             required: [0; 2],
-            selected: std::array::from_fn(|_| Vec::new()),
+            selected: Default::default(),
             skip_to: Some(pc),
             greatest_value: [None; 2],
             negative_power_totals: [0; 2],
@@ -2517,9 +2636,9 @@ impl Game {
             required: [0; 2],
             selected: std::array::from_fn(|i| {
                 if i == player.index() {
-                    vec![reference]
+                    vec![reference].into()
                 } else {
-                    Vec::new()
+                    Default::default()
                 }
             }),
             skip_to: None,
@@ -2818,7 +2937,7 @@ impl Game {
             blight_copy_attacking: false,
             source,
             required: [0; 2],
-            selected: std::array::from_fn(|_| Vec::new()),
+            selected: Default::default(),
             greatest_value: [None; 2],
             negative_power_totals: [0; 2],
             skip_to: optional_skip.map(|skip| pc.checked_add(skip).expect("program offset")),
@@ -2917,15 +3036,8 @@ impl Game {
             }
             if let EffectChoiceKind::SacrificeDistinctCardTypes(slots) = kind {
                 let masks: Vec<_> = self
-                    .state
-                    .objects
-                    .iter()
-                    .enumerate()
-                    .filter_map(|(id, _)| {
-                        let object = self.object_ref(id as CardId);
-                        self.effect_choice_candidate(&choice, player, object)
-                            .then(|| self.current_kinds(object.card) & slots)
-                    })
+                    .effect_candidates(&choice, player)
+                    .map(|object| self.current_kinds(object.card) & slots)
                     .collect();
                 choice.required[player.index()] =
                     amount.min(card_type_assignment::maximum_distinct_type_count(&masks));
@@ -2961,18 +3073,7 @@ impl Game {
             let available = if kind == EffectChoiceKind::OrderExiledTypeReplacements {
                 self.exiled_type_candidates(player).count()
             } else {
-                self.state
-                    .objects
-                    .iter()
-                    .enumerate()
-                    .filter(|(id, _)| {
-                        self.effect_choice_candidate(
-                            &choice,
-                            player,
-                            self.object_ref(*id as CardId),
-                        )
-                    })
-                    .count()
+                self.effect_candidates(&choice, player).count()
             };
             if matches!(
                 kind,
@@ -3133,12 +3234,12 @@ impl Game {
         choice: &EffectChoice,
         player: Player,
         object: ObjectRef,
+        picks: &EffectPicks,
     ) -> bool {
         let candidate = &self.state.objects[object.card as usize];
-        let selected = &choice.selected[player.index()];
         if candidate.zone != Zone::Battlefield
             || self.object_ref(object.card) != object
-            || selected.contains(&object)
+            || picks.contains(object)
         {
             return false;
         }
@@ -3150,15 +3251,9 @@ impl Game {
                 // Every negative-power creature remains available when finding
                 // a feasible completion. A positive prefix can exceed the cap.
                 let query = self.characteristic_query();
-                selected
-                    .iter()
-                    .copied()
-                    .chain(std::iter::once(object))
-                    .map(|reference| query.stats(reference.card).power.max(0))
-                    .try_fold(
-                        choice.negative_power_totals[player.index()],
-                        i128::checked_add,
-                    )
+                picks
+                    .power
+                    .checked_add(query.stats(object.card).power.max(0))
                     .capacity("combined creature power exhausted")
                     <= maximum
             }
@@ -3231,7 +3326,7 @@ impl Game {
                     .flatten()
                     .map(|reference| reference.card)
                     .collect::<Vec<_>>();
-                cards.sort_unstable();
+                linear::order(&mut cards, |&id| u128::from(id));
                 cards.dedup();
                 if !cards.is_empty() {
                     let events = self.move_objects_raw(&cards, Zone::Exile);
@@ -3276,9 +3371,9 @@ impl Game {
                 return true;
             }
             if remaining == 1 {
-                let object = (0..self.state.objects.len())
-                    .map(|id| self.object_ref(id as CardId))
-                    .find(|&object| self.effect_choice_candidate(choice, player, object))
+                let object = self
+                    .effect_candidates(choice, player)
+                    .next()
                     .expect("last transformation timestamp candidate");
                 self.state
                     .resolving
@@ -4006,7 +4101,7 @@ impl Game {
                 | EffectChoiceKind::RememberAnyPermanents
         ) {
             let mut selected: Vec<_> = choice.selected.into_iter().flatten().collect();
-            selected.sort_unstable();
+            linear::order(&mut selected, |&r| linear::identity(Some(r)));
             self.state.resolving.as_mut().unwrap().remembered_objects =
                 (!selected.is_empty()).then(|| selected.into());
             return false;
@@ -4326,7 +4421,7 @@ impl Game {
             let valid = choice.selected.iter().enumerate().all(|(seat, rows)| {
                 let player = if seat == 0 { Player::P0 } else { Player::P1 };
                 let mut empty = choice.clone();
-                empty.selected = std::array::from_fn(|_| Vec::new());
+                empty.selected = Default::default();
                 rows.iter()
                     .all(|&r| self.effect_choice_candidate(&empty, player, r))
             });
@@ -4388,7 +4483,7 @@ impl Game {
         if let EffectChoiceKind::CounterDistribution { kind, .. }
         | EffectChoiceKind::CounterDistributionForPlayer { kind, .. } = choice.kind
         {
-            self.apply_distributed_counters(choice.selected, kind);
+            self.apply_distributed_counters(choice.selected.map(Into::into), kind);
             return false;
         }
         if let EffectChoiceKind::RememberedEntrantCounter(kind) = choice.kind {
@@ -4462,13 +4557,10 @@ impl Game {
                     && self.state.objects[source.id as usize].zone == Zone::Stack
             });
             let eligible = EffectChoice {
-                selected: std::array::from_fn(|_| Vec::new()),
+                selected: Default::default(),
                 ..(*choice).clone()
             };
-            let unique = selected
-                .iter()
-                .enumerate()
-                .all(|(i, r)| !selected[..i].contains(r));
+            let unique = linear::IdSet::objects(selected).len() == selected.len();
             if !source_valid
                 || selected.len() != usize::from(amount)
                 || !unique
@@ -4627,11 +4719,11 @@ impl Game {
                         .filter(|event| event.moved && event.destination == Zone::Exile)
                         .map(|event| event.after)
                         .collect();
-                    actual.sort_unstable();
+                    linear::order(&mut actual, |&r| linear::identity(Some(r)));
                     let resolving = self.state.resolving.as_mut().unwrap();
                     // Both conditional exile instructions and linked-object instructions
                     // can follow this choice. Remember only completed moves.
-                    resolving.milled.clone_from(&actual);
+                    resolving.milled = actual.as_slice().into();
                     resolving.remembered_objects = (!actual.is_empty()).then(|| actual.into());
                 }
                 if let EffectChoiceKind::ExileFromHandWithPlaySurcharge(surcharge) = choice.kind {
@@ -5464,20 +5556,18 @@ impl Game {
                     | EffectChoiceKind::DeployFromHandOrGraveyardAtMost { .. }
                     | EffectChoiceKind::DeployAttachmentToSource
             );
-        let candidates = if choice.kind == EffectChoiceKind::OrderExiledTypeReplacements {
-            self.exiled_type_candidates(actor).collect()
-        } else {
-            self.state
-                .objects
-                .iter()
-                .enumerate()
-                .map(|(id, _)| self.object_ref(id as CardId))
-                .filter(|&object| self.effect_choice_candidate(choice, actor, object))
-                .filter(|object| {
-                    !public_only || self.state.objects[object.card as usize].zone == Zone::Graveyard
-                })
-                .collect()
-        };
+        let candidates = self.choice_hint(|| {
+            if choice.kind == EffectChoiceKind::OrderExiledTypeReplacements {
+                self.exiled_type_candidates(actor).collect()
+            } else {
+                self.effect_candidates(choice, actor)
+                    .filter(|object| {
+                        !public_only
+                            || self.state.objects[object.card as usize].zone == Zone::Graveyard
+                    })
+                    .collect()
+            }
+        });
         Some(EffectChoiceView {
             kind: match choice.kind {
                 // Existing public candidates show the available sacrifices.
@@ -5568,7 +5658,7 @@ impl Game {
                 amount: 1,
                 source: item.source.expect("choice source").object,
                 required,
-                selected: std::array::from_fn(|_| Vec::new()),
+                selected: Default::default(),
                 skip_to: None,
                 greatest_value: [None; 2],
                 negative_power_totals: [0; 2],

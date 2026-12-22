@@ -293,11 +293,17 @@ fn battle_attachment_aura_copy_cannot_enter_with_or_without_a_preselected_target
             // Entry projection retains attachment candidates with no mana abilities.
             funding.prepare_entry_projection();
             let mut projected = Vec::new();
-            funding.visit_entry_moves(vec![movement.clone()], true, None, &mut |next| {
-                let object = next.object(entrant);
-                projected.push((object.zone, object.attached_to));
-                false
-            });
+            let attachment_choice = (!preselected && !is_battle)
+                .then_some(Action::ChooseAuraAttachment { object: recipient });
+            funding.after_entries(
+                vec![movement.clone()],
+                attachment_choice.as_slice(),
+                &mut |next| {
+                    let object = next.object(entrant);
+                    projected.push((object.zone, object.attached_to));
+                    false
+                },
+            );
             assert_eq!(
                 projected,
                 [(zone, attachment)],

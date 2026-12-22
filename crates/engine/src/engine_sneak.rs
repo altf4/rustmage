@@ -23,7 +23,7 @@ impl Game {
     /// Ninjutsu's unblocked attacker can be returned after blockers, including
     /// in a combat-damage or end-of-combat priority window. Sneak's own
     /// announcement check remains restricted to the blockers step.
-    pub(super) fn ninjutsu_attacker(&self, actor: Player, r: ObjectRef) -> bool {
+    pub(super) fn ninjutsu_source(&self, actor: Player, r: ObjectRef) -> bool {
         self.state.active == actor
             && matches!(
                 self.state.step,
@@ -32,6 +32,9 @@ impl Game {
             && self.object_ref(r.card) == r
             && self.state.objects[r.card as usize].zone == Zone::Battlefield
             && self.state.objects[r.card as usize].controller == actor
+    }
+    pub(super) fn ninjutsu_attacker(&self, actor: Player, r: ObjectRef) -> bool {
+        self.ninjutsu_source(actor, r)
             && self
                 .state
                 .attackers

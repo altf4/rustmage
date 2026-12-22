@@ -289,7 +289,9 @@ impl Game {
                     _ => continue,
                 };
                 let ability = giver.card.activation(index);
-                if ability.guard == ActivationGuard::Boast && offered_boasts.contains(&index) {
+                if ability.guard == ActivationGuard::Boast
+                    && legality_work::rows(&offered_boasts).contains(&index)
+                {
                     continue;
                 }
                 if CharacteristicWorld::activation_prohibited(self, actor, card)
@@ -431,7 +433,7 @@ impl Game {
             let timestamp = self.next_role_timestamp();
             self.state
                 .temporary_abilities
-                .get_or_insert_with(|| Box::new(Vec::new()))
+                .get_or_insert_default()
                 .push(TemporaryAbilityView {
                     recipient: source.object,
                     grantor: source.object,
@@ -651,6 +653,7 @@ impl Game {
     }
     pub(super) fn visit_distributed_counter_cost(
         &self,
+        proposed: Option<&Action>,
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
         let a = self.state.announcing.as_ref().unwrap();
@@ -662,14 +665,19 @@ impl Game {
         let mut selected = a
             .creature_counter_cost
             .as_ref()
-            .map_or_else(Vec::new, |v| v.as_ref().clone());
+            .map_or_else(Vec::new, |v| v.as_ref().to_vec());
         for id in 0..self.state.objects.len() {
             let r = self.object_ref(id as CardId);
+            if proposed.is_some_and(
+                |a| !matches!(a, Action::ChooseCreatureCounterCost {object, ..} if *object==r),
+            ) {
+                continue;
+            }
             if !additional_costs::counter_cost_bearer(self, a.item.controller, r, requirement) {
                 continue;
             }
             for kind in CounterKind::ALL {
-                if requirement.kind.is_some_and(|expected| expected != kind)
+                if proposed.is_some_and(|a|!matches!(a, Action::ChooseCreatureCounterCost {counter, ..} if *counter==kind)) || requirement.kind.is_some_and(|expected| expected != kind)
                     || self.counter_count(r.card, kind) == 0
                 {
                     continue;
@@ -723,9 +731,7 @@ impl Game {
             .kind
             .counter_requirement(a.item.source.map(|source| source.object))
             .unwrap();
-        let selected = a
-            .creature_counter_cost
-            .get_or_insert_with(|| Box::new(Vec::new()));
+        let selected = a.creature_counter_cost.get_or_insert_with(Box::default);
         selected.push((object, kind));
         if selected.len() == requirement.amount as usize {
             a.additional = Some(object);

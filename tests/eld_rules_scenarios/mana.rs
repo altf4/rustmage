@@ -1,4 +1,4 @@
-//! Immediate mana follow-ups must agree across projection, commitment and rollback.
+//! Explicit immediate mana follow-ups and the boundary of a later rollback.
 use crate::{eld::branch, support::*};
 use rustmage_core::{
     cards::{authored::CardRules, *},
@@ -63,7 +63,7 @@ fn tap(card: CardId, production: Mana) -> Action {
 }
 
 #[test]
-fn tapping_for_mana_gains_life_immediately_and_rollback_keeps_both_or_neither() {
+fn tapping_for_mana_gains_life_before_the_cast_and_survives_rollback() {
     let lantern = Card::from_name("Soul-Guide Lantern").unwrap();
     let boots = Card::from_name("Swiftfoot Boots").unwrap();
     let arena = Card::from_name("Phyrexian Arena").unwrap();
@@ -87,17 +87,20 @@ fn tapping_for_mana_gains_life_immediately_and_rollback_keeps_both_or_neither() 
     branch(&mut no_gain, tap(source, TWO));
     assert_eq!(no_gain.state.players[0].life, 20);
     assert_eq!(no_gain.state.players[0].mana, TWO);
+    // The tap with a life-gain instruction belongs to the player at
+    // priority. Only the subsequent ordinary tap belongs to the cast.
+    reject(&mut game, Action::AnnounceCast { card: spell });
+    reject(&mut game, tap(second, GREEN));
+    branch(&mut game, tap(source, TWO));
+    assert_eq!(game.state.players[0].life, 24);
     game.state.cast_rollback = Some(Box::new(cast_rollback::CastRollback::new(
         game.state.clone(),
         P,
         spell,
     )));
     branch(&mut game, Action::AnnounceCast { card: spell });
-    reject(&mut game, tap(second, GREEN));
-    branch(&mut game, tap(source, TWO));
-    assert_eq!(game.state.players[0].life, 24);
-    let mut rollback = game.clone();
     branch(&mut game, tap(second, GREEN));
+    let mut rollback = game.clone();
     pay(&mut game);
     settle(&mut game);
     assert_eq!(game.object_view(spell).zone, Zone::Battlefield);
@@ -106,19 +109,20 @@ fn tapping_for_mana_gains_life_immediately_and_rollback_keeps_both_or_neither() 
     for keep in [false, true] {
         let mut child = rollback.clone();
         branch(&mut child, Action::ChooseManaRollback { keep });
-        assert_eq!(child.state.players[0].life, if keep { 24 } else { 20 });
+        assert_eq!(child.state.players[0].life, 24);
+        assert_eq!(child.state.players[0].life_gain_events_this_turn, 1);
         assert_eq!(
-            child.state.players[0].life_gain_events_this_turn,
-            u64::from(keep)
+            child.state.players[0].mana,
+            if keep { [0, 0, 0, 0, 3, 0] } else { TWO }
         );
-        assert_eq!(child.state.players[0].mana, if keep { TWO } else { [0; 6] });
-        assert_eq!(child.object_view(source).tapped, keep);
+        assert!(child.object_view(source).tapped);
+        assert_eq!(child.object_view(second).tapped, keep);
         assert_eq!(child.object_view(spell).zone, Zone::Hand);
     }
 }
 
 #[test]
-fn a_live_food_subtype_can_pay_for_mana_during_another_payment() {
+fn a_live_food_subtype_can_pay_for_mana_before_another_payment() {
     const ABILITY: CardRules = CardRules {
         effect: Effect::Creature(0, 2),
         activated: &[ActivatedAbility {
@@ -157,7 +161,7 @@ fn a_live_food_subtype_can_pay_for_mana_during_another_payment() {
     game.state.objects[source as usize].summoning_sick = true;
     reject(&mut game, start.clone());
     game.state.objects[source as usize].summoning_sick = false;
-    branch(&mut game, start);
+    reject(&mut game, start.clone());
     let blue = [0, 1, 0, 0, 0, 0];
     for production in [[0; 6], blue] {
         let mut child = game.clone();
@@ -186,6 +190,7 @@ fn a_live_food_subtype_can_pay_for_mana_during_another_payment() {
         assert!(child.object_view(source).tapped);
         assert_eq!(child.state.players[0].mana, blue);
         assert!(child.state.stack.is_empty());
+        branch(&mut child, start.clone());
         branch(&mut child, Action::PayCosts { payment: blue });
         assert_eq!(child.object_view(spell).zone, Zone::Stack);
     }

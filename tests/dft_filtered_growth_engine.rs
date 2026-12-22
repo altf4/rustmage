@@ -487,13 +487,14 @@ fn borrowed_and_acquired_programs_freeze_actual_recipient_quantities_not_donor_s
 
 const ONE_COLORLESS: Mana = [0, 0, 0, 0, 0, 1];
 const TWO_COLORLESS: Mana = [0, 0, 0, 0, 0, 2];
-const NESTED_TOUGHNESS: CardRules = CardRules {
+const MANUAL_TOUGHNESS: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     activated: &[
         ActivatedAbility {
             cost: ActivationCost {
                 generic: 2,
                 mana_component: true,
+                sacrifice: true,
                 ..ActivationCost::ZERO
             },
             ..QUANTITY_ABILITY
@@ -502,6 +503,7 @@ const NESTED_TOUGHNESS: CardRules = CardRules {
             cost: ActivationCost {
                 generic: 1,
                 mana_component: true,
+                sacrifice: false,
                 ..COUNTER_SACRIFICE_COST
             },
             program: &[Instruction::AddMana(ManaProduction::Fixed(TWO_COLORLESS))],
@@ -510,26 +512,33 @@ const NESTED_TOUGHNESS: CardRules = CardRules {
     ],
     ..CardRules::EMPTY
 };
-const NESTED_COUNTER: CardRules = CardRules {
+const MANUAL_COUNTER: CardRules = CardRules {
     activated: &[
         ActivatedAbility {
             program: COUNTER_GROWTH,
-            ..NESTED_TOUGHNESS.activated[0]
+            ..MANUAL_TOUGHNESS.activated[0]
         },
-        NESTED_TOUGHNESS.activated[1],
+        MANUAL_TOUGHNESS.activated[1],
     ],
-    ..NESTED_TOUGHNESS
+    ..MANUAL_TOUGHNESS
 };
 #[test]
-fn suspended_parent_quantities_refresh_after_nested_mana_counter_cost_and_survive_owned_restore() {
-    for (rules, expected) in [(&NESTED_TOUGHNESS, 7), (&NESTED_COUNTER, 4)] {
+fn counter_cost_before_sacrifice_updates_quantities_and_survives_owned_restore() {
+    for (rules, expected) in [(&MANUAL_TOUGHNESS, 7), (&MANUAL_COUNTER, 4)] {
         let _scope = fixture_rules::activate(&[(Card::GrizzlyBears, rules)]);
         let mut parent = scenario(Player::P0);
         let source = put(&mut parent, Player::P0, "Grizzly Bears", Zone::Battlefield);
         let recipient = put(&mut parent, Player::P1, "Hill Giant", Zone::Battlefield);
         parent.add_counter(source, CounterKind::PlusOne, 2);
         parent.state.players[0].mana = ONE_COLORLESS;
-        start(&mut parent, source);
+        reject(
+            &mut parent,
+            Action::AnnounceActivate {
+                card: source,
+                ability: 0,
+                counter_payment: Counters::default(),
+            },
+        );
         act(
             &mut parent,
             Action::AnnounceMana {
@@ -539,10 +548,7 @@ fn suspended_parent_quantities_refresh_after_nested_mana_counter_cost_and_surviv
                 production: TWO_COLORLESS,
             },
         );
-        assert_eq!(
-            parent.state.mana_announcement_stack.as_ref().unwrap().len(),
-            1
-        );
+        assert!(parent.state.mana_announcement_stack.is_none());
         let saved = parent.snapshot();
         let action = parent
             .legal_actions()
@@ -563,15 +569,18 @@ fn suspended_parent_quantities_refresh_after_nested_mana_counter_cost_and_surviv
         indexed.apply_index(actor, revision, index).unwrap();
         assert_eq!(raw.snapshot(), indexed.snapshot());
         for branch in [&mut raw, &mut indexed] {
-            assert_eq!(branch.object_view(source).zone, Zone::Graveyard);
+            assert_eq!(branch.counter_count(source, CounterKind::PlusOne), 1);
             assert!(branch.state.mana_announcement_stack.is_none());
+            start(branch, source);
             pay(branch);
+            assert_eq!(branch.object_view(source).zone, Zone::Graveyard);
             resolve(branch);
             assert_eq!(stats(branch, recipient), (expected, 3));
         }
         assert_eq!(raw.snapshot(), indexed.snapshot());
         indexed.restore(&saved).unwrap();
         act(&mut indexed, action);
+        start(&mut indexed, source);
         pay(&mut indexed);
         resolve(&mut indexed);
         assert_eq!(raw.snapshot(), indexed.snapshot());

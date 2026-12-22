@@ -102,26 +102,18 @@ fn retained_shuffle_restores_a_reversed_library_spell_at_the_top() {
         game.apply(P0, mana).unwrap();
         let mut expected = game.state.players[0].library.to_vec();
         assert!(expected.contains(&source) && !expected.contains(&spell));
-        let exiled = if let Some(town) = town {
-            // Paying life for the next mana ability exiles the shuffled
-            // library's actual top card, while the spell is still on the stack.
-            let top = *expected.last().unwrap();
-            game.apply(
-                P0,
-                Action::ActivateMana {
-                    card: town,
-                    ability: 1,
-                    payment: [0; 6],
-                    counter_payment: Counters::default(),
-                    production: [0, 1, 0, 0, 0, 0],
-                },
-            )
-            .unwrap();
-            assert_eq!(game.object_view(top).zone, Zone::Exile);
-            Some(top)
-        } else {
-            None
-        };
+        let replaced = town.map(|card| Action::ActivateMana {
+            card,
+            ability: 1,
+            payment: [0; 6],
+            counter_payment: Counters::default(),
+            production: [0, 1, 0, 0, 0, 0],
+        });
+        // Ashiok would exile the actual top card. That choice must
+        // happen at priority, outside the retained shuffle.
+        if let Some(action) = &replaced {
+            crate::support::reject(&mut game, action.clone());
+        }
         expected.push(spell);
         game.finish_cast_rollback(false);
         game.state.change_stream(StreamChange {
@@ -133,14 +125,6 @@ fn retained_shuffle_restores_a_reversed_library_spell_at_the_top() {
         game.apply(P0, Action::ChooseManaRollback { keep: true })
             .unwrap();
         assert_eq!(game.state.players[0].library.as_slice(), expected);
-        if let Some(top) = exiled {
-            assert_eq!(game.decision_kind(), Some(DecisionKind::ManaRollback));
-            assert_eq!(game.private_library_top(P1, P0), Some(seen));
-            game.apply(P0, Action::ChooseManaRollback { keep: true })
-                .unwrap();
-            assert_eq!(game.object_view(top).zone, Zone::Exile);
-            assert_eq!(game.state.players[0].library.last(), Some(&spell));
-        }
         assert_eq!(game.decision_kind(), Some(DecisionKind::Priority));
         assert_eq!(game.state.rng.0, 456);
         if pay_life {
@@ -149,6 +133,15 @@ fn retained_shuffle_restores_a_reversed_library_spell_at_the_top() {
             assert_eq!(game.public_library_top(P0), Some(seen));
             assert!(known.is_some());
             assert_eq!(game.observe(P1).known_library_top[0], known);
+        }
+        if let Some(action) = replaced {
+            game.apply(P0, action).unwrap();
+            assert_eq!(game.object_view(spell).zone, Zone::Exile);
+            assert_ne!(game.private_library_top(P1, P0), Some(seen));
+            assert_eq!(
+                game.state.players[0].library.as_slice(),
+                &expected[..expected.len() - 1]
+            );
         }
     }
 }
@@ -195,6 +188,33 @@ fn retaining_irreversible_mana_does_not_reshuffle_or_spend_the_fork_stream() {
         .into_iter()
         .find(|a| matches!(a, Action::ActivateMana { card: 0, .. }))
         .unwrap();
+    // Rollback freezes the prefix through the last irreversible
+    // event instead of exploring subsets of its funding history.
+    let mut prefix = host.game().clone();
+    prefix.apply(P0, Action::TapMana { card: land }).unwrap();
+    prefix.apply(P0, activate.clone()).unwrap();
+    prefix.apply(P0, Action::AbortCompanion).unwrap();
+    let saved = prefix.snapshot();
+    let first = prefix.observe(P0).mana_rollback.unwrap();
+    assert!(first.can_keep && !first.can_reverse);
+    assert!(
+        !prefix
+            .legal_actions()
+            .contains(&Action::ChooseManaRollback { keep: false })
+    );
+    assert_eq!(
+        prefix.apply(P0, Action::ChooseManaRollback { keep: false }),
+        Err(Error::IllegalAction)
+    );
+    assert_eq!(prefix.snapshot(), saved);
+    for _ in 0..2 {
+        prefix
+            .apply(P0, Action::ChooseManaRollback { keep: true })
+            .unwrap();
+    }
+    assert_eq!(prefix.decision_kind(), Some(DecisionKind::Priority));
+    assert!(prefix.object_view(land).tapped);
+    assert_eq!(prefix.object_view(0).zone, Zone::Library);
     host.apply(P0, activate).unwrap();
     host.apply(P0, Action::TapMana { card: land }).unwrap();
     host.apply(P0, Action::AbortCompanion).unwrap();
@@ -251,7 +271,7 @@ fn retaining_irreversible_mana_does_not_reshuffle_or_spend_the_fork_stream() {
 }
 
 #[test]
-fn companion_abort_forks_inside_a_mana_ability_and_between_dependent_reversals() {
+fn companion_abort_forks_after_filtering_and_between_independent_tap_reversals() {
     let companion = Card::from_name("Keruga, the Macrosage").unwrap();
     let shores = Card::from_name("Unknown Shores").unwrap();
     let outside = |hidden| OutsideGameConfig {
@@ -313,7 +333,22 @@ fn companion_abort_forks_inside_a_mana_ability_and_between_dependent_reversals()
     assert_eq!(forests.len(), 3);
     let green = [0, 0, 0, 0, 1, 0];
     let blue = [0, 1, 0, 0, 0, 0];
-    live.apply(P0, Action::BeginCompanion).unwrap();
+    let mut nested = live.clone();
+    nested.apply(P0, Action::BeginCompanion).unwrap();
+    let original_nested = nested.snapshot();
+    assert_eq!(
+        nested.apply(
+            P0,
+            Action::AnnounceMana {
+                card: 0,
+                ability: 1,
+                counter_payment: Counters::default(),
+                production: blue,
+            }
+        ),
+        Err(Error::IllegalAction)
+    );
+    assert_eq!(nested.snapshot(), original_nested);
     live.apply(
         P0,
         Action::AnnounceMana {
@@ -332,6 +367,42 @@ fn companion_abort_forks_inside_a_mana_ability_and_between_dependent_reversals()
     payment
         .apply(P0, Action::PayCosts { payment: green })
         .unwrap();
+    assert_eq!(payment.game().decision_kind(), Some(DecisionKind::Priority));
+    payment.apply(P0, Action::BeginCompanion).unwrap();
+    // A companion costs three generic. A full pool admits 56 splits,
+    // but accepting or rejecting a raw action needs one direct check.
+    let mut many = payment.game().clone();
+    many.state.players[P0.index()].mana = [3; 6];
+    assert_eq!(
+        many.legal_actions()
+            .iter()
+            .filter(|a| matches!(a, Action::PayCompanion { .. }))
+            .count(),
+        56
+    );
+    for (payment, legal) in [([3, 0, 0, 0, 0, 0], true), ([u32::MAX; 6], false)] {
+        let proposed = Action::PayCompanion { payment };
+        let mut checked = 0;
+        let found =
+            many.visit_unfiltered_actions(&std::cell::Cell::new(0), Some(&proposed), &mut |a| {
+                if matches!(a, Action::PayCompanion { .. }) {
+                    checked += 1;
+                }
+                a == proposed
+            });
+        assert_eq!(found, legal);
+        assert_eq!(checked, usize::from(legal));
+        let mut branch = many.clone();
+        let before = branch.snapshot();
+        assert_eq!(branch.apply(P0, proposed).is_ok(), legal);
+        if !legal {
+            assert_eq!(branch.snapshot(), before);
+        }
+    }
+
+    for &card in &forests[1..] {
+        payment.apply(P0, Action::TapMana { card }).unwrap();
+    }
     assert_eq!(
         payment.game().decision_kind(),
         Some(DecisionKind::CompanionPayment)
@@ -359,18 +430,23 @@ fn companion_abort_forks_inside_a_mana_ability_and_between_dependent_reversals()
         let event = second.game().observe(P0).mana_rollback.unwrap();
         assert_eq!(
             (event.index, event.definition, event.payment),
-            (1, shores, green)
+            (1, Card::Forest, [0; 6])
         );
-        // Shores can only retain its activation if its payment survived.
-        assert_eq!(event.can_keep, keep);
+        assert!(event.can_keep);
         second
             .apply(P0, Action::ChooseManaRollback { keep })
             .unwrap();
         assert_eq!(second.game().decision_kind(), Some(DecisionKind::Priority));
         assert_eq!(second.game().actor(), Some(P0));
         let view = second.game().observe(P0);
-        assert_eq!(view.players[0].mana, if keep { blue } else { [0; 6] });
+        assert_eq!(
+            view.players[0].mana,
+            if keep { [0, 1, 0, 0, 2, 0] } else { blue }
+        );
         for id in [0, forests[0]] {
+            assert!(view.objects.iter().find(|o| o.id == id).unwrap().tapped);
+        }
+        for &id in &forests[1..] {
             assert_eq!(
                 view.objects.iter().find(|o| o.id == id).unwrap().tapped,
                 keep
@@ -390,9 +466,6 @@ fn companion_abort_forks_inside_a_mana_ability_and_between_dependent_reversals()
     );
     assert_eq!(payment.snapshot(), saved);
     let mut committed = fork(&payment);
-    for &card in &forests[1..] {
-        committed.apply(P0, Action::TapMana { card }).unwrap();
-    }
     committed
         .apply(
             P0,

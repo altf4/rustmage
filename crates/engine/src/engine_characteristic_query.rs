@@ -11,7 +11,7 @@ use std::ops::RangeBounds;
 pub(super) struct CharacteristicQuery<'a, W: CharacteristicWorld + ?Sized = Game> {
     world: &'a W,
     game: &'a Game,
-    evaluation: Option<AbilityEvaluation>,
+    evaluation: Option<std::rc::Rc<AbilityEvaluation>>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl<W: CharacteristicWorld + ?Sized> std::ops::Deref for CharacteristicQuery<'_, W> {
@@ -44,12 +44,31 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
     /// mana they supplement. A successor gets a fresh query of its own.
     pub(super) fn intrinsic_mana(&self, id: CardId) -> Option<usize> {
         self.world
-            .intrinsic_mana_color_with_layers(id, self.evaluation.as_ref())
+            .intrinsic_mana_color_with_layers(id, self.evaluation.as_deref())
     }
 
     pub(super) fn mana_grants(&self, id: CardId) -> Vec<ability_order::GrantedManaAbility> {
         self.world
-            .granted_mana_with_layers(id, self.evaluation.as_ref())
+            .granted_mana_with_layers(id, self.evaluation.as_deref())
+    }
+    /// Read granted activation templates from the shared layer result. Do
+    /// not rebuild every object's layers for each prospective Treasure.
+    pub(super) fn mana_templates(
+        &self,
+        id: CardId,
+    ) -> impl Iterator<Item = (ability_order::GrantedAbilityKey, u16)> + '_ {
+        self.evaluation
+            .iter()
+            .flat_map(move |e| e.result.objects[id as usize].grants.iter())
+            .filter_map(|&grant| {
+                let ability_order::GrantedAbilityKind::ActivatedTemplate(index) = grant.kind else {
+                    return None;
+                };
+                grant
+                    .granting_card
+                    .granted_mana_template(Some(index))
+                    .then_some((grant, index))
+            })
     }
 
     /// Count actual surviving triggered instances through the ordered ability
@@ -150,7 +169,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                 self.granted_subtypes(id),
                 object.controller == controller,
                 self.object_ref(id) == source,
-                self.state.attackers.iter().any(|a| a.card == id),
+                ability_evaluation::attacker(self, id).is_some(),
             )
             && (filter.keyword == Keywords::NONE || self.keywords(id).contains(filter.keyword))
     }
@@ -200,7 +219,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             })
             .map(|id| self.stats(id).power)
             .collect();
-        powers.sort_unstable();
+        linear::order(&mut powers, |&p| (p as u128) ^ (1 << 127));
         powers.dedup();
         powers.len()
     }
@@ -1045,7 +1064,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             keywords = keywords.union(Keywords::MENACE).union(Keywords::CANT_BLOCK);
         }
         let reference = self.object_ref(id);
-        let attacking = self.state.attackers.iter().any(|a| a.card == id);
+        let attacking = ability_evaluation::attacker(self, id).is_some();
         for source in CharacteristicWorld::static_source_candidates(self) {
             let object = self.object(source);
             if object.zone != Zone::Battlefield
@@ -1625,12 +1644,8 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                             .event()
                             == TriggerCondition::Ward
                     {
-                        let timestamp = self
-                            .world
-                            .roles()
-                            .and_then(|r| r.ability_timestamps.iter().find(|r| r.source == source))
-                            .expect("static Ward provider registered")
-                            .timestamp;
+                        let timestamp = ability_evaluation::provider_time(self.world, source)
+                            .expect("static Ward provider registered");
                         grants.push(GrantedAbilityView {
                             grantor: source,
                             granting_card: self.object(id).card,
@@ -1733,11 +1748,10 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
     pub(super) fn self_grant_available(&self, source: ObjectRef, timestamp: u64) -> bool {
         self.on_battlefield(source.card)
             && self.object_ref(source.card) == source
-            && self.evaluation.as_ref().is_none_or(|value| {
-                value.result.objects[source.card as usize]
-                    .self_grants
-                    .contains(&timestamp)
-            })
+            && self
+                .evaluation
+                .as_ref()
+                .is_none_or(|value| value.has_self_grant(source.card, timestamp))
     }
     pub(super) fn granted_target_tax(&self, id: CardId) -> u64 {
         self.evaluation.as_ref().map_or(0, |evaluation| {
@@ -2059,8 +2073,8 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for CharacteristicQuer
     fn graveyard_borrowing(&self) -> &[graveyard_borrowing::Row] {
         self.world.graveyard_borrowing()
     }
-    fn borrowed_activation_used(&self, source: ObjectRef, slot: u64) -> bool {
-        self.world.borrowed_activation_used(source, slot)
+    fn visit_active_borrowed_uses(&self, record: &mut dyn FnMut(ObjectRef, u64)) {
+        self.world.visit_active_borrowed_uses(record)
     }
     fn stored_recipe(&self, id: CardId) -> Option<CopyRecipe> {
         self.world.stored_recipe(id)
@@ -2113,8 +2127,8 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for CharacteristicQuer
     fn roles(&self) -> Option<&roles::RoleState> {
         self.world.roles()
     }
-    fn entry_values(&self) -> &[entry_choices::ChoiceRow] {
-        self.world.entry_values()
+    fn entry_rows(&self) -> &entry_choices::Rows {
+        self.world.entry_rows()
     }
     fn entry_controller_this_turn(&self, source: ObjectRef) -> Option<Player> {
         self.world.entry_controller_this_turn(source)

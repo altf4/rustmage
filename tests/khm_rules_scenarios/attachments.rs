@@ -173,6 +173,60 @@ fn assert_creature(g: &Game, id: CardId, expected: (i128, i128), flying: bool) {
 }
 
 #[test]
+fn repeated_rune_bonuses_cost_one_lookup_per_recipient() {
+    let _rules = fixture_rules::activate(&[
+        (card("Combat Research"), &RUNE),
+        (card("Kor Halberd"), &GEAR),
+    ]);
+    for n in [4, 24] {
+        let p = Player::P0;
+        let mut game = scenario(p);
+        let bear = put(&mut game, p, "Bear Cub", Zone::Battlefield);
+        let giant = put(&mut game, p, "Hill Giant", Zone::Battlefield);
+        let gear = put(&mut game, p, "Kor Halberd", Zone::Battlefield);
+        equip(&mut game, gear, giant);
+        for _ in 0..n {
+            let rune = put(&mut game, p, "Combat Research", Zone::Battlefield);
+            game.state.objects[rune as usize].attached_to = Some(game.object_ref(gear));
+        }
+        let layers = ability_evaluation::evaluate_abilities(&game);
+        let bonus = |id| layers.equipped_creature_bonus(id);
+        let total = Stats {
+            power: n,
+            toughness: n,
+        };
+        assert_eq!(bonus(giant), total);
+        Game::limit_next_legality_check(0);
+        assert!(game.check_work(|| bonus(giant)).is_none());
+        Game::limit_next_legality_check(2);
+        assert_eq!(
+            game.check_work(|| (bonus(bear), bonus(giant))),
+            Some((Stats::default(), total))
+        );
+        let before = game.snapshot();
+        let move_gear = Action::AnnounceActivate {
+            card: gear,
+            ability: 0,
+            counter_payment: Counters::default(),
+        };
+        assert_eq!(
+            game.check_work(|| game.visit_requested_actions(Some(&move_gear), |a| a == move_gear)),
+            Some(true),
+            "moving Equipment with {n} Runes"
+        );
+        equip(&mut game, gear, bear);
+        let moved = ability_evaluation::evaluate_abilities(&game);
+        assert_eq!(moved.equipped_creature_bonus(giant), Stats::default());
+        assert_eq!(moved.equipped_creature_bonus(bear), total);
+        game.restore(&before).unwrap();
+        assert_eq!(
+            ability_evaluation::evaluate_abilities(&game).equipped_creature_bonus(giant),
+            total
+        );
+    }
+}
+
+#[test]
 fn an_enchantment_applies_independently_to_a_creature_and_to_an_equipment_ability() {
     let rune_card = card("Combat Research");
     let _rules = fixture_rules::activate(&[(rune_card, &RUNE), (card("Kor Halberd"), &GEAR)]);

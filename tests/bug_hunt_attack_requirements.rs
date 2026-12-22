@@ -74,6 +74,6 @@ fn the_phoenix_with_two_attack_requirements_gets_tomiks_one_slot() {
 #[test]
 fn weighted_matching_can_reassign_a_heavier_attacker_to_another_slot() {
     use rustmage_core::engine::combat_restrictions::maximum_attack_matching;
-    let mut candidates = [(2, vec![0]), (1, vec![1]), (3, vec![0, 1])];
-    assert_eq!(maximum_attack_matching(&mut candidates, 2), 5);
+    let candidates = [(2, vec![0]), (1, vec![1]), (3, vec![0, 1])];
+    assert_eq!(maximum_attack_matching(&candidates, 2), 5);
 }

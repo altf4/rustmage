@@ -335,7 +335,7 @@ fn intrinsic_mana_pays_the_named_tax_through_a_real_mana_window() {
 }
 
 #[test]
-fn a_granted_mana_packet_keeps_quality_and_cost_after_its_provider_leaves_during_nested_payment() {
+fn a_granted_mana_packet_keeps_quality_and_cost_after_its_provider_leaves_while_paying_the_tax() {
     const GRANTS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
@@ -395,7 +395,7 @@ fn a_granted_mana_packet_keeps_quality_and_cost_after_its_provider_leaves_during
     tax(&mut g, Player::P1, "Grizzly Bears");
     let spell = put(&mut g, Player::P0, "Broadcast Rambler", Zone::Hand);
     g.state.players[0].mana = [0; 6];
-    act(&mut g, Action::AnnounceCast { card: spell });
+    reject(&mut g, Action::AnnounceCast { card: spell });
     let action = Action::AnnounceGrantedMana {
         card: source,
         grantor: g.object_ref(grantor),
@@ -422,6 +422,7 @@ fn a_granted_mana_packet_keeps_quality_and_cost_after_its_provider_leaves_during
         [0; 6]
     );
     assert_eq!(g.state.players[0].mana, [8, 0, 0, 0, 0, 0]);
+    act(&mut g, Action::AnnounceCast { card: spell });
     pay(&mut g);
     settle(&mut g);
     assert_eq!(g.object_view(spell).zone, Zone::Battlefield);
@@ -489,8 +490,7 @@ fn borrowed_mana_uses_the_borrowers_name_and_preserves_donor_slot_identity() {
 }
 
 #[test]
-fn independent_self_granted_mana_instances_pay_tax_and_keep_once_per_turn_history_in_nested_frames()
-{
+fn independent_self_granted_mana_instances_pay_tax_and_keep_once_per_turn_history_before_casting() {
     const SELF: CardRules = CardRules {
         activated: &[ActivatedAbility {
             once_per_turn: true,
@@ -518,7 +518,7 @@ fn independent_self_granted_mana_instances_pay_tax_and_keep_once_per_turn_histor
     tax(&mut g, Player::P1, "Grizzly Bears");
     let spell = put(&mut g, Player::P0, "Divination", Zone::Hand);
     g.state.players[0].mana = TWO;
-    act(&mut g, Action::AnnounceCast { card: spell });
+    reject(&mut g, Action::AnnounceCast { card: spell });
     let first = Action::AnnounceSelfGrantedMana {
         source: g.object_ref(source),
         grant_timestamp: stamps[0],
@@ -539,6 +539,7 @@ fn independent_self_granted_mana_instances_pay_tax_and_keep_once_per_turn_histor
         },
     );
     pay(&mut g);
+    act(&mut g, Action::AnnounceCast { card: spell });
     pay(&mut g);
     settle(&mut g);
     assert_eq!(g.state.players[0].cards_drawn_this_turn, 2);
@@ -671,7 +672,7 @@ fn source_max_speed_graveyard_mana_pays_the_tax_atomically_and_keeps_owner_autho
     tax(&mut g, Player::P1, "Grizzly Bears");
     let spell = put(&mut g, Player::P0, "Divination", Zone::Hand);
     g.state.players[0].mana = TWO;
-    act(&mut g, Action::AnnounceCast { card: spell });
+    reject(&mut g, Action::AnnounceCast { card: spell });
     act(
         &mut g,
         Action::AnnounceMana {
@@ -685,6 +686,7 @@ fn source_max_speed_graveyard_mana_pays_the_tax_atomically_and_keeps_owner_autho
     pay(&mut g);
     assert_eq!(g.object_view(source).zone, Zone::Exile);
     assert_eq!(g.state.creatures_died_this_turn, 0);
+    act(&mut g, Action::AnnounceCast { card: spell });
     pay(&mut g);
     settle(&mut g);
     assert_eq!(g.state.players[0].cards_drawn_this_turn, 2);
@@ -826,8 +828,7 @@ fn a_split_source_in_hand_matches_either_structured_rules_name() {
 }
 
 #[test]
-fn a_projected_new_incarnation_uses_the_same_power_up_reduction_and_tax_as_actual_entry() {
-    use std::collections::HashSet;
+fn new_incarnation_uses_its_power_up_reduction_and_tax_before_the_spell() {
     const POWER_UP_MANA: CardRules = CardRules {
         activated: &[ActivatedAbility {
             once_per_turn: true,
@@ -863,14 +864,11 @@ fn a_projected_new_incarnation_uses_the_same_power_up_reduction_and_tax_as_actua
     };
     let world = FundingState::from_game(&g, &goal);
     let movement = g.entry_move(source, Zone::Battlefield, false);
-    assert!(
-        world.visit_entry_moves(vec![movement], true, None, &mut |next| {
-            assert!(next.entered_this_turn(next.reference(source)));
-            // Generic2 + tax2 - the newly entered Bear's {1}{G} = generic2.
-            // It produces three blue, exactly enough for this final payment.
-            next.reachable(&goal, &mut HashSet::new())
-        })
-    );
+    assert!(world.after_entries(vec![movement], &[], &mut |next| {
+        assert!(next.entered_this_turn(next.reference(source)));
+        // Even with the entry reduction the activation has its own cost.
+        !next.reachable(&goal)
+    }));
     g.move_object(source, Zone::Hand);
     g.state.players[0].mana = [0, 0, 0, 0, 1, 1];
     cast(&mut g, source, None);
@@ -889,10 +887,12 @@ fn a_projected_new_incarnation_uses_the_same_power_up_reduction_and_tax_as_actua
     assert_eq!(g.mana_payment_domain().unwrap().generic, 2);
     pay(&mut g);
     assert_eq!(g.state.players[0].mana, BLUE);
+    assert!(FundingState::from_game(&g, &goal).reachable(&goal));
 }
 
 #[test]
-fn a_copied_vehicle_sacrificed_for_its_tax_uses_its_exact_departure_subtype_after_slot_reuse() {
+fn a_copied_vehicle_leaving_before_tax_payment_keeps_its_exact_departure_subtype_after_slot_reuse()
+{
     const VEHICLE: CardRules = CardRules {
         effect: Effect::Permanent,
         activated: &[ability(
@@ -946,6 +946,28 @@ fn a_copied_vehicle_sacrificed_for_its_tax_uses_its_exact_departure_subtype_afte
     let fuel = put(&mut g, Player::P0, "Llanowar Elves", Zone::Battlefield);
     tax(&mut g, Player::P1, "Broadcast Rambler");
     g.state.players[0].mana = [0; 6];
+    // Funding with another permanent's sacrifice is manual. If the
+    // player sacrifices the Vehicle, the crew activation disappears.
+    reject(&mut g, start(source));
+    let mut manual = g.clone();
+    act(
+        &mut manual,
+        Action::AnnounceMana {
+            card: fuel,
+            ability: 0,
+            counter_payment: Counters::default(),
+            production: TWO,
+        },
+    );
+    act(
+        &mut manual,
+        Action::ChooseAdditionalCost { object: old_source },
+    );
+    pay(&mut manual);
+    assert_eq!(manual.object_view(source).zone, Zone::Graveyard);
+    reject(&mut manual, start(source));
+
+    g.state.players[0].mana = TWO;
     act(&mut g, start(source));
     let participant = g.object_ref(pilot);
     act(
@@ -955,7 +977,7 @@ fn a_copied_vehicle_sacrificed_for_its_tax_uses_its_exact_departure_subtype_afte
         },
     );
     act(&mut g, Action::FinishCrew);
-    act(
+    reject(
         &mut g,
         Action::AnnounceMana {
             card: fuel,
@@ -964,8 +986,8 @@ fn a_copied_vehicle_sacrificed_for_its_tax_uses_its_exact_departure_subtype_afte
             production: TWO,
         },
     );
-    act(&mut g, Action::ChooseAdditionalCost { object: old_source });
-    pay(&mut g);
+    // Exercise the same departure while the tax is already funded.
+    g.move_object(source, Zone::Graveyard);
     assert_eq!(g.object_view(source).zone, Zone::Graveyard);
     assert_eq!(g.state.objects[source as usize].card, Card::GrizzlyBears);
     // A returned physical Bear is a new source incarnation. It supplies neither

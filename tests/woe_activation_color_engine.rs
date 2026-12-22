@@ -154,7 +154,7 @@ fn flexibility_uses_the_live_creature_and_preserves_colorless_and_mana_lot_restr
 }
 
 #[test]
-fn projected_deferred_mana_needs_the_permission_in_the_payment_world() {
+fn deferred_mana_requires_live_spending_permission_before_casting() {
     let _rules = fixture_rules::activate(&[
         (card("Short Bow"), &PROVIDER),
         (card("Grizzly Bears"), &CREATURE),
@@ -171,13 +171,7 @@ fn projected_deferred_mana_needs_the_permission_in_the_payment_world() {
     // The only way to get a second mana would remove the spending permission.
     reject(&mut parent, cast.clone());
     let mountain = put(&mut parent, player, "Mountain", Zone::Battlefield);
-    act(&mut parent, cast);
-    act(
-        &mut parent,
-        Action::ChooseTarget {
-            target: Target::Card(victim),
-        },
-    );
+    reject(&mut parent, cast.clone());
     let sacrifice = Action::ActivateMana {
         card: provider,
         ability: 0,
@@ -185,7 +179,17 @@ fn projected_deferred_mana_needs_the_permission_in_the_payment_world() {
         counter_payment: Counters::default(),
         production: RED,
     };
-    reject(&mut parent, sacrifice.clone());
+    let mut sacrifice_first = parent.clone();
+    act(&mut sacrifice_first, sacrifice.clone());
+    reject(
+        &mut sacrifice_first,
+        Action::AnnounceMana {
+            card: producer,
+            ability: 2,
+            counter_payment: Counters::default(),
+            production: ZERO,
+        },
+    );
     let mut deferred = parent.clone();
     choose(
         &mut deferred,
@@ -199,6 +203,13 @@ fn projected_deferred_mana_needs_the_permission_in_the_payment_world() {
     if matches!(deferred.state.pending, Pending::EffectMana { .. }) {
         act(&mut deferred, Action::ChooseMana { production: BLUE });
     }
+    act(&mut deferred, cast.clone());
+    act(
+        &mut deferred,
+        Action::ChooseTarget {
+            target: Target::Card(victim),
+        },
+    );
     pay(&mut deferred);
     settle(&mut deferred);
     assert_eq!(deferred.object_view(victim).zone, Zone::Hand);
@@ -229,6 +240,13 @@ fn projected_deferred_mana_needs_the_permission_in_the_payment_world() {
     act(&mut raw, direct);
     for game in [&mut raw, &mut indexed] {
         act(game, Action::ChooseMana { production: BLUE });
+        act(game, cast.clone());
+        act(
+            game,
+            Action::ChooseTarget {
+                target: Target::Card(victim),
+            },
+        );
         pay(game);
         settle(game);
         assert_eq!(game.object_view(victim).zone, Zone::Hand);

@@ -138,6 +138,9 @@ fn opening_choice_applies_by_control_on_the_battlefield_and_ownership_elsewhere(
     .unwrap();
     act(&mut game, Action::Keep);
     act(&mut game, Action::Keep);
+    // Cloning the decision on a private branch must reserve the eligible rows.
+    Game::limit_next_legality_check(0);
+    assert!(game.check_work(|| game.state.pending.clone()).is_none());
     let opening = game
         .legal_actions()
         .into_iter()
@@ -299,7 +302,7 @@ fn a_chosen_type_supports_paid_casting_and_prospective_entry_replacements() {
 }
 
 #[test]
-fn projected_payment_requires_the_subtype_provider_to_survive_mana_costs() {
+fn paid_sacrifice_must_leave_the_provider_for_the_later_restricted_spend() {
     let fuel = named("Evolving Wilds");
     let _rules = fixture_rules::activate(&[(provider_definition(), &TYPE_PROVIDER), (fuel, &FUEL)]);
     let player = Player::P0;
@@ -313,7 +316,7 @@ fn projected_payment_requires_the_subtype_provider_to_survive_mana_costs() {
     let announce = Action::AnnounceCast { card: spell };
     reject(&mut game, announce.clone());
     let other = put(&mut game, player, "Roiling Dragonstorm", Zone::Battlefield);
-    act(&mut game, announce);
+    reject(&mut game, announce.clone());
     act(
         &mut game,
         Action::AnnounceMana {
@@ -325,9 +328,13 @@ fn projected_payment_requires_the_subtype_provider_to_survive_mana_costs() {
     );
     let provider = game.object_ref(provider);
     let other = game.object_ref(other);
-    reject(&mut game, Action::ChooseAdditionalCost { object: provider });
+    let mut lost = game.clone();
+    act(&mut lost, Action::ChooseAdditionalCost { object: provider });
+    pay(&mut lost);
+    reject(&mut lost, announce.clone());
     act(&mut game, Action::ChooseAdditionalCost { object: other });
     pay(&mut game);
+    act(&mut game, announce);
     choose(&mut game, |choice| {
         matches!(choice, Action::ActivateMana { card, ability: 1, production, .. }
             if *card == cavern && *production == [0, 0, 0, 0, 1, 0])

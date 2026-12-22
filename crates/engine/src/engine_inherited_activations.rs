@@ -6,7 +6,6 @@ use super::ability_order::{
 use super::ability_world::CharacteristicWorld;
 use super::*;
 use crate::cards::StaticAbilityFragment;
-use std::collections::{BTreeMap, BTreeSet};
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -132,6 +131,13 @@ impl AbilityFilter {
     }
     fn permits(self, template: Template) -> bool {
         self == Self::All || self.includes(template.is_loyalty())
+    }
+
+    fn intersection(self, other: Self) -> Option<Self> {
+        match (self, other) {
+            (Self::All, filter) | (filter, Self::All) => Some(filter),
+            (first, second) => (first == second).then_some(first),
+        }
     }
 }
 
@@ -310,8 +316,9 @@ pub(super) fn abilities<W: CharacteristicWorld + ?Sized>(
     if object.zone != Zone::Battlefield || !may_receive(world, id) {
         return Vec::new();
     }
-    let mut evaluation = ability_evaluation::evaluate_inherited(world);
-    std::mem::take(&mut evaluation.result.objects[id as usize].inherited)
+    ability_evaluation::evaluate_inherited(world).result.objects[id as usize]
+        .inherited
+        .to_vec()
 }
 
 /// Spend as any color only on an instance granted by this exact, active line.
@@ -415,8 +422,8 @@ impl Game {
         ability_evaluation::evaluate_inherited(self)
             .result
             .objects
-            .into_iter()
-            .flat_map(|object| object.inherited)
+            .iter()
+            .flat_map(|object| object.inherited.iter().copied())
             .map(|ability| {
                 let donor = &self.state.objects[ability.donor.card as usize];
                 let private = donor.zone == Zone::Library
@@ -438,11 +445,37 @@ impl Game {
     }
 }
 
+// Dependencies ask whether an effect can grant an eligible activation.
+// Keep that question separate from listing every live instance in order.
+#[derive(Default)]
+struct ActivationKinds {
+    loyalty: bool,
+    other: bool,
+}
+
+impl ActivationKinds {
+    fn record(&mut self, loyalty: bool) {
+        if loyalty {
+            self.loyalty = true;
+        } else {
+            self.other = true;
+        }
+    }
+
+    fn matches(&self, filter: AbilityFilter) -> bool {
+        self.loyalty && filter.includes(true) || self.other && filter.includes(false)
+    }
+}
+
 struct DonorInventory {
     definition: Card,
-    printed: Vec<Template>,
-    self_granted: Vec<(u64, Template)>,
-    borrowed: Vec<BorrowedDescriptor>,
+    printed: legality_work::Rows<Template>,
+    self_granted: legality_work::Rows<(u64, Template)>,
+    borrowed: legality_work::Rows<BorrowedDescriptor>,
+    // Zero denotes the donor's own links. Shared grants must name the
+    // same physical source and incarnation as the linked ability.
+    borrowed_kinds: linear::IdMap<ActivationKinds>,
+    self_kinds: linear::IdMap<ActivationKinds>,
 }
 
 impl DonorInventory {
@@ -479,7 +512,7 @@ impl DonorInventory {
                 DonorAbility::Retained(origin),
             ));
         }
-        let self_granted = world
+        let self_granted: legality_work::Rows<(u64, Template)> = world
             .game()
             .state
             .self_granted_abilities
@@ -503,12 +536,39 @@ impl DonorInventory {
             id,
             borrowed_activations::InventoryStage::BeforeLayerSix,
         );
+        let mut borrowed_kinds = linear::IdMap::<ActivationKinds>::default();
+        legality_work::relation_reads(borrowed.len());
+        for ability in &borrowed {
+            borrowed_kinds
+                .entry(linear::identity(ability.grantor))
+                .record(ability.rules().cost.loyalty.is_some());
+        }
+        let mut self_kinds = linear::IdMap::<ActivationKinds>::default();
+        for &(timestamp, template) in &self_granted {
+            self_kinds
+                .entry(u128::from(timestamp))
+                .record(template.is_loyalty());
+        }
         Self {
             definition,
-            printed,
+            printed: printed.into(),
             self_granted,
-            borrowed,
+            borrowed: borrowed.into(),
+            borrowed_kinds,
+            self_kinds,
         }
+    }
+
+    fn borrowed_activation(&self, grantor: Option<ObjectRef>, filter: AbilityFilter) -> bool {
+        self.borrowed_kinds
+            .get(linear::identity(grantor))
+            .is_some_and(|kinds| kinds.matches(filter))
+    }
+
+    fn self_activation(&self, timestamp: u64, filter: AbilityFilter) -> bool {
+        self.self_kinds
+            .get(u128::from(timestamp))
+            .is_some_and(|kinds| kinds.matches(filter))
     }
 
     fn grant_has_activation(&self, grant: &GrantedAbilityKey, filter: AbilityFilter) -> bool {
@@ -516,10 +576,9 @@ impl DonorInventory {
             GrantedAbilityKind::ActivatedTemplate(index) => {
                 filter.includes(grant.granting_card.activation(index).cost.loyalty.is_some())
             }
-            GrantedAbilityKind::LinkedExileActivations => self.borrowed.iter().any(|ability| {
-                ability.grantor == Some(grant.source)
-                    && filter.includes(ability.rules().cost.loyalty.is_some())
-            }),
+            GrantedAbilityKind::LinkedExileActivations => {
+                self.borrowed_activation(Some(grant.source), filter)
+            }
             _ => false,
         }
     }
@@ -530,9 +589,26 @@ impl DonorInventory {
                 .printed
                 .iter()
                 .any(|template| filter.permits(*template))
-                || self.borrowed.iter().any(|a| {
-                    a.grantor.is_none() && filter.includes(a.rules().cost.loyalty.is_some())
-                }))
+                || self.borrowed_activation(None, filter))
+    }
+
+    // The set of enabled grants changes as effects start. Consult the
+    // current layer for membership, never a cached answer from an earlier
+    // layer. A removal can turn off every local link at once.
+    fn has_activation(&self, state: &LayerSixObject, filter: AbilityFilter) -> bool {
+        self.has_printed_activation(state, filter)
+            || state
+                .grants
+                .iter()
+                .any(|grant| self.grant_has_activation(grant, filter))
+            || state
+                .self_grants
+                .iter()
+                .any(|&t| self.self_activation(t, filter))
+            || filter.includes(false) && state.mana.iter().any(|mana| mana.origin.is_some())
+            || state.inherited.iter().any(|ability| {
+                filter.includes(ability.mana.is_none() && ability.rules().cost.loyalty.is_some())
+            })
     }
 
     fn visit<W: CharacteristicWorld + ?Sized>(
@@ -541,11 +617,22 @@ impl DonorInventory {
         state: &LayerSixObject,
         mut emit: impl FnMut(Template) -> bool,
     ) -> bool {
+        let mut active_self = linear::IdSet::default();
+        if !self.self_granted.is_empty() {
+            for &time in &state.self_grants {
+                active_self.insert(time);
+            }
+        }
+        let mut active_links = linear::IdSet::default();
         (state.printed && self.printed.iter().copied().any(&mut emit))
             || state
                 .grants
                 .iter()
                 .filter_map(|grant| {
+                    if grant.kind == GrantedAbilityKind::LinkedExileActivations {
+                        active_links.insert(linear::identity(Some(grant.source)));
+                        return None;
+                    }
                     let GrantedAbilityKind::ActivatedTemplate(ability) = grant.kind else {
                         return None;
                     };
@@ -587,19 +674,15 @@ impl DonorInventory {
             || self
                 .self_granted
                 .iter()
-                .filter_map(|&(time, template)| {
-                    state.self_grants.contains(&time).then_some(template)
-                })
+                .filter_map(|&(time, template)| active_self.contains(time).then_some(template))
                 .any(&mut emit)
             || self
                 .borrowed
                 .iter()
                 .filter_map(|ability| {
+                    legality_work::relation_reads(1);
                     let active = ability.grantor.map_or(state.printed, |source| {
-                        state.grants.iter().any(|grant| {
-                            grant.source == source
-                                && grant.kind == GrantedAbilityKind::LinkedExileActivations
-                        })
+                        active_links.contains(linear::identity(Some(source)))
                     });
                     active.then(|| {
                         Template::new(
@@ -654,7 +737,7 @@ impl DonorInventory {
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-pub(super) struct DonorInventories(BTreeMap<CardId, DonorInventory>);
+pub(super) struct DonorInventories(legality_work::Rows<Option<Box<DonorInventory>>>);
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl DonorInventories {
@@ -662,38 +745,40 @@ impl DonorInventories {
         world: &W,
         effects: &[LayerSixEffect],
     ) -> Self {
-        let donors: BTreeSet<_> = effects
-            .iter()
-            .filter_map(|effect| match &effect.action {
-                LayerSixAction::InheritActivations { donors, .. } => Some(donors.iter().copied()),
-                _ => None,
-            })
-            .flatten()
-            .collect();
-        Self(
-            donors
-                .into_iter()
-                .map(|id| (id, DonorInventory::new(world, id)))
-                .collect(),
-        )
+        // Allocate the ID index only when a real donor appears.
+        let mut by_id: Vec<Option<Box<DonorInventory>>> = Vec::new();
+        for effect in effects {
+            let LayerSixAction::InheritActivations { donors, .. } = &effect.action else {
+                continue;
+            };
+            for &id in donors {
+                legality_work::grow_with(&mut by_id, world.game().state.objects.len(), || None);
+                by_id[id as usize].get_or_insert_with(|| Box::new(DonorInventory::new(world, id)));
+            }
+        }
+        Self(by_id.into())
+    }
+
+    fn inventory(&self, id: CardId) -> &DonorInventory {
+        self.0[id as usize]
+            .as_deref()
+            .expect("indexed layer-six donor")
     }
 
     pub(super) fn is_empty(&self) -> bool {
         self.0.is_empty()
     }
 
-    pub(super) fn effect_changes_abilities<W: CharacteristicWorld + ?Sized>(
+    pub(super) fn effect_changes_abilities(
         &self,
-        world: &W,
         effect: &LayerSixEffect,
         donor: CardId,
         objects: &[LayerSixObject],
         filter: AbilityFilter,
     ) -> bool {
-        let inventory = &self.0[&donor];
+        let inventory = self.inventory(donor);
         let state = &objects[donor as usize];
         let recipient = effect.recipients.contains(&donor);
-        let eligible = |template: Template| filter.permits(template);
         let grants_abilities = |rows: &[ability_order::LayerSixGrant]| {
             rows.iter().any(|row| {
                 row.recipient == donor
@@ -711,15 +796,18 @@ impl DonorInventories {
                 ..
             } => {
                 recipient
-                    && donors.iter().any(|&id| {
-                        self.0[&id].visit(world, &objects[id as usize], |template| {
-                            filter.permits(template) && provider_filter.permits(template)
+                    && filter
+                        .intersection(*provider_filter)
+                        .is_some_and(|combined| {
+                            legality_work::rows(donors).iter().any(|&id| {
+                                self.inventory(id)
+                                    .has_activation(&objects[id as usize], combined)
+                            })
                         })
-                    })
             }
-            LayerSixAction::Remove => recipient && inventory.visit(world, state, eligible),
+            LayerSixAction::Remove => recipient && inventory.has_activation(state, filter),
             LayerSixAction::RemoveAndGrant(rows) => {
-                recipient && inventory.visit(world, state, eligible) || grants_abilities(rows)
+                recipient && inventory.has_activation(state, filter) || grants_abilities(rows)
             }
             LayerSixAction::RemovePrintedAndGrant(rows) => {
                 recipient
@@ -734,11 +822,7 @@ impl DonorInventories {
                     && state.mana.iter().any(|mana| mana.subtype_derived)
             }
             LayerSixAction::GrantSelf(time) => {
-                recipient
-                    && inventory
-                        .self_granted
-                        .iter()
-                        .any(|(timestamp, template)| timestamp == time && eligible(*template))
+                recipient && inventory.self_activation(*time, filter)
             }
             LayerSixAction::SelfGrantedMana { activation, .. } => {
                 recipient
@@ -771,41 +855,42 @@ impl DonorInventories {
     ) {
         let source = world.reference(recipient);
         let mut inherited = Vec::new();
-        for &id in donors {
+        for &id in legality_work::rows(donors) {
             let donor = world.reference(id);
-            self.0[&id].visit(world, &objects[id as usize], |template| {
-                if !filter.permits(template) {
-                    return false;
-                }
-                let mut ability = BorrowedDescriptor {
-                    source,
-                    grantor: None,
-                    donor,
-                    zone: Zone::Battlefield,
-                    definition: template.definition,
-                    ability: template.ability,
-                    slot: 0,
-                    link: None,
-                    used: false,
-                    once_per_turn: false,
-                    acquisition: 0,
-                    inherited: Some(Acquisition {
-                        borrower_origin,
-                        line,
-                        spend_any_color,
+            self.inventory(id)
+                .visit(world, &objects[id as usize], |template| {
+                    if !filter.permits(template) {
+                        return false;
+                    }
+                    let mut ability = BorrowedDescriptor {
+                        source,
+                        grantor: None,
                         donor,
-                        ability: template.origin,
-                    }),
-                    mana: template.mana,
-                    attachment: template.attachment.map(|grant| AttachmentTriggerView {
-                        recipient: source,
-                        ..grant
-                    }),
-                };
-                borrowed_activations::assign_slot(world, slots, &mut ability);
-                inherited.push(ability);
-                false
-            });
+                        zone: Zone::Battlefield,
+                        definition: template.definition,
+                        ability: template.ability,
+                        slot: 0,
+                        link: None,
+                        used: false,
+                        once_per_turn: false,
+                        acquisition: 0,
+                        inherited: Some(Acquisition {
+                            borrower_origin,
+                            line,
+                            spend_any_color,
+                            donor,
+                            ability: template.origin,
+                        }),
+                        mana: template.mana,
+                        attachment: template.attachment.map(|grant| AttachmentTriggerView {
+                            recipient: source,
+                            ..grant
+                        }),
+                    };
+                    borrowed_activations::assign_slot(world, slots, &mut ability);
+                    inherited.push(ability);
+                    false
+                });
         }
         borrowed_activations::assign_inherited_links(slots, &mut inherited);
         objects[recipient as usize].inherited.extend(inherited);

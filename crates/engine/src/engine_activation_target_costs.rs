@@ -1,5 +1,132 @@
 //! Target-dependent activation totals lock after targeting, before mana/payment.
 use super::*;
+
+/// A fixed activation has one actor, one source and one set of live
+/// discounts. Scan its eligible recipients before checking a payment.
+struct TargetPrices<'g> {
+    game: &'g Game,
+    query: characteristic_query::CharacteristicQuery<'g>,
+    actor: Player,
+    source: ObjectRef,
+    definition: Card,
+    ability: u16,
+    equipment: Option<Player>,
+    counters: live_counters::Index<'g>,
+}
+
+impl<'g> TargetPrices<'g> {
+    fn new(
+        game: &'g Game,
+        actor: Player,
+        source: ObjectRef,
+        definition: Card,
+        ability: u16,
+    ) -> Self {
+        Self {
+            game,
+            query: game.characteristic_query(),
+            actor,
+            source,
+            definition,
+            ability,
+            equipment: game.equipment_activation_controller(source),
+            counters: live_counters::Index::new(
+                &game.state.named_counters,
+                game.state.objects.len(),
+            ),
+        }
+    }
+
+    fn discount(&self, target: Target) -> u64 {
+        let Self {
+            actor,
+            source,
+            definition,
+            ability,
+            ..
+        } = *self;
+        let mut reduction = definition
+            .activation_target_reduction(ability)
+            .filter(|rule| {
+                self.game
+                    .activation_target_matches(rule.rule, actor, source, target)
+            })
+            .map_or(0, |r| u64::from(r.generic));
+        if let Target::Card(id) = target
+            && self.game.on_battlefield(id)
+        {
+            if let Some(kind) = definition.activation_target_counter_discount(ability) {
+                let object = &self.game.state.objects[id as usize];
+                reduction = reduction.saturating_add(
+                    self.counters
+                        .amounts(self.game.object_ref(id), object.counters)
+                        .get(kind),
+                );
+            }
+            let factor = definition.activation_target_color_discount(ability);
+            if factor != 0 {
+                let colors = ability_world::CharacteristicWorld::colors(&self.query, id);
+                reduction = reduction
+                    .saturating_add(u64::from(factor) * u64::from((colors & 31).count_ones()));
+            }
+            if let Some(controller) = self.equipment {
+                reduction = reduction.saturating_add(
+                    self.query
+                        .equipment_target_reduction_for_controller(controller, id),
+                );
+            }
+        }
+        reduction.saturating_add(u64::from(
+            self.query
+                .equip_target_reduction(actor, definition, ability, target),
+        ))
+    }
+
+    /// Target discounts affect only the generic part of a fixed total.
+    /// A payment for a larger generic amount covers the smaller one by
+    /// leaving mana unspent. An additional exile cost can also depend on
+    /// mana value. In that case check the two extrema only, even if an
+    /// intermediate compromise could work after manual preparation.
+    fn fund_best_target(
+        &self,
+        item: Option<&SpellView>,
+        rule: TargetRule,
+        mut fund: impl FnMut(Target) -> bool,
+    ) -> bool {
+        let uses_value = self
+            .definition
+            .activation(self.ability)
+            .cost
+            .additional
+            .is_some_and(|c| c.kind.uses_target_mana_value());
+        let mut cheapest = None;
+        let mut least_value = None;
+        let mut consider = |target| {
+            let discount = self.discount(target);
+            if cheapest.is_none_or(|(d, _)| discount > d) {
+                cheapest = Some((discount, target));
+            }
+            if uses_value && let Target::Card(id) = target {
+                let value = self.game.object_mana_value(id);
+                if least_value.is_none_or(|(v, _)| value < v) {
+                    least_value = Some((value, target));
+                }
+            }
+            false
+        };
+        if let Some(item) = item {
+            self.game.visit_item_targets(item, rule, &mut consider);
+        } else {
+            self.game
+                .visit_targets(rule, self.actor, self.source, &mut consider);
+        }
+        let Some((_, first)) = cheapest else {
+            return false;
+        };
+        fund(first) || least_value.is_some_and(|(_, t)| t != first && fund(t))
+    }
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn item_activation_generic_increase(&self, item: &SpellView, mana: bool) -> u32 {
@@ -149,32 +276,7 @@ impl Game {
         ability: u16,
         target: Target,
     ) -> u64 {
-        let mut reduction = definition
-            .activation_target_reduction(ability)
-            .filter(|rule| self.activation_target_matches(rule.rule, actor, source, target))
-            .map_or(0, |rule| u64::from(rule.generic));
-        if let Target::Card(id) = target
-            && self.on_battlefield(id)
-        {
-            if let Some(kind) = definition.activation_target_counter_discount(ability) {
-                reduction = reduction.saturating_add(self.counter_count(id, kind));
-            }
-            let factor = definition.activation_target_color_discount(ability);
-            if factor != 0 {
-                reduction = reduction.saturating_add(
-                    u64::from(factor)
-                        * u64::from(
-                            (ability_world::CharacteristicWorld::colors(self, id) & 31)
-                                .count_ones(),
-                        ),
-                );
-            }
-        }
-        reduction
-            .saturating_add(u64::from(
-                self.equip_target_reduction(actor, definition, ability, target),
-            ))
-            .saturating_add(self.equipment_activation_target_reduction(source, target))
+        TargetPrices::new(self, actor, source, definition, ability).discount(target)
     }
 
     fn activation_target_total(
@@ -207,31 +309,42 @@ impl Game {
                 })
             });
         let mut discount = matching_target.map_or(0, |rule| u64::from(rule.generic));
-        for (index, target) in item.targets.iter().enumerate() {
+        let prices = TargetPrices::new(self, item.controller, source.object, source.card, ability);
+        let mut counted = linear::IdSet::default();
+        for target in &item.targets {
             if !self.same_target_object(*target) {
                 continue;
             }
-            if !item.targets[..index]
-                .iter()
-                .any(|previous| previous.object == target.object)
-            {
-                discount = discount.saturating_add(
-                    self.equipment_activation_target_reduction(source.object, target.target),
-                );
+            if let Target::Card(id) = target.target {
+                if let Some(controller) = prices.equipment
+                    && counted.insert(linear::identity(target.object))
+                {
+                    discount = discount.saturating_add(
+                        prices
+                            .query
+                            .equipment_target_reduction_for_controller(controller, id),
+                    );
+                }
+                if let Some(kind) = source.card.activation_target_counter_discount(ability)
+                    && self.on_battlefield(id)
+                {
+                    discount = discount.saturating_add(
+                        prices
+                            .counters
+                            .amounts(
+                                self.object_ref(id),
+                                self.state.objects[id as usize].counters,
+                            )
+                            .get(kind),
+                    );
+                }
+                discount = discount.saturating_add(u64::from(prices.query.equip_target_reduction(
+                    item.controller,
+                    source.card,
+                    ability,
+                    target.target,
+                )));
             }
-            if let (Some(kind), Target::Card(id)) = (
-                source.card.activation_target_counter_discount(ability),
-                target.target,
-            ) && self.on_battlefield(id)
-            {
-                discount = discount.saturating_add(self.counter_count(id, kind));
-            }
-            discount = discount.saturating_add(u64::from(self.equip_target_reduction(
-                item.controller,
-                source.card,
-                ability,
-                target.target,
-            )));
         }
         discount
     }
@@ -293,19 +406,20 @@ impl Game {
                 .plan
                 .single()
                 .expect("one-target activation cost modifier");
-            self.visit_item_targets(packet, spec.rule, |target| {
-                let mut candidate = proposal.clone();
-                candidate.item.targets.push(self.bind_target(target));
-                candidate.total_cost = Some(self.activation_target_total(
-                    packet.controller,
-                    source.object,
-                    source.card,
-                    ability,
-                    target,
-                    proposal.cost.expect("selected activation cost"),
-                ));
-                self.activation_packet_fundable(&candidate)
-            })
+            TargetPrices::new(self, packet.controller, source.object, source.card, ability)
+                .fund_best_target(Some(packet), spec.rule, |target| {
+                    let mut candidate = proposal.clone();
+                    candidate.item.targets.push(self.bind_target(target));
+                    candidate.total_cost = Some(self.activation_target_total(
+                        packet.controller,
+                        source.object,
+                        source.card,
+                        ability,
+                        target,
+                        proposal.cost.expect("selected activation cost"),
+                    ));
+                    self.activation_packet_fundable(&candidate)
+                })
         })
     }
     pub(super) fn initial_activation_target_fundable(
@@ -392,16 +506,18 @@ impl Game {
                     }
                 } else {
                     let spec = plan.single().expect("one-target activation cost modifier");
-                    if self.visit_targets(spec.rule, goal.actor, *source, |target| {
-                        fund(self.activation_target_total(
-                            goal.actor,
-                            *source,
-                            *definition,
-                            *index,
-                            target,
-                            base,
-                        ))
-                    }) {
+                    if TargetPrices::new(self, goal.actor, *source, *definition, *index)
+                        .fund_best_target(None, spec.rule, |target| {
+                            fund(self.activation_target_total(
+                                goal.actor,
+                                *source,
+                                *definition,
+                                *index,
+                                target,
+                                base,
+                            ))
+                        })
+                    {
                         return true;
                     }
                 }
@@ -411,23 +527,27 @@ impl Game {
             return self.activation_can_fund(goal, ability.cost.additional);
         }
         let spec = plan.single().expect("one-target activation cost modifier");
-        self.visit_targets(spec.rule, goal.actor, *source, |target| {
-            let total = self.activation_target_total(
-                goal.actor,
-                *source,
-                *definition,
-                *index,
-                target,
-                ManaCost {
-                    colored: goal.required,
-                    generic: goal.generic,
-                },
-            );
-            let mut proposal = goal.clone();
-            proposal.required = total.colored;
-            proposal.generic = total.generic;
-            self.activation_can_fund(proposal, ability.cost.additional)
-        })
+        TargetPrices::new(self, goal.actor, *source, *definition, *index).fund_best_target(
+            None,
+            spec.rule,
+            |target| {
+                let total = self.activation_target_total(
+                    goal.actor,
+                    *source,
+                    *definition,
+                    *index,
+                    target,
+                    ManaCost {
+                        colored: goal.required,
+                        generic: goal.generic,
+                    },
+                );
+                let mut proposal = goal.clone();
+                proposal.required = total.colored;
+                proposal.generic = total.generic;
+                self.activation_can_fund(proposal, ability.cost.additional)
+            },
+        )
     }
     pub(super) fn announcement_activation_target_fundable(
         &self,
@@ -527,7 +647,9 @@ impl Game {
                 .plan
                 .single()
                 .expect("one-target activation cost modifier");
-            self.visit_item_targets(&a.item, spec.rule, fund_target)
+            let source = a.item.source.expect("activation source");
+            TargetPrices::new(self, a.item.controller, source.object, source.card, ability)
+                .fund_best_target(Some(&a.item), spec.rule, fund_target)
         }
     }
 
@@ -543,8 +665,25 @@ impl Game {
         if a.item.mode.is_none()
             && let Some(modes) = a.item.modes()
         {
-            return (0..modes.len()).any(|index| self.mode_choice_fundable(a, index));
+            return (0..modes.len()).any(|index| {
+                if !self.mode_admitted(a, index, false) {
+                    return false;
+                }
+                let mut proposal = a.clone();
+                proposal.item.mode = Some(u16::try_from(index).expect("mode index"));
+                proposal.plan = self.target_spec(&proposal.item);
+                self.price_equipment_mode(&proposal, extra, finished)
+            });
         }
+        self.price_equipment_mode(a, extra, finished)
+    }
+
+    fn price_equipment_mode(
+        &self,
+        a: &Announcement,
+        extra: Option<Target>,
+        finished: bool,
+    ) -> bool {
         let StackKind::ActivatedAbility { ability } = a.item.kind else {
             unreachable!("equipment activation");
         };
@@ -661,14 +800,19 @@ impl Game {
             if let Some(target) = chosen {
                 self.activation_target_choice_fundable(proposal, target)
             } else {
-                self.visit_item_targets(
-                    &a.item,
-                    a.plan
-                        .single()
-                        .expect("one-target activation cost modifier")
-                        .rule,
-                    |target| self.activation_target_choice_fundable(proposal, target),
-                )
+                let source = a.item.source.expect("activation source");
+                let StackKind::ActivatedAbility { ability } = a.item.kind else {
+                    unreachable!()
+                };
+                TargetPrices::new(self, a.item.controller, source.object, source.card, ability)
+                    .fund_best_target(
+                        Some(&a.item),
+                        a.plan
+                            .single()
+                            .expect("one-target activation cost modifier")
+                            .rule,
+                        |target| self.activation_target_choice_fundable(proposal, target),
+                    )
             }
         };
         if a.activation_choice.is_some() {
@@ -687,6 +831,7 @@ impl Game {
         ability: u16,
         actor: Player,
         counter_payment: &Counters,
+        proposed: Option<&Action>,
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
         let definition = self.state.objects[card as usize].card;
@@ -699,104 +844,84 @@ impl Game {
             .targets
             .single()
             .expect("one-target activation cost modifier");
-        if definition.activation_target_color_discount(ability) != 0
+        let requested = match proposed {
+            None => None,
+            Some(Action::Activate {
+                target: Some(t),
+                payment,
+                ..
+            }) => Some((*t, *payment)),
+            Some(_) => return false,
+        };
+        // The direct action has no external-cost decisions. Its activation
+        // and life costs have already been checked by visit_activations.
+        // It spends only the current pool. Mana-lot eligibility is checked
+        // by the shared action filter, just as for untargeted activations.
+        let prices = TargetPrices::new(self, actor, source, definition, ability);
+        let exact = definition.activation_target_color_discount(ability) != 0
             || self
                 .activation_generic_discount_for_actor(actor, card, definition, ability)
                 .leave_one
-                != 0
-        {
+                != 0;
+        let mut bases = Vec::new();
+        let mut choices = Vec::new();
+        let proposal = if exact {
             let packet = self.activation_packet(actor, card, ability);
-            let mut proposal =
-                self.payment_announcement(packet, counter_payment.clone(), None, None);
-            let options = proposal.cost_options().count();
-            return self.visit_targets(spec.rule, actor, source, |target| {
-                let mut seen = std::collections::HashSet::new();
-                for slot in 0..options {
-                    proposal.select_cost(slot);
-                    for total in self
-                        .activation_target_totals(&proposal, target)
+            let mut a = self.payment_announcement(packet, counter_payment.clone(), None, None);
+            let count = a.cost_options().count();
+            for slot in 0..count {
+                a.select_cost(slot);
+                choices.push(a.raw_activation_choice());
+            }
+            let discounts = self.item_activation_discount(&a.item);
+            let increase = self.item_activation_generic_increase(&a.item, false);
+            Some((a, discounts, increase))
+        } else {
+            bases.extend(self.activation_mana_costs(actor, card, definition, ability, 0));
+            None
+        };
+        let any_color = std::cell::OnceCell::new();
+        self.visit_targets(spec.rule, actor, source, |target| {
+            if requested.is_some_and(|(t, _)| t != target) {
+                return false;
+            }
+            let mut rows = PaymentRows::new(
+                self.state.players[actor.index()].mana,
+                requested.map(|(_, p)| p),
+            );
+            let discount = prices.discount(target);
+            let mut offer = |total: ManaCost| {
+                let mut cost = cast_origins::PaymentRequirements::new(total.colored, total.generic);
+                if total.colored[..5] != [0; 5]
+                    && *any_color.get_or_init(|| {
+                        cast_origins::activation_spends_any_color(self, actor, source, None)
+                    })
+                {
+                    cost = cost.substitute(5);
+                }
+                rows.visit(cost.required, cost.generic, |payment| {
+                    emit(Action::Activate {
+                        card,
+                        ability,
+                        target: Some(target),
+                        payment,
+                        counter_payment: counter_payment.clone(),
+                    })
+                })
+            };
+            if let Some((a, discounts, increase)) = &proposal {
+                choices.iter().any(|&choice| {
+                    a.activation_totals(choice, discounts.with_ordinary(discount), *increase)
                         .into_iter()
                         .flatten()
-                    {
-                        let mut selected = proposal.clone();
-                        selected.total_cost = Some(total);
-                        if !self.activation_packet_fundable(&selected) {
-                            continue;
-                        }
-                        let mut done = false;
-                        let payment_cost =
-                            cast_origins::activation_payment_cost(self, actor, source, None, total);
-                        payments(
-                            self.state.players[actor.index()].mana,
-                            payment_cost.required,
-                            payment_cost.generic,
-                            |payment| {
-                                if !done && seen.insert(payment) {
-                                    done = emit(Action::Activate {
-                                        card,
-                                        ability,
-                                        target: Some(target),
-                                        payment,
-                                        counter_payment: counter_payment.clone(),
-                                    });
-                                }
-                            },
-                        );
-                        if done {
-                            return true;
-                        }
-                    }
-                }
-                false
-            });
-        }
-        self.visit_targets(spec.rule, actor, source, |target| {
-            let mut done = false;
-            for base in self.activation_mana_costs(actor, card, definition, ability, 0) {
-                let total =
-                    self.activation_target_total(actor, source, definition, ability, target, base);
-                if !self.activation_can_fund(
-                    FundingGoal {
-                        actor,
-                        required: total.colored,
-                        generic: total.generic,
-                        reserve: None,
-                        source: Some((
-                            source,
-                            ability,
-                            counter_payment.clone(),
-                            definition,
-                            None,
-                            ActivationCostRoute::Printed,
-                        )),
-                    },
-                    definition.activation(ability).cost.additional,
-                ) {
-                    continue;
-                }
-                let payment_cost =
-                    cast_origins::activation_payment_cost(self, actor, source, None, total);
-                payments(
-                    self.state.players[actor.index()].mana,
-                    payment_cost.required,
-                    payment_cost.generic,
-                    |payment| {
-                        if !done {
-                            done = emit(Action::Activate {
-                                card,
-                                ability,
-                                target: Some(target),
-                                payment,
-                                counter_payment: counter_payment.clone(),
-                            });
-                        }
-                    },
-                );
-                if done {
-                    break;
-                }
+                        .any(&mut offer)
+                })
+            } else {
+                bases.iter().copied().any(|mut total| {
+                    total.generic = u64::from(total.generic).saturating_sub(discount) as u32;
+                    offer(total)
+                })
             }
-            done
         })
     }
 }

@@ -58,6 +58,60 @@ limits before relying on them. Split or repair slow scenarios rather than raisin
 budgets or dropping obligations. Set-level complete games remain a separate,
 bounded acceptance workload.
 
+## Test worst-case work
+
+For each new legality or auto-tap path, identify what can grow independently
+(objects, effect providers, mana lots, target groups, attackers and blockers).
+Grow those inputs together as well as separately. Count the work in the actual
+inner loops, including calls made by predicates and visitors. Assert a fixed
+constant plus a fixed multiple of the input size. Count emitted menu choices
+separately from single-action validation. Exercise both a last eligible object
+and a near miss with no solution. Test numeric amounts with no per-unit loop.
+Include growing histories and temporary lists. Check a last or missing
+member and an invalid index. Exercise multiple bonus sources with unrelated
+mana lots, or many targets with many prior selections. Check the result
+as well as the number of records examined. A handoff must preserve the
+explicit path. Recheck a new incarnation after a zone change.
+Cover the recheck after a real choice. If a failed payment can restore
+private information, test the exact visible objects on both branches.
+Index receipts and previously seen objects before looping over them.
+For borrowed abilities, grow the donor and recipient counts independently.
+Verify the last raw donor, slot lifetime and both views. Vary the number
+of timestamped effects separately from borrowed cards. Check a chain
+of removals that leaves no ability, then verify which grants can still
+contribute after a later effect. Count reads of cached layers too.
+For combat, include
+large boards with unrelated lands before a required attacker or blocker.
+Test a completed declaration longer than the assignment table, a known
+better alternative, a legal tie and cancellation after a rejected finish.
+Check reversible attacker choices separately from finishing a declaration.
+Include a tax, a free alternative and the first pair past the limit.
+
+Start with an empty pool and enough untapped ordinary sources. Verify that
+the menu offers the play, the player chooses any targets and one automatic
+payment finishes it. For an ability that sacrifices itself, check both zero
+mana and a mana cost. Assert the exact taps, the source leaving as a cost
+and the target changing only on resolution. Include an illegal target
+and a timing or payment failure.
+
+When only a complex source could supply the missing mana, assert the cast
+is absent and a raw attempt fails without mutation. Activate the source at
+priority, make the player's choices, then verify the new menu, payment and
+final state. With enough ordinary mana, the complex source should stay
+unused. Check raw and indexed actions on independent branches and restore.
+Use optimized timings for context. Time thresholds cannot enforce a bound.
+
+Test automatic payments in both `Game` and `SearchGame`. Grow permanents
+and cards in other zones independently. A card in hand or in a graveyard
+must not count as a permanent. Compare both seats' recorded views with
+manual replay. Check the last supported size and the first handoff.
+
+Exercise `manual_actions` when a menu can be partial. Verify a named raw
+proposal and a rejected one, indexed agreement across the exposed prefix,
+and unchanged state on a forced handoff. Add new query boundaries to
+`crates/test-access/tests/legality.rs`. Run its `fixture` suite and the
+owning rules tests through the resource guard before set acceptance.
+
 ## Use cached focused runs while authoring
 
 The engine, per-set definitions and integration tests compile separately. Complete

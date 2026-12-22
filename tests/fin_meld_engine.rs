@@ -298,7 +298,6 @@ fn projected_meld_departure_restores_two_exact_fronts_after_one_zone_plan() {
     }));
     for zone in [Zone::Hand, Zone::Library, Zone::Exile, Zone::Graveyard] {
         assert!(world.cost_departures(&[permanent], zone, &mut |next| {
-            let key = next.key(&goal);
             for (old, front) in [(permanent, PAIR.source), (component, PAIR.partner)] {
                 let object = next.object(old.card);
                 assert_eq!(
@@ -306,10 +305,9 @@ fn projected_meld_departure_restores_two_exact_fronts_after_one_zone_plan() {
                     (zone, front, owner)
                 );
                 assert_eq!(next.reference(old.card).generation, old.generation + 1);
-                assert!(key.resources.iter().any(|resource| {
-                    resource.identity == Some((old.card, old.generation + 1))
-                        && resource.definition == front.index()
-                }));
+                assert!(next.resources.iter().any(|r| r.id == old.card
+                    && r.object.generation == old.generation + 1
+                    && r.object.card == front));
             }
             let died = u64::from(zone == Zone::Graveyard);
             assert_eq!(next.creatures_died(), world.creatures_died() + died);
@@ -323,7 +321,7 @@ fn projected_meld_departure_restores_two_exact_fronts_after_one_zone_plan() {
     // belong to the same player as the replacement source.
     game.record_control(permanent, owner.other(), None);
     spawn(&mut game, owner, darkness, Zone::Battlefield);
-    put(&mut game, owner, "Rest in Peace", Zone::Battlefield);
+    let rest = put(&mut game, owner, "Rest in Peace", Zone::Battlefield);
     let before = game.snapshot();
     let goal = FundingGoal {
         actor: owner.other(),
@@ -343,7 +341,16 @@ fn projected_meld_departure_restores_two_exact_fronts_after_one_zone_plan() {
         gains.push(next.life(owner) - world.life(owner));
         false
     });
-    assert_eq!(gains, [0, 2]);
+    assert_eq!(gains, [0]);
+    let mut linked_only = game.clone();
+    linked_only.move_object(rest, Zone::Hand);
+    let world = FundingState::from_game(&linked_only, &goal);
+    assert!(
+        world.cost_departures(&[permanent], Zone::Graveyard, &mut |next| {
+            assert_eq!(next.life(owner) - world.life(owner), 2);
+            true
+        })
+    );
     assert_eq!(game.snapshot(), before);
 }
 
@@ -398,7 +405,7 @@ fn casting_can_be_funded_by_both_fronts_after_meld_sacrifice() {
     let spell = put(&mut game, player, "Divination", Zone::Hand);
     let cast = Action::AnnounceCast { card: spell };
     let before = game.snapshot();
-    assert!(game.legal_actions().contains(&cast));
+    reject(&mut game, cast.clone());
     let mut replaced = game.clone();
     put(
         &mut replaced,
@@ -409,7 +416,6 @@ fn casting_can_be_funded_by_both_fronts_after_meld_sacrifice() {
     reject(&mut replaced, cast.clone());
     assert_eq!(game.snapshot(), before);
 
-    act(&mut game, cast);
     let activate = |card, production| Action::ActivateMana {
         card,
         ability: 0,
@@ -438,6 +444,7 @@ fn casting_can_be_funded_by_both_fronts_after_meld_sacrifice() {
 
     act(&mut game, activate(source, BLUE));
     act(&mut game, activate(partner, BLUE));
+    act(&mut game, cast);
     pay(&mut game);
     assert_eq!(game.object_view(spell).zone, Zone::Stack);
     assert_eq!(game.object_view(source).zone, Zone::Exile);

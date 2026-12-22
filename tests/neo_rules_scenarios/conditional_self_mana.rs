@@ -74,7 +74,7 @@ fn unmodified_marvin_inherits_double_green_from_a_modified_donor_and_funds_a_spe
     game.restore(&modified).unwrap();
     // Only Marvin can fund the cast. Tapping the donor doesn't turn off the grant.
     game.state.objects[donor as usize].tapped = true;
-    act(&mut game, Action::AnnounceCast { card: spell });
+    reject(&mut game, Action::AnnounceCast { card: spell });
     let index = game
         .legal_actions()
         .iter()
@@ -91,6 +91,7 @@ fn unmodified_marvin_inherits_double_green_from_a_modified_donor_and_funds_a_spe
     }
     assert_eq!(game.state.players[player.index()].mana, DOUBLE_GREEN);
     assert!(game.object_view(marvin).tapped);
+    act(&mut game, Action::AnnounceCast { card: spell });
     pay(&mut game);
     settle(&mut game);
     assert_eq!(game.object_view(spell).zone, Zone::Battlefield);

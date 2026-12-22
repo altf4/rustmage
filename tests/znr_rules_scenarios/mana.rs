@@ -578,20 +578,33 @@ fn retaining_remove_all_payment_keeps_its_paid_counter_quantity() {
     let source = spawn(&mut game, p, producer, Zone::Battlefield);
     spawn(&mut game, p.other(), tax, Zone::Battlefield);
     game.add_counter(source, CounterKind::Charge, 2);
-    announce_taxed_attack(&mut game, attacker);
-    act(
-        &mut game,
-        Action::ActivateMana {
-            card: source,
-            ability: 0,
-            payment: [0; 6],
-            counter_payment: Counters::of(CounterKind::Charge, 1),
-            production: RED,
-        },
-    );
-    act(&mut game, produce(source, 1, BLUE));
+    let mut attack = game.clone();
+    announce_taxed_attack(&mut attack, attacker);
+    let remove_one = Action::ActivateMana {
+        card: source,
+        ability: 0,
+        payment: [0; 6],
+        counter_payment: Counters::of(CounterKind::Charge, 1),
+        production: RED,
+    };
+    reject(&mut attack, remove_one.clone());
+    let remove_all = Action::AnnounceMana {
+        card: source,
+        ability: 1,
+        counter_payment: Counters::default(),
+        production: BLUE,
+    };
+    reject(&mut attack, remove_all.clone());
+    // A real attack payment cannot contain either cost. Replay the
+    // recorded activations at the rollback boundary independently.
+    game.begin_combat_rollback(p);
+    record_mana_receipt(&mut game, remove_one);
+    let history = game.state.cast_rollback.take();
+    act(&mut game, remove_all);
+    game.state.cast_rollback = history;
+    record_mana_receipt(&mut game, Action::PayCosts { payment: [0; 6] });
     assert_eq!(game.counter_count(source, CounterKind::Charge), 0);
-    act(&mut game, Action::AbortAttackPayment);
+    game.finish_cast_rollback(false);
     act(&mut game, Action::ChooseManaRollback { keep: false });
     let keep = Action::ChooseManaRollback { keep: true };
     let index = game

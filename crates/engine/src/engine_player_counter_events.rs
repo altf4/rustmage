@@ -21,8 +21,8 @@ pub(super) struct PlayerCounterEvent {
     /// through the remaining replacement effects.
     pub applied_poison_limit: bool,
     pub effect_origin: u64,
-    pub applied_self: Vec<EffectIdentity>,
-    pub applied_external: Vec<(ObjectRef, u16)>,
+    pub applied_self: legality_work::Rows<EffectIdentity>,
+    pub applied_external: legality_work::Rows<(ObjectRef, u16)>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -35,7 +35,7 @@ pub(super) struct CounterDestination {
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct PlayerCounterEvents {
     next_id: u64,
-    events: Vec<PlayerCounterEvent>,
+    events: legality_work::Rows<PlayerCounterEvent>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl PlayerCounterEvents {
@@ -54,8 +54,8 @@ impl PlayerCounterEvents {
             amount,
             applied_poison_limit: false,
             effect_origin,
-            applied_self: Vec::new(),
-            applied_external: Vec::new(),
+            applied_self: Default::default(),
+            applied_external: Default::default(),
         });
         id
     }
@@ -72,7 +72,9 @@ impl PlayerCounterEvents {
     }
     /// Recompute APNAP among unprocessed descendants after a redirection.
     pub fn prioritize_active_from(&mut self, first: usize, active: Player) {
-        self.events[first..].sort_by_key(|event| event.player != active);
+        let mut suffix = self.events.split_off(first);
+        linear::order(&mut suffix, |event| u128::from(event.player != active));
+        self.events.append(&mut suffix);
     }
     pub fn event_mut(&mut self, index: usize) -> &mut PlayerCounterEvent {
         &mut self.events[index]

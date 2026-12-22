@@ -100,17 +100,17 @@ pub(super) struct LibrarySelection {
     pub spec: LibrarySelectionSpec,
     pub owner: Player,
     completion: LibrarySelectionCompletion,
-    entered: Vec<ObjectRef>,
+    entered: legality_work::Rows<ObjectRef>,
     pub transform_pending: bool,
     pub destination: LibraryPickDestination,
     /// The selected card is excluded from “the rest” even if its move is prevented.
     pub exclude_selected_from_remainder: bool,
     pub public: bool,
     pub entering: bool,
-    pub remaining: Vec<ObjectRef>,
-    pub eligible: Vec<ObjectRef>,
-    pub selected: Vec<ObjectRef>,
-    pub bottom: Vec<ObjectRef>,
+    pub remaining: legality_work::Rows<ObjectRef>,
+    pub eligible: legality_work::Rows<ObjectRef>,
+    pub selected: legality_work::Rows<ObjectRef>,
+    pub bottom: legality_work::Rows<ObjectRef>,
     pub minimum: usize,
     pub maximum: usize,
     pub ordering: bool,
@@ -183,74 +183,80 @@ impl Game {
         chosen_type: Option<crate::cards::CreatureType>,
     ) -> bool {
         let c = self.state.objects[id as usize].card;
-        match filter {
-            LibrarySelectionFilter::ResolutionChosenCardType => self
-                .resolution_card_type()
-                .is_some_and(|kind| kind.matches(self.current_kinds(id), c)),
-            LibrarySelectionFilter::SourceChosenCreatureType => {
-                chosen_type.is_some_and(|kind| self.has_subtype(id, kind.name()))
-            }
-            LibrarySelectionFilter::Legendary => {
-                ability_world::CharacteristicWorld::legendary(self, id)
-            }
-            LibrarySelectionFilter::Snow => ability_world::CharacteristicWorld::snow(self, id),
-            LibrarySelectionFilter::Nonlegendary => {
-                !ability_world::CharacteristicWorld::legendary(self, id)
-            }
-            LibrarySelectionFilter::DoubleFaced => c.back_face().is_some(),
-            LibrarySelectionFilter::HasX => c.x_symbols() > 0,
-            LibrarySelectionFilter::HasKicker => c.has_kicker(),
-            LibrarySelectionFilter::Any => true,
-            LibrarySelectionFilter::Permanent => {
-                self.current_kinds(id) & crate::cards::PERMANENT_KINDS != 0
-            }
-            LibrarySelectionFilter::NonlandPermanent => {
-                crate::cards::CastFilter::Permanent.matches(c)
-            }
-            LibrarySelectionFilter::ManaValueAtMost(maximum) => {
-                self.object_mana_value(id) <= maximum
-            }
-            LibrarySelectionFilter::ManaValueAtLeast(minimum) => {
-                self.object_mana_value(id) >= minimum
-            }
-            LibrarySelectionFilter::Kinds(mask) => self.current_kinds(id) & mask != 0,
-            LibrarySelectionFilter::ExcludingKinds(mask) => self.current_kinds(id) & mask == 0,
-            LibrarySelectionFilter::Subtype(subtype) => self.has_subtype(id, subtype),
-            LibrarySelectionFilter::SharesSourceCreatureType => {
-                use ability_world::CharacteristicWorld;
-                let Some(source) = self.state.resolving.as_ref().and_then(|r| r.item.source) else {
-                    return false;
-                };
-                let query = self.characteristic_query();
-                let types = if self.on_battlefield(source.id)
-                    && self.object_ref(source.id) == source.object
-                {
-                    query
-                        .subtypes(source.id)
-                        .creature_type_set(query.definition(source.id))
-                } else {
-                    source
-                        .facts
-                        .granted_subtypes
-                        .creature_type_set(source.facts.card)
-                };
-                types.intersects(query.subtypes(id).creature_type_set(query.definition(id)))
-            }
-            LibrarySelectionFilter::NonSubtype(subtype) => !self.has_subtype(id, subtype),
-            LibrarySelectionFilter::Keyword(keyword) => self.keywords(id).contains(keyword),
-            LibrarySelectionFilter::ColorCount(count) => {
-                count.matches(ability_world::CharacteristicWorld::colors(self, id))
-            }
-            LibrarySelectionFilter::AnyOf(filters) => filters
-                .iter()
-                .any(|filter| self.library_selection_matches(*filter, id, chosen_type)),
-            LibrarySelectionFilter::AllOf(filters) => filters
-                .iter()
-                .all(|filter| self.library_selection_matches(*filter, id, chosen_type)),
-            LibrarySelectionFilter::CreaturePowerAtMost(power) => {
-                c.is_creature() && self.stats(id).power <= i128::from(power)
-            }
-        }
+        linear::evaluate(
+            filter,
+            |filter| match filter {
+                LibrarySelectionFilter::AnyOf(rows) => linear::Term::Any(rows),
+                LibrarySelectionFilter::AllOf(rows) => linear::Term::All(rows),
+                _ => linear::Term::Leaf,
+            },
+            |filter| match filter {
+                LibrarySelectionFilter::ResolutionChosenCardType => self
+                    .resolution_card_type()
+                    .is_some_and(|kind| kind.matches(self.current_kinds(id), c)),
+                LibrarySelectionFilter::SourceChosenCreatureType => {
+                    chosen_type.is_some_and(|kind| self.has_subtype(id, kind.name()))
+                }
+                LibrarySelectionFilter::Legendary => {
+                    ability_world::CharacteristicWorld::legendary(self, id)
+                }
+                LibrarySelectionFilter::Snow => ability_world::CharacteristicWorld::snow(self, id),
+                LibrarySelectionFilter::Nonlegendary => {
+                    !ability_world::CharacteristicWorld::legendary(self, id)
+                }
+                LibrarySelectionFilter::DoubleFaced => c.back_face().is_some(),
+                LibrarySelectionFilter::HasX => c.x_symbols() > 0,
+                LibrarySelectionFilter::HasKicker => c.has_kicker(),
+                LibrarySelectionFilter::Any => true,
+                LibrarySelectionFilter::Permanent => {
+                    self.current_kinds(id) & crate::cards::PERMANENT_KINDS != 0
+                }
+                LibrarySelectionFilter::NonlandPermanent => {
+                    crate::cards::CastFilter::Permanent.matches(c)
+                }
+                LibrarySelectionFilter::ManaValueAtMost(maximum) => {
+                    self.object_mana_value(id) <= maximum
+                }
+                LibrarySelectionFilter::ManaValueAtLeast(minimum) => {
+                    self.object_mana_value(id) >= minimum
+                }
+                LibrarySelectionFilter::Kinds(mask) => self.current_kinds(id) & mask != 0,
+                LibrarySelectionFilter::ExcludingKinds(mask) => self.current_kinds(id) & mask == 0,
+                LibrarySelectionFilter::Subtype(subtype) => self.has_subtype(id, subtype),
+                LibrarySelectionFilter::SharesSourceCreatureType => {
+                    use ability_world::CharacteristicWorld;
+                    let Some(source) = self.state.resolving.as_ref().and_then(|r| r.item.source)
+                    else {
+                        return false;
+                    };
+                    let query = self.characteristic_query();
+                    let types = if self.on_battlefield(source.id)
+                        && self.object_ref(source.id) == source.object
+                    {
+                        query
+                            .subtypes(source.id)
+                            .creature_type_set(query.definition(source.id))
+                    } else {
+                        source
+                            .facts
+                            .granted_subtypes
+                            .creature_type_set(source.facts.card)
+                    };
+                    types.intersects(query.subtypes(id).creature_type_set(query.definition(id)))
+                }
+                LibrarySelectionFilter::NonSubtype(subtype) => !self.has_subtype(id, subtype),
+                LibrarySelectionFilter::Keyword(keyword) => self.keywords(id).contains(keyword),
+                LibrarySelectionFilter::ColorCount(count) => {
+                    count.matches(ability_world::CharacteristicWorld::colors(self, id))
+                }
+                LibrarySelectionFilter::AnyOf(_) | LibrarySelectionFilter::AllOf(_) => {
+                    unreachable!()
+                }
+                LibrarySelectionFilter::CreaturePowerAtMost(power) => {
+                    c.is_creature() && self.stats(id).power <= i128::from(power)
+                }
+            },
+        )
     }
     pub(super) fn start_top_land_selection(
         &mut self,
@@ -281,7 +287,7 @@ impl Game {
             },
             owner,
             completion: LibrarySelectionCompletion::None,
-            entered: Vec::new(),
+            entered: Default::default(),
             transform_pending: false,
             destination: if battlefield {
                 LibraryPickDestination::Battlefield
@@ -291,10 +297,14 @@ impl Game {
             exclude_selected_from_remainder: true,
             public: false,
             entering: false,
-            remaining: vec![object],
-            eligible: if land { vec![object] } else { Vec::new() },
-            selected: Vec::new(),
-            bottom: Vec::new(),
+            remaining: vec![object].into(),
+            eligible: if land {
+                vec![object].into()
+            } else {
+                Default::default()
+            },
+            selected: Default::default(),
+            bottom: Default::default(),
             minimum: 0,
             maximum: 1,
             ordering: false,
@@ -929,7 +939,7 @@ impl Game {
             spec,
             owner,
             completion,
-            entered: Vec::new(),
+            entered: Default::default(),
             transform_pending: false,
             destination,
             exclude_selected_from_remainder: matches!(
@@ -950,10 +960,10 @@ impl Game {
                 ),
             public: effect.public,
             entering: false,
-            remaining,
-            eligible,
-            selected: Vec::new(),
-            bottom: Vec::new(),
+            remaining: remaining.into(),
+            eligible: eligible.into(),
+            selected: Default::default(),
+            bottom: Default::default(),
             minimum,
             maximum,
             ordering: false,
@@ -1145,81 +1155,100 @@ impl Game {
         frame.alternating.is_none() || exact_library_card(&self.state.objects, frame.owner, object)
     }
 
-    pub(super) fn library_selection_candidate(
-        &self,
-        frame: &LibrarySelection,
-        object: ObjectRef,
-    ) -> bool {
-        if !frame.eligible.contains(&object)
-            || !self.library_selection_object_available(frame, object)
-        {
-            return false;
-        }
-        if let Some(colors) = frame.available_colors {
-            let mut reachable = 1u32;
-            for reference in frame.selected.iter().chain(std::iter::once(&object)) {
-                let colors = self.object_view(reference.card).colors & colors;
-                let mut next = 0u32;
-                for used in 0u8..32 {
-                    if reachable & (1u32 << used) == 0 {
-                        continue;
-                    }
-                    for bit in [1u8, 2, 4, 8, 16] {
-                        if colors & bit != 0 && used & bit == 0 {
-                            next |= 1u32 << (used | bit);
-                        }
-                    }
+    /// Batch eligibility and selected-card constraints for both the public
+    /// choice view and the action visitor. Keep the original reveal order.
+    pub(super) fn library_candidates<'a>(
+        &'a self,
+        frame: &'a LibrarySelection,
+    ) -> impl Iterator<Item = ObjectRef> + 'a {
+        let eligible = linear::IdSet::objects(&frame.eligible);
+        let mut spent = 0u128;
+        let mut powers = linear::IdSet::default();
+        let query = self.characteristic_query();
+        match frame.spec.count {
+            LibrarySelectionCount::DistinctPower => {
+                for r in &frame.selected {
+                    powers.insert(query.stats(r.card).power.cast_unsigned());
                 }
-                reachable = next;
             }
-            if reachable == 0 {
+            LibrarySelectionCount::ManaValueBudget { .. } => {
+                for r in &frame.selected {
+                    spent +=
+                        u128::from(self.state.objects[r.card as usize].card.fixed_mana_value());
+                }
+            }
+            _ => {}
+        }
+        frame.remaining.iter().copied().filter(move |&object| {
+            if !eligible.contains(linear::identity(Some(object)))
+                || !self.library_selection_object_available(frame, object)
+            {
                 return false;
             }
-        }
-        match frame.spec.count {
-            LibrarySelectionCount::OnePerKindGroup([first, second]) => {
-                let kinds = self.current_kinds(object.card);
-                match frame.selected.as_slice() {
-                    [] => kinds & (first | second) != 0,
-                    [previous] => {
-                        let earlier = self.current_kinds(previous.card);
-                        earlier & first != 0 && kinds & second != 0
-                            || earlier & second != 0 && kinds & first != 0
+            if let Some(colors) = frame.available_colors {
+                if frame.selected.len() >= colors.count_ones() as usize {
+                    return false;
+                }
+                let mut reachable = 1u32;
+                for reference in frame.selected.iter().chain(std::iter::once(&object)) {
+                    let colors = self.object_view(reference.card).colors & colors;
+                    let mut next = 0u32;
+                    for used in 0u8..32 {
+                        if reachable & (1u32 << used) == 0 {
+                            continue;
+                        }
+                        for bit in [1u8, 2, 4, 8, 16] {
+                            if colors & bit != 0 && used & bit == 0 {
+                                next |= 1u32 << (used | bit);
+                            }
+                        }
                     }
-                    _ => false,
+                    reachable = next;
+                }
+                if reachable == 0 {
+                    return false;
                 }
             }
-            LibrarySelectionCount::DistinctCardTypes(kinds) => {
-                let masks: Vec<_> = frame
-                    .selected
-                    .iter()
-                    .chain(std::iter::once(&object))
-                    .map(|reference| self.current_kinds(reference.card) & kinds)
-                    .collect();
-                card_type_assignment::distinct_type_assignment(&masks)
+            match frame.spec.count {
+                LibrarySelectionCount::OnePerKindGroup([first, second]) => {
+                    let kinds = self.current_kinds(object.card);
+                    match frame.selected.as_slice() {
+                        [] => kinds & (first | second) != 0,
+                        [previous] => {
+                            let earlier = self.current_kinds(previous.card);
+                            earlier & first != 0 && kinds & second != 0
+                                || earlier & second != 0 && kinds & first != 0
+                        }
+                        _ => false,
+                    }
+                }
+                LibrarySelectionCount::DistinctCardTypes(kinds) => {
+                    if frame.selected.len() >= kinds.count_ones() as usize {
+                        return false;
+                    }
+                    let masks: Vec<_> = frame
+                        .selected
+                        .iter()
+                        .chain(std::iter::once(&object))
+                        .map(|reference| self.current_kinds(reference.card) & kinds)
+                        .collect();
+                    card_type_assignment::distinct_type_assignment(&masks)
+                }
+                LibrarySelectionCount::DistinctPower => {
+                    !powers.contains(query.stats(object.card).power.cast_unsigned())
+                }
+                LibrarySelectionCount::ManaValueBudget { maximum_total, .. } => {
+                    spent
+                        + u128::from(
+                            self.state.objects[object.card as usize]
+                                .card
+                                .fixed_mana_value(),
+                        )
+                        <= u128::from(maximum_total)
+                }
+                _ => true,
             }
-            LibrarySelectionCount::DistinctPower => {
-                let query = self.characteristic_query();
-                let power = query.stats(object.card).power;
-                frame
-                    .selected
-                    .iter()
-                    .all(|selected| query.stats(selected.card).power != power)
-            }
-            LibrarySelectionCount::ManaValueBudget { maximum_total, .. } => {
-                frame
-                    .selected
-                    .iter()
-                    .copied()
-                    .chain([object])
-                    .map(|r| {
-                        u128::from(self.state.objects[r.card as usize].card.fixed_mana_value())
-                    })
-                    .sum::<u128>()
-                    <= u128::from(maximum_total)
-            }
-            _ => true,
-        }
+        })
     }
     pub(super) fn choose_library_selection(&mut self, card: CardId) {
         let f = self
@@ -1719,7 +1748,7 @@ impl Game {
                     .filter(|object| cohort.contains(object))
                     .collect::<Vec<_>>()
             } else {
-                f.selected.clone()
+                f.selected.to_vec()
             };
             for reference in revealed {
                 let card = self.state.objects[reference.card as usize].card;
@@ -2175,7 +2204,8 @@ impl Game {
         let controller = self.state.resolving.as_ref().unwrap().item.controller;
         // CR 701.58e: each card from the same library is cloaked separately.
         // Keep the selected order across entry and replacement continuations.
-        while let Some(object) = frame.selected.pop() {
+        for _ in 0..frame.selected.len() {
+            let object = frame.selected.pop().expect("remaining cloak selection");
             let entry = if frame.public {
                 self.face_down_entry(object, controller, FaceDownCause::Cloak, false)
             } else {
@@ -2247,7 +2277,7 @@ impl Game {
                 let item = self.state.resolving.as_ref().unwrap().item.clone();
                 self.register_delayed_token_cleanup(
                     &item,
-                    entered,
+                    entered.into(),
                     temporary_tokens::TokenCleanup::OwnEndStepSacrifice,
                 );
             }
@@ -2307,13 +2337,15 @@ impl Game {
             } else {
                 &f.selected
             };
-            let revealed: std::collections::HashSet<_> =
-                f.remaining.iter().chain(hidden_choices).copied().collect();
+            let mut revealed = linear::IdSet::objects(&f.remaining);
+            for &object in hidden_choices {
+                revealed.insert(linear::identity(Some(object)));
+            }
             self.state.players[f.owner.index()]
                 .library
                 .iter()
                 .rev()
-                .filter(|&&id| revealed.contains(&self.object_ref(id)))
+                .filter(|&&id| revealed.contains(linear::identity(Some(self.object_ref(id)))))
                 .take(revealed.len())
                 .map(|&id| self.object_view(id))
                 .collect()
@@ -2326,13 +2358,11 @@ impl Game {
         };
         Some(LibrarySelectionView {
             remaining,
-            candidates: f
-                .remaining
-                .iter()
-                .filter(|r| !private_picks && !private_order && visible(r))
-                .copied()
-                .filter(|&r| self.library_selection_candidate(f, r))
-                .collect(),
+            candidates: if private_picks || private_order || !can_look {
+                Vec::new()
+            } else {
+                self.choice_hint(|| self.library_candidates(f).collect())
+            },
             selected: f
                 .selected
                 .iter()

@@ -58,6 +58,68 @@ before resuming dependent cards. Continue independent batches in isolated
 worktrees. Keep speculative engine changes separate from card batches and keep
 the all-Standard goal open.
 
+## Keep every legality check and auto-tap request linear
+
+During the engine audit, trace each new rule from raw validation, the indexed
+menu and the auto-tapper through all callbacks it can reach. Require worst-case
+linear time in the input for each check and for the entire auto-tap request,
+including failure, preview, recorded evidence and rollback. A menu may also
+scale with the choices it emits. No recursive search, permutations, subset
+enumeration, simulation of possible futures, or unbounded retry loops. Count
+indirect scans such as one walk over every permanent per candidate. Index once,
+use a fixed-size domain, or leave the sequence to the player.
+
+Offer ordinary spells and activated abilities with an empty pool when simple
+sources suffice. Classify the cost by what it does. Tapping the source,
+paying life and sacrificing the source itself are simple. A trigger can fire.
+Check timing, prohibitions and the availability of legal targets. Let the
+player choose the targets, then allow auto-tap to pay the locked cost.
+A targeted effect does not itself complicate the activation cost.
+
+Only count independent mana sources. If producing mana requires another
+object to be tapped or sacrificed, a card to be exiled or an intervening
+choice, the player must activate that source before declaring the play.
+Keep these activations available at priority. Require explicit review of
+new cost and output variants before including them in automatic payment.
+Check that combining sources preserves their outputs. If one leaving would
+change another, require manual preparation for that interaction. Reserve
+all life costs together. Resolve life gain or damage from a mana ability
+at priority before relying on the resulting life total.
+
+Document the bound, test an adversarial success and failure with deterministic
+work counts, and test the manual route through play. Include combat, targeting,
+activated abilities, additional costs and other decisions in this review.
+At a fixed limit, check both the last supported case and the next one.
+Keep the player's complete declaration separate from the bounded alternatives
+used to check it. Preserve mandatory choices and proven requirements.
+Register new card-specific priority actions in `Game::priority_card`.
+Narrow permission visitors before the card loop too. Test a direct action on
+an unrelated object while scaling both granting sources and eligible cards.
+Exercise the same proposed object through a raw move, indexed play and replay.
+
+Keep new public queries within `Game::check_work`. Use `legality_work::Rows`
+or `SharedVec` for variable-length tables in state and selections, including
+nested fields in structs and enum variants, mana projections and temporary
+ability or dependency tables. Separate checks for the presence of an ability
+from listing every instance. Index inactive links as well as live grants. Charge
+borrowed lists in public records explicitly with `legality_work::rows`.
+Index repeated lookups once per visit by exact object or ability.
+For simultaneous entries, retain a mandatory offer with its pending batch.
+Do not recompute a projection per entrant for menus, raw checks or hints.
+Test the deciding player's view, the other view and restoration.
+Build candidate lists in the player view from the menu rows already checked.
+Do not rerun funding for each label or expose choices past a work limit.
+Check public and private views, including a player under another's control.
+Preserve menu order. Include temporary vectors
+and borrowed slices when counting work. Charge scans and products before
+doing the work. Use `legality_work::table` to reserve the cost of initializing
+scratch space. A point read must stay constant time.
+The source audit cannot establish that an unmetered callback is linear.
+Test the raw action when indexed suggestions run out and replay every
+recommended tap as an ordinary action on an independent branch.
+Follow [the legality contract](../../docs/legality.md) and the scaling tests in
+the testing reference before declaring a shared mechanic complete.
+
 ## Select complete-card work
 
 Complete one full set at a time. Foundations (FDN) is the first milestone; finish
@@ -165,6 +227,9 @@ Choose validation by changed behavior and integration state.
 - **Set acceptance.** Retain the complete-set game and interaction requirements
   below. Focused author checks never establish full-set acceptance.
 - **GitHub CI.** Use `python3 scripts/validate.py --test-artifacts --python smoke`.
+  CI checks core and funding without test support in a separate step.
+  To reproduce that phase after changing a shared type, use
+  `python3 scripts/resource_guard.py -- cargo check --locked -p rustmage-funding --lib`.
   Run native simulation, Standard gameplay and Python smoke using the artifacts
   from native assurance. Reserve release builds and ThinLTO for local production
   checks such as completed-set acceptance. Keep the existing Cargo profiles.

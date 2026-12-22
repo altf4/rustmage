@@ -46,10 +46,10 @@ pub(super) struct DelayedBatch {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct MobilizePlan {
-    groups: Vec<TokenGroupView>,
+    groups: legality_work::Rows<TokenGroupView>,
     token: Card,
     amount: usize,
-    defenders: Vec<CombatDefender>,
+    defenders: legality_work::Rows<CombatDefender>,
     sacrifice: bool,
     opponent_or_planeswalker: bool,
 }
@@ -69,9 +69,9 @@ impl Game {
         Some(MobilizeChoiceView {
             source: self.state.resolving.as_ref()?.item.source?.object,
             token: f.token,
-            tokens: f.groups.clone(),
+            tokens: f.groups.to_vec(),
             amount: f.amount,
-            defenders: f.defenders.clone(),
+            defenders: f.defenders.to_vec(),
         })
     }
     fn mobilize_defender_valid(&self, p: Player, d: CombatDefender) -> bool {
@@ -165,9 +165,9 @@ impl Game {
         let player = item.controller;
         self.state.mobilize = Some(Box::new(MobilizePlan {
             token,
-            groups,
+            groups: groups.into(),
             amount,
-            defenders,
+            defenders: defenders.into(),
             sacrifice,
             opponent_or_planeswalker,
         }));
@@ -245,10 +245,7 @@ impl Game {
             facts: source.facts,
             attachment: item.source_attachment,
         };
-        let batches = self
-            .state
-            .delayed_sacrifices
-            .get_or_insert_with(|| Box::new(Vec::new()));
+        let batches = self.state.delayed_sacrifices.get_or_insert_default();
         batches
             .try_reserve(1)
             .capacity("delayed sacrifice allocation exhausted");
@@ -317,7 +314,7 @@ impl Game {
         };
         self.state
             .delayed_sacrifices
-            .get_or_insert_with(|| Box::new(Vec::new()))
+            .get_or_insert_default()
             .push(batch);
     }
     pub(super) fn begin_delayed_sacrifice_turn(&mut self) {
@@ -364,7 +361,7 @@ impl Game {
             _ => false,
         });
         if !later.is_empty() {
-            self.state.delayed_sacrifices = Some(Box::new(later));
+            self.state.delayed_sacrifices = Some(Box::new(later.into()));
         }
         self.state
             .pending_triggers

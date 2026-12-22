@@ -221,7 +221,7 @@ fn multiple_block_pairs_share_a_trigger_but_a_later_declaration_is_a_new_event()
         .collect();
 
     // This fixture supplies the committed pairs of a multi-block creature.
-    game.state.selected_blocks = vec![(blocker, a), (blocker, b)];
+    game.state.selected_blocks = vec![(blocker, a), (blocker, b)].into();
     game.finish_block_declaration(defender);
     assert_eq!(game.state.pending_triggers.len(), 1);
     game.prepare_triggers();

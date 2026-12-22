@@ -82,7 +82,7 @@ impl Game {
         let (ready, retained): (Vec<_>, Vec<_>) = rows.into_iter().partition(|row| {
             row.steps.contains(&step) && row.active_player.is_none_or(|p| p == self.state.active)
         });
-        state.delayed_steps = retained;
+        state.delayed_steps = retained.into();
         self.state
             .pending_triggers
             .extend(ready.into_iter().map(|row| row.item));

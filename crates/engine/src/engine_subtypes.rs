@@ -600,7 +600,7 @@ pub use rustmage_card_types::engine::PLANESWALKER_TYPES;
 impl rustmage_card_types::engine::SubtypeQuery for GrantedSubtypes {
     #[inline]
     fn has(self, card: Card, name: &str) -> bool {
-        self.has(card, name)
+        GrantedSubtypes::has(self, card, name)
     }
 }
 
@@ -857,7 +857,7 @@ fn add_cross_zone_creature_subtypes<W: super::ability_world::CharacteristicWorld
     }) {
         mask.set_flag(ALL_CREATURE_TYPES, true);
     }
-    for row in world.entry_values() {
+    for row in legality_work::rows(world.entry_values()) {
         let EntryChoiceValue::CreatureType(typ) = row.value else {
             continue;
         };
@@ -1026,16 +1026,8 @@ pub(super) fn in_world<W: super::ability_world::CharacteristicWorld + ?Sized>(
                         minimum,
                     )
                 {
-                    let timestamp = world
-                        .roles()
-                        .and_then(|state| {
-                            state
-                                .ability_timestamps
-                                .iter()
-                                .find(|row| row.source == reference)
-                        })
-                        .expect("registered conditional type source")
-                        .timestamp;
+                    let timestamp = ability_evaluation::provider_time(world, reference)
+                        .expect("registered conditional type source");
                     changes.push((timestamp, characteristic_layers::SubtypeChange::All));
                 }
             }
@@ -1046,16 +1038,8 @@ pub(super) fn in_world<W: super::ability_world::CharacteristicWorld + ?Sized>(
         && let Some(additive) = chosen_basic_land_type_additive(target.card)
         && let Some(EntryChoiceValue::BasicLandType(kind)) = world.entry_value(reference)
     {
-        let timestamp = world
-            .roles()
-            .and_then(|roles| {
-                roles
-                    .ability_timestamps
-                    .iter()
-                    .find(|row| row.source == reference)
-            })
-            .expect("registered type source timestamp")
-            .timestamp;
+        let timestamp = ability_evaluation::provider_time(world, reference)
+            .expect("registered type source timestamp");
         let change = if additive {
             characteristic_layers::SubtypeChange::AddBasicLand(kind)
         } else {
@@ -1064,15 +1048,7 @@ pub(super) fn in_world<W: super::ability_world::CharacteristicWorld + ?Sized>(
         changes.push((timestamp, change));
     }
     let source_time = |source: ObjectRef| {
-        world
-            .roles()
-            .and_then(|state| {
-                state
-                    .ability_timestamps
-                    .iter()
-                    .find(|row| row.source == source)
-            })
-            .map(|row| row.timestamp)
+        ability_evaluation::provider_time(world, source)
             .expect("registered layer-four provider timestamp")
     };
     if target_kinds & CREATURE_OR_KINDRED != 0 {
@@ -1186,7 +1162,7 @@ pub(super) fn in_world<W: super::ability_world::CharacteristicWorld + ?Sized>(
             }
         }
     }
-    changes.sort_by_key(|row| row.0);
+    linear::order(&mut changes, |r| u128::from(r.0));
     let replacement_time = changes
         .iter()
         .rev()
@@ -1421,6 +1397,7 @@ pub(super) enum BasicLandAbilityChange {
     Set(crate::cards::BasicLandType),
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Default)]
 pub(super) struct BasicLandTimeline {
     pub initial_types: u8,
     pub final_types: u8,
@@ -1456,11 +1433,7 @@ pub(super) fn nonbasic_land_type_setters<W: ability_world::CharacteristicWorld +
                         }
                         _ => None,
                     })?;
-                let timestamp = roles
-                    .ability_timestamps
-                    .iter()
-                    .find(|row| row.source == source)?
-                    .timestamp;
+                let timestamp = ability_evaluation::provider_time(world, source)?;
                 Some((source, timestamp, kind))
             })
     });
@@ -1514,6 +1487,11 @@ pub(super) fn basic_land_timeline<W: super::ability_world::CharacteristicWorld +
     world: &W,
     id: CardId,
 ) -> BasicLandTimeline {
+    // A basic-type event needs a continuous provider, a local type
+    // change or an attachment. Crew alone cannot add or remove Land.
+    if world.roles().is_none() && world.attachment_sources().is_empty() {
+        return BasicLandTimeline::default();
+    }
     #[derive(Clone, Copy)]
     enum Event {
         Land(bool),
@@ -1610,15 +1588,7 @@ pub(super) fn basic_land_timeline<W: super::ability_world::CharacteristicWorld +
         && !local_setter
         && let Some(additive) = chosen_basic_land_type_additive(object.card)
         && let Some(EntryChoiceValue::BasicLandType(kind)) = world.entry_value(reference)
-        && let Some(time) = world
-            .roles()
-            .and_then(|state| {
-                state
-                    .ability_timestamps
-                    .iter()
-                    .find(|row| row.source == reference)
-            })
-            .map(|row| row.timestamp)
+        && let Some(time) = ability_evaluation::provider_time(world, reference)
     {
         let event = if additive {
             Event::Add(kind)
@@ -1645,15 +1615,11 @@ pub(super) fn basic_land_timeline<W: super::ability_world::CharacteristicWorld +
         }
     }
     if events.is_empty() {
-        return BasicLandTimeline {
-            initial_types: 0,
-            final_types: 0,
-            lost_original_types: false,
-            has_events: false,
-            ability_changes: Vec::new(),
-        };
+        return BasicLandTimeline::default();
     }
-    events.sort_by_key(|event| event.0);
+    linear::order(&mut events, |&((start, time), _)| {
+        (u128::from(start) << 64) | u128::from(time)
+    });
     let mut is_land = printed_land();
     let relevant = is_land
         || events

@@ -31,8 +31,8 @@ pub(super) struct DelayedWarp {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct WarpState {
-    pub delayed: Vec<DelayedWarp>,
-    pub cards: Vec<WarpedCard>,
+    pub delayed: legality_work::Rows<DelayedWarp>,
+    pub cards: legality_work::Rows<WarpedCard>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl WarpState {
@@ -99,9 +99,7 @@ impl Game {
                 let StaticAbilityFragment::GrantHandWarp { filter, cost } = *fragment else {
                     continue;
                 };
-                if !grants.contains(&(filter, cost))
-                    && self.continuous_fragment_available(id, |found| std::ptr::eq(found, fragment))
-                {
+                if self.continuous_fragment_available(id, |found| std::ptr::eq(found, fragment)) {
                     grants.push((filter, cost));
                 }
             }
@@ -176,15 +174,12 @@ impl Game {
             let Some(definition) = definition.filter(|d| !d.is_land()) else {
                 continue;
             };
-            let mut offered = Vec::new();
-            for &(filter, cost) in grants {
-                if !filter.matches(object.card)
-                    || !filter.matches(definition)
-                    || offered.contains(&cost)
-                {
-                    continue;
-                }
-                offered.push(cost);
+            let offered = legality_work::rows(grants)
+                .iter()
+                .filter(|(filter, _)| filter.matches(object.card) && filter.matches(definition))
+                .map(|&(_, cost)| cost)
+                .collect();
+            for cost in linear::distinct_costs(offered) {
                 for flash_surcharge in [false, true] {
                     if (!flash_surcharge || definition.flash_surcharge().is_some())
                         && fundable(face, flash_surcharge, Some(cost))

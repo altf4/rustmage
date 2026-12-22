@@ -662,11 +662,15 @@ impl Game {
 
     pub(super) fn player_collected_exile(&self, player: Player, object: ObjectRef) -> bool {
         self.state.linked_choices.as_ref().is_some_and(|state| {
-            state
-                .collected_exiles
-                .iter()
-                .any(|row| row.player == player && row.object == object)
-                && self.is_exact_face_up_exile_card(object)
+            ability_evaluation::exile_index(self).map_or_else(
+                || {
+                    state
+                        .collected_exiles
+                        .iter()
+                        .any(|row| row.player == player && row.object == object)
+                },
+                |index| index.collected(object, player),
+            ) && self.is_exact_face_up_exile_card(object)
                 && self.counter_count(object.card, CounterKind::Collection) != 0
         })
     }
@@ -682,7 +686,7 @@ impl Game {
         if !sorcery || !self.player_collected_exile(actor, object) {
             return false;
         }
-        self.source_play_sources(actor, SourcePlayKind::CollectedExile)
+        self.source_play_sources(actor, SourcePlayKind::CollectedExile, None)
             .into_iter()
             .any(|source| {
                 self.visit_permitted_exile_lands(
@@ -928,7 +932,7 @@ impl Game {
                 break;
             }
         }
-        self.state.resolving.as_mut().unwrap().milled = hits;
+        self.state.resolving.as_mut().unwrap().milled = hits.into();
     }
 
     pub(super) fn exile_top_play_while_control_subtype(
@@ -1000,7 +1004,7 @@ impl Game {
         let object = self.object_ref(card);
         let permissions = &self.state.exile_permissions;
         let first = permissions.partition_point(|permission| permission.object.card < card);
-        let mut offered = Vec::new();
+        let mut offered = linear::IdSet::default();
         let mut offered_land = false;
         for permission in &permissions[first..] {
             if permission.object.card != card {
@@ -1027,10 +1031,9 @@ impl Game {
                     return true;
                 }
             }
-            if offered.contains(&surcharge) {
+            if !offered.insert(surcharge.get()) {
                 continue;
             }
-            offered.push(surcharge);
             if !casting_prohibited
                 && !self.nonhand_cast_prohibited(actor)
                 && self.visit_taxed_exile_casts(
@@ -1296,8 +1299,11 @@ impl Game {
                 && event.before.zone == Zone::Battlefield
                 && event.before.kinds & 1 != 0
         });
-        self.state.resolving.as_mut().unwrap().milled =
-            if exiled_creature { prior } else { Vec::new() };
+        self.state.resolving.as_mut().unwrap().milled = if exiled_creature {
+            prior
+        } else {
+            Default::default()
+        };
     }
     /// A non-target hand choice and an ordinary bound target share the same exact
     /// movement/link transaction. Only an actual arrival in exile creates a link.
@@ -1708,6 +1714,9 @@ impl Game {
                     returning.push(link);
                 }
             }
+        }
+        if !returning.is_empty() && auto_tap::limits::active() {
+            auto_tap::limits::hand_off();
         }
         // All effects created by the same departure batch return simultaneously.
         // They use no stack and offer no intervening choice or priority.

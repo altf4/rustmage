@@ -305,7 +305,7 @@ fn copy_replacement_precedes_riot_and_counter_prohibition_forces_haste() {
 }
 
 #[test]
-fn private_riot_entry_preserves_hidden_origin_and_funding_uses_only_haste() {
+fn private_riot_entry_preserves_hidden_origin_and_actual_haste_enables_the_spell() {
     let _rules = fixture_rules::activate(&[
         (card("Llanowar Elves"), &RIOT_MANA),
         (card("Short Bow"), &MANA_SOURCE),
@@ -335,7 +335,7 @@ fn private_riot_entry_preserves_hidden_origin_and_funding_uses_only_haste() {
         exiled,
         return_zone: Zone::Battlefield,
     });
-    act(&mut game, cast);
+    reject(&mut game, cast.clone());
     choose(
         &mut game,
         |action| matches!(action, Action::ActivateMana { card, .. } if *card == mana),
@@ -343,11 +343,14 @@ fn private_riot_entry_preserves_hidden_origin_and_funding_uses_only_haste() {
     riot(&game, player, exiled, 1);
     assert_eq!(game.object_view(mana).zone, Zone::Graveyard);
     assert_eq!(game.object_view(elf).zone, Zone::Exile);
-    reject(&mut game, Action::ChooseEntryRiot { counter: true });
+    let mut counter = game.clone();
+    act(&mut counter, Action::ChooseEntryRiot { counter: true });
+    reject(&mut counter, cast.clone());
     act(&mut game, Action::ChooseEntryRiot { counter: false });
     assert_eq!(game.object_view(elf).zone, Zone::Battlefield);
     assert_ne!(game.object_ref(elf), exiled);
     assert!(has_haste(&game, elf));
+    act(&mut game, cast);
     choose(
         &mut game,
         |action| matches!(action, Action::ActivateMana { card, .. } if *card == elf),

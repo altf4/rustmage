@@ -34,27 +34,6 @@ impl ManaSplitChoiceView {
     }
 }
 
-/// Try a closed range without materializing its individual choices. A range
-/// whose componentwise upper supplies cannot fund the goal can be discarded.
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-pub(super) fn visit_split_range(
-    split: ManaSplit,
-    minimum: u32,
-    maximum: u32,
-    possible: &mut impl FnMut(Mana) -> bool,
-    emit: &mut impl FnMut(Mana) -> bool,
-) -> bool {
-    let mut upper = split.production(minimum);
-    upper[split.first.index()] = maximum;
-    if !possible(upper) {
-        return false;
-    }
-    let middle = minimum + (maximum - minimum) / 2;
-    emit(split.production(middle))
-        || minimum < middle && visit_split_range(split, minimum, middle - 1, possible, emit)
-        || middle < maximum && visit_split_range(split, middle + 1, maximum, possible, emit)
-}
-
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum ManaOutputChoice {
@@ -416,6 +395,9 @@ impl Game {
     }
 
     pub fn mana_split_choice(&self) -> Option<ManaSplitChoiceView> {
+        self.check_work(|| self.read_mana_split_choice()).flatten()
+    }
+    fn read_mana_split_choice(&self) -> Option<ManaSplitChoiceView> {
         let Pending::EffectMana {
             player,
             production: ManaProduction::Split(split),
@@ -469,39 +451,16 @@ impl Game {
                 .clamp(u128::from(min), u128::from(max)) as u32
         });
         let points = [min, min + (max - min) / 2, max, preferred];
-        let mut offered = false;
         for (index, &amount) in points.iter().enumerate() {
-            if points[..index].contains(&amount) {
+            if legality_work::rows(&points[..index]).contains(&amount) {
                 continue;
             }
             let mana = split.production(amount);
-            if legal(mana) {
-                offered = true;
-                if emit(mana) {
-                    return true;
-                }
+            if legal(mana) && emit(mana) {
+                return true;
             }
         }
-        if offered || !choice.guided {
-            return false;
-        }
-        // Filter-dependent payment routes can make the valid subset disjoint.
-        // Find an exact witness when representative points miss all of it.
-        let mut accepted = false;
-        visit_split_range(
-            split,
-            min,
-            max,
-            &mut |upper| self.mana_split_output_may_fund(upper),
-            &mut |mana| {
-                if !legal(mana) {
-                    return false;
-                }
-                accepted = emit(mana);
-                true
-            },
-        );
-        accepted
+        false
     }
 
     /// One domain for the observation and checked raw/index actions. Only an

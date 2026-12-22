@@ -136,6 +136,20 @@ fn creature_and_vehicle_powers_share_one_signed_selection() {
     );
     assert!(after_private_pick.candidates.is_empty());
     assert!(after_private_pick.selected.is_empty());
+    Game::take_membership_work();
+    let actions = game.legal_actions();
+    let (inserts, probes) = Game::take_membership_work();
+    // Index the eligible reveal and the selected signed power separately.
+    assert!(inserts >= view.candidates.len() && inserts <= cohort.len() + 1);
+    assert!(probes <= 2 * cohort.len());
+    assert_eq!(
+        actions
+            .iter()
+            .filter(|a| matches!(a, Action::SelectLibrary { .. }))
+            .count(),
+        4
+    );
+    assert!(!actions.contains(&select(equal_negative)));
     reject(&mut game, select(equal_negative));
     act(&mut game, select(vehicle));
     reject(&mut game, select(two));

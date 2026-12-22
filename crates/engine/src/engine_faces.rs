@@ -5,7 +5,7 @@ use crate::cards::{PERMANENT_KINDS, TransformationFilter};
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct TransformBatch {
     choices: std::collections::VecDeque<TransformChoice>,
-    objects: Vec<ObjectRef>,
+    objects: legality_work::Rows<ObjectRef>,
     watch: continuous_control::ControlWatch,
     previous: Option<Pending>,
     pub(super) resume: TransformResume,
@@ -354,7 +354,10 @@ impl Game {
         let entries: Vec<_> = self
             .departed_source_entries(item, Zone::Exile, true, None)
             .map(|mut entry| {
-                entry.craft_materials = item.craft_materials.clone();
+                entry.craft_materials = item
+                    .craft_materials
+                    .as_deref()
+                    .map(|rows| Box::new(rows.as_slice().into()));
                 entry
             })
             .collect();
@@ -625,11 +628,13 @@ impl Game {
         objects: Vec<ObjectRef>,
         watch: continuous_control::ControlWatch,
     ) {
-        choices.sort_by_key(|c| c.controller != self.state.active);
+        linear::order(&mut choices, |c| {
+            u128::from(c.controller != self.state.active)
+        });
         assert!(self.state.transform_choices.is_none());
         self.state.transform_choices = Some(Box::new(TransformBatch {
             choices: choices.into(),
-            objects,
+            objects: objects.into(),
             watch,
             previous: None,
             resume: TransformResume::Caller,

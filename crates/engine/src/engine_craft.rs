@@ -27,12 +27,22 @@ pub(super) fn material_group_matches<W: ability_world::CharacteristicWorld + ?Si
     if materials
         .maximum()
         .is_some_and(|maximum| selected.len() > maximum)
-        || selected
-            .iter()
-            .enumerate()
-            .any(|(index, object)| selected[..index].contains(object))
     {
         return false;
+    }
+    // Distinct-subtype slots compare exact references. Other material
+    // groups may use each physical card at most once.
+    let exact = matches!(materials, CraftMaterials::DistinctSubtypes(_));
+    let mut seen = linear::IdSet::default();
+    for &object in selected {
+        let key = if exact {
+            linear::identity(Some(object))
+        } else {
+            u128::from(object.card)
+        };
+        if !seen.insert(key) {
+            return false;
+        }
     }
     let CraftMaterials::DistinctSubtypes(slots) = materials else {
         return true;
@@ -41,34 +51,16 @@ pub(super) fn material_group_matches<W: ability_world::CharacteristicWorld + ?Si
         slots.len() <= u64::BITS as usize,
         "craft subtype slots exhausted"
     );
-    let choices = selected
-        .iter()
-        .map(|object| {
-            let subtypes = world.subtypes(object.card);
-            slots
-                .iter()
-                .enumerate()
-                .fold(0u64, |mask, (index, subtype)| {
-                    mask | (u64::from(subtypes.has(world.definition(object.card), subtype))
-                        << index)
-                })
-        })
-        .collect::<Vec<_>>();
-    fn assign(choices: &[u64], used: u64) -> bool {
-        let Some((&mask, later)) = choices.split_first() else {
-            return true;
-        };
-        let mut available = mask & !used;
-        while available != 0 {
-            let slot = 1u64 << available.trailing_zeros();
-            if assign(later, used | slot) {
-                return true;
-            }
-            available &= !slot;
-        }
-        false
-    }
-    assign(&choices, 0)
+    let choices = selected.iter().map(|object| {
+        let subtypes = world.subtypes(object.card);
+        slots
+            .iter()
+            .enumerate()
+            .fold(0u64, |mask, (index, subtype)| {
+                mask | (u64::from(subtypes.has(world.definition(object.card), subtype)) << index)
+            })
+    });
+    linear::filled_slots(choices, slots.len()) == selected.len()
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -130,7 +122,7 @@ impl Game {
             && world.printed_abilities_available(material.card)
         {
             return self
-                .stat_value_in_world(world, power.value, material, object.owner)
+                .stat_with_craft_power(world, power.value, material, object.owner, &|| 0)
                 .checked_mul(power.multiplier)
                 .and_then(|value| value.checked_add(power.offset))
                 .capacity("craft material power exhausted");

@@ -97,6 +97,19 @@ impl ManaTapBonus {
         actor: Player,
         source: Option<ObjectRef>,
     ) -> ManaTapReceipt {
+        self.payment_event(world, actor, source, false)
+    }
+
+    /// The payer loses an attached Aura and the source's own static
+    /// abilities when it sacrifices the source to activate it. Preserve
+    /// the tap-time types for other permanents' triggered mana.
+    pub(super) fn payment_event<W: CharacteristicWorld + ?Sized>(
+        self,
+        world: &W,
+        actor: Player,
+        source: Option<ObjectRef>,
+        sacrificed: bool,
+    ) -> ManaTapReceipt {
         let mut receipt = ManaTapReceipt {
             base: self,
             ..ManaTapReceipt::default()
@@ -110,7 +123,9 @@ impl ManaTapBonus {
         // CR106.12: providers must be active when the ability produces mana.
         // A source that departed while paying costs keeps its tap-time identity.
         let object = world.object(permanent.card);
-        let live = world.reference(permanent.card) == permanent && object.zone == Zone::Battlefield;
+        let live = !sacrificed
+            && world.reference(permanent.card) == permanent
+            && object.zone == Zone::Battlefield;
         let kinds = live.then(|| world.kinds(permanent.card));
         let land_kind = kinds.map_or(self.land_at_tap, |kinds| {
             (kinds & 2 != 0).then(|| LandAtTap::from_card(world.definition(permanent.card)))
@@ -122,7 +137,7 @@ impl ManaTapBonus {
         let query = characteristic_query::CharacteristicQuery::in_world(world);
         for &source in world.static_sources() {
             let provider = world.object(source);
-            if provider.zone != Zone::Battlefield {
+            if sacrificed && source == permanent.card || provider.zone != Zone::Battlefield {
                 continue;
             }
             let native = world
@@ -234,7 +249,15 @@ impl ManaTapBonus {
                             ),
                             "attachment bonus requires fixed or selectable colors"
                         );
+                        // Each copy makes an independent choice. Hand off
+                        // before expanding the trigger count into a list.
+                        if auto_tap::limits::active() {
+                            auto_tap::limits::hand_off();
+                        }
                         // An additional trigger makes its own choice, with the same producer.
+                        // Copies can come from other permanents. Reserve their whole
+                        // expansion before allocating a list of separate decisions.
+                        legality_work::charge(count as usize);
                         receipt.choices.extend(std::iter::repeat_n(
                             TapBonusOption {
                                 production,
@@ -271,8 +294,8 @@ impl ManaTapBonus {
 #[derive(Default)]
 pub(super) struct ManaTapReceipt {
     base: ManaTapBonus,
-    sources: Vec<TapBonusSource>,
-    choices: Vec<TapBonusOption>,
+    sources: legality_work::Rows<TapBonusSource>,
+    choices: legality_work::Rows<TapBonusOption>,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -288,7 +311,7 @@ struct TapBonusSource {
 #[derive(Clone, Debug, Default)]
 pub(super) struct TapBonusOutput {
     pub total: Mana,
-    pub lots: Vec<(mana_lots::Quality, Mana)>,
+    pub lots: legality_work::Rows<(mana_lots::Quality, Mana)>,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -324,17 +347,50 @@ fn visit_bonus_options(
     options: &[TapBonusOption],
     emit: &mut impl FnMut(&TapBonusOutput) -> bool,
 ) -> bool {
-    let Some((current, rest)) = options.split_first() else {
+    if options.is_empty() {
         return emit(output);
+    }
+    auto_tap::limits::manual_only();
+    legality_work::charge(options.len().saturating_add(output.lots.len()));
+    // For several independent choices use one uniform color witness per
+    // mana type. Do not try the Cartesian product of choices. Each real
+    // bonus is still selected by the player after the tap.
+    let [current] = options else {
+        return (0..6).any(|color| {
+            let mut candidate = output.clone();
+            for option in options {
+                let mut mana = [0; 6];
+                match option.production.base() {
+                    ManaProduction::Choice { mask, amount }
+                    | ManaProduction::Combination { mask, amount }
+                        if mask & (1 << color) != 0 =>
+                    {
+                        mana[color] = amount
+                    }
+                    _ => return false,
+                }
+                if candidate.total[color].checked_add(mana[color]).is_none() {
+                    return false;
+                }
+                candidate.add(mana, option.quality);
+            }
+            emit(&candidate)
+        });
     };
+    if matches!(
+        current.production.base(),
+        ManaProduction::Combination { amount: 5.., .. } | ManaProduction::Split(_)
+    ) {
+        return false;
+    }
     let total = output.total;
-    let lot_count = output.lots.len();
+    let len = output.lots.len();
     current.production.visit(|mana| {
         output.add(mana, current.quality);
-        let found = visit_bonus_options(output, rest, emit);
+        let done = emit(output);
         output.total = total;
-        output.lots.truncate(lot_count);
-        found
+        output.lots.truncate(len);
+        done
     })
 }
 
@@ -365,11 +421,11 @@ impl ManaTapReceipt {
         &self,
         production: Mana,
         mut resolved: impl FnMut(ObjectRef, u64),
-    ) -> (TapBonusOutput, Vec<TapBonusOption>) {
+    ) -> (TapBonusOutput, legality_work::Rows<TapBonusOption>) {
         let mut output = TapBonusOutput::default();
         // CR106.12a: tapping for mana must actually produce mana.
         if production == [0; 6] || !self.has_trigger_bonuses() {
-            return (output, Vec::new());
+            return (output, Default::default());
         }
         let mut options = self.choices.clone();
         let mask = production
@@ -460,12 +516,17 @@ pub(super) fn capture<W: CharacteristicWorld + ?Sized>(
     id: CardId,
 ) -> ManaTapBonus {
     let object = world.object(id);
-    let kinds = if object.zone == Zone::Battlefield && object.controller == actor {
-        world.kinds(id)
-    } else {
-        0
-    };
+    let controlled = object.zone == Zone::Battlefield && object.controller == actor;
+    let kinds = if controlled { world.kinds(id) } else { 0 };
+    // Capture each additional red once, while the Mountain is still present.
+    // Execution and both the single and joint payment checks share this event.
+    let mut fixed = [0; 6];
+    let extra = world.game().state.players[actor.index()].mountain_mana_bonus;
+    if extra != 0 && controlled && world.subtypes(id).has(object.card, "Mountain") {
+        fixed[3] = extra;
+    }
     ManaTapBonus {
+        fixed,
         land_at_tap: (kinds & 2 != 0).then(|| LandAtTap::from_card(world.definition(id))),
         artifact_token_at_tap: kinds & 16 != 0 && object.is_token(),
         creature_at_tap: kinds & 1 != 0,
@@ -476,7 +537,7 @@ pub(super) fn capture<W: CharacteristicWorld + ?Sized>(
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct TapBonusChoice {
     pub player: Player,
-    options: Vec<TapBonusOption>,
+    options: legality_work::Rows<TapBonusOption>,
     at: usize,
     pub previous: Option<Pending>,
 }

@@ -149,8 +149,14 @@ impl Game {
     pub(super) fn visit_exiled_copy_grants(
         &self,
         actor: Player,
+        proposed: Option<&Action>,
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
+        let requested = match proposed {
+            Some(Action::AnnounceExiledCopyGrant { source }) => Some(*source),
+            Some(_) => return false,
+            None => None,
+        };
         if self.state.active != actor || self.nonmana_actions_prohibited() {
             return false;
         }
@@ -158,6 +164,9 @@ impl Game {
             return false;
         };
         for &row in rows.iter() {
+            if requested.is_some_and(|object| object != row.recipient) {
+                continue;
+            }
             let id = row.recipient.card;
             if self.object_ref(id) != row.recipient
                 || self.state.objects[id as usize].zone != Zone::Exile
@@ -259,6 +268,7 @@ impl Game {
         &self,
         actor: Player,
         kind: SourcePlayKind,
+        requested: Option<ObjectRef>,
     ) -> Vec<ObjectRef> {
         let copied = self
             .state
@@ -267,8 +277,10 @@ impl Game {
             .into_iter()
             .flat_map(|rows| rows.iter().map(|row| row.object.card));
         let mut sources = Vec::new();
+        let mut seen = linear::IdSet::default();
         for id in self.state.static_sources.iter().copied().chain(copied) {
-            if sources.iter().any(|source: &ObjectRef| source.card == id) {
+            legality_work::relation_reads(1);
+            if requested.is_some_and(|r| r != self.object_ref(id)) || !seen.insert(id) {
                 continue;
             }
             let source = self.object_ref(id);
@@ -442,11 +454,22 @@ impl Game {
     pub(super) fn visit_source_graveyard_plays(
         &self,
         actor: Player,
+        proposed: Option<&Action>,
         sorcery: bool,
         casting_prohibited: bool,
         cast_alternatives: &[PaidCastAlternative],
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
+        let requested = match Self::priority_origin(proposed) {
+            Some(PaidCastOrigin::SourcePlay {
+                source,
+                kind,
+                outside: false,
+            }) => Some((source, kind)),
+            Some(_) => return false,
+            None => None,
+        };
+        let graveyard = std::cell::OnceCell::new();
         for kind in [
             SourcePlayKind::GraveyardArtifactCreatureFinality,
             SourcePlayKind::GraveyardOrOutsidePermanent,
@@ -454,13 +477,17 @@ impl Game {
             SourcePlayKind::FilteredGraveyardPlay,
             SourcePlayKind::GraveyardCastSacrificeCreature,
         ] {
-            for source in self.source_play_sources(actor, kind) {
-                for (index, object) in self.state.objects.iter().enumerate() {
-                    if object.zone != Zone::Graveyard || object.owner != actor || !object.is_card()
-                    {
-                        continue;
-                    }
-                    let card = index as CardId;
+            if requested.is_some_and(|(_, wanted)| wanted != kind) {
+                continue;
+            }
+            for source in self.source_play_sources(actor, kind, requested.map(|p| p.0)) {
+                let cards =
+                    graveyard.get_or_init(|| self.priority_graveyard_cards(actor, proposed));
+                if cards.is_empty() {
+                    return false;
+                }
+                for &card in legality_work::rows(cards) {
+                    let object = &self.state.objects[card as usize];
                     if matches!(
                         kind,
                         SourcePlayKind::FilteredGraveyardPlay
@@ -599,19 +626,31 @@ impl Game {
     pub(super) fn visit_source_outside_plays(
         &self,
         actor: Player,
+        proposed: Option<&Action>,
         casting_prohibited: bool,
         cast_alternatives: &[PaidCastAlternative],
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
+        let (grant, selected) = match proposed {
+            Some(Action::SelectGrantedOutsidePlay { selection }) => (None, Some(*selection)),
+            Some(Action::SelectOutsideSourcePlay { source, selection }) => {
+                (Some(*source), Some(*selection))
+            }
+            Some(_) => return false,
+            None => (None, None),
+        };
         if self.decision_controller(actor) != actor {
             return false;
         }
         let Some(outside) = self.state.outside_game.as_ref() else {
             return false;
         };
-        if outside.plays_remaining[actor.index()] != 0 {
+        if grant.is_none() && outside.plays_remaining[actor.index()] != 0 {
             let mut proposal = self.clone();
             for selection in outside.candidates(actor) {
+                if selected.is_some_and(|requested| requested != selection) {
+                    continue;
+                }
                 proposal.select_outside_source_play(actor, None, selection);
                 let legal = proposal
                     .visit_selected_outside_source_play(cast_alternatives, &mut |action| {
@@ -623,9 +662,15 @@ impl Game {
                 }
             }
         }
+        if proposed.is_some() && grant.is_none() {
+            return false;
+        }
         let kind = SourcePlayKind::GraveyardOrOutsidePermanent;
-        for source in self.source_play_sources(actor, kind) {
+        for source in self.source_play_sources(actor, kind, grant) {
             for selection in outside.candidates(actor) {
+                if selected.is_some_and(|requested| requested != selection) {
+                    continue;
+                }
                 let card = outside.card(actor, selection);
                 let can_land = (card.is_land() && self.can_play_land_now(actor))
                     || self.can_play_modal_land_back(actor, card);

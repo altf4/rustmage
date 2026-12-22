@@ -426,7 +426,7 @@ fn hearts_desire_enables_beast_at_declaration_only() {
 }
 
 #[test]
-fn goose_feeds_its_mana_ability_during_casting_and_can_instead_tap_to_make_more_food() {
+fn goose_feeds_its_mana_ability_before_casting_and_can_instead_tap_to_make_more_food() {
     let mut g = scenario(P);
     let goose = summon(&mut g, "Gilded Goose");
     assert_eq!(stats(&g, goose), (0, 2));
@@ -465,12 +465,15 @@ fn goose_feeds_its_mana_ability_during_casting_and_can_instead_tap_to_make_more_
         offer(game, meal);
         pay(game);
     };
-    // While paying for Opt the mana ability must keep that payment possible.
+    // Choosing green cannot fund Opt. Commit that choice on a separate branch.
     let mut casting = g.clone();
-    branch(&mut casting, start);
+    reject(&mut casting, start.clone());
     tap_for_food_mana(&mut casting);
-    reject(&mut casting, Action::ChooseMana { production: GREEN });
+    let mut wrong = casting.clone();
+    branch(&mut wrong, Action::ChooseMana { production: GREEN });
+    reject(&mut wrong, start.clone());
     branch(&mut casting, Action::ChooseMana { production: BLUE });
+    branch(&mut casting, start);
     payment(&mut casting, BLUE);
     assert_eq!(casting.state.stack.len(), 1);
     assert!(casting.object_view(goose).tapped);

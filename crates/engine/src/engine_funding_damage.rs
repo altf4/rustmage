@@ -5,8 +5,8 @@ use super::*;
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Hash, PartialEq, Eq)]
 pub(super) struct DamageHistory {
-    sources: [Vec<ObjectRef>; 2],
-    damage_to_players: Vec<PlayerDamageHistoryView>,
+    sources: [legality_work::Rows<ObjectRef>; 2],
+    damage_to_players: legality_work::Rows<PlayerDamageHistoryView>,
     received_noncombat: [u128; 2],
     received_total: [u128; 2],
     by_color: [[u128; 5]; 2],
@@ -18,8 +18,8 @@ impl DamageHistory {
     fn from_game(game: &Game) -> Self {
         let players = [Player::P0, Player::P1];
         Self {
-            sources: players.map(|p| game.damage_turn_facts(p).sources.to_vec()),
-            damage_to_players: game.damage_to_players_this_turn().to_vec(),
+            sources: players.map(|p| game.damage_turn_facts(p).sources.into()),
+            damage_to_players: game.damage_to_players_this_turn().into(),
             received_total: players.map(|p| game.damage_turn_facts(p).received_total),
             received_noncombat: players
                 .map(|p| game.damage_turn_facts(p).received_noncombat_amount),
@@ -84,15 +84,15 @@ impl FundingState<'_> {
         game.state.named_counters = self.named_counters.clone();
         game.state.copy_recipes = self.copy_recipes.clone();
         game.state.counter_placement_history = self.counter_placement_history.clone();
-        game.state.static_sources = self.static_sources().to_vec();
-        game.state.attachment_sources = self.attachment_sources().to_vec();
+        game.state.static_sources = self.static_sources().to_vec().into();
+        game.state.attachment_sources = self.attachment_sources().to_vec().into();
         game.state.roles = self.roles().cloned().map(Box::new);
         game.state.controls = self.controls().cloned().map(Box::new);
         if let Some(p) = &self.entry_projection {
-            game.state.entry_values = Some(p.entry_values.clone().into());
+            game.state.entry_values = p.entry_values.clone();
             game.state.temporary_copies = p.temporary_copies.clone();
-            game.state.entered_this_turn = Some(p.entered.clone().into());
-            game.state.battle_protectors = Some(p.battle_protectors.clone().into());
+            game.state.entered_this_turn = Some(p.entered.to_vec().into());
+            game.state.battle_protectors = Some(p.battle_protectors.to_vec().into());
         }
         game.state.creatures_died_this_turn = self.creatures_died;
         game.state.nontoken_creatures_died_this_turn = self.nontoken_creatures_died;
@@ -139,8 +139,8 @@ impl FundingState<'_> {
         next.counter_placement_history = result.state.counter_placement_history.clone();
         let projected = next.entry_projection.as_mut().unwrap();
         next.copy_recipes = result.state.copy_recipes.clone();
-        projected.static_sources = result.state.static_sources.clone();
-        projected.attachment_sources = result.state.attachment_sources.clone();
+        projected.static_sources = result.state.static_sources.as_slice().into();
+        projected.attachment_sources = result.state.attachment_sources.as_slice().into();
         projected.temporary_copies = result.state.temporary_copies.clone();
         projected.controls = result
             .state
@@ -196,8 +196,10 @@ impl FundingState<'_> {
         }) {
             return emit(self);
         }
+        // Synchronizing the faces may open more transform choices.
+        auto_tap::limits::manual_only();
         let mut sources: Vec<_> = sources().collect();
-        sources.sort_unstable();
+        linear::order(&mut sources, |&id| u128::from(id));
         sources.dedup();
         let mut game = self.projected_event_game();
         game.state.bound_sources = Some(sources.into());
@@ -301,29 +303,7 @@ impl FundingState<'_> {
     }
 }
 
+// A pending replacement or transform belongs to the actual player.
 fn visit_choices(game: &Game, emit: &mut dyn FnMut(&Game) -> bool) -> bool {
-    if game.state.replacements.is_none() {
-        if game.state.transform_choices.is_some() {
-            let mut ready = game.clone();
-            if ready.advance_transform_choices() {
-                return ready.visit_transform_actions(&mut |action| {
-                    let mut branch = ready.clone();
-                    branch.finish_transform_choice(action);
-                    visit_choices(&branch, emit)
-                });
-            }
-            return emit(&ready);
-        }
-        return emit(game);
-    }
-    let actor = game.semantic_actor().expect("affected player");
-    game.visit_replacement_actions(&mut |action| {
-        game.visit_projected_event(
-            &|branch| {
-                branch.apply_legal(actor, action.clone());
-                branch.advance_replacements(false);
-            },
-            &mut |next| visit_choices(next, emit),
-        )
-    })
+    game.state.replacements.is_none() && game.state.transform_choices.is_none() && emit(game)
 }

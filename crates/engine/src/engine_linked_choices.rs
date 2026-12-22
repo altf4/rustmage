@@ -10,8 +10,8 @@ pub use rustmage_actions::LibraryPile;
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct Piles {
     controller: Player,
-    remaining: Vec<ObjectRef>,
-    separated: [Vec<ObjectRef>; 2],
+    remaining: legality_work::Rows<ObjectRef>,
+    separated: [legality_work::Rows<ObjectRef>; 2],
     partition: PilePartition,
     step: PileStep,
 }
@@ -112,7 +112,7 @@ impl LibraryPilesView {
 pub(super) struct KeepTypes {
     player: Player,
     next_type: usize,
-    selected: Vec<(PermanentType, ObjectRef)>,
+    selected: legality_work::Rows<(PermanentType, ObjectRef)>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Serialize)]
@@ -179,31 +179,188 @@ pub(super) struct ChoiceState {
     keep_types: Option<KeepTypes>,
     // Some(None) means tracking this instruction but no successful own sacrifice.
     sacrifice: Option<Option<ObjectRef>>,
-    pub links: Vec<LinkedExileView>,
-    pub card_names: Vec<LinkedCardName>,
-    pub entry_emblems: Vec<EntryEmblemLink>,
+    pub links: legality_work::Rows<LinkedExileView>,
+    pub card_names: legality_work::Rows<LinkedCardName>,
+    pub entry_emblems: legality_work::Rows<EntryEmblemLink>,
     /// Cost exiles use the same public link view and a separate ability identity.
-    pub evidence_links: Vec<evidence::LinkedEvidenceExile>,
+    pub evidence_links: legality_work::Rows<evidence::LinkedEvidenceExile>,
     /// Materials of a craft activation tied to its actual returned incarnation.
-    pub craft_links: Vec<LinkedExileView>,
-    pub free_cast_uses: Vec<LinkedFreeCastUseView>,
-    pub free_cast_approvals: Vec<LinkedFreeCastApprovalView>,
+    pub craft_links: legality_work::Rows<LinkedExileView>,
+    pub free_cast_uses: legality_work::Rows<LinkedFreeCastUseView>,
+    pub free_cast_approvals: legality_work::Rows<LinkedFreeCastApprovalView>,
     pub exile_zero_uses: Option<Box<exile_zero::ExileZeroUses>>,
-    pub graveyard_paid_permissions: Vec<PaidGraveyardCastPermission>,
-    pub paid_exile_allowances: Vec<exile_allowances::ExileAllowance>,
-    pub collected_exiles: Vec<CollectedExile>,
+    pub graveyard_paid_permissions: legality_work::Rows<PaidGraveyardCastPermission>,
+    pub paid_exile_allowances: legality_work::Rows<exile_allowances::ExileAllowance>,
+    pub collected_exiles: legality_work::Rows<CollectedExile>,
     pub linked_exile_mode: Option<linked_exile_effects::LinkedExileMode>,
     pub linked_exile_selected: Option<ObjectRef>,
     pub legendary_search: Option<Box<legendary_split_search::LegendarySplitSearch>>,
-    pub delayed_steps: Vec<delayed_steps::DelayedStep>,
-    pub play_grants: Vec<limited_exile::LimitedExilePlay>,
-    pub play_approvals: Vec<(u64, limited_exile::LimitedExilePlay, bool)>,
+    pub delayed_steps: legality_work::Rows<delayed_steps::DelayedStep>,
+    pub play_grants: legality_work::Rows<limited_exile::LimitedExilePlay>,
+    pub play_approvals: legality_work::Rows<(u64, limited_exile::LimitedExilePlay, bool)>,
     pub library_entry_counter: Option<library_entry_counter::LibraryEntryCounter>,
-    pub null_cast_links: Vec<NullCastLink>,
-    pub secret_creature_types: Vec<creature_type_tokens::SecretCreatureType>,
+    pub null_cast_links: legality_work::Rows<NullCastLink>,
+    pub secret_creature_types: legality_work::Rows<creature_type_tokens::SecretCreatureType>,
     hidden: BTreeMap<ObjectRef, HiddenExile>,
     last_public_exile_marker: u64,
 }
+/// Only alive during one immutable visit. Keys include the incarnation of
+/// both ends. The same physical card may return with different permissions.
+#[derive(Default)]
+pub(super) struct ExileIndex {
+    objects: linear::IdMap<ExileGrants>,
+    free_used: linear::IdMap<linear::IdSet>,
+}
+#[derive(Default)]
+pub(super) struct ExileGrants {
+    hidden: Option<HiddenExile>,
+    collected_by: u8,
+    allowances: linear::IdSet,
+    links: legality_work::Rows<usize>,
+    by_source: linear::IdMap<legality_work::Rows<usize>>,
+    pub(super) providers: legality_work::Rows<CardId>,
+}
+impl ExileIndex {
+    pub(super) fn grants(&self, object: ObjectRef) -> Option<&ExileGrants> {
+        self.objects.get(linear::identity(Some(object)))
+    }
+    fn entry(&mut self, object: ObjectRef) -> &mut ExileGrants {
+        self.objects.entry(linear::identity(Some(object)))
+    }
+    pub(super) fn allowance(&self, object: ObjectRef, id: u64) -> bool {
+        self.grants(object)
+            .is_some_and(|row| row.allowances.contains(id))
+    }
+    pub(super) fn collected(&self, object: ObjectRef, player: Player) -> bool {
+        self.grants(object)
+            .is_some_and(|row| row.collected_by & (1 << player.index()) != 0)
+    }
+    fn free_key(player: Player, origin: Option<u64>) -> u128 {
+        ((player.index() as u128) << 65) | origin.map_or(0, |n| u128::from(n) + 1)
+    }
+}
+
+impl ChoiceState {
+    pub(super) fn index_exiles(&self, game: &Game) -> ExileIndex {
+        let mut index = ExileIndex::default();
+        legality_work::charge(self.hidden.len());
+        for (&object, &hidden) in &self.hidden {
+            index.entry(object).hidden = Some(hidden);
+        }
+        for row in &self.collected_exiles {
+            index.entry(row.object).collected_by |= 1 << row.player.index();
+        }
+        for allowance in &self.paid_exile_allowances {
+            let grant = &allowance.view;
+            legality_work::relation_reads(grant.objects.len());
+            for &object in legality_work::rows(&grant.objects) {
+                index.entry(object).allowances.insert(grant.id);
+            }
+        }
+        for used in &self.free_cast_uses {
+            if used.turn == game.state.turn {
+                index
+                    .free_used
+                    .entry(linear::identity(Some(used.source)))
+                    .insert(ExileIndex::free_key(used.player, used.ability_origin));
+            }
+        }
+        if !self.links.is_empty() {
+            let mut by_source = linear::IdMap::<legality_work::Rows<ObjectRef>>::default();
+            legality_work::relation_reads(self.links.len());
+            for (i, link) in self.links.iter().enumerate() {
+                let source = linear::identity(Some(link.source));
+                let row = index.entry(link.exiled);
+                row.links.push(i);
+                row.by_source.entry(source).push(i);
+                if link.acquired_link_cohort.is_none() {
+                    by_source.entry(source).push(link.exiled);
+                }
+            }
+            // Distribute providers in menu order, including copy effects.
+            // Multiple links to one permanent must still emit it only once.
+            for id in ability_world::CharacteristicWorld::static_source_candidates(game) {
+                if let Some(objects) = by_source.get(linear::identity(Some(game.object_ref(id)))) {
+                    for &object in objects {
+                        let providers = &mut index.entry(object).providers;
+                        if providers.last() != Some(&id) {
+                            providers.push(id);
+                        }
+                    }
+                }
+            }
+        }
+        index
+    }
+}
+
+impl Game {
+    fn hidden_exile(&self, object: ObjectRef) -> Option<HiddenExile> {
+        let state = self.state.linked_choices.as_ref()?;
+        if state.hidden.is_empty() {
+            return None;
+        }
+        if let Some(index) = ability_evaluation::exile_index(self) {
+            return index.grants(object)?.hidden;
+        }
+        // A mutation or a temporary proposal outside the shared visit
+        // observes its own map. Reserve the lookup before accessing it.
+        legality_work::relation_reads(1);
+        legality_work::charge(state.hidden.len());
+        state.hidden.get(&object).copied()
+    }
+    pub(super) fn linked_free_used(
+        &self,
+        source: ObjectRef,
+        player: Player,
+        origin: Option<u64>,
+    ) -> bool {
+        if let Some(index) = ability_evaluation::exile_index(self) {
+            return index
+                .free_used
+                .get(linear::identity(Some(source)))
+                .is_some_and(|used| used.contains(ExileIndex::free_key(player, origin)));
+        }
+        self.state.linked_choices.as_ref().is_some_and(|state| {
+            state.free_cast_uses.iter().any(|used| {
+                used.source == source
+                    && used.ability_origin == origin
+                    && used.player == player
+                    && used.turn == self.state.turn
+            })
+        })
+    }
+    pub(super) fn any_exile_link(
+        &self,
+        object: ObjectRef,
+        source: Option<ObjectRef>,
+        mut matches: impl FnMut(&LinkedExileView) -> bool,
+    ) -> bool {
+        let Some(state) = self.state.linked_choices.as_ref() else {
+            return false;
+        };
+        if let Some(index) = ability_evaluation::exile_index(self) {
+            let Some(row) = index.grants(object) else {
+                return false;
+            };
+            let links = if let Some(source) = source {
+                let Some(rows) = row.by_source.get(linear::identity(Some(source))) else {
+                    return false;
+                };
+                rows
+            } else {
+                &row.links
+            };
+            legality_work::relation_reads(links.len());
+            return links.iter().any(|&i| matches(&state.links[i]));
+        }
+        legality_work::relation_reads(state.links.len());
+        state.links.iter().any(|link| {
+            link.exiled == object && source.is_none_or(|s| s == link.source) && matches(link)
+        })
+    }
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl ChoiceState {
     // Suspended interactions may own packets; the remaining bookkeeping owns only references.
@@ -355,8 +512,8 @@ impl Game {
         }
         self.state.linked_choices.get_or_insert_default().piles = Some(Piles {
             controller: player,
-            remaining: Vec::new(),
-            separated,
+            remaining: Default::default(),
+            separated: separated.map(Into::into),
             partition: PilePartition::Hidden,
             step: PileStep::RevealOne,
         });
@@ -527,19 +684,23 @@ impl Game {
             controller: piles.controller,
             target,
             choosing: piles.step == PileStep::Choose,
-            remaining: piles.remaining.clone(),
-            piles: piles.separated.clone(),
+            remaining: piles.remaining.to_vec(),
+            piles: piles.separated.each_ref().map(|pile| pile.to_vec()),
         })
     }
     pub(super) fn start_keep_types(&mut self, player: Player) -> bool {
         self.state.linked_choices.get_or_insert_default().keep_types = Some(KeepTypes {
             player,
             next_type: 0,
-            selected: Vec::new(),
+            selected: Default::default(),
         });
         self.advance_keep_types()
     }
-    fn keep_type_candidates(&self, choice: &KeepTypes) -> Vec<ObjectRef> {
+    fn keep_type_candidates(
+        &self,
+        choice: &KeepTypes,
+        proposed: Option<&Action>,
+    ) -> Vec<ObjectRef> {
         let kind = PermanentType::ALL[choice.next_type];
         self.state
             .objects
@@ -548,6 +709,7 @@ impl Game {
             .filter(|(id, o)| {
                 o.zone == Zone::Battlefield
                     && o.controller == choice.player
+&& proposed.is_none_or(|a| matches!(a, Action::KeepPermanentType{object} if *object==self.object_ref(*id as CardId)))
                     && self.current_kinds(*id as CardId) & kind.mask() != 0
             })
             .map(|(id, _)| self.object_ref(id as CardId))
@@ -566,7 +728,7 @@ impl Game {
             if choice.next_type == PermanentType::ALL.len() {
                 break;
             }
-            if !self.keep_type_candidates(choice).is_empty() {
+            if !self.keep_type_candidates(choice, None).is_empty() {
                 self.state.pending = Pending::LinkedChoice {
                     player: choice.player,
                 };
@@ -626,16 +788,20 @@ impl Game {
             self.run_program();
         }
     }
-    pub(super) fn keep_types_view(&self) -> Option<KeepTypesView> {
+    pub(super) fn keep_types_view(&self, rows: &[Action]) -> Option<KeepTypesView> {
         let choice = self.state.linked_choices.as_ref()?.keep_types.as_ref()?;
         Some(KeepTypesView {
             player: choice.player,
             permanent_type: PermanentType::ALL[choice.next_type],
-            selected: choice.selected.clone(),
-            candidates: self.keep_type_candidates(choice),
+            selected: choice.selected.to_vec(),
+            candidates: Self::listed_objects(rows),
         })
     }
-    pub(super) fn visit_linked_choices(&self, mut emit: impl FnMut(Action) -> bool) -> bool {
+    pub(super) fn visit_linked_choices(
+        &self,
+        proposed: Option<&Action>,
+        mut emit: impl FnMut(Action) -> bool,
+    ) -> bool {
         let data = self.state.linked_choices.as_ref().unwrap();
         if let Some(piles) = &data.piles {
             if matches!(piles.partition, PilePartition::Battlefield { .. }) {
@@ -664,7 +830,7 @@ impl Game {
             });
         }
         let choice = data.keep_types.as_ref().unwrap();
-        self.keep_type_candidates(choice)
+        self.keep_type_candidates(choice, proposed)
             .into_iter()
             .any(|object| emit(Action::KeepPermanentType { object }))
     }
@@ -715,7 +881,7 @@ impl Game {
         if candidates.is_empty() {
             return false;
         }
-        self.state.resolving.as_mut().unwrap().milled = candidates;
+        self.state.resolving.as_mut().unwrap().milled = candidates.into();
         self.state.pending = Pending::RecoverMilled {
             player,
             filter: RecoveryFilter::Permanent,
@@ -820,7 +986,7 @@ impl Game {
                 )
             })
             .collect();
-        links.sort_unstable_by_key(|link| link.marker);
+        linear::order(&mut links, |r| u128::from(r.marker));
         links
     }
     pub(super) fn face_down_exile_counters(
@@ -848,33 +1014,20 @@ impl Game {
             })
             .collect();
         // Physical arena order can identify a card publicly known before a shuffle.
-        markers.sort_unstable_by_key(|row| row.marker);
+        linear::order(&mut markers, |r| u128::from(r.marker));
         markers
     }
     pub(super) fn face_down_exile_marker(&self, object: ObjectRef) -> Option<u64> {
-        Some(
-            self.state
-                .linked_choices
-                .as_ref()?
-                .hidden
-                .get(&object)?
-                .public_marker,
-        )
+        Some(self.hidden_exile(object)?.public_marker)
     }
     pub(super) fn exiled_face_down(&self, object: ObjectRef) -> bool {
-        self.state
-            .linked_choices
-            .as_ref()
-            .is_some_and(|data| data.hidden.contains_key(&object))
+        self.hidden_exile(object).is_some()
     }
     pub(super) fn can_view_hideaway(&self, viewer: Player, object: ObjectRef) -> bool {
         if self.outcome().is_some() && self.is_foretold(object) {
             return true;
         }
-        self.state
-            .linked_choices
-            .as_ref()
-            .and_then(|data| data.hidden.get(&object))
+        self.hidden_exile(object)
             .is_none_or(|row| row.viewers & self.information_mask(viewer) != 0)
     }
     pub(super) fn remember_face_down_exile(

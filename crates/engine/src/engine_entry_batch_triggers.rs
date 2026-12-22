@@ -56,36 +56,46 @@ pub struct EntryBatchCopyView {
     pub recipe: CopyRecipe,
 }
 impl SpellView {
-    fn capture_entering_explorer_departure(&mut self, before: &[&ObjectView]) {
-        if let Some(saved) = &mut self.entering_explorer
-            && let Some(view) = before
-                .iter()
-                .find(|view| view.zone == Zone::Battlefield && view.reference == saved.object)
-        {
-            **saved = ExplorerView::from_view(view);
-        }
-        if let Some(event) = &mut self.copy_event {
-            event.spell.capture_entering_explorer_departure(before);
+    // Copies can themselves have been copied. Walk the owned chain
+    // once without using the call stack for each level.
+    pub(super) fn visit_copy_chain_mut(&mut self, mut visit: impl FnMut(&mut SpellView)) {
+        let mut item = self;
+        loop {
+            visit(item);
+            let Some(event) = &mut item.copy_event else {
+                break;
+            };
+            item = &mut event.spell;
         }
     }
-    fn capture_entry_group_departure(&mut self, before: &[&ObjectView]) {
-        if let Some(event) = &mut self.event_object
-            && let EventObjectFacts::CopiableGroup(rows) = &mut event.facts
-        {
-            for row in rows {
-                if let Some(view) = before
+    fn capture_entering_explorer_departure(&mut self, before: &[&ObjectView]) {
+        self.visit_copy_chain_mut(|item| {
+            if let Some(saved) = &mut item.entering_explorer
+                && let Some(view) = before
                     .iter()
-                    .find(|view| view.zone == Zone::Battlefield && view.reference == row.object)
-                {
-                    row.recipe = view
-                        .copy_recipe
-                        .unwrap_or_else(|| CopyRecipe::new(view.card));
+                    .find(|view| view.zone == Zone::Battlefield && view.reference == saved.object)
+            {
+                **saved = ExplorerView::from_view(view);
+            }
+        });
+    }
+    fn capture_entry_group_departure(&mut self, before: &[&ObjectView]) {
+        self.visit_copy_chain_mut(|item| {
+            if let Some(event) = &mut item.event_object
+                && let EventObjectFacts::CopiableGroup(rows) = &mut event.facts
+            {
+                for row in rows {
+                    if let Some(view) = before
+                        .iter()
+                        .find(|view| view.zone == Zone::Battlefield && view.reference == row.object)
+                    {
+                        row.recipe = view
+                            .copy_recipe
+                            .unwrap_or_else(|| CopyRecipe::new(view.card));
+                    }
                 }
             }
-        }
-        if let Some(event) = &mut self.copy_event {
-            event.spell.capture_entry_group_departure(before);
-        }
+        });
     }
 }
 
@@ -426,16 +436,20 @@ impl Game {
 
     pub(super) fn entry_predicate_matches(
         &self,
-        predicate: crate::cards::EntryPredicate,
+        mut predicate: crate::cards::EntryPredicate,
         source: &ObjectView,
         entered: &ObjectView,
     ) -> bool {
         use crate::cards::EntryPredicate;
         let same = entered.reference == source.reference;
-        match predicate {
-            EntryPredicate::SourceOr(other) => {
-                same || self.entry_predicate_matches(*other, source, entered)
+        while let EntryPredicate::SourceOr(other) = predicate {
+            if same {
+                return true;
             }
+            predicate = *other;
+        }
+        match predicate {
+            EntryPredicate::SourceOr(_) => unreachable!(),
             EntryPredicate::Kinds(kinds) => entered.kinds & kinds != 0,
             EntryPredicate::CreatureNamed(name) => {
                 entered.is_creature() && crate::card_names::same_name(entered.name(), name)

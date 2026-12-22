@@ -1,7 +1,7 @@
 use super::*;
 
 pub(super) fn exercise(audit: &mut Audit) {
-    nested_payment(audit);
+    manual_filter(audit);
     waiting_trigger(audit);
     variable_cost(audit);
     expiry(audit);
@@ -17,7 +17,7 @@ pub(super) fn exercise(audit: &mut Audit) {
     t.act(Action::ChooseManaRollback { keep: true });
 }
 
-fn nested_payment(audit: &mut Audit) {
+fn manual_filter(audit: &mut Audit) {
     const SOURCE: CardRules = CardRules {
         activated: &[ActivatedAbility {
             cost: ActivationCost {
@@ -41,7 +41,9 @@ fn nested_payment(audit: &mut Audit) {
     t.open();
     t.land("Unknown Shores");
     t.pick(|a| matches!(a, Action::ActivateMana { card, .. } if *card == generator));
-    t.announce("Nyxborn Courser");
+    t.reject(Action::AnnounceCast {
+        card: t.id("Nyxborn Courser"),
+    });
     let white = [1, 0, 0, 0, 0, 0];
     let green = [0, 0, 0, 0, 1, 0];
     t.act(Action::AnnounceMana {
@@ -50,12 +52,12 @@ fn nested_payment(audit: &mut Audit) {
         counter_payment: Counters::default(),
         production: white,
     });
-    // Both pay for the filter. Spending white would strand its parent,
-    // which needs two white after the filter resolves.
+    // The player chooses which color to preserve for the future spell.
     let domain = t.game().legal_action_space().mana_payment.unwrap();
     assert!(domain.contains(white) && domain.contains(green));
-    t.reject(Action::PayCosts { payment: white });
+    t.reject(Action::PayCosts { payment: [0; 6] });
     t.act(Action::PayCosts { payment: green });
+    t.announce("Nyxborn Courser");
     t.pay();
 }
 

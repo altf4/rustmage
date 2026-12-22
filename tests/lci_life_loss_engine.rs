@@ -145,7 +145,7 @@ fn simultaneous_loss_and_life_exchange_report_the_replaced_amounts() {
 }
 
 #[test]
-fn projected_mana_accounts_for_replaced_life_costs_and_raw_index_restore() {
+fn replaced_life_is_paid_before_casting_and_preserves_raw_index_restore() {
     let _rules = fixture_rules::activate(&[
         (Card::HillGiant, &DOUBLE_LOSS),
         (named("Nutrient Block"), &LIFE_MANA),
@@ -158,7 +158,7 @@ fn projected_mana_accounts_for_replaced_life_costs_and_raw_index_restore() {
         game.state.players[player.index()].life = 5;
         put(&mut game, active, "Hill Giant", Zone::Battlefield);
         let first = put(&mut game, player, "Nutrient Block", Zone::Battlefield);
-        put(&mut game, player, "Nutrient Block", Zone::Battlefield);
+        let second = put(&mut game, player, "Nutrient Block", Zone::Battlefield);
         let negate = put(&mut game, player, "Negate", Zone::Hand);
         let target = put(&mut game, active, "Shock", Zone::Hand);
         game.state.priority = active;
@@ -169,13 +169,7 @@ fn projected_mana_accounts_for_replaced_life_costs_and_raw_index_restore() {
         reject(&mut game, announce.clone());
 
         game.state.players[player.index()].life = 9;
-        act(&mut game, announce);
-        act(
-            &mut game,
-            Action::ChooseTarget {
-                target: Target::Spell(target),
-            },
-        );
+        reject(&mut game, announce.clone());
         let activation = Action::ActivateMana {
             card: first,
             ability: 0,
@@ -201,5 +195,24 @@ fn projected_mana_accounts_for_replaced_life_costs_and_raw_index_restore() {
         indexed.restore(&saved).unwrap();
         act(&mut indexed, activation);
         assert_eq!(raw.snapshot(), indexed.snapshot());
+        let other = Action::ActivateMana {
+            card: second,
+            ability: 0,
+            payment: [0; 6],
+            counter_payment: Counters::default(),
+            production: [0, 1, 0, 0, 0, 0],
+        };
+        act(&mut raw, other.clone());
+        act(&mut indexed, other);
+        assert_eq!(raw.snapshot(), indexed.snapshot());
+        assert_eq!(raw.state.players[player.index()].life, 1);
+        act(&mut raw, announce);
+        act(
+            &mut raw,
+            Action::ChooseTarget {
+                target: Target::Spell(target),
+            },
+        );
+        pay(&mut raw);
     }
 }

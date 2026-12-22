@@ -122,6 +122,40 @@ fn modified_attack_triggers_sample_the_correct_creatures() {
 }
 
 #[test]
+fn linear_lookup_for_march_lands_outside_sorcery_timing() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let n = 48;
+    let card = put(&mut game, p, "March of Reckless Joy", Zone::Hand);
+    for _ in 0..n {
+        put(&mut game, p, "Forest", Zone::Library);
+    }
+    game.state.players[p.index()].mana = [0, 0, 0, n as u32 + 1, 0, 0];
+    act(&mut game, Action::AnnounceCast { card });
+    act(&mut game, Action::ChooseX { value: n as u32 });
+    act(&mut game, Action::ChooseX { value: 0 });
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(
+        game.legal_actions()
+            .iter()
+            .filter(|a| matches!(a, Action::PlayExileAllowanceLand { .. }))
+            .count(),
+        n
+    );
+    game.state.step = Step::BeginCombat;
+    Game::take_relation_reads();
+    let actions = game.legal_actions();
+    let reads = Game::take_relation_reads();
+    assert!(
+        !actions
+            .iter()
+            .any(|a| matches!(a, Action::PlayExileAllowanceLand { .. }))
+    );
+    assert!(reads <= 8 * n, "{reads} allowance reads for {n} lands");
+}
+
+#[test]
 fn marches_share_pitch_costs_and_keep_their_individual_resolution() {
     let p = Player::P0;
     for (name, pitch, color) in [

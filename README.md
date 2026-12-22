@@ -21,8 +21,12 @@ For simulations from a player's knowledge, start with [`SearchGame`](docs/decisi
 It records each seat's evidence and checks hypothetical games at any player
 decision. Exact copies of a live `Game` contain both players' secrets.
 
-For [automatic mana payment](docs/auto-tap.md), both `Game` and `SearchGame`
-can preview or apply a locked cost while validating each underlying action.
+The [legal menu](docs/legality.md) counts ordinary sources even with an
+empty mana pool. A player with an untapped Island can choose Opt directly.
+After the player chooses modes, targets and X, both `Game` and `SearchGame`
+can [tap sources and pay](docs/auto-tap.md) in one call. If an ability
+needs a separate decision to produce the mana, use it before declaring
+the spell or activation.
 
 The engine is available through a native Rust API and in-process Python bindings.
 Your application supplies the bot, learning algorithm, and reward function;
@@ -79,10 +83,11 @@ links the immutable catalogue and the planner separately.
 | Generated catalogue tables only | Catalogue and downstream targets. Core and all sets stay fresh. |
 | Shared card types | Actions, core, planner, all sets, catalogue and downstream targets. |
 
-The [mana planner](crates/engine/funding/src/lib.rs) owns the search order,
-payment enumeration and numeric bounds. The engine owns projected state, move
+The [mana planner](crates/engine/funding/src/lib.rs) owns allocation,
+payment options and numeric bounds. The engine owns projected state, move
 generation and the checks that accept a payment. The top-level library links
-the planner through the [borrowed search interface](crates/engine/src/engine_funding_planner.rs).
+the planner through the [borrowed interface](crates/engine/src/engine_funding_planner.rs).
+Follow the [linear legality contract](docs/legality.md) for every new decision.
 Add `--timings` to the Cargo test command to inspect which packages were rebuilt.
 
 ## Examples and bindings

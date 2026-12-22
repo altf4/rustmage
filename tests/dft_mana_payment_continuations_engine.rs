@@ -1,4 +1,4 @@
-//! Actual provenance allocations and fixed-output guided payment continuations.
+//! Provenance and ownership of manual mana payments before declaring a later action.
 //! Immutable overlays preserve every fixture's physical identity, types and costs.
 use crate::support::*;
 use rustmage as _;
@@ -425,31 +425,33 @@ fn setup(route: Route, p: Player, spare: u32) -> (Game, Child, CardId) {
     let parent = put(&mut g, p, "Konstrari Charm", Zone::Hand);
     (g, child, parent)
 }
-fn start_parent(g: &mut Game, parent: CardId) {
-    act(g, Action::AnnounceCast { card: parent });
-    assert!(matches!(g.state.pending, Pending::PayCosts { .. }));
-    let cost = g.state.announcing.as_ref().unwrap().total_cost.unwrap();
-    assert_eq!(cost.colored, RG);
-    assert_eq!(cost.generic, 0);
-}
-fn complete_forced_child(g: &mut Game, child: Child, p: Player) {
-    // Singleton guided bounds may commit automatically. No legal branch may
-    // spend the only ordinary G while preserving an unusable restricted G.
-    assert!(
-        !g.legal_actions()
-            .contains(&Action::ChooseManaLotSpend { amount: 0 })
-    );
-    reject(g, Action::ChooseManaLotSpend { amount: 0 });
-    if matches!(g.state.pending, Pending::ManaLotSpend { .. }) {
-        act(g, Action::ChooseManaLotSpend { amount: 1 });
-    }
+fn complete_filter(g: &mut Game, child: Child, parent: CardId, p: Player) {
+    // Both standalone allocations are real choices. Only one
+    // preserves the ordinary green needed for the next spell.
+    let mut wrong = g.clone();
+    act(&mut wrong, Action::ChooseManaLotSpend { amount: 0 });
+    assert_eq!(wrong.state.players[p.index()].mana, RG);
+    assert_eq!(wrong.available_mana(p, mana_lots::Purpose::Other), RED);
+    reject(&mut wrong, Action::AnnounceCast { card: parent });
+    act(g, Action::ChooseManaLotSpend { amount: 1 });
     assert!(g.object_view(child.source).tapped);
     assert_eq!(g.state.players[p.index()].mana, RG);
     assert_eq!(g.available_mana(p, mana_lots::Purpose::Other), RG);
     assert!(g.observe(p).mana_lots.iter().all(|lot| lot.player != p));
-    assert!(matches!(g.state.pending, Pending::PayCosts { .. }));
+    assert_eq!(g.state.pending, Pending::Priority);
 }
 fn complete_parent(g: &mut Game, parent: CardId, p: Player, spare: u32, spent_lot: u32) {
+    act(g, Action::AnnounceCast { card: parent });
+    let cost = g.state.announcing.as_ref().unwrap().total_cost.unwrap();
+    assert_eq!(
+        cost.colored,
+        if g.object_view(parent).card == named("Scorching Shot") {
+            TWO_RED
+        } else {
+            RG
+        }
+    );
+    assert_eq!(cost.generic, 0);
     pay(g);
     drain(g);
     assert_eq!(g.object_view(parent).zone, Zone::Graveyard);
@@ -462,68 +464,60 @@ fn complete_parent(g: &mut Game, parent: CardId, p: Player, spare: u32, spent_lo
 }
 
 #[test]
-fn direct_borrowed_mana_battlefield_and_graveyard_routes_preserve_the_only_viable_lot_plan() {
+fn borrowed_filters_require_an_announcement_before_choosing_which_green_to_spend() {
     for route in [Route::ExileBorrowed, Route::GraveyardBorrowed] {
         let _rules = scope(route);
         for p in [Player::P0, Player::P1] {
             let (mut g, child, parent) = setup(route, p, 0);
-            start_parent(&mut g, parent);
-            act(&mut g, child.borrowed_direct());
-            complete_forced_child(&mut g, child, p);
+            reject(&mut g, Action::AnnounceCast { card: parent });
+            reject(&mut g, child.borrowed_direct());
+            let start = child.announced(&g);
+            indexed(&mut g, start);
+            indexed(&mut g, Action::PayCosts { payment: GREEN });
+            complete_filter(&mut g, child, parent, p);
             complete_parent(&mut g, parent, p, 0, 1);
         }
     }
 }
 
 #[test]
-fn nested_native_indexed_granted_acquired_and_borrowed_payments_keep_only_complete_lot_plans() {
+fn native_indexed_granted_acquired_and_borrowed_filters_leave_the_lot_choice_to_the_player() {
     for &route in ROUTES {
         let _rules = scope(route);
         for p in [Player::P0, Player::P1] {
             let (mut g, child, parent) = setup(route, p, 0);
-            start_parent(&mut g, parent);
+            reject(&mut g, Action::AnnounceCast { card: parent });
             let start = child.announced(&g);
             act(&mut g, start);
             assert!(matches!(g.state.pending, Pending::PayCosts { .. }));
             pay(&mut g);
-            complete_forced_child(&mut g, child, p);
+            complete_filter(&mut g, child, parent, p);
             complete_parent(&mut g, parent, p, 0, 1);
         }
     }
 }
 
 #[test]
-fn spare_ordinary_mana_keeps_both_provenance_allocations_legal_for_direct_and_nested_routes() {
+fn spare_ordinary_mana_keeps_both_provenance_allocations_legal_for_each_route() {
     for &route in ROUTES {
         let _rules = scope(route);
-        for direct_borrow in [false, true] {
-            if direct_borrow && !matches!(route, Route::ExileBorrowed | Route::GraveyardBorrowed) {
-                continue;
+        for amount in [0, 1] {
+            let p = Player::P0;
+            let (mut g, child, parent) = setup(route, p, 1);
+            reject(&mut g, Action::AnnounceCast { card: parent });
+            let start = child.announced(&g);
+            act(&mut g, start);
+            pay(&mut g);
+            assert!(matches!(g.state.pending, Pending::ManaLotSpend { .. }));
+            for available in [0, 1] {
+                assert!(
+                    g.legal_actions()
+                        .contains(&Action::ChooseManaLotSpend { amount: available }),
+                    "{route:?}"
+                );
             }
-            for amount in [0, 1] {
-                let p = Player::P0;
-                let (mut g, child, parent) = setup(route, p, 1);
-                start_parent(&mut g, parent);
-                let action = if direct_borrow {
-                    child.borrowed_direct()
-                } else {
-                    child.announced(&g)
-                };
-                act(&mut g, action);
-                if !direct_borrow {
-                    pay(&mut g);
-                }
-                assert!(matches!(g.state.pending, Pending::ManaLotSpend { .. }));
-                for available in [0, 1] {
-                    assert!(
-                        g.legal_actions()
-                            .contains(&Action::ChooseManaLotSpend { amount: available }),
-                        "{route:?}"
-                    );
-                }
-                act(&mut g, Action::ChooseManaLotSpend { amount });
-                complete_parent(&mut g, parent, p, 1, amount);
-            }
+            act(&mut g, Action::ChooseManaLotSpend { amount });
+            complete_parent(&mut g, parent, p, 1, amount);
         }
     }
 }
@@ -534,8 +528,10 @@ fn provenance_choice_owned_raw_index_and_restore_do_not_leak_or_reuse_an_allocat
     let _rules = scope(route);
     let p = Player::P1;
     let (mut parent, child, spell) = setup(route, p, 1);
-    start_parent(&mut parent, spell);
-    act(&mut parent, child.borrowed_direct());
+    reject(&mut parent, Action::AnnounceCast { card: spell });
+    let start = child.announced(&parent);
+    act(&mut parent, start);
+    pay(&mut parent);
     assert!(matches!(parent.state.pending, Pending::ManaLotSpend { .. }));
     let saved = parent.snapshot();
     let action = Action::ChooseManaLotSpend { amount: 1 };
@@ -563,18 +559,12 @@ fn provenance_choice_owned_raw_index_and_restore_do_not_leak_or_reuse_an_allocat
 }
 
 #[test]
-fn standalone_and_optional_declinable_windows_do_not_prune_legal_lot_allocations() {
+fn standalone_lot_allocations_precede_optional_resolution_payments() {
     let _rules = scope(Route::Native);
     for optional in [false, true] {
         for amount in [0, 1] {
             let p = Player::P0;
             let (mut g, child, _) = setup(Route::Native, p, 0);
-            if optional {
-                let spell = put(&mut g, p, "Opt", Zone::Hand);
-                g.state.players[0].mana[1] = 1;
-                cast(&mut g, spell, None);
-                ready(&mut g, |a| *a == Action::DeclineResolutionMana);
-            }
             if optional {
                 act(
                     &mut g,
@@ -605,6 +595,10 @@ fn standalone_and_optional_declinable_windows_do_not_prune_legal_lot_allocations
                 [0, 0, 0, 1, amount, 0]
             );
             if optional {
+                let spell = put(&mut g, p, "Opt", Zone::Hand);
+                g.state.players[0].mana[1] = 1;
+                cast(&mut g, spell, None);
+                ready(&mut g, |a| *a == Action::DeclineResolutionMana);
                 assert!(matches!(g.state.pending, Pending::ResolutionMana { .. }));
                 act(&mut g, Action::DeclineResolutionMana);
                 drain(&mut g);
@@ -641,12 +635,15 @@ fn guided_setup(p: Player, window: Window) -> (Game, CardId, CardId, CardId, Car
         Window::Optional => put(&mut g, p, "Opt", Zone::Hand),
     };
     g.state.players[p.index()].mana = [0; 6];
+    (g, rouser, fuel, mountain, destination)
+}
+fn begin_payment(g: &mut Game, p: Player, window: Window, destination: CardId) {
     match window {
-        Window::Plot => act(&mut g, Action::AnnouncePlot { card: destination }),
+        Window::Plot => act(g, Action::AnnouncePlot { card: destination }),
         Window::FaceUp => {
             let object = g.object_ref(destination);
             act(
-                &mut g,
+                g,
                 Action::BeginFaceUp {
                     object,
                     cost: ManaCost {
@@ -658,11 +655,10 @@ fn guided_setup(p: Player, window: Window) -> (Game, CardId, CardId, CardId, Car
         }
         Window::Optional => {
             g.state.players[p.index()].mana[1] = 1;
-            cast(&mut g, destination, None);
-            ready(&mut g, |a| *a == Action::DeclineResolutionMana);
+            cast(g, destination, None);
+            ready(g, |a| *a == Action::DeclineResolutionMana);
         }
     }
-    (g, rouser, fuel, mountain, destination)
 }
 fn pay_rouser(g: &mut Game, rouser: CardId, fuel: CardId) {
     act(g, announce(rouser, RED));
@@ -683,21 +679,21 @@ fn tap_mountain(g: &mut Game, mountain: CardId) {
 }
 
 #[test]
-fn actual_fixed_rouser_output_resumes_plot_and_face_up_payment_with_its_reflexive_trigger_queued() {
+fn fixed_rouser_output_and_its_trigger_precede_plot_and_face_up() {
     for p in [Player::P0, Player::P1] {
         for window in [Window::Plot, Window::FaceUp] {
             let (mut g, rouser, fuel, mountain, destination) = guided_setup(p, window);
-            let before = g.state.pending.clone();
             pay_rouser(&mut g, rouser, fuel);
-            assert_eq!(
-                g.state.pending, before,
-                "{window:?} must resume its original payment"
-            );
             assert_eq!(g.state.players[p.index()].mana, RED);
             assert_eq!(g.object_view(fuel).zone, Zone::Exile);
             assert!(g.object_view(rouser).tapped);
             assert_eq!(g.state.players[p.other().index()].life, 20);
-            assert!(!g.state.pending_triggers.is_empty());
+            assert!(!idle(&g));
+            drain(&mut g);
+            assert_eq!(g.state.players[p.other().index()].life, 19);
+            begin_payment(&mut g, p, window, destination);
+            let before = g.state.pending.clone();
+            reject(&mut g, announce(rouser, RED));
             tap_mountain(&mut g, mountain);
             assert_eq!(g.state.pending, before);
             assert_eq!(g.state.players[p.index()].mana, TWO_RED);
@@ -730,10 +726,14 @@ fn actual_fixed_rouser_output_keeps_optional_resolution_pay_and_decline_availabl
     let _rules = fixture_rules::activate(&[(named("Opt"), &GUIDED_OPTIONAL)]);
     for p in [Player::P0, Player::P1] {
         for accept in [false, true] {
-            let (mut g, rouser, fuel, mountain, _) = guided_setup(p, Window::Optional);
-            let pending = g.state.pending.clone();
+            let (mut g, rouser, fuel, mountain, spell) = guided_setup(p, Window::Optional);
+            let mut unprepared = g.clone();
+            begin_payment(&mut unprepared, p, Window::Optional, spell);
+            reject(&mut unprepared, announce(rouser, RED));
             pay_rouser(&mut g, rouser, fuel);
-            assert_eq!(g.state.pending, pending);
+            drain(&mut g);
+            begin_payment(&mut g, p, Window::Optional, spell);
+            let pending = g.state.pending.clone();
             assert!(g.legal_actions().contains(&Action::DeclineResolutionMana));
             tap_mountain(&mut g, mountain);
             assert_eq!(g.state.pending, pending);
@@ -761,9 +761,10 @@ fn actual_fixed_rouser_output_keeps_optional_resolution_pay_and_decline_availabl
 }
 
 #[test]
-fn fixed_announced_output_owns_the_guided_resume_across_raw_index_parent_disposal_and_restore() {
+fn fixed_announced_output_before_plot_matches_across_raw_index_parent_disposal_and_restore() {
     let p = Player::P1;
     let (mut parent, rouser, fuel, mountain, plotted) = guided_setup(p, Window::Plot);
+    reject(&mut parent, Action::AnnouncePlot { card: plotted });
     act(&mut parent, announce(rouser, RED));
     let object = parent.object_ref(fuel);
     act(&mut parent, Action::ChooseAdditionalCost { object });
@@ -780,6 +781,8 @@ fn fixed_announced_output_owns_the_guided_resume_across_raw_index_parent_disposa
     assert_eq!(raw.snapshot(), idx.snapshot());
     drop(parent);
     for g in [&mut raw, &mut idx] {
+        drain(g);
+        begin_payment(g, p, Window::Plot, plotted);
         assert_eq!(g.state.pending, Pending::PlotPayment { player: p });
         tap_mountain(g, mountain);
         act(g, Action::PayPlot { payment: TWO_RED });
@@ -790,6 +793,8 @@ fn fixed_announced_output_owns_the_guided_resume_across_raw_index_parent_disposa
     assert_eq!(raw.snapshot(), idx.snapshot());
     idx.restore(&saved).unwrap();
     pay(&mut idx);
+    drain(&mut idx);
+    begin_payment(&mut idx, p, Window::Plot, plotted);
     assert_eq!(idx.state.pending, Pending::PlotPayment { player: p });
     assert_eq!(idx.state.players[p.index()].mana, RED);
     assert_eq!(idx.object_view(fuel).zone, Zone::Exile);
@@ -839,17 +844,7 @@ fn converging_suffixes_keep_both_valid_provenance_plans_for_a_double_red_parent(
         g.state.players[p.index()].mana = GREEN;
         act(&mut g, direct(producer, GREEN));
         let spell = put(&mut g, p, "Scorching Shot", Zone::Hand);
-        act(&mut g, Action::AnnounceCast { card: spell });
-        assert_eq!(
-            g.state
-                .announcing
-                .as_ref()
-                .unwrap()
-                .total_cost
-                .unwrap()
-                .colored,
-            TWO_RED
-        );
+        reject(&mut g, Action::AnnounceCast { card: spell });
         act(&mut g, announce(first, RED));
         pay(&mut g);
         assert!(matches!(g.state.pending, Pending::ManaLotSpend { .. }));
@@ -920,12 +915,12 @@ const REPEATABLE: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const THREE_RED: Mana = [0, 0, 0, 3, 0, 0];
-fn repeat_converter(g: &mut Game, source: CardId, fuel: CardId, expected: Pending, total_red: u32) {
+fn repeat_converter(g: &mut Game, source: CardId, fuel: CardId, total_red: u32) {
     act(g, announce(source, TWO_RED));
     let object = g.object_ref(fuel);
     act(g, Action::ChooseAdditionalCost { object });
     act(g, Action::PayCosts { payment: RED });
-    assert_eq!(g.state.pending, expected);
+    assert_eq!(g.state.pending, Pending::Priority);
     assert!(!g.object_view(source).tapped);
     assert_eq!(g.object_view(fuel).zone, Zone::Exile);
     assert!(g.state.announcing.is_none());
@@ -957,28 +952,23 @@ fn completed_repeatable_converter_can_run_again_to_finish_root_plot_and_face_up_
                 assert!(!g.advance_entries());
             }
             g.state.players[p.index()].mana = RED;
-            if plot {
-                act(&mut g, Action::AnnouncePlot { card: target });
+            let begin = if plot {
+                Action::AnnouncePlot { card: target }
             } else {
-                let object = g.object_ref(target);
-                act(
-                    &mut g,
-                    Action::BeginFaceUp {
-                        object,
-                        cost: ManaCost {
-                            colored: RED,
-                            generic: 2,
-                        },
+                Action::BeginFaceUp {
+                    object: g.object_ref(target),
+                    cost: ManaCost {
+                        colored: RED,
+                        generic: 2,
                     },
-                );
-            }
-            let pending = g.state.pending.clone();
-            repeat_converter(&mut g, source, first_fuel, pending.clone(), 2);
-            assert!(
-                g.legal_actions().contains(&announce(source, TWO_RED)),
-                "a completed activation instance is no longer an active recursion ancestor"
-            );
-            repeat_converter(&mut g, source, second_fuel, pending, 3);
+                }
+            };
+            reject(&mut g, begin.clone());
+            repeat_converter(&mut g, source, first_fuel, 2);
+            reject(&mut g, begin.clone());
+            repeat_converter(&mut g, source, second_fuel, 3);
+            act(&mut g, begin);
+            reject(&mut g, announce(source, TWO_RED));
             if plot {
                 act(&mut g, Action::PayPlot { payment: THREE_RED });
                 assert_eq!(g.object_view(target).zone, Zone::Exile);
@@ -996,7 +986,7 @@ fn completed_repeatable_converter_can_run_again_to_finish_root_plot_and_face_up_
 }
 
 #[test]
-fn root_attack_payment_keeps_its_owned_receipt_and_retires_each_completed_converter() {
+fn attack_tax_uses_mana_retained_from_independent_manual_conversions() {
     const ATTACK_TAX: CardRules = CardRules {
         effect: Effect::Permanent,
         static_groups: &[StaticAbilityGroup {
@@ -1021,13 +1011,17 @@ fn root_attack_payment_keeps_its_owned_receipt_and_retires_each_completed_conver
     let attacker = put(&mut parent, p, "Goblin Piker", Zone::Battlefield);
     put(&mut parent, p.other(), "Short Bow", Zone::Battlefield);
     parent.state.players[p.index()].mana = RED;
-    parent.state.step = Step::Attackers;
-    parent.state.pending = Pending::Attackers;
-    act(&mut parent, Action::Attack { card: attacker });
-    act(&mut parent, Action::FinishAttackers);
-    let pending = Pending::AttackPayment { player: p };
-    assert_eq!(parent.state.pending, pending);
-    repeat_converter(&mut parent, source, first_fuel, pending.clone(), 2);
+    put(&mut parent, p, "Leyline Tyrant", Zone::Battlefield);
+    parent.state.step = Step::BeginCombat;
+    let attack = |g: &mut Game| {
+        act(g, Action::Pass);
+        act(g, Action::Pass);
+        act(g, Action::Attack { card: attacker });
+    };
+    repeat_converter(&mut parent, source, first_fuel, 2);
+    let mut short = parent.clone();
+    attack(&mut short);
+    reject(&mut short, Action::FinishAttackers);
     let saved = parent.snapshot();
     let mut raw = parent.clone();
     let mut idx = parent.clone();
@@ -1041,7 +1035,10 @@ fn root_attack_payment_keeps_its_owned_receipt_and_retires_each_completed_conver
         act(g, Action::ChooseAdditionalCost { object });
         act(g, Action::PayCosts { payment: RED });
         assert_eq!(g.object_view(second_fuel).zone, Zone::Exile);
-        assert_eq!(g.state.pending, pending);
+        assert_eq!(g.state.pending, Pending::Priority);
+        attack(g);
+        act(g, Action::FinishAttackers);
+        assert_eq!(g.state.pending, Pending::AttackPayment { player: p });
         reject(g, Action::PayAttackCost { payment: TWO_RED });
         act(g, Action::PayAttackCost { payment: THREE_RED });
         assert_eq!(g.state.attackers.len(), 1);
@@ -1051,7 +1048,9 @@ fn root_attack_payment_keeps_its_owned_receipt_and_retires_each_completed_conver
     }
     assert_eq!(raw.snapshot(), idx.snapshot());
     idx.restore(&saved).unwrap();
-    repeat_converter(&mut idx, source, second_fuel, pending, 3);
+    repeat_converter(&mut idx, source, second_fuel, 3);
+    attack(&mut idx);
+    act(&mut idx, Action::FinishAttackers);
     act(&mut idx, Action::PayAttackCost { payment: THREE_RED });
     assert_eq!(raw.snapshot(), idx.snapshot());
 }

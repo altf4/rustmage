@@ -708,6 +708,52 @@ fn disguise_from_graveyard() {
 }
 
 #[test]
+fn repeated_graveyard_permissions_reuse_disguise_prices_only_after_a_filter_matches() {
+    let p = Player::P0;
+    let mut g = scenario(p);
+    put(&mut g, p, "Noctis, Prince of Lucis", Zone::Battlefield);
+    put(&mut g, p, "Encroaching Mycosynth", Zone::Battlefield);
+    let card = put(&mut g, p, "Concealed Weapon", Zone::Graveyard);
+    let grants = g.graveyard_life_cast_rules(p);
+    assert_eq!(grants.len(), 1);
+    let rule = grants[0];
+    let (artifact, life, counter) = rule;
+    for n in [64, 2048] {
+        let mut rules = vec![(CastFilter::Instant, life, counter)];
+        rules.extend(std::iter::repeat_n(rule, n));
+        rules.push((artifact, life, None));
+        rules.push((artifact, life + 1, counter));
+        let mut offered = Vec::new();
+        Game::take_membership_work();
+        let stopped = g.check_work(|| {
+            g.visit_graveyard_life_casts(p, card, true, &rules, &[], &mut |action| {
+                let Action::AnnounceGraveyardWithLife {
+                    method: CastMethod::Disguise,
+                    life,
+                    entry_counter,
+                    ..
+                } = action
+                else {
+                    panic!("disguise must precede the printed face")
+                };
+                offered.push((life, entry_counter));
+                offered.len() == 3
+            })
+        });
+        let (_, lookups) = Game::take_membership_work();
+        assert_eq!(stopped, Some(true));
+        assert_eq!(
+            offered,
+            [(life, counter), (life, None), (life + 1, counter)]
+        );
+        assert!(
+            (n..=n + 256).contains(&lookups),
+            "{n} duplicate grants, {lookups} index reads"
+        );
+    }
+}
+
+#[test]
 fn noctis_charges_life_for_a_disguised_artifact_and_gives_it_finality() {
     let p = Player::P0;
     let mut g = scenario(p);

@@ -1,4 +1,4 @@
-//! Completed external mana-cost receipts survive a genuinely failed foreign choice.
+//! Prior manual mana and its real triggers survive rollback of a later foreign choice.
 use crate::support::*;
 use rustmage as _;
 use rustmage_core::cards::authored::CardRules;
@@ -141,16 +141,8 @@ fn rollback(p: Player, replacement: bool, dependent: bool) -> (Game, CardId, Car
     }
     let spell = put(&mut g, p, "Candy Grapple", Zone::Hand);
     g.state.players[p.index()].mana = [0, 0, 1, 0, 0, 0];
-    act(&mut g, Action::AnnounceCast { card: spell });
-    let sacrifice = Some(g.object_ref(prison));
-    act(&mut g, Action::ChooseBargain { sacrifice });
-    act(&mut g, Action::ChooseCasualty { pay: true });
-    act(
-        &mut g,
-        Action::ChooseTarget {
-            target: Target::Card(enemy),
-        },
-    );
+    let forest = put(&mut g, p, "Forest", Zone::Battlefield);
+    let life = g.state.players[p.index()].life;
     if let Some(returner) = returner {
         act(
             &mut g,
@@ -164,6 +156,7 @@ fn rollback(p: Player, replacement: bool, dependent: bool) -> (Game, CardId, Car
         );
         assert_eq!(g.object_view(source).zone, Zone::Battlefield);
     }
+    drain(&mut g);
     act(
         &mut g,
         Action::AnnounceMana {
@@ -185,6 +178,19 @@ fn rollback(p: Player, replacement: bool, dependent: bool) -> (Game, CardId, Car
         }
     );
     assert_eq!(g.object_view(source).tapped, !dependent);
+    drain(&mut g);
+    assert_eq!(g.state.players[p.index()].life, life + 1);
+    act(&mut g, Action::AnnounceCast { card: spell });
+    let sacrifice = Some(g.object_ref(prison));
+    act(&mut g, Action::ChooseBargain { sacrifice });
+    act(&mut g, Action::ChooseCasualty { pay: true });
+    act(
+        &mut g,
+        Action::ChooseTarget {
+            target: Target::Card(enemy),
+        },
+    );
+    act(&mut g, Action::TapMana { card: forest });
     pay(&mut g);
     let clause = g
         .observe(p)
@@ -203,25 +209,28 @@ fn rollback(p: Player, replacement: bool, dependent: bool) -> (Game, CardId, Car
         g.state.pending
     );
     assert_eq!(g.object_view(spell).zone, Zone::Hand);
-    (g, source, external, spell)
+    (g, source, external, forest)
 }
 
 #[test]
-fn retained_external_sacrifice_preserves_replacement_movement_and_one_original_trigger() {
+fn prior_sacrifice_preserves_replacement_movement_and_one_original_trigger() {
     for rules in [&FUEL, &FILTERED] {
         let _scope =
             fixture_rules::activate(&[(Card::LlanowarElves, rules), (Card::HillGiant, &OBSERVER)]);
         for p in [Player::P0, Player::P1] {
             for replacement in [false, true] {
-                let (root, source, external, _) = rollback(p, replacement, false);
+                let (root, source, external, forest) = rollback(p, replacement, false);
                 for keep in [false, true] {
                     let mut raw = root.clone();
                     let saved = raw.snapshot();
                     let mut indexed = raw.clone();
                     indexed.restore(&saved).unwrap();
                     let action = Action::ChooseManaRollback { keep };
-                    let index = indexed.legal_actions().iter().position(|a| *a == action)
-                        .expect("completed reversible external mana payment may be retained or reversed");
+                    let index = indexed
+                        .legal_actions()
+                        .iter()
+                        .position(|a| *a == action)
+                        .expect("ordinary Forest tap may be retained or reversed");
                     assert!(raw.observe(p).mana_rollback.unwrap().can_keep);
                     assert!(raw.observe(p.other()).mana_rollback.is_none());
                     let actor = indexed.actor().unwrap();
@@ -229,30 +238,23 @@ fn retained_external_sacrifice_preserves_replacement_movement_and_one_original_t
                     act(&mut raw, action);
                     indexed.apply_index(actor, revision, index).unwrap();
                     assert_eq!(raw.snapshot(), indexed.snapshot());
-                    assert_eq!(raw.object_view(source).tapped, keep);
+                    assert!(raw.object_view(source).tapped);
+                    assert_eq!(raw.object_view(forest).tapped, keep);
                     assert_eq!(
                         raw.object_view(external).zone,
-                        if keep {
-                            if replacement {
-                                Zone::Exile
-                            } else {
-                                Zone::Graveyard
-                            }
+                        if replacement {
+                            Zone::Exile
                         } else {
-                            Zone::Battlefield
+                            Zone::Graveyard
                         }
                     );
                     assert_eq!(
                         raw.state.players[p.index()].mana,
-                        if keep {
-                            [0, 0, 1, 0, 3, 0]
-                        } else {
-                            [0, 0, 1, 0, 0, 0]
-                        }
+                        [0, 0, 1, 0, 3 + u32::from(keep), 0]
                     );
                     let life = raw.state.players[p.index()].life;
                     drain(&mut raw);
-                    assert_eq!(raw.state.players[p.index()].life, life + i128::from(keep));
+                    assert_eq!(raw.state.players[p.index()].life, life);
                 }
             }
         }
@@ -260,7 +262,7 @@ fn retained_external_sacrifice_preserves_replacement_movement_and_one_original_t
 }
 
 #[test]
-fn reversing_the_entry_event_makes_a_dependent_no_tap_exert_mana_receipt_unretainable() {
+fn prior_linked_return_and_no_tap_exert_cannot_be_undone_by_a_later_spell() {
     const EXERT_FUEL: CardRules = CardRules {
         activated: &[ActivatedAbility {
             cost: ActivationCost {
@@ -295,62 +297,33 @@ fn reversing_the_entry_event_makes_a_dependent_no_tap_exert_mana_receipt_unretai
         (Card::HillGiant, &OBSERVER),
     ]);
     for p in [Player::P0, Player::P1] {
-        let (root, source, external, _) = rollback(p, false, true);
-        assert_eq!(root.state.cast_rollback.as_ref().unwrap().events.len(), 2);
-        for keep_entry in [false, true] {
-            let mut g = root.clone();
-            act(&mut g, Action::ChooseManaRollback { keep: keep_entry });
-            let saved = g.snapshot();
-            let keep = Action::ChooseManaRollback { keep: true };
-            assert_eq!(g.observe(p).mana_rollback.unwrap().can_keep, keep_entry);
-            assert_eq!(g.legal_actions().contains(&keep), keep_entry);
-            assert_eq!(g.snapshot(), saved, "retention query is transactional");
-            if !keep_entry {
-                reject(&mut g, keep.clone());
-            }
-            for keep_exert in [false, true]
-                .into_iter()
-                .filter(|keep| !*keep || keep_entry)
-            {
-                let mut raw = g.clone();
-                let mut indexed = raw.clone();
-                indexed.restore(&saved).unwrap();
-                let action = Action::ChooseManaRollback { keep: keep_exert };
-                let index = indexed
-                    .legal_actions()
-                    .iter()
-                    .position(|a| *a == action)
-                    .unwrap();
-                let actor = indexed.actor().unwrap();
-                let revision = indexed.revision();
-                act(&mut raw, action);
-                indexed.apply_index(actor, revision, index).unwrap();
-                assert_eq!(raw.snapshot(), indexed.snapshot());
-                assert_eq!(
-                    raw.object_view(source).zone,
-                    if keep_entry {
-                        Zone::Battlefield
-                    } else {
-                        Zone::Exile
-                    }
-                );
-                assert!(!raw.object_view(source).tapped, "exert is not a tap cost");
-                assert_eq!(
-                    raw.observe(p)
-                        .exertions
-                        .as_ref()
-                        .is_some_and(|rows| rows.iter().any(|r| r.object.card == source)),
-                    keep_exert
-                );
-                assert_eq!(
-                    raw.object_view(external).zone,
-                    if keep_exert {
-                        Zone::Graveyard
-                    } else {
-                        Zone::Battlefield
-                    }
-                );
-            }
+        let (root, source, external, forest) = rollback(p, false, true);
+        assert_eq!(root.state.cast_rollback.as_ref().unwrap().events.len(), 1);
+        let saved = root.snapshot();
+        for keep in [false, true] {
+            let mut raw = root.clone();
+            let mut indexed = root.clone();
+            indexed.restore(&saved).unwrap();
+            let action = Action::ChooseManaRollback { keep };
+            let index = indexed
+                .legal_actions()
+                .iter()
+                .position(|a| *a == action)
+                .unwrap();
+            assert_eq!(root.snapshot(), saved);
+            act(&mut raw, action);
+            indexed.apply_index(p, indexed.revision(), index).unwrap();
+            assert_eq!(raw.snapshot(), indexed.snapshot());
+            assert_eq!(raw.object_view(forest).tapped, keep);
+            assert!(raw.on_battlefield(source));
+            assert!(!raw.object_view(source).tapped);
+            assert!(
+                raw.observe(p)
+                    .exertions
+                    .as_ref()
+                    .is_some_and(|rows| rows.iter().any(|r| r.object.card == source))
+            );
+            assert_eq!(raw.object_view(external).zone, Zone::Graveyard);
         }
     }
 }

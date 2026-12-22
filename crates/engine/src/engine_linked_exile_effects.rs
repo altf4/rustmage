@@ -216,7 +216,7 @@ impl Game {
                     _ if allowed.contains(Keywords::PROTECTION_ABILITIES) => {
                         if let Some(rule) =
                             ability_order::SubtypeProtection::from_fragment(fragment)
-                            && !protection.contains(&rule)
+                            && !legality_work::rows(&protection).contains(&rule)
                         {
                             protection.push(rule);
                         }

@@ -235,17 +235,19 @@ fn actual_red_spell_parents_reject_a_late_wrong_color_after_the_treasure_is_spen
     }
 }
 #[test]
-fn last_treasure_output_must_finish_the_real_blue_mana_child_and_its_red_ancestor() {
+fn the_last_treasure_must_produce_blue_if_the_player_declares_the_converter_first() {
     let _scope = fixture_rules::activate(&[(Card::GrizzlyBears, &BLUE_COST_RED_OUTPUT)]);
     for p in [Player::P0, Player::P1] {
         let mut g = scenario(p);
         let source = engineer(&mut g, p);
         let converter = put(&mut g, p, "Grizzly Bears", Zone::Battlefield);
         let mana = treasure(&mut g, p);
-        begin_engineer(&mut g, source);
+        let mut nested = g.clone();
+        begin_engineer(&mut nested, source);
+        reject(&mut nested, converter_start(converter));
         act(&mut g, converter_start(converter));
         act(&mut g, late_start(mana));
-        assert_eq!(g.observe(p).suspended_mana_announcements.len(), 2);
+        assert_eq!(g.observe(p).suspended_mana_announcements.len(), 1);
         assert_eq!(late_choices(&g, p), BTreeSet::from([BLUE]));
         for wrong in [GREEN, RED] {
             reject(&mut g, choice(wrong));
@@ -253,6 +255,7 @@ fn last_treasure_output_must_finish_the_real_blue_mana_child_and_its_red_ancesto
         act(&mut g, choice(BLUE));
         pay(&mut g);
         assert_eq!(g.state.players[p.index()].mana, RED_TWO);
+        begin_engineer(&mut g, source);
         finish_engineer(&mut g, source);
         assert_eq!(g.state.players[p.index()].mana, RED);
         assert!(g.object_view(converter).tapped);
@@ -275,6 +278,49 @@ fn another_real_red_source_keeps_a_green_late_output_viable() {
         assert!(g.object_view(mountain).tapped);
     }
 }
+#[test]
+fn mountain_bonus_counts_once_for_each_ordinary_tap_in_the_joint_payment() {
+    const BONUS_SPELL: CardRules = CardRules {
+        effect: Effect::Spell(TargetPlan::NONE, &[Instruction::AddMountainManaTrigger]),
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::from_name("Opt").unwrap(), &BONUS_SPELL)]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let bonus = put(&mut g, p, "Opt", Zone::Hand);
+    cast(&mut g, bonus, None);
+    settle(&mut g);
+    let sources = [0, 1].map(|_| put(&mut g, p, "Mountain", Zone::Battlefield));
+    let four = put(&mut g, p, "Hill Giant", Zone::Hand);
+    let six = put(&mut g, p, "Shivan Dragon", Zone::Hand);
+    g.state.players[p.index()].mana = [0; 6];
+    let card = Action::AnnounceCast { card: four };
+    let menu = g.legal_actions();
+    reject(&mut g, Action::AnnounceCast { card: six });
+    assert!(menu.contains(&card), "two Mountains should each produce RR");
+    let mut indexed = g.clone();
+    indexed
+        .apply_index(
+            p,
+            indexed.revision(),
+            menu.iter().position(|a| *a == card).unwrap(),
+        )
+        .unwrap();
+    act(&mut g, card);
+    assert_eq!(g.snapshot(), indexed.snapshot());
+    for (id, n) in sources.into_iter().zip([2, 4]) {
+        choose(
+            &mut g,
+            |a| matches!(a,Action::TapMana{card,..} if *card==id),
+        );
+        assert_eq!(g.state.players[0].mana, [0, 0, 0, n, 0, 0]);
+    }
+    pay(&mut g);
+    settle(&mut g);
+    assert!(g.on_battlefield(four));
+    assert_eq!(g.state.players[0].mana, [0; 6]);
+}
+
 #[test]
 fn frozen_tap_bonus_funds_red_while_the_sacrificed_sources_green_keeps_its_turn_quality() {
     const BONUS_SPELL: CardRules = CardRules {
@@ -427,7 +473,7 @@ fn optional_resolution_payment_keeps_all_colors_because_the_resolution_can_decli
     }
 }
 #[test]
-fn declining_an_outer_resolution_does_not_excuse_stranding_its_real_mana_child() {
+fn a_converter_must_finish_before_the_optional_resolution_payment() {
     let _scope = fixture_rules::activate(&[
         (Card::from_name("Opt").unwrap(), &SOFT_RED_PAYMENT),
         (Card::GrizzlyBears, &BLUE_COST_RED_OUTPUT),
@@ -439,13 +485,16 @@ fn declining_an_outer_resolution_does_not_excuse_stranding_its_real_mana_child()
         let mana = treasure(&mut g, p);
         cast(&mut g, spell, None);
         g.state.players[p.index()].mana = [0; 6];
-        reach_resolution_payment(&mut g);
+        let mut late = g.clone();
+        reach_resolution_payment(&mut late);
+        reject(&mut late, converter_start(converter));
         act(&mut g, converter_start(converter));
         act(&mut g, late_start(mana));
         assert_eq!(late_choices(&g, p), BTreeSet::from([BLUE]));
         reject(&mut g, choice(GREEN));
         act(&mut g, choice(BLUE));
         pay(&mut g);
+        reach_resolution_payment(&mut g);
         choose(&mut g, |a| matches!(a, Action::PayResolutionMana { .. }));
         settle(&mut g);
         assert_eq!(g.state.players[p.index()].life, 23);
@@ -540,7 +589,7 @@ fn late_combination_allocations_complete_the_colored_spell_parent_without_hiding
 }
 
 #[test]
-fn fixed_announced_mana_receipt_resumes_exact_attack_payment_owned_and_can_pay_or_reverse() {
+fn abort_only_reverses_taps_made_inside_the_attack_payment() {
     const TWO: Mana = [0, 0, 0, 0, 0, 2];
     const ONE: Mana = [0, 0, 0, 0, 0, 1];
     const PRODUCER: CardRules = CardRules {
@@ -565,7 +614,14 @@ fn fixed_announced_mana_receipt_resumes_exact_attack_payment_owned_and_can_pay_o
                 }),
                 ..ActivationCost::ZERO
             },
-            program: &[Instruction::AddMana(ManaProduction::Fixed(TWO))],
+            program: &[Instruction::AddMana(ManaProduction::Tagged {
+                production: &ManaProduction::Fixed(TWO),
+                quality: &ManaQuality {
+                    restriction: ManaRestriction::Unrestricted,
+                    spell_bonus: ManaSpellBonus::None,
+                    retention: ManaRetention::Turn,
+                },
+            })],
             ..BASE
         }],
         ..CardRules::EMPTY
@@ -596,13 +652,12 @@ fn fixed_announced_mana_receipt_resumes_exact_attack_payment_owned_and_can_pay_o
             let fuel = put(&mut parent, p, "Forest", Zone::Graveyard);
             let fuel_ref = parent.object_ref(fuel);
             parent.state.players[p.index()].mana = ONE;
-            parent.state.step = Step::Attackers;
-            parent.state.pending = Pending::Attackers;
-            act(&mut parent, Action::Attack { card: attacker });
-            let declaration = parent.snapshot();
-            act(&mut parent, Action::FinishAttackers);
-            assert_eq!(parent.state.pending, Pending::AttackPayment { player: p });
-            assert!(parent.object_view(attacker).tapped);
+            parent.state.step = Step::BeginCombat;
+            let mut short = parent.clone();
+            act(&mut short, Action::Pass);
+            act(&mut short, Action::Pass);
+            act(&mut short, Action::Attack { card: attacker });
+            reject(&mut short, Action::FinishAttackers);
             act(
                 &mut parent,
                 Action::AnnounceMana {
@@ -617,6 +672,10 @@ fn fixed_announced_mana_receipt_resumes_exact_attack_payment_owned_and_can_pay_o
                 Action::ChooseAdditionalCost { object: fuel_ref },
             );
             assert_eq!(parent.state.pending, Pending::PayCosts { player: p });
+            assert_eq!(
+                parent.state.announcing.as_ref().unwrap().production,
+                Some(TWO)
+            );
             assert!(
                 parent
                     .state
@@ -624,7 +683,7 @@ fn fixed_announced_mana_receipt_resumes_exact_attack_payment_owned_and_can_pay_o
                     .as_ref()
                     .unwrap()
                     .mana_output
-                    .is_some()
+                    .is_none()
             );
             let saved = parent.snapshot();
             let mut raw = parent.clone();
@@ -651,7 +710,15 @@ fn fixed_announced_mana_receipt_resumes_exact_attack_payment_owned_and_can_pay_o
                     "completed child header is released"
                 );
                 assert!(g.state.mana_announcement_stack.is_none());
+                assert_eq!(g.state.pending, Pending::Priority);
+                let land = put(g, p, "Forest", Zone::Battlefield);
+                act(g, Action::Pass);
+                act(g, Action::Pass);
+                act(g, Action::Attack { card: attacker });
+                let declaration = g.snapshot();
+                act(g, Action::FinishAttackers);
                 assert_eq!(g.state.pending, Pending::AttackPayment { player: p });
+                assert!(g.object_view(attacker).tapped);
                 assert_eq!(g.state.players[p.index()].mana, TWO);
                 assert!(g.object_view(producer).tapped);
                 assert_eq!(g.object_view(fuel).zone, Zone::Exile);
@@ -667,15 +734,16 @@ fn fixed_announced_mana_receipt_resumes_exact_attack_payment_owned_and_can_pay_o
                 assert_eq!(visible.generic, 2);
                 reject(g, Action::PayAttackCost { payment: ONE });
                 if abort {
+                    act(g, Action::TapMana { card: land });
                     act(g, Action::AbortAttackPayment);
                     assert!(matches!(g.state.pending, Pending::ManaRollback { .. }));
                     act(g, Action::ChooseManaRollback { keep: false });
                     assert_eq!(g.snapshot(), declaration);
                     assert!(!g.object_view(attacker).tapped);
-                    assert!(!g.object_view(producer).tapped);
-                    assert_eq!(g.object_ref(fuel), fuel_ref);
-                    assert_eq!(g.object_view(fuel).zone, Zone::Graveyard);
-                    assert_eq!(g.state.players[p.index()].mana, ONE);
+                    assert!(g.object_view(producer).tapped);
+                    assert_ne!(g.object_ref(fuel), fuel_ref);
+                    assert_eq!(g.object_view(fuel).zone, Zone::Exile);
+                    assert_eq!(g.state.players[p.index()].mana, TWO);
                 } else {
                     act(g, Action::PayAttackCost { payment: TWO });
                     assert!(g.state.combat_payment.is_none());

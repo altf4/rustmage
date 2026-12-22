@@ -1041,12 +1041,12 @@ fn escape_shortfall_skips_inert_taps_but_accepts_a_mana_sacrifice_as_the_last_ca
             lands.move_object(extra, Zone::Exile);
             let goal = lands.funding_goal(lands.state.announcing.as_ref().unwrap());
             let world = FundingState::from_game(&lands, &goal);
-            let mut visited = std::collections::HashSet::new();
-            assert!(!world.reachable(&goal, &mut visited));
+            rustmage_core::engine::funding::planner::TEST_PAYMENT_PROJECTIONS.set(0);
+            assert!(!world.reachable(&goal));
             assert!(
-                visited.is_empty(),
+                rustmage_core::engine::funding::planner::TEST_PAYMENT_PROJECTIONS.get() == 0,
                 "{source}, demigod {with_demigod}, hidden {hidden}, explored {} tap states",
-                visited.len()
+                rustmage_core::engine::funding::planner::TEST_PAYMENT_PROJECTIONS.get()
             );
         }
     }
@@ -1094,24 +1094,25 @@ fn escape_preserves_a_portal_life_payment_replaced_by_ashiok() {
     let escape = route(&g, spell, None);
     reject(&mut g, escape.clone());
     let two = put(&mut g, p, "Swamp", Zone::Graveyard);
-    branch(&mut g, escape);
+    reject(&mut g, escape.clone());
 
-    // A life replacement during a tap can move cards. The funding planner
-    // must inspect the actual outcome before ruling out this shortfall.
-    let mut short = g.clone();
-    short.move_object(two, Zone::Exile);
-    let goal = short.funding_goal(short.state.announcing.as_ref().unwrap());
-    let mut visited = std::collections::HashSet::new();
-    assert!(!FundingState::from_game(&short, &goal).reachable(&goal, &mut visited));
-    assert!(!visited.is_empty());
+    // Resolve Ashiok's library exile before pricing the escape cost.
 
     choose(
         &mut g,
-        |a| matches!(a, Action::ActivateMana { card, production, .. } if *card == portal && *production == [0,0,0,1,0,0]),
+        |a| matches!(a, Action::AnnounceMana { card, production, .. } if *card == portal && *production == [0,0,0,1,0,0]),
     );
+    pay(&mut g);
     assert!(g.object_view(portal).tapped);
     assert_eq!(g.state.players[p.index()].life, 20);
     assert_eq!(g.object_view(top).zone, Zone::Exile);
+    branch(&mut g, escape);
+    let mut short = g.clone();
+    short.move_object(two, Zone::Exile);
+    let goal = short.funding_goal(short.state.announcing.as_ref().unwrap());
+    rustmage_core::engine::funding::planner::TEST_PAYMENT_PROJECTIONS.set(0);
+    assert!(!FundingState::from_game(&short, &goal).reachable(&goal));
+    assert!(rustmage_core::engine::funding::planner::TEST_PAYMENT_PROJECTIONS.get() <= 1);
     pay_escape(&mut g, &[one, two]);
     settle(&mut g);
     assert!(g.object_view(spell).escaped && g.on_battlefield(spell));

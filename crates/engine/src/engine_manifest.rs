@@ -144,7 +144,7 @@ pub(super) struct FaceDownPermanent {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct ManifestChoice {
     pub player: Player,
-    pub candidates: Vec<ObjectRef>,
+    pub candidates: legality_work::Rows<ObjectRef>,
     pub selected: Option<ObjectRef>,
     pub result: Option<ObjectRef>,
 }
@@ -154,7 +154,7 @@ pub(super) struct ManifestChoice {
 pub(super) struct ManifestSequence {
     player: Player,
     remaining: u128,
-    pub results: Vec<ObjectRef>,
+    pub results: legality_work::Rows<ObjectRef>,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -173,14 +173,14 @@ pub(super) struct ManifestDeath {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct ManifestState {
-    pub permanents: Vec<FaceDownPermanent>,
+    pub permanents: legality_work::Rows<FaceDownPermanent>,
     /// Exact physical identities for spells cast face down; never exposed to opponents.
-    pub spells: Vec<FaceDownPermanent>,
+    pub spells: legality_work::Rows<FaceDownPermanent>,
     /// One choice per participant, in APNAP order. Selected cards remain in
     /// their libraries until the entire round is ready to commit.
-    pub choices: Vec<ManifestChoice>,
+    pub choices: legality_work::Rows<ManifestChoice>,
     pub payment: Option<FaceUpPaymentView>,
-    pub deaths: Vec<ManifestDeath>,
+    pub deaths: legality_work::Rows<ManifestDeath>,
     pub last_event: Option<ManifestDreadEvent>,
     pub last_face_up: Option<ObjectRef>,
     pub temporary_opposing_look: [bool; 2],
@@ -325,23 +325,28 @@ impl Game {
         objects: &[ObjectRef],
         obscured: &[ObjectRef],
     ) {
-        if let Some(state) = &mut self.state.manifest {
-            for row in &mut state.permanents {
-                if obscured.contains(&row.object) {
-                    row.known = false;
-                    row.known_to = 0;
-                } else {
-                    if objects.contains(&row.object) {
-                        row.known = true;
-                    }
-                    if let Some(current_row) = current.manifest.as_ref().and_then(|state| {
-                        state
-                            .permanents
-                            .iter()
-                            .find(|other| other.object == row.object)
-                    }) {
-                        row.known_to |= current_row.known_to;
-                    }
+        let Some(state) = &mut self.state.manifest else {
+            return;
+        };
+        let hidden = linear::IdSet::objects(obscured);
+        let public = linear::IdSet::objects(objects);
+        let mut learned = linear::IdIndex::default();
+        let other = current
+            .manifest
+            .as_ref()
+            .map_or(&[][..], |s| s.permanents.as_slice());
+        for (idx, row) in other.iter().enumerate() {
+            learned.insert(linear::identity(Some(row.object)), idx);
+        }
+        for row in &mut state.permanents {
+            let id = linear::identity(Some(row.object));
+            if hidden.contains(id) {
+                row.known = false;
+                row.known_to = 0;
+            } else {
+                row.known |= public.contains(id);
+                if let Some(index) = learned.get(id) {
+                    row.known_to |= other[index].known_to;
                 }
             }
         }
@@ -364,26 +369,28 @@ impl Game {
         }
     }
     pub(super) fn face_up_payment_fundable(&self) -> bool {
-        let Some(request) = self.face_up_payment() else {
-            return false;
-        };
-        if !self.is_face_down(request.object)
-            || !self.on_battlefield(request.object.card)
-            || self.object_ref(request.object.card) != request.object
-            || self.state.objects[request.object.card as usize].controller != request.controller
-        {
-            return false;
-        }
-        self.can_fund_face_up(
-            FundingGoal {
-                actor: request.controller,
-                required: request.cost.colored,
-                generic: request.cost.generic,
-                reserve: None,
-                source: None,
-            },
-            request.object,
-        )
+        self.choice_hint(|| {
+            let Some(request) = self.face_up_payment() else {
+                return false;
+            };
+            if !self.is_face_down(request.object)
+                || !self.on_battlefield(request.object.card)
+                || self.object_ref(request.object.card) != request.object
+                || self.state.objects[request.object.card as usize].controller != request.controller
+            {
+                return false;
+            }
+            self.can_fund_face_up(
+                FundingGoal {
+                    actor: request.controller,
+                    required: request.cost.colored,
+                    generic: request.cost.generic,
+                    reserve: None,
+                    source: None,
+                },
+                request.object,
+            )
+        })
     }
     pub(super) fn register_target_death(&mut self, item: &SpellView, kind: StackKind) {
         let group = self.state.resolving.as_ref().unwrap().target_group;
@@ -513,7 +520,7 @@ impl Game {
         definition: Card,
         surcharge: u32,
     ) -> bool {
-        !self.prohibited_cast_values(player).contains(&0)
+        !legality_work::rows(self.prohibited_cast_values(player)).contains(&0)
             && self.spell_creature_type_limit_allows(player, definition, GrantedSubtypes::default)
             && 3u32.checked_add(surcharge).is_some_and(|generic| {
                 self.spell_can_fund_for_definition(
@@ -682,21 +689,18 @@ impl Game {
             request.x.unwrap_or(0),
         );
     }
+    fn face_down_permanent_row(&self, object: ObjectRef) -> Option<&FaceDownPermanent> {
+        let rows = &self.state.manifest.as_ref()?.permanents;
+        ability_evaluation::face_down_row(self, rows, object, |row| row.object)
+    }
+
     pub(super) fn face_down_physical(&self, object: ObjectRef) -> Option<Card> {
-        self.state
-            .manifest
-            .as_ref()?
-            .permanents
-            .iter()
-            .find(|row| row.object == object)
+        self.face_down_permanent_row(object)
             .map(|row| row.underlying)
     }
 
     pub(super) fn is_face_down(&self, object: ObjectRef) -> bool {
-        self.state
-            .manifest
-            .as_ref()
-            .is_some_and(|state| state.permanents.iter().any(|row| row.object == object))
+        self.face_down_permanent_row(object).is_some()
     }
 
     pub(super) fn first_bound_face_down_permanent(&self, item: &SpellView) -> Option<ObjectRef> {
@@ -932,7 +936,7 @@ impl Game {
             Box::new(ManifestSequence {
                 player,
                 remaining: count,
-                results: Vec::new(),
+                results: Default::default(),
             })
         });
     }
@@ -998,7 +1002,7 @@ impl Game {
                 let selected = (candidates.len() == 1).then(|| candidates[0]);
                 ManifestChoice {
                     player,
-                    candidates,
+                    candidates: candidates.into(),
                     selected,
                     result: None,
                 }
@@ -1289,12 +1293,7 @@ impl Game {
         if self.state.pending != Pending::Priority || self.semantic_actor() != Some(player) {
             return false;
         }
-        let Some(row) = self
-            .state
-            .manifest
-            .as_ref()
-            .and_then(|state| state.permanents.iter().find(|row| row.object == object))
-        else {
+        let Some(row) = self.face_down_permanent_row(object) else {
             return false;
         };
         let Some(permanent) = self.state.objects.get(object.card as usize) else {

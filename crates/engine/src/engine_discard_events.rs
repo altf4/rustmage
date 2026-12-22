@@ -75,10 +75,10 @@ pub(super) enum DiscardAfter {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct DiscardContext {
     cause: Option<Player>,
-    sources: Vec<ObjectView>,
+    sources: legality_work::Rows<ObjectView>,
     cycled: Option<ObjectRef>,
     cycling_x: Option<u32>,
-    shuffles: Vec<ObjectRef>,
+    shuffles: legality_work::Rows<ObjectRef>,
     pub after: Option<DiscardAfter>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -316,10 +316,10 @@ impl Game {
             .collect();
         let context = DiscardContext {
             cause,
-            sources,
+            sources: sources.into(),
             cycled,
             cycling_x,
-            shuffles: Vec::new(),
+            shuffles: Default::default(),
             after,
         };
         let redirected_entry = cards.iter().any(|&id| {

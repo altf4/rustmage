@@ -587,13 +587,15 @@ fn prospective_entry_modes_match_actual_funding_and_never_mutate_parent() {
     let movement = g.entry_move(id, Zone::Battlefield, false);
     let world = FundingState::from_game(&g, &goal(p, [0; 6]));
     let mut projected = Vec::new();
-    world.visit_entry_moves(vec![movement], true, None, &mut |next| {
-        let selected = next.entry_value(next.reference(id)).unwrap();
-        let power = next.power(bear);
-        let mana = next.source_activation_template_available(id, 1);
-        projected.push((selected, power, mana));
-        false
-    });
+    for mode in 0..2 {
+        world.after_entries(vec![movement.clone()], &[choice(mode)], &mut |next| {
+            let selected = next.entry_value(next.reference(id)).unwrap();
+            let power = next.power(bear);
+            let mana = next.source_activation_template_available(id, 1);
+            projected.push((selected, power, mana));
+            false
+        });
+    }
     assert_eq!(projected.len(), 2);
     assert!(projected.contains(&(EntryChoiceValue::NamedMode(0), 2, false)));
     assert!(projected.contains(&(EntryChoiceValue::NamedMode(1), 3, true)));

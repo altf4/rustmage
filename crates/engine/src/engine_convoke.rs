@@ -23,22 +23,22 @@ pub struct ConvokePaymentView {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct ConvokeSelection {
-    pub selected: Vec<ConvokePaymentView>,
-    pub improvised: Vec<ObjectRef>,
+    pub selected: legality_work::Rows<ConvokePaymentView>,
+    pub improvised: legality_work::Rows<ObjectRef>,
     /// Waterbend and other capped tap substitutions use their own receipt.
-    pub substituted: Vec<ObjectRef>,
+    pub substituted: legality_work::Rows<ObjectRef>,
     /// Exact graveyard cards reserved for the same locked mana payment.
-    pub delved: Vec<ObjectRef>,
+    pub delved: legality_work::Rows<ObjectRef>,
     pub remaining: ManaCost,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl ConvokeSelection {
     pub(super) fn new(remaining: ManaCost) -> Self {
         Self {
-            selected: Vec::new(),
-            improvised: Vec::new(),
-            substituted: Vec::new(),
-            delved: Vec::new(),
+            selected: Default::default(),
+            improvised: Default::default(),
+            substituted: Default::default(),
+            delved: Default::default(),
             remaining,
         }
     }
@@ -50,12 +50,6 @@ impl ConvokeSelection {
             .chain(self.improvised.iter().copied())
             .chain(self.substituted.iter().copied())
             .collect()
-    }
-    pub(super) fn contains(&self, r: ObjectRef) -> bool {
-        self.selected.iter().any(|s| s.object == r)
-            || self.improvised.contains(&r)
-            || self.substituted.contains(&r)
-            || self.delved.contains(&r)
     }
     pub(super) fn bytes(&self) -> usize {
         std::mem::size_of::<Self>()
@@ -277,30 +271,32 @@ impl Game {
         }
         let a = self.state.announcing.as_ref()?;
         let f = a.convoke.as_ref()?;
-        if !self.item_convoke(&a.item) {
-            return None;
-        }
-        let pool = self.available_mana(a.item.controller, self.purpose_for_item(&a.item));
-        let can_pay = self.mana_payment_domain().is_some()
-            && payable_in(
-                self,
-                a.item.controller,
-                self.purpose_for_item(&a.item),
-                pool.map(u128::from),
-                self.mana_lots(a.item.controller),
-                f.remaining.colored,
-                f.remaining.generic,
-                &[0; 32],
-            );
-        Some(ConvokeChoiceView {
-            spell: a
-                .item
-                .source
-                .expect("cost announcement has object source")
-                .object,
-            selected: f.selected.clone(),
-            remaining: f.remaining,
-            can_pay,
+        self.choice_hint(|| {
+            if !self.item_convoke(&a.item) {
+                return None;
+            }
+            let pool = self.available_mana(a.item.controller, self.purpose_for_item(&a.item));
+            let can_pay = self.mana_payment_domain().is_some()
+                && payable_in(
+                    self,
+                    a.item.controller,
+                    self.purpose_for_item(&a.item),
+                    pool.map(u128::from),
+                    self.mana_lots(a.item.controller),
+                    f.remaining.colored,
+                    f.remaining.generic,
+                    &[0; 32],
+                );
+            Some(ConvokeChoiceView {
+                spell: a
+                    .item
+                    .source
+                    .expect("cost announcement has object source")
+                    .object,
+                selected: f.selected.to_vec(),
+                remaining: f.remaining,
+                can_pay,
+            })
         })
     }
     pub(super) fn begin_convoke(&mut self) {
@@ -355,7 +351,11 @@ impl Game {
         // Selecting contributors reserves the whole mana-payment group. Commit
         // all their taps together when that cost is paid, before any later cost.
     }
-    pub(super) fn visit_convoke_actions(&self, emit: &mut impl FnMut(Action) -> bool) -> bool {
+    pub(super) fn visit_convoke_actions(
+        &self,
+        proposed: Option<&Action>,
+        emit: &mut impl FnMut(Action) -> bool,
+    ) -> bool {
         let a = self.state.announcing.as_ref().unwrap();
         let f = a.convoke.as_ref().unwrap();
         if !self.tap_contributors_valid(a) {
@@ -372,156 +372,185 @@ impl Game {
         if done {
             return true;
         }
-        let tap_payment = a.tap_payment();
+        // The ordinary contribution of an untapped permanent is determined by
+        // its five-color mask (zero for generic-only). A limited substitution
+        // counts separately only when no unlimited method can already use it.
+        let actor = a.item.controller;
+        let payment = a.tap_payment();
+        let remaining_cap =
+            payment.map_or(0, |p| p.cap().saturating_sub(f.substituted.len() as u64));
+        let delving = self.item_delve(&a.item)
+            && !ability_world::CharacteristicWorld::graveyard_exiles_prohibited(self);
+        let convoking = self.item_convoke(&a.item);
+        let improvising = self.item_improvise(&a.item);
+        let mut selected = linear::IdSet::objects(&f.delved);
+        for object in f.objects() {
+            selected.insert(linear::identity(Some(object)));
+        }
+        #[derive(Clone, Copy)]
+        struct Contributor {
+            object: ObjectRef,
+            delve: bool,
+            convoke: bool,
+            improvise: bool,
+            substitute: bool,
+            mask: usize,
+        }
+        let mut ordinary = [0u64; 32];
+        let mut exclusive = 0u64;
+        let mut candidates = Vec::new();
         for id in 0..self.state.objects.len() {
             let object = self.object_ref(id as CardId);
-            if f.contains(object) {
+            if selected.contains(linear::identity(Some(object))) {
                 continue;
             }
-            if self.item_delve(&a.item)
-                && delve::eligible(
-                    self,
-                    a.item.controller,
-                    object,
-                    a.item.source.map(|s| s.object),
+            let delve =
+                delving && delve::is_material(self, actor, object, a.item.source.map(|s| s.object));
+            let convoke = convoking && self.convoke_eligible(actor, object);
+            let improvise = improvising && improvise::eligible(self, actor, object);
+            let substitute =
+                remaining_cap > 0 && payment.is_some_and(|p| p.eligible(self, actor, object));
+            if !(delve || convoke || improvise || substitute) {
+                continue;
+            }
+            let mask = if convoke {
+                usize::from(ability_world::CharacteristicWorld::colors(self, object.card) & 31)
+            } else {
+                0
+            };
+            if delve || convoke || improvise {
+                ordinary[mask] += 1;
+            } else {
+                exclusive += 1;
+            }
+            candidates.push(Contributor {
+                object,
+                delve,
+                convoke,
+                improvise,
+                substitute,
+                mask,
+            });
+        }
+        // Other unpaid clauses may need a particular object, so only use
+        // interchangeable totals for the mana clause alone. Mixed costs get a
+        // fixed number of concrete witnesses per contribution type.
+        let mixed = a.cast_costs.as_ref().is_some_and(|costs| {
+            costs
+                .clauses
+                .iter()
+                .any(|row| !row.paid && row.clause != CastCostClause::Mana)
+        });
+        let purpose = self.purpose_for_item(&a.item);
+        let pool = self.available_mana(actor, purpose).map(u128::from);
+        let mut results = [[None; 33]; 9];
+        let mut inspected = [0; 9];
+        for row in candidates {
+            let Contributor {
+                object,
+                delve,
+                convoke,
+                improvise,
+                substitute,
+                mask,
+            } = row;
+            let limited = !(delve || convoke || improvise);
+            let class = if limited { 32 } else { mask };
+            let mut offer = |slot: usize, kind: ConvokeContribution, action: Action| {
+                let mut cost = f.remaining;
+                if !kind.apply(mask as u8, &mut cost) {
+                    return false;
+                }
+                // Count before narrowing so raw and indexed actions never disagree.
+                if mixed {
+                    if inspected[slot] >= 32 {
+                        return false;
+                    }
+                    inspected[slot] += 1;
+                }
+                if proposed.is_some_and(|a| *a != action) {
+                    return false;
+                }
+                let legal = if mixed {
+                    let mut choice = self.cast_cost_world(a);
+                    let valid = match action {
+                        Action::ChooseDelver { .. } => choice.project_delver(object),
+                        Action::ChooseConvoker { .. } => choice.project_convoker(object, kind),
+                        Action::ChooseImproviser { .. } => choice.project_improviser(object),
+                        _ => choice.project_substituter(object),
+                    };
+                    valid && choice.cost_completion()
+                } else {
+                    *results[slot][class].get_or_insert_with(|| {
+                        let mut masks = ordinary;
+                        if !limited {
+                            masks[mask] -= 1;
+                        }
+                        let cap = remaining_cap
+                            - u64::from(matches!(
+                                action,
+                                Action::ChooseWaterbender { .. }
+                                    | Action::ChooseCreatureTapPayment { .. }
+                            ));
+                        masks[0] += cap.min(exclusive - u64::from(limited));
+                        payable_in(
+                            self,
+                            actor,
+                            purpose,
+                            pool,
+                            self.mana_lots(actor),
+                            cost.colored,
+                            cost.generic,
+                            &masks,
+                        )
+                    })
+                };
+                legal && emit(action)
+            };
+            if delve
+                && offer(
+                    6,
+                    ConvokeContribution::Generic,
+                    Action::ChooseDelver { object },
                 )
-                && self.delver_fundable(object)
-                && emit(Action::ChooseDelver { object })
             {
                 return true;
             }
-            if let Some(payment) = tap_payment
-                && (f.substituted.len() as u64) < payment.cap()
-                && payment.eligible(self, a.item.controller, object)
-                && self.activation_tap_fundable(a, f, payment, object)
-                && emit(match payment.kind {
+            if substitute {
+                let action = match payment.unwrap().kind {
                     waterbend::TapPaymentKind::Waterbend(_) => Action::ChooseWaterbender { object },
                     waterbend::TapPaymentKind::Creatures => {
                         Action::ChooseCreatureTapPayment { object }
                     }
-                })
-            {
-                return true;
+                };
+                if offer(7, ConvokeContribution::Generic, action) {
+                    return true;
+                }
             }
-            if a.item.kind == StackKind::Spell
-                && self.item_convoke(&a.item)
-                && self.convoke_eligible(a.item.controller, object)
-            {
-                for contribution in contributions() {
-                    if self.contributor_fundable(object, Some(contribution))
-                        && emit(Action::ChooseConvoker {
+            if convoke {
+                for (slot, contribution) in contributions().into_iter().enumerate() {
+                    if offer(
+                        slot,
+                        contribution,
+                        Action::ChooseConvoker {
                             object,
                             contribution,
-                        })
-                    {
+                        },
+                    ) {
                         return true;
                     }
                 }
             }
-            if self.item_improvise(&a.item)
-                && improvise::eligible(self, a.item.controller, object)
-                && self.contributor_fundable(object, None)
-                && emit(Action::ChooseImproviser { object })
+            if improvise
+                && offer(
+                    8,
+                    ConvokeContribution::Generic,
+                    Action::ChooseImproviser { object },
+                )
             {
                 return true;
             }
         }
         false
-    }
-    fn activation_tap_fundable(
-        &self,
-        a: &Announcement,
-        f: &ConvokeSelection,
-        payment: waterbend::TapPayment,
-        object: ObjectRef,
-    ) -> bool {
-        if a.cast_costs.is_some() {
-            let mut choice = self.cast_cost_world(a);
-            return choice.project_substituter(object) && choice.cost_completion();
-        }
-        let Some(generic) = f.remaining.generic.checked_sub(1) else {
-            return false;
-        };
-        let masks = self.remaining_contribution_masks(a, f, object, Some(payment));
-        convoke::payable_in(
-            self,
-            a.item.controller,
-            self.purpose_for_item(&a.item),
-            self.available_mana(a.item.controller, self.purpose_for_item(&a.item))
-                .map(u128::from),
-            self.mana_lots(a.item.controller),
-            f.remaining.colored,
-            generic,
-            &masks,
-        )
-    }
-    fn contributor_fundable(
-        &self,
-        object: ObjectRef,
-        contribution: Option<ConvokeContribution>,
-    ) -> bool {
-        let a = self.state.announcing.as_ref().unwrap();
-        let f = a.convoke.as_ref().unwrap();
-        if a.cast_costs.is_some() {
-            let mut choice = self.cast_cost_world(a);
-            return (if let Some(c) = contribution {
-                choice.project_convoker(object, c)
-            } else {
-                choice.project_improviser(object)
-            }) && choice.cost_completion();
-        }
-        let mut cost = f.remaining;
-        let colors = ability_world::CharacteristicWorld::colors(self, object.card);
-        if !contribution
-            .unwrap_or(ConvokeContribution::Generic)
-            .apply(colors, &mut cost)
-        {
-            return false;
-        }
-        let masks = self.remaining_contribution_masks(a, f, object, None);
-        convoke::payable_in(
-            self,
-            a.item.controller,
-            self.purpose_for_item(&a.item),
-            self.available_mana(a.item.controller, self.purpose_for_item(&a.item))
-                .map(u128::from),
-            self.mana_lots(a.item.controller),
-            cost.colored,
-            cost.generic,
-            &masks,
-        )
-    }
-
-    fn remaining_contribution_masks(
-        &self,
-        a: &Announcement,
-        f: &ConvokeSelection,
-        object: ObjectRef,
-        selected_substitution: Option<waterbend::TapPayment>,
-    ) -> [u64; 32] {
-        let mut excluded = f.objects();
-        excluded.push(object);
-        let ordinary = (self.item_convoke(&a.item), self.item_improvise(&a.item));
-        let mut masks =
-            improvise::masks(self, a.item.controller, ordinary.0, ordinary.1, &excluded);
-        if let Some(payment) = selected_substitution.or_else(|| a.tap_payment()) {
-            payment.add_exclusive_masks(
-                self,
-                a.item.controller,
-                &mut masks,
-                ordinary,
-                &excluded,
-                f.substituted.len() + usize::from(selected_substitution.is_some()),
-            );
-        }
-        if self.item_delve(&a.item) {
-            masks[0] += delve::count(
-                self,
-                a.item.controller,
-                a.item.source.map(|s| s.object),
-                &f.delved,
-            );
-        }
-        masks
     }
 }

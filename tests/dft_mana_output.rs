@@ -137,7 +137,7 @@ fn power_mana_samples_after_counter_cost_and_uses_its_actual_departure_power() {
 }
 
 #[test]
-fn parent_cast_funding_uses_the_post_cost_amount_and_rejects_a_stale_larger_preview() {
+fn a_cast_uses_only_the_actual_power_after_counter_payment() {
     const SOURCE: CardRules = CardRules {
         effect: Effect::Creature(2, 2),
         activated: &[ActivatedAbility {
@@ -160,11 +160,7 @@ fn parent_cast_funding_uses_the_post_cost_amount_and_rejects_a_stale_larger_prev
         g.add_counter(source, CounterKind::PlusOne, counters);
         let spell = put(&mut g, Player::P0, "Divination", Zone::Hand);
         g.state.players[0].mana = [0; 6];
-        if counters == 1 {
-            reject(&mut g, Action::AnnounceCast { card: spell });
-            continue;
-        }
-        act(&mut g, Action::AnnounceCast { card: spell });
+        reject(&mut g, Action::AnnounceCast { card: spell });
         let mut payment = Counters::default();
         payment.add(CounterKind::PlusOne, 1);
         act(
@@ -174,10 +170,16 @@ fn parent_cast_funding_uses_the_post_cost_amount_and_rejects_a_stale_larger_prev
                 ability: 0,
                 payment: [0; 6],
                 counter_payment: payment,
-                production: [0, 4, 0, 0, 0, 0],
+                production: [0, 2 + counters as u32, 0, 0, 0, 0],
             },
         );
+        if counters == 1 {
+            assert_eq!(g.state.players[0].mana, [0, 2, 0, 0, 0, 0]);
+            reject(&mut g, Action::AnnounceCast { card: spell });
+            continue;
+        }
         assert_eq!(g.state.players[0].mana, [0, 3, 0, 0, 0, 0]);
+        act(&mut g, Action::AnnounceCast { card: spell });
         pay(&mut g);
         settle(&mut g);
         assert_eq!(g.state.players[0].mana, [0; 6]);
@@ -628,7 +630,7 @@ fn removing_a_negative_counter_can_raise_power_mana_enough_to_fund_the_parent() 
         g.state.players[p.index()].mana = [0; 6];
         assert_eq!(stats(&g, source), (1, 1));
         reject(&mut g, Action::AnnounceCast { card: wrong_color });
-        act(&mut g, Action::AnnounceCast { card: spell });
+        reject(&mut g, Action::AnnounceCast { card: spell });
         let mut counters = Counters::default();
         counters.add(CounterKind::MinusOne, 1);
         act(
@@ -643,6 +645,7 @@ fn removing_a_negative_counter_can_raise_power_mana_enough_to_fund_the_parent() 
         );
         assert_eq!(g.state.players[p.index()].mana, [0, 0, 0, 0, 2, 0]);
         assert_eq!(g.counter_count(source, CounterKind::MinusOne), 0);
+        act(&mut g, Action::AnnounceCast { card: spell });
         pay(&mut g);
         settle(&mut g);
         assert_eq!(g.object_view(spell).zone, Zone::Battlefield);
@@ -651,7 +654,7 @@ fn removing_a_negative_counter_can_raise_power_mana_enough_to_fund_the_parent() 
 }
 
 #[test]
-fn granted_dynamic_mana_uses_conservative_bounds_and_exact_post_cost_search() {
+fn granted_dynamic_mana_uses_the_actual_power_after_manual_counter_removal() {
     const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
@@ -716,7 +719,7 @@ fn granted_dynamic_mana_uses_conservative_bounds_and_exact_post_cost_search() {
                 assert_eq!(g.counter_count(source, CounterKind::MinusOne), 1);
                 continue;
             }
-            act(&mut g, Action::AnnounceCast { card: spell });
+            reject(&mut g, Action::AnnounceCast { card: spell });
             let mut counters = Counters::default();
             counters.add(CounterKind::MinusOne, 1);
             act(
@@ -729,6 +732,7 @@ fn granted_dynamic_mana_uses_conservative_bounds_and_exact_post_cost_search() {
                     production: [0; 6],
                 },
             );
+            act(&mut g, Action::AnnounceCast { card: spell });
             let grantor = g.object_ref(grantor);
             act(
                 &mut g,

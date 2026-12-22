@@ -42,6 +42,54 @@ fn casualty_triggers(game: &Game, player: Player) -> usize {
 }
 
 #[test]
+fn named_casualty_skips_irrelevant_permanents_before_the_only_payer() {
+    let _rules = fixture_rules::activate(&[(Card::Shock, &PRINTED_CASUALTY)]);
+    let player = Player::P0;
+    for n in [32, 256] {
+        let mut game = scenario(player);
+        let spell = put(&mut game, player, "Shock", Zone::Hand);
+        for _ in 0..n {
+            put(&mut game, player, "Forest", Zone::Battlefield);
+        }
+        let payer = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+        let target = put(&mut game, player.other(), "Hill Giant", Zone::Battlefield);
+        act(&mut game, Action::AnnounceCast { card: spell });
+        act(&mut game, Action::ChooseCasualty { pay: true });
+        act(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(target),
+            },
+        );
+        pay(&mut game);
+        choose_casualty_cost(&mut game, 0);
+        let object = game.object_ref(payer);
+        reject(
+            &mut game,
+            Action::PayCasualty {
+                object: ObjectRef {
+                    generation: object.generation + 1,
+                    ..object
+                },
+            },
+        );
+        let action = Action::PayCasualty { object };
+        let mut indexed = game.clone();
+        Game::limit_next_legality_check(8192 + 128 * n);
+        act(&mut game, action.clone());
+        assert_eq!(game.object_view(payer).zone, Zone::Graveyard);
+        Game::limit_next_legality_check(8192 + 128 * n);
+        let menu = indexed.legal_action_space();
+        assert!(!menu.manual_actions);
+        let index = menu.choices.iter().position(|a| *a == action).unwrap();
+        indexed
+            .apply_index(player, indexed.revision(), index)
+            .unwrap();
+        assert_eq!(game.snapshot(), indexed.snapshot());
+    }
+}
+
+#[test]
 fn printed_casualty_is_optional_and_creates_one_separate_retargetable_copy() {
     let definition = Card::from_name("Shock").unwrap();
     let _rules = fixture_rules::activate(&[(definition, &PRINTED_CASUALTY)]);

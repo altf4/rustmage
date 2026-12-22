@@ -1,8 +1,19 @@
 //! Shared target predicates, binding, and owned incremental announcements.
+use super::linear::IdSet;
 use super::*;
 use crate::cards::StaticAbilityFragment;
 use ability_world::CharacteristicWorld;
-use std::collections::{BTreeSet, BinaryHeap};
+#[cfg(feature = "test-support")]
+thread_local! {
+    static TARGET_WALKS:std::cell::Cell<usize>=const{std::cell::Cell::new(0)};
+}
+#[cfg(feature = "test-support")]
+impl Game {
+    /// Count whole target-pool traversals, even those that found no candidate.
+    pub fn take_target_walks() -> usize {
+        TARGET_WALKS.replace(0)
+    }
+}
 
 /// Distinct candidates contribute nonnegative mana values. A completion exists
 /// exactly when the cheapest remaining required cards fit the unused budget.
@@ -17,25 +28,23 @@ fn mana_value_group_available(
     if required == 1 {
         return visit(&mut |value| value <= budget);
     }
-    let mut cheapest = BinaryHeap::new();
-    let mut total = 0u128;
+    let mut values = Vec::new();
     visit(&mut |value| {
-        if value > budget {
-            return false;
+        if value <= budget {
+            values.push(value);
         }
-        if cheapest.len() == required {
-            let mut highest = cheapest.peek_mut().expect("nonempty target group");
-            if value >= *highest {
-                return false;
-            }
-            total -= u128::from(*highest);
-            *highest = value;
-        } else {
-            cheapest.push(value);
-        }
-        total += u128::from(value);
-        cheapest.len() == required && total <= u128::from(budget)
-    })
+        false
+    });
+    if values.len() < required {
+        return false;
+    }
+    values.select_nth_unstable(required - 1);
+    legality_work::rows(&values[..required])
+        .iter()
+        .copied()
+        .map(u128::from)
+        .sum::<u128>()
+        <= u128::from(budget)
 }
 
 /// A candidate fits if some set including it meets the quota and power cap.
@@ -56,7 +65,7 @@ fn next_power_limit(mut powers: Vec<i128>, min: usize, max: usize, left: i128) -
     } else {
         *last
     };
-    let cheapest = powers[..size]
+    let cheapest = legality_work::rows(&powers[..size])
         .iter()
         .copied()
         .try_fold(0i128, i128::checked_add)
@@ -67,74 +76,99 @@ fn next_power_limit(mut powers: Vec<i128>, min: usize, max: usize, left: i128) -
     Some(left.saturating_sub(cheapest.saturating_sub(replacement)))
 }
 
-// Disjoint target groups need enough candidates in each pool and in their union.
-// Count only remaining slots and exclude exact choices already made in either group.
-fn disjoint_target_groups_available(
+// For two disjoint groups the remaining candidates must cover each
+// minimum and their union must cover both. Build those pools once. To
+// consider one new target, subtract it from the pools that contain it.
+pub(super) struct DisjointTargets {
+    groups: [u16; 2],
+    needed: [usize; 2],
+    pools: [IdSet; 2],
+    union: usize,
+}
+
+impl DisjointTargets {
+    pub(super) fn fits(&self, proposed: Option<(u16, Target)>) -> bool {
+        let mut needed = self.needed;
+        let mut available = [self.pools[0].len(), self.pools[1].len()];
+        let mut union = self.union;
+        if let Some((group, target)) = proposed
+            && let Some(side) = self.groups.iter().position(|&g| g == group)
+        {
+            needed[side] = needed[side].saturating_sub(1);
+            let key = linear::target(target);
+            let mut used = false;
+            for (pool, n) in self.pools.iter().zip(&mut available) {
+                if pool.contains(key) {
+                    *n -= 1;
+                    used = true;
+                }
+            }
+            union -= usize::from(used);
+        }
+        needed[1] == 0
+            || (available[0] >= needed[0]
+                && available[1] >= needed[1]
+                && union >= needed[0] + needed[1])
+    }
+}
+
+fn disjoint_target_pools(
     groups: &[TargetSpec],
     selected: &[BoundTarget],
-    proposed: Option<(u16, Target)>,
     mut visit: impl FnMut(TargetRule, &mut dyn FnMut(Target) -> bool) -> bool,
-) -> bool {
-    groups.iter().enumerate().all(|(right_index, right)| {
+) -> Vec<DisjointTargets> {
+    let mut result = Vec::new();
+    for (right_index, right) in groups.iter().enumerate() {
         let Some(TargetGroupConstraint::OtherThanGroup(left)) = right.rule.group_constraint()
         else {
-            return true;
+            continue;
         };
         if right.min == 0 || usize::from(left) >= right_index {
-            return true;
+            continue;
         }
-
-        let right_group = u16::try_from(right_index).expect("target group index");
-        let left_spec = groups[usize::from(left)];
-        let locked = |group| {
-            selected
-                .iter()
-                .filter(move |bound| bound.group == group)
-                .count()
-                + usize::from(proposed.is_some_and(|(chosen_group, _)| chosen_group == group))
-        };
-        let left_remaining = usize::from(left_spec.min).saturating_sub(locked(left));
-        let right_remaining = usize::from(right.min).saturating_sub(locked(right_group));
-        if right_remaining == 0 {
-            return true;
-        }
-
-        let mut excluded: BTreeSet<_> = selected
-            .iter()
-            .filter(|target| target.group == left || target.group == right_group)
-            .map(|target| target.target)
-            .collect();
-        if let Some((group, target)) = proposed
-            && (group == left || group == right_group)
-        {
-            excluded.insert(target);
-        }
-
-        let required = left_remaining + right_remaining;
-        let mut left_candidates = BTreeSet::new();
-        if left_remaining != 0 {
-            visit(left_spec.rule, &mut |target| {
-                if !excluded.contains(&target) {
-                    left_candidates.insert(target);
-                }
-                left_candidates.len() == required
-            });
-            if left_candidates.len() < left_remaining {
-                return false;
+        let pair = [
+            left,
+            u16::try_from(right_index).expect("target group index"),
+        ];
+        let specs = [groups[usize::from(left)], *right];
+        let mut needed = specs.map(|s| usize::from(s.min));
+        let mut excluded = IdSet::default();
+        for bound in legality_work::rows(selected) {
+            if let Some(i) = pair.iter().position(|&g| g == bound.group) {
+                excluded.insert(linear::target(bound.target));
+                needed[i] = needed[i].saturating_sub(1);
             }
         }
-        let mut right_count = 0;
-        let mut union = left_candidates.len();
-        visit(right.rule, &mut |target| {
-            if !excluded.contains(&target) {
-                right_count += 1;
-                if !left_candidates.contains(&target) {
+        if needed[1] == 0 {
+            continue;
+        }
+        // One extra distinct candidate covers the possible deletion.
+        let cap = needed[0] + needed[1] + 1;
+        let mut pools = [IdSet::default(), IdSet::default()];
+        let mut union = 0;
+        for i in 0..2 {
+            if needed[i] == 0 {
+                continue;
+            }
+            visit(specs[i].rule, &mut |target| {
+                let key = linear::target(target);
+                if !excluded.contains(key)
+                    && pools[i].insert(key)
+                    && (i == 0 || !pools[0].contains(key))
+                {
                     union += 1;
                 }
-            }
-            right_count >= right_remaining && union >= required
-        })
-    })
+                pools[i].len() >= cap
+            });
+        }
+        result.push(DisjointTargets {
+            groups: pair,
+            needed,
+            pools,
+            union,
+        });
+    }
+    result
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -179,16 +213,6 @@ impl LimitedCastPermission {
         match self {
             Self::GraveyardSource(play) => play.maximum_mana_value,
             _ => None,
-        }
-    }
-
-    pub(super) fn source(self) -> ObjectRef {
-        match self {
-            Self::FreeHand(source) => source,
-            Self::LibraryTop(permission) => permission.source,
-            Self::LinkedExilePaid(permission) => permission.source,
-            Self::PaidGraveyard(permission) => permission.source,
-            Self::GraveyardSource(permission) => permission.source,
         }
     }
 }
@@ -244,20 +268,20 @@ pub(super) struct Announcement {
         clippy::box_collection,
         reason = "Rare growable tap selections use one pointer in ordinary announcements"
     )]
-    pub additional_group: Option<Box<Vec<ObjectRef>>>,
+    pub additional_group: Option<Box<legality_work::Rows<ObjectRef>>>,
     #[allow(
         clippy::box_collection,
         reason = "Rare growable counter selections use one pointer in ordinary announcements"
     )]
-    pub creature_counter_cost: Option<Box<Vec<(ObjectRef, CounterKind)>>>,
+    pub creature_counter_cost: Option<Box<legality_work::Rows<(ObjectRef, CounterKind)>>>,
     pub forage: Option<Box<forage::ForageSelection>>,
     #[allow(
         clippy::box_collection,
         reason = "Rare casualty declarations use one pointer in ordinary announcements"
     )]
-    pub casualty: Option<Box<Vec<CasualtyDeclaration>>>,
+    pub casualty: Option<Box<legality_work::Rows<CasualtyDeclaration>>>,
     #[allow(clippy::box_collection, reason = "Rare conspire declarations are cold")]
-    pub conspire: Option<Box<Vec<ConspireDeclaration>>>,
+    pub conspire: Option<Box<legality_work::Rows<ConspireDeclaration>>>,
     pub cast_costs: Option<Box<CastCostTransaction>>,
     pub evidence: Option<Box<evidence::EvidenceSelection>>,
     pub convoke: Option<Box<convoke::ConvokeSelection>>,
@@ -1811,9 +1835,7 @@ impl Game {
             return false;
         }
         let extra = extra.filter(|_| a.group == group);
-        let count = a
-            .item
-            .targets
+        let count = legality_work::rows(&a.item.targets)
             .iter()
             .filter(|bound| bound.group == group)
             .count()
@@ -1833,13 +1855,17 @@ impl Game {
         mut needed: usize,
     ) -> bool {
         let selected = || {
-            item.targets
+            legality_work::rows(&item.targets)
                 .iter()
                 .filter(|bound| bound.group == group)
                 .map(|bound| bound.target)
                 .chain(extra)
         };
-        let remaining = |target| !selected().any(|chosen| chosen == target);
+        let mut taken = IdSet::default();
+        for target in selected() {
+            taken.insert(linear::target(target));
+        }
+        let remaining = |target| !taken.contains(linear::target(target));
         if let Some(TargetGroupConstraint::TotalManaValueAtMost(budget)) = rule.group_constraint() {
             let Some(unused) = selected().try_fold(budget, |unused, target| {
                 let Target::Card(id) = target else {
@@ -1878,7 +1904,7 @@ impl Game {
         }
         let distinct_values =
             rule.group_constraint() == Some(TargetGroupConstraint::DistinctManaValues);
-        let mut values = std::collections::BTreeSet::new();
+        let mut values = IdSet::default();
         if distinct_values {
             for target in selected() {
                 if let Target::Card(id) = target {
@@ -2052,7 +2078,7 @@ impl Game {
             false
         });
         if rule.group_constraint() == Some(TargetGroupConstraint::DistinctManaValues) {
-            values.sort_unstable();
+            linear::order(&mut values, |&v| u128::from(v));
             values.dedup();
             return values.get(minimum - 1).copied();
         }
@@ -2075,7 +2101,10 @@ impl Game {
         }
         if let Some((group, required)) = self.exact_x_target_group(item) {
             let spec = plan.group(group).expect("exact X group exists");
-            let chosen = item.targets.iter().filter(|b| b.group == group).count();
+            let chosen = legality_work::rows(&item.targets)
+                .iter()
+                .filter(|b| b.group == group)
+                .count();
             if required > spec.max
                 || (required > chosen
                     && !self.has_remaining_group_targets(
@@ -2165,8 +2194,8 @@ impl Game {
             let mut count = [0usize; 2];
             let mut seen_kinds = 0u16;
             let mut seen_creature_types = [subtypes::CreatureTypeSet::default(); 2];
-            let mut seen_names = Vec::new();
-            let mut seen_values = std::collections::BTreeSet::new();
+            let mut seen_names = std::collections::BTreeSet::new();
+            let mut seen_values = IdSet::default();
             self.visit_targets_in_world(world, spec.rule, actor, source, qualification, |target| {
                 if exclude_source && target == Target::Card(source.card) {
                     return false;
@@ -2182,9 +2211,7 @@ impl Game {
                         return false;
                     };
                     let name = crate::card_names::comparison_key(world.name(id));
-                    if !seen_names.contains(&name) {
-                        seen_names.push(name);
-                    }
+                    seen_names.insert(name);
                     return seen_names.len() >= usize::from(spec.min);
                 }
                 if constraint == Some(TargetGroupConstraint::SharedCreatureType) {
@@ -2241,7 +2268,7 @@ impl Game {
             TargetPlan::Single(spec) => available(spec),
             TargetPlan::Groups(groups) => {
                 groups.iter().copied().all(available)
-                    && disjoint_target_groups_available(groups, &[], None, |rule, emit| {
+                    && disjoint_target_pools(groups, &[], |rule, emit| {
                         self.visit_targets_in_world(
                             world,
                             rule,
@@ -2254,24 +2281,19 @@ impl Game {
                             },
                         )
                     })
+                    .iter()
+                    .all(|pair| pair.fits(None))
             }
         }
     }
 
-    pub(super) fn disjoint_announcement_targets_available(
-        &self,
-        announcement: &Announcement,
-        proposed: Option<Target>,
-    ) -> bool {
-        let TargetPlan::Groups(groups) = announcement.plan else {
-            return true;
+    pub(super) fn disjoint_announcement_pools(&self, a: &Announcement) -> Vec<DisjointTargets> {
+        let TargetPlan::Groups(groups) = a.plan else {
+            return Vec::new();
         };
-        disjoint_target_groups_available(
-            groups,
-            &announcement.item.targets,
-            proposed.map(|target| (announcement.group, target)),
-            |rule, emit| self.visit_item_targets(&announcement.item, rule, emit),
-        )
+        disjoint_target_pools(groups, &a.item.targets, |rule, emit| {
+            self.visit_item_targets(&a.item, rule, emit)
+        })
     }
 
     fn group_power(&self, chosen: &[BoundTarget], group: u16) -> i128 {
@@ -2296,35 +2318,142 @@ impl Game {
         Some(i128::from(limit).saturating_sub(self.group_power(&a.item.targets, a.group)))
     }
 
-    pub(super) fn next_target_power_limit(
-        &self,
-        a: &Announcement,
+    /// Make one price threshold and one set of exclusions for the current
+    /// announcement. For an exact quota, any unused slot works once the
+    /// remaining pool can supply that many distinct targets. A power or mana
+    /// budget additionally requires that the cheapest completion fits.
+    pub(super) fn next_targets<'a>(
+        &'a self,
+        a: &'a Announcement,
         count: usize,
-        left: i128,
-    ) -> Option<i128> {
+        taken: &'a IdSet,
+        remaining_power: Option<i128>,
+    ) -> Option<impl Fn(Target) -> bool + 'a> {
+        let constraint = a.spec.rule.group_constraint();
         let exact = self.exact_x_targets(&a.item, a.group);
-        let min = exact
+        let minimum = exact
             .unwrap_or(usize::from(a.spec.min))
             .saturating_sub(count);
-        let max = exact
+        let maximum = exact
             .unwrap_or(a.spec.max)
             .min(a.spec.max)
             .saturating_sub(count);
-        let mut powers = Vec::new();
-        let query = self.characteristic_query();
-        self.visit_item_targets(&a.item, a.spec.rule, |target| {
-            if let Target::Card(card) = target
-                && !a
-                    .item
-                    .targets
+        if maximum == 0 || minimum > maximum {
+            return None;
+        }
+        let remaining =
+            if let Some(TargetGroupConstraint::TotalManaValueAtMost(budget)) = constraint {
+                let mut left = i128::from(budget);
+                for bound in legality_work::rows(&a.item.targets)
                     .iter()
-                    .any(|b| b.group == a.group && b.target == target)
-            {
-                powers.push(query.stats(card).power);
+                    .filter(|b| b.group == a.group)
+                {
+                    let Target::Card(card) = bound.target else {
+                        return None;
+                    };
+                    left = left.checked_sub(i128::from(self.object_mana_value(card)))?;
+                }
+                Some(left)
+            } else {
+                remaining_power
+            };
+        if (exact.is_none() || remaining.is_none())
+            && !self.exact_x_targets_fundable(a, None, false)
+        {
+            return None;
+        }
+        let query = self.characteristic_query();
+        let score = move |id| {
+            if remaining_power.is_some() {
+                query.stats(id).power
+            } else {
+                i128::from(self.object_mana_value(id))
             }
-            false
-        });
-        next_power_limit(powers, min, max, left)
+        };
+        let limit = if let Some(left) = remaining {
+            if minimum <= 1 && remaining_power.is_none() {
+                Some(left)
+            } else {
+                let mut scores = Vec::new();
+                self.visit_item_targets(&a.item, a.spec.rule, |target| {
+                    if let Target::Card(id) = target
+                        && !taken.contains(linear::target(target))
+                    {
+                        scores.push(score(id));
+                    }
+                    false
+                });
+                Some(next_power_limit(scores, minimum, maximum, left)?)
+            }
+        } else {
+            None
+        };
+        let partners = self.target_partners(a, count);
+        let mut distinct_values = IdSet::default();
+        let mut excluded = IdSet::default();
+        let mut distinct_names = std::collections::BTreeSet::new();
+        for bound in legality_work::rows(&a.item.targets) {
+            match constraint {
+                Some(
+                    TargetGroupConstraint::DistinctManaValues
+                    | TargetGroupConstraint::DistinctNames,
+                ) if bound.group == a.group && self.same_target_object(*bound) => {
+                    let Target::Card(id) = bound.target else {
+                        return None;
+                    };
+                    if constraint == Some(TargetGroupConstraint::DistinctManaValues) {
+                        distinct_values.insert(self.object_mana_value(id));
+                    } else {
+                        distinct_names
+                            .extend(linear::name_keys(CharacteristicWorld::name(self, id)));
+                    }
+                }
+                Some(TargetGroupConstraint::OptionalOtherThanEarlierGroups)
+                    if bound.group < a.group && self.same_target_object(*bound) =>
+                {
+                    excluded.insert(linear::target(bound.target));
+                }
+                Some(TargetGroupConstraint::OtherThanGroup(g))
+                    if bound.group == g && self.same_target_object(*bound) =>
+                {
+                    excluded.insert(linear::target(bound.target));
+                }
+                _ => {}
+            }
+        }
+        Some(move |target| {
+            let key = linear::target(target);
+            if taken.contains(key)
+                || excluded.contains(key)
+                || partners.as_ref().is_some_and(|p| !p.contains(key))
+            {
+                return false;
+            }
+            if let Some(cap) = limit {
+                return matches!(target,Target::Card(id) if score(id)<=cap);
+            }
+            match constraint {
+                None
+                | Some(
+                    TargetGroupConstraint::OptionalOtherThanEarlierGroups
+                    | TargetGroupConstraint::OtherThanGroup(_)
+                    | TargetGroupConstraint::DistinctCardTypeSlots
+                    | TargetGroupConstraint::DistinctColorSlots,
+                ) => true,
+                Some(TargetGroupConstraint::DistinctManaValues) => {
+                    matches!(target,Target::Card(id) if !distinct_values.contains(self.object_mana_value(id)))
+                }
+                Some(TargetGroupConstraint::DistinctNames) => {
+                    let Target::Card(id) = target else {
+                        return false;
+                    };
+                    let name = CharacteristicWorld::name(self, id);
+                    !name.is_empty()
+                        && !linear::name_keys(name).any(|key| distinct_names.contains(key))
+                }
+                _ => self.target_group_compatible(a.spec.rule, a.group, &a.item.targets, target),
+            }
+        })
     }
 
     /// Graveyard identity is its owner's player, never the battlefield controller.
@@ -2339,6 +2468,7 @@ impl Game {
         let Some(constraint) = rule.group_constraint() else {
             return true;
         };
+        legality_work::charge(chosen.len());
         if let TargetGroupConstraint::TotalPowerAtMost(maximum) = constraint {
             let Target::Card(card) = target else {
                 return false;
@@ -2484,7 +2614,7 @@ impl Game {
             announcement
                 .item
                 .target_type_slots
-                .get_or_insert_with(|| Box::new(vec![0; selected]))
+                .get_or_insert_with(|| Box::new(legality_work::table(0, selected)))
                 .push(slot);
         } else if let Some(slots) = &mut announcement.item.target_type_slots {
             slots.push(0);
@@ -2545,27 +2675,35 @@ impl Game {
         if !matches!(before.zone, Zone::Battlefield | Zone::Graveyard) {
             return;
         }
-        fn remember(item: &mut SpellView, before: &ObjectView, facts: &mut Option<TargetTypeLki>) {
-            if item
-                .targets
-                .iter()
-                .any(|bound| bound.object == Some(before.reference))
-                && item.target_type_lki(before.reference).is_none()
-                && (item.needs_target_relation_lki(TargetGroupConstraint::SharedCreatureType)
-                    || before.zone == Zone::Battlefield
-                        && item.needs_target_relation_lki(TargetGroupConstraint::SharedCardType))
-            {
-                let facts = *facts.get_or_insert_with(|| TargetTypeLki {
-                    kinds: before.kinds,
-                    creature_types: before.granted_subtypes.creature_type_set(before.card),
-                });
-                item.targeting_lki
-                    .get_or_insert_default()
-                    .target_types
-                    .push((before.reference, facts));
-            }
-            if let Some(event) = &mut item.copy_event {
-                remember(&mut event.spell, before, facts);
+        fn remember(
+            mut item: &mut SpellView,
+            before: &ObjectView,
+            facts: &mut Option<TargetTypeLki>,
+        ) {
+            loop {
+                if item
+                    .targets
+                    .iter()
+                    .any(|bound| bound.object == Some(before.reference))
+                    && item.target_type_lki(before.reference).is_none()
+                    && (item.needs_target_relation_lki(TargetGroupConstraint::SharedCreatureType)
+                        || before.zone == Zone::Battlefield
+                            && item
+                                .needs_target_relation_lki(TargetGroupConstraint::SharedCardType))
+                {
+                    let facts = *facts.get_or_insert_with(|| TargetTypeLki {
+                        kinds: before.kinds,
+                        creature_types: before.granted_subtypes.creature_type_set(before.card),
+                    });
+                    item.targeting_lki
+                        .get_or_insert_default()
+                        .target_types
+                        .push((before.reference, facts));
+                }
+                let Some(event) = &mut item.copy_event else {
+                    break;
+                };
+                item = &mut event.spell;
             }
         }
         let mut facts = None;
@@ -2607,74 +2745,121 @@ impl Game {
         }
     }
 
-    pub(super) fn can_complete_target_group_after(
-        &self,
-        a: &Announcement,
-        target: Target,
-        count: usize,
-    ) -> bool {
-        let Some(constraint) = a.spec.rule.group_constraint() else {
-            return true;
-        };
-        if matches!(constraint, TargetGroupConstraint::TotalManaValueAtMost(_)) {
-            let needed = usize::from(a.spec.min).saturating_sub(count + 1);
-            return needed == 0
-                || self.has_remaining_group_targets(
-                    &a.item,
-                    a.spec.rule,
-                    a.group,
-                    Some(target),
-                    needed,
-                );
+    /// Index compatible first picks in one traversal. A shared type needs
+    /// another card in its zone. A controller must supply the whole minimum.
+    fn target_partners(&self, a: &Announcement, count: usize) -> Option<IdSet> {
+        if count != 0 || a.spec.min < 2 {
+            return None;
         }
+        use TargetGroupConstraint::{SameController, SharedCardType, SharedCreatureType};
+        let constraint = a.spec.rule.group_constraint()?;
         if !matches!(
             constraint,
-            TargetGroupConstraint::SharedCardType
-                | TargetGroupConstraint::SharedCreatureType
-                | TargetGroupConstraint::SameController
-        ) || a.spec.min < 2
-            || count != 0
-        {
-            return true;
+            SharedCreatureType | SharedCardType | SameController
+        ) {
+            return None;
         }
-        let Target::Card(id) = target else {
-            return false;
-        };
-        let mut remaining = if constraint == TargetGroupConstraint::SameController {
-            a.spec.min - 1
-        } else {
-            1
-        };
-        self.visit_item_targets(&a.item, a.spec.rule, |other| {
-            let Target::Card(other_id) = other else {
+        let mut supported = IdSet::default();
+        let mut by_controller = [Vec::new(), Vec::new()];
+        let mut first = Vec::<Option<CardId>>::new();
+        self.visit_item_targets(&a.item, a.spec.rule, |target| {
+            let Target::Card(id) = target else {
                 return false;
             };
-            if other_id == id {
-                return false;
+            let object = &self.state.objects[id as usize];
+            let mut record = |key: usize| {
+                legality_work::grow_with(&mut first, key + 1, || None);
+                match first[key] {
+                    Some(previous) if previous != id => {
+                        supported.insert(linear::target(Target::Card(previous)));
+                        supported.insert(linear::target(target));
+                    }
+                    None => first[key] = Some(id),
+                    _ => {}
+                }
+            };
+            match constraint {
+                SharedCreatureType => {
+                    let zone = match object.zone {
+                        Zone::Battlefield => 0,
+                        Zone::Graveyard => 1,
+                        _ => return false,
+                    };
+                    for kind in self.target_creature_types(id).indices() {
+                        record(2 * kind + zone);
+                    }
+                }
+                SharedCardType => {
+                    let mut kinds = self.current_kinds(id);
+                    while kinds != 0 {
+                        record(kinds.trailing_zeros() as usize);
+                        kinds &= kinds - 1;
+                    }
+                }
+                SameController => by_controller[object.controller.index()].push(target),
+                _ => unreachable!(),
             }
-            let compatible = match constraint {
-                TargetGroupConstraint::SharedCreatureType => self.share_creature_type(id, other_id),
-                TargetGroupConstraint::SharedCardType => {
-                    self.current_kinds(other_id) & self.current_kinds(id) != 0
+            false
+        });
+        for cohort in by_controller {
+            if cohort.len() >= usize::from(a.spec.min) {
+                for target in cohort {
+                    supported.insert(linear::target(target));
                 }
-                TargetGroupConstraint::SameController => {
-                    self.state.objects[id as usize].controller
-                        == self.state.objects[other_id as usize].controller
-                }
-                _ => unreachable!("paired target constraint"),
-            };
-            remaining -= u16::from(compatible);
-            remaining == 0
-        })
+            }
+        }
+        Some(supported)
     }
 
     pub(super) fn resolution_target_relations_hold(
         &self,
         item: &SpellView,
-        bound: BoundTarget,
+        mut bound: BoundTarget,
         plan: TargetPlan,
         recheck_dependencies: bool,
     ) -> bool {
+        // Index the first member of each earlier group once. Each dependency
+        // must strictly decrease the group number.
+        let mut first = None;
+        while let Some(TargetGroupConstraint::AttachedToGroup(parent)) = plan
+            .group(bound.group)
+            .and_then(|g| g.rule.group_constraint())
+        {
+            let Target::Card(id) = bound.target else {
+                return false;
+            };
+            if !self.same_target_object(bound) || !self.on_battlefield(id) {
+                return false;
+            }
+            let rows = first.get_or_insert_with(|| {
+                let mut rows = Vec::new();
+                for &row in legality_work::rows(&item.targets) {
+                    let group = usize::from(row.group);
+                    legality_work::grow_with(&mut rows, group + 1, || None);
+                    rows[group].get_or_insert(row);
+                }
+                rows
+            });
+            let Some(&Some(other)) = rows.get(usize::from(parent)) else {
+                return false;
+            };
+            if !self.same_target_object(other)
+                || self.state.objects[id as usize].attached_to != other.object
+            {
+                return false;
+            }
+            if !recheck_dependencies {
+                return true;
+            }
+            if other.group >= bound.group
+                || !plan
+                    .group(other.group)
+                    .is_some_and(|g| self.item_target_matches(item, g.rule, other.target))
+            {
+                return false;
+            }
+            bound = other;
+        }
         let Some(group) = plan.group(bound.group) else {
             return true;
         };
@@ -2700,7 +2885,10 @@ impl Game {
             TargetGroupConstraint::DistinctCardTypeSlots
                 | TargetGroupConstraint::DistinctColorSlots
         ) {
-            let Some(index) = item.targets.iter().position(|target| *target == bound) else {
+            let Some(index) = legality_work::rows(&item.targets)
+                .iter()
+                .position(|target| *target == bound)
+            else {
                 return false;
             };
             return self.same_target_object(bound)
@@ -2712,8 +2900,7 @@ impl Game {
                 return false;
             };
             let kinds = self.current_kinds(id);
-            return item
-                .targets
+            return legality_work::rows(&item.targets)
                 .iter()
                 .filter(|other| other.group == bound.group && other.target != bound.target)
                 .all(|other| {
@@ -2738,8 +2925,7 @@ impl Game {
             };
             let first = self.target_creature_types(id);
             let zone = self.state.objects[id as usize].zone;
-            return item
-                .targets
+            return legality_work::rows(&item.targets)
                 .iter()
                 .filter(|other| other.group == bound.group && other.target != bound.target)
                 .all(|other| {
@@ -2771,27 +2957,6 @@ impl Game {
                 bound.target,
             );
         }
-        if let TargetGroupConstraint::AttachedToGroup(first_group) = constraint {
-            let Target::Card(id) = bound.target else {
-                return false;
-            };
-            return self.same_target_object(bound)
-                && self.on_battlefield(id)
-                && item
-                    .targets
-                    .iter()
-                    .find(|b| b.group == first_group)
-                    .is_some_and(|b| {
-                        self.same_target_object(*b)
-                            && self.state.objects[id as usize].attached_to == b.object
-                            && (!recheck_dependencies
-                                || (b.group < bound.group
-                                    && plan.group(b.group).is_some_and(|group| {
-                                        self.item_target_matches(item, group.rule, b.target)
-                                    })
-                                    && self.resolution_target_relations_hold(item, *b, plan, true)))
-                    });
-        }
         if constraint != TargetGroupConstraint::DifferentControllers {
             return true;
         }
@@ -2799,7 +2964,7 @@ impl Game {
             return false;
         };
         let controller = self.state.objects[id as usize].controller;
-        item.targets
+        legality_work::rows(&item.targets)
             .iter()
             .filter(|other| other.group == bound.group && other.target != bound.target)
             .all(|other| {
@@ -3545,6 +3710,28 @@ impl Game {
         target: Target,
         qualification: Option<TargetSourceCharacteristics<'_>>,
     ) -> bool {
+        self.target_candidate_matches(
+            world,
+            rule,
+            controller,
+            source,
+            (target, None),
+            qualification,
+        )
+    }
+
+    /// The stack traversal already holds the corresponding spell or
+    /// ability. Reuse it across all predicates of this target rule.
+    fn target_candidate_matches<W: CharacteristicWorld + ?Sized>(
+        &self,
+        world: &W,
+        rule: TargetRule,
+        controller: Player,
+        source: ObjectRef,
+        candidate: (Target, Option<&SpellView>),
+        qualification: Option<TargetSourceCharacteristics<'_>>,
+    ) -> bool {
+        let target = candidate.0;
         let lookup = |id: CardId| {
             self.state
                 .objects
@@ -3572,32 +3759,73 @@ impl Game {
         {
             return false;
         }
+        linear::evaluate(
+            rule,
+            |rule| match rule {
+                TargetRule::Union(rules) => linear::Term::Any(rules),
+                TargetRule::Filtered { base, .. }
+                | TargetRule::Grouped { base, .. }
+                | TargetRule::OtherThanEventObject { base, .. }
+                | TargetRule::ManaValueExactly { base, .. }
+                | TargetRule::PowerAtMostX { base, .. }
+                | TargetRule::ManaValueLessThanX { base, .. }
+                | TargetRule::ManaValueAtMost { base, .. } => linear::Term::Refine(*base),
+                _ => linear::Term::Leaf,
+            },
+            |rule| self.target_clause(world, rule, controller, source, candidate, qualification),
+        )
+    }
+
+    fn stack_candidate(
+        &self,
+        known: Option<&SpellView>,
+        mut matches: impl FnMut(&SpellView) -> bool,
+    ) -> bool {
+        if let Some(item) = known {
+            matches(item)
+        } else {
+            self.stack_items_for_targets().any(matches)
+        }
+    }
+
+    fn target_clause<W: CharacteristicWorld + ?Sized>(
+        &self,
+        world: &W,
+        rule: TargetRule,
+        controller: Player,
+        source: ObjectRef,
+        candidate: (Target, Option<&SpellView>),
+        qualification: Option<TargetSourceCharacteristics<'_>>,
+    ) -> bool {
+        let (target, stack_item) = candidate;
+        let lookup = |id: CardId| {
+            self.state
+                .objects
+                .get(id as usize)
+                .map(|_| world.object(id))
+        };
         let characteristics = || characteristic_query::CharacteristicQuery::in_world(world);
         let has_subtype = |id, subtype| world.subtypes(id).has(world.definition(id), subtype);
-        match rule {
-            TargetRule::DamagedPlayerObject { zone, kinds } => {
-                let Some(player) = qualification.and_then(|facts| facts.damaged_player) else {
-                    return false;
-                };
-                return self.target_matches_in_world(
-                    world,
-                    TargetRule::Object {
-                        zone,
-                        kinds,
-                        relation: if player == controller { 0 } else { 1 },
-                        other: false,
-                        nonland: false,
-                        tapped: false,
-                        min_mana: 0,
-                        max_mana: u32::MAX,
-                    },
-                    controller,
-                    source,
-                    target,
-                    qualification,
-                );
+        let rule = if let TargetRule::DamagedPlayerObject { zone, kinds } = rule {
+            let Some(player) = qualification.and_then(|facts| facts.damaged_player) else {
+                return false;
+            };
+            TargetRule::Object {
+                zone,
+                kinds,
+                relation: if player == controller { 0 } else { 1 },
+                other: false,
+                nonland: false,
+                tapped: false,
+                min_mana: 0,
+                max_mana: u32::MAX,
             }
-            TargetRule::OtherThanEventObject { base, excluded } => {
+        } else {
+            rule
+        };
+        match rule {
+            TargetRule::DamagedPlayerObject { .. } | TargetRule::Union(_) => unreachable!(),
+            TargetRule::OtherThanEventObject { excluded, .. } => {
                 let Some(excluded) = excluded else {
                     return false;
                 };
@@ -3611,7 +3839,7 @@ impl Game {
                     Target::Player(_) => None,
                     Target::Stack(_) => self.bind_target(target).object,
                 };
-                let distinct = target_ref.is_none_or(|target_ref| {
+                return target_ref.is_none_or(|target_ref| {
                     target_ref != excluded
                         && qualification
                             .and_then(|q| q.event_object)
@@ -3620,42 +3848,28 @@ impl Game {
                                 !event.graveyard_objects().any(|card| card == target_ref)
                             })
                 });
-                return distinct
-                    && self.target_matches_in_world(
-                        world,
-                        *base,
-                        controller,
-                        source,
-                        target,
-                        qualification,
-                    );
             }
-            TargetRule::ManaValueExactly { base, value, .. } => {
-                return value.is_some_and(|value| matches!(target, Target::Card(id) if lookup(id).is_some_and(|_o| world.mana_value(id) == value)))
-                    && self.target_matches_in_world(world, *base, controller, source, target, qualification);
+            TargetRule::ManaValueExactly { value, .. } => {
+                return value.is_some_and(|value| matches!(target, Target::Card(id) if lookup(id).is_some_and(|_o| world.mana_value(id) == value)));
             }
-            TargetRule::PowerAtMostX { base, x } => {
-                return x.is_some_and(|x| matches!(target, Target::Card(id) if lookup(id).is_some_and(|_| world.power(id) <= i128::from(x))))
-                    && self.target_matches_in_world(world, *base, controller, source, target, qualification);
+            TargetRule::PowerAtMostX { x, .. } => {
+                return x.is_some_and(|x| matches!(target, Target::Card(id) if lookup(id).is_some_and(|_| world.power(id) <= i128::from(x))));
             }
-            TargetRule::ManaValueLessThanX { base, x, .. } => {
-                return x.is_some_and(|x| matches!(target, Target::Card(id) if lookup(id).is_some_and(|_| world.mana_value(id) < u64::from(x))))
-                    && self.target_matches_in_world(world, *base, controller, source, target, qualification);
+            TargetRule::ManaValueLessThanX { x, .. } => {
+                return x.is_some_and(|x| matches!(target, Target::Card(id) if lookup(id).is_some_and(|_| world.mana_value(id) < u64::from(x))));
             }
-            TargetRule::ManaValueAtMost { base, maximum, .. } => {
-                return maximum.is_some_and(|maximum| matches!(target, Target::Card(id) if lookup(id).is_some_and(|_o| world.mana_value(id) <= maximum)))
-                    && self.target_matches_in_world(world, *base, controller, source, target, qualification);
+            TargetRule::ManaValueAtMost { maximum, .. } => {
+                return maximum.is_some_and(|maximum| matches!(target, Target::Card(id) if lookup(id).is_some_and(|_o| world.mana_value(id) <= maximum)));
             }
             TargetRule::LinkedExileCreature { ability_origin }
             | TargetRule::LinkedExileCard { ability_origin } => {
                 return matches!(target,Target::Card(id) if lookup(id).is_some_and(|o|
-                    o.zone==Zone::Exile && o.is_card()
-                    && (!matches!(rule, TargetRule::LinkedExileCreature { .. }) || world.kinds(id) & 1 != 0)
-                    && self.linked_exile_for_cohort(
-                        source,
-                        ability_origin.or_else(||qualification.map(|q| q.ability_origin)).unwrap_or_else(|| self.copy_ability_origin(source)),
-                        qualification.and_then(|source| source.acquired_link_cohort),
-                    ).contains(&world.reference(id))));
+                                    o.zone==Zone::Exile && o.is_card()
+                                    && (!matches!(rule, TargetRule::LinkedExileCreature { .. }) || world.kinds(id) & 1 != 0)
+                && self.any_exile_link(world.reference(id),Some(source), |link|
+                    link.ability_origin==ability_origin.or_else(||qualification.map(|q|q.ability_origin)).unwrap_or_else(||self.copy_ability_origin(source))
+                    && link.acquired_link_cohort==qualification.and_then(|source|source.acquired_link_cohort)
+                )));
             }
             TargetRule::CreatureExiledUntilSourceLeaves => {
                 let origin = qualification
@@ -3721,7 +3935,7 @@ impl Game {
                             .is_some_and(|max| i128::from(object.card.fixed_mana_value()) <= max)
                 });
             }
-            TargetRule::Grouped { base, constraint } => {
+            TargetRule::Grouped { constraint, .. } => {
                 if constraint == TargetGroupConstraint::DistinctNames
                     && !matches!(target, Target::Card(id) if lookup(id).is_some_and(|object|
                         object.zone == Zone::Graveyard && object.is_card()
@@ -3759,39 +3973,9 @@ impl Game {
                     | TargetGroupConstraint::TotalManaValueAtMost(_) => None,
                     TargetGroupConstraint::TotalManaValueAtMostX => return false,
                 };
-                return zone.is_none_or(|zone| matches!(target, Target::Card(id) if lookup(id).is_some_and(|o| o.zone == zone)))
-                    && self.target_matches_in_world(
-                        world,
-                        *base,
-                        controller,
-                        source,
-                        target,
-                        qualification,
-                    );
+                return zone.is_none_or(|zone| matches!(target, Target::Card(id) if lookup(id).is_some_and(|o| o.zone == zone)));
             }
-            TargetRule::Union(rules) => {
-                return rules.iter().any(|&rule| {
-                    self.target_matches_in_world(
-                        world,
-                        rule,
-                        controller,
-                        source,
-                        target,
-                        qualification,
-                    )
-                });
-            }
-            TargetRule::Filtered { base, predicate } => {
-                if !self.target_matches_in_world(
-                    world,
-                    *base,
-                    controller,
-                    source,
-                    target,
-                    qualification,
-                ) {
-                    return false;
-                }
+            TargetRule::Filtered { predicate, .. } => {
                 if *predicate == TargetPredicate::OtherThanEventPlayer {
                     return matches!(target, Target::Player(player) if qualification.and_then(|q| q.event_player).is_some_and(|event| event != player));
                 }
@@ -3806,7 +3990,7 @@ impl Game {
                     && matches!(target, Target::Spell(_) | Target::Stack(_))
                 {
                     // Use the actual spell's characteristics, including X and copies.
-                    return self.stack_items_for_targets().any(|item| {
+                    return self.stack_candidate(stack_item, |item| {
                         let selected = match target {
                             Target::Spell(id) => {
                                 !item.is_copy && item.source.is_some_and(|s| s.id == id)
@@ -3931,14 +4115,20 @@ impl Game {
                         };
                         world.mana_value(id) < count
                     }
-                    TargetPredicate::CrewedSourceThisTurn => self
-                        .crew_contributors(source)
-                        .contains(&world.reference(id)),
+                    TargetPredicate::CrewedSourceThisTurn => ability_evaluation::paid_contributor(
+                        self,
+                        source,
+                        world.reference(id),
+                        false,
+                    ),
                     TargetPredicate::SaddledSourceThisTurn => {
                         object.zone == Zone::Battlefield
-                            && self
-                                .saddle_contributors(source)
-                                .contains(&world.reference(id))
+                            && ability_evaluation::paid_contributor(
+                                self,
+                                source,
+                                world.reference(id),
+                                true,
+                            )
                     }
                     TargetPredicate::ManaValueLessThanEvent { other } => qualification
                         .and_then(|source| source.event_object)
@@ -3971,9 +4161,9 @@ impl Game {
                             attached.is_some_and(|r| self.object_ref(id) != r)
                         }
                     }
-                    TargetPredicate::Blocking => self.state.blocking.contains(&id),
+                    TargetPredicate::Blocking => ability_evaluation::blocking(self, id),
                     TargetPredicate::BlockingSource => {
-                        self.state.blocks.contains(&(id, source.card))
+                        ability_evaluation::blocking_source(self, id, source.card)
                             && world.reference(id) == self.object_ref(id)
                             && world.reference(source.card) == source
                             && object.zone == Zone::Battlefield
@@ -4022,20 +4212,20 @@ impl Game {
                             && self.permanent_activated_this_turn(world.reference(id))
                     }
                     TargetPredicate::AttackedThisTurn => {
-                        self.state.attacked_this_turn.contains(&self.object_ref(id))
+                        ability_evaluation::attacked(self, self.object_ref(id))
                     }
                     TargetPredicate::BlockedThisTurn => {
                         self.permanent_blocked_this_turn(world.reference(id))
                     }
                     TargetPredicate::Nonattacking => {
-                        !self.state.attackers.iter().any(|a| a.card == id)
+                        ability_evaluation::attacker(self, id).is_none()
                     }
                     TargetPredicate::AttackingAlone => {
                         self.state.attackers.len() == 1 && self.state.attackers[0].card == id
                     }
                     TargetPredicate::AttackingOrBlocking => {
-                        self.state.attackers.iter().any(|a| a.card == id)
-                            || self.state.blocking.contains(&id)
+                        ability_evaluation::attacker(self, id).is_some()
+                            || ability_evaluation::blocking(self, id)
                     }
                     TargetPredicate::Untapped => object.zone == Zone::Battlefield && !object.tapped,
                     TargetPredicate::TappedAsCastTarget => {
@@ -4127,10 +4317,10 @@ impl Game {
                         || self.target_source_name(world, source, qualification),
                     )
             }
-            Target::Stack(id) => self.stack_items_for_targets().any(|item| {
+            Target::Stack(id) => self.stack_candidate(stack_item, |item| {
                 item.id == id && self.stack_target_rule_matches(rule, item, controller)
             }),
-            Target::Spell(id) => self.stack_items_for_targets().any(|item| {
+            Target::Spell(id) => self.stack_candidate(stack_item, |item| {
                 item.kind == StackKind::Spell
                     && item
                         .source
@@ -4303,29 +4493,41 @@ impl Game {
         }
     }
 
-    pub(super) fn visit_item_targets(
+    pub(super) fn visit_requested_item_targets(
         &self,
         item: &SpellView,
         rule: TargetRule,
+        requested: Option<Target>,
         emit: impl FnMut(Target) -> bool,
     ) -> bool {
         self.visit_qualified_item_targets(
             item,
             rule,
             TargetSourceCharacteristics::initial_selection(item),
+            requested,
             emit,
         )
+    }
+    pub(super) fn visit_item_targets(
+        &self,
+        item: &SpellView,
+        rule: TargetRule,
+        emit: impl FnMut(Target) -> bool,
+    ) -> bool {
+        self.visit_requested_item_targets(item, rule, None, emit)
     }
     pub(super) fn visit_retarget_candidates(
         &self,
         item: &SpellView,
         rule: TargetRule,
+        requested: Option<Target>,
         emit: impl FnMut(Target) -> bool,
     ) -> bool {
         self.visit_qualified_item_targets(
             item,
             rule,
             TargetSourceCharacteristics::from_item(item),
+            requested,
             emit,
         )
     }
@@ -4334,10 +4536,15 @@ impl Game {
         item: &SpellView,
         rule: TargetRule,
         qualification: TargetSourceCharacteristics<'_>,
+        requested: Option<Target>,
         mut emit: impl FnMut(Target) -> bool,
     ) -> bool {
+        #[cfg(feature = "test-support")]
+        if requested.is_none() {
+            TARGET_WALKS.set(TARGET_WALKS.get() + 1);
+        }
         let source = item.target_source();
-        let qualification = Some(qualification);
+        let query = (Some(qualification), requested);
         let filter = |target| {
             target != Target::Stack(item.id)
                 && self.paid_cost_target_matches(item, target)
@@ -4346,16 +4553,16 @@ impl Game {
         if item.kind == StackKind::Spell
             && let Some(world) = self.cast_departure(source, item.controller)
         {
-            return self.visit_targets_in_world(
+            return self.visit_target_candidates(
                 &world,
                 rule,
                 item.controller,
                 source,
-                qualification,
+                query,
                 filter,
             );
         }
-        self.visit_targets_in_world(self, rule, item.controller, source, qualification, filter)
+        self.visit_target_candidates(self, rule, item.controller, source, query, filter)
     }
     pub(super) fn visit_targets(
         &self,
@@ -4388,38 +4595,41 @@ impl Game {
         controller: Player,
         source: ObjectRef,
         qualification: Option<TargetSourceCharacteristics<'_>>,
+        emit: impl FnMut(Target) -> bool,
+    ) -> bool {
+        self.visit_target_candidates(world, rule, controller, source, (qualification, None), emit)
+    }
+
+    fn visit_target_candidates<W: CharacteristicWorld + ?Sized>(
+        &self,
+        world: &W,
+        rule: TargetRule,
+        controller: Player,
+        source: ObjectRef,
+        (qualification, requested): (Option<TargetSourceCharacteristics<'_>>, Option<Target>),
         mut emit: impl FnMut(Target) -> bool,
     ) -> bool {
         if rule == TargetRule::None {
             return false;
         }
         let rule = self.live_mana_value_target_rule(world, rule, source, controller);
-        for player in [Player::P0, Player::P1] {
-            let target = Target::Player(player);
-            if self.target_matches_in_world(world, rule, controller, source, target, qualification)
-                && emit(target)
-            {
-                return true;
+        if let Some(target @ (Target::Card(_) | Target::Player(_))) = requested {
+            if matches!(target,Target::Card(id) if id as usize >= self.state.objects.len()) {
+                return false;
             }
+            return self.target_matches_in_world(
+                world,
+                rule,
+                controller,
+                source,
+                target,
+                qualification,
+            ) && emit(target);
         }
-        for id in 0..self.state.objects.len() {
-            let target = Target::Card(id as CardId);
-            if self.target_matches_in_world(world, rule, controller, source, target, qualification)
-                && emit(target)
-            {
-                return true;
-            }
-        }
-        for item in self.stack_items_for_targets() {
-            {
-                let target = if item.kind == StackKind::Spell && !item.is_copy {
-                    let Some(source) = item.source else {
-                        continue;
-                    };
-                    Target::Spell(source.id)
-                } else {
-                    Target::Stack(item.id)
-                };
+        if requested.is_none() {
+            legality_work::charge(self.state.objects.len());
+            for player in [Player::P0, Player::P1] {
+                let target = Target::Player(player);
                 if self.target_matches_in_world(
                     world,
                     rule,
@@ -4431,6 +4641,43 @@ impl Game {
                 {
                     return true;
                 }
+            }
+            for id in 0..self.state.objects.len() {
+                let target = Target::Card(id as CardId);
+                if self.target_matches_in_world(
+                    world,
+                    rule,
+                    controller,
+                    source,
+                    target,
+                    qualification,
+                ) && emit(target)
+                {
+                    return true;
+                }
+            }
+        }
+        for item in self.stack_items_for_targets() {
+            let target = if item.kind == StackKind::Spell && !item.is_copy {
+                let Some(source) = item.source else {
+                    continue;
+                };
+                Target::Spell(source.id)
+            } else {
+                Target::Stack(item.id)
+            };
+            if requested.is_none_or(|wanted| wanted == target)
+                && self.target_candidate_matches(
+                    world,
+                    rule,
+                    controller,
+                    source,
+                    (target, Some(item)),
+                    qualification,
+                )
+                && emit(target)
+            {
+                return true;
             }
         }
         false
@@ -5252,14 +5499,11 @@ impl Game {
                 .copied()
                 .zip(slots.iter().copied())
                 .collect();
-            rows.sort_by_key(|(bound, _)| (bound.group, bound.target));
+            linear::order(&mut rows, |(bound, _)| linear::bound(bound));
             announcement.item.targets = rows.iter().map(|(bound, _)| *bound).collect();
             **slots = rows.into_iter().map(|(_, slot)| slot).collect();
         } else {
-            announcement
-                .item
-                .targets
-                .sort_by_key(|bound| (bound.group, bound.target));
+            linear::order(&mut announcement.item.targets, linear::bound);
         }
         // External discard precedes source sacrifice so it captures battlefield
         // observers. External sacrifice follows source tap/mana costs: the chosen
@@ -5433,7 +5677,7 @@ impl Game {
                     self.finish_paid_crew(announcement.item, context)
                 }
                 activations::ActivationPaymentCompletion::Saddle(selected) => {
-                    self.finish_paid_saddle(announcement.item, selected)
+                    self.finish_paid_saddle(announcement.item, selected.into())
                 }
                 _ => unreachable!("contributor completion"),
             }
@@ -5636,27 +5880,30 @@ impl Game {
         filter: crate::SearchFilter,
         id: CardId,
     ) -> bool {
-        match filter {
-            crate::SearchFilter::CreaturePowerOrToughnessAtLeast(minimum) => {
-                if self.current_kinds(id) & 1 == 0 {
-                    return false;
+        linear::evaluate(
+            filter,
+            |f| match f {
+                crate::SearchFilter::AllOf(terms) => linear::Term::All(terms),
+                crate::SearchFilter::AnyOf(terms) => linear::Term::Any(terms),
+                _ => linear::Term::Leaf,
+            },
+            |filter| match filter {
+                crate::SearchFilter::CreaturePowerOrToughnessAtLeast(minimum) => {
+                    if self.current_kinds(id) & 1 == 0 {
+                        return false;
+                    }
+                    let stats = self.stats(id);
+                    stats.power.max(stats.toughness) >= i128::from(minimum)
                 }
-                let stats = self.stats(id);
-                stats.power.max(stats.toughness) >= i128::from(minimum)
-            }
-            crate::SearchFilter::NoAbilities => !self.object_has_rules_abilities(id),
-            crate::SearchFilter::Snow => ability_world::CharacteristicWorld::snow(self, id),
-            crate::SearchFilter::Subtype(subtype) => self.has_subtype(id, subtype),
-            crate::SearchFilter::NonSubtype(subtype) => !self.has_subtype(id, subtype),
-            crate::SearchFilter::AllOf(filters) => filters
-                .iter()
-                .all(|filter| self.object_search_filter_matches(*filter, id)),
-            crate::SearchFilter::AnyOf(filters) => filters
-                .iter()
-                .any(|filter| self.object_search_filter_matches(*filter, id)),
-            filter => filter.matches_with_kinds(self.state.objects[id as usize].card, || {
-                self.current_kinds(id)
-            }),
-        }
+                crate::SearchFilter::NoAbilities => !self.object_has_rules_abilities(id),
+                crate::SearchFilter::Snow => ability_world::CharacteristicWorld::snow(self, id),
+                crate::SearchFilter::Subtype(subtype) => self.has_subtype(id, subtype),
+                crate::SearchFilter::NonSubtype(subtype) => !self.has_subtype(id, subtype),
+                crate::SearchFilter::AllOf(_) | crate::SearchFilter::AnyOf(_) => unreachable!(),
+                filter => filter.matches_with_kinds(self.state.objects[id as usize].card, || {
+                    self.current_kinds(id)
+                }),
+            },
+        )
     }
 }

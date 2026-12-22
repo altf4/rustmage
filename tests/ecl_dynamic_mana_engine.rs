@@ -111,7 +111,7 @@ fn direct(card: CardId, payment: Mana, production: Mana) -> Action {
     }
 }
 #[test]
-fn source_color_change_is_projected_before_a_later_dynamic_producer_and_owned_branches() {
+fn prior_source_color_change_enables_a_later_dynamic_producer_on_owned_branches() {
     let _rules = fixture_rules::activate(&[
         (Card::from_name("Short Bow").unwrap(), &WICKER),
         (Card::GrizzlyBears, &BLOOM),
@@ -125,8 +125,14 @@ fn source_color_change_is_projected_before_a_later_dynamic_producer_and_owned_br
         g.state.players[p.index()].mana = [0, 0, 0, 0, 0, 1];
         let saved = g.snapshot();
         // Only a blue recoloring can produce the second blue for this 1UU spell.
-        act(&mut g, Action::AnnounceCast { card: spell });
-        let action = direct(wicker, [0, 0, 0, 0, 0, 1], [0, 1, 0, 0, 0, 0]);
+        reject(&mut g, Action::AnnounceCast { card: spell });
+        let convert = |production| Action::AnnounceMana {
+            card: wicker,
+            ability: 0,
+            production,
+            counter_payment: Counters::default(),
+        };
+        let action = convert([0, 1, 0, 0, 0, 0]);
         let mut indexed = g.clone();
         let ix = indexed
             .legal_actions()
@@ -134,13 +140,15 @@ fn source_color_change_is_projected_before_a_later_dynamic_producer_and_owned_br
             .position(|a| *a == action)
             .unwrap();
         indexed.apply_index(p, indexed.revision(), ix).unwrap();
-        reject(
-            &mut g,
-            direct(wicker, [0, 0, 0, 0, 0, 1], [0, 0, 0, 1, 0, 0]),
-        );
+        let mut red = g.clone();
+        act(&mut red, convert([0, 0, 0, 1, 0, 0]));
+        pay(&mut red);
+        reject(&mut red, Action::AnnounceCast { card: spell });
         act(&mut g, action);
         assert_eq!(g.snapshot(), indexed.snapshot());
+        pay(&mut g);
         assert_eq!(g.object_view(wicker).colors, 2);
+        act(&mut g, Action::AnnounceCast { card: spell });
         act(&mut g, direct(bloom, [0; 6], [0, 1, 0, 0, 1, 0]));
         pay(&mut g);
         settle(&mut g);
@@ -259,7 +267,7 @@ fn chosen_color_aura_and_basic_land_mana_bonus_are_unrestricted_and_apply_to_opp
     }
 }
 #[test]
-fn multitype_land_bonus_choice_preserves_parent_payment_and_captured_departed_source() {
+fn multitype_land_bonus_requires_the_departure_and_actual_color_choice_before_casting() {
     const LAND: CardRules = CardRules {
         effect: Effect::Permanent,
         activated: &[ActivatedAbility {
@@ -307,19 +315,21 @@ fn multitype_land_bonus_choice_preserves_parent_payment_and_captured_departed_so
     });
     let spell = put(&mut g, Player::P0, "Cancel", Zone::Hand);
     g.state.players[0].mana = [0; 6];
-    act(&mut g, Action::AnnounceCast { card: spell });
+    reject(&mut g, Action::AnnounceCast { card: spell });
     act(&mut g, direct(land, [0; 6], [0, 1, 0, 0, 1, 0]));
     assert_eq!(g.state.objects[land as usize].zone, Zone::Graveyard);
     assert!(g.on_battlefield(returning));
     // The aura no longer has an enchanted land at the mana event.
     assert_eq!(g.state.players[0].mana, [0, 1, 0, 0, 1, 0]);
     assert!(matches!(g.state.pending, Pending::EffectMana { .. }));
-    reject(
-        &mut g,
+    let mut green = g.clone();
+    act(
+        &mut green,
         Action::ChooseMana {
             production: [0, 0, 0, 0, 1, 0],
         },
     );
+    reject(&mut green, Action::AnnounceCast { card: spell });
     let mut other = g.clone();
     let snapshot = g.snapshot();
     act(
@@ -328,6 +338,7 @@ fn multitype_land_bonus_choice_preserves_parent_payment_and_captured_departed_so
             production: [0, 1, 0, 0, 0, 0],
         },
     );
+    act(&mut g, Action::AnnounceCast { card: spell });
     pay(&mut g);
     settle(&mut g);
     assert_eq!(g.hand_count(Player::P0), 1);
@@ -338,6 +349,7 @@ fn multitype_land_bonus_choice_preserves_parent_payment_and_captured_departed_so
             production: [0, 1, 0, 0, 0, 0],
         },
     );
+    act(&mut other, Action::AnnounceCast { card: spell });
     pay(&mut other);
     settle(&mut other);
     assert_eq!(g.snapshot(), other.snapshot());
@@ -392,10 +404,7 @@ fn paying_for_mana_can_remove_the_only_global_tap_bonus_provider() {
     let sacrifice = |game: &Game, card| Action::ChooseAdditionalCost {
         object: game.object_ref(card),
     };
-    act(&mut g, Action::AnnounceCast { card: spell });
     announce(&mut g);
-    let invalid = sacrifice(&g, provider);
-    reject(&mut g, invalid);
     let payment = sacrifice(&g, donor);
     act(&mut g, payment);
     if g.state.players[0].mana == [0; 6] {
@@ -403,6 +412,7 @@ fn paying_for_mana_can_remove_the_only_global_tap_bonus_provider() {
     }
     assert_eq!(g.state.players[0].mana, [0, 0, 0, 0, 2, 0]);
     assert_eq!(g.object_view(donor).zone, Zone::Graveyard);
+    act(&mut g, Action::AnnounceCast { card: spell });
     pay(&mut g);
     assert_eq!(g.object_view(spell).zone, Zone::Stack);
 
@@ -414,10 +424,11 @@ fn paying_for_mana_can_remove_the_only_global_tap_bonus_provider() {
     }
     assert_eq!(independent.object_view(provider).zone, Zone::Graveyard);
     assert_eq!(independent.state.players[0].mana, [0, 0, 0, 0, 1, 0]);
+    reject(&mut independent, Action::AnnounceCast { card: spell });
 }
 
 #[test]
-fn returned_trigger_multiplier_is_visible_to_the_projected_mana_payment() {
+fn returned_trigger_multiplier_counts_after_the_mana_source_leaves() {
     const LAVA: CardRules = CardRules {
         effect: Effect::Creature(2, 2),
         static_groups: &[StaticAbilityGroup {
@@ -464,8 +475,10 @@ fn returned_trigger_multiplier_is_visible_to_the_projected_mana_payment() {
             exiled: g.object_ref(returning),
             return_zone: Zone::Battlefield,
         });
-        act(&mut g, cast);
-        reject(&mut g, Action::TapMana { card: island });
+        reject(&mut g, cast.clone());
+        let mut early = g.clone();
+        act(&mut early, Action::TapMana { card: island });
+        reject(&mut early, cast.clone());
         act(
             &mut g,
             Action::TapGrantedMana {
@@ -475,6 +488,7 @@ fn returned_trigger_multiplier_is_visible_to_the_projected_mana_payment() {
             },
         );
         assert_eq!(g.object_view(returning).zone, Zone::Battlefield);
+        act(&mut g, cast);
         act(&mut g, Action::TapMana { card: island });
         assert_eq!(g.state.players[p.index()].mana, [0, 6, 0, 0, 0, 0]);
         pay(&mut g);
@@ -668,17 +682,25 @@ fn selective_rollback_retains_source_recolor_only_with_its_paid_mana_event() {
         let source = put(&mut g, p, "Short Bow", Zone::Battlefield);
         let spell = put(&mut g, p, "Divination", Zone::Hand);
         g.state.players[p.index()].mana = [0, 0, 0, 0, 0, 3];
-        // Exercise the completed-event boundary used by foreign-choice rollback.
-        // The foreign Aura failure itself is covered by dft_mana_output.
-        g.state.cast_rollback = Some(Box::new(cast_rollback::CastRollback::new(
-            g.state.clone(),
-            p,
-            spell,
-        )));
-        act(&mut g, Action::AnnounceCast { card: spell });
+        reject(&mut g, Action::AnnounceCast { card: spell });
+        let checkpoint = g.state.clone();
         act(
             &mut g,
-            direct(source, [0, 0, 0, 0, 0, 1], [0, 1, 0, 0, 0, 0]),
+            Action::AnnounceMana {
+                card: source,
+                ability: 0,
+                counter_payment: Counters::default(),
+                production: [0, 1, 0, 0, 0, 0],
+            },
+        );
+        g.state.cast_rollback = Some(Box::new(cast_rollback::CastRollback::new(
+            checkpoint, p, spell,
+        )));
+        record_mana_receipt(
+            &mut g,
+            Action::PayCosts {
+                payment: [0, 0, 0, 0, 0, 1],
+            },
         );
         let receipt = &g.state.cast_rollback.as_ref().unwrap().events[0];
         assert_eq!(receipt.recolor, Some(2));
@@ -750,6 +772,9 @@ fn delayed_produced_type_bonus_belongs_to_the_same_selectively_replayed_mana_eve
     put(&mut g, Player::P1, "Short Bow", Zone::Battlefield);
     let spell = put(&mut g, Player::P0, "Cancel", Zone::Hand);
     g.state.players[0].mana = [0; 6];
+    // A pending choice of bonus color cannot fund the initial preview.
+    reject(&mut g, Action::AnnounceCast { card: spell });
+    g.state.players[0].mana = [0, 1, 0, 0, 0, 0];
     g.state.cast_rollback = Some(Box::new(cast_rollback::CastRollback::new(
         g.state.clone(),
         Player::P0,
@@ -786,7 +811,7 @@ fn delayed_produced_type_bonus_belongs_to_the_same_selectively_replayed_mana_eve
         .unwrap();
     act(&mut g, action);
     assert_eq!(g.snapshot(), indexed.snapshot());
-    assert_eq!(g.state.players[0].mana, [0, 2, 0, 0, 1, 0]);
+    assert_eq!(g.state.players[0].mana, [0, 3, 0, 0, 1, 0]);
     assert_eq!(g.state.objects[land as usize].zone, Zone::Graveyard);
     assert_eq!(g.state.objects[spell as usize].zone, Zone::Hand);
     assert!(!g.mana_tap_bonus_pending());
@@ -877,10 +902,7 @@ fn fixed_land_tap_bonus_requires_positive_output_in_actual_and_projected_worlds(
         });
         assert_eq!(projected, Some(expected.map(u128::from)));
         assert_eq!(world.mana, [0; 6]);
-        assert_eq!(
-            world.reachable(&goal, &mut std::collections::HashSet::new()),
-            positive
-        );
+        assert_eq!(world.reachable(&goal), positive);
         let saved = g.snapshot();
         let mut raw = g.clone();
         let mut indexed = g.clone();
@@ -955,7 +977,7 @@ fn separate_tap_mana_cost_keeps_exact_sick_witness_and_owned_payment() {
         reject(&mut g, cast.clone());
         let witness = put(&mut g, p, "Bear Cub", Zone::Battlefield);
         g.state.objects[witness as usize].summoning_sick = true;
-        act(&mut g, cast);
+        reject(&mut g, cast.clone());
         act(&mut g, announce_external_tap_mana(source));
         for card in [source, enemy, tapped] {
             let object = g.object_ref(card);
@@ -979,6 +1001,7 @@ fn separate_tap_mana_cost_keeps_exact_sick_witness_and_owned_payment() {
         act(&mut raw, choice.clone());
         assert_eq!(raw.snapshot(), indexed.snapshot());
         pay(&mut raw);
+        act(&mut raw, cast.clone());
         pay(&mut raw);
         assert!(raw.object_view(source).tapped);
         assert!(raw.object_view(witness).tapped);
@@ -992,13 +1015,14 @@ fn separate_tap_mana_cost_keeps_exact_sick_witness_and_owned_payment() {
         assert!(!raw.object_view(witness).tapped);
         act(&mut raw, choice);
         pay(&mut raw);
+        act(&mut raw, cast);
         pay(&mut raw);
         assert_eq!(raw.snapshot(), paid);
     }
 }
 
 #[test]
-fn separate_tap_mana_cost_cannot_consume_the_enclosing_activation_tap() {
+fn separate_tap_paid_in_advance_can_consume_the_planned_activation_tap() {
     const PARENT: CardRules = CardRules {
         effect: Effect::Creature(3, 3),
         activated: &[ActivatedAbility {
@@ -1030,14 +1054,18 @@ fn separate_tap_mana_cost_cannot_consume_the_enclosing_activation_tap() {
         reject(&mut g, activate.clone());
         let spare = put(&mut g, p, "Bear Cub", Zone::Battlefield);
         g.state.objects[spare as usize].summoning_sick = true;
-        act(&mut g, activate);
+        reject(&mut g, activate.clone());
         act(&mut g, announce_external_tap_mana(source));
         let object = g.object_ref(parent);
-        reject(&mut g, Action::ChooseAdditionalCost { object });
+        let mut spent = g.clone();
+        act(&mut spent, Action::ChooseAdditionalCost { object });
+        pay(&mut spent);
+        reject(&mut spent, activate.clone());
         let object = g.object_ref(spare);
         act(&mut g, Action::ChooseAdditionalCost { object });
         pay(&mut g);
         assert!(!g.object_view(parent).tapped);
+        act(&mut g, activate);
         pay(&mut g);
         assert!(g.object_view(parent).tapped);
         assert!(g.object_view(source).tapped);
@@ -1061,7 +1089,7 @@ fn separate_tap_mana_witnesses_share_one_announcement_and_distinct_owned_choices
         let second = put(&mut g, p, "Bear Cub", Zone::Battlefield);
         let spell = put(&mut g, p, "Shock", Zone::Hand);
         g.state.players[p.index()].mana = [0; 6];
-        act(&mut g, Action::AnnounceCast { card: spell });
+        reject(&mut g, Action::AnnounceCast { card: spell });
         let announcement = announce_external_tap_mana(source);
         let actions = g.legal_actions();
         assert_eq!(actions.iter().filter(|a| **a == announcement).count(), 1);
@@ -1075,6 +1103,7 @@ fn separate_tap_mana_witnesses_share_one_announcement_and_distinct_owned_choices
             let object = branch.object_ref(chosen);
             act(&mut branch, Action::ChooseAdditionalCost { object });
             pay(&mut branch);
+            act(&mut branch, Action::AnnounceCast { card: spell });
             pay(&mut branch);
             assert!(branch.object_view(source).tapped);
             assert!(branch.object_view(chosen).tapped);
@@ -1099,17 +1128,14 @@ fn selective_rollback_retains_exact_separate_tap_cost_and_owned_mana() {
         g.state.objects[witness as usize].summoning_sick = true;
         g.state.players[p.index()].mana = [0; 6];
         let object = g.object_ref(witness);
-        // Reach the same completed-event boundary as a failed foreign entry
-        // choice, with the actual additional choice and mana ability payment.
-        g.state.cast_rollback = Some(Box::new(cast_rollback::CastRollback::new(
-            g.state.clone(),
-            p,
-            spell,
-        )));
-        act(&mut g, Action::AnnounceCast { card: spell });
+        reject(&mut g, Action::AnnounceCast { card: spell });
+        let checkpoint = g.state.clone();
         act(&mut g, announce_external_tap_mana(source));
         act(&mut g, Action::ChooseAdditionalCost { object });
-        pay(&mut g);
+        g.state.cast_rollback = Some(Box::new(cast_rollback::CastRollback::new(
+            checkpoint, p, spell,
+        )));
+        record_mana_receipt(&mut g, Action::PayCosts { payment: [0; 6] });
         assert!(g.object_view(source).tapped);
         assert!(g.object_view(witness).tapped);
         assert_eq!(g.state.players[p.index()].mana, [0, 0, 0, 1, 0, 0]);
@@ -1180,7 +1206,7 @@ fn selective_rollback_retains_exact_separate_tap_cost_and_owned_mana() {
 }
 
 #[test]
-fn acquired_separate_tap_mana_is_unique_and_preserves_parent_tap_reservations() {
+fn acquired_separate_tap_mana_is_unique_and_consumes_the_chosen_tap_before_payment() {
     const W: Mana = [1, 0, 0, 0, 0, 0];
     const DONOR: CardRules = CardRules {
         effect: Effect::Permanent,
@@ -1289,26 +1315,30 @@ fn acquired_separate_tap_mana_is_unique_and_preserves_parent_tap_reservations() 
             let parent = put(&mut g, p, "Hill Giant", Zone::Battlefield);
             let plains = put(&mut g, p, "Plains", Zone::Battlefield);
             g.state.players[p.index()].mana = [0; 6];
-            act(
-                &mut g,
-                Action::AnnounceActivate {
-                    card: parent,
-                    ability: 0,
-                    counter_payment: Counters::default(),
-                },
-            );
-            // The parent can use Plains, but its own reserved tap cannot also
-            // pay the acquired Drum cost. A packet without a witness is illegal.
-            assert!(!g.legal_actions().contains(&external));
-            reject(&mut g, external.clone());
+            let activate = Action::AnnounceActivate {
+                card: parent,
+                ability: 0,
+                counter_payment: Counters::default(),
+            };
+            let mut paying = g.clone();
+            act(&mut paying, activate.clone());
+            reject(&mut paying, external.clone());
             assert!(
-                g.legal_actions()
+                paying
+                    .legal_actions()
                     .contains(&Action::TapMana { card: plains })
             );
-            assert_eq!(
-                g.legal_actions().iter().filter(|a| **a == ordinary).count(),
-                1
-            );
+            if borrowed {
+                // The payment inventory doesn't borrow a program from exile.
+                reject(&mut paying, ordinary.clone());
+            } else {
+                // The granted template has only the source's own tap cost.
+                act(&mut paying, ordinary.clone());
+                pay(&mut paying);
+                pay(&mut paying);
+                assert!(paying.object_view(source).tapped);
+                assert!(!paying.object_view(plains).tapped);
+            }
             let first = put(&mut g, p, "Bear Cub", Zone::Battlefield);
             let second = put(&mut g, p, "Bear Cub", Zone::Battlefield);
             for card in [first, second] {
@@ -1316,8 +1346,6 @@ fn acquired_separate_tap_mana_is_unique_and_preserves_parent_tap_reservations() 
             }
             let actions = g.legal_actions();
             assert_eq!(actions.iter().filter(|a| **a == external).count(), 1);
-            // The non-external granted activation also overlaps both visitors;
-            // it remains one distinct action rather than being discarded.
             assert_eq!(actions.iter().filter(|a| **a == ordinary).count(), 1);
             let saved = g.snapshot();
             let mut indexed = g.clone();
@@ -1326,7 +1354,10 @@ fn acquired_separate_tap_mana_is_unique_and_preserves_parent_tap_reservations() 
             act(&mut g, external.clone());
             assert_eq!(g.snapshot(), indexed.snapshot());
             let object = g.object_ref(parent);
-            reject(&mut g, Action::ChooseAdditionalCost { object });
+            let mut spent = g.clone();
+            act(&mut spent, Action::ChooseAdditionalCost { object });
+            pay(&mut spent);
+            reject(&mut spent, activate.clone());
             for (chosen, other) in [(first, second), (second, first)] {
                 let mut branch = g.clone();
                 let object = branch.object_ref(chosen);
@@ -1335,6 +1366,7 @@ fn acquired_separate_tap_mana_is_unique_and_preserves_parent_tap_reservations() 
                 assert_eq!(branch.state.players[p.index()].mana, W);
                 assert!(!branch.object_view(parent).tapped);
                 assert!(!branch.object_view(plains).tapped);
+                act(&mut branch, activate.clone());
                 pay(&mut branch);
                 assert!(branch.object_view(source).tapped);
                 assert!(branch.object_view(parent).tapped);

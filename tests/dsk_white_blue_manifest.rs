@@ -75,6 +75,64 @@ fn face_up(game: &mut Game, object: ObjectRef) {
 }
 
 #[test]
+fn manifest_indexes_the_face_down_cards_once_per_menu() {
+    let mut game = scenario(PLAYER);
+    let ids = (0..32)
+        .map(|i| {
+            let card = if i % 8 == 0 {
+                "Grizzly Bears"
+            } else {
+                "Forest"
+            };
+            put(&mut game, PLAYER, card, Zone::Library)
+        })
+        .collect::<Vec<_>>();
+    let batch = ids
+        .iter()
+        .map(|&id| game.manifest_entry(game.object_ref(id), PLAYER).unwrap())
+        .collect();
+    game.stage_entries(batch, None);
+    assert!(!game.advance_entries());
+    let before = game.snapshot();
+
+    Game::take_relation_reads();
+    let actions = game.legal_actions();
+    let checked = Game::take_relation_reads();
+    let expected = ids
+        .iter()
+        .step_by(8)
+        .map(|&id| game.object_ref(id))
+        .collect::<Vec<_>>();
+    let offers = actions
+        .iter()
+        .filter_map(|a| match a {
+            Action::BeginFaceUp { object, .. } => Some(*object),
+            _ => None,
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(offers, expected);
+    let opponent = game.observe(OPPONENT);
+    let visible = Game::take_relation_reads();
+    assert_eq!(opponent.face_down_permanents.len(), ids.len());
+    assert!(
+        opponent
+            .face_down_permanents
+            .iter()
+            .all(|row| row.underlying.is_none())
+    );
+    assert_eq!(
+        (checked, visible),
+        (ids.len(), ids.len()),
+        "index each face-down row once per visit"
+    );
+    face_up(&mut game, expected[0]);
+    assert!(!game.is_face_down(expected[0]));
+    game.restore(&before).unwrap();
+    assert!(game.is_face_down(expected[0]));
+    assert_eq!(actions, game.legal_actions());
+}
+
+#[test]
 fn oculus_requires_six_exact_graveyard_cards_even_with_omniscience_and_manifests_off_turn() {
     let mut game = scenario(PLAYER);
     let oculus = put(&mut game, PLAYER, "Abhorrent Oculus", Zone::Hand);

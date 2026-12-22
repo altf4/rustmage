@@ -388,7 +388,14 @@ fn optional_sacrifice_is_chosen_before_payment_and_copied_as_kicked() {
     reject(&mut game, Action::ChooseAdditionalCost { object: exact });
     act(&mut game, select_target);
     assert!(game.on_battlefield(material));
+    Game::take_choice_checks();
     let cost_view = game.observe(player).additional_cost.unwrap();
+    assert_eq!(Game::take_choice_checks(), game.state.objects.len());
+    Game::limit_next_legality_check(0);
+    let partial = game.observe(player);
+    assert!(partial.manual_actions && partial.actions.is_empty());
+    assert!(partial.additional_cost.unwrap().candidates.is_empty());
+    assert_eq!(Game::take_choice_checks(), 0);
     assert_eq!(cost_view.kind, EffectChoiceKind::Sacrifice);
     assert!(cost_view.candidates.contains(&exact));
     assert!(cost_view.candidates.contains(&game.object_ref(spare)));
@@ -410,7 +417,9 @@ fn optional_sacrifice_is_chosen_before_payment_and_copied_as_kicked() {
         .unwrap();
     let mut indexed = game.clone();
     indexed.apply_index(player, game.revision(), index).unwrap();
-    act(&mut game, select_cost.clone());
+    Game::take_choice_checks();
+    game.apply(player, select_cost.clone()).unwrap();
+    assert_eq!(Game::take_choice_checks(), 1);
     assert_eq!(game.snapshot(), indexed.snapshot());
     indexed.restore(&saved).unwrap();
     act(&mut indexed, select_cost);

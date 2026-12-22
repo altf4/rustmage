@@ -29,11 +29,15 @@ pub struct RetargetView {
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct CopyState {
     /// Source-independent stack event callbacks, including one-shot cast triggers.
-    delayed: Vec<SpellView>,
+    delayed: legality_work::Rows<SpellView>,
     retarget: Option<Retarget>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CopyState {
+    pub(super) fn delayed_count(&self) -> usize {
+        self.delayed.len()
+    }
+
     pub(super) fn visit_owned_packets(&mut self, visit: &mut impl FnMut(&mut SpellView)) {
         self.delayed.iter_mut().for_each(&mut *visit);
         if let Some(retarget) = &mut self.retarget {
@@ -44,7 +48,7 @@ impl CopyState {
     #[cfg(feature = "test-support")]
     pub(super) fn test_retarget(item: SpellView, template: SpellView) -> Self {
         Self {
-            delayed: Vec::new(),
+            delayed: Default::default(),
             retarget: Some(Retarget {
                 item,
                 template,
@@ -322,7 +326,9 @@ impl Game {
                         })
                 })
         });
-        self.state.stack.iter().chain(resolving)
+        legality_work::rows(&self.state.stack)
+            .iter()
+            .chain(resolving)
     }
     pub(super) fn bound_stack_item(&self, bound: &BoundTarget) -> Option<&SpellView> {
         self.stack_items_for_targets()
@@ -464,13 +470,22 @@ impl Game {
                 retained.push(trigger);
             }
         }
-        self.state.stack_copy_data.as_mut().unwrap().delayed = retained;
+        self.state.stack_copy_data.as_mut().unwrap().delayed = retained.into();
         self.release_stack_copy_state();
     }
     pub(super) fn capture_mana_copies(&mut self, index: usize) {
         let Some(sources) = self.state.stack[index].mana_copy_sources.take() else {
             return;
         };
+        // A single lot can hold arbitrarily many units, even after its
+        // multipliers have left play. Each unit would clone the entire
+        // spell. Hand off before expanding a packed count into triggers.
+        if auto_tap::limits::active()
+            && (sources.len() > auto_tap::limits::MAX_INTERACTIONS
+                || sources.iter().any(|(_, amount)| *amount > 1))
+        {
+            auto_tap::limits::hand_off();
+        }
         let spell = self.state.stack[index].clone();
         for (mut source, amount) in *sources {
             if self
@@ -739,7 +754,7 @@ impl Game {
                 retained.push(trigger);
             }
         }
-        self.state.stack_copy_data.as_mut().unwrap().delayed = retained;
+        self.state.stack_copy_data.as_mut().unwrap().delayed = retained.into();
         self.release_stack_copy_state();
     }
     #[cfg(feature = "test-support")]
@@ -1387,7 +1402,7 @@ impl Game {
         self.state
             .stack_copy_data
             .as_ref()
-            .map_or_else(Vec::new, |s| s.delayed.clone())
+            .map_or_else(Vec::new, |s| s.delayed.to_vec())
     }
     pub(super) fn retarget_view(&self) -> Option<RetargetView> {
         let r = self.state.stack_copy_data.as_ref()?.retarget.as_ref()?;
@@ -1433,8 +1448,7 @@ impl Game {
             // CR 115.7d–e and XMage's total-value helper support this reading;
             // neither is a card-specific ruling for this interaction. Targets
             // that left the zone or changed incarnation remain excluded.
-            let other_present: Vec<_> = item
-                .targets
+            let other_present: Vec<_> = legality_work::rows(&item.targets)
                 .iter()
                 .enumerate()
                 .filter(|(i, other)| *i != index && self.same_target_object(**other))
@@ -1459,8 +1473,7 @@ impl Game {
             self.target_group_compatible(
                 spec.rule,
                 bound.group,
-                &item
-                    .targets
+                &legality_work::rows(&item.targets)
                     .iter()
                     .enumerate()
                     .filter(|(i, _)| *i != index)
@@ -1472,6 +1485,26 @@ impl Game {
             self.resolution_target_relations_hold(item, bound, plan, false)
         }
     }
+    /// CR 115.7 permits unchanged illegal targets. A changed slot cannot
+    /// duplicate another target in its group, including an inherited one.
+    /// Two stable radix passes preserve the entire object incarnation and
+    /// stack serial without probing the other targets once per changed slot.
+    fn distinct_stack_targets(item: &SpellView, template: Option<&SpellView>) -> bool {
+        if item.targets.len() < 2 {
+            return true;
+        }
+        let mut indices: Vec<_> = (0..item.targets.len()).collect();
+        linear::order(&mut indices, |&i| linear::identity(item.targets[i].object));
+        linear::order(&mut indices, |&i| linear::bound(&item.targets[i]));
+        indices.windows(2).all(|pair| {
+            let (i, j) = (pair[0], pair[1]);
+            item.targets[i] != item.targets[j]
+                || template.is_some_and(|old| {
+                    item.targets[i] == old.targets[i] && item.targets[j] == old.targets[j]
+                })
+        })
+    }
+
     fn stack_targets_finished(&self, r: &Retarget) -> bool {
         let changed = r
             .item
@@ -1480,6 +1513,9 @@ impl Game {
             .zip(&r.template.targets)
             .any(|(a, b)| a != b);
         if r.victim.is_some_and(|(_, optional)| !optional) && !changed {
+            return false;
+        }
+        if changed && !Self::distinct_stack_targets(&r.item, Some(&r.template)) {
             return false;
         }
         let plan = self.target_spec(&r.item);
@@ -1500,15 +1536,13 @@ impl Game {
     fn changed_stack_target_legal(&self, item: &SpellView, index: usize, rule: TargetRule) -> bool {
         let bound = item.targets[index];
         self.item_target_matches(item, rule, bound.target)
-            && !item.targets.iter().enumerate().any(|(i, other)| {
-                i != index
-                    && other.group == bound.group
-                    && other.target == bound.target
-                    && other.object == bound.object
-            })
             && self.stack_target_relations_hold(item, index)
     }
-    pub(super) fn visit_retarget_actions(&self, mut emit: impl FnMut(Action) -> bool) -> bool {
+    pub(super) fn visit_retarget_actions(
+        &self,
+        proposed: Option<&Action>,
+        mut emit: impl FnMut(Action) -> bool,
+    ) -> bool {
         let r = self
             .state
             .stack_copy_data
@@ -1517,12 +1551,37 @@ impl Game {
             .retarget
             .as_ref()
             .unwrap();
-        if self.stack_targets_finished(r) && emit(Action::FinishStackTargets) {
+        if proposed.is_none_or(|a| matches!(a, Action::FinishStackTargets))
+            && self.stack_targets_finished(r)
+            && emit(Action::FinishStackTargets)
+        {
             return true;
         }
-        for (index, old) in r.item.targets.iter().enumerate() {
+        let (range, requested) = match proposed {
+            None => (0..r.item.targets.len(), None),
+            Some(Action::SetStackTarget { index, target })
+                if (*index as usize) < r.item.targets.len() =>
+            {
+                (*index as usize..*index as usize + 1, Some(*target))
+            }
+            Some(Action::RestoreStackTarget { index }) => {
+                let index = *index as usize;
+                return r
+                    .item
+                    .targets
+                    .get(index)
+                    .is_some_and(|old| r.template.targets[index] != *old)
+                    && emit(Action::RestoreStackTarget {
+                        index: index as u32,
+                    });
+            }
+            _ => return false,
+        };
+        for index in range {
+            let old = &r.item.targets[index];
             // Restoring an inherited target is allowed even if it has become illegal.
-            if r.template.targets[index] != *old
+            if proposed.is_none()
+                && r.template.targets[index] != *old
                 && emit(Action::RestoreStackTarget {
                     index: index as u32,
                 })
@@ -1530,7 +1589,7 @@ impl Game {
                 return true;
             }
             let spec = self.target_spec(&r.item).group(old.group).unwrap();
-            if self.visit_retarget_candidates(&r.item, spec.rule, |target| {
+            if self.visit_retarget_candidates(&r.item, spec.rule, requested, |target| {
                 self.new_stack_target_legal(r, index, target)
                     && emit(Action::SetStackTarget {
                         index: index as u32,
@@ -1709,10 +1768,15 @@ impl Game {
             return false;
         };
         let plan = probe.target_spec(&copy);
-        copy.targets.iter().enumerate().all(|(index, bound)| {
-            plan.group(bound.group)
-                .is_some_and(|spec| probe.changed_stack_target_legal(&copy, index, spec.rule))
-        })
+        Self::distinct_stack_targets(&copy, None)
+            && legality_work::rows(&copy.targets)
+                .iter()
+                .enumerate()
+                .all(|(index, bound)| {
+                    plan.group(bound.group).is_some_and(|spec| {
+                        probe.changed_stack_target_legal(&copy, index, spec.rule)
+                    })
+                })
     }
 
     fn advance_copy_targets(&mut self) -> bool {
@@ -1727,7 +1791,7 @@ impl Game {
                 return false;
             };
             if !r.item.targets.is_empty()
-                && (r.victim.is_none() || self.visit_retarget_actions(|_| true))
+                && (r.victim.is_none() || self.visit_retarget_actions(None, |_| true))
             {
                 self.state.pending = Pending::Retarget {
                     player: self.state.resolving.as_ref().unwrap().item.controller,

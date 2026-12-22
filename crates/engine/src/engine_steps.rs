@@ -164,7 +164,7 @@ impl Game {
                 .partition(|row| row.controller == self.state.active);
             self.state.pending_triggers.extend(ready);
             if !remaining.is_empty() {
-                self.state.delayed_main_mana = Some(Box::new(remaining));
+                self.state.delayed_main_mana = Some(Box::new(remaining.into()));
             }
         }
         if step == Step::Main1 {
@@ -347,34 +347,33 @@ impl Game {
         condition: TriggerCondition,
         source: &ObjectView,
     ) -> bool {
-        match condition {
-            TriggerCondition::When { guard, event } => {
-                let qualified = match guard {
-                    StepGuard::ClassLevelAtLeast(level) => {
-                        source.class_level.is_some_and(|current| current >= level)
+        for clause in condition.clauses() {
+            match clause {
+                TriggerCondition::When { guard, .. } => {
+                    let qualified = match guard {
+                        StepGuard::ClassLevelAtLeast(level) => {
+                            source.class_level.is_some_and(|current| current >= level)
+                        }
+                        StepGuard::SourceEnchantedOrEquipped => source.enchanted_or_equipped,
+                        _ => self.step_guard(
+                            guard,
+                            source.controller,
+                            source.reference,
+                            source.tapped,
+                        ),
+                    };
+                    if !qualified {
+                        return false;
                     }
-                    StepGuard::SourceEnchantedOrEquipped => source.enchanted_or_equipped,
-                    _ => self.step_guard(guard, source.controller, source.reference, source.tapped),
-                };
-                qualified && self.trigger_time_guards_hold(*event, source)
+                }
+                TriggerCondition::CastFromHand(_)
+                | TriggerCondition::CastFromExile(_)
+                | TriggerCondition::CastFromOwnGraveyard(_)
+                | TriggerCondition::PlayFromOutsideOwnHand(_) => break,
+                _ => (),
             }
-            TriggerCondition::InZone { event, .. }
-            | TriggerCondition::Granted(event)
-            | TriggerCondition::CopiedTemplate(event)
-            | TriggerCondition::OncePerTurn(event)
-            | TriggerCondition::OncePerIncarnation(event)
-            | TriggerCondition::DuringOpponentsTurn(event)
-            | TriggerCondition::TreasureManaSpent(event)
-            | TriggerCondition::SnowManaMatchingSpellColor(event)
-            | TriggerCondition::ManaSpentAboveSourcePower(event)
-            | TriggerCondition::ManaSpentBelowValue(event)
-            | TriggerCondition::ManaSpent { event, .. }
-            | TriggerCondition::CreatureManaSpent { event, .. }
-            | TriggerCondition::InterveningIf { event, .. } => {
-                self.trigger_time_guards_hold(*event, source)
-            }
-            _ => true,
         }
+        true
     }
     pub(super) fn trigger_guards_hold(
         &self,
@@ -416,41 +415,22 @@ impl Game {
             }
             _ => self.step_guard(guard, player, source, tapped),
         };
-        match condition {
-            TriggerCondition::InZone { event, .. }
-            | TriggerCondition::When { event, .. }
-            | TriggerCondition::Granted(event)
-            | TriggerCondition::CopiedTemplate(event)
-            | TriggerCondition::OncePerTurn(event)
-            | TriggerCondition::OncePerIncarnation(event)
-            | TriggerCondition::DuringOpponentsTurn(event)
-            | TriggerCondition::TreasureManaSpent(event)
-            | TriggerCondition::SnowManaMatchingSpellColor(event)
-            | TriggerCondition::ManaSpentAboveSourcePower(event)
-            | TriggerCondition::ManaSpentBelowValue(event)
-            | TriggerCondition::ManaSpent { event, .. }
-            | TriggerCondition::CreatureManaSpent { event, .. } => self.trigger_guards_hold(
-                *event,
-                player,
-                source,
-                tapped,
-                attachment_lki,
-                enchanted_or_equipped_lki,
-            ),
-            TriggerCondition::InterveningIf { guard, event } => {
-                guard_holds(guard)
-                    && self.trigger_guards_hold(
-                        *event,
-                        player,
-                        source,
-                        tapped,
-                        attachment_lki,
-                        enchanted_or_equipped_lki,
-                    )
+        for clause in condition.clauses() {
+            match clause {
+                TriggerCondition::InterveningIf { guard, .. }
+                | TriggerCondition::AtStep { guard, .. } => {
+                    if !guard_holds(guard) {
+                        return false;
+                    }
+                }
+                TriggerCondition::CastFromHand(_)
+                | TriggerCondition::CastFromExile(_)
+                | TriggerCondition::CastFromOwnGraveyard(_)
+                | TriggerCondition::PlayFromOutsideOwnHand(_) => break,
+                _ => (),
             }
-            TriggerCondition::AtStep { guard, .. } => guard_holds(guard),
-            _ => true,
         }
+        true
     }
 
     /// The historic entrant is excluded by exact incarnation, even after it leaves or reenters.
@@ -715,11 +695,19 @@ impl Game {
     pub(super) fn step_guard_in_world<W: CharacteristicWorld + ?Sized>(
         &self,
         world: &W,
-        guard: StepGuard,
+        mut guard: StepGuard,
         player: Player,
         source: ObjectRef,
         source_tapped: bool,
     ) -> bool {
+        if matches!(guard, StepGuard::SourceUnsolved(_)) {
+            if !case::is_live(world, source) || case::is_solved(world, source) {
+                return false;
+            }
+            while let StepGuard::SourceUnsolved(condition) = guard {
+                guard = *condition;
+            }
+        }
         let p = &self.state.players[player.index()];
         let hand_count = |owner| {
             (0..self.state.objects.len())
@@ -802,11 +790,7 @@ impl Game {
             StepGuard::UnsolvedLifeGainedAtLeast(n) => {
                 return !self.case_solved(source) && p.life_gained_this_turn >= n;
             }
-            StepGuard::SourceUnsolved(condition) => {
-                return case::is_live(world, source)
-                    && !case::is_solved(world, source)
-                    && self.step_guard_in_world(world, *condition, player, source, source_tapped);
-            }
+            StepGuard::SourceUnsolved(_) => unreachable!(),
             StepGuard::SourceSolved => return case::is_solved(world, source),
             StepGuard::AnyPlayerCombatDamageAtLeast(minimum) => {
                 return self.any_player_combat_damage_at_least(minimum);

@@ -289,20 +289,22 @@ fn a_chosen_planeswalker_loses_loyalty_and_mana_actions_but_only_mana_is_inherit
     game.state.objects[fence as usize].summoning_sick = false;
     game.state.players[player.index()].mana = [0; 6];
     let spell = put(&mut game, player, "Healer's Hawk", Zone::Hand);
-    act(&mut game, Action::AnnounceCast { card: spell });
+    reject(&mut game, Action::AnnounceCast { card: spell });
     act(
         &mut game,
-        Action::ActivateInheritedMana {
+        Action::AnnounceInheritedMana {
             source: row.source,
             slot: row.slot,
             counter_payment: Counters::default(),
-            payment: [0; 6],
             production: WHITE,
         },
     );
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut game);
+    }
     assert!(game.object_view(fence).tapped);
     assert!(!game.object_view(donor).tapped);
-    pay(&mut game);
+    crate::support::announce(&mut game, spell, &[]);
     settle(&mut game);
     assert_eq!(game.object_view(spell).zone, Zone::Battlefield);
 }

@@ -286,18 +286,21 @@ fn embalm_omnath_from_graveyard() {
             put(&mut prohibited, p, "Karn's Sylex", Zone::Battlefield);
             reject(&mut prohibited, announce.clone());
 
-            // The mana is already available. The life can come from a mana ability.
+            // Mana is already available. Resolve the life gain at priority
+            // before choosing an activation with a Phyrexian life cost.
             let henge = put(&mut short, p, "The Great Henge", Zone::Battlefield);
-            act(&mut short, announce.clone());
-            choose(&mut short, |a| {
-                matches!(a, Action::ChooseActivationCost { .. })
-            });
-            reject(&mut short, Action::PayCosts { payment: mana });
+            let before = short.snapshot();
+            reject(&mut short, announce.clone());
+            assert_eq!(short.snapshot(), before);
             choose(
                 &mut short,
                 |a| matches!(a, Action::ActivateMana { card, .. } if *card == henge),
             );
             assert_eq!(short.state.players[p.index()].life, 3);
+            act(&mut short, announce.clone());
+            choose(&mut short, |a| {
+                matches!(a, Action::ChooseActivationCost { .. })
+            });
             pay(&mut short);
             assert_eq!(short.state.players[p.index()].life, 1);
             assert_eq!(short.state.players[p.index()].mana, [0, 0, 0, 0, 2, 0]);

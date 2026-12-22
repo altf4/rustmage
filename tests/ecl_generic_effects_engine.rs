@@ -75,12 +75,17 @@ fn return_then_lose_abilities_preserves_entry_choices_and_frozen_entry_trigger()
             };
             let world = FundingState::from_game(&g, &goal);
             let mut projected = Vec::new();
-            world.visit_entry_moves(vec![movement], true, None, &mut |next| {
-                projected.push(
-                    characteristic_query::CharacteristicQuery::in_world(next).object_view(creature),
-                );
-                false
-            });
+            world.after_entries(
+                vec![movement],
+                &[Action::ChooseEntryLife { pay }],
+                &mut |next| {
+                    projected.push(
+                        characteristic_query::CharacteristicQuery::in_world(next)
+                            .object_view(creature),
+                    );
+                    false
+                },
+            );
 
             g.prepare_triggers();
             ready(&mut g, |g| {

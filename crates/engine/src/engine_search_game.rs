@@ -44,15 +44,28 @@ pub struct DecisionEvidence {
     shuffles: [usize; 2],
 }
 
+#[cfg(feature = "test-support")]
+thread_local! {
+    static CAPTURES: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+#[cfg(feature = "test-support")]
+impl SearchGame {
+    pub fn take_frame_captures() -> usize {
+        CAPTURES.replace(0)
+    }
+}
+
 impl DecisionEvidence {
     fn capture(game: &Game, viewer: Player) -> Self {
+        #[cfg(feature = "test-support")]
+        CAPTURES.set(CAPTURES.get() + 1);
         let mut view = game.observe(viewer);
         view.revision = 0;
         let observation = serde_json::to_vec(&view)
             .expect("observation wire format")
             .into_boxed_slice();
         let space = (view.actor == Some(viewer)).then(|| {
-            serde_json::to_vec(&game.action_space_with_choices(view.actions))
+            serde_json::to_vec(&game.action_space_with_choices(view.actions, view.manual_actions))
                 .expect("legal action wire format")
                 .into_boxed_slice()
         });
@@ -108,7 +121,7 @@ impl Registration {
         viewer: Player,
     ) -> Self {
         let mut main = config.decks[viewer.index()].clone();
-        main.sort_unstable_by_key(|c| c.index());
+        super::linear::order(&mut main, |c| c.index() as u128);
         Self {
             viewer,
             commanders,
@@ -256,8 +269,8 @@ impl Hypothesis {
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct SearchChance {
     counts: [usize; 2],
-    opening: [Option<Vec<CardId>>; 2],
-    orders: [Arc<[Vec<CardId>]>; 2],
+    opening: [Option<super::legality_work::Rows<CardId>>; 2],
+    orders: [Arc<[super::legality_work::Rows<CardId>]>; 2],
     invalid: bool,
 }
 
@@ -298,8 +311,8 @@ impl SearchChance {
     fn permute(&mut self, cards: &mut [CardId], order: &[CardId]) {
         let mut expected = cards.to_vec();
         let mut supplied = order.to_vec();
-        expected.sort_unstable();
-        supplied.sort_unstable();
+        super::linear::order(&mut expected, |&id| u128::from(id));
+        super::linear::order(&mut supplied, |&id| u128::from(id));
         if expected == supplied {
             cards.copy_from_slice(order);
         } else {
@@ -524,7 +537,8 @@ impl SearchGame {
         Ok(())
     }
 
-    /// Preview the same primitive sequence as a regular game without recording decisions.
+    /// Verify that both seats' evidence can be captured within the same
+    /// work limit as a commit. Never append the preview to either history.
     pub fn plan_mana_payment(
         &self,
         actor: Player,
@@ -533,7 +547,17 @@ impl SearchGame {
         options: &AutoTapOptions,
     ) -> Result<AutoTapResult, Error> {
         self.game
-            .plan_mana_payment(actor, revision, attempt_id, options)
+            .auto_tap_branch(actor, revision, attempt_id, options, &mut |game, _| {
+                Self::payment_frames(game);
+            })
+            .map(|(result, _)| result)
+    }
+
+    fn payment_frames(game: &Game) -> [DecisionEvidence; 2] {
+        if !game.bounded_payment_view() {
+            super::auto_tap::limits::hand_off();
+        }
+        Self::capture_frames(game)
     }
 
     /// Commit one payment together with the evidence for every underlying action.
@@ -563,9 +587,7 @@ impl SearchGame {
         let (result, branch) =
             self.game
                 .auto_tap_branch(actor, revision, attempt_id, options, &mut |game, _| {
-                    if suffix.len() < max_steps {
-                        suffix.push(Self::capture_frames(game));
-                    }
+                    suffix.push(Self::payment_frames(game));
                 })?;
         if let Some(game) = branch {
             if result.actions.len() > max_steps {
@@ -585,7 +607,17 @@ impl SearchGame {
     }
 
     pub fn apply(&mut self, actor: Player, action: Action) -> Result<(), Error> {
-        self.apply_recorded(actor, action, Self::capture_frames(&self.game))
+        let mut frames = None;
+        self.game
+            .apply_primitive(actor, action.clone(), None, &mut |game, _| {
+                frames = Some(Self::capture_frames(game));
+            })?;
+        self.record_action(
+            actor,
+            action,
+            frames.expect("accepted action has a pre-action frame"),
+        );
+        Ok(())
     }
 
     fn apply_recorded(
@@ -677,7 +709,7 @@ impl SearchGame {
             return Err(ForkError::RegistrationMismatch);
         }
         let mut chance = SearchChance {
-            orders: shuffles.map(Arc::from),
+            orders: shuffles.map(|per_seat| per_seat.into_iter().map(Into::into).collect()),
             ..Default::default()
         };
         if let Some(orders) = opening {

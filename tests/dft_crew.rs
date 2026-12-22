@@ -183,6 +183,63 @@ fn settle_choices(g: &mut Game) {
 }
 
 #[test]
+fn crew_and_saddle_price_the_whole_contributor_menu_in_one_pass() {
+    let p = Player::P0;
+    for (name, crew) in [("Broadcast Rambler", true), ("Brightfield Mustang", false)] {
+        for n in [16, 128, 384] {
+            let mut g = scenario(p);
+            let source = put(&mut g, p, name, Zone::Battlefield);
+            let pilots: Vec<_> = (0..n)
+                .map(|_| put(&mut g, p, "Grizzly Bears", Zone::Battlefield))
+                .collect();
+            begin_cost(&mut g, source);
+            contribute(&mut g, pilots[0], crew);
+            let chosen = |id| {
+                let object = g.object_ref(id);
+                if crew {
+                    Action::ChooseCrewer { object }
+                } else {
+                    Action::ChooseSaddler { object }
+                }
+            };
+            let mut expected = vec![Action::Concede];
+            expected.extend(pilots[1..].iter().copied().map(chosen));
+            expected.push(if crew {
+                Action::FinishCrew
+            } else {
+                Action::FinishSaddle
+            });
+            // Reading the finish hint independently also evaluates legality.
+            // A handoff here must not consume a choice or affect the next read.
+            let can_finish = || {
+                if crew {
+                    g.crew_choice(p).map(|c| c.can_finish)
+                } else {
+                    g.saddle_choice().map(|c| c.can_finish)
+                }
+            };
+            assert_eq!(can_finish(), Some(true));
+            Game::limit_next_legality_check(0);
+            assert_eq!(can_finish(), None, "unbounded finish hint for {name}");
+            assert_eq!(can_finish(), Some(true));
+            Game::limit_next_legality_check(32_768 + 1024 * n);
+            let menu = g.legal_action_space();
+            assert!(
+                !menu.manual_actions,
+                "{name} exhausted the linear allowance on {n} creatures after {} choices",
+                menu.choices.len()
+            );
+            assert_eq!(menu.choices, expected);
+            let mut indexed = g.clone();
+            indexed.apply_index(p, g.revision(), n - 1).unwrap();
+            let pick = chosen(pilots[n - 1]);
+            g.apply(p, pick).unwrap();
+            assert_eq!(g.snapshot(), indexed.snapshot());
+        }
+    }
+}
+
+#[test]
 fn crew_participant_trigger_is_nontargeted_and_independent_of_countered_crew() {
     let _rules = fixture_rules::activate(&[
         (Card::GrizzlyBears, &FLYING_PARTICIPANT),

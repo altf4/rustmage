@@ -113,10 +113,9 @@ fn funding_projection_keeps_the_provider_and_recounts_staged_entries() {
     let world = FundingState::from_game(&game, &goal);
     assert!(world.resources.iter().any(|row| row.id == source));
     assert_eq!(world.power(source), 6);
-    assert!(world.visit_entry_moves(
+    assert!(world.after_entries(
         vec![game.entry_move(entrant, Zone::Battlefield, false)],
-        true,
-        None,
+        &[],
         &mut |next| {
             assert_eq!(next.power(source), 7);
             assert_eq!(next.power(entrant), 14);

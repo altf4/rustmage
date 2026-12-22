@@ -259,7 +259,7 @@ fn subtype_protection_refuses_attachment_in_each_world_and_cleans_existing_attac
     };
     let world = FundingState::from_game(&g, &goal);
     assert!(
-        world.visit_entry_moves(vec![movement.clone()], true, None, &mut |next| {
+        world.after_entries(vec![movement.clone()], &[], &mut |next| {
             assert_eq!(next.object(aura).zone, Zone::Graveyard);
             true
         })

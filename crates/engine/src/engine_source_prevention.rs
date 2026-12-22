@@ -44,13 +44,10 @@ struct Shield {
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct SourcePreventionState {
     choice: Option<(DamageSourceChoiceView, u16)>,
-    shields: Vec<Shield>,
+    shields: legality_work::Rows<Shield>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl SourcePreventionState {
-    pub(super) fn shield_ids(&self) -> Vec<u64> {
-        self.shields.iter().map(|shield| shield.view.id).collect()
-    }
     pub(super) fn bytes(&self) -> usize {
         std::mem::size_of::<Self>()
             + self.choice.as_ref().map_or(0, |(choice, _)| {
@@ -67,29 +64,22 @@ impl SourcePreventionState {
 }
 
 pub(super) fn condition_refers_to_attachment(condition: TriggerCondition) -> bool {
-    match condition {
-        TriggerCondition::When { guard, event }
-        | TriggerCondition::InterveningIf { guard, event } => {
-            guard == StepGuard::AttachedControllerTurn || condition_refers_to_attachment(*event)
-        }
-        TriggerCondition::AtStep { guard, .. } => guard == StepGuard::AttachedControllerTurn,
-        TriggerCondition::InZone { event, .. }
-        | TriggerCondition::Granted(event)
-        | TriggerCondition::OncePerTurn(event)
-        | TriggerCondition::OncePerIncarnation(event)
-        | TriggerCondition::DuringOpponentsTurn(event)
-        | TriggerCondition::CastFromHand(event)
-        | TriggerCondition::CastFromExile(event)
-        | TriggerCondition::CastFromOwnGraveyard(event)
-        | TriggerCondition::PlayFromOutsideOwnHand(event)
-        | TriggerCondition::TreasureManaSpent(event)
-        | TriggerCondition::SnowManaMatchingSpellColor(event)
-        | TriggerCondition::ManaSpent { event, .. }
-        | TriggerCondition::CreatureManaSpent { event, .. } => {
-            condition_refers_to_attachment(*event)
-        }
-        _ => false,
-    }
+    condition
+        .clauses()
+        .take_while(|c| {
+            !matches!(
+                c,
+                TriggerCondition::CopiedTemplate(_)
+                    | TriggerCondition::ManaSpentAboveSourcePower(_)
+                    | TriggerCondition::ManaSpentBelowValue(_)
+            )
+        })
+        .any(|clause| match clause {
+            TriggerCondition::When { guard, .. }
+            | TriggerCondition::InterveningIf { guard, .. }
+            | TriggerCondition::AtStep { guard, .. } => guard == StepGuard::AttachedControllerTurn,
+            _ => false,
+        })
 }
 fn attached_instruction(instruction: &Instruction) -> bool {
     match instruction {
@@ -149,31 +139,11 @@ fn attached_instruction(instruction: &Instruction) -> bool {
         _ => false,
     }
 }
-fn attached_target(rule: TargetRule) -> bool {
-    match rule {
-        TargetRule::Filtered { base, predicate } => {
-            *predicate == crate::cards::TargetPredicate::OtherThanSourceAttachment
-                || attached_target(*base)
-        }
-        TargetRule::OtherThanEventObject { base, .. }
-        | TargetRule::ManaValueExactly { base, .. }
-        | TargetRule::ManaValueAtMost { base, .. }
-        | TargetRule::PowerAtMostX { base, .. }
-        | TargetRule::ManaValueLessThanX { base, .. }
-        | TargetRule::Grouped { base, .. } => attached_target(*base),
-        TargetRule::Union(rules) => rules.iter().copied().any(attached_target),
-        _ => false,
-    }
-}
-
 /// Explicit typed references only; card definitions and hidden zone contents
 /// are never scanned for prospective damage capability or private card names.
 fn packet_objects(item: &SpellView, objects: &mut Vec<ObjectRef>, stack_objects: &mut Vec<u64>) {
-    let mut add = |object| {
-        if !objects.contains(&object) {
-            objects.push(object);
-        }
-    };
+    // chosen_source_objects deduplicates the complete list in one pass.
+    let mut add = |r| objects.push(r);
     if let Some(source) = item.source {
         add(source.object);
     }
@@ -280,12 +250,9 @@ impl Game {
         let program = item.program();
         let uses_attachment = program.is_some_and(|(plan, body)| {
             body.iter().any(attached_instruction)
-                || match plan {
-                    TargetPlan::Single(spec) => attached_target(spec.rule),
-                    TargetPlan::Groups(groups) => {
-                        groups.iter().any(|spec| attached_target(spec.rule))
-                    }
-                }
+                || plan.visit_target_predicates(|p| {
+                    p == crate::cards::TargetPredicate::OtherThanSourceAttachment
+                })
         });
         let condition = match item.kind {
             StackKind::TriggeredAbility { ability } => Some(
@@ -492,9 +459,9 @@ impl Game {
                 }
             }
         }
-        objects.sort_unstable();
+        linear::order(&mut objects, |&r| linear::identity(Some(r)));
         objects.dedup();
-        stack_objects.sort_unstable();
+        linear::order(&mut stack_objects, |&id| u128::from(id));
         stack_objects.dedup();
         (objects, stack_objects)
     }
@@ -582,9 +549,10 @@ impl Game {
         let state = roles.source_prevention.as_mut().unwrap();
         let (choice, ability) = state.choice.take().expect("source choice");
         assert!(match chosen {
-            DamageSourceRef::Object(object) => choice.candidates.contains(&object),
+            DamageSourceRef::Object(object) =>
+                legality_work::rows(&choice.candidates).contains(&object),
             DamageSourceRef::StackObject { stack_object } =>
-                choice.stack_objects.contains(&stack_object),
+                legality_work::rows(&choice.stack_objects).contains(&stack_object),
         });
         state.shields.push(Shield {
             view: ChosenSourceShieldView {

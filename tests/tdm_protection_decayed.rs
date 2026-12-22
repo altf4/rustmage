@@ -461,7 +461,7 @@ fn protection_from_each_color_rejects_aura_entry_and_equipment_then_cleans_later
     let movement = g.entry_move(aura, Zone::Battlefield, false);
     let world = FundingState::from_game(&g, &goal(Player::P0));
     let mut projected = false;
-    world.visit_entry_moves(vec![movement.clone()], true, None, &mut |next| {
+    world.after_entries(vec![movement.clone()], &[], &mut |next| {
         assert_eq!(next.object(aura).zone, Zone::Graveyard);
         projected = true;
         false
@@ -616,7 +616,7 @@ fn layer_six_suppression_removes_protection_and_decayed_then_later_counter_grant
 }
 
 #[test]
-fn decayed_counter_payment_is_projected_and_printed_or_copied_decayed_has_both_parts() {
+fn paying_a_decayed_counter_is_manual_and_printed_or_copied_decayed_has_both_parts() {
     let _scope = fixture_rules::activate(&[
         (Card::LlanowarElves, &COUNTER_MANA),
         (Card::HillGiant, &DECAYED),
@@ -625,26 +625,26 @@ fn decayed_counter_payment_is_projected_and_printed_or_copied_decayed_has_both_p
     let source = put(&mut g, Player::P0, "Llanowar Elves", Zone::Battlefield);
     g.add_counter(source, CounterKind::Decayed, 1);
     g.state.players[0].mana = [0; 6];
-    let request = goal(Player::P0);
+    // The fixture keeps Llanowar Elves' separate intrinsic green mana.
+    let request = FundingGoal {
+        required: [0, 0, 0, 0, 0, 1],
+        generic: 0,
+        ..goal(Player::P0)
+    };
     let world = FundingState::from_game(&g, &request);
     assert!(
         world
             .activation_keywords(source)
             .contains(Keywords::DECAYED)
     );
-    let step = world
-        .moves(&request)
-        .into_iter()
-        .find(|s| world.resources[s.resource].id == source && s.ability == Some(0))
-        .unwrap();
-    let mut visited = false;
-    world.visit_applied(&step, &mut |next| {
-        assert_eq!(next.counter_count(source, CounterKind::Decayed), 0);
-        assert!(!next.activation_keywords(source).contains(Keywords::DECAYED));
-        visited = true;
-        false
-    });
-    assert!(visited);
+    assert!(
+        !world
+            .moves(&request)
+            .iter()
+            .any(|s| world.resources[s.resource].id == source && s.ability == Some(0))
+    );
+    assert!(world.reachable(&goal(Player::P0)));
+    assert!(!world.reachable(&request));
     assert_eq!(g.counter_count(source, CounterKind::Decayed), 1);
     act(
         &mut g,
@@ -656,6 +656,7 @@ fn decayed_counter_payment_is_projected_and_printed_or_copied_decayed_has_both_p
             production: [0, 0, 0, 0, 0, 1],
         },
     );
+    assert_eq!(g.counter_count(source, CounterKind::Decayed), 0);
     assert!(!g.keywords(source).contains(Keywords::DECAYED));
     let copied = put(&mut g, Player::P1, "Grizzly Bears", Zone::Battlefield);
     g.apply_temporary_copy(
@@ -982,7 +983,7 @@ fn decayed_multiplicity_counts_only_instances_surviving_layer_six_provider_and_r
             let saved = g.snapshot();
             let movement = g.entry_move(provider, Zone::Graveyard, false);
             let mut visited = false;
-            world.visit_entry_moves(vec![movement], true, None, &mut |next| {
+            world.after_entries(vec![movement], &[], &mut |next| {
                 assert_eq!(
                     characteristic_query::CharacteristicQuery::in_world(next)
                         .decayed_instances(source),

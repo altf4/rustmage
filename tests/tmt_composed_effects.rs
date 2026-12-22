@@ -201,7 +201,7 @@ fn don_and_leo_blink_one_artifact_creature_chosen_for_both_roles_once() {
 }
 
 #[test]
-fn costed_mana_keeps_the_exact_pending_activation_source_untapped() {
+fn costed_mana_is_manual_even_when_a_second_source_is_available() {
     let p = Player::P0;
     let mut g = scenario(p);
     let source = put(&mut g, p, "Omni-Cheese Pizza", Zone::Battlefield);
@@ -210,6 +210,14 @@ fn costed_mana_keeps_the_exact_pending_activation_source_untapped() {
         put(&mut g, p, "Forest", Zone::Battlefield);
     }
     g.state.players[p.index()].mana = [0; 6];
+    let announce_mana = |card| Action::AnnounceMana {
+        card,
+        ability: 0,
+        counter_payment: Counters::default(),
+        production: [1, 0, 0, 0, 0, 0],
+    };
+    assert!(g.legal_actions().contains(&announce_mana(other)));
+    assert!(g.legal_actions().contains(&announce_mana(source)));
     act(
         &mut g,
         Action::AnnounceActivate {
@@ -218,19 +226,13 @@ fn costed_mana_keeps_the_exact_pending_activation_source_untapped() {
             counter_payment: Counters::default(),
         },
     );
-
-    let announce_mana = |card| Action::AnnounceMana {
-        card,
-        ability: 0,
-        counter_payment: Counters::default(),
-        production: [1, 0, 0, 0, 0, 0],
-    };
     let actions = g.legal_actions();
-    assert!(actions.contains(&announce_mana(other)));
+    assert!(!actions.contains(&announce_mana(other)));
     assert!(!actions.contains(&announce_mana(source)));
     let before = g.snapshot();
     assert_eq!(g.apply(p, announce_mana(source)), Err(Error::IllegalAction));
     assert_eq!(g.snapshot(), before);
+    reject(&mut g, announce_mana(other));
 }
 
 #[test]
@@ -245,12 +247,11 @@ fn five_color_payment_does_not_count_the_same_flexible_source_twice() {
     drain(&mut g, Some(captive));
     assert_eq!(g.state.objects[captive as usize].zone, Zone::Exile);
 
+    let mut forests = Vec::new();
     for _ in 0..24 {
-        put(&mut g, p, "Forest", Zone::Battlefield);
+        forests.push(put(&mut g, p, "Forest", Zone::Battlefield));
     }
-    for _ in 0..2 {
-        put(&mut g, p, "Omni-Cheese Pizza", Zone::Battlefield);
-    }
+    let pizzas = [0, 1].map(|_| put(&mut g, p, "Omni-Cheese Pizza", Zone::Battlefield));
     put(&mut g, p, "Weather Maker", Zone::Battlefield);
     g.state.players[p.index()].mana = [0; 6];
 
@@ -264,12 +265,35 @@ fn five_color_payment_does_not_count_the_same_flexible_source_twice() {
     assert_eq!(g.apply(p, activate.clone()), Err(Error::IllegalAction));
     assert_eq!(g.snapshot(), before);
 
+    // Pay both one-for-one conversions. The remaining flexible source
+    // still cannot cover black *and* red until a second Weather Maker enters.
+    for (i, card) in pizzas.into_iter().enumerate() {
+        let mut production = [0; 6];
+        production[i] = 1;
+        act(
+            &mut g,
+            Action::AnnounceMana {
+                card,
+                ability: 0,
+                counter_payment: Counters::default(),
+                production,
+            },
+        );
+        act(&mut g, Action::TapMana { card: forests[i] });
+        act(
+            &mut g,
+            Action::PayCosts {
+                payment: [0, 0, 0, 0, 1, 0],
+            },
+        );
+    }
+    reject(&mut g, activate.clone());
     put(&mut g, p, "Weather Maker", Zone::Battlefield);
     assert!(g.legal_actions().contains(&activate));
 }
 
 #[test]
-fn color_bound_leaves_room_for_mana_borrowed_after_sacrifice() {
+fn mana_borrowed_after_sacrificing_another_creature_must_be_made_before_casting() {
     let p = Player::P0;
     let mut g = scenario(p);
     let oko = put(&mut g, p, "Oko, Lorwyn Liege", Zone::Battlefield);
@@ -286,13 +310,7 @@ fn color_bound_leaves_room_for_mana_borrowed_after_sacrifice() {
     assert!(g.has_subtype(druid, "Goblin"));
     g.state.players[p.index()].mana = [0; 6];
 
-    act(&mut g, Action::AnnounceCast { card: spell });
-    act(
-        &mut g,
-        Action::ChooseTarget {
-            target: Target::Card(target),
-        },
-    );
+    reject(&mut g, Action::AnnounceCast { card: spell });
     act(
         &mut g,
         Action::AnnounceMana {
@@ -309,10 +327,18 @@ fn color_bound_leaves_room_for_mana_borrowed_after_sacrifice() {
 
     let graveyard_druid = g.object_ref(druid);
     choose(&mut g, |action| {
-        matches!(action, Action::ActivateGraveyardBorrowedMana {
+        matches!(action, Action::AnnounceGraveyardBorrowedMana {
         card, graveyard, production: [0, 0, 0, 0, 1, 0], ..
     } if *card == thranduil && *graveyard == graveyard_druid)
     });
+    pay(&mut g);
+    act(&mut g, Action::AnnounceCast { card: spell });
+    act(
+        &mut g,
+        Action::ChooseTarget {
+            target: Target::Card(target),
+        },
+    );
     pay(&mut g);
     drain(&mut g, None);
     assert_eq!(g.state.objects[target as usize].zone, Zone::Graveyard);

@@ -148,6 +148,34 @@ fn the_requirement_tracks_the_enchanted_creature_controller_and_applies_to_every
 }
 
 #[test]
+fn an_attached_controller_requirement_applies_past_the_matching_limit() {
+    let _fixture = fixture_rules::activate(&[(card("Charmed Sleep"), &ATTACHED_PLAYER)]);
+    let player = Player::P1;
+    let mut game = scenario(player);
+    let (defender, walker) = add_defenders(&mut game, player);
+    attach_requirement(&mut game, player, defender);
+    for _ in 0..64 {
+        put(&mut game, player, "Forest", Zone::Battlefield);
+    }
+    let attacker = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    begin_attack_choice(&mut game);
+    let mut gone = game.clone();
+    gone.record_control(gone.object_ref(defender), player, None);
+    act(&mut gone, Action::FinishAttackers);
+
+    reject(&mut game, Action::FinishAttackers);
+    reject(
+        &mut game,
+        Action::AttackPlaneswalker {
+            card: attacker,
+            defender: walker,
+        },
+    );
+    act(&mut game, Action::Attack { card: attacker });
+    act(&mut game, Action::FinishAttackers);
+}
+
+#[test]
 fn a_taxed_player_attack_remains_optional_and_does_not_force_a_walker_attack() {
     let _fixture = fixture_rules::activate(&[
         (card("Charmed Sleep"), &ATTACHED_PLAYER),

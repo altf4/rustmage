@@ -178,6 +178,67 @@ fn plaza_of_heroes_has_separate_restricted_live_color_and_protection_abilities()
 }
 
 #[test]
+fn copied_portals_share_entry_recipes_and_named_counters_for_one_visit() {
+    use rustmage_core::engine::ability_world::CharacteristicWorld;
+    for n in [16usize, 192] {
+        let p = Player::P0;
+        let mut game = scenario(p);
+        let mut portals = Vec::new();
+        for i in 0..n {
+            let id = put(&mut game, p.other(), "Thran Portal", Zone::Battlefield);
+            let object = game.object_ref(id);
+            let recipe = CopyRecipe::new(game.state.objects[id as usize].card);
+            game.set_copy_recipe(object, recipe);
+            let land = if i % 2 == 0 {
+                BasicLandType::Swamp
+            } else {
+                BasicLandType::Island
+            };
+            let value = EntryChoiceValue::BasicLandType(land);
+            game.set_entry_value(object, value);
+            game.add_counter(id, CounterKind::Shield, 1);
+            portals.push((object, recipe, value));
+        }
+        // Visiting every exact incarnation fits a few passes. Lending
+        // the entire table to a helper per Portal does not.
+        Game::limit_next_legality_check(128 + 48 * n);
+        assert_eq!(
+            game.check_work(|| game.choice_hint(|| {
+                portals.iter().all(|&(object, recipe, value)| {
+                    game.copy_recipe(object) == Some(recipe)
+                        && CharacteristicWorld::raw_entry_value(&game, object) == Some(value)
+                        && game.counter_count(object.card, CounterKind::Shield) == 1
+                })
+            })),
+            Some(true),
+            "{n} copied Portals"
+        );
+    }
+}
+
+#[test]
+fn an_ordinary_tap_does_not_recheck_every_entry_choice_for_each_opposing_land() {
+    use rustmage_core::engine::ability_world::TEST_ENTRY_READS;
+    let player = Player::P0;
+    for n in [16, 128] {
+        let mut game = scenario(player);
+        let forest = put(&mut game, player, "Forest", Zone::Battlefield);
+        for _ in 0..n {
+            let land = put(&mut game, player.other(), "Thran Portal", Zone::Battlefield);
+            game.set_entry_value(
+                game.object_ref(land),
+                EntryChoiceValue::BasicLandType(BasicLandType::Swamp),
+            );
+        }
+        TEST_ENTRY_READS.set(0);
+        act(&mut game, Action::TapMana { card: forest });
+        let work = TEST_ENTRY_READS.replace(0);
+        assert!(work <= 32 * n, "{n} Portals caused {work} entry rows");
+        assert!(game.object_view(forest).tapped);
+    }
+}
+
+#[test]
 fn thran_portal_retains_gate_and_its_chosen_basic_type_with_life_as_a_cost() {
     let player = Player::P1;
     let mut game = scenario(player);

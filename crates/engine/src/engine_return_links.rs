@@ -160,7 +160,7 @@ pub(super) struct DelayedReturn {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct ImmediateBlink {
-    pub rows: Vec<ReturnLinkView>,
+    pub rows: legality_work::Rows<ReturnLinkView>,
     pub attacking: bool,
     pub capture_entry: bool,
 }
@@ -1055,7 +1055,7 @@ impl Game {
             self.state.pending_triggers.push(item);
         }
         if !retained.is_empty() {
-            self.state.delayed_returns = Some(Box::new(retained));
+            self.state.delayed_returns = Some(Box::new(retained.into()));
         }
     }
     pub(super) fn event_card_can_return_from_graveyard(&self, item: &SpellView) -> bool {

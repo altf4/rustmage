@@ -257,7 +257,7 @@ fn all_matching_counters_are_paid_at_funding_and_zero_is_a_paid_receipt() {
 }
 
 #[test]
-fn projected_color_conversion_uses_the_same_counter_removal_as_payment() {
+fn a_manual_color_conversion_sees_the_live_counter_removal() {
     let rock = named("Short Bow");
     let p = Player::P1;
     for (rules, payable) in [(&COUNTER_MANA, true), (&ORDINARY_MANA, false)] {
@@ -268,15 +268,26 @@ fn projected_color_conversion_uses_the_same_counter_removal_as_payment() {
         game.add_counter(source, CounterKind::Charge, 2);
         game.state.players[p.index()].mana = ZERO;
         let announce = Action::AnnounceCast { card: spell };
+        reject(&mut game, announce.clone());
+        let produce = |ability, production| Action::AnnounceMana {
+            card: source,
+            ability,
+            counter_payment: Counters::default(),
+            production,
+        };
+        reject(&mut game, produce(1, BLUE));
+        act(&mut game, produce(0, RED));
+        pay(&mut game);
         if !payable {
+            assert_eq!(game.counter_count(source, CounterKind::Charge), 2);
+            reject(&mut game, produce(1, BLUE));
             reject(&mut game, announce);
             continue;
         }
-        act(&mut game, announce);
-        reject(&mut game, activate_mana(source, 1, RED, BLUE));
-        act(&mut game, activate_mana(source, 0, ZERO, RED));
         assert_eq!(game.counter_count(source, CounterKind::Charge), 0);
-        act(&mut game, activate_mana(source, 1, RED, BLUE));
+        act(&mut game, produce(1, BLUE));
+        pay(&mut game);
+        act(&mut game, announce);
         pay(&mut game);
         assert_eq!(game.state.players[p.index()].mana, ZERO);
         assert_eq!(game.object_view(spell).zone, Zone::Stack);

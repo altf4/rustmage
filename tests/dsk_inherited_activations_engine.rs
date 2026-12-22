@@ -138,6 +138,59 @@ fn announcement(row: InheritedAbilityView) -> Action {
 }
 
 #[test]
+fn temporary_copy_origins_use_one_index_per_world() {
+    let mut game = scenario(PLAYER);
+    let mut copies = Vec::new();
+    for _ in 0..32 {
+        let host = put(&mut game, PLAYER, "Grizzly Bears", Zone::Battlefield);
+        let object = game.object_ref(host);
+        game.apply_temporary_copy(
+            object,
+            CopyRecipe::new(Card::HillGiant),
+            CopyDeadline::EndOfTurn,
+        );
+        copies.push((object, game.copy_ability_origin(object).unwrap()));
+    }
+    let before = game.snapshot();
+    let inspect = |g: &Game| {
+        Game::limit_next_legality_check(16 * copies.len());
+        g.check_work(|| {
+            ability_evaluation::during_visit(g, || {
+                for &(object, origin) in &copies {
+                    assert_eq!(g.copy_ability_origin(object), Some(origin));
+                    assert_eq!(
+                        ability_world::CharacteristicWorld::temporary_copy_view(g, object)
+                            .unwrap()
+                            .active_origin,
+                        origin
+                    );
+                }
+            })
+        })
+        .expect("one pass over the temporary copies");
+    };
+    inspect(&game);
+    let (object, origin) = copies[31];
+    game.apply_temporary_copy(
+        object,
+        CopyRecipe::new(Card::GoblinPiker),
+        CopyDeadline::EndOfTurn,
+    );
+    ability_evaluation::during_visit(&game, || {
+        let active = game.copy_ability_origin(object).unwrap();
+        assert_ne!(active, origin);
+        assert_eq!(
+            ability_world::CharacteristicWorld::temporary_copy_view(&game, object)
+                .unwrap()
+                .active_origin,
+            active
+        );
+    });
+    game.restore(&before).unwrap();
+    inspect(&game);
+}
+
+#[test]
 fn live_names_controllers_and_exact_donors_gate_independent_source_use() {
     let mimic = named("Grizzly Bears");
     let donor_card = named("Hill Giant");
@@ -382,7 +435,7 @@ fn equipment_grants_keep_exact_equipment_costs_and_use_the_inheritors_tap() {
 }
 
 #[test]
-fn land_type_and_attachment_mana_use_the_inheritor_in_actual_and_projected_payment() {
+fn inherited_land_and_attachment_mana_use_the_inheritor_before_the_cast() {
     let mimic = named("Grizzly Bears");
     let aura_card = named("Ringing Strike Mastery");
     let _rules = fixture_rules::activate(&[(mimic, &MIMIC), (aura_card, &AURA_MANA)]);
@@ -420,21 +473,22 @@ fn land_type_and_attachment_mana_use_the_inheritor_in_actual_and_projected_payme
         let mut absent = game.clone();
         absent.move_object(donor, Zone::Exile);
         reject(&mut absent, action.clone());
+        reject(&mut game, action.clone());
+        let mana = Action::AnnounceInheritedMana {
+            source: row.source,
+            slot: row.slot,
+            counter_payment: Counters::default(),
+            production,
+        };
+        act(&mut game, mana.clone());
+        pay(&mut game);
+        assert!(game.object_view(source).tapped);
+        assert_eq!(game.state.players[PLAYER.index()].mana, production);
+        reject(&mut game, mana);
         act(&mut game, action);
         if let Some(target) = target {
             act(&mut game, Action::ChooseTarget { target });
         }
-        let mana = Action::ActivateInheritedMana {
-            source: row.source,
-            slot: row.slot,
-            counter_payment: Counters::default(),
-            payment: ZERO,
-            production,
-        };
-        act(&mut game, mana.clone());
-        assert!(game.object_view(source).tapped);
-        assert_eq!(game.state.players[PLAYER.index()].mana, production);
-        reject(&mut game, mana);
         pay(&mut game);
         settle(&mut game);
         assert_eq!(game.state.players[PLAYER.index()].mana, ZERO);
@@ -460,6 +514,263 @@ fn animated_vacuum(game: &mut Game) -> CardId {
         AnimationTypeMode::AddCreature,
     );
     vacuum
+}
+
+#[test]
+fn inherited_slot_and_link_checks_use_the_same_allowance() {
+    let mimic = named("Grizzly Bears");
+    let _rules = fixture_rules::activate(&[(mimic, &MIMIC)]);
+    let mut game = scenario(PLAYER);
+    let recipient = spawn(&mut game, PLAYER, mimic, Zone::Battlefield);
+    for _ in 0..8 {
+        animated_vacuum(&mut game);
+    }
+    let abilities = inherited_activations::abilities(&game, recipient);
+    assert_eq!(abilities.len(), 16);
+    let rows = abilities.iter().map(|a| a.slot_row()).collect::<Vec<_>>();
+    let lookup = || {
+        let mut slot = abilities[15];
+        slot.slot = 0;
+        borrowed_activations::assign_slot(&game, &mut rows.clone(), &mut slot);
+        slot.slot
+    };
+    let pair = || {
+        let mut granted = abilities.clone();
+        for a in &mut granted {
+            a.link = None;
+        }
+        borrowed_activations::assign_inherited_links(&mut rows.clone(), &mut granted);
+        granted
+    };
+    let before = game.snapshot();
+    Game::limit_next_legality_check(0);
+    let lookup_stopped = game.check_work(lookup).is_none();
+    Game::limit_next_legality_check(0);
+    let pairing_stopped = game.check_work(pair).is_none();
+    assert!(
+        lookup_stopped && pairing_stopped,
+        "slot stopped {lookup_stopped}, pairing stopped {pairing_stopped}"
+    );
+    assert_eq!(game.check_work(lookup), Some(abilities[15].slot));
+    assert_eq!(game.check_work(pair), Some(abilities));
+    assert_eq!(game.snapshot(), before);
+}
+
+// The linked cards are real activations before layer six, even if an
+// earlier effect removes them all before the later effect is examined.
+fn linked_crawler(game: &mut Game, n: usize) -> CardId {
+    let crawler = put(game, PLAYER, "Patchwork Crawler", Zone::Battlefield);
+    let packet = game.activation_packet(PLAYER, crawler, 0);
+    for _ in 0..n {
+        let donor = put(game, PLAYER, "Unholy Officiant", Zone::Exile);
+        game.remember_borrowed_exile(&packet, game.object_ref(donor), false);
+    }
+    game.add_counter(crawler, CounterKind::PlusOne, n as u64);
+    crawler
+}
+
+fn critical_hits(game: &mut Game, id: CardId, count: usize) {
+    let spell = put(game, PLAYER, "Critical Hit", Zone::Graveyard);
+    for _ in 0..count {
+        game.grant_keyword_abilities(&[id], game.object_ref(spell), Keywords::DOUBLE_STRIKE);
+    }
+}
+
+#[test]
+fn a_rejected_inherited_activation_indexes_inactive_links_once() {
+    let mut costs = Vec::new();
+    for hits in [4usize, 8] {
+        let n = hits.pow(3);
+        let mut game = scenario(PLAYER);
+        let crawler = linked_crawler(&mut game, n);
+        let blank = put(&mut game, PLAYER, "Witness Protection", Zone::Battlefield);
+        game.state.objects[blank as usize].attached_to = Some(game.object_ref(crawler));
+        critical_hits(&mut game, crawler, hits);
+        let later = put(&mut game, PLAYER, "Frogify", Zone::Battlefield);
+        game.state.objects[later as usize].attached_to = Some(game.object_ref(crawler));
+        let mimic = put(
+            &mut game,
+            PLAYER,
+            "Marvin, Murderous Mimic",
+            Zone::Battlefield,
+        );
+        let suppressed = Action::AnnounceInheritedAbility {
+            source: game.object_ref(mimic),
+            // No inherited instance remains for this recipient.
+            slot: u64::MAX,
+            counter_payment: Counters::default(),
+        };
+        let before = game.snapshot();
+        Game::take_relation_reads();
+        let legal = game.check_work(|| {
+            game.visit_requested_actions(Some(&suppressed), |action| action == suppressed)
+        });
+        let reads = Game::take_relation_reads();
+        assert_eq!(
+            legal,
+            Some(false),
+            "must reject without exhausting the limit"
+        );
+        costs.push((n, hits, reads));
+        assert!(inherited(&game, mimic).is_empty());
+        reject(&mut game, suppressed);
+        assert_eq!(game.snapshot(), before);
+    }
+    assert!(
+        costs
+            .iter()
+            .all(|&(n, _, reads)| (n..=3 * n + 8).contains(&reads)),
+        "links, other effects, rows read: {costs:?}"
+    );
+}
+
+#[test]
+fn a_linked_grant_checks_only_its_own_exiles_during_inheritance() {
+    let mut game = scenario(PLAYER);
+    let n = 32;
+    let crawler = linked_crawler(&mut game, n);
+    critical_hits(&mut game, crawler, 12);
+    let cauldron = put(
+        &mut game,
+        PLAYER,
+        "Agatha's Soul Cauldron",
+        Zone::Battlefield,
+    );
+    let mimic = put(
+        &mut game,
+        PLAYER,
+        "Marvin, Murderous Mimic",
+        Zone::Battlefield,
+    );
+    Game::take_relation_reads();
+    let rows = game
+        .check_work(|| {
+            ability_evaluation::during_visit(&game, || {
+                inherited_activations::abilities(&game, mimic)
+            })
+        })
+        .unwrap();
+    let reads = Game::take_relation_reads();
+    assert_eq!(rows.len(), n + 1);
+    assert_eq!(
+        rows.iter()
+            .filter(|row| row.definition == named("Unholy Officiant"))
+            .count(),
+        n
+    );
+    assert!(
+        (n..=3 * n + 8).contains(&reads),
+        "{reads} borrowed rows for {n} links and an empty Cauldron"
+    );
+
+    let elf = put(&mut game, PLAYER, "Llanowar Elves", Zone::Exile);
+    let packet = game.activation_packet(PLAYER, cauldron, 0);
+    game.remember_borrowed_exile(&packet, game.object_ref(elf), true);
+    let now = inherited(&game, mimic);
+    assert_eq!(now.len(), n + 2);
+    let mana = now
+        .iter()
+        .find(|a| a.definition == named("Llanowar Elves"))
+        .unwrap();
+    assert_eq!(mana.donor, game.object_ref(crawler));
+    let action = Action::AnnounceInheritedMana {
+        source: mana.source,
+        slot: mana.slot,
+        counter_payment: Counters::default(),
+        production: GREEN,
+    };
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|a| *a == action)
+        .unwrap();
+    let before = game.snapshot();
+    let mut indexed = game.clone();
+    indexed.apply_index(PLAYER, game.revision(), index).unwrap();
+    act(&mut game, action.clone());
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    game.restore(&before).unwrap();
+    game.move_object(elf, Zone::Graveyard);
+    reject(&mut game, action);
+    assert_eq!(inherited(&game, mimic).len(), n + 1);
+}
+
+#[test]
+fn a_saved_layer_still_charges_for_repeated_inherited_reads() {
+    let mut game = scenario(PLAYER);
+    linked_crawler(&mut game, 16);
+    let mimic = put(
+        &mut game,
+        PLAYER,
+        "Marvin, Murderous Mimic",
+        Zone::Battlefield,
+    );
+    let view = ability_evaluation::evaluate_inherited(&game);
+    let abilities = &view.result.objects[mimic as usize].inherited;
+    assert_eq!(abilities.len(), 17);
+    let copy = || abilities.clone();
+    Game::limit_next_legality_check(abilities.len() - 1);
+    assert!(
+        game.check_work(copy).is_none(),
+        "an unmetered clone bypasses the shared allowance"
+    );
+    Game::limit_next_legality_check(abilities.len());
+    assert_eq!(game.check_work(copy).as_ref(), Some(abilities));
+}
+
+#[test]
+fn acquired_ability_checks_index_recipient_and_time_after_ability_loss() {
+    let template = named("Fountainport Bell");
+    let _rules = fixture_rules::activate(&[(template, &SELF_TEMPLATE)]);
+    let mut game = scenario(PLAYER);
+    let first = put(&mut game, PLAYER, "Grizzly Bears", Zone::Battlefield);
+    let second = put(&mut game, PLAYER, "Hill Giant", Zone::Battlefield);
+    let first_ref = game.object_ref(first);
+    let second_ref = game.object_ref(second);
+    let kind = SelfGrantedAbilityKind::Activated { ability: 0 };
+    let shared = game.next_role_timestamp();
+    for recipient in [first_ref, second_ref] {
+        game.grant_recipient_ability(recipient, template, kind, shared, None);
+    }
+    // Only the second creature loses the shared instance. The later
+    // instances on that creature survive even while the Aura is attached.
+    let aura = put(&mut game, PLAYER, "Witness Protection", Zone::Battlefield);
+    game.state.objects[aura as usize].attached_to = Some(second_ref);
+    let mut times = Vec::new();
+    for _ in 0..32 {
+        let time = game.next_role_timestamp();
+        game.grant_recipient_ability(second_ref, template, kind, time, None);
+        times.push(time);
+    }
+    let saved = game.snapshot();
+    let query = game.characteristic_query();
+    assert!(query.self_grant_available(first_ref, shared));
+    assert!(!query.self_grant_available(second_ref, shared));
+    assert!(!query.self_grant_available(first_ref, times[0]));
+    Game::limit_next_legality_check(8 * times.len());
+    assert_eq!(
+        game.check_work(|| times
+            .iter()
+            .all(|&t| query.self_grant_available(second_ref, t))),
+        Some(true)
+    );
+    game.move_object(aura, Zone::Graveyard);
+    assert!(
+        game.characteristic_query()
+            .self_grant_available(second_ref, shared)
+    );
+    game.restore(&saved).unwrap();
+    assert!(
+        !game
+            .characteristic_query()
+            .self_grant_available(second_ref, shared)
+    );
+    game.move_object(second, Zone::Graveyard);
+    assert!(
+        !game
+            .characteristic_query()
+            .self_grant_available(second_ref, times[0])
+    );
 }
 
 fn inherited_link_action(game: &Game, source: CardId, donor: CardId, ability: u16) -> Action {

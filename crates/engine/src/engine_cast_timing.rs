@@ -56,7 +56,7 @@ pub(super) fn self_cast_timing_applies<W: ability_world::CharacteristicWorld + ?
         }
         SelfCastTiming::FlashWithGraveyardManaValues(minimum) => {
             let minimum = usize::from(minimum);
-            let mut values = std::collections::BTreeSet::new();
+            let mut values = linear::IdSet::default();
             minimum == 0
                 || (0..world.game().state.objects.len()).any(|id| {
                     let id = id as CardId;

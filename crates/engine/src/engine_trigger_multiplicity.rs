@@ -7,7 +7,7 @@ use ability_world::CharacteristicWorld;
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct TriggerMultiplicityState {
-    providers: Vec<CardId>,
+    providers: legality_work::Rows<CardId>,
     incarnation_uses: Option<SharedVec<IncarnationTriggerUse>>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -396,6 +396,9 @@ impl Game {
             .any(|item| item.additional_triggers != 0)
         {
             return;
+        }
+        if auto_tap::limits::active() {
+            auto_tap::limits::hand_off();
         }
         let originals = std::mem::take(&mut self.state.pending_triggers);
         for mut item in originals {

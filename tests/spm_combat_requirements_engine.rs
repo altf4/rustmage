@@ -186,6 +186,60 @@ fn global_requirement_survives_its_source_applies_to_future_entrants_and_expires
 }
 
 #[test]
+fn global_player_attacks_remain_reversible_and_enforced_at_the_pair_limit() {
+    let _rules = fixture_rules::activate(&[(card("The Last Ronin"), &GLOBAL_CHAPTER)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let defender = walker(&mut game, p.other());
+    chapter(&mut game, p);
+    let attackers = (0..65)
+        .map(|_| put(&mut game, p, "Grizzly Bears", Zone::Battlefield))
+        .collect::<Vec<_>>();
+    advance_to(&mut game, Pending::Attackers);
+    let before = game.snapshot();
+    for &card in &attackers[..63] {
+        act(&mut game, Action::Attack { card });
+    }
+
+    let mut provisional = game.clone();
+    let walker_attack = |card| Action::AttackPlaneswalker { card, defender };
+    let choice = walker_attack(attackers[63]);
+    let index = provisional
+        .legal_actions()
+        .iter()
+        .position(|a| *a == choice)
+        .unwrap();
+    let mut indexed = provisional.clone();
+    indexed.apply_index(p, indexed.revision(), index).unwrap();
+    act(&mut provisional, choice);
+    assert_eq!(indexed.snapshot(), provisional.snapshot());
+    act(
+        &mut provisional,
+        Action::Attack {
+            card: attackers[64],
+        },
+    );
+    reject(&mut provisional, Action::FinishAttackers);
+    act(&mut provisional, Action::CancelAttackDeclaration);
+    assert_eq!(provisional.snapshot(), before);
+
+    // The 65th pair must be checked when it is selected, as only
+    // the first 64 provisional defenders are rechecked at completion.
+    act(
+        &mut game,
+        Action::Attack {
+            card: attackers[63],
+        },
+    );
+    let last = attackers[64];
+    assert!(!game.legal_actions().contains(&walker_attack(last)));
+    reject(&mut game, walker_attack(last));
+    act(&mut game, Action::Attack { card: last });
+    finish_combat_choice(&mut game);
+    assert_eq!(game.state.attackers.len(), attackers.len());
+}
+
+#[test]
 fn attacking_a_player_with_an_optional_tax_is_never_required() {
     let _rules = fixture_rules::activate(&[
         (card("The Last Ronin"), &GLOBAL_CHAPTER),
@@ -198,21 +252,28 @@ fn attacking_a_player_with_an_optional_tax_is_never_required() {
     put(&mut game, opponent, "Swiftfoot Boots", Zone::Battlefield);
     let defender = walker(&mut game, opponent);
     chapter(&mut game, player);
-
     advance_to(&mut game, Pending::Attackers);
-    reject(&mut game, Action::FinishAttackers);
-    act(
-        &mut game,
-        Action::AttackPlaneswalker {
-            card: creature,
-            defender,
-        },
-    );
-    finish_combat_choice(&mut game);
-    assert_eq!(
-        game.state.attackers[0].defender,
-        Some(CombatDefender::Planeswalker(defender))
-    );
+    for added in [0, 65] {
+        let mut branch = game.clone();
+        for _ in 0..added {
+            put(&mut branch, player, "Forest", Zone::Battlefield);
+        }
+        // The walker is a free alternative. Adding lands must not
+        // turn an attack on the taxed player into a requirement.
+        reject(&mut branch, Action::FinishAttackers);
+        act(
+            &mut branch,
+            Action::AttackPlaneswalker {
+                card: creature,
+                defender,
+            },
+        );
+        finish_combat_choice(&mut branch);
+        assert_eq!(
+            branch.state.attackers[0].defender,
+            Some(CombatDefender::Planeswalker(defender))
+        );
+    }
 }
 
 fn block_locks(game: &Game, viewer: Player) -> Vec<ObjectRef> {

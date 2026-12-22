@@ -60,7 +60,7 @@ impl Row {
 // Preserve the optional cold-state allocation used by State.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[allow(clippy::box_collection)]
-pub(super) fn owned_bytes(rows: &Option<Box<Vec<Row>>>) -> usize {
+pub(super) fn owned_bytes(rows: &Option<Box<legality_work::Rows<Row>>>) -> usize {
     rows.as_ref().map_or(0, |rows| {
         std::mem::size_of::<Vec<Row>>() + rows.len() * std::mem::size_of::<Row>()
     })
@@ -286,7 +286,7 @@ impl Game {
             .filter(|(_, row)| row.recipient == source && row.effect_timestamp.is_some())
             .map(|(index, row)| (row.effect_timestamp.unwrap(), index))
             .collect();
-        indices.sort_unstable();
+        linear::order(&mut indices, |&(time, _)| u128::from(time));
         // CR613.7a: retain relative static-effect order without reacquiring any ability.
         for (_, index) in indices {
             let timestamp = self.next_role_timestamp();

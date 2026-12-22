@@ -42,7 +42,7 @@ pub struct SpellCharacteristicsView {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct AdventureState {
-    pub permissions: Vec<AdventurePermission>,
+    pub permissions: legality_work::Rows<AdventurePermission>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl AdventureState {

@@ -417,7 +417,7 @@ fn paid_borrowed_transform_tracks_the_recipients_exact_transform_history() {
 }
 
 #[test]
-fn projected_borrowed_mana_can_spend_the_counter_that_granted_the_ability() {
+fn manually_borrowed_mana_can_spend_the_counter_that_granted_the_ability() {
     let _rules =
         fixture_rules::activate(&[(card("Short Bow"), &PROVIDER), (card("Bear Cub"), &DONOR)]);
     let player = Player::P1;
@@ -441,14 +441,13 @@ fn projected_borrowed_mana_can_spend_the_counter_that_granted_the_ability() {
     resolve_top(&mut parent);
     assert_eq!(count(&parent, recipient), 1);
     let exact = parent.object_ref(donor);
-    act(&mut parent, cast);
-    act(&mut parent, target(victim));
+    reject(&mut parent, cast.clone());
 
-    let mana = Action::ActivateBorrowedMana {
+    let mana = Action::AnnounceBorrowedMana {
         card: recipient,
         exiled: exact,
         ability: 1,
-        payment: ZERO,
+
         counter_payment: Counters::of(CounterKind::PlusOne, 1),
         production: BLUE,
     };
@@ -468,10 +467,13 @@ fn projected_borrowed_mana_can_spend_the_counter_that_granted_the_ability() {
     raw.restore(&saved).unwrap();
     act(&mut raw, mana.clone());
     for game in [&mut raw, &mut indexed] {
+        pay(game);
         assert_eq!(count(game, recipient), 0);
         assert_eq!(game.state.players[player.index()].mana, BLUE);
         assert_eq!(game.object_ref(donor), exact);
         reject(game, mana.clone());
+        act(game, cast.clone());
+        act(game, target(victim));
         pay(game);
         settle(game);
         assert_eq!(game.object_view(victim).zone, Zone::Hand);

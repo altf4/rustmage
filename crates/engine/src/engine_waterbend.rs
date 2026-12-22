@@ -2,6 +2,11 @@
 use super::*;
 use crate::cards::WaterbendAdditional;
 use ability_world::CharacteristicWorld;
+#[cfg(feature = "test-support")]
+thread_local! {
+    /// Includes all secondary capacity scans performed for one contributor menu.
+    pub static TEST_TAP_CANDIDATES: std::cell::Cell<usize> = const {std::cell::Cell::new(0)};
+}
 
 pub(super) fn generic_cost(generic: u32) -> ManaCost {
     ManaCost {
@@ -88,6 +93,8 @@ impl TapPayment {
         player: Player,
         object: ObjectRef,
     ) -> bool {
+        #[cfg(feature = "test-support")]
+        TEST_TAP_CANDIDATES.set(TEST_TAP_CANDIDATES.get() + 1);
         if self.reserved_source == Some(object)
             || world
                 .game()
@@ -120,10 +127,13 @@ impl TapPayment {
             return;
         }
         let (convoke, improvise) = ordinary;
+        let excluded = linear::IdSet::objects(excluded);
         let count = (0..world.game().state.objects.len())
             .map(|id| world.reference(id as CardId))
             .filter(|object| {
-                if excluded.contains(object) || !self.eligible(world, player, *object) {
+                if excluded.contains(linear::identity(Some(*object)))
+                    || !self.eligible(world, player, *object)
+                {
                     return false;
                 }
                 // The same object can already contribute one generic mana
@@ -220,42 +230,44 @@ impl Game {
     }
 
     pub fn waterbend_choice(&self) -> Option<WaterbendChoiceView> {
-        if matches!(self.state.pending, Pending::ResolutionMana { .. }) {
-            let resolution = self.state.resolving.as_ref()?;
-            let request = resolution.mana_payment.as_ref()?;
-            let selection = request.waterbend.as_ref()?.selected.as_ref()?;
-            let remaining = request.remaining_mana();
-            return Some(WaterbendChoiceView {
-                source: resolution.item.source?.object,
-                selected: selection.clone(),
-                remaining,
-                can_pay: convoke::payable_in(
-                    self,
-                    request.payer,
-                    mana_lots::Purpose::Other,
-                    self.available_mana(request.payer, mana_lots::Purpose::Other)
-                        .map(u128::from),
-                    self.mana_lots(request.payer),
-                    remaining.colored,
-                    remaining.generic,
-                    &[0; 32],
-                ),
-            });
-        }
-        let announcement = self.state.announcing.as_ref()?;
-        matches!(
-            announcement.tap_payment()?.kind,
-            TapPaymentKind::Waterbend(_)
-        )
-        .then(|| self.tap_payment_view())
-        .flatten()
+        self.choice_hint(|| {
+            if matches!(self.state.pending, Pending::ResolutionMana { .. }) {
+                let resolution = self.state.resolving.as_ref()?;
+                let request = resolution.mana_payment.as_ref()?;
+                let selection = request.waterbend.as_ref()?.selected.as_ref()?;
+                let remaining = request.remaining_mana();
+                return Some(WaterbendChoiceView {
+                    source: resolution.item.source?.object,
+                    selected: selection.to_vec(),
+                    remaining,
+                    can_pay: convoke::payable_in(
+                        self,
+                        request.payer,
+                        mana_lots::Purpose::Other,
+                        self.available_mana(request.payer, mana_lots::Purpose::Other)
+                            .map(u128::from),
+                        self.mana_lots(request.payer),
+                        remaining.colored,
+                        remaining.generic,
+                        &[0; 32],
+                    ),
+                });
+            }
+            let announcement = self.state.announcing.as_ref()?;
+            matches!(
+                announcement.tap_payment()?.kind,
+                TapPaymentKind::Waterbend(_)
+            )
+            .then(|| self.tap_payment_view())
+            .flatten()
+        })
     }
 
     pub fn creature_tap_payment(&self) -> Option<ActivationTapPaymentView> {
         if !matches!(self.state.pending, Pending::CreatureTapPayment { .. }) {
             return None;
         }
-        self.tap_payment_view()
+        self.choice_hint(|| self.tap_payment_view())
     }
 
     fn tap_payment_view(&self) -> Option<ActivationTapPaymentView> {
@@ -263,7 +275,7 @@ impl Game {
         let selection = announcement.convoke.as_ref()?;
         Some(WaterbendChoiceView {
             source: announcement.item.source?.object,
-            selected: selection.substituted.clone(),
+            selected: selection.substituted.to_vec(),
             remaining: selection.remaining,
             can_pay: self.mana_payment_domain().is_some(),
         })
@@ -283,7 +295,7 @@ impl Game {
                 .as_mut()
                 .unwrap();
             assert!(waterbend.selected.is_none());
-            waterbend.selected = Some(Vec::new());
+            waterbend.selected = Some(Default::default());
             return;
         }
         let announcement = self

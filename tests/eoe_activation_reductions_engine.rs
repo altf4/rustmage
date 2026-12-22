@@ -243,7 +243,7 @@ fn differently_named_lands_count_once_and_only_for_the_controller() {
 }
 
 #[test]
-fn projected_funding_keeps_non_tap_mana_abilities_with_live_reductions() {
+fn paying_a_reduced_mana_activation_first_changes_the_next_locked_total() {
     let bear = Card::from_name("Bear Cub").unwrap();
     let _rules = fixture_rules::activate(&[
         (Card::GoblinPiker, &COUNTER_DISCOUNT),
@@ -257,13 +257,7 @@ fn projected_funding_keeps_non_tap_mana_abilities_with_live_reductions() {
     game.state.objects[funder as usize].counters.plus_one = 1;
     game.state.players[player.index()].mana = [0; 6];
 
-    act(&mut game, activate(source));
-    act(
-        &mut game,
-        Action::ChooseTarget {
-            target: Target::Card(target),
-        },
-    );
+    reject(&mut game, activate(source));
     choose(&mut game, |action| match action {
         Action::ActivateMana { card, .. } | Action::AnnounceMana { card, .. } => *card == funder,
         _ => false,
@@ -272,7 +266,18 @@ fn projected_funding_keeps_non_tap_mana_abilities_with_live_reductions() {
         pay(&mut game);
     }
     assert_eq!(game.object_view(funder).zone, Zone::Graveyard);
-    assert_eq!(game.observe(player).payment_request.unwrap().generic, 1);
+    // The producer paid zero while its counter granted the discount.
+    // It is gone by the time we announce the targeted ability.
+    reject(&mut game, activate(source));
+    game.state.players[player.index()].mana[5] += 2;
+    act(&mut game, activate(source));
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(target),
+        },
+    );
+    assert_eq!(game.observe(player).payment_request.unwrap().generic, 3);
     pay(&mut game);
     assert!(game.object_view(source).tapped);
 }

@@ -8,7 +8,7 @@ pub(super) struct TargetLibraryChoice {
     pub second_from_top: bool,
     /// Damage on an actual top placement; None is the ordinary owner choice.
     pub top_damage: Option<u16>,
-    pub targets: Vec<BoundTarget>,
+    pub targets: legality_work::Rows<BoundTarget>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl TargetLibraryChoice {
@@ -152,21 +152,27 @@ impl Game {
         // Use public card order for the simultaneous movement and its triggers.
         // Only the resulting library order is private (CR 401.4).
         let mut ids: Vec<_> = cards.iter().map(|object| object.card).collect();
-        ids.sort_unstable();
+        linear::order(&mut ids, |&id| u128::from(id));
+        let mut order = legality_work::table(None, self.state.objects.len());
+        for (i, r) in cards.iter().enumerate() {
+            order[r.card as usize] = Some(i);
+        }
         let events = self.move_objects_raw(&ids, Zone::Library);
         let mut placed: Vec<_> = events
             .iter()
             .filter(|event| event.moved && event.destination == Zone::Library)
             .map(|event| event.after)
             .collect();
-        placed.sort_by_key(|object| cards.iter().position(|row| row.card == object.card));
+        linear::order(&mut placed, |object| {
+            order[object.card as usize].map_or(0, |index| index as u128 + 1)
+        });
         if let Some(&first) = placed.first() {
             let library = &mut self.state.players[owner.index()].library;
             let mut ordered = placed.iter();
             for id in library
                 .iter_mut()
                 .rev()
-                .filter(|id| ids.binary_search(id).is_ok())
+                .filter(|id| order[**id as usize].is_some())
             {
                 *id = ordered.next().expect("successful library arrival").card;
             }
@@ -319,7 +325,7 @@ impl Game {
                 controller: item.controller,
                 second_from_top,
                 top_damage,
-                targets,
+                targets: targets.into(),
             }));
         self.advance_target_library()
     }

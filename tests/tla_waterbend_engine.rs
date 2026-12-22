@@ -299,6 +299,80 @@ fn optional_addition_retains_the_paid_declaration_for_resolution() {
 }
 
 #[test]
+fn waterbend_checks_each_contributor_a_constant_number_of_times() {
+    let spell = Card::from_name("Quick Study").unwrap();
+    let opt = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(spell, &WITH_CONVOKE), (opt, &RESOLUTION)]);
+    let p = Player::P0;
+    for n in [24, 96] {
+        for resolution in [false, true] {
+            let mut g = scenario(p);
+            let card = spawn(&mut g, p, if resolution { opt } else { spell }, Zone::Hand);
+            let blue = put(&mut g, p, "Mystic Archaeologist", Zone::Battlefield);
+            let artifacts: Vec<_> = (0..n)
+                .map(|_| put(&mut g, p, "Short Bow", Zone::Battlefield))
+                .collect();
+            if resolution {
+                g.state.players[p.index()].mana = [0, 1, 0, 0, 0, 0];
+                cast(&mut g, card, None);
+                act(&mut g, Action::Pass);
+                act(&mut g, Action::Pass);
+            } else {
+                g.state.players[p.index()].mana = [0, 0, 0, 0, 0, 2];
+                act(&mut g, Action::AnnounceCast { card });
+            }
+            act(&mut g, Action::BeginWaterbend);
+            let budget = 5 * g.state.objects.len();
+            waterbend::TEST_TAP_CANDIDATES.set(0);
+            let offered = g
+                .legal_actions()
+                .into_iter()
+                .filter(|a| matches!(a, Action::ChooseWaterbender { .. }))
+                .count();
+            assert_eq!(offered, artifacts.len() + usize::from(resolution));
+            let work = waterbend::TEST_TAP_CANDIDATES.get();
+            assert!(
+                work > 0 && work <= budget,
+                "first choice used {work} visits for {n} artifacts, resolution={resolution}, budget={budget}"
+            );
+            waterbend::TEST_TAP_CANDIDATES.set(0);
+            choose_waterbender(&mut g, artifacts[0]);
+            assert!(waterbend::TEST_TAP_CANDIDATES.get() <= budget);
+            let before = g.snapshot();
+            waterbend::TEST_TAP_CANDIDATES.set(0);
+            let actions = g.legal_actions();
+            let work = waterbend::TEST_TAP_CANDIDATES.get();
+            let offered: Vec<_> = actions
+                .iter()
+                .filter_map(|a| {
+                    if let Action::ChooseWaterbender { object } = a {
+                        Some(object.card)
+                    } else {
+                        None
+                    }
+                })
+                .collect();
+            let expected: Vec<_> = resolution
+                .then_some(blue)
+                .into_iter()
+                .chain(artifacts[1..].iter().copied())
+                .collect();
+            assert_eq!(offered, expected);
+            assert!(
+                work > 0 && work <= budget,
+                "{work} visits for {n} artifacts, resolution={resolution}, budget={budget}"
+            );
+            assert_eq!(g.snapshot(), before);
+            waterbend::TEST_TAP_CANDIDATES.set(0);
+            let last = waterbender(&g, *artifacts.last().unwrap());
+            act(&mut g, last);
+            assert!(waterbend::TEST_TAP_CANDIDATES.get() <= budget);
+            assert!(!g.legal_actions().contains(&waterbender(&g, artifacts[0])));
+        }
+    }
+}
+
+#[test]
 fn convoke_and_waterbend_share_one_funding_domain() {
     let spell = Card::from_name("Quick Study").unwrap();
     let _rules = fixture_rules::activate(&[(spell, &WITH_CONVOKE)]);
@@ -461,7 +535,7 @@ fn large_waterbend_x_counts_each_mana_or_waterbend_tap_once_with_a_live_exile_li
 }
 
 #[test]
-fn waterbend_x_keeps_a_mana_sacrifice_that_returns_linked_contributors() {
+fn waterbend_x_counts_linked_contributors_only_after_the_player_returns_them() {
     let land = Card::from_name("North Pole Gates").unwrap();
     let _rules = fixture_rules::activate(&[(land, &SACRIFICE_MANA)]);
     let actor = Player::P1;
@@ -483,6 +557,24 @@ fn waterbend_x_keeps_a_mana_sacrifice_that_returns_linked_contributors() {
             return_zone: Zone::Battlefield,
         });
     }
+    let mut before = game.clone();
+    act(&mut before, activate(katara));
+    assert_eq!(
+        before.x_choice().unwrap().intervals,
+        [XInterval {
+            minimum: 1,
+            maximum: 2
+        }]
+    );
+    reject(&mut before, Action::ChooseX { value: 4 });
+    choose(
+        &mut game,
+        |action| matches!(action, Action::ActivateMana { card, .. } if *card == source),
+    );
+    assert_eq!(game.object_view(source).zone, Zone::Graveyard);
+    choose(&mut game, |action| {
+        matches!(action, Action::ChooseEntryTimestamp { .. })
+    });
     act(&mut game, activate(katara));
     assert_eq!(
         game.x_choice().unwrap().intervals,
@@ -493,14 +585,6 @@ fn waterbend_x_keeps_a_mana_sacrifice_that_returns_linked_contributors() {
     );
     reject(&mut game, Action::ChooseX { value: 5 });
     act(&mut game, Action::ChooseX { value: 4 });
-    choose(
-        &mut game,
-        |action| matches!(action, Action::ActivateMana { card, .. } if *card == source),
-    );
-    assert_eq!(game.object_view(source).zone, Zone::Graveyard);
-    choose(&mut game, |action| {
-        matches!(action, Action::ChooseEntryTimestamp { .. })
-    });
     act(&mut game, Action::BeginWaterbend);
     for _ in 0..3 {
         choose(&mut game, |action| {
@@ -533,7 +617,14 @@ fn scalar_x_counts_one_tap_per_land_with_flexible_grants_and_earthbending() {
             Zone::Battlefield,
         );
     }
-    act(&mut game, Action::AnnounceCast { card: spell });
+    ability_evaluation::EVALUATION_COUNT.set(0);
+    let announced = game.apply(actor, Action::AnnounceCast { card: spell });
+    let passes = ability_evaluation::EVALUATION_COUNT.get();
+    announced.unwrap();
+    assert!(
+        passes <= 2 * (1 + u32::BITS as usize),
+        "evaluated {passes} layers"
+    );
     assert_eq!(
         game.x_choice().unwrap().intervals,
         [XInterval {
@@ -543,6 +634,32 @@ fn scalar_x_counts_one_tap_per_land_with_flexible_grants_and_earthbending() {
     );
     reject(&mut game, Action::ChooseX { value: 13 });
     act(&mut game, Action::ChooseX { value: 12 });
+    ability_evaluation::EVALUATION_COUNT.set(0);
+    let payment = game.legal_action_space();
+    let payment_layers = ability_evaluation::EVALUATION_COUNT.get();
+    assert!(
+        payment_layers <= 3 * payment.choices.len() + 2,
+        "payment repeated {payment_layers} complete layer evaluations"
+    );
+    assert!(
+        !payment.manual_actions,
+        "payment stopped after {} actions, {payment_layers} layer evaluations",
+        payment.choices.len()
+    );
+    assert!(
+        payment
+            .choices
+            .iter()
+            .any(|a| matches!(a, Action::TapGrantedMana { card, .. } if *card == animated_land))
+    );
+    // The last suggestion must survive both forms of validation,
+    // including all the entries skipped by the index.
+    let last = payment.choices.len() - 1;
+    let mut indexed = game.clone();
+    indexed.apply_index(actor, game.revision(), last).unwrap();
+    let mut direct = game.clone();
+    direct.apply(actor, payment.choices[last].clone()).unwrap();
+    assert_eq!(indexed.snapshot(), direct.snapshot());
     choose(
         &mut game,
         |action| matches!(action, Action::ActivateMana { card, production: [0, 0, 0, 0, 2, 0], .. } if *card == audience),

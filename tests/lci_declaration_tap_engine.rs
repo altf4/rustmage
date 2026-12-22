@@ -290,7 +290,7 @@ fn simultaneous_mana_cost_taps_trigger_once_for_only_controlled_nontoken_merfolk
 
     game.state.players[player.index()].mana = [0; 6];
     let spell = put(&mut game, player, "Healer's Hawk", Zone::Hand);
-    act(&mut game, Action::AnnounceCast { card: spell });
+    reject(&mut game, Action::AnnounceCast { card: spell });
     choose(&mut game, |action| {
         matches!(action, Action::AnnounceMana { card, production, .. }
             if *card == parents && [WHITE, [0; 6]].contains(production))
@@ -303,8 +303,12 @@ fn simultaneous_mana_cost_taps_trigger_once_for_only_controlled_nontoken_merfolk
     if matches!(game.state.pending, Pending::EffectMana { .. }) {
         act(&mut game, Action::ChooseMana { production: WHITE });
     }
-    assert_eq!(game.state.pending_triggers.len(), 1);
-    let event = game.state.pending_triggers[0]
+    assert_eq!(game.state.stack.len(), 1);
+    let event = game
+        .state
+        .stack
+        .last()
+        .unwrap()
         .event_object
         .as_ref()
         .unwrap();
@@ -313,7 +317,8 @@ fn simultaneous_mana_cost_taps_trigger_once_for_only_controlled_nontoken_merfolk
         event.semantic_objects.as_deref().unwrap().as_slice(),
         &[DamageSourceRef::Object(game.object_ref(second))]
     );
-    pay(&mut game);
+    settle(&mut game);
+    announce(&mut game, spell, &[]);
     settle(&mut game);
     assert_eq!(game.object_view(spell).zone, Zone::Battlefield);
     assert_eq!(

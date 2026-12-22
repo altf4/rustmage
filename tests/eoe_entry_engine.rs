@@ -158,26 +158,29 @@ fn simultaneous_devour_reserves_old_lands_and_counts_actual_departures() {
         .into_iter()
         .map(|id| game.entry_move(id, Zone::Battlefield, false))
         .collect::<Vec<_>>();
-    let mut projected = moves.clone();
-    for (movement, selected) in projected.iter_mut().zip([old_a, old_b]) {
-        movement.devour_preparation = Some(Box::new(entry_devour::Preparation {
-            selected: vec![selected],
-            closed: true,
-            ..Default::default()
-        }));
-    }
     let world = FundingState::from_game(&game, &goal(player));
     let mut expected_projection = false;
-    world.visit_entry_moves(projected, true, None, &mut |next| {
-        // With competing replacements the affected player can choose prevention.
-        if next.reference(b) == old_b {
-            assert_eq!(next.object(a).zone, Zone::Exile);
-            assert_eq!(next.counter_count(first, CounterKind::PlusOne), 3);
-            assert_eq!(next.counter_count(second, CounterKind::PlusOne), 0);
-            expected_projection = true;
-        }
-        false
-    });
+    world.after_entries(
+        moves.clone(),
+        &[
+            Action::ChooseEntryDevour { object: old_a },
+            Action::FinishEntryDevour,
+            Action::ChooseEntryDevour { object: old_b },
+            Action::ChooseZoneReplacement {
+                effect: ZoneReplacementKind::Prevent,
+            },
+        ],
+        &mut |next| {
+            // With competing replacements the affected player can choose prevention.
+            if next.reference(b) == old_b {
+                assert_eq!(next.object(a).zone, Zone::Exile);
+                assert_eq!(next.counter_count(first, CounterKind::PlusOne), 3);
+                assert_eq!(next.counter_count(second, CounterKind::PlusOne), 0);
+                expected_projection = true;
+            }
+            false
+        },
+    );
     assert!(expected_projection);
 
     game.stage_entries(moves, None);
@@ -226,21 +229,25 @@ fn devour_drops_an_older_entrant_after_a_sacrifice_returns_that_card() {
         game.entry_move(returning, Zone::Battlefield, false),
     ];
     moves[1].controller = player;
-    let mut projected = moves.clone();
-    projected[0].devour_preparation = Some(Box::new(entry_devour::Preparation {
-        selected: vec![exiler],
-        closed: true,
-        ..Default::default()
-    }));
     let world = FundingState::from_game(&game, &goal(player));
     let mut projections = 0;
-    world.visit_entry_moves(projected, true, None, &mut |next| {
-        projections += 1;
-        assert_eq!(next.reference(returning).generation, exiled.generation + 1);
-        assert_eq!(next.object(returning).controller, player.other());
-        assert_eq!(next.counter_count(entrant, CounterKind::PlusOne), 3);
-        false
-    });
+    for pay in [false, true] {
+        world.after_entries(
+            moves.clone(),
+            &[
+                Action::ChooseEntryDevour { object: exiler },
+                Action::ChooseEntryLife { pay },
+            ],
+            &mut |next| {
+                assert_eq!(next.object(returning).tapped, !pay);
+                projections += 1;
+                assert_eq!(next.reference(returning).generation, exiled.generation + 1);
+                assert_eq!(next.object(returning).controller, player.other());
+                assert_eq!(next.counter_count(entrant, CounterKind::PlusOne), 3);
+                false
+            },
+        );
+    }
     assert_eq!(projections, 2);
 
     game.stage_entries(moves, None);
@@ -329,19 +336,17 @@ fn projected_entry_lands_are_visible_to_subsequent_entry_batches_only() {
     let world = FundingState::from_game(&game, &goal(player));
     let actual_before = game.snapshot();
     let mut verified = false;
-    world.visit_entry_moves(
+    world.after_entries(
         vec![
             game.entry_move(land, Zone::Battlefield, false),
             game.entry_move(first, Zone::Battlefield, false),
         ],
-        true,
-        None,
+        &[],
         &mut |first_batch| {
             assert_eq!(first_batch.counter_count(first, CounterKind::PlusOne), 0);
-            first_batch.visit_entry_moves(
+            first_batch.after_entries(
                 vec![game.entry_move(second, Zone::Battlefield, false)],
-                true,
-                None,
+                &[],
                 &mut |second_batch| {
                     assert_eq!(second_batch.counter_count(second, CounterKind::PlusOne), 1);
                     verified = true;
@@ -413,12 +418,10 @@ fn cast_entry_counters_count_actual_mana_and_noncast_entry_has_none() {
     let mut projected = returning.clone();
     projected.cast_payment = Some([0, 1, 0, 0, 3, 0]);
     let world = FundingState::from_game(&game, &goal(player));
-    assert!(
-        world.visit_entry_moves(vec![projected], true, None, &mut |entered| {
-            assert_eq!(entered.counter_count(other, CounterKind::PlusOne), 4);
-            true
-        })
-    );
+    assert!(world.after_entries(vec![projected], &[], &mut |entered| {
+        assert_eq!(entered.counter_count(other, CounterKind::PlusOne), 4);
+        true
+    }));
     game.stage_entries(vec![returning], None);
     game.advance_entries();
     assert_eq!(game.counter_count(other, CounterKind::PlusOne), 0);

@@ -55,33 +55,32 @@ impl Game {
         exact: bool,
     ) -> bool {
         let minimum = usize::from(spec.kind.variable_cost_minimum().expect("ranged cost"));
-        if chosen.iter().enumerate().any(|(i, &r)| {
-            chosen[..i].contains(&r)
-                || Self::variable_cost_source_conflict(&goal, r)
-                || !self.additional_candidate_for_funding(spec, goal.actor, source, r)
-        }) {
+        if exact && chosen.len() < minimum {
             return false;
         }
-        if chosen.len() >= minimum {
-            return self.can_fund_cost_group(goal, purpose, spec, chosen);
-        }
-        if exact {
-            return false;
-        }
-        // Only fill the mandatory minimum. Larger groups are selected by the
-        // player one object at a time, rather than enumerating their power set.
-        (0..self.state.objects.len()).any(|id| {
-            let object = self.object_ref(id as CardId);
-            if chosen.contains(&object)
-                || Self::variable_cost_source_conflict(&goal, object)
-                || !self.additional_candidate_for_funding(spec, goal.actor, source, object)
-            {
+        let mut selected = chosen.to_vec();
+        let mut used = legality_work::table(false, self.state.objects.len());
+        let eligible = |r| {
+            !Self::variable_cost_source_conflict(&goal, r)
+                && self.additional_candidate_for_funding(spec, goal.actor, source, r)
+        };
+        for &r in chosen {
+            if std::mem::replace(&mut used[r.card as usize], true) || !eligible(r) {
                 return false;
             }
-            let mut next = chosen.to_vec();
-            next.push(object);
-            self.variable_cost_group_fundable(goal.clone(), purpose, spec, source, &next, false)
-        })
+        }
+        // Select only the missing minimum once. Optional extras remain
+        // individual player choices and get checked with the same predicate.
+        for (id, taken) in used.into_iter().enumerate() {
+            if selected.len() >= minimum {
+                break;
+            }
+            let r = self.object_ref(id as CardId);
+            if !taken && eligible(r) {
+                selected.push(r);
+            }
+        }
+        selected.len() >= minimum && self.can_fund_cost_group(goal, purpose, spec, &selected)
     }
     pub(super) fn variable_cost_candidate_available(
         &self,
@@ -90,7 +89,7 @@ impl Game {
         object: ObjectRef,
     ) -> bool {
         let mut selected = a.additional_group.as_deref().cloned().unwrap_or_default();
-        if a.additional_group_complete || selected.contains(&object) {
+        if a.additional_group_complete || legality_work::rows(&selected).contains(&object) {
             return false;
         }
         let source = a.item.source.expect("cost source").object;
@@ -120,7 +119,10 @@ impl Game {
         let Some(minimum) = spec.kind.variable_cost_minimum() else {
             return false;
         };
-        let selected = a.additional_group.as_deref().map_or(&[][..], Vec::as_slice);
+        let selected = a
+            .additional_group
+            .as_deref()
+            .map_or(&[][..], |rows| rows.as_slice());
         if a.additional_group_complete || selected.len() < usize::from(minimum) {
             return false;
         }
@@ -158,8 +160,9 @@ impl Game {
         let selected = a.additional_group.as_deref().expect("selected ranged cost");
         assert!(a.additional_group_complete);
         assert!(selected.len() >= usize::from(spec.kind.variable_cost_minimum().unwrap()));
-        assert!(selected.iter().enumerate().all(|(i, &r)| {
-            !selected[..i].contains(&r)
+        let mut used = linear::IdSet::default();
+        assert!(selected.iter().all(|&r| {
+            used.insert(linear::identity(Some(r)))
                 && self.additional_candidate(spec, a.item.controller, source, r)
         }));
         if self.object_ref(source.card) == source && self.on_battlefield(source.card) {

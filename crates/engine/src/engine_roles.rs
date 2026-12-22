@@ -17,7 +17,7 @@ pub(super) fn same_inert_loop_timestamps(before: &State, after: &State, ids: &[C
         }) {
             return None;
         }
-        sources.sort_unstable();
+        linear::order(&mut sources, |&id| u128::from(id));
         value.clock = 0;
         value.ability_timestamps.clear();
         (value == RoleState::default()).then_some(sources)
@@ -62,49 +62,49 @@ pub(super) struct RoleState {
     /// Generic increases indexed by the controller whose turn ends them.
     pub opposing_noncreature_tax_until_next_turn: [u64; 2],
     /// Indexed by the controller whose next turn ends the prohibitions.
-    pub prohibited_opponent_cast_values: Option<Box<[Vec<u64>; 2]>>,
+    pub prohibited_opponent_cast_values: Option<Box<[legality_work::Rows<u64>; 2]>>,
     /// Each named spell restriction expires with its resolving controller's next turn.
     pub prohibited_opponent_cast_names: Option<SharedVec<(Player, crate::CardName)>>,
-    pub attached: Vec<RoleTimestampView>,
+    pub attached: legality_work::Rows<RoleTimestampView>,
     /// Cold rows only for attachments that have dispatched a duration trigger.
-    pub attachment_origins: Vec<(ObjectRef, u64)>,
-    pub base_stats: Vec<BaseStatsEffectView>,
-    pub until_next_turn_stats: Vec<UntilNextTurnStatsView>,
-    pub live_static: Vec<LiveStaticSourceView>,
-    pub stat_subjects: Vec<ResolvedStatSubjectView>,
-    pub ability_timestamps: Vec<AbilitySourceTimestampView>,
-    pub creature_types: Vec<subtypes::CreatureTypesEffectView>,
-    pub basic_land_types: Vec<subtypes::BasicLandTypesEffectView>,
-    pub animations: Vec<AnimationView>,
+    pub attachment_origins: legality_work::Rows<(ObjectRef, u64)>,
+    pub base_stats: legality_work::Rows<BaseStatsEffectView>,
+    pub until_next_turn_stats: legality_work::Rows<UntilNextTurnStatsView>,
+    pub live_static: legality_work::Rows<LiveStaticSourceView>,
+    pub stat_subjects: legality_work::Rows<ResolvedStatSubjectView>,
+    pub ability_timestamps: legality_work::Rows<AbilitySourceTimestampView>,
+    pub creature_types: legality_work::Rows<subtypes::CreatureTypesEffectView>,
+    pub basic_land_types: legality_work::Rows<subtypes::BasicLandTypesEffectView>,
+    pub animations: legality_work::Rows<AnimationView>,
     pub returned_auras: Option<SharedVec<returned_auras::Row>>,
-    pub keyword_effects: Vec<KeywordEffectView>,
-    pub source_linked_effects: Vec<SourceLinkedEffectView>,
+    pub keyword_effects: legality_work::Rows<KeywordEffectView>,
+    pub source_linked_effects: legality_work::Rows<SourceLinkedEffectView>,
     pub phase_in_holds: Option<SharedVec<phasing::PhaseInHold>>,
-    pub next_controller_untap_locks: Vec<ObjectRef>,
+    pub next_controller_untap_locks: legality_work::Rows<ObjectRef>,
     pub next_untap_kind_locks: [u16; 2],
     /// Exact paid exile objects cast while their grant activation is still pending.
-    pub exile_grant_cast_history: Vec<ObjectRef>,
-    pub resolved_ability_modifications: Vec<ResolvedAbilityModificationView>,
-    pub ability_removal_sources: Vec<ObjectRef>,
-    pub characteristic_sources: Vec<ObjectRef>,
+    pub exile_grant_cast_history: legality_work::Rows<ObjectRef>,
+    pub resolved_ability_modifications: legality_work::Rows<ResolvedAbilityModificationView>,
+    pub ability_removal_sources: legality_work::Rows<ObjectRef>,
+    pub characteristic_sources: legality_work::Rows<ObjectRef>,
     pub control_change_sources: Option<SharedVec<CardId>>,
-    pub melded_permanents: Vec<meld::MeldedPermanent>,
-    pub merge_departure_orders: Vec<MergeDepartureOrder>,
+    pub melded_permanents: legality_work::Rows<meld::MeldedPermanent>,
+    pub merge_departure_orders: legality_work::Rows<MergeDepartureOrder>,
     pub merged: Option<SharedVec<mutate::MergedPermanent>>,
     pub merge_activations: Option<SharedVec<SharedVec<Card>>>,
-    pub meld_departure_orders: Vec<MeldDepartureOrder>,
-    pub harnessed: Vec<ObjectRef>,
+    pub meld_departure_orders: legality_work::Rows<MeldDepartureOrder>,
+    pub harnessed: legality_work::Rows<ObjectRef>,
     pub source_prevention: Option<Box<source_prevention::SourcePreventionState>>,
-    pub player_damage_shields: Vec<return_links::PlayerDamageShieldView>,
-    pub creature_damage_shields: Vec<CreatureDamageShieldView>,
-    pub damage_doublers: Vec<DamageDoublerView>,
+    pub player_damage_shields: legality_work::Rows<return_links::PlayerDamageShieldView>,
+    pub creature_damage_shields: legality_work::Rows<CreatureDamageShieldView>,
+    pub damage_doublers: legality_work::Rows<DamageDoublerView>,
     pub creature_damage_redirections: Option<SharedVec<CreatureDamageRedirectionView>>,
-    pub token_doublers: Vec<TokenDoublerView>,
-    pub noncombat_damage_increases: Vec<NoncombatDamageIncreaseView>,
-    pub player_or_battle_damage_increases: Vec<PlayerOrBattleDamageIncreaseView>,
-    pub creature_counter_increases: Vec<CreatureCounterIncreaseView>,
-    pub permanent_counter_increases: Vec<PermanentCounterIncreaseView>,
-    pub chosen_creature_links: Vec<ChosenCreatureLinkView>,
+    pub token_doublers: legality_work::Rows<TokenDoublerView>,
+    pub noncombat_damage_increases: legality_work::Rows<NoncombatDamageIncreaseView>,
+    pub player_or_battle_damage_increases: legality_work::Rows<PlayerOrBattleDamageIncreaseView>,
+    pub creature_counter_increases: legality_work::Rows<CreatureCounterIncreaseView>,
+    pub permanent_counter_increases: legality_work::Rows<PermanentCounterIncreaseView>,
+    pub chosen_creature_links: legality_work::Rows<ChosenCreatureLinkView>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl RoleState {
@@ -734,6 +734,7 @@ impl Game {
             return Vec::new();
         };
         let mut groups: Vec<(Player, ObjectRef, Vec<&RoleTimestampView>)> = Vec::new();
+        let mut locations = linear::IdIndex::default();
         for v in &state.attached {
             if !self.on_battlefield(v.aura.card) || self.object_ref(v.aura.card) != v.aura {
                 continue;
@@ -746,11 +747,9 @@ impl Game {
             {
                 continue;
             }
-            if let Some(g) = groups
-                .iter_mut()
-                .find(|g| g.0 == aura.controller && g.1 == v.recipient)
-            {
-                g.2.push(v);
+            let key = (linear::identity(Some(v.recipient)) << 1) | aura.controller.index() as u128;
+            if let Some(i) = locations.insert(key, groups.len()) {
+                groups[i].2.push(v);
             } else {
                 groups.push((aura.controller, v.recipient, vec![v]));
             }

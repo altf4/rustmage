@@ -251,11 +251,13 @@ fn conditional_gain_unlocks_another_producer_and_is_retained_only_with_its_sourc
         P,
         spell,
     )));
-    act(&mut g, Action::AnnounceCast { card: spell });
+    reject(&mut g, Action::AnnounceCast { card: spell });
     reject(&mut g, tap(second, GREEN));
-    branch(&mut g, tap(first, GREEN));
+    record_mana_receipt(&mut g, tap(first, GREEN));
     assert_eq!(g.state.players[P.index()].life, 21);
     let mut rollback = g.clone();
+    g.state.cast_rollback = None;
+    act(&mut g, Action::AnnounceCast { card: spell });
     branch(&mut g, tap(second, GREEN));
     pay(&mut g);
     settle(&mut g);
@@ -349,7 +351,7 @@ fn sacrificing_a_colored_source_before_tapping_lotus_can_strand_the_announced_sp
 }
 
 #[test]
-fn only_replacement_orders_which_fund_a_locked_payment_are_available() {
+fn replacement_order_is_chosen_before_a_cast_or_locked_stack_payment() {
     const THRESHOLD: CardRules = CardRules {
         effect: Effect::Permanent,
         activated: &[ActivatedAbility {
@@ -392,7 +394,7 @@ fn only_replacement_orders_which_fund_a_locked_payment_are_available() {
         };
         let bad = choice(double);
         let good = choice(add);
-        if on_stack {
+        let stack = if on_stack {
             cast(&mut g, spell, None);
             let id = g.state.stack.last().unwrap().id;
             act(&mut g, Action::Pass);
@@ -400,21 +402,37 @@ fn only_replacement_orders_which_fund_a_locked_payment_are_available() {
             cast(&mut g, denial, None);
             g.state.players[P.index()].mana = TWO_GREEN;
             act(&mut g, Action::Pass);
+            Some(id)
+        } else {
+            g.state.players[P.index()].mana = [0; 6];
+            reject(&mut g, Action::AnnounceCast { card: spell });
+            None
+        };
+        branch(&mut g, tap(first, GREEN));
+        assert!(g.observe(P.other()).life_gain_replacement_choice.is_none());
+        let eligible = g.observe(P).life_gain_replacement_choice.unwrap().effects;
+        assert_eq!(eligible.len(), 2);
+        let mut short = g.clone();
+        branch(&mut short, bad);
+        assert_eq!(short.state.players[P.index()].life, 23);
+        reject(&mut short, tap(second, GREEN));
+        if let Some(id) = stack {
+            act(&mut short, Action::Pass);
+            act(&mut short, Action::Pass);
+            reject(&mut short, Action::SelectStackPayment { id });
+        } else {
+            reject(&mut short, Action::AnnounceCast { card: spell });
+        }
+        branch(&mut g, good);
+        assert_eq!(g.state.players[P.index()].life, 24);
+        if let Some(id) = stack {
+            act(&mut g, Action::Pass);
             act(&mut g, Action::Pass);
             act(&mut g, Action::SelectStackPayment { id });
             act(&mut g, Action::ConfirmStackPayments);
         } else {
-            g.state.players[P.index()].mana = [0; 6];
             act(&mut g, Action::AnnounceCast { card: spell });
         }
-        branch(&mut g, tap(first, GREEN));
-        assert!(g.observe(P.other()).life_gain_replacement_choice.is_none());
-        reject(&mut g, bad);
-        let eligible = g.observe(P).life_gain_replacement_choice.unwrap().effects;
-        assert_eq!(eligible.len(), 1);
-        assert_eq!(eligible[0].source, g.object_ref(add));
-        branch(&mut g, good);
-        assert_eq!(g.state.players[P.index()].life, 24);
         branch(&mut g, tap(second, GREEN));
         if on_stack {
             branch(
@@ -458,19 +476,14 @@ fn a_paid_filter_cannot_spend_the_last_tap_reserved_for_the_spell() {
         let before = g.snapshot();
         let goal = g.funding_goal(g.state.announcing.as_ref().unwrap());
         let world = FundingState::from_game(&g, &goal);
-        let step = world
-            .action_moves(&goal)
-            .into_iter()
-            .find(|step| world.action(step) == filter)
-            .unwrap();
-        // Count completed inner payments. None can leave three mana for the
-        // parent, no matter which colors Dryad grants to the other two lands.
-        let mut explored = 0;
-        assert!(!world.visit_applied_for(&step, Some(&goal), &mut |next| {
-            explored += 1;
-            next.reachable(&goal, &mut std::collections::HashSet::new())
-        }));
-        assert_eq!(explored, 0, "the filter leaves a locked mana shortfall");
+        // The filter is a priority action. It must never be a candidate in
+        // the funding inventory, even if the payer has a spare mana.
+        assert!(
+            world
+                .action_moves(&goal)
+                .iter()
+                .all(|step| world.action(step) != filter)
+        );
         assert_eq!(g.snapshot(), before);
         let legal = g.legal_actions();
         assert!(legal.contains(&free));
@@ -487,8 +500,8 @@ fn a_paid_filter_cannot_spend_the_last_tap_reserved_for_the_spell() {
         settle(&mut direct);
         assert!(direct.on_battlefield(spell));
 
-        // With one extra mana, both routes must be offered. Pay the filter
-        // first, then resume the exact spell and spend its green output.
+        // Activate the filter before declaring the spell. Its input can
+        // still come from a simple Forest with a triggered mana bonus.
         for bonus in [false, true] {
             let mut child = setup.clone();
             let spare = if bonus {
@@ -498,12 +511,12 @@ fn a_paid_filter_cannot_spend_the_last_tap_reserved_for_the_spell() {
             } else {
                 Some(put(&mut child, p, "Swamp", Zone::Battlefield))
             };
-            act(&mut child, Action::AnnounceCast { card: spell });
             assert!(child.legal_actions().contains(&filter));
             branch(&mut child, filter.clone());
             act(&mut child, Action::TapMana { card: first });
             pay(&mut child);
             assert!(child.object_view(shores).tapped);
+            act(&mut child, Action::AnnounceCast { card: spell });
             act(&mut child, Action::TapMana { card: second });
             if let Some(card) = spare {
                 act(&mut child, Action::TapMana { card });
@@ -519,7 +532,6 @@ fn a_paid_filter_cannot_spend_the_last_tap_reserved_for_the_spell() {
         let mut restricted = setup;
         let hawker = put(&mut restricted, p, "Omen Hawker", Zone::Battlefield);
         act(&mut restricted, tap(hawker, [0, 1, 0, 0, 0, 1]));
-        act(&mut restricted, Action::AnnounceCast { card: spell });
         branch(&mut restricted, filter);
         act(
             &mut restricted,
@@ -527,6 +539,7 @@ fn a_paid_filter_cannot_spend_the_last_tap_reserved_for_the_spell() {
                 payment: [0, 0, 0, 0, 0, 1],
             },
         );
+        act(&mut restricted, Action::AnnounceCast { card: spell });
         for card in [first, second] {
             act(&mut restricted, Action::TapMana { card });
         }
@@ -544,12 +557,10 @@ fn filters_cannot_supply_two_missing_colors_with_one_spare_mana() {
     for p in [Player::P0, Player::P1] {
         let mut g = scenario(p);
         g.state.players[p.index()].mana = [0; 6];
-        for _ in 0..4 {
-            put(&mut g, p, "Unknown Shores", Zone::Battlefield);
-        }
-        for land in ["Forest", "Swamp", "Swamp"] {
-            put(&mut g, p, land, Zone::Battlefield);
-        }
+        let shores = [(); 4].map(|_| put(&mut g, p, "Unknown Shores", Zone::Battlefield));
+        put(&mut g, p, "Forest", Zone::Battlefield);
+        let swamp = put(&mut g, p, "Swamp", Zone::Battlefield);
+        put(&mut g, p, "Swamp", Zone::Battlefield);
         let card = put(&mut g, p, "Nyxborn Colossus", Zone::Hand);
         let definition = g.state.objects[card as usize].card;
         let (required, generic) = definition.cost();
@@ -567,33 +578,37 @@ fn filters_cannot_supply_two_missing_colors_with_one_spare_mana() {
             !world.optimistic(&goal),
             "do not enumerate orders of the seven taps"
         );
-        let mut visited = std::collections::HashSet::new();
-        assert!(!world.reachable(&goal, &mut visited));
-        assert!(visited.is_empty());
+        rustmage_core::engine::funding::planner::TEST_PAYMENT_PROJECTIONS.set(0);
+        assert!(!world.reachable(&goal));
+        assert!(rustmage_core::engine::funding::planner::TEST_PAYMENT_PROJECTIONS.get() == 0);
         let cast = Action::AnnounceCast { card };
         assert!(!g.legal_actions().contains(&cast));
         reject(&mut g, cast.clone());
-        // A second Forest makes the same cast payable with a single conversion.
+        // One real conversion supplies the second green. Only the new
+        // Forest can supply the third without spending another mana.
+        convert(&mut g, shores[0], swamp, GREEN);
+        reject(&mut g, cast.clone());
         put(&mut g, p, "Forest", Zone::Battlefield);
         assert!(g.legal_actions().contains(&cast));
     }
 }
 
-fn assert_filter_stops_before_payment(g: &Game, action: &Action) {
-    use rustmage_core::engine::funding::FundingState;
-    let goal = g.funding_goal(g.state.announcing.as_ref().unwrap());
-    let world = FundingState::from_game(g, &goal);
-    let step = world
-        .action_moves(&goal)
-        .into_iter()
-        .find(|step| world.action(step) == *action)
-        .unwrap();
-    let mut explored = 0;
-    world.visit_applied_for(&step, Some(&goal), &mut |_| {
-        explored += 1;
-        true
-    });
-    assert_eq!(explored, 0, "unfundable color choice for {action:?}");
+fn convert(game: &mut Game, shore: CardId, swamp: CardId, production: Mana) {
+    let filter = Action::AnnounceMana {
+        card: shore,
+        ability: 1,
+        counter_payment: Counters::default(),
+        production,
+    };
+    branch(game, filter);
+    act(game, Action::TapMana { card: swamp });
+    act(
+        game,
+        Action::PayCosts {
+            payment: [0, 0, 1, 0, 0, 0],
+        },
+    );
+    assert!(game.object_view(shore).tapped && game.object_view(swamp).tapped);
 }
 
 #[test]
@@ -606,7 +621,7 @@ fn filter_output_can_be_fixed_or_deferred_when_one_conversion_is_left() {
         let a = put(&mut g, p, "Swamp", Zone::Battlefield);
         let b = put(&mut g, p, "Swamp", Zone::Battlefield);
         let card = put(&mut g, p, "Nyx Herald", Zone::Hand);
-        act(&mut g, Action::AnnounceCast { card });
+        reject(&mut g, Action::AnnounceCast { card });
         let filter = |production| Action::AnnounceMana {
             card: shore,
             ability: 1,
@@ -615,29 +630,34 @@ fn filter_output_can_be_fixed_or_deferred_when_one_conversion_is_left() {
         };
         let wrong = filter([0, 1, 0, 0, 0, 0]);
         let before = g.snapshot();
-        // The second Shores cannot convert the last three mana and
-        // still leave three for Nyx Herald.
-        assert_filter_stops_before_payment(&g, &wrong);
+        // Choosing the wrong color is legal at priority. It leaves the spell unpayable.
+        let mut short = g.clone();
+        branch(&mut short, wrong.clone());
+        act(&mut short, Action::TapMana { card: a });
+        pay(&mut short);
+        reject(&mut short, Action::AnnounceCast { card });
         assert_eq!(g.snapshot(), before);
         let legal = g.legal_actions();
-        assert!(!legal.contains(&wrong));
+        assert!(legal.contains(&wrong));
         assert!(legal.contains(&filter([0; 6])));
         assert!(legal.contains(&filter(GREEN)));
-        reject(&mut g, wrong);
         for output in [GREEN, [0; 6]] {
             let mut child = g.clone();
             branch(&mut child, filter(output));
             act(&mut child, Action::TapMana { card: a });
             pay(&mut child);
             if output == [0; 6] {
-                reject(
-                    &mut child,
+                let mut short = child.clone();
+                branch(
+                    &mut short,
                     Action::ChooseMana {
                         production: [0, 1, 0, 0, 0, 0],
                     },
                 );
+                reject(&mut short, Action::AnnounceCast { card });
                 branch(&mut child, Action::ChooseMana { production: GREEN });
             }
+            act(&mut child, Action::AnnounceCast { card });
             act(&mut child, Action::TapMana { card: b });
             act(&mut child, tap(other, [0, 0, 0, 0, 0, 1]));
             pay(&mut child);
@@ -667,7 +687,7 @@ fn filters_can_use_discounts_and_mana_that_cannot_pay_the_spell() {
                 let hawker = put(&mut child, p, "Omen Hawker", Zone::Battlefield);
                 act(&mut child, tap(hawker, [0, 1, 0, 0, 0, 1]));
             }
-            branch(&mut child, cast.clone());
+            reject(&mut child, cast.clone());
             if discount {
                 branch(
                     &mut child,
@@ -696,6 +716,7 @@ fn filters_can_use_discounts_and_mana_that_cannot_pay_the_spell() {
                     },
                 );
             }
+            branch(&mut child, cast.clone());
             for land in lands {
                 act(&mut child, Action::TapMana { card: land });
             }
@@ -709,19 +730,19 @@ fn filters_can_use_discounts_and_mana_that_cannot_pay_the_spell() {
 }
 
 #[test]
-fn filters_with_just_enough_taps_keep_only_green_or_an_open_color_choice() {
+fn paid_filters_offer_all_colors_before_the_player_commits_the_last_taps() {
     for (p, forests, swamps) in [(Player::P0, 2, 2), (Player::P1, 1, 4)] {
         let mut g = scenario(p);
         g.state.players[p.index()].mana = [0; 6];
         for _ in 0..forests {
             put(&mut g, p, "Forest", Zone::Battlefield);
         }
-        for _ in 0..swamps {
-            put(&mut g, p, "Swamp", Zone::Battlefield);
-        }
+        let inputs: Vec<_> = (0..swamps)
+            .map(|_| put(&mut g, p, "Swamp", Zone::Battlefield))
+            .collect();
         let shores = [(); 3].map(|_| put(&mut g, p, "Unknown Shores", Zone::Battlefield));
         let card = put(&mut g, p, "Nyxborn Colossus", Zone::Hand);
-        act(&mut g, Action::AnnounceCast { card });
+        reject(&mut g, Action::AnnounceCast { card });
         let legal = g.legal_actions();
         for shore in shores {
             let options: Vec<_> = legal
@@ -736,9 +757,18 @@ fn filters_with_just_enough_taps_keep_only_green_or_an_open_color_choice() {
                     _ => None,
                 })
                 .collect();
-            assert_eq!(options, [GREEN, [0; 6]]);
+            assert!(
+                options.contains(&GREEN)
+                    && options.contains(&[0; 6])
+                    && options.contains(&[0, 1, 0, 0, 0, 0])
+            );
             assert!(legal.contains(&tap(shore, [0, 0, 0, 0, 0, 1])));
         }
+        for i in 0..(3 - forests) {
+            reject(&mut g, Action::AnnounceCast { card });
+            convert(&mut g, shores[i], inputs[i], GREEN);
+        }
+        assert!(g.legal_actions().contains(&Action::AnnounceCast { card }));
     }
 }
 
@@ -747,51 +777,34 @@ fn filters_cannot_use_one_land_for_two_missing_symbols() {
     for (p, spare) in [(Player::P0, false), (Player::P1, true)] {
         let mut g = scenario(p);
         g.state.players[p.index()].mana = [0; 6];
-        for _ in 0..7 {
-            put(&mut g, p, "Swamp", Zone::Battlefield);
-        }
-        let shores = [(); 3].map(|_| put(&mut g, p, "Unknown Shores", Zone::Battlefield));
-        if spare {
-            put(&mut g, p, "Unknown Shores", Zone::Battlefield);
-        }
+        let swamps = [(); 7].map(|_| put(&mut g, p, "Swamp", Zone::Battlefield));
+        let shores: Vec<_> = (0..3 + usize::from(spare))
+            .map(|_| put(&mut g, p, "Unknown Shores", Zone::Battlefield))
+            .collect();
         let card = put(&mut g, p, "Nyxborn Colossus", Zone::Hand);
-        act(&mut g, Action::AnnounceCast { card });
-        let filter = |card, production| Action::AnnounceMana {
-            card,
-            ability: 1,
-            counter_payment: Counters::default(),
-            production,
-        };
-        let blue = [0, 1, 0, 0, 0, 0];
-        if !spare {
-            // There is enough total mana for four conversions. The three
-            // Shores must all make green, even with a Swamp left over.
-            assert_filter_stops_before_payment(&g, &filter(shores[0], blue));
+        let cast = Action::AnnounceCast { card };
+        reject(&mut g, cast.clone());
+        let mut all_green = g.clone();
+        for (&shore, swamp) in shores.iter().take(3).zip(swamps) {
+            reject(&mut all_green, cast.clone());
+            convert(&mut all_green, shore, swamp, GREEN);
         }
-        let legal = g.legal_actions();
-        for shore in shores {
-            assert!(legal.contains(&filter(shore, GREEN)));
-            assert!(legal.contains(&filter(shore, [0; 6])));
-            assert_eq!(legal.contains(&filter(shore, blue)), spare);
-            assert_eq!(legal.contains(&tap(shore, [0, 0, 0, 0, 0, 1])), spare);
+        assert!(all_green.legal_actions().contains(&cast));
+        for (i, (&shore, swamp)) in shores.iter().zip(swamps).enumerate() {
+            reject(&mut g, cast.clone());
+            convert(
+                &mut g,
+                shore,
+                swamp,
+                if i == 0 { [0, 1, 0, 0, 0, 0] } else { GREEN },
+            );
         }
-        if spare {
-            // Once one source is committed to blue, the other three
-            // must make green, even before the first activation resolves.
-            act(&mut g, filter(shores[0], blue));
-            let wrong = filter(shores[1], blue);
-            assert_filter_stops_before_payment(&g, &wrong);
-            let legal = g.legal_actions();
-            assert!(!legal.contains(&wrong));
-            assert!(legal.contains(&filter(shores[1], GREEN)));
-            assert!(legal.contains(&filter(shores[1], [0; 6])));
-            reject(&mut g, wrong);
-        }
+        assert_eq!(g.legal_actions().contains(&cast), spare);
     }
 }
 
 #[test]
-fn filters_keep_the_spell_in_view_during_another_activation() {
+fn filters_use_already_produced_mana_and_cannot_nest_another_conversion() {
     let white = [1, 0, 0, 0, 0, 0];
     let blue = [0, 1, 0, 0, 0, 0];
     for (p, output) in [(Player::P0, white), (Player::P1, [0; 6])] {
@@ -809,32 +822,32 @@ fn filters_keep_the_spell_in_view_during_another_activation() {
         for extra in [false, true] {
             let mut child = g.clone();
             let plains = extra.then(|| put(&mut child, p, "Plains", Zone::Battlefield));
-            act(&mut child, Action::AnnounceCast { card });
-            branch(&mut child, filter(first, output));
-            // Blue can pay for the first filter. Without a Plains, the
-            // Courser still needs white from both of these lands.
-            let nested = filter(second, blue);
-            if !extra {
-                assert_filter_stops_before_payment(&child, &nested);
-                reject(&mut child, nested.clone());
+            reject(&mut child, Action::AnnounceCast { card });
+            let mut nested = child.clone();
+            branch(&mut nested, filter(first, output));
+            for production in [white, blue, [0; 6]] {
+                reject(&mut nested, filter(second, production));
             }
-            let legal = child.legal_actions();
-            assert_eq!(legal.contains(&nested), extra);
-            assert!(legal.contains(&filter(second, white)));
-            assert!(legal.contains(&filter(second, [0; 6])));
-            branch(&mut child, filter(second, if extra { blue } else { white }));
-            act(&mut child, Action::TapMana { card: a });
-            pay(&mut child);
+            convert(&mut child, second, a, if extra { blue } else { white });
+            branch(&mut child, filter(first, output));
             if extra {
                 act(&mut child, Action::PayCosts { payment: blue });
             } else {
                 act(&mut child, Action::TapMana { card: b });
-                pay(&mut child);
+                act(
+                    &mut child,
+                    Action::PayCosts {
+                        payment: [0, 0, 1, 0, 0, 0],
+                    },
+                );
             }
             if output == [0; 6] {
-                reject(&mut child, Action::ChooseMana { production: blue });
+                let mut short = child.clone();
+                branch(&mut short, Action::ChooseMana { production: blue });
+                reject(&mut short, Action::AnnounceCast { card });
                 branch(&mut child, Action::ChooseMana { production: white });
             }
+            act(&mut child, Action::AnnounceCast { card });
             if let Some(card) = plains {
                 act(&mut child, Action::TapMana { card });
             }

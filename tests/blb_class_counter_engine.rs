@@ -228,6 +228,80 @@ fn permanent_counter_replacement_uses_placer_for_every_positive_kind() {
 }
 
 #[test]
+fn a_long_sequence_of_self_replacements_indexes_each_consumed_effect_once() {
+    let p = Player::P1;
+    let kind = PlayerCounterKind::Energy;
+    let mut g = scenario(p.other());
+    let mut amounts = [[0; 5]; 2];
+    amounts[p.index()][kind.index()] = 1;
+    let effects = (0..48)
+        .map(|effect| SelfPlayerCounterReplacement {
+            origin_stack_id: u64::MAX - 1,
+            effect,
+            player: p,
+            kind,
+            factor: 1,
+            add: 1,
+            redirect_kind: None,
+            redirect_player: None,
+            split: &[],
+        })
+        .collect();
+    g.stage_counter_placements_inner(
+        Vec::new(),
+        amounts,
+        Some(p.other()),
+        true,
+        None,
+        ResumeMode::Pending,
+        None,
+        effects,
+    );
+    assert!(g.advance_replacements(false));
+    for effect in 0..24 {
+        act(&mut g, Action::ChooseSelfCounterReplacement { effect });
+    }
+    let root = g.snapshot();
+    let action = Action::ChooseSelfCounterReplacement { effect: 47 };
+    Game::take_membership_work();
+    let menu = g.legal_actions();
+    let (inserted, queried) = Game::take_membership_work();
+    assert_eq!((inserted, queried), (24, 48));
+    let expected: Vec<_> = (24..48).collect();
+    assert_eq!(
+        menu.iter()
+            .filter_map(|a| match a {
+                Action::ChooseSelfCounterReplacement { effect } => Some(*effect),
+                _ => None,
+            })
+            .collect::<Vec<_>>(),
+        expected
+    );
+    assert_eq!(
+        g.observe(p)
+            .replacement_choice
+            .unwrap()
+            .self_counter_effects
+            .iter()
+            .map(|e| e.effect)
+            .collect::<Vec<_>>(),
+        expected
+    );
+    let mut indexed = g.clone();
+    let index = menu.iter().position(|a| a == &action).unwrap();
+    indexed.apply_index(p, indexed.revision(), index).unwrap();
+    g.apply(p, action).unwrap();
+    assert_eq!(indexed.snapshot(), g.snapshot());
+    assert!(
+        g.apply(p, Action::ChooseSelfCounterReplacement { effect: 47 })
+            .is_err()
+    );
+    assert_eq!(g.snapshot(), indexed.snapshot());
+    g.restore(&root).unwrap();
+    assert_eq!(g.legal_actions(), menu);
+}
+
+#[test]
 fn player_counter_replacement_choices_are_owned_by_the_affected_seat() {
     let _rules = fixture_rules::activate(&[(named("Hunter's Talent"), &CLASS)]);
     for p in [Player::P0, Player::P1] {
@@ -309,7 +383,7 @@ fn entry_counters_and_granted_ward_agree_in_projected_and_live_worlds() {
                 (1, 0)
             };
             let mut outcomes = Vec::new();
-            world.visit_entry_moves(vec![movement.clone()], true, None, &mut |next| {
+            world.after_entries(vec![movement.clone()], &[], &mut |next| {
                 let query = CharacteristicQuery::in_world(next);
                 let grants = query.static_ward_grants(entrant);
                 assert!(grants.iter().all(|grant| grant.grantor.card == provider));

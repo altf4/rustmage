@@ -832,6 +832,46 @@ fn pay_cauldron_exile(game: &mut Game, cauldron: CardId, donor: CardId) {
 }
 
 #[test]
+fn a_borrowed_discard_hand_cost_has_no_material_count_limit() {
+    let player = Player::P1;
+    let mut game = scenario(player);
+    let cauldron = put(
+        &mut game,
+        player,
+        "Agatha's Soul Cauldron",
+        Zone::Battlefield,
+    );
+    let recipient = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let donor = put(
+        &mut game,
+        player,
+        "Subira, Tulzidi Caravanner",
+        Zone::Graveyard,
+    );
+    pay_cauldron_exile(&mut game, cauldron, donor);
+    pass_twice(&mut game);
+    target(&mut game, recipient);
+    settle(&mut game);
+    let hand: Vec<_> = (0..33)
+        .map(|_| put(&mut game, player, "Forest", Zone::Hand))
+        .collect();
+    game.state.players[player.index()].mana = [0, 0, 0, 2, 0, 0];
+    let ability = Action::AnnounceBorrowedAbility {
+        card: recipient,
+        exiled: game.object_ref(donor),
+        ability: 1,
+        counter_payment: Counters::default(),
+    };
+    act(&mut game, ability);
+    pay(&mut game);
+    assert!(game.object_view(recipient).tapped);
+    assert!(
+        hand.iter()
+            .all(|&id| game.object_view(id).zone == Zone::Graveyard)
+    );
+}
+
+#[test]
 fn agathas_soul_cauldron_grants_linked_abilities_and_funds_the_exact_recipient() {
     let player = Player::P1;
     let opponent = player.other();

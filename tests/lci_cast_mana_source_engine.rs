@@ -800,16 +800,7 @@ fn neutral_producer_rows_offer_one_converter_action_and_replay_its_payment() {
     }
     let converter = put(&mut parent, player, "Crystal Grotto", Zone::Battlefield);
     let spell = put(&mut parent, player, "Shock", Zone::Hand);
-    act(&mut parent, Action::AnnounceCast { card: spell });
-    act(
-        &mut parent,
-        Action::ChooseTarget {
-            target: Target::Player(player.other()),
-        },
-    );
-    if parent.legal_actions().contains(&Action::FinishTargets) {
-        act(&mut parent, Action::FinishTargets);
-    }
+    reject(&mut parent, Action::AnnounceCast { card: spell });
     let actions = parent.legal_actions();
     let mut conversion = actions.iter().enumerate().filter(|(_, action)| {
         matches!(
@@ -834,12 +825,12 @@ fn neutral_producer_rows_offer_one_converter_action_and_replay_its_payment() {
     indexed.apply_index(player, revision, index).unwrap();
     assert_eq!(raw.snapshot(), indexed.snapshot());
     assert_eq!(raw.state.players[player.index()].mana, [7, 0, 0, 1, 0, 0]);
-    pay(&mut raw);
+    announce(&mut raw, spell, &[Target::Player(player.other())]);
     quiet(&mut raw);
     assert_eq!(raw.state.players[player.other().index()].life, 18);
     indexed.restore(&before).unwrap();
     act(&mut indexed, action.clone());
-    pay(&mut indexed);
+    announce(&mut indexed, spell, &[Target::Player(player.other())]);
     quiet(&mut indexed);
     assert_eq!(raw.snapshot(), indexed.snapshot());
 }
@@ -1107,16 +1098,7 @@ fn guided_converter_keeps_exact_producer_choices_without_duplicate_actions() {
     assert_eq!(parent.observe(player).mana_lots.len(), lands.len());
     let converter = put(&mut parent, player, "Crystal Grotto", Zone::Battlefield);
     let spell = put(&mut parent, player, "Shock", Zone::Hand);
-    act(&mut parent, Action::AnnounceCast { card: spell });
-    act(
-        &mut parent,
-        Action::ChooseTarget {
-            target: Target::Player(player.other()),
-        },
-    );
-    if parent.legal_actions().contains(&Action::FinishTargets) {
-        act(&mut parent, Action::FinishTargets);
-    }
+    reject(&mut parent, Action::AnnounceCast { card: spell });
     let actions = parent.legal_actions();
     let mut matches = actions.iter().enumerate().filter(|(_, action)| {
         matches!(action,
@@ -1168,7 +1150,7 @@ fn guided_converter_keeps_exact_producer_choices_without_duplicate_actions() {
                 .iter()
                 .any(|lot| lot.quality.producer == Some(lands[1 - row]))
         );
-        pay(&mut branch);
+        announce(&mut branch, spell, &[Target::Player(player.other())]);
         quiet(&mut branch);
         assert_eq!(branch.state.players[player.other().index()].life, 18);
         indexed.restore(&saved).unwrap();

@@ -2187,6 +2187,54 @@ fn wayfinder_can_return_the_land_it_just_surveilled_to_the_graveyard() {
 }
 
 #[test]
+fn counter_replacement_orders_index_each_already_applied_kami_once() {
+    for n in [8, 48] {
+        let mut game = scenario(ACTIVE);
+        let kamis: Vec<_> = (0..n)
+            .map(|_| {
+                put(
+                    &mut game,
+                    ACTIVE,
+                    "Kami of Whispered Hopes",
+                    Zone::Battlefield,
+                )
+            })
+            .collect();
+        let spell = put(&mut game, ACTIVE, "Snakeskin Veil", Zone::Hand);
+        cast(&mut game, spell, Some(Target::Card(kamis[0])));
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        let effects: Vec<_> = kamis
+            .iter()
+            .map(|&id| Action::ChooseReplacement {
+                source: game.object_ref(id),
+                ability: 0,
+            })
+            .collect();
+        for choice in &effects[..n / 2] {
+            act(&mut game, choice.clone());
+        }
+        Game::take_membership_work();
+        let actions = game.legal_actions();
+        let (entries, lookups) = Game::take_membership_work();
+        assert_eq!(&actions[1..], &effects[n / 2..]);
+        assert!(
+            (n / 2..=2 * n).contains(&entries) && (n..=3 * n).contains(&lookups),
+            "{entries} inserts, {lookups} lookups"
+        );
+        reject(&mut game, effects[0].clone());
+        for choice in &effects[n / 2..n - 1] {
+            act(&mut game, choice.clone());
+        }
+        settle(&mut game);
+        assert_eq!(
+            game.counter_count(kamis[0], CounterKind::PlusOne),
+            1 + n as u64
+        );
+    }
+}
+
+#[test]
 fn kami_increases_an_incubators_entry_counters_and_taps_for_its_live_power_in_one_color() {
     let mut game = scenario(ACTIVE);
     let kami = put(

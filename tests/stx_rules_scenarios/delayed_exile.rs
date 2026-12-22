@@ -97,7 +97,7 @@ fn drain(game: &mut Game) {
 }
 
 #[test]
-fn mana_funding_captures_the_pending_casts_x_and_publicly_exiles_every_intervening_card() {
+fn mana_funding_captures_the_next_casts_x_and_publicly_exiles_every_intervening_card() {
     let codex = Card::from_name("Gilded Lotus").unwrap();
     let _fixture = fixture_rules::activate(&[
         (codex, &SOURCE),
@@ -114,8 +114,6 @@ fn mana_funding_captures_the_pending_casts_x_and_publicly_exiles_every_interveni
     let creature = put(&mut game, p, "Grizzly Bears", Zone::Library);
     let land = put(&mut game, p, "Island", Zone::Library);
     game.state.players[p.index()].mana = FOUR;
-    act(&mut game, Action::AnnounceCast { card: spell });
-    act(&mut game, Action::ChooseX { value: 2 });
     let root = game.snapshot();
     let mut partial = game.clone();
     act(&mut partial, mana(source));
@@ -123,6 +121,8 @@ fn mana_funding_captures_the_pending_casts_x_and_publicly_exiles_every_interveni
     partial.restore(&root).unwrap();
     assert_eq!(partial.snapshot(), game.snapshot());
     act(&mut game, mana(source));
+    act(&mut game, Action::AnnounceCast { card: spell });
+    act(&mut game, Action::ChooseX { value: 2 });
     pay(&mut game);
     assert_eq!(game.state.stack.len(), 2);
     assert!(game.observe(p).delayed_spell_copies.is_empty());

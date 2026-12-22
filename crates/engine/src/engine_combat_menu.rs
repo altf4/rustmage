@@ -1,0 +1,335 @@
+//! Bound expensive declaration checks independently of the number of
+//! pairs. Keep the original order of every row. A raw declaration always
+//! narrows both axes before classifying, including outside the indexed menu.
+use super::*;
+use std::cell::Cell;
+
+// A check can itself read the whole board. In particular an army of fliers
+// facing only ground blockers has *no* output to pay for a product of scans.
+const CLASSES: usize = 64;
+
+#[derive(Default)]
+struct Groups {
+    first: Vec<CardId>,
+    shared: u64,
+}
+
+impl Groups {
+    fn insert(&mut self, state: &State, id: CardId, interchangeable: bool) -> Option<usize> {
+        if interchangeable
+            && let Some(index) = self.first.iter().enumerate().position(|(i, &other)| {
+                self.shared & (1 << i) != 0
+                    && state.objects[other as usize] == state.objects[id as usize]
+            })
+        {
+            return Some(index);
+        }
+        let index = self.first.len();
+        if index == CLASSES {
+            return None;
+        }
+        if interchangeable {
+            self.shared |= 1 << index;
+        }
+        self.first.push(id);
+        Some(index)
+    }
+}
+
+// An indexed lookup consumes an entire output row without materializing
+// or visiting its pairs. Combat declarations have no per-action payment.
+fn skip_row(skip: &Cell<usize>, len: usize) -> bool {
+    if skip.get() < len {
+        return false;
+    }
+    skip.set(skip.get() - len);
+    true
+}
+
+impl Game {
+    /// A noncreature such as an animated land can participate too. Resolve
+    /// at most one extra set of type changes. Only genuine candidates
+    /// should consume rows needed by printed creatures and defenders.
+    pub(super) fn combat_candidate(
+        &self,
+        id: CardId,
+        mask: u16,
+        plain: bool,
+        extra: &mut usize,
+    ) -> bool {
+        if self.state.objects[id as usize].card.kind_mask() & mask != 0 {
+            return true;
+        }
+        if plain || *extra == CLASSES {
+            return false;
+        }
+        *extra += 1;
+        self.current_kinds(id) & mask != 0
+    }
+
+    /// In large combats, indices identify a bounded set of suggestions.
+    /// The caller can still name any exact pair using a raw action.
+    pub(super) fn manual_combat(&self) -> bool {
+        matches!(self.state.pending, Pending::Attackers | Pending::Blockers)
+            && self
+                .state
+                .objects
+                .iter()
+                .filter(|o| o.zone == Zone::Battlefield)
+                .nth(CLASSES)
+                .is_some()
+    }
+
+    // Equality of the on-card record only establishes symmetry if no
+    // external facts distinguish incarnations. Opt in to plain permanents.
+    // New static rules or identity-sensitive declarations don't qualify.
+    fn plain_armies(&self) -> bool {
+        let s = &self.state;
+        s.manifest.is_none()
+            && s.combat_rules.is_none()
+            && s.attachment_sources.is_empty()
+            && s.self_granted_abilities.is_none()
+            && s.suspected.is_none()
+            && s.named_counters.is_none()
+            && s.temporary_copies.is_none()
+            && s.copy_recipes.is_none()
+            && s.roles.as_ref().is_none_or(|r| {
+                r.basic_land_types.is_empty()
+                    && r.creature_types.is_empty()
+                    && r.animations.is_empty()
+                    && r.resolved_ability_modifications.is_empty()
+                    && r.ability_removal_sources.is_empty()
+                    && r.characteristic_sources.is_empty()
+                    && r.attached.is_empty()
+                    && r.source_linked_effects.is_empty()
+                    && r.keyword_effects.is_empty()
+                    && r.live_static.is_empty()
+                    && r.merged.is_none()
+                    && r.melded_permanents.is_empty()
+                    && r.base_stats.is_empty()
+                    && r.until_next_turn_stats.is_empty()
+                    && r.stat_subjects.is_empty()
+                    && r.harnessed.is_empty()
+            })
+            && s.objects
+                .iter()
+                .filter(|o| matches!(o.zone, Zone::Battlefield | Zone::Command))
+                .all(|o| {
+                    o.card.dynamic_stats().is_none()
+                        && o.card.static_ability_groups().iter().all(|group| {
+                            group.fragments.iter().all(|f| {
+                                matches!(
+                                    f,
+                                    crate::cards::StaticAbilityFragment::IntrinsicKeywords(_)
+                                )
+                            })
+                        })
+                })
+    }
+
+    pub(super) fn visit_block_pairs(
+        &self,
+        pair: Option<(CardId, CardId)>,
+        taxed: bool,
+        fundable: &mut dyn FnMut(usize) -> bool,
+        skip: &Cell<usize>,
+        emit: &mut dyn FnMut(Action) -> bool,
+    ) -> bool {
+        let s = &self.state;
+        let plain = pair.is_none() && self.plain_armies();
+        let mut taken = legality_work::table(false, s.objects.len());
+        let mut started = legality_work::table(false, s.objects.len());
+        for &(b, a) in &s.selected_blocks {
+            taken[b as usize] = true;
+            started[a as usize] = true;
+        }
+        let mut attackers = Groups::default();
+        let mut members = Vec::new();
+        for a in &s.attackers {
+            if pair.is_none_or(|(_, id)| id == a.card)
+                && let Some(index) = attackers.insert(s, a.card, plain && !started[a.card as usize])
+            {
+                members.push((index, a.card));
+            }
+        }
+        if members.is_empty() {
+            return false;
+        }
+        let mut blockers = Groups::default();
+        let mut rows: Vec<Vec<CardId>> = Vec::new();
+        let mut extra = 0;
+        for (i, used) in taken.into_iter().enumerate() {
+            let blocker = i as CardId;
+            let b = &s.objects[i];
+            if used
+                || pair.is_some_and(|(id, _)| id != blocker)
+                || b.zone != Zone::Battlefield
+                || b.controller != s.active.other()
+                || b.tapped
+                || pair.is_none() && !self.combat_candidate(blocker, 1, plain, &mut extra)
+            {
+                continue;
+            }
+            let Some(index) = blockers.insert(s, blocker, plain) else {
+                continue;
+            };
+            if index == rows.len() {
+                let mut allowed = [false; CLASSES];
+                if self.can_be_blocker(blocker) {
+                    for (j, &attacker) in attackers.first.iter().enumerate() {
+                        allowed[j] = self.can_block_pair(blocker, attacker)
+                            && self
+                                .minimum_block_declaration_with(blocker, attacker, taxed)
+                                .is_some_and(&mut *fundable);
+                    }
+                }
+                rows.push(
+                    members
+                        .iter()
+                        .filter_map(|&(j, a)| allowed[j].then_some(a))
+                        .collect(),
+                );
+            }
+            let row = &rows[index];
+            if !skip_row(skip, row.len())
+                && row
+                    .iter()
+                    .any(|&attacker| emit(Action::Block { blocker, attacker }))
+            {
+                return true;
+            }
+        }
+        false
+    }
+
+    // Both the pair menu and completed declarations can use this
+    // bounded inventory. Occupied single-attacker slots are unavailable.
+    pub(super) fn attack_defenders(
+        &self,
+        actor: Player,
+        proposed: Option<&Action>,
+        plain: bool,
+    ) -> (Vec<CombatDefender>, Vec<CombatDefender>) {
+        let s = &self.state;
+        let mut battles = Vec::new();
+        let mut walkers = Vec::new();
+        let mut inspected = 0;
+        let mut extra = 0;
+        for (i, o) in s.objects.iter().enumerate() {
+            if o.zone != Zone::Battlefield
+                || proposed.is_none()
+                    && !self.combat_candidate(
+                        i as CardId,
+                        64 | crate::cards::BATTLE_KIND,
+                        plain,
+                        &mut extra,
+                    )
+            {
+                continue;
+            }
+            let id = i as CardId;
+            let r = self.object_ref(id);
+            let battle = proposed
+                .is_none_or(|a| matches!(a,Action::AttackBattle{defender,..} if *defender==r));
+            let walker = o.controller == actor.other()
+                && proposed.is_none_or(
+                    |a| matches!(a,Action::AttackPlaneswalker{defender,..} if *defender==r),
+                );
+            if !battle && !walker {
+                continue;
+            }
+            if inspected == CLASSES {
+                break;
+            }
+            inspected += 1;
+            if battle && self.battle_can_be_attacked_by(r, actor) {
+                battles.push(CombatDefender::Battle(r));
+            }
+            if walker && self.current_kinds(id) & 64 != 0 && self.attack_slot_free(r, None) {
+                walkers.push(CombatDefender::Planeswalker(r));
+            }
+        }
+        (battles, walkers)
+    }
+
+    pub(super) fn visit_attack_pairs(
+        &self,
+        actor: Player,
+        proposed: Option<&Action>,
+        skip: &Cell<usize>,
+        emit: &mut dyn FnMut(Action) -> bool,
+    ) -> bool {
+        let s = &self.state;
+        let named = match proposed {
+            Some(
+                Action::Attack { card }
+                | Action::AttackPlaneswalker { card, .. }
+                | Action::AttackBattle { card, .. },
+            ) => Some(*card),
+            Some(_) => return false,
+            None => None,
+        };
+        let mut selected = legality_work::table(false, s.objects.len());
+        for attack in &s.selected_attackers {
+            selected[attack.card as usize] = true;
+        }
+        let plain = proposed.is_none() && self.plain_armies();
+        let check_completion = self.check_attack_choice_now(actor);
+        let (battles, walkers) = self.attack_defenders(actor, proposed, plain);
+        let mut attackers = Groups::default();
+        let mut rows: Vec<Vec<CombatDefender>> = Vec::new();
+        let mut extra = 0;
+        for (i, used) in selected.into_iter().enumerate() {
+            let card = i as CardId;
+            let object = &s.objects[i];
+            if used
+                || named.is_some_and(|n| n != card)
+                || object.zone != Zone::Battlefield
+                || object.controller != actor
+                || object.tapped
+                || named.is_none() && !self.combat_candidate(card, 1, plain, &mut extra)
+            {
+                continue;
+            }
+            let Some(index) = attackers.insert(s, card, plain && !check_completion) else {
+                continue;
+            };
+            if index == rows.len() {
+                let mut row = Vec::new();
+                if self.can_declare_attacker(actor, card) {
+                    let player = proposed
+                        .is_none_or(|a| matches!(a, Action::Attack { .. }))
+                        .then_some(CombatDefender::Player(actor.other()));
+                    for target in player
+                        .into_iter()
+                        .chain(battles.iter().chain(&walkers).copied())
+                    {
+                        if self.can_attack_defender(card, target)
+                            && (!check_completion
+                                || self.attack_choice_extendable(actor, card, target))
+                        {
+                            row.push(target);
+                        }
+                    }
+                }
+                rows.push(row);
+            }
+            let row = &rows[index];
+            if skip_row(skip, row.len()) {
+                continue;
+            }
+            for &target in row {
+                if emit(match target {
+                    CombatDefender::Player(_) => Action::Attack { card },
+                    CombatDefender::Battle(defender) => Action::AttackBattle { card, defender },
+                    CombatDefender::Planeswalker(defender) => {
+                        Action::AttackPlaneswalker { card, defender }
+                    }
+                }) {
+                    return true;
+                }
+            }
+        }
+        false
+    }
+}

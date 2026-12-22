@@ -1076,7 +1076,7 @@ fn whole_hand_activation_is_paid_with_zero_or_multiple_cards_before_source_sacri
     }
 }
 #[test]
-fn whole_hand_payment_uses_the_hand_after_a_real_mana_child_and_rejects_unfundable_activation() {
+fn whole_hand_payment_uses_the_hand_after_a_manual_mana_activation() {
     const HAND_MANA: CardRules = CardRules {
         effect: Effect::Permanent,
         activated: &[ActivatedAbility {
@@ -1109,8 +1109,7 @@ fn whole_hand_payment_uses_the_hand_after_a_real_mana_child_and_rejects_unfundab
         );
         let fuel = put(&mut g, p, "Hill Giant", Zone::Hand);
         let remaining = put(&mut g, p, "Forest", Zone::Hand);
-        // The same discard can supply both the two mana and evidence for a
-        // pending cost, even with an initially empty graveyard.
+        // A future discard cannot be counted as either mana or evidence.
         let goal = funding::FundingGoal {
             actor: p,
             required: [0; 6],
@@ -1119,13 +1118,16 @@ fn whole_hand_payment_uses_the_hand_after_a_real_mana_child_and_rejects_unfundab
             source: None,
         };
         assert!(
-            funding::FundingState::from_game(&g, &goal).reachable_with_evidence(
-                &goal,
-                Some(3),
-                &mut Default::default()
-            )
+            !funding::FundingState::from_game(&g, &goal).reachable_with_evidence(&goal, Some(3),)
         );
-        announce_reverb(&mut g, source);
+        reject(
+            &mut g,
+            Action::AnnounceActivate {
+                card: source,
+                ability: 0,
+                counter_payment: Counters::default(),
+            },
+        );
         act(
             &mut g,
             Action::ActivateMana {
@@ -1137,6 +1139,10 @@ fn whole_hand_payment_uses_the_hand_after_a_real_mana_child_and_rejects_unfundab
             },
         );
         assert_eq!(g.object_view(fuel).zone, Zone::Graveyard);
+        assert!(
+            funding::FundingState::from_game(&g, &goal).reachable_with_evidence(&goal, Some(3),)
+        );
+        announce_reverb(&mut g, source);
         pay(&mut g);
         assert_eq!(g.object_view(remaining).zone, Zone::Graveyard);
         assert_eq!(g.object_view(source).zone, Zone::Graveyard);

@@ -225,7 +225,7 @@ fn simultaneous_death_choices_freeze_source_and_replay_each_actual_gain() {
 }
 
 #[test]
-fn projected_costs_distinguish_identical_destinations_with_different_life_results() {
+fn a_payment_preview_uses_one_replacement_and_preserves_life_results() {
     use rustmage_core::engine::ability_world::CharacteristicWorld;
     use rustmage_core::engine::funding::{FundingGoal, FundingState};
 
@@ -250,7 +250,7 @@ fn projected_costs_distinguish_identical_destinations_with_different_life_result
     let source = put(&mut g, p.other(), "Soul-Guide Lantern", Zone::Battlefield);
     let victim = put(&mut g, p, "Forest", Zone::Battlefield);
     animate(&mut g, victim);
-    put(&mut g, p.other(), "Rest in Peace", Zone::Battlefield);
+    let rest = put(&mut g, p.other(), "Rest in Peace", Zone::Battlefield);
     put(&mut g, p.other(), "Grizzly Bears", Zone::Battlefield);
     let source = g.object_ref(source);
     let victim = g.object_ref(victim);
@@ -286,7 +286,22 @@ fn projected_costs_distinguish_identical_destinations_with_different_life_result
         outcomes.push((next.life(p.other()), next.gained_life(p.other())));
         false
     });
-    assert_eq!(outcomes, [(20, false), (23, true)]);
+    // One deterministic outcome per preview. With the other replacement
+    // absent the linked effect gives the additional point of life.
+    assert_eq!(outcomes, [(20, false)]);
+    let mut linked_only = g.clone();
+    linked_only.move_object(rest, Zone::Hand);
+    let world = FundingState::from_game(&linked_only, &goal);
+    assert!(
+        world.cost_departures(&[source, victim], Zone::Graveyard, &mut |next| {
+            assert_eq!(next.object(victim.card).zone, Zone::Exile);
+            assert_eq!(
+                (next.life(p.other()), next.gained_life(p.other())),
+                (23, true)
+            );
+            true
+        })
+    );
     assert_eq!(g.snapshot(), before);
 }
 

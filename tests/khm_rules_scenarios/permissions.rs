@@ -599,6 +599,10 @@ fn reveal_or_pay_uses_only_other_cards_in_hand_and_reveals_only_the_selected_sub
         .position(|r| r.clause == CastCostClause::RevealHandSubtype("Giant"))
         .unwrap();
     act(&mut game, Action::ChooseCastCost { clause: row as u16 });
+    Game::limit_next_legality_check(0);
+    let partial = game.observe(p);
+    assert!(partial.manual_actions && partial.actions.is_empty());
+    assert!(partial.behold_cost.unwrap().candidates.is_empty());
     let choices = game.observe(p).behold_cost.unwrap();
     assert_eq!(
         choices.candidates,

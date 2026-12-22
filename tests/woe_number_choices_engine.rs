@@ -119,6 +119,8 @@ fn power_threshold_uses_live_power_on_resolution_and_supports_owned_choices() {
                 .map(|value| Action::ChoosePowerThreshold { value })
                 .collect::<Vec<_>>()
         );
+        check_numeric_proposal(&g, Action::ChoosePowerThreshold { value: 10 }, true);
+        check_numeric_proposal(&g, Action::ChoosePowerThreshold { value: 11 }, false);
         reject(&mut g, Action::ChoosePowerThreshold { value: 11 });
         let checkpoint = g.snapshot();
         let revision = g.revision();

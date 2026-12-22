@@ -428,7 +428,7 @@ pub(super) fn spends_any_type<W: ability_world::CharacteristicWorld + ?Sized>(
                 matches!(f, StaticAbilityFragment::ForeignStashPlay)
             }))
 }
-fn activation_spends_any_color<W: ability_world::CharacteristicWorld + ?Sized>(
+pub(super) fn activation_spends_any_color<W: ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
     player: Player,
     source: ObjectRef,
@@ -601,7 +601,7 @@ impl PaymentRequirements {
         }
     }
 
-    fn substitute(mut self, symbols: usize) -> Self {
+    pub(super) fn substitute(mut self, symbols: usize) -> Self {
         for amount in &mut self.required[..symbols] {
             self.generic += u64::from(std::mem::take(amount));
         }
@@ -702,6 +702,21 @@ impl Game {
             }
             _ => false,
         })
+    }
+    // Only rights handled by the ordinary priority traversal belong
+    // here. Dedicated limited casts, life casts and plots have separate visitors.
+    pub(super) fn library_top_play_origin(&self, player: Player) -> bool {
+        land_origin_available(self, player, Zone::Library)
+            || has_fragment_from(self, Some(player), |id, fragment| match fragment {
+                StaticAbilityFragment::CastCreatureFromLibraryTop
+                | StaticAbilityFragment::CastCreatureOfChosenTypeFromLibraryTop
+                | StaticAbilityFragment::CastFromLibraryTop(_)
+                | StaticAbilityFragment::CastSubtypesFromLibraryTopWithCounter(_) => true,
+                StaticAbilityFragment::CastFromLibraryTopIf { .. } => {
+                    library_cast_guard(self, player, id, fragment)
+                }
+                _ => false,
+            })
     }
     pub(super) fn can_play_static_land(&self, player: Player, card: CardId) -> bool {
         self.can_play_static_land_face(player, card, self.state.objects[card as usize].card)
@@ -826,6 +841,7 @@ impl Game {
     pub(super) fn visit_graveyard_permanent_plays(
         &self,
         actor: Player,
+        proposed: Option<&Action>,
         sorcery: bool,
         casting_prohibited: bool,
         cast_alternatives: &[PaidCastAlternative],
@@ -834,7 +850,17 @@ impl Game {
         if actor != self.state.active {
             return false;
         }
+        let requested = match Self::priority_origin(proposed) {
+            Some(PaidCastOrigin::GraveyardType { permission, .. }) => Some(permission),
+            Some(_) => return false,
+            None => None,
+        };
+        let graveyard = std::cell::OnceCell::new();
+        let spent = std::cell::OnceCell::new();
         for &id in &self.state.static_sources {
+            if requested.is_some_and(|source| source != self.object_ref(id)) {
+                continue;
+            }
             let object = &self.state.objects[id as usize];
             if object.zone != Zone::Battlefield
                 || object.controller != actor
@@ -848,12 +874,30 @@ impl Game {
                 continue;
             }
             let permission = self.object_ref(id);
-            let spent_types = self.spent_graveyard_types(permission);
-            for (i, object) in self.state.objects.iter().enumerate() {
-                if object.zone != Zone::Graveyard || object.owner != actor || !object.is_card() {
-                    continue;
-                }
-                let card = i as CardId;
+            let cards = graveyard.get_or_init(|| self.priority_graveyard_cards(actor, proposed));
+            if cards.is_empty() {
+                return false;
+            }
+            // Index uses for this turn once. A source that has changed zones
+            // no longer owns its previous incarnation's spent type.
+            let spent_types = if let Some(uses) = self.state.graveyard_type_uses.as_deref() {
+                let masks = spent.get_or_init(|| {
+                    let mut masks = legality_work::table(0u16, self.state.objects.len());
+                    for row in legality_work::rows(uses) {
+                        if row.turn == self.state.turn
+                            && self.object_ref(row.source.card) == row.source
+                        {
+                            masks[row.source.card as usize] |= row.permanent_type.mask();
+                        }
+                    }
+                    masks
+                });
+                masks[id as usize]
+            } else {
+                0
+            };
+            for &card in legality_work::rows(cards) {
+                let object = &self.state.objects[card as usize];
                 let front_types = self.current_kinds(card) & !spent_types;
                 // Start with the proposed face-down spell, then apply type grants
                 // such as Encroaching Mycosynth before checking available slots.
@@ -1347,7 +1391,7 @@ impl Game {
             self.move_exact_exiles_to_hand(&exiled);
             return false;
         }
-        self.offer_exact_free_casts(player, exiled, Zone::Exile, None, true);
+        self.offer_exact_free_casts(player, exiled.into(), Zone::Exile, None, true);
         true
     }
 
@@ -1385,7 +1429,7 @@ impl Game {
         for player in [self.state.active, self.state.active.other()] {
             self.exile_until_first_nonland_recording(player, |object| exiled.push(object));
         }
-        self.state.resolving.as_mut().unwrap().milled = exiled;
+        self.state.resolving.as_mut().unwrap().milled = exiled.into();
         self.start_effect_choice(
             item,
             EffectChoiceKind::ExcludeExiledCardFromCast { maximum_casts },
@@ -1416,7 +1460,7 @@ impl Game {
         if remaining.is_empty() || maximum_casts == 0 {
             return false;
         }
-        self.offer_bounded_exact_free_casts(player, remaining, Zone::Exile, maximum_casts);
+        self.offer_bounded_exact_free_casts(player, remaining.into(), Zone::Exile, maximum_casts);
         true
     }
 
@@ -1427,13 +1471,7 @@ impl Game {
     ) -> bool {
         self.is_exact_face_up_exile_card(object)
             && self.current_kinds(object.card) & excluded_kinds == 0
-            && self
-                .state
-                .resolving
-                .as_ref()
-                .unwrap()
-                .milled
-                .contains(&object)
+            && legality_work::rows(&self.state.resolving.as_ref().unwrap().milled).contains(&object)
     }
 
     pub(super) fn choose_remembered_exile_to_copy(
@@ -1913,7 +1951,7 @@ impl Game {
                 self.resolution_owned_cards(offer.player, |zone| offer.includes_origin(zone)),
             )
         } else {
-            std::borrow::Cow::Borrowed(&offer.remaining)
+            std::borrow::Cow::Borrowed(legality_work::rows(&offer.remaining))
         }
     }
 
@@ -2188,7 +2226,7 @@ impl Game {
                 offer.player == actor
                     && offer.paid.is_some_and(|paid| paid.spend_any_mana)
                     && self.state.objects[card as usize].zone == offer.origin
-                    && offer.remaining.contains(&self.object_ref(card))
+                    && ability_evaluation::resolution_offers(self, self.object_ref(card))
             })
     }
     pub(super) fn paid_resolution_reduction(&self, actor: Player, card: CardId) -> u64 {
@@ -2201,7 +2239,8 @@ impl Game {
         }
         let object = self.object_ref(card);
         let zone = self.state.objects[card as usize].zone;
-        let eligible = offer.includes_origin(zone) && offer.remaining.contains(&object);
+        let eligible =
+            offer.includes_origin(zone) && ability_evaluation::resolution_offers(self, object);
         let casting = zone == Zone::Stack
             && offer
                 .pending_cast
@@ -2228,7 +2267,7 @@ impl Game {
             return None;
         }
         let offered = self.state.objects[card as usize].zone == offer.origin
-            && offer.remaining.contains(&self.object_ref(card));
+            && ability_evaluation::resolution_offers(self, self.object_ref(card));
         let announcing = self.state.announcing.as_ref().is_some_and(|announcement| {
             offer
                 .pending_cast

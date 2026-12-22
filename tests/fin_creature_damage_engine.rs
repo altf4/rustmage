@@ -421,6 +421,17 @@ fn disjoint_target_groups_reject_an_incomplete_spell_and_dead_end_first_choice()
             target: Target::Card(card),
         };
         reject(&mut game, target(first));
+        // A spare creature is legal, but neither of the only two Bears is.
+        let mut wide = game.clone();
+        for _ in 0..96 {
+            put(&mut wide, player, "Hill Giant", Zone::Battlefield);
+        }
+        Game::take_target_walks();
+        let choices = wide.legal_actions();
+        let walks = Game::take_target_walks();
+        assert_eq!(choices.len(), 98);
+        assert!(!choices.contains(&target(first)));
+        assert!(walks <= 3, "disjoint groups took {walks} target walks");
         act(&mut game, target(witness));
         act(&mut game, target(first));
         reject(&mut game, target(first));

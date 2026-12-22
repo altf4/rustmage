@@ -187,8 +187,29 @@ fn the_printed_cost_accepts_either_mandatory_branch_with_its_exact_payment() {
     let artifact = parent.object_ref(artifact);
     parent.state.players[player.index()].mana = [0, 0, 0, 1, 0, 3];
     act(&mut parent, Action::AnnounceCast { card: spell });
+    // The presentation must not run a second funding pass after
+    // the action visitor has handed the declaration to the caller.
+    Game::limit_next_legality_check(0);
+    let limited = parent.observe(player);
+    assert!(limited.manual_actions && limited.actions.is_empty());
+    assert!(limited.cost_choices.is_empty());
     assert_eq!(parent.observe(player).cost_choices.len(), 2);
     assert!(parent.observe(opponent).cost_choices.is_empty());
+    let mut controlled = parent.clone();
+    controlled.schedule_player_control(player, opponent, false);
+    controlled.begin_player_control_turn();
+    let controller = controlled.observe(opponent);
+    let owner = controlled.observe(player);
+    assert_eq!(controller.actor, Some(opponent));
+    assert_eq!(controller.cost_choices.len(), 2);
+    assert_eq!(controller.cost_choices, owner.cost_choices);
+    assert!(owner.actions.is_empty() && !owner.manual_actions);
+    assert!(
+        controller
+            .actions
+            .iter()
+            .any(|a| matches!(a, Action::ChooseSpellCost { .. }))
+    );
 
     for route in [AdditionalCostRoute::Nonmana, AdditionalCostRoute::Mana] {
         let mut game = parent.clone();

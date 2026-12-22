@@ -20,9 +20,9 @@ pub struct ExileLandfallReturnView {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct SuspendState {
-    cards: Vec<ObjectRef>,
-    countdowns: Vec<ExileCountdownView>,
-    landfall_returns: Vec<ExileLandfallReturnView>,
+    cards: legality_work::Rows<ObjectRef>,
+    countdowns: legality_work::Rows<ExileCountdownView>,
+    landfall_returns: legality_work::Rows<ExileLandfallReturnView>,
     offering: Option<ObjectRef>,
     casting: Option<(u64, ObjectRef)>,
 }
@@ -157,11 +157,11 @@ impl Game {
     }
     pub(super) fn exile_countdown_views(&self) -> Option<Vec<ExileCountdownView>> {
         let grants = &self.state.suspend.as_ref()?.countdowns;
-        (!grants.is_empty()).then(|| grants.clone())
+        (!grants.is_empty()).then(|| grants.to_vec())
     }
     pub(super) fn exile_landfall_return_views(&self) -> Option<Vec<ExileLandfallReturnView>> {
         let grants = &self.state.suspend.as_ref()?.landfall_returns;
-        (!grants.is_empty()).then(|| grants.clone())
+        (!grants.is_empty()).then(|| grants.to_vec())
     }
 
     pub(super) fn exile_source_with_landfall_return(

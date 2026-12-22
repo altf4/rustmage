@@ -15,6 +15,7 @@ thread_local! {
     /// Test-only provider identity; the query still uses live control and ability layers.
     pub(super) static TEST_SACRIFICE_PROHIBITOR: std::cell::Cell<Option<ObjectRef>> = const { std::cell::Cell::new(None) };
     pub(super) static TEST_EXILE_PROHIBITOR: std::cell::Cell<Option<ObjectRef>> = const { std::cell::Cell::new(None) };
+    pub(super) static TEST_ENTRY_READS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -84,6 +85,11 @@ pub(super) trait CharacteristicWorld {
         own.is_some() && own >= greatest[player.other().index()]
     }
     fn game(&self) -> &Game;
+    // Only an immutable borrow inside a scoped visitor can reuse its
+    // own ability evaluation. Other overlays keep independent queries.
+    fn layer_owner(&self) -> Option<ability_evaluation::LayerOwner> {
+        None
+    }
     fn day_night(&self) -> Option<crate::cards::DayNight> {
         self.game().state.day_night
     }
@@ -146,13 +152,13 @@ pub(super) trait CharacteristicWorld {
         self.game().state.players[player.index()].enduring_story
     }
     fn static_sources(&self) -> &[CardId] {
-        &self.game().state.static_sources
+        legality_work::rows(&self.game().state.static_sources)
     }
     fn trigger_multiplier_sources(&self) -> &[CardId] {
         trigger_multiplicity::TriggerMultiplicityState::providers(self.game())
     }
     fn attachment_sources(&self) -> &[CardId] {
-        &self.game().state.attachment_sources
+        legality_work::rows(&self.game().state.attachment_sources)
     }
     fn controls(&self) -> Option<&continuous_control::ControlState> {
         self.game().state.controls.as_deref()
@@ -184,26 +190,23 @@ pub(super) trait CharacteristicWorld {
     fn roles(&self) -> Option<&roles::RoleState> {
         self.game().state.roles.as_deref()
     }
+    fn entry_rows(&self) -> &entry_choices::Rows {
+        &self.game().state.entry_values
+    }
     fn entry_values(&self) -> &[entry_choices::ChoiceRow] {
-        self.game()
-            .state
-            .entry_values
-            .as_deref()
+        self.entry_rows()
+            .as_ref()
             .map_or(&[], |rows| rows.as_slice())
     }
     fn raw_entry_value(&self, object: ObjectRef) -> Option<EntryChoiceValue> {
-        self.entry_values()
-            .iter()
-            .find(|r| r.object == object)
-            .map(|r| r.value)
+        ability_evaluation::entry(self, object).map(|r| r.value)
     }
     fn entry_value(&self, object: ObjectRef) -> Option<EntryChoiceValue> {
         // Fresh choices belong to the copied ability’s acquisition, not merely
         // its physical object. Older choices remain dormant under a later copy.
-        self.entry_values()
-            .iter()
-            .find(|row| row.object == object && row.origin == self.ability_origin(object.card))
-            .map(|row| row.value)
+        ability_evaluation::entry(self, object)
+            .filter(|r| r.origin == self.ability_origin(object.card))
+            .map(|r| r.value)
     }
 
     /// Costs use the actual source's current name, independent of the card
@@ -526,7 +529,7 @@ pub(super) trait CharacteristicWorld {
             }]
         };
         Some(Box::new(power_up::ActivationCostReductions {
-            reductions,
+            reductions: reductions.into(),
             ..Default::default()
         }))
     }
@@ -701,12 +704,13 @@ pub(super) trait CharacteristicWorld {
                 if provider.zone != Zone::Battlefield {
                     return total;
                 }
-                let named = matches!(self.entry_value(self.reference(source)),
-                    Some(EntryChoiceValue::CardName(chosen)) if self.rules_name_matches(id, chosen));
+                // Most static providers have no name-dependent tax. In
+                // particular a land-type choice never needs a name lookup.
+                let named = || {
+                    matches!(self.entry_value(self.reference(source)),
+                    Some(EntryChoiceValue::CardName(chosen)) if self.rules_name_matches(id, chosen))
+                };
                 let opposing_walker = walker && self.object(id).controller != provider.controller;
-                if !named && !opposing_walker {
-                    return total;
-                }
                 provider
                     .card
                     .static_ability_groups()
@@ -715,16 +719,25 @@ pub(super) trait CharacteristicWorld {
                     .fold(total, |total, fragment| {
                         use crate::cards::StaticAbilityFragment::*;
                         let amount = match *fragment {
-                            OpponentPlaneswalkerLoyaltyActivationTax(amount) if opposing_walker => amount,
-                            NamedActivationGenericIncrease(amount) if named => amount,
-                            NamedNonmanaActivationGenericIncrease(amount) if named && !mana_ability => {
+                            OpponentPlaneswalkerLoyaltyActivationTax(amount) if opposing_walker => {
+                                amount
+                            }
+                            NamedActivationGenericIncrease(amount) if named() => amount,
+                            NamedNonmanaActivationGenericIncrease(amount)
+                                if !mana_ability && named() =>
+                            {
                                 amount
                             }
                             _ => return total,
                         };
-                        if query.get_or_init(|| characteristic_query::CharacteristicQuery::in_world(self)).continuous_fragment_available(source, |candidate| {
-                            std::ptr::eq(candidate, fragment)
-                        }) {
+                        if query
+                            .get_or_init(|| {
+                                characteristic_query::CharacteristicQuery::in_world(self)
+                            })
+                            .continuous_fragment_available(source, |candidate| {
+                                std::ptr::eq(candidate, fragment)
+                            })
+                        {
                             total
                                 .checked_add(amount)
                                 .capacity("activation cost increase exhausted")
@@ -758,21 +771,22 @@ pub(super) trait CharacteristicWorld {
     fn provided_origin(&self, object: ObjectRef) -> Option<u64> {
         self.game().copied_grant_origin(object)
     }
+    #[inline]
     fn face_down(&self, id: CardId) -> bool {
-        self.game().is_face_down(self.reference(id))
+        self.game().state.manifest.is_some() && self.game().is_face_down(self.reference(id))
     }
     fn temporary_copy_rows_state(&self) -> &temporary_copy::Rows {
         &self.game().state.temporary_copies
     }
     fn temporary_copy_view(&self, object: ObjectRef) -> Option<TemporaryCopyView> {
-        self.temporary_copy_rows_state()
-            .as_ref()?
-            .iter()
-            .find(|row| row.object == object)
-            .map(temporary_copy::Row::view)
+        ability_evaluation::temporary_copy_by_reference(self, object).map(temporary_copy::Row::view)
     }
+    // Resolve the exact incarnation only if there is a copy to look up.
+    #[inline]
     fn stored_recipe(&self, id: CardId) -> Option<CopyRecipe> {
-        self.game().copy_recipe(self.reference(id))
+        let game = self.game();
+        game.state.copy_recipes.as_ref()?;
+        game.copy_recipe(self.reference(id))
     }
     fn copy_rows_state(&self) -> &copies::Rows {
         &self.game().state.copy_recipes
@@ -780,9 +794,10 @@ pub(super) trait CharacteristicWorld {
     fn static_source_candidates(&self) -> Vec<CardId> {
         let mut sources = self.static_sources().to_vec();
         if let Some(rows) = self.copy_rows_state() {
+            let mut visited = linear::card_ids(&sources);
             for row in rows.iter() {
                 let id = row.object.card;
-                if self.reference(id) == row.object && !sources.contains(&id) {
+                if self.reference(id) == row.object && visited.insert(id) {
                     sources.push(id);
                 }
             }
@@ -942,9 +957,20 @@ pub(super) trait CharacteristicWorld {
     fn snow(&self, id: CardId) -> bool {
         let recipe = self.recipe(id);
         (recipe.top().is_snow() || recipe.exceptions.add_snow) && !self.face_down(id)
-            || self.attachment_rule_applies(id, |fragment| {
-                matches!(fragment, StaticAbilityFragment::AttachedSnow)
+// Type changes start before ability removal (CR 613.6).
+// A layer-six condition may itself read snow. Resolve the
+// printed type group here without re-entering that evaluation.
+|| self.object(id).zone == Zone::Battlefield
+    && self.attachment_sources().iter().any(|&source| {
+        let provider = self.object(source);
+        provider.attached_to == Some(self.reference(id))
+            && self.recipe(source).definition.static_ability_groups().iter().any(|group| {
+                group.first_layer == crate::cards::AbilityLayer::Type
+                    && group.fragments.iter().any(|f| matches!(f, StaticAbilityFragment::AttachedSnow))
+                    && entry_modes::group_enabled(self, self.reference(source), group)
             })
+            && self.attached(self.reference(source), id)
+    })
     }
     fn intrinsic_mana_color(&self, id: CardId) -> Option<usize> {
         self.intrinsic_mana_color_with_layers(id, None)
@@ -1011,11 +1037,7 @@ pub(super) trait CharacteristicWorld {
             .map_or(&[], |rows| rows.as_slice())
     }
     fn counter_amounts(&self, id: CardId) -> CounterAmounts<'_> {
-        live_counters::amounts(
-            &self.game().state.named_counters,
-            self.reference(id),
-            self.object(id).counters,
-        )
+        live_counters::in_world(self, &self.game().state.named_counters, id)
     }
     fn counter_count(&self, id: CardId, kind: CounterKind) -> u64 {
         self.counter_amounts(id).get(kind)
@@ -1052,12 +1074,7 @@ pub(super) trait CharacteristicWorld {
         {
             return None;
         }
-        self.game()
-            .state
-            .attackers
-            .iter()
-            .find(|row| row.card == id)?
-            .defender
+        ability_evaluation::attacker(self.game(), id)?.defender
     }
 
     /// Effective string name in this actual or speculative object world.
@@ -1079,18 +1096,14 @@ pub(super) trait CharacteristicWorld {
         characteristic_layers::colors(self, id)
     }
 
-    fn borrowed_activation_used(&self, source: ObjectRef, slot: u64) -> bool {
-        self.game()
-            .state
-            .borrowed_uses
-            .as_ref()
-            .is_some_and(|rows| {
-                rows.iter().any(|row| {
-                    row.source == source
-                        && row.slot == slot
-                        && (row.lifetime || row.turn == self.game().state.turn)
-                })
-            })
+    fn visit_active_borrowed_uses(&self, record: &mut dyn FnMut(ObjectRef, u64)) {
+        if let Some(rows) = &self.game().state.borrowed_uses {
+            for row in rows.iter() {
+                if row.lifetime || row.turn == self.game().state.turn {
+                    record(row.source, row.slot);
+                }
+            }
+        }
     }
     /// Activation-only permission: never grants the haste keyword or attack permission.
     fn activation_keywords(&self, id: CardId) -> Keywords {
@@ -1220,26 +1233,6 @@ pub(super) trait CharacteristicWorld {
             let synthetic = false;
             printed || synthetic
         })
-    }
-    /// Keep potential providers in speculative worlds even while blanked.
-    fn sacrifice_prohibition_source(&self, id: CardId) -> bool {
-        let object = self.object(id);
-        let printed = object.card.static_ability_groups().iter().any(|group| {
-            group.fragments.iter().any(|f| {
-                matches!(
-                    f,
-                    crate::cards::StaticAbilityFragment::ControlledPermanentsCannotBeSacrificed
-                        | crate::cards::StaticAbilityFragment::ControlledTreasureTokensCannotBeSacrificed
-                        | crate::cards::StaticAbilityFragment::CantPayLifeOrSacrificeNonlandsForSpellsOrAbilities
-                ) || matches!(f, crate::cards::StaticAbilityFragment::KeywordGrant(_, grant)
-                    if grant.keywords.contains(Keywords::CANT_BE_SACRIFICED))
-            })
-        });
-        #[cfg(feature = "test-support")]
-        let synthetic = TEST_SACRIFICE_PROHIBITOR.with(|p| p.get() == Some(self.reference(id)));
-        #[cfg(not(feature = "test-support"))]
-        let synthetic = false;
-        printed || synthetic
     }
     /// Whether a permanent can be sacrificed in this world, including projected
     /// source control and live layer-six suppression.
@@ -1736,7 +1729,7 @@ pub(super) trait CharacteristicWorld {
     }
 
     fn has_ability_removal(&self) -> bool {
-        subtypes::nonbasic_land_type_setters(self).next().is_some()
+        self.has_ability_removal_except_chosen_land_types()
             || self.static_sources().iter().any(|&id| {
                 self.object(id).zone == Zone::Battlefield
                     && self
@@ -1757,6 +1750,13 @@ pub(super) trait CharacteristicWorld {
                         Some(EntryChoiceValue::BasicLandType(_))
                     )
             })
+    }
+
+    /// A land's own entry choice lasts for its incarnation. A query that
+    /// counts that land separately may still need to exclude all other
+    /// effects that can suppress abilities, including global land setters.
+    fn has_ability_removal_except_chosen_land_types(&self) -> bool {
+        subtypes::nonbasic_land_type_setters(self).next().is_some()
             || self.roles().is_some_and(|state| {
                 state
                     .resolved_ability_modifications
@@ -2411,7 +2411,7 @@ pub(super) trait CharacteristicWorld {
                 fresh = ability_evaluation::evaluate_abilities(self);
                 &fresh
             };
-            let mut result = evaluation.result.objects[id as usize].mana.clone();
+            let mut result = evaluation.result.objects[id as usize].mana.to_vec();
             if evaluation.result.objects[id as usize].printed
                 && self.kinds(id) & 2 != 0
                 && !(!self.definition(id).is_land()
@@ -2681,6 +2681,9 @@ pub(super) trait CharacteristicWorld {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CharacteristicWorld for Game {
+    fn layer_owner(&self) -> Option<ability_evaluation::LayerOwner> {
+        Some(ability_evaluation::LayerOwner::Board(self))
+    }
     fn game(&self) -> &Game {
         self
     }
@@ -2691,10 +2694,7 @@ impl CharacteristicWorld for Game {
         self.state.players[player.index()].life
     }
     fn attacking(&self, id: CardId) -> bool {
-        self.state
-            .attackers
-            .iter()
-            .any(|attacker| attacker.card == id)
+        ability_evaluation::attacker(self, id).is_some()
     }
 }
 
@@ -3011,10 +3011,8 @@ impl ManaInWorld for ManaProduction {
         source: CardId,
         controller: Player,
     ) -> Self {
-        match self {
-            Self::Tagged { production, .. } => {
-                production.in_world_for_controller(world, source, controller)
-            }
+        match self.base() {
+            Self::Tagged { .. } => unreachable!("mana tags were removed by base"),
             Self::TapSourcePowerChoice { mask } => {
                 let amount = u32::try_from(power_after_source_tap(world, source).max(0))
                     .capacity("mana representation exhausted");
@@ -3336,8 +3334,8 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for SourceTappedWorld<
     fn roles(&self) -> Option<&roles::RoleState> {
         self.parent.roles()
     }
-    fn entry_values(&self) -> &[entry_choices::ChoiceRow] {
-        self.parent.entry_values()
+    fn entry_rows(&self) -> &entry_choices::Rows {
+        self.parent.entry_rows()
     }
     fn stored_recipe(&self, id: CardId) -> Option<CopyRecipe> {
         self.parent.stored_recipe(id)
@@ -3387,8 +3385,8 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for SourceTappedWorld<
     fn borrowed_slots(&self) -> &[borrowed_activations::SlotRow] {
         self.parent.borrowed_slots()
     }
-    fn borrowed_activation_used(&self, source: ObjectRef, slot: u64) -> bool {
-        self.parent.borrowed_activation_used(source, slot)
+    fn visit_active_borrowed_uses(&self, record: &mut dyn FnMut(ObjectRef, u64)) {
+        self.parent.visit_active_borrowed_uses(record)
     }
     fn entry_controller_this_turn(&self, source: ObjectRef) -> Option<Player> {
         self.parent.entry_controller_this_turn(source)

@@ -24,9 +24,9 @@ pub(super) struct Preparation {
     pub entry_counters: Counters,
     /// The exact donor of the replacement currently printed on the entrant.
     pub(super) origin: Option<ObjectRef>,
-    applied: Vec<ObjectRef>,
+    applied: legality_work::Rows<ObjectRef>,
     /// Resolved copy effects already applied to this member of its entry cohort.
-    pub(super) external: Vec<u64>,
+    pub(super) external: legality_work::Rows<u64>,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -136,7 +136,7 @@ pub(super) fn replace_blueprint(movement: &mut entries::EntryMove, recipe: CopyR
 pub(super) fn candidate<W: ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
     movement: &entries::EntryMove,
-    batch: &[entries::EntryMove],
+    entering: &linear::IdSet,
     id: CardId,
 ) -> bool {
     let definition = movement.before.card;
@@ -147,9 +147,7 @@ pub(super) fn candidate<W: ability_world::CharacteristicWorld + ?Sized>(
         | EntryCopySource::BattlefieldWithCreatureCopyBonus { .. }
         | EntryCopySource::BattlefieldWithControlledCounter(_)
         | EntryCopySource::BattlefieldAtMostManaSpent => {
-            !batch
-                .iter()
-                .any(|m| m.before.id == id && m.before.zone != Zone::Battlefield)
+            !entering.contains(id)
                 && definition
                     .entry_copy()
                     .unwrap()
@@ -295,36 +293,53 @@ pub(super) fn apply_choice(
         if tracks_replacement(definition) {
             preparation.applied.push(used);
         }
-        preparation.done =
-            tracks_replacement(recipe.definition) && preparation.applied.contains(&object);
+        preparation.done = tracks_replacement(recipe.definition)
+            && legality_work::rows(&preparation.applied).contains(&object);
     }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
-    pub(super) fn current_entry_copy_index(&self) -> Option<usize> {
+    pub(super) fn entry_copy_offer(&self) -> Option<(usize, &[u64])> {
+        match self.state.entry_batch.as_ref()?.offer.as_ref()? {
+            entries::EntryOffer::Copy { index, external } => Some((*index, external)),
+            _ => None,
+        }
+    }
+    fn next_entry_copy_index(&self) -> Option<usize> {
         let batch = self.state.entry_batch.as_ref()?;
         next_entry_copies::current_index(self, &batch.moves, self.state.active, |m| {
             self.ghost_entry_preview(m)
         })
     }
-    pub(super) fn entry_copy_candidates(&self) -> Vec<ObjectRef> {
-        let Some(index) = self.current_entry_copy_index() else {
-            return Vec::new();
-        };
+    // The entrant and replacement effects belong to this pending batch.
+    // Native models still depend on the current characteristics of the
+    // battlefield, including animations and changes of incarnation.
+    pub(super) fn entry_copy_candidates(
+        &self,
+        index: usize,
+        only: Option<ObjectRef>,
+    ) -> impl Iterator<Item = ObjectRef> + '_ {
         let batch = self.state.entry_batch.as_ref().unwrap();
         let movement = &batch.moves[index];
-        if !needs_copy(movement) {
-            return Vec::new();
-        }
-        (0..self.state.objects.len())
-            .map(|id| id as CardId)
-            .filter(|&id| candidate(self, movement, &batch.moves, id))
+        let mut entering = linear::IdSet::default();
+        let ids = if needs_copy(movement) {
+            legality_work::relation_reads(batch.moves.len());
+            for m in &batch.moves {
+                if m.before.zone != Zone::Battlefield {
+                    entering.insert(m.before.id);
+                }
+            }
+            self.entry_candidate_ids(only)
+        } else {
+            0..0
+        };
+        ids.map(|id| id as CardId)
+            .filter(move |&id| candidate(self, movement, &entering, id))
             .map(|id| self.object_ref(id))
-            .collect()
     }
     pub(super) fn advance_entry_copies(&mut self) -> bool {
         loop {
-            let Some(index) = self.current_entry_copy_index() else {
+            let Some(index) = self.next_entry_copy_index() else {
                 if let Some(batch) = &self.state.entry_batch
                     && let Some(roles) = &mut self.state.roles
                 {
@@ -336,7 +351,7 @@ impl Game {
             let native = needs_copy(movement);
             let external =
                 next_entry_copies::applicable(self, movement, |m| self.ghost_entry_preview(m));
-            if native && self.entry_copy_candidates().is_empty() {
+            if native && self.entry_copy_candidates(index, None).next().is_none() {
                 self.state.entry_batch.as_mut().unwrap().moves[index]
                     .copy_preparation
                     .get_or_insert_default()
@@ -347,14 +362,18 @@ impl Game {
                 self.apply_next_entry_copy(index, external[0].effect);
                 continue;
             }
-            self.state.pending = Pending::EntryCopy {
-                player: movement.controller,
+            let player = movement.controller;
+            let offer = entries::EntryOffer::Copy {
+                index,
+                external: external.into_iter().map(|row| row.effect).collect(),
             };
+            self.state.entry_batch.as_mut().unwrap().offer = Some(offer);
+            self.state.pending = Pending::EntryCopy { player };
             return true;
         }
     }
     pub(super) fn choose_entry_copy(&mut self, object: Option<ObjectRef>) {
-        let index = self.current_entry_copy_index().unwrap();
+        let (index, ..) = self.entry_copy_offer().unwrap();
         if let Some(object) = object {
             let movement = &self.state.entry_batch.as_ref().unwrap().moves[index];
             let choice = chosen_blueprint(
@@ -410,7 +429,7 @@ impl Game {
         if !matches!(self.state.pending, Pending::EntryCopy { .. }) {
             return None;
         }
-        let index = self.current_entry_copy_index()?;
+        let (index, external) = self.entry_copy_offer()?;
         let movement = &self.state.entry_batch.as_ref()?.moves[index];
         if !entries::visible_mask(
             movement,
@@ -431,13 +450,8 @@ impl Game {
                     .card
                     .entry_copy()
                     .is_some_and(|spec| spec.optional),
-            external: next_entry_copies::applicable(self, movement, |m| {
-                self.ghost_entry_preview(m)
-            })
-            .into_iter()
-            .map(|row| row.effect)
-            .collect(),
-            candidates: self.entry_copy_candidates(),
+            external: external.to_vec(),
+            candidates: self.choice_hint(|| self.entry_copy_candidates(index, None).collect()),
         })
     }
 }

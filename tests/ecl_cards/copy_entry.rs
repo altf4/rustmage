@@ -1254,7 +1254,21 @@ fn ecl_copy_entry_omni_copied_animated_aura_rechooses_attachment_or_fails_as_nat
             let recipient = legal.then(|| named(&mut g, p, "Bear Cub", Zone::Battlefield));
             let id = paid_omni(&mut g, p);
             // Typed mid-resolution animation boundary; SBAs wait until this whole entry finishes.
+            let model = g.object_ref(target);
+            let paused = g.snapshot();
+            assert!(!g.observe(p).entry_copy.unwrap().candidates.contains(&model));
             animate_copy_entry_boundary(&mut g, target);
+            assert!(g.observe(p).entry_copy.unwrap().candidates.contains(&model));
+            let mut original = g.clone();
+            original.restore(&paused).unwrap();
+            assert!(
+                !original
+                    .observe(p)
+                    .entry_copy
+                    .unwrap()
+                    .candidates
+                    .contains(&model)
+            );
             select_omni(&mut g, Some(target));
             if let Some(recipient) = recipient {
                 assert!(matches!(g.state.pending, Pending::AuraEntry { .. }));

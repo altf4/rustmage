@@ -160,18 +160,24 @@ fn projected_aura_entry_accepts_the_same_noncreature_vehicle_as_actual_entry() {
     let movement = g.entry_move(aura, Zone::Battlefield, false);
     let world = FundingState::from_game(&g, &goal(Player::P0));
     let mut projected = None;
-    world.visit_entry_moves(vec![movement.clone()], true, None, &mut |next| {
-        if next.object(aura).zone == Zone::Battlefield {
-            assert_eq!(next.object(aura).attached_to, Some(next.reference(vehicle)));
-            assert!(
-                characteristic_query::CharacteristicQuery::in_world(next)
-                    .keywords(vehicle)
-                    .contains(Keywords::REACH)
-            );
-            projected = Some(next.object(aura).clone());
-        }
-        true
-    });
+    world.after_entries(
+        vec![movement.clone()],
+        &[Action::ChooseAuraAttachment {
+            object: g.object_ref(vehicle),
+        }],
+        &mut |next| {
+            if next.object(aura).zone == Zone::Battlefield {
+                assert_eq!(next.object(aura).attached_to, Some(next.reference(vehicle)));
+                assert!(
+                    characteristic_query::CharacteristicQuery::in_world(next)
+                        .keywords(vehicle)
+                        .contains(Keywords::REACH)
+                );
+                projected = Some(next.object(aura).clone());
+            }
+            true
+        },
+    );
     assert!(projected.is_some());
     assert_eq!(g.snapshot(), saved);
     let mut actual = g.clone();

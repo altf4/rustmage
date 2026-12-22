@@ -136,10 +136,13 @@ class Game:
     def auto_pay_mana(self, observation, **options):
         """Plan and apply one mana payment atomically. Returns the response envelope.
 
-        response["auto_tap"] holds the report and response["observation"] is the
-        requesting actor's resulting view. A declined plan has an empty action trace.
+        A decline returns the input view. After a commit, the resulting
+        observation may be None when its full menu needs a separate observe().
         """
-        return self._mana_request("auto_pay_mana", observation, options)
+        result = self._mana_request("auto_pay_mana", observation, options)
+        if not result["auto_tap"]["actions"]:
+            result["observation"] = observation
+        return result
 
     def snapshot(self):
         return self.request("snapshot")["snapshot"]

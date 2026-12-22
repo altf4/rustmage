@@ -42,6 +42,58 @@ impl Announcement {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    /// Count available witnesses once across the controller's hand and
+    /// battlefield. Only a type with enough distinct present witnesses
+    /// warrants a complete cost check. Do not speculate about future entries.
+    pub(super) fn visit_behold_types(
+        &self,
+        proposed: Option<&Action>,
+        emit: &mut dyn FnMut(Action) -> bool,
+    ) -> bool {
+        let wanted = match proposed {
+            Some(Action::ChooseBeholdType { creature_type }) => Some(*creature_type),
+            Some(_) => return false,
+            None => None,
+        };
+        let mut offer = |creature_type| {
+            wanted.is_none_or(|kind| kind == creature_type)
+                && self.behold_type_fundable(creature_type)
+                && emit(Action::ChooseBeholdType { creature_type })
+        };
+        if offer(None) {
+            return true;
+        }
+        if wanted == Some(None) {
+            return false;
+        }
+        let item = &self.state.announcing.as_ref().unwrap().item;
+        let source = item.source.unwrap();
+        let EffectChoiceKind::OptionalBeholdType(amount) =
+            source.card.additional_cost().unwrap().kind
+        else {
+            unreachable!("behold type payment")
+        };
+        let mut counts = legality_work::table(0usize, crate::CREATURE_TYPES.len());
+        for (i, object) in self.state.objects.iter().enumerate() {
+            if (object.zone == Zone::Hand && object.owner == item.controller
+                || object.zone == Zone::Battlefield && object.controller == item.controller)
+                && self.object_ref(i as CardId) != source.object
+            {
+                for kind in self
+                    .granted_subtypes(i as CardId)
+                    .creature_type_set(object.card)
+                    .indices()
+                {
+                    counts[kind] += 1;
+                }
+            }
+        }
+        crate::CREATURE_TYPES.iter().zip(counts).any(|(name, n)| {
+            n >= usize::from(amount)
+                && offer(Some(crate::cards::CreatureType::from_name(name).unwrap()))
+        })
+    }
+
     pub(super) fn behold_type_fundable(&self, kind: Option<crate::cards::CreatureType>) -> bool {
         let mut a = self.state.announcing.as_ref().unwrap().clone();
         let cast = a.item.cast.as_mut().unwrap();
@@ -78,30 +130,30 @@ impl Game {
                 let mut proposal = a.clone();
                 proposal.item.mode = Some(u16::try_from(index).expect("mode index"));
                 proposal.plan = mode.targets;
-                self.behold_announcement_fundable(&proposal, cost)
+                self.price_behold_mode(&proposal, cost)
             });
         }
+        self.price_behold_mode(a, cost)
+    }
+    fn price_behold_mode(&self, a: &Announcement, cost: ManaCost) -> bool {
+        let mut proposal = a.clone();
         if a.needs_bargain() {
-            return [false, true].into_iter().any(|pay| {
-                let mut proposal = a.clone();
-                proposal.item.cast.as_mut().unwrap().bargain = Some(pay);
-                self.behold_announcement_fundable(&proposal, cost)
-            });
+            let source = a.item.source.expect("behold spell");
+            let sacrifice = (source.card.bargain_reduction() != 0)
+                .then(|| self.bargain_witness(a.item.controller, source.object))
+                .flatten();
+            proposal.item.cast.as_mut().unwrap().bargain = Some(sacrifice.is_some());
+            proposal.additional = sacrifice;
         }
         if a.has_ordered_origin_payment() && a.needs_evidence() {
-            return [false, true].into_iter().any(|pay| {
-                let mut proposal = a.clone();
-                proposal.item.cast.as_mut().unwrap().evidence = Some(pay);
-                self.behold_announcement_fundable(&proposal, cost)
-            });
+            proposal.item.cast.as_mut().unwrap().evidence = Some(false);
         }
-        let mut proposal = a.clone();
         proposal.cost = Some(cost);
-        if let Some(result) = proposal.undeclared_forage_fundable(|declared| {
-            self.behold_announcement_fundable(declared, cost)
-        }) {
-            return result;
-        }
+        proposal
+            .undeclared_forage_fundable(|declared| self.price_behold_cost(declared.clone()))
+            .unwrap_or_else(|| self.price_behold_cost(proposal))
+    }
+    fn price_behold_cost(&self, mut proposal: Announcement) -> bool {
         proposal.cast_costs.get_or_insert_with(Default::default);
         proposal.initialize_cast_costs(convoke::item_cost_potential(self, &proposal.item));
         let plan = if proposal.plan == TargetPlan::NONE {
@@ -181,7 +233,12 @@ impl Game {
             _ => unreachable!("active behold cost"),
         }
     }
-    pub(super) fn behold_cost_candidates(&self) -> Vec<ObjectRef> {
+    pub(super) fn behold_cost_candidates(&self, proposed: Option<&Action>) -> Vec<ObjectRef> {
+        let requested = match proposed {
+            Some(Action::ChooseBeholdCost { object }) => Some(*object),
+            Some(_) => return Vec::new(),
+            None => None,
+        };
         let a = self.state.announcing.as_ref().unwrap();
         let (subtype, allow_battlefield) = self.behold_cost_requirement();
         let mut candidates = Vec::new();
@@ -191,6 +248,7 @@ impl Game {
             subtype,
             &[a.item.source.unwrap().object],
             allow_battlefield,
+            requested,
             |object| {
                 candidates.push(object);
                 false
@@ -198,14 +256,18 @@ impl Game {
         );
         candidates
     }
-    pub(super) fn behold_cost_view(&self, viewer: Player) -> Option<BeholdCostView> {
+    pub(super) fn behold_cost_view(
+        &self,
+        viewer: Player,
+        rows: &[Action],
+    ) -> Option<BeholdCostView> {
         let Pending::BeholdCost { player } = self.state.pending else {
             return None;
         };
         self.shares_information(viewer, player)
             .then(|| BeholdCostView {
                 subtype: self.behold_cost_requirement().0,
-                candidates: self.behold_cost_candidates(),
+                candidates: Self::listed_objects(rows),
             })
     }
     pub(super) fn pay_behold_cost(&mut self, object: ObjectRef) {

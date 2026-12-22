@@ -210,6 +210,15 @@ def main(argv=None):
         # the per-set cache; compilation budgets are separate from game limits.
         ('clippy', ['cargo', 'clippy', '--workspace', '--all-targets', '--', '-D', 'warnings'],
          clippy_timeout),
+    ]
+    if args.test_artifacts:
+        # The workspace tests enable test-support in core. Check the planner
+        # and its core dependency with only the features available to users.
+        # The release path already builds these without fixture support.
+        commands.append(('production rules',
+                         ['cargo', 'check', '--locked', '-p', 'rustmage-funding', '--lib'],
+                         300 if windows else 180))
+    commands.append(
         ('native assurance', [sys.executable, 'scripts/run_native_tests.py',
                               '--target-dir', str(target), '--report', str(report_dir/'native.json'),
                               '--test-timeout', str(native_case_timeout),
@@ -218,8 +227,7 @@ def main(argv=None):
                               '--suite-timeout', str(native_suite_timeout),
                               '--compile-timeout', str(native_compile_timeout)]
                              + (['--retire-binaries'] if args.retire_native_binaries else []),
-         native_compile_timeout + native_suite_timeout + 20),
-    ]
+         native_compile_timeout + native_suite_timeout + 20))
     profile_dir = target/('debug' if args.test_artifacts else 'release')
     benchmark = profile_dir/executable_name('benchmark')
     source_library = (profile_dir/'deps' if args.test_artifacts else profile_dir)/library_name()
@@ -234,10 +242,13 @@ def main(argv=None):
         commands.append(('simulation sample', [str(benchmark), str(args.games)], 15))
     if args.test_artifacts:
         commands.append(('Standard gameplay', [str(benchmark), '--standard-smoke', '1'], 30))
-        # The native runner selects only the root package. Exercise the fixture
-        # macro's own integration test in CI using the same guarded target.
-        commands.append(('fixture macro', ['cargo', 'test', '-p', 'rustmage-test-access',
-                                           '--test', 'fixture'], 120))
+    # The native runner selects only the root package. Run the legality
+    # source audit and fixture macro tests during set acceptance and in CI.
+    # Linux release validation reserves room for a separate production
+    # build. The native tests have already compiled the macro crate.
+    fixture_timeout = 45 if sys.platform.startswith('linux') and args.release else 120
+    commands.append(('fixture macro', ['cargo', 'test', '-p', 'rustmage-test-access',
+                                       '--test', 'fixture'], fixture_timeout))
     if args.python != 'none':
         commands.append(('Python assurance', [sys.executable, 'scripts/python_tests.py',
                                                '--suite', args.python,

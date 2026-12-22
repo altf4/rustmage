@@ -95,7 +95,7 @@ fn graveyard_power_uses_all_zone_base_characteristics_and_live_ownership() {
 }
 
 #[test]
-fn mana_counts_current_power_after_tapping_in_both_funding_and_commit() {
+fn mana_counts_actual_post_tap_power_before_the_cast() {
     let _rules = fixture_rules::activate(&[(Card::HillGiant, &POWER_MANA)]);
     let player = Player::P0;
     let mut game = scenario(player);
@@ -107,7 +107,7 @@ fn mana_counts_current_power_after_tapping_in_both_funding_and_commit() {
     let announce = Action::AnnounceCast { card: spell };
     reject(&mut game, announce.clone());
     put(&mut game, player, "Serra Angel", Zone::Battlefield);
-    act(&mut game, announce);
+    reject(&mut game, announce.clone());
     let actions = game.legal_actions();
     let (index, mana) = actions
         .iter()
@@ -132,6 +132,7 @@ fn mana_counts_current_power_after_tapping_in_both_funding_and_commit() {
     assert!(game.object_view(source).tapped);
     assert_eq!(game.stats(source).power, 4);
     assert_eq!(game.state.players[player.index()].mana[4], 2);
+    act(&mut game, announce);
     pay(&mut game);
     settle(&mut game);
     assert_eq!(game.object_view(spell).zone, Zone::Battlefield);

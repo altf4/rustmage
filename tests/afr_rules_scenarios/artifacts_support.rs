@@ -471,7 +471,7 @@ fn each_attack_grant_creates_a_tapped_goblin_with_an_independent_defender_and_no
 }
 
 #[test]
-fn funding_filters_both_entry_choices_to_those_that_can_complete_the_announced_spell() {
+fn the_chosen_returned_land_and_color_determine_whether_opt_can_be_cast() {
     let _rules = fixture_rules::activate(&[
         (Card::from_name("Hidden Cataract").unwrap(), &TEMPLE),
         (Card::from_name("Short Bow").unwrap(), &RETURNING_SOURCE),
@@ -491,11 +491,15 @@ fn funding_filters_both_entry_choices_to_those_that_can_complete_the_announced_s
         reject(&mut game, Action::AnnounceCast { card: spell });
         let dragon = put(&mut game, p, "Shivan Dragon", Zone::Hand);
         let object = game.object_ref(dragon);
-        act(&mut game, Action::AnnounceCast { card: spell });
+        reject(&mut game, Action::AnnounceCast { card: spell });
         act(&mut game, mana(source, COLORLESS));
         assert_eq!(game.state.pending, Pending::EntryBehold { player: p });
         assert!(!game.observe(p.other()).known_hand.contains(&object));
-        reject(&mut game, Action::ChooseEntryBehold { object: None });
+        let mut decline = game.clone();
+        act(&mut decline, Action::ChooseEntryBehold { object: None });
+        act(&mut decline, entry_color(ChoiceColor::Blue));
+        assert!(decline.object_view(land).tapped);
+        reject(&mut decline, Action::AnnounceCast { card: spell });
         let choice = Action::ChooseEntryBehold {
             object: Some(object),
         };
@@ -507,11 +511,14 @@ fn funding_filters_both_entry_choices_to_those_that_can_complete_the_announced_s
         assert!(game.observe(p.other()).known_hand.contains(&object));
         for color in ChoiceColor::ALL {
             if color != ChoiceColor::Blue {
-                reject(&mut game, entry_color(color));
+                let mut wrong = game.clone();
+                act(&mut wrong, entry_color(color));
+                reject(&mut wrong, Action::AnnounceCast { card: spell });
             }
         }
         act(&mut game, entry_color(ChoiceColor::Blue));
         assert!(!game.object_view(land).tapped);
+        act(&mut game, Action::AnnounceCast { card: spell });
         act(&mut game, mana(land, BLUE));
         pay(&mut game);
         assert_eq!(game.state.players[p.index()].mana, COLORLESS);

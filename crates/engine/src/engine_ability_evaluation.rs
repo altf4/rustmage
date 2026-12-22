@@ -10,6 +10,701 @@ use super::ability_world::CharacteristicWorld;
 use super::*;
 use crate::cards::{AbilityLayer, StaticAbilityFragment};
 
+// Share a layer result only for the duration of the immutable borrow
+// that produced it. The real board and a funding projection can be live
+// simultaneously. A different projection always gets a fresh scope.
+// Addresses are compared only, never dereferenced or persisted.
+use std::cell::RefCell;
+use std::rc::Rc;
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum LayerOwner {
+    Board(*const Game),
+    Funding(*const ()),
+}
+
+struct Layers {
+    owner: LayerOwner,
+    needed: Option<bool>,
+    ordinary: Option<Rc<AbilityEvaluation>>,
+    inherited: Option<Rc<AbilityEvaluation>>,
+    controlled_subtypes: Vec<(Player, &'static [&'static str], bool)>,
+    attackers: Option<Vec<usize>>,
+    blockers: Option<Vec<usize>>,
+    block_pairs: Option<linear::IdSet>,
+    entries: Option<Vec<usize>>,
+    recipes: Option<Vec<usize>>,
+    named_counters: Option<Vec<usize>>,
+    face_down: Option<linear::IdIndex>,
+    provider_times: Option<linear::IdIndex>,
+    temporary_copies: Option<linear::IdIndex>,
+    borrowed_links: Option<Rc<borrowed_activations::LinkIndex>>,
+    source_slots: Option<linear::IdMap<Vec<usize>>>,
+    borrowed_uses: Option<Rc<Uses>>,
+    acquisitions: Option<Rc<linear::IdMap<graveyard_borrowing::History>>>,
+    donors: linear::IdMap<Option<Rc<Vec<CardId>>>>,
+    crewed: Option<linear::IdSet>,
+    resolution_offers: Option<linear::IdSet>,
+    graveyard_entries: Option<linear::IdSet>,
+    ignores_defender: Option<linear::IdSet>,
+    cannot_block: Option<linear::IdSet>,
+    attacked: Option<linear::IdSet>,
+    activated: Option<linear::IdSet>,
+    blocked: Option<linear::IdSet>,
+    exile: Option<Rc<linked_choices::ExileIndex>>,
+    foretold: Option<Vec<usize>>,
+    plotted: Option<Vec<usize>>,
+    crew_contributors: Option<(ObjectRef, linear::IdSet)>,
+    saddle_contributors: Option<(ObjectRef, linear::IdSet)>,
+}
+thread_local! {
+    static MENU: RefCell<Option<Layers>> = const { RefCell::new(None) };
+static PAYMENT:RefCell<Option<Layers>>=const{RefCell::new(None)};
+}
+type Scope = &'static std::thread::LocalKey<RefCell<Option<Layers>>>;
+impl LayerOwner {
+    fn scope(self) -> Scope {
+        match self {
+            Self::Board(_) => &MENU,
+            Self::Funding(_) => &PAYMENT,
+        }
+    }
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn during_visit<T>(world: &impl CharacteristicWorld, visit: impl FnOnce() -> T) -> T {
+    let Some(owner) = world.layer_owner() else {
+        return visit();
+    };
+    let scope = owner.scope();
+    if scope.with_borrow(|current| current.as_ref().is_some_and(|layers| layers.owner == owner)) {
+        return visit();
+    }
+    struct Restore(Scope, Option<Layers>);
+    impl Drop for Restore {
+        fn drop(&mut self) {
+            self.0.set(self.1.take());
+        }
+    }
+    let _scope = Restore(
+        scope,
+        scope.replace(Some(Layers {
+            owner,
+            needed: None,
+            ordinary: None,
+            inherited: None,
+            controlled_subtypes: Vec::new(),
+            attackers: None,
+            blockers: None,
+            block_pairs: None,
+            entries: None,
+            recipes: None,
+            named_counters: None,
+            face_down: None,
+            provider_times: None,
+            temporary_copies: None,
+            borrowed_links: None,
+            source_slots: None,
+            borrowed_uses: None,
+            acquisitions: None,
+            donors: linear::IdMap::default(),
+            crewed: None,
+            resolution_offers: None,
+            graveyard_entries: None,
+            ignores_defender: None,
+            cannot_block: None,
+            attacked: None,
+            activated: None,
+            blocked: None,
+            exile: None,
+            foretold: None,
+            plotted: None,
+            crew_contributors: None,
+            saddle_contributors: None,
+        })),
+    );
+    visit()
+}
+
+fn current<W: CharacteristicWorld + ?Sized, T>(
+    world: &W,
+    use_layers: impl FnOnce(&mut Layers) -> T,
+) -> Option<T> {
+    let owner = world.layer_owner()?;
+    owner.scope().with_borrow_mut(|active| {
+        active
+            .as_mut()
+            .filter(|view| view.owner == owner)
+            .map(use_layers)
+    })
+}
+
+/// Index by physical card once per immutable visit. Overlays that do not
+/// share a layer owner read their own rows against the same work allowance.
+fn by_card<'a, W: CharacteristicWorld + ?Sized, T: 'a>(
+    world: &W,
+    count: usize,
+    row: impl Fn(usize) -> &'a T,
+    id: CardId,
+    table: fn(&mut Layers) -> &mut Option<Vec<usize>>,
+    key: impl Fn(&T) -> CardId,
+) -> Option<&'a T> {
+    if count == 0 {
+        return None;
+    }
+    let position = current(world, |layers| {
+        let index = table(layers).get_or_insert_with(|| {
+            let n = world.game().state.objects.len();
+            let mut index = legality_work::table(usize::MAX, n);
+            legality_work::charge(count);
+            for i in (0..count).rev() {
+                index[key(row(i)) as usize] = i;
+            }
+            index
+        });
+        index.get(id as usize).copied().unwrap_or(usize::MAX)
+    });
+    match position {
+        Some(i) => (i < count).then(|| row(i)),
+        None => {
+            legality_work::charge(count);
+            (0..count).map(row).find(|r| key(r) == id)
+        }
+    }
+}
+
+// Mutation and snapshot code can read a single sorted row without
+// constructing a table. An immutable menu can inspect every card, so
+// build a dense index once and retain the incarnation check at the use.
+fn ordered_card_row<'a, W: CharacteristicWorld + ?Sized, T>(
+    world: &W,
+    rows: &'a SharedVec<T>,
+    id: CardId,
+    table: fn(&mut Layers) -> &mut Option<Vec<usize>>,
+    key: impl Fn(&T) -> CardId,
+) -> Option<&'a T> {
+    if current(world, |_| ()).is_none() {
+        // A query on a separate overlay still pays to borrow the rows.
+        let i = rows.binary_search_by_key(&id, key).ok()?;
+        return Some(&rows[i]);
+    }
+    by_card(world, rows.len(), |i| &rows[i], id, table, key)
+}
+
+// A visit never shares positions between tables or across overlays.
+// The full reference keeps a replacement object in the same slot distinct.
+fn exact_reference_row<'a, W: CharacteristicWorld + ?Sized, T: 'a>(
+    world: &W,
+    scan: impl Fn() -> std::slice::Iter<'a, T>,
+    at: impl Fn(usize) -> &'a T,
+    object: ObjectRef,
+    field: fn(&mut Layers) -> &mut Option<linear::IdIndex>,
+    key: impl Fn(&T) -> ObjectRef,
+    count: impl Fn(usize),
+) -> Option<&'a T> {
+    let position = current(world, |layers| {
+        let index = field(layers).get_or_insert_with(|| {
+            let rows = scan();
+            count(rows.len());
+            let mut index = linear::IdIndex::default();
+            for (i, row) in rows.enumerate() {
+                index.insert(linear::identity(Some(key(row))), i);
+            }
+            index
+        });
+        index.get(linear::identity(Some(object)))
+    });
+    match position {
+        Some(i) => i.map(at),
+        None => {
+            let mut rows = scan();
+            count(rows.len());
+            rows.find(|row| key(row) == object)
+        }
+    }
+}
+pub(super) fn face_down_row<'a, W: CharacteristicWorld + ?Sized, T>(
+    world: &W,
+    rows: &'a legality_work::Rows<T>,
+    object: ObjectRef,
+    key: impl Fn(&T) -> ObjectRef,
+) -> Option<&'a T> {
+    if rows.is_empty() {
+        return None;
+    }
+    exact_reference_row(
+        world,
+        || rows.iter(),
+        |i| &rows[i],
+        object,
+        |layers| &mut layers.face_down,
+        key,
+        legality_work::relation_reads,
+    )
+}
+pub(super) fn provider_time<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    source: ObjectRef,
+) -> Option<u64> {
+    let rows = &world.roles()?.ability_timestamps;
+    if rows.is_empty() {
+        return None;
+    }
+    exact_reference_row(
+        world,
+        || rows.iter(),
+        |i| &rows[i],
+        source,
+        |layers| &mut layers.provider_times,
+        |row| row.source,
+        characteristic_layers::type_reads,
+    )
+    .map(|row| row.timestamp)
+}
+
+pub(super) fn temporary_copy_by_reference<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    object: ObjectRef,
+) -> Option<&temporary_copy::Row> {
+    let rows = world.temporary_copy_rows_state().as_ref()?;
+    exact_reference_row(
+        world,
+        || rows.iter(),
+        |i| &rows[i],
+        object,
+        |layers| &mut layers.temporary_copies,
+        |r| r.object,
+        legality_work::relation_reads,
+    )
+}
+
+// The exact exile links belong to the base game, even when the borrower
+// is projected. Resolve the donor's current zone in the caller's world.
+pub(super) fn link_index<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+) -> Option<Rc<borrowed_activations::LinkIndex>> {
+    let game = world.game();
+    let rows = game.state.borrowed_links.as_deref()?;
+    let index = |layers: &mut Layers| {
+        Rc::clone(
+            layers
+                .borrowed_links
+                .get_or_insert_with(|| Rc::new(borrowed_activations::LinkIndex::new(game, rows))),
+        )
+    };
+    current(world, index).or_else(|| current(game, index))
+}
+
+pub(super) fn acquisition_history<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+) -> Rc<linear::IdMap<graveyard_borrowing::History>> {
+    let build = || Rc::new(graveyard_borrowing::History::index(world));
+    current(world, |layers| {
+        Rc::clone(layers.acquisitions.get_or_insert_with(build))
+    })
+    .unwrap_or_else(build)
+}
+
+// The printed provider fixes the graveyard scope. A donor can depend
+// on the controller, so separate the two seats even for identical cards.
+pub(super) fn graveyard_donors<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    provider: Card,
+    controller: Player,
+    collect: impl FnOnce() -> Vec<CardId>,
+) -> Rc<Vec<CardId>> {
+    let key = (provider.index() * 2 + controller.index()) as u128;
+    if let Some(Some(donors)) = current(world, |layers| layers.donors.get(key).cloned().flatten()) {
+        return donors;
+    }
+    // Characteristic queries may read other indexes. Release the borrow
+    // of the visit before collecting the matching cards.
+    let donors = Rc::new(collect());
+    current(world, |layers| {
+        *layers.donors.entry(key) = Some(Rc::clone(&donors))
+    });
+    donors
+}
+
+pub(super) type Uses = linear::IdMap<linear::IdSet>;
+
+pub(super) fn borrowed_uses<W: CharacteristicWorld + ?Sized>(world: &W) -> Rc<Uses> {
+    let build = || {
+        let mut uses = Uses::default();
+        world.visit_active_borrowed_uses(&mut |source, slot| {
+            uses.entry(linear::identity(Some(source))).insert(slot);
+        });
+        Rc::new(uses)
+    };
+    current(world, |layers| {
+        Rc::clone(layers.borrowed_uses.get_or_insert_with(build))
+    })
+    .unwrap_or_else(build)
+}
+
+pub(super) fn source_slots<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    source: ObjectRef,
+) -> Vec<borrowed_activations::SlotRow> {
+    let Some(rows) = world.borrowed_slots_state() else {
+        return Vec::new();
+    };
+    current(world, |layers| {
+        let index = layers.source_slots.get_or_insert_with(|| {
+            let mut by_source = linear::IdMap::<Vec<usize>>::default();
+            for (i, row) in rows.iter().enumerate() {
+                by_source.entry(linear::identity(Some(row.source))).push(i);
+            }
+            by_source
+        });
+        index
+            .get(linear::identity(Some(source)))
+            .into_iter()
+            .flatten()
+            .map(|&i| rows[i])
+            .collect()
+    })
+    .unwrap_or_else(|| {
+        rows.iter()
+            .copied()
+            .filter(|r| r.source == source)
+            .collect()
+    })
+}
+
+pub(super) fn copy_recipe_row<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    object: ObjectRef,
+) -> Option<CopyRecipe> {
+    let rows = world.copy_rows_state().as_ref()?;
+    ordered_card_row(
+        world,
+        rows,
+        object.card,
+        |l| &mut l.recipes,
+        |r| r.object.card,
+    )
+    .filter(|r| r.object == object)
+    .map(|r| r.recipe)
+}
+
+pub(super) fn named_counter_row<'a, W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    rows: &'a live_counters::Rows,
+    object: ObjectRef,
+) -> Option<&'a live_counters::NamedCounterRow> {
+    ordered_card_row(
+        world,
+        rows.as_ref()?,
+        object.card,
+        |l| &mut l.named_counters,
+        |r| r.object().card,
+    )
+    .filter(|r| r.object() == object)
+}
+
+pub(super) fn attacker(game: &Game, id: CardId) -> Option<&Attacker> {
+    by_card(
+        game,
+        game.state.attackers.len(),
+        |i| &game.state.attackers[i],
+        id,
+        |l| &mut l.attackers,
+        |a| a.card,
+    )
+}
+pub(super) fn blocking(game: &Game, id: CardId) -> bool {
+    by_card(
+        game,
+        game.state.blocking.len(),
+        |i| &game.state.blocking[i],
+        id,
+        |l| &mut l.blockers,
+        |&id| id,
+    )
+    .is_some()
+}
+pub(super) fn blocking_source(game: &Game, blocker: CardId, attacker: CardId) -> bool {
+    let key = |b: CardId, a: CardId| (u128::from(b) << 64) | u128::from(a);
+    current(game, |layers| {
+        layers
+            .block_pairs
+            .get_or_insert_with(|| {
+                let mut pairs = linear::IdSet::default();
+                for &(b, a) in &game.state.blocks {
+                    pairs.insert(key(b, a));
+                }
+                pairs
+            })
+            .contains(key(blocker, attacker))
+    })
+    .unwrap_or_else(|| game.state.blocks.contains(&(blocker, attacker)))
+}
+
+pub(super) fn entry<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    object: ObjectRef,
+) -> Option<entry_choices::ChoiceRow> {
+    let entries = world.entry_rows().as_ref()?;
+    by_card(
+        world,
+        entries.len(),
+        |i| &entries[i],
+        object.card,
+        |l| &mut l.entries,
+        |r| {
+            #[cfg(feature = "test-support")]
+            ability_world::TEST_ENTRY_READS.set(ability_world::TEST_ENTRY_READS.get() + 1);
+            r.object.card
+        },
+    )
+    .copied()
+    .filter(|r| r.object == object)
+}
+
+fn exact_member<'a>(
+    game: &Game,
+    read: impl Fn() -> &'a [ObjectRef],
+    object: ObjectRef,
+    table: fn(&mut Layers) -> &mut Option<linear::IdSet>,
+    fallback: impl FnOnce(&[ObjectRef]) -> bool,
+) -> bool {
+    // A SharedVec coerced to a slice before this call would reserve a
+    // complete scan per lookup, even when we hit the menu's index.
+    current(game, |layers| {
+        table(layers)
+            .get_or_insert_with(|| linear::IdSet::objects(read()))
+            .contains(linear::identity(Some(object)))
+    })
+    .unwrap_or_else(|| fallback(legality_work::rows(read())))
+}
+
+pub(super) fn exile_index(game: &Game) -> Option<Rc<linked_choices::ExileIndex>> {
+    let choices = game.state.linked_choices.as_ref()?;
+    current(game, |layers| {
+        Rc::clone(
+            layers
+                .exile
+                .get_or_insert_with(|| Rc::new(choices.index_exiles(game))),
+        )
+    })
+}
+
+pub(super) fn plotted(game: &Game, id: CardId) -> Option<&plot::PlottedCard> {
+    let rows = &game.state.plot.as_ref()?.cards;
+    by_card(
+        game,
+        rows.len(),
+        |i| &rows[i],
+        id,
+        |layers| &mut layers.plotted,
+        |row| row.object.card,
+    )
+}
+
+pub(super) fn foretold(game: &Game, object: ObjectRef) -> Option<&plot::ForetoldCard> {
+    let rows = &game.state.plot.as_ref()?.foretold;
+    by_card(
+        game,
+        rows.len(),
+        |i| &rows[i],
+        object.card,
+        |layers| &mut layers.foretold,
+        |row| row.object.card,
+    )
+    .filter(|row| row.object == object)
+}
+
+/// A target clause can ask about every permanent. Cache contributors for
+/// the exact source, including its generation. A different source debits
+/// the full replacement scan, even if a later clause returns to this one.
+pub(super) fn paid_contributor(
+    game: &Game,
+    source: ObjectRef,
+    object: ObjectRef,
+    saddle: bool,
+) -> bool {
+    let read = || {
+        let rows = if saddle {
+            game.saddle_contributors(source)
+        } else {
+            game.crew_contributors(source)
+        };
+        legality_work::relation_reads(rows.len());
+        legality_work::rows(rows)
+    };
+    current(game, |layers| {
+        let slot = if saddle {
+            &mut layers.saddle_contributors
+        } else {
+            &mut layers.crew_contributors
+        };
+        if slot.as_ref().is_some_and(|(cached, _)| *cached != source) {
+            *slot = None;
+        }
+        slot.get_or_insert_with(|| (source, linear::IdSet::objects(read())))
+            .1
+            .contains(linear::identity(Some(object)))
+    })
+    .unwrap_or_else(|| read().contains(&object))
+}
+
+// A single live offer can price every card in a resolution menu.
+// Keep its public exact-object list in order and index the serials
+// only for this visit, never across a cast, a move or a restore.
+pub(super) fn resolution_offers(game: &Game, object: ObjectRef) -> bool {
+    game.state
+        .resolution_free_casts
+        .as_ref()
+        .is_some_and(|offer| {
+            exact_member(
+                game,
+                || {
+                    legality_work::relation_reads(offer.remaining.len());
+                    &offer.remaining
+                },
+                object,
+                |l| &mut l.resolution_offers,
+                |rows| rows.contains(&object),
+            )
+        })
+}
+
+pub(super) fn crewed(game: &Game, object: ObjectRef) -> bool {
+    game.state.crew.as_ref().is_some_and(|crew| {
+        exact_member(
+            game,
+            || &crew.animated,
+            object,
+            |l| &mut l.crewed,
+            |rows| rows.binary_search(&object).is_ok(),
+        )
+    })
+}
+pub(super) fn entered_graveyard(game: &Game, object: ObjectRef) -> bool {
+    game.state.graveyard_entries.as_ref().is_some_and(|rows| {
+        exact_member(
+            game,
+            || rows,
+            object,
+            |l| &mut l.graveyard_entries,
+            |rows| {
+                rows.binary_search_by_key(&object.card, |r| r.card)
+                    .is_ok_and(|i| rows[i] == object)
+            },
+        )
+    })
+}
+pub(super) fn ignores_defender(game: &Game, id: CardId) -> bool {
+    game.state.combat_rules.as_ref().is_some_and(|rules| {
+        let object = game.object_ref(id);
+        exact_member(
+            game,
+            || &rules.attack_without_defender,
+            object,
+            |l| &mut l.ignores_defender,
+            |rows| rows.contains(&object),
+        )
+    })
+}
+pub(super) fn cannot_block(game: &Game, id: CardId) -> bool {
+    game.state.combat_rules.as_ref().is_some_and(|rules| {
+        let object = game.object_ref(id);
+        exact_member(
+            game,
+            || &rules.cannot_block_this_combat,
+            object,
+            |l| &mut l.cannot_block,
+            |rows| rows.contains(&object),
+        )
+    })
+}
+pub(super) fn attacked(game: &Game, object: ObjectRef) -> bool {
+    exact_member(
+        game,
+        || &game.state.attacked_this_turn,
+        object,
+        |l| &mut l.attacked,
+        |rows| rows.contains(&object),
+    )
+}
+pub(super) fn activated(
+    game: &Game,
+    object: ObjectRef,
+    history: &legality_work::Rows<ObjectRef>,
+) -> bool {
+    exact_member(
+        game,
+        || history,
+        object,
+        |l| &mut l.activated,
+        |rows| rows.binary_search(&object).is_ok(),
+    )
+}
+pub(super) fn blocked(
+    game: &Game,
+    object: ObjectRef,
+    history: &legality_work::Rows<ObjectRef>,
+) -> bool {
+    exact_member(
+        game,
+        || history,
+        object,
+        |l| &mut l.blocked,
+        |rows| rows.binary_search(&object).is_ok(),
+    )
+}
+
+/// A subtype guard asks about the player's board, independent of the
+/// particular land. Reuse both a positive and a negative answer only
+/// within this menu, including when a raw action ends the visit early.
+pub(super) fn controls_subtype(game: &Game, actor: Player, types: &'static [&'static str]) -> bool {
+    if let Some(found) = current(game, |view| {
+        view.controlled_subtypes
+            .iter()
+            .find_map(|&(p, names, found)| (actor == p && names == types).then_some(found))
+    })
+    .flatten()
+    {
+        return found;
+    }
+    #[cfg(feature = "test-support")]
+    SUBTYPE_SCANS.set(SUBTYPE_SCANS.get() + 1);
+    let found = game.state.objects.iter().enumerate().any(|(id, o)| {
+        if o.zone != Zone::Battlefield || o.controller != actor {
+            return false;
+        }
+        let values = game.granted_subtypes(id as CardId);
+        types.iter().any(|s| values.has(o.card, s))
+    });
+    current(game, |view| {
+        if view.controlled_subtypes.len() < 64 {
+            view.controlled_subtypes.push((actor, types, found));
+        }
+    });
+    found
+}
+
+fn shared_layers<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    inherited: bool,
+) -> Rc<AbilityEvaluation> {
+    fn slot(view: &mut Layers, inherited: bool) -> &mut Option<Rc<AbilityEvaluation>> {
+        if inherited {
+            &mut view.inherited
+        } else {
+            &mut view.ordinary
+        }
+    }
+    if let Some(set) = current(world, |view| slot(view, inherited).clone()).flatten() {
+        return set;
+    }
+    let set = Rc::new(evaluate(world, inherited));
+    current(world, |view| *slot(view, inherited) = Some(Rc::clone(&set)));
+    set
+}
+
 /// One live qualifier for actual, full-layer, and projected funding queries.
 pub(super) fn controlled_subtype_keywords<W: CharacteristicWorld + ?Sized>(
     world: &W,
@@ -81,27 +776,37 @@ pub(super) struct EvaluatedAbilityGroup {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) struct AbilityEvaluation {
     pub result: LayerSixResult,
-    pub groups: Vec<EvaluatedAbilityGroup>,
+    pub groups: legality_work::Rows<EvaluatedAbilityGroup>,
+    // Groups are appended in printed order, contiguous for a given source.
+    first_group: legality_work::Rows<usize>,
     /// Layer-seven portions of static abilities acquired by Equipment.
-    equipped_bonuses: Vec<(CardId, usize, Stats)>,
+    equipped_bonuses: legality_work::Rows<Stats>,
+    active_self_grants: linear::IdSet,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl AbilityEvaluation {
+    // Each evaluation covers one incarnation of each object. Callers
+    // validate the supplied ObjectRef against that world before lookup.
+    fn acquisition_key(recipient: CardId, time: u64) -> u128 {
+        (u128::from(recipient) << 64) | u128::from(time)
+    }
+    pub(super) fn has_self_grant(&self, recipient: CardId, time: u64) -> bool {
+        self.active_self_grants
+            .contains(Self::acquisition_key(recipient, time))
+    }
+
     pub fn equipped_creature_bonus(&self, recipient: CardId) -> Stats {
-        let mut total = Stats::default();
-        for &(bearer, effect, stats) in &self.equipped_bonuses {
-            if bearer == recipient && self.result.started[effect] {
-                total += stats;
-            }
-        }
-        total
+        self.equipped_bonuses
+            .get(recipient as usize)
+            .copied()
+            .unwrap_or_default()
     }
 
     pub fn group_available(&self, source: ObjectRef, group: usize) -> bool {
         let row = self
             .groups
-            .iter()
-            .find(|r| r.source == source && r.group == group)
+            .get(self.first_group[source.card as usize] + group)
+            .filter(|r| r.source == source && r.group == group)
             .expect("bound immutable static-effect group");
         row.enabled
             && (row.first_layer < AbilityLayer::Ability
@@ -112,15 +817,7 @@ impl AbilityEvaluation {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn timestamp<W: CharacteristicWorld + ?Sized>(world: &W, source: ObjectRef) -> u64 {
-    world
-        .roles()
-        .and_then(|state| {
-            state
-                .ability_timestamps
-                .iter()
-                .find(|row| row.source == source)
-                .map(|row| row.timestamp)
-        })
+    provider_time(world, source)
         .expect("layer6 static provider has a shared entry/attachment timestamp")
 }
 
@@ -148,25 +845,16 @@ fn acquired_static_effect<W: CharacteristicWorld + ?Sized>(
     let acquisition = grant.abilities[0];
     // CR 613.7a: the granted static ability uses the later of its source's
     // current timestamp and the timestamp of the granting effect.
-    let source_time = world
-        .roles()
-        .and_then(|roles| {
-            roles
-                .ability_timestamps
-                .iter()
-                .find(|row| row.source == source)
-                .map(|row| row.timestamp)
-        })
-        .or_else(|| {
-            world
-                .temporary_copy_rows_state()
-                .as_ref()?
-                .iter()
-                .find(|row| row.object == source)?
-                .layers
-                .last()
-                .map(|layer| layer.value.provider_timestamp)
-        });
+    let source_time = provider_time(world, source).or_else(|| {
+        world
+            .temporary_copy_rows_state()
+            .as_ref()?
+            .iter()
+            .find(|row| row.object == source)?
+            .layers
+            .last()
+            .map(|layer| layer.value.provider_timestamp)
+    });
     Some((
         recipient,
         LayerSixEffect {
@@ -1105,12 +1793,25 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn evaluate_if_needed<W: CharacteristicWorld + ?Sized>(
     world: &W,
-) -> Option<AbilityEvaluation> {
-    needs_ability_evaluation(world).then(|| evaluate_abilities(world))
+) -> Option<Rc<AbilityEvaluation>> {
+    let needed = current(world, |view| view.needed)
+        .flatten()
+        .unwrap_or_else(|| {
+            let needed = needs_ability_evaluation(world);
+            current(world, |view| view.needed = Some(needed));
+            needed
+        });
+    needed.then(|| evaluate_abilities(world))
 }
 
 pub(super) fn needs_ability_evaluation<W: CharacteristicWorld + ?Sized>(world: &W) -> bool {
-    world.has_ability_removal() || returned_auras::has_rows(world)
+    world.has_ability_removal() || has_other_ability_effects(world)
+}
+
+// A chosen basic land type replaces abilities only on that land. Pricing
+// can admit that case on a bounded board, but no other layer exception.
+pub(super) fn has_other_ability_effects<W: CharacteristicWorld + ?Sized>(world: &W) -> bool {
+    returned_auras::has_rows(world)
         || world.game().state.linked_choices.as_ref().is_some_and(|state| {
             state.links.iter().any(|link| {
                 let id = link.source.card;
@@ -1203,6 +1904,7 @@ pub(super) fn needs_ability_evaluation<W: CharacteristicWorld + ?Sized>(world: &
                     group.fragments.iter().any(|fragment| match fragment {
                         StaticAbilityFragment::AttachmentRule(_)
                         | StaticAbilityFragment::AttachmentConditionalTrigger { .. }
+                        | StaticAbilityFragment::AttachmentManaActivation(_)
                         | StaticAbilityFragment::RemoveAttachedKeywords(_)
                         | StaticAbilityFragment::RemoveAttachedKeywordsIf { .. } => true,
                         StaticAbilityFragment::AttachmentEntryTurnKeywords(_) => {
@@ -1248,18 +1950,23 @@ pub(super) fn needs_ability_evaluation<W: CharacteristicWorld + ?Sized>(world: &
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 std::thread_local! {
     pub(super) static EVALUATION_COUNT: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    pub(super) static SUBTYPE_SCANS: std::cell::Cell<usize> = const {std::cell::Cell::new(0)};
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-pub(super) fn evaluate_abilities<W: CharacteristicWorld + ?Sized>(world: &W) -> AbilityEvaluation {
-    evaluate(world, false)
+pub(super) fn evaluate_abilities<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+) -> Rc<AbilityEvaluation> {
+    shared_layers(world, false)
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-pub(super) fn evaluate_inherited<W: CharacteristicWorld + ?Sized>(world: &W) -> AbilityEvaluation {
+pub(super) fn evaluate_inherited<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+) -> Rc<AbilityEvaluation> {
     // Inheritance grants only activated abilities. It cannot change an ordinary
     // keyword, printed-ability, or static-effect availability query.
-    evaluate(world, true)
+    shared_layers(world, true)
 }
 
 fn basic_land_mana(source: ObjectRef, color: usize) -> GrantedManaAbility {
@@ -1283,6 +1990,19 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
     let game = world.game();
     let mut effects = Vec::new();
     let mut groups = Vec::new();
+    let mut first_group = legality_work::table(0, game.state.objects.len());
+    let mut times = legality_work::table(None, game.state.objects.len());
+    if let Some(roles) = world.roles() {
+        for row in &roles.ability_timestamps {
+            if world.reference(row.source.card) == row.source {
+                times[row.source.card as usize].get_or_insert(row.timestamp);
+            }
+        }
+    }
+    let provider_time = |source: ObjectRef| {
+        times[source.card as usize]
+            .expect("layer6 static provider has a shared entry/attachment timestamp")
+    };
     let mut equipped_bonuses = Vec::new();
     let mut objects: Vec<_> = game
         .state
@@ -1313,10 +2033,10 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                     + usize::from(copied.contains(Keywords::RIOT)),
                 granted_riot_instances: 0,
                 granted_toxic: 0,
-                grants: Vec::new(),
-                self_grants: Vec::new(),
-                inherited: Vec::new(),
-                mana: Vec::new(),
+                grants: Default::default(),
+                self_grants: Default::default(),
+                inherited: Default::default(),
+                mana: Default::default(),
             }
         })
         .collect();
@@ -1373,6 +2093,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                 action,
             });
         }
+        first_group[i] = groups.len();
         for (group, origin) in world
             .recipe(id)
             .definition
@@ -1553,7 +2274,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                 effects.push(LayerSixEffect {
                     provider: Some(id),
                     started_earlier: origin.first_layer < AbilityLayer::Ability,
-                    timestamp: timestamp(world, source),
+                    timestamp: provider_time(source),
                     recipients,
                     action: LayerSixAction::InheritActivations {
                         line: origin.line,
@@ -1567,7 +2288,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                 None
             };
             let effect = if enabled && (removes || removes_keywords || provides) {
-                let time = timestamp(world, source);
+                let time = provider_time(source);
                 let recipients: Vec<_> = if removes_loyalty_creature {
                     (0..game.state.objects.len())
                         .map(|id| id as CardId)
@@ -1930,10 +2651,33 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
         }
     }
     returned_auras::append_effects(world, &mut effects);
+    let result = apply_layer_six(world, objects, &effects);
+    // Repeated power and toughness queries see the same enabled effects.
+    // Sum each active Equipment bonus once in the original order.
+    let mut bonuses = Vec::new();
+    for (recipient, effect, stats) in equipped_bonuses {
+        if result.started[effect] {
+            legality_work::grow_with(&mut bonuses, recipient as usize + 1, Stats::default);
+            bonuses[recipient as usize] += stats;
+        }
+    }
+    let mut active_self_grants = linear::IdSet::default();
+    if effects
+        .iter()
+        .any(|e| matches!(e.action, LayerSixAction::GrantSelf(_)))
+    {
+        for (i, object) in result.objects.iter().enumerate() {
+            for &time in &object.self_grants {
+                active_self_grants.insert(AbilityEvaluation::acquisition_key(i as CardId, time));
+            }
+        }
+    }
     let mut evaluation = AbilityEvaluation {
-        result: apply_layer_six(world, objects, &effects),
-        groups,
-        equipped_bonuses,
+        active_self_grants,
+        result,
+        groups: groups.into(),
+        first_group: first_group.into(),
+        equipped_bonuses: bonuses.into(),
     };
     apply_rule_effects(world, &mut evaluation);
     evaluation
@@ -2043,7 +2787,7 @@ pub struct AbilityAvailabilityView {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
-    pub(super) fn evaluated_abilities(&self) -> Option<AbilityEvaluation> {
+    pub(super) fn evaluated_abilities(&self) -> Option<Rc<AbilityEvaluation>> {
         evaluate_if_needed(self)
     }
     pub(super) fn printed_abilities_available(&self, id: CardId) -> bool {
@@ -2070,7 +2814,7 @@ impl ObjectView {
         rule: GrantedStaticRule,
     ) -> bool {
         self.abilities.as_ref().is_some_and(|value| {
-            value.grants.iter().any(|grant| {
+            legality_work::rows(&value.grants).iter().any(|grant| {
                 grant.grantor == grantor
                     && grant.granting_card == granting_card
                     && grant.static_rule == Some(rule)
@@ -2085,7 +2829,7 @@ impl ObjectView {
         timestamp: Option<u64>,
     ) -> bool {
         self.abilities.as_ref().is_none_or(|value| {
-            value.grants.iter().any(|grant| {
+            legality_work::rows(&value.grants).iter().any(|grant| {
                 grant.grantor == grantor
                     && grant.granting_card == granting_card
                     && grant.ability == Some(ability)

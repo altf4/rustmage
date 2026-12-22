@@ -253,8 +253,12 @@ impl Game {
         if player != self.state.active {
             return Vec::new();
         }
-        self.state
-            .static_sources
+        let used = self
+            .state
+            .used_free_hand_permissions
+            .as_deref()
+            .map_or_else(linear::IdSet::default, |rows| linear::IdSet::objects(rows));
+        legality_work::rows(&self.state.static_sources)
             .iter()
             .filter_map(|&id| {
                 let object = &self.state.objects[id as usize];
@@ -262,11 +266,7 @@ impl Game {
                 if object.controller != player
                     || object.zone != Zone::Battlefield
                     || !object.card.has_own_turn_free_hand_cast()
-                    || self
-                        .state
-                        .used_free_hand_permissions
-                        .as_ref()
-                        .is_some_and(|rows| rows.contains(&reference))
+                    || used.contains(linear::identity(Some(reference)))
                 {
                     return None;
                 }
@@ -625,7 +625,6 @@ impl Game {
                         } if own_turn
                             && !other_face
                             && definition.has_subtype(subtype)
-                            && !fixed.contains(&cost)
                             && !(zero && cost == ManaCost::ZERO)
                             && available() =>
                         {
@@ -640,7 +639,11 @@ impl Game {
             .then_some(CastMethod::GrantedFlashback)
             .into_iter()
             .chain(zero.then_some(CastMethod::GrantedZeroFlashback))
-            .chain(fixed.into_iter().map(CastMethod::GrantedFixedFlashback));
+            .chain(
+                linear::distinct_costs(fixed)
+                    .into_iter()
+                    .map(CastMethod::GrantedFixedFlashback),
+            );
         for method in methods {
             for flash_surcharge in [false, true] {
                 if (allow_surcharge || !flash_surcharge)
@@ -1083,7 +1086,7 @@ impl Game {
                 .is_some_and(|casts| {
                     casts.siege_transformed
                         && casts.player == actor
-                        && casts.remaining.contains(&self.object_ref(card))
+                        && ability_evaluation::resolution_offers(self, self.object_ref(card))
                 })
         {
             return false;
@@ -1563,7 +1566,10 @@ impl Game {
                 return self.visit_sacrifice_value_x(choice, |_| true);
             }
             if bargain_changes_targets {
-                return self.visit_bargain_choices(choice, |_| true);
+                return self.bargain_choice_fundable(choice, None)
+                    || self
+                        .bargain_witness(actor, self.object_ref(card))
+                        .is_some_and(|r| self.bargain_choice_fundable(choice, Some(r)));
             }
             if kicker_changes_targets {
                 return definition

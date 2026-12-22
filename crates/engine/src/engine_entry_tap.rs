@@ -22,7 +22,7 @@ pub struct EntryTapEffect {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct EntryTapEvent {
     pub index: usize,
-    pub effects: Vec<EntryTapEffect>,
+    pub effects: legality_work::Rows<EntryTapEffect>,
     pub payment: Option<u32>,
     pub reveal: Option<EntryReveal>,
 }
@@ -523,7 +523,7 @@ impl Game {
     }
     pub(super) fn entry_tap_candidates(&self) -> Vec<EntryTapEffect> {
         let batch = self.state.entry_batch.as_ref().unwrap();
-        batch.tap_events[batch.tap_next].effects.clone()
+        batch.tap_events[batch.tap_next].effects.to_vec()
     }
     pub(super) fn choose_entry_tap_effect(&mut self, source: ObjectRef, intrinsic: bool) {
         let batch = self.state.entry_batch.as_mut().unwrap();
@@ -626,7 +626,7 @@ impl Game {
             object: movement.before.reference,
             card: movement.before.card,
             tapped: movement.tapped,
-            effects: event.effects.clone(),
+            effects: event.effects.to_vec(),
         })
     }
 }

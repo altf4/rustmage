@@ -83,6 +83,102 @@ fn friendly_teddy_draws_for_both_players_only_after_an_actual_death() {
 }
 
 #[test]
+fn linear_lookup_ignores_unrelated_exile_links_for_a_rejected_cast() {
+    let mut game = scenario(PLAYER);
+    let vacuum = put(&mut game, OTHER, "Ghost Vacuum", Zone::Battlefield);
+    for _ in 0..32 {
+        put(&mut game, PLAYER, "Death Baron", Zone::Battlefield);
+    }
+    for _ in 0..128 {
+        let linked = put(&mut game, OTHER, "Forest", Zone::Exile);
+        game.link_exile_to_ability(game.object_ref(vacuum), None, game.object_ref(linked));
+    }
+    let card = put(&mut game, PLAYER, "Opt", Zone::Exile);
+    Game::take_relation_reads();
+    reject(&mut game, Action::AnnounceExile { card });
+    let reads = Game::take_relation_reads();
+    assert!(
+        reads <= 8 * game.state.objects.len(),
+        "{reads} link and source reads for one rejection"
+    );
+    game.grant_exile_play_permission(PLAYER, game.object_ref(card), false);
+    act(&mut game, Action::AnnounceExile { card });
+}
+
+#[test]
+fn linear_lookup_skips_private_exiles_without_per_card_tree_queries() {
+    let mut game = scenario(PLAYER);
+    let before = game.legal_actions();
+    for _ in 0..96 {
+        let card = put(&mut game, OTHER, "Opt", Zone::Exile);
+        game.remember_face_down_exile(game.object_ref(card), 1 << OTHER.index(), None);
+    }
+    Game::take_relation_reads();
+    assert_eq!(game.legal_actions(), before);
+    assert_eq!(
+        Game::take_relation_reads(),
+        0,
+        "menu used individual ordered lookups"
+    );
+}
+
+#[test]
+fn ghost_vacuum_menu_reuses_the_pending_reflection_entrant() {
+    let mut game = scenario(PLAYER);
+    let vacuum = put(&mut game, PLAYER, "Ghost Vacuum", Zone::Battlefield);
+    let model = put(&mut game, PLAYER, "Savannah Lions", Zone::Battlefield);
+    let mut cards = Vec::new();
+    for _ in 0..24 {
+        let bear = put(&mut game, OTHER, "Grizzly Bears", Zone::Graveyard);
+        game.state.objects[vacuum as usize].tapped = false;
+        act(&mut game, activate(vacuum, 0));
+        act(&mut game, target(bear));
+        pay_if_needed(&mut game);
+        settle(&mut game);
+        assert_eq!(game.object_view(bear).zone, Zone::Exile);
+        cards.push(game.object_ref(bear));
+    }
+    for _ in 0..2 {
+        game.register_next_entry_copy(game.object_ref(model), 1 | 64);
+    }
+    game.state.objects[vacuum as usize].tapped = false;
+    game.state.players[0].mana = [0, 0, 0, 0, 0, 6];
+    act(&mut game, activate(vacuum, 1));
+    pay(&mut game);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    assert!(matches!(game.state.pending, Pending::EntryCopy { .. }));
+    let before = game.snapshot();
+    Game::take_relation_reads();
+    let view = game.observe(PLAYER);
+    let reads = Game::take_relation_reads();
+    let choice = view.entry_copy.unwrap();
+    assert!(cards.contains(&choice.entrant));
+    assert_eq!(choice.external.len(), 2);
+    let action = Action::ChooseNextEntryCopy {
+        effect: choice.external[1],
+    };
+    let index = view.actions.iter().position(|a| *a == action).unwrap();
+    Game::take_relation_reads();
+    reject(&mut game, Action::ChooseNextEntryCopy { effect: u64::MAX });
+    let validation = Game::take_relation_reads();
+    assert!(
+        reads <= 12 && validation <= 6,
+        "{reads} view, {validation} validation reads for one entrant"
+    );
+    let mut indexed = game.clone();
+    indexed
+        .apply_index(PLAYER, indexed.revision(), index)
+        .unwrap();
+    act(&mut game, action);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    let next = game.observe(PLAYER).entry_copy.unwrap();
+    assert!(cards.contains(&next.entrant) && choice.entrant != next.entrant);
+    game.restore(&before).unwrap();
+    assert_eq!(game.observe(PLAYER).entry_copy.unwrap(), choice);
+}
+
+#[test]
 fn ghost_vacuum_returns_only_its_linked_creatures_as_additive_spirits() {
     let mut game = scenario(PLAYER);
     let vacuum = put(&mut game, PLAYER, "Ghost Vacuum", Zone::Hand);

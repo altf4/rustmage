@@ -781,6 +781,94 @@ fn announce_evidence_mana(source: CardId) -> Action {
 }
 
 #[test]
+fn evidence_menu_checks_each_object_once_and_only_the_named_raw_card() {
+    let _rules = fixture_rules::activate(&[(named("Soul-Guide Lantern"), &CRYPTEX_MANA)]);
+    let p = Player::P0;
+    for n in [8, 32, 64] {
+        let mut game = scenario(p);
+        game.state.players[p.index()].mana = [0; 6];
+        let source = put(&mut game, p, "Soul-Guide Lantern", Zone::Battlefield);
+        let cards: Vec<_> = (0..n)
+            .map(|_| put(&mut game, p, "Hill Giant", Zone::Graveyard))
+            .collect();
+        act(&mut game, announce_evidence_mana(source));
+        assert!(matches!(game.state.pending, Pending::Evidence { .. }));
+        let root = game.snapshot();
+        Game::take_choice_checks();
+        let view = game.observe(p);
+        let checks = Game::take_choice_checks();
+        assert!(
+            checks <= game.state.objects.len(),
+            "{checks} checks for {n} graveyard cards"
+        );
+        let listed: Vec<_> = view
+            .actions
+            .iter()
+            .filter_map(|a| match *a {
+                Action::ChooseEvidence { object } => Some(object),
+                _ => None,
+            })
+            .collect();
+        let all: Vec<_> = cards.iter().map(|&c| game.object_ref(c)).collect();
+        assert!(!listed.is_empty() && all.starts_with(&listed));
+        if !view.manual_actions {
+            assert_eq!(listed, all);
+        }
+        if n <= 32 {
+            assert_eq!(listed, all);
+        }
+        assert_eq!(view.evidence.unwrap().candidates, listed);
+        assert!(game.observe(p.other()).evidence.is_none());
+        Game::limit_next_legality_check(0);
+        let stopped = game.observe(p);
+        assert!(stopped.manual_actions && stopped.actions.is_empty());
+        assert!(stopped.evidence.unwrap().candidates.is_empty());
+        assert_eq!(Game::take_choice_checks(), 0);
+        assert_eq!(game.snapshot(), root);
+
+        let mut controlled = game.clone();
+        controlled.schedule_player_control(p, p.other(), false);
+        controlled.begin_player_control_turn();
+        let owner = controlled.observe(p);
+        let controller = controlled.observe(p.other());
+        assert_eq!(controller.actions, view.actions);
+        assert!(owner.actions.is_empty() && !owner.manual_actions);
+        assert_eq!(owner.evidence.unwrap().candidates, listed);
+        assert_eq!(controller.evidence.unwrap().candidates, listed);
+        assert_eq!(Game::take_choice_checks(), 2 * checks);
+        // At the normal work limit the largest board can show only a prefix.
+        // A raw proposal for the very last card must still work independently.
+        let mut raw = game.clone();
+        raw.apply(
+            p,
+            Action::ChooseEvidence {
+                object: *all.last().unwrap(),
+            },
+        )
+        .unwrap();
+        assert_eq!(Game::take_choice_checks(), 1);
+        assert_eq!(
+            raw.observe(p).evidence.unwrap().selected,
+            [*all.last().unwrap()]
+        );
+        Game::take_choice_checks();
+
+        let object = *listed.last().unwrap();
+        let action = Action::ChooseEvidence { object };
+        let index = view.actions.iter().position(|a| *a == action).unwrap();
+        let mut indexed = game.clone();
+        let revision = game.revision();
+        game.apply(p, action.clone()).unwrap();
+        assert_eq!(Game::take_choice_checks(), 1);
+        indexed.apply_index(p, revision, index).unwrap();
+        assert_eq!(game.snapshot(), indexed.snapshot());
+        indexed.restore(&root).unwrap();
+        indexed.apply(p, action).unwrap();
+        assert_eq!(game.snapshot(), indexed.snapshot());
+    }
+}
+
+#[test]
 fn evidence_mana_commits_exiles_before_color_and_unlock_replacement_choices() {
     let _rules = fixture_rules::activate(&[
         (named("Soul-Guide Lantern"), &CRYPTEX_MANA),
@@ -839,7 +927,7 @@ fn evidence_mana_commits_exiles_before_color_and_unlock_replacement_choices() {
 }
 
 #[test]
-fn a_parent_cast_keeps_its_exact_evidence_while_mana_evidence_branches_and_replays() {
+fn evidence_mana_branches_and_replays_before_a_separate_evidence_cast() {
     let _rules = fixture_rules::activate(&[
         (named("Soul-Guide Lantern"), &CRYPTEX_MANA),
         (named("Quick Study"), &PARENT_EVIDENCE),
@@ -854,21 +942,18 @@ fn a_parent_cast_keeps_its_exact_evidence_while_mana_evidence_branches_and_repla
     let initial_payment = [0, 0, 0, 0, 0, 2];
     game.state.players[player.index()].mana = initial_payment;
     let mut short = game.clone();
-    act(&mut short, Action::AnnounceCast { card: spell });
-    reject(&mut short, Action::ChooseCollectEvidence { collect: true });
+    reject(&mut short, Action::AnnounceCast { card: spell });
 
     let second = put(&mut game, player, "Lightning Bolt", Zone::Graveyard);
+    reject(&mut game, Action::AnnounceCast { card: spell });
     game.begin_combat_rollback(player);
-    act(&mut game, Action::AnnounceCast { card: spell });
-    act(&mut game, Action::ChooseCollectEvidence { collect: true });
-    select_evidence(&mut game, &[reserved]);
-    let parent_source = game.object_ref(spell);
+    let saved_rollback = game.state.cast_rollback.take().unwrap();
     act(&mut game, announce_evidence_mana(source));
     assert!(game.observe(player.other()).evidence.is_none());
-    for unavailable in [reserved, other] {
-        let choice = choose_evidence(&game, unavailable);
-        reject(&mut game, choice);
-    }
+    let invalid = choose_evidence(&game, other);
+    reject(&mut game, invalid);
+    let unused = choose_evidence(&game, reserved);
+    assert!(game.legal_actions().contains(&unused));
 
     let choice = choose_evidence(&game, first);
     let index = game
@@ -893,11 +978,17 @@ fn a_parent_cast_keeps_its_exact_evidence_while_mana_evidence_branches_and_repla
     reject(&mut game, Action::FinishEvidence);
 
     select_evidence(&mut game, &[second]);
-    pay(&mut game);
+    game.state.cast_rollback = Some(saved_rollback);
+    record_mana_step(&mut game, Action::PayCosts { payment: [0; 6] });
     assert_eq!(game.object_view(reserved).zone, Zone::Graveyard);
-    reject(&mut game, Action::ChooseMana { production: GREEN });
-    act(&mut game, Action::ChooseMana { production: BLUE });
-    assert_eq!(game.state.pending, Pending::PayCosts { player });
+    reject(
+        &mut game,
+        Action::ChooseMana {
+            production: [0, 0, 0, 0, 0, 1],
+        },
+    );
+    record_mana_receipt(&mut game, Action::ChooseMana { production: BLUE });
+    assert_eq!(game.state.pending, Pending::Priority);
     assert_eq!(game.counter_count(source, CounterKind::Unlock), 1);
     assert_eq!(game.state.players[player.index()].mana, [0, 1, 0, 0, 0, 2]);
     let first_event = game.observe(player.other()).last_evidence.unwrap();
@@ -936,6 +1027,11 @@ fn a_parent_cast_keeps_its_exact_evidence_while_mana_evidence_branches_and_repla
         );
     }
 
+    game.state.cast_rollback = None;
+    act(&mut game, Action::AnnounceCast { card: spell });
+    act(&mut game, Action::ChooseCollectEvidence { collect: true });
+    select_evidence(&mut game, &[reserved]);
+    let parent_source = game.object_ref(spell);
     pay(&mut game);
     let second_event = game.observe(player.other()).last_evidence.unwrap();
     assert_eq!(second_event.sequence, 2);

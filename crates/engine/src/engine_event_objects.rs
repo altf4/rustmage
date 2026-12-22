@@ -387,6 +387,22 @@ impl SpellView {
         self.refer_sources(objects.into_iter().map(DamageSourceRef::Object));
     }
     pub(super) fn refer_sources(&mut self, objects: impl IntoIterator<Item = DamageSourceRef>) {
+        let key = |r: DamageSourceRef| match r {
+            DamageSourceRef::Object(object) => linear::identity(Some(object)),
+            DamageSourceRef::StackObject { stack_object } => {
+                (1u128 << 127) | u128::from(stack_object)
+            }
+        };
+        let mut seen = linear::IdSet::default();
+        if let Some(rows) = self
+            .event_object
+            .as_ref()
+            .and_then(|e| e.semantic_objects.as_ref())
+        {
+            for &r in legality_work::rows(rows) {
+                seen.insert(key(r));
+            }
+        }
         for object in objects {
             if self.event_object.is_none() {
                 let primary = match object {
@@ -408,33 +424,34 @@ impl SpellView {
                 continue;
             }
             let rows = event.semantic_objects.get_or_insert_with(Default::default);
-            if !rows.contains(&object) {
+            if seen.insert(key(object)) {
                 rows.push(object);
             }
         }
     }
     pub(super) fn capture_chosen_cost_creature_departure(&mut self, before: &[&ObjectView]) {
-        if let Some(event) = &mut self.event_object
-            && let Some(view) = before.iter().find(|view| view.reference == event.object)
-        {
-            let power = match &mut event.facts {
-                EventObjectFacts::ChosenCostCreaturePower(power)
-                    if matches!(view.zone, Zone::Battlefield | Zone::Exile) =>
-                {
-                    Some(power)
+        self.visit_copy_chain_mut(|item| {
+            if let Some(event) = &mut item.event_object
+                && let Some(view) = before.iter().find(|view| view.reference == event.object)
+            {
+                let power = match &mut event.facts {
+                    EventObjectFacts::ChosenCostCreaturePower(power)
+                        if matches!(view.zone, Zone::Battlefield | Zone::Exile) =>
+                    {
+                        Some(power)
+                    }
+                    EventObjectFacts::RevealedCostCreature { power, .. }
+                        if view.zone == Zone::Hand =>
+                    {
+                        Some(power)
+                    }
+                    _ => None,
+                };
+                if let Some(power) = power {
+                    *power = if view.is_creature() { view.power } else { 0 };
                 }
-                EventObjectFacts::RevealedCostCreature { power, .. } if view.zone == Zone::Hand => {
-                    Some(power)
-                }
-                _ => None,
-            };
-            if let Some(power) = power {
-                *power = if view.is_creature() { view.power } else { 0 };
             }
-        }
-        if let Some(copy) = &mut self.copy_event {
-            copy.spell.capture_chosen_cost_creature_departure(before);
-        }
+        });
     }
     pub(super) fn uses_chosen_cost_power(&self) -> bool {
         self.program().is_some_and(|(_, program)| {
@@ -483,18 +500,8 @@ impl SpellView {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 fn uses_event_subtype(program: &[Instruction]) -> bool {
-    program.iter().any(|instruction| match instruction {
-        Instruction::IfEventObjectSubtype { .. } => true,
-        Instruction::Modal(modes)
-        | Instruction::ModalRandom(modes)
-        | Instruction::ModalOnce(modes)
-        | Instruction::ModalOncePerTurn(modes)
-        | Instruction::ModalUpToX { modes, .. }
-        | Instruction::ModalUpToStat { modes, .. } => {
-            modes.iter().any(|mode| uses_event_subtype(mode.program))
-        }
-        _ => false,
-    })
+    linear::instructions(program)
+        .any(|instruction| matches!(instruction, Instruction::IfEventObjectSubtype { .. }))
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]

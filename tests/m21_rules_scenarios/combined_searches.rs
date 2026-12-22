@@ -75,7 +75,13 @@ fn shrine_search_allows_any_mana_value_and_requires_public_matches() {
     assert_eq!(game.observe(player).zone_search.unwrap().minimum, 1);
     reject(&mut game, Action::FinishSearch);
     reject(&mut game, Action::ChooseSearch { card: private });
+    let mut raw = game.clone();
+    Game::take_choice_checks();
+    raw.apply(player, Action::ChooseSearch { card: shrine })
+        .unwrap();
+    assert_eq!(Game::take_choice_checks(), 1);
     replay(&mut game, Action::ChooseSearch { card: shrine });
+    assert_eq!(raw.snapshot(), game.snapshot());
     replay(&mut game, Action::FinishSearch);
     assert_eq!(game.object_view(shrine).zone, Zone::Battlefield);
     assert_eq!(game.state.players[player.index()].library, library);

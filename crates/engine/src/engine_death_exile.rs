@@ -107,7 +107,7 @@ impl Game {
             };
             self.state
                 .death_exile_replacements
-                .get_or_insert_with(|| Box::new(Vec::new()))
+                .get_or_insert_default()
                 .push(rule);
         }
     }

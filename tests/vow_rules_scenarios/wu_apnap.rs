@@ -54,6 +54,8 @@ fn sacrifices_use_public_apnap_choices_and_commit_one_batch_even_for_number_thir
                 .chain((0..=13).map(|value| Action::ChooseSacrificeNumber { value }))
                 .collect::<Vec<_>>()
         );
+        check_numeric_proposal(&g, Action::ChooseSacrificeNumber { value: 13 }, true);
+        check_numeric_proposal(&g, Action::ChooseSacrificeNumber { value: 14 }, false);
         reject(&mut g, Action::ChooseSacrificeNumber { value: 14 });
         let saved = g.snapshot();
         let mut zero = g.clone();

@@ -250,6 +250,111 @@ fn the_next_whole_creature_and_planeswalker_event_copies_the_model_and_its_own_e
 }
 
 #[test]
+fn native_copy_indexes_other_entries_once_when_the_whole_graveyard_returns() {
+    let _rules = fixture_rules::activate(&[
+        (Card::from_name("Divination").unwrap(), &RETURN_BOTH),
+        (Card::from_name("Grizzly Bears").unwrap(), &ORDINARY_COPY),
+    ]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let model = put(&mut g, p.other(), "Savannah Lions", Zone::Battlefield);
+    let bear = put(&mut g, p, "Grizzly Bears", Zone::Graveyard);
+    let peers = (0..32)
+        .map(|_| put(&mut g, p.other(), "Hill Giant", Zone::Graveyard))
+        .collect::<Vec<_>>();
+    let spell = put(&mut g, p, "Divination", Zone::Hand);
+    cast(&mut g, spell, None);
+    reach_copy(&mut g);
+    let view = g.observe(p).entry_copy.unwrap();
+    assert_eq!(view.entrant, g.object_ref(bear));
+    assert_eq!(view.candidates, [g.object_ref(model)]);
+    Game::take_relation_reads();
+    let actions = g.legal_actions();
+    let checks = Game::take_relation_reads();
+    assert!(actions.contains(&Action::ChooseEntryCopy {
+        object: Some(g.object_ref(model))
+    }));
+    assert!(
+        checks <= 2 * g.state.objects.len(),
+        "{checks} simultaneous entry comparisons"
+    );
+    let invalid = g.object_ref(peers[31]);
+    reject(
+        &mut g,
+        Action::ChooseEntryCopy {
+            object: Some(invalid),
+        },
+    );
+    select_copy(&mut g, model);
+    finish_cohort(&mut g);
+    assert_eq!(
+        g.object_view(bear).card,
+        Card::from_name("Savannah Lions").unwrap()
+    );
+}
+
+#[test]
+fn successive_reflections_index_selected_effects_once_per_entrant() {
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let model = put(&mut g, p, "Savannah Lions", Zone::Battlefield);
+    let model = g.object_ref(model);
+    for _ in 0..48 {
+        g.register_next_entry_copy(model, 1 | 64);
+    }
+    let ids = g
+        .observe(p)
+        .next_entry_copies
+        .iter()
+        .map(|row| row.effect)
+        .collect::<Vec<_>>();
+    let bear = put(&mut g, p, "Grizzly Bears", Zone::Hand);
+    cast(&mut g, bear, None);
+    reach_copy(&mut g);
+    let choose = |effect| Action::ChooseNextEntryCopy { effect };
+    for &id in ids.iter().step_by(2) {
+        act(&mut g, choose(id));
+    }
+    let before = g.snapshot();
+    let remaining = ids.iter().skip(1).step_by(2).copied().collect::<Vec<_>>();
+    Game::take_relation_reads();
+    let actions = g.legal_actions();
+    let reads = Game::take_relation_reads();
+    let offered = actions
+        .iter()
+        .filter_map(|a| match a {
+            Action::ChooseNextEntryCopy { effect } => Some(*effect),
+            _ => None,
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(offered, remaining);
+    assert!(
+        reads <= 6 * ids.len(),
+        "{reads} membership checks for {} effects",
+        ids.len()
+    );
+    Game::take_relation_reads();
+    reject(&mut g, choose(ids[0]));
+    assert!(Game::take_relation_reads() <= 6 * ids.len());
+    let mut indexed = g.clone();
+    let action = choose(remaining[0]);
+    let index = actions.iter().position(|a| *a == action).unwrap();
+    indexed.apply_index(p, indexed.revision(), index).unwrap();
+    act(&mut g, action);
+    assert_eq!(g.snapshot(), indexed.snapshot());
+    g.restore(&before).unwrap();
+    for &id in &remaining[..remaining.len() - 1] {
+        act(&mut g, choose(id));
+    }
+    settle(&mut g);
+    assert_eq!(
+        g.object_view(bear).card,
+        Card::from_name("Savannah Lions").unwrap()
+    );
+    assert!(g.observe(p).next_entry_copies.is_empty());
+}
+
+#[test]
 fn each_affected_controller_orders_the_same_two_replacements_independently() {
     let _rules = fixture_rules::activate(&[
         (Card::from_name("Giant Growth").unwrap(), &REFLECT),
@@ -397,7 +502,7 @@ fn an_unused_replacement_expires_at_cleanup() {
 }
 
 #[test]
-fn a_linked_entry_in_payment_exposes_only_copy_orders_that_can_complete_the_spell() {
+fn a_linked_entry_must_settle_its_copy_order_before_casting() {
     const PRODUCER: CardRules = CardRules {
         effect: Effect::Creature(2, 1),
         activated: &[ActivatedAbility {
@@ -439,6 +544,20 @@ fn a_linked_entry_in_payment_exposes_only_copy_orders_that_can_complete_the_spel
     });
     let spell = put(&mut g, p, "Pacifism", Zone::Hand);
     g.state.players[p.index()].mana = [0; 6];
+    reject(&mut g, Action::AnnounceCast { card: spell });
+    choose(
+        &mut g,
+        |a| matches!(a, Action::ActivateMana { card, ability: 0, .. } if *card == first),
+    );
+    assert!(matches!(g.state.pending, Pending::EntryCopy { .. }));
+    let mut wrong = g.clone();
+    act(&mut wrong, Action::ChooseNextEntryCopy { effect: good });
+    reject(&mut wrong, Action::AnnounceCast { card: spell });
+    act(&mut g, Action::ChooseNextEntryCopy { effect: bad });
+    assert_eq!(
+        g.object_view(incoming).card,
+        Card::from_name("Savannah Lions").unwrap()
+    );
     act(&mut g, Action::AnnounceCast { card: spell });
     act(
         &mut g,
@@ -449,17 +568,6 @@ fn a_linked_entry_in_payment_exposes_only_copy_orders_that_can_complete_the_spel
     if g.legal_actions().contains(&Action::FinishTargets) {
         act(&mut g, Action::FinishTargets);
     }
-    choose(
-        &mut g,
-        |a| matches!(a, Action::ActivateMana { card, ability: 0, .. } if *card == first),
-    );
-    assert!(matches!(g.state.pending, Pending::EntryCopy { .. }));
-    reject(&mut g, Action::ChooseNextEntryCopy { effect: good });
-    act(&mut g, Action::ChooseNextEntryCopy { effect: bad });
-    assert_eq!(
-        g.object_view(incoming).card,
-        Card::from_name("Savannah Lions").unwrap()
-    );
     choose(
         &mut g,
         |a| matches!(a, Action::ActivateMana { card, ability: 0, .. } if *card == incoming),

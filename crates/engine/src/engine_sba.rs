@@ -6,22 +6,22 @@ use super::*;
 pub(super) struct LegendGroup {
     pub controller: Player,
     pub name: &'static str,
-    pub objects: Vec<ObjectRef>,
+    pub objects: legality_work::Rows<ObjectRef>,
     pub keep: Option<ObjectRef>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct SbaBatch {
     resume: Pending,
-    deaths: Vec<CardId>,
-    destruction_deaths: Vec<CardId>,
-    ceased: Vec<CardId>,
-    detached: Vec<ObjectRef>,
-    pairs: Vec<(ObjectRef, u64)>,
+    deaths: legality_work::Rows<CardId>,
+    destruction_deaths: legality_work::Rows<CardId>,
+    ceased: legality_work::Rows<CardId>,
+    detached: legality_work::Rows<ObjectRef>,
+    pairs: legality_work::Rows<(ObjectRef, u64)>,
     lost: [bool; 2],
     completed_dungeons: [bool; 2],
-    pub groups: Vec<LegendGroup>,
-    pub roles: Vec<RoleGroupView>,
+    pub groups: legality_work::Rows<LegendGroup>,
+    pub roles: legality_work::Rows<RoleGroupView>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl SbaBatch {
@@ -174,13 +174,13 @@ impl Game {
     fn collect_sba_batch(&self) -> SbaBatch {
         let mut batch = SbaBatch {
             resume: self.state.pending.clone(),
-            deaths: Vec::new(),
-            destruction_deaths: Vec::new(),
-            ceased: Vec::new(),
-            detached: Vec::new(),
-            pairs: Vec::new(),
-            groups: Vec::new(),
-            roles: Vec::new(),
+            deaths: Default::default(),
+            destruction_deaths: Default::default(),
+            ceased: Default::default(),
+            detached: Default::default(),
+            pairs: Default::default(),
+            groups: Default::default(),
+            roles: Default::default(),
             lost: self.state_based_game_losses(),
             completed_dungeons: self.dungeons_ready_to_complete(),
         };
@@ -310,18 +310,18 @@ impl Game {
                 if objects.len() > 1
                     && !batch.groups[first..]
                         .iter()
-                        .any(|group| group.objects == objects)
+                        .any(|group| group.objects.as_slice() == objects.as_slice())
                 {
                     batch.groups.push(LegendGroup {
                         controller,
                         name,
-                        objects,
+                        objects: objects.into(),
                         keep: None,
                     });
                 }
             }
         }
-        batch.roles = self.collect_role_choices(&mut batch.deaths);
+        batch.roles = self.collect_role_choices(&mut batch.deaths).into();
         batch
     }
 
@@ -391,6 +391,7 @@ impl Game {
             return;
         }
         loop {
+            auto_tap::limits::charge();
             self.sync_bound_faces();
             if self.state.transform_choices.is_some() {
                 return;
@@ -601,7 +602,7 @@ impl Game {
                 )
             })
             .collect();
-        let mut events = self.move_destruction_batch(batch.deaths, &protections);
+        let mut events = self.move_destruction_batch(batch.deaths.into(), &protections);
         for event in &mut events {
             if let Some(&(actor, _, mana_value)) =
                 sacrifices.iter().find(|&&(_, id, _)| id == event.before.id)

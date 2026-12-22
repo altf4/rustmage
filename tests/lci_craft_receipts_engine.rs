@@ -155,7 +155,7 @@ fn finish_craft(game: &mut Game) {
 }
 
 #[test]
-fn nested_and_direct_battlefield_exile_each_queue_one_craft_trigger() {
+fn manual_mana_exile_is_outside_craft_and_only_the_material_queues_a_trigger() {
     let observer = Card::from_name("Cartographer's Companion").unwrap();
     let _rules = fixture_rules::activate(&[(observer, &EXILE_MANA_AND_CRAFT_OBSERVER)]);
     let player = Player::P0;
@@ -176,12 +176,13 @@ fn nested_and_direct_battlefield_exile_each_queue_one_craft_trigger() {
     assert_eq!(outside.state.players[player.index()].life, life);
     assert_eq!(outside.hand_count(player), hand);
 
-    act(&mut game, announce(source, 1));
+    assert!(!game.legal_actions().contains(&announce(source, 1)));
+    reject(&mut game, announce(source, 1));
     let start_mana = choose_mana(mana, [0; 6]);
     act(&mut game, start_mana);
     assert_eq!(game.object_view(mana).zone, Zone::Exile);
-    assert_eq!(game.state.pending_triggers.len(), 1);
-    assert_eq!(game.observe(player).suspended_mana_announcements.len(), 1);
+    assert!(game.state.pending_triggers.is_empty());
+    assert!(game.observe(player).suspended_mana_announcements.is_empty());
     let snapshot = game.snapshot();
     let select_white = Action::ChooseMana { production: WHITE };
     let index = game
@@ -203,9 +204,11 @@ fn nested_and_direct_battlefield_exile_each_queue_one_craft_trigger() {
     assert_eq!(indexed.snapshot(), game.snapshot());
     assert_eq!(restored.snapshot(), game.snapshot());
 
+    assert!(game.state.pending_triggers.is_empty());
+    act(&mut game, announce(source, 1));
     select_materials(&mut game, &[material]);
     assert_eq!(game.object_view(material).zone, Zone::Exile);
-    assert_eq!(game.state.pending_triggers.len(), 2);
+    assert_eq!(game.state.pending_triggers.len(), 1);
     finish_craft(&mut game);
     for _ in 0..2 {
         if game.state.pending == Pending::Priority {
@@ -216,8 +219,8 @@ fn nested_and_direct_battlefield_exile_each_queue_one_craft_trigger() {
         });
     }
     settle(&mut game);
-    assert_eq!(game.state.players[player.index()].life, life + 2);
-    assert_eq!(game.hand_count(player), hand + 2);
+    assert_eq!(game.state.players[player.index()].life, life + 1);
+    assert_eq!(game.hand_count(player), hand + 1);
     assert_eq!(
         game.crafted_exiled_cards(game.object_ref(source)),
         vec![game.object_ref(material)]
@@ -523,10 +526,9 @@ fn crafted_power_uses_exile_cdas_and_signed_physical_card_power() {
     assert_eq!(game.object_view(souls).card, souls_card);
     let mut projection = game.entry_move(source, Zone::Battlefield, false);
     projection.project_printed_face(back);
-    projection.craft_materials = Some(Box::new(vec![
-        game.object_ref(souls),
-        game.object_ref(negative),
-    ]));
+    projection.craft_materials = Some(Box::new(
+        vec![game.object_ref(souls), game.object_ref(negative)].into(),
+    ));
     let preview = game.ghost_entry_preview(&projection).unwrap();
     assert_eq!((preview.power, preview.toughness), (-2, 4));
     settle(&mut game);

@@ -58,24 +58,20 @@ struct SelectedQuantities {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 fn selected(program: &[Instruction]) -> SelectedQuantities {
     fn amount(value: AmountValue, result: &mut SelectedQuantities) {
-        match value {
-            AmountValue::SourceMutations => result.mutations = true,
-            AmountValue::SourcePower | AmountValue::DeathPowerAboveSource => result.power = true,
-            AmountValue::SourceToughness => result.toughness = true,
-            AmountValue::SourceEquipmentCount => result.equipment = true,
-            AmountValue::Multiple { value, .. } | AmountValue::Divided { value, .. } => {
-                amount(*value, result)
-            }
-            AmountValue::Sum(values) => {
-                for value in values {
-                    amount(*value, result);
+        for leaf in value.leaves() {
+            match leaf {
+                AmountValue::SourceMutations => result.mutations = true,
+                AmountValue::SourcePower | AmountValue::DeathPowerAboveSource => {
+                    result.power = true
                 }
+                AmountValue::SourceToughness => result.toughness = true,
+                AmountValue::SourceEquipmentCount => result.equipment = true,
+                _ => (),
             }
-            _ => (),
         }
     }
     let mut result = SelectedQuantities::default();
-    for instruction in program {
+    for instruction in linear::instructions(program) {
         match *instruction {
             Instruction::DrawIfLifeAtLeastSourceNote | Instruction::NoteControllerLife => {
                 result.noted_life = true
@@ -84,27 +80,6 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
             Instruction::IfEnteringPowerGreaterThanSource { .. }
             | Instruction::CreateTokenSizedFromSourcePower { .. }
             | Instruction::CastLibraryTopUpToSourcePower { .. } => result.power = true,
-            Instruction::Modal(modes)
-            | Instruction::ModalRandom(modes)
-            | Instruction::ModalOnce(modes)
-            | Instruction::ModalOncePerTurn(modes)
-            | Instruction::ModalUpToX { modes, .. }
-            | Instruction::ModalUpToStat { modes, .. } => {
-                for mode in modes {
-                    let nested = selected(mode.program);
-                    result.mutations |= nested.mutations;
-                    result.noted_life |= nested.noted_life;
-                    result.power |= nested.power;
-                    result.colors |= nested.colors;
-                    result.toughness |= nested.toughness;
-                    result.equipment |= nested.equipment;
-                    result.attached_equipment |= nested.attached_equipment;
-                    result.explorer |= nested.explorer;
-                    result.source_control |= nested.source_control;
-                    result.source_presence |= nested.source_presence;
-                    result.source_tapped |= nested.source_tapped;
-                }
-            }
             Instruction::CounterUnlessPayCosts { costs, .. }
             | Instruction::MayPayCosts { costs, .. } => {
                 for cost in costs {
@@ -354,21 +329,24 @@ impl Game {
     }
 
     pub(super) fn equipped_creature_count(&self, player: Player) -> u128 {
-        self.state
-            .attachment_sources
-            .iter()
-            .filter_map(|&id| {
-                let recipient = self.state.objects[id as usize].attached_to?;
-                let creature = &self.state.objects[recipient.card as usize];
-                (creature.controller == player
-                    && ability_world::CharacteristicWorld::equipment_attached_to(
-                        self, id, recipient,
-                    )
-                    && self.is_creature(recipient.card))
-                .then_some(recipient)
-            })
-            .collect::<std::collections::HashSet<_>>()
-            .len() as u128
+        let mut counted = legality_work::table(false, self.state.objects.len());
+        let mut total = 0;
+        for &id in &self.state.attachment_sources {
+            let Some(recipient) = self.state.objects[id as usize].attached_to else {
+                continue;
+            };
+            let slot = recipient.card as usize;
+            let creature = &self.state.objects[slot];
+            if !counted[slot]
+                && creature.controller == player
+                && ability_world::CharacteristicWorld::equipment_attached_to(self, id, recipient)
+                && self.is_creature(recipient.card)
+            {
+                counted[slot] = true;
+                total += 1;
+            }
+        }
+        total
     }
     pub(super) fn source_equipment_count(&self, source: ObjectRef) -> Option<u64> {
         (self.on_battlefield(source.card) && self.object_ref(source.card) == source).then(|| {
@@ -751,42 +729,43 @@ impl Game {
 fn reads_chosen_type(program: &[Instruction]) -> bool {
     fn filter(value: crate::cards::LibrarySelectionFilter) -> bool {
         use crate::cards::LibrarySelectionFilter as F;
-        match value {
-            F::SourceChosenCreatureType => true,
-            F::AnyOf(rows) | F::AllOf(rows) => rows.iter().any(|row| filter(*row)),
+        linear::evaluate(
+            value,
+            |f| match f {
+                F::AnyOf(rows) | F::AllOf(rows) => linear::Term::Any(rows),
+                _ => linear::Term::Leaf,
+            },
+            |f| matches!(f, F::SourceChosenCreatureType),
+        )
+    }
+    linear::printed(program).any(|part| {
+        let instruction = match part {
+            linear::Printed::Instruction(step) => step,
+            linear::Printed::Targets(targets) => return targets.reads_source_creature_type(),
+        };
+        match instruction {
+            Instruction::SelectLibrary(spec) => filter(spec.filter),
+            Instruction::SelectLibraryTo(effect)
+            | Instruction::SelectLibraryToHandRememberCount(effect)
+            | Instruction::SelectLibraryToHandGainLifeIfLegendary { effect, .. }
+            | Instruction::SelectLibraryToExileRemember(effect)
+            | Instruction::SelectLibraryToRememberEntryCount { effect, .. }
+            | Instruction::SelectLibraryThenMayTransform(effect)
+            | Instruction::SelectLibraryThenReflexiveEquipment { effect, .. } => {
+                filter(effect.spec.filter)
+                    || match effect.look {
+                        LibraryLook::UntilMatch(quality)
+                        | LibraryLook::UntilMatchBelowManaValue {
+                            filter: quality, ..
+                        }
+                        | LibraryLook::UntilMatchAboveManaValue {
+                            filter: quality, ..
+                        } => filter(quality),
+                        _ => false,
+                    }
+            }
             _ => false,
         }
-    }
-    program.iter().any(|instruction| match instruction {
-        Instruction::SelectLibrary(spec) => filter(spec.filter),
-        Instruction::SelectLibraryTo(effect)
-        | Instruction::SelectLibraryToHandRememberCount(effect)
-        | Instruction::SelectLibraryToHandGainLifeIfLegendary { effect, .. }
-        | Instruction::SelectLibraryToExileRemember(effect)
-        | Instruction::SelectLibraryToRememberEntryCount { effect, .. }
-        | Instruction::SelectLibraryThenMayTransform(effect)
-        | Instruction::SelectLibraryThenReflexiveEquipment { effect, .. } => {
-            filter(effect.spec.filter)
-                || match effect.look {
-                    LibraryLook::UntilMatch(quality)
-                    | LibraryLook::UntilMatchBelowManaValue {
-                        filter: quality, ..
-                    }
-                    | LibraryLook::UntilMatchAboveManaValue {
-                        filter: quality, ..
-                    } => filter(quality),
-                    _ => false,
-                }
-        }
-        Instruction::Modal(modes)
-        | Instruction::ModalRandom(modes)
-        | Instruction::ModalOnce(modes)
-        | Instruction::ModalOncePerTurn(modes)
-        | Instruction::ModalUpToX { modes, .. }
-        | Instruction::ModalUpToStat { modes, .. } => modes.iter().any(|mode| {
-            mode.targets.reads_source_creature_type() || reads_chosen_type(mode.program)
-        }),
-        _ => false,
     })
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]

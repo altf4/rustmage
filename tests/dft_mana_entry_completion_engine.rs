@@ -1,4 +1,4 @@
-//! Paid mana receipts participate in the same projected entry world as their parent.
+//! Entry decisions during real mana payments and their effect on later costs.
 use crate::support::*;
 use rustmage::Card;
 use rustmage_core::cards::authored::{CardExtras, CardRules};
@@ -208,10 +208,9 @@ fn an_owned_entry_can_decline_copy_before_choosing_the_only_parent_funding_color
 }
 
 #[test]
-fn nonzero_previews_neither_admit_lost_quantity_nor_hide_new_quantity_during_entry() {
-    // Before sacrificing the source there are two Elves. One return leaves the
-    // count unchanged; two returns increase it. Both require every copier to
-    // become an Elf, so declining or copying a Giant must be rejected.
+fn an_explicit_entry_choice_determines_the_final_quantity_before_the_activation() {
+    // A returned copy can become an Elf, another Giant or neither.
+    // Only the real result contributes to the next activation.
     for (returns, parent_rules) in [(1, &THREE_PARENT), (2, &FOUR_PARENT)] {
         let _scope = fixture_rules::activate(&[
             (Card::GrizzlyBears, &COPY),
@@ -227,14 +226,11 @@ fn nonzero_previews_neither_admit_lost_quantity_nor_hide_new_quantity_during_ent
                 .map(|_| returning_copy(&mut g, p, source))
                 .collect::<Vec<_>>();
             g.state.players[p.index()].mana = [0; 6];
-            act(
-                &mut g,
-                Action::AnnounceActivate {
-                    card: parent,
-                    ability: 0,
-                    counter_payment: Counters::default(),
-                },
-            );
+            let activate = Action::AnnounceActivate {
+                card: parent,
+                ability: 0,
+                counter_payment: Counters::default(),
+            };
             act(&mut g, direct(source, [0, 2, 0, 0, 0, 0]));
             assert_eq!(
                 g.state.announcing.as_ref().unwrap().production,
@@ -251,9 +247,9 @@ fn nonzero_previews_neither_admit_lost_quantity_nor_hide_new_quantity_during_ent
                 .enumerate()
             {
                 for _ in 0..returns {
-                    reject(branch, entry_choice(None));
+                    assert!(branch.legal_actions().contains(&entry_choice(None)));
                     let wrong = entry_choice(Some(branch.object_ref(parent)));
-                    reject(branch, wrong);
+                    assert!(branch.legal_actions().contains(&wrong));
                     let action = entry_choice(Some(branch.object_ref(druid)));
                     if i == 1 {
                         index(branch, action);
@@ -277,9 +273,7 @@ fn nonzero_previews_neither_admit_lost_quantity_nor_hide_new_quantity_during_ent
                         act(branch, action);
                     }
                 }
-                assert!(
-                    matches!(branch.state.pending, Pending::PayCosts { player } if player == p)
-                );
+                assert_eq!(branch.state.pending, Pending::Priority);
                 assert_eq!(
                     branch.state.players[p.index()].mana,
                     [0, returns + 1, 0, 0, 0, 0]
@@ -289,6 +283,7 @@ fn nonzero_previews_neither_admit_lost_quantity_nor_hide_new_quantity_during_ent
                     assert!(branch.has_subtype(object, "Elf"));
                     assert!(branch.object_view(object).summoning_sick);
                 }
+                act(branch, activate.clone());
                 act(branch, direct(druid, [0, 0, 0, 0, 1, 0]));
                 pay(branch);
                 settle(branch);
@@ -342,16 +337,27 @@ fn a_departed_animated_mountain_receipt_adds_its_frozen_tap_bonus_exactly_once()
         assert_eq!(stats(&g, source), (1, 1));
         let parent = put(&mut g, p, "Hill Giant", Zone::Battlefield);
         returning_copy(&mut g, p, source);
-        g.state.players[p.index()].mountain_mana_bonus = 1;
         g.state.players[p.index()].mana = [0; 6];
-        act(
-            &mut g,
-            Action::AnnounceActivate {
-                card: parent,
-                ability: 0,
-                counter_payment: Counters::default(),
-            },
-        );
+        let activate = Action::AnnounceActivate {
+            card: parent,
+            ability: 0,
+            counter_payment: Counters::default(),
+        };
+        reject(&mut g, activate.clone());
+        // The land's ordinary tap pays {1}{R} on its own with the bonus.
+        // Check that route separately, without using its sacrifice ability.
+        g.state.players[p.index()].mountain_mana_bonus = 1;
+        let mut land = g.clone();
+        index(&mut land, activate.clone());
+        index(&mut land, Action::TapMana { card: source });
+        assert_eq!(land.state.players[p.index()].mana, [0, 0, 0, 2, 0, 0]);
+        pay(&mut land);
+        settle(&mut land);
+        assert!(land.on_battlefield(source));
+        assert_eq!(land.counter_count(parent, CounterKind::PlusOne), 1);
+        assert_eq!(land.state.players[p.index()].mana, [0; 6]);
+        // Pay the sacrifice cost manually to exercise the departing source
+        // and verify that the bonus survives the intervening copy choice.
         act(&mut g, direct(source, [0; 6]));
         assert_eq!(
             g.state
@@ -382,6 +388,10 @@ fn a_departed_animated_mountain_receipt_adds_its_frozen_tap_bonus_exactly_once()
                 act(branch, choice);
             }
             assert_eq!(branch.object_view(source).zone, Zone::Graveyard);
+            Game::limit_next_legality_check(0);
+            let limited = branch.observe(p);
+            assert!(limited.manual_actions && limited.actions.is_empty());
+            assert!(limited.mana_choices.is_empty());
             assert_eq!(branch.observe(p).mana_choices.len(), 5);
             reject(
                 branch,
@@ -401,6 +411,7 @@ fn a_departed_animated_mountain_receipt_adds_its_frozen_tap_bonus_exactly_once()
             let lots = &branch.state.mana_lots.as_ref().unwrap().pools[p.index()];
             assert_eq!(lots.len(), 1);
             assert_eq!(lots[0].amounts, [1, 0, 0, 0, 0, 0]);
+            act(branch, activate.clone());
             pay(branch);
             settle(branch);
             assert_eq!(branch.counter_count(parent, CounterKind::PlusOne), 1);
@@ -412,7 +423,7 @@ fn a_departed_animated_mountain_receipt_adds_its_frozen_tap_bonus_exactly_once()
 }
 
 #[test]
-fn a_fixed_prefix_inside_a_root_plot_mana_child_cannot_exile_the_plotted_hand_subject() {
+fn a_manual_filter_before_plot_cannot_pay_with_a_second_complex_activation() {
     const RR: Mana = [0, 0, 0, 2, 0, 0];
     const G: Mana = [0, 0, 0, 0, 1, 0];
     const CHILD: CardRules = CardRules {
@@ -467,7 +478,8 @@ fn a_fixed_prefix_inside_a_root_plot_mana_child_cannot_exile_the_plotted_hand_su
         act(&mut free, bad_prefix.clone());
         assert_eq!(free.object_view(plotted).zone, Zone::Exile);
         assert_eq!(free.state.players[p.index()].mana, G);
-        act(&mut g, Action::AnnouncePlot { card: plotted });
+        reject(&mut g, Action::AnnouncePlot { card: plotted });
+        reject(&mut free, Action::AnnouncePlot { card: plotted });
         act(
             &mut g,
             Action::AnnounceMana {
@@ -479,18 +491,8 @@ fn a_fixed_prefix_inside_a_root_plot_mana_child_cannot_exile_the_plotted_hand_su
         );
         assert!(g.state.mana_announcement_stack.is_none());
         assert!(matches!(g.state.pending, Pending::PayCosts { .. }));
-        assert!(matches!(
-            g.state
-                .announcing
-                .as_ref()
-                .unwrap()
-                .mana_output
-                .as_ref()
-                .unwrap()
-                .resume
-                .as_deref(),
-            Some(Pending::PlotPayment { .. })
-        ));
+        assert_eq!(g.state.announcing.as_ref().unwrap().production, Some(RR));
+        assert!(g.state.announcing.as_ref().unwrap().mana_output.is_none());
         let saved = g.snapshot();
         let mut raw = g.clone();
         let mut indexed = g.clone();
@@ -510,6 +512,7 @@ fn a_fixed_prefix_inside_a_root_plot_mana_child_cannot_exile_the_plotted_hand_su
                 act(branch, good);
             }
             pay(branch);
+            act(branch, Action::AnnouncePlot { card: plotted });
             assert!(matches!(branch.state.pending, Pending::PlotPayment { .. }));
             assert_eq!(branch.state.players[p.index()].mana, RR);
             let payment = Action::PayPlot { payment: RR };

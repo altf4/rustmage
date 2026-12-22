@@ -214,7 +214,7 @@ fn nest_surveils_only_on_its_own_upkeep_and_can_use_the_milled_card_to_pay_for_a
     let draw = put(&mut g, p, "Divination", Zone::Hand);
     reject(&mut g, Action::AnnounceCast { card: draw });
     let second = put(&mut g, p, "Forest", Zone::Graveyard);
-    act(&mut g, Action::AnnounceCast { card: draw });
+    reject(&mut g, Action::AnnounceCast { card: draw });
     exile_for_mana(&mut g, source, first);
     let mut illegal = g.clone();
     act(&mut illegal, nest(source));
@@ -225,6 +225,7 @@ fn nest_surveils_only_on_its_own_upkeep_and_can_use_the_milled_card_to_pay_for_a
     exile_for_mana(&mut g, source, second);
     assert_eq!(g.state.players[p.index()].mana, [0, 1, 0, 0, 0, 2]);
     assert_eq!(g.available_mana(p, mana_lots::Purpose::Other), BLUE);
+    act(&mut g, Action::AnnounceCast { card: draw });
     pay(&mut g);
     settle(&mut g);
     assert_eq!(g.hand_count(p), 2);

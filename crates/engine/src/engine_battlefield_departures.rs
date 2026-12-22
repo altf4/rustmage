@@ -379,7 +379,7 @@ impl Game {
             .state
             .delayed_target_events
             .as_deref()
-            .map_or(&[][..], Vec::as_slice);
+            .map_or(&[][..], |rows| rows.as_slice());
         let delayed_mana = delayed
             .iter()
             .any(DelayedTargetTriggerView::reads_departure_mana_value);

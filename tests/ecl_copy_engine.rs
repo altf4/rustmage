@@ -72,7 +72,7 @@ fn copy_exception_is_copiable_owned_and_matches_funding_projection() {
     };
     let world = FundingState::from_game(&g, &goal);
     let mut projection = None;
-    world.visit_entry_moves(vec![movement.clone()], true, None, &mut |next| {
+    world.after_entries(vec![movement.clone()], &[], &mut |next| {
         projection =
             Some(characteristic_query::CharacteristicQuery::in_world(next).object_view(entrant));
         false

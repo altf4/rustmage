@@ -430,7 +430,7 @@ fn projected_copy_entry_matches_actual_view_and_later_virtual_departure_restores
     let world = FundingState::from_game(&g, &goal(Player::P0));
     let mut projected = None;
     let mut departed = false;
-    world.visit_entry_moves(vec![movement.clone()], true, None, &mut |next| {
+    world.after_entries(vec![movement.clone()], &[], &mut |next| {
         projected =
             Some(characteristic_query::CharacteristicQuery::in_world(next).object_view(copy));
         next.cost_departures(&[next.reference(copy)], Zone::Graveyard, &mut |after| {
@@ -458,7 +458,7 @@ fn projected_copy_entry_matches_actual_view_and_later_virtual_departure_restores
 }
 
 #[test]
-fn an_as_entry_copy_can_supply_the_remaining_parent_cast_mana_and_decline_is_unfundable() {
+fn mana_from_a_returned_copy_requires_choosing_the_blueprint_before_casting() {
     const SAC_MANA: CardRules = CardRules {
         effect: Effect::Creature(1, 1),
         activated: &[ActivatedAbility {
@@ -503,11 +503,24 @@ fn an_as_entry_copy_can_supply_the_remaining_parent_cast_mana_and_decline_is_unf
     let target = put(&mut g, Player::P0, "Savannah Lions", Zone::Battlefield);
     let spell = put(&mut g, Player::P0, "Pacifism", Zone::Hand);
     g.state.players[0].mana = [0; 6];
-    assert!(
-        g.legal_actions()
-            .contains(&Action::AnnounceCast { card: spell }),
-        "the projected returned copy provides the second mana"
+    let cast = Action::AnnounceCast { card: spell };
+    assert!(!g.legal_actions().contains(&cast));
+    reject(&mut g, cast.clone());
+    choose(
+        &mut g,
+        |action| matches!(action,Action::ActivateMana {card,ability:0,production:[1,0,0,0,0,0],..} if *card==mana),
     );
+    assert!(matches!(g.state.pending, Pending::EntryCopy { .. }));
+    assert_eq!(g.state.objects[mana as usize].zone, Zone::Graveyard);
+    let mut decline = g.clone();
+    act(&mut decline, Action::ChooseEntryCopy { object: None });
+    reject(&mut decline, cast.clone());
+    select_copy(&mut g, blueprint);
+    assert_eq!(
+        g.state.objects[returning as usize].card,
+        Card::from_name("Cultivator's Caravan").unwrap()
+    );
+    assert!(g.legal_actions().contains(&cast));
     act(&mut g, Action::AnnounceCast { card: spell });
     act(
         &mut g,
@@ -518,18 +531,6 @@ fn an_as_entry_copy_can_supply_the_remaining_parent_cast_mana_and_decline_is_unf
     if g.legal_actions().contains(&Action::FinishTargets) {
         act(&mut g, Action::FinishTargets);
     }
-    choose(
-        &mut g,
-        |action| matches!(action,Action::ActivateMana {card,ability:0,production:[1,0,0,0,0,0],..} if *card==mana),
-    );
-    assert!(matches!(g.state.pending, Pending::EntryCopy { .. }));
-    assert_eq!(g.state.objects[mana as usize].zone, Zone::Graveyard);
-    reject(&mut g, Action::ChooseEntryCopy { object: None });
-    select_copy(&mut g, blueprint);
-    assert_eq!(
-        g.state.objects[returning as usize].card,
-        Card::from_name("Cultivator's Caravan").unwrap()
-    );
     choose(
         &mut g,
         |action| matches!(action,Action::ActivateMana {card,ability:0,..} if *card==returning),
@@ -771,13 +772,19 @@ fn a_simultaneously_departing_battlefield_blueprint_remains_copyable() {
         ];
         let world = FundingState::from_game(&g, &goal(Player::P0));
         let mut projected = false;
-        world.visit_entry_moves(moves.clone(), true, None, &mut |next| {
-            if next.object(incoming).card == Card::from_name("Savannah Lions").unwrap() {
-                assert_eq!(next.object(blueprint).zone, destination);
-                projected = true;
-            }
-            false
-        });
+        world.after_entries(
+            moves.clone(),
+            &[Action::ChooseEntryCopy {
+                object: Some(g.object_ref(blueprint)),
+            }],
+            &mut |next| {
+                if next.object(incoming).card == Card::from_name("Savannah Lions").unwrap() {
+                    assert_eq!(next.object(blueprint).zone, destination);
+                    projected = true;
+                }
+                false
+            },
+        );
         assert!(
             projected,
             "pre-event battlefield blueprint remains eligible in funding"

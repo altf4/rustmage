@@ -53,6 +53,41 @@ fn thopters(game: &Game, player: Player) -> Vec<ObjectView> {
 }
 
 #[test]
+fn lilianas_public_keep_choices_use_the_visible_menu_prefix() {
+    let p = Player::P0;
+    let q = p.other();
+    let mut g = scenario(p);
+    let liliana = put(&mut g, p, "Liliana, Dreadhorde General", Zone::Battlefield);
+    g.add_counter(liliana, CounterKind::Loyalty, 10);
+    let keep = put(&mut g, q, "Grizzly Bears", Zone::Battlefield);
+    let other = put(&mut g, q, "Hill Giant", Zone::Battlefield);
+    let choices = [g.object_ref(keep), g.object_ref(other)];
+    act(
+        &mut g,
+        Action::AnnounceActivate {
+            card: liliana,
+            ability: 2,
+            counter_payment: Counters::default(),
+        },
+    );
+    pay(&mut g);
+    act(&mut g, Action::Pass);
+    act(&mut g, Action::Pass);
+    assert_eq!(g.state.pending, Pending::LinkedChoice { player: q });
+    Game::limit_next_legality_check(0);
+    let partial = g.observe(q);
+    assert!(partial.manual_actions && partial.actions.is_empty());
+    assert!(partial.keep_types.unwrap().candidates.is_empty());
+    let public = g.observe(p);
+    assert!(public.actions.is_empty() && !public.manual_actions);
+    assert_eq!(public.keep_types.unwrap().candidates, choices);
+    assert_eq!(g.observe(q).keep_types.unwrap().candidates, choices);
+    act(&mut g, Action::KeepPermanentType { object: choices[0] });
+    assert!(g.on_battlefield(keep));
+    assert_eq!(g.object_view(other).zone, Zone::Graveyard);
+}
+
+#[test]
 fn both_piles_stay_revealed_and_only_actual_graveyard_arrivals_grow_the_token() {
     let spell = Card::from_name("Opt").unwrap();
     let _rules = fixture_rules::activate(&[(spell, &REVEALED_PARTITION), (THOPTER, &ZERO_THOPTER)]);

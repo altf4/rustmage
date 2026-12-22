@@ -79,7 +79,7 @@ fn mana(source: CardId, production: Mana) -> Action {
     }
 }
 #[test]
-fn an_entry_during_mana_payment_establishes_day_for_a_later_power_based_producer() {
+fn a_return_establishes_day_before_a_power_based_producer_can_fund_the_cast() {
     let p = Player::P0;
     let druid = Card::from_name("Druid of the Cowl").unwrap();
     let _f = fixture_rules::activate(&[
@@ -101,6 +101,8 @@ fn an_entry_during_mana_payment_establishes_day_for_a_later_power_based_producer
         exiled: g.object_ref(returned),
         return_zone: Zone::Battlefield,
     });
+    reject(&mut g, cast.clone());
+    act(&mut g, mana(source, [0, 0, 0, 0, 0, 1]));
     let entered = g.snapshot();
     let i = g
         .legal_actions()
@@ -113,7 +115,6 @@ fn an_entry_during_mana_payment_establishes_day_for_a_later_power_based_producer
     assert_eq!(indexed.snapshot(), g.snapshot());
     g.restore(&entered).unwrap();
     act(&mut g, cast);
-    act(&mut g, mana(source, [0, 0, 0, 0, 0, 1]));
     assert_eq!(g.observe(p).day_night, Some(DayNight::Day));
     assert_eq!(g.object_view(returned).zone, Zone::Battlefield);
     assert_eq!(stats(&g, producer).0, 1);
@@ -144,7 +145,7 @@ fn materialized_funding_events_retain_the_projected_day_or_night_designation() {
 }
 
 #[test]
-fn an_ordinary_return_of_a_daybound_creature_establishes_day_for_the_projected_mana_window() {
+fn a_daybound_creature_returning_establishes_day_before_the_cast() {
     const BOUND: CardRules = CardRules {
         effect: Effect::Creature(2, 2),
         extras: &CardExtras {
@@ -172,9 +173,10 @@ fn an_ordinary_return_of_a_daybound_creature_establishes_day_for_the_projected_m
         return_zone: Zone::Battlefield,
     });
     g.state.players[p.index()].mana = [0; 6];
-    act(&mut g, Action::AnnounceCast { card: spell });
+    reject(&mut g, Action::AnnounceCast { card: spell });
     act(&mut g, mana(source, [0, 0, 0, 0, 0, 1]));
     assert_eq!(g.observe(p).day_night, Some(DayNight::Day));
+    act(&mut g, Action::AnnounceCast { card: spell });
     act(&mut g, mana(producer, [0, 1, 0, 0, 0, 0]));
     pay(&mut g);
     assert_eq!(g.state.stack.last().unwrap().source.unwrap().id, spell);
@@ -281,8 +283,8 @@ fn check_night_mana(copy: bool) {
     act(&mut manual, mana(wolf, [0, 1, 0, 0, 0, 0]));
     assert_eq!(manual.state.players[p.index()].mana, [0, 1, 0, 0, 0, 1]);
 
-    // Both an existing payment projection and a fresh mana search must
-    // find the same two activations as the individual actions above.
+    // The preview sees the current face. Daybound changes only once the
+    // source of suppression has actually left the battlefield.
     let goal = FundingGoal {
         actor: p,
         required: [0, 1, 0, 0, 0, 0],
@@ -292,24 +294,17 @@ fn check_night_mana(copy: bool) {
     };
     let before = g.snapshot();
     let world = FundingState::from_game(&g, &goal);
-    assert!(
-        world.cost_departures(&[g.object_ref(suppression)], Zone::Graveyard, &mut |next| {
-            let restored =
-                characteristic_query::CharacteristicQuery::in_world(next).object_view(wolf);
-            assert_eq!(restored.card, Card::HillGiant);
-            assert!(restored.temporary_copy.is_none());
-            true
-        })
-    );
+    assert!(!world.reachable(&goal));
     let mut projected = world.clone();
     projected.prepare_entry_projection();
-    assert!(projected.reachable(&goal, &mut Default::default()));
-    assert!(world.reachable(&goal, &mut Default::default()));
+    assert!(!projected.reachable(&goal));
     assert_eq!(g.snapshot(), before);
 
-    act(&mut g, Action::AnnounceCast { card: spell });
+    reject(&mut g, Action::AnnounceCast { card: spell });
     act(&mut g, mana(suppression, [0, 0, 0, 0, 0, 1]));
     assert_eq!(g.object_view(wolf).card, Card::HillGiant);
+    assert!(g.object_view(wolf).temporary_copy.is_none());
+    act(&mut g, Action::AnnounceCast { card: spell });
     act(&mut g, mana(wolf, [0, 1, 0, 0, 0, 0]));
     pay(&mut g);
     assert_eq!(g.state.stack.last().unwrap().source.unwrap().id, spell);

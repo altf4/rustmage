@@ -195,7 +195,7 @@ fn projected_entry_has_the_same_treasure_type_and_mana_grant() {
     };
     let world = FundingState::from_game(&game, &goal);
     let mut projected = None;
-    world.visit_entry_moves(vec![movement.clone()], true, None, &mut |next| {
+    world.after_entries(vec![movement.clone()], &[], &mut |next| {
         let view = characteristic_query::CharacteristicQuery::in_world(next).object_view(recipient);
         assert_eq!(view.kinds, 16);
         assert!(view.has_subtype("Treasure"));

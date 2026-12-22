@@ -131,6 +131,22 @@ pub(super) enum CandidatePurpose {
     Resolution,
 }
 
+/// A prohibition applies in the world where the cost is paid. An earlier
+/// mana activation may remove its provider. A replacement of an otherwise
+/// legal zone move is handled separately by the zone-change rules.
+pub(super) fn exiles_from_graveyard(kind: EffectChoiceKind) -> bool {
+    matches!(
+        kind.payment_kind(),
+        EffectChoiceKind::ExileControlledOrGraveyard
+            | EffectChoiceKind::ExileCraftNonlands(_)
+            | EffectChoiceKind::ExileCraftMaterials(_)
+            | EffectChoiceKind::ExileGraveyard
+            | EffectChoiceKind::ExileGraveyardCards(_)
+            | EffectChoiceKind::ExileGraveyardRange { .. }
+            | EffectChoiceKind::ExileGraveyardSymbols { .. }
+    )
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn counter_cost_bearer<W: ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
@@ -313,7 +329,10 @@ impl Game {
         else {
             return false;
         };
-        let selected = a.additional_group.as_deref().map_or(&[][..], Vec::as_slice);
+        let selected = a
+            .additional_group
+            .as_deref()
+            .map_or(&[][..], |rows| rows.as_slice());
         materials.accepts(selected.len()) && self.cast_cost_group_fundable(selected, true)
     }
     pub(super) fn resolution_payment_candidate(
@@ -422,16 +441,7 @@ impl Game {
             return false;
         }
         if purpose != CandidatePurpose::FundingPreview
-            && matches!(
-                spec.kind.payment_kind(),
-                EffectChoiceKind::ExileControlledOrGraveyard
-                    | EffectChoiceKind::ExileCraftNonlands(_)
-                    | EffectChoiceKind::ExileCraftMaterials(_)
-                    | EffectChoiceKind::ExileGraveyard
-                    | EffectChoiceKind::ExileGraveyardCards(_)
-                    | EffectChoiceKind::ExileGraveyardRange { .. }
-                    | EffectChoiceKind::ExileGraveyardSymbols { .. }
-            )
+            && exiles_from_graveyard(spec.kind)
             && world.graveyard_exile_prohibited(object.card)
         {
             return false;
@@ -921,9 +931,10 @@ impl Game {
         actor: Player,
         source: CardId,
     ) -> u32 {
+        // Only actual objects in the requested zone can pay. The same
+        // bound applies when projecting the simultaneous departure.
+        let limit = funding::cast_cost_planning::MAX_DEPARTURES;
         if let EffectChoiceKind::ExileHandForGenericReduction(_) = kind {
-            // Mana abilities can return linked cards while the cast is in progress.
-            // Leave color and exact availability to the projected payment search.
             let hand = self
                 .state
                 .objects
@@ -936,13 +947,7 @@ impl Game {
                         && object.is_card()
                 })
                 .count();
-            let returns = self
-                .state
-                .exile_links
-                .iter()
-                .filter(|link| link.return_zone == Zone::Hand)
-                .count();
-            return u32::try_from(hand.saturating_add(returns)).unwrap_or(u32::MAX);
+            return hand.min(limit) as u32;
         }
         let battlefield = self
             .state
@@ -950,15 +955,7 @@ impl Game {
             .iter()
             .filter(|object| object.zone == Zone::Battlefield)
             .count();
-        // A mana ability may immediately return a linked permanent, or change
-        // the control or types of a permanent already on the battlefield.
-        let linked_returns = self
-            .state
-            .exile_links
-            .iter()
-            .filter(|link| link.return_zone == Zone::Battlefield)
-            .count();
-        u32::try_from(battlefield.saturating_add(linked_returns)).unwrap_or(u32::MAX)
+        battlefield.min(limit) as u32
     }
 
     pub(super) fn group_cost_fundable(
@@ -987,62 +984,40 @@ impl Game {
             | EffectChoiceKind::ExileHandCardsOfColor { count: n, .. } => n as usize,
             _ => unreachable!("group cost"),
         };
-        let Some(needed) = amount.checked_sub(chosen.len()) else {
-            return false;
-        };
-        // This fallback enumerates current candidates, not future projected
-        // objects. Rule out an undersized candidate set before funding search.
-        let eligible = |r: ObjectRef| {
-            !chosen.contains(&r)
-                && self.additional_reservation_candidate(spec, goal.actor, source, r)
-                && (!matches!(spec.kind.payment_kind(), EffectChoiceKind::TapPermanents(_))
-                    || !tap_cost_reserves_source(&goal, r))
-        };
-        if needed > 0
-            && (0..self.state.objects.len())
-                .map(|id| self.object_ref(id as CardId))
-                .filter(|&r| eligible(r))
-                .take(needed)
-                .count()
-                < needed
-        {
+        // One current-state witness. Only the player may try other material
+        // choices. Never permute a mandatory prefix.
+        if chosen.len() > amount || !named_exile_group_matches(self, spec.kind, chosen) {
             return false;
         }
-        if !self.can_fund_for(goal.clone(), purpose) {
-            return false;
-        }
-        self.group_cost_fundable_selected(goal, purpose, spec, source, chosen, amount)
-    }
-
-    fn group_cost_fundable_selected(
-        &self,
-        goal: FundingGoal,
-        purpose: mana_lots::Purpose,
-        spec: AdditionalCost,
-        source: ObjectRef,
-        chosen: &[ObjectRef],
-        amount: usize,
-    ) -> bool {
-        if !named_exile_group_matches(self, spec.kind, chosen) {
-            return false;
-        }
-        if chosen.len() == amount {
-            return self.can_fund_cost_group(goal, purpose, spec, chosen);
-        }
-        (0..self.state.objects.len()).any(|id| {
-            let r = self.object_ref(id as CardId);
-            if chosen.contains(&r)
-                || !self.additional_reservation_candidate(spec, goal.actor, source, r)
-                || (matches!(spec.kind.payment_kind(), EffectChoiceKind::TapPermanents(_))
-                    && tap_cost_reserves_source(&goal, r))
-            {
+        let mut group = chosen.to_vec();
+        let mut used = legality_work::table(false, self.state.objects.len());
+        for r in chosen {
+            if std::mem::replace(&mut used[r.card as usize], true) {
                 return false;
             }
-            let mut next = chosen.to_vec();
-            next.push(r);
-            self.group_cost_fundable_selected(goal.clone(), purpose, spec, source, &next, amount)
-        })
+        }
+        for (id, taken) in used.into_iter().enumerate() {
+            if group.len() == amount {
+                break;
+            }
+            if taken {
+                continue;
+            }
+            let r = self.object_ref(id as CardId);
+            if !self.additional_reservation_candidate(spec, goal.actor, source, r)
+                || matches!(spec.kind.payment_kind(), EffectChoiceKind::TapPermanents(_))
+                    && tap_cost_reserves_source(&goal, r)
+            {
+                continue;
+            }
+            group.push(r);
+            if !named_exile_group_matches(self, spec.kind, &group) {
+                group.pop();
+            }
+        }
+        group.len() == amount && self.can_fund_cost_group(goal, purpose, spec, &group)
     }
+
     pub(super) fn different_name_sacrifice_fundable(
         &self,
         goal: FundingGoal,
@@ -1050,27 +1025,39 @@ impl Game {
         amount: u16,
         chosen: &[ObjectRef],
     ) -> bool {
-        if chosen.len() == usize::from(amount) {
-            return self.can_fund_sacrifice_group(goal, spec, chosen);
-        }
         let source = goal.source.as_ref().expect("activation source").0;
-        (0..self.state.objects.len()).any(|id| {
-            let object = self.object_ref(id as CardId);
-            if chosen.contains(&object)
-                || !self.additional_reservation_candidate(spec, goal.actor, source, object)
-                || chosen.iter().any(|r| {
-                    crate::card_names::same_name(
-                        self.object_view(r.card).name(),
-                        self.object_view(object.card).name(),
-                    )
-                })
-            {
-                return false;
+        let mut selected = Vec::with_capacity(usize::from(amount).min(self.state.objects.len()));
+        let mut used = legality_work::table(false, self.state.objects.len());
+        // Keys are parts of printed names in the fixed catalogue. The tree
+        // depth is bounded independently of the number of objects in play.
+        let mut names = std::collections::BTreeSet::new();
+        let supplied = chosen.iter().copied().map(|r| (r, true));
+        let candidates =
+            (0..self.state.objects.len()).map(|i| (self.object_ref(i as CardId), false));
+        for (object, fixed) in supplied.chain(candidates) {
+            if selected.len() == usize::from(amount) {
+                break;
             }
-            let mut next = chosen.to_vec();
-            next.push(object);
-            self.different_name_sacrifice_fundable(goal.clone(), spec, amount, &next)
-        })
+            let name = ability_world::CharacteristicWorld::name(self, object.card);
+            let keys = name
+                .split(" // ")
+                .filter(|part| !part.is_empty())
+                .map(crate::card_names::comparison_key);
+            if std::mem::replace(&mut used[object.card as usize], true)
+                || !self.additional_reservation_candidate(spec, goal.actor, source, object)
+                || keys.clone().any(|part| names.contains(part))
+            {
+                if fixed {
+                    return false;
+                }
+                continue;
+            }
+            names.extend(keys);
+            selected.push(object);
+        }
+        selected.len() == usize::from(amount)
+            && chosen.len() <= selected.len()
+            && self.can_fund_sacrifice_group(goal, spec, &selected)
     }
     pub(super) fn activation_can_fund(
         &self,
@@ -1116,7 +1103,7 @@ impl Game {
             });
             let selected = current
                 .and_then(|a| a.additional_group.as_deref())
-                .map_or(&[][..], Vec::as_slice);
+                .map_or(&[][..], |rows| rows.as_slice());
             return self.variable_cost_group_fundable(
                 goal.clone(),
                 self.funding_purpose(&goal),
@@ -1143,7 +1130,7 @@ impl Game {
                         && a.item.controller == goal.actor
                 })
                 .and_then(|a| a.creature_counter_cost.as_deref())
-                .map_or(&[][..], Vec::as_slice);
+                .map_or(&[][..], |rows| rows.as_slice());
             return self.counter_cost_fundable(goal, purpose, spec, selected);
         }
         if matches!(
@@ -1182,10 +1169,9 @@ impl Game {
         })
     }
     pub(super) fn additional_choice_available(&self, object: ObjectRef) -> bool {
+        #[cfg(feature = "test-support")]
+        legality_work::choice_check();
         let a = self.state.announcing.as_ref().unwrap();
-        if !self.mana_parent_fundable(Some(object), None) {
-            return false;
-        }
         let Some(spec) = a.additional_cost() else {
             return false;
         };
@@ -1195,7 +1181,7 @@ impl Game {
             return a
                 .additional_group
                 .as_ref()
-                .is_none_or(|group| !group.contains(&object))
+                .is_none_or(|group| !legality_work::rows(group).contains(&object))
                 && self.additional_candidate(
                     spec,
                     a.item.controller,
@@ -1237,7 +1223,7 @@ impl Game {
                 )
             {
                 let mut selected = a.additional_group.as_deref().cloned().unwrap_or_default();
-                if selected.contains(&object) {
+                if legality_work::rows(&selected).contains(&object) {
                     return false;
                 }
                 if matches!(
@@ -1261,7 +1247,7 @@ impl Game {
                 .additional_group
                 .as_ref()
                 .map_or_else(Vec::new, |g| g.to_vec());
-            if selected.contains(&object)
+            if legality_work::rows(&selected).contains(&object)
                 || selected.iter().any(|r| {
                     crate::card_names::same_name(
                         self.object_view(r.card).name(),
@@ -1306,7 +1292,7 @@ impl Game {
                 .additional_group
                 .as_ref()
                 .map_or_else(Vec::new, |g| g.to_vec());
-            if selected.contains(&object)
+            if legality_work::rows(&selected).contains(&object)
                 || !self.additional_reservation_candidate(
                     spec,
                     a.item.controller,
@@ -1436,9 +1422,7 @@ impl Game {
             _ => None,
         };
         if let Some(amount) = group_amount {
-            let group = a
-                .additional_group
-                .get_or_insert_with(|| Box::new(Vec::new()));
+            let group = a.additional_group.get_or_insert_with(Box::default);
             group.push(object);
             if group.len() < amount {
                 return;
@@ -2258,19 +2242,22 @@ impl Game {
             }
         }
     }
-    pub(super) fn additional_cost_view(&self, viewer: Player) -> Option<AdditionalCostView> {
+    pub(super) fn additional_cost_view(
+        &self,
+        viewer: Player,
+        rows: &[Action],
+    ) -> Option<AdditionalCostView> {
         let a = self.state.announcing.as_ref()?;
         if !self.shares_information(viewer, a.item.controller) {
             return None;
         }
+        let choosing = matches!(self.state.pending, Pending::AdditionalCost { .. });
+        let candidates = if choosing {
+            Self::listed_objects(rows)
+        } else {
+            Vec::new()
+        };
         if let Some(amount) = a.paying_escape() {
-            let mut candidates = Vec::new();
-            self.visit_escape_exiles(&mut |action| {
-                if let Action::ChooseAdditionalCost { object } = action {
-                    candidates.push(object);
-                }
-                false
-            });
             return Some(AdditionalCostView {
                 kind: escape::exile_cost(amount).kind,
                 selected: None,
@@ -2283,15 +2270,6 @@ impl Game {
         }
         if let Some(clause) = a.ordered_origin_object_cost() {
             let (spec, selected) = clause.origin_object_payment()?;
-            let mut candidates = Vec::new();
-            if matches!(self.state.pending, Pending::AdditionalCost { .. }) {
-                self.visit_origin_object_cost(clause, &mut |action| {
-                    if let Action::ChooseAdditionalCost { object } = action {
-                        candidates.push(object);
-                    }
-                    false
-                });
-            }
             return Some(AdditionalCostView {
                 kind: spec.kind,
                 selected,
@@ -2306,14 +2284,6 @@ impl Game {
         if forage::is_forage_cost(spec) || evidence::threshold(spec).is_some() {
             return None;
         }
-        let candidates = if matches!(self.state.pending, Pending::AdditionalCost { .. }) {
-            (0..self.state.objects.len())
-                .map(|id| self.object_ref(id as CardId))
-                .filter(|&r| self.additional_choice_available(r))
-                .collect()
-        } else {
-            Vec::new()
-        };
         Some(AdditionalCostView {
             kind: spec.kind,
             candidates,
@@ -2321,21 +2291,27 @@ impl Game {
             creature_counter_payments: a
                 .creature_counter_cost
                 .as_ref()
-                .map_or_else(Vec::new, |v| v.as_ref().clone()),
+                .map_or_else(Vec::new, |v| v.as_ref().to_vec()),
             selected_group: a
                 .additional_group
                 .as_ref()
-                .map_or_else(Vec::new, |v| v.as_ref().clone()),
+                .map_or_else(Vec::new, |v| v.as_ref().to_vec()),
             paid: a.additional_paid,
-            can_finish_group: spec
-                .kind
-                .variable_cost_minimum()
-                .map(|_| self.variable_cost_selection_complete())
-                .or_else(|| {
-                    spec.kind
-                        .craft_materials()
-                        .map(|_| self.craft_material_selection_complete())
-                }),
+            can_finish_group: if spec.kind.variable_cost_minimum().is_some() {
+                if choosing {
+                    Some(rows.contains(&Action::FinishAdditionalCostGroup))
+                } else {
+                    self.choice_hint(|| Some(self.variable_cost_selection_complete()))
+                }
+            } else if spec.kind.craft_materials().is_some() {
+                if choosing {
+                    Some(rows.contains(&Action::FinishCraftMaterials))
+                } else {
+                    self.choice_hint(|| Some(self.craft_material_selection_complete()))
+                }
+            } else {
+                None
+            },
         })
     }
 }

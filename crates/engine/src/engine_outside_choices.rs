@@ -125,14 +125,14 @@ pub(super) struct OutsideHandEvent {
     card: Card,
     pool_version: u64,
     destination: OutsideEntryDestination,
-    choices: Vec<OutsideEntryReplacement>,
-    applied: Vec<u64>,
+    choices: legality_work::Rows<OutsideEntryReplacement>,
+    applied: legality_work::Rows<u64>,
     self_origin: Option<u64>,
     self_effects: &'static [crate::cards::SelfOutsideEntryTemplate],
-    self_applied: Vec<u16>,
-    self_choices: Vec<u16>,
-    provider_applied: Vec<(ObjectRef, u16)>,
-    provider_choices: Vec<(ObjectRef, u16, OutsideEntryDestination)>,
+    self_applied: legality_work::Rows<u16>,
+    self_choices: legality_work::Rows<u16>,
+    provider_applied: legality_work::Rows<(ObjectRef, u16)>,
+    provider_choices: legality_work::Rows<(ObjectRef, u16, OutsideEntryDestination)>,
     shuffle_after: bool,
 }
 
@@ -178,8 +178,10 @@ pub struct OutsideEntryReplacementView {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 struct NameIndex {
     total: usize,
-    single: std::collections::HashMap<&'static str, usize>,
-    pairs: std::collections::HashMap<(&'static str, &'static str), usize>,
+    // Both maps are keyed by single or paired printed names, with
+    // bounded depth independent of sideboard size.
+    single: std::collections::BTreeMap<&'static str, usize>,
+    pairs: std::collections::BTreeMap<(&'static str, &'static str), usize>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl NameIndex {
@@ -189,7 +191,9 @@ impl NameIndex {
             .iter()
             .map(|name| crate::card_names::comparison_key(name))
             .collect();
-        names.sort_unstable();
+        if names.len() == 2 && names[0] > names[1] {
+            names.swap(0, 1);
+        }
         names.dedup();
         names
     }
@@ -378,13 +382,13 @@ impl Game {
             Box::new(OutsideGameState {
                 companions: Default::default(),
                 mode: OutsideGameMode::CasualCollection,
-                pools: [Vec::new(), Vec::new()],
+                pools: Default::default(),
                 choice: None,
                 pending_entry: None,
                 pool_versions: [0; 2],
                 plays_remaining: [0; 2],
                 next_choice_id: 0,
-                known: [Vec::new(), Vec::new()],
+                known: Default::default(),
             })
         });
         let next_choice_id = state
@@ -462,7 +466,7 @@ impl Game {
         let private = viewer == choice.owner;
         Some(OutsideChoiceView {
             owner: choice.owner,
-            pool: private.then(|| state.pools[choice.owner.index()].clone()),
+            pool: private.then(|| state.pools[choice.owner.index()].to_vec()),
             first: if private { choice.first } else { None },
             revealed: choice.pair.map(|p| {
                 [
@@ -476,7 +480,7 @@ impl Game {
         let state = self.state.outside_game.as_ref()?;
         let visible = std::array::from_fn(|i| {
             let owner = if i == 0 { Player::P0 } else { Player::P1 };
-            (viewer == owner && !state.pools[i].is_empty()).then(|| state.pools[i].clone())
+            (viewer == owner && !state.pools[i].is_empty()).then(|| state.pools[i].to_vec())
         });
         visible.iter().any(Option::is_some).then_some(visible)
     }
@@ -619,14 +623,14 @@ impl Game {
             card,
             pool_version: state.pool_versions[choice.owner.index()],
             destination: OutsideEntryDestination::Hand,
-            choices: Vec::new(),
-            applied: Vec::new(),
+            choices: Default::default(),
+            applied: Default::default(),
             self_origin: choice.self_origin,
             self_effects: choice.self_effects,
-            self_applied: Vec::new(),
-            self_choices: Vec::new(),
-            provider_applied: Vec::new(),
-            provider_choices: Vec::new(),
+            self_applied: Default::default(),
+            self_choices: Default::default(),
+            provider_applied: Default::default(),
+            provider_choices: Default::default(),
             shuffle_after: false,
         });
         true
@@ -760,8 +764,8 @@ impl Game {
             .pending_entry
             .as_mut()
             .unwrap();
-        event.self_choices = self_choices;
-        event.provider_choices = providers;
+        event.self_choices = self_choices.into();
+        event.provider_choices = providers.into();
         true
     }
 
@@ -913,7 +917,7 @@ impl Game {
         {
             return false;
         }
-        event.choices = choices;
+        event.choices = choices.into();
         true
     }
     #[cfg(feature = "test-support")]

@@ -295,6 +295,18 @@ fn a_graveyard_shuffle_requires_the_complete_per_owner_cohort_and_skips_empty_gr
             act(branch, action);
         }
     }
+    // One index for the three earlier choices. The actor has met their
+    // quota, so only the other player's two cards can still be selected.
+    Game::take_membership_work();
+    let choices = game.legal_actions();
+    let work = Game::take_membership_work();
+    let remaining = other.map(|id| Action::ChooseEffectObject {
+        object: game.object_ref(id),
+    });
+    assert_eq!(&choices[1..], remaining.as_slice());
+    assert_eq!(work.0, 3);
+    assert!(work.1 >= other.len() && work.1 <= game.state.objects.len());
+    assert_eq!(game.observe(player).actions, choices);
     let invalid = Action::ChooseEffectObject {
         object: game.object_ref(own[3]),
     };

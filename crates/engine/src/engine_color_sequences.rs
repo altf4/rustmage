@@ -7,8 +7,8 @@ pub(super) struct ColorCounterSequence {
     pub player: Player,
     pub subtype: &'static str,
     pub next: usize,
-    pub selected: Vec<(ChoiceColor, ObjectRef)>,
-    pub successful: Vec<ObjectRef>,
+    pub selected: legality_work::Rows<(ChoiceColor, ObjectRef)>,
+    pub successful: legality_work::Rows<ObjectRef>,
     pub placed: bool,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -131,12 +131,12 @@ impl Game {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct RememberedCounterDistribution {
     remaining: RemainingCounterChoices,
-    chosen: Vec<(ObjectRef, Counters)>,
+    chosen: legality_work::Rows<(ObjectRef, Counters)>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 enum RemainingCounterChoices {
-    RecipientsForKinds(Vec<CounterKind>),
+    RecipientsForKinds(legality_work::Rows<CounterKind>),
     KindsForRecipients {
         next: usize,
         kinds: &'static [CounterKind],
@@ -219,7 +219,9 @@ impl Game {
         if !entrants.is_empty() {
             self.state.resolving.as_mut().unwrap().remembered_objects = Some(entrants.into());
             // Separate instructions mean separate events, including replacement choices.
-            self.begin_counter_choices(RemainingCounterChoices::RecipientsForKinds(vec![kind]));
+            self.begin_counter_choices(RemainingCounterChoices::RecipientsForKinds(
+                vec![kind].into(),
+            ));
         }
     }
 
@@ -242,7 +244,7 @@ impl Game {
             .get_or_insert_with(Default::default);
         facts.remembered_counter_distribution = Some(RememberedCounterDistribution {
             remaining,
-            chosen: Vec::new(),
+            chosen: Default::default(),
         });
     }
 
@@ -331,7 +333,7 @@ impl Game {
             if choices.is_empty() {
                 return false;
             }
-            self.effect_counters(choices, replacements::ResumeMode::Program);
+            self.effect_counters(choices.into(), replacements::ResumeMode::Program);
             return self.advance_replacements(false);
         }
     }

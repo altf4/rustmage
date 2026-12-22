@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn a_codex_mana_activation_funds_a_pending_spell_and_exiles_only_the_first_strictly_cheaper_spell_for_free()
+fn a_codex_mana_activation_funds_the_next_spell_and_exiles_only_the_first_strictly_cheaper_spell_for_free()
  {
     let p = Player::P1;
     let mut g = scenario(p);
@@ -16,7 +16,6 @@ fn a_codex_mana_activation_funds_a_pending_spell_and_exiles_only_the_first_stric
     let old = put(&mut g, p, "Forest", Zone::Library);
     let original = put(&mut g, p, "Divination", Zone::Hand);
     g.state.players[p.index()].mana = [0, 0, 0, 0, 0, 4];
-    act(&mut g, Action::AnnounceCast { card: original });
     let mana_action = Action::ActivateMana {
         card: codie,
         ability: 0,
@@ -27,6 +26,7 @@ fn a_codex_mana_activation_funds_a_pending_spell_and_exiles_only_the_first_stric
     checked(&mut g, mana_action);
     assert_eq!(g.state.players[p.index()].mana, [1, 1, 1, 1, 1, 0]);
     assert!(g.state.stack.is_empty());
+    act(&mut g, Action::AnnounceCast { card: original });
     pay(&mut g);
     assert_eq!(g.state.stack.len(), 2);
     let mut lost = g.clone();

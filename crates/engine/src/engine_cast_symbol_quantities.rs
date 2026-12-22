@@ -28,15 +28,7 @@ pub(super) fn uses_cave_mana(card: Card) -> bool {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 fn selected_for(program: &[Instruction], cave_only: bool) -> bool {
-    program.iter().any(|instruction| match *instruction {
-        Instruction::Modal(modes)
-        | Instruction::ModalRandom(modes)
-        | Instruction::ModalOnce(modes)
-        | Instruction::ModalOncePerTurn(modes)
-        | Instruction::ModalUpToX { modes, .. }
-        | Instruction::ModalUpToStat { modes, .. } => {
-            modes.iter().any(|m| selected_for(m.program, cave_only))
-        }
+    linear::instructions(program).any(|instruction| match *instruction {
         Instruction::SelectLibraryTo(effect)
         | Instruction::SelectLibraryToHandRememberCount(effect)
         | Instruction::SelectLibraryToHandGainLifeIfLegendary { effect, .. }

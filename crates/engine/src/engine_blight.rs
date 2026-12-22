@@ -98,10 +98,20 @@ impl Game {
         a.initialize_cast_costs(improvise);
         self.continue_announcement_choices(false);
     }
-    pub(super) fn visit_blight_payments(&self, emit: &mut impl FnMut(Action) -> bool) -> bool {
+    pub(super) fn visit_blight_payments(
+        &self,
+        proposed: Option<&Action>,
+        emit: &mut impl FnMut(Action) -> bool,
+    ) -> bool {
         for id in 0..self.state.objects.len() {
             let object = self.object_ref(id as CardId);
-            if self.blight_subject_fundable(object) && emit(Action::PayBlight { object }) {
+            if proposed.is_none_or(|a| *a == Action::PayBlight { object })
+                && self.state.objects[id].zone == Zone::Battlefield
+                && self.state.objects[id].controller == self.semantic_actor().unwrap()
+                && self.is_creature(id as CardId)
+                && self.blight_subject_fundable(object)
+                && emit(Action::PayBlight { object })
+            {
                 return true;
             }
         }

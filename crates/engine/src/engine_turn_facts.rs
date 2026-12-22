@@ -141,13 +141,13 @@ pub(super) struct PlayerDamageTurn<'a> {
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct TurnEventHistory {
     zone_changes: ZoneChangeTurnHistory,
-    pub(super) damage_sources: [Vec<ObjectRef>; 2],
-    pub(super) damage_to_players: Vec<PlayerDamageHistoryView>,
+    pub(super) damage_sources: [legality_work::Rows<ObjectRef>; 2],
+    pub(super) damage_to_players: legality_work::Rows<PlayerDamageHistoryView>,
     pub(super) noncombat_damage_received: [u128; 2],
-    activated_permanents: Vec<ObjectRef>,
+    activated_permanents: legality_work::Rows<ObjectRef>,
     /// Public names of completed casts, including spells that already left the stack.
-    pub(super) cast_names: Vec<(Player, &'static str)>,
-    declared_blockers: Vec<ObjectRef>,
+    pub(super) cast_names: legality_work::Rows<(Player, &'static str)>,
+    declared_blockers: legality_work::Rows<ObjectRef>,
     plus_one_counter_recipients: [bool; 2],
     plus_one_counters_put_on_controlled_creatures: [u128; 2],
 }
@@ -329,24 +329,31 @@ impl Game {
         self.state
             .turn_event_history
             .as_ref()
-            .is_some_and(|history| history.activated_permanents.binary_search(&object).is_ok())
+            .is_some_and(|history| {
+                ability_evaluation::activated(self, object, &history.activated_permanents)
+            })
     }
 
     pub(super) fn record_declared_blockers(&mut self, blockers: &[CardId]) {
-        for &blocker in blockers {
-            let reference = self.object_ref(blocker);
-            let rows = &mut self.turn_event_history_mut().declared_blockers;
-            if let Err(index) = rows.binary_search(&reference) {
-                rows.insert(index, reference);
-            }
+        if blockers.is_empty() {
+            return;
         }
+        // A player can submit blockers in any order. Inserting them into
+        // the middle one at a time can move the entire history per blocker.
+        let announced: Vec<_> = blockers.iter().map(|&id| self.object_ref(id)).collect();
+        let rows = &mut self.turn_event_history_mut().declared_blockers;
+        rows.extend(announced);
+        linear::order(rows, |&object| linear::identity(Some(object)));
+        rows.dedup();
     }
 
     pub(super) fn permanent_blocked_this_turn(&self, object: ObjectRef) -> bool {
         self.state
             .turn_event_history
             .as_ref()
-            .is_some_and(|history| history.declared_blockers.binary_search(&object).is_ok())
+            .is_some_and(|history| {
+                ability_evaluation::blocked(self, object, &history.declared_blockers)
+            })
     }
 
     pub(super) fn damage_to_players_this_turn(&self) -> &[PlayerDamageHistoryView] {
@@ -636,34 +643,20 @@ fn guard_uses_facts(guard: StepGuard) -> bool {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 fn condition_uses_facts(condition: TriggerCondition) -> bool {
-    match condition {
-        TriggerCondition::AtStep { guard, .. } => guard_uses_facts(guard),
-        TriggerCondition::SpellCast {
-            filter: CastFilter::FirstQualifiedCreature(_) | CastFilter::FirstKicked,
-            ..
-        }
-        | TriggerCondition::BendsYou => true,
-        TriggerCondition::When { guard, event }
-        | TriggerCondition::InterveningIf { guard, event } => {
-            guard_uses_facts(guard) || condition_uses_facts(*event)
-        }
-        TriggerCondition::InZone { event, .. }
-        | TriggerCondition::Granted(event)
-        | TriggerCondition::OncePerTurn(event)
-        | TriggerCondition::OncePerIncarnation(event)
-        | TriggerCondition::DuringOpponentsTurn(event)
-        | TriggerCondition::CastFromHand(event)
-        | TriggerCondition::CastFromExile(event)
-        | TriggerCondition::CastFromOwnGraveyard(event)
-        | TriggerCondition::PlayFromOutsideOwnHand(event)
-        | TriggerCondition::TreasureManaSpent(event)
-        | TriggerCondition::SnowManaMatchingSpellColor(event)
-        | TriggerCondition::ManaSpentAboveSourcePower(event)
-        | TriggerCondition::ManaSpentBelowValue(event)
-        | TriggerCondition::ManaSpent { event, .. }
-        | TriggerCondition::CreatureManaSpent { event, .. } => condition_uses_facts(*event),
-        _ => false,
-    }
+    condition
+        .clauses()
+        .take_while(|c| !matches!(c, TriggerCondition::CopiedTemplate(_)))
+        .any(|clause| match clause {
+            TriggerCondition::AtStep { guard, .. } => guard_uses_facts(guard),
+            TriggerCondition::SpellCast {
+                filter: CastFilter::FirstQualifiedCreature(_) | CastFilter::FirstKicked,
+                ..
+            }
+            | TriggerCondition::BendsYou => true,
+            TriggerCondition::When { guard, .. }
+            | TriggerCondition::InterveningIf { guard, .. } => guard_uses_facts(guard),
+            _ => false,
+        })
 }
 fn trigger_uses_facts(ability: &TriggeredAbility) -> bool {
     condition_uses_facts(ability.condition)
@@ -817,32 +810,33 @@ impl Game {
             greatest_attacker,
         }
     }
-    pub(super) fn turn_facts_view(&self) -> Option<[TurnFactsView; 2]> {
-        // Public opt-in only. Never scan hidden hands/libraries for observers.
-        // Suppression does not hide a publicly known definition; old queued packets
-        // keep the facts visible after their source leaves or changes controller.
-        let observer = self.state.players.iter().any(|p| {
+    // Check only public permanents, during the observation's existing object pass.
+    // Suppression does not hide a publicly known definition.
+    pub(super) fn observes_turn_facts(&self, id: CardId, card: Card) -> bool {
+        self.has_trigger(id, trigger_uses_facts)
+            || card.static_ability_groups().iter().any(|group| {
+                group.fragments.iter().any(|fragment| match fragment {
+                    StaticAbilityFragment::KeywordGrant(_, grant) => {
+                        grant.condition == Some(StatValue::ArtifactEnteredThisTurn)
+                    }
+                    StaticAbilityFragment::CostReduction(_, rule) => {
+                        matches!(
+                            rule.filter,
+                            CastFilter::FirstQualifiedCreature(_) | CastFilter::FirstKicked
+                        )
+                    }
+                    _ => false,
+                })
+            })
+    }
+
+    // Old queued packets keep the facts visible after their source leaves or changes controller.
+    pub(super) fn turn_facts_public(&self) -> bool {
+        self.state.players.iter().any(|p| {
             p.turn_facts.exhaust_activated_this_turn
                 || p.turn_facts.artifact_activated_this_turn
                 || p.turn_facts.coin_flipped_this_turn
                 || p.turn_facts.bent_elements != 0
-        }) || self.state.objects.iter().enumerate().any(|(id, o)| {
-            o.zone == Zone::Battlefield
-                && (self.has_trigger(id as CardId, trigger_uses_facts)
-                    || o.card.static_ability_groups().iter().any(|group| {
-                        group.fragments.iter().any(|fragment| match fragment {
-                            StaticAbilityFragment::KeywordGrant(_, grant) => {
-                                grant.condition == Some(StatValue::ArtifactEnteredThisTurn)
-                            }
-                            StaticAbilityFragment::CostReduction(_, rule) => {
-                                matches!(
-                                    rule.filter,
-                                    CastFilter::FirstQualifiedCreature(_) | CastFilter::FirstKicked
-                                )
-                            }
-                            _ => false,
-                        })
-                    }))
         }) || self
             .state
             .stack
@@ -858,7 +852,6 @@ impl Game {
                     .get(usize::from(ability))
                     .is_some_and(trigger_uses_facts),
                 _ => false,
-            });
-        observer.then(|| std::array::from_fn(|i| self.state.players[i].turn_facts))
+            })
     }
 }

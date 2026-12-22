@@ -58,7 +58,7 @@ pub(super) struct CrewPayment {
     pub source: ObjectRef,
     pub actor: Player,
     pub minimum: u16,
-    pub selected: Vec<ObjectRef>,
+    pub selected: legality_work::Rows<ObjectRef>,
     pub complete: bool,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -67,7 +67,7 @@ pub(super) struct ContributorSelection {
     pub source: ObjectRef,
     pub actor: Player,
     pub minimum: u16,
-    pub selected: Vec<ObjectRef>,
+    pub selected: legality_work::Rows<ObjectRef>,
     pub complete: bool,
     pub saddle: bool,
     pub source_subtype: bool,
@@ -78,6 +78,20 @@ impl ContributorSelection {
         &self,
         world: &W,
     ) -> bool {
+        self.powers(world, |_, _, _, _| {})
+            .is_some_and(|(paid, maximum)| {
+                let power = if self.complete { paid } else { maximum };
+                power.enough(self.minimum)
+            })
+    }
+
+    /// The maximum uses all positive, still available contributions. A
+    /// proposed nonpositive crewer must be added to that bound exactly once.
+    pub(super) fn powers<W: ability_world::CharacteristicWorld + ?Sized>(
+        &self,
+        world: &W,
+        mut option: impl FnMut(ObjectRef, i128, i128, bool),
+    ) -> Option<(PowerSum, PowerSum)> {
         let subject = ContributorSubject::for_cost(
             self.saddle,
             world.crew_saddle_subject_matches(
@@ -86,13 +100,15 @@ impl ContributorSelection {
                 self.source_subtype,
             ),
         );
-        let mut sum = PowerSum::default();
+        let mut paid = PowerSum::default();
+        let mut maximum = PowerSum::default();
+        let selected = linear::IdSet::objects(&self.selected);
         if self
             .selected
             .iter()
             .any(|&r| !world.crew_saddle_eligible(self.source, self.actor, r, subject))
         {
-            return false;
+            return None;
         }
         for id in 0..world.game().state.objects.len() {
             let id = id as CardId;
@@ -100,24 +116,28 @@ impl ContributorSelection {
             if !world.crew_saddle_eligible(self.source, self.actor, reference, subject) {
                 continue;
             }
-            let selected = self.selected.contains(&reference);
+            let chosen = selected.contains(linear::identity(Some(reference)));
             let (base, bonus) = world.crew_saddle_contribution_terms(id, subject);
             let positive = base > 0 || base + bonus > 0;
-            // During selection this is a bound, not a choice of a hidden subset.
-            // It is reevaluated in each exact reachable payment world.
-            if selected || (!self.complete && positive) {
-                sum.add(base);
-                sum.add(bonus);
+            if chosen {
+                paid.add(base);
+                paid.add(bonus);
+            } else {
+                option(reference, base, bonus, positive);
+            }
+            if chosen || positive {
+                maximum.add(base);
+                maximum.add(bonus);
             }
         }
-        sum.enough(self.minimum)
+        Some((paid, maximum))
     }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct CrewState {
-    pub animated: Vec<ObjectRef>,
-    pub history: Vec<CrewHistory>,
+    pub animated: legality_work::Rows<ObjectRef>,
+    pub history: legality_work::Rows<CrewHistory>,
     pub payment: Option<Box<CrewPayment>>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -185,6 +205,7 @@ impl Game {
             saddle,
             self.crew_saddle_subject_matches(source, subtype, fallback),
         );
+        let selected = linear::IdSet::objects(selected);
         let mut sum = PowerSum::default();
         for id in 0..self.state.objects.len() {
             let id = id as CardId;
@@ -192,7 +213,7 @@ impl Game {
             if !self.crew_saddle_eligible(source, actor, object, subject) {
                 continue;
             }
-            let chosen = selected.contains(&object);
+            let chosen = selected.contains(linear::identity(Some(object)));
             let (base, bonus) = self.crew_saddle_contribution_terms(id, subject);
             let positive = base > 0 || base + bonus > 0;
             if chosen || maximum && positive {
@@ -225,7 +246,7 @@ impl Game {
                 },
                 |facts| facts.has_subtype(if saddle { "Mount" } else { "Vehicle" }),
             ),
-            selected: Vec::new(),
+            selected: Default::default(),
             complete: false,
         };
         if saddle {
@@ -310,35 +331,25 @@ impl Game {
         if p.actor != viewer || self.semantic_actor() != Some(viewer) {
             return None;
         }
-        let sum = self.crew_sum(false);
-        Some(CrewChoiceView {
-            source: p.source,
-            minimum: p.minimum,
-            selected: p.selected.clone(),
-            selected_power: sum.represented(),
-            can_finish: !p.complete
-                && self.crew_valid()
-                && self.contributor_selection_fundable(&p.selected, true),
+        self.choice_hint(|| {
+            let sum = self.crew_sum(false);
+            Some(CrewChoiceView {
+                source: p.source,
+                minimum: p.minimum,
+                selected: p.selected.to_vec(),
+                selected_power: sum.represented(),
+                can_finish: !p.complete
+                    && self.crew_valid()
+                    && self.contributor_selection_fundable(&p.selected, true),
+            })
         })
     }
-    pub(super) fn visit_crew_actions(&self, emit: &mut impl FnMut(Action) -> bool) -> bool {
-        if !self.crew_valid() {
-            return false;
-        }
-        let p = self.state.crew.as_ref().unwrap().payment.as_ref().unwrap();
-        for id in 0..self.state.objects.len() {
-            let r = self.object_ref(id as CardId);
-            if self.crew_eligible(p.source, p.actor, r) && !p.selected.contains(&r) {
-                let mut selected = p.selected.clone();
-                selected.push(r);
-                if self.contributor_selection_fundable(&selected, false)
-                    && emit(Action::ChooseCrewer { object: r })
-                {
-                    return true;
-                }
-            }
-        }
-        self.contributor_selection_fundable(&p.selected, true) && emit(Action::FinishCrew)
+    pub(super) fn visit_crew_actions(
+        &self,
+        proposed: Option<&Action>,
+        emit: &mut dyn FnMut(Action) -> bool,
+    ) -> bool {
+        self.crew_valid() && self.visit_contributors(proposed, emit)
     }
     pub(super) fn start_crew_payment(&mut self) -> bool {
         let Some(a) = &self.state.announcing else {
@@ -372,7 +383,7 @@ impl Game {
             source: a.item.source.expect("Crew source").object,
             actor: a.item.controller,
             minimum,
-            selected: Vec::new(),
+            selected: Default::default(),
             complete: false,
         }));
         self.state.pending = Pending::Crew {
@@ -408,7 +419,7 @@ impl Game {
             let p = self.state.crew.as_mut().unwrap().payment.take().unwrap();
             let mut a = self.state.announcing.take().unwrap();
             let context = CrewContext {
-                contributors: p.selected,
+                contributors: p.selected.into(),
                 paid_power: sum.represented(),
             };
             if let Some(phase) = self.pay_activation(&mut a.item, [0; 6], Counters::default()) {
@@ -465,7 +476,7 @@ impl Game {
             assert!(sum.enough(p.minimum));
             return Some(activations::ActivationPaymentCompletion::Crew(
                 CrewContext {
-                    contributors: p.selected,
+                    contributors: p.selected.into(),
                     paid_power: sum.represented(),
                 },
             ));
@@ -528,7 +539,7 @@ impl Game {
             .crew
             .as_ref()
             .and_then(|state| state.history.iter().find(|row| row.vehicle == vehicle))
-            .map_or(&[], |row| row.contributors.as_slice())
+            .map_or(&[], |row| legality_work::rows(&row.contributors))
     }
 
     pub(super) fn crewed_vehicle_attack_triggers(&mut self, declared: &[AttackDeclaration]) {

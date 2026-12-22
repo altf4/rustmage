@@ -64,9 +64,27 @@ Catalogue entries or partial card implementations do not satisfy it.
   `rustmage-catalogue` compiles the generated tables in `src/generated/catalogue.rs`
   independently of core. Regenerate the catalogue crate's dependencies and
   assembly links with `python3 scripts/link_catalogue.py`.
-- Keep mana search and payment algorithms in `crates/engine/funding/`.
+- Keep mana allocation and payment algorithms in `crates/engine/funding/`.
   The planner depends on core's borrowed queries. Only the top-level library
   links the implementation, so edits to the planner leave core and sets fresh.
+- Keep each legality check and the entire auto-tap request worst-case linear,
+  including raw validation, failed proposals, projections and helper callbacks.
+  Menu generation can additionally scale with emitted choices. Never search
+  recursively or enumerate alternative sequences. Offer ordinary spells and
+  activations from an empty pool when simple sources suffice. Tapping the
+  source, paying life and sacrificing the source itself are simple costs.
+  Triggers may fire. Let the player choose targets, then allow automatic
+  payment. Require complex mana in the pool before declaration.
+  Read [the legality contract](docs/legality.md) and add deterministic scaling
+  checks for new paths, including combat and non-mana decisions.
+  Enter `Game::check_work` at new public query boundaries. Charge growing
+  inner scans and products **before** doing the work. Use `legality_work::Rows`
+  or `SharedVec` in nested state and selection records too. Index repeated
+  lookups once per visit. Use `legality_work::table` to charge temporary
+  tables before initializing them. Include histories and borrowed slices
+  in the review, even when the result is empty. Extend the source
+  audit in `crates/test-access/tests/legality.rs` for new query paths.
+  The allowance is a backstop. Document the bound for loops it cannot see.
 - Extend the shared legal-action generator in `Game::visit_unfiltered_actions`.
   Keep its callback non-generic so listing, legality checks and indexed lookup
   share one compiled traversal. Preserve emission order and early exit.

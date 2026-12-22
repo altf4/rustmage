@@ -71,8 +71,8 @@ pub(super) struct LibraryTopState {
     /// Private exact current-top knowledge, indexed by library owner.
     pub private_known_top: Option<Box<PrivateKnownTop>>,
     mana_offer: Option<TopManaOffer>,
-    pub cast_uses: Vec<LibraryTopCastUse>,
-    continuous_sources: Vec<CardId>,
+    pub cast_uses: legality_work::Rows<LibraryTopCastUse>,
+    continuous_sources: legality_work::Rows<CardId>,
     continuously_revealed: [Option<ObjectRef>; 2],
     continuous_interrupted: [bool; 2],
 }
@@ -95,10 +95,16 @@ impl Game {
     pub(super) fn visit_limited_library_top_casts(
         &self,
         actor: Player,
+        proposed: Option<&Action>,
         sorcery: bool,
         cast_alternatives: &[PaidCastAlternative],
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
+        let requested = match Self::priority_origin(proposed) {
+            Some(PaidCastOrigin::LibraryTop { permission }) => Some(permission),
+            Some(_) => return false,
+            None => None,
+        };
         if self.state.static_sources.is_empty()
             && self
                 .state
@@ -111,19 +117,11 @@ impl Game {
         let Some(card) = self.top_library_card(actor) else {
             return false;
         };
+        if proposed.is_some_and(|a| Self::priority_card(a) != Some(card)) {
+            return false;
+        }
         let top = &self.state.objects[card as usize];
-        let physical = top.card;
-        let disguise = self.disguise_cast_definition(card);
-        let faces = || {
-            CastFace::choices(physical)
-                .filter_map(|face| {
-                    let definition = face.definition(physical)?;
-                    (!definition.is_land() && !matches!(definition.effect(), Effect::Unsupported))
-                        .then_some((face, definition, false))
-                })
-                .chain(disguise.map(|definition| (CastFace::Normal, definition, true)))
-        };
-        if top.zone != Zone::Library || top.owner != actor || faces().next().is_none() {
+        if top.zone != Zone::Library || top.owner != actor {
             return false;
         }
         let mut evaluation = None;
@@ -133,12 +131,30 @@ impl Game {
             .as_ref()
             .into_iter()
             .flat_map(|rows| rows.iter().map(|row| row.object.card));
-        let mut visited = Vec::new();
+        // Providers are unique below. Only compare a permission with
+        // uses of that physical card, retaining its exact copy origin.
+        let by_source = self
+            .state
+            .library_top
+            .as_ref()
+            .filter(|state| !state.cast_uses.is_empty())
+            .map(|state| {
+                legality_work::charge(self.state.objects.len());
+                let mut index = legality_work::table(Vec::new(), self.state.objects.len());
+                for used in legality_work::rows(&state.cast_uses) {
+                    if used.player == actor {
+                        index[used.permission.source.card as usize].push(used.permission);
+                    }
+                }
+                index
+            });
+        let mut visited = legality_work::table(false, self.state.objects.len());
         for id in self.state.static_sources.iter().copied().chain(copied) {
-            if visited.contains(&id) {
+            if requested.is_some_and(|p| p.source != self.object_ref(id))
+                || std::mem::replace(&mut visited[id as usize], true)
+            {
                 continue;
             }
-            visited.push(id);
             let provider = &self.state.objects[id as usize];
             if provider.zone != Zone::Battlefield
                 || provider.controller != actor
@@ -172,19 +188,30 @@ impl Game {
                     ability: u16::try_from(ability).expect("static ability index"),
                     copy_origin: self.copy_ability_origin(source),
                 };
-                if self.state.library_top.as_ref().is_some_and(|top| {
-                    top.cast_uses.contains(&LibraryTopCastUse {
-                        player: actor,
-                        permission,
+                if requested.is_some_and(|p| p != permission)
+                    || by_source.as_ref().is_some_and(|index| {
+                        legality_work::rows(&index[id as usize]).contains(&permission)
                     })
-                }) || (!copied_definition
-                    && evaluation
-                        .get_or_insert_with(|| self.evaluated_abilities())
-                        .as_ref()
-                        .is_some_and(|evaluation| !evaluation.group_available(source, ability)))
+                    || (!copied_definition
+                        && evaluation
+                            .get_or_insert_with(|| self.evaluated_abilities())
+                            .as_ref()
+                            .is_some_and(|evaluation| !evaluation.group_available(source, ability)))
                 {
                     continue;
                 }
+                let physical = top.card;
+                let disguise = self.disguise_cast_definition(card);
+                let faces = || {
+                    CastFace::choices(physical)
+                        .filter_map(|face| {
+                            let definition = face.definition(physical)?;
+                            (!definition.is_land()
+                                && !matches!(definition.effect(), Effect::Unsupported))
+                            .then_some((face, definition, false))
+                        })
+                        .chain(disguise.map(|definition| (CastFace::Normal, definition, true)))
+                };
                 for (face, definition, disguised) in faces() {
                     if !group.fragments.iter().any(|fragment| match *fragment {
                         StaticAbilityFragment::CastFromLibraryTopByRemovingCreatureCounter => true,

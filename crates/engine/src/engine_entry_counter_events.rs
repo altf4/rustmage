@@ -93,6 +93,7 @@ impl Game {
         tapped: bool,
     ) -> Vec<entries::EntryMove> {
         let mut moves = Vec::new();
+        let mut seen = linear::IdSet::default();
         for bound in &item.targets {
             if !self.same_target_object(*bound) {
                 continue;
@@ -101,9 +102,7 @@ impl Game {
                 continue;
             };
             if self.state.objects[id as usize].zone != origin
-                || moves
-                    .iter()
-                    .any(|m: &entries::EntryMove| m.before.reference == bound.object.unwrap())
+                || !seen.insert(linear::identity(bound.object))
             {
                 continue;
             }

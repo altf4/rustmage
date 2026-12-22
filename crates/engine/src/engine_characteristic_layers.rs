@@ -6,6 +6,23 @@ use crate::cards::{
     CharacteristicAddition, PermanentForm, SourceCreatureForm, StaticAbilityFragment,
 };
 
+// Count projected type changes and ability timestamp rows independently
+// of the global work limit so small tests catch repeated scans.
+#[cfg(feature = "test-support")]
+thread_local! {
+    static TYPE_READS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+#[inline]
+pub(super) fn type_reads(_n: usize) {
+    #[cfg(feature = "test-support")]
+    TYPE_READS.set(TYPE_READS.get().saturating_add(_n));
+}
+#[cfg(feature = "test-support")]
+impl Game {
+    pub fn take_type_reads() -> usize {
+        TYPE_READS.replace(0)
+    }
+}
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub struct AnimationView {
@@ -141,11 +158,8 @@ fn attached_effects<W: CharacteristicWorld + ?Sized, T>(
             }
             for fragment in group.fragments {
                 if let Some(spec) = select(fragment) {
-                    let timestamp = world
-                        .roles()
-                        .and_then(|r| r.ability_timestamps.iter().find(|r| r.source == reference))
-                        .expect("registered characteristic provider")
-                        .timestamp;
+                    let timestamp = ability_evaluation::provider_time(world, reference)
+                        .expect("registered characteristic provider");
                     effects.push((timestamp, spec));
                 }
             }
@@ -231,7 +245,7 @@ fn source_conditional_creature<W: CharacteristicWorld + ?Sized>(
     if object.zone != Zone::Battlefield {
         return None;
     }
-    let roles = world.roles()?;
+    world.roles()?;
     let source = world.reference(id);
     let (kinds, additive, subtypes) =
         object
@@ -313,11 +327,7 @@ fn source_conditional_creature<W: CharacteristicWorld + ?Sized>(
                     })
                     .filter(|_| entry_modes::group_enabled(world, source, group))
             })?;
-    let timestamp = roles
-        .ability_timestamps
-        .iter()
-        .find(|row| row.source == source)?
-        .timestamp;
+    let timestamp = ability_evaluation::provider_time(world, source)?;
     Some(SourceCreatureChange {
         timestamp,
         kinds,
@@ -334,7 +344,7 @@ fn remove_creature_timestamp<W: CharacteristicWorld + ?Sized>(
     if object.zone != Zone::Battlefield {
         return None;
     }
-    let roles = world.roles()?;
+    world.roles()?;
     let source = world.reference(id);
     // Layer-six ability loss cannot retroactively disable a layer-four effect.
     let impending = object.cast_marker == Some(CastMarker::Impending)
@@ -348,11 +358,7 @@ fn remove_creature_timestamp<W: CharacteristicWorld + ?Sized>(
     }) {
         return None;
     }
-    roles
-        .ability_timestamps
-        .iter()
-        .find(|row| row.source == source)
-        .map(|row| row.timestamp)
+    ability_evaluation::provider_time(world, source)
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -414,20 +420,15 @@ pub(super) fn kinds<W: CharacteristicWorld + ?Sized>(
             _ => result,
         };
     }
-    if world
-        .roles()
-        .is_none_or(|r| r.characteristic_sources.is_empty())
-        && world.roles().is_none_or(|r| r.animations.is_empty())
-        && source_conditional_creature(world, id).is_none_or(|change| change.kinds == 0)
-        && remove_creature_timestamp(world, id).is_none()
-        && source_type_forms(world, id).next().is_none()
-    {
-        if world
-            .game()
-            .state
-            .crew
-            .as_ref()
-            .is_some_and(|c| c.animated.binary_search(&world.reference(id)).is_ok())
+    if world.roles().is_none_or(|r| {
+        r.characteristic_sources.is_empty()
+            && r.animations.is_empty()
+            && source_conditional_creature(world, id).is_none_or(|change| change.kinds == 0)
+            && remove_creature_timestamp(world, id).is_none()
+            && source_type_forms(world, id).next().is_none()
+    }) {
+        if world.game().state.crew.is_some()
+            && ability_evaluation::crewed(world.game(), world.reference(id))
         {
             result |= 17;
         }
@@ -590,6 +591,7 @@ fn kind_timeline<W: CharacteristicWorld + ?Sized>(
             .map(|(row, kinds, _)| (row.timestamp, CardTypeChange::Set(kinds))),
     );
     for row in animations(world, id) {
+        type_reads(1);
         if row.reconfigured {
             changes.push((row.timestamp, CardTypeChange::Remove(1)));
             continue;
@@ -624,12 +626,7 @@ fn kind_timeline<W: CharacteristicWorld + ?Sized>(
             changes.push((row.timestamp, CardTypeChange::Add(added)));
         }
     }
-    if world
-        .game()
-        .state
-        .crew
-        .as_ref()
-        .is_some_and(|c| c.animated.binary_search(&world.reference(id)).is_ok())
+    if ability_evaluation::crewed(world.game(), world.reference(id))
         && !animations(world, id).any(|r| r.artifact && !r.preserve_card_types)
     {
         result |= 17;
@@ -640,7 +637,7 @@ fn kind_timeline<W: CharacteristicWorld + ?Sized>(
                 .map(|timestamp| (timestamp, CardTypeChange::LoyaltyPlaneswalkerCreature)),
         );
     }
-    changes.sort_by_key(|c| c.0);
+    linear::order(&mut changes, |c| u128::from(c.0));
     if let Some(timestamp) = other_creatures_food_timestamp(world, id)
         && let Some(creature_since) = kind_scope_timestamp(result, &changes, 1)
     {
@@ -650,13 +647,8 @@ fn kind_timeline<W: CharacteristicWorld + ?Sized>(
     }
     if !world.is_token(id) {
         // A recipient can acquire the creature type at a later timestamp.
-        let base_changes = changes.len();
+        let mut grants = Vec::new();
         for (source, time) in controlled_characteristic_sources(world, id, creature_land_source) {
-            let Some(time) =
-                type_effect_application_time(result, &changes[..base_changes], 1, time)
-            else {
-                continue;
-            };
             let definition = world.object(source.card).card;
             let subtypes = definition
                 .static_ability_groups()
@@ -669,10 +661,20 @@ fn kind_timeline<W: CharacteristicWorld + ?Sized>(
                     }
                     _ => None,
                 });
-            changes.extend(subtypes.map(|kind| (time, CardTypeChange::CreatureLand(kind))));
+            grants.extend(subtypes.map(|kind| (time, kind)));
         }
-        if changes.len() != base_changes {
-            changes.sort_by_key(|effect| effect.0);
+        if !grants.is_empty() {
+            let (_, times) = first_type_times(result, &changes, 1, grants.iter().map(|g| g.0));
+            let base_changes = changes.len();
+            changes.extend(
+                grants
+                    .into_iter()
+                    .zip(times)
+                    .filter_map(|((_, kind), at)| Some((at?, CardTypeChange::CreatureLand(kind)))),
+            );
+            if changes.len() != base_changes {
+                linear::order(&mut changes, |c| u128::from(c.0));
+            }
         }
     }
     // An effect that changes whether this object is a nonland permanent
@@ -715,7 +717,7 @@ fn kind_timeline<W: CharacteristicWorld + ?Sized>(
         );
     }
     if changes.len() != prior_count {
-        changes.sort_by_key(|change| change.0);
+        linear::order(&mut changes, |c| u128::from(c.0));
     }
     (result, changes)
 }
@@ -751,12 +753,8 @@ fn loyalty_creature_effects<W: CharacteristicWorld + ?Sized>(
                         })
             })
             .map(|&source| {
-                roles
-                    .ability_timestamps
-                    .iter()
-                    .find(|row| row.source == source)
+                ability_evaluation::provider_time(world, source)
                     .expect("continuous type effect needs a timestamp")
-                    .timestamp
             })
     })
 }
@@ -814,13 +812,7 @@ pub(super) fn other_creatures_food_timestamp<W: CharacteristicWorld + ?Sized>(
                     }) && entry_modes::group_enabled(world, *source, group)
                 })
         })
-        .filter_map(|source| {
-            roles
-                .ability_timestamps
-                .iter()
-                .find(|row| row.source == source)
-                .map(|row| row.timestamp)
-        })
+        .filter_map(|source| ability_evaluation::provider_time(world, source))
         .max()
 }
 
@@ -885,25 +877,41 @@ pub(super) fn fast_entry_kinds<W: CharacteristicWorld + ?Sized>(
     kinds
 }
 
-/// A type-dependent effect applies after the first effect that gives it its recipient.
+/// For each source, use its timestamp if the type is present then.
+/// Otherwise wait for the first later change that adds it. Scan changes
+/// and queries once in timestamp order, returning answers in source order.
+/// All effects sharing a query's timestamp apply before testing the type.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-fn type_effect_application_time(
+fn first_type_times(
     mut kinds: u16,
     changes: &[(u64, CardTypeChange)],
     mask: u16,
-    timestamp: u64,
-) -> Option<u64> {
-    let at = changes.partition_point(|&(time, _)| time <= timestamp);
-    for &(_, change) in &changes[..at] {
+    times: impl Iterator<Item = u64>,
+) -> (u16, Vec<Option<u64>>) {
+    let mut queries: Vec<_> = times.enumerate().collect();
+    linear::order(&mut queries, |&(_, time)| u128::from(time));
+    let mut answers = legality_work::table(None, queries.len());
+    let mut pending = queries.as_slice();
+    type_reads(changes.len());
+    for &(time, change) in legality_work::rows(changes) {
+        let had_type = kinds & mask != 0;
         kinds = change.apply(kinds);
+        if !had_type && kinds & mask == 0 {
+            continue;
+        }
+        while let Some((&(index, since), rest)) = pending.split_first()
+            && since < time
+        {
+            answers[index] = Some(if had_type { since } else { time });
+            pending = rest;
+        }
     }
     if kinds & mask != 0 {
-        return Some(timestamp);
+        for &(index, since) in pending {
+            answers[index] = Some(since);
+        }
     }
-    changes[at..].iter().find_map(|&(time, change)| {
-        kinds = change.apply(kinds);
-        (kinds & mask != 0).then_some(time)
-    })
+    (kinds, answers)
 }
 
 /// Return the start of the uninterrupted interval containing this card type.
@@ -1026,11 +1034,7 @@ fn characteristic_sources_for_controller<'a, W: CharacteristicWorld + ?Sized>(
                 {
                     return None;
                 }
-                roles
-                    .ability_timestamps
-                    .iter()
-                    .find(|row| row.source == reference)
-                    .map(|row| (reference, row.timestamp))
+                ability_evaluation::provider_time(world, reference).map(|time| (reference, time))
             })
     })
 }
@@ -1220,14 +1224,13 @@ pub(super) fn subtype_changes<W: CharacteristicWorld + ?Sized>(
     world: &W,
     id: CardId,
 ) -> Vec<(u64, SubtypeChange)> {
-    if world
-        .roles()
-        .is_none_or(|r| r.characteristic_sources.is_empty())
-        && world.roles().is_none_or(|r| r.animations.is_empty())
-        && source_conditional_creature(world, id).is_none()
-        && remove_creature_timestamp(world, id).is_none()
-        && source_type_forms(world, id).next().is_none()
-    {
+    if world.roles().is_none_or(|r| {
+        r.characteristic_sources.is_empty()
+            && r.animations.is_empty()
+            && source_conditional_creature(world, id).is_none()
+            && remove_creature_timestamp(world, id).is_none()
+            && source_type_forms(world, id).next().is_none()
+    }) {
         return Vec::new();
     }
     changed_subtypes(world, id)
@@ -1237,28 +1240,21 @@ fn changed_subtypes<W: CharacteristicWorld + ?Sized>(
     world: &W,
     id: CardId,
 ) -> Vec<(u64, SubtypeChange)> {
-    let mut card_type_history = None;
-    let mut can_have_creature_subtypes = |timestamp| {
-        // Check the card types at the subtype effect's timestamp and after
-        // all card-type changes (CR 205.3d, 613.7).
-        let (initial, history) = card_type_history.get_or_insert_with(|| {
-            let (initial, changes) =
-                kind_timeline(world, id, original_kinds(world, id, world.object(id)));
-            let mut kinds = initial;
-            let history: Vec<_> = changes
-                .into_iter()
-                .map(|(time, change)| {
-                    kinds = change.apply(kinds);
-                    (time, kinds)
-                })
-                .collect();
-            (initial, history)
-        });
-        let at = history.partition_point(|&(time, _)| time <= timestamp);
-        let at_form = history[..at].last().map_or(*initial, |&(_, kinds)| kinds);
-        let final_kinds = history.last().map_or(*initial, |&(_, kinds)| kinds);
-        at_form & (1 | 128) != 0 && final_kinds & (1 | 128) != 0
-    };
+    // CR 205.3d, 613.7. A creature subtype must have a supporting
+    // type at its timestamp and at the end of layer four. Resolve all
+    // these predicates together, preserving stable order for equal times.
+    #[derive(Clone, Copy, PartialEq, Eq)]
+    enum Condition {
+        Always,
+        CreatureOrKindred,
+        Neither,
+    }
+    use Condition::*;
+    let timeline = std::cell::LazyCell::new(|| {
+        kind_timeline(world, id, original_kinds(world, id, world.object(id)))
+    });
+    let creature_since =
+        std::cell::LazyCell::new(|| kind_scope_timestamp(timeline.0, &timeline.1, 1));
     let mut dependent_attachments = Vec::new();
     let mut changes: Vec<_> = aura_effects(world, id)
         .into_iter()
@@ -1276,59 +1272,66 @@ fn changed_subtypes<W: CharacteristicWorld + ?Sized>(
                     SubtypeChange::FilterByEffectiveCardTypes
                 }
                 PermanentForm::AddCardTypes(_) => {
-                    if !can_have_creature_subtypes(time) {
-                        return None;
-                    }
-                    SubtypeChange::Add(s.creature_types)
+                    return Some((
+                        time,
+                        SubtypeChange::Add(s.creature_types),
+                        CreatureOrKindred,
+                    ));
                 }
                 PermanentForm::AddCreatureSubtypes
                 | PermanentForm::AddCreatureSubtypesAndColors => {
-                    // A live attachment grant depends on the effect making its
-                    // recipient a creature, even when that effect is newer.
-                    let time = time.max(creature_addition_timestamp(world, id).unwrap_or(0));
-                    if can_have_creature_subtypes(time) {
-                        dependent_attachments.push((time, SubtypeChange::Add(s.creature_types)));
-                    }
+                    // A live grant depends on the animation that creates its recipient.
+                    let time = time.max(creature_since.unwrap_or(0));
+                    dependent_attachments.push((
+                        time,
+                        SubtypeChange::Add(s.creature_types),
+                        CreatureOrKindred,
+                    ));
                     return None;
                 }
             };
-            Some((time, change))
+            Some((time, change, Always))
         })
         .collect();
     if let Some(change) = source_conditional_creature(world, id)
         && let Some(subtypes) = change.subtypes
-        && (change.kinds != 0 || can_have_creature_subtypes(change.timestamp))
     {
-        changes.push((change.timestamp, subtypes));
+        changes.push((
+            change.timestamp,
+            subtypes,
+            if change.kinds != 0 {
+                Always
+            } else {
+                CreatureOrKindred
+            },
+        ));
     }
-    if let Some(timestamp) = remove_creature_timestamp(world, id)
-        && !can_have_creature_subtypes(timestamp)
-    {
-        changes.push((timestamp, SubtypeChange::RemoveCreatureTypes));
+    if let Some(timestamp) = remove_creature_timestamp(world, id) {
+        changes.push((timestamp, SubtypeChange::RemoveCreatureTypes, Neither));
     }
     if let Some(row) = returned_auras::row(world, id) {
-        changes.push((row.timestamp, SubtypeChange::AuraOnly));
+        changes.push((row.timestamp, SubtypeChange::AuraOnly, Always));
     }
-    changes.extend(source_type_forms(world, id).map(|(row, _, change)| (row.timestamp, change)));
+    changes.extend(
+        source_type_forms(world, id).map(|(row, _, change)| (row.timestamp, change, Always)),
+    );
     changes.extend(
         animations(world, id)
             .filter(|row| row.loses_equipment)
-            .map(|row| (row.timestamp, SubtypeChange::RemoveEquipment)),
+            .map(|row| (row.timestamp, SubtypeChange::RemoveEquipment, Always)),
     );
     changes.extend(animations(world, id).filter_map(|row| {
         if row.reconfigured {
-            // Kindred permanents can keep creature subtypes (CR205.3d).
-            return (!can_have_creature_subtypes(row.timestamp))
-                .then_some((row.timestamp, SubtypeChange::RemoveCreatureTypes));
+            return Some((row.timestamp, SubtypeChange::RemoveCreatureTypes, Neither));
         }
         if row.food_only {
-            return Some((row.timestamp, SubtypeChange::FoodOnly));
+            return Some((row.timestamp, SubtypeChange::FoodOnly, Always));
         }
         if row.equipment_name.is_some() {
-            return Some((row.timestamp, SubtypeChange::EquipmentOnly));
+            return Some((row.timestamp, SubtypeChange::EquipmentOnly, Always));
         }
         // Artifact-only form filters correlated subtypes against final layer-four
-        // card types in the shared subtype projection; later animation may restore them.
+        // card types in the shared subtype projection. Later animation may restore them.
         if row.artifact_noncreature || row.enchantment_noncreature {
             return None;
         }
@@ -1342,22 +1345,45 @@ fn changed_subtypes<W: CharacteristicWorld + ?Sized>(
                 SubtypeChange::Named(types, false)
             }
         };
-        if row.preserve_card_types && !can_have_creature_subtypes(row.timestamp) {
-            return None;
-        }
-        Some((row.timestamp, change))
+        Some((
+            row.timestamp,
+            change,
+            if row.preserve_card_types {
+                CreatureOrKindred
+            } else {
+                Always
+            },
+        ))
     }));
-    // The timestamp sort is stable, so a dependent grant follows the
-    // subtype change on the same enabling animation.
+    // A dependent grant follows the subtype change on the enabling animation.
     changes.extend(dependent_attachments);
-    if let Some(timestamp) = other_creatures_food_timestamp(world, id) {
-        let (initial, timeline) =
-            kind_timeline(world, id, original_kinds(world, id, world.object(id)));
-        if let Some(creature_since) = kind_scope_timestamp(initial, &timeline, 1) {
-            changes.push((timestamp.max(creature_since), SubtypeChange::AddFood));
-        }
+    if let Some(timestamp) = other_creatures_food_timestamp(world, id)
+        && let Some(start) = *creature_since
+    {
+        changes.push((timestamp.max(start), SubtypeChange::AddFood, Always));
     }
+    if changes.iter().all(|c| c.2 == Always) {
+        return changes
+            .into_iter()
+            .map(|(time, change, _)| (time, change))
+            .collect();
+    }
+    let mask = 1 | 128;
+    let (final_kinds, applies) =
+        first_type_times(timeline.0, &timeline.1, mask, changes.iter().map(|c| c.0));
     changes
+        .into_iter()
+        .zip(applies)
+        .filter_map(|((time, change, condition), at)| {
+            let eligible = final_kinds & mask != 0 && at == Some(time);
+            match condition {
+                Always => true,
+                CreatureOrKindred => eligible,
+                Neither => !eligible,
+            }
+            .then_some((time, change))
+        })
+        .collect()
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
@@ -2324,11 +2350,7 @@ fn chosen_aura_colors<W: CharacteristicWorld + ?Sized>(world: &W, id: CardId) ->
             let EntryChoiceValue::Color(color) = world.entry_value(reference)? else {
                 return None;
             };
-            let timestamp = roles
-                .ability_timestamps
-                .iter()
-                .find(|r| r.source == reference)?
-                .timestamp;
+            let timestamp = ability_evaluation::provider_time(world, reference)?;
             Some((timestamp, 1 << color.index()))
         })
         .collect()

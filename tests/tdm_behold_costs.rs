@@ -264,6 +264,39 @@ fn target_color_discount_uses_all_effective_colors_and_floor_zero_for_both_seats
 }
 
 #[test]
+fn target_discounts_price_an_activation_once_even_if_only_the_last_target_works() {
+    use rustmage_core::engine::funding::planner::units::TEST_UNIT_ALLOCATIONS;
+    let _scope = fixture_rules::activate(&[(Card::from_name("Short Bow").unwrap(), &EQUIP)]);
+    let p = Player::P0;
+    for count in [16, 160] {
+        let mut g = scenario(p);
+        let bow = put(&mut g, p, "Short Bow", Zone::Battlefield);
+        put(&mut g, p, "Forest", Zone::Battlefield);
+        g.state.players[p.index()].mana = [0; 6];
+        for _ in 0..count {
+            put(&mut g, p, "Hill Giant", Zone::Battlefield);
+        }
+        for payable in [false, true] {
+            if payable {
+                let cheap = put(&mut g, p, "Hill Giant", Zone::Battlefield);
+                color(&mut g, cheap, 7);
+            }
+            let before = g.snapshot();
+            TEST_UNIT_ALLOCATIONS.set(0);
+            let menu = g.legal_actions();
+            let checks = TEST_UNIT_ALLOCATIONS.get();
+            assert_eq!(menu.contains(&activate(bow)), payable);
+            eprintln!("{count} targets, payable={payable}, {checks} payment checks");
+            assert!(
+                checks <= 4,
+                "{count} targets, payable={payable}, {checks} payment checks"
+            );
+            assert_eq!(g.snapshot(), before);
+        }
+    }
+}
+
+#[test]
 fn target_color_discount_filters_real_targets_and_direct_activation_costs() {
     let _scope = fixture_rules::activate(&[(Card::from_name("Short Bow").unwrap(), &EQUIP)]);
     let mut g = scenario(Player::P0);

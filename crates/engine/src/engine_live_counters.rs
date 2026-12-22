@@ -34,6 +34,87 @@ pub(super) fn amounts(rows: &Rows, object: ObjectRef, hot: InitialCounters) -> C
         }),
     }
 }
+
+/// Look up a row in the current board or its funding overlay. Separate
+/// snapshots still use `amounts` with their own immutable backing storage.
+#[inline]
+pub(super) fn in_world<'a, W: ability_world::CharacteristicWorld + ?Sized>(
+    world: &W,
+    rows: &'a Rows,
+    id: CardId,
+) -> CounterAmounts<'a> {
+    // The hot counters and the incarnation belong to the same object,
+    // including in a virtual payment world. Read that row once.
+    let row = world.object(id);
+    let named = if rows.is_some() {
+        let object = ObjectRef {
+            card: id,
+            generation: row.generation,
+        };
+        ability_evaluation::named_counter_row(world, rows, object).map(|r| &r.amounts)
+    } else {
+        None
+    };
+    CounterAmounts {
+        hot: row.counters,
+        named,
+    }
+}
+
+/// Look up named counters while visiting all bearers. Build once per pass,
+/// leave ordinary battlefields with only hot counters allocation-free.
+pub(super) struct Index<'a>(Vec<Option<&'a NamedCounterRow>>);
+impl<'a> Index<'a> {
+    pub(super) fn new(rows: &'a Rows, objects: usize) -> Self {
+        let Some(rows) = rows else {
+            return Self(Vec::new());
+        };
+        let mut slots = legality_work::table(None, objects);
+        for row in rows {
+            slots[row.object.card as usize] = Some(row);
+        }
+        Self(slots)
+    }
+
+    pub(super) fn amounts(&self, r: ObjectRef, hot: InitialCounters) -> CounterAmounts<'a> {
+        CounterAmounts {
+            hot,
+            named: self
+                .0
+                .get(r.card as usize)
+                .copied()
+                .flatten()
+                .filter(|row| row.object == r)
+                .map(|row| &row.amounts),
+        }
+    }
+}
+
+/// A removal never creates a named counter row. Compact all affected
+/// rows together, preserving canonical order and exact incarnations.
+pub(super) fn apply_removals(rows: &mut Rows, updated: &mut [Option<(ObjectRef, Counters)>]) {
+    let Some(values) = rows.as_mut() else {
+        return;
+    };
+    values.retain_mut(|row| {
+        let Some((r, _)) = &updated[row.object.card as usize] else {
+            return true;
+        };
+        if *r != row.object {
+            return true;
+        }
+        let (_, counters) = updated[row.object.card as usize].take().unwrap();
+        if let Some(named) = counters.into_named() {
+            row.amounts = *named;
+            true
+        } else {
+            false
+        }
+    });
+    if values.is_empty() {
+        *rows = None;
+    }
+}
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn set(rows: &mut Rows, object: ObjectRef, named: Option<Box<NamedCounters>>) {
     if rows.is_none() && named.is_none() {
@@ -89,11 +170,7 @@ pub(super) fn owned_bytes(rows: &Rows) -> usize {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn counter_amounts(&self, id: CardId) -> CounterAmounts<'_> {
-        amounts(
-            &self.state.named_counters,
-            self.object_ref(id),
-            self.state.objects[id as usize].counters,
-        )
+        in_world(self, &self.state.named_counters, id)
     }
     /// Current counters of the exact live incarnation, in any zone.
     pub(super) fn counter_count(&self, id: CardId, kind: CounterKind) -> u64 {

@@ -331,6 +331,96 @@ fn holodeck_outside_selection_is_private_cancelable_and_shares_the_graveyard_use
     }
 }
 
+fn many_graveyard_plays(name: &str, count: usize) -> (Game, ObjectRef, CardId) {
+    let p = Player::P0;
+    let mut g = scenario(p);
+    put(&mut g, p, "Mirror Box", Zone::Battlefield);
+    let mut last = None;
+    for _ in 0..count {
+        let source = put(&mut g, p, name, Zone::Battlefield);
+        let hare = put(&mut g, p, "Hare Apparent", Zone::Graveyard);
+        last = Some((g.object_ref(source), hare));
+    }
+    let (source, card) = last.unwrap();
+    (g, source, card)
+}
+
+fn check_raw_priority(g: &Game, action: Action, expected: bool) {
+    Game::limit_next_legality_check(16_384 + 512 * g.state.objects.len());
+    assert_eq!(
+        g.check_work(|| g.visit_requested_actions(Some(&action), |a| a == action)),
+        Some(expected),
+        "{action:?} with {} objects",
+        g.state.objects.len()
+    );
+}
+
+#[test]
+fn raw_priority_skips_unrelated_permissions() {
+    for name in ["Muldrotha, the Gravetide", "Serra Paragon"] {
+        let (mut g, _, _) = many_graveyard_plays(name, 160);
+        g.state.step = Step::Upkeep;
+        let card = put(&mut g, Player::P0, "Forest", Zone::Battlefield);
+        let tap = Action::TapMana { card };
+        // Without a filter even the normal work allowance runs out
+        // before the Forest when each Hare fails the timing check.
+        assert_eq!(
+            g.check_work(|| g.visit_requested_actions(Some(&tap), |a| a == tap)),
+            Some(true),
+            "{name}"
+        );
+        check_raw_priority(&g, tap.clone(), true);
+        let menu = g.legal_action_space();
+        assert!(menu.manual_actions || menu.choices.contains(&tap));
+        let green = g.state.players[0].mana[4];
+        g.apply(Player::P0, tap.clone()).unwrap();
+        assert!(g.state.objects[card as usize].tapped);
+        assert_eq!(g.state.players[0].mana[4], green + 1);
+        check_raw_priority(&g, tap, false);
+    }
+}
+
+#[test]
+fn raw_graveyard_type_checks_one_grant() {
+    for n in [16, 160] {
+        let (g, mut permission, card) = many_graveyard_plays("Muldrotha, the Gravetide", n);
+        let play = |permission| Action::PlayGraveyardPermanent {
+            card,
+            permission,
+            permanent_type: rustmage_core::PermanentType::Creature,
+        };
+        check_raw_priority(&g, play(permission), true);
+        check_raw_priority(
+            &g,
+            Action::PlayGraveyardPermanent {
+                card: CardId::MAX,
+                permission,
+                permanent_type: rustmage_core::PermanentType::Creature,
+            },
+            false,
+        );
+        permission.generation += 1;
+        check_raw_priority(&g, play(permission), false);
+    }
+}
+
+#[test]
+fn raw_source_play_checks_one_grant() {
+    for n in [16, 160] {
+        let (g, mut source, card) = many_graveyard_plays("Serra Paragon", n);
+        let play = |source| Action::AnnounceSourceGraveyard {
+            card,
+            source,
+            play_kind: rustmage::SourcePlayKind::FilteredGraveyardPlay,
+            face: CastFace::Normal,
+            flash_surcharge: false,
+        };
+        check_raw_priority(&g, play(source), true);
+        source.generation += 1;
+        check_raw_priority(&g, play(source), false);
+    }
+}
+
 const MAMMOTH: &str = "Kazandu Mammoth // Kazandu Valley";
 
 fn play_valley(g: &mut Game, id: CardId) {

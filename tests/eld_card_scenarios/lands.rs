@@ -153,10 +153,7 @@ fn garenbrig_funds_creatures_and_their_battlefield_abilities_only() {
     let monster = put(&mut g, P0, "Prophet of the Peak", Zone::Hand);
     let mana = [0, 0, 0, 0, 2, 2];
     g.state.players[0].mana = mana;
-    assert!(
-        g.legal_actions()
-            .contains(&Action::AnnounceCast { card: monster })
-    );
+    reject(&mut g, Action::AnnounceCast { card: monster });
     let six = [0, 0, 0, 0, 6, 0];
     branch(
         &mut g,

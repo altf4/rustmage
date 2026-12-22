@@ -329,7 +329,7 @@ fn a_layer_four_provider_survives_later_ability_loss_and_its_recipient_types_are
 }
 
 #[test]
-fn projected_costs_keep_the_grant_until_the_restricted_mana_can_legally_be_spent() {
+fn the_chosen_sacrifice_must_leave_the_grant_for_a_restricted_spend() {
     let p = Player::P1;
     let source = name("Leyline of Hope");
     let fuel = name("Evolving Wilds");
@@ -347,7 +347,7 @@ fn projected_costs_keep_the_grant_until_the_restricted_mana_can_legally_be_spent
     let cast = Action::AnnounceCast { card: bear };
     reject(&mut g, cast.clone());
     let spare = put(&mut g, p, "Roiling Dragonstorm", Zone::Battlefield);
-    replay(&mut g, cast);
+    reject(&mut g, cast.clone());
     let mana = Action::AnnounceMana {
         card: fuel,
         ability: 0,
@@ -356,10 +356,14 @@ fn projected_costs_keep_the_grant_until_the_restricted_mana_can_legally_be_spent
     };
     act(&mut g, mana);
     let required = g.object_ref(provider);
-    reject(&mut g, Action::ChooseAdditionalCost { object: required });
+    let mut lost = g.clone();
+    act(&mut lost, Action::ChooseAdditionalCost { object: required });
+    pay(&mut lost);
+    reject(&mut lost, cast.clone());
     let spare = g.object_ref(spare);
     replay(&mut g, Action::ChooseAdditionalCost { object: spare });
     pay(&mut g);
+    replay(&mut g, cast);
     choose(
         &mut g,
         |a| matches!(a,Action::ActivateMana{card,ability:1,production,..}if *card==cavern&&*production==[0,0,0,0,1,0]),

@@ -481,7 +481,7 @@ const COUNTER_MANA_CREATURE: CardRules = CardRules {
 };
 
 #[test]
-fn sunstar_counter_funding_prunes_land_taps_but_keeps_mana_that_adds_counters() {
+fn sunstar_requires_counters_to_be_present_before_announcement() {
     let player = Player::P0;
     let mut game = scenario(player);
     let chaplain = put(&mut game, player, "Sunstar Chaplain", Zone::Battlefield);
@@ -510,19 +510,16 @@ fn sunstar_counter_funding_prunes_land_taps_but_keeps_mana_that_adds_counters() 
 
     let _fixture = fixture_rules::activate(&[(Card::GrizzlyBears, &COUNTER_MANA_CREATURE)]);
     let donor = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
-    act(&mut game, activation);
-    act(&mut game, choose_target(enemy));
+    reject(&mut game, activation.clone());
     choose(
         &mut game,
         |action| matches!(action, Action::ActivateMana { card, .. } if *card == donor),
     );
     assert_eq!(game.counter_count(donor, CounterKind::PlusOne), 1);
-    pay(&mut game);
-    choose(&mut game, |action| {
-        matches!(action, Action::ChooseCastCost { .. })
-    });
+    activate(&mut game, chaplain, 0, Some(enemy));
     let payment = counter_cost(&game, donor);
     act(&mut game, payment);
+    pay(&mut game);
     settle(&mut game);
     assert_eq!(game.counter_count(donor, CounterKind::PlusOne), 0);
     assert_eq!(game.counter_count(enemy, CounterKind::PlusOne), 1);

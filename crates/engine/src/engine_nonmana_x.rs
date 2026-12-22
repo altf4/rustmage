@@ -35,15 +35,17 @@ impl NonmanaSpell for Card {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 fn affine_x(value: AmountValue) -> Option<(u128, u128)> {
-    match value {
-        AmountValue::ChosenX => Some((1, 0)),
-        AmountValue::Fixed(n) => Some((0, u128::from(n))),
-        AmountValue::Sum(values) => values.iter().try_fold((0u128, 0u128), |(a, b), value| {
-            let (x, constant) = affine_x(*value)?;
-            Some((a.checked_add(x)?, b.checked_add(constant)?))
-        }),
-        _ => None,
+    let mut pending = vec![value];
+    let (mut factor, mut offset) = (0u128, 0u128);
+    while let Some(term) = pending.pop() {
+        match term {
+            AmountValue::ChosenX => factor = factor.checked_add(1)?,
+            AmountValue::Fixed(n) => offset = offset.checked_add(u128::from(n))?,
+            AmountValue::Sum(terms) => pending.extend_from_slice(terms),
+            _ => return None,
+        }
     }
+    Some((factor, offset))
 }
 
 pub(super) trait NonmanaActivation {
@@ -142,25 +144,21 @@ impl Game {
         a: &Announcement,
         mut emit: impl FnMut(u32) -> bool,
     ) -> bool {
-        // A mana ability can change control, end a copy or return a linked
-        // card. Keep both live and printed values, then require a complete
-        // funding witness in the projected payment world for each value.
-        let mut values = std::collections::BTreeSet::from([0]);
+        // A sacrifice is priced from the current battlefield. Other zones
+        // (including hidden hands and libraries) cannot supply future material.
+        let mut values = Vec::new();
         for (index, object) in self.state.objects.iter().enumerate() {
-            if object.zone == Zone::Outside {
+            if object.zone != Zone::Battlefield || object.controller != a.item.controller {
                 continue;
             }
             let id = index as CardId;
-            for value in [
-                self.object_mana_value(id),
-                self.physical_definition(id).front_face().fixed_mana_value(),
-            ] {
-                if let Ok(value) = u32::try_from(value) {
-                    values.insert(value);
-                }
+            if let Ok(value) = u32::try_from(self.object_mana_value(id)) {
+                values.push(value);
             }
         }
-        values.into_iter().any(|value| {
+        linear::order(&mut values, |&v| u128::from(v));
+        values.dedup();
+        linear::price_bands(values.into_iter()).any(|value| {
             let mut proposal = a.clone();
             proposal.item.x = Some(value);
             if proposal
@@ -248,10 +246,10 @@ impl Game {
             }
             false
         });
-        values.sort_unstable();
+        linear::order(&mut values, |&v| u128::from(v));
         values.dedup();
         let mut result: Vec<XInterval> = Vec::new();
-        for value in values {
+        for value in linear::price_bands(values.into_iter()) {
             let mut proposal = a.clone();
             proposal.item.x = Some(value);
             proposal.plan = self.target_spec(&proposal.item);

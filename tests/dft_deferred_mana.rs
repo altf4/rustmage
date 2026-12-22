@@ -1,8 +1,9 @@
-//! Deferred indexed mana announcement preflight couples every enclosing payment.
+//! Costed mana announcements are standalone decisions. They cannot open one another.
 use crate::support::*;
 use rustmage::Card;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::cards::*;
+use rustmage_core::engine::ability_world::CharacteristicWorld;
 use rustmage_core::engine::*;
 
 const BLUE: Mana = [0, 3, 0, 0, 0, 0];
@@ -71,7 +72,7 @@ fn announce(card: CardId, production: Mana) -> Action {
 }
 
 #[test]
-fn nested_costed_mana_announcements_reject_all_active_ancestor_instances() {
+fn costed_mana_announcements_reject_every_nested_filter_and_can_run_in_sequence() {
     let _rules = fixture_rules::activate(&[
         (Card::GrizzlyBears, &SOURCE),
         (Card::GoblinPiker, &GREEN_SOURCE),
@@ -83,18 +84,16 @@ fn nested_costed_mana_announcements_reject_all_active_ancestor_instances() {
         let forest = put(&mut g, p, "Forest", Zone::Battlefield);
         let spell = put(&mut g, p, "Divination", Zone::Hand);
         g.state.players[p.index()].mana = [0; 6];
-        act(&mut g, Action::AnnounceCast { card: spell });
+        reject(&mut g, Action::AnnounceCast { card: spell });
         let before = g.snapshot();
         let revision = g.revision();
         assert!(g.legal_actions().contains(&announce(a, BLUE)));
         assert_eq!(g.snapshot(), before);
         assert_eq!(g.revision(), revision);
-        act(&mut g, announce(a, BLUE));
         act(&mut g, announce(b, [0, 0, 0, 0, 2, 0]));
-        assert_eq!(g.state.mana_announcement_stack.as_ref().unwrap().len(), 2);
+        assert!(g.state.mana_announcement_stack.is_none());
         act(&mut g, Action::TapMana { card: forest });
-        // Both live sources remain untapped and can afford their generic cost;
-        // only their exact active instances prohibit recursive activation.
+        // Both sources have enough mana. Neither may open another payment.
         assert!(!g.object_view(a).tapped);
         assert!(!g.object_view(b).tapped);
         reject(&mut g, announce(a, BLUE));
@@ -109,8 +108,13 @@ fn nested_costed_mana_announcements_reject_all_active_ancestor_instances() {
                 production: BLUE,
             },
         );
-        pay(&mut g); // B -> two green, restore A.
-        pay(&mut g); // A -> three blue, restore the spell.
+        pay(&mut g);
+        assert_eq!(g.state.pending, Pending::Priority);
+        act(&mut g, announce(a, BLUE));
+        reject(&mut g, announce(b, [0, 0, 0, 0, 2, 0]));
+        pay(&mut g);
+        act(&mut g, Action::AnnounceCast { card: spell });
+        reject(&mut g, announce(a, BLUE));
         assert!(g.state.mana_announcement_stack.is_none());
         pay(&mut g);
         settle(&mut g);
@@ -150,7 +154,7 @@ fn payable_parent_does_not_authorize_a_child_with_an_unpayable_color() {
 }
 
 #[test]
-fn a_resolved_child_can_be_activated_again_while_funding_its_restored_parent() {
+fn each_conversion_must_resolve_before_declaring_the_spell() {
     const TWO_BLUE: CardRules = CardRules {
         activated: &[ActivatedAbility {
             program: &[Instruction::AddMana(ManaProduction::Fixed([
@@ -166,16 +170,17 @@ fn a_resolved_child_can_be_activated_again_while_funding_its_restored_parent() {
     let forest = put(&mut g, Player::P0, "Forest", Zone::Battlefield);
     let spell = put(&mut g, Player::P0, "Divination", Zone::Hand);
     g.state.players[0].mana = [0; 6];
-    act(&mut g, Action::AnnounceCast { card: spell });
-    // Completing the first activation leaves only two mana. Its preflight must
-    // permit a fresh activation after resolution to finish the enclosing spell.
+    let cast = Action::AnnounceCast { card: spell };
+    reject(&mut g, cast.clone());
     act(&mut g, announce(source, [0, 2, 0, 0, 0, 0]));
     act(&mut g, Action::TapMana { card: forest });
     pay(&mut g);
     assert!(g.state.mana_announcement_stack.is_none());
     assert_eq!(g.state.players[0].mana, [0, 2, 0, 0, 0, 0]);
+    reject(&mut g, cast.clone());
     act(&mut g, announce(source, [0, 2, 0, 0, 0, 0]));
     pay(&mut g);
+    act(&mut g, cast);
     pay(&mut g);
     settle(&mut g);
     assert_eq!(g.state.players[0].cards_drawn_this_turn, 2);
@@ -183,7 +188,7 @@ fn a_resolved_child_can_be_activated_again_while_funding_its_restored_parent() {
 }
 
 #[test]
-fn nested_parent_tap_cost_keeps_its_exact_source_distinct_from_an_identical_mana_source() {
+fn filter_choice_at_priority_determines_which_tap_ability_is_available_afterward() {
     const A: CardRules = CardRules {
         effect: Effect::Creature(2, 2),
         activated: &[
@@ -238,30 +243,27 @@ fn nested_parent_tap_cost_keeps_its_exact_source_distinct_from_an_identical_mana
         let c = put(&mut g, p, "Grizzly Bears", Zone::Battlefield);
         let b = put(&mut g, p, "Goblin Piker", Zone::Battlefield);
         g.state.players[p.index()].mana = [0; 6];
-        act(
-            &mut g,
-            Action::AnnounceActivate {
-                card: a,
-                ability: 0,
-                counter_payment: Counters::default(),
-            },
-        );
+        let activate = Action::AnnounceActivate {
+            card: a,
+            ability: 0,
+            counter_payment: Counters::default(),
+        };
+        reject(&mut g, activate.clone());
         act(&mut g, announce(b, [0, 1, 0, 0, 0, 0]));
-        // Repeating an outer boolean query must not reuse visited successes from
-        // another action/allocation candidate. Its immutable world stays unmodified.
+        // Rechecking the proposal leaves the owned cost world unchanged.
         {
             use rustmage_core::engine::funding::FundingState;
             let goal = g.funding_goal(g.state.announcing.as_ref().unwrap());
             let world = FundingState::from_game(&g, &goal);
-            assert!(world.continuation_memo.is_none());
+            let mana = world.mana;
             for _ in 0..2 {
-                assert!(world.reachable(&goal, &mut std::collections::HashSet::new()));
+                assert!(world.reachable(&goal));
             }
-            assert!(world.continuation_memo.is_none());
+            assert_eq!(world.mana, mana);
             let mut projected = world.clone();
             projected.prepare_entry_projection();
-            assert!(projected.scoped_continuation_query().is_none());
-            assert!(projected.reachable(&goal, &mut std::collections::HashSet::new()));
+            assert!(projected.entry_projection.is_some());
+            assert!(projected.reachable(&goal));
         }
         let saved = g.snapshot();
         let mut raw = g.clone();
@@ -280,7 +282,10 @@ fn nested_parent_tap_cost_keeps_its_exact_source_distinct_from_an_identical_mana
                 counter_payment: Counters::default(),
                 production: [0, 0, 0, 0, 1, 0],
             };
-            reject(branch, mana(a));
+            let mut wrong = branch.clone();
+            act(&mut wrong, mana(a));
+            pay(&mut wrong);
+            reject(&mut wrong, activate.clone());
             let action = mana(c);
             if i == 1 {
                 let index = branch
@@ -295,6 +300,7 @@ fn nested_parent_tap_cost_keeps_its_exact_source_distinct_from_an_identical_mana
                 act(branch, action);
             }
             pay(branch);
+            act(branch, activate.clone());
             pay(branch);
             settle(branch);
             assert_eq!(branch.counter_count(a, CounterKind::PlusOne), 1);
@@ -366,9 +372,29 @@ fn a_basic_land_with_an_acquired_mana_template_is_not_interchanged_with_a_plain_
         );
         let spell = put(&mut g, p, "Divination", Zone::Hand);
         g.state.players[p.index()].mana = [0, 0, 0, 0, 0, 2];
-        act(&mut g, Action::AnnounceCast { card: spell });
+        let mut simple = g.clone();
+        act(&mut simple, Action::AnnounceCast { card: spell });
+        reject(&mut simple, announce(b, [0, 0, 0, 0, 1, 0]));
+        reject(&mut simple, Action::TapMana { card: a });
+        act(
+            &mut simple,
+            Action::AnnounceSelfGrantedMana {
+                source: recipient,
+                grant_timestamp: stamp,
+                counter_payment: Counters::default(),
+                production: [0, 1, 0, 0, 0, 0],
+            },
+        );
+        pay(&mut simple);
+        pay(&mut simple);
+        assert_eq!(simple.object_view(spell).zone, Zone::Stack);
+        // The converter can be used at priority, but must leave the
+        // particular Forest with the blue template available.
         act(&mut g, announce(b, [0, 0, 0, 0, 1, 0]));
-        reject(&mut g, Action::TapMana { card: a });
+        let mut wrong = g.clone();
+        act(&mut wrong, Action::TapMana { card: a });
+        pay(&mut wrong);
+        reject(&mut wrong, Action::AnnounceCast { card: spell });
         act(&mut g, Action::TapMana { card: c });
         pay(&mut g);
         act(
@@ -381,6 +407,7 @@ fn a_basic_land_with_an_acquired_mana_template_is_not_interchanged_with_a_plain_
             },
         );
         pay(&mut g);
+        act(&mut g, Action::AnnounceCast { card: spell });
         pay(&mut g);
         settle(&mut g);
         assert_eq!(g.state.players[p.index()].cards_drawn_this_turn, 2);
@@ -389,7 +416,7 @@ fn a_basic_land_with_an_acquired_mana_template_is_not_interchanged_with_a_plain_
 }
 
 #[test]
-fn immutable_copy_profiles_preserve_exact_recipients_and_allow_only_scoped_reuse() {
+fn immutable_copy_profiles_preserve_exact_recipients_during_payment() {
     use rustmage_core::engine::funding::FundingState;
     let _scope = fixture_rules::activate(&[(Card::GrizzlyBears, &SOURCE)]);
     for p in [Player::P0, Player::P1] {
@@ -413,32 +440,26 @@ fn immutable_copy_profiles_preserve_exact_recipients_and_allow_only_scoped_reuse
             CopyDeadline::EndOfTurn,
         );
         g.state.players[p.index()].mana = [0; 6];
-        act(&mut g, Action::AnnounceCast { card: spell });
+        reject(&mut g, Action::AnnounceCast { card: spell });
         act(&mut g, announce(producer, BLUE));
         {
             let goal = g.funding_goal(g.state.announcing.as_ref().unwrap());
             let world = FundingState::from_game(&g, &goal);
-            assert_eq!(world.spell_lot_demand, Some(4));
-            let scoped = world.scoped_continuation_query().unwrap();
-            let exact = &scoped.continuation_memo.as_ref().unwrap().exact;
-            assert!(exact.contains(&copied));
-            assert!(exact.contains(&temporary));
-            assert!(!exact.contains(&plain));
-            for _ in 0..2 {
-                assert!(world.reachable(&goal, &mut std::collections::HashSet::new()));
+            for id in [copied, temporary, plain] {
+                assert!(world.resources.iter().any(|r| r.id == id));
             }
-            assert!(world.continuation_memo.is_none());
+            for _ in 0..2 {
+                assert!(world.reachable(&goal));
+            }
             let mut changed = world.clone();
             changed.copy_recipes.as_mut().unwrap()[0].recipe.overrides = None;
-            assert!(!changed.continuation_memo_safe());
-            assert!(changed.scoped_continuation_query().is_none());
-            assert!(changed.reachable(&goal, &mut std::collections::HashSet::new()));
+            assert_ne!(world.copy_recipes, changed.copy_recipes);
+            assert!(changed.reachable(&goal));
             let mut projected = world.clone();
             projected.prepare_entry_projection();
-            assert!(projected.scoped_continuation_query().is_none());
+            assert!(projected.entry_projection.is_some());
         }
-        // Even an inactive source-bound layer excludes early reuse. A later
-        // projection could expose it, so checking only the active layer fails.
+        // An inactive source-bound layer must not change the active copy.
         let mut source_bound = g.clone();
         let source = source_bound.object_ref(plain);
         source_bound.apply_temporary_copy(
@@ -452,11 +473,7 @@ fn immutable_copy_profiles_preserve_exact_recipients_and_allow_only_scoped_reuse
             CopyDeadline::EndOfTurn,
         );
         let goal = source_bound.funding_goal(source_bound.state.announcing.as_ref().unwrap());
-        assert!(
-            FundingState::from_game(&source_bound, &goal)
-                .scoped_continuation_query()
-                .is_none()
-        );
+        assert!(FundingState::from_game(&source_bound, &goal).reachable(&goal));
         let saved = g.snapshot();
         let mut raw = g.clone();
         let mut indexed = g.clone();
@@ -481,6 +498,7 @@ fn immutable_copy_profiles_preserve_exact_recipients_and_allow_only_scoped_reuse
                 act(branch, action);
             }
             pay(branch);
+            act(branch, Action::AnnounceCast { card: spell });
             pay(branch);
             settle(branch);
             assert_eq!(branch.state.players[p.index()].cards_drawn_this_turn, 2);
@@ -540,7 +558,7 @@ fn real_forge_borrowing(g: &mut Game, p: Player, donor: CardId) -> CardId {
 }
 
 #[test]
-fn a_nonmana_food_parent_keeps_its_source_through_native_and_borrowed_mana_payments() {
+fn food_activation_checks_its_source_after_native_and_borrowed_mana_payments() {
     use rustmage_core::engine::funding::FundingState;
     let _scope = fixture_rules::activate(&[(
         Card::from_name("Gilded Lotus").unwrap(),
@@ -572,17 +590,12 @@ fn a_nonmana_food_parent_keeps_its_source_through_native_and_borrowed_mana_payme
                 announce(producer, BLUE)
             };
             g.state.players[p.index()].mana = [0; 6];
-            act(
-                &mut g,
-                Action::AnnounceActivate {
-                    card: food,
-                    ability: 0,
-                    counter_payment: Counters::default(),
-                },
-            );
-            let mut unpaid_source = g.clone();
-            unpaid_source.state.objects[food as usize].tapped = true;
-            reject(&mut unpaid_source, action.clone());
+            let eat = Action::AnnounceActivate {
+                card: food,
+                ability: 0,
+                counter_payment: Counters::default(),
+            };
+            reject(&mut g, eat.clone());
             let saved = g.snapshot();
             let mut raw = g.clone();
             let mut indexed = g.clone();
@@ -610,9 +623,13 @@ fn a_nonmana_food_parent_keeps_its_source_through_native_and_borrowed_mana_payme
                 assert!(world.resources.iter().any(|resource| {
                     resource.id == food && resource.object.generation == old_food.generation
                 }));
-                assert!(world.reachable(&goal, &mut std::collections::HashSet::new()));
+                assert!(world.reachable(&goal));
                 act(branch, Action::TapMana { card: forest });
                 pay(branch);
+                let mut unpaid_source = branch.clone();
+                unpaid_source.state.objects[food as usize].tapped = true;
+                reject(&mut unpaid_source, eat.clone());
+                act(branch, eat.clone());
                 pay(branch);
                 settle(branch);
                 assert!(!branch.on_battlefield(food));
@@ -632,7 +649,7 @@ fn a_nonmana_food_parent_keeps_its_source_through_native_and_borrowed_mana_payme
 }
 
 #[test]
-fn an_outer_discard_receipt_is_retained_without_overwriting_projected_departures() {
+fn a_discard_receipt_remains_independent_of_an_earlier_filter_payment() {
     use rustmage_core::engine::funding::FundingState;
     let _scope = fixture_rules::activate(&[(
         Card::from_name("Gilded Lotus").unwrap(),
@@ -646,58 +663,7 @@ fn an_outer_discard_receipt_is_retained_without_overwriting_projected_departures
         let discard_ref = g.object_ref(discard);
         let blood = nonmana_parent_token(&mut g, p, "@token/blood");
         g.state.players[p.index()].mana = [0; 6];
-        act(
-            &mut g,
-            Action::AnnounceActivate {
-                card: blood,
-                ability: 0,
-                counter_payment: Counters::default(),
-            },
-        );
-        act(
-            &mut g,
-            Action::ChooseAdditionalCost {
-                object: discard_ref,
-            },
-        );
         act(&mut g, announce(producer, BLUE));
-        {
-            let head = g.state.announcing.as_ref().unwrap();
-            let frames = g.state.mana_announcement_stack.as_ref().unwrap();
-            let goal = g.funding_goal(head);
-            let mut world = FundingState::from_game(&g, &goal);
-            assert!(world.resources.iter().any(|resource| resource.id == blood));
-            let at = world
-                .resources
-                .iter()
-                .position(|resource| resource.id == discard)
-                .unwrap();
-            assert_eq!(world.resources[at].object.zone, Zone::Hand);
-            let appended = world
-                .resources
-                .iter()
-                .map(|resource| resource.id)
-                .collect::<Vec<_>>();
-            // Costs may already have moved an exact object before another
-            // parent transition. Installing the chain must keep that world,
-            // including its new incarnation, controller and counters.
-            world.resources[at].object.zone = Zone::Graveyard;
-            world.resources[at].object.generation += 1;
-            world.resources[at].object.controller = p.other();
-            world.resources[at].object.counters.plus_one = 2;
-            let projected = world.resources[at].object.clone();
-            world.set_funding_continuation(head, frames, None);
-            assert_eq!(world.resources[at].object, projected);
-            assert_eq!(
-                world
-                    .resources
-                    .iter()
-                    .map(|resource| resource.id)
-                    .collect::<Vec<_>>(),
-                appended
-            );
-            assert!(!world.reachable(&goal, &mut std::collections::HashSet::new()));
-        }
         let saved = g.snapshot();
         let mut raw = g.clone();
         let mut indexed = g.clone();
@@ -722,6 +688,28 @@ fn an_outer_discard_receipt_is_retained_without_overwriting_projected_departures
                 act(branch, action);
             }
             pay(branch);
+            act(
+                branch,
+                Action::AnnounceActivate {
+                    card: blood,
+                    ability: 0,
+                    counter_payment: Counters::default(),
+                },
+            );
+            act(
+                branch,
+                Action::ChooseAdditionalCost {
+                    object: discard_ref,
+                },
+            );
+            reject(branch, announce(producer, BLUE));
+            let head = branch.state.announcing.as_ref().unwrap();
+            let goal = branch.funding_goal(head);
+            let mut world = FundingState::from_game(branch, &goal);
+            world.set_payment_context(head);
+            assert!(world.reachable(&goal));
+            assert_eq!(world.object(discard).zone, Zone::Hand);
+            assert_eq!(world.reference(discard), discard_ref);
             pay(branch);
             settle(branch);
             assert_eq!(branch.object_view(discard).zone, Zone::Graveyard);

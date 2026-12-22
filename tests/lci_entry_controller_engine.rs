@@ -78,7 +78,7 @@ fn projected_entry_keeps_the_same_controller_and_exact_guard_as_committed_entry(
         };
         let world = FundingState::from_game(&game, &goal);
         let mut projected = None;
-        world.visit_entry_moves(vec![movement.clone()], true, None, &mut |next| {
+        world.after_entries(vec![movement.clone()], &[], &mut |next| {
             let query = characteristic_query::CharacteristicQuery::in_world(next);
             let view = query.object_view(source);
             assert!(view.entered_this_turn);

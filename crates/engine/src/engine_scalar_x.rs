@@ -1,9 +1,35 @@
-//! Explicit scalar declarations and complete interval domains. Work is bounded by
-//! immutable threshold breakpoints and logarithmic funding queries per segment, never X.
+//! Price a fixed number of distinct intervals, each using at most a
+//! fixed number of probes per bit of a u32. Never iterate up to X.
 use super::*;
 use crate::cards::CastFilter;
 
 const SCALAR_X_END: u64 = u32::MAX as u64 + 1;
+/// Probe near the board size before bisecting a vast numeric range.
+/// This is a hint, never a ceiling. If the probe succeeds, the rest
+/// of the range stays available, including a full u32 mana pool.
+fn last_payable(mut low: u32, mut high: u32, objects: usize, can_pay: impl Fn(u32) -> bool) -> u32 {
+    let hint = u32::try_from(objects)
+        .unwrap_or(u32::MAX)
+        .saturating_mul(2)
+        .max(16);
+    if hint < (high - low) / 2 {
+        let pivot = low + hint;
+        if can_pay(pivot) {
+            low = pivot;
+        } else {
+            high = pivot - 1;
+        }
+    }
+    while low < high {
+        let mid = low + (high - low).div_ceil(2);
+        if can_pay(mid) {
+            low = mid;
+        } else {
+            high = mid - 1;
+        }
+    }
+    low
+}
 
 pub(super) trait ScalarXFilter {
     fn add_scalar_x_cuts(self, card: Card, cuts: &mut Vec<u64>);
@@ -21,28 +47,31 @@ impl ScalarXFilter for CastFilter {
                 .div_ceil(symbols)
                 .min(SCALAR_X_END)
         };
-        match self {
-            Self::ManaValueMinimum { filter, minimum } => {
-                cuts.push(cut(minimum));
-                filter.add_scalar_x_cuts(card, cuts);
-            }
-            Self::ManaValueMaximum { filter, maximum } => {
-                if let Some(first_excluded) = maximum.checked_add(1) {
-                    cuts.push(cut(first_excluded));
+        let mut pending = vec![self];
+        while let Some(value) = pending.pop() {
+            match value {
+                Self::ManaValueMinimum { filter, minimum } => {
+                    cuts.push(cut(minimum));
+                    pending.push(*filter);
                 }
-                filter.add_scalar_x_cuts(card, cuts);
-            }
-            Self::AnyOf(filters) => {
-                for filter in filters {
-                    filter.add_scalar_x_cuts(card, cuts);
+                Self::ManaValueMaximum { filter, maximum } => {
+                    if let Some(first_excluded) = maximum.checked_add(1) {
+                        cuts.push(cut(first_excluded));
+                    }
+                    pending.push(*filter);
                 }
+                Self::AnyOf(filters) => {
+                    for filter in filters {
+                        pending.push(*filter);
+                    }
+                }
+                Self::Colors { filter, .. }
+                | Self::ManaSymbols { filter, .. }
+                | Self::TargetCount { filter, .. }
+                | Self::Targeted { filter, .. }
+                | Self::CasterOffTurn { filter } => pending.push(*filter),
+                _ => {}
             }
-            Self::Colors { filter, .. }
-            | Self::ManaSymbols { filter, .. }
-            | Self::TargetCount { filter, .. }
-            | Self::Targeted { filter, .. }
-            | Self::CasterOffTurn { filter } => filter.add_scalar_x_cuts(card, cuts),
-            _ => {}
         }
     }
 }
@@ -415,7 +444,7 @@ impl Game {
         }
         let count_discount = current.is_some_and(|a| self.add_target_price_x_cuts(a, &mut cuts));
         cuts.retain(|&cut| (minimum..=end).contains(&cut));
-        cuts.sort_unstable();
+        linear::order(&mut cuts, |&v| u128::from(v));
         cuts.dedup();
         let fundable = |x| {
             if check_protection {
@@ -444,7 +473,7 @@ impl Game {
                 return candidate
                     .cost_options()
                     .filter(|cost| a.cost.is_none_or(|locked| locked == *cost))
-                    .any(|cost| self.announcement_cost_fundable(&candidate, cost));
+                    .any(|cost| self.announced_x_fundable(&candidate, cost));
             }
             card.cost_options()
                 .filter(|&base| {
@@ -464,7 +493,7 @@ impl Game {
                         })
                 })
         };
-        for ends in cuts.windows(2) {
+        for ends in linear::price_bands(cuts.windows(2)) {
             let lo = ends[0] as u32;
             let hi = (ends[1] - 1) as u32;
             if ordinary_library
@@ -484,14 +513,9 @@ impl Game {
                 let value = |i: u32| first + i * stride;
                 let (mut left, mut right) = (0, (hi - first) / stride);
                 if fundable(first) {
-                    while left < right {
-                        let mid = left + (right - left).div_ceil(2);
-                        if fundable(value(mid)) {
-                            left = mid;
-                        } else {
-                            right = mid - 1;
-                        }
-                    }
+                    let left = last_payable(left, right, self.state.objects.len(), |i| {
+                        fundable(value(i))
+                    });
                     Some(XInterval {
                         minimum: first,
                         maximum: value(left),
@@ -569,7 +593,7 @@ impl Game {
             }
             probe
                 .cost_options()
-                .any(|cost| self.announcement_cost_fundable(&probe, cost))
+                .any(|cost| self.announced_x_fundable(&probe, cost))
         };
         // Each contributor to a grouped tap or discard cost is a distinct object,
         // including cards that could enter during an intervening mana ability.
@@ -595,24 +619,21 @@ impl Game {
                 }
                 false
             });
-            boundaries.sort_unstable();
+            linear::order(&mut boundaries, |&v| u128::from(v));
             boundaries.dedup();
         }
         let mut intervals: Vec<XInterval> = Vec::new();
-        for pair in boundaries.windows(2) {
+        for pair in linear::price_bands(boundaries.windows(2)) {
             let low = pair[0] as u32;
             if !fundable(low) {
                 continue;
             }
-            let (mut payable, mut high) = (low, (pair[1] - 1) as u32);
-            while payable < high {
-                let mid = payable + (high - payable).div_ceil(2);
-                if fundable(mid) {
-                    payable = mid;
-                } else {
-                    high = mid - 1;
-                }
-            }
+            let payable = last_payable(
+                low,
+                (pair[1] - 1) as u32,
+                self.state.objects.len(),
+                fundable,
+            );
             if let Some(last) = intervals.last_mut()
                 && last.maximum.checked_add(1) == Some(low)
             {
@@ -633,18 +654,10 @@ impl Game {
         if !fundable(0) {
             return Vec::new();
         }
-        let (mut low, mut high) = (0u64, u64::from(u32::MAX));
-        while low < high {
-            let mid = low + (high - low).div_ceil(2);
-            if fundable(mid as u32) {
-                low = mid;
-            } else {
-                high = mid - 1;
-            }
-        }
+        let low = last_payable(0, u32::MAX, self.state.objects.len(), fundable);
         vec![XInterval {
             minimum: 0,
-            maximum: low as u32,
+            maximum: low,
         }]
     }
     fn casualty_x_intervals(&self) -> Vec<XInterval> {
@@ -699,6 +712,9 @@ impl Game {
     }
 
     pub fn x_choice(&self) -> Option<XChoiceView> {
+        self.check_work(|| self.read_x_choice()).flatten()
+    }
+    fn read_x_choice(&self) -> Option<XChoiceView> {
         if matches!(self.state.pending, Pending::FaceUpPayment { .. }) {
             return self.face_up_x_choice();
         }
@@ -791,7 +807,37 @@ impl Game {
         })
     }
     pub(super) fn item_amount(&self, value: AmountValue, item: &SpellView) -> u128 {
-        match value {
+        let moved_count = || {
+            u128::from(
+                self.state
+                    .resolving
+                    .as_ref()
+                    .unwrap()
+                    .moved_count
+                    .expect("quantity requires a saved resolution count"),
+            )
+        };
+        let source_counter = |kind| {
+            item.source
+                .and_then(|source| self.source_counter_quantity_live(source.object, kind))
+                .map(u128::from)
+                .unwrap_or_else(|| {
+                    item.source_counter_lki
+                        .as_ref()
+                        .and_then(|facts| facts.iter().find(|fact| fact.kind == kind))
+                        .map_or(0, |fact| u128::from(fact.count))
+                })
+        };
+        let x = || {
+            u128::from(
+                item.paid_additional_cost
+                    .as_ref()
+                    .and_then(|cost| cost.total_mana_value)
+                    .or(item.loyalty_x)
+                    .unwrap_or_else(|| u64::from(item.x.unwrap_or(0))),
+            )
+        };
+        linear::amount(value, |value| match value {
             AmountValue::Opponents => {
                 self.program_players(PlayerSet::Opponent, item).count() as u128
             }
@@ -823,16 +869,9 @@ impl Game {
                         && self.current_kinds(object.card) & kinds != 0
                 })
                 .count() as u128,
-            AmountValue::MovedCount | AmountValue::RememberedCount => u128::from(
-                self.state
-                    .resolving
-                    .as_ref()
-                    .unwrap()
-                    .moved_count
-                    .expect("quantity requires a saved resolution count"),
-            ),
+            AmountValue::MovedCount | AmountValue::RememberedCount => moved_count(),
             AmountValue::MovedCountShortfall(target) => {
-                u128::from(target).saturating_sub(self.item_amount(AmountValue::MovedCount, item))
+                u128::from(target).saturating_sub(moved_count())
             }
             AmountValue::RememberedExileManaValue => self
                 .exact_remembered_exile()
@@ -1367,20 +1406,10 @@ impl Game {
                 .source_counter_payment
                 .filter(|payment| payment.paid && payment.kind == kind)
                 .map_or(0, |payment| u128::from(payment.amount)),
-            AmountValue::SourceTotalCounters => CounterKind::ALL
-                .into_iter()
-                .map(|kind| self.item_amount(AmountValue::SourceCounterQuantity(kind), item))
-                .sum(),
-            AmountValue::SourceCounterQuantity(kind) => item
-                .source
-                .and_then(|source| self.source_counter_quantity_live(source.object, kind))
-                .map(u128::from)
-                .unwrap_or_else(|| {
-                    item.source_counter_lki
-                        .as_ref()
-                        .and_then(|facts| facts.iter().find(|fact| fact.kind == kind))
-                        .map_or(0, |fact| u128::from(fact.count))
-                }),
+            AmountValue::SourceTotalCounters => {
+                CounterKind::ALL.into_iter().map(source_counter).sum()
+            }
+            AmountValue::SourceCounterQuantity(kind) => source_counter(kind),
             AmountValue::SourceToughness => self.source_toughness(item),
             AmountValue::EquippedCreaturesYouControl => {
                 self.equipped_creature_count(item.controller)
@@ -1404,11 +1433,6 @@ impl Game {
             AmountValue::LifeEventAmount => {
                 item.life_event.expect("saved life event").amount.max(0) as u128
             }
-            AmountValue::Sum(values) => values.iter().fold(0u128, |total, value| {
-                total
-                    .checked_add(self.item_amount(*value, item))
-                    .capacity("effect sum exhausted")
-            }),
             AmountValue::ReflexiveTargetLimit => {
                 u128::from(item.reflexive_target_limit.unwrap_or(0))
             }
@@ -1421,15 +1445,9 @@ impl Game {
                     .and_then(|facts| facts.resolution_x)
                     .unwrap_or(0),
             ),
-            AmountValue::ChosenX => u128::from(
-                item.paid_additional_cost
-                    .as_ref()
-                    .and_then(|cost| cost.total_mana_value)
-                    .or(item.loyalty_x)
-                    .unwrap_or_else(|| u64::from(item.x.unwrap_or(0))),
-            ),
+            AmountValue::ChosenX => x(),
             AmountValue::ChosenXWithThresholdMultiplier { minimum, factor } => {
-                let x = self.item_amount(AmountValue::ChosenX, item);
+                let x = x();
                 x * if x >= u128::from(minimum) {
                     u128::from(factor)
                 } else {
@@ -1497,16 +1515,12 @@ impl Game {
                         && self.has_subtype(reference.card, subtype)
                 })
                 .count() as u128,
-            AmountValue::Divided { value, divisor } => {
-                self.item_amount(*value, item) / u128::from(divisor.get())
+            AmountValue::Divided { .. } | AmountValue::Multiple { .. } | AmountValue::Sum(_) => {
+                unreachable!()
             }
-            AmountValue::Multiple { value, factor } => self
-                .item_amount(*value, item)
-                .checked_mul(u128::from(factor))
-                .capacity("effect amount representation exhausted"),
             other => item.source.map_or(0, |source| {
                 self.amount_value(other, source.object, item.controller)
             }),
-        }
+        })
     }
 }

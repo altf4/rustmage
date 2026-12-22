@@ -105,14 +105,14 @@ fn a_creature_can_tap_for_mana_then_be_untapped_for_the_same_cost() {
     );
     game.state.objects[opponent as usize].tapped = true;
 
-    act(&mut game, activate(source, 0));
-    assert!(!game.object_view(source).tapped);
-    assert_eq!(game.state.pending, Pending::PayCosts { player });
-    reject(&mut game, Action::PayCosts { payment: WHITE });
+    reject(&mut game, activate(source, 0));
     choose(
         &mut game,
         |action| matches!(action, Action::ActivateMana { card, .. } | Action::TapMana { card } if *card == mana_creature),
     );
+    act(&mut game, activate(source, 0));
+    assert!(!game.object_view(source).tapped);
+    assert_eq!(game.state.pending, Pending::PayCosts { player });
     act(&mut game, Action::PayCosts { payment: WHITE });
     assert!(game.object_view(source).tapped);
     assert!(game.object_view(mana_creature).tapped);

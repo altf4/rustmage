@@ -89,10 +89,10 @@ pub(super) struct HandSizeSource {
 pub(super) struct HandSizeState {
     clock: u64,
     pub deferred: bool,
-    pub sources: Vec<HandSizeSource>,
-    pub linked: Vec<LinkedHandSizeView>,
+    pub sources: legality_work::Rows<HandSizeSource>,
+    pub linked: legality_work::Rows<LinkedHandSizeView>,
     pub lasting: [Option<u64>; 2],
-    pub reductions: Vec<HandSizeReductionView>,
+    pub reductions: legality_work::Rows<HandSizeReductionView>,
     pub until_next_turn: [Option<u64>; 2],
     finite_participated: bool,
 }
@@ -130,7 +130,7 @@ impl HandSizeState {
             setting,
         });
         // Physical entry order and chosen timestamp order are independent.
-        self.sources.sort_by_key(|row| row.source);
+        linear::order(&mut self.sources, |r| linear::identity(Some(r.source)));
     }
     pub(super) fn assign(&mut self, source: ObjectRef) {
         if self.sources.iter().any(|v| v.source == source) {
@@ -357,8 +357,8 @@ impl Game {
                         }
                     })
                     .collect(),
-                linked: s.linked.clone(),
-                reductions: s.reductions.clone(),
+                linked: s.linked.to_vec(),
+                reductions: s.reductions.to_vec(),
                 lasting: s.lasting,
                 until_next_turn: s.until_next_turn,
                 maximum: [
@@ -392,12 +392,13 @@ impl Game {
             .enumerate()
             .filter_map(|(i, m)| Self::hand_entry(m).then_some(i))
             .collect();
-        ids.sort_by_key(|&i| {
-            (
-                moves[i].controller != active,
-                order.iter().position(|&j| j == i).unwrap_or(usize::MAX),
-                i,
-            )
+        let mut position = legality_work::table(usize::MAX, moves.len());
+        for (index, &id) in order.iter().enumerate() {
+            position[id] = index;
+        }
+        // IDs are already in arena order. A stable pass preserves tied entries.
+        linear::order(&mut ids, |&i| {
+            (u128::from(moves[i].controller != active) << 64) | position[i] as u128
         });
         ids
     }

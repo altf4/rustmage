@@ -130,6 +130,10 @@ impl Game {
         a.plan = plan;
     }
     pub(super) fn target_amount_choice(&self) -> Option<TargetAmountChoiceView> {
+        self.check_work(|| self.read_target_amount_choice())
+            .flatten()
+    }
+    fn read_target_amount_choice(&self) -> Option<TargetAmountChoiceView> {
         if !matches!(self.state.pending, Pending::TargetAmount { .. }) {
             return None;
         }
@@ -139,11 +143,13 @@ impl Game {
             .target_allocations
             .as_deref()
             .map_or(&[][..], |v| v.as_slice());
-        let used = selected
+        let used = legality_work::rows(selected)
             .iter()
             .try_fold(0u64, |sum, row| sum.checked_add(row.amount))
             .capacity("declared division exhausted");
-        let mut recipients = item.targets.iter().filter(|bound| bound.group == group);
+        let mut recipients = legality_work::rows(&item.targets)
+            .iter()
+            .filter(|bound| bound.group == group);
         let target = *recipients.nth(selected.len())?;
         let others = u64::try_from(recipients.count()).expect("bounded targets");
         let remaining = total.checked_sub(used).expect("bounded allocation");

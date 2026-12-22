@@ -171,6 +171,45 @@ fn exact_activation_history_includes_mana_and_excludes_reentry() {
 }
 
 #[test]
+fn target_checks_index_activation_and_block_histories_once_per_visit() {
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let ids = (0..128)
+        .map(|_| put(&mut g, p, "Grizzly Bears", Zone::Battlefield))
+        .collect::<Vec<_>>();
+    for &id in &ids[..64] {
+        g.record_permanent_activation(g.object_ref(id));
+    }
+    let declared: Vec<_> = ids[32..96].iter().rev().copied().collect();
+    g.record_declared_blockers(&declared);
+    g.record_declared_blockers(&declared[..16]);
+    for (i, &id) in ids.iter().enumerate() {
+        assert_eq!(
+            g.permanent_blocked_this_turn(g.object_ref(id)),
+            (32..96).contains(&i)
+        );
+    }
+    let check = |game: &Game, returned: bool| {
+        Game::take_membership_work();
+        assert!(game.choice_hint(|| {
+            ids.iter().enumerate().all(|(i, &id)| {
+                let object = game.object_ref(id);
+                let same = !returned || i != 48;
+                game.permanent_activated_this_turn(object) == (same && i < 64)
+                    && game.permanent_blocked_this_turn(object) == (same && (32..96).contains(&i))
+            })
+        }));
+        assert_eq!(Game::take_membership_work(), (128, 256));
+    };
+    check(&g, false);
+    let mut branch = g.clone();
+    branch.move_object(ids[48], Zone::Exile);
+    branch.move_object(ids[48], Zone::Battlefield);
+    check(&branch, true);
+    check(&g, false);
+}
+
+#[test]
 fn permanent_graveyard_turn_history_survives_moving_the_card_again() {
     let p = Player::P0;
     let mut game = scenario(p);

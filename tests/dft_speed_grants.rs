@@ -227,7 +227,7 @@ fn max_speed_mana_checks_current_controller_and_layer_six_suppression() {
 }
 
 #[test]
-fn nested_payment_keeps_indexed_grant_cost_provenance_and_owned_branches() {
+fn manual_payment_keeps_indexed_grant_cost_provenance_and_owned_branches() {
     let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &PAID_MAX_MANA)]);
     let mut g = scenario(Player::P0);
     let source = put(&mut g, Player::P0, "Grizzly Bears", Zone::Battlefield);
@@ -237,12 +237,12 @@ fn nested_payment_keeps_indexed_grant_cost_provenance_and_owned_branches() {
     g.state.players[0].speed = 3;
     assert!(!can_cast(&g, spell));
     g.state.players[0].speed = 4;
-    act(&mut g, Action::AnnounceCast { card: spell });
+    reject(&mut g, Action::AnnounceCast { card: spell });
     choose(
         &mut g,
         |a| matches!(a, Action::AnnounceMana { card, ability: 0, .. } if *card == source),
     );
-    assert_eq!(g.state.mana_announcement_stack.as_ref().unwrap().len(), 1);
+    assert!(g.state.mana_announcement_stack.is_none());
     let item = &g.state.announcing.as_ref().unwrap().item;
     assert_eq!(item.kind, StackKind::ActivatedAbility { ability: 0 });
     let origin = item.attachment_trigger.as_ref().unwrap();
@@ -278,6 +278,8 @@ fn nested_payment_keeps_indexed_grant_cost_provenance_and_owned_branches() {
             act(branch, actions[index].clone());
         }
         pay(branch);
+        assert_eq!(branch.state.pending, Pending::Priority);
+        act(branch, Action::AnnounceCast { card: spell });
         assert!(matches!(branch.state.pending, Pending::PayCosts { .. }));
         assert!(branch.state.mana_announcement_stack.is_none());
         pay(branch);

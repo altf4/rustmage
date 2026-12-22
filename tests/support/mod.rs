@@ -4,6 +4,66 @@
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
+/// Inspect the payment world after one real entry transaction. Scenarios
+/// supply every player decision explicitly. Never search future entries.
+pub(crate) trait AfterEntries {
+    fn after_entries(
+        &self,
+        moves: Vec<entries::EntryMove>,
+        actions: &[Action],
+        inspect: &mut dyn FnMut(&funding::FundingState<'_>) -> bool,
+    ) -> bool;
+    fn entry_guard(&self, guard: StepGuard, movement: &entries::EntryMove) -> bool;
+    fn entry_tapped(&self, movement: &entries::EntryMove) -> bool;
+}
+
+impl AfterEntries for funding::FundingState<'_> {
+    #[track_caller]
+    fn after_entries(
+        &self,
+        moves: Vec<entries::EntryMove>,
+        actions: &[Action],
+        inspect: &mut dyn FnMut(&funding::FundingState<'_>) -> bool,
+    ) -> bool {
+        let mut game = self.projected_event_game();
+        game.stage_entries(moves, None);
+        game.advance_entries();
+        for action in actions {
+            act(&mut game, action.clone());
+        }
+        if game.state.replacements.is_some() {
+            game.advance_replacements(false);
+        }
+        assert!(
+            game.state.entry_batch.is_none(),
+            "supply the entry decision {:?}",
+            game.state.pending
+        );
+        let goal = funding::FundingGoal {
+            actor: self.actor,
+            required: [0; 6],
+            generic: 0,
+            reserve: None,
+            source: None,
+        };
+        inspect(&funding::FundingState::from_game(&game, &goal))
+    }
+
+    fn entry_guard(&self, guard: StepGuard, movement: &entries::EntryMove) -> bool {
+        self.projected_event_game().step_guard(
+            guard,
+            movement.controller,
+            movement.before.reference,
+            movement.tapped,
+        )
+    }
+
+    fn entry_tapped(&self, movement: &entries::EntryMove) -> bool {
+        self.projected_event_game()
+            .enters_tapped_for(movement.before.id, movement.controller)
+    }
+}
+
 pub(crate) fn scenario(p: Player) -> Game {
     let mut g = Game::new(Config {
         decks: [vec![Card::Forest; 7], vec![Card::Forest; 7]],
@@ -88,11 +148,58 @@ pub(crate) fn spawn(g: &mut Game, owner: Player, card: Card, zone: Zone) -> Card
     id
 }
 
+#[track_caller]
 pub(crate) fn act(g: &mut Game, action: Action) {
     g.apply(g.actor().expect("nonterminal scenario"), action.clone())
         .unwrap_or_else(|error| panic!("{action:?}: {error:?}; pending {:?}", g.state.pending));
 }
 
+/// Exercise stored mana receipts independently of today's cast menu. Complex
+/// producers are now priority-only. Check the complete activation through the
+/// public path, then record its settled effects before the next priority/SBA
+/// boundary so the rollback tests can inspect and replay individual receipts.
+#[track_caller]
+pub(crate) fn record_mana_receipt(g: &mut Game, action: Action) {
+    record_mana_step(g, action);
+    assert!(g.state.cast_rollback.as_ref().unwrap().capture.is_none());
+}
+
+/// A receipt may span one or more real player choices of mana color.
+#[track_caller]
+pub(crate) fn record_mana_step(g: &mut Game, action: Action) {
+    assert!(
+        g.state.pending == Pending::Priority
+            || matches!(g.state.pending, Pending::EffectMana { .. })
+                && matches!(action, Action::ChooseMana { .. })
+                && g.state
+                    .cast_rollback
+                    .as_ref()
+                    .is_some_and(|r| r.capture.is_some())
+            || matches!(g.state.pending, Pending::PayCosts { .. })
+                && g.state
+                    .announcing
+                    .as_ref()
+                    .is_some_and(|a| a.production.is_some() || a.mana_output.is_some())
+    );
+    assert!(g.state.cast_rollback.is_some());
+    assert!(matches!(
+        action,
+        Action::ChooseMana { .. }
+            | Action::ActivateMana { .. }
+            | Action::TapMana { .. }
+            | Action::PayCosts { .. }
+    ));
+    let p = g.actor().unwrap();
+    act(&mut g.clone(), action.clone());
+    g.capture_cast_mana_action(p, &action);
+    g.apply_legal(p, action);
+    assert!(!g.advance_replacements(true));
+    assert!(!g.advance_entries());
+    g.advance_mana_tap_bonus();
+    g.finish_cast_mana_action();
+}
+
+#[track_caller]
 pub(crate) fn choose(g: &mut Game, predicate: impl Fn(&Action) -> bool) {
     let a = g
         .legal_actions()
@@ -163,12 +270,29 @@ pub(crate) fn settle(g: &mut Game) {
     panic!("48-action resolution budget exhausted");
 }
 
+/// Membership work must not scale with the numeric position of a choice.
+#[track_caller]
+pub(crate) fn check_numeric_proposal(game: &Game, action: Action, expected: bool) {
+    let mut visited = 0;
+    let found =
+        game.visit_unfiltered_actions(&std::cell::Cell::new(0), Some(&action), &mut |candidate| {
+            if candidate != Action::Concede {
+                visited += 1;
+            }
+            action == candidate
+        });
+    assert_eq!(found, expected, "{action:?}");
+    assert_eq!(visited, usize::from(expected), "{action:?}");
+}
+
+#[track_caller]
 pub(crate) fn reject(g: &mut Game, action: Action) {
     let before = g.snapshot();
     let revision = g.revision();
     assert_eq!(
-        g.apply(g.actor().unwrap(), action),
-        Err(Error::IllegalAction)
+        g.apply(g.actor().unwrap(), action.clone()),
+        Err(Error::IllegalAction),
+        "unexpected action {action:?}"
     );
     assert_eq!(g.snapshot(), before);
     assert_eq!(g.revision(), revision);

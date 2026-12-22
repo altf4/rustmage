@@ -351,6 +351,25 @@ fn identical_leyline_grants_keep_both_exact_payment_actions() {
     let saved = game.snapshot();
     let revision = game.revision();
     let actions = game.legal_actions();
+    // Each grant independently offers every five-unit split containing red.
+    // Both grants retain their identity and order.
+    let grants = actions
+        .iter()
+        .filter_map(|a| match a {
+            Action::TapGrantedMana {
+                card,
+                grantor,
+                production,
+            } if *card == legendary => Some((*grantor, *production)),
+            _ => None,
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(grants.len(), 140);
+    for (left, right) in grants[..70].iter().zip(&grants[70..]) {
+        assert_eq!([left.0, right.0], [grantors[0], grantors[1]]);
+        assert_eq!(left.1, right.1);
+        assert!(left.1[3] > 0);
+    }
     let production = [0, 4, 0, 1, 0, 0];
     for &grantor in &grantors {
         let action = Action::TapGrantedMana {

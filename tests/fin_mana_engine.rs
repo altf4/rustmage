@@ -348,17 +348,17 @@ fn one_scaled_cost_cold_artifact_payment_filters_the_exact_fuel_and_replays_its_
         game.state.players[player.index()].mana = [0; 6];
 
         reject(&mut game, Action::AnnounceCast { card: nonartifact });
-        game.state.cast_rollback = Some(Box::new(cast_rollback::CastRollback::new(
-            game.state.clone(),
-            player,
-            spell,
-        )));
-        act(&mut game, Action::AnnounceCast { card: spell });
+        reject(&mut game, Action::AnnounceCast { card: spell });
+        let before_mana = game.state.clone();
         act(&mut game, announce_fuel_mana(source));
-        for invalid in [small, foreign, source] {
+        for invalid in [foreign, source] {
             let object = game.object_ref(invalid);
             reject(&mut game, Action::ChooseAdditionalCost { object });
         }
+        let mut short = game.clone();
+        let cheap = short.object_ref(small);
+        choose_fuel(&mut short, cheap);
+        reject(&mut short, Action::AnnounceCast { card: spell });
         let large = game.object_ref(large);
         let action = Action::ChooseAdditionalCost { object: large };
         let checkpoint = game.snapshot();
@@ -368,6 +368,14 @@ fn one_scaled_cost_cold_artifact_payment_filters_the_exact_fuel_and_replays_its_
             .iter()
             .position(|a| *a == action)
             .unwrap();
+        let mut recorded = game.clone();
+        act(&mut recorded, action.clone());
+        recorded.state.cast_rollback = Some(Box::new(cast_rollback::CastRollback::new(
+            before_mana,
+            player,
+            spell,
+        )));
+        record_mana_receipt(&mut recorded, Action::PayCosts { payment: [0; 6] });
         let mut indexed = game.clone();
         indexed.apply_index(player, revision, index).unwrap();
         if matches!(indexed.state.pending, Pending::PayCosts { .. })
@@ -387,7 +395,7 @@ fn one_scaled_cost_cold_artifact_payment_filters_the_exact_fuel_and_replays_its_
             Err(Error::StaleRevision)
         );
 
-        let receipt = game
+        let receipt = recorded
             .state
             .cast_rollback
             .as_ref()
@@ -405,8 +413,8 @@ fn one_scaled_cost_cold_artifact_payment_filters_the_exact_fuel_and_replays_its_
         );
         assert_eq!(game.object_view(large.card).zone, Zone::Graveyard);
         assert!(game.object_view(source).tapped);
-        let mut rollback = game.clone();
-        let mut discard_mana = game.clone();
+        let mut rollback = recorded.clone();
+        let mut discard_mana = recorded;
         rollback.finish_cast_rollback(false);
         discard_mana.finish_cast_rollback(false);
         act(&mut rollback, Action::ChooseManaRollback { keep: true });
@@ -423,6 +431,7 @@ fn one_scaled_cost_cold_artifact_payment_filters_the_exact_fuel_and_replays_its_
         assert_eq!(discard_mana.object_view(large.card).zone, Zone::Battlefield);
         assert!(!discard_mana.object_view(source).tapped);
         assert_eq!(discard_mana.state.players[player.index()].mana, [0; 6]);
+        act(&mut game, Action::AnnounceCast { card: spell });
         pay(&mut game);
         settle(&mut game);
         assert_eq!(game.object_view(spell).zone, Zone::Battlefield);

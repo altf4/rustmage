@@ -924,7 +924,7 @@ fn private_hand_subset_is_owned_then_grants_control_duration_instant_cast_with_a
     let _scope = fixture_rules::activate(&[(card("Short Bow"), &HAND)]);
     let mut parent = scenario(Player::P0);
     let (source, a, b) = hand_setup(&mut parent);
-    assert!(parent.hand_choice_view(Player::P0).is_none());
+    assert!(parent.observe(Player::P0).hand_choice.is_none());
     let object = Some(parent.object_ref(a));
     act(&mut parent, Action::ChooseHandCard { object });
     assert!(!parent.state.known_hand.contains(&parent.object_ref(a)));
@@ -945,7 +945,7 @@ fn private_hand_subset_is_owned_then_grants_control_duration_instant_cast_with_a
     indexed.apply_index(Player::P1, rev, index).unwrap();
     assert_eq!(raw.snapshot(), indexed.snapshot());
     assert!(raw.state.known_hand.contains(&raw.object_ref(a)));
-    assert!(raw.hand_choice_view(Player::P0).is_some());
+    assert!(raw.observe(Player::P0).hand_choice.is_some());
     let object = Some(raw.object_ref(a));
     act(&mut raw, Action::ChooseHandCard { object });
     drain(&mut raw);
@@ -972,7 +972,7 @@ fn private_hand_subset_is_owned_then_grants_control_duration_instant_cast_with_a
     assert_eq!(raw.state.players[1].life, 18);
     assert_eq!(raw.object_view(a).zone, Zone::Graveyard);
     indexed.restore(&saved).unwrap();
-    assert!(indexed.hand_choice_view(Player::P0).is_none());
+    assert!(indexed.observe(Player::P0).hand_choice.is_none());
 }
 const COUNTER_LINK: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
@@ -1392,15 +1392,16 @@ fn linked_counter_permission_reserves_counters_against_mana_abilities() {
             face: CastFace::Normal,
             flash_surcharge: false,
         };
+        reject(&mut g, action.clone());
+        choose(
+            &mut g,
+            |a| matches!(a, Action::ActivateMana { card, .. } if *card == donor),
+        );
         if amount == 7 {
             reject(&mut g, action);
             continue;
         }
         act(&mut g, action);
-        choose(
-            &mut g,
-            |a| matches!(a, Action::ActivateMana { card, .. } if *card == donor),
-        );
         assert_eq!(g.counter_count(donor, CounterKind::PlusOne), 3);
         pay_origin_counters(&mut g, donor, CounterKind::PlusOne);
         assert_eq!(g.counter_count(donor, CounterKind::PlusOne), 0);
@@ -1549,15 +1550,29 @@ fn linked_counter_shortfall_can_be_repaired_by_a_mana_ability() {
             face: CastFace::Normal,
             flash_surcharge: false,
         };
+        reject(&mut g, cast.clone());
+        if !succeeds && provider == Some("Goldvein Pick") {
+            reject(
+                &mut g,
+                Action::ActivateMana {
+                    card: source,
+                    ability: 0,
+                    counter_payment: Counters::default(),
+                    payment: [0; 6],
+                    production: [0, 0, 0, 0, 2, 0],
+                },
+            );
+            continue;
+        }
+        choose(
+            &mut g,
+            |a| matches!(a, Action::ActivateMana { card, .. } if *card == source),
+        );
         if !succeeds {
             reject(&mut g, cast);
             continue;
         }
         act(&mut g, cast);
-        choose(
-            &mut g,
-            |a| matches!(a, Action::ActivateMana { card, .. } if *card == source),
-        );
         assert_eq!(g.counter_count(source, CounterKind::Flying), 3);
         pay_origin_counters(&mut g, source, CounterKind::Flying);
         drain(&mut g);

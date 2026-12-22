@@ -18,7 +18,7 @@ pub struct NongenericPaymentConstraint {
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) struct Cost {
     symbols: Mana,
     generic: u64,
@@ -91,7 +91,7 @@ impl Cost {
 
 /// Quantities in the speculative funding graph can exceed concrete pool storage.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) struct Supply {
     total: [u128; 6],
     locked: [u128; 6],
@@ -100,6 +100,7 @@ pub(super) struct Supply {
 }
 
 pub(super) fn restricted(lots: &[Lot]) -> bool {
+    legality_work::charge(lots.len());
     lots.iter()
         .any(|lot| lot.quality.restriction == ManaRestrictionView::Nongeneric)
 }
@@ -134,17 +135,15 @@ impl Supply {
             return None;
         }
         let mut supply = Self::with_total(total);
+        legality_work::charge(lots.len());
         for lot in lots.iter().filter(|lot| lot.quality.eligible(purpose)) {
             supply.add(lot, lot.amounts);
         }
         (supply.locked != [0; 6]).then_some(supply)
     }
-    pub(super) fn allocated(total: [u64; 6], lots: &[Lot], plan: &[[u64; 6]]) -> Self {
-        let mut supply = Self::with_total(total.map(u128::from));
-        for (lot, paid) in lots.iter().zip(plan) {
-            supply.add(lot, paid.map(u128::from));
-        }
-        supply
+    #[cfg(feature = "test-support")]
+    pub(super) fn nongeneric(&self) -> [u128; 6] {
+        self.locked
     }
     // No other type can absorb these excess units. Capping each color
     // separately keeps the usual interval domain exact in the common case.
@@ -288,65 +287,146 @@ impl NongenericPaymentConstraint {
             .accepts(domain_cost(domain, self.symbols), payment.map(u64::from))
     }
     pub(super) fn representatives(self, domain: ManaPaymentDomain, mut emit: impl FnMut(Mana)) {
-        fn visit(
-            supply: &Supply,
-            cost: Cost,
-            i: usize,
-            mut paid: Mana,
-            count: &mut usize,
-            emit: &mut impl FnMut(Mana),
-        ) {
-            if i == 6 {
-                *count += 1;
-                emit(paid);
-                return;
-            }
-            let lower = paid.map(u128::from);
-            let mut upper = supply.total;
-            upper[..i].copy_from_slice(&lower[..i]);
-            let Some((first, last)) = supply.interval(cost, lower, upper, Some(i), None) else {
-                return;
-            };
-            for amount in first..=last {
-                paid[i] = u32::try_from(amount).expect("concrete pool");
-                visit(supply, cost, i + 1, paid, count, emit);
-                if *count == 64 {
-                    break;
-                }
-            }
-        }
-        visit(
-            &self.supply(domain),
-            domain_cost(domain, self.symbols),
-            0,
-            [0; 6],
-            &mut 0,
-            &mut emit,
-        );
+        let supply = self.supply(domain);
+        let cost = domain_cost(domain, self.symbols);
+        let mut remaining = 64;
+        supply.visit_allocations(cost, |paid| {
+            emit(paid);
+            remaining -= 1;
+            remaining == 0
+        });
     }
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-impl Cost {
-    /// Bound each group before allocation. In particular a large pool cannot
-    /// turn an all-generic payment into one branch per restricted unit.
-    pub(super) fn cap_lot(self, lot: &mut Lot) {
-        if lot.quality.restriction != ManaRestrictionView::Nongeneric {
-            return;
-        }
-        let mut flexible = self.any;
-        if lot.quality.snow_source {
-            flexible |= SNOW;
-            if self.snow_as_any {
-                flexible |= 31;
+impl Supply {
+    /// Every prefix extends to a real allocation. Special payment menus
+    /// can stream the whole domain, ordinary menus request a bounded prefix.
+    pub(super) fn visit_allocations(&self, cost: Cost, mut emit: impl FnMut(Mana) -> bool) -> bool {
+        let mut paid = [0u32; 6];
+        let mut last = [0u32; 6];
+        let mut start = 0;
+        // The interval oracle guarantees a completion for each prefix.
+        // Advance the last component with slack and refill its suffix.
+        loop {
+            paid[start..].fill(0);
+            for i in start..6 {
+                let lower = paid.map(u128::from);
+                let mut upper = self.total;
+                upper[..i].copy_from_slice(&lower[..i]);
+                let Some((lo, hi)) = self.interval(cost, lower, upper, Some(i), None) else {
+                    return false;
+                };
+                paid[i] = u32::try_from(lo).expect("concrete pool");
+                last[i] = u32::try_from(hi).expect("concrete pool");
             }
-        }
-        for i in 0..6 {
-            lot.amounts[i] = lot.amounts[i].min(self.demand(flexible | 1 << i));
+            if emit(paid) {
+                return true;
+            }
+            let Some(i) = (0..6).rev().find(|&i| paid[i] < last[i]) else {
+                return false;
+            };
+            paid[i] += 1;
+            start = i + 1;
         }
     }
 }
 
+/// A fixed payment splits into six color totals. At each lot the player
+/// chooses one debit. Maintain the amount already forced and the capacity
+/// that is still free, instead of enumerating allocations of other lots.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(super) struct Allocation {
+    paid: Supply,
+    free: Supply,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl Allocation {
+    pub(super) fn new<'a>(
+        ordinary: [u128; 6],
+        lots: impl Iterator<Item = &'a Lot>,
+        purpose: Purpose,
+    ) -> Self {
+        let mut free = Supply::with_total(ordinary);
+        for lot in lots.filter(|lot| lot.quality.eligible(purpose)) {
+            for (held, amount) in free.total.iter_mut().zip(lot.amounts) {
+                *held += amount;
+            }
+            free.add(lot, lot.amounts);
+        }
+        Self {
+            paid: Supply::with_total([0; 6]),
+            free,
+        }
+    }
+
+    pub(super) fn commit(&mut self, lot: &Lot, color: usize, amount: u128) {
+        let held = lot.amounts[color];
+        self.free.total[color] -= held;
+        self.paid.total[color] += amount;
+        let locked = lot.quality.restriction == ManaRestrictionView::Nongeneric;
+        if locked {
+            self.free.locked[color] -= held;
+            self.paid.locked[color] += amount;
+        }
+        if lot.quality.snow_source {
+            self.free.snow[color] -= held;
+            self.paid.snow[color] += amount;
+            if locked {
+                self.free.locked_snow[color] -= held;
+                self.paid.locked_snow[color] += amount;
+            }
+        }
+    }
+
+    /// Each of the 256 fixed symbol masks imposes one interval. The flexible
+    /// remainder of a color can credit at most its compatible free supply.
+    /// If this lot is compatible, its debit must cover any shortfall after
+    /// later lots. Otherwise, the debit must leave that many units open.
+    pub(super) fn bounds(
+        &self,
+        lot: &Lot,
+        color: usize,
+        left: [u128; 6],
+        cost: Option<Cost>,
+    ) -> Option<(u128, u128)> {
+        let held = lot.amounts[color];
+        let mut lo = left[color].saturating_sub(self.free.total[color] - held);
+        let mut hi = left[color].min(held);
+        if let Some(cost) = cost {
+            let mut current = Supply::with_total(lot.amounts);
+            current.add(lot, lot.amounts);
+            let active = cost.mask();
+            let mut mask = active;
+            while mask != 0 {
+                let mut credit = 0;
+                for (i, remaining) in left.into_iter().enumerate() {
+                    credit += self.paid.compatible(i, mask, cost);
+                    if i != color {
+                        credit += remaining.min(self.free.compatible(i, mask, cost));
+                    }
+                }
+                let due = cost.demand(mask).saturating_sub(credit);
+                let capacity = self.free.compatible(color, mask, cost);
+                if due > capacity || due > left[color] {
+                    return None;
+                }
+                if current.compatible(color, mask, cost) == 0 {
+                    hi = hi.min(left[color] - due);
+                } else {
+                    lo = lo.max(due.saturating_sub(capacity - held));
+                }
+                if lo > hi {
+                    return None;
+                }
+                mask = (mask - 1) & active;
+            }
+        }
+        (lo <= hi).then_some((lo, hi))
+    }
+}
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     /// Direct shortcuts do not encode their chosen hybrid assignment. Check
@@ -500,13 +580,9 @@ impl Game {
         action: &Action,
         purpose: Purpose,
         payment: Mana,
-        available: Mana,
+        supply: Option<Supply>,
     ) -> bool {
-        if payment == [0; 6] {
-            return true;
-        }
-        let lots = self.mana_lots(actor);
-        let Some(supply) = Supply::eligible(available.map(u128::from), lots, purpose) else {
+        let Some(supply) = supply else {
             return true;
         };
         self.payment_symbol_costs(actor, action, purpose, |cost| {
@@ -514,17 +590,21 @@ impl Game {
         })
     }
 
-    /// Guided inner mana actions already carry exact witnesses from their
-    /// parent search. Prepare equivalent witnesses for independent payments,
-    /// including direct spells and special actions.
+    /// Preserve exact symbol costs, never a vector per possible allocation.
+    /// All equivalent printed alternatives are independent of pool size.
     pub(super) fn prepare_symbol_allocations(&mut self, actor: Player, action: &Action) {
         let Some(state) = self.state.mana_lots.as_ref() else {
             return;
         };
-        if state.replay.is_some()
-            || state.prepared.is_some()
-            || !restricted(&state.pools[actor.index()])
-        {
+        if state.replay.is_some() || state.pools[actor.index()].is_empty() {
+            return;
+        }
+        let lots = self.mana_lots(actor);
+        let snow = matches!(action, Action::PayCosts { .. })
+            && self
+                .mana_payment_domain()
+                .is_some_and(|d| d.snow.is_some() || d.snow_as_any_color.is_some());
+        if !snow && !restricted(lots) {
             return;
         }
         let Ok(Some((payment, purpose))) = self.action_payment(actor, action) else {
@@ -534,36 +614,26 @@ impl Game {
             return;
         }
         let purpose = purpose.with_live_characteristics(self, actor);
-        let lots = self.mana_lots(actor);
-        let pool = self.state.players[actor.index()].mana.map(u128::from);
+        let available = mana_lots::available(
+            self.state.players[actor.index()].mana.map(u128::from),
+            lots,
+            purpose,
+        );
+        let mut supply = Supply::with_total(available);
+        for lot in lots.iter().filter(|lot| lot.quality.eligible(purpose)) {
+            supply.add(lot, lot.amounts);
+        }
+        if !snow && supply.locked == [0; 6] {
+            return;
+        }
         let mut viable = Vec::new();
         self.payment_symbol_costs(actor, action, purpose, |cost| {
-            if payment.into_iter().map(u64::from).sum::<u64>() != cost.total() {
-                return false;
+            if supply.accepts(cost, payment.map(u64::from)) && !viable.contains(&cost) {
+                viable.push(cost);
             }
-            mana_lots::visit_cost_allocations(
-                self,
-                pool,
-                lots,
-                purpose,
-                payment.map(u64::from),
-                Some(cost),
-                |plan| {
-                    let allocation: Vec<Mana> = plan
-                        .into_iter()
-                        .map(|row| row.map(|n| u32::try_from(n).expect("concrete action payment")))
-                        .collect();
-                    if !viable.contains(&allocation) {
-                        viable.push(allocation);
-                    }
-                },
-            );
             false
         });
-        assert!(
-            !viable.is_empty(),
-            "validated symbol payment has an allocation"
-        );
-        self.state.mana_lots.as_mut().unwrap().prepared = Some(viable);
+        assert!(!viable.is_empty(), "validated symbol payment has a cost");
+        self.state.mana_lots.as_mut().unwrap().prepared = Some(viable.into());
     }
 }

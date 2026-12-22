@@ -15,8 +15,8 @@ pub(super) enum UntapCause {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct UntapStepChoice {
-    pub(super) remaining: Vec<ObjectRef>,
-    declined: Vec<ObjectRef>,
+    pub(super) remaining: legality_work::Rows<ObjectRef>,
+    declined: legality_work::Rows<ObjectRef>,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -325,8 +325,8 @@ impl Game {
             return false;
         }
         self.state.pending = Pending::UntapStepChoice(Box::new(UntapStepChoice {
-            remaining,
-            declined: Vec::new(),
+            remaining: remaining.into(),
+            declined: Default::default(),
         }));
         true
     }

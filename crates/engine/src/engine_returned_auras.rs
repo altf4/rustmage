@@ -91,17 +91,8 @@ pub(super) fn row<W: CharacteristicWorld + ?Sized>(world: &W, id: CardId) -> Opt
 }
 impl Row {
     pub(super) fn effect_timestamp<W: CharacteristicWorld + ?Sized>(self, world: &W) -> u64 {
-        world
-            .roles()
-            .and_then(|roles| {
-                roles
-                    .ability_timestamps
-                    .iter()
-                    .find(|provider| provider.source == self.object)
-            })
-            .map_or(self.timestamp, |provider| {
-                self.timestamp.max(provider.timestamp)
-            })
+        ability_evaluation::provider_time(world, self.object)
+            .map_or(self.timestamp, |time| self.timestamp.max(time))
     }
 }
 pub(super) fn matches_recipient<W: CharacteristicWorld + ?Sized>(

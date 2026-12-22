@@ -341,7 +341,7 @@ fn target_discount_affects_whether_the_reduction_order_changes_the_total() {
 }
 
 #[test]
-fn projected_payment_lists_each_reduction_order_that_leaves_the_cast_fundable() {
+fn explicit_reduction_orders_determine_which_cast_the_conversion_leaves_fundable() {
     let _rules = fixture_rules::activate(&[
         (card("Bear Cub"), &PASSIVE_REDUCER),
         (card("Hill Giant"), &LAND_REDUCER),
@@ -363,16 +363,8 @@ fn projected_payment_lists_each_reduction_order_that_leaves_the_cast_fundable() 
         let spell = put(&mut g, player, spell, Zone::Hand);
         let target = put(&mut g, player.other(), "Bear Cub", Zone::Battlefield);
         g.state.players[player.index()].mana = ONE;
-        act(&mut g, Action::AnnounceCast { card: spell });
-        if parent_needs_generic {
-            act(&mut g, Action::ChooseKicker { pay: false });
-        }
-        act(
-            &mut g,
-            Action::ChooseTarget {
-                target: Target::Card(target),
-            },
-        );
+        let cast = Action::AnnounceCast { card: spell };
+        reject(&mut g, cast.clone());
         let announce = Action::AnnounceMana {
             card: land,
             ability: 0,
@@ -396,41 +388,41 @@ fn projected_payment_lists_each_reduction_order_that_leaves_the_cast_fundable() 
             let valid = !parent_needs_generic || cost == 0;
             assert_eq!(
                 actions.iter().filter(|action| **action == activate).count(),
-                usize::from(valid)
+                1
             );
-            if valid {
-                act(&mut direct, activate);
-                assert_eq!(
-                    direct.state.players[player.index()].mana[5],
-                    1 - cost as u32
-                );
-                pay(&mut direct);
-                settle(&mut direct);
-                assert_eq!(direct.object_view(target).zone, Zone::Hand);
-            } else {
-                reject(&mut direct, activate);
-                continue;
-            }
-
+            act(&mut direct, activate);
             let mut announced = g.clone();
             act(&mut announced, announce.clone());
-            if parent_needs_generic {
-                assert!(announced.observe(player).cost_choices.is_empty());
-            } else {
-                assert_eq!(announced.observe(player).cost_choices.len(), 2);
-                act(
-                    &mut announced,
-                    Action::ChooseActivationCost { cost: cost as u16 },
-                );
-            }
+            assert_eq!(announced.observe(player).cost_choices.len(), 2);
+            act(
+                &mut announced,
+                Action::ChooseActivationCost { cost: cost as u16 },
+            );
             assert_eq!(
                 announced.mana_payment_domain().unwrap().generic,
-                if parent_needs_generic { 0 } else { cost as u32 }
+                cost as u32
             );
             pay(&mut announced);
-            pay(&mut announced);
-            settle(&mut announced);
-            assert_eq!(announced.object_view(target).zone, Zone::Hand);
+            for child in [&mut direct, &mut announced] {
+                assert_eq!(child.state.players[player.index()].mana[5], 1 - cost as u32);
+                if !valid {
+                    reject(child, cast.clone());
+                    continue;
+                }
+                act(child, Action::AnnounceCast { card: spell });
+                if parent_needs_generic {
+                    act(child, Action::ChooseKicker { pay: false });
+                }
+                act(
+                    child,
+                    Action::ChooseTarget {
+                        target: Target::Card(target),
+                    },
+                );
+                pay(child);
+                settle(child);
+                assert_eq!(child.object_view(target).zone, Zone::Hand);
+            }
         }
     }
 }
@@ -494,7 +486,7 @@ fn paying_mana_can_remove_the_reducer_after_the_discount_is_locked() {
 }
 
 #[test]
-fn projected_cast_funding_sees_a_discounted_printed_or_intrinsic_mana_ability() {
+fn a_discounted_printed_or_intrinsic_mana_ability_can_be_used_before_casting() {
     let _rules = fixture_rules::activate(&[
         (card("Hill Giant"), &LAND_REDUCER),
         (card("Ghost Vacuum"), &TAX),
@@ -522,13 +514,6 @@ fn projected_cast_funding_sees_a_discounted_printed_or_intrinsic_mana_ability() 
         let announce = Action::AnnounceCast { card: spell };
         reject(&mut g, announce.clone());
         put(&mut g, player, "Hill Giant", Zone::Battlefield);
-        act(&mut g, announce);
-        act(
-            &mut g,
-            Action::ChooseTarget {
-                target: Target::Card(target),
-            },
-        );
         choose(&mut g, |action| match action {
             Action::ActivateMana {
                 card,
@@ -551,6 +536,13 @@ fn projected_cast_funding_sees_a_discounted_printed_or_intrinsic_mana_ability() 
         }
         assert_eq!(g.state.players[player.index()].mana, BLUE);
         assert!(g.object_view(land).tapped);
+        act(&mut g, announce);
+        act(
+            &mut g,
+            Action::ChooseTarget {
+                target: Target::Card(target),
+            },
+        );
         pay(&mut g);
         settle(&mut g);
         assert_eq!(g.object_view(target).zone, Zone::Hand);

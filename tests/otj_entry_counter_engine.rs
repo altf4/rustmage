@@ -94,7 +94,7 @@ fn projected_and_actual_returns_use_the_incoming_controller_not_owner() {
         };
         let projected = FundingState::from_game(&game, &goal);
         assert!(
-            projected.visit_entry_moves(vec![movement.clone()], true, None, &mut |entered| {
+            projected.after_entries(vec![movement.clone()], &[], &mut |entered| {
                 assert_eq!(
                     entered.counter_count(entrant, CounterKind::PlusOne),
                     if qualifies { 2 } else { 0 }

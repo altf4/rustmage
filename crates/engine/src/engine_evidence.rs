@@ -8,7 +8,7 @@ pub(super) struct EvidenceSelection {
     pub excluded: Option<ObjectRef>,
     /// A separate cost in the same payment, with its own return continuation.
     pub source_exiles: Box<[ObjectRef]>,
-    pub selected: Vec<ObjectRef>,
+    pub selected: legality_work::Rows<ObjectRef>,
     pub total: u128,
     pub complete: bool,
     pub paid: bool,
@@ -67,7 +67,7 @@ pub struct EvidenceEventView {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct EvidenceState {
-    pub sources: Vec<CardId>,
+    pub sources: legality_work::Rows<CardId>,
     pub last: Option<EvidenceEventView>,
     pub sequence: u64,
 }
@@ -389,7 +389,7 @@ impl Game {
             threshold: n,
             excluded,
             source_exiles: Box::default(),
-            selected: Vec::new(),
+            selected: Default::default(),
             total: 0,
             complete: false,
             paid: false,
@@ -460,7 +460,7 @@ impl Game {
             threshold: n,
             excluded: None,
             source_exiles,
-            selected: Vec::new(),
+            selected: Default::default(),
             total: 0,
             complete: false,
             paid: false,
@@ -505,19 +505,25 @@ impl Game {
     }
 
     fn evidence_candidate(&self, r: ObjectRef) -> bool {
+        #[cfg(feature = "test-support")]
+        legality_work::choice_check();
         let e = self.evidence_selection();
         Some(r) != e.excluded
-            && !e.source_exiles.contains(&r)
+            && !legality_work::rows(&e.source_exiles).contains(&r)
             && self.evidence_card(e.player, r)
-            && !e.selected.contains(&r)
+            && !legality_work::rows(&e.selected).contains(&r)
             && self.state.announcing.as_ref().is_none_or(|a| {
                 a.cast_costs
                     .as_ref()
-                    .is_none_or(|costs| !costs.paid_evidence.contains(&r))
+                    .is_none_or(|costs| !legality_work::rows(&costs.paid_evidence).contains(&r))
             })
             && self.evidence_selection_fundable(Some(r), false)
     }
-    pub(super) fn visit_evidence_actions(&self, emit: &mut impl FnMut(Action) -> bool) -> bool {
+    pub(super) fn visit_evidence_actions(
+        &self,
+        proposed: Option<&Action>,
+        emit: &mut impl FnMut(Action) -> bool,
+    ) -> bool {
         let e = self.evidence_selection();
         if e.optional && emit(Action::DeclineEvidence) {
             return true;
@@ -530,12 +536,17 @@ impl Game {
         }
         for id in 0..self.state.objects.len() {
             let object = self.object_ref(id as CardId);
+            if proposed.is_some_and(
+                |a| !matches!(a, Action::ChooseEvidence { object: wanted } if *wanted == object),
+            ) {
+                continue;
+            }
             if self.evidence_candidate(object) && emit(Action::ChooseEvidence { object }) {
                 return true;
             }
         }
         if self.state.announcing.is_some() && !self.cast_costs_mana_paid() {
-            return self.visit_cost_payment(emit);
+            return self.visit_cost_payment(proposed, emit);
         }
         false
     }
@@ -626,10 +637,12 @@ impl Game {
         selected: &[ObjectRef],
     ) -> Option<u128> {
         let mut total = 0;
-        for (index, &object) in selected.iter().enumerate() {
+        let mut seen = linear::IdSet::default();
+        legality_work::relation_reads(selected.len());
+        for &object in selected {
             if Some(object) == excluded
                 || !self.evidence_card(player, object)
-                || selected[..index].contains(&object)
+                || !seen.insert(linear::identity(Some(object)))
             {
                 return None;
             }
@@ -708,7 +721,7 @@ impl Game {
             .flat_map(ZoneChange::objects_after)
             .collect()
     }
-    pub(super) fn evidence_view(&self, viewer: Player) -> Option<EvidenceView> {
+    pub(super) fn evidence_view(&self, viewer: Player, rows: &[Action]) -> Option<EvidenceView> {
         let viewer = self.choice_information_player(viewer);
         let e = self
             .state
@@ -728,13 +741,10 @@ impl Game {
         Some(EvidenceView {
             player: e.player,
             threshold: e.threshold,
-            selected: e.selected.clone(),
+            selected: e.selected.to_vec(),
             total_mana: e.total,
             candidates: if choosing {
-                (0..self.state.objects.len())
-                    .map(|id| self.object_ref(id as CardId))
-                    .filter(|&r| self.evidence_candidate(r))
-                    .collect()
+                Self::listed_objects(rows)
             } else {
                 Vec::new()
             },

@@ -613,7 +613,7 @@ fn future_behold_witness_cannot_be_invented_by_a_free_zero_total_mana_child() {
     assert_eq!(g.state.players[0].mana, [0; 6]);
 }
 #[test]
-fn full_proposal_cannot_restore_its_only_sacrifice_witness_without_a_positive_total() {
+fn a_linked_sacrifice_witness_must_return_before_the_proposal_even_with_a_tax() {
     const COST: AdditionalCost = AdditionalCost {
         kind: EffectChoiceKind::SacrificeRange { minimum: 1 },
         filter: SacrificeFilter {
@@ -658,16 +658,11 @@ fn full_proposal_cannot_restore_its_only_sacrifice_witness_without_a_positive_to
         let s = put(&mut g, p, "Mox Jasper", Zone::Hand);
         empty(&mut g, p);
         let action = Action::AnnounceCast { card: s };
-        if !taxed {
-            let saved = g.snapshot();
-            assert_eq!(g.apply(p, action), Err(Error::IllegalAction));
-            assert_eq!(g.snapshot(), saved);
-            assert_eq!(g.object_view(witness).zone, Zone::Exile);
-            continue;
-        }
-        act(&mut g, action);
+        reject(&mut g, action.clone());
+        assert_eq!(g.object_view(witness).zone, Zone::Exile);
         act(&mut g, produce(prod));
         assert_eq!(g.object_view(witness).zone, Zone::Battlefield);
+        act(&mut g, action);
         finish(&mut g, Some(witness));
         settle(&mut g);
         assert_eq!(g.object_view(witness).zone, Zone::Graveyard);

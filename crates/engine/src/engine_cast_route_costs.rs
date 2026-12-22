@@ -134,16 +134,26 @@ impl Game {
         {
             return false;
         }
+        // Preserve provider order and the first matching route for each
+        // price. A failed filter must not suppress a later permission.
+        let reference = self.object_ref(card);
+        let distinct_prices = |definition| {
+            let mut offered = linear::IdSet::default();
+            legality_work::rows(rules)
+                .iter()
+                .filter_map(move |&(filter, life, counter)| {
+                    let key = (u128::from(life) << 32) | counter.map_or(0, |kind| 1 + kind as u128);
+                    if offered.contains(key)
+                        || !self.proposed_spell_matches(actor, reference, definition, filter)
+                    {
+                        return None;
+                    }
+                    offered.insert(key);
+                    Some((life, counter))
+                })
+        };
         if let Some(spell) = self.disguise_cast_definition(card) {
-            let reference = self.object_ref(card);
-            let mut offered = Vec::new();
-            for &(filter, life, entry_counter) in rules {
-                if offered.contains(&(life, entry_counter))
-                    || !self.proposed_spell_matches(actor, reference, spell, filter)
-                {
-                    continue;
-                }
-                offered.push((life, entry_counter));
+            for (life, entry_counter) in distinct_prices(spell) {
                 if self.permitted_cast_with_origin_rules(
                     actor,
                     card,
@@ -173,19 +183,7 @@ impl Game {
             let Some(definition) = definition.filter(|d| !d.is_land()) else {
                 continue;
             };
-            let mut offered = Vec::new();
-            for &(filter, life, entry_counter) in rules {
-                if offered.contains(&(life, entry_counter))
-                    || !self.proposed_spell_matches(
-                        actor,
-                        self.object_ref(card),
-                        definition,
-                        filter,
-                    )
-                {
-                    continue;
-                }
-                offered.push((life, entry_counter));
+            for (life, entry_counter) in distinct_prices(definition) {
                 if self.visit_paid_cast_alternative_face(
                     actor,
                     card,

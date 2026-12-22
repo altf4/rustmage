@@ -737,7 +737,7 @@ fn announce_mana(card: CardId, production: Mana) -> Action {
     }
 }
 
-fn no_more_lies_on_shock(game: &mut Game, player: Player, spare_mana: u32) -> CardId {
+fn respond_to_no_more_lies(game: &mut Game, player: Player, spare_mana: u32) -> CardId {
     let opponent = player.other();
     game.state.priority = opponent;
     game.state.players[opponent.index()].mana = [0, 0, 0, 1, 0, spare_mana];
@@ -746,7 +746,14 @@ fn no_more_lies_on_shock(game: &mut Game, player: Player, spare_mana: u32) -> Ca
     act(game, Action::Pass);
     let counter = put(game, player, "No More Lies", Zone::Hand);
     cast(game, counter, Some(Target::Spell(shock)));
-    pass_pair(game);
+    act(game, Action::Pass);
+    assert_eq!(game.actor(), Some(opponent));
+    shock
+}
+fn no_more_lies_on_shock(game: &mut Game, player: Player, spare_mana: u32) -> CardId {
+    let opponent = player.other();
+    let shock = respond_to_no_more_lies(game, player, spare_mana);
+    act(game, Action::Pass);
     assert_eq!(game.actor(), Some(opponent));
     shock
 }
@@ -800,9 +807,8 @@ fn no_more_lies_can_be_declined_after_funding_a_mana_ability() {
     let mut game = scenario(player);
     let boulder = put(&mut game, payer, "Giant's Boulder", Zone::Battlefield);
     let forest = put(&mut game, payer, "Forest", Zone::Battlefield);
-    let shock = no_more_lies_on_shock(&mut game, player, 0);
-
-    // The Forest pays for the Boulder even though the player cannot pay {3}.
+    let shock = respond_to_no_more_lies(&mut game, player, 0);
+    // Convert the Forest's mana before the spell starts resolving.
     let blue = [0, 1, 0, 0, 0, 0];
     let activate = announce_mana(boulder, blue);
     let view = game.observe(payer);
@@ -813,6 +819,8 @@ fn no_more_lies_can_be_declined_after_funding_a_mana_ability() {
     act(&mut game, activate);
     assert_eq!(indexed.snapshot(), game.snapshot());
     indexed.restore(&before).unwrap();
+    act(&mut indexed, Action::Pass);
+    reject(&mut indexed, announce_mana(boulder, blue));
     act(&mut indexed, Action::DeclineResolutionMana);
     assert_eq!(indexed.object_view(shock).zone, Zone::Exile);
     assert!(!indexed.object_view(boulder).tapped);
@@ -821,25 +829,27 @@ fn no_more_lies_can_be_declined_after_funding_a_mana_ability() {
     pay(&mut game);
     assert!(game.object_view(boulder).tapped);
     assert_eq!(game.state.players[payer.index()].mana, blue);
+    pass_pair(&mut game);
     act(&mut game, Action::DeclineResolutionMana);
     assert_eq!(game.object_view(shock).zone, Zone::Exile);
 }
 
-fn announce_taxed_cryptex(game: &mut Game, player: Player, floating: u32) -> (CardId, CardId) {
+fn taxed_cryptex_in_response(game: &mut Game, player: Player, floating: u32) -> (CardId, CardId) {
     let chariot = put(game, player, "Skyseer's Chariot", Zone::Battlefield);
     game.set_entry_value(
         game.object_ref(chariot),
         EntryChoiceValue::CardName(rustmage_core::CardName::from_name("Cryptex").unwrap()),
     );
     let cryptex = put(game, player.other(), "Cryptex", Zone::Battlefield);
-    let shock = no_more_lies_on_shock(game, player, floating);
-    // The tax opens a mana window even if the pool already covers {2}.
-    act(game, announce_mana(cryptex, [0, 1, 0, 0, 0, 0]));
+    let shock = respond_to_no_more_lies(game, player, floating);
+    let mut resolving = game.clone();
+    act(&mut resolving, Action::Pass);
+    reject(&mut resolving, announce_mana(cryptex, [0, 1, 0, 0, 0, 0]));
     (cryptex, shock)
 }
 
 #[test]
-fn no_more_lies_can_collect_evidence_while_paying_a_mana_ability_tax() {
+fn no_more_lies_allows_collecting_evidence_and_paying_a_mana_tax_in_response() {
     let player = Player::P0;
     let payer = player.other();
     enum Form {
@@ -881,7 +891,7 @@ fn no_more_lies_can_collect_evidence_while_paying_a_mana_ability_tax() {
             assert!(game.attach_equipment(grantor, game.object_ref(card)));
             sacrifices.push((card, grantor));
         }
-        let (cryptex, shock) = announce_taxed_cryptex(&mut game, player, floating);
+        let (cryptex, shock) = taxed_cryptex_in_response(&mut game, player, floating);
         if matches!(form, Form::Manifested) {
             let hidden = game.observe(player).face_down_permanents;
             assert_eq!(hidden.len(), 2);
@@ -897,6 +907,7 @@ fn no_more_lies_can_collect_evidence_while_paying_a_mana_ability_tax() {
                 },
             );
         }
+        act(&mut game, announce_mana(cryptex, [0, 1, 0, 0, 0, 0]));
         for &(card, _) in &sacrifices {
             let object = game.object_ref(card);
             act(&mut game, Action::ChooseEvidence { object });
@@ -916,6 +927,7 @@ fn no_more_lies_can_collect_evidence_while_paying_a_mana_ability_tax() {
         for (card, _) in sacrifices {
             assert_eq!(game.object_view(card).zone, Zone::Exile);
         }
+        pass_pair(&mut game);
         act(&mut game, Action::DeclineResolutionMana);
         assert_eq!(game.object_view(shock).zone, Zone::Exile);
     }
@@ -932,13 +944,14 @@ fn no_more_lies_can_collect_evidence_from_other_sacrificed_permanents() {
             put(&mut game, payer, "Goblin Picker", Zone::Battlefield),
         )
     });
-    let (cryptex, shock) = announce_taxed_cryptex(&mut game, player, 2);
+    let (cryptex, shock) = taxed_cryptex_in_response(&mut game, player, 2);
     for (bolg, goblin) in pairs {
         act(&mut game, announce_mana(bolg, [0, 0, 1, 1, 0, 0]));
         let object = game.object_ref(goblin);
         act(&mut game, Action::ChooseAdditionalCost { object });
         pay(&mut game);
     }
+    act(&mut game, announce_mana(cryptex, [0, 1, 0, 0, 0, 0]));
     for (_, goblin) in pairs {
         let object = game.object_ref(goblin);
         act(&mut game, Action::ChooseEvidence { object });
@@ -949,6 +962,7 @@ fn no_more_lies_can_collect_evidence_from_other_sacrificed_permanents() {
     for (_, goblin) in pairs {
         assert_eq!(game.object_view(goblin).zone, Zone::Exile);
     }
+    pass_pair(&mut game);
     act(&mut game, Action::DeclineResolutionMana);
     assert_eq!(game.object_view(shock).zone, Zone::Exile);
 }

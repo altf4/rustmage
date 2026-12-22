@@ -254,6 +254,27 @@ fn a_spell_copy_commits_only_final_targets_and_counts_inherited_bindings() {
     pass_priority(&mut game);
     assert!(matches!(game.state.pending, Pending::Retarget { .. }));
     let checkpoint = game.snapshot();
+    Game::take_target_walks();
+    reject(
+        &mut game,
+        Action::SetStackTarget {
+            index: u32::MAX,
+            target: Target::Card(second),
+        },
+    );
+    assert_eq!(
+        Game::take_target_walks(),
+        0,
+        "raw retargeting should check only the named slot"
+    );
+    reject(
+        &mut game,
+        Action::SetStackTarget {
+            index: 1,
+            target: Target::Card(CardId::MAX),
+        },
+    );
+    assert_eq!(Game::take_target_walks(), 0);
     let mut inherited = game.clone();
     act(&mut inherited, Action::FinishStackTargets);
     choose_targets_for_triggers(&mut inherited, opponent);

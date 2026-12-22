@@ -185,15 +185,15 @@ pub struct StackPaymentView {
 pub(super) struct ResolutionWaterbend {
     pub amount: u32,
     /// Some only after the mana-ability window has closed.
-    pub selected: Option<Vec<ObjectRef>>,
+    pub selected: Option<legality_work::Rows<ObjectRef>>,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct ResolutionCostChoices {
-    pub options: Vec<ResolutionCostView>,
+    pub options: legality_work::Rows<ResolutionCostView>,
     pub selected: Option<u16>,
-    pub objects: Vec<ObjectRef>,
+    pub objects: legality_work::Rows<ObjectRef>,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -211,7 +211,7 @@ impl ResolutionPayment {
             .waterbend
             .as_ref()
             .and_then(|cost| cost.selected.as_ref())
-            .map_or(0, Vec::len);
+            .map_or(0, legality_work::Rows::len);
         ManaCost {
             generic: self
                 .cost
@@ -246,13 +246,13 @@ impl ResolutionPayment {
             costs: self
                 .choices
                 .as_ref()
-                .map_or_else(Vec::new, |c| c.options.clone()),
+                .map_or_else(Vec::new, |c| c.options.to_vec()),
             selected_cost: self.choices.as_ref().and_then(|c| c.selected),
             selected_objects: self
                 .choices
                 .as_ref()
                 .filter(|_| private)
-                .map_or_else(Vec::new, |c| c.objects.clone()),
+                .map_or_else(Vec::new, |c| c.objects.to_vec()),
         }
     }
 
@@ -957,7 +957,7 @@ impl Game {
             .choices = Some(ResolutionCostChoices {
             options,
             selected: None,
-            objects: Vec::new(),
+            objects: Default::default(),
         });
         if costs.len() == 1 {
             self.choose_resolution_cost(0);
@@ -1043,7 +1043,7 @@ impl Game {
                 ));
                 false
             });
-            choices.sort_unstable_by_key(|r| (r.card, r.generation));
+            linear::order(&mut choices, |&r| linear::identity(Some(r)));
             choices.dedup();
             choices
         } else {
@@ -1082,15 +1082,18 @@ impl Game {
             return false;
         };
         let candidates = self.resolution_cost_objects(request.payer, request.life, required);
+        let available = linear::IdSet::objects(&candidates);
         let selected = choices
             .objects
             .iter()
-            .filter(|object| candidates.contains(object))
+            .filter(|&&r| available.contains(linear::identity(Some(r))))
             .count();
+        let used = linear::IdSet::objects(&choices.objects);
         candidates.len() >= usize::from(required.count)
             && selected < usize::from(required.count)
             && candidates.into_iter().any(|object| {
-                !choices.objects.contains(&object) && emit(Action::ChooseAdditionalCost { object })
+                !used.contains(linear::identity(Some(object)))
+                    && emit(Action::ChooseAdditionalCost { object })
             })
     }
 

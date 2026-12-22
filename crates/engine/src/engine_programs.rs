@@ -58,7 +58,7 @@ pub(super) struct OptionalWheel {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct RememberedDamage {
-    pub permanents: Option<Vec<ObjectRef>>,
+    pub permanents: Option<legality_work::Rows<ObjectRef>>,
     pub creatures_only: bool,
     /// Union of colors missing from at least one permanent that took damage.
     pub missing_colors: u8,
@@ -70,8 +70,8 @@ pub(super) struct RememberedDamage {
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct ResolutionFacts {
     pub card_type: Option<crate::cards::CardTypeChoice>,
-    pub targets: Vec<TargetCardFacts>,
-    pub copy_targets: Vec<(ObjectRef, Option<CopyRecipe>)>,
+    pub targets: legality_work::Rows<TargetCardFacts>,
+    pub copy_targets: legality_work::Rows<(ObjectRef, Option<CopyRecipe>)>,
     pub damage: Option<RememberedDamage>,
     pub revealed_library_batch: Option<SharedVec<ObjectRef>>,
     pub remembered_controller_counts: [u64; 2],
@@ -131,8 +131,8 @@ pub(super) struct Resolution {
     pub optional_wheel: Option<OptionalWheel>,
     pub color_sequence: Option<Box<super::color_sequences::ColorCounterSequence>>,
     pub discards: [usize; 2],
-    pub selected_discards: [Vec<CardId>; 2],
-    pub milled: Vec<ObjectRef>,
+    pub selected_discards: [legality_work::Rows<CardId>; 2],
+    pub milled: legality_work::Rows<ObjectRef>,
     pub(super) discarded_card: Option<ObjectRef>,
     pub(super) discarded_kinds: u16,
     pub milled_selection: Option<Box<super::milled_selection::MilledSelection>>,
@@ -164,10 +164,10 @@ pub(super) struct LibraryChoice {
     remember_top: bool,
     pub return_within_life_gained: bool,
     pub return_noncreature_nonland: bool,
-    pub remaining: Vec<CardId>,
-    pub top: Vec<CardId>,
-    pub bottom: Vec<CardId>,
-    pub graveyard: Vec<CardId>,
+    pub remaining: legality_work::Rows<CardId>,
+    pub top: legality_work::Rows<CardId>,
+    pub bottom: legality_work::Rows<CardId>,
+    pub graveyard: legality_work::Rows<CardId>,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -298,10 +298,10 @@ impl Game {
             remember_top: false,
             return_within_life_gained: false,
             return_noncreature_nonland: false,
-            remaining,
-            top: Vec::new(),
-            bottom: Vec::new(),
-            graveyard: Vec::new(),
+            remaining: remaining.into(),
+            top: Default::default(),
+            bottom: Default::default(),
+            graveyard: Default::default(),
         }));
         self.state.pending = Pending::EffectLibrary { player };
         true
@@ -528,7 +528,7 @@ impl Game {
                 .map(|id| self.object_ref(id));
             let cards = entries::life_replacement_exile_cards(library, count, entering);
             if let Some(Some(receipt)) = &frozen
-                && receipt.exiled.as_ref() != cards.as_ref()
+                && receipt.exiled.as_ref().map(|rows| rows.as_slice()) != cards.as_deref()
             {
                 self.fail_frozen_mana_replay();
                 return;
@@ -2714,288 +2714,201 @@ impl Game {
         targets: &[BoundTarget],
         spell_traits: SpellCastTraits,
     ) -> bool {
-        match filter {
-            CastFilter::SubtypeNamedByTemporaryExile(subtype) => {
-                if !spell_traits.subtypes.has(card, subtype) {
-                    return false;
+        linear::evaluate(
+            filter,
+            |f| match f {
+                CastFilter::CasterOffTurn { filter } => {
+                    linear::Term::Require(self.state.active != caster, *filter)
                 }
-                let name = spell_traits
-                    .source
-                    .and_then(|id| self.copy_recipe(self.object_ref(id)))
-                    .and_then(|recipe| recipe.overrides?.name)
-                    .unwrap_or_else(|| card.name());
-                let origin = source
-                    .temporary_copy
-                    .as_ref()
-                    .map(|copy| copy.active_origin);
-                self.state.exile_links.iter().any(|link| {
-                    let object = &self.state.objects[link.exiled.card as usize];
-                    link.source == source.reference
-                        && link.ability_origin == origin
-                        && self.object_ref(link.exiled.card) == link.exiled
-                        && object.zone == Zone::Exile
-                        && object.is_card()
-                        && !self.exiled_face_down(link.exiled)
-                        && outside_names::names(object.card).map_or_else(
-                            || crate::card_names::same_name(name, object.card.name()),
-                            |names| {
-                                names
-                                    .iter()
-                                    .any(|other| crate::card_names::same_name(name, other))
-                            },
-                        )
-                })
-            }
-            CastFilter::Convoke => spell_traits.convoke,
-            CastFilter::NoManaSpent => spell_traits.no_mana_spent,
-            CastFilter::Kicked => spell_traits.kicked,
-            CastFilter::FirstKicked => {
-                spell_traits.kicked
-                    && self.state.players[caster.index()].turn_facts.kicked_casts == 1
-            }
-            CastFilter::ColorCount(count) => count.matches(spell_traits.source.map_or_else(
-                || card.colors(),
-                |id| ability_world::CharacteristicWorld::colors(self, id),
-            )),
-            CastFilter::HasAnyKeyword(keywords) => spell_traits
-                .source
-                .map_or_else(|| card.keywords(), |id| self.keywords(id))
-                .intersects(keywords),
-            CastFilter::CreatureWithKeyword(keywords) => {
-                spell_traits.kinds & 1 != 0 && spell_traits.keywords.intersects(keywords)
-            }
-            CastFilter::SourceChosenCreatureType => {
-                matches!(source.entry_choice, Some(EntryChoiceValue::CreatureType(typ)) if spell_traits.subtypes.has(card, typ.name()))
-            }
-            CastFilter::SourceChosenCardType => source
-                .entry_choice
-                .is_some_and(|choice| choice.chosen_spell_type_matches(spell_traits.kinds, card)),
-            CastFilter::CreaturePowerAtLeast(minimum) => {
-                spell_traits.kinds & 1 != 0
-                    && spell_traits
+                CastFilter::TargetCount { filter, count } => {
+                    linear::Term::Require(targets.len() == usize::from(count), *filter)
+                }
+                CastFilter::Targeted { filter, .. } | CastFilter::OnlyTargeted { filter, .. } => {
+                    linear::Term::Refine(*filter)
+                }
+                _ => f.clause(card, mana_value),
+            },
+            |filter| match filter {
+                CastFilter::SubtypeNamedByTemporaryExile(subtype) => {
+                    if !spell_traits.subtypes.has(card, subtype) {
+                        return false;
+                    }
+                    let name = spell_traits
                         .source
-                        .is_some_and(|id| self.stats(id).power >= i128::from(minimum))
-            }
-            CastFilter::CreatureTypeUnsharedWithBattlefieldAndGraveyard => {
-                let types = spell_traits.subtypes.creature_type_set(card);
-                spell_traits.kinds & 1 != 0
-                    && !self.state.objects.iter().enumerate().any(|(id, object)| {
-                        let id = id as CardId;
-                        let in_pool = (self.on_battlefield(id) && object.controller == caster)
-                            || (object.zone == Zone::Graveyard
-                                && object.owner == caster
-                                && object.is_card());
-                        in_pool
-                            && self.current_kinds(id) & 1 != 0
-                            && types.intersects(
-                                self.granted_subtypes(id).creature_type_set(object.card),
+                        .and_then(|id| self.copy_recipe(self.object_ref(id)))
+                        .and_then(|recipe| recipe.overrides?.name)
+                        .unwrap_or_else(|| card.name());
+                    let origin = source
+                        .temporary_copy
+                        .as_ref()
+                        .map(|copy| copy.active_origin);
+                    self.state.exile_links.iter().any(|link| {
+                        let object = &self.state.objects[link.exiled.card as usize];
+                        link.source == source.reference
+                            && link.ability_origin == origin
+                            && self.object_ref(link.exiled.card) == link.exiled
+                            && object.zone == Zone::Exile
+                            && object.is_card()
+                            && !self.exiled_face_down(link.exiled)
+                            && outside_names::names(object.card).map_or_else(
+                                || crate::card_names::same_name(name, object.card.name()),
+                                |names| {
+                                    names
+                                        .iter()
+                                        .any(|other| crate::card_names::same_name(name, other))
+                                },
                             )
                     })
-            }
-            CastFilter::CreatureManaValueEqualsSourcePower => {
-                card.is_creature() && i128::from(mana_value) == source.power
-            }
-            CastFilter::NotOwnedByCaster => spell_owner.is_some_and(|owner| owner != caster),
-            CastFilter::CasterOffTurn { filter } => {
-                self.state.active != caster
-                    && self.cast_filter_matches_value(
-                        spell_owner,
-                        *filter,
-                        card,
-                        mana_value,
-                        caster,
-                        source,
-                        targets,
-                        spell_traits,
-                    )
-            }
-            CastFilter::NotOwnedByYou => {
-                spell_owner.is_some_and(|owner| owner != source.controller)
-            }
-            CastFilter::SourceChosenManaValueParity => {
-                matches!(source.entry_choice, Some(EntryChoiceValue::ManaValueParity(parity))
-                    if parity.matches(mana_value))
-            }
-            CastFilter::SourceChosenColor => {
-                matches!(source.entry_choice, Some(EntryChoiceValue::Color(color)) if card.colors() & (1 << color.index()) != 0)
-            }
-            CastFilter::FirstMulticolored => {
-                let colors = spell_traits.source.map_or_else(
+                }
+                CastFilter::Convoke => spell_traits.convoke,
+                CastFilter::NoManaSpent => spell_traits.no_mana_spent,
+                CastFilter::Kicked => spell_traits.kicked,
+                CastFilter::FirstKicked => {
+                    spell_traits.kicked
+                        && self.state.players[caster.index()].turn_facts.kicked_casts == 1
+                }
+                CastFilter::ColorCount(count) => count.matches(spell_traits.source.map_or_else(
                     || card.colors(),
                     |id| ability_world::CharacteristicWorld::colors(self, id),
-                );
-                colors.count_ones() >= 2
-                    && self.state.players[caster.index()].multicolored_cast_count == 1
-            }
-            CastFilter::NonCreatureOrdinal(wanted) => {
-                let player = &self.state.players[caster.index()];
-                spell_traits.kinds & 1 == 0
-                    && player
-                        .spells_cast_this_turn
-                        .checked_sub(player.creature_spells_cast_this_turn)
-                        .is_some_and(|count| count == wanted)
-            }
-            CastFilter::FirstQualifiedCreature(qualifier) => {
-                spell_traits.matches_qualifier(qualifier, card)
-                    && self.state.players[caster.index()]
-                        .turn_facts
-                        .qualified_creature_cast_count(qualifier)
-                        == 1
-            }
-            CastFilter::InstantSorceryOrdinal(wanted) => {
-                spell_traits.kinds & (4 | 8) != 0
-                    && self.state.players[caster.index()].instant_sorcery_cast_this_turn == wanted
-            }
-            CastFilter::Colors { filter, mask } => {
-                card.colors() & mask != 0
-                    && self.cast_filter_matches_value(
-                        spell_owner,
-                        *filter,
-                        card,
-                        mana_value,
-                        caster,
-                        source,
-                        targets,
-                        spell_traits,
-                    )
-            }
-            CastFilter::ManaSymbols { filter, color } => {
-                card.mana_symbols_of_color(color) > 0
-                    && self.cast_filter_matches_value(
-                        spell_owner,
-                        *filter,
-                        card,
-                        mana_value,
-                        caster,
-                        source,
-                        targets,
-                        spell_traits,
-                    )
-            }
-            CastFilter::AnyOf(filters) => filters.iter().any(|f| {
-                self.cast_filter_matches_value(
-                    spell_owner,
-                    *f,
-                    card,
-                    mana_value,
-                    caster,
-                    source,
-                    targets,
-                    spell_traits,
-                )
-            }),
-            CastFilter::ManaValueMaximum { filter, maximum } => {
-                mana_value <= maximum
-                    && self.cast_filter_matches_value(
-                        spell_owner,
-                        *filter,
-                        card,
-                        mana_value,
-                        caster,
-                        source,
-                        targets,
-                        spell_traits,
-                    )
-            }
-            CastFilter::ManaValueMinimum { filter, minimum } => {
-                mana_value >= minimum
-                    && self.cast_filter_matches_value(
-                        spell_owner,
-                        *filter,
-                        card,
-                        mana_value,
-                        caster,
-                        source,
-                        targets,
-                        spell_traits,
-                    )
-            }
-            CastFilter::TargetCount { filter, count } => {
-                targets.len() == usize::from(count)
-                    && self.cast_filter_matches_value(
-                        spell_owner,
-                        *filter,
-                        card,
-                        mana_value,
-                        caster,
-                        source,
-                        targets,
-                        spell_traits,
-                    )
-            }
-            CastFilter::Targeted {
-                filter: inner,
-                target,
-            }
-            | CastFilter::OnlyTargeted {
-                filter: inner,
-                target,
-            } => {
-                if matches!(filter, CastFilter::OnlyTargeted { .. })
-                    && Self::only_distinct_target(targets).is_none()
-                {
-                    return false;
+                )),
+                CastFilter::HasAnyKeyword(keywords) => spell_traits
+                    .source
+                    .map_or_else(|| card.keywords(), |id| self.keywords(id))
+                    .intersects(keywords),
+                CastFilter::CreatureWithKeyword(keywords) => {
+                    spell_traits.kinds & 1 != 0 && spell_traits.keywords.intersects(keywords)
                 }
-                self.cast_filter_matches_value(
-                    spell_owner,
-                    *inner,
-                    card,
-                    mana_value,
-                    caster,
-                    source,
-                    targets,
-                    spell_traits,
-                ) && targets.iter().any(|bound| {
-                    if let Target::Player(player) = bound.target {
-                        return target == CastTarget::OpponentOrCreature
-                            && player != source.controller;
-                    }
-                    let (Target::Card(id), Some(reference)) = (bound.target, bound.object) else {
-                        return false;
-                    };
-                    if id != reference.card
-                        || !self.on_battlefield(id)
-                        || self.object_ref(id) != reference
+                CastFilter::SourceChosenCreatureType => {
+                    matches!(source.entry_choice, Some(EntryChoiceValue::CreatureType(typ)) if spell_traits.subtypes.has(card, typ.name()))
+                }
+                CastFilter::SourceChosenCardType => source.entry_choice.is_some_and(|choice| {
+                    choice.chosen_spell_type_matches(spell_traits.kinds, card)
+                }),
+                CastFilter::CreaturePowerAtLeast(minimum) => {
+                    spell_traits.kinds & 1 != 0
+                        && spell_traits
+                            .source
+                            .is_some_and(|id| self.stats(id).power >= i128::from(minimum))
+                }
+                CastFilter::CreatureTypeUnsharedWithBattlefieldAndGraveyard => {
+                    let types = spell_traits.subtypes.creature_type_set(card);
+                    spell_traits.kinds & 1 != 0
+                        && !self.state.objects.iter().enumerate().any(|(id, object)| {
+                            let id = id as CardId;
+                            let in_pool = (self.on_battlefield(id) && object.controller == caster)
+                                || (object.zone == Zone::Graveyard
+                                    && object.owner == caster
+                                    && object.is_card());
+                            in_pool
+                                && self.current_kinds(id) & 1 != 0
+                                && types.intersects(
+                                    self.granted_subtypes(id).creature_type_set(object.card),
+                                )
+                        })
+                }
+                CastFilter::CreatureManaValueEqualsSourcePower => {
+                    card.is_creature() && i128::from(mana_value) == source.power
+                }
+                CastFilter::NotOwnedByCaster => spell_owner.is_some_and(|owner| owner != caster),
+                CastFilter::NotOwnedByYou => {
+                    spell_owner.is_some_and(|owner| owner != source.controller)
+                }
+                CastFilter::SourceChosenManaValueParity => {
+                    matches!(source.entry_choice, Some(EntryChoiceValue::ManaValueParity(parity))
+                    if parity.matches(mana_value))
+                }
+                CastFilter::SourceChosenColor => {
+                    matches!(source.entry_choice, Some(EntryChoiceValue::Color(color)) if card.colors() & (1 << color.index()) != 0)
+                }
+                CastFilter::FirstMulticolored => {
+                    let colors = spell_traits.source.map_or_else(
+                        || card.colors(),
+                        |id| ability_world::CharacteristicWorld::colors(self, id),
+                    );
+                    colors.count_ones() >= 2
+                        && self.state.players[caster.index()].multicolored_cast_count == 1
+                }
+                CastFilter::NonCreatureOrdinal(wanted) => {
+                    let player = &self.state.players[caster.index()];
+                    spell_traits.kinds & 1 == 0
+                        && player
+                            .spells_cast_this_turn
+                            .checked_sub(player.creature_spells_cast_this_turn)
+                            .is_some_and(|count| count == wanted)
+                }
+                CastFilter::FirstQualifiedCreature(qualifier) => {
+                    spell_traits.matches_qualifier(qualifier, card)
+                        && self.state.players[caster.index()]
+                            .turn_facts
+                            .qualified_creature_cast_count(qualifier)
+                            == 1
+                }
+                CastFilter::InstantSorceryOrdinal(wanted) => {
+                    spell_traits.kinds & (4 | 8) != 0
+                        && self.state.players[caster.index()].instant_sorcery_cast_this_turn
+                            == wanted
+                }
+                CastFilter::Targeted { target, .. } | CastFilter::OnlyTargeted { target, .. } => {
+                    if matches!(filter, CastFilter::OnlyTargeted { .. })
+                        && Self::only_distinct_target(targets).is_none()
                     {
                         return false;
                     }
-                    let object = &self.state.objects[id as usize];
-                    match target {
-                        CastTarget::Source => reference == source.reference,
-                        CastTarget::PermanentKinds(kinds) => self.current_kinds(id) & kinds != 0,
-                        CastTarget::Permanent {
-                            kinds,
-                            relation,
-                            other,
-                        } => {
-                            (!other || reference != source.reference)
-                                && relation.matches(source.controller, object.controller)
-                                && (kinds == 0 || self.current_kinds(id) & kinds != 0)
+                    targets.iter().any(|bound| {
+                        if let Target::Player(player) = bound.target {
+                            return target == CastTarget::OpponentOrCreature
+                                && player != source.controller;
                         }
-                        CastTarget::OpponentOrCreature => {
-                            self.is_creature(id) && object.controller != source.controller
+                        let (Target::Card(id), Some(reference)) = (bound.target, bound.object)
+                        else {
+                            return false;
+                        };
+                        if id != reference.card
+                            || !self.on_battlefield(id)
+                            || self.object_ref(id) != reference
+                        {
+                            return false;
                         }
-                        CastTarget::Creature(relation) => {
-                            self.is_creature(id)
-                                && match relation {
-                                    CastRelation::You => object.controller == source.controller,
-                                    CastRelation::Opponent => {
-                                        object.controller != source.controller
+                        let object = &self.state.objects[id as usize];
+                        match target {
+                            CastTarget::Source => reference == source.reference,
+                            CastTarget::PermanentKinds(kinds) => {
+                                self.current_kinds(id) & kinds != 0
+                            }
+                            CastTarget::Permanent {
+                                kinds,
+                                relation,
+                                other,
+                            } => {
+                                (!other || reference != source.reference)
+                                    && relation.matches(source.controller, object.controller)
+                                    && (kinds == 0 || self.current_kinds(id) & kinds != 0)
+                            }
+                            CastTarget::OpponentOrCreature => {
+                                self.is_creature(id) && object.controller != source.controller
+                            }
+                            CastTarget::Creature(relation) => {
+                                self.is_creature(id)
+                                    && match relation {
+                                        CastRelation::You => object.controller == source.controller,
+                                        CastRelation::Opponent => {
+                                            object.controller != source.controller
+                                        }
+                                        CastRelation::Any => true,
                                     }
-                                    CastRelation::Any => true,
-                                }
+                            }
                         }
-                    }
-                })
-            }
-            _ => filter.matches_characteristics(
-                card,
-                card.fixed_mana_value(),
-                spell_traits.kinds,
-                |subtype| spell_traits.subtypes.has(card, subtype),
-                |wanted| card.keywords().intersects(wanted),
-            ),
-        }
+                    })
+                }
+                _ => filter.matches_characteristics(
+                    card,
+                    card.fixed_mana_value(),
+                    spell_traits.kinds,
+                    |subtype| spell_traits.subtypes.has(card, subtype),
+                    |wanted| card.keywords().intersects(wanted),
+                ),
+            },
+        )
     }
 
     #[allow(
@@ -3013,82 +2926,58 @@ impl Game {
         targets: &[BoundTarget],
         spell_traits: SpellCastTraits,
     ) -> Vec<ObjectRef> {
-        if !self.cast_filter_matches_value(
-            owner,
-            filter,
-            card,
-            mana_value,
-            caster,
-            source,
-            targets,
-            spell_traits,
-        ) {
-            return Vec::new();
-        }
+        let matches = |filter, targets: &[BoundTarget]| {
+            self.cast_filter_matches_value(
+                owner,
+                filter,
+                card,
+                mana_value,
+                caster,
+                source,
+                targets,
+                spell_traits,
+            )
+        };
         let mut objects = Vec::new();
-        match filter {
-            CastFilter::Targeted { filter: inner, .. }
-            | CastFilter::OnlyTargeted { filter: inner, .. } => {
-                objects.extend(self.cast_semantic_targets(
-                    owner,
-                    *inner,
-                    card,
-                    mana_value,
-                    caster,
-                    source,
-                    targets,
-                    spell_traits,
-                ));
-                for bound in targets {
-                    if self.cast_filter_matches_value(
-                        owner,
-                        filter,
-                        card,
-                        mana_value,
-                        caster,
-                        source,
-                        std::slice::from_ref(bound),
-                        spell_traits,
-                    ) && let Some(object) = bound.object
-                    {
-                        objects.push(object);
-                    }
-                }
-            }
-            CastFilter::CasterOffTurn { filter }
-            | CastFilter::TargetCount { filter, .. }
-            | CastFilter::Colors { filter, .. }
-            | CastFilter::ManaSymbols { filter, .. }
-            | CastFilter::ManaValueMaximum { filter, .. }
-            | CastFilter::ManaValueMinimum { filter, .. } => {
-                objects.extend(self.cast_semantic_targets(
-                    owner,
-                    *filter,
-                    card,
-                    mana_value,
-                    caster,
-                    source,
-                    targets,
-                    spell_traits,
-                ));
-            }
-            CastFilter::AnyOf(filters) => {
-                for &filter in filters {
-                    objects.extend(self.cast_semantic_targets(
-                        owner,
-                        filter,
-                        card,
-                        mana_value,
-                        caster,
-                        source,
-                        targets,
-                        spell_traits,
-                    ));
-                }
-            }
-            _ => {}
+        if !matches(filter, targets) {
+            return objects;
         }
-        objects.sort_unstable();
+        // Every child of a matched refinement is already known to hold.
+        // A disjunction may contribute several independently matched arms.
+        let mut current = Some(filter);
+        let mut rest = Vec::new();
+        while let Some(filter) = current.take().or_else(|| rest.pop()) {
+            match filter {
+                CastFilter::Targeted { filter: inner, .. }
+                | CastFilter::OnlyTargeted { filter: inner, .. } => {
+                    for bound in targets {
+                        if let Some(object) = bound.object
+                            && matches(filter, std::slice::from_ref(bound))
+                        {
+                            objects.push(object);
+                        }
+                    }
+                    current = Some(*inner);
+                }
+                CastFilter::CasterOffTurn { filter }
+                | CastFilter::TargetCount { filter, .. }
+                | CastFilter::Colors { filter, .. }
+                | CastFilter::ManaSymbols { filter, .. }
+                | CastFilter::ManaValueMaximum { filter, .. }
+                | CastFilter::ManaValueMinimum { filter, .. } => current = Some(*filter),
+                CastFilter::AnyOf(filters) => {
+                    rest.extend(
+                        filters
+                            .iter()
+                            .rev()
+                            .copied()
+                            .filter(|&child| matches(child, targets)),
+                    );
+                }
+                _ => (),
+            }
+        }
+        linear::order(&mut objects, |r| linear::identity(Some(*r)));
         objects.dedup();
         objects
     }
@@ -5651,7 +5540,7 @@ impl Game {
                                 item.cast.filter(|_| !item.is_copy).map(|c| c.origin);
                             movement.evoked = item.cast.is_some_and(|c| c.evoked);
                             movement.apply_impending_cost(item.cast);
-                            movement.linked_cast_exile = linked_cast_exile;
+                            movement.linked_cast_exile = linked_cast_exile.into();
                             movement.offspring_paid =
                                 item.cast.is_some_and(|c| c.offspring == Some(true));
                             movement.gift = item.gift_context().map(Box::new);
@@ -5831,7 +5720,7 @@ impl Game {
                             .map(|object| (object, None))
                             .collect()
                     } else {
-                        Vec::new()
+                        Default::default()
                     },
                     ..ResolutionFacts::default()
                 })
@@ -5875,8 +5764,8 @@ impl Game {
             mana_payment: None,
             forage: None,
             repeated_life_choice: None,
-            selected_discards: [Vec::new(), Vec::new()],
-            milled: Vec::new(),
+            selected_discards: Default::default(),
+            milled: Default::default(),
             discarded_card: None,
             discarded_kinds: 0,
             milled_selection: None,
@@ -10409,7 +10298,7 @@ impl Game {
                 }
                 Instruction::RememberSourceLinkedExiles => {
                     let linked = self.linked_exile_for_item(&item);
-                    self.state.resolving.as_mut().unwrap().milled = linked;
+                    self.state.resolving.as_mut().unwrap().milled = linked.into();
                 }
                 Instruction::GrantExiledResultCastAfterCastingSpell => {
                     self.grant_remembered_exile_permission(
@@ -10634,7 +10523,12 @@ impl Game {
                 Instruction::PlayRememberedExilePaid => {
                     let cards = self.state.resolving.as_ref().unwrap().milled.clone();
                     if !cards.is_empty() {
-                        self.offer_cards_paid_cast(item.controller, Zone::Exile, cards, None);
+                        self.offer_cards_paid_cast(
+                            item.controller,
+                            Zone::Exile,
+                            cards.into(),
+                            None,
+                        );
                         self.state
                             .resolution_free_casts
                             .as_mut()
@@ -12149,7 +12043,7 @@ impl Game {
                         assert!(!choices.is_empty() && u16::try_from(choices.len()).is_ok());
                         self.state.pending = Pending::KeywordChoice {
                             player: item.controller,
-                            recipients: Box::new(recipients),
+                            recipients: Box::new(recipients.into()),
                             choices,
                         };
                         return;
@@ -13908,8 +13802,8 @@ impl Game {
                             player: item.controller,
                             subtype,
                             next: 0,
-                            selected: Vec::new(),
-                            successful: Vec::new(),
+                            selected: Default::default(),
+                            successful: Default::default(),
                             placed: false,
                         }));
                 }
@@ -14815,7 +14709,7 @@ impl Game {
                             distinct_colors: 0,
                             distinct_powers: false,
                             paired_qualities: None,
-                            selected: Vec::new(),
+                            selected: Default::default(),
                             distributed: None,
                             revealed_cohort: None,
                             destination_pending: false,
@@ -14843,7 +14737,7 @@ impl Game {
                             distinct_colors: 0,
                             distinct_powers: false,
                             paired_qualities: Some(roles),
-                            selected: Vec::new(),
+                            selected: Default::default(),
                             distributed: None,
                             revealed_cohort: None,
                             destination_pending: false,
@@ -14871,7 +14765,7 @@ impl Game {
                             distinct_colors: 0,
                             distinct_powers: false,
                             paired_qualities: None,
-                            selected: Vec::new(),
+                            selected: Default::default(),
                             distributed: None,
                             revealed_cohort: None,
                             destination_pending: false,
@@ -15054,7 +14948,7 @@ impl Game {
                                 Instruction::SearchDistinctPowers(_)
                             ),
                             paired_qualities: None,
-                            selected: Vec::new(),
+                            selected: Default::default(),
                             distributed: None,
                             revealed_cohort: None,
                             destination_pending: false,
@@ -15115,7 +15009,7 @@ impl Game {
                             distinct_colors: 0,
                             distinct_powers: false,
                             paired_qualities: None,
-                            selected: Vec::new(),
+                            selected: Default::default(),
                             distributed: None,
                             revealed_cohort: None,
                             destination_pending: false,
@@ -16139,10 +16033,10 @@ impl Game {
                                     instruction,
                                     Instruction::SurveilOneReturnNoncreatureNonland
                                 ),
-                                remaining,
-                                top: Vec::new(),
-                                bottom: Vec::new(),
-                                graveyard: Vec::new(),
+                                remaining: remaining.into(),
+                                top: Default::default(),
+                                bottom: Default::default(),
+                                graveyard: Default::default(),
                             }));
                         self.state.pending = Pending::EffectLibrary {
                             player: item.controller,
@@ -18648,7 +18542,7 @@ impl Game {
                                 Instruction::DamageRememberPermanents(_)
                                     | Instruction::DamageRememberCreatures(_)
                             )
-                            .then(Vec::new),
+                            .then(Default::default),
                             creatures_only: matches!(
                                 instruction,
                                 Instruction::DamageRememberCreatures(_)

@@ -17,6 +17,67 @@ const ATTACKER: CardRules = CardRules {
 };
 
 #[test]
+fn connive_indexes_prior_replacement_sources_once() {
+    use rustmage_core::cards::authored::CardExtras;
+    const PROVIDER: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::Replacement(
+                0,
+                ReplacementSpec::ConniveDraw,
+            )],
+        }],
+        extras: &CardExtras {
+            replacement_effects: &[ReplacementSpec::ConniveDraw],
+            ..CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[
+        (Card::from_name("Hill Giant").unwrap(), &ATTACKER),
+        (Card::from_name("Grizzly Bears").unwrap(), &PROVIDER),
+    ]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let attacker = put(&mut g, p, "Hill Giant", Zone::Battlefield);
+    let mut effects = Vec::new();
+    for _ in 0..32 {
+        put(&mut g, p, "Forest", Zone::Library);
+        let id = put(&mut g, p, "Grizzly Bears", Zone::Battlefield);
+        effects.push(Action::ChooseReplacement {
+            source: g.object_ref(id),
+            ability: 0,
+        });
+    }
+    g.state.step = Step::Attackers;
+    g.state.pending = Pending::Attackers;
+    act(&mut g, Action::Attack { card: attacker });
+    act(&mut g, Action::FinishAttackers);
+    act(&mut g, Action::Pass);
+    act(&mut g, Action::Pass);
+    for a in effects.iter().take(16) {
+        act(&mut g, a.clone());
+    }
+    Game::take_relation_reads();
+    let actions = g
+        .legal_actions()
+        .into_iter()
+        .filter(|a| matches!(a, Action::ChooseReplacement { .. }))
+        .collect::<Vec<_>>();
+    let reads = Game::take_relation_reads();
+    assert_eq!(actions, effects[16..]);
+    assert!(reads <= 2 * effects.len(), "{reads} source comparisons");
+    reject(&mut g, effects[1].clone());
+    let before = g.snapshot();
+    act(&mut g, actions[1].clone());
+    assert_eq!(g.state.players[0].cards_drawn_this_turn, 17);
+    g.restore(&before).unwrap();
+    assert_eq!(g.state.players[0].cards_drawn_this_turn, 16);
+}
+
+#[test]
 fn connive_amount_counts_live_attackers_then_draws_before_one_discard_batch() {
     let definition = Card::from_name("Hill Giant").unwrap();
     let _rules = fixture_rules::activate(&[(definition, &ATTACKER)]);

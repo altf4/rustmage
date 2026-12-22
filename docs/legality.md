@@ -1,0 +1,311 @@
+# Linear legality checks
+
+A single proposed action must take at most linear time in the size of its
+inputs, whether accepted or rejected. The same limit covers an **entire**
+automatic payment request. It includes work in borrowed rules queries,
+temporary states, validation, history, and rollback. A listing may also
+scale with the choices it actually emits. An invalid proposal gets no credit
+for choices the caller did not ask to see.
+
+Count objects, actions, effects, source modes, lots, history, declared
+choices and other input records. A numeric quantity such as X or a pool
+balance is one field. The number of ways of spending that balance, the
+number of possible assignments and the number of future game states are
+not input sizes.
+
+## Decide what can be offered
+
+- Inspect present facts. Do not search recursively, try orders of moves,
+  enumerate subsets of objects, retry plans until one works, or run the
+  game forward to discover the consequences of future choices.
+- Use a direct check, an index built in a single pass, a fixed-size table
+  or a conservative witness. Check the witness. If the simple check cannot
+  establish a way to pay, leave the sequence to the player. A legal line
+  may require earlier manual actions before its cast appears.
+- Count work inside loops. Scanning the battlefield once per source,
+  checking every possible amount, or sorting an unbounded collection by
+  comparison breaks the bound. Use dense card IDs, fixed-width radix passes
+  or a small domain with an explicit upper bound. A bound must be independent
+  of the game state. Check it **before** allocating or walking the product.
+- Enforce the same rules for casting, activations, additional costs,
+  replacements, targets, X, combat and special actions. Keep a single
+  traversal for listing and membership. When validating a specific move,
+  narrow it to the supplied source, target, amount or pair before doing
+  expensive work. Large numeric decisions need a direct membership test.
+- Preserve order, privacy, branch independence, and raw/index agreement.
+  An unsupported automatic payment must leave no partial payment or history.
+  Never use elapsed time to decide what is legal.
+
+## When the menu counts untapped sources
+
+Offer a spell or activation when the current pool and simple sources can
+pay for it. An empty pool is fine. The player chooses the play, modes,
+targets and X. Once the cost is known, one call to `auto_pay_mana` can
+activate the sources and pay. It respects the caller's preferences.
+
+Tapping the source, paying life and sacrificing the source itself are
+simple costs. Ordinary triggers may fire. For example, Guerrilla Gorilla
+can sacrifice itself at sorcery speed to destroy a target noncreature
+artifact or noncreature enchantment. Check timing, the ability to sacrifice
+and the existence of a legal target. Let the player choose the target.
+The Gorilla leaves as a cost. Its effect resolves later. No mana is due.
+Haywire Mite also costs one green, which auto-tap can get from a Forest.
+
+Reserve all life costs on the proposed route together. For example,
+casting Tenacious Underdog with Noctis and Blitz requires both three life
+and two life. A Starting Town paying for a Phyrexian plot must leave
+enough life to finish it. The Great Henge gains life as a separate effect.
+Activate it before the proposal and check the actual life total, including
+any replacement or prevention. The same applies to damage from a pain land.
+
+## When to generate mana first
+
+Molt Tender must exile a graveyard card. Activate it at priority, choose
+the card and color, and finish any actual decisions. Its mana then counts
+toward a spell. The same rule applies to tapping or sacrificing another
+object, exiling an object, paying for a filter with another activation, or
+predicting an ability's other effects. Observe the resulting state before
+declaring the next action. Do not use the presence of a unique candidate
+as permission to choose it during a preview.
+
+The [source rules](../crates/engine/src/engine_ordinary_mana.rs) admit
+costs and outputs explicitly. New variants start outside the automatic
+path. The [allocator](../crates/engine/funding/src/units.rs) groups choices
+by physical source and uses eight fixed demands for the six mana types,
+snow and generic. Switching an assignment moves capacity in chunks. It
+does not try permutations of taps. See [automatic mana payment](auto-tap.md)
+for the separate policy limits and return statuses.
+
+For proposal funding, equivalent sources share a proof while retaining
+individual identities. The bounded inventory considers up to 64 source
+classes and up to 16 entries in each grant or template list. Unmodified
+basic lands of the same type can share one class. A source with a
+state-dependent guard can require its own check. Activate excess sources
+at priority to add their mana before declaring the spell.
+
+Count a physical source once per proposed payment. If an ability can
+be used repeatedly by paying life, activate any extra uses in advance.
+When a source also supplies a static effect, the proposal can sacrifice
+at most one such provider, after the other producers. If two departing
+providers could affect one another, activate one first. The menu then
+checks the actual new board.
+
+## Partial menus and the work limit
+
+Use `Game::legal_action_space` to read `manual_actions`. The deciding
+player's observation carries the same flag. When true, concrete suggestions
+can be incomplete. Existing indices still address the returned rows.
+A player may submit a raw action naming the object or pair directly.
+An omitted suggestion alone does not make a move illegal. Raw validation
+checks the actual proposal and can decline it if that check is too costly.
+A complex mana source still needs its own activation before declaration.
+
+[The shared allowance](../crates/engine/src/engine_legality_work.rs)
+covers a top-level query and all its nested checks. It starts with 262,144
+units plus 8,192 per object, stack entry and mana lot. Mana payment windows
+get a single fixed allowance of 2,097,152 extra units for the source table
+and its color choices. No nested check refreshes these limits. Units measure
+operations such as shared table reads and rows examined. Before a query
+builds a dependency matrix, it reserves the product of the input counts.
+If the next operation would exceed the allowance, a menu keeps its prefix,
+a raw check declines the proposal and automatic payment hands control back
+to the player without committing any steps. There is no retry with a
+higher allowance.
+
+Cost, mode, mana and object choices in a player view come from the accepted
+rows of the same menu. The view must not recheck funding for every candidate
+after the menu stops. A controlled player can still see their own choices.
+Public options such as Equipment attachments are visible to both players.
+Only the decision maker gets actions and the manual flag. Independent choice
+hints, such as whether a crew can finish, use the same bound. At the limit
+those hints or candidate lists may be absent.
+
+Enter `Game::check_work` for new public queries. Reserve work with
+`legality_work::charge` or `product` before growing inner loops or
+allocations. Use `legality_work::table(value, len)` for variable-length
+scratch space. It charges for every slot before allocating, even for a
+menu that turns out to be empty. Each slot needs a constant-cost initial
+value. For a sparse index, `legality_work::grow_with` charges the slots
+added since the previous lookup. The shared allowance cannot count
+arbitrary code in a helper.
+Use direct bounds and tests for each new path. Keep actual rules resolution
+separate from checking a proposal.
+
+For a mandatory choice during a simultaneous event, retain the exact
+eligible entrants or replacement order when resolution pauses. Read
+that offer from the pending batch for the menu, raw proposal and player
+view. Reapply visibility rules for each viewer. Clear the offer when
+resolution continues. Rebuilding a projected world for each entrant can
+otherwise exhaust the allowance before the first choice appears.
+
+When a shield counter can prevent several simultaneous hits, check
+once whether a competing replacement could make their order matter.
+Leave the order to the affected player if the bounded check cannot tell.
+Store the decision with the damage batch. Listing the hits then needs
+one pass and validating a proposed index needs only that event and the
+current recipient.
+
+Store the chosen entrant separately from the things it could copy or
+enchant. Those candidates depend on the current board. Check the named
+candidate directly for a raw proposal and rebuild the list for a new
+view, including after a restore.
+
+For effects that depend on when a type became active, group timestamp
+queries by recipient. Order them with the fixed-width radix helper,
+walk the type changes once and return answers in provider order. Include
+equal timestamps in the test. Replaying the complete history for each
+grant multiplies the number of changes by the number of providers.
+
+For borrowed activations, index prior grants, slot numbers and uses for
+one immutable visit. Group donors by the source definition and controller.
+Check a raw proposal against its named donor and generation or inherited
+slot. Identical intrinsic taps on the same source can share an eligibility
+check. Emit each actual donor in its original position. A donor returning
+to the graveyard needs a new slot even if the card name is unchanged.
+
+While ordering ability effects, a dependency check asks whether a grant
+adds or removes an eligible activation. Index the loyalty and nonloyalty
+abilities of each donor by grantor and acquisition. Consult current grants
+on each pass. A removed ability cannot contribute through a stale result.
+Keep the original rows for listing the actual instances in order. Repeated
+passes must never walk every inactive link, even for a rejected proposal.
+Charge reads of the saved layer and temporary ability lists just as for
+persistent state. Include the contents of grant lists when calculating
+the work of a dependency pass.
+
+When all effects add unconditional abilities, use stable timestamp
+order. An acquired keyword can follow its matching grant after checking
+the full grant identity. A removal, conditional grant or other dependency
+requires the metered ordering pass. Index surviving self-grants by
+recipient and timestamp within the same immutable world. Sum Equipment
+bonuses once per wearer, including only effects that actually started.
+
+Use `legality_work::Rows<T>` for an ordinary variable-length table in
+state, selections, pending announcements and mana projections. Include
+nested records such as exile permissions and crew histories. The wrapper
+keeps the storage of `Vec<T>`. Use `SharedVec<T>`
+when branches should share storage until mutation. Borrowing a whole table,
+iterating, comparing or testing membership charges a complete pass. Indexing
+a range charges the number of rows borrowed. A point read stays constant
+time. Reserve the full cost of a possible copy on write even on a unique
+branch so that holding a snapshot cannot change a decision. The source audit
+follows type aliases, struct fields and enum variants from state and pending
+decisions. It checks nested private tables even inside options and boxes.
+Keep the shape of public snapshots stable. Charge borrowed lists from public
+records at the point of use. For example, a paid offer indexes its remaining
+objects once and reuses that index for both cost reductions and permission
+to spend any color.
+
+For a borrowed slice or a temporary list, charge the scan at the point
+of use with `legality_work::rows`. If checks for multiple candidates
+consult the same list, build a dense index or a fixed-width key set once
+per visit. For example, a replacement event indexes applied effects by
+stack ID and effect number, then visits the original effects in order.
+A helper that accepts an indexed table must preserve point access. Taking
+the whole slice on each lookup would exhaust the allowance prematurely.
+
+Use `linear::IdSet` for membership, `linear::IdIndex` for a first row and
+`linear::IdMap` for a group of rows. The compressed trie tests at most 128
+bits of a numeric key. Keep both card ID and generation for an exact object.
+Emit in the original list order. Visit-local indexes expire when the borrowed
+world changes. A clone, restore or temporary payment world must never inherit
+an index from a different position.
+
+Check the cost of each rejection. A player with no eligible plays can still
+have many hidden exiles, linked permissions and static sources. A per-card
+scan of all sources or a per-source scan of all links forms a product before
+the first action. The exile index distributes sources to their linked objects
+once in provider order. A tap that produces several bonus lots likewise
+indexes the existing pool once, preserving producer identity and spending
+restrictions. The final spend groups producer receipts by object and the
+Cave status recorded when the mana was produced. Each first payment keeps
+its original position, even when a later lot adds mana to that row.
+
+Check affordability again after an actual choice only under the same
+work limit. When checking outside a menu, start a bounded visit for that
+check. If a private auto-tap preview needs to reverse a failed payment,
+discard the branch. A player’s real rollback can retain public knowledge
+or a completed mana activation. Index the revealed and obscured objects
+before restoring the hand or face-down battlefield.
+
+## Combat
+
+Combat menus consider at most 64 distinct rows on each side. Identical
+combatants can share a row when no external effect or existing declaration
+distinguishes them. A player can supply a raw pair beyond that menu.
+
+The player supplies attacker and blocker pairs. Check each pair and
+declaration restrictions, including minimum numbers of blockers. For
+forced blocks, a bounded table tracks proven scores for the blocking
+requirements. Reject a declaration when a better legal score is proven.
+If the fixed limits prevent proving an optimum, leave the remaining
+assignment to the player. In this case the engine can accept a declaration
+whose score is below the true maximum. Never reject a declaration because
+an incomplete computation omitted an alternative.
+
+The limit on alternatives never truncates the declaration being scored.
+Index all submitted pairs by blocker and count blockers per attacker.
+Count repeated requirements independently and ignore stale incarnations.
+If too many static effects need a whole-board check, count uncertain points
+only for the submitted declaration. Reject it only if a known alternative
+scores more even under that assumption. Keep cancellation available if a
+declaration falls short.
+
+On a large battlefield, identify recipients of global, player-specific and
+individual attack requirements. Check unassigned candidates for a free,
+independently legal attack on the opposing player. A permanent that needs
+a type change to become a creature uses a separate bounded allowance.
+Unrelated lands cannot hide an ordinary creature's required attack.
+If an attacker must attack any defender, look for a free battle or
+planeswalker using the same defender list as the menu. An instruction
+to attack a specific player alone does not create that obligation.
+
+When a global effect prefers a player, the first 64 choices of defender
+can still be provisional. Recheck them on completion. Check any later
+pair when it is selected. This preserves cancellation and keeps a
+requirement from disappearing in a long declaration. Never compel an
+attacker to pay an optional tax.
+
+## Regression gates
+
+1. Add a small rules scenario and a larger adversarial version. Exercise
+   both success and failure. Include the manually played route when an
+   action needs preparation. Check unchanged state after a rejection.
+2. Count visits to the expensive operation, including failed candidates
+   and callbacks. Assert a bound of the form `constant + rate * inputs`
+   or a fixed ceiling. Exercise sizes on both sides of any handoff.
+   Benchmark optimized builds separately. Wall time is not a test oracle.
+3. Run the owning suite and the shared gates through the resource guard.
+   For example, from the repository root run
+
+   ```sh
+   python3 scripts/resource_guard.py -- cargo check --locked -p rustmage-funding --lib
+   python3 scripts/resource_guard.py -- cargo test -p rustmage-test-access --test fixture legality::
+   python3 scripts/resource_guard.py -- cargo test --profile focus --test payment_scenarios --test affordability_performance --test mkm_scenarios
+   ```
+
+CI checks the production funding and core crates in a separate invocation.
+A workspace test build enables fixture helpers, which can otherwise hide
+comparisons or conversions that are unavailable in production.
+
+The [source audit](../crates/test-access/tests/legality.rs) runs in
+`scripts/validate.py` during CI and set acceptance. It parses Rust, flags
+comparison sorts in covered code, and checks direct calls and unambiguous
+helper calls for cycles. It also checks for missing work guards at the
+public boundaries and expensive inner scans. It checks that variants in
+the priority action families have a matching `Game::priority_card` arm.
+Narrow permission visitors that run before the per-card loop as well.
+For a raw choice, select its exact source and object before checking
+affordability. For a menu, collect the graveyard once in object order.
+In particular, a tap must never check pairs of unrelated grants and cards.
+When a new action belongs to a different pending decision, test that decision
+and record the exception. The audit rejects raw vectors in
+state, pending decisions and selection types, including boxed and optional
+tables. It flags variable-length table initializers without a charge,
+variable prefix scans and repeated membership checks on a growing local
+list inside loops. Fixed exceptions name a particular table and its
+input domain. Test each new rule with a violating and a bounded example.
+Extend coverage for new modules. The audit cannot resolve every method, macro or
+function pointer, or prove the work performed by a loop. Reviewers must
+trace callbacks and require deterministic work-count tests alongside the
+source audit.

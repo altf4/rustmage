@@ -161,9 +161,10 @@ fn discard_alternative_stays_available_and_mana_can_remove_the_prohibition() {
     reject(&mut game, announce.clone());
     let mut paid_with_life = game.clone();
     paid_with_life.record_control(paid_with_life.object_ref(source), player, None);
+    reject(&mut paid_with_life, announce.clone());
+    act(&mut paid_with_life, activate_mana(source, 0));
     act(&mut paid_with_life, announce.clone());
     act(&mut paid_with_life, target.clone());
-    act(&mut paid_with_life, activate_mana(source, 0));
     assert_eq!(paid_with_life.object_view(source).zone, Zone::Graveyard);
     act(&mut paid_with_life, Action::BeginOrderedCosts);
     choose_clause(&mut paid_with_life, CastCostClause::Additional);

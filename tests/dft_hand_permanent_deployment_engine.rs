@@ -108,6 +108,14 @@ fn simultaneous_selected_creatures_observe_each_other_and_partial_private_choice
     let second = put(&mut g, Player::P0, "Grizzly Bears", Zone::Hand);
     cast_deploy(&mut g, Player::P0);
     select(&mut g, first);
+    Game::limit_next_legality_check(0);
+    let partial = g.observe(Player::P0);
+    assert!(partial.manual_actions && partial.actions.is_empty());
+    assert!(partial.hand_choice.unwrap().candidates.is_empty());
+    assert_eq!(
+        g.observe(Player::P0).hand_choice.unwrap().candidates,
+        [g.object_ref(second)]
+    );
     assert_eq!(g.state.objects[first as usize].zone, Zone::Hand);
     assert_eq!(g.state.objects[second as usize].zone, Zone::Hand);
     assert!(g.state.pending_triggers.is_empty());

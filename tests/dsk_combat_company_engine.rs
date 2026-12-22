@@ -52,6 +52,42 @@ fn choose_blockers(game: &mut Game, attackers: &[CardId]) {
 }
 
 #[test]
+fn printed_combatants_stay_in_the_menu_after_many_noncreatures() {
+    let player = Player::P0;
+    let defender = player.other();
+    let mut game = scenario(player);
+    for _ in 0..65 {
+        put(&mut game, player, "Forest", Zone::Battlefield);
+        put(&mut game, defender, "Island", Zone::Battlefield);
+    }
+    let attacker = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    let walker = put(
+        &mut game,
+        defender,
+        "Liliana, Dreadhorde General",
+        Zone::Battlefield,
+    );
+    game.add_counter(walker, CounterKind::Loyalty, 6);
+    let hulk = put(&mut game, defender, "Craven Hulk", Zone::Battlefield);
+    let companion = put(&mut game, defender, "Bear Cub", Zone::Battlefield);
+    attacks(&mut game);
+    let menu = game.legal_action_space();
+    assert!(menu.choices.contains(&attack(attacker)));
+    assert!(
+        menu.choices
+            .contains(&attack_walker(&game, attacker, walker))
+    );
+    choose_blockers(&mut game, &[attacker]);
+    let menu = game.legal_action_space();
+    assert!(menu.choices.contains(&block(hulk, attacker)));
+    assert!(menu.choices.contains(&block(companion, attacker)));
+    act(&mut game, block(hulk, attacker));
+    reject(&mut game, Action::FinishBlockers);
+    act(&mut game, block(companion, attacker));
+    act(&mut game, Action::FinishBlockers);
+}
+
+#[test]
 fn two_restricted_attackers_can_attack_different_defenders() {
     let _rules = fixture_rules::activate(&[(token(), &COMPANY)]);
     let player = Player::P0;
@@ -69,6 +105,28 @@ fn two_restricted_attackers_can_attack_different_defenders() {
     let solo_walker = attack_walker(&game, first, walker);
     reject(&mut game, solo_walker);
     assert!(game.legal_actions().contains(&Action::FinishAttackers));
+
+    let mut large = game.clone();
+    for _ in 0..64 {
+        put(&mut large, player, "Forest", Zone::Battlefield);
+    }
+    reject(&mut large, attack(first));
+    assert!(!large.legal_actions().contains(&attack(first)));
+    assert!(large.legal_actions().contains(&Action::FinishAttackers));
+
+    let companion = put(&mut large, player, TOKEN, Zone::Battlefield);
+    act(&mut large, attack(first));
+    reject(&mut large, Action::FinishAttackers);
+    assert!(
+        large
+            .legal_actions()
+            .contains(&Action::CancelAttackDeclaration)
+    );
+    act(&mut large, Action::CancelAttackDeclaration);
+    act(&mut large, attack(companion));
+    act(&mut large, attack(first));
+    act(&mut large, Action::FinishAttackers);
+    assert_eq!(large.state.attackers.len(), 2);
 
     let other = put(&mut game, player, TOKEN, Zone::Battlefield);
     let before = game.snapshot();

@@ -80,6 +80,94 @@ pub struct AcquiredTriggersView {
     pub cohort: u64,
 }
 
+// Each local link belongs to one exact incarnation. Shared grants can also
+// apply to unrelated recipients. Preserve the original order across both.
+#[derive(Default)]
+struct SourceLinks {
+    local: Vec<usize>,
+    chosen: linear::IdIndex,
+}
+#[derive(Default)]
+pub(super) struct LinkIndex {
+    sources: linear::IdMap<SourceLinks>,
+    shared: Vec<usize>,
+    has_live_shared: bool,
+}
+
+fn origin_key(origin: Option<u64>) -> u128 {
+    origin.map_or(0, |value| u128::from(value) + 1)
+}
+
+fn live_shared(game: &Game, link: &Link) -> bool {
+    link.shared
+        && game
+            .state
+            .objects
+            .get(link.exiled.card as usize)
+            .is_some_and(|object| {
+                object.zone == Zone::Exile && object.generation == link.exiled.generation
+            })
+}
+
+impl LinkIndex {
+    pub(super) fn new(game: &Game, links: &legality_work::Rows<Link>) -> Self {
+        let mut index = Self::default();
+        for (position, link) in links.iter().enumerate() {
+            if link.shared {
+                index.shared.push(position);
+                index.has_live_shared |= live_shared(game, link);
+            }
+            if !link.shared || link.chosen_cohort.is_some() {
+                let source = index.sources.entry(linear::identity(Some(link.source)));
+                if !link.shared {
+                    source.local.push(position);
+                }
+                if link.chosen_cohort.is_some() {
+                    source.chosen.insert(origin_key(link.origin), position);
+                }
+            }
+        }
+        index
+    }
+
+    fn source(&self, object: ObjectRef) -> Option<&SourceLinks> {
+        self.sources.get(linear::identity(Some(object)))
+    }
+
+    fn positions(&self, recipient: ObjectRef) -> impl Iterator<Item = usize> + '_ {
+        let mut local = self
+            .source(recipient)
+            .map_or(&[][..], |source| source.local.as_slice());
+        let mut shared = self.shared.as_slice();
+        std::iter::from_fn(move || {
+            let next = match (local.first(), shared.first()) {
+                (None, None) => return None,
+                (Some(i), Some(j)) if i < j => &mut local,
+                (Some(_), None) => &mut local,
+                _ => &mut shared,
+            };
+            let (&position, tail) = next.split_first()?;
+            *next = tail;
+            Some(position)
+        })
+    }
+}
+
+fn relevant_links<'a>(
+    index: Option<&'a LinkIndex>,
+    links: Option<&'a legality_work::Rows<Link>>,
+    recipient: ObjectRef,
+) -> impl Iterator<Item = &'a Link> {
+    links.into_iter().flat_map(move |rows| {
+        let all = index.is_none().then(|| rows.iter()).into_iter().flatten();
+        let selected = index
+            .into_iter()
+            .flat_map(move |index| index.positions(recipient))
+            .map(move |i| &rows[i]);
+        all.chain(selected)
+    })
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn chosen_trigger_donor<W: CharacteristicWorld + ?Sized>(
     world: &W,
@@ -92,9 +180,13 @@ pub(super) fn chosen_trigger_donor<W: CharacteristicWorld + ?Sized>(
     }
     let source = world.reference(id);
     let origin = world.ability_origin(id);
-    let link = links.iter().find(|link| {
-        link.chosen_cohort.is_some() && link.source == source && link.origin == origin
-    })?;
+    let link = if let Some(index) = ability_evaluation::link_index(world) {
+        &links[index.source(source)?.chosen.get(origin_key(origin))?]
+    } else {
+        links.iter().find(|link| {
+            link.chosen_cohort.is_some() && link.source == source && link.origin == origin
+        })?
+    };
     let donor = world.object(link.exiled.card);
     (donor.zone == Zone::Exile
         && world.reference(link.exiled.card) == link.exiled
@@ -141,8 +233,55 @@ pub(super) struct Descriptor {
     pub(super) mana: Option<ManaProduction>,
     pub(super) attachment: Option<AttachmentTriggerView>,
 }
+// Copies of the same intrinsic land tap on one graveyard borrower
+// have one cost and output. Only the emitted donor identity differs.
+// Printed activations and per-acquisition restrictions stay separate.
+#[derive(Default)]
+enum IntrinsicTap {
+    #[default]
+    Unchecked,
+    Unavailable,
+    Available(Mana),
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Descriptor {
+    fn requested(&self, action: &Action) -> bool {
+        match action {
+            Action::AnnounceGraveyardBorrowedMana {
+                graveyard, ability, ..
+            }
+            | Action::AnnounceGraveyardBorrowedAbility {
+                graveyard, ability, ..
+            } => {
+                self.zone == Zone::Graveyard && self.donor == *graveyard && self.ability == *ability
+            }
+            Action::AnnounceBorrowedMana {
+                exiled, ability, ..
+            }
+            | Action::AnnounceBorrowedAbility {
+                exiled, ability, ..
+            } => self.zone == Zone::Exile && self.donor == *exiled && self.ability == *ability,
+            Action::AnnounceInheritedMana { source, slot, .. }
+            | Action::AnnounceInheritedAbility { source, slot, .. } => {
+                self.inherited.is_some() && self.source == *source && self.slot == *slot
+            }
+            _ => false,
+        }
+    }
+
+    fn graveyard_tap_key(self) -> Option<u128> {
+        use crate::cards::activation_slots::{INTRINSIC_COLORLESS, INTRINSIC_FALLBACK};
+        (self.zone == Zone::Graveyard
+            && (INTRINSIC_COLORLESS..INTRINSIC_FALLBACK).contains(&self.ability)
+            && self.mana.is_none()
+            && self.attachment.is_none()
+            && self.link.is_none()
+            && !self.once_per_turn
+            && !self.rules().has_use_limit())
+        .then_some(((self.definition.index() as u128) << 16) | u128::from(self.ability))
+    }
+
     pub(super) fn link_cohort(self) -> u64 {
         self.link.map_or(self.slot, |link| link.id)
     }
@@ -233,23 +372,19 @@ pub(super) fn abilities<W: CharacteristicWorld + ?Sized>(world: &W, id: CardId) 
     result
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-pub(super) fn has_shared_links(game: &Game) -> bool {
-    game.state.borrowed_links.as_ref().is_some_and(|links| {
-        links.iter().any(|link| {
-            link.shared
-                && game
-                    .state
-                    .objects
-                    .get(link.exiled.card as usize)
-                    .is_some_and(|object| {
-                        object.zone == Zone::Exile && object.generation == link.exiled.generation
-                    })
-        })
-    })
+pub(super) fn has_shared_links<W: CharacteristicWorld + ?Sized>(world: &W) -> bool {
+    let game = world.game();
+    let Some(links) = game.state.borrowed_links.as_ref() else {
+        return false;
+    };
+    if let Some(index) = ability_evaluation::link_index(world) {
+        return index.has_live_shared;
+    }
+    links.iter().any(|link| live_shared(game, link))
 }
 
 fn source_ids<W: CharacteristicWorld + ?Sized>(world: &W, include_graveyard: bool) -> Vec<CardId> {
-    if has_shared_links(world.game()) {
+    if has_shared_links(world) {
         return (0..world.game().state.objects.len())
             .map(|id| id as CardId)
             .filter(|&id| world.object(id).zone == Zone::Battlefield)
@@ -260,6 +395,7 @@ fn source_ids<W: CharacteristicWorld + ?Sized>(world: &W, include_graveyard: boo
     } else {
         Vec::new()
     };
+    let mut seen = linear::card_ids(&sources);
     for link in world
         .game()
         .state
@@ -268,7 +404,7 @@ fn source_ids<W: CharacteristicWorld + ?Sized>(world: &W, include_graveyard: boo
         .into_iter()
         .flat_map(|rows| rows.iter())
     {
-        if !sources.contains(&link.source.card) {
+        if seen.insert(link.source.card) {
             sources.push(link.source.card);
         }
     }
@@ -291,7 +427,7 @@ pub(super) fn inventory<W: CharacteristicWorld + ?Sized>(
 ) -> Vec<Descriptor> {
     let source = world.object(id);
     if source.zone != Zone::Battlefield
-        || !source.card.borrows_activations() && !has_shared_links(world.game())
+        || !source.card.borrows_activations() && !has_shared_links(world)
     {
         return Vec::new();
     }
@@ -299,13 +435,12 @@ pub(super) fn inventory<W: CharacteristicWorld + ?Sized>(
     let check_available = stage == InventoryStage::Live;
     let mut result = Vec::new();
     let mut query = None;
-    for link in world
-        .game()
-        .state
-        .borrowed_links
-        .as_ref()
-        .map_or(&[][..], |rows| rows.as_slice())
-    {
+    let index = ability_evaluation::link_index(world);
+    for link in relevant_links(
+        index.as_deref(),
+        world.game().state.borrowed_links.as_deref(),
+        recipient,
+    ) {
         let grantor = if link.shared {
             let provider = world.object(link.source.card);
             if provider.zone != Zone::Battlefield
@@ -450,13 +585,82 @@ pub(super) fn inventory<W: CharacteristicWorld + ?Sized>(
     result
 }
 
+// Non-inherited abilities are assigned in one batch per exact recipient.
+// Group by grantor, then acquisition, donor zone, definition and ability.
+// The key contains a 64-bit acquisition, one zone bit, an optional u16
+// catalogue ID and (for an individual slot) a 16-bit ability index.
+#[derive(Default)]
+struct GrantSlots {
+    identities: linear::IdMap<Option<u64>>,
+    paired: linear::IdMap<Option<u64>>,
+}
+
+impl GrantSlots {
+    fn cohort(row: SlotRow) -> u128 {
+        debug_assert!(row.inherited.is_none());
+        let definition = row.definition.map_or(0, |card| card.index() as u128 + 1);
+        (u128::from(row.acquisition) << 18) | (u128::from(row.graveyard) << 17) | definition
+    }
+
+    fn slot(&mut self, row: SlotRow) -> &mut Option<u64> {
+        self.identities
+            .entry((Self::cohort(row) << 16) | u128::from(row.ability))
+    }
+
+    fn pair(&mut self, row: SlotRow) -> Option<LinkCohort> {
+        if !paired_ghost_activation(row.definition?, row.ability) {
+            return None;
+        }
+        let first = self.paired.entry(Self::cohort(row));
+        let id = (*first).map_or(row.slot, |old| old.min(row.slot));
+        *first = Some(id);
+        Some(LinkCohort {
+            id,
+            paired: true,
+            live: true,
+        })
+    }
+}
+
+fn was_used(uses: &ability_evaluation::Uses, ability: &Descriptor) -> bool {
+    uses.get(linear::identity(Some(ability.source)))
+        .is_some_and(|slots| slots.contains(ability.slot))
+}
+
 // Existing slot identities stay stable. New candidates receive provisional
 // slots in inventory order, the same order used when persisting the registry.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 fn assign_slots<W: CharacteristicWorld + ?Sized>(world: &W, abilities: &mut [Descriptor]) {
-    let mut rows = world.borrowed_slots().to_vec();
+    let Some(first) = abilities.first() else {
+        return;
+    };
+    let rows = ability_evaluation::source_slots(world, first.source);
+    let mut next = 0;
+    let mut grants = linear::IdMap::<GrantSlots>::default();
+    for row in rows {
+        if row.inherited.is_some() {
+            continue;
+        }
+        let grant = grants.entry(linear::identity(row.grantor));
+        grant.slot(row).get_or_insert(row.slot);
+        grant.pair(row);
+        next = next.max(row.slot.saturating_add(1));
+    }
+    let uses = ability_evaluation::borrowed_uses(world);
     for ability in abilities {
-        assign_slot(world, &mut rows, ability);
+        let row = ability.slot_row();
+        let grant = grants.entry(linear::identity(row.grantor));
+        ability.slot = *grant.slot(row).get_or_insert_with(|| {
+            let slot = (next < CHOSEN_LINK_COHORT_BASE)
+                .then_some(next)
+                .capacity("borrowed ability slots exhausted");
+            next += 1;
+            slot
+        });
+        ability.used = was_used(&uses, ability);
+        if ability.link.is_none() {
+            ability.link = grant.pair(ability.slot_row());
+        }
     }
 }
 
@@ -467,63 +671,44 @@ pub(super) fn assign_slot<W: CharacteristicWorld + ?Sized>(
     ability: &mut Descriptor,
 ) {
     let mut desired = ability.slot_row();
-    let inherited = desired.inherited.is_some();
-    ability.slot = if let Some(old) = rows.iter().find(|row| row.matches(desired)) {
+    debug_assert!(desired.inherited.is_some());
+    ability.slot = if let Some(old) = legality_work::rows(rows)
+        .iter()
+        .find(|row| row.matches(desired))
+    {
         old.slot
     } else {
-        desired.slot = next_identity(rows, desired.source, inherited);
+        desired.slot = next_identity(rows, desired.source);
         rows.push(desired);
         desired.slot
     };
-    ability.used = world.borrowed_activation_used(ability.source, ability.slot);
-    if !inherited
-        && ability.link.is_none()
-        && paired_ghost_activation(ability.definition, ability.ability)
-    {
-        ability.link = rows
-            .iter()
-            .filter(|row| {
-                row.shares_link_cohort(desired)
-                    && paired_ghost_activation(ability.definition, row.ability)
-            })
-            .map(|row| row.slot)
-            .min()
-            .map(|id| LinkCohort {
-                id,
-                paired: true,
-                live: true,
-            });
-    }
+    ability.used = was_used(&ability_evaluation::borrowed_uses(world), ability);
 }
 
-fn next_identity(rows: &[SlotRow], source: ObjectRef, inherited: bool) -> u64 {
-    let start = if inherited { INHERITED_SLOT_BASE } else { 0 };
-    let identity = rows
+fn next_identity(rows: &[SlotRow], source: ObjectRef) -> u64 {
+    let identity = legality_work::rows(rows)
         .iter()
-        .filter(|row| row.source == source && row.inherited.is_some() == inherited)
+        .filter(|row| row.source == source && row.inherited.is_some())
         .map(|row| row.link.map_or(row.slot, |link| row.slot.max(link.id)))
         .max()
-        .map_or(start, |previous| previous + 1);
-    (identity
-        < if inherited {
-            start + INHERITED_SLOT_BASE
-        } else {
-            CHOSEN_LINK_COHORT_BASE
-        })
-    .then_some(identity)
-    .capacity("borrowed ability slots exhausted")
+        .map_or(INHERITED_SLOT_BASE, |previous| previous + 1);
+    (identity < 2 * INHERITED_SLOT_BASE)
+        .then_some(identity)
+        .capacity("borrowed ability slots exhausted")
 }
 
 /// CR607.5: an uninterrupted set of granted abilities shares one link. A new
 /// grant after losing it uses a different cohort even if its action slots match.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn assign_inherited_links(rows: &mut Vec<SlotRow>, abilities: &mut [Descriptor]) {
+    legality_work::charge(abilities.len());
     for index in 0..abilities.len() {
         let ability = abilities[index];
         if ability.link.is_some() || !paired_ghost_activation(ability.definition, ability.ability) {
             continue;
         }
         let desired = ability.slot_row();
+        legality_work::charge(abilities.len() - index - 1);
         let counterpart = ((index + 1)..abilities.len()).find(|&other| {
             let other = abilities[other];
             other.link.is_none()
@@ -532,7 +717,7 @@ pub(super) fn assign_inherited_links(rows: &mut Vec<SlotRow>, abilities: &mut [D
                 && paired_ghost_activation(other.definition, other.ability)
         });
         let paired = counterpart.is_some();
-        let id = rows
+        let id = legality_work::rows(rows)
             .iter()
             .filter(|row| row.shares_link_cohort(desired) && (paired || row.matches(desired)))
             .find_map(|row| {
@@ -540,7 +725,7 @@ pub(super) fn assign_inherited_links(rows: &mut Vec<SlotRow>, abilities: &mut [D
                     .filter(|link| link.live && link.paired == paired)
                     .map(|link| link.id)
             })
-            .unwrap_or_else(|| next_identity(rows, ability.source, true));
+            .unwrap_or_else(|| next_identity(rows, ability.source));
         let link = Some(LinkCohort {
             id,
             paired,
@@ -556,6 +741,7 @@ pub(super) fn assign_inherited_links(rows: &mut Vec<SlotRow>, abilities: &mut [D
 }
 
 fn remember_slot(rows: &mut Vec<SlotRow>, row: SlotRow) {
+    legality_work::charge(rows.len());
     if let Some(old) = rows.iter_mut().find(|old| old.matches(row)) {
         *old = row;
     } else {
@@ -637,14 +823,32 @@ pub(super) fn refreshed_slots<W: CharacteristicWorld + ?Sized>(world: &W) -> Slo
             row
         })
         .collect();
+    // Inventory assigns every non-inherited identity exactly one slot in
+    // its source's namespace. Refresh by that slot without scanning prior
+    // acquisitions again for each retained or newly borrowed ability.
+    let mut positions = linear::IdMap::<linear::IdIndex>::default();
+    for (i, row) in rows.iter().enumerate() {
+        if row.inherited.is_none() {
+            positions
+                .entry(linear::identity(Some(row.source)))
+                .insert(u128::from(row.slot), i);
+        }
+    }
     for id in source_ids(world, true) {
         for ability in inventory(world, id, InventoryStage::Registry) {
-            remember_slot(&mut rows, ability.slot_row());
+            let row = ability.slot_row();
+            let slots = positions.entry(linear::identity(Some(row.source)));
+            if let Some(index) = slots.insert(u128::from(row.slot), rows.len()) {
+                debug_assert!(rows[index].matches(row));
+                rows[index] = row;
+            } else {
+                rows.push(row);
+            }
         }
     }
     if has_inheritance {
-        for object in ability_evaluation::evaluate_inherited(world).result.objects {
-            for ability in object.inherited {
+        for object in &ability_evaluation::evaluate_inherited(world).result.objects {
+            for &ability in &object.inherited {
                 remember_slot(&mut rows, ability.slot_row());
             }
         }
@@ -903,7 +1107,7 @@ impl Game {
     pub(super) fn borrowed_ability_views(&self) -> Vec<BorrowedAbilityView> {
         source_ids(self, false)
             .into_iter()
-            .flat_map(|id| abilities(self, id))
+            .flat_map(|id| inventory(self, id, InventoryStage::Live))
             .filter(|a| a.zone == Zone::Exile)
             .map(|a| BorrowedAbilityView {
                 source: a.source,
@@ -931,7 +1135,7 @@ impl Game {
                     .graveyard_activation_scope()
                     .is_some()
             })
-            .flat_map(|id| abilities(self, id))
+            .flat_map(|id| inventory(self, id, InventoryStage::Live))
             .filter(|a| a.zone == Zone::Graveyard)
             .map(|a| GraveyardBorrowedAbilityView {
                 source: a.source,
@@ -949,6 +1153,7 @@ impl Game {
         card: CardId,
         actor: Player,
         sorcery: bool,
+        proposed: Option<&Action>,
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
         if (!self.state.objects[card as usize].card.borrows_activations()
@@ -962,8 +1167,25 @@ impl Game {
         let descriptors = abilities(self, card);
         let mut ready_object = object.clone();
         ready_object.used_abilities = 0;
+        let mut taps = linear::IdMap::<IntrinsicTap>::default();
         for descriptor in &descriptors {
+            if proposed.is_some_and(|action| !descriptor.requested(action)) {
+                continue;
+            }
             let ability = descriptor.rules();
+            let mut proof = descriptor.graveyard_tap_key().map(|key| taps.entry(key));
+            if let Some(result) = &mut proof {
+                match result {
+                    IntrinsicTap::Unchecked => **result = IntrinsicTap::Unavailable,
+                    IntrinsicTap::Unavailable => continue,
+                    IntrinsicTap::Available(output) => {
+                        if emit(descriptor.mana_action(Counters::default(), None, *output)) {
+                            return true;
+                        }
+                        continue;
+                    }
+                }
+            }
             let readiness = self.activation_readiness(actor, ability);
             if activations::pure_loyalty_placement_prohibited(self, descriptor.source, &readiness) {
                 continue;
@@ -1010,11 +1232,18 @@ impl Game {
                             descriptor.definition,
                             descriptor.ability,
                             |production| {
-                                self.mana_packet_fundable(
+                                if !self.mana_packet_fundable(
                                     &packet,
                                     counter_payment.clone(),
                                     production,
-                                ) && emit(descriptor.mana_action(
+                                ) {
+                                    return false;
+                                }
+                                if let Some(result) = &mut proof {
+                                    debug_assert_eq!(counter_payment, Counters::default());
+                                    **result = IntrinsicTap::Available(production);
+                                }
+                                emit(descriptor.mana_action(
                                     counter_payment.clone(),
                                     None,
                                     production,

@@ -167,7 +167,10 @@ impl Game {
 
     pub(super) fn source_cast_alternatives(&self, actor: Player) -> Vec<PaidCastAlternative> {
         let mut alternatives = Vec::new();
-        for &id in &self.state.static_sources {
+        for &id in legality_work::rows(&self.state.static_sources) {
+            // Distinct providers are distinct permissions. Only the fixed
+            // fragment list of the current card can duplicate a row.
+            let start = alternatives.len();
             let source = &self.state.objects[id as usize];
             if source.zone != Zone::Battlefield || source.controller != actor {
                 continue;
@@ -202,7 +205,7 @@ impl Game {
                     }
                     _ => continue,
                 };
-                if !alternatives.contains(&row)
+                if !alternatives[start..].contains(&row)
                     && self.continuous_fragment_available(id, |found| std::ptr::eq(found, fragment))
                 {
                     alternatives.push(row);
@@ -229,17 +232,14 @@ impl Game {
                     let StaticAbilityFragment::ColoredLegendaryWebSlinging(cost) = *fragment else {
                         continue;
                     };
-                    if !costs.contains(&cost)
-                        && self.continuous_fragment_available(id, |found| {
-                            std::ptr::eq(found, fragment)
-                        })
+                    if self.continuous_fragment_available(id, |found| std::ptr::eq(found, fragment))
                     {
                         costs.push(cost);
                     }
                 }
             }
         }
-        costs
+        linear::distinct_costs(costs)
     }
 
     pub(super) fn visit_paid_cast_alternatives(
@@ -586,7 +586,7 @@ impl Game {
                 }
                 _ => continue,
             };
-            if !intrinsic.contains(&choice) {
+            if !legality_work::rows(&intrinsic).contains(&choice) {
                 intrinsic.push(choice);
             }
         }
@@ -639,7 +639,19 @@ impl Game {
                 .chain(intrinsic)
                 .collect();
             if offers_normal_mana {
-                for &choice in cast_alternatives {
+                // source_cast_alternatives groups rows by provider.
+                let mut last = None;
+                let mut start = choices.len();
+                for &choice in legality_work::rows(cast_alternatives) {
+                    let provider = match choice {
+                        PaidCastAlternative::Evidence { provider, .. }
+                        | PaidCastAlternative::Source { provider, .. } => provider,
+                        _ => unreachable!("only source cast permissions are collected here"),
+                    };
+                    if last != Some(provider) {
+                        start = choices.len();
+                        last = Some(provider);
+                    }
                     let choice = match choice {
                         PaidCastAlternative::Source {
                             provider,
@@ -662,7 +674,7 @@ impl Game {
                         }
                         other => other,
                     };
-                    if !choices.contains(&choice) {
+                    if !legality_work::rows(&choices[start..]).contains(&choice) {
                         choices.push(choice);
                     }
                 }

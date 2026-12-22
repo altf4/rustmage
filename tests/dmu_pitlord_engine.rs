@@ -207,13 +207,11 @@ fn simultaneous_entrants_are_ineligible_in_both_entries_and_funding() {
         source: None,
     };
     let world = FundingState::from_game(&game, &goal);
-    assert!(
-        world.visit_entry_moves(moves.clone(), true, None, &mut |next| {
-            assert_eq!(next.entry_value(next.reference(source)), None);
-            assert_eq!(next.power(companion), 2);
-            true
-        })
-    );
+    assert!(world.after_entries(moves.clone(), &[], &mut |next| {
+        assert_eq!(next.entry_value(next.reference(source)), None);
+        assert_eq!(next.power(companion), 2);
+        true
+    }));
     let mut empty = game.clone();
     empty.stage_entries(moves.clone(), None);
     assert!(!empty.advance_entries());
@@ -225,7 +223,7 @@ fn simultaneous_entrants_are_ineligible_in_both_entries_and_funding() {
     let chosen = game.object_ref(ally);
     let world = FundingState::from_game(&game, &goal);
     assert!(
-        world.visit_entry_moves(moves.clone(), true, None, &mut |next| {
+        world.after_entries(moves.clone(), &[choose_creature(chosen)], &mut |next| {
             assert_eq!(
                 next.entry_value(next.reference(source)),
                 Some(EntryChoiceValue::Object(chosen))

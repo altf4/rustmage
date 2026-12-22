@@ -119,6 +119,8 @@ impl Game {
         self.hand_library_search().is_some()
     }
     fn hand_library_zone(&self, s: &HandLibrarySearch, id: CardId) -> bool {
+        #[cfg(feature = "test-support")]
+        legality_work::choice_check();
         let Some(o) = self.state.objects.get(id as usize) else {
             return false;
         };
@@ -131,11 +133,16 @@ impl Game {
                 _ => false,
             }
     }
-    fn hand_library_candidate(&self, s: &HandLibrarySearch, id: CardId) -> bool {
+    fn hand_library_candidate(
+        &self,
+        s: &HandLibrarySearch,
+        id: CardId,
+        facts: &search::SearchFacts,
+    ) -> bool {
         self.hand_library_zone(s, id)
             && match s.selection {
                 Selection::One { filter, .. } => {
-                    self.card_search_filter_matches(filter, s.player, id)
+                    self.matches_indexed_filter(facts, filter, s.player, id)
                 }
                 Selection::Names { names, .. } => {
                     name_slot(names, self.state.objects[id as usize].card).is_some()
@@ -143,26 +150,34 @@ impl Game {
             }
     }
     fn hand_library_selected(&self, s: &HandLibrarySearch) -> [Option<ObjectRef>; 2] {
+        let facts = search::SearchFacts::default();
         let selections = match s.selection {
             Selection::One { object, .. } => [object, None],
             Selection::Names { objects, .. } => objects,
         };
         selections.map(|object| {
-            object
-                .filter(|r| self.hand_library_candidate(s, r.card) && self.object_ref(r.card) == *r)
+            object.filter(|r| {
+                self.hand_library_candidate(s, r.card, &facts) && self.object_ref(r.card) == *r
+            })
         })
     }
     fn hand_library_minimum(&self, s: &HandLibrarySearch) -> u16 {
         // CR701.23b allows failure to find in qualified hidden-zone searches.
+        let facts = search::SearchFacts::default();
         u16::from(
             matches!(s.selection, Selection::One { .. })
                 && s.zones & GRAVEYARD != 0
                 && self.state.objects.iter().enumerate().any(|(id, object)| {
-                    object.zone == Zone::Graveyard && self.hand_library_candidate(s, id as CardId)
+                    object.zone == Zone::Graveyard
+                        && self.hand_library_candidate(s, id as CardId, &facts)
                 }),
         )
     }
-    pub(super) fn visit_hand_library_search(&self, emit: &mut impl FnMut(Action) -> bool) -> bool {
+    pub(super) fn visit_hand_library_search(
+        &self,
+        proposed: Option<&Action>,
+        emit: &mut impl FnMut(Action) -> bool,
+    ) -> bool {
         let s = self.hand_library_search().unwrap();
         if s.include_graveyard {
             for zones in 1..=(HAND | LIBRARY | GRAVEYARD) {
@@ -187,6 +202,25 @@ impl Game {
         if s.zones == 0 {
             return matches!(s.selection, Selection::Names { .. }) && emit(Action::FinishSearch);
         }
+        let facts = search::SearchFacts::default();
+        let selectable = |id| {
+            if !self.hand_library_zone(s, id) {
+                return false;
+            }
+            match s.selection {
+                Selection::One { filter, object, .. } => {
+                    object != Some(self.object_ref(id))
+                        && self.matches_indexed_filter(&facts, filter, s.player, id)
+                }
+                Selection::Names { names, objects } => {
+                    name_slot(names, self.state.objects[id as usize].card)
+                        .is_some_and(|slot| objects[slot].is_none())
+                }
+            }
+        };
+        if let Some(&Action::ChooseSearch { card }) = proposed {
+            return selectable(card) && emit(Action::ChooseSearch { card });
+        }
         if (self
             .hand_library_selected(s)
             .into_iter()
@@ -196,25 +230,10 @@ impl Game {
         {
             return true;
         }
-        for (id, card) in self.state.objects.iter().enumerate() {
-            let id = id as CardId;
-            if !self.hand_library_zone(s, id) {
-                continue;
-            }
-            let selectable = match s.selection {
-                Selection::One { filter, object, .. } => {
-                    object != Some(self.object_ref(id))
-                        && self.card_search_filter_matches(filter, s.player, id)
-                }
-                Selection::Names { names, objects } => {
-                    name_slot(names, card.card).is_some_and(|slot| objects[slot].is_none())
-                }
-            };
-            if selectable && emit(Action::ChooseSearch { card: id }) {
-                return true;
-            }
-        }
-        false
+        (0..self.state.objects.len()).any(|id| {
+            let card = id as CardId;
+            selectable(card) && emit(Action::ChooseSearch { card })
+        })
     }
     pub(super) fn choose_hand_library_zones(&mut self, hand: bool, library: bool, graveyard: bool) {
         self.state
@@ -292,7 +311,12 @@ impl Game {
             Selection::One { filter, .. } => (filter, None),
             Selection::Names { names, .. } => (SearchFilter::Any, Some(names)),
         };
-        let selections = entitled.then(|| self.hand_library_selected(s));
+        let (minimum, selections) = self.choice_hint(|| {
+            Some((
+                s.include_graveyard.then(|| self.hand_library_minimum(s)),
+                entitled.then(|| self.hand_library_selected(s)),
+            ))
+        })?;
         Some(HandLibrarySearchView {
             player: s.player,
             filter,
@@ -300,7 +324,7 @@ impl Game {
             hand: s.zones & HAND != 0,
             library: s.zones & LIBRARY != 0,
             graveyard: s.zones & GRAVEYARD != 0,
-            minimum: s.include_graveyard.then(|| self.hand_library_minimum(s)),
+            minimum,
             cards: (entitled && s.zones != 0).then(|| {
                 self.state
                     .objects

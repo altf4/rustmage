@@ -490,6 +490,70 @@ fn simultaneous_reveal_and_devour_order_choices_follow_active_player_first() {
 }
 
 #[test]
+fn peaceful_entrants_reuse_the_replacement_group_and_selected_order() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &PRIEST)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let priest = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    let ids = (0..24)
+        .map(|_| put(&mut game, player, "Anointed Peacekeeper", Zone::Graveyard))
+        .collect::<Vec<_>>();
+    let expected = ids
+        .iter()
+        .map(|&id| game.object_ref(id))
+        .collect::<Vec<_>>();
+    let moves = ids
+        .iter()
+        .map(|&id| game.entry_move(id, Zone::Battlefield, false))
+        .collect();
+    game.stage_entries(moves, None);
+    assert!(game.advance_entries());
+    let before = game.snapshot();
+    Game::take_relation_reads();
+    let view = game.observe(player);
+    let checks = Game::take_relation_reads();
+    assert_eq!(view.entry_replacement_entrants.unwrap(), expected);
+    assert!(
+        game.observe(player.other())
+            .entry_replacement_entrants
+            .is_none()
+    );
+    let last = *expected.last().unwrap();
+    let choice = Action::ChooseEntryReplacementEntrant { object: last };
+    let i = view.actions.iter().position(|a| *a == choice).unwrap();
+    let mut indexed = game.clone();
+    indexed.apply_index(player, indexed.revision(), i).unwrap();
+    act(&mut game, choice);
+    assert_eq!(indexed.snapshot(), game.snapshot());
+    Game::take_relation_reads();
+    let order = game.observe(player).entry_replacement_order.unwrap();
+    let after = Game::take_relation_reads();
+    assert_eq!(order.entrant, last);
+    assert_eq!(
+        (checks, after),
+        (0, 0),
+        "do not preview this batch again to list the pending choice"
+    );
+    let exile = Action::ChooseEntryReplacement {
+        source: game.object_ref(priest),
+        intrinsic: false,
+    };
+    act(&mut game, exile);
+    assert!(
+        !game
+            .observe(player)
+            .entry_replacement_entrants
+            .unwrap()
+            .contains(&last)
+    );
+    game.restore(&before).unwrap();
+    assert_eq!(
+        game.observe(player).entry_replacement_entrants.unwrap(),
+        expected
+    );
+}
+
+#[test]
 fn one_controller_chooses_which_exact_entrant_applies_its_replacements_first() {
     let _rules = fixture_rules::activate(&[(Card::HillGiant, &PRIEST)]);
     let player = Player::P0;

@@ -415,6 +415,30 @@ fn select(id: CardId) -> Action {
 }
 
 #[test]
+fn exact_x_targets_check_the_remaining_pool_once_for_the_whole_menu() {
+    let _fixture = fixture_rules::activate(&[(Card::Shock, &REST)]);
+    let p = Player::P0;
+    for n in [16, 128, 512] {
+        let mut g = scenario(p);
+        let spell = put(&mut g, p, "Shock", Zone::Hand);
+        let cards: Vec<_> = (0..n)
+            .map(|_| put(&mut g, p, "Forest", Zone::Graveyard))
+            .collect();
+        let bear = put(&mut g, p, "Bear Cub", Zone::Graveyard);
+        act(&mut g, Action::AnnounceCast { card: spell });
+        act(&mut g, Action::ChooseX { value: 2 });
+        Game::take_target_walks();
+        let menu = g.legal_action_space();
+        let visits = Game::take_target_walks();
+        assert!(!menu.manual_actions);
+        assert_eq!(menu.choices.len(), n + 2);
+        assert!(visits <= 2, "{n} alternatives took {visits} target walks");
+        act(&mut g, select(cards[n - 1]));
+        assert_eq!(g.legal_actions(), [Action::Concede, select(bear)]);
+    }
+}
+
+#[test]
 fn exactly_x_distinct_values_limit_the_announcement_and_only_actual_returns_set_life() {
     let _fixture = fixture_rules::activate(&[(Card::Shock, &REST)]);
     let owner = Player::P1;

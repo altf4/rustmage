@@ -1,5 +1,5 @@
-//! A paid late-output child must carry its exact completed activation use into
-//! the virtual parent world, without paying costs again or banning repeatables.
+//! A paid conversion resolves independently before casting. The chosen output
+//! commits the use of the exact activation and leaves repeatable uses available.
 use crate::support::*;
 use rustmage as _;
 use rustmage_core::cards::authored::{CardExtras, CardRules};
@@ -53,15 +53,6 @@ const REPEAT: CardRules = CardRules {
     }],
     ..ONCE
 };
-fn direct(card: CardId, payment: Mana, production: Mana) -> Action {
-    Action::ActivateMana {
-        card,
-        ability: 0,
-        payment,
-        counter_payment: Counters::default(),
-        production,
-    }
-}
 fn announce(card: CardId, production: Mana) -> Action {
     Action::AnnounceMana {
         card,
@@ -82,26 +73,28 @@ fn choices(g: &Game) -> Vec<Mana> {
     values.sort();
     values
 }
-fn blue_parent(g: &mut Game, p: Player) -> CardId {
+fn blue_spell(g: &mut Game, p: Player) -> CardId {
     let spell = put(g, p, "Unending Whisper", Zone::Hand);
     g.state.players[p.index()].mana = W;
-    act(g, Action::AnnounceCast { card: spell });
     spell
 }
 fn late_root(p: Player, source_name: &str) -> (Game, CardId, CardId) {
     let mut g = scenario(p);
     let source = put(&mut g, p, source_name, Zone::Battlefield);
-    let spell = blue_parent(&mut g, p);
-    act(&mut g, direct(source, W, ZERO));
+    let spell = blue_spell(&mut g, p);
+    reject(&mut g, Action::AnnounceCast { card: spell });
+    act(&mut g, announce(source, ZERO));
+    pay(&mut g);
     assert!(matches!(g.state.pending, Pending::EffectMana { .. }));
     assert_eq!(
         g.state.players[p.index()].mana,
         ZERO,
-        "the child already paid W once"
+        "the activation already paid W once"
     );
     (g, source, spell)
 }
 fn finish_blue(g: &mut Game, p: Player, spell: CardId) {
+    act(g, Action::AnnounceCast { card: spell });
     pay(g);
     settle(g);
     assert_eq!(g.object_view(spell).zone, Zone::Graveyard);
@@ -113,13 +106,14 @@ fn paid_choice_once_rejects_fictitious_second_conversion() {
     let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &ONCE)]);
     for p in [Player::P0, Player::P1] {
         let (mut g, source, spell) = late_root(p, "Grizzly Bears");
-        assert_eq!(
-            choices(&g),
-            vec![U],
-            "paid once-only use must constrain the parent promise"
-        );
-        assert_eq!(g.observe(p).mana_choices, vec![U]);
-        reject(&mut g, Action::ChooseMana { production: R });
+        assert_eq!(choices(&g), vec![R, U, W]);
+        let mut wrong = g.clone();
+        act(&mut wrong, Action::ChooseMana { production: R });
+        reject(&mut wrong, announce(source, U));
+        reject(&mut wrong, Action::AnnounceCast { card: spell });
+        let mut observed = g.observe(p).mana_choices;
+        observed.sort();
+        assert_eq!(observed, choices(&g));
         act(&mut g, Action::ChooseMana { production: U });
         assert_eq!(g.state.objects[source as usize].used_abilities, 1);
         finish_blue(&mut g, p, spell);
@@ -152,10 +146,14 @@ fn paid_choice_exhaust_rejects_fictitious_second_use_including_autarch_reuse() {
                 put(&mut g, p, "Goblin Piker", Zone::Battlefield);
                 g.state.objects[source as usize].used_abilities = 1;
             }
-            let spell = blue_parent(&mut g, p);
-            act(&mut g, direct(source, W, ZERO));
-            assert_eq!(choices(&g), vec![U]);
-            reject(&mut g, Action::ChooseMana { production: R });
+            let spell = blue_spell(&mut g, p);
+            act(&mut g, announce(source, ZERO));
+            pay(&mut g);
+            assert_eq!(choices(&g), vec![R, U, W]);
+            let mut wrong = g.clone();
+            act(&mut wrong, Action::ChooseMana { production: R });
+            reject(&mut wrong, announce(source, U));
+            reject(&mut wrong, Action::AnnounceCast { card: spell });
             act(&mut g, Action::ChooseMana { production: U });
             assert!(
                 g.state.players[p.index()]
@@ -168,18 +166,21 @@ fn paid_choice_exhaust_rejects_fictitious_second_use_including_autarch_reuse() {
 }
 
 #[test]
-fn paid_choice_actual_jeskai_devotee_preserves_parent_completion_and_commit_timing() {
+fn paid_choice_actual_jeskai_devotee_commits_the_use_after_the_choice() {
     for p in [Player::P0, Player::P1] {
         let (mut g, source, spell) = late_root(p, "Jeskai Devotee");
         assert_eq!(
             g.state.objects[source as usize].used_abilities, 0,
             "actual commit timing stays after the owned output choice"
         );
-        assert_eq!(choices(&g), vec![U]);
-        reject(&mut g, Action::ChooseMana { production: R });
+        assert_eq!(choices(&g), vec![R, U, W]);
+        let mut wrong = g.clone();
+        act(&mut wrong, Action::ChooseMana { production: R });
+        reject(&mut wrong, announce(source, U));
+        reject(&mut wrong, Action::AnnounceCast { card: spell });
         act(&mut g, Action::ChooseMana { production: U });
         assert_eq!(g.state.objects[source as usize].used_abilities, 1);
-        reject(&mut g, direct(source, U, U));
+        reject(&mut g, announce(source, U));
         finish_blue(&mut g, p, spell);
         assert_eq!(g.state.players[p.index()].mana, ZERO);
     }
@@ -190,19 +191,18 @@ fn paid_choice_repeatable_converter_can_complete_a_real_second_conversion() {
     let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &REPEAT)]);
     for p in [Player::P0, Player::P1] {
         let (mut g, source, spell) = late_root(p, "Grizzly Bears");
-        assert!(
-            choices(&g).contains(&R),
-            "completed repeatable child is not an active ancestor"
-        );
+        assert!(choices(&g).contains(&R));
         act(&mut g, Action::ChooseMana { production: R });
-        act(&mut g, direct(source, R, U));
+        reject(&mut g, Action::AnnounceCast { card: spell });
+        act(&mut g, announce(source, U));
+        pay(&mut g);
         finish_blue(&mut g, p, spell);
         assert_eq!(g.state.players[p.index()].mana, ZERO);
     }
 }
 
 #[test]
-fn paid_choice_nested_ancestor_uses_distinct_resources_instead_of_reusing_the_child() {
+fn paid_choice_conversions_resolve_in_order_with_distinct_resources() {
     const CHILD: CardRules = CardRules {
         activated: &[ActivatedAbility {
             program: &[Instruction::AddMana(ManaProduction::Choice {
@@ -235,22 +235,24 @@ fn paid_choice_nested_ancestor_uses_distinct_resources_instead_of_reusing_the_ch
             let child = put(&mut g, p, "Grizzly Bears", Zone::Battlefield);
             let outer = put(&mut g, p, "Goblin Piker", Zone::Battlefield);
             let forest = extra.then(|| put(&mut g, p, "Forest", Zone::Battlefield));
-            let spell = blue_parent(&mut g, p);
+            let spell = blue_spell(&mut g, p);
+            reject(&mut g, Action::AnnounceCast { card: spell });
+            if !extra {
+                reject(&mut g, announce(outer, U));
+            }
+            act(&mut g, announce(child, ZERO));
+            pay(&mut g);
+            assert!(choices(&g).contains(&R) && choices(&g).contains(&G));
+            act(
+                &mut g,
+                Action::ChooseMana {
+                    production: if extra { R } else { G },
+                },
+            );
+            reject(&mut g, announce(child, G));
             act(&mut g, announce(outer, U));
-            act(&mut g, direct(child, W, ZERO));
-            assert_eq!(choices(&g).contains(&R), extra);
-            if extra {
-                act(&mut g, Action::ChooseMana { production: R });
-                act(
-                    &mut g,
-                    Action::TapMana {
-                        card: forest.unwrap(),
-                    },
-                );
-            } else {
-                assert_eq!(choices(&g), vec![G]);
-                reject(&mut g, Action::ChooseMana { production: R });
-                act(&mut g, Action::ChooseMana { production: G });
+            if let Some(card) = forest {
+                act(&mut g, Action::TapMana { card });
             }
             pay(&mut g);
             finish_blue(&mut g, p, spell);
@@ -296,21 +298,34 @@ fn paid_choice_borrowed_use_belongs_to_the_exact_borrowed_slot() {
             }
         }
         assert_eq!(g.object_view(donor).zone, Zone::Exile);
-        let spell = blue_parent(&mut g, p);
+        let spell = blue_spell(&mut g, p);
         let exiled = g.object_ref(donor);
         act(
             &mut g,
-            Action::ActivateBorrowedMana {
+            Action::AnnounceBorrowedMana {
                 card: forge,
                 exiled,
                 ability: 0,
                 counter_payment: Counters::default(),
-                payment: W,
+
                 production: ZERO,
             },
         );
-        assert_eq!(choices(&g), vec![U]);
-        reject(&mut g, Action::ChooseMana { production: R });
+        pay(&mut g);
+        assert_eq!(choices(&g), vec![R, U, W]);
+        let mut wrong = g.clone();
+        act(&mut wrong, Action::ChooseMana { production: R });
+        reject(
+            &mut wrong,
+            Action::AnnounceBorrowedMana {
+                card: forge,
+                exiled,
+                ability: 0,
+                counter_payment: Counters::default(),
+                production: U,
+            },
+        );
+        reject(&mut wrong, Action::AnnounceCast { card: spell });
         act(&mut g, Action::ChooseMana { production: U });
         assert_eq!(
             g.state.objects[forge as usize].used_abilities, 0,
@@ -354,7 +369,7 @@ fn paid_choice_self_grant_receipts_are_independent_per_acquisition() {
                 );
                 t
             });
-            let spell = blue_parent(&mut g, p);
+            let spell = blue_spell(&mut g, p);
             let start = |timestamp, production| Action::AnnounceSelfGrantedMana {
                 source: object,
                 grant_timestamp: timestamp,
@@ -363,15 +378,17 @@ fn paid_choice_self_grant_receipts_are_independent_per_acquisition() {
             };
             act(&mut g, start(stamp, ZERO));
             pay(&mut g);
-            assert_eq!(choices(&g).contains(&R), second);
+            assert_eq!(choices(&g), vec![R, U, W]);
             if let Some(other) = other_stamp {
                 act(&mut g, Action::ChooseMana { production: R });
                 reject(&mut g, start(stamp, U));
                 act(&mut g, start(other, U));
                 pay(&mut g);
             } else {
-                assert_eq!(choices(&g), vec![U]);
-                reject(&mut g, Action::ChooseMana { production: R });
+                let mut wrong = g.clone();
+                act(&mut wrong, Action::ChooseMana { production: R });
+                reject(&mut wrong, start(stamp, U));
+                reject(&mut wrong, Action::AnnounceCast { card: spell });
                 act(&mut g, Action::ChooseMana { production: U });
             }
             assert_eq!(g.state.objects[source as usize].used_abilities, 0);
@@ -387,13 +404,11 @@ fn paid_choice_owned_root_shares_one_legal_domain_and_restores_private_branches(
         let source = put(&mut g, p, "Jeskai Devotee", Zone::Battlefield);
         let island = put(&mut g, p, "Island", Zone::Battlefield);
         let secret = put(&mut g, p, "Cancel", Zone::Hand);
-        let spell = blue_parent(&mut g, p);
-        act(&mut g, direct(source, W, ZERO));
+        let spell = blue_spell(&mut g, p);
+        act(&mut g, announce(source, ZERO));
+        pay(&mut g);
         let action = Action::ChooseMana { production: U };
-        assert!(
-            choices(&g).contains(&R),
-            "a distinct Island can fund the parent after wrong-color output"
-        );
+        assert!(choices(&g).contains(&R));
         let mut observed = g.observe(p).mana_choices;
         observed.sort();
         assert_eq!(observed, choices(&g));
@@ -450,8 +465,9 @@ fn paid_choice_receipt_distinguishes_native_copy_origin_and_departed_incarnation
             let source = put(&mut g, p, "Bear Cub", Zone::Battlefield);
             let recipe = g.copiable_recipe(g.object_ref(donor));
             g.apply_temporary_copy(g.object_ref(source), recipe, CopyDeadline::EndOfTurn);
-            blue_parent(&mut g, p);
-            act(&mut g, direct(source, W, ZERO));
+            blue_spell(&mut g, p);
+            act(&mut g, announce(source, ZERO));
+            pay(&mut g);
             let receipt = g.state.announcing.as_ref().unwrap().clone();
             if changed {
                 g.apply_temporary_copy(g.object_ref(source), recipe, CopyDeadline::EndOfTurn);

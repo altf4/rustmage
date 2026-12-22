@@ -132,20 +132,21 @@ fn sacrificed_nonland_bonus_is_independent_of_base_restrictions_and_funds_its_pa
         COLORLESS
     );
 
-    act(&mut game, Action::AnnounceCast { card: spell });
-    reject(&mut game, direct_mana(producer, 1, MIXED));
+    reject(&mut game, Action::AnnounceCast { card: spell });
+    let mut without_tap = game.clone();
+    act(&mut without_tap, direct_mana(producer, 1, MIXED));
+    assert_eq!(
+        without_tap.available_mana(p, mana_lots::Purpose::Other),
+        [0; 6]
+    );
+    reject(&mut without_tap, Action::AnnounceCast { card: spell });
     act(&mut game, direct_mana(producer, 0, MIXED));
     assert_eq!(game.object_view(producer).zone, Zone::Graveyard);
     assert_eq!(
         game.observe(p).mana_tap_bonus_source,
         Some(game.object_ref(provider))
     );
-    reject(
-        &mut game,
-        Action::ChooseMana {
-            production: COLORLESS,
-        },
-    );
+    reject(&mut unrestricted, Action::AnnounceCast { card: spell });
     owned(&mut game, Action::ChooseMana { production: BLUE });
     let lots = game.mana_lots(p);
     assert!(
@@ -159,6 +160,7 @@ fn sacrificed_nonland_bonus_is_independent_of_base_restrictions_and_funds_its_pa
             && lot.quality.restriction == mana_lots::ManaRestrictionView::Unrestricted
             && lot.amounts == BLUE.map(u128::from)
     ));
+    act(&mut game, Action::AnnounceCast { card: spell });
     pay(&mut game);
     assert_eq!(game.state.players[p.index()].mana, MIXED);
     assert_eq!(game.available_mana(p, mana_lots::Purpose::Other), [0; 6]);
@@ -249,7 +251,7 @@ fn repeated_graveyard_exiles_provide_exact_colored_spell_funding_without_using_t
     let first = spawn(&mut game, p, Card::Forest, Zone::Graveyard);
     reject(&mut game, Action::AnnounceCast { card: spell });
     let second = spawn(&mut game, p, Card::Island, Zone::Graveyard);
-    act(&mut game, Action::AnnounceCast { card: spell });
+    reject(&mut game, Action::AnnounceCast { card: spell });
     exile_cost(&mut game, source, first);
     assert_eq!(game.state.players[p.index()].mana, MIXED);
     let mut invalid = game.clone();
@@ -261,6 +263,7 @@ fn repeated_graveyard_exiles_provide_exact_colored_spell_funding_without_using_t
     exile_cost(&mut game, source, second);
     assert_eq!(game.state.players[p.index()].mana, [0, 1, 0, 0, 0, 2]);
     assert_eq!(game.available_mana(p, mana_lots::Purpose::Other), BLUE);
+    act(&mut game, Action::AnnounceCast { card: spell });
     pay(&mut game);
     assert_eq!(game.state.players[p.index()].mana, [0; 6]);
     settle(&mut game);
@@ -468,10 +471,11 @@ fn only_the_colored_converter_cost_can_fund_a_generic_shortfall_in_the_parent() 
     reject(&mut direct, announce_mana(converter, 1, COLORLESS));
     act(&mut direct, convert(0));
     assert_eq!(direct.state.players[p.index()].mana, [1, 0, 1, 1, 1, 1]);
-    act(&mut game, Action::AnnounceCast { card: bear });
+    reject(&mut game, Action::AnnounceCast { card: bear });
     act(&mut game, direct_mana(producer, 0, WUBRG));
     reject(&mut game, convert(1));
     owned(&mut game, convert(0));
+    act(&mut game, Action::AnnounceCast { card: bear });
     pay(&mut game);
     assert_eq!(game.state.players[p.index()].mana, [1, 0, 1, 1, 0, 0]);
     settle(&mut game);
@@ -602,7 +606,7 @@ fn a_nonland_bonus_can_pay_generic_from_a_restricted_five_color_activation() {
     let provider = spawn(&mut game, p, Card::GoblinPiker, Zone::Battlefield);
     let producer = spawn(&mut game, p, Card::HillGiant, Zone::Battlefield);
     let spell = spawn(&mut game, p, Card::GrizzlyBears, Zone::Hand);
-    act(&mut game, Action::AnnounceCast { card: spell });
+    reject(&mut game, Action::AnnounceCast { card: spell });
     act(&mut game, direct_mana(producer, 0, WUBRG));
     assert_eq!(
         game.observe(p).mana_tap_bonus_source,
@@ -617,6 +621,7 @@ fn a_nonland_bonus_can_pay_generic_from_a_restricted_five_color_activation() {
     for (production, payment) in [(BLUE, UG), (GREEN, GG)] {
         let mut branch = game.clone();
         owned(&mut branch, Action::ChooseMana { production });
+        act(&mut branch, Action::AnnounceCast { card: spell });
         reject(
             &mut branch,
             Action::PayCosts {

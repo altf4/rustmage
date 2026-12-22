@@ -38,6 +38,15 @@ pub(super) fn eligible<W: CharacteristicWorld + ?Sized>(
     object: ObjectRef,
     source: Option<ObjectRef>,
 ) -> bool {
+    is_material(world, player, object, source) && !world.graveyard_exiles_prohibited()
+}
+/// Callers checking a group already checked the graveyard prohibition.
+pub(super) fn is_material<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    player: Player,
+    object: ObjectRef,
+    source: Option<ObjectRef>,
+) -> bool {
     if world
         .game()
         .state
@@ -53,7 +62,6 @@ pub(super) fn eligible<W: CharacteristicWorld + ?Sized>(
         && card.zone == Zone::Graveyard
         && card.owner == player
         && card.is_card()
-        && !world.graveyard_exile_prohibited(object.card)
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn count<W: CharacteristicWorld + ?Sized>(
@@ -62,10 +70,15 @@ pub(super) fn count<W: CharacteristicWorld + ?Sized>(
     source: Option<ObjectRef>,
     excluded: &[ObjectRef],
 ) -> u64 {
+    if world.graveyard_exiles_prohibited() {
+        return 0;
+    }
+    let excluded = linear::IdSet::objects(excluded);
     (0..world.game().state.objects.len())
         .filter(|&id| {
             let object = world.reference(id as CardId);
-            !excluded.contains(&object) && eligible(world, player, object, source)
+            !excluded.contains(linear::identity(Some(object)))
+                && is_material(world, player, object, source)
         })
         .count() as u64
 }
@@ -97,14 +110,16 @@ impl Game {
         }
         let a = self.state.announcing.as_ref()?;
         let frame = a.convoke.as_ref()?;
-        if !self.item_delve(&a.item) && frame.delved.is_empty() {
-            return None;
-        }
-        Some(DelveChoiceView {
-            spell: a.item.source?.object,
-            selected: frame.delved.clone(),
-            remaining: frame.remaining,
-            can_pay: self.mana_payment_domain().is_some(),
+        self.choice_hint(|| {
+            if !self.item_delve(&a.item) && frame.delved.is_empty() {
+                return None;
+            }
+            Some(DelveChoiceView {
+                spell: a.item.source?.object,
+                selected: frame.delved.to_vec(),
+                remaining: frame.remaining,
+                can_pay: self.mana_payment_domain().is_some(),
+            })
         })
     }
     pub(super) fn choose_delver(&mut self, object: ObjectRef) {
@@ -122,11 +137,6 @@ impl Game {
             .checked_sub(1)
             .expect("generic delve share");
         frame.delved.push(object);
-    }
-    pub(super) fn delver_fundable(&self, object: ObjectRef) -> bool {
-        let a = self.state.announcing.as_ref().unwrap();
-        let mut world = self.cast_cost_world(a);
-        world.project_delver(object) && world.cost_completion()
     }
     pub(super) fn pay_mana_contributors(&mut self, a: &mut Announcement) {
         let Some(frame) = &mut a.convoke else {

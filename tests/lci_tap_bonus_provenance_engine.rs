@@ -157,8 +157,8 @@ fn separate_produced_type_choices_keep_both_exact_providers_on_rollback() {
         p,
         spell,
     )));
-    act(&mut game, Action::AnnounceCast { card: spell });
-    act(
+    reject(&mut game, Action::AnnounceCast { card: spell });
+    record_mana_step(
         &mut game,
         Action::ActivateMana {
             card: land,
@@ -171,15 +171,20 @@ fn separate_produced_type_choices_keep_both_exact_providers_on_rollback() {
     for viewer in [p, p.other()] {
         assert_eq!(game.observe(viewer).mana_tap_bonus_source, Some(first_ref));
     }
-    act(&mut game, Action::ChooseMana { production: GREEN });
+    record_mana_step(&mut game, Action::ChooseMana { production: GREEN });
     for viewer in [p, p.other()] {
         assert_eq!(game.observe(viewer).mana_tap_bonus_source, Some(second_ref));
     }
     assert_eq!(live_mana(&game, p, first_ref), Some(GREEN.map(u128::from)));
     assert_eq!(live_mana(&game, p, second_ref), None);
     assert!(game.state.cast_rollback.as_ref().unwrap().events.is_empty());
-    reject(&mut game, Action::ChooseMana { production: GREEN });
-    act(&mut game, Action::ChooseMana { production: BLUE });
+    reject(
+        &mut game,
+        Action::ChooseMana {
+            production: [1, 0, 0, 0, 0, 0],
+        },
+    );
+    record_mana_receipt(&mut game, Action::ChooseMana { production: BLUE });
     assert_eq!(live_mana(&game, p, second_ref), Some(BLUE.map(u128::from)));
     assert!(game.observe(p).mana_tap_bonus_source.is_none());
     let event = &game.state.cast_rollback.as_ref().unwrap().events[0];

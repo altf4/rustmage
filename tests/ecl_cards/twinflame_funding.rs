@@ -3,7 +3,6 @@ use crate::ecl_scenarios::{checked, named, setup};
 use rustmage_core::engine::ability_world::CharacteristicWorld;
 use rustmage_core::engine::funding::{FundingGoal, FundingState};
 use rustmage_core::engine::*;
-use std::collections::HashSet;
 
 fn occurrences<W: CharacteristicWorld + ?Sized>(world: &W, source: CardId) -> usize {
     1 + trigger_multiplicity::additional_triggers(
@@ -67,12 +66,12 @@ fn ecl_twinflame_triggered_mana_bonus_at_production_and_funding_match_actual() {
             reserve: None,
             source: None,
         };
-        assert!(FundingState::from_game(&g, &ordinary).reachable(&ordinary, &mut HashSet::new()));
+        assert!(FundingState::from_game(&g, &ordinary).reachable(&ordinary));
         let goal = FundingGoal {
             generic: 1,
             ..ordinary
         };
-        assert!(!FundingState::from_game(&g, &goal).reachable(&goal, &mut HashSet::new()));
+        assert!(!FundingState::from_game(&g, &goal).reachable(&goal));
         let provider = named(&mut g, p, "Twinflame Travelers", Zone::Battlefield);
         let world = FundingState::from_game(&g, &goal);
         let tapped_land = g.object_ref(land);
@@ -97,7 +96,7 @@ fn ecl_twinflame_triggered_mana_bonus_at_production_and_funding_match_actual() {
         });
         assert_eq!(projected, Some([0, 0, 0, 0, 3, 0]));
         assert!(
-            world.reachable(&goal, &mut HashSet::new()),
+            world.reachable(&goal),
             "upper={} optimistic={} moves={:?}",
             world.total_mana_upper(),
             world.optimistic(&goal),
@@ -129,7 +128,7 @@ fn ecl_twinflame_triggered_mana_bonus_at_production_and_funding_match_actual() {
                 .map(|output| output.total),
             Some(production)
         );
-        assert!(!FundingState::from_game(&g, &goal).reachable(&goal, &mut HashSet::new()));
+        assert!(!FundingState::from_game(&g, &goal).reachable(&goal));
         // A new production event sees the provider's departure in both worlds.
         checked(&mut g, Action::TapMana { card: land });
         assert_eq!(g.state.players[p.index()].mana, [0, 0, 0, 0, 2, 0]);

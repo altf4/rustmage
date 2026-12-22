@@ -312,10 +312,221 @@ fn one_required_blocker_cannot_score_more_by_enabling_many_menace_bundles() {
     declare(&mut game, &attackers);
     pass_pair(&mut game);
     assert_eq!(game.state.pending, Pending::Blockers);
+    Game::take_block_pair_checks();
     assert_eq!(game.maximum_weighted_block_requirements(&[]), Some(1));
+    let pairs = Game::take_block_pair_checks();
+    assert!(
+        pairs <= 4 * (attackers.len() + blockers.len()),
+        "visited {pairs} pairs for one requirement"
+    );
     let first = attackers[0];
     assert_eq!(
         game.maximum_weighted_block_requirements(&[(blockers[0], first), (blockers[1], first)]),
         Some(1)
     );
+}
+
+#[test]
+fn a_long_block_declaration_still_has_to_meet_a_proven_requirement() {
+    let player = Player::P0;
+    let defender = player.other();
+    let mut game = scenario(player);
+    let required = put(&mut game, player, "Fear of Being Hunted", Zone::Battlefield);
+    let other = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let blockers: Vec<_> = (0..65)
+        .map(|_| put(&mut game, defender, "Bear Cub", Zone::Battlefield))
+        .collect();
+    declare(&mut game, &[required, other]);
+    pass_pair(&mut game);
+    assert_eq!(game.maximum_weighted_block_requirements(&[]), Some(1));
+    for &id in &blockers[..64] {
+        act(&mut game, block(id, other));
+    }
+    reject(&mut game, Action::FinishBlockers);
+    let mut met = game.clone();
+    act(&mut game, block(blockers[64], other));
+    let before = game.snapshot();
+    let actions = game.legal_actions();
+    assert!(!actions.contains(&Action::FinishBlockers), "{actions:?}");
+    reject(&mut game, Action::FinishBlockers);
+    let cancel = actions
+        .iter()
+        .position(|a| *a == Action::CancelBlockDeclaration)
+        .unwrap();
+    let mut indexed = game.clone();
+    indexed
+        .apply_index(defender, game.revision(), cancel)
+        .unwrap();
+    act(&mut game, Action::CancelBlockDeclaration);
+    assert_eq!(indexed.snapshot(), game.snapshot());
+    assert!(game.state.selected_blocks.is_empty());
+    game.restore(&before).unwrap();
+    assert_eq!(game.legal_actions(), actions);
+
+    act(&mut met, block(blockers[64], required));
+    Game::take_block_pair_checks();
+    let finish = met
+        .legal_actions()
+        .iter()
+        .position(|a| *a == Action::FinishBlockers)
+        .unwrap();
+    assert!(Game::take_block_pair_checks() <= 2 * 192);
+    let mut indexed = met.clone();
+    indexed
+        .apply_index(defender, met.revision(), finish)
+        .unwrap();
+    act(&mut met, Action::FinishBlockers);
+    assert_eq!(indexed.snapshot(), met.snapshot());
+    assert_eq!(met.state.blocks.len(), 65);
+}
+
+#[test]
+fn declared_pairs_score_duplicate_and_stale_requirements_once_per_row() {
+    let player = Player::P0;
+    let defender = player.other();
+    for n in [65, 256] {
+        let mut game = scenario(player);
+        let first = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+        let second = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+        for _ in 0..72 {
+            put(&mut game, defender, "Forest", Zone::Battlefield);
+        }
+        let blockers: Vec<_> = (0..n)
+            .map(|_| put(&mut game, defender, "Bear Cub", Zone::Battlefield))
+            .collect();
+        declare(&mut game, &[first, second]);
+        pass_pair(&mut game);
+        let target = game.object_ref(first);
+        let mut stale = game.object_ref(second);
+        stale.generation += 1;
+        let rules = game.state.combat_rules.get_or_insert_default();
+        rules
+            .must_be_blocked
+            .extend([target, stale].into_iter().cycle().take(2 * n));
+        rules.all_blockers_required.extend([target, stale]);
+        // The bounded alternative can put 64 blockers on the first attacker.
+        assert_eq!(game.maximum_weighted_block_requirements(&[]), Some(n + 64));
+        for (i, &id) in blockers.iter().enumerate() {
+            game.record_block(id, if i < 63 { first } else { second });
+        }
+        Game::take_relation_reads();
+        assert!(!game.block_requirements_complete());
+        let visits = Game::take_relation_reads();
+        assert_eq!(visits, 3 * n + 2);
+        game.clear_block_declaration();
+        for (i, &id) in blockers.iter().enumerate() {
+            game.record_block(id, if i < 63 || i + 1 == n { first } else { second });
+        }
+        // Attaining the known score suffices when no higher score is proved.
+        assert!(game.block_requirements_complete());
+    }
+}
+
+#[test]
+fn blocker_menu_scales_with_legal_pairs_even_when_no_one_can_reach() {
+    let player = Player::P0;
+    let defender = player.other();
+    for n in [12, 96] {
+        for all_flying in [true, false] {
+            let mut game = scenario(player);
+            let mut reachable = Vec::new();
+            for i in 0..n {
+                let flying = all_flying || i % 3 == 0;
+                let card = put(
+                    &mut game,
+                    player,
+                    if flying { "Serra Angel" } else { "Hill Giant" },
+                    Zone::Battlefield,
+                );
+                if !flying {
+                    reachable.push(card);
+                }
+                game.state.attackers.push(AttackDeclaration {
+                    card,
+                    defender: Some(CombatDefender::Player(defender)),
+                    blocked: false,
+                });
+            }
+            let blockers: Vec<_> = (0..2 * n)
+                .map(|_| put(&mut game, defender, "Bear Cub", Zone::Battlefield))
+                .collect();
+            game.state.step = Step::Blockers;
+            game.state.pending = Pending::Blockers;
+            let before = game.snapshot();
+            Game::take_block_pair_checks();
+            let choices = game.legal_actions();
+            let reads = Game::take_block_pair_checks();
+            let mut expected = vec![Action::Concede, Action::FinishBlockers];
+            for &b in &blockers {
+                expected.extend(reachable.iter().map(|&a| block(b, a)));
+            }
+            assert_eq!(choices.len(), expected.len());
+            assert_eq!(choices, expected);
+            assert!(reads <= 8, "{n} attackers, {reads} pair checks");
+            let flying = game.state.attackers[0].card;
+            assert_eq!(
+                game.apply(defender, block(blockers[0], flying)),
+                Err(Error::IllegalAction)
+            );
+            assert_eq!(game.snapshot(), before);
+            if !all_flying {
+                let mut indexed = game.clone();
+                indexed
+                    .apply_index(defender, game.revision(), choices.len() - 1)
+                    .unwrap();
+                game.apply(defender, choices.last().unwrap().clone())
+                    .unwrap();
+                assert_eq!(indexed.snapshot(), game.snapshot());
+            }
+        }
+    }
+}
+
+#[test]
+fn distinct_combatants_beyond_the_indexed_rows_are_checked_by_id() {
+    let player = Player::P0;
+    let defender = player.other();
+    let mut game = scenario(player);
+    let attacker = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    game.state.attackers.push(AttackDeclaration {
+        card: attacker,
+        defender: Some(CombatDefender::Player(defender)),
+        blocked: false,
+    });
+    game.state.step = Step::Blockers;
+    game.state.pending = Pending::Blockers;
+    let mut last = 0;
+    for power in 0..65 {
+        last = put(&mut game, defender, "Bear Cub", Zone::Battlefield);
+        game.state.objects[last as usize].growth.power = power;
+    }
+    let menu = game.legal_action_space();
+    assert!(menu.manual_actions && game.observe(defender).manual_actions);
+    assert!(!game.observe(player).manual_actions);
+    let observed = serde_json::to_value(game.observe(defender)).unwrap();
+    let others = serde_json::to_value(game.observe(player)).unwrap();
+    let space = serde_json::to_value(&menu).unwrap();
+    assert_eq!(observed["schema"], OBSERVATION_SCHEMA);
+    assert_eq!(observed["manual_actions"], true);
+    assert_eq!(space["manual_actions"], true);
+    assert_eq!(space["choices"], observed["actions"]);
+    assert!(others.get("manual_actions").is_none());
+    assert_eq!(others["actions"], serde_json::json!([]));
+    assert_eq!(
+        menu.choices
+            .iter()
+            .filter(|a| matches!(a, Action::Block { .. }))
+            .count(),
+        64
+    );
+    let choice = block(last, attacker);
+    assert!(!menu.choices.contains(&choice));
+    let mut tapped = game.clone();
+    tapped.state.objects[last as usize].tapped = true;
+    assert_eq!(
+        tapped.apply(defender, choice.clone()),
+        Err(Error::IllegalAction)
+    );
+    game.apply(defender, choice).unwrap();
+    assert_eq!(game.state.selected_blocks, vec![(last, attacker)]);
 }

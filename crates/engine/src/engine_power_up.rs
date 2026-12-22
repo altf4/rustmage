@@ -23,7 +23,7 @@ pub(super) type Rows = Option<SharedVec<UseRow>>;
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct ActivationCostReductions {
     /// Entry-turn Power-up mana reductions, if any.
-    pub reductions: Vec<ManaCost>,
+    pub reductions: legality_work::Rows<ManaCost>,
     /// The capped part of the provisional discount before the total is locked.
     pub leave_one: u64,
     /// Amount that exceeds the ordinary inline discount field.
@@ -218,7 +218,7 @@ impl Game {
         ability: u16,
         slot: Option<u64>,
     ) -> bool {
-        !definition.power_up_abilities().contains(&ability)
+        !legality_work::rows(definition.power_up_abilities()).contains(&ability)
             || !self.power_up_prohibited_this_turn()
                 && u64::from(self.power_up_count(object, definition, ability, slot))
                     < self.power_up_limit(object.card)

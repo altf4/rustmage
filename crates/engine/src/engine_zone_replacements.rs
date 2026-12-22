@@ -160,7 +160,7 @@ struct Base {
     actor: Player,
     action: Action,
     picks: SharedVec<Pick>,
-    stream_changes: Vec<(usize, search_game::StreamChange)>,
+    stream_changes: legality_work::Rows<(usize, search_game::StreamChange)>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -177,7 +177,7 @@ struct Replay {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct ZoneState {
-    pub dream_exiles: Vec<DreamExileView>,
+    pub dream_exiles: legality_work::Rows<DreamExileView>,
     choice: Option<Box<Choice>>,
     replay: Option<Box<Replay>>,
     reveals: SharedVec<ZoneRevealView>,
@@ -199,7 +199,7 @@ pub(super) fn test_checkpoint(state: State, object: ObjectRef, owner: Player) ->
                 actor: owner,
                 action: Action::Pass,
                 picks: SharedVec::default(),
-                stream_changes: Vec::new(),
+                stream_changes: Default::default(),
             },
             request: Request::Zone(ZoneRequest {
                 object,
@@ -280,7 +280,7 @@ pub(super) struct Plan {
     pub shuffle: Option<ZoneShuffle>,
     pub reflexive: Option<(u16, Box<ObjectView>)>,
     pub meld_companion_first: bool,
-    pub merge_order: Option<Box<Vec<ObjectRef>>>,
+    pub merge_order: Option<Box<legality_work::Rows<ObjectRef>>>,
     /// An insertion index measured from the bottom of the library.
     pub library_index: Option<usize>,
 }
@@ -599,61 +599,9 @@ impl Game {
         let Request::LifeGain(request) = &choice.request else {
             return None;
         };
-        self.shares_information(viewer, request.player).then(|| {
-            let mut visible = request.clone();
-            visible.effects = request
-                .effects
-                .iter()
-                .copied()
-                .enumerate()
-                .filter_map(|(index, effect)| {
-                    self.life_gain_order_fundable(&choice.base, request, index)
-                        .then_some(effect)
-                })
-                .collect();
-            visible
-        })
+        self.shares_information(viewer, request.player)
+            .then(|| request.clone())
     }
-
-    // The producer has already added its mana. Test the possible settled gains
-    // before selecting a replacement that would strand the payer's next step.
-    fn life_gain_order_fundable(
-        &self,
-        base: &Base,
-        request: &LifeGainReplacementChoice,
-        index: usize,
-    ) -> bool {
-        if request.player != base.actor || self.foreign_cast_choice_pending() {
-            return true;
-        }
-        let resume = base
-            .state
-            .announcing
-            .as_ref()
-            .and_then(|a| a.mana_output.as_ref()?.resume.as_deref())
-            .unwrap_or(&base.state.pending);
-        let goal = self.guided_mana_goal(resume);
-        if self.state.announcing.is_none()
-            && self.state.mana_announcement_stack.is_none()
-            && goal.is_none()
-        {
-            return true;
-        }
-        request.amounts_after(index).into_iter().any(|amount| {
-            let mut branch = self.clone();
-            branch.commit_life_gain(request.player, amount);
-            if branch.state.announcing.is_none() {
-                branch.restore_mana_announcement();
-            }
-            if branch.state.announcing.is_some() {
-                return branch.current_cast_costs_fundable();
-            }
-            goal.as_ref().is_none_or(|goal| {
-                branch.can_fund_for(goal.clone(), branch.guided_payment_mana_purpose(resume))
-            })
-        })
-    }
-
     pub(super) fn life_loss_choice_view(&self, viewer: Player) -> Option<LifeLossChoice> {
         if !matches!(self.state.pending, Pending::LifeLossReplacement { .. }) {
             return None;
@@ -720,118 +668,28 @@ impl Game {
                     ability: effect.ability,
                 })
             }),
-            Request::LifeGain(request) => {
-                request.effects.iter().enumerate().any(|(index, effect)| {
-                    self.life_gain_order_fundable(&choice.base, request, index)
-                        && emit(Action::ChooseReplacement {
-                            source: effect.source,
-                            ability: effect.ability,
-                        })
+            Request::LifeGain(request) => request.effects.iter().any(|effect| {
+                emit(Action::ChooseReplacement {
+                    source: effect.source,
+                    ability: effect.ability,
                 })
-            }
+            }),
         }
     }
-    /// Explore ordered replacement choices for a cold funding projection.
-    /// Each prefix restarts from the same pre-event world, just as a live action does.
+    /// Project a single deterministic event. An ordered replacement, meld,
+    /// or other decision can only be made during a real action.
     pub(super) fn visit_projected_event(
         &self,
         apply: &dyn Fn(&mut Game),
         emit: &mut dyn FnMut(&Game) -> bool,
     ) -> bool {
-        let mut pending = vec![Vec::<Pick>::new()];
-        while let Some(picks) = pending.pop() {
-            let mut branch = self.clone();
-            if !picks.is_empty() {
-                let base = Base {
-                    state: Box::new(self.state.clone()),
-                    bytes: 0,
-                    actor: self.state.active,
-                    action: Action::Pass,
-                    picks: picks.clone().into(),
-                    stream_changes: Vec::new(),
-                };
-                branch.state.zone_rules.get_or_insert_default().replay =
-                    Some(Box::new(Replay { base, next: 0 }));
-            }
-            let attempt =
-                std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| apply(&mut branch)));
-            match attempt {
-                Ok(()) => {
-                    if let Some(rules) = branch.state.zone_rules.as_mut() {
-                        rules.replay = None;
-                    }
-                    if emit(&branch) {
-                        return true;
-                    }
-                }
-                Err(payload) => {
-                    let request = match payload.downcast::<Request>() {
-                        Ok(request) => *request,
-                        Err(other) => std::panic::resume_unwind(other),
-                    };
-                    let mut add = |pick| {
-                        let mut next = picks.clone();
-                        next.push(pick);
-                        pending.push(next);
-                    };
-                    match request {
-                        Request::LifeLoss(r) => {
-                            for effect in r.effects {
-                                add(Pick::Life {
-                                    player: r.player,
-                                    amount: r.amount,
-                                    source: effect.source,
-                                    ability: effect.ability,
-                                });
-                            }
-                        }
-                        Request::LifeGain(r) => {
-                            for effect in r.effects {
-                                add(Pick::Life {
-                                    player: r.player,
-                                    amount: r.amount,
-                                    source: effect.source,
-                                    ability: effect.ability,
-                                });
-                            }
-                        }
-                        Request::Zone(r) => {
-                            for effect in r.view.choices {
-                                add(Pick::Zone(ZonePick {
-                                    object: r.object,
-                                    requested: r.requested,
-                                    effect,
-                                    player: r.affected,
-                                    public: r.public,
-                                }));
-                            }
-                        }
-                        Request::MeldOrder(r) => {
-                            for first in r.components {
-                                add(Pick::MeldOrder {
-                                    permanent: r.permanent,
-                                    destination: r.destination,
-                                    first,
-                                });
-                            }
-                        }
-                        Request::MergeOrder(r) => {
-                            for first in r.components {
-                                add(Pick::MeldOrder {
-                                    permanent: r.permanent,
-                                    destination: r.destination,
-                                    first,
-                                });
-                            }
-                        }
-                        Request::ManaExpiry { .. } => {
-                            unreachable!("damage does not empty mana pools")
-                        }
-                    }
-                }
-            }
+        auto_tap::limits::manual_only();
+        let mut branch = self.clone();
+        match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| apply(&mut branch))) {
+            Ok(()) => emit(&branch),
+            Err(request) if request.is::<Request>() => false,
+            Err(other) => std::panic::resume_unwind(other),
         }
-        false
     }
     fn next_ordered_pick(&mut self) -> Option<Pick> {
         let replay = self.state.zone_rules.as_mut()?.replay.as_mut()?;
@@ -1159,7 +1017,7 @@ impl Game {
                 order.any(|player| player != active) && order.any(|player| player == active)
             };
         if requires_apnap {
-            let mut plans = vec![None; frozen.len()];
+            let mut plans = legality_work::table(None, frozen.len());
             for player in [active, active.other()] {
                 for ((before, requested, rules, _), plan) in frozen.iter_mut().zip(&mut plans) {
                     if affected_player(before) == player {
@@ -1234,14 +1092,15 @@ impl Game {
             if let Some(row) = self.merged_permanent(before.reference) {
                 let components = row.physical_components(meld);
                 if components.len() > 1 {
-                    plan.merge_order = Some(Box::new(self.order_merged_components(
-                        MergeOrderingChoice {
+                    plan.merge_order = Some(Box::new(
+                        self.order_merged_components(MergeOrderingChoice {
                             permanent: before.reference,
                             destination: plan.card_destination(),
                             player,
                             components,
-                        },
-                    )));
+                        })
+                        .into(),
+                    ));
                 }
             } else if let Some(meld) = meld {
                 plan.meld_companion_first =
@@ -1653,7 +1512,7 @@ impl Game {
                 actor,
                 action: action.expect("zone-aware action"),
                 picks: SharedVec::default(),
-                stream_changes: Vec::new(),
+                stream_changes: Default::default(),
             }
         };
         self.state.pending = match &request {
@@ -1754,7 +1613,7 @@ impl Game {
         self.state.zone_rules.get_or_insert_default().replay =
             Some(Box::new(Replay { base, next: 0 }));
         let result = if matches!(self.state.pending, Pending::ManaLotSpend { .. }) {
-            self.apply_mana_lot_choice(actor, action)
+            self.apply_mana_lot_choice(actor, action, &mut |_, _| {})
         } else {
             self.apply_transaction(actor, action)
         };

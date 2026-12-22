@@ -322,6 +322,12 @@ fn ecl_raiding_printed_sacrifice_returns_a_fresh_donor_before_the_conspire_cost(
         let enemy = named(&mut g, p.other(), "Bear Cub", Zone::Battlefield);
         let spell = named(&mut g, p, "Eaten Alive", Zone::Hand);
         g.state.players[p.index()].mana = [30; 6];
+        // The cast needs current donors even when a later return offers a new choice.
+        let mut short = g.clone();
+        checked(&mut short, Action::AnnounceCast { card: spell });
+        checked(&mut short, Action::ChooseSpellCost { cost: 0 });
+        reject(&mut short, Action::ChooseConspire { pay: true });
+        named(&mut g, p, "Eclipsed Boggart", Zone::Battlefield);
         checked(&mut g, Action::AnnounceCast { card: spell });
         checked(&mut g, Action::ChooseSpellCost { cost: 0 });
         intent(&mut g, source, true);
@@ -660,6 +666,10 @@ fn ecl_raiding_mana_abilities_may_recolor_fresh_donors_before_any_cost_payment()
         }
         let spell = named(&mut g, p, "Shock", Zone::Hand);
         g.state.players[p.index()].mana = [0, 0, 0, 0, 0, 2];
+        reject(&mut g, Action::AnnounceCast { card: spell });
+        for id in [a, b] {
+            crate::ecl_scenarios::convert(&mut g, id, [0, 0, 0, 0, 0, 1], [0, 0, 0, 1, 0, 0]);
+        }
         checked(&mut g, Action::AnnounceCast { card: spell });
         intent(&mut g, source, true);
         checked(
@@ -678,18 +688,6 @@ fn ecl_raiding_mana_abilities_may_recolor_fresh_donors_before_any_cost_payment()
                 production: [1, 0, 0, 0, 0, 0],
             },
         );
-        for id in [a, b] {
-            checked(
-                &mut g,
-                Action::ActivateMana {
-                    card: id,
-                    ability: 0,
-                    payment: [0, 0, 0, 0, 0, 1],
-                    counter_payment: Counters::default(),
-                    production: [0, 0, 0, 1, 0, 0],
-                },
-            );
-        }
         checked(
             &mut g,
             Action::PayCosts {
@@ -703,7 +701,7 @@ fn ecl_raiding_mana_abilities_may_recolor_fresh_donors_before_any_cost_payment()
     }
 }
 #[test]
-fn ecl_raiding_real_drum_mana_cost_cannot_consume_a_reserved_color_donor() {
+fn ecl_raiding_drum_payment_can_leave_too_few_donors_for_conspire() {
     for p in [Player::P0, Player::P1] {
         let mut g = setup(p);
         let source = schemes(&mut g, p);
@@ -714,6 +712,12 @@ fn ecl_raiding_real_drum_mana_cost_cannot_consume_a_reserved_color_donor() {
         let drum = named(&mut g, p, "Springleaf Drum", Zone::Battlefield);
         let spell = named(&mut g, p, "Shock", Zone::Hand);
         g.state.players[p.index()].mana = [0; 6];
+        reject(&mut g, Action::AnnounceCast { card: spell });
+        let mut short = g.clone();
+        crate::ecl_scenarios::drum_mana(&mut short, drum, a, [0, 0, 0, 1, 0, 0]);
+        checked(&mut short, Action::AnnounceCast { card: spell });
+        reject(&mut short, Action::ChooseConspire { pay: true });
+        crate::ecl_scenarios::drum_mana(&mut g, drum, helper, [0, 0, 0, 1, 0, 0]);
         checked(&mut g, Action::AnnounceCast { card: spell });
         intent(&mut g, source, true);
         checked(
@@ -722,28 +726,6 @@ fn ecl_raiding_real_drum_mana_cost_cannot_consume_a_reserved_color_donor() {
                 target: Target::Player(p.other()),
             },
         );
-        checked(
-            &mut g,
-            Action::AnnounceMana {
-                card: drum,
-                ability: 0,
-                counter_payment: Counters::default(),
-                production: [0, 0, 0, 1, 0, 0],
-            },
-        );
-        let object = g.object_ref(a);
-        reject(&mut g, Action::ChooseAdditionalCost { object });
-        let object = g.object_ref(helper);
-        checked(&mut g, Action::ChooseAdditionalCost { object });
-        checked(&mut g, Action::PayCosts { payment: [0; 6] });
-        if matches!(g.state.pending, Pending::EffectMana { .. }) {
-            checked(
-                &mut g,
-                Action::ChooseMana {
-                    production: [0, 0, 0, 1, 0, 0],
-                },
-            );
-        }
         checked(
             &mut g,
             Action::PayCosts {
@@ -784,6 +766,11 @@ fn ecl_raiding_printed_sacrifice_waits_for_omni_entry_before_bounding_fresh_dono
         let enemy = named(&mut g, p.other(), "Bear Cub", Zone::Battlefield);
         let spell = named(&mut g, p, "Eaten Alive", Zone::Hand);
         g.state.players[p.index()].mana = [30; 6];
+        let mut short = g.clone();
+        checked(&mut short, Action::AnnounceCast { card: spell });
+        checked(&mut short, Action::ChooseSpellCost { cost: 0 });
+        reject(&mut short, Action::ChooseConspire { pay: true });
+        named(&mut g, p, "Shadow Urchin", Zone::Battlefield);
         checked(&mut g, Action::AnnounceCast { card: spell });
         checked(&mut g, Action::ChooseSpellCost { cost: 0 });
         intent(&mut g, source, true);

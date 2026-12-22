@@ -177,18 +177,21 @@ fn entry_choice_is_active_in_projection_and_attachment_legality_tracks_suppressi
     };
     let before = g.snapshot();
     let mut seen = Vec::new();
-    FundingState::from_game(&g, &goal).visit_entry_moves(
-        vec![g.entry_move(id, Zone::Battlefield, false)],
-        true,
-        None,
-        &mut |world| {
-            let reference = world.reference(id);
-            let value = world.entry_value(reference).unwrap();
-            let keys = characteristic_query::CharacteristicQuery::in_world(world).keywords(id);
-            seen.push((value, keys));
-            false
-        },
-    );
+    for parity in [ManaValueParity::Odd, ManaValueParity::Even] {
+        FundingState::from_game(&g, &goal).after_entries(
+            vec![g.entry_move(id, Zone::Battlefield, false)],
+            &[Action::ChooseEntryValue {
+                value: EntryChoiceValue::ManaValueParity(parity),
+            }],
+            &mut |world| {
+                let reference = world.reference(id);
+                let value = world.entry_value(reference).unwrap();
+                let keys = characteristic_query::CharacteristicQuery::in_world(world).keywords(id);
+                seen.push((value, keys));
+                false
+            },
+        );
+    }
     assert_eq!(seen.len(), 2);
     assert!(seen.iter().all(|(value, keys)| match value {
         EntryChoiceValue::ManaValueParity(ManaValueParity::Odd) =>

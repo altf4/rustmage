@@ -77,7 +77,10 @@ fn one_card_per_name_enters_in_one_batch_across_the_selected_zones() {
     for card in [library_boots, opposing_bow] {
         reject(&mut game, Action::ChooseSearch { card });
     }
-    act(&mut game, Action::ChooseSearch { card: bow });
+    Game::take_choice_checks();
+    game.apply(player, Action::ChooseSearch { card: bow })
+        .unwrap();
+    assert_eq!(Game::take_choice_checks(), 1);
     reject(&mut game, Action::ChooseSearch { card: duplicate });
     act(&mut game, Action::ChooseSearch { card: boots });
 

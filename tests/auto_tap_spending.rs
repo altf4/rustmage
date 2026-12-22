@@ -280,7 +280,55 @@ fn snow_cost_returns_control_with_the_exact_manual_payment_intact() {
 }
 
 #[test]
-fn nested_mana_does_not_spend_life_reserved_for_the_parent() {
+fn a_filter_with_alternative_lot_allocations_is_left_to_the_payer() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let shores = put(&mut game, p, "Unknown Shores", Zone::Battlefield);
+    let spell = put(&mut game, p, "Nyxborn Courser", Zone::Hand);
+    let white = [1, 0, 0, 0, 0, 0];
+    let green = [0, 0, 0, 0, 1, 0];
+    game.state.players[0].mana = [1, 0, 0, 0, 1, 0];
+    game.add_quality_mana(
+        p,
+        green,
+        Some(Quality {
+            retention: ManaRetention::Turn,
+            ..Quality::ORDINARY
+        }),
+    );
+    let declare = Action::AnnounceCast { card: spell };
+    assert!(!game.legal_actions().contains(&declare));
+    reject(&mut game, declare.clone());
+    act(
+        &mut game,
+        Action::AnnounceMana {
+            card: shores,
+            ability: 1,
+            counter_payment: Default::default(),
+            production: white,
+        },
+    );
+    // Explicitly pay for the converter before announcing the spell.
+    assert_eq!(game.attempt_view(p).unwrap().parent_attempt_id, None);
+
+    act(&mut game, Action::PayCosts { payment: green });
+    for amount in [0, 1] {
+        let mut branch = game.clone();
+        act(&mut branch, Action::ChooseManaLotSpend { amount });
+        assert!(branch.attempt_view(p).is_none());
+        act(&mut branch, declare.clone());
+        act(
+            &mut branch,
+            Action::PayCosts {
+                payment: [2, 0, 0, 0, 1, 0],
+            },
+        );
+        assert!(branch.attempt_view(p).is_none());
+    }
+}
+
+#[test]
+fn a_mana_filter_cannot_be_nested_to_spend_life_reserved_for_an_activation() {
     let p = Player::P0;
     for life in [3, 4] {
         let mut game = scenario(p);
@@ -288,7 +336,7 @@ fn nested_mana_does_not_spend_life_reserved_for_the_parent() {
         game.state.players[0].mana = [0; 6];
         let dredger = put(&mut game, p, "Treasure Dredger", Zone::Battlefield);
         let shores = put(&mut game, p, "Unknown Shores", Zone::Battlefield);
-        put(&mut game, p, "Myr Convert", Zone::Battlefield);
+        let convert = put(&mut game, p, "Myr Convert", Zone::Battlefield);
         act(
             &mut game,
             Action::AnnounceActivate {
@@ -297,7 +345,7 @@ fn nested_mana_does_not_spend_life_reserved_for_the_parent() {
                 counter_payment: Default::default(),
             },
         );
-        act(
+        reject(
             &mut game,
             Action::AnnounceMana {
                 card: shores,
@@ -306,23 +354,18 @@ fn nested_mana_does_not_spend_life_reserved_for_the_parent() {
                 production: BLUE,
             },
         );
-        let before = game.snapshot();
+        assert!(!game.object_view(shores).tapped);
         let options = AutoTapOptions {
             allow_life_payment: true,
             ..Default::default()
         };
-        let child = pay_selected(&mut game, &options);
-        if life == 3 {
-            assert_eq!(child.status, AutoTapStatus::InsufficientSupportedMana);
-            assert_eq!(game.snapshot(), before);
-        } else {
-            assert_eq!(child.status, AutoTapStatus::Completed);
-            assert_eq!(
-                pay_selected(&mut game, &options).status,
-                AutoTapStatus::Completed
-            );
-            assert_eq!(game.state.players[0].life, 1);
-        }
+        assert_eq!(
+            pay_selected(&mut game, &options).status,
+            AutoTapStatus::Completed
+        );
+        assert_eq!(game.state.players[0].life, life - 1);
+        assert!(game.object_view(shores).tapped);
+        assert!(!game.object_view(convert).tapped);
     }
 }
 

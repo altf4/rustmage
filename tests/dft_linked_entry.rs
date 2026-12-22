@@ -152,13 +152,13 @@ fn prevented_selected_exile_grants_neither_entry_counters_nor_a_link_in_actual_o
     let mut m = g.entry_move(entrant, Zone::Battlefield, false);
     m.x = 1;
     m.exile_preparation = Some(Box::new(entry_exiles::Preparation {
-        selected: vec![reference],
+        selected: vec![reference].into(),
         selection_closed: true,
         ..Default::default()
     }));
     let world = FundingState::from_game(&g, &goal());
     let mut projected = false;
-    world.visit_entry_moves(vec![m.clone()], true, None, &mut |next| {
+    world.after_entries(vec![m.clone()], &[], &mut |next| {
         assert_eq!(next.object(selected).zone, Zone::Graveyard);
         assert_eq!(next.counter_count(entrant, CounterKind::PlusOne), 0);
         projected = true;
@@ -265,40 +265,17 @@ fn a_prevented_exile_selection_is_reserved_across_all_simultaneous_entry_replace
     for m in &mut moves {
         m.x = 1
     }
-    let mut projected_moves = moves.clone();
-    projected_moves[0].exile_preparation = Some(Box::new(entry_exiles::Preparation {
-        selected: vec![g.object_ref(a)],
-        selection_closed: true,
-        ..Default::default()
-    }));
-    let world = FundingState::from_game(&g, &goal());
-    let mut branches = 0;
-    world.visit_entry_exile_choices(projected_moves, &mut |_world, completed| {
-        assert_eq!(
-            completed[0].exile_preparation.as_ref().unwrap().selected,
-            vec![g.object_ref(a)]
-        );
-        assert!(
-            !completed[1]
-                .exile_preparation
-                .as_ref()
-                .unwrap()
-                .selected
-                .contains(&g.object_ref(a))
-        );
-        branches += 1;
-        false
-    });
-    assert!(
-        branches >= 2,
-        "second entrant may choose zero or the unreserved card"
-    );
     g.stage_entries(moves, None);
     g.advance_entries();
     pick(&mut g, a);
     assert!(matches!(g.state.pending, Pending::EntryExile { .. }));
     let repeated = g.object_ref(a);
     reject(&mut g, Action::ChooseEntryExile { object: repeated });
+    let mut decline = g.clone();
+    act(&mut decline, Action::FinishEntryExile);
+    settle(&mut decline);
+    assert_eq!(decline.state.objects[b as usize].zone, Zone::Graveyard);
+    assert_eq!(decline.counter_count(second, CounterKind::PlusOne), 0);
     pick(&mut g, b);
     settle(&mut g);
     for id in [first, second] {
@@ -310,23 +287,33 @@ fn a_prevented_exile_selection_is_reserved_across_all_simultaneous_entry_replace
 }
 
 #[test]
-fn projected_entry_exiles_include_nonmana_graveyard_cards_and_every_optional_count() {
+fn entry_exiles_include_nonmana_graveyard_cards_and_every_optional_count() {
     let _scope = fixture_rules::activate(&[(Card::from_name("Pterafractyl").unwrap(), &ENTRY)]);
     let mut g = scenario(Player::P0);
-    put(&mut g, Player::P0, "Grizzly Bears", Zone::Graveyard);
-    put(&mut g, Player::P0, "Savannah Lions", Zone::Graveyard);
+    let a = put(&mut g, Player::P0, "Grizzly Bears", Zone::Graveyard);
+    let b = put(&mut g, Player::P0, "Savannah Lions", Zone::Graveyard);
     let entrant = put(&mut g, Player::P0, "Pterafractyl", Zone::Exile);
     let mut movement = g.entry_move(entrant, Zone::Battlefield, false);
     movement.x = 2;
     let saved = g.snapshot();
     let world = FundingState::from_game(&g, &goal());
     let mut counts = Vec::new();
-    world.visit_entry_moves(vec![movement], true, None, &mut |next| {
-        counts.push(next.counter_count(entrant, CounterKind::PlusOne));
-        false
-    });
-    counts.sort_unstable();
-    counts.dedup();
+    let first = Action::ChooseEntryExile {
+        object: g.object_ref(a),
+    };
+    let second = Action::ChooseEntryExile {
+        object: g.object_ref(b),
+    };
+    for choices in [
+        vec![Action::FinishEntryExile],
+        vec![first.clone(), Action::FinishEntryExile],
+        vec![first, second],
+    ] {
+        world.after_entries(vec![movement.clone()], &choices, &mut |next| {
+            counts.push(next.counter_count(entrant, CounterKind::PlusOne));
+            true
+        });
+    }
     assert_eq!(counts, vec![0, 3, 6]);
     assert_eq!(g.snapshot(), saved);
 }

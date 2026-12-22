@@ -278,24 +278,4 @@ impl Game {
             .filter_map(|row| row.item.mana_activation_key())
             .collect()
     }
-    pub(super) fn deferred_mana_parents(&self) -> Vec<ManaAnnouncement> {
-        let mut parents = self
-            .state
-            .mana_announcement_stack
-            .as_deref()
-            .cloned()
-            .unwrap_or_default();
-        if let Some(parent) = &self.state.announcing {
-            parents.push(ManaAnnouncement {
-                announcement: parent.clone(),
-                pending: self.state.pending.clone(),
-                quality: self
-                    .state
-                    .mana_lots
-                    .as_ref()
-                    .and_then(|lots| lots.announcement_quality),
-            });
-        }
-        parents
-    }
 }

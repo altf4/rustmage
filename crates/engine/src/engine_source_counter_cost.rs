@@ -29,8 +29,9 @@ impl Game {
             }
             false
         });
-        values.sort_unstable();
+        linear::order(&mut values, |&v| u128::from(v));
         values.dedup();
+        let mut values: Vec<_> = linear::price_bands(values.into_iter()).collect();
         values.retain(|&amount| {
             let mut candidate = a.clone();
             candidate.item.loyalty_x = Some(amount);
@@ -51,6 +52,10 @@ impl Game {
     /// A compact u64 domain, independent of the mana-X grammar. Source tap and
     /// counter reservations remain owned by the enclosing announcement.
     pub fn source_counter_choice(&self) -> Option<SourceCounterChoiceView> {
+        self.check_work(|| self.read_source_counter_choice())
+            .flatten()
+    }
+    fn read_source_counter_choice(&self) -> Option<SourceCounterChoiceView> {
         if !matches!(self.state.pending, Pending::SourceCounterAmount { .. }) {
             return None;
         }

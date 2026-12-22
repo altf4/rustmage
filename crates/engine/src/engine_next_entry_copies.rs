@@ -42,6 +42,31 @@ pub(super) fn rows<W: CharacteristicWorld + ?Sized>(world: &W) -> &[NextEntryCop
         .map_or(&[], |rows| rows.as_slice())
 }
 
+fn applicable_kinds<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    movement: &EntryMove,
+    preview: impl FnOnce(&EntryMove) -> Option<ObjectView>,
+) -> u16 {
+    if movement.destination != Zone::Battlefield
+        || movement.before.zone == Zone::Battlefield
+        || movement.skipped
+    {
+        return 0;
+    }
+    if movement.requires_characteristic_preview(world) {
+        preview(&movement.replacement_preview()).map_or_else(|| movement.entry_kinds(), |v| v.kinds)
+    } else {
+        movement.entry_kinds()
+    }
+}
+
+fn applied(movement: &EntryMove) -> &[u64] {
+    movement
+        .copy_preparation
+        .as_ref()
+        .map_or(&[], |p| p.external.as_slice())
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn applicable<'a, W: CharacteristicWorld + ?Sized>(
     world: &'a W,
@@ -49,26 +74,21 @@ pub(super) fn applicable<'a, W: CharacteristicWorld + ?Sized>(
     preview: impl FnOnce(&EntryMove) -> Option<ObjectView>,
 ) -> Vec<&'a NextEntryCopyView> {
     let rows = rows(world);
-    if rows.is_empty()
-        || movement.destination != Zone::Battlefield
-        || movement.before.zone == Zone::Battlefield
-        || movement.skipped
-    {
+    if rows.is_empty() {
         return Vec::new();
     }
-    let kinds = if movement.requires_characteristic_preview(world) {
-        preview(&movement.replacement_preview()).map_or_else(|| movement.entry_kinds(), |v| v.kinds)
-    } else {
-        movement.entry_kinds()
-    };
+    let kinds = applicable_kinds(world, movement, preview);
+    if kinds == 0 {
+        return Vec::new();
+    }
+    let mut used = linear::IdSet::default();
+    let prior = applied(movement);
+    legality_work::relation_reads(prior.len() + rows.len());
+    for &id in prior {
+        used.insert(id);
+    }
     rows.iter()
-        .filter(|row| {
-            kinds & row.kinds != 0
-                && movement
-                    .copy_preparation
-                    .as_ref()
-                    .is_none_or(|p| !p.external.contains(&row.effect))
-        })
+        .filter(|row| kinds & row.kinds != 0 && !used.contains(row.effect))
         .collect()
 }
 
@@ -79,12 +99,56 @@ pub(super) fn current_index<W: CharacteristicWorld + ?Sized>(
     active: Player,
     preview: impl Fn(&EntryMove) -> Option<ObjectView>,
 ) -> Option<usize> {
-    moves
-        .iter()
-        .enumerate()
-        .filter(|(_, m)| entry_copies::needs_copy(m) || !applicable(world, m, &preview).is_empty())
-        .min_by_key(|(index, m)| (m.controller != active, *index))
-        .map(|(index, _)| index)
+    // All simultaneous entrants share the effects, but each can
+    // have used a different subset. Count by card-type bit and
+    // subtract only the effects applied to this particular entrant.
+    // This visits the effect table once, even for a large cohort.
+    let offers = rows(world);
+    let mut counts = [0usize; u16::BITS as usize];
+    let mut by_effect = linear::IdIndex::default();
+    legality_work::relation_reads(offers.len());
+    for (i, row) in offers.iter().enumerate() {
+        by_effect.insert(u128::from(row.effect), i);
+        for (bit, n) in counts.iter_mut().enumerate() {
+            *n += usize::from(row.kinds & (1 << bit) != 0);
+        }
+    }
+    let needs = |m: &EntryMove| {
+        if entry_copies::needs_copy(m) {
+            return true;
+        }
+        if offers.is_empty() {
+            return false;
+        }
+        let kinds = applicable_kinds(world, m, &preview);
+        if kinds == 0 {
+            return false;
+        }
+        let mut left = counts;
+        let prior = applied(m);
+        legality_work::relation_reads(prior.len());
+        for &id in prior {
+            if let Some(i) = by_effect.get(u128::from(id)) {
+                for (bit, n) in left.iter_mut().enumerate() {
+                    // Each serial can be applied to each entrant only once.
+                    if offers[i].kinds & (1 << bit) != 0 {
+                        *n -= 1;
+                    }
+                }
+            }
+        }
+        left.iter()
+            .enumerate()
+            .any(|(bit, &n)| n != 0 && kinds & (1 << bit) != 0)
+    };
+    // APNAP, then batch order. A later entrant cannot displace
+    // the first applicable one for the same controller.
+    let moves = legality_work::rows(moves);
+    [active, active.other()].into_iter().find_map(|player| {
+        moves
+            .iter()
+            .position(|m| m.controller == player && needs(m))
+    })
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -102,23 +166,19 @@ pub(super) fn apply(movement: &mut EntryMove, row: NextEntryCopyView, recipe: Co
     copy.external.push(row.effect);
 }
 
-fn used(effect: u64, moves: &[EntryMove]) -> bool {
-    moves.iter().any(|m| {
-        m.copy_preparation
-            .as_ref()
-            .is_some_and(|p| p.external.contains(&effect))
-    })
-}
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-pub(super) fn any_used<W: CharacteristicWorld + ?Sized>(world: &W, moves: &[EntryMove]) -> bool {
-    rows(world).iter().any(|row| used(row.effect, moves))
-}
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn retire_used(roles: &mut roles::RoleState, moves: &[EntryMove]) {
-    if let Some(rows) = &mut roles.next_entry_copies
-        && rows.iter().any(|row| used(row.effect, moves))
-    {
-        rows.retain(|row| !used(row.effect, moves));
+    if let Some(rows) = &mut roles.next_entry_copies {
+        let mut used = linear::IdSet::default();
+        for m in legality_work::rows(moves) {
+            for &id in applied(m) {
+                used.insert(id);
+            }
+        }
+        if used.len() == 0 {
+            return;
+        }
+        rows.retain(|row| !used.contains(row.effect));
         if rows.is_empty() {
             roles.next_entry_copies = None;
         }

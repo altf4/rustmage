@@ -6,7 +6,7 @@ pub(super) struct SaddlePayment {
     pub source: ObjectRef,
     pub actor: Player,
     pub minimum: u16,
-    pub selected: Vec<ObjectRef>,
+    pub selected: legality_work::Rows<ObjectRef>,
     pub complete: bool,
 }
 /// A designation is independent of who tapped to pay its activation cost.
@@ -15,7 +15,7 @@ pub(super) struct SaddlePayment {
 pub(super) struct SaddleHistory {
     mount: ObjectRef,
     saddled: bool,
-    contributors: Vec<ObjectRef>,
+    contributors: legality_work::Rows<ObjectRef>,
 }
 
 impl SaddleHistory {
@@ -125,7 +125,7 @@ impl Game {
                 history.push(SaddleHistory {
                     mount,
                     saddled: false,
-                    contributors: Vec::new(),
+                    contributors: Default::default(),
                 });
                 history.len() - 1
             });
@@ -138,7 +138,7 @@ impl Game {
         object: ObjectRef,
         effect: SaddleRiderEffect,
     ) -> bool {
-        self.saddle_contributors(mount).contains(&object)
+        ability_evaluation::paid_contributor(self, mount, object, true)
             && self.on_battlefield(object.card)
             && self.object_ref(object.card) == object
             && self.is_creature(object.card)
@@ -274,36 +274,25 @@ impl Game {
         if self.semantic_actor() != Some(f.actor) {
             return None;
         }
-        let sum = self.saddle_sums(false);
-        Some(SaddleChoiceView {
-            source: f.source,
-            minimum: f.minimum,
-            selected: f.selected.clone(),
-            selected_power: sum.represented(),
-            can_finish: !f.complete
-                && self.saddle_frame_valid()
-                && self.contributor_selection_fundable(&f.selected, true),
+        self.choice_hint(|| {
+            let sum = self.saddle_sums(false);
+            Some(SaddleChoiceView {
+                source: f.source,
+                minimum: f.minimum,
+                selected: f.selected.to_vec(),
+                selected_power: sum.represented(),
+                can_finish: !f.complete
+                    && self.saddle_frame_valid()
+                    && self.contributor_selection_fundable(&f.selected, true),
+            })
         })
     }
-    pub(super) fn visit_saddle_actions(&self, emit: &mut impl FnMut(Action) -> bool) -> bool {
-        let f = self.state.saddle_payment.as_ref().unwrap();
-        if !self.saddle_frame_valid() {
-            return false;
-        }
-        for id in 0..self.state.objects.len() {
-            let object = self.object_ref(id as CardId);
-            if !self.saddle_eligible(f.source, f.actor, object) || f.selected.contains(&object) {
-                continue;
-            }
-            let mut selected = f.selected.clone();
-            selected.push(object);
-            if self.contributor_selection_fundable(&selected, false)
-                && emit(Action::ChooseSaddler { object })
-            {
-                return true;
-            }
-        }
-        self.contributor_selection_fundable(&f.selected, true) && emit(Action::FinishSaddle)
+    pub(super) fn visit_saddle_actions(
+        &self,
+        proposed: Option<&Action>,
+        emit: &mut dyn FnMut(Action) -> bool,
+    ) -> bool {
+        self.saddle_frame_valid() && self.visit_contributors(proposed, emit)
     }
     pub(super) fn start_saddle_payment(&mut self) -> bool {
         let Some(a) = self.state.announcing.as_ref() else {
@@ -330,7 +319,7 @@ impl Game {
             source: a.item.source.expect("Saddle source").object,
             actor: a.item.controller,
             minimum,
-            selected: Vec::new(),
+            selected: Default::default(),
             complete: false,
         }));
         self.state.pending = Pending::Saddle {
@@ -366,7 +355,7 @@ impl Game {
                 );
                 return;
             }
-            self.finish_paid_saddle(a.item, f.selected);
+            self.finish_paid_saddle(a.item, f.selected.into());
             return;
         }
         self.state.saddle_payment.as_mut().unwrap().complete = true;

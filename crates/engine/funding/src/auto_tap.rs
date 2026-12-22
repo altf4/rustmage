@@ -595,7 +595,12 @@ pub(super) fn solve(
     }
     // Try the highest scoring color targets first. The original cost remains
     // available when no bonus can be earned.
-    targets.sort_by_key(|c| Reverse((mask(c.colored) & WUBRG).count_ones()));
+    let targets = (0..=5).rev().flat_map(|score| {
+        targets
+            .iter()
+            .copied()
+            .filter(move |cost| (mask(cost.colored) & WUBRG).count_ones() == score)
+    });
     for target_cost in targets {
         let required_colors = (mask(target_cost.colored) & WUBRG).count_ones() as u8;
         if best

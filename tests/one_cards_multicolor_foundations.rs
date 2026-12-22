@@ -103,6 +103,51 @@ fn one_multicolor_foundations_glissa_combat_modes_each_resolve() {
 }
 
 #[test]
+fn tyvar_permits_a_new_elf_to_pay_for_a_spell_but_not_attack() {
+    let p = Player::P1;
+    let mut g = scenario(p);
+    let tyvar = put(&mut g, p, "Tyvar, Jubilant Brawler", Zone::Hand);
+    cast(&mut g, tyvar, None);
+    settle(&mut g);
+    let elf = put(&mut g, p, "Llanowar Elves", Zone::Hand);
+    cast(&mut g, elf, None);
+    settle(&mut g);
+    assert!(g.object_view(elf).summoning_sick);
+    assert!(!g.keywords(elf).contains(Keywords::HASTE));
+    let mut combat = g.clone();
+    combat.state.step = Step::Attackers;
+    combat.state.pending = Pending::Attackers;
+    reject(&mut combat, Action::Attack { card: elf });
+    g.state.players[p.index()].mana = [0; 6];
+    let card = put(&mut g, p, "Llanowar Elves", Zone::Hand);
+    let cast = Action::AnnounceCast { card };
+    let mut without = g.clone();
+    without.move_object(tyvar, Zone::Graveyard);
+    reject(&mut without, cast.clone());
+    assert!(g.legal_actions().contains(&cast));
+    act(&mut g, cast);
+    let tap = Action::TapMana { card: elf };
+    assert!(g.legal_actions().contains(&tap));
+    let before = g.snapshot();
+    let view = g.observe(p);
+    let id = view.attempt.unwrap().attempt_id;
+    let plan = g
+        .plan_mana_payment(p, g.revision(), id, &AutoTapOptions::default())
+        .unwrap();
+    assert_eq!(plan.status, AutoTapStatus::Completed);
+    assert_eq!(plan.actions.first(), Some(&tap));
+    assert_eq!(g.snapshot(), before);
+    let mut manual = g.clone();
+    act(&mut manual, tap);
+    pay(&mut manual);
+    let result = g
+        .auto_pay_mana_with_limit(p, g.revision(), id, &AutoTapOptions::default(), 2)
+        .unwrap();
+    assert_eq!(result.actions, plan.actions);
+    assert_eq!(manual.snapshot(), g.snapshot());
+}
+
+#[test]
 fn one_multicolor_foundations_tyvar_untaps_and_reanimates_with_activation_only_haste() {
     let p = Player::P1;
     let mut game = scenario(p);

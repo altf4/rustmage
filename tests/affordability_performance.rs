@@ -8,7 +8,6 @@ use rustmage_core::cards::{Card, CounterKind, Counters, EntryChoiceValue};
 use rustmage_core::engine::funding::{FundingGoal, FundingState};
 use rustmage_core::engine::*;
 use rustmage_core::protocol::{Request, Session};
-use std::collections::HashSet;
 use support::*;
 
 const FOOD: Card = Card::from_catalogue_id(5246);
@@ -132,11 +131,11 @@ fn craft_mana_shortfall_is_pruned_before_any_search_expansion() {
         let goal = game.funding_goal(a);
         let mut world = FundingState::from_game(&game, &goal);
         world.set_cost_context(Some(a));
-        let mut visited = HashSet::new();
+        rustmage_core::engine::funding::planner::TEST_PAYMENT_PROJECTIONS.set(0);
         assert!(world.fixed_mana_cannot_pay(&goal));
-        assert!(!world.reachable(&goal, &mut visited));
+        assert!(!world.reachable(&goal));
         assert!(
-            visited.is_empty(),
+            rustmage_core::engine::funding::planner::TEST_PAYMENT_PROJECTIONS.get() == 0,
             "negative craft requires no expanded states"
         );
         let before = game.snapshot();
@@ -274,6 +273,105 @@ fn craft_retains_linked_source_and_attachment_fallbacks() {
     }
 }
 
+// Assisted Hartford seed 5, turn 22. Exiling the Starcage as material
+// returns a mana source only after the mana ability window has closed.
+#[test]
+fn hartford_linked_craft_cannot_tap_a_late_return() {
+    use rustmage_core::engine::funding::cast_cost_planning::TEST_CRAFT_GROUP_PROJECTIONS as GROUPS;
+    use rustmage_core::engine::funding::planner::TEST_PAYMENT_PROJECTIONS;
+    let p = Player::P1;
+    let (mut g, jewel) = craft_position(p, 4);
+    g.state.players[p.index()].mana = [0; 6];
+    let cage = put(&mut g, p, "Pinnacle Starcage", Zone::Battlefield);
+    let stone = put(&mut g, p, "The Mind Stone", Zone::Exile);
+    g.state.exile_links.push(ExileLink {
+        ability_origin: None,
+        source: g.object_ref(cage),
+        exiled: g.object_ref(stone),
+        return_zone: Zone::Battlefield,
+    });
+    let offered = |game: &Game| {
+        game.visit_activations(jewel, p, true, None, &mut |action| {
+            action == announce(jewel)
+        })
+    };
+    let passage = |game: &mut Game, player| {
+        let id = put(game, player, "Multiversal Passage", Zone::Battlefield);
+        game.set_entry_value(
+            game.object_ref(id),
+            EntryChoiceValue::BasicLandType(rustmage_core::cards::BasicLandType::Forest),
+        );
+    };
+    // The opponent's chosen basic type suppresses the Passage's printed
+    // abilities. It cannot change the payer's available taps.
+    let mut opposing = g.clone();
+    passage(&mut opposing, p.other());
+    for base in [g, opposing] {
+        let mut own = base.clone();
+        passage(&mut own, p);
+        // Include the one-short position with five Islands and a Passage.
+        // Choosing a type on entry cannot give a land two separate taps.
+        for (mut game, first) in [(base, 4), (own, 5)] {
+            for lands in first..=6 {
+                let saved = game.snapshot();
+                TEST_PAYMENT_PROJECTIONS.set(0);
+                GROUPS.set(0);
+                let start = std::time::Instant::now();
+                assert!(!offered(&game));
+                let states = TEST_PAYMENT_PROJECTIONS.get();
+                eprintln!(
+                    "linked craft {lands} lands {:?} states={states}",
+                    start.elapsed()
+                );
+                assert_eq!(game.snapshot(), saved);
+                assert_eq!(states, 0);
+                assert_eq!(GROUPS.get(), 0);
+                put(&mut game, p, "Island", Zone::Battlefield);
+            }
+            // Seven lands and the Jewel itself fund the activation.
+            assert!(offered(&game));
+        }
+    }
+}
+
+#[test]
+fn a_mana_sacrifice_can_return_a_source_before_ordered_craft() {
+    let p = Player::P0;
+    let (mut g, jewel) = craft_position(p, 5);
+    g.state.players[p.index()].mana = [0; 6];
+    let source = put(&mut g, p, "Goldhound", Zone::Battlefield);
+    let captive = put(&mut g, p, "The Mind Stone", Zone::Exile);
+    g.state.exile_links.push(ExileLink {
+        ability_origin: None,
+        source: g.object_ref(source),
+        exiled: g.object_ref(captive),
+        return_zone: Zone::Battlefield,
+    });
+    // The Goldhound is simple, but the preview must not simulate a
+    // linked return and then depend on that new mana source.
+    let saved = g.snapshot();
+    assert!(
+        !g.visit_activations(jewel, p, true, None, &mut |action| action
+            == announce(jewel))
+    );
+    assert_eq!(g.snapshot(), saved);
+    iko::branch(
+        &mut g,
+        Action::ActivateMana {
+            card: source,
+            ability: 0,
+            counter_payment: Counters::default(),
+            payment: [0; 6],
+            production: [0, 1, 0, 0, 0, 0],
+        },
+    );
+    assert!(g.on_battlefield(captive));
+    assert!(
+        g.visit_activations(jewel, p, true, None, &mut |action| action
+            == announce(jewel))
+    );
+}
+
 #[test]
 fn life_paying_tap_sources_bound_repeated_negative_x_probes() {
     for p in [Player::P0, Player::P1] {
@@ -308,10 +406,216 @@ fn life_paying_tap_sources_bound_repeated_negative_x_probes() {
                 spell,
                 game.state.objects[spell as usize].card,
             ));
-            let mut visited = HashSet::new();
-            assert!(!world.reachable(&goal, &mut visited));
-            assert!(visited.is_empty());
+            rustmage_core::engine::funding::planner::TEST_PAYMENT_PROJECTIONS.set(0);
+            assert!(!world.reachable(&goal));
+            assert!(rustmage_core::engine::funding::planner::TEST_PAYMENT_PROJECTIONS.get() == 0);
         }
+    }
+}
+
+// MAT mirrored start, seed 2023063871, after Campus Renovation resolves.
+// Niv-Mizzet grants jump-start. All the mana is present, but the hand is empty.
+#[test]
+fn jump_start_requires_a_discard_even_with_more_than_enough_mana() {
+    use rustmage_core::engine::funding::planner::TEST_PAYMENT_PROJECTIONS;
+    let p = Player::P0;
+    let mut g = scenario(p);
+    g.state.players[p.index()].mana = [0; 6];
+    let spell = put(&mut g, p, "Campus Renovation", Zone::Graveyard);
+    let niv = put(&mut g, p, "Niv-Mizzet, Supreme", Zone::Battlefield);
+    g.state.objects[niv as usize].tapped = true;
+    for _ in 0..3 {
+        let aura = put(&mut g, p, "Leyline Immersion", Zone::Battlefield);
+        g.state.objects[aura as usize].attached_to = Some(g.object_ref(niv));
+    }
+    for land in ["Forest", "Plains", "Plains", "Mountain", "Island", "Island"] {
+        put(&mut g, p, land, Zone::Battlefield);
+    }
+    let offered = |game: &Game| {
+        game.observe(p)
+            .actions
+            .iter()
+            .any(|a| matches!(a, Action::AnnounceJumpStart { object, .. } if object.card == spell))
+    };
+    let before = g.snapshot();
+    TEST_PAYMENT_PROJECTIONS.set(0);
+    assert!(!offered(&g));
+    let expanded = TEST_PAYMENT_PROJECTIONS.get();
+    assert_eq!(g.snapshot(), before);
+    put(&mut g, p, "Forest", Zone::Hand);
+    assert!(offered(&g));
+    assert_eq!(expanded, 0);
+}
+
+// The lands supply four colors. All three grants share the only tap that
+// can produce black. Neither opposing Tazri nor ward grants change that.
+#[test]
+fn stacked_grants_need_one_live_recipient_for_the_missing_color() {
+    let p = Player::P0;
+    let mut g = scenario(p);
+    g.state.players[p.index()].mana = [0; 6];
+    let spell = put(&mut g, p, "Niv-Mizzet, Supreme", Zone::Hand);
+    for land in ["Forest", "Plains", "Plains", "Mountain", "Island"] {
+        put(&mut g, p, land, Zone::Battlefield);
+    }
+    put(&mut g, p, "Niv-Mizzet, Supreme", Zone::Battlefield);
+    put(&mut g, p, "Coppercoat Vanguard", Zone::Battlefield);
+    put(
+        &mut g,
+        p.other(),
+        "Tazri, Stalwart Survivor",
+        Zone::Battlefield,
+    );
+    put(
+        &mut g,
+        p.other(),
+        "Sigarda, Font of Blessings",
+        Zone::Battlefield,
+    );
+    let recipient = put(&mut g, p, "Rocco, Street Chef", Zone::Battlefield);
+    for _ in 0..3 {
+        let aura = put(&mut g, p, "Leyline Immersion", Zone::Battlefield);
+        g.state.objects[aura as usize].attached_to = Some(g.object_ref(recipient));
+    }
+    for tapped in [true, false] {
+        g.state.objects[recipient as usize].tapped = tapped;
+        let card = g.state.objects[spell as usize].card;
+        let (required, generic) = card.cost();
+        let goal = FundingGoal {
+            actor: p,
+            required,
+            generic,
+            reserve: None,
+            source: None,
+        };
+        let mut world = FundingState::from_game(&g, &goal);
+        world.set_purpose(g.spell_mana_purpose_for_card(p, spell, card));
+        rustmage_core::engine::funding::planner::TEST_PAYMENT_PROJECTIONS.set(0);
+        assert_eq!(world.reachable(&goal), !tapped);
+        if tapped {
+            assert!(
+                rustmage_core::engine::funding::planner::TEST_PAYMENT_PROJECTIONS.get() == 0,
+                "searched {} worlds without black mana",
+                rustmage_core::engine::funding::planner::TEST_PAYMENT_PROJECTIONS.get()
+            );
+        }
+    }
+}
+
+// Hartford seed 5, turn 15. The opponent's end-step trigger and a
+// linked exile cannot affect the payer's seven independent mana taps.
+#[test]
+fn hartford_seven_taps_reject_unpayable_x_without_search() {
+    let p = Player::P0;
+    for link in [false, true] {
+        for passage in [false, true] {
+            let mut game = scenario(p);
+            game.state.players[p.index()].mana = [0; 6];
+            let spell = put(&mut game, p, "Traumatic Critique", Zone::Hand);
+            for name in [
+                "Island",
+                if passage {
+                    "Multiversal Passage"
+                } else {
+                    "Forest"
+                },
+                "Riverpyre Verge",
+                "Spirebluff Canal",
+                "Spirebluff Canal",
+                "Steam Vents",
+                "Steam Vents",
+            ] {
+                let land = put(&mut game, p, name, Zone::Battlefield);
+                if name == "Multiversal Passage" {
+                    game.set_entry_value(
+                        game.object_ref(land),
+                        EntryChoiceValue::BasicLandType(
+                            rustmage_core::cards::BasicLandType::Forest,
+                        ),
+                    );
+                }
+            }
+            put(&mut game, p.other(), "The Mind Stone", Zone::Battlefield);
+            if link {
+                let source = put(&mut game, p.other(), "Perilous Snare", Zone::Battlefield);
+                let captive = put(&mut game, p, "Hearth Elemental", Zone::Exile);
+                game.state.exile_links.push(ExileLink {
+                    ability_origin: None,
+                    source: game.object_ref(source),
+                    exiled: game.object_ref(captive),
+                    return_zone: Zone::Battlefield,
+                });
+            }
+            for generic in [5, 6, 1 << 23] {
+                let card = game.state.objects[spell as usize].card;
+                let goal = FundingGoal {
+                    actor: p,
+                    required: card.cost().0,
+                    generic,
+                    reserve: None,
+                    source: None,
+                };
+                let mut world = FundingState::from_game(&game, &goal);
+                world.set_purpose(game.spell_mana_purpose_for_card(p, spell, card));
+                rustmage_core::engine::funding::planner::TEST_PAYMENT_PROJECTIONS.set(0);
+                assert_eq!(world.reachable(&goal), generic == 5);
+                if generic > 5 {
+                    assert!(
+                        rustmage_core::engine::funding::planner::TEST_PAYMENT_PROJECTIONS.get()
+                            == 0,
+                        "link={link} passage={passage} X={generic} searched {}",
+                        rustmage_core::engine::funding::planner::TEST_PAYMENT_PROJECTIONS.get()
+                    );
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn hartford_craft_needs_a_second_artifact_before_tapping_lands() {
+    use rustmage_core::engine::funding::planner::TEST_PAYMENT_PROJECTIONS;
+    let p = Player::P1;
+    let mut g = scenario(p);
+    g.state.players[p.index()].mana = [0; 6];
+    let saw = put(&mut g, p, "Spring-Loaded Sawblades", Zone::Battlefield);
+    for name in [
+        "Starting Town",
+        "Plains",
+        "Meticulous Archive",
+        "Hallowed Fountain",
+    ] {
+        put(&mut g, p, name, Zone::Battlefield);
+    }
+    let passage = put(&mut g, p.other(), "Multiversal Passage", Zone::Battlefield);
+    g.set_entry_value(
+        g.object_ref(passage),
+        EntryChoiceValue::BasicLandType(rustmage_core::cards::BasicLandType::Forest),
+    );
+    let offers_craft = |game: &Game| {
+        game.visit_activations(
+            saw,
+            p,
+            true,
+            None,
+            &mut |a| matches!(a, Action::AnnounceActivate { card, .. } if card == saw),
+        )
+    };
+    let before = g.snapshot();
+    TEST_PAYMENT_PROJECTIONS.set(0);
+    let start = std::time::Instant::now();
+    assert!(!offers_craft(&g));
+    let count = TEST_PAYMENT_PROJECTIONS.get();
+    eprintln!(
+        "craft without material {:?}, states={count}",
+        start.elapsed()
+    );
+    assert_eq!(g.snapshot(), before);
+    assert_eq!(count, 0);
+    for zone in [Zone::Battlefield, Zone::Graveyard] {
+        let mut alternative = g.clone();
+        put(&mut alternative, p, "The Mind Stone", zone);
+        assert!(offers_craft(&alternative));
     }
 }
 
@@ -371,9 +675,9 @@ fn captured_groves_bounty_negative_probe_expands_no_states() {
         rustmage_core::cards::Card::from_name("Grove's Bounty").unwrap(),
     ));
     assert!(world.fixed_mana_cannot_pay(&goal));
-    let mut visited = HashSet::new();
-    assert!(!world.reachable(&goal, &mut visited));
-    assert!(visited.is_empty());
+    rustmage_core::engine::funding::planner::TEST_PAYMENT_PROJECTIONS.set(0);
+    assert!(!world.reachable(&goal));
+    assert!(rustmage_core::engine::funding::planner::TEST_PAYMENT_PROJECTIONS.get() == 0);
 }
 
 fn resolution_mana_candidates(game: &Game, payer: Player) -> Vec<Action> {
@@ -401,15 +705,13 @@ fn tax_activations(game: &mut Game, payer: Player, name: &str) {
 }
 
 #[test]
-fn mana_filters_need_an_initial_source_before_trying_nested_payments() {
+fn filters_and_evidence_are_manual_even_when_the_input_is_available() {
     let payer = Player::P0;
     let mut game = scenario(payer);
     game.state.players[payer.index()].mana = [0; 6];
     for _ in 0..4 {
         put(&mut game, payer, "Giant's Boulder", Zone::Battlefield);
     }
-    // No activation can be first. Reject them before searching permutations
-    // of the sources and their output colors.
     assert!(resolution_mana_candidates(&game, payer).is_empty());
 
     let mut taxed = game.clone();
@@ -417,11 +719,18 @@ fn mana_filters_need_an_initial_source_before_trying_nested_payments() {
     taxed.state.players[payer.index()].mana[5] = 2;
     assert!(resolution_mana_candidates(&taxed, payer).is_empty());
 
-    // An untaxed Cryptex can start the chain only with evidence.
-    put(&mut game, payer, "Cryptex", Zone::Battlefield);
+    let cryptex = put(&mut game, payer, "Cryptex", Zone::Battlefield);
+    let announce = Action::AnnounceMana {
+        card: cryptex,
+        ability: 0,
+        counter_payment: Counters::default(),
+        production: [0; 6],
+    };
+    reject(&mut game, announce.clone());
     assert!(resolution_mana_candidates(&game, payer).is_empty());
     put(&mut game, payer, "Serra Angel", Zone::Graveyard);
-    assert!(!resolution_mana_candidates(&game, payer).is_empty());
+    assert!(resolution_mana_candidates(&game, payer).is_empty());
+    iko::branch(&mut game, announce);
 }
 
 #[test]
@@ -517,9 +826,12 @@ fn stationary_control_and_chosen_mana_prune_unaffordable_x() {
         );
         let card = put(&mut game, p, "Steelbane Hydra", Zone::Hand);
         let goal = spell_goal(p, [0, 0, 0, 0, 2, 0], 4);
-        let mut visited = HashSet::new();
-        assert!(!spell_world(&game, card, &goal).reachable(&goal, &mut visited));
-        assert!(visited.is_empty(), "five taps cannot cover X=4 plus GG");
+        rustmage_core::engine::funding::planner::TEST_PAYMENT_PROJECTIONS.set(0);
+        assert!(!spell_world(&game, card, &goal).reachable(&goal));
+        assert!(
+            rustmage_core::engine::funding::planner::TEST_PAYMENT_PROJECTIONS.get() == 0,
+            "five taps cannot cover X=4 plus GG"
+        );
         act(&mut game, Action::AnnounceCast { card });
         reject(&mut game, Action::ChooseX { value: 4 });
         act(&mut game, Action::ChooseX { value: 3 });
@@ -564,8 +876,13 @@ fn one_surplus_mana_pays_for_a_repeatable_filter_only_once() {
         reject(&mut exact, action.clone());
         put(&mut game, p, "Mountain", Zone::Battlefield);
         assert!(!spell_world(&game, card, &spell).tap_input_deficit(&spell, &filter, red));
-        act(&mut game, Action::AnnounceCast { card });
-        act(&mut game, action);
+        iko::branch(&mut game, action.clone());
+        for _ in 0..2 {
+            choose(&mut game, |a| matches!(a, Action::TapMana { .. }));
+        }
+        pay(&mut game);
+        iko::branch(&mut game, Action::AnnounceCast { card });
+        reject(&mut game, action);
     }
 }
 
@@ -585,9 +902,12 @@ fn transformed_creature_does_not_force_hybrid_tap_permutations() {
         let card = put(&mut game, p, "Deathless Knight", Zone::Hand);
         game.state.players[p.index()].mana = [0; 6];
         let green = spell_goal(p, [0, 0, 0, 0, 4, 0], 0);
-        let mut visited = HashSet::new();
-        assert!(!spell_world(&game, card, &green).reachable(&green, &mut visited));
-        assert!(visited.is_empty(), "only three green sources");
+        rustmage_core::engine::funding::planner::TEST_PAYMENT_PROJECTIONS.set(0);
+        assert!(!spell_world(&game, card, &green).reachable(&green));
+        assert!(
+            rustmage_core::engine::funding::planner::TEST_PAYMENT_PROJECTIONS.get() == 0,
+            "only three green sources"
+        );
         act(&mut game, Action::AnnounceCast { card });
         let splits: Vec<_> = game
             .legal_actions()
@@ -627,10 +947,14 @@ fn opposing_geese_do_not_force_a_search_for_restricted_hybrid_payments() {
             ..spell_goal(p, [0, 0, 3, 0, 0, 0], 0)
         };
         // The colored mana from Tournament Grounds cannot pay for the ability.
-        let mut visited = HashSet::new();
+        rustmage_core::engine::funding::planner::TEST_PAYMENT_PROJECTIONS.set(0);
         let world = FundingState::from_game(&g, &goal);
-        assert!(!world.reachable(&goal, &mut visited));
-        assert!(visited.is_empty(), "searched {} worlds", visited.len());
+        assert!(!world.reachable(&goal));
+        assert!(
+            rustmage_core::engine::funding::planner::TEST_PAYMENT_PROJECTIONS.get() == 0,
+            "searched {} worlds",
+            rustmage_core::engine::funding::planner::TEST_PAYMENT_PROJECTIONS.get()
+        );
 
         let choose_cost = |mut game: Game, expected: &[u16]| {
             act(
@@ -656,22 +980,50 @@ fn opposing_geese_do_not_force_a_search_for_restricted_hybrid_payments() {
         choose_cost(g.clone(), &[1, 2, 3]);
 
         // An opposing Aura still grants its ability to the payer's land.
+        // The granted tap with a life cost counts unless the payer is short.
         for name in ["Grafted Growth", "Lithoform Blight"] {
             let mut enchanted = g.clone();
             let aura = put(&mut enchanted, p.other(), name, Zone::Battlefield);
             enchanted.state.objects[aura as usize].attached_to = Some(g.object_ref(land));
+            if name == "Lithoform Blight" {
+                let mut short = enchanted.clone();
+                short.state.players[p.index()].life = 0;
+                choose_cost(short, &[1, 2, 3]);
+                choose_cost(enchanted.clone(), &[0, 1, 2, 3]);
+                let action = Action::AnnounceGrantedManaTemplate {
+                    source: enchanted.object_ref(land),
+                    grantor: enchanted.object_ref(aura),
+                    ability: 1,
+                    production: [0, 0, 1, 0, 0, 0],
+                };
+                iko::branch(&mut enchanted, action);
+                pay(&mut enchanted);
+                assert_eq!(enchanted.state.players[p.index()].life, 19);
+            }
             choose_cost(enchanted, &[0, 1, 2, 3]);
         }
 
-        // A controlled permanent can inherit the opponent's mana ability.
+        // Borrowing the ability or gaining control of the Goose still
+        // requires a manual Food payment before announcing the Rider.
         spawn(&mut g, p, FOOD, Zone::Battlefield);
         let mut borrowed = g.clone();
         put(&mut borrowed, p, "Drana and Linvala", Zone::Battlefield);
-        choose_cost(borrowed, &[0, 1, 2, 3]);
+        choose_cost(borrowed, &[1, 2, 3]);
 
-        // Changing control of the Goose also makes its Food payment relevant.
         g.record_control(g.object_ref(goose), p, None);
         g.state.objects[goose as usize].summoning_sick = false;
+        choose_cost(g.clone(), &[1, 2, 3]);
+        act(
+            &mut g,
+            Action::AnnounceMana {
+                card: goose,
+                ability: 1,
+                counter_payment: Counters::default(),
+                production: [0, 0, 1, 0, 0, 0],
+            },
+        );
+        choose(&mut g, |a| matches!(a, Action::ChooseAdditionalCost { .. }));
+        pay(&mut g);
         choose_cost(g, &[0, 1, 2, 3]);
     }
 }
@@ -689,12 +1041,12 @@ fn one_tapped_source_can_convert_twice_for_two_missing_symbols() {
         let c = put(&mut game, p, "Swamp", Zone::Battlefield);
         let start = Action::AnnounceCast { card };
         let spell = spell_goal(p, [1, 0, 0, 1, 0, 0], 0);
-        let mut visited = HashSet::new();
-        assert!(!spell_world(&game, card, &spell).reachable(&spell, &mut visited));
-        assert!(visited.is_empty());
+        rustmage_core::engine::funding::planner::TEST_PAYMENT_PROJECTIONS.set(0);
+        assert!(!spell_world(&game, card, &spell).reachable(&spell));
+        assert!(rustmage_core::engine::funding::planner::TEST_PAYMENT_PROJECTIONS.get() == 0);
         reject(&mut game, start.clone());
         let d = put(&mut game, p, "Swamp", Zone::Battlefield);
-        iko::branch(&mut game, start);
+        reject(&mut game, start.clone());
         let filter = |production| Action::AnnounceMana {
             card: source,
             ability: 0,
@@ -708,7 +1060,7 @@ fn one_tapped_source_can_convert_twice_for_two_missing_symbols() {
         // The floor on Training Grounds leaves a one-mana filter. Both
         // conversions are still legal, this time using just two lands.
         put(&mut discounted, p, "Training Grounds", Zone::Battlefield);
-        iko::branch(&mut discounted, Action::AnnounceCast { card });
+        reject(&mut discounted, start.clone());
         for (land, production) in [(a, white), (b, red)] {
             act(&mut discounted, Action::TapMana { card: land });
             iko::branch(
@@ -722,12 +1074,13 @@ fn one_tapped_source_can_convert_twice_for_two_missing_symbols() {
                 },
             );
         }
+        iko::branch(&mut discounted, start.clone());
         pay(&mut discounted);
         settle(&mut discounted);
         assert!(discounted.on_battlefield(card));
         assert_eq!(discounted.state.players[p.index()].mana, [0; 6]);
 
-        reject(&mut game, filter(blue));
+        assert!(game.legal_actions().contains(&filter(blue)));
         for (lands, output, color) in [([a, b], red, red), ([c, d], [0; 6], white)] {
             iko::branch(&mut game, filter(output));
             for land in lands {
@@ -740,10 +1093,13 @@ fn one_tapped_source_can_convert_twice_for_two_missing_symbols() {
                 },
             );
             if output == [0; 6] {
-                reject(&mut game, Action::ChooseMana { production: blue });
+                let mut wrong = game.clone();
+                iko::branch(&mut wrong, Action::ChooseMana { production: blue });
+                reject(&mut wrong, start.clone());
                 iko::branch(&mut game, Action::ChooseMana { production: color });
             }
         }
+        iko::branch(&mut game, start);
         iko::branch(
             &mut game,
             Action::PayCosts {
@@ -777,12 +1133,9 @@ fn first_artifact_discount_can_fund_a_spell_from_an_empty_mana_pool() {
         };
         assert!(game.legal_actions().contains(&free));
         let start = Action::AnnounceCast { card: first };
-        assert!(
-            game.legal_actions().contains(&start),
-            "the first artifact activation produces one mana without an input"
-        );
-        iko::branch(&mut game, start);
+        reject(&mut game, start.clone());
         iko::branch(&mut game, free.clone());
+        iko::branch(&mut game, start);
         pay(&mut game);
         settle(&mut game);
         assert!(game.on_battlefield(first));
@@ -791,6 +1144,58 @@ fn first_artifact_discount_can_fund_a_spell_from_an_empty_mana_pool() {
         reject(&mut game, free);
         reject(&mut game, Action::AnnounceCast { card: second });
     }
+}
+
+#[test]
+fn departing_treasure_multipliers_do_not_amplify_each_other_twice() {
+    let p = Player::P0;
+    let mut g = scenario(p);
+    put(&mut g, p, "Vraska, the Silencer", Zone::Battlefield);
+    let treasures = [0, 1].map(|_| {
+        let card = put(&mut g, p.other(), "Nyxbloom Ancient", Zone::Battlefield);
+        let kill = put(&mut g, p, "Murder", Zone::Hand);
+        cast(&mut g, kill, Some(Target::Card(card)));
+        for _ in 0..4 {
+            act(&mut g, Action::Pass);
+        }
+        act(
+            &mut g,
+            Action::PayResolutionMana {
+                payment: [0, 0, 0, 0, 0, 1],
+            },
+        );
+        settle(&mut g);
+        assert!(g.has_subtype(card, "Treasure"));
+        g.state.objects[card as usize].tapped = false;
+        g.object_ref(card)
+    });
+    let four = put(&mut g, p, "Hill Giant", Zone::Hand);
+    let five = put(&mut g, p, "Serra Angel", Zone::Hand);
+    g.state.players[p.index()].mana = [0; 6];
+    let too_much = Action::AnnounceCast { card: five };
+    let menu = g.legal_actions();
+    for (first, last) in [(treasures[0], treasures[1]), (treasures[1], treasures[0])] {
+        let mut path = g.clone();
+        let tap = |grantor: ObjectRef| Action::TapGrantedMana {
+            card: grantor.card,
+            grantor,
+            production: [0, 0, 0, 1, 0, 0],
+        };
+        iko::branch(&mut path, tap(first));
+        assert_eq!(path.state.players[0].mana, [0, 0, 0, 3, 0, 0]);
+        assert!(
+            path.legal_actions()
+                .contains(&Action::AnnounceCast { card: four })
+        );
+        iko::branch(&mut path, tap(last));
+        assert_eq!(path.state.players[0].mana, [0, 0, 0, 4, 0, 0]);
+        reject(&mut path, too_much.clone());
+        cast(&mut path, four, None);
+        settle(&mut path);
+        assert!(path.on_battlefield(four));
+    }
+    assert!(!menu.contains(&too_much), "only four mana in either order");
+    reject(&mut g, too_much);
 }
 
 #[test]
@@ -837,7 +1242,6 @@ fn a_discounted_filter_keeps_its_locked_cost_when_the_reducer_pays_for_it() {
         "the Treasure can supply any one color"
     );
     let source = put(&mut game, p, "Signpost Scarecrow", Zone::Battlefield);
-    act(&mut game, Action::AnnounceCast { card });
     let white = [1, 0, 0, 0, 0, 0];
     let blue = [0, 1, 0, 0, 0, 0];
     iko::branch(
@@ -865,10 +1269,11 @@ fn a_discounted_filter_keeps_its_locked_cost_when_the_reducer_pays_for_it() {
     let filter = game.funding_goal(game.state.announcing.as_ref().unwrap());
     assert_eq!(filter.generic, 1);
     assert!(
-        !FundingState::from_game(&game, &filter).pending_filter_deficit(None),
+        FundingState::from_game(&game, &filter).reachable(&filter),
         "the Treasure paid for a one-mana filter, not the printed two"
     );
     iko::branch(&mut game, Action::PayCosts { payment: blue });
+    iko::branch(&mut game, Action::AnnounceCast { card });
     pay(&mut game);
     settle(&mut game);
     assert!(game.on_battlefield(card));
@@ -883,7 +1288,7 @@ fn the_printed_filter_cost_cannot_replace_a_lower_announced_total() {
     let provider = put(&mut game, p, "Training Grounds", Zone::Battlefield);
     let card = put(&mut game, p, "Venerable Knight", Zone::Hand);
     game.state.players[p.index()].mana = [0, 0, 0, 0, 0, 1];
-    act(&mut game, Action::AnnounceCast { card });
+    reject(&mut game, Action::AnnounceCast { card });
     act(
         &mut game,
         Action::AnnounceMana {
@@ -897,10 +1302,12 @@ fn the_printed_filter_cost_cannot_replace_a_lower_announced_total() {
     let goal = game.funding_goal(game.state.announcing.as_ref().unwrap());
     assert_eq!(goal.generic, 1);
     let world = FundingState::from_game(&game, &goal);
-    assert!(
-        !world.pending_filter_deficit(None),
-        "the spell still has a one-for-one payment"
-    );
+    assert!(world.reachable(&goal), "the filter still costs one mana");
+    pay(&mut game);
+    iko::branch(&mut game, Action::AnnounceCast { card });
+    pay(&mut game);
+    settle(&mut game);
+    assert!(game.on_battlefield(card));
 }
 
 fn free_filter(p: Player) -> (Game, CardId) {
@@ -921,35 +1328,34 @@ fn free_filter(p: Player) -> (Game, CardId) {
 }
 
 #[test]
-fn repeatable_free_production_proves_a_payment_without_one_search_node_per_mana() {
+fn repeatable_free_filters_require_real_activations_even_for_maximum_x() {
     for p in [Player::P0, Player::P1] {
         let (mut game, source) = free_filter(p);
         let card = put(&mut game, p, "Inspiring Veteran", Zone::Hand);
         let before = game.snapshot();
         let goal = spell_goal(p, [1, 0, 0, 1, 0, 0], 10);
-        let mut visited = HashSet::new();
-        assert!(spell_world(&game, card, &goal).reachable(&goal, &mut visited));
-        assert!(
-            visited.len() <= 2,
-            "expanded {} nodes for a free mana source",
-            visited.len()
+        rustmage_core::engine::funding::planner::TEST_PAYMENT_PROJECTIONS.set(0);
+        assert!(!spell_world(&game, card, &goal).reachable(&goal));
+        assert_eq!(
+            rustmage_core::engine::funding::planner::TEST_PAYMENT_PROJECTIONS.get(),
+            0
         );
         assert_eq!(game.snapshot(), before);
 
         let mut xcast = game.clone();
         let hydra = put(&mut xcast, p, "Steelbane Hydra", Zone::Hand);
         let large = spell_goal(p, [0, 0, 0, 0, 2, 0], u32::MAX);
-        let mut visited = HashSet::new();
-        assert!(spell_world(&xcast, hydra, &large).reachable(&large, &mut visited));
-        assert!(visited.len() <= 2);
-        act(&mut xcast, Action::AnnounceCast { card: hydra });
-        let domain = xcast.x_choice().unwrap();
-        assert_eq!(domain.intervals.len(), 1);
-        assert!(domain.contains(0) && domain.contains(u32::MAX));
+        rustmage_core::engine::funding::planner::TEST_PAYMENT_PROJECTIONS.set(0);
+        assert!(!spell_world(&xcast, hydra, &large).reachable(&large));
+        assert_eq!(
+            rustmage_core::engine::funding::planner::TEST_PAYMENT_PROJECTIONS.get(),
+            0
+        );
+        reject(&mut xcast, Action::AnnounceCast { card: hydra });
         assert_eq!(xcast.state.players[p.index()].mana, [0; 6]);
 
         // Speculative funding must not manufacture floating mana in play.
-        iko::branch(&mut game, Action::AnnounceCast { card });
+        reject(&mut game, Action::AnnounceCast { card });
         assert_eq!(game.state.players[p.index()].mana, [0; 6]);
         for production in [[0, 0, 0, 1, 0, 0], [1, 0, 0, 0, 0, 0]] {
             iko::branch(
@@ -964,6 +1370,7 @@ fn repeatable_free_production_proves_a_payment_without_one_search_node_per_mana(
             );
         }
         assert_eq!(game.state.players[p.index()].mana, goal.required);
+        iko::branch(&mut game, Action::AnnounceCast { card });
         pay(&mut game);
         settle(&mut game);
         assert!(game.on_battlefield(card));
@@ -973,7 +1380,6 @@ fn repeatable_free_production_proves_a_payment_without_one_search_node_per_mana(
 
 #[test]
 fn renewable_ordinary_mana_preserves_snow_and_colorless_requirements() {
-    use rustmage_core::engine::funding::planner::Search;
     let p = Player::P0;
     let mut fixtures = Vec::new();
     for (land, payable) in [
@@ -1003,62 +1409,27 @@ fn renewable_ordinary_mana_preserves_snow_and_colorless_requirements() {
         };
         assert_eq!(snow.snow_cost(), 1);
         let world = FundingState::from_game(&game, &snow);
-        let initial = Search {
-            world: &world,
-            goal: &snow,
-            evidence: None,
-            visited: &mut HashSet::new(),
-            completion: &mut |_| true,
-        };
-        let moves = initial.moves(false);
-        assert!(moves.iter().any(|m| initial.free_filter(m)));
-        assert_eq!(
-            initial.renewable_shortfall(&moves),
-            !payable,
-            "initial {land:?}"
-        );
-        let first = world
-            .moves(&snow)
-            .into_iter()
-            .find(|step| world.resources[step.resource].id == source)
-            .unwrap();
-        // Check the bound itself before ever attempting an unbounded search.
-        assert!(world.visit_applied_for(&first, Some(&snow), &mut |next| {
-            let search = Search {
-                world: next,
-                goal: &snow,
-                evidence: None,
-                visited: &mut HashSet::new(),
-                completion: &mut |_| true,
-            };
-            let moves = search.moves(false);
-            assert!(moves.iter().any(|m| search.renewable_color(m).is_some()));
-            assert_eq!(
-                search.renewable_shortfall(&moves),
-                !payable,
-                "land {land:?}"
-            );
-            true
-        }));
+        check_manual_filter(&world, &snow, source, "snow requirement");
+        assert_eq!(world.reachable(&snow), payable, "{land:?}");
         fixtures.push((land, payable, game, augur, snow));
     }
 
     for (land, payable, mut game, augur, snow) in fixtures {
         let world = FundingState::from_game(&game, &snow);
-        let mut visited = HashSet::new();
-        assert_eq!(world.reachable(&snow, &mut visited), payable);
+        rustmage_core::engine::funding::planner::TEST_PAYMENT_PROJECTIONS.set(0);
+        assert_eq!(world.reachable(&snow), payable);
         assert!(
-            visited.len() <= 2,
+            rustmage_core::engine::funding::planner::TEST_PAYMENT_PROJECTIONS.get() <= 2,
             "{land:?} visited {} states",
-            visited.len()
+            rustmage_core::engine::funding::planner::TEST_PAYMENT_PROJECTIONS.get()
         );
         let clear = spell_goal(p, [0, 0, 0, 0, 0, 1], 0);
-        let mut visited = HashSet::new();
-        assert!(!FundingState::from_game(&game, &clear).reachable(&clear, &mut visited));
+        rustmage_core::engine::funding::planner::TEST_PAYMENT_PROJECTIONS.set(0);
+        assert!(!FundingState::from_game(&game, &clear).reachable(&clear));
         assert!(
-            visited.len() <= 2,
+            rustmage_core::engine::funding::planner::TEST_PAYMENT_PROJECTIONS.get() <= 2,
             "{land:?} visited {} states",
-            visited.len()
+            rustmage_core::engine::funding::planner::TEST_PAYMENT_PROJECTIONS.get()
         );
         let action = Action::AnnounceActivate {
             card: augur,
@@ -1069,6 +1440,131 @@ fn renewable_ordinary_mana_preserves_snow_and_colorless_requirements() {
             act(&mut game, action);
         } else {
             reject(&mut game, action);
+        }
+    }
+}
+
+#[test]
+fn guarded_producers_beyond_the_payment_window_remain_manual_at_priority() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    game.state.players[p.index()].mana = [0; 6];
+    let mut last = 0;
+    for _ in 0..65 {
+        last = put(&mut game, p, "Wastewood Verge", Zone::Battlefield);
+    }
+    let goal = spell_goal(p, [0; 6], 65);
+    let world = FundingState::from_game(&game, &goal);
+    assert!(!world.reachable(&goal));
+    ability_evaluation::SUBTYPE_SCANS.set(0);
+    let manual = game
+        .legal_actions()
+        .into_iter()
+        .find(|a| matches!(a, Action::ActivateMana { card, ability: 0, .. } if *card == last))
+        .unwrap();
+    assert_eq!(ability_evaluation::SUBTYPE_SCANS.get(), 1);
+    assert!(!world.visit_spell_payment_moves(&goal, Some(&manual), |_| true, &mut |_| true));
+    assert!(!world.visit_spell_payment_moves(&goal, None, |_| true, &mut |a| a == manual));
+    act(&mut game, manual);
+    assert!(game.state.objects[last as usize].tapped);
+    let world = FundingState::from_game(&game, &goal);
+    assert!(world.reachable(&goal));
+    // A different position can expose the conditional black output.
+    put(&mut game, p, "Forest", Zone::Battlefield);
+    ability_evaluation::SUBTYPE_SCANS.set(0);
+    let alternatives = game
+        .legal_actions()
+        .into_iter()
+        .filter(|a| matches!(a, Action::ActivateMana { ability: 1, .. }))
+        .count();
+    assert_eq!(alternatives, 64);
+    assert_eq!(ability_evaluation::SUBTYPE_SCANS.get(), 1);
+}
+
+#[test]
+fn repeated_payment_modes_share_success_and_failure_without_losing_source_identity() {
+    let p = Player::P0;
+    for name in ["Starting Town", "Buried Treasure", "Overgrown Tomb"] {
+        for count in [16, 128, 256] {
+            let mut game = scenario(p);
+            game.state.players[p.index()].mana = [0; 6];
+            let ids = (0..count)
+                .map(|_| put(&mut game, p, name, Zone::Battlefield))
+                .collect::<Vec<_>>();
+            let before = game.snapshot();
+            for (cost, payable) in [(3, true), (count + 1, false)] {
+                let goal = spell_goal(p, [0; 6], cost);
+                let world = FundingState::from_game(&game, &goal);
+                use rustmage_core::engine::funding::TEST_SOURCE_PROBES;
+                TEST_SOURCE_PROBES.set(0);
+                let mut queries = 0;
+                let mut shown = Vec::new();
+                world.visit_spell_payment_moves(
+                    &goal,
+                    None,
+                    |next| {
+                        queries += 1;
+                        next.reachable(&goal)
+                    },
+                    &mut |a| {
+                        shown.push(a);
+                        false
+                    },
+                );
+                // Five colors, possibly colorless, and a late color choice
+                // which can itself have five results. Zero modes are not free.
+                eprintln!(
+                    "{name} x{count}, cost {cost}, {queries} checks, {} actions",
+                    shown.len()
+                );
+                assert!(
+                    queries <= 12,
+                    "{name} x{count}, cost {cost}: {queries} checks"
+                );
+                let probes = TEST_SOURCE_PROBES.get();
+                assert!(
+                    probes <= 1 + queries,
+                    "{name} x{count}, cost {cost}: {probes} provider checks"
+                );
+                if payable {
+                    let moves = world.action_moves(&goal);
+                    assert_eq!(
+                        shown,
+                        moves.iter().map(|m| world.action(m)).collect::<Vec<_>>()
+                    );
+                    let last = if name == "Overgrown Tomb" {
+                        assert_eq!(shown.len(), ids.len() * 2);
+                        shown
+                            .iter()
+                            .find(|a| {
+                                matches!(a, Action::TapGrantedMana { card, grantor, .. }
+                            if Some(card) == ids.last() && *grantor == game.object_ref(*card))
+                            })
+                            .unwrap()
+                    } else {
+                        assert!(shown.len() >= ids.len() * 5);
+                        let last = shown.last().unwrap();
+                        assert!(
+                            matches!(last, Action::ActivateMana { card, .. } if Some(card) == ids.last())
+                        );
+                        last
+                    };
+                    let mut checks = 0;
+                    assert!(world.visit_spell_payment_moves(
+                        &goal,
+                        Some(last),
+                        |next| {
+                            checks += 1;
+                            next.reachable(&goal)
+                        },
+                        &mut |a| a == *last
+                    ));
+                    assert_eq!(checks, 1);
+                } else {
+                    assert!(shown.is_empty());
+                }
+            }
+            assert_eq!(game.snapshot(), before);
         }
     }
 }
@@ -1114,28 +1610,26 @@ fn basic_land_payment_queries_share_proofs_but_keep_each_action_in_order() {
         }
         let mut ordinary = Vec::new();
         let mut checks = 0;
-        world.visit_distinct_actions(
-            &goal,
-            |step| {
-                world.visit_applied_for(step, Some(&goal), &mut |next| {
-                    checks += 1;
-                    next.reachable(&goal, &mut HashSet::new())
-                })
-            },
-            &mut |a| {
-                ordinary.push(a);
-                false
-            },
-        );
+        // Price each concrete land independently as a reference for the
+        // grouped listing. The production path must not repeat this work.
+        for step in world.action_moves(&goal) {
+            if world.visit_applied(&step, &mut |next| {
+                checks += 1;
+                next.reachable(&goal)
+            }) {
+                ordinary.push(world.action(&step));
+            }
+        }
         assert_eq!(checks, 10);
         let before = child.snapshot();
         let mut verified = Vec::new();
         let mut queries = 0;
         world.visit_spell_payment_moves(
             &goal,
+            None,
             |next| {
                 queries += 1;
-                next.reachable(&goal, &mut HashSet::new())
+                next.reachable(&goal)
             },
             &mut |a| {
                 verified.push(a);
@@ -1153,9 +1647,10 @@ fn basic_land_payment_queries_share_proofs_but_keep_each_action_in_order() {
         let mut first_only = 0;
         assert!(world.visit_spell_payment_moves(
             &goal,
+            None,
             |next| {
                 first_only += 1;
-                next.reachable(&goal, &mut HashSet::new())
+                next.reachable(&goal)
             },
             &mut |a| a == ordinary[0]
         ));
@@ -1223,34 +1718,19 @@ fn animated_forests_keep_distinct_colored_mana_grants_during_payment() {
     assert_eq!(game.state.players[p.index()].mana, [0, 0, 0, 0, 1, 0]);
 }
 
-fn check_renewable_progress(
+fn check_manual_filter(
     world: &FundingState<'_>,
     goal: &FundingGoal,
     source: CardId,
     context: &str,
 ) {
-    use rustmage_core::engine::funding::planner::Search;
-    let first = world
-        .moves(goal)
-        .into_iter()
-        .find(|step| world.resources[step.resource].id == source)
-        .unwrap();
-    assert!(world.visit_applied_for(&first, Some(goal), &mut |next| {
-        let search = Search {
-            world: next,
-            goal,
-            evidence: None,
-            visited: &mut HashSet::new(),
-            completion: &mut |_| true,
-        };
-        let moves = search.moves(false);
-        assert!(moves.iter().any(|m| search.renewable_color(m).is_some()));
-        assert!(
-            search.renewable_shortfall(&moves) || search.can_postpone_renewals(&moves),
-            "{context} cannot be paid with more ordinary mana alone"
-        );
-        true
-    }));
+    assert!(
+        world
+            .moves(goal)
+            .iter()
+            .all(|step| world.resources[step.resource].id != source),
+        "{context} must not use a filter before the player supplies its mana"
+    );
 }
 
 // Castle's second ability can open a nested mana payment. It cannot
@@ -1261,47 +1741,27 @@ fn mana_inventories(mut game: Game, player: Player) -> [Game; 2] {
     [game, original]
 }
 
-// Inspect just the first renewal. A regression here must not recurse into
-// an unlimited sequence of mana activations.
-fn check_life_renewals(
+// Check both the absence of a speculative mana activation and whether
+// the remaining costs can actually be paid after floating enough mana.
+#[track_caller]
+fn check_manual_life_payment(
     world: &FundingState<'_>,
     goal: &FundingGoal,
-    source: CardId,
-    missing_cost: bool,
-    no_remedy: bool,
+    filter: CardId,
+    henge: CardId,
+    payable: bool,
 ) {
-    use rustmage_core::engine::funding::planner::Search;
-    let first = world
-        .moves(goal)
-        .into_iter()
-        .find(|step| world.resources[step.resource].id == source)
-        .unwrap();
-    assert!(world.visit_applied_for(&first, Some(goal), &mut |next| {
-        let search = Search {
-            world: next,
-            goal,
-            evidence: None,
-            visited: &mut HashSet::new(),
-            completion: &mut |w| w.cost_completion(),
-        };
-        let moves = search.moves(false);
-        assert!(
-            moves
-                .iter()
-                .any(|step| search.renewable_color(step).is_some())
-        );
-        let deferred = !search.moves(true).is_empty();
-        assert_eq!(
-            search.renewable_shortfall(&moves),
-            missing_cost && no_remedy,
-            "deferred={deferred}",
-        );
-        assert_eq!(
-            search.can_postpone_renewals(&moves),
-            missing_cost && !deferred
-        );
-        true
-    }));
+    check_manual_filter(world, goal, filter, "discounted Scarecrow");
+    check_manual_filter(world, goal, henge, "life gain");
+    let mut funded = world.clone();
+    funded.mana = [8; 6];
+    assert_eq!(
+        world.game.check_work(|| funded.reachable(goal)),
+        Some(payable),
+        "life = {}, source = {:?}",
+        world.life,
+        goal.source
+    );
 }
 
 #[test]
@@ -1330,7 +1790,7 @@ fn a_free_filter_cannot_replace_phyrexian_life_for_plot() {
             game.state.players[p.index()].life = life;
             game.state.objects[henge as usize].tapped = tapped;
             let world = FundingState::from_game(&game, &goal);
-            check_life_renewals(&world, &goal, source, life < 2, tapped);
+            check_manual_life_payment(&world, &goal, source, henge, life >= 2);
         }
     }
 }
@@ -1357,12 +1817,12 @@ fn a_free_filter_cannot_replace_phyrexian_life_for_embalm() {
             game.state.players[p.index()].life = life;
             game.state.objects[henge as usize].tapped = tapped;
             let world = FundingState::from_game(&game, &goal);
-            check_life_renewals(&world, &goal, source, life < 2, tapped);
+            check_manual_life_payment(&world, &goal, source, henge, life >= 2);
         }
         put(&mut game, p.other(), "Karn's Sylex", Zone::Battlefield);
         game.state.players[p.index()].life = 20;
         let world = FundingState::from_game(&game, &goal);
-        check_life_renewals(&world, &goal, source, true, true);
+        check_manual_life_payment(&world, &goal, source, henge, false);
     }
 }
 
@@ -1371,7 +1831,7 @@ fn a_free_filter_cannot_repeat_a_life_gain_tap() {
     let p = Player::P0;
     let (mut game, source) = free_filter(p);
     put(&mut game, p, "Castle Garenbrig", Zone::Battlefield);
-    put(&mut game, p, "The Great Henge", Zone::Battlefield);
+    let henge = put(&mut game, p, "The Great Henge", Zone::Battlefield);
     put(&mut game, p, "Noctis, Prince of Lucis", Zone::Battlefield);
     put(&mut game, p, "Encroaching Mycosynth", Zone::Battlefield);
     let card = put(&mut game, p, "Tenacious Underdog", Zone::Graveyard);
@@ -1401,11 +1861,28 @@ fn a_free_filter_cannot_repeat_a_life_gain_tap() {
         if let Some(name) = extra {
             put(&mut game, p, name, Zone::Battlefield);
         }
-        let mut world = FundingState::from_game(&game, &goal);
-        world.set_purpose(game.purpose_for_item(&a.item));
-        world.set_payment_context(&a);
-        assert!(!world.deferred_moves(&goal).is_empty());
-        check_life_renewals(&world, &goal, source, true, !can_pay);
+        let check = |current: &Game, payable| {
+            let mut world = FundingState::from_game(current, &goal);
+            world.set_purpose(current.purpose_for_item(&a.item));
+            world.set_payment_context(&a);
+            check_manual_life_payment(&world, &goal, source, henge, payable);
+        };
+        check(&game, false);
+        let mut actual = game.clone();
+        let gain = Action::ActivateMana {
+            card: henge,
+            ability: 0,
+            counter_payment: Counters::default(),
+            payment: [0; 6],
+            production: [0, 0, 0, 0, 2, 0],
+        };
+        act(&mut actual, gain.clone());
+        assert_eq!(
+            actual.state.players[p.index()].life,
+            if extra.is_some() { 5 } else { 3 }
+        );
+        reject(&mut actual, gain);
+        check(&actual, can_pay);
     }
 }
 
@@ -1450,9 +1927,14 @@ fn check_ordered_spell_life(name: &str, method: CastMethod, fee: u32, grant: Opt
             );
             world.set_purpose(game.purpose_for_item(&a.item));
             world.set_payment_context(&a);
-            assert!(world.has_cost_rows());
+            assert!(
+                world
+                    .cast_costs
+                    .as_deref()
+                    .is_some_and(|c| !c.clauses.is_empty())
+            );
             assert_eq!(world.has_contributions(), grant.is_some());
-            check_life_renewals(&world, &goal, source, life < fee, tapped);
+            check_manual_life_payment(&world, &goal, source, henge, life >= fee);
         }
     }
 }
@@ -1529,13 +2011,7 @@ fn a_free_filter_cannot_replace_dawnhand_counters_or_blitz_life() {
             world.set_purpose(current.purpose_for_item(&a.item));
             world.set_payment_context(&a);
             // The Henge can gain life but cannot supply counters.
-            check_life_renewals(
-                &world,
-                &goal,
-                source,
-                life < 2 || counters < 3,
-                tapped || counters < 3,
-            );
+            check_manual_life_payment(&world, &goal, source, henge, life >= 2 && counters >= 3);
         }
     }
 }
@@ -1563,10 +2039,10 @@ fn a_free_filter_cannot_replace_a_forbidden_sacrifice() {
         ..spell_goal(p, [1, 0, 1, 0, 0, 0], 6)
     };
     let world = FundingState::from_game(&game, &goal);
-    check_renewable_progress(&world, &goal, source, "a prohibited sacrifice");
+    check_manual_filter(&world, &goal, source, "a prohibited sacrifice");
     put(&mut game, p, "Castle Garenbrig", Zone::Battlefield);
     let world = FundingState::from_game(&game, &goal);
-    check_renewable_progress(
+    check_manual_filter(
         &world,
         &goal,
         source,
@@ -1574,18 +2050,35 @@ fn a_free_filter_cannot_replace_a_forbidden_sacrifice() {
     );
     put(&mut game, p, "The Great Henge", Zone::Battlefield);
     let world = FundingState::from_game(&game, &goal);
-    check_renewable_progress(
+    check_manual_filter(
         &world,
         &goal,
         source,
         "a life-gaining tap cannot remove a prohibition",
     );
-    assert!(!world.reachable(&goal, &mut HashSet::new()));
+    assert!(!world.reachable(&goal));
     let activation = Action::AnnounceActivate {
         card: charge,
         ability: 0,
         counter_payment: Counters::default(),
     };
+    reject(&mut game, activation.clone());
+    // Float the full price. With the prohibition still in place,
+    // the self-sacrifice remains illegal.
+    for i in 0..8 {
+        let mut production = [0; 6];
+        production[if i == 0 { 0 } else { 2 }] = 1;
+        act(
+            &mut game,
+            Action::ActivateMana {
+                card: source,
+                ability: 0,
+                counter_payment: Counters::default(),
+                payment: [0; 6],
+                production,
+            },
+        );
+    }
     reject(&mut game, activation.clone());
     game.move_object(prohibition, Zone::Graveyard);
     act(&mut game, activation);
@@ -1615,13 +2108,13 @@ fn renewable_mana_can_wait_while_a_snow_or_treasure_source_is_considered() {
             ..spell_goal(p, [0; 6], 1)
         };
         let world = FundingState::from_game(&game, &snow);
-        check_renewable_progress(&world, &snow, source, finite);
-        let mut visited = HashSet::new();
-        assert!(!world.reachable(&snow, &mut visited));
+        check_manual_filter(&world, &snow, source, finite);
+        rustmage_core::engine::funding::planner::TEST_PAYMENT_PROJECTIONS.set(0);
+        assert!(!world.reachable(&snow));
         assert!(
-            visited.len() <= 36,
+            rustmage_core::engine::funding::planner::TEST_PAYMENT_PROJECTIONS.get() <= 36,
             "{finite} used {} states",
-            visited.len()
+            rustmage_core::engine::funding::planner::TEST_PAYMENT_PROJECTIONS.get()
         );
         reject(
             &mut game,
@@ -1643,11 +2136,11 @@ fn renewable_mana_can_wait_while_a_snow_or_treasure_source_is_considered() {
     };
     spell.treasure_mana_only = true;
     world.set_purpose(Purpose::Spell(spell));
-    check_renewable_progress(&world, &goal, source, "a second Treasure");
+    check_manual_filter(&world, &goal, source, "a second Treasure");
     put(&mut game, p, "Castle Garenbrig", Zone::Battlefield);
     let mut world = spell_world(&game, rhox, &goal);
     world.set_purpose(Purpose::Spell(spell));
-    check_renewable_progress(
+    check_manual_filter(
         &world,
         &goal,
         source,
@@ -1685,9 +2178,10 @@ fn floating_inputs_cannot_buy_an_unaffordable_filter_during_payment() {
     let mut actions = Vec::new();
     world.visit_spell_payment_moves(
         &goal,
+        None,
         |next| {
             count += 1;
-            next.reachable(&goal, &mut HashSet::new())
+            next.reachable(&goal)
         },
         &mut |a| {
             actions.push(a);
@@ -1731,29 +2225,105 @@ fn treasure_and_an_unpaid_tap_cannot_convert_ordinary_mana_into_snow() {
         ..spell_goal(p, [0; 6], 1)
     };
     let world = FundingState::from_game(&game, &goal);
-    assert!(!world.deferred_moves(&goal).is_empty());
-    check_renewable_progress(&world, &goal, source, "mixed inventory");
-    let mut visited = HashSet::new();
-    assert!(!world.reachable(&goal, &mut visited));
-    assert!(visited.len() <= 6);
+    assert!(
+        world
+            .moves(&goal)
+            .iter()
+            .all(|step| !step.has_pending_cost())
+    );
+    check_manual_filter(&world, &goal, source, "mixed inventory");
+    rustmage_core::engine::funding::planner::TEST_PAYMENT_PROJECTIONS.set(0);
+    assert!(!world.reachable(&goal));
+    assert!(rustmage_core::engine::funding::planner::TEST_PAYMENT_PROJECTIONS.get() <= 6);
     let bear = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
     let aura = put(&mut game, p, "Kenrith's Transformation", Zone::Battlefield);
     game.state.objects[aura as usize].attached_to = Some(game.object_ref(bear));
     assert!(game.has_subtype(bear, "Elk"));
     let world = FundingState::from_game(&game, &goal);
-    check_renewable_progress(&world, &goal, source, "a nonproducing Aura");
-    assert!(!world.reachable(&goal, &mut HashSet::new()));
+    check_manual_filter(&world, &goal, source, "a nonproducing Aura");
+    assert!(!world.reachable(&goal));
     put(&mut game, p.other(), "Tyvar Kell", Zone::Battlefield);
     let world = FundingState::from_game(&game, &goal);
-    check_renewable_progress(&world, &goal, source, "an opposing static mana grant");
-    assert!(!world.reachable(&goal, &mut HashSet::new()));
+    check_manual_filter(&world, &goal, source, "an opposing static mana grant");
+    assert!(!world.reachable(&goal));
     put(&mut game, p, "Snow-Covered Forest", Zone::Battlefield);
-    assert!(FundingState::from_game(&game, &goal).reachable(&goal, &mut HashSet::new()));
+    assert!(FundingState::from_game(&game, &goal).reachable(&goal));
 }
 
 #[test]
+fn one_priority_menu_shares_current_layers_across_all_mana_sources() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let bear = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+    let change = put(&mut game, p, "Kenrith's Transformation", Zone::Hand);
+    cast(&mut game, change, Some(Target::Card(bear)));
+    settle(&mut game);
+    // The draw put a Forest in hand. No spell or source costs need
+    // hypothetical worlds here. The number of taps can grow freely.
+    let count = || ability_evaluation::EVALUATION_COUNT.with(std::cell::Cell::get);
+    let mut lands = Vec::new();
+    for size in [4, 64, 256] {
+        while lands.len() < size {
+            lands.push(put(&mut game, p, "Forest", Zone::Battlefield));
+        }
+        let before = count();
+        let actions = game.legal_actions();
+        let reads = count() - before;
+        let taps: Vec<_> = actions
+            .iter()
+            .filter_map(|action| match action {
+                Action::TapMana { card } => Some(*card),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(taps, lands);
+        assert!(
+            reads <= 1,
+            "{size} taps evaluated the current layers {reads} times"
+        );
+
+        // An early return and a different game must not retain stale layers.
+        let mut child = game.clone();
+        act(
+            &mut child,
+            Action::TapMana {
+                card: lands[size - 1],
+            },
+        );
+        assert!(!child.legal_actions().contains(&Action::TapMana {
+            card: lands[size - 1]
+        }));
+        child.move_object(change, Zone::Graveyard);
+        assert!(!child.has_subtype(bear, "Elk"));
+        assert_eq!(game.legal_actions(), actions);
+        assert!(game.has_subtype(bear, "Elk"));
+    }
+}
+
+#[test]
+fn snow_attachments_are_type_facts_even_when_layer_six_is_active() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let bear = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+    let change = put(&mut game, p, "Kenrith's Transformation", Zone::Hand);
+    cast(&mut game, change, Some(Target::Card(bear)));
+    settle(&mut game);
+    assert!(game.has_subtype(bear, "Elk"));
+    let land = put(&mut game, p, "Forest", Zone::Battlefield);
+    let aura = put(&mut game, p, "Glittering Frost", Zone::Hand);
+    cast(&mut game, aura, Some(Target::Card(land)));
+    settle(&mut game);
+    // Snow is an input to conditions evaluated in layer six.
+    let count = || ability_evaluation::EVALUATION_COUNT.with(std::cell::Cell::get);
+    let before = count();
+    assert!(ability_world::CharacteristicWorld::snow(&game, land));
+    assert!(!ability_world::CharacteristicWorld::snow(&game, bear));
+    assert_eq!(count() - before, 0);
+    game.move_object(aura, Zone::Graveyard);
+    assert!(!ability_world::CharacteristicWorld::snow(&game, land));
+}
+#[test]
 fn a_snow_renewal_can_pay_after_ordinary_mana_covers_the_numeric_cost() {
-    use rustmage_core::engine::funding::planner::Search;
     let p = Player::P1;
     let (mut game, ordinary) = free_filter(p);
     let snow = put(&mut game, p, "Signpost Scarecrow", Zone::Battlefield);
@@ -1772,45 +2342,13 @@ fn a_snow_renewal_can_pay_after_ordinary_mana_covers_the_numeric_cost() {
         ..spell_goal(p, [0; 6], 2)
     };
     assert_eq!(goal.snow_cost(), 2);
-    let mut world = FundingState::from_game(&game, &goal);
-    for source in [ordinary, snow] {
-        let step = world
-            .moves(&goal)
-            .into_iter()
-            .find(|m| world.resources[m.resource].id == source && m.ability == Some(0))
-            .unwrap();
-        let mut successor = None;
-        assert!(world.visit_applied_for(&step, Some(&goal), &mut |next| {
-            successor = Some(next.clone());
-            true
-        }));
-        world = successor.unwrap();
-    }
-    let mut trial = Search {
-        world: &world,
-        goal: &goal,
-        evidence: None,
-        visited: &mut HashSet::new(),
-        completion: &mut |_| true,
+    let activate = Action::AnnounceActivate {
+        card: spirit,
+        ability: 0,
+        counter_payment: Counters::default(),
     };
-    let moves = trial.moves(false);
-    assert!(!trial.try_complete(&trial.payment()));
-    assert!(
-        trial.try_renewable_payment(&moves, [0; 6]),
-        "renew with the snow producer even when the nominal cost is covered"
-    );
-    let mut visited = HashSet::new();
-    assert!(world.reachable(&goal, &mut visited));
-    assert!(visited.len() <= 2);
-    iko::branch(
-        &mut game,
-        Action::AnnounceActivate {
-            card: spirit,
-            ability: 0,
-            counter_payment: Counters::default(),
-        },
-    );
     for card in [ordinary, snow, snow] {
+        reject(&mut game, activate.clone());
         iko::branch(
             &mut game,
             Action::ActivateMana {
@@ -1822,6 +2360,9 @@ fn a_snow_renewal_can_pay_after_ordinary_mana_covers_the_numeric_cost() {
             },
         );
     }
+    let world = FundingState::from_game(&game, &goal);
+    assert!(world.reachable(&goal));
+    iko::branch(&mut game, activate);
     pay(&mut game);
     settle(&mut game);
     assert!(game.has_subtype(spirit, "Warrior"));
@@ -1926,9 +2467,9 @@ fn fixed_control_and_equipment_preserve_activation_color_bounds() {
                 world.fixed_mana_cannot_pay(&goal),
                 "no black with {description}"
             );
-            let mut visited = HashSet::new();
-            assert!(!world.reachable(&goal, &mut visited));
-            assert!(visited.is_empty());
+            rustmage_core::engine::funding::planner::TEST_PAYMENT_PROJECTIONS.set(0);
+            assert!(!world.reachable(&goal));
+            assert!(rustmage_core::engine::funding::planner::TEST_PAYMENT_PROJECTIONS.get() == 0);
         };
         check(&g, "unassigned Signets");
         let mace = put(&mut g, p, "Mace of the Valiant", Zone::Battlefield);
@@ -1938,6 +2479,10 @@ fn fixed_control_and_equipment_preserve_activation_color_bounds() {
         g.record_control(g.object_ref(talisman), p, None);
         assert_eq!(g.object_view(talisman).controller, p);
         check(&g, "transferred control of a Talisman");
+        // An unrelated blocking restriction used to make Kenrith try
+        // every order of the remaining taps for a missing color.
+        put(&mut g, p, "Beloved Princess", Zone::Battlefield);
+        check(&g, "a power restriction on blockers");
         put(&mut g, p, "Silverwing Squadron", Zone::Battlefield);
         check(&g, "a creature with characteristic-defining power");
         let bear = put(&mut g, p, "Grizzly Bears", Zone::Battlefield);
@@ -1991,7 +2536,7 @@ fn a_passive_attachment_stat_does_not_invalidate_a_conversion_bound() {
     );
     put(&mut g, p, "Forest", Zone::Battlefield);
     assert!(
-        g.legal_actions()
+        !g.legal_actions()
             .iter()
             .any(|a| matches!(a, Action::AnnounceMana {card,..} if *card == signpost))
     );
@@ -2031,7 +2576,7 @@ fn dynamic_power_preserves_threshold_production_bounds() {
 }
 
 #[test]
-fn food_costs_share_layer_queries_and_preserve_each_legal_goose() {
+fn food_costs_do_not_enter_payment_queries_and_each_goose_remains_playable() {
     let p = Player::P1;
     let mut game = scenario(p);
     for _ in 0..2 {
@@ -2058,16 +2603,16 @@ fn food_costs_share_layer_queries_and_preserve_each_legal_goose() {
         let start = count();
         let moves = world.moves(&goal);
         let reads = count() - start;
-        // Two Islands and, with our Food, five outputs from each Goose.
-        assert_eq!(moves.len(), if owner == p { 17 } else { 2 });
+        // An opponent's Food and our Food both leave exactly two Islands.
+        assert_eq!(moves.len(), 2);
         assert!(
             reads <= 2,
             "listing payments took {reads} layer evaluations"
         );
         let start = count();
-        let affordable = world.reachable(&goal, &mut HashSet::new());
+        let affordable = world.reachable(&goal);
         let checks = count() - start;
-        assert_eq!(affordable, owner == p);
+        assert!(!affordable);
         assert!(
             checks <= 32,
             "checking viability took {checks} layer evaluations"
@@ -2081,7 +2626,7 @@ fn food_costs_share_layer_queries_and_preserve_each_legal_goose() {
         Zone::Battlefield,
     );
     reject(&mut prohibited, Action::AnnounceCast { card: spell });
-    act(&mut game, Action::AnnounceCast { card: spell });
+    reject(&mut game, Action::AnnounceCast { card: spell });
     let start = count();
     let offered: Vec<_> = game
         .legal_actions()
@@ -2097,13 +2642,18 @@ fn food_costs_share_layer_queries_and_preserve_each_legal_goose() {
         })
         .collect();
     let reads = count() - start;
-    // Each Goose can commit to green or defer its color until after paying.
-    // Neither route can spend the opponent's Food.
-    let expected = [[0, 0, 0, 0, 1, 0], [0; 6]]
-        .into_iter()
-        .flat_map(|production| geese.map(|card| (card, production)))
-        .collect::<Vec<_>>();
-    assert_eq!(offered, expected);
+    // A standalone activation can make any color. Each Goose can
+    // defer the decision until after the Food payment.
+    for goose in geese {
+        for color in 0..6 {
+            let mut production = [0; 6];
+            if color < 5 {
+                production[color] = 1;
+            }
+            assert!(offered.contains(&(goose, production)), "{offered:?}");
+        }
+    }
+    assert_eq!(offered.len(), 18);
     assert!(
         reads <= 350,
         "the complete menu took {reads} layer evaluations"
@@ -2148,17 +2698,19 @@ fn animated_mana_filters_cannot_increase_dance_of_the_manses_x() {
     g.state.players[p.index()].mana = [0; 6];
     let goal = spell_goal(p, [1, 1, 0, 0, 0, 0], 5);
     let world = spell_world(&g, card, &goal);
-    let mut visited = HashSet::new();
-    assert!(!world.reachable(&goal, &mut visited));
+    rustmage_core::engine::funding::planner::TEST_PAYMENT_PROJECTIONS.set(0);
+    assert!(!world.reachable(&goal));
     assert!(
-        visited.is_empty(),
+        rustmage_core::engine::funding::planner::TEST_PAYMENT_PROJECTIONS.get() == 0,
         "the Eggs each cost a mana to make a mana"
     );
     assert_eq!(world.total_mana_upper(), 6);
     // If the caller has separately included a proposed activation's
     // input in its total, count gross tap outputs to avoid charging twice.
     assert_eq!(
-        world.mana_upper_until(8, world.tap_mana_effects_upper(false), true),
+        world
+            .mana_upper_until(8, world.tap_mana_effects_upper(false), true)
+            .0,
         8
     );
     act(&mut g, Action::AnnounceCast { card });
@@ -2187,12 +2739,15 @@ fn tap_filter_preserves_discounts_color_choices_and_late_payment() {
             put(&mut g, p, "Plains", Zone::Battlefield);
         }
         let world = spell_world(&g, card, &goal);
-        assert!(world.reachable(&goal, &mut HashSet::new()));
-        act(&mut g, start);
-        act(&mut g, Action::ChooseX { value: 0 });
-        if g.legal_actions().contains(&Action::FinishTargets) {
-            act(&mut g, Action::FinishTargets);
-        }
+        assert!(!world.reachable(&goal));
+        reject(&mut g, start.clone());
+        let cast = |g: &mut Game| {
+            iko::branch(g, start.clone());
+            act(g, Action::ChooseX { value: 0 });
+            if g.legal_actions().contains(&Action::FinishTargets) {
+                act(g, Action::FinishTargets);
+            }
+        };
         let blue = [0, 1, 0, 0, 0, 0];
         if !discounted {
             // Announce before floating mana, pay the conversion, then
@@ -2209,14 +2764,17 @@ fn tap_filter_preserves_discounts_color_choices_and_late_payment() {
             );
             act(&mut late, Action::TapMana { card: land });
             pay(&mut late);
-            reject(
-                &mut late,
+            let mut white = late.clone();
+            iko::branch(
+                &mut white,
                 Action::ChooseMana {
                     production: [1, 0, 0, 0, 0, 0],
                 },
             );
+            reject(&mut white, start.clone());
             iko::branch(&mut late, Action::ChooseMana { production: blue });
             assert_eq!(late.object_view(egg).zone, Zone::Graveyard);
+            cast(&mut late);
             choose(&mut late, |a| matches!(a, Action::TapMana { .. }));
             pay(&mut late);
             settle(&mut late);
@@ -2235,6 +2793,7 @@ fn tap_filter_preserves_discounts_color_choices_and_late_payment() {
             },
         );
         assert_eq!(g.object_view(egg).zone, Zone::Graveyard);
+        cast(&mut g);
         choose(&mut g, |a| matches!(a, Action::TapMana { .. }));
         act(
             &mut g,
@@ -2259,16 +2818,8 @@ fn an_extra_mana_effect_can_turn_a_tap_filter_into_a_net_producer() {
         g.state.players[p.index()].mana = [1, 0, 0, 0, 0, 1];
         let goal = spell_goal(p, [1, 1, 0, 0, 0, 0], gain);
         let world = spell_world(&g, card, &goal);
-        assert!(
-            world.total_mana_upper() >= goal.mana_total(),
-            "{benefactor}"
-        );
-        assert!(world.reachable(&goal, &mut HashSet::new()), "{benefactor}");
-        act(&mut g, Action::AnnounceCast { card });
-        act(&mut g, Action::ChooseX { value: gain });
-        if g.legal_actions().contains(&Action::FinishTargets) {
-            act(&mut g, Action::FinishTargets);
-        }
+        assert!(!world.reachable(&goal), "{benefactor}");
+        reject(&mut g, Action::AnnounceCast { card });
         iko::branch(
             &mut g,
             Action::ActivateMana {
@@ -2280,8 +2831,142 @@ fn an_extra_mana_effect_can_turn_a_tap_filter_into_a_net_producer() {
             },
         );
         assert_eq!(g.state.players[p.index()].mana, [1, 1 + gain, 0, 0, 0, 0]);
+        assert!(
+            spell_world(&g, card, &goal).reachable(&goal),
+            "{benefactor}"
+        );
+        act(&mut g, Action::AnnounceCast { card });
+        act(&mut g, Action::ChooseX { value: gain });
+        if g.legal_actions().contains(&Action::FinishTargets) {
+            act(&mut g, Action::FinishTargets);
+        }
         pay(&mut g);
         settle(&mut g);
         assert_eq!(g.object_view(card).zone, Zone::Graveyard);
+    }
+}
+
+#[test]
+fn raw_cast_and_activation_check_only_the_supplied_distribution() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let giant = put(&mut game, p, "Hill Giant", Zone::Hand);
+    let glass = put(&mut game, p, "Magnifying Glass", Zone::Battlefield);
+    game.state.players[p.index()].mana = [4; 6];
+    let menu = game.legal_actions();
+    let before = game.snapshot();
+    for proposed in [
+        Action::Cast {
+            card: giant,
+            target: None,
+            payment: [3, 0, 0, 1, 0, 0],
+        },
+        Action::Cast {
+            card: giant,
+            target: None,
+            payment: [4, 0, 0, 0, 0, 0],
+        },
+        Action::Activate {
+            card: glass,
+            ability: 1,
+            target: None,
+            counter_payment: Counters::default(),
+            payment: [4, 0, 0, 0, 0, 0],
+        },
+        Action::Activate {
+            card: glass,
+            ability: 1,
+            target: None,
+            counter_payment: Counters::default(),
+            payment: [u32::MAX; 6],
+        },
+    ] {
+        let expected = menu.contains(&proposed);
+        let mut visited = 0;
+        let found = game.visit_unfiltered_actions(
+            &std::cell::Cell::new(0),
+            Some(&proposed),
+            &mut |action| {
+                if matches!(action, Action::Cast { .. } | Action::Activate { .. }) {
+                    visited += 1;
+                }
+                action == proposed
+            },
+        );
+        assert_eq!(found, expected, "{proposed:?}");
+        assert_eq!(visited, usize::from(expected), "checking {proposed:?}");
+        let mut branch = game.clone();
+        if expected {
+            let mut indexed = game.clone();
+            let i = menu.iter().position(|a| *a == proposed).unwrap();
+            indexed.apply_index(p, indexed.revision(), i).unwrap();
+            act(&mut branch, proposed);
+            assert_eq!(branch.snapshot(), indexed.snapshot());
+        } else {
+            reject(&mut branch, proposed);
+            assert_eq!(branch.snapshot(), before);
+        }
+    }
+    assert_eq!(
+        menu.iter()
+            .filter(|a| matches!(a,Action::Cast{card,..} if *card==giant))
+            .count(),
+        56
+    );
+    assert_eq!(
+        menu.iter()
+            .filter(|a| matches!(a,Action::Activate{card,ability:1,..} if *card==glass))
+            .count(),
+        126
+    );
+    assert_eq!(game.snapshot(), before);
+}
+
+#[test]
+fn equivalent_spells_after_the_first_eight_share_one_affordability_check() {
+    use rustmage_core::engine::funding::TEST_SOURCE_PROBES;
+    let p = Player::P1;
+    let mut game = scenario(p);
+    game.state.players[p.index()].mana = [0; 6];
+    for _ in 0..6 {
+        put(&mut game, p, "Forest", Zone::Battlefield);
+    }
+    for name in [
+        "Llanowar Elves",
+        "Savannah Lions",
+        "Hill Giant",
+        "Serra Angel",
+        "Bear Cub",
+        "Colossal Dreadmaw",
+        "Shivan Dragon",
+        "Opt",
+        "Divination",
+    ] {
+        put(&mut game, p, name, Zone::Hand);
+    }
+    let mut bears = Vec::new();
+    let mut baseline = None;
+    for count in [1, 32, 192] {
+        while bears.len() < count {
+            bears.push(put(&mut game, p, "Grizzly Bears", Zone::Hand));
+        }
+        let before = game.snapshot();
+        TEST_SOURCE_PROBES.set(0);
+        let actions = game.legal_actions();
+        let probes = TEST_SOURCE_PROBES.get();
+        let first = *baseline.get_or_insert(probes);
+        assert!(
+            first > 0 && probes == first,
+            "{probes} source checks for {count} copies, first {first}"
+        );
+        let offered = actions
+            .iter()
+            .filter_map(|a| match a {
+                Action::AnnounceCast { card } if *card >= bears[0] => Some(*card),
+                _ => None,
+            })
+            .collect::<Vec<_>>();
+        assert_eq!(offered, bears);
+        assert_eq!(game.snapshot(), before);
     }
 }

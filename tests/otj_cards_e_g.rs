@@ -71,6 +71,63 @@ fn eriette_takes_the_exact_aura_recipient_until_the_attachment_ends() {
     assert_eq!(game.object_view(eligible).controller, player);
     game.move_object(eriette, Zone::Graveyard);
     assert_eq!(game.object_view(eligible).controller, player);
+
+    // Foraging the stolen Aura returns the Bears to the payer, providing
+    // the second tap for Gene Pollinator after the Forager has produced GG.
+    let mut payment = game.clone();
+    let payer = player.other();
+    payment.record_control(payment.object_ref(aura), payer, None);
+    payment.state.active = payer;
+    payment.state.priority = payer;
+    payment.state.players[payer.index()].mana = [0; 6];
+    payment.state.objects[aura as usize].tapped = true;
+    for name in ["Encroaching Mycosynth", "Ragost, Deft Gastronaut"] {
+        let id = put(&mut payment, payer, name, Zone::Battlefield);
+        payment.state.objects[id as usize].tapped = true;
+    }
+    payment.state.objects[too_costly as usize].tapped = true;
+    let forager = put(&mut payment, payer, "Thornvault Forager", Zone::Battlefield);
+    let pollinator = put(&mut payment, payer, "Gene Pollinator", Zone::Battlefield);
+    let card = put(&mut payment, payer, "Nature's Rhythm", Zone::Hand);
+    reject(&mut payment, Action::AnnounceCast { card });
+    let green = [0, 0, 0, 0, 1, 0];
+    let two = [0, 0, 0, 0, 2, 0];
+    choose(
+        &mut payment,
+        |action| matches!(action,Action::AnnounceMana{card,ability:1,production,..} if *card==forager && [two,[0;6]].contains(production)),
+    );
+    act(
+        &mut payment,
+        Action::ChooseForageRoute {
+            route: ForageRoute::Food,
+        },
+    );
+    let object = payment.object_ref(aura);
+    act(&mut payment, Action::ChooseForage { object });
+    pay(&mut payment);
+    if matches!(payment.state.pending, Pending::EffectMana { .. }) {
+        act(&mut payment, Action::ChooseMana { production: two });
+    }
+    assert_eq!(payment.object_view(eligible).controller, payer);
+    act(
+        &mut payment,
+        Action::AnnounceMana {
+            card: pollinator,
+            ability: 0,
+            counter_payment: Counters::default(),
+            production: green,
+        },
+    );
+    let object = payment.object_ref(eligible);
+    act(&mut payment, Action::ChooseAdditionalCost { object });
+    pay(&mut payment);
+    assert_eq!(
+        payment.state.players[payer.index()].mana,
+        [0, 0, 0, 0, 3, 0]
+    );
+    act(&mut payment, Action::AnnounceCast { card });
+    act(&mut payment, Action::ChooseX { value: 1 });
+
     game.move_object(aura, Zone::Graveyard);
     assert_eq!(game.object_view(eligible).controller, player.other());
 }
@@ -527,6 +584,36 @@ fn ghired_grants_an_actual_tap_ability_to_copy_a_current_controlled_token() {
     let ours = tokens(&game, player, TREASURE);
     assert_eq!(ours.len(), 2);
     assert!(!game.object_view(*ours.last().unwrap()).tapped);
+}
+
+#[test]
+fn linear_lookup_for_giant_beaver_saddle_targets() {
+    let p = Player::P1;
+    let mut game = scenario(p);
+    let beaver = put(&mut game, p, "Giant Beaver", Zone::Battlefield);
+    let n = 32;
+    for _ in 0..n {
+        put(&mut game, p, "Bear Cub", Zone::Battlefield);
+    }
+    let paid = (0..n)
+        .map(|_| put(&mut game, p, "Grizzly Bears", Zone::Battlefield))
+        .collect::<Vec<_>>();
+    saddle(&mut game, beaver, &paid);
+    attack(&mut game, beaver);
+    Game::take_relation_reads();
+    let actions = game.legal_actions();
+    let reads = Game::take_relation_reads();
+    let targets = actions
+        .into_iter()
+        .filter_map(|action| match action {
+            Action::ChooseTarget {
+                target: Target::Card(card),
+            } => Some(card),
+            _ => None,
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(targets, paid);
+    assert!(reads <= 8 * n, "{reads} saddle reads for {n} contributors");
 }
 
 #[test]

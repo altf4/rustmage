@@ -151,6 +151,6 @@ impl Game {
             .linked_choices
             .as_ref()
             .filter(|state| !state.play_grants.is_empty())
-            .map(|state| state.play_grants.clone())
+            .map(|state| state.play_grants.to_vec())
     }
 }

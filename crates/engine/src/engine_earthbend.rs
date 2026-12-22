@@ -89,7 +89,7 @@ impl Game {
             self.state.pending_triggers.push(item);
         }
         if !retained.is_empty() {
-            self.state.earthbend_returns = Some(Box::new(retained));
+            self.state.earthbend_returns = Some(Box::new(retained.into()));
         }
     }
     pub(super) fn earthbend_views(&self) -> Vec<EarthbendReturnView> {
