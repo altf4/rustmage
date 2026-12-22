@@ -56476,13 +56476,13 @@
     },
     {
       "factory_identity": "@token/ecl-oko-elk",
-      "name": "Elk",
+      "name": "Elk Token",
       "subtypes": "Elk",
       "colors": 16
     },
     {
       "factory_identity": "@token/mkm-kaya-spirit",
-      "name": "Spirit",
+      "name": "Spirit Token",
       "subtypes": "Spirit",
       "colors": 5
     },
@@ -56572,7 +56572,7 @@
     },
     {
       "factory_identity": "@token/fin-robot-warrior-blue",
-      "name": "Robot Token",
+      "name": "Robot Warrior Token",
       "subtypes": "Robot Warrior",
       "colors": 2
     },
