@@ -14,6 +14,13 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def standard_faces(root):
+    # The paper-wide snapshots can predate a newly pinned Standard set.
+    standard = json.loads((root/'data/standard/cards.json').read_text())
+    for card in standard['cards']:
+        yield from card.get('card_faces') or [card]
+
+
 def derive(root=ROOT, *, basic=False):
     facts = json.loads((root/'data/land-card-name-facts.json').read_text())
     if facts['schema'] != 1:
@@ -22,6 +29,8 @@ def derive(root=ROOT, *, basic=False):
     required = {'Basic', 'Land'} if basic else {'Land'}
     names = {face['name'] for card in facts['cards'] for face in card['faces']
              if required.issubset(face['type_line'].split(' — ')[0].split())}
+    names.update(face['name'] for face in standard_faces(root)
+                 if required.issubset(face['type_line'].split(' — ')[0].split()))
     # CR201.4d uses the chosen face's characteristics. CR201.4g identifies
     # interchangeable names, while the existing pool excludes cosmetic titles.
     pairs = [line.split('\t') for line in
@@ -42,7 +51,23 @@ def check(root=ROOT):
     packed = root/'data/land-card-names.txt'
     if record['schema'] != 1 or record['facts_sha256'] != sha(facts):
         raise ValueError('land-name facts snapshot changed without provenance update')
-    if record['selectable_names_sha256'] != sha(root/'data/card-names.txt'):
+    selectable = root/'data/card-names.txt'
+    pool = selectable.read_text().splitlines()
+    pins = json.loads((root/'data/card-names-source.json').read_text())
+    if (pool != sorted(set(pool)) or pins['name_count'] != len(pool)
+            or pins['packed_sha256'] != sha(selectable)):
+        raise ValueError('invalid selectable card-name pool or provenance')
+    standard = json.loads((root/'data/standard/cards.json').read_text())
+    for source in (record, pins):
+        supplement = source['standard_supplement']
+        if (supplement['source'] != 'data/standard/cards.json'
+                or supplement['cards_sha256'] != standard['cards_sha256']
+                or supplement['as_of'] != standard['as_of']):
+            raise ValueError('stale Standard supplement for selectable names')
+    missing = {face['name'] for face in standard_faces(root)}.difference(pool)
+    if missing:
+        raise ValueError('missing selectable Standard names: ' + ', '.join(sorted(missing)))
+    if record['selectable_names_sha256'] != sha(selectable):
         raise ValueError('selectable card names changed; refresh the land-name derivation')
     if record['interchangeable_names_sha256'] != sha(root/'data/interchangeable-card-names.tsv'):
         raise ValueError('interchangeable names changed; refresh the land-name derivation')

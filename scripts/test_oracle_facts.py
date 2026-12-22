@@ -8,6 +8,7 @@ import unittest
 from unittest.mock import patch
 
 import check_sources
+import land_card_names
 import link_catalogue
 import link_outside_names
 import oracle_facts
@@ -57,6 +58,22 @@ class _FactsFixture(unittest.TestCase):
 
 
 class OracleFactsTests(_FactsFixture):
+    def test_standard_land_faces_supplement_the_older_name_snapshot(self):
+        self.legal.update(name='Shore // Cove', layout='modal_dfc', card_faces=[
+            dict(name='Shore', type_line='Instant'),
+            dict(name='Cove', type_line='Land — Island'),
+        ])
+        self.standard['cards_sha256'] = oracle_facts.digest(self.standard['cards'])
+        self.write('data/standard/cards.json', self.standard)
+        self.write('data/land-card-name-facts.json', dict(schema=1, cards=[
+            dict(faces=[dict(name='Forest', type_line='Basic Land — Forest')])]))
+        (self.root/'data/card-names.txt').write_text('Cove\nForest\nShore\n')
+        (self.root/'data/interchangeable-card-names.tsv').write_text('')
+        self.assertEqual(land_card_names.derive(self.root), ['Cove', 'Forest'])
+        self.assertEqual(land_card_names.derive(self.root, basic=True), ['Forest'])
+        self.assertEqual({f['name'] for f in land_card_names.standard_faces(self.root)},
+                         {'Shore', 'Cove'})
+
     def load_supplemental_body_fixture(self, card, *, status='not_legal'):
         document = copy.deepcopy(self.supplement)
         card = dict(card, oracle_id=CUTTER)
