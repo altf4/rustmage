@@ -630,6 +630,9 @@ impl FundingState<'_> {
                 &self.lots,
                 purpose,
             )
+            // Renewable mana probes call can_finish without the completion
+            // callback. No amount of extra mana can cover a missing life payment.
+            && self.required_plot_payment.is_none_or(|request| request.can_complete(self))
             && goal.activation_life_payable(self)
             && activation_counter_placement_payable(self, goal)
             && source_exile_payable(self, goal)

@@ -57,10 +57,7 @@ impl PlotPaymentView {
         }
     }
 
-    pub(super) fn can_complete<W: ability_world::CharacteristicWorld + ?Sized>(
-        self,
-        world: &W,
-    ) -> bool {
+    pub(super) fn source_is_current<W: CharacteristicWorld + ?Sized>(self, world: &W) -> bool {
         let object = world.object(self.object.card);
         let source_zone = if self.from_library {
             Zone::Library
@@ -71,9 +68,15 @@ impl PlotPaymentView {
             && object.zone == source_zone
             && object.owner == self.controller
             && object.is_card()
-            && self
-                .phyrexian_life
-                .is_none_or(|life| world.life(self.controller) >= i128::from(life.get()))
+    }
+
+    pub(super) fn can_pay_life<W: CharacteristicWorld + ?Sized>(self, world: &W) -> bool {
+        self.phyrexian_life
+            .is_none_or(|life| world.life(self.controller) >= i128::from(life.get()))
+    }
+
+    pub(super) fn can_complete<W: CharacteristicWorld + ?Sized>(self, world: &W) -> bool {
+        self.source_is_current(world) && self.can_pay_life(world)
     }
 
     fn choose_x(mut self, x: u32) -> Self {
