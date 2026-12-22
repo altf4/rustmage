@@ -4,6 +4,59 @@ use rustmage_core::PermanentType;
 use rustmage_core::engine::*;
 
 #[test]
+fn muldrotha_uses_disguised_type() {
+    let p = Player::P0;
+    for name in [
+        "Bubble Smuggler",
+        "Branch of Vitu-Ghazi",
+        "Concealed Weapon",
+    ] {
+        let mut g = scenario(p);
+        let source = put(&mut g, p, "Muldrotha, the Gravetide", Zone::Battlefield);
+        let id = put(&mut g, p, name, Zone::Graveyard);
+        g.state.players[p.index()].mana = [0, 0, 0, 0, 0, 3];
+        let permission = g.object_ref(source);
+        let disguise = |card| Action::AnnounceDisguiseGraveyard {
+            card,
+            permission,
+            permanent_type: PermanentType::Creature,
+        };
+        let other = put(&mut g, p, "Bubble Smuggler", Zone::Graveyard);
+        let land = put(&mut g, p, "Forest", Zone::Graveyard);
+        let equipment = put(&mut g, p, "Basilisk Collar", Zone::Graveyard);
+        let checkpoint = g.snapshot();
+        let index = g
+            .legal_actions()
+            .iter()
+            .position(|a| *a == disguise(id))
+            .unwrap_or_else(|| panic!("missing disguise for {name}"));
+        let mut indexed = g.clone();
+        indexed.apply_index(p, indexed.revision(), index).unwrap();
+        act(&mut g, disguise(id));
+        assert_eq!(g.snapshot(), indexed.snapshot());
+        pay(&mut g);
+        assert_eq!(g.state.players[p.index()].mana, [0; 6]);
+        settle(&mut g);
+        assert_eq!(stats(&g, id), (2, 2));
+
+        g.state.players[p.index()].mana[5] = 3;
+        reject(&mut g, disguise(other));
+        for (card, permanent_type) in [
+            (land, PermanentType::Land),
+            (equipment, PermanentType::Artifact),
+        ] {
+            assert!(g.legal_actions().contains(&Action::PlayGraveyardPermanent {
+                card,
+                permission,
+                permanent_type,
+            }));
+        }
+        indexed.restore(&checkpoint).unwrap();
+        assert!(indexed.legal_actions().contains(&disguise(other)));
+    }
+}
+
+#[test]
 fn muldrotha_can_cast_modal_back_as_artifact_after_creature_slot_is_used() {
     let p = Player::P0;
     let mut g = scenario(p);
