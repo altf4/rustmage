@@ -33,6 +33,17 @@ pub(super) fn exercise(audit: &mut Audit) {
     linked!(AssimilateLinkedExileOrExileTarget);
     linked!(CopyLinkedExiledAsMutant);
     linked!(MayCopyLinkedExiledCreatureUntilEndOfTurn);
+    // The Witness allowance and the choice of face must survive reconstruction.
+    let mut t = Deal::new(&["Unlucky Witness", "Shock"])
+        .top(&["Kazandu Mammoth // Kazandu Valley", "Bear Cub"])
+        .start(audit);
+    t.resolve("Unlucky Witness");
+    t.cast("Shock", Some(t.target("Unlucky Witness")));
+    t.pass();
+    t.pass();
+    t.pick(|a| matches!(a, Action::PlayPermittedLandBack { .. }));
+    drop(t);
+
     copy_by_value(audit);
     attachment(audit);
     blind(audit);

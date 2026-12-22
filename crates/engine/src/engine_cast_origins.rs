@@ -973,6 +973,19 @@ impl Game {
                         return true;
                     }
                 }
+                if spent_types & PermanentType::Land.mask() == 0
+                    && sorcery
+                    && self.can_play_modal_land_back(actor, object.card)
+                    && !ability_world::CharacteristicWorld::direct_entry_prohibited(self, card)
+                    && emit(Self::permitted_land_play(
+                        self.object_ref(card),
+                        LandPlayPermission::GraveyardType { source: permission },
+                        CastFace::Back,
+                    ))
+                {
+                    return true;
+                }
+
                 if casting_prohibited {
                     continue;
                 }

@@ -895,7 +895,7 @@ pub enum Step {
 
 #[cfg(feature = "test-support")]
 pub use rustmage_actions::deserialize_damage_amount;
-pub use rustmage_actions::{Action, Target};
+pub use rustmage_actions::{Action, LandPlayPermission, Target};
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -9105,6 +9105,7 @@ impl Game {
             permanent_type,
             ..
         } = &action
+            && *permanent_type != PermanentType::Land
         {
             self.consume_graveyard_type(*permission, *permanent_type);
         }
@@ -9653,6 +9654,7 @@ impl Game {
             }
             Action::PlayLand { .. }
             | Action::PlayResolutionLandBack { .. }
+            | Action::PlayPermittedLandBack { .. }
             | Action::PlayLandBack { .. }
             | Action::PlayLinkedFreeLand { .. }
             | Action::PlayLinkedPaidLand { .. }
@@ -9666,6 +9668,19 @@ impl Game {
                 permanent_type: PermanentType::Land,
                 ..
             } => {
+                let (action, land_face) = match action {
+                    Action::PlayPermittedLandBack { object, permission } => (
+                        Self::permitted_land_play(object, permission, CastFace::Normal),
+                        Some(CastFace::Back),
+                    ),
+                    Action::PlayLinkedFreeLand { face, .. }
+                    | Action::PlayLinkedPaidLand { face, .. }
+                    | Action::PlayGrantedGraveyardLand { face, .. } => (action, Some(face)),
+                    Action::PlayLandBack { .. } | Action::PlayResolutionLandBack { .. } => {
+                        (action, Some(CastFace::Back))
+                    }
+                    _ => (action, None),
+                };
                 let explicit_exile_permission = self.state.resolution_free_casts.is_some()
                     || matches!(
                         action,
@@ -9674,15 +9689,6 @@ impl Game {
                             | Action::PlayLinkedFreeLand { .. }
                             | Action::PlayLinkedPaidLand { .. }
                     );
-                let land_face = match action {
-                    Action::PlayLinkedFreeLand { face, .. }
-                    | Action::PlayLinkedPaidLand { face, .. }
-                    | Action::PlayGrantedGraveyardLand { face, .. } => Some(face),
-                    Action::PlayLandBack { .. } | Action::PlayResolutionLandBack { .. } => {
-                        Some(CastFace::Back)
-                    }
-                    _ => None,
-                };
                 let (card, tapped) = match action {
                     Action::PlayGrantedGraveyardLand {
                         object, permission, ..
@@ -9690,7 +9696,11 @@ impl Game {
                         self.consume_graveyard_land_grant(permission);
                         (object.card, true)
                     }
-                    Action::PlayLand { card } | Action::PlayGraveyardPermanent { card, .. } => {
+                    Action::PlayLand { card } => (card, false),
+                    Action::PlayGraveyardPermanent {
+                        card, permission, ..
+                    } => {
+                        self.consume_graveyard_type(permission, PermanentType::Land);
                         (card, false)
                     }
                     Action::PlayLandBack { card } => {

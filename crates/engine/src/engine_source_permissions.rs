@@ -487,25 +487,17 @@ impl Game {
                                 kind,
                                 SourcePlayKind::GraveyardOrOutsidePermanent
                                     | SourcePlayKind::FilteredGraveyardPlay
-                            ) && face == CastFace::Normal
+                            ) && matches!(face, CastFace::Normal | CastFace::Back)
                                 && !ability_world::CharacteristicWorld::direct_entry_prohibited(
                                     self, card,
                                 )
                                 && sorcery
-                                && (!self.state.land_played
-                                    || self
-                                        .continuous_land_plays(actor)
-                                        .checked_add(
-                                            self.state.players[actor.index()]
-                                                .extra_land_plays_granted,
-                                        )
-                                        .capacity("land allowance exhausted")
-                                        > self.state.continuous_land_plays_used)
-                                && emit(Action::PlaySourceGraveyardLand {
-                                    card,
-                                    source,
-                                    play_kind: kind,
-                                })
+                                && self.can_play_land_now(actor)
+                                && emit(Self::permitted_land_play(
+                                    self.object_ref(card),
+                                    LandPlayPermission::GraveyardSource { source, kind },
+                                    face,
+                                ))
                             {
                                 return true;
                             }

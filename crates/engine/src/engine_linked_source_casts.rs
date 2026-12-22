@@ -233,6 +233,63 @@ impl Game {
             && self.state.stack.is_empty()
     }
 
+    /// Preserve the front-face actions (and their wire format) for each grant.
+    /// Back faces reuse exactly the same permission costs at commitment.
+    pub(super) fn permitted_land_play(
+        object: ObjectRef,
+        permission: LandPlayPermission,
+        face: CastFace,
+    ) -> Action {
+        if face == CastFace::Back {
+            return Action::PlayPermittedLandBack { object, permission };
+        }
+        debug_assert_eq!(face, CastFace::Normal);
+        match permission {
+            LandPlayPermission::GraveyardType { source } => Action::PlayGraveyardPermanent {
+                card: object.card,
+                permission: source,
+                permanent_type: PermanentType::Land,
+            },
+            LandPlayPermission::GraveyardSource { source, kind } => {
+                Action::PlaySourceGraveyardLand {
+                    card: object.card,
+                    source,
+                    play_kind: kind,
+                }
+            }
+            LandPlayPermission::CollectedExile { source } => {
+                Action::PlayCollectedExileLand { object, source }
+            }
+            LandPlayPermission::ExileAllowance { allowance } => {
+                Action::PlayExileAllowanceLand { object, allowance }
+            }
+            LandPlayPermission::TaxedExile => Action::PlayTaxedExileLand { object },
+        }
+    }
+
+    pub(super) fn visit_permitted_exile_lands(
+        &self,
+        player: Player,
+        object: ObjectRef,
+        permission: LandPlayPermission,
+        emit: &mut impl FnMut(Action) -> bool,
+    ) -> bool {
+        let physical = self.state.objects[object.card as usize].card;
+        (physical.is_land()
+            && self.can_play_land_now(player)
+            && emit(Self::permitted_land_play(
+                object,
+                permission,
+                CastFace::Normal,
+            )))
+            || (self.can_play_modal_land_back(player, physical)
+                && emit(Self::permitted_land_play(
+                    object,
+                    permission,
+                    CastFace::Back,
+                )))
+    }
+
     pub(super) fn can_play_modal_land_back(&self, player: Player, physical: Card) -> bool {
         !physical.transforming_double_face()
             && physical.back_face().is_some_and(|back| back.is_land())

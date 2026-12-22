@@ -340,15 +340,7 @@ impl Game {
         let Some(data) = &self.state.linked_choices else {
             return false;
         };
-        if !sorcery
-            || !self.state.objects[card as usize].card.is_land()
-            || self.state.land_played
-                && self
-                    .continuous_land_plays(player)
-                    .checked_add(self.state.players[player.index()].extra_land_plays_granted)
-                    .capacity("land allowance exhausted")
-                    <= self.state.continuous_land_plays_used
-        {
+        if !sorcery {
             return false;
         }
         let object = self.object_ref(card);
@@ -364,10 +356,14 @@ impl Game {
                         && grant.objects.contains(&object)
                 })
                 .any(|grant| {
-                    emit(Action::PlayExileAllowanceLand {
+                    self.visit_permitted_exile_lands(
+                        player,
                         object,
-                        allowance: grant.id,
-                    })
+                        LandPlayPermission::ExileAllowance {
+                            allowance: grant.id,
+                        },
+                        emit,
+                    )
                 })
     }
 
