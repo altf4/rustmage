@@ -67,6 +67,14 @@ inner loops, including calls made by predicates and visitors. Assert a fixed
 constant plus a fixed multiple of the input size. Count emitted menu choices
 separately from single-action validation. Exercise both a last eligible object
 and a near miss with no solution. Test numeric amounts with no per-unit loop.
+Include growing histories and temporary lists. Check a last or missing
+member and an invalid index. Exercise multiple bonus sources with unrelated
+mana lots, or many targets with many prior selections. Check the result
+as well as the number of records examined. A handoff must preserve the
+explicit path. Recheck a new incarnation after a zone change.
+Cover the recheck after a real choice. If a failed payment can restore
+private information, test the exact visible objects on both branches.
+Index receipts and previously seen objects before looping over them.
 
 For complex mana, assert the proposed cast is absent and rejects a raw attempt
 without mutation. Activate the ability at priority, make the player's choices,

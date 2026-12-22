@@ -232,17 +232,14 @@ impl Game {
                     let StaticAbilityFragment::ColoredLegendaryWebSlinging(cost) = *fragment else {
                         continue;
                     };
-                    if !costs.contains(&cost)
-                        && self.continuous_fragment_available(id, |found| {
-                            std::ptr::eq(found, fragment)
-                        })
+                    if self.continuous_fragment_available(id, |found| std::ptr::eq(found, fragment))
                     {
                         costs.push(cost);
                     }
                 }
             }
         }
-        costs
+        linear::distinct_costs(costs)
     }
 
     pub(super) fn visit_paid_cast_alternatives(

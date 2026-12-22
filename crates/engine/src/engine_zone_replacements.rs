@@ -177,7 +177,7 @@ struct Replay {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct ZoneState {
-    pub dream_exiles: Vec<DreamExileView>,
+    pub dream_exiles: legality_work::Rows<DreamExileView>,
     choice: Option<Box<Choice>>,
     replay: Option<Box<Replay>>,
     reveals: SharedVec<ZoneRevealView>,
@@ -1017,7 +1017,7 @@ impl Game {
                 order.any(|player| player != active) && order.any(|player| player == active)
             };
         if requires_apnap {
-            let mut plans = vec![None; frozen.len()];
+            let mut plans = legality_work::table(None, frozen.len());
             for player in [active, active.other()] {
                 for ((before, requested, rules, _), plan) in frozen.iter_mut().zip(&mut plans) {
                     if affected_player(before) == player {

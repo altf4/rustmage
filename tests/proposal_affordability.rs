@@ -68,6 +68,282 @@ fn affordable_proposals_match_normal_play_from_either_seat() {
 }
 
 #[test]
+fn linear_lookup_for_repeated_play_permissions_with_no_graveyard_cards() {
+    let mut game = scenario(Player::P0);
+    let card = put(&mut game, Player::P0, "Forest", Zone::Hand);
+    for _ in 0..96 {
+        put(
+            &mut game,
+            Player::P0,
+            "Overflow Submatrix",
+            Zone::Battlefield,
+        );
+    }
+    Game::take_relation_reads();
+    let action = Action::PlayLand { card };
+    assert!(game.legal_actions().contains(&action));
+    let reads = Game::take_relation_reads();
+    assert!(
+        reads <= 16 * game.state.objects.len(),
+        "{reads} source reads for an empty graveyard"
+    );
+    act(&mut game, action);
+}
+
+#[test]
+fn linear_lookup_merges_distinct_tap_bonuses_with_existing_lots_once() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    game.state.players[player.index()].mana = [0; 6];
+    let elf = put(&mut game, player, "Llanowar Elves", Zone::Battlefield);
+    let spell = put(&mut game, player, "Llanowar Elves", Zone::Hand);
+    let n = 20;
+    for _ in 0..n {
+        let cub = put(&mut game, player, "Badgermole Cub", Zone::Battlefield);
+        game.state.objects[cub as usize].tapped = true;
+    }
+    for _ in 0..n * n {
+        let mountain = put(&mut game, player, "Mountain", Zone::Battlefield);
+        game.state.objects[mountain as usize].tapped = true;
+        game.add_quality_mana(
+            player,
+            [0, 0, 0, 1, 0, 0],
+            Some(Quality {
+                producer: Some(game.object_ref(mountain)),
+                ..Quality::ORDINARY
+            }),
+        );
+    }
+    assert_eq!(game.mana_lots(player).len(), n * n);
+    act(&mut game, Action::AnnounceCast { card: spell });
+    let tap = Action::TapMana { card: elf };
+    Game::take_relation_reads();
+    assert_eq!(
+        game.check_work(|| game.visit_requested_actions(Some(&tap), |a| a == tap)),
+        Some(true)
+    );
+    let reads = Game::take_relation_reads();
+    assert!(
+        reads <= 10 * (n * n + n + 1),
+        "{reads} lot reads for one proposed tap"
+    );
+    act(&mut game, tap);
+    assert_eq!(game.mana_lots(player).len(), n * n + n + 1);
+    assert_eq!(game.state.players[player.index()].mana[4], (n + 1) as u32);
+    pay(&mut game);
+}
+
+#[test]
+fn batched_tap_bonuses_match_sequential_receipts_in_producer_order() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let card = put(&mut game, player, "Badgermole Cub", Zone::Battlefield);
+    let before = game.object_ref(card);
+    game.move_object(card, Zone::Exile);
+    game.move_object(card, Zone::Battlefield);
+    let after = game.object_ref(card);
+    assert_ne!(before, after);
+    let mut producers = Vec::new();
+    for producer in [before, after] {
+        for flags in 0..16 {
+            producers.push(Quality {
+                producer: Some(producer),
+                creature_source: flags & 1 != 0,
+                snow_source: flags & 2 != 0,
+                treasure_source: flags & 4 != 0,
+                cave_source: flags & 8 != 0,
+                ..Quality::ORDINARY
+            });
+        }
+    }
+    let green = [0, 0, 0, 0, 1, 0];
+    let blue = [0, 1, 0, 0, 0, 0];
+    game.add_quality_mana(
+        player,
+        green,
+        Some(Quality {
+            restriction: ManaRestrictionView::AbilityActivation,
+            ..producers[0]
+        }),
+    );
+    game.add_quality_mana(player, blue, Some(producers[27]));
+    let mut serial = game.clone();
+    let batch = producers
+        .iter()
+        .rev()
+        .map(|&q| (q, green))
+        .chain(producers.iter().map(|&q| (q, blue)))
+        .collect::<Vec<_>>();
+    for &(quality, mana) in &batch {
+        serial.add_quality_mana(player, mana, Some(quality));
+        game.add_mana(player, mana);
+    }
+    game.add_tap_bonus_lots(player, &batch);
+    assert_eq!(game.mana_lots(player).len(), 33);
+    assert_eq!(game.mana_lots(player), serial.mana_lots(player));
+    assert_eq!(game.snapshot(), serial.snapshot());
+}
+
+#[test]
+fn spending_indexes_each_floating_producer_once_after_manual_handoff() {
+    let player = Player::P0;
+    for n in [12, 32, 256] {
+        let mut game = scenario(player);
+        game.state.players[0].mana = [0; 6];
+        let mut expected = Vec::new();
+        for _ in 0..n {
+            let id = put(&mut game, player, "Forest", Zone::Battlefield);
+            game.state.objects[id as usize].tapped = true;
+            let source = game.object_ref(id);
+            game.add_quality_mana(
+                player,
+                [0, 0, 0, 0, 1, 0],
+                Some(Quality {
+                    producer: Some(source),
+                    ..Quality::ORDINARY
+                }),
+            );
+            expected.push(ManaSourcePayment {
+                source,
+                amount: 1,
+                cave: false,
+            });
+        }
+        let card = put(&mut game, player, "Nature's Rhythm", Zone::Hand);
+        act(&mut game, Action::AnnounceCast { card });
+        act(&mut game, Action::ChooseX { value: n - 2 });
+        let id = game.observe(player).attempt.unwrap().attempt_id;
+        Game::take_relation_reads();
+        let outcome = game
+            .auto_pay_mana(player, game.revision(), id, &Default::default())
+            .unwrap();
+        if n <= 12 {
+            assert_eq!(outcome.status, AutoTapStatus::Completed, "{outcome:?}");
+            assert_eq!(outcome.actions.len(), 1);
+            assert_eq!(outcome.payment, Some([0, 0, 0, 0, n, 0]));
+        } else {
+            assert_eq!(outcome.status, AutoTapStatus::NeedsDecision);
+            assert!(outcome.actions.is_empty());
+            // Large pools require the explicit payment. Its receipts use
+            // the same accounting as the automatic payment above.
+            pay(&mut game);
+        }
+        let reads = Game::take_relation_reads();
+        let spell = game
+            .state
+            .stack
+            .iter()
+            .find(|item| item.kind == StackKind::Spell)
+            .unwrap();
+        assert_eq!(spell.mana_provenance.as_ref().unwrap().sources, expected);
+        assert!(
+            reads <= 12 * n as usize,
+            "{reads} lot and receipt reads for {n} floating sources"
+        );
+    }
+}
+
+#[test]
+fn spending_separates_cave_status_and_exact_generations_of_one_producer() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    game.state.players[0].mana = [0; 6];
+    let spell = put(&mut game, player, "Nature's Rhythm", Zone::Hand);
+    let id = put(&mut game, player, "Forest", Zone::Battlefield);
+    let old = game.object_ref(id);
+    game.move_object(id, Zone::Exile);
+    game.move_object(id, Zone::Battlefield);
+    let new = game.object_ref(id);
+    assert_ne!(old, new);
+    for (source, cave_source, snow_source, units) in [
+        (new, false, false, 5),
+        (old, false, false, 2),
+        (new, true, false, 3),
+        (new, false, true, 4),
+    ] {
+        game.add_quality_mana(
+            player,
+            [0, 0, 0, 0, units, 0],
+            Some(Quality {
+                producer: Some(source),
+                cave_source,
+                snow_source,
+                ..Quality::ORDINARY
+            }),
+        );
+    }
+    let purpose =
+        game.spell_mana_purpose_for_card(player, spell, game.state.objects[spell as usize].card);
+    let spent = game
+        .spend_mana_for(player, [0, 0, 0, 0, 14, 0], purpose)
+        .provenance
+        .unwrap();
+    assert_eq!(spent.snow_mana_spent, 4);
+    assert_eq!(
+        spent.sources,
+        [
+            ManaSourcePayment {
+                source: new,
+                amount: 9,
+                cave: false
+            },
+            ManaSourcePayment {
+                source: old,
+                amount: 2,
+                cave: false
+            },
+            ManaSourcePayment {
+                source: new,
+                amount: 3,
+                cave: true
+            },
+        ]
+    );
+}
+
+#[test]
+fn floating_copy_mana_remembers_inert_sources_once_in_exact_order() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    game.state.players[0].mana = [0; 6];
+    let spell = put(&mut game, p, "Grizzly Bears", Zone::Hand);
+    let mut sources = Vec::new();
+    for _ in 0..192 {
+        let id = put(&mut game, p, "Mountain", Zone::Battlefield);
+        sources.push(ManaCopySource::capture(&game, id));
+    }
+    for &copy in sources.iter().rev() {
+        for cave_source in [false, true] {
+            game.add_quality_mana(
+                p,
+                [0, 0, 0, 1, 0, 0],
+                Some(Quality {
+                    producer: Some(copy.object),
+                    copy_source: Some(copy),
+                    cave_source,
+                    spell_bonus: ManaSpellBonusView::CopyRedInstantSorcery,
+                    ..Quality::ORDINARY
+                }),
+            );
+        }
+    }
+    let purpose =
+        game.spell_mana_purpose_for_card(p, spell, game.state.objects[spell as usize].card);
+    let mut branch = game.clone();
+    let n = sources.len() * 2;
+    Game::limit_next_legality_check(64 * n);
+    let spent = game
+        .check_work(|| branch.spend_mana_for(p, [0, 0, 0, n as u32, 0, 0], purpose))
+        .expect("one payment must not insert into sorted history per lot");
+    assert!(spent.copies.is_none());
+    assert_eq!(
+        branch.inert_mana_copy_source_views(),
+        sources.into_iter().map(|s| s.object).collect::<Vec<_>>()
+    );
+    assert!(game.inert_mana_copy_source_views().is_empty());
+}
+
+#[test]
 fn floating_mana_respects_the_cast_origin_and_leaves_activation_mana_unspent() {
     let player = Player::P0;
     let mut game = scenario(player);

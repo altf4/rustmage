@@ -446,8 +446,7 @@ impl Game {
         // Independent target occurrences can bind the same permanent (CR 115.3).
         // Each chosen occurrence contributes its current value before payment.
         Some(
-            a.item
-                .targets
+            legality_work::rows(&a.item.targets)
                 .iter()
                 .filter_map(|bound| bound.object)
                 .map(|object| self.object_mana_value(object.card))
@@ -458,7 +457,7 @@ impl Game {
 
     fn target_objects(targets: &[BoundTarget]) -> linear::IdSet {
         let mut selected = linear::IdSet::default();
-        for bound in targets {
+        for bound in legality_work::rows(targets) {
             if matches!(bound.target, Target::Card(_)) {
                 selected.insert(linear::identity(bound.object));
             }
@@ -490,12 +489,12 @@ impl Game {
     ) -> bool {
         // One witness in printed group order. A paid optional target
         // never makes a witness cheaper than a free one of the same kind.
-        let mut life = vec![0u64; self.state.objects.len()];
+        let mut life = legality_work::table(0u64, self.state.objects.len());
         self.visit_opposing_target_life_costs(completion.item.controller, |r, n| {
             life[r.card as usize] = life[r.card as usize].saturating_add(u64::from(n));
             false
         });
-        let mut mana = vec![0u64; life.len()];
+        let mut mana = legality_work::table(0u64, life.len());
         let rate = if completion.item.kind == StackKind::Spell {
             self.visit_target_mana_rates(
                 completion.item.controller,
@@ -677,7 +676,7 @@ impl Game {
         finished: bool,
         emit: &mut impl FnMut(&[BoundTarget]) -> bool,
     ) -> bool {
-        let mut targets = a.item.targets.clone();
+        let mut targets = legality_work::rows(&a.item.targets).to_vec();
         if let Some(target) = extra {
             let mut bound = self.bind_target(target);
             bound.group = a.group;
@@ -707,6 +706,7 @@ impl Game {
             providers.push((source, amount));
             false
         });
+        legality_work::charge(a.item.targets.len());
         let mut proposal = a.clone();
         proposal.cost = Some(cost);
         if let Some(offspring) = offspring {
@@ -719,7 +719,7 @@ impl Game {
             .and_then(|reference| self.harmonizer_discount(&proposal.item, reference))
             .unwrap_or(0);
         let reduction = Self::announcement_optional_reduction(&proposal).saturating_add(discount);
-        let mut targets = a.item.targets.clone();
+        let mut targets = legality_work::rows(&a.item.targets).to_vec();
         if let Some(target) = extra {
             let mut bound = self.bind_target(target);
             bound.group = a.group;
@@ -737,7 +737,7 @@ impl Game {
         };
         proposal.group = u16::MAX;
         let mut fund = |targets: &[BoundTarget]| {
-            proposal.item.targets = targets.to_vec();
+            proposal.item.targets = legality_work::rows(targets).to_vec();
             let Some(total) =
                 self.target_proposal_total(&proposal, base, plan, None, true, reduction)
             else {
@@ -905,14 +905,16 @@ impl Game {
     ) -> Option<bool> {
         let matches =
             |target| self.cast_target_matches(rule, c.actor, c.source, c.definition, target);
-        let mut qualifies = c
-            .chosen
+        let mut qualifies = legality_work::rows(c.chosen)
             .iter()
             .any(|b| self.same_target_object(*b) && matches(b.target))
             || c.extra.is_some_and(matches);
         let mut group = 0;
         while let Some(spec) = c.plan.group(group) {
-            let count = c.chosen.iter().filter(|b| b.group == group).count()
+            let count = legality_work::rows(c.chosen)
+                .iter()
+                .filter(|b| b.group == group)
+                .count()
                 + usize::from(group == c.group && c.extra.is_some());
             if count > spec.max {
                 return None;
@@ -1016,7 +1018,7 @@ impl Game {
             source: a.item.target_source(),
             definition: source.card,
             plan,
-            chosen: &a.item.targets,
+            chosen: legality_work::rows(&a.item.targets),
             group: a.group,
             extra,
             finished,
@@ -1366,7 +1368,7 @@ impl Game {
             source: a.item.target_source(),
             definition: a.item.source.expect("cost source").card,
             plan: a.plan,
-            chosen: &a.item.targets,
+            chosen: legality_work::rows(&a.item.targets),
             group: a.group,
             extra: None,
             finished: false,

@@ -15,6 +15,8 @@ struct Body {
     calls: Vec<(String, bool, bool, usize)>,
     nested: Vec<usize>,
     prohibited: BTreeSet<String>,
+    appends: BTreeSet<String>,
+    scans: BTreeSet<String>,
 }
 
 #[derive(Default)]
@@ -24,6 +26,25 @@ struct Code {
     current: Option<usize>,
     game: bool,
     unmetered: BTreeSet<String>,
+    in_loop: usize,
+}
+
+// These tables have fixed input domains independent of the number of
+// objects, effect copies or mana units. Keep the exception specific to a
+// single list. A new list in the same function still gets checked.
+fn fixed_domain(f: &Body, local: &str) -> bool {
+    matches!(
+        (f.file.as_str(), f.name.as_str(), local),
+        // One printed definition, or the immutable catalogue.
+        ("card_mana_symbols.rs","printed_cost" | "phyrexian_payment_options","expanded")
+        | ("engine_paradigm.rs","possible_paradigm_name","names")
+        | ("engine_declared_attack_history.rs","guard","result")
+        | ("engine_card_quantities.rs","read_counter_amount" | "read_counter_kinds","kinds")
+        // One u64 keyword mask, five color bits, FOLLOWUP_LIMIT and MAX_CLASSES.
+        | ("engine_target_costs.rs","visit_target_mana_rates","taxes")
+        | ("funding/auto_tap.rs","solve","reservations" | "targets")
+        | ("funding/units.rs","classify","classes")
+    )
 }
 
 impl Code {
@@ -49,6 +70,10 @@ impl Code {
                     .is_some_and(|r| matches!(r.kind, syn::ReceiverKind::Reference(_, _, Some(_))))
                 && !self.file.starts_with("engine_auto_tap")
                 && !self.file.contains("funding")
+                // Applying a payment on a preview branch still belongs to
+                // the single auto-tap request. Check its receipt loops too.
+                && !matches!(sig.ident.to_string().as_str(),
+                "spend_mana_for"|"apply_mana_lot_choice"|"add_tap_bonus_lots"|"record_declared_blockers")
                 && !sig.ident.to_string().starts_with("visit_"),
             ..Body::default()
         });
@@ -136,6 +161,17 @@ impl Code {
             if !f.executes && !f.prohibited.is_empty() {
                 errors.insert(format!("{}::{} uses {:?}", f.file, f.name, f.prohibited));
             }
+            if !f.executes {
+                for name in f.appends.intersection(&f.scans) {
+                    if fixed_domain(f, name) {
+                        continue;
+                    }
+                    errors.insert(format!(
+                        "{}::{} scans growing collection {name} inside a loop",
+                        f.file, f.name
+                    ));
+                }
+            }
             for &to in &edges[i] {
                 reverse[to].push(i);
             }
@@ -195,8 +231,24 @@ impl<'ast> Visit<'ast> for HasRawVec {
     }
 }
 
+fn local_name(expr: &syn::Expr) -> Option<String> {
+    match expr {
+        syn::Expr::Path(path) => path.path.get_ident().map(ToString::to_string),
+        syn::Expr::Field(field) => {
+            let syn::Member::Named(name) = &field.member else {
+                return None;
+            };
+            let root = local_name(&field.base)?;
+            Some(format!("{root}.{name}"))
+        }
+        _ => None,
+    }
+}
+
 fn candidate_check(name: &str) -> bool {
     name.starts_with("visit_")
+        || name == "target_clause"
+        || name == "resolution_target_relations_hold"
         || name.starts_with("can_")
         || [
             "_candidate",
@@ -226,10 +278,61 @@ fn metered_membership(receiver: &syn::Expr) -> bool {
 }
 
 impl<'ast> Visit<'ast> for Code {
+    fn visit_item_enum(&mut self, item: &'ast syn::ItemEnum) {
+        if item.ident == "Pending" {
+            for variant in &item.variants {
+                for field in &variant.fields {
+                    let mut raw = HasRawVec::default();
+                    raw.visit_type(&field.ty);
+                    if raw.0 {
+                        self.unmetered.insert(format!("Pending::{} contains unmetered Vec. Use legality_work::Rows or SharedVec",variant.ident));
+                    }
+                }
+            }
+        }
+        visit::visit_item_enum(self, item);
+    }
     fn visit_item_struct(&mut self, item: &'ast syn::ItemStruct) {
-        if (self.file == "engine.rs"
-            && (item.ident == "State" || item.ident == "PlayerState" || item.ident == "Object"))
-            || (self.file == "engine_roles.rs" && item.ident == "RoleState")
+        let name = item.ident.to_string();
+        if name.ends_with("State")
+            || name.ends_with("Selection")
+            || matches!(
+                name.as_str(),
+                "Object"
+                    | "Announcement"
+                    | "CrewPayment"
+                    | "SaddlePayment"
+                    | "SaddleHistory"
+                    | "DeclaredAttackHistory"
+                    | "ExileZeroUses"
+                    | "SearchChoice"
+                    | "LegendarySplitSearch"
+                    | "ResolutionCostChoices"
+                    | "ActivationCostReductions"
+                    | "AttackEnlist"
+                    | "CastRollback"
+                    | "CostContext"
+                    | "DamageChoice"
+                    | "DamageHistory"
+                    | "EffectChoice"
+                    | "EntryBatch"
+                    | "EntryMove"
+                    | "EntryProjection"
+                    | "LibraryChoice"
+                    | "LifePaymentReceipt"
+                    | "ManaEvent"
+                    | "ManaTapReceipt"
+                    | "OutsideHandEvent"
+                    | "PlayerTurnCastGrants"
+                    | "Resolution"
+                    | "ResolutionFacts"
+                    | "SpendChoice"
+                    | "SpendRequest"
+                    | "TapBonusChoice"
+                    | "TapBonusOutput"
+                    | "TargetingLki"
+                    | "TurnEventHistory"
+            )
         {
             for field in &item.fields {
                 let mut raw = HasRawVec::default();
@@ -238,7 +341,10 @@ impl<'ast> Visit<'ast> for Code {
                     self.unmetered.insert(format!(
                         "{}::{} contains unmetered Vec. Use legality_work::Rows or SharedVec",
                         item.ident,
-                        field.ident.as_ref().unwrap()
+                        field
+                            .ident
+                            .as_ref()
+                            .map_or_else(|| "tuple".to_owned(), ToString::to_string)
                     ));
                 }
             }
@@ -263,6 +369,16 @@ impl<'ast> Visit<'ast> for Code {
             self.function(&f.sig, block);
         }
     }
+    fn visit_expr_for_loop(&mut self, expr: &'ast syn::ExprForLoop) {
+        self.in_loop += 1;
+        visit::visit_expr_for_loop(self, expr);
+        self.in_loop -= 1;
+    }
+    fn visit_expr_loop(&mut self, expr: &'ast syn::ExprLoop) {
+        self.in_loop += 1;
+        visit::visit_expr_loop(self, expr);
+        self.in_loop -= 1;
+    }
     fn visit_expr_while(&mut self, expr: &'ast syn::ExprWhile) {
         // A resizable worklist can reintroduce a search without using
         // the call stack. The two formula walks and the second pass over
@@ -285,7 +401,9 @@ impl<'ast> Visit<'ast> for Code {
                 body.prohibited.insert("worklist loop".to_owned());
             }
         }
+        self.in_loop += 1;
         visit::visit_expr_while(self, expr);
+        self.in_loop -= 1;
     }
     fn visit_expr_call(&mut self, c: &'ast syn::ExprCall) {
         if let syn::Expr::Path(p) = &*c.func
@@ -300,7 +418,53 @@ impl<'ast> Visit<'ast> for Code {
         }
         visit::visit_expr_call(self, c);
     }
+    fn visit_macro(&mut self, node: &'ast syn::Macro) {
+        if node.path.segments.last().is_some_and(|s| s.ident == "vec")
+            && let Some(i) = self.current
+            && let Ok(count) = node.parse_body_with(|input: syn::parse::ParseStream<'_>| {
+                input.parse::<syn::Expr>()?;
+                input.parse::<syn::Token![;]>()?;
+                input.parse::<syn::Expr>()
+            })
+            && !matches!(count, syn::Expr::Lit(_))
+        {
+            let f = &self.bodies[i];
+            // The separate funding crate initializes its cursors once
+            // per fixed-size follow-up alternative. It does not borrow
+            // the engine's private work scope.
+            let draft = f.file == "funding/auto_tap.rs"
+                && f.name == "new"
+                && matches!(&count,syn::Expr::MethodCall(c) if c.method=="len"
+            && matches!(local_name(&c.receiver).as_deref(),Some("inventory.sources"|"inventory.buckets")));
+            if !(draft || f.file == "engine_legality_work.rs" && f.name == "table") {
+                self.unmetered.insert(format!("{}::{} creates an unmetered variable-length table. Reserve the allocation with legality_work::table",f.file,f.name));
+            }
+        }
+        visit::visit_macro(self, node);
+    }
+
     fn visit_expr_method_call(&mut self, c: &'ast syn::ExprMethodCall) {
+        if let Some(i) = self.current
+            && matches!(c.method.to_string().as_str(), "resize" | "resize_with")
+        {
+            let f = &mut self.bodies[i];
+            if f.file != "engine_legality_work.rs" || f.name != "grow_with" {
+                f.prohibited
+                    .insert("dynamic table resize outside legality_work::grow_with".into());
+            }
+        }
+        if let Some(i) = self.current
+            && candidate_check(&self.bodies[i].name)
+            && matches!(
+                c.method.to_string().as_str(),
+                "iter" | "iter_mut" | "clone" | "to_vec"
+            )
+            && matches!(&*c.receiver,syn::Expr::Field(field) if matches!(&field.member,syn::Member::Named(ident) if ident=="targets"))
+        {
+            self.bodies[i]
+                .prohibited
+                .insert("unchecked scan of a variable target list".to_owned());
+        }
         // A list of earlier choices can grow with the board. Index it
         // before emitting actions instead of rescanning it for every row.
         // Range membership (including numeric declarations) is constant.
@@ -316,6 +480,44 @@ impl<'ast> Visit<'ast> for Code {
             self.bodies[i]
                 .prohibited
                 .insert("unchecked slice membership in the action loop".to_owned());
+        }
+        if let Some(i) = self.current {
+            let body = &mut self.bodies[i];
+            if matches!(
+                c.method.to_string().as_str(),
+                "iter" | "iter_mut" | "contains"
+            ) && let syn::Expr::Index(index) = &*c.receiver
+                && let syn::Expr::Range(range) = &*index.index
+                && range.start.is_none()
+                && range
+                    .end
+                    .as_deref()
+                    .is_some_and(|end| !matches!(end, syn::Expr::Lit(_)))
+            {
+                body.prohibited
+                    .insert("unmetered scan of a variable prefix".to_owned());
+            }
+            if self.in_loop != 0 {
+                if c.method == "push"
+                    && let Some(name) = local_name(&c.receiver)
+                {
+                    body.appends.insert(name);
+                }
+                if matches!(
+                    c.method.to_string().as_str(),
+                    "any" | "all" | "find" | "position" | "rposition" | "find_map"
+                ) && let syn::Expr::MethodCall(iter) = &*c.receiver
+                    && (iter.method == "iter" || iter.method == "iter_mut")
+                    && let Some(name) = local_name(&iter.receiver)
+                {
+                    body.scans.insert(name);
+                }
+                if c.method == "contains"
+                    && let Some(name) = local_name(&c.receiver)
+                {
+                    body.scans.insert(name);
+                }
+            }
         }
         let local = matches!(&*c.receiver,syn::Expr::Path(p) if p.path.is_ident("self"));
         self.call(&c.method, local, true, c.args.len());
@@ -358,6 +560,89 @@ fn scan(root: &Path) -> BTreeSet<String> {
     // the shared allowance. Keep the boundaries and precharges explicit
     // so that a refactor which drops a guard requires a review here.
     const REQUIRED: &[(&str, &str, &str)] = &[
+        ("engine_mana_lots.rs", "spend_mana_for", "insert"),
+        ("engine_mana_lots.rs", "retain_inert_copy_sources", "order"),
+        (
+            "engine_mana_lots.rs",
+            "spend_mana_for",
+            "retain_inert_copy_sources",
+        ),
+        ("engine_turn_facts.rs", "record_declared_blockers", "order"),
+        // A real replacement or a combat payment rechecks affordability
+        // even when no action visitor is running.
+        (
+            "engine_funding_entries.rs",
+            "current_cast_costs_fundable",
+            "choice_hint",
+        ),
+        ("engine_funding.rs", "can_fund_room_unlock", "choice_hint"),
+        ("engine_funding.rs", "plot_payment_fundable", "choice_hint"),
+        ("engine_funding.rs", "combat_tax_fundable", "choice_hint"),
+        (
+            "engine_manifest.rs",
+            "face_up_payment_fundable",
+            "choice_hint",
+        ),
+        ("engine_companions.rs", "can_take_companion", "choice_hint"),
+        (
+            "engine_cast_rollback.rs",
+            "finish_cast_rollback",
+            "manual_only",
+        ),
+        (
+            "engine_cast_rollback.rs",
+            "capture_public_hand_exiles",
+            "during_visit",
+        ),
+        (
+            "engine_cast_rollback.rs",
+            "restore_public_hand_knowledge",
+            "cards",
+        ),
+        ("engine_manifest.rs", "restore_public_face_down", "objects"),
+        ("engine_ability_evaluation.rs", "foretold", "by_card"),
+        ("engine_ability_evaluation.rs", "plotted", "by_card"),
+        (
+            "engine_ability_evaluation.rs",
+            "paid_contributor",
+            "objects",
+        ),
+        ("engine_targeting.rs", "target_clause", "paid_contributor"),
+        ("engine_evidence.rs", "evidence_selection_total", "insert"),
+        ("engine_linked_choices.rs", "hidden_exile", "exile_index"),
+        (
+            "engine_linked_choices.rs",
+            "can_view_hideaway",
+            "hidden_exile",
+        ),
+        (
+            "engine_linked_choices.rs",
+            "exiled_face_down",
+            "hidden_exile",
+        ),
+        (
+            "engine_linked_source_casts.rs",
+            "linked_source_definition",
+            "any_exile_link",
+        ),
+        (
+            "engine_linked_source_casts.rs",
+            "visit_linked_source_casts",
+            "exile_index",
+        ),
+        (
+            "engine_source_permissions.rs",
+            "source_play_sources",
+            "insert",
+        ),
+        ("engine_exile_allowances.rs", "contains", "exile_index"),
+        ("engine_mana_lots.rs", "add_lot", "charge"),
+        ("engine_mana_lots.rs", "add_bonus_lots", "insert"),
+        (
+            "engine_funding.rs",
+            "add_funding_tap_bonus",
+            "add_bonus_lots",
+        ),
         ("engine_ability_order.rs", "apply_layer_six", "product"),
         ("engine_ability_world.rs", "attachment_sources", "rows"),
         ("engine_ability_world.rs", "static_sources", "rows"),
@@ -368,7 +653,7 @@ fn scan(root: &Path) -> BTreeSet<String> {
             "counter_removal_domain",
             "check_work",
         ),
-        ("engine_funding.rs", "attachment_sources", "rows"),
+        ("engine_funding.rs", "attachment_sources", "as_slice"),
         ("engine_funding.rs", "from_game_with_convoke", "charge"),
         (
             "engine_funding.rs",
@@ -389,9 +674,41 @@ fn scan(root: &Path) -> BTreeSet<String> {
         ),
         ("engine_entry_exiles.rs", "entry_exile_candidates", "insert"),
         ("engine_funding.rs", "mana_payment_domain", "check_work"),
-        ("engine_funding.rs", "object", "charge"),
+        // Projected objects use the metered index and exactly one row.
+        ("engine_legality_work.rs", "get", "charge"),
+        ("engine_legality_work.rs", "table", "charge"),
+        ("engine_legality_work.rs", "grow_with", "charge"),
+        (
+            "engine_target_costs.rs",
+            "costed_target_completion",
+            "table",
+        ),
+        (
+            "engine_effect_choices.rs",
+            "effect_picks",
+            "valid_library_target",
+        ),
+        ("engine_legality_work.rs", "get_mut", "charge"),
+        (
+            "engine_turn_facts.rs",
+            "permanent_activated_this_turn",
+            "activated",
+        ),
+        (
+            "engine_turn_facts.rs",
+            "permanent_blocked_this_turn",
+            "blocked",
+        ),
+        ("engine_ability_evaluation.rs", "activated", "exact_member"),
+        ("engine_ability_evaluation.rs", "blocked", "exact_member"),
         ("engine_funding.rs", "reachable_with_completion", "charge"),
-        ("engine_funding.rs", "static_sources", "rows"),
+        ("engine_funding.rs", "static_sources", "as_slice"),
+        (
+            "engine_funding_entries.rs",
+            "commit_projected_entries",
+            "include",
+        ),
+        ("engine_funding_entries.rs", "include", "insert"),
         ("engine_linear.rs", "order", "charge"),
         ("engine_mana_lots.rs", "mana_lot_spend_range", "check_work"),
         ("engine_mana_output.rs", "mana_split_choice", "check_work"),
@@ -514,6 +831,93 @@ fn payment_and_legality_kernels_have_no_search_cycles_or_unbounded_sorts() {
         "Check docs/legality.md\n{}",
         issues.into_iter().collect::<Vec<_>>().join("\n")
     );
+}
+
+#[test]
+fn private_tables_and_rescans_are_detected_outside_visit_functions() {
+    let mut code = Code::default();
+    code.parse(
+        "engine_new_mechanic.rs",
+        r#"
+        struct NewState { links: Option<Box<std::vec::Vec<CardId>>> }
+        struct CostSelection { chosen: Vec<Ref> }
+        struct Announcement { pending: Option<Vec<Ref>> }
+        fn target_clause(){ contributors.contains(&object) }
+        fn selection_total(){ selected[..index].contains(&id) }
+        fn previous(){ rows[..*index].iter().any(|row|row.key==key) }
+        fn sources(){
+            let mut seen=Vec::new();
+            for id in cards {
+                if !seen.iter().any(|row|row==id){seen.push(id);}
+            }
+        }
+        fn combine(){
+            let mut amounts=Vec::new();
+            for id in bonuses {
+                if let Some(row)=amounts.iter_mut().find(|row|row.key==id){
+                    row.credit();
+                } else {amounts.push(id);}
+            }
+        }
+        impl Game {
+            fn spend_mana_for(&mut self) {
+                let rows=&mut self.sources;
+                for item in items {
+                    if rows.iter_mut().find(|row|row.source==item).is_none() { rows.push(item) }
+                }
+            }
+        }
+        fn append_field() {
+            for id in ids {if receipt.names.iter().all(|row|row.id!=id) {receipt.names.push(id);}}
+        }
+        enum Pending { Future { cards: Box<[Vec<CardId>;2]> } }
+        fn indexed_effect_candidate(){ item.targets.iter().any(|t| t.object==Some(object)) }
+        fn fee_resize(){ let mut fees=Vec::new(); fees.resize(n,None); }
+        fn fee_slots(){ slots.resize_with(n,||None); }
+        fn fee_table(){ let fees=vec![0;game.state.objects.len()]; }
+        fn active_modes(){ let available=std::vec![[false;6];count]; }
+        "#,
+    );
+    let issues = code.issues();
+    for pattern in [
+        "NewState::links",
+        "CostSelection::chosen",
+        "Announcement::pending",
+        "target_clause",
+        "selection_total",
+        "previous",
+        "sources",
+        "combine",
+        "spend_mana_for",
+        "append_field",
+        "indexed_effect_candidate",
+        "fee_table",
+        "fee_resize",
+        "fee_slots",
+        "active_modes",
+        "Pending::Future",
+    ] {
+        assert!(
+            issues.iter().any(|error| error.contains(pattern)),
+            "missed {pattern} in {issues:?}"
+        );
+    }
+    let mut safe = Code::default();
+    safe.parse("engine_test.rs",r#"
+        enum Pending{ Future{ cards:Box<[legality_work::Rows<CardId>;2]> } }
+        fn prepare() {
+            let fees = legality_work::table(0, game.state.objects.len());
+            legality_work::grow_with(&mut slots, n, || None);
+            let counts = vec![[0; 6]; 2];
+        }
+        fn indexed_effect_candidate(){picks.member(object)}
+        struct NewState { links: Option<Box<legality_work::Rows<Ref>>> }
+        fn target_clause(){ membership.contains(linear::identity(Some(card))) }
+        fn gather(){ let mut rows=Vec::new(); for id in ids{rows.push(id);} rows.iter().any(|id|*id==key) }
+        fn colors(){ mana[..5].iter().any(|n|*n!=0) }
+        fn total(){ legality_work::rows(&selected[..index]).contains(&id) }
+    "#);
+    assert!(safe.issues().is_empty(), "{:?}", safe.issues());
 }
 
 #[test]

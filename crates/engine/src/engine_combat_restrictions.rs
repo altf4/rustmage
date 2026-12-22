@@ -64,7 +64,7 @@ pub(super) fn maximum_attack_matching(edges: &[(usize, Vec<usize>)], slots: usiz
 }
 
 fn attack_matching_score_and_count(edges: &[(usize, Vec<usize>)], slots: usize) -> (usize, usize) {
-    let mut best = vec![None; 1 << slots.min(DEFENDERS)];
+    let mut best = legality_work::table(None, 1 << slots.min(DEFENDERS));
     best[0] = Some(0usize);
     for (weight, defenders) in edges {
         // Descending masks prevent assigning one attacker more than once.
@@ -612,7 +612,7 @@ impl Game {
                 _ => false,
             })
         });
-        let mut named = vec![false; self.state.objects.len()];
+        let mut named = legality_work::table(false, self.state.objects.len());
         for &id in &self.state.static_sources {
             named[id as usize] = true;
         }
@@ -694,8 +694,8 @@ impl Game {
         company: bool,
     ) -> Option<usize> {
         let fixed = if extending { chosen } else { &[] };
-        let mut declarations = vec![None; self.state.objects.len()];
-        let mut occupied = vec![false; self.state.objects.len()];
+        let mut declarations = legality_work::table(None, self.state.objects.len());
+        let mut occupied = legality_work::table(false, self.state.objects.len());
         for a in chosen {
             declarations[a.card as usize] = a.defender;
             if extending && let Some(CombatDefender::Planeswalker(r)) = a.defender {
@@ -964,7 +964,7 @@ impl Game {
         if !self.attack_declaration_has_company(chosen) {
             return false;
         }
-        let mut selected = vec![false; self.state.objects.len()];
+        let mut selected = legality_work::table(false, self.state.objects.len());
         for a in chosen {
             if std::mem::replace(&mut selected[a.card as usize], true) {
                 return false;

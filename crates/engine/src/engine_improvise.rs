@@ -127,7 +127,7 @@ impl Game {
                     .source
                     .expect("cost announcement has object source")
                     .object,
-                selected: f.improvised.clone(),
+                selected: f.improvised.to_vec(),
                 remaining: f.remaining,
                 can_pay: self.mana_payment_domain().is_some(),
             })

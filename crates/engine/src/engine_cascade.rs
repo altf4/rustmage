@@ -399,7 +399,7 @@ impl Game {
             }
         });
         let resolution = self.state.resolving.as_mut().unwrap();
-        resolution.milled.clone_from(&qualifying);
+        resolution.milled = qualifying.as_slice().into();
         resolution.cascade = Some(Box::new(CascadeState::CastAndHand {
             player,
             bottom,
@@ -567,7 +567,7 @@ impl Game {
                 })
                 .collect::<Vec<_>>();
             let resolution = self.state.resolving.as_mut().unwrap();
-            resolution.milled = eligible;
+            resolution.milled = eligible.into();
             if resolution.milled.len() > 1 {
                 if let Some(CascadeState::CastAndHand { choosing_hand, .. }) =
                     resolution.cascade.as_deref_mut()

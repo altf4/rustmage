@@ -38,8 +38,8 @@ pub(super) struct LegendarySplitSearch {
     maximum: u16,
     opponent_choices: u16,
     phase: Phase,
-    found: Vec<Found>,
-    chosen: Vec<u16>,
+    found: legality_work::Rows<Found>,
+    chosen: legality_work::Rows<u16>,
 }
 
 impl LegendarySplitSearch {
@@ -101,8 +101,8 @@ impl Game {
             maximum,
             opponent_choices,
             phase: Phase::Zones,
-            found: Vec::new(),
-            chosen: Vec::new(),
+            found: Default::default(),
+            chosen: Default::default(),
         }));
         self.state.pending = Pending::LegendarySplitSearch { player: controller };
     }
@@ -384,7 +384,7 @@ impl Game {
             library_candidates,
             outside_candidates,
             found: search.found.iter().map(|found| found.card).collect(),
-            chosen_for_hand: search.chosen.clone(),
+            chosen_for_hand: search.chosen.to_vec(),
         })
     }
 }

@@ -138,6 +138,9 @@ fn opening_choice_applies_by_control_on_the_battlefield_and_ownership_elsewhere(
     .unwrap();
     act(&mut game, Action::Keep);
     act(&mut game, Action::Keep);
+    // Cloning the decision on a private branch must reserve the eligible rows.
+    Game::limit_next_legality_check(0);
+    assert!(game.check_work(|| game.state.pending.clone()).is_none());
     let opening = game
         .legal_actions()
         .into_iter()

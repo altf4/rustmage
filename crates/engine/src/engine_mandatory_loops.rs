@@ -291,6 +291,9 @@ impl Game {
                 {
                     return false;
                 }
+                if ids.len() == 3 {
+                    return false;
+                }
                 ids.push(id as CardId);
             }
         }
@@ -304,7 +307,10 @@ impl Game {
                 {
                     return false;
                 }
-                if !ids.contains(&id) {
+                if !legality_work::rows(&ids).contains(&id) {
+                    if ids.len() == 3 {
+                        return false;
+                    }
                     ids.push(id);
                 }
             }

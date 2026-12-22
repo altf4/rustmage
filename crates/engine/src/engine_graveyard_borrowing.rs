@@ -192,15 +192,26 @@ pub(super) fn refreshed<W: CharacteristicWorld + ?Sized>(world: &W) -> Rows {
         })
         .copied()
         .collect();
+    // Keep inactive acquisition rows for a returning grant. A physical
+    // source can have several independently acquired slot ranges.
+    let mut wanted = linear::IdMap::<linear::IdSet>::default();
+    for row in &desired {
+        wanted
+            .entry(linear::identity(Some(row.source)))
+            .insert(row.first_slot);
+    }
+    let mut known = linear::IdMap::<linear::IdSet>::default();
     for row in &mut rows {
-        row.active = desired
-            .iter()
-            .any(|d| d.source == row.source && d.first_slot == row.first_slot);
+        let source = linear::identity(Some(row.source));
+        known.entry(source).insert(row.first_slot);
+        row.active = wanted
+            .get(source)
+            .is_some_and(|slots| slots.contains(row.first_slot));
     }
     for row in desired {
-        if !rows
-            .iter()
-            .any(|r| r.source == row.source && r.first_slot == row.first_slot)
+        if known
+            .entry(linear::identity(Some(row.source)))
+            .insert(row.first_slot)
         {
             rows.push(row);
         }

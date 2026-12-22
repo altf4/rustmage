@@ -154,9 +154,9 @@ type GrantedFaces = Box<[(CastFace, std::sync::Arc<GrantedForetellCost>)]>;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-struct ForetoldCard {
+pub(super) struct ForetoldCard {
     serial: u64,
-    object: ObjectRef,
+    pub(super) object: ObjectRef,
     owner: Player,
     foretold_turn: u32,
     granted_faces: Option<GrantedFaces>,
@@ -165,8 +165,8 @@ struct ForetoldCard {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct PlotState {
-    pub cards: Vec<PlottedCard>,
-    foretold: Vec<ForetoldCard>,
+    pub cards: legality_work::Rows<PlottedCard>,
+    pub(super) foretold: legality_work::Rows<ForetoldCard>,
     pub payment: Option<PlotPaymentView>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -613,13 +613,7 @@ impl Game {
         face: CastFace,
         definition: Card,
     ) -> Option<Option<std::sync::Arc<GrantedForetellCost>>> {
-        let row = self
-            .state
-            .plot
-            .as_ref()?
-            .foretold
-            .iter()
-            .find(|row| row.object == object)?;
+        let row = ability_evaluation::foretold(self, object)?;
         match &row.granted_faces {
             Some(faces) => faces
                 .iter()
@@ -630,10 +624,7 @@ impl Game {
     }
 
     pub(super) fn is_foretold(&self, object: ObjectRef) -> bool {
-        self.state
-            .plot
-            .as_ref()
-            .is_some_and(|state| state.foretold.iter().any(|card| card.object == object))
+        ability_evaluation::foretold(self, object).is_some()
     }
 
     pub(super) fn foretold_cards(&self, viewer: Player) -> Vec<ForetoldCardView> {
@@ -660,13 +651,10 @@ impl Game {
         sorcery: bool,
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
-        let Some(state) = &self.state.plot else {
-            return false;
-        };
         let object = self.object_ref(card);
-        if !state.foretold.iter().any(|row| {
-            row.object == object && row.owner == actor && self.state.turn > row.foretold_turn
-        }) {
+        if !ability_evaluation::foretold(self, object)
+            .is_some_and(|row| row.owner == actor && self.state.turn > row.foretold_turn)
+        {
             return false;
         }
         CastFace::choices(self.state.objects[card as usize].card).any(|face| {
@@ -704,13 +692,9 @@ impl Game {
         }
     }
     pub(super) fn has_plotted_permission(&self, actor: Player, card: CardId) -> bool {
-        let Some(state) = &self.state.plot else {
+        let Some(plotted) = ability_evaluation::plotted(self, card) else {
             return false;
         };
-        let Ok(i) = state.cards.binary_search_by_key(&card, |p| p.object.card) else {
-            return false;
-        };
-        let plotted = state.cards[i];
         let object = &self.state.objects[card as usize];
         object.is_card()
             && object.card.is_supported()

@@ -146,8 +146,8 @@ impl Game {
     }
 
     fn block_score(&self, selected: &[(CardId, CardId)]) -> Score {
-        let mut taken = vec![false; self.state.objects.len()];
-        let mut counts = vec![0usize; self.state.objects.len()];
+        let mut taken = legality_work::table(false, self.state.objects.len());
+        let mut counts = legality_work::table(0usize, self.state.objects.len());
         if selected.len() > MAX_BLOCKERS {
             return Score {
                 possible: None,
@@ -245,7 +245,7 @@ impl Game {
             [(b, _)] => 1 + usize::from(self.combat_requires_company(*b)),
             _ => 3,
         };
-        let mut current = vec![[None; 4]; rows];
+        let mut current = legality_work::table([None; 4], rows);
         let mut next = current.clone();
         current[start][company] = Some(score);
         for blocker in blockers {
@@ -318,7 +318,7 @@ impl Game {
         if chosen.len() > MAX_BLOCKERS {
             return true;
         }
-        let mut counted = vec![false; self.state.objects.len()];
+        let mut counted = legality_work::table(false, self.state.objects.len());
         let mut attained = 0;
         for &(b, a) in chosen {
             if !std::mem::replace(&mut counted[a as usize], true) {

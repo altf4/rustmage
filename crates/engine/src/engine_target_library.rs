@@ -153,7 +153,7 @@ impl Game {
         // Only the resulting library order is private (CR 401.4).
         let mut ids: Vec<_> = cards.iter().map(|object| object.card).collect();
         linear::order(&mut ids, |&id| u128::from(id));
-        let mut order = vec![None; self.state.objects.len()];
+        let mut order = legality_work::table(None, self.state.objects.len());
         for (i, r) in cards.iter().enumerate() {
             order[r.card as usize] = Some(i);
         }

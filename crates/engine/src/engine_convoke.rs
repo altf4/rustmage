@@ -23,22 +23,22 @@ pub struct ConvokePaymentView {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct ConvokeSelection {
-    pub selected: Vec<ConvokePaymentView>,
-    pub improvised: Vec<ObjectRef>,
+    pub selected: legality_work::Rows<ConvokePaymentView>,
+    pub improvised: legality_work::Rows<ObjectRef>,
     /// Waterbend and other capped tap substitutions use their own receipt.
-    pub substituted: Vec<ObjectRef>,
+    pub substituted: legality_work::Rows<ObjectRef>,
     /// Exact graveyard cards reserved for the same locked mana payment.
-    pub delved: Vec<ObjectRef>,
+    pub delved: legality_work::Rows<ObjectRef>,
     pub remaining: ManaCost,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl ConvokeSelection {
     pub(super) fn new(remaining: ManaCost) -> Self {
         Self {
-            selected: Vec::new(),
-            improvised: Vec::new(),
-            substituted: Vec::new(),
-            delved: Vec::new(),
+            selected: Default::default(),
+            improvised: Default::default(),
+            substituted: Default::default(),
+            delved: Default::default(),
             remaining,
         }
     }
@@ -293,7 +293,7 @@ impl Game {
                     .source
                     .expect("cost announcement has object source")
                     .object,
-                selected: f.selected.clone(),
+                selected: f.selected.to_vec(),
                 remaining: f.remaining,
                 can_pay,
             })

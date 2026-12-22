@@ -1343,7 +1343,7 @@ impl Game {
             self.move_exact_exiles_to_hand(&exiled);
             return false;
         }
-        self.offer_exact_free_casts(player, exiled, Zone::Exile, None, true);
+        self.offer_exact_free_casts(player, exiled.into(), Zone::Exile, None, true);
         true
     }
 
@@ -1381,7 +1381,7 @@ impl Game {
         for player in [self.state.active, self.state.active.other()] {
             self.exile_until_first_nonland_recording(player, |object| exiled.push(object));
         }
-        self.state.resolving.as_mut().unwrap().milled = exiled;
+        self.state.resolving.as_mut().unwrap().milled = exiled.into();
         self.start_effect_choice(
             item,
             EffectChoiceKind::ExcludeExiledCardFromCast { maximum_casts },
@@ -1412,7 +1412,7 @@ impl Game {
         if remaining.is_empty() || maximum_casts == 0 {
             return false;
         }
-        self.offer_bounded_exact_free_casts(player, remaining, Zone::Exile, maximum_casts);
+        self.offer_bounded_exact_free_casts(player, remaining.into(), Zone::Exile, maximum_casts);
         true
     }
 

@@ -54,9 +54,9 @@ pub struct NextSubtypeSpellReductionView {
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct PlayerTurnCastGrants {
     ordinary: PlayerCastGrantsView,
-    colored: Vec<ColoredSpellReductionView>,
-    kinds: Vec<KindSpellReductionView>,
-    next_subtypes: Vec<NextSubtypeSpellReductionView>,
+    colored: legality_work::Rows<ColoredSpellReductionView>,
+    kinds: legality_work::Rows<KindSpellReductionView>,
+    next_subtypes: legality_work::Rows<NextSubtypeSpellReductionView>,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -97,13 +97,13 @@ impl Game {
         self.state
             .turn_cast_grants
             .as_ref()
-            .map_or_else(Vec::new, |rows| rows[index].colored.clone())
+            .map_or_else(Vec::new, |rows| rows[index].colored.to_vec())
     }
     pub(super) fn kind_spell_reductions_view(&self, index: usize) -> Vec<KindSpellReductionView> {
         self.state
             .turn_cast_grants
             .as_ref()
-            .map_or_else(Vec::new, |rows| rows[index].kinds.clone())
+            .map_or_else(Vec::new, |rows| rows[index].kinds.to_vec())
     }
     pub(super) fn grant_kind_spell_reduction(&mut self, player: Player, kinds: u16, amount: u32) {
         if amount == 0 || kinds == 0 {
@@ -125,7 +125,7 @@ impl Game {
         self.state
             .turn_cast_grants
             .as_ref()
-            .map_or_else(Vec::new, |rows| rows[index].next_subtypes.clone())
+            .map_or_else(Vec::new, |rows| rows[index].next_subtypes.to_vec())
     }
     pub(super) fn reduce_next_subtype_spell_cost(
         &mut self,

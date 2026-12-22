@@ -31,8 +31,8 @@ pub(super) struct DelayedWarp {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct WarpState {
-    pub delayed: Vec<DelayedWarp>,
-    pub cards: Vec<WarpedCard>,
+    pub delayed: legality_work::Rows<DelayedWarp>,
+    pub cards: legality_work::Rows<WarpedCard>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl WarpState {

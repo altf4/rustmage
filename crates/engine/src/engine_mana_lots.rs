@@ -375,6 +375,26 @@ impl Quality {
         }
         self
     }
+    // Tap triggers freeze exactly the producer and these four characteristics.
+    // Ignore restricted lots from the same source, even if they have the same color.
+    fn tap_bonus_key(self) -> Option<u128> {
+        let producer = self.producer?;
+        let plain = Self {
+            producer: Some(producer),
+            cave_source: self.cave_source,
+            treasure_source: self.treasure_source,
+            creature_source: self.creature_source,
+            snow_source: self.snow_source,
+            ..Self::ORDINARY
+        };
+        self.same_rules(plain).then(|| {
+            linear::identity(Some(producer)) << 4
+                | u128::from(self.cave_source) << 3
+                | u128::from(self.treasure_source) << 2
+                | u128::from(self.creature_source) << 1
+                | u128::from(self.snow_source)
+        })
+    }
     fn same_rules(self, other: Self) -> bool {
         let identity = |source: Option<ManaCopySource>| {
             source.map(|s| (s.object, s.card, s.definition, s.controller))
@@ -584,6 +604,7 @@ pub(super) enum Purpose {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Purpose {
+    #[cfg(feature = "test-support")]
     pub(super) fn opposing_ice_exile(self) -> bool {
         matches!(self, Self::Spell(source) if source.opposing_ice_exile)
     }
@@ -818,24 +839,28 @@ pub(super) struct ManaState {
     /// No stated duration: lost or ineligibly spent mana makes its DTA inert,
     /// not ended. Only exact source identity remains observable (CR609.7a).
     #[allow(clippy::box_collection)]
-    pub inert_copy_sources: Option<Box<Vec<ObjectRef>>>,
-    pub prepared: Option<Vec<payment_symbols::Cost>>,
+    pub inert_copy_sources: Option<Box<legality_work::Rows<ObjectRef>>>,
+    pub prepared: Option<legality_work::Rows<payment_symbols::Cost>>,
     pub effect_quality: Option<Quality>,
     pub announcement_quality: Option<(ObjectRef, Quality)>,
     pub trace: Option<SpendRequest>,
-    pub replay: Option<Vec<Mana>>,
+    pub replay: Option<legality_work::Rows<Mana>>,
     pub choice: Option<Box<SpendChoice>>,
     pub tap_bonus: Option<Box<mana_tap_bonus::TapBonusChoice>>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl ManaState {
-    fn retain_inert_copy_source(&mut self, source: ObjectRef) {
-        let roots = self.inert_copy_sources.get_or_insert_with(Default::default);
-        // This history can outlive the mana and the producing permanent.
-        // Preserve order with one linear insertion per newly spent source.
-        if let Err(index) = roots.binary_search(&source) {
-            roots.insert(index, source);
+    fn retain_inert_copy_sources(&mut self, sources: Vec<ObjectRef>) {
+        if sources.is_empty() {
+            return;
         }
+        // A single spend can consume many attributed lots, including
+        // several belonging to one producer. Preserve the canonical
+        // history without shifting its entire tail per source.
+        let roots = self.inert_copy_sources.get_or_insert_with(Default::default);
+        roots.extend(sources);
+        linear::order(roots, |&r| linear::identity(Some(r)));
+        roots.dedup();
     }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -853,11 +878,11 @@ pub(super) struct SpendRequest {
     purpose: Purpose,
     payment: Mana,
     lots: SharedVec<Lot>,
-    costs: Vec<payment_symbols::Cost>,
+    costs: legality_work::Rows<payment_symbols::Cost>,
     ordinary: [u128; 6],
     /// Public spending rules can group multiple exact producer receipts.
-    groups: Vec<SpendingLot>,
-    group_by_lot: Vec<Option<usize>>,
+    groups: legality_work::Rows<SpendingLot>,
+    group_by_lot: legality_work::Rows<Option<usize>>,
     fungible: [u128; 6],
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -885,7 +910,7 @@ impl SpendRequest {
         )
     }
     fn default_allocation(&self) -> Vec<Mana> {
-        let mut spent = vec![[0; 6]; self.groups.len()];
+        let mut spent = legality_work::table([0; 6], self.groups.len());
         let mut remaining = self.payment.map(u128::from);
         let mut supply = self.distribution();
         for (position, group) in spent.iter_mut().enumerate() {
@@ -911,7 +936,7 @@ pub(super) struct SpendChoice {
     request: SpendRequest,
     action: Action,
     pending: Pending,
-    spent: Vec<Mana>,
+    spent: legality_work::Rows<Mana>,
     remaining: [u128; 6],
     cursor: usize,
     supply: payment_symbols::Allocation,
@@ -1005,14 +1030,52 @@ pub(super) fn add_lot(lots: &mut Vec<Lot>, quality: Quality, amounts: [u128; 6])
     if quality == Quality::ORDINARY || amounts == [0; 6] {
         return;
     }
+    legality_work::charge(lots.len());
+    legality_work::relation_reads(lots.len());
     if let Some(lot) = lots.iter_mut().find(|lot| lot.quality.same_rules(quality)) {
-        for (held, amount) in lot.amounts.iter_mut().zip(amounts) {
-            *held = held
-                .checked_add(amount)
-                .capacity("mana lot representation exhausted");
-        }
+        merge_lot(lot, amounts);
     } else {
         lots.push(Lot { quality, amounts });
+    }
+}
+
+fn merge_lot(lot: &mut Lot, amounts: [u128; 6]) {
+    for (held, amount) in lot.amounts.iter_mut().zip(amounts) {
+        *held = held
+            .checked_add(amount)
+            .capacity("mana lot representation exhausted");
+    }
+}
+
+/// A single tap can trigger any number of different sources. Keep the
+/// original lot order and append new producers in trigger order. Index the
+/// pool once, including exact generations and the frozen production flags.
+pub(super) fn add_bonus_lots(lots: &mut Vec<Lot>, bonus: &[(Quality, Mana)]) {
+    match bonus {
+        [] => return,
+        [(quality, mana)] => return add_lot(lots, *quality, mana.map(u128::from)),
+        _ => {}
+    }
+    let mut first = linear::IdIndex::default();
+    legality_work::relation_reads(lots.len() + bonus.len());
+    for (i, lot) in legality_work::rows(lots).iter().enumerate() {
+        if let Some(key) = lot.quality.tap_bonus_key() {
+            first.insert(key, i);
+        }
+    }
+    for &(quality, mana) in legality_work::rows(bonus) {
+        if mana == [0; 6] {
+            continue;
+        }
+        let amounts = mana.map(u128::from);
+        let key = quality
+            .tap_bonus_key()
+            .expect("tap bonus captures an ordinary producer");
+        if let Some(index) = first.insert(key, lots.len()) {
+            merge_lot(&mut lots[index], amounts);
+        } else {
+            lots.push(Lot { quality, amounts });
+        }
     }
 }
 
@@ -1129,7 +1192,7 @@ impl Game {
             .mana_lots
             .as_ref()
             .and_then(|state| state.inert_copy_sources.as_deref())
-            .map_or_else(Vec::new, |roots| roots.clone())
+            .map_or_else(Vec::new, |roots| roots.to_vec())
     }
     pub(super) fn mana_lots(&self, actor: Player) -> &[Lot] {
         self.state.mana_lots.as_ref().map_or(&[], |state| {
@@ -1262,9 +1325,13 @@ impl Game {
         if bonus.total != [0; 6] {
             self.record_cast_mana_bonus(actor, bonus);
             self.add_mana(actor, bonus.total);
-            for &(quality, mana) in &bonus.lots {
-                self.add_produced_mana_lot(actor, mana, quality);
-            }
+            self.add_tap_bonus_lots(actor, &bonus.lots);
+        }
+    }
+    pub(super) fn add_tap_bonus_lots(&mut self, actor: Player, bonus: &[(Quality, Mana)]) {
+        if !bonus.is_empty() {
+            let state = self.state.mana_lots.get_or_insert_default();
+            add_bonus_lots(&mut state.pools[actor.index()], bonus);
         }
     }
     pub(super) fn add_announced_mana(&mut self, item: &SpellView, mana: Mana) {
@@ -1459,9 +1526,7 @@ impl Game {
                 for lot in expired_durations {
                     add_lot(&mut state.pools[actor.index()], lot.quality, lot.amounts);
                 }
-                for source in lost_copy_sources {
-                    state.retain_inert_copy_source(source);
-                }
+                state.retain_inert_copy_sources(lost_copy_sources);
                 for lot in &state.pools[index] {
                     for (total, amount) in keep.iter_mut().zip(lot.amounts) {
                         *total += amount;
@@ -1597,7 +1662,7 @@ impl Game {
             }
         }
         let mut remaining = request.payment.map(u128::from);
-        let mut debit = vec![[0; 6]; request.lots.len()];
+        let mut debit = legality_work::table([0; 6], request.lots.len());
         for (priority, groups) in classes.iter().enumerate().rev() {
             if priority == rank(Quality::ORDINARY) {
                 for (left, amount) in remaining.iter_mut().zip(request.fungible) {
@@ -1712,6 +1777,7 @@ impl Game {
         })
     }
 
+    #[cfg(feature = "test-support")]
     /// Project only differences that can change a later funding action.
     pub(super) fn funding_lot_key(&self, lots: &[Lot]) -> Vec<Lot> {
         group_lots(lots, self.distinguishes_creature_mana(lots), |_| false)
@@ -1786,7 +1852,7 @@ impl Game {
         };
         let mut choice = SpendChoice {
             supply: request.distribution(),
-            spent: vec![[0; 6]; request.groups.len()],
+            spent: legality_work::table([0; 6], request.groups.len()).into(),
             remaining: request.payment.map(u128::from),
             cursor: 0,
             action,
@@ -1853,7 +1919,8 @@ impl Game {
         self.state.mana_lots.as_mut().unwrap().replay = Some(
             choice
                 .request
-                .concrete_allocation(&choice.spent, choice.remaining),
+                .concrete_allocation(&choice.spent, choice.remaining)
+                .into(),
         );
         self.apply_transaction(actor, choice.action)
     }
@@ -2051,21 +2118,24 @@ impl Game {
                 payment,
                 lots: lots.clone(),
                 ordinary,
-                groups,
-                group_by_lot,
+                groups: groups.into(),
+                group_by_lot: group_by_lot.into(),
                 fungible,
             };
             let selected = request.default_allocation();
             if !request.groups.is_empty() {
                 state.trace = Some(request);
             }
-            selected
+            selected.into()
         };
         self.record_cast_mana_spent_lots(&lots, &selected);
         let mut outcome = SpendOutcome::default();
         let state = self.state.mana_lots.as_mut().unwrap();
         let mut ordinary_payment = payment;
         let mut inert_copy_sources = Vec::new();
+        // Attribute all lots from one producer to its first payment row.
+        // Cave status can differ between two taps of that same object.
+        let mut by_producer = linear::IdIndex::default();
         for ((lot, original), allocation) in state.pools[actor.index()]
             .iter_mut()
             .zip(&lots)
@@ -2095,9 +2165,11 @@ impl Game {
                     }
                 }
                 let sources = &mut provenance.sources;
-                if let Some(payment) = sources.iter_mut().find(|payment| {
-                    payment.source == source && payment.cave == original.quality.cave_source
-                }) {
+                let key = (linear::identity(Some(source)) << 1)
+                    | u128::from(original.quality.cave_source);
+                legality_work::relation_reads(1);
+                if let Some(index) = by_producer.insert(key, sources.len()) {
+                    let payment = &mut sources[index];
                     payment.amount = payment
                         .amount
                         .checked_add(amount)
@@ -2145,9 +2217,7 @@ impl Game {
                 ordinary_payment[color] -= allocation[color];
             }
         }
-        for source in inert_copy_sources {
-            state.retain_inert_copy_source(source);
-        }
+        state.retain_inert_copy_sources(inert_copy_sources);
         state.pools[actor.index()].retain(|lot| lot.amounts != [0; 6]);
         // The legacy retained-red subset is contained in the ordinary residual.
         let player = &mut self.state.players[actor.index()];
@@ -2323,7 +2393,7 @@ fn group_lots(
         linear::identity(keys[i].copy_source.map(|s| s.object))
     });
     let mut groups: Vec<SpendingLot> = Vec::new();
-    let mut first = vec![None; lots.len()];
+    let mut first = legality_work::table(None, lots.len());
     let mut start = 0;
     let mut last = None;
     for index in order {
@@ -2359,7 +2429,7 @@ fn group_lots(
         }
     }
     linear::order(&mut groups, |g| g.first as u128);
-    let mut positions = vec![0; lots.len()];
+    let mut positions = legality_work::table(0, lots.len());
     for (i, g) in groups.iter().enumerate() {
         positions[g.first] = i;
     }
@@ -2377,7 +2447,7 @@ fn lift_spending_allocation(
     mut spent: Vec<[u128; 6]>,
     mut remaining: [u128; 6],
 ) -> Vec<[u64; 6]> {
-    let mut allocation = vec![[0; 6]; lots.len()];
+    let mut allocation = legality_work::table([0; 6], lots.len());
     for (index, lot) in lots.iter().enumerate().rev() {
         let debit = match groups[index] {
             Some(group) => &mut spent[group],
@@ -2394,6 +2464,7 @@ fn lift_spending_allocation(
     allocation
 }
 
+#[cfg(feature = "test-support")]
 /// Produce one deterministic allocation. Live debits remain player choices.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn visit_allocations(
@@ -2407,6 +2478,7 @@ pub(super) fn visit_allocations(
     visit_cost_allocations(game, pool, lots, purpose, payment, None, emit);
 }
 
+#[cfg(feature = "test-support")]
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn visit_cost_allocations(
     _game: &Game,
@@ -2431,7 +2503,7 @@ pub(super) fn visit_cost_allocations(
         return;
     }
     let mut left = payment.map(u128::from);
-    let mut selected = vec![[0; 6]; lots.len()];
+    let mut selected = legality_work::table([0; 6], lots.len());
     let mut supply = payment_symbols::Allocation::new(
         payable_ordinary(pool, lots, purpose),
         lots.iter(),

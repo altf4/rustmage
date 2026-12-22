@@ -807,8 +807,13 @@ impl Game {
         };
         let mut events: Vec<_> = group.map(|target| hit(target, amount)).collect();
         if target_amount > 0 {
+            let mut first = linear::IdIndex::default();
+            for (i, event) in events.iter().enumerate() {
+                first.insert(linear::target(event.target), i);
+            }
             for target in targets {
-                if let Some(event) = events.iter_mut().find(|event| event.target == target) {
+                if let Some(i) = first.insert(linear::target(target), events.len()) {
+                    let event = &mut events[i];
                     event.amount = event
                         .amount
                         .checked_add(i128::from(target_amount))

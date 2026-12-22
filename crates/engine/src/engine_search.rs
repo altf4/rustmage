@@ -43,9 +43,9 @@ pub(super) struct SearchChoice {
     pub distinct_colors: u8,
     pub distinct_powers: bool,
     pub paired_qualities: Option<&'static [crate::SearchFilter; 2]>,
-    pub selected: Vec<CardId>,
+    pub selected: legality_work::Rows<CardId>,
     /// Revealed cards assigned by the active distribution chooser.
-    pub distributed: Option<Vec<CardId>>,
+    pub distributed: Option<legality_work::Rows<CardId>>,
     pub revealed_cohort: Option<Box<[ObjectRef]>>,
     pub destination_pending: bool,
 }
@@ -461,9 +461,9 @@ impl Game {
             }
             SearchDestination::BattlefieldThenHand { battlefield } => {
                 if battlefield == 0 {
-                    choice.distributed = Some(Vec::new());
+                    choice.distributed = Some(Default::default());
                 } else if choice.selected.len() > usize::from(battlefield) {
-                    choice.distributed = Some(Vec::new());
+                    choice.distributed = Some(Default::default());
                     return;
                 }
             }
@@ -473,11 +473,11 @@ impl Game {
                     "opponent assigns revealed search results"
                 );
                 if graveyard == 0 {
-                    choice.distributed = Some(Vec::new());
+                    choice.distributed = Some(Default::default());
                 } else if choice.selected.len() > usize::from(graveyard) {
                     // The selected identities become public when the opponent
                     // takes over. No other library cards are disclosed.
-                    choice.distributed = Some(Vec::new());
+                    choice.distributed = Some(Default::default());
                     let revealed: Vec<_> = choice
                         .selected
                         .iter()
@@ -526,7 +526,7 @@ impl Game {
             .unwrap();
         let needs_choice = count != 0 && cohort.len() > usize::from(count);
         choice.distributed = Some(if needs_choice || count == 0 {
-            Vec::new()
+            Default::default()
         } else {
             choice.selected.clone()
         });
@@ -1213,7 +1213,7 @@ impl Game {
                 distinct_colors: 0,
                 distinct_powers: false,
                 paired_qualities: None,
-                selected: Vec::new(),
+                selected: Default::default(),
                 distributed: None,
                 revealed_cohort: None,
                 destination_pending: false,

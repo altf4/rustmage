@@ -131,8 +131,8 @@ impl Game {
     ) -> bool {
         let s = &self.state;
         let plain = pair.is_none() && self.plain_armies();
-        let mut taken = vec![false; s.objects.len()];
-        let mut started = vec![false; s.objects.len()];
+        let mut taken = legality_work::table(false, s.objects.len());
+        let mut started = legality_work::table(false, s.objects.len());
         for &(b, a) in &s.selected_blocks {
             taken[b as usize] = true;
             started[a as usize] = true;
@@ -213,7 +213,7 @@ impl Game {
             Some(_) => return false,
             None => None,
         };
-        let mut selected = vec![false; s.objects.len()];
+        let mut selected = legality_work::table(false, s.objects.len());
         for attack in &s.selected_attackers {
             selected[attack.card as usize] = true;
         }

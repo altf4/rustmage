@@ -65,6 +65,118 @@ fn state_slices_cannot_bypass_the_shared_work_limit() {
 }
 
 #[test]
+fn payment_projection_reads_only_the_index_and_the_required_object() {
+    let p = Player::P0;
+    let mut g = scenario(p);
+    for _ in 0..48 {
+        put(&mut g, p, "Forest", Zone::Battlefield);
+    }
+    let land = put(&mut g, p, "Mountain", Zone::Battlefield);
+    let spell = put(&mut g, p, "Nature's Rhythm", Zone::Hand);
+    let (mut world, _) = rhythm_funding(&g, spell, 2);
+    let index = world.resource_by_id[land as usize];
+    world.resources[index].object.tapped = true;
+    assert!(!g.state.objects[land as usize].tapped);
+    for id in [land, spell] {
+        let read = || ability_world::CharacteristicWorld::object(&world, id).tapped;
+        Game::limit_next_legality_check(1);
+        assert_eq!(g.check_work(read), None);
+        Game::limit_next_legality_check(2);
+        assert_eq!(g.check_work(read), Some(id == land), "card {id}");
+    }
+    Game::limit_next_legality_check(1);
+    assert_eq!(
+        g.check_work(|| world.resources.get_mut(index).unwrap().id),
+        Some(land)
+    );
+}
+
+#[test]
+fn nested_legality_tables_reserve_one_pass_when_borrowed() {
+    let p = Player::P0;
+    let mut g = scenario(p);
+    for _ in 0..48 {
+        put(&mut g, p, "Death Baron", Zone::Battlefield);
+    }
+    let spell = put(&mut g, p, "Nature's Rhythm", Zone::Hand);
+    let (mut projection, _) = rhythm_funding(&g, spell, 0);
+    projection.prepare_entry_projection();
+    let sources = &projection.entry_projection.as_ref().unwrap().static_sources;
+    let n = sources.len();
+    assert!(n >= 48);
+    Game::limit_next_legality_check(n);
+    assert_eq!(
+        g.check_work(|| (0..n).filter(|&i| sources[i] != CardId::MAX).count()),
+        Some(n)
+    );
+    Game::limit_next_legality_check(n + 2);
+    assert_eq!(
+        g.check_work(|| !sources.contains(&CardId::MAX) && !sources.contains(&CardId::MAX)),
+        None
+    );
+}
+
+#[test]
+fn linear_lookup_batch_entry_keeps_source_order_without_repeated_scans() {
+    let p = Player::P0;
+    let mut g = scenario(p);
+    for _ in 0..32 {
+        put(&mut g, p, "Death Baron", Zone::Battlefield);
+    }
+    let mut expected = g.state.static_sources.to_vec();
+    let mut ids = (0..32)
+        .map(|_| put(&mut g, p, "Forest", Zone::Hand))
+        .collect::<Vec<_>>();
+    ids.reverse();
+    let moves = ids
+        .iter()
+        .map(|&id| g.entry_move(id, Zone::Battlefield, false))
+        .collect::<Vec<_>>();
+    let spell = put(&mut g, p, "Nature's Rhythm", Zone::Hand);
+    let (seed, _) = rhythm_funding(&g, spell, 0);
+    expected.extend_from_slice(&ids);
+    Game::take_relation_reads();
+    assert!(seed.commit_projected_entries(moves, &[], &mut |result| {
+        let projection = result.entry_projection.as_ref().unwrap();
+        assert_eq!(projection.static_sources, expected);
+        assert_eq!(
+            projection
+                .entered
+                .iter()
+                .map(|fact| fact.object.card)
+                .collect::<Vec<_>>(),
+            ids
+        );
+        true
+    }));
+    let reads = Game::take_relation_reads();
+    assert!(
+        reads <= 3 * expected.len(),
+        "{reads} static source reads for {} records",
+        expected.len()
+    );
+    assert!(seed.entry_projection.is_none());
+}
+
+#[test]
+fn post_choice_cast_check_gets_one_shared_limit() {
+    let p = Player::P0;
+    let mut g = scenario(p);
+    g.state.players[0].mana = [0; 6];
+    for _ in 0..16 {
+        put(&mut g, p, "Forest", Zone::Battlefield);
+    }
+    let spell = put(&mut g, p, "Grizzly Bears", Zone::Hand);
+    act(&mut g, Action::AnnounceCast { card: spell });
+    let before = g.snapshot();
+    assert!(g.current_cast_costs_fundable());
+    Game::limit_next_legality_check(1);
+    assert!(!g.current_cast_costs_fundable());
+    assert!(g.current_cast_costs_fundable());
+    assert_eq!(g.snapshot(), before);
+}
+
+#[test]
 fn repeated_rule_table_scans_share_the_legal_query_budget() {
     let p = Player::P0;
     let mut g = scenario(p);

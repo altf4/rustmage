@@ -65,7 +65,7 @@ impl CounterRemovalDomain {
         candidates.push(greedy);
         for (index, counters) in candidates.iter().enumerate() {
             if self.contains(counters)
-                && !candidates[..index].contains(counters)
+                && !legality_work::rows(&candidates[..index]).contains(counters)
                 && emit(counters.clone())
             {
                 return true;

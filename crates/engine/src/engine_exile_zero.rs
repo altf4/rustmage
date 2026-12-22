@@ -17,8 +17,8 @@ pub struct ExileZeroUseView {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct ExileZeroUses {
-    completed: Vec<ExileZeroUseView>,
-    pending: Vec<(u64, ExileZeroUseView)>,
+    completed: legality_work::Rows<ExileZeroUseView>,
+    pending: legality_work::Rows<(u64, ExileZeroUseView)>,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -37,7 +37,7 @@ impl Game {
             .linked_choices
             .as_ref()
             .and_then(|data| data.exile_zero_uses.as_deref())
-            .map_or_else(Vec::new, |uses| uses.completed.clone())
+            .map_or_else(Vec::new, |uses| uses.completed.to_vec())
     }
 
     pub(super) fn exile_zero_providers(&self, player: Player) -> Vec<ObjectRef> {

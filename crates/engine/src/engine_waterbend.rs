@@ -275,7 +275,7 @@ impl Game {
         let selection = announcement.convoke.as_ref()?;
         Some(WaterbendChoiceView {
             source: announcement.item.source?.object,
-            selected: selection.substituted.clone(),
+            selected: selection.substituted.to_vec(),
             remaining: selection.remaining,
             can_pay: self.mana_payment_domain().is_some(),
         })

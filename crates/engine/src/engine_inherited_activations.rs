@@ -669,9 +669,7 @@ impl DonorInventories {
                 continue;
             };
             for &id in donors {
-                if by_id.is_empty() {
-                    by_id.resize_with(world.game().state.objects.len(), || None);
-                }
+                legality_work::grow_with(&mut by_id, world.game().state.objects.len(), || None);
                 by_id[id as usize].get_or_insert_with(|| Box::new(DonorInventory::new(world, id)));
             }
         }

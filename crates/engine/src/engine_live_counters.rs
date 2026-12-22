@@ -57,7 +57,7 @@ impl<'a> Index<'a> {
         let Some(rows) = rows else {
             return Self(Vec::new());
         };
-        let mut slots = vec![None; objects];
+        let mut slots = legality_work::table(None, objects);
         for row in rows {
             slots[row.object.card as usize] = Some(row);
         }

@@ -486,7 +486,7 @@ impl Game {
             return (taxed || self.block_requirements_preserved(blocker, attacker))
                 .then_some(selected);
         }
-        let mut taken = vec![false; self.state.objects.len()];
+        let mut taken = legality_work::table(false, self.state.objects.len());
         taken[blocker as usize] = true;
         for &(id, _) in &self.state.selected_blocks {
             taken[id as usize] = true;
@@ -531,7 +531,7 @@ impl Game {
         self.self_block_triggers(&declared, first_new_block);
         self.opponent_blocker_triggers(actor, &declared);
         let mut newly_blocked = Vec::new();
-        let mut blocked = vec![false; self.state.objects.len()];
+        let mut blocked = legality_work::table(false, self.state.objects.len());
         for &(_, a) in &self.state.blocks {
             blocked[a as usize] = true;
         }

@@ -26,8 +26,8 @@ impl Game {
             return;
         }
         let len = self.state.objects.len();
-        let mut affected = vec![false; len];
-        let mut indirect = vec![false; len];
+        let mut affected = legality_work::table(false, len);
+        let mut indirect = legality_work::table(false, len);
         for &id in direct {
             if self.on_battlefield(id) {
                 affected[id as usize] = true;
@@ -268,7 +268,7 @@ impl Game {
             return;
         }
         let len = self.state.objects.len();
-        let mut returning = vec![false; len];
+        let mut returning = legality_work::table(false, len);
         for (id, object) in self.state.objects.iter().enumerate() {
             returning[id] = object.zone == Zone::PhasedOut
                 && !object.phased_out_indirectly

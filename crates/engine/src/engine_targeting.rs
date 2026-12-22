@@ -39,7 +39,7 @@ fn mana_value_group_available(
         return false;
     }
     values.select_nth_unstable(required - 1);
-    values[..required]
+    legality_work::rows(&values[..required])
         .iter()
         .copied()
         .map(u128::from)
@@ -65,7 +65,7 @@ fn next_power_limit(mut powers: Vec<i128>, min: usize, max: usize, left: i128) -
     } else {
         *last
     };
-    let cheapest = powers[..size]
+    let cheapest = legality_work::rows(&powers[..size])
         .iter()
         .copied()
         .try_fold(0i128, i128::checked_add)
@@ -215,16 +215,6 @@ impl LimitedCastPermission {
             _ => None,
         }
     }
-
-    pub(super) fn source(self) -> ObjectRef {
-        match self {
-            Self::FreeHand(source) => source,
-            Self::LibraryTop(permission) => permission.source,
-            Self::LinkedExilePaid(permission) => permission.source,
-            Self::PaidGraveyard(permission) => permission.source,
-            Self::GraveyardSource(permission) => permission.source,
-        }
-    }
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -278,20 +268,20 @@ pub(super) struct Announcement {
         clippy::box_collection,
         reason = "Rare growable tap selections use one pointer in ordinary announcements"
     )]
-    pub additional_group: Option<Box<Vec<ObjectRef>>>,
+    pub additional_group: Option<Box<legality_work::Rows<ObjectRef>>>,
     #[allow(
         clippy::box_collection,
         reason = "Rare growable counter selections use one pointer in ordinary announcements"
     )]
-    pub creature_counter_cost: Option<Box<Vec<(ObjectRef, CounterKind)>>>,
+    pub creature_counter_cost: Option<Box<legality_work::Rows<(ObjectRef, CounterKind)>>>,
     pub forage: Option<Box<forage::ForageSelection>>,
     #[allow(
         clippy::box_collection,
         reason = "Rare casualty declarations use one pointer in ordinary announcements"
     )]
-    pub casualty: Option<Box<Vec<CasualtyDeclaration>>>,
+    pub casualty: Option<Box<legality_work::Rows<CasualtyDeclaration>>>,
     #[allow(clippy::box_collection, reason = "Rare conspire declarations are cold")]
-    pub conspire: Option<Box<Vec<ConspireDeclaration>>>,
+    pub conspire: Option<Box<legality_work::Rows<ConspireDeclaration>>>,
     pub cast_costs: Option<Box<CastCostTransaction>>,
     pub evidence: Option<Box<evidence::EvidenceSelection>>,
     pub convoke: Option<Box<convoke::ConvokeSelection>>,
@@ -1836,9 +1826,7 @@ impl Game {
             return false;
         }
         let extra = extra.filter(|_| a.group == group);
-        let count = a
-            .item
-            .targets
+        let count = legality_work::rows(&a.item.targets)
             .iter()
             .filter(|bound| bound.group == group)
             .count()
@@ -1858,7 +1846,7 @@ impl Game {
         mut needed: usize,
     ) -> bool {
         let selected = || {
-            item.targets
+            legality_work::rows(&item.targets)
                 .iter()
                 .filter(|bound| bound.group == group)
                 .map(|bound| bound.target)
@@ -2104,7 +2092,10 @@ impl Game {
         }
         if let Some((group, required)) = self.exact_x_target_group(item) {
             let spec = plan.group(group).expect("exact X group exists");
-            let chosen = item.targets.iter().filter(|b| b.group == group).count();
+            let chosen = legality_work::rows(&item.targets)
+                .iter()
+                .filter(|b| b.group == group)
+                .count();
             if required > spec.max
                 || (required > chosen
                     && !self.has_remaining_group_targets(
@@ -2344,7 +2335,10 @@ impl Game {
         let remaining =
             if let Some(TargetGroupConstraint::TotalManaValueAtMost(budget)) = constraint {
                 let mut left = i128::from(budget);
-                for bound in a.item.targets.iter().filter(|b| b.group == a.group) {
+                for bound in legality_work::rows(&a.item.targets)
+                    .iter()
+                    .filter(|b| b.group == a.group)
+                {
                     let Target::Card(card) = bound.target else {
                         return None;
                     };
@@ -2389,7 +2383,7 @@ impl Game {
         let mut distinct_values = IdSet::default();
         let mut excluded = IdSet::default();
         let mut distinct_names = std::collections::BTreeSet::new();
-        for bound in &a.item.targets {
+        for bound in legality_work::rows(&a.item.targets) {
             match constraint {
                 Some(
                     TargetGroupConstraint::DistinctManaValues
@@ -2611,7 +2605,7 @@ impl Game {
             announcement
                 .item
                 .target_type_slots
-                .get_or_insert_with(|| Box::new(vec![0; selected]))
+                .get_or_insert_with(|| Box::new(legality_work::table(0, selected)))
                 .push(slot);
         } else if let Some(slots) = &mut announcement.item.target_type_slots {
             slots.push(0);
@@ -2765,9 +2759,7 @@ impl Game {
             };
             let object = &self.state.objects[id as usize];
             let mut record = |key: usize| {
-                if key >= first.len() {
-                    first.resize(key + 1, None);
-                }
+                legality_work::grow_with(&mut first, key + 1, || None);
                 match first[key] {
                     Some(previous) if previous != id => {
                         supported.insert(linear::target(Target::Card(previous)));
@@ -2832,11 +2824,9 @@ impl Game {
             }
             let rows = first.get_or_insert_with(|| {
                 let mut rows = Vec::new();
-                for &row in &item.targets {
+                for &row in legality_work::rows(&item.targets) {
                     let group = usize::from(row.group);
-                    if rows.len() <= group {
-                        rows.resize(group + 1, None);
-                    }
+                    legality_work::grow_with(&mut rows, group + 1, || None);
                     rows[group].get_or_insert(row);
                 }
                 rows
@@ -2886,7 +2876,10 @@ impl Game {
             TargetGroupConstraint::DistinctCardTypeSlots
                 | TargetGroupConstraint::DistinctColorSlots
         ) {
-            let Some(index) = item.targets.iter().position(|target| *target == bound) else {
+            let Some(index) = legality_work::rows(&item.targets)
+                .iter()
+                .position(|target| *target == bound)
+            else {
                 return false;
             };
             return self.same_target_object(bound)
@@ -2898,8 +2891,7 @@ impl Game {
                 return false;
             };
             let kinds = self.current_kinds(id);
-            return item
-                .targets
+            return legality_work::rows(&item.targets)
                 .iter()
                 .filter(|other| other.group == bound.group && other.target != bound.target)
                 .all(|other| {
@@ -2924,8 +2916,7 @@ impl Game {
             };
             let first = self.target_creature_types(id);
             let zone = self.state.objects[id as usize].zone;
-            return item
-                .targets
+            return legality_work::rows(&item.targets)
                 .iter()
                 .filter(|other| other.group == bound.group && other.target != bound.target)
                 .all(|other| {
@@ -2964,7 +2955,7 @@ impl Game {
             return false;
         };
         let controller = self.state.objects[id as usize].controller;
-        item.targets
+        legality_work::rows(&item.targets)
             .iter()
             .filter(|other| other.group == bound.group && other.target != bound.target)
             .all(|other| {
@@ -3864,13 +3855,12 @@ impl Game {
             TargetRule::LinkedExileCreature { ability_origin }
             | TargetRule::LinkedExileCard { ability_origin } => {
                 return matches!(target,Target::Card(id) if lookup(id).is_some_and(|o|
-                    o.zone==Zone::Exile && o.is_card()
-                    && (!matches!(rule, TargetRule::LinkedExileCreature { .. }) || world.kinds(id) & 1 != 0)
-                    && self.linked_exile_for_cohort(
-                        source,
-                        ability_origin.or_else(||qualification.map(|q| q.ability_origin)).unwrap_or_else(|| self.copy_ability_origin(source)),
-                        qualification.and_then(|source| source.acquired_link_cohort),
-                    ).contains(&world.reference(id))));
+                                    o.zone==Zone::Exile && o.is_card()
+                                    && (!matches!(rule, TargetRule::LinkedExileCreature { .. }) || world.kinds(id) & 1 != 0)
+                && self.any_exile_link(world.reference(id),Some(source), |link|
+                    link.ability_origin==ability_origin.or_else(||qualification.map(|q|q.ability_origin)).unwrap_or_else(||self.copy_ability_origin(source))
+                    && link.acquired_link_cohort==qualification.and_then(|source|source.acquired_link_cohort)
+                )));
             }
             TargetRule::CreatureExiledUntilSourceLeaves => {
                 let origin = qualification
@@ -4116,14 +4106,20 @@ impl Game {
                         };
                         world.mana_value(id) < count
                     }
-                    TargetPredicate::CrewedSourceThisTurn => self
-                        .crew_contributors(source)
-                        .contains(&world.reference(id)),
+                    TargetPredicate::CrewedSourceThisTurn => ability_evaluation::paid_contributor(
+                        self,
+                        source,
+                        world.reference(id),
+                        false,
+                    ),
                     TargetPredicate::SaddledSourceThisTurn => {
                         object.zone == Zone::Battlefield
-                            && self
-                                .saddle_contributors(source)
-                                .contains(&world.reference(id))
+                            && ability_evaluation::paid_contributor(
+                                self,
+                                source,
+                                world.reference(id),
+                                true,
+                            )
                     }
                     TargetPredicate::ManaValueLessThanEvent { other } => qualification
                         .and_then(|source| source.event_object)
@@ -4158,7 +4154,7 @@ impl Game {
                     }
                     TargetPredicate::Blocking => ability_evaluation::blocking(self, id),
                     TargetPredicate::BlockingSource => {
-                        self.state.blocks.contains(&(id, source.card))
+                        ability_evaluation::blocking_source(self, id, source.card)
                             && world.reference(id) == self.object_ref(id)
                             && world.reference(source.card) == source
                             && object.zone == Zone::Battlefield
@@ -4207,7 +4203,7 @@ impl Game {
                             && self.permanent_activated_this_turn(world.reference(id))
                     }
                     TargetPredicate::AttackedThisTurn => {
-                        self.state.attacked_this_turn.contains(&self.object_ref(id))
+                        ability_evaluation::attacked(self, self.object_ref(id))
                     }
                     TargetPredicate::BlockedThisTurn => {
                         self.permanent_blocked_this_turn(world.reference(id))

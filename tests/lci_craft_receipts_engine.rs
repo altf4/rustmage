@@ -526,10 +526,9 @@ fn crafted_power_uses_exile_cdas_and_signed_physical_card_power() {
     assert_eq!(game.object_view(souls).card, souls_card);
     let mut projection = game.entry_move(source, Zone::Battlefield, false);
     projection.project_printed_face(back);
-    projection.craft_materials = Some(Box::new(vec![
-        game.object_ref(souls),
-        game.object_ref(negative),
-    ]));
+    projection.craft_materials = Some(Box::new(
+        vec![game.object_ref(souls), game.object_ref(negative)].into(),
+    ));
     let preview = game.ghost_entry_preview(&projection).unwrap();
     assert_eq!((preview.power, preview.toughness), (-2, 4));
     settle(&mut game);

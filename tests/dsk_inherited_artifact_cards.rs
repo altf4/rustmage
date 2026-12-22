@@ -83,6 +83,46 @@ fn friendly_teddy_draws_for_both_players_only_after_an_actual_death() {
 }
 
 #[test]
+fn linear_lookup_ignores_unrelated_exile_links_for_a_rejected_cast() {
+    let mut game = scenario(PLAYER);
+    let vacuum = put(&mut game, OTHER, "Ghost Vacuum", Zone::Battlefield);
+    for _ in 0..32 {
+        put(&mut game, PLAYER, "Death Baron", Zone::Battlefield);
+    }
+    for _ in 0..128 {
+        let linked = put(&mut game, OTHER, "Forest", Zone::Exile);
+        game.link_exile_to_ability(game.object_ref(vacuum), None, game.object_ref(linked));
+    }
+    let card = put(&mut game, PLAYER, "Opt", Zone::Exile);
+    Game::take_relation_reads();
+    reject(&mut game, Action::AnnounceExile { card });
+    let reads = Game::take_relation_reads();
+    assert!(
+        reads <= 8 * game.state.objects.len(),
+        "{reads} link and source reads for one rejection"
+    );
+    game.grant_exile_play_permission(PLAYER, game.object_ref(card), false);
+    act(&mut game, Action::AnnounceExile { card });
+}
+
+#[test]
+fn linear_lookup_skips_private_exiles_without_per_card_tree_queries() {
+    let mut game = scenario(PLAYER);
+    let before = game.legal_actions();
+    for _ in 0..96 {
+        let card = put(&mut game, OTHER, "Opt", Zone::Exile);
+        game.remember_face_down_exile(game.object_ref(card), 1 << OTHER.index(), None);
+    }
+    Game::take_relation_reads();
+    assert_eq!(game.legal_actions(), before);
+    assert_eq!(
+        Game::take_relation_reads(),
+        0,
+        "menu used individual ordered lookups"
+    );
+}
+
+#[test]
 fn ghost_vacuum_returns_only_its_linked_creatures_as_additive_spirits() {
     let mut game = scenario(PLAYER);
     let vacuum = put(&mut game, PLAYER, "Ghost Vacuum", Zone::Hand);

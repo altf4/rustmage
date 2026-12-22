@@ -8,7 +8,7 @@ pub(super) struct EvidenceSelection {
     pub excluded: Option<ObjectRef>,
     /// A separate cost in the same payment, with its own return continuation.
     pub source_exiles: Box<[ObjectRef]>,
-    pub selected: Vec<ObjectRef>,
+    pub selected: legality_work::Rows<ObjectRef>,
     pub total: u128,
     pub complete: bool,
     pub paid: bool,
@@ -67,7 +67,7 @@ pub struct EvidenceEventView {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct EvidenceState {
-    pub sources: Vec<CardId>,
+    pub sources: legality_work::Rows<CardId>,
     pub last: Option<EvidenceEventView>,
     pub sequence: u64,
 }
@@ -389,7 +389,7 @@ impl Game {
             threshold: n,
             excluded,
             source_exiles: Box::default(),
-            selected: Vec::new(),
+            selected: Default::default(),
             total: 0,
             complete: false,
             paid: false,
@@ -460,7 +460,7 @@ impl Game {
             threshold: n,
             excluded: None,
             source_exiles,
-            selected: Vec::new(),
+            selected: Default::default(),
             total: 0,
             complete: false,
             paid: false,
@@ -635,10 +635,12 @@ impl Game {
         selected: &[ObjectRef],
     ) -> Option<u128> {
         let mut total = 0;
-        for (index, &object) in selected.iter().enumerate() {
+        let mut seen = linear::IdSet::default();
+        legality_work::relation_reads(selected.len());
+        for &object in selected {
             if Some(object) == excluded
                 || !self.evidence_card(player, object)
-                || selected[..index].contains(&object)
+                || !seen.insert(linear::identity(Some(object)))
             {
                 return None;
             }
@@ -737,7 +739,7 @@ impl Game {
         Some(EvidenceView {
             player: e.player,
             threshold: e.threshold,
-            selected: e.selected.clone(),
+            selected: e.selected.to_vec(),
             total_mana: e.total,
             candidates: if choosing {
                 (0..self.state.objects.len())

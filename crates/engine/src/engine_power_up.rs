@@ -23,7 +23,7 @@ pub(super) type Rows = Option<SharedVec<UseRow>>;
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct ActivationCostReductions {
     /// Entry-turn Power-up mana reductions, if any.
-    pub reductions: Vec<ManaCost>,
+    pub reductions: legality_work::Rows<ManaCost>,
     /// The capped part of the provisional discount before the total is locked.
     pub leave_one: u64,
     /// Amount that exceeds the ordinary inline discount field.

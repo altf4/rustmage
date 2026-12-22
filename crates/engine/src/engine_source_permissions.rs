@@ -267,8 +267,10 @@ impl Game {
             .into_iter()
             .flat_map(|rows| rows.iter().map(|row| row.object.card));
         let mut sources = Vec::new();
+        let mut seen = linear::IdSet::default();
         for id in self.state.static_sources.iter().copied().chain(copied) {
-            if sources.iter().any(|source: &ObjectRef| source.card == id) {
+            legality_work::relation_reads(1);
+            if !seen.insert(id) {
                 continue;
             }
             let source = self.object_ref(id);
@@ -437,6 +439,9 @@ impl Game {
         cast_alternatives: &[PaidCastAlternative],
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
+        // Card order is shared by every permission. In particular an empty
+        // graveyard cannot cost one battlefield scan per granting source.
+        let graveyard = std::cell::OnceCell::new();
         for kind in [
             SourcePlayKind::GraveyardArtifactCreatureFinality,
             SourcePlayKind::GraveyardOrOutsidePermanent,
@@ -445,12 +450,24 @@ impl Game {
             SourcePlayKind::GraveyardCastSacrificeCreature,
         ] {
             for source in self.source_play_sources(actor, kind) {
-                for (index, object) in self.state.objects.iter().enumerate() {
-                    if object.zone != Zone::Graveyard || object.owner != actor || !object.is_card()
-                    {
-                        continue;
-                    }
-                    let card = index as CardId;
+                let cards = graveyard.get_or_init(|| {
+                    self.state
+                        .objects
+                        .iter()
+                        .enumerate()
+                        .filter_map(|(i, object)| {
+                            (object.zone == Zone::Graveyard
+                                && object.owner == actor
+                                && object.is_card())
+                            .then_some(i as CardId)
+                        })
+                        .collect::<Vec<_>>()
+                });
+                if cards.is_empty() {
+                    return false;
+                }
+                for &card in legality_work::rows(cards) {
+                    let object = &self.state.objects[card as usize];
                     if kind == SourcePlayKind::FilteredGraveyardPlay
                         && !casting_prohibited
                         && let Some(definition) = self.disguise_cast_definition(card)

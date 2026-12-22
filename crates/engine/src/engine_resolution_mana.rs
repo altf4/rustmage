@@ -191,9 +191,9 @@ pub(super) struct ResolutionWaterbend {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct ResolutionCostChoices {
-    pub options: Vec<ResolutionCostView>,
+    pub options: legality_work::Rows<ResolutionCostView>,
     pub selected: Option<u16>,
-    pub objects: Vec<ObjectRef>,
+    pub objects: legality_work::Rows<ObjectRef>,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -246,13 +246,13 @@ impl ResolutionPayment {
             costs: self
                 .choices
                 .as_ref()
-                .map_or_else(Vec::new, |c| c.options.clone()),
+                .map_or_else(Vec::new, |c| c.options.to_vec()),
             selected_cost: self.choices.as_ref().and_then(|c| c.selected),
             selected_objects: self
                 .choices
                 .as_ref()
                 .filter(|_| private)
-                .map_or_else(Vec::new, |c| c.objects.clone()),
+                .map_or_else(Vec::new, |c| c.objects.to_vec()),
         }
     }
 
@@ -957,7 +957,7 @@ impl Game {
             .choices = Some(ResolutionCostChoices {
             options,
             selected: None,
-            objects: Vec::new(),
+            objects: Default::default(),
         });
         if costs.len() == 1 {
             self.choose_resolution_cost(0);

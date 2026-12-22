@@ -141,6 +141,7 @@ impl Supply {
         }
         (supply.locked != [0; 6]).then_some(supply)
     }
+    #[cfg(feature = "test-support")]
     pub(super) fn nongeneric(&self) -> [u128; 6] {
         self.locked
     }
@@ -633,6 +634,6 @@ impl Game {
             false
         });
         assert!(!viable.is_empty(), "validated symbol payment has a cost");
-        self.state.mana_lots.as_mut().unwrap().prepared = Some(viable);
+        self.state.mana_lots.as_mut().unwrap().prepared = Some(viable.into());
     }
 }

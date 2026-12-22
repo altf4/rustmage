@@ -66,23 +66,23 @@ impl Game {
             artifact_activation: false,
             production,
             tap_bonus: [0; 6],
-            tap_bonus_lots: Vec::new(),
+            tap_bonus_lots: Default::default(),
             recolor: None,
             time_removal: None,
             damage: None,
             quality: None,
-            spent_lots: Vec::new(),
-            counter_costs: Vec::new(),
+            spent_lots: Default::default(),
+            counter_costs: Default::default(),
             counter_effect: None,
-            entries: Vec::new(),
-            life_payments: Vec::new(),
-            life_gains: Vec::new(),
+            entries: Default::default(),
+            life_payments: Default::default(),
+            life_gains: Default::default(),
             gain_followup: 0,
-            shuffles: Vec::new(),
-            moves: Vec::new(),
-            allocations: Vec::new(),
-            triggers: Vec::new(),
-            delayed_stack_triggers: Vec::new(),
+            shuffles: Default::default(),
+            moves: Default::default(),
+            allocations: Default::default(),
+            triggers: Default::default(),
+            delayed_stack_triggers: Default::default(),
             irreversible: false,
         };
         rollback.capture = Some(Box::new(ManaCapture {
@@ -366,7 +366,7 @@ impl Game {
             .as_mut()
             .and_then(|r| r.capture.as_mut())
         {
-            capture.event.counter_costs.push(placements.to_vec());
+            capture.event.counter_costs.push(placements.into());
         }
     }
     pub(super) fn record_cast_mana_counter_effect(
@@ -411,7 +411,7 @@ impl Game {
                 amount,
                 loss,
                 entry_index,
-                exiled,
+                exiled: exiled.map(Into::into),
             });
         }
     }
@@ -512,8 +512,10 @@ impl Game {
             return;
         }
         let mut capture = rollback.capture.take().unwrap();
-        capture.event.triggers =
-            self.state.pending_triggers[capture.before.pending_triggers.len()..].to_vec();
+        capture.event.triggers = self.state.pending_triggers
+            [capture.before.pending_triggers.len()..]
+            .to_vec()
+            .into();
         rollback.events.push(capture.event);
     }
 }

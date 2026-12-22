@@ -894,7 +894,7 @@ enum Work {
 pub(super) struct ReplacementState {
     work: VecDeque<Work>,
     active: Option<Event>,
-    attachment: Option<(ObjectRef, Vec<ObjectRef>, bool)>,
+    attachment: Option<(ObjectRef, legality_work::Rows<ObjectRef>, bool)>,
     resume: Option<Pending>,
     mode: ResumeMode,
 }
@@ -4427,7 +4427,7 @@ impl Game {
         self.stage_copy_token_batch(TokenBatch {
             first_this_turn: None,
             optional: None,
-            recipes: vec![None; groups.len()],
+            recipes: legality_work::table(None, groups.len()),
             player,
             groups,
             effect: true,
@@ -5113,7 +5113,7 @@ impl Game {
                             }
                             if let TokenCompletion::TemporaryTokens(context) = &batch.completion {
                                 let recipes = if batch.recipes.is_empty() {
-                                    vec![None; batch.groups.len()]
+                                    legality_work::table(None, batch.groups.len())
                                 } else {
                                     batch.recipes.clone()
                                 };
@@ -5480,7 +5480,7 @@ impl Game {
                     self.attach_equipment(source, *only);
                 }
                 _ => {
-                    state.attachment = Some((source, eligible, optional));
+                    state.attachment = Some((source, eligible.into(), optional));
                     self.state.pending = Pending::CreatedToken { player };
                 }
             }
@@ -5581,7 +5581,7 @@ impl Game {
         let (source, candidates, _) = self.state.replacements.as_ref()?.attachment.as_ref()?;
         Some(CreatedTokenChoiceView {
             source: *source,
-            candidates: candidates.clone(),
+            candidates: candidates.to_vec(),
         })
     }
     pub(super) fn choose_self_counter_replacement(&mut self, effect: u16) {
@@ -6476,7 +6476,7 @@ impl Game {
     fn create_replacement_token_entries(&mut self, batch: &TokenBatch) -> Vec<ObjectRef> {
         let fixed_recipes;
         let recipes = if batch.recipes.is_empty() {
-            fixed_recipes = vec![None; batch.groups.len()];
+            fixed_recipes = legality_work::table(None, batch.groups.len());
             &fixed_recipes
         } else {
             &batch.recipes

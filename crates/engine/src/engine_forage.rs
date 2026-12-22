@@ -5,7 +5,7 @@ pub use rustmage_actions::ForageRoute;
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct ForageSelection {
     pub route: Option<ForageRoute>,
-    pub selected: Vec<ObjectRef>,
+    pub selected: legality_work::Rows<ObjectRef>,
     pub skip_to: usize,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -13,7 +13,7 @@ impl ForageSelection {
     fn declared(route: ForageRoute) -> Box<Self> {
         Box::new(Self {
             route: Some(route),
-            selected: Vec::new(),
+            selected: Default::default(),
             skip_to: 0,
         })
     }
@@ -354,7 +354,7 @@ impl Game {
                 let mut proposal = a.clone();
                 proposal.forage = Some(Box::new(ForageSelection {
                     route: Some(route),
-                    selected: Vec::new(),
+                    selected: Default::default(),
                     skip_to: 0,
                 }));
                 return proposal
@@ -378,7 +378,7 @@ impl Game {
                 let mut proposal = a.clone();
                 proposal.forage = Some(Box::new(ForageSelection {
                     route: Some(route),
-                    selected: Vec::new(),
+                    selected: Default::default(),
                     skip_to: 0,
                 }));
                 return self.announcement_target_fundable(&proposal, None, None, None, None, false);
@@ -540,7 +540,7 @@ impl Game {
         let player = r.item.controller;
         r.forage = Some(Box::new(ForageSelection {
             route: None,
-            selected: Vec::new(),
+            selected: Default::default(),
             skip_to,
         }));
         self.state.pending = Pending::Forage { player };
@@ -650,7 +650,7 @@ impl Game {
                 Vec::new()
             },
             route: selection.and_then(|f| f.route),
-            selected: selection.map_or_else(Vec::new, |f| f.selected.clone()),
+            selected: selection.map_or_else(Vec::new, |f| f.selected.to_vec()),
             candidates: if choosing && !picking_route {
                 (0..self.state.objects.len())
                     .map(|id| self.object_ref(id as CardId))

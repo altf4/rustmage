@@ -68,7 +68,13 @@ impl ExileAllowance {
             Some(linked) => self
                 .linked_objects(game, linked)
                 .any(|candidate| candidate == object),
-            None => self.view.objects.contains(&object),
+            None => ability_evaluation::exile_index(game).map_or_else(
+                || {
+                    legality_work::relation_reads(self.view.objects.len());
+                    legality_work::rows(&self.view.objects).contains(&object)
+                },
+                |index| index.allowance(object, self.view.id),
+            ),
         }
     }
 
@@ -118,7 +124,7 @@ impl Game {
                     resolution: item.id,
                     source: source.object,
                     player: item.controller,
-                    objects,
+                    objects: objects.into(),
                     expiry,
                     remaining,
                     life_instead_of_mana,
@@ -356,14 +362,15 @@ impl Game {
             && data
                 .paid_exile_allowances
                 .iter()
-                .map(|grant| &grant.view)
-                .filter(|grant| {
+                .filter(|allowance| {
+                    let grant = &allowance.view;
                     grant.allow_all_card_types
                         && grant.player == player
                         && grant.expiry.active(self.state.turn)
-                        && legality_work::rows(&grant.objects).contains(&object)
+                        && allowance.contains(self, object)
                 })
-                .any(|grant| {
+                .any(|allowance| {
+                    let grant = &allowance.view;
                     emit(Action::PlayExileAllowanceLand {
                         object,
                         allowance: grant.id,

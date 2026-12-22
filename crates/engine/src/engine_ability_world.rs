@@ -529,7 +529,7 @@ pub(super) trait CharacteristicWorld {
             }]
         };
         Some(Box::new(power_up::ActivationCostReductions {
-            reductions,
+            reductions: reductions.into(),
             ..Default::default()
         }))
     }
@@ -1241,26 +1241,6 @@ pub(super) trait CharacteristicWorld {
             let synthetic = false;
             printed || synthetic
         })
-    }
-    /// Keep potential providers in speculative worlds even while blanked.
-    fn sacrifice_prohibition_source(&self, id: CardId) -> bool {
-        let object = self.object(id);
-        let printed = object.card.static_ability_groups().iter().any(|group| {
-            group.fragments.iter().any(|f| {
-                matches!(
-                    f,
-                    crate::cards::StaticAbilityFragment::ControlledPermanentsCannotBeSacrificed
-                        | crate::cards::StaticAbilityFragment::ControlledTreasureTokensCannotBeSacrificed
-                        | crate::cards::StaticAbilityFragment::CantPayLifeOrSacrificeNonlandsForSpellsOrAbilities
-                ) || matches!(f, crate::cards::StaticAbilityFragment::KeywordGrant(_, grant)
-                    if grant.keywords.contains(Keywords::CANT_BE_SACRIFICED))
-            })
-        });
-        #[cfg(feature = "test-support")]
-        let synthetic = TEST_SACRIFICE_PROHIBITOR.with(|p| p.get() == Some(self.reference(id)));
-        #[cfg(not(feature = "test-support"))]
-        let synthetic = false;
-        printed || synthetic
     }
     /// Whether a permanent can be sacrificed in this world, including projected
     /// source control and live layer-six suppression.

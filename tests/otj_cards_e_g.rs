@@ -551,6 +551,36 @@ fn ghired_grants_an_actual_tap_ability_to_copy_a_current_controlled_token() {
 }
 
 #[test]
+fn linear_lookup_for_giant_beaver_saddle_targets() {
+    let p = Player::P1;
+    let mut game = scenario(p);
+    let beaver = put(&mut game, p, "Giant Beaver", Zone::Battlefield);
+    let n = 32;
+    for _ in 0..n {
+        put(&mut game, p, "Bear Cub", Zone::Battlefield);
+    }
+    let paid = (0..n)
+        .map(|_| put(&mut game, p, "Grizzly Bears", Zone::Battlefield))
+        .collect::<Vec<_>>();
+    saddle(&mut game, beaver, &paid);
+    attack(&mut game, beaver);
+    Game::take_relation_reads();
+    let actions = game.legal_actions();
+    let reads = Game::take_relation_reads();
+    let targets = actions
+        .into_iter()
+        .filter_map(|action| match action {
+            Action::ChooseTarget {
+                target: Target::Card(card),
+            } => Some(card),
+            _ => None,
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(targets, paid);
+    assert!(reads <= 8 * n, "{reads} saddle reads for {n} contributors");
+}
+
+#[test]
 fn giant_beaver_rewards_only_a_current_exact_saddle_contributor() {
     let player = Player::P1;
     let mut game = scenario(player);

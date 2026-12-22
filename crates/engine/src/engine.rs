@@ -826,7 +826,7 @@ pub(super) struct EntryTurnFact {
     pub controller: Player,
     pub zombie: bool,
     pub equipment_or_spacecraft: bool,
-    pub creature_types: entry_history::EntryCreatureTypes,
+    creature_types: entry_history::EntryCreatureTypes,
 }
 
 #[doc(hidden)]
@@ -986,13 +986,13 @@ pub struct OutsideGameConfig {
 struct OutsideGameState {
     companions: companions::Companions,
     mode: OutsideGameMode,
-    pools: [Vec<Card>; 2],
+    pools: [legality_work::Rows<Card>; 2],
     choice: Option<outside_choices::Choice>,
     pending_entry: Option<outside_choices::OutsideHandEvent>,
     pool_versions: [u64; 2],
     plays_remaining: [u64; 2],
     next_choice_id: u64,
-    known: [Vec<u16>; 2],
+    known: [legality_work::Rows<u16>; 2],
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 fn first_player() -> Player {
@@ -1572,7 +1572,7 @@ pub(crate) struct SourceDetailsLki {
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(crate) struct TargetingLki {
     source_details: Option<SourceDetailsLki>,
-    target_types: Vec<(ObjectRef, TargetTypeLki)>,
+    target_types: legality_work::Rows<(ObjectRef, TargetTypeLki)>,
 }
 
 /// Last controlled characteristics of an ability source when it leaves the
@@ -1989,7 +1989,7 @@ impl SpellView {
     pub(super) fn clear_target_type_lki(&mut self) {
         if let Some(facts) = &mut self.targeting_lki {
             if facts.source_details.is_some() {
-                facts.target_types = Vec::new();
+                facts.target_types = Default::default();
             } else {
                 self.targeting_lki = None;
             }
@@ -2635,7 +2635,7 @@ type Attacker = AttackDeclaration;
 struct DamageChoice {
     source: DamageSource,
     defender: Option<CombatDefender>,
-    blockers: Vec<CardId>,
+    blockers: legality_work::Rows<CardId>,
     remaining: i128,
     trample: bool,
     prior_blockers_lethal: bool,
@@ -3125,7 +3125,7 @@ enum Pending {
     },
     OpeningHand {
         player: Player,
-        eligible: Box<[Vec<ObjectRef>; 2]>,
+        eligible: Box<[legality_work::Rows<ObjectRef>; 2]>,
     },
     OptionalSearch(Player),
     Mulligan(Player),
@@ -3219,8 +3219,7 @@ enum Pending {
     KeywordChoice {
         player: Player,
         // Keep the common Pending value compact; the collection exists only during this choice.
-        #[allow(clippy::box_collection)]
-        recipients: Box<Vec<ObjectRef>>,
+        recipients: Box<legality_work::Rows<ObjectRef>>,
         choices: &'static [Keywords],
     },
     SourceCounterKind {
@@ -3284,7 +3283,7 @@ impl Pending {
                 std::mem::size_of::<live_counters::CounterAdjustments>()
             }
             Self::OpeningHand { eligible, .. } => {
-                std::mem::size_of::<[Vec<ObjectRef>; 2]>()
+                std::mem::size_of::<[legality_work::Rows<ObjectRef>; 2]>()
                     + eligible
                         .iter()
                         .map(|v| v.len() * std::mem::size_of::<ObjectRef>())
@@ -5067,7 +5066,7 @@ impl Game {
                 if deck.len() < 60 {
                     return Err(Error::InvalidDeck("constructed needs 60 cards".into()));
                 }
-                let mut counts = vec![0u8; Card::catalogue_len()];
+                let mut counts = legality_work::table(0u8, Card::catalogue_len());
                 for &card in deck {
                     if let Some(limit) = card.info().deck_limit {
                         counts[card.index()] = counts[card.index()].saturating_add(1);
@@ -5253,13 +5252,13 @@ impl Game {
                     Box::new(OutsideGameState {
                         companions: Default::default(),
                         mode: value.mode,
-                        pools: value.pools,
+                        pools: value.pools.map(Into::into),
                         choice: None,
                         pending_entry: None,
                         pool_versions: [0; 2],
                         plays_remaining: [0; 2],
                         next_choice_id: 0,
-                        known: [Vec::new(), Vec::new()],
+                        known: Default::default(),
                     })
                 }),
                 library_top: None,
@@ -8431,7 +8430,7 @@ impl Game {
                             }
                             let ManaCost { colored, generic } = reduction.apply_to_printed(cost);
                             let own_hand = obj.zone == Zone::Hand && obj.owner == actor;
-                            let cached = spell_funding_cache
+                            let cached = legality_work::rows(&spell_funding_cache)
                                 .iter()
                                 .find(|(required, amount, definition, from_hand, _)| {
                                     *required == colored
@@ -8996,7 +8995,10 @@ impl Game {
                 let mut taken = linear::IdSet::default();
                 let mut used = 0u16;
                 let slots = announcement.item.target_type_slots.as_deref();
-                for (i, bound) in announcement.item.targets.iter().enumerate() {
+                for (i, bound) in legality_work::rows(&announcement.item.targets)
+                    .iter()
+                    .enumerate()
+                {
                     if bound.group == announcement.group {
                         count += 1;
                         taken.insert(linear::target(bound.target));
@@ -13088,7 +13090,7 @@ impl Game {
                 rules
                     .begin_combat_this_turn
                     .as_deref_mut()
-                    .map(Vec::as_mut_slice)
+                    .map(|rows| rows.as_mut_slice())
             }),
         ]
         .into_iter()
@@ -15421,7 +15423,7 @@ impl Game {
                     self.state.damage_choices.push(DamageChoice {
                         source,
                         defender: attacker.defender,
-                        blockers,
+                        blockers: blockers.into(),
                         remaining: power,
                         trample,
                         prior_blockers_lethal: true,
@@ -15562,7 +15564,7 @@ impl Game {
                     choices,
                 } => Some(KeywordChoiceView {
                     player: *player,
-                    recipients: recipients.as_ref().clone(),
+                    recipients: recipients.to_vec(),
                     choices: choices.to_vec(),
                 }),
                 _ => None,
@@ -15620,7 +15622,7 @@ impl Game {
                 .as_ref()
                 .filter(|a| self.shares_information(viewer, a.item.controller))
                 .and_then(|a| a.conspire.as_deref())
-                .cloned()
+                .map(|rows| rows.to_vec())
                 .unwrap_or_default(),
             casualty_declarations: self
                 .state
@@ -15628,14 +15630,14 @@ impl Game {
                 .as_ref()
                 .filter(|a| self.shares_information(viewer, a.item.controller))
                 .and_then(|a| a.casualty.as_deref())
-                .map_or_else(Vec::new, |v| v.clone()),
+                .map_or_else(Vec::new, |v| v.to_vec()),
             keep_types: self.keep_types_view(),
             hand_choice: self.hand_choice_view(viewer),
             hand_deployment: self.public_hand_deployment_view(),
             dream_exiles: s
                 .zone_rules
                 .as_ref()
-                .map_or_else(Vec::new, |s| s.dream_exiles.clone()),
+                .map_or_else(Vec::new, |s| s.dream_exiles.to_vec()),
             plot_on_resolution: s
                 .zone_rules
                 .as_ref()
@@ -15644,21 +15646,21 @@ impl Game {
             linked_free_cast_uses: s
                 .linked_choices
                 .as_ref()
-                .map_or_else(Vec::new, |s| s.free_cast_uses.clone()),
+                .map_or_else(Vec::new, |s| s.free_cast_uses.to_vec()),
             linked_free_cast_approvals: s
                 .linked_choices
                 .as_ref()
-                .map_or_else(Vec::new, |s| s.free_cast_approvals.clone()),
+                .map_or_else(Vec::new, |s| s.free_cast_approvals.to_vec()),
             face_down_exile_counters: self.face_down_exile_counters(viewer),
             face_down_exile_links: self.face_down_exile_links(),
             entry_emblems: s
                 .linked_choices
                 .as_ref()
-                .map_or_else(Vec::new, |c| c.entry_emblems.clone()),
+                .map_or_else(Vec::new, |c| c.entry_emblems.to_vec()),
             linked_card_names: s
                 .linked_choices
                 .as_ref()
-                .map_or_else(Vec::new, |c| c.card_names.clone()),
+                .map_or_else(Vec::new, |c| c.card_names.to_vec()),
             linked_exile: s.linked_choices.as_ref().map_or_else(Vec::new, |c| {
                 c.links
                     .iter()
@@ -15831,7 +15833,7 @@ impl Game {
                 .linked_choices
                 .as_ref()
                 .filter(|state| !state.delayed_steps.is_empty())
-                .map(|state| state.delayed_steps.clone()),
+                .map(|state| state.delayed_steps.to_vec()),
             delayed_main_mana: self
                 .state
                 .delayed_main_mana
@@ -15995,19 +15997,21 @@ impl Game {
             turn_callbacks: s
                 .combat_rules
                 .as_ref()
-                .and_then(|r| (!r.turn_callbacks.is_empty()).then(|| r.turn_callbacks.clone())),
+                .and_then(|r| (!r.turn_callbacks.is_empty()).then(|| r.turn_callbacks.to_vec())),
             attack_without_defender: s.combat_rules.as_ref().and_then(|r| {
-                (!r.attack_without_defender.is_empty()).then(|| r.attack_without_defender.clone())
+                (!r.attack_without_defender.is_empty()).then(|| r.attack_without_defender.to_vec())
             }),
             after_main_combats: s.combat_rules.as_ref().and_then(|r| r.after_main),
-            delayed_begin_combat: s
-                .combat_rules
-                .as_ref()
-                .and_then(|r| r.begin_combat_this_turn.as_deref().cloned()),
-            scheduled_combat_triggers: s
-                .combat_rules
-                .as_ref()
-                .and_then(|r| r.scheduled_combat_triggers.as_deref().cloned()),
+            delayed_begin_combat: s.combat_rules.as_ref().and_then(|r| {
+                r.begin_combat_this_turn
+                    .as_deref()
+                    .map(|rows| rows.to_vec())
+            }),
+            scheduled_combat_triggers: s.combat_rules.as_ref().and_then(|r| {
+                r.scheduled_combat_triggers
+                    .as_deref()
+                    .map(|rows| rows.to_vec())
+            }),
             turn_schedule: s.turn_schedule.as_deref().cloned(),
             day_night: s.day_night,
             dungeons: self.dungeons_view(),
@@ -16060,11 +16064,11 @@ impl Game {
             must_be_blocked: s
                 .combat_rules
                 .as_ref()
-                .map_or_else(Vec::new, |r| r.must_be_blocked.clone()),
+                .map_or_else(Vec::new, |r| r.must_be_blocked.to_vec()),
             all_blockers_required: s
                 .combat_rules
                 .as_ref()
-                .map_or_else(Vec::new, |r| r.all_blockers_required.clone()),
+                .map_or_else(Vec::new, |r| r.all_blockers_required.to_vec()),
             blocker_power_limits: s.combat_rules.as_ref().map_or_else(Vec::new, |rules| {
                 rules
                     .blocker_power_limits
@@ -16117,7 +16121,7 @@ impl Game {
             combat_damaged_players: s
                 .combat_rules
                 .as_ref()
-                .map_or_else(Vec::new, |r| r.damaged_players.clone()),
+                .map_or_else(Vec::new, |r| r.damaged_players.to_vec()),
             player_combat_damage_this_turn: self.player_combat_damage_this_turn().copied(),
             creatures_attacked_this_turn: s.attacked_this_turn.len(),
             cards_exiled_this_turn: s.cards_exiled_this_turn,
@@ -16567,7 +16571,7 @@ impl Game {
             collected_exiles: s
                 .linked_choices
                 .as_ref()
-                .map_or_else(Vec::new, |state| state.collected_exiles.clone()),
+                .map_or_else(Vec::new, |state| state.collected_exiles.to_vec()),
             exiled_copy_grants: s.exiled_copy_grants.as_ref().map_or_else(Vec::new, |rows| {
                 rows.iter()
                     .copied()
@@ -16582,7 +16586,7 @@ impl Game {
             paid_graveyard_cast_permissions: s
                 .linked_choices
                 .as_ref()
-                .map_or_else(Vec::new, |state| state.graveyard_paid_permissions.clone()),
+                .map_or_else(Vec::new, |state| state.graveyard_paid_permissions.to_vec()),
             graveyard_cast_permissions: s.graveyard_cast_permissions.as_ref().map_or_else(
                 Vec::new,
                 |rows| {
@@ -16598,9 +16602,9 @@ impl Game {
             adventures: s
                 .adventures
                 .as_ref()
-                .map(|a| a.permissions.clone())
+                .map(|a| a.permissions.to_vec())
                 .unwrap_or_default(),
-            plotted_cards: s.plot.as_ref().map_or_else(Vec::new, |p| p.cards.clone()),
+            plotted_cards: s.plot.as_ref().map_or_else(Vec::new, |p| p.cards.to_vec()),
             foretold_cards: self.foretold_cards(viewer),
             crew_choice: self.crew_choice(viewer),
             exertions: s
@@ -16614,8 +16618,11 @@ impl Game {
             next_untap_kind_locks: s.roles.as_ref().and_then(|roles| {
                 (roles.next_untap_kind_locks != [0; 2]).then_some(roles.next_untap_kind_locks)
             }),
-            crewed_vehicles: s.crew.as_ref().map_or_else(Vec::new, |c| c.history.clone()),
-            warped_cards: s.warp.as_ref().map_or_else(Vec::new, |w| w.cards.clone()),
+            crewed_vehicles: s
+                .crew
+                .as_ref()
+                .map_or_else(Vec::new, |c| c.history.to_vec()),
+            warped_cards: s.warp.as_ref().map_or_else(Vec::new, |w| w.cards.to_vec()),
             delayed_warp_exiles: s
                 .warp
                 .as_ref()
@@ -16815,7 +16822,7 @@ impl Game {
             used_library_top_cast_permissions: s
                 .library_top
                 .as_ref()
-                .map_or_else(Vec::new, |top| top.cast_uses.clone()),
+                .map_or_else(Vec::new, |top| top.cast_uses.to_vec()),
             used_free_hand_permissions: s
                 .used_free_hand_permissions
                 .as_deref()
@@ -17006,7 +17013,7 @@ impl Game {
                             .filter(|&id| s.objects[id as usize].is_card())
                             .map(|id| query.object_view(id))
                             .collect(),
-                        selected: choice.selected.clone(),
+                        selected: choice.selected.to_vec(),
                     })
             } else {
                 None
@@ -17104,12 +17111,12 @@ impl Game {
                             .map(|&id| query.object_view(id))
                             .collect(),
                         battlefield: if graveyard_count.is_none() {
-                            assigned.clone()
+                            assigned.to_vec()
                         } else {
                             Vec::new()
                         },
                         graveyard_count,
-                        graveyard: graveyard_count.map(|_| assigned.clone()),
+                        graveyard: graveyard_count.map(|_| assigned.to_vec()),
                         shuffle_count: None,
                         shuffled: None,
                     })
@@ -17638,7 +17645,10 @@ impl Game {
                             .map(|choice| {
                                 std::mem::size_of::<search::SearchChoice>()
                                     + (choice.selected.len()
-                                        + choice.distributed.as_ref().map_or(0, Vec::len))
+                                        + choice
+                                            .distributed
+                                            .as_ref()
+                                            .map_or(0, legality_work::Rows::len))
                                         * std::mem::size_of::<CardId>()
                                     + choice
                                         .revealed_cohort
@@ -17670,7 +17680,7 @@ impl Game {
                         + resolution
                             .selected_discards
                             .iter()
-                            .map(Vec::len)
+                            .map(legality_work::Rows::len)
                             .sum::<usize>()
                             * std::mem::size_of::<CardId>()
                 })

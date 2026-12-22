@@ -22,8 +22,8 @@ pub(super) struct ControlEffect {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct ControlState {
-    pub bases: Vec<ControlBase>,
-    pub effects: Vec<ControlEffect>,
+    pub bases: legality_work::Rows<ControlBase>,
+    pub effects: legality_work::Rows<ControlEffect>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy)]
@@ -132,7 +132,7 @@ pub(super) fn controllers<W: super::ability_world::CharacteristicWorld + ?Sized>
                 }),
         );
     }
-    let mut timestamps = vec![None; world.game().state.objects.len()];
+    let mut timestamps = legality_work::table(None, world.game().state.objects.len());
     if let Some(roles) = world.roles() {
         for row in &roles.ability_timestamps {
             if present(row.source) {
@@ -166,11 +166,11 @@ pub(super) fn controllers<W: super::ability_world::CharacteristicWorld + ?Sized>
     // are independent. Their targets may overlap. Use the last write in
     // timestamp order and charge no dependency graph for these boards.
     let n = world.game().state.objects.len();
-    let mut base = vec![usize::MAX; n];
+    let mut base = legality_work::table(usize::MAX, n);
     for (index, row) in result.iter().enumerate() {
         base[row.object.card as usize] = index;
     }
-    let mut written = vec![false; n];
+    let mut written = legality_work::table(false, n);
     for e in &effects {
         written[e.object.card as usize] = true;
     }
@@ -180,7 +180,7 @@ pub(super) fn controllers<W: super::ability_world::CharacteristicWorld + ?Sized>
             .or_else(|| e.source_condition.map(|(source, _)| source));
         input.is_none_or(|r| !written[r.card as usize])
     });
-    let mut pending = vec![true; effects.len()];
+    let mut pending = legality_work::table(true, effects.len());
     let times: Vec<_> = effects.iter().map(|effect| effect.timestamp).collect();
     for i in 0..effects.len() {
         let controller_of = |reference: ObjectRef| {
@@ -195,7 +195,7 @@ pub(super) fn controllers<W: super::ability_world::CharacteristicWorld + ?Sized>
             // CR 613.8 requires a change to what an effect does. Use one
             // component pass per change, never one reachability search per pair.
             legality_work::product(effects.len(), effects.len());
-            let mut dependencies = vec![Vec::new(); effects.len()];
+            let mut dependencies = legality_work::table(Vec::new(), effects.len());
             for (index, effect) in effects.iter().enumerate().filter(|(j, _)| pending[*j]) {
                 let Some(source) = effect
                     .source
@@ -247,6 +247,7 @@ impl Game {
             state.bases.push(ControlBase { object, controller });
         }
     }
+    #[cfg(feature = "test-support")]
     pub(super) fn record_control(
         &mut self,
         object: ObjectRef,

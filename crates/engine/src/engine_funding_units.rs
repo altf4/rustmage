@@ -254,8 +254,8 @@ impl<'g> Search<'_, 'g> {
         });
         let mut last = None;
         let mut starts = Vec::new();
-        let mut reserved = vec![false; w.game.state.objects.len()];
-        let mut taps = vec![false; reserved.len()];
+        let mut reserved = legality_work::table(false, w.game.state.objects.len());
+        let mut taps = legality_work::table(false, reserved.len());
         for r in w.game.enlist_contributors() {
             reserved[r.card as usize] = true;
             taps[r.card as usize] = true;
@@ -279,7 +279,7 @@ impl<'g> Search<'_, 'g> {
         }
         // The producer is still one physical slot. Replace only its source
         // identity when the first mode already priced the same tap event.
-        let mut priced: Vec<Option<usize>> = vec![None; modes.len()];
+        let mut priced: Vec<Option<usize>> = legality_work::table(None, modes.len());
         // All color choices of the same tap have one event. Whether
         // the producer sacrifices itself can change that event.
         let mut receipts = [None, None];
@@ -422,7 +422,7 @@ impl<'g> Search<'_, 'g> {
         TEST_PAYMENT_PROJECTIONS.set(TEST_PAYMENT_PROJECTIONS.get() + 1);
         crate::engine::auto_tap::limits::charge();
         let mut next = self.world.clone();
-        let mut used = vec![false; next.resources.len()];
+        let mut used = legality_work::table(false, next.resources.len());
         let mut departing = Vec::new();
         let material = next.cast_costs.is_some()
             || next.cost_group.is_some()

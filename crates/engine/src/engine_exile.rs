@@ -662,11 +662,15 @@ impl Game {
 
     pub(super) fn player_collected_exile(&self, player: Player, object: ObjectRef) -> bool {
         self.state.linked_choices.as_ref().is_some_and(|state| {
-            state
-                .collected_exiles
-                .iter()
-                .any(|row| row.player == player && row.object == object)
-                && self.is_exact_face_up_exile_card(object)
+            ability_evaluation::exile_index(self).map_or_else(
+                || {
+                    state
+                        .collected_exiles
+                        .iter()
+                        .any(|row| row.player == player && row.object == object)
+                },
+                |index| index.collected(object, player),
+            ) && self.is_exact_face_up_exile_card(object)
                 && self.counter_count(object.card, CounterKind::Collection) != 0
         })
     }
@@ -931,7 +935,7 @@ impl Game {
                 break;
             }
         }
-        self.state.resolving.as_mut().unwrap().milled = hits;
+        self.state.resolving.as_mut().unwrap().milled = hits.into();
     }
 
     pub(super) fn exile_top_play_while_control_subtype(
@@ -1295,8 +1299,11 @@ impl Game {
                 && event.before.zone == Zone::Battlefield
                 && event.before.kinds & 1 != 0
         });
-        self.state.resolving.as_mut().unwrap().milled =
-            if exiled_creature { prior } else { Vec::new() };
+        self.state.resolving.as_mut().unwrap().milled = if exiled_creature {
+            prior
+        } else {
+            Default::default()
+        };
     }
     /// A non-target hand choice and an ordinary bound target share the same exact
     /// movement/link transaction. Only an actual arrival in exile creates a link.

@@ -30,38 +30,38 @@ pub struct PlayerCombatDamageView {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct CombatRulesState {
-    pub after_combat: Vec<AfterCombatPhaseView>,
+    pub after_combat: legality_work::Rows<AfterCombatPhaseView>,
     pub in_inserted_upkeep: bool,
     pub land_creature_attackers_only: bool,
     pub after_main: Option<MainPhaseCombatView>,
-    pub inserted_phases: Vec<Step>,
+    pub inserted_phases: legality_work::Rows<Step>,
     pub end_steps: AdditionalEndStepsView,
-    pub turn_callbacks: Vec<TurnCallbackView>,
-    pub attack_without_defender: Vec<ObjectRef>,
+    pub turn_callbacks: legality_work::Rows<TurnCallbackView>,
+    pub attack_without_defender: legality_work::Rows<ObjectRef>,
     #[allow(
         clippy::box_collection,
         reason = "Cold delayed packets use one pointer when absent"
     )]
-    pub begin_combat_this_turn: Option<Box<Vec<SpellView>>>,
+    pub begin_combat_this_turn: Option<Box<legality_work::Rows<SpellView>>>,
     #[allow(
         clippy::box_collection,
         reason = "Cold delayed packets use one pointer when absent"
     )]
-    pub scheduled_combat_triggers: Option<Box<Vec<ScheduledCombatTriggerView>>>,
+    pub scheduled_combat_triggers: Option<Box<legality_work::Rows<ScheduledCombatTriggerView>>>,
     // Outstanding companions for already selected menace and minimum-three
     // pairs. These exist only during a declaration and clone with it.
     pub unfilled_blocks: [Option<CardId>; blocking::OPEN_SLOTS],
-    pub must_be_blocked: Vec<ObjectRef>,
-    pub all_blockers_required: Vec<ObjectRef>,
-    pub creature_requirements: Vec<CombatRequirementRow>,
-    pub blocker_power_limits: Vec<BlockerPowerLimitView>,
-    pub blocker_power_ceilings: Vec<(ObjectRef, i32)>,
-    pub blocker_color_prohibitions: Vec<BlockerColorProhibitionView>,
-    pub blocker_subtype_prohibitions: Vec<BlockerSubtypeProhibitionView>,
+    pub must_be_blocked: legality_work::Rows<ObjectRef>,
+    pub all_blockers_required: legality_work::Rows<ObjectRef>,
+    pub creature_requirements: legality_work::Rows<CombatRequirementRow>,
+    pub blocker_power_limits: legality_work::Rows<BlockerPowerLimitView>,
+    pub blocker_power_ceilings: legality_work::Rows<(ObjectRef, i32)>,
+    pub blocker_color_prohibitions: legality_work::Rows<BlockerColorProhibitionView>,
+    pub blocker_subtype_prohibitions: legality_work::Rows<BlockerSubtypeProhibitionView>,
     pub sneak_entries: Option<SharedVec<ObjectRef>>,
-    pub must_attack_this_combat: Vec<ObjectRef>,
-    pub cannot_block_this_combat: Vec<ObjectRef>,
-    pub must_attack_next_combat: Vec<ObjectRef>,
+    pub must_attack_this_combat: legality_work::Rows<ObjectRef>,
+    pub cannot_block_this_combat: legality_work::Rows<ObjectRef>,
+    pub must_attack_next_combat: legality_work::Rows<ObjectRef>,
     pub require_all_attack_until_next_turn: [usize; 2],
     pub require_opposing_attack_until_next_turn: [usize; 2],
     /// Protected player seats, indexed by the attacking player.
@@ -71,7 +71,7 @@ pub(super) struct CombatRulesState {
     /// Blocking prohibitions follow the defending creature's current controller.
     pub cannot_block_this_turn: [bool; 2],
     pub nonflying_cannot_block_this_turn: bool,
-    pub damaged_players: Vec<CombatDamagePlayerView>,
+    pub damaged_players: legality_work::Rows<CombatDamagePlayerView>,
     pub player_damage_this_turn: PlayerCombatDamageView,
     excess: Option<ExcessDamage>,
     subtype_damage: Option<Box<SubtypeDamage>>,

@@ -265,7 +265,7 @@ impl Game {
             options.allow_life_payment && ordinary_mana::life_costs_simple(self, payer);
         // One slot per live ID. Duplicate and stale caller hints do not
         // affect the cost of looking up each source.
-        let mut reserved = vec![false; self.state.objects.len()];
+        let mut reserved = legality_work::table(false, self.state.objects.len());
         let mut reserve = |object: ObjectRef| {
             if let Some(slot) = reserved.get_mut(object.card as usize)
                 && self.object_ref(object.card) == object

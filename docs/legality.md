@@ -94,12 +94,19 @@ bound. At the limit those optional hints or candidate lists may be absent.
 
 Enter `Game::check_work` for new public queries. Reserve work with
 `legality_work::charge` or `product` before growing inner loops or
-allocations. The shared allowance cannot count arbitrary code in a helper.
+allocations. Use `legality_work::table(value, len)` for variable-length
+scratch space. It charges for every slot before allocating, even for a
+menu that turns out to be empty. Each slot needs a constant-cost initial
+value. For a sparse index, `legality_work::grow_with` charges the slots
+added since the previous lookup. The shared allowance cannot count
+arbitrary code in a helper.
 Use direct bounds and tests for each new path. Keep actual rules resolution
 separate from checking a proposal.
 
 Use `legality_work::Rows<T>` for an ordinary variable-length table in
-`PlayerState`, `Object`, `State` or `RoleState`. It keeps the storage of `Vec<T>`. Use `SharedVec<T>`
+state, selections, pending announcements and mana projections. Include
+nested records such as exile permissions and crew histories. The wrapper
+keeps the storage of `Vec<T>`. Use `SharedVec<T>`
 when branches should share storage until mutation. Borrowing a whole table,
 iterating, comparing or testing membership charges a complete pass. Indexing
 a range charges the number of rows borrowed. A point read stays constant
@@ -114,6 +121,30 @@ per visit. For example, a replacement event indexes applied effects by
 stack ID and effect number, then visits the original effects in order.
 A helper that accepts an indexed table must preserve point access. Taking
 the whole slice on each lookup would exhaust the allowance prematurely.
+
+Use `linear::IdSet` for membership, `linear::IdIndex` for a first row and
+`linear::IdMap` for a group of rows. The compressed trie tests at most 128
+bits of a numeric key. Keep both card ID and generation for an exact object.
+Emit in the original list order. Visit-local indexes expire when the borrowed
+world changes. A clone, restore or temporary payment world must never inherit
+an index from a different position.
+
+Check the cost of each rejection. A player with no eligible plays can still
+have many hidden exiles, linked permissions and static sources. A per-card
+scan of all sources or a per-source scan of all links forms a product before
+the first action. The exile index distributes sources to their linked objects
+once in provider order. A tap that produces several bonus lots likewise
+indexes the existing pool once, preserving producer identity and spending
+restrictions. The final spend groups producer receipts by object and the
+Cave status recorded when the mana was produced. Each first payment keeps
+its original position, even when a later lot adds mana to that row.
+
+Check affordability again after an actual choice only under the same
+work limit. When checking outside a menu, start a bounded visit for that
+check. If a private auto-tap preview needs to reverse a failed payment,
+discard the branch. A player’s real rollback can retain public knowledge
+or a completed mana activation. Index the revealed and obscured objects
+before restoring the hand or face-down battlefield.
 
 ## Combat
 
@@ -151,8 +182,13 @@ The [source audit](../crates/test-access/tests/legality.rs) runs in
 `scripts/validate.py` during CI and set acceptance. It parses Rust, flags
 comparison sorts in covered code, and checks direct calls and unambiguous
 helper calls for cycles. It also checks for missing work guards at the
-public boundaries and expensive inner scans. Extend its coverage for new
-modules. It cannot resolve every dynamically dispatched method, macro or
+public boundaries and expensive inner scans. It rejects raw vectors in
+state, pending decisions and selection types, including boxed and optional
+tables. It flags variable-length table initializers without a charge,
+variable prefix scans and repeated membership checks on a growing local
+list inside loops. Fixed exceptions name a particular table and its
+input domain. Test each new rule with a violating and a bounded example.
+Extend coverage for new modules. The audit cannot resolve every method, macro or
 function pointer, or prove the work performed by a loop. Reviewers must
 trace callbacks and require deterministic work-count tests alongside the
 source audit.

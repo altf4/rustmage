@@ -116,7 +116,7 @@ impl Game {
             }
             Some(DelveChoiceView {
                 spell: a.item.source?.object,
-                selected: frame.delved.clone(),
+                selected: frame.delved.to_vec(),
                 remaining: frame.remaining,
                 can_pay: self.mana_payment_domain().is_some(),
             })

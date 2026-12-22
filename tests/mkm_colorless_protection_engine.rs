@@ -53,6 +53,9 @@ fn chosen_colorless_protection_checks_sources_and_detaches_equipment() {
     cast(&mut game, spell, Some(Target::Card(creature)));
     pass_pair(&mut game);
     assert!(matches!(game.state.pending, Pending::KeywordChoice { .. }));
+    // Cloning the decision on a private branch must reserve the eligible rows.
+    Game::limit_next_legality_check(0);
+    assert!(game.check_work(|| game.state.pending.clone()).is_none());
     reject(&mut game, Action::ChooseKeyword { index: 2 });
     act(&mut game, Action::ChooseKeyword { index: 0 });
     assert_eq!(game.counter_count(creature, CounterKind::PlusOne), 1);

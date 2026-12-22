@@ -89,10 +89,10 @@ pub(super) struct HandSizeSource {
 pub(super) struct HandSizeState {
     clock: u64,
     pub deferred: bool,
-    pub sources: Vec<HandSizeSource>,
-    pub linked: Vec<LinkedHandSizeView>,
+    pub sources: legality_work::Rows<HandSizeSource>,
+    pub linked: legality_work::Rows<LinkedHandSizeView>,
     pub lasting: [Option<u64>; 2],
-    pub reductions: Vec<HandSizeReductionView>,
+    pub reductions: legality_work::Rows<HandSizeReductionView>,
     pub until_next_turn: [Option<u64>; 2],
     finite_participated: bool,
 }
@@ -357,8 +357,8 @@ impl Game {
                         }
                     })
                     .collect(),
-                linked: s.linked.clone(),
-                reductions: s.reductions.clone(),
+                linked: s.linked.to_vec(),
+                reductions: s.reductions.to_vec(),
                 lasting: s.lasting,
                 until_next_turn: s.until_next_turn,
                 maximum: [
@@ -392,7 +392,7 @@ impl Game {
             .enumerate()
             .filter_map(|(i, m)| Self::hand_entry(m).then_some(i))
             .collect();
-        let mut position = vec![usize::MAX; moves.len()];
+        let mut position = legality_work::table(usize::MAX, moves.len());
         for (index, &id) in order.iter().enumerate() {
             position[id] = index;
         }

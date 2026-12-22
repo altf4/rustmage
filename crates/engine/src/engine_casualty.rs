@@ -31,7 +31,7 @@ pub struct CasualtyDeclaration {
     pub x: Option<u32>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-pub(super) fn bytes(rows: &Option<Box<Vec<CasualtyDeclaration>>>) -> usize {
+pub(super) fn bytes(rows: &Option<Box<legality_work::Rows<CasualtyDeclaration>>>) -> usize {
     rows.as_ref().map_or(0, |v| {
         std::mem::size_of::<Vec<CasualtyDeclaration>>()
             + v.len() * std::mem::size_of::<CasualtyDeclaration>()
@@ -151,13 +151,13 @@ impl Game {
     pub(super) fn casualty_declarations(
         &self,
         item: &SpellView,
-    ) -> Option<Box<Vec<CasualtyDeclaration>>> {
+    ) -> Option<Box<legality_work::Rows<CasualtyDeclaration>>> {
         if item.kind != StackKind::Spell || item.is_copy {
             return None;
         }
         let source = item.source?;
         let rows = self.casualty_grants(item.controller, source.card, source.object);
-        (!rows.is_empty()).then(|| Box::new(rows))
+        (!rows.is_empty()).then(|| Box::new(rows.into()))
     }
     pub(super) fn choose_casualty(&mut self, pay: bool) {
         let a = self.state.announcing.as_mut().unwrap();

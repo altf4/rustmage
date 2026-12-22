@@ -29,6 +29,12 @@ thread_local! {
 #[repr(transparent)]
 #[derive(Debug, Eq)]
 pub struct Rows<T>(Vec<T>);
+impl<T: std::hash::Hash> std::hash::Hash for Rows<T> {
+    fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
+        charge(self.len());
+        self.0.hash(state);
+    }
+}
 
 impl<T: PartialEq> PartialEq for Rows<T> {
     fn eq(&self, other: &Self) -> bool {
@@ -75,6 +81,10 @@ impl<T> Rows<T> {
         charge(1);
         <[T]>::get(&self.0, index)
     }
+    pub fn get_mut(&mut self, index: usize) -> Option<&mut T> {
+        charge(1);
+        <[T]>::get_mut(&mut self.0, index)
+    }
 }
 
 impl<T> Default for Rows<T> {
@@ -90,12 +100,24 @@ impl<T: Clone> Clone for Rows<T> {
     }
 }
 
+impl<T: Clone> From<&[T]> for Rows<T> {
+    fn from(source: &[T]) -> Self {
+        Self(rows(source).to_vec())
+    }
+}
+
 impl<T> From<Vec<T>> for Rows<T> {
     fn from(rows: Vec<T>) -> Self {
         Self(rows)
     }
 }
 
+impl<T> From<Rows<T>> for Vec<T> {
+    fn from(rows: Rows<T>) -> Self {
+        charge(rows.len());
+        rows.0
+    }
+}
 impl<T> FromIterator<T> for Rows<T> {
     fn from_iter<I: IntoIterator<Item = T>>(items: I) -> Self {
         Self(Vec::from_iter(items))
@@ -190,6 +212,25 @@ thread_local! {
     static TEST_LIMIT: Cell<Option<usize>> = const { Cell::new(None) };
 }
 
+// Count rows exposed to membership probes independently of the shared
+// allowance. In particular, an uncharged scan must fail its regression
+// even on boards too small to exhaust the normal work budget.
+#[cfg(feature = "test-support")]
+thread_local! {
+    static RELATION_READS: Cell<usize> = const { Cell::new(0) };
+}
+#[inline]
+pub(super) fn relation_reads(_rows: usize) {
+    #[cfg(feature = "test-support")]
+    RELATION_READS.set(RELATION_READS.get().saturating_add(_rows));
+}
+#[cfg(feature = "test-support")]
+impl Game {
+    pub fn take_relation_reads() -> usize {
+        RELATION_READS.replace(0)
+    }
+}
+
 #[cfg(feature = "test-support")]
 impl Game {
     // Exercise the real handoff path without building an enormous board.
@@ -208,6 +249,25 @@ pub(crate) fn charge(amount: usize) {
         };
         LEFT.set(Some(rest));
     }
+}
+
+// Sparse scratch tables grow only when a key first occurs. Charge
+// the newly initialized rows, preserving amortized linear growth.
+#[inline]
+pub(super) fn grow_with<T>(rows: &mut Vec<T>, len: usize, make: impl FnMut() -> T) {
+    if len > rows.len() {
+        charge(len - rows.len());
+        rows.resize_with(len, make);
+    }
+}
+
+// Initializing an auxiliary table costs a pass even when the first
+// candidate fails. Reserve it before allocation, including on branches
+// where none of the entries will be read.
+#[inline]
+pub(super) fn table<T: Clone>(value: T, len: usize) -> Vec<T> {
+    charge(len);
+    vec![value; len]
 }
 
 #[inline]

@@ -58,7 +58,7 @@ pub(super) struct CrewPayment {
     pub source: ObjectRef,
     pub actor: Player,
     pub minimum: u16,
-    pub selected: Vec<ObjectRef>,
+    pub selected: legality_work::Rows<ObjectRef>,
     pub complete: bool,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -67,7 +67,7 @@ pub(super) struct ContributorSelection {
     pub source: ObjectRef,
     pub actor: Player,
     pub minimum: u16,
-    pub selected: Vec<ObjectRef>,
+    pub selected: legality_work::Rows<ObjectRef>,
     pub complete: bool,
     pub saddle: bool,
     pub source_subtype: bool,
@@ -136,8 +136,8 @@ impl ContributorSelection {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct CrewState {
-    pub animated: Vec<ObjectRef>,
-    pub history: Vec<CrewHistory>,
+    pub animated: legality_work::Rows<ObjectRef>,
+    pub history: legality_work::Rows<CrewHistory>,
     pub payment: Option<Box<CrewPayment>>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -246,7 +246,7 @@ impl Game {
                 },
                 |facts| facts.has_subtype(if saddle { "Mount" } else { "Vehicle" }),
             ),
-            selected: Vec::new(),
+            selected: Default::default(),
             complete: false,
         };
         if saddle {
@@ -336,7 +336,7 @@ impl Game {
             Some(CrewChoiceView {
                 source: p.source,
                 minimum: p.minimum,
-                selected: p.selected.clone(),
+                selected: p.selected.to_vec(),
                 selected_power: sum.represented(),
                 can_finish: !p.complete
                     && self.crew_valid()
@@ -383,7 +383,7 @@ impl Game {
             source: a.item.source.expect("Crew source").object,
             actor: a.item.controller,
             minimum,
-            selected: Vec::new(),
+            selected: Default::default(),
             complete: false,
         }));
         self.state.pending = Pending::Crew {
@@ -419,7 +419,7 @@ impl Game {
             let p = self.state.crew.as_mut().unwrap().payment.take().unwrap();
             let mut a = self.state.announcing.take().unwrap();
             let context = CrewContext {
-                contributors: p.selected,
+                contributors: p.selected.into(),
                 paid_power: sum.represented(),
             };
             if let Some(phase) = self.pay_activation(&mut a.item, [0; 6], Counters::default()) {
@@ -476,7 +476,7 @@ impl Game {
             assert!(sum.enough(p.minimum));
             return Some(activations::ActivationPaymentCompletion::Crew(
                 CrewContext {
-                    contributors: p.selected,
+                    contributors: p.selected.into(),
                     paid_power: sum.represented(),
                 },
             ));
@@ -487,7 +487,9 @@ impl Game {
             })
         {
             let p = self.state.saddle_payment.take().unwrap();
-            return Some(activations::ActivationPaymentCompletion::Saddle(p.selected));
+            return Some(activations::ActivationPaymentCompletion::Saddle(
+                p.selected.into(),
+            ));
         }
         None
     }
@@ -539,7 +541,7 @@ impl Game {
             .crew
             .as_ref()
             .and_then(|state| state.history.iter().find(|row| row.vehicle == vehicle))
-            .map_or(&[], |row| row.contributors.as_slice())
+            .map_or(&[], |row| legality_work::rows(&row.contributors))
     }
 
     pub(super) fn crewed_vehicle_attack_triggers(&mut self, declared: &[AttackDeclaration]) {

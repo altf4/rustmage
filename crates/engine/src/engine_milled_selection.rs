@@ -9,7 +9,7 @@ pub(super) struct MilledSelection {
     spec: MilledSelectionSpec,
     minimum: u16,
     maximum: usize,
-    selected: Vec<ObjectRef>,
+    selected: legality_work::Rows<ObjectRef>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl MilledSelection {
@@ -138,7 +138,7 @@ impl Game {
                 .copied()
                 .filter(|&object| self.public_milled_object(object))
                 .collect(),
-            selected: choice.selected.clone(),
+            selected: choice.selected.to_vec(),
             candidates: self.choice_hint(|| self.milled_candidates().collect()),
         })
     }
@@ -198,7 +198,7 @@ impl Game {
             spec,
             minimum,
             maximum,
-            selected: Vec::new(),
+            selected: Default::default(),
         }));
         self.state.pending = Pending::MilledSelection { player };
         true

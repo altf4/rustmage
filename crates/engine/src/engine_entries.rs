@@ -55,7 +55,7 @@ pub(super) struct EntryMove {
         clippy::box_collection,
         reason = "Rare craft entry context retains one pointer on ordinary entries"
     )]
-    pub craft_materials: Option<Box<Vec<ObjectRef>>>,
+    pub craft_materials: Option<Box<legality_work::Rows<ObjectRef>>>,
     /// Physical card hidden behind face-down entry characteristics.
     pub face_down: Option<manifest::FaceDownEntry>,
     pub controller: Player,
@@ -125,7 +125,7 @@ pub(super) struct EntryMove {
     pub phyrexian_life: u16,
     pub evoked: bool,
     pub cast_for_impending: bool,
-    pub linked_cast_exile: Vec<ObjectRef>,
+    pub linked_cast_exile: legality_work::Rows<ObjectRef>,
     pub cast_event: Option<Box<CastPaymentEvent>>,
     pub convokers: Option<SharedVec<ObjectRef>>,
     /// Additive type effect following the exact spell into the prospective entry.
@@ -351,13 +351,13 @@ pub(super) struct EntryBatch {
     pub captures_result: bool,
     pub copying: bool,
     pub discard_context: Option<discard_events::DiscardContext>,
-    pub moves: Vec<EntryMove>,
-    pub choices: Vec<usize>,
+    pub moves: legality_work::Rows<EntryMove>,
+    pub choices: legality_work::Rows<usize>,
     pub next: usize,
     pub counter_next: usize,
     pub entry_bonuses_ready: bool,
-    pub counter_order: Vec<usize>,
-    pub timestamp_order: Vec<usize>,
+    pub counter_order: legality_work::Rows<usize>,
+    pub timestamp_order: legality_work::Rows<usize>,
     pub timestamps_ready: bool,
     pub resume: Option<Pending>,
     pub shuffle_after: Option<Player>,
@@ -366,7 +366,7 @@ pub(super) struct EntryBatch {
     /// A devour sacrifice can return linked cards before its entrant arrives.
     pub resume_entry: Option<Box<EntryBatch>>,
     /// Allocated only for events with competing untapped-entry replacements.
-    pub tap_events: Vec<EntryTapEvent>,
+    pub tap_events: legality_work::Rows<EntryTapEvent>,
     pub tap_next: usize,
     pub riot: Option<Box<riot::ChoiceOrder>>,
 }
@@ -734,7 +734,7 @@ impl EntryMove {
             phyrexian_life: 0,
             evoked: false,
             cast_for_impending: false,
-            linked_cast_exile: Vec::new(),
+            linked_cast_exile: Default::default(),
             cast_event: None,
             convokers: None,
             cast_added_creature_types: &[],
@@ -1176,19 +1176,19 @@ impl Game {
             captures_result,
             copying: true,
             discard_context,
-            moves,
-            choices: Vec::new(),
+            moves: moves.into(),
+            choices: Default::default(),
             next: 0,
             counter_next: 0,
             entry_bonuses_ready: false,
-            counter_order: Vec::new(),
-            timestamp_order: Vec::new(),
+            counter_order: Default::default(),
+            timestamp_order: Default::default(),
             timestamps_ready: false,
             resume: None,
             shuffle_after,
             replacement_resume: None,
             resume_entry: None,
-            tap_events: Vec::new(),
+            tap_events: Default::default(),
             tap_next: 0,
             riot: None,
         };
@@ -1408,7 +1408,7 @@ impl Game {
         // preserves that order within each controller's choices.
         let controller_order = |&i: &usize| u128::from(moves[i].controller != self.state.active);
         linear::order(&mut tap_events, |event| controller_order(&event.index));
-        let mut tapped = vec![false; moves.len()];
+        let mut tapped = legality_work::table(false, moves.len());
         for event in &tap_events {
             tapped[event.index] = true;
         }
@@ -1453,9 +1453,9 @@ impl Game {
             }));
         }
         batch.moves = moves;
-        batch.choices = choices;
-        batch.counter_order = counter_order;
-        batch.tap_events = tap_events;
+        batch.choices = choices.into();
+        batch.counter_order = counter_order.into();
+        batch.tap_events = tap_events.into();
         batch.tap_next = 0;
         batch.copying = false;
         if batch.choices.is_empty()
@@ -1819,7 +1819,7 @@ impl Game {
         if !batch.timestamps_ready {
             // No group has multiple objects, so APNAP determines the order uniquely.
             assert!(!self.entry_needs_timestamp_choice(&batch));
-            timestamp_order = self.entry_timestamp_indices(&batch);
+            timestamp_order = self.entry_timestamp_indices(&batch).into();
         }
         batch.timestamp_order = timestamp_order.clone();
         batch.timestamps_ready = true;
@@ -3309,7 +3309,7 @@ impl Game {
     }
     fn remaining_timestamp_indices(&self) -> Vec<usize> {
         let batch = self.state.entry_batch.as_ref().unwrap();
-        let mut chosen = vec![false; batch.moves.len()];
+        let mut chosen = legality_work::table(false, batch.moves.len());
         for &i in &batch.timestamp_order {
             chosen[i] = true;
         }

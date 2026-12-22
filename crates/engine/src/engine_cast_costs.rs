@@ -682,7 +682,7 @@ impl Game {
             }
             CastCostClause::OriginCounters(amount) => {
                 a.additional = None;
-                a.creature_counter_cost = Some(Box::new(Vec::new()));
+                a.creature_counter_cost = Some(Box::default());
                 let player = a.item.controller;
                 if amount == 0 {
                     a.additional = Some(a.item.source.unwrap().object);
@@ -707,7 +707,7 @@ impl Game {
                 a.cast_costs.as_mut().unwrap().origin_forage =
                     Some(Box::new(forage::ForageSelection {
                         route: None,
-                        selected: Vec::new(),
+                        selected: Default::default(),
                         skip_to: 0,
                     }));
                 self.state.pending = Pending::Forage {

@@ -103,8 +103,8 @@ pub(super) struct MiracleState {
     draws: VecDeque<DrawRequest>,
     cycling_cast: bool,
     life_loss_after_draw: Option<(Player, i128)>,
-    protection: Vec<Protection>,
-    exile_replacements: Vec<DrawExileReplacement>,
+    protection: legality_work::Rows<Protection>,
+    exile_replacements: legality_work::Rows<DrawExileReplacement>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn owned_bytes(data: &Option<Box<MiracleState>>) -> usize {
@@ -151,7 +151,7 @@ impl Game {
     }
     pub(super) fn expire_draw_exile_replacements(&mut self) {
         if let Some(state) = &mut self.state.miracle {
-            state.exile_replacements = Vec::new();
+            state.exile_replacements = Default::default();
             if **state == MiracleState::default() {
                 self.state.miracle = None;
             }
@@ -172,24 +172,23 @@ impl Game {
     ) -> Vec<DrawExileOffer> {
         use ability_world::CharacteristicWorld;
         let mut sources = Vec::new();
+        let mut seen = linear::IdSet::default();
+        let mut fresh = |offer: DrawExileOffer| {
+            let (source, kind, value) = match offer {
+                DrawExileOffer::Next(r) => (r, 0u128, 0),
+                DrawExileOffer::Each { source, amount } => (source, 1, amount),
+                DrawExileOffer::LinkedFaceDown(r) => (r, 2, 0),
+                DrawExileOffer::Cycling { source, kinds } => (source, 3, kinds),
+            };
+            seen.insert((linear::identity(Some(source)) << 18) | (kind << 16) | u128::from(value))
+        };
         for source in self.draw_exile_replacements(player) {
             let offer = DrawExileOffer::Next(source);
-            if !sources.contains(&offer) {
+            if fresh(offer) {
                 sources.push(offer);
             }
         }
-        let copied = self
-            .state
-            .copy_recipes
-            .as_ref()
-            .into_iter()
-            .flat_map(|rows| rows.iter())
-            .filter(|row| {
-                self.object_ref(row.object.card) == row.object
-                    && !self.state.static_sources.contains(&row.object.card)
-            })
-            .map(|row| row.object.card);
-        for id in self.state.static_sources.iter().copied().chain(copied) {
+        for id in self.static_source_candidates() {
             let object = &self.state.objects[id as usize];
             if object.controller != player || !self.on_battlefield(id) {
                 continue;
@@ -228,7 +227,7 @@ impl Game {
                 } else {
                     self.characteristic_query().printed_abilities_available(id)
                 };
-                if active && !sources.contains(&offer) {
+                if active && fresh(offer) {
                     sources.push(offer);
                 }
             }

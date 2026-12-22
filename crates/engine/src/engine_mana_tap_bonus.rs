@@ -255,6 +255,9 @@ impl ManaTapBonus {
                             auto_tap::limits::hand_off();
                         }
                         // An additional trigger makes its own choice, with the same producer.
+                        // Copies can come from other permanents. Reserve their whole
+                        // expansion before allocating a list of separate decisions.
+                        legality_work::charge(count as usize);
                         receipt.choices.extend(std::iter::repeat_n(
                             TapBonusOption {
                                 production,
@@ -291,8 +294,8 @@ impl ManaTapBonus {
 #[derive(Default)]
 pub(super) struct ManaTapReceipt {
     base: ManaTapBonus,
-    sources: Vec<TapBonusSource>,
-    choices: Vec<TapBonusOption>,
+    sources: legality_work::Rows<TapBonusSource>,
+    choices: legality_work::Rows<TapBonusOption>,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -308,7 +311,7 @@ struct TapBonusSource {
 #[derive(Clone, Debug, Default)]
 pub(super) struct TapBonusOutput {
     pub total: Mana,
-    pub lots: Vec<(mana_lots::Quality, Mana)>,
+    pub lots: legality_work::Rows<(mana_lots::Quality, Mana)>,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -348,6 +351,7 @@ fn visit_bonus_options(
         return emit(output);
     }
     auto_tap::limits::manual_only();
+    legality_work::charge(options.len().saturating_add(output.lots.len()));
     // For several independent choices use one uniform color witness per
     // mana type. Do not try the Cartesian product of choices. Each real
     // bonus is still selected by the player after the tap.
@@ -417,11 +421,11 @@ impl ManaTapReceipt {
         &self,
         production: Mana,
         mut resolved: impl FnMut(ObjectRef, u64),
-    ) -> (TapBonusOutput, Vec<TapBonusOption>) {
+    ) -> (TapBonusOutput, legality_work::Rows<TapBonusOption>) {
         let mut output = TapBonusOutput::default();
         // CR106.12a: tapping for mana must actually produce mana.
         if production == [0; 6] || !self.has_trigger_bonuses() {
-            return (output, Vec::new());
+            return (output, Default::default());
         }
         let mut options = self.choices.clone();
         let mask = production
@@ -528,7 +532,7 @@ pub(super) fn capture<W: CharacteristicWorld + ?Sized>(
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct TapBonusChoice {
     pub player: Player,
-    options: Vec<TapBonusOption>,
+    options: legality_work::Rows<TapBonusOption>,
     at: usize,
     pub previous: Option<Pending>,
 }

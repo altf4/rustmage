@@ -664,7 +664,7 @@ impl Game {
         let mut selected = a
             .creature_counter_cost
             .as_ref()
-            .map_or_else(Vec::new, |v| v.as_ref().clone());
+            .map_or_else(Vec::new, |v| v.as_ref().to_vec());
         for id in 0..self.state.objects.len() {
             let r = self.object_ref(id as CardId);
             if !additional_costs::counter_cost_bearer(self, a.item.controller, r, requirement) {
@@ -725,9 +725,7 @@ impl Game {
             .kind
             .counter_requirement(a.item.source.map(|source| source.object))
             .unwrap();
-        let selected = a
-            .creature_counter_cost
-            .get_or_insert_with(|| Box::new(Vec::new()));
+        let selected = a.creature_counter_cost.get_or_insert_with(Box::default);
         selected.push((object, kind));
         if selected.len() == requirement.amount as usize {
             a.additional = Some(object);

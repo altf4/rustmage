@@ -5,8 +5,8 @@ use super::*;
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Hash, PartialEq, Eq)]
 pub(super) struct DamageHistory {
-    sources: [Vec<ObjectRef>; 2],
-    damage_to_players: Vec<PlayerDamageHistoryView>,
+    sources: [legality_work::Rows<ObjectRef>; 2],
+    damage_to_players: legality_work::Rows<PlayerDamageHistoryView>,
     received_noncombat: [u128; 2],
     received_total: [u128; 2],
     by_color: [[u128; 5]; 2],
@@ -18,8 +18,8 @@ impl DamageHistory {
     fn from_game(game: &Game) -> Self {
         let players = [Player::P0, Player::P1];
         Self {
-            sources: players.map(|p| game.damage_turn_facts(p).sources.to_vec()),
-            damage_to_players: game.damage_to_players_this_turn().to_vec(),
+            sources: players.map(|p| game.damage_turn_facts(p).sources.into()),
+            damage_to_players: game.damage_to_players_this_turn().into(),
             received_total: players.map(|p| game.damage_turn_facts(p).received_total),
             received_noncombat: players
                 .map(|p| game.damage_turn_facts(p).received_noncombat_amount),
@@ -91,8 +91,8 @@ impl FundingState<'_> {
         if let Some(p) = &self.entry_projection {
             game.state.entry_values = p.entry_values.clone();
             game.state.temporary_copies = p.temporary_copies.clone();
-            game.state.entered_this_turn = Some(p.entered.clone().into());
-            game.state.battle_protectors = Some(p.battle_protectors.clone().into());
+            game.state.entered_this_turn = Some(p.entered.to_vec().into());
+            game.state.battle_protectors = Some(p.battle_protectors.to_vec().into());
         }
         game.state.creatures_died_this_turn = self.creatures_died;
         game.state.nontoken_creatures_died_this_turn = self.nontoken_creatures_died;
@@ -139,8 +139,8 @@ impl FundingState<'_> {
         next.counter_placement_history = result.state.counter_placement_history.clone();
         let projected = next.entry_projection.as_mut().unwrap();
         next.copy_recipes = result.state.copy_recipes.clone();
-        projected.static_sources = result.state.static_sources.to_vec();
-        projected.attachment_sources = result.state.attachment_sources.to_vec();
+        projected.static_sources = result.state.static_sources.as_slice().into();
+        projected.attachment_sources = result.state.attachment_sources.as_slice().into();
         projected.temporary_copies = result.state.temporary_copies.clone();
         projected.controls = result
             .state

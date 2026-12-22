@@ -329,7 +329,7 @@ impl Game {
     }
 
     pub(super) fn equipped_creature_count(&self, player: Player) -> u128 {
-        let mut counted = vec![false; self.state.objects.len()];
+        let mut counted = legality_work::table(false, self.state.objects.len());
         let mut total = 0;
         for &id in &self.state.attachment_sources {
             let Some(recipient) = self.state.objects[id as usize].attached_to else {

@@ -50,6 +50,7 @@ impl Announcement {
 impl Game {
     pub(super) fn escape_grants(&self, actor: Player) -> Vec<u16> {
         let mut grants = Vec::new();
+        let mut seen = linear::IdSet::default();
         for &id in &self.state.static_sources {
             let provider = &self.state.objects[id as usize];
             if provider.zone != Zone::Battlefield || provider.controller != actor {
@@ -62,8 +63,8 @@ impl Game {
                 .flat_map(|g| g.fragments)
             {
                 if let StaticAbilityFragment::GrantGraveyardEscape(amount) = *fragment
-                    && !grants.contains(&amount)
                     && self.continuous_fragment_available(id, |found| std::ptr::eq(found, fragment))
+                    && seen.insert(amount)
                 {
                     grants.push(amount);
                 }

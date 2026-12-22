@@ -48,7 +48,7 @@ pub(super) struct EffectChoice {
     pub amount: u32,
     pub source: ObjectRef,
     pub required: [u32; 2],
-    pub selected: [Vec<ObjectRef>; 2],
+    pub selected: [legality_work::Rows<ObjectRef>; 2],
     pub skip_to: Option<usize>,
     pub greatest_value: [Option<i128>; 2],
     negative_power_totals: [i128; 2],
@@ -63,7 +63,11 @@ pub(super) struct EffectChoice {
 impl EffectChoice {
     pub fn bytes(&self) -> usize {
         std::mem::size_of::<Self>()
-            + (self.selected.iter().map(Vec::len).sum::<usize>()
+            + (self
+                .selected
+                .iter()
+                .map(legality_work::Rows::len)
+                .sum::<usize>()
                 + self.discarded.as_ref().map_or(0, |rows| rows.len()))
                 * std::mem::size_of::<ObjectRef>()
     }
@@ -145,7 +149,7 @@ impl Game {
             amount: 1,
             source,
             required,
-            selected,
+            selected: selected.map(Into::into),
             skip_to: None,
             greatest_value: [None; 2],
             negative_power_totals: [0; 2],
@@ -172,7 +176,7 @@ impl Game {
                 .expect("effect choice requires object source")
                 .object,
             required,
-            selected: std::array::from_fn(|_| Vec::new()),
+            selected: Default::default(),
             skip_to: None,
             greatest_value: [None; 2],
             negative_power_totals: [0; 2],
@@ -218,7 +222,7 @@ impl Game {
                 .expect("effect choice requires object source")
                 .object,
             required,
-            selected: std::array::from_fn(|_| Vec::new()),
+            selected: Default::default(),
             skip_to,
             greatest_value: [None; 2],
             negative_power_totals: [0; 2],
@@ -294,6 +298,33 @@ impl Game {
         if let Some(resolution) = &self.state.resolving {
             let item = &resolution.item;
             let cohort: Option<&[ObjectRef]> = match choice.kind {
+                K::OrderOwnGraveyardTargetsOnTop => {
+                    // Forever Young can bind an entire graveyard. Recheck each
+                    // binding once, then keep the normal card order for suggestions.
+                    let targets = legality_work::rows(&item.targets);
+                    legality_work::relation_reads(targets.len());
+                    for &bound in targets {
+                        if let Some(object) = bound.object
+                            && self.valid_library_target(item, bound)
+                        {
+                            picks.cohort.insert(linear::identity(Some(object)));
+                        }
+                    }
+                    None
+                }
+                K::GraveyardTargetForHand | K::TargetGraveyardPermanentToBattlefield { .. } => {
+                    for target in self.graveyard_return_targets(item) {
+                        picks.cohort.insert(linear::identity(Some(target)));
+                    }
+                    None
+                }
+                _ if matches!(choice.kind.payment_kind(), K::LandCards { .. }) => {
+                    for owner in [Player::P0, Player::P1] {
+                        picks.targets[owner.index()] =
+                            self.land_selection_owner_matches(player, owner);
+                    }
+                    None
+                }
                 K::ReturnTargetPlayersCreatures | K::ExileTargetPlayersGreatestPowerCreature => {
                     for target in self.program_players(PlayerSet::Targeted, item) {
                         picks.targets[target.index()] = true;
@@ -352,7 +383,7 @@ impl Game {
                 K::CountersOnTarget { group, .. }
                 | K::DamageAmongTargetGroup { group, .. }
                 | K::SacrificeAmongTargetGroup(group) => {
-                    for bound in &item.targets {
+                    for bound in legality_work::rows(&item.targets) {
                         if bound.group == group
                             && let Some(object) = bound.object
                             && (bound.target == Target::Card(object.card)
@@ -1052,20 +1083,13 @@ impl Game {
                 && choice.selected[player.index()].len() < usize::from(maximum);
         }
         if choice.kind == EffectChoiceKind::GraveyardTargetForHand {
-            let resolution = self.state.resolving.as_ref().unwrap();
-            return choice.selected[player.index()].is_empty()
-                && self
-                    .graveyard_return_targets(&resolution.item)
-                    .any(|target| target == object);
+            return choice.selected[player.index()].is_empty() && picks.member(object);
         }
         if let EffectChoiceKind::TargetGraveyardPermanentToBattlefield { maximum_mana_value } =
             choice.kind
         {
-            let item = &self.state.resolving.as_ref().unwrap().item;
             return choice.selected[player.index()].is_empty()
-                && self
-                    .graveyard_return_targets(item)
-                    .any(|target| target == object)
+                && picks.member(object)
                 && self.graveyard_target_can_enter(object, player, maximum_mana_value);
         }
         if let EffectChoiceKind::ControllerGraveyardNonlegendaryCreature { .. } = choice.kind {
@@ -1127,7 +1151,7 @@ impl Game {
                 && picks.member(object);
         }
         if let EffectChoiceKind::LandCards { maximum, .. } = choice.kind.payment_kind() {
-            return self.land_selection_owner_matches(player, o.owner)
+            return picks.targets[o.owner.index()]
                 && o.is_card()
                 && self.object_ref(object.card) == object
                 && self.land_selection_zone(o.zone)
@@ -1194,13 +1218,10 @@ impl Game {
                 && choice.selected[player.index()].is_empty();
         }
         if choice.kind == EffectChoiceKind::OrderOwnGraveyardTargetsOnTop {
-            let item = &self.state.resolving.as_ref().unwrap().item;
             return o.zone == Zone::Graveyard
                 && o.owner == player
                 && !picks.contains(object)
-                && item.targets.iter().any(|bound| {
-                    bound.object == Some(object) && self.valid_library_target(item, *bound)
-                });
+                && picks.member(object);
         }
         if let EffectChoiceKind::MoveFaceUpExileToGraveyard { owner }
         | EffectChoiceKind::MoveExiledAdventureToGraveyard { owner } = choice.kind
@@ -1444,7 +1465,7 @@ impl Game {
                 .expect("effect choice requires object source")
                 .object,
             required: [0; 2],
-            selected: std::array::from_fn(|_| Vec::new()),
+            selected: Default::default(),
             skip_to: None,
             greatest_value: [None; 2],
             negative_power_totals: [0; 2],
@@ -1542,7 +1563,7 @@ impl Game {
                 .expect("effect choice requires object source")
                 .object,
             required: [0; 2],
-            selected: std::array::from_fn(|_| Vec::new()),
+            selected: Default::default(),
             skip_to: Some(pc),
             greatest_value: [None; 2],
             negative_power_totals: [0; 2],
@@ -2158,7 +2179,7 @@ impl Game {
         &'a self,
         item: &'a SpellView,
     ) -> impl Iterator<Item = ObjectRef> + 'a {
-        item.targets
+        legality_work::rows(&item.targets)
             .iter()
             .filter_map(|bound| bound.object)
             .filter(move |&object| {
@@ -2196,11 +2217,9 @@ impl Game {
         battlefield: Option<ObjectRef>,
     ) -> Vec<entries::EntryMove> {
         let mut moves = Vec::<entries::EntryMove>::new();
+        let mut seen = linear::IdSet::default();
         for object in self.graveyard_return_targets(item) {
-            if moves
-                .iter()
-                .any(|movement| movement.before.reference == object)
-            {
+            if !seen.insert(linear::identity(Some(object))) {
                 continue;
             }
             let destination = if battlefield == Some(object) {
@@ -2409,9 +2428,12 @@ impl Game {
         match resolution.program.get(resolution.pc.saturating_sub(1)) {
             Some(Instruction::MayChooseAnyGraveyardLandReturn { .. }) => true,
             Some(Instruction::ChooseTargetPlayerGraveyardLandReturn { .. }) => {
-                resolution.item.targets.iter().any(|bound| {
-                    bound.group == resolution.target_group && bound.target == Target::Player(owner)
-                })
+                legality_work::rows(&resolution.item.targets)
+                    .iter()
+                    .any(|bound| {
+                        bound.group == resolution.target_group
+                            && bound.target == Target::Player(owner)
+                    })
             }
             _ => owner == player,
         }
@@ -2484,7 +2506,7 @@ impl Game {
             amount: 1,
             source,
             required: [0; 2],
-            selected: std::array::from_fn(|_| Vec::new()),
+            selected: Default::default(),
             skip_to: Some(pc),
             greatest_value: [None; 2],
             negative_power_totals: [0; 2],
@@ -2614,9 +2636,9 @@ impl Game {
             required: [0; 2],
             selected: std::array::from_fn(|i| {
                 if i == player.index() {
-                    vec![reference]
+                    vec![reference].into()
                 } else {
-                    Vec::new()
+                    Default::default()
                 }
             }),
             skip_to: None,
@@ -2915,7 +2937,7 @@ impl Game {
             blight_copy_attacking: false,
             source,
             required: [0; 2],
-            selected: std::array::from_fn(|_| Vec::new()),
+            selected: Default::default(),
             greatest_value: [None; 2],
             negative_power_totals: [0; 2],
             skip_to: optional_skip.map(|skip| pc.checked_add(skip).expect("program offset")),
@@ -4399,7 +4421,7 @@ impl Game {
             let valid = choice.selected.iter().enumerate().all(|(seat, rows)| {
                 let player = if seat == 0 { Player::P0 } else { Player::P1 };
                 let mut empty = choice.clone();
-                empty.selected = std::array::from_fn(|_| Vec::new());
+                empty.selected = Default::default();
                 rows.iter()
                     .all(|&r| self.effect_choice_candidate(&empty, player, r))
             });
@@ -4461,7 +4483,7 @@ impl Game {
         if let EffectChoiceKind::CounterDistribution { kind, .. }
         | EffectChoiceKind::CounterDistributionForPlayer { kind, .. } = choice.kind
         {
-            self.apply_distributed_counters(choice.selected, kind);
+            self.apply_distributed_counters(choice.selected.map(Into::into), kind);
             return false;
         }
         if let EffectChoiceKind::RememberedEntrantCounter(kind) = choice.kind {
@@ -4535,13 +4557,10 @@ impl Game {
                     && self.state.objects[source.id as usize].zone == Zone::Stack
             });
             let eligible = EffectChoice {
-                selected: std::array::from_fn(|_| Vec::new()),
+                selected: Default::default(),
                 ..(*choice).clone()
             };
-            let unique = selected
-                .iter()
-                .enumerate()
-                .all(|(i, r)| !selected[..i].contains(r));
+            let unique = linear::IdSet::objects(selected).len() == selected.len();
             if !source_valid
                 || selected.len() != usize::from(amount)
                 || !unique
@@ -4704,7 +4723,7 @@ impl Game {
                     let resolving = self.state.resolving.as_mut().unwrap();
                     // Both conditional exile instructions and linked-object instructions
                     // can follow this choice. Remember only completed moves.
-                    resolving.milled.clone_from(&actual);
+                    resolving.milled = actual.as_slice().into();
                     resolving.remembered_objects = (!actual.is_empty()).then(|| actual.into());
                 }
                 if let EffectChoiceKind::ExileFromHandWithPlaySurcharge(surcharge) = choice.kind {
@@ -5639,7 +5658,7 @@ impl Game {
                 amount: 1,
                 source: item.source.expect("choice source").object,
                 required,
-                selected: std::array::from_fn(|_| Vec::new()),
+                selected: Default::default(),
                 skip_to: None,
                 greatest_value: [None; 2],
                 negative_power_totals: [0; 2],

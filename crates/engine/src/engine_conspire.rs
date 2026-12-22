@@ -24,7 +24,7 @@ pub struct ConspireDeclaration {
     pub paid: bool,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-pub(super) fn bytes(rows: &Option<Box<Vec<ConspireDeclaration>>>) -> usize {
+pub(super) fn bytes(rows: &Option<Box<legality_work::Rows<ConspireDeclaration>>>) -> usize {
     rows.as_ref().map_or(0, |v| {
         std::mem::size_of::<Vec<ConspireDeclaration>>()
             + v.len() * std::mem::size_of::<ConspireDeclaration>()
@@ -83,12 +83,12 @@ impl Game {
     pub(super) fn conspire_declarations(
         &self,
         item: &SpellView,
-    ) -> Option<Box<Vec<ConspireDeclaration>>> {
+    ) -> Option<Box<legality_work::Rows<ConspireDeclaration>>> {
         if item.kind != StackKind::Spell || item.is_copy {
             return None;
         }
         let rows = self.conspire_grants(item.controller, item.source?.card);
-        (!rows.is_empty()).then(|| Box::new(rows))
+        (!rows.is_empty()).then(|| Box::new(rows.into()))
     }
     pub(super) fn choose_conspire(&mut self, pay: bool) {
         let a = self.state.announcing.as_mut().unwrap();

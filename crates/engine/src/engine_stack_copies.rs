@@ -29,7 +29,7 @@ pub struct RetargetView {
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct CopyState {
     /// Source-independent stack event callbacks, including one-shot cast triggers.
-    delayed: Vec<SpellView>,
+    delayed: legality_work::Rows<SpellView>,
     retarget: Option<Retarget>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -48,7 +48,7 @@ impl CopyState {
     #[cfg(feature = "test-support")]
     pub(super) fn test_retarget(item: SpellView, template: SpellView) -> Self {
         Self {
-            delayed: Vec::new(),
+            delayed: Default::default(),
             retarget: Some(Retarget {
                 item,
                 template,
@@ -470,7 +470,7 @@ impl Game {
                 retained.push(trigger);
             }
         }
-        self.state.stack_copy_data.as_mut().unwrap().delayed = retained;
+        self.state.stack_copy_data.as_mut().unwrap().delayed = retained.into();
         self.release_stack_copy_state();
     }
     pub(super) fn capture_mana_copies(&mut self, index: usize) {
@@ -754,7 +754,7 @@ impl Game {
                 retained.push(trigger);
             }
         }
-        self.state.stack_copy_data.as_mut().unwrap().delayed = retained;
+        self.state.stack_copy_data.as_mut().unwrap().delayed = retained.into();
         self.release_stack_copy_state();
     }
     #[cfg(feature = "test-support")]
@@ -1402,7 +1402,7 @@ impl Game {
         self.state
             .stack_copy_data
             .as_ref()
-            .map_or_else(Vec::new, |s| s.delayed.clone())
+            .map_or_else(Vec::new, |s| s.delayed.to_vec())
     }
     pub(super) fn retarget_view(&self) -> Option<RetargetView> {
         let r = self.state.stack_copy_data.as_ref()?.retarget.as_ref()?;
@@ -1769,10 +1769,14 @@ impl Game {
         };
         let plan = probe.target_spec(&copy);
         Self::distinct_stack_targets(&copy, None)
-            && copy.targets.iter().enumerate().all(|(index, bound)| {
-                plan.group(bound.group)
-                    .is_some_and(|spec| probe.changed_stack_target_legal(&copy, index, spec.rule))
-            })
+            && legality_work::rows(&copy.targets)
+                .iter()
+                .enumerate()
+                .all(|(index, bound)| {
+                    plan.group(bound.group).is_some_and(|spec| {
+                        probe.changed_stack_target_legal(&copy, index, spec.rule)
+                    })
+                })
     }
 
     fn advance_copy_targets(&mut self) -> bool {

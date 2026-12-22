@@ -12,7 +12,7 @@ pub struct DefilerOffer {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct DefilerSelection {
-    offers: Vec<DefilerOffer>,
+    offers: legality_work::Rows<DefilerOffer>,
     next: usize,
     reductions: [u32; 5],
 }
@@ -160,7 +160,7 @@ impl Game {
             }
             self.state.announcing.as_mut().unwrap().defiler_selection =
                 Some(Box::new(DefilerSelection {
-                    offers,
+                    offers: offers.into(),
                     ..DefilerSelection::default()
                 }));
         }

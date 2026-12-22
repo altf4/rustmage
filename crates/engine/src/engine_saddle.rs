@@ -6,7 +6,7 @@ pub(super) struct SaddlePayment {
     pub source: ObjectRef,
     pub actor: Player,
     pub minimum: u16,
-    pub selected: Vec<ObjectRef>,
+    pub selected: legality_work::Rows<ObjectRef>,
     pub complete: bool,
 }
 /// A designation is independent of who tapped to pay its activation cost.
@@ -15,7 +15,7 @@ pub(super) struct SaddlePayment {
 pub(super) struct SaddleHistory {
     mount: ObjectRef,
     saddled: bool,
-    contributors: Vec<ObjectRef>,
+    contributors: legality_work::Rows<ObjectRef>,
 }
 
 impl SaddleHistory {
@@ -125,7 +125,7 @@ impl Game {
                 history.push(SaddleHistory {
                     mount,
                     saddled: false,
-                    contributors: Vec::new(),
+                    contributors: Default::default(),
                 });
                 history.len() - 1
             });
@@ -138,7 +138,7 @@ impl Game {
         object: ObjectRef,
         effect: SaddleRiderEffect,
     ) -> bool {
-        legality_work::rows(self.saddle_contributors(mount)).contains(&object)
+        ability_evaluation::paid_contributor(self, mount, object, true)
             && self.on_battlefield(object.card)
             && self.object_ref(object.card) == object
             && self.is_creature(object.card)
@@ -279,7 +279,7 @@ impl Game {
             Some(SaddleChoiceView {
                 source: f.source,
                 minimum: f.minimum,
-                selected: f.selected.clone(),
+                selected: f.selected.to_vec(),
                 selected_power: sum.represented(),
                 can_finish: !f.complete
                     && self.saddle_frame_valid()
@@ -319,7 +319,7 @@ impl Game {
             source: a.item.source.expect("Saddle source").object,
             actor: a.item.controller,
             minimum,
-            selected: Vec::new(),
+            selected: Default::default(),
             complete: false,
         }));
         self.state.pending = Pending::Saddle {
@@ -351,11 +351,11 @@ impl Game {
                     a.item,
                     phase,
                     ActivationCostRoute::Printed,
-                    activations::ActivationPaymentCompletion::Saddle(f.selected),
+                    activations::ActivationPaymentCompletion::Saddle(f.selected.into()),
                 );
                 return;
             }
-            self.finish_paid_saddle(a.item, f.selected);
+            self.finish_paid_saddle(a.item, f.selected.into());
             return;
         }
         self.state.saddle_payment.as_mut().unwrap().complete = true;

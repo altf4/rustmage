@@ -100,17 +100,17 @@ pub(super) struct LibrarySelection {
     pub spec: LibrarySelectionSpec,
     pub owner: Player,
     completion: LibrarySelectionCompletion,
-    entered: Vec<ObjectRef>,
+    entered: legality_work::Rows<ObjectRef>,
     pub transform_pending: bool,
     pub destination: LibraryPickDestination,
     /// The selected card is excluded from “the rest” even if its move is prevented.
     pub exclude_selected_from_remainder: bool,
     pub public: bool,
     pub entering: bool,
-    pub remaining: Vec<ObjectRef>,
-    pub eligible: Vec<ObjectRef>,
-    pub selected: Vec<ObjectRef>,
-    pub bottom: Vec<ObjectRef>,
+    pub remaining: legality_work::Rows<ObjectRef>,
+    pub eligible: legality_work::Rows<ObjectRef>,
+    pub selected: legality_work::Rows<ObjectRef>,
+    pub bottom: legality_work::Rows<ObjectRef>,
     pub minimum: usize,
     pub maximum: usize,
     pub ordering: bool,
@@ -287,7 +287,7 @@ impl Game {
             },
             owner,
             completion: LibrarySelectionCompletion::None,
-            entered: Vec::new(),
+            entered: Default::default(),
             transform_pending: false,
             destination: if battlefield {
                 LibraryPickDestination::Battlefield
@@ -297,10 +297,14 @@ impl Game {
             exclude_selected_from_remainder: true,
             public: false,
             entering: false,
-            remaining: vec![object],
-            eligible: if land { vec![object] } else { Vec::new() },
-            selected: Vec::new(),
-            bottom: Vec::new(),
+            remaining: vec![object].into(),
+            eligible: if land {
+                vec![object].into()
+            } else {
+                Default::default()
+            },
+            selected: Default::default(),
+            bottom: Default::default(),
             minimum: 0,
             maximum: 1,
             ordering: false,
@@ -935,7 +939,7 @@ impl Game {
             spec,
             owner,
             completion,
-            entered: Vec::new(),
+            entered: Default::default(),
             transform_pending: false,
             destination,
             exclude_selected_from_remainder: matches!(
@@ -956,10 +960,10 @@ impl Game {
                 ),
             public: effect.public,
             entering: false,
-            remaining,
-            eligible,
-            selected: Vec::new(),
-            bottom: Vec::new(),
+            remaining: remaining.into(),
+            eligible: eligible.into(),
+            selected: Default::default(),
+            bottom: Default::default(),
             minimum,
             maximum,
             ordering: false,
@@ -1744,7 +1748,7 @@ impl Game {
                     .filter(|object| cohort.contains(object))
                     .collect::<Vec<_>>()
             } else {
-                f.selected.clone()
+                f.selected.to_vec()
             };
             for reference in revealed {
                 let card = self.state.objects[reference.card as usize].card;
@@ -2273,7 +2277,7 @@ impl Game {
                 let item = self.state.resolving.as_ref().unwrap().item.clone();
                 self.register_delayed_token_cleanup(
                     &item,
-                    entered,
+                    entered.into(),
                     temporary_tokens::TokenCleanup::OwnEndStepSacrifice,
                 );
             }

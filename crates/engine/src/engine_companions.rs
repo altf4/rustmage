@@ -194,14 +194,16 @@ impl Game {
     }
 
     pub(super) fn can_take_companion(&self, owner: Player) -> bool {
-        self.state.outside_game.as_ref().is_some_and(|outside| {
-            outside.companions.declarations[owner.index()].is_some_and(|d| {
-                !d.action_taken
-                    && d.slot.is_some_and(|index| {
-                        outside.pools[owner.index()].get(usize::from(index)) == Some(&d.card)
-                    })
-            })
-        }) && self.can_fund_for(goal(owner), mana_lots::Purpose::Other)
+        self.choice_hint(|| {
+            self.state.outside_game.as_ref().is_some_and(|outside| {
+                outside.companions.declarations[owner.index()].is_some_and(|d| {
+                    !d.action_taken
+                        && d.slot.is_some_and(|index| {
+                            outside.pools[owner.index()].get(usize::from(index)) == Some(&d.card)
+                        })
+                })
+            }) && self.can_fund_for(goal(owner), mana_lots::Purpose::Other)
+        })
     }
 
     pub(super) fn companion_payment_pending(&self) -> bool {

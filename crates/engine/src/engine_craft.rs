@@ -30,22 +30,17 @@ pub(super) fn material_group_matches<W: ability_world::CharacteristicWorld + ?Si
     {
         return false;
     }
-    if matches!(materials, CraftMaterials::DistinctSubtypes(_)) {
-        // These printed slots have a fixed maximum width (64). Avoid
-        // allocating an arena-sized index for every provisional subtype.
-        if selected
-            .iter()
-            .enumerate()
-            .any(|(i, o)| selected[..i].contains(o))
-        {
-            return false;
-        }
-    } else {
-        let mut seen = vec![false; world.game().state.objects.len()];
-        if selected
-            .iter()
-            .any(|r| std::mem::replace(&mut seen[r.card as usize], true))
-        {
+    // Distinct-subtype slots compare exact references. Other material
+    // groups may use each physical card at most once.
+    let exact = matches!(materials, CraftMaterials::DistinctSubtypes(_));
+    let mut seen = linear::IdSet::default();
+    for &object in selected {
+        let key = if exact {
+            linear::identity(Some(object))
+        } else {
+            u128::from(object.card)
+        };
+        if !seen.insert(key) {
             return false;
         }
     }

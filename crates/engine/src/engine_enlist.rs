@@ -13,7 +13,7 @@ struct EnlistSlot {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct AttackEnlist {
-    slots: Vec<EnlistSlot>,
+    slots: legality_work::Rows<EnlistSlot>,
     next: usize,
 }
 
@@ -103,7 +103,10 @@ impl Game {
                 })
                 .collect();
             if !slots.is_empty() {
-                self.state.attack_enlist = Some(Box::new(AttackEnlist { slots, next: 0 }));
+                self.state.attack_enlist = Some(Box::new(AttackEnlist {
+                    slots: slots.into(),
+                    next: 0,
+                }));
                 self.state.pending = Pending::Enlist { player };
                 return;
             }

@@ -106,7 +106,7 @@ impl RoomChoiceView {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct RoomState {
-    openings: Vec<(ObjectRef, RoomDoors)>,
+    openings: legality_work::Rows<(ObjectRef, RoomDoors)>,
     unlock_payment: Option<RoomUnlockPaymentView>,
     choice: Option<RoomChoiceView>,
 }

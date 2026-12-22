@@ -141,13 +141,13 @@ pub(super) struct PlayerDamageTurn<'a> {
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct TurnEventHistory {
     zone_changes: ZoneChangeTurnHistory,
-    pub(super) damage_sources: [Vec<ObjectRef>; 2],
-    pub(super) damage_to_players: Vec<PlayerDamageHistoryView>,
+    pub(super) damage_sources: [legality_work::Rows<ObjectRef>; 2],
+    pub(super) damage_to_players: legality_work::Rows<PlayerDamageHistoryView>,
     pub(super) noncombat_damage_received: [u128; 2],
-    activated_permanents: Vec<ObjectRef>,
+    activated_permanents: legality_work::Rows<ObjectRef>,
     /// Public names of completed casts, including spells that already left the stack.
-    pub(super) cast_names: Vec<(Player, &'static str)>,
-    declared_blockers: Vec<ObjectRef>,
+    pub(super) cast_names: legality_work::Rows<(Player, &'static str)>,
+    declared_blockers: legality_work::Rows<ObjectRef>,
     plus_one_counter_recipients: [bool; 2],
     plus_one_counters_put_on_controlled_creatures: [u128; 2],
 }
@@ -329,24 +329,31 @@ impl Game {
         self.state
             .turn_event_history
             .as_ref()
-            .is_some_and(|history| history.activated_permanents.binary_search(&object).is_ok())
+            .is_some_and(|history| {
+                ability_evaluation::activated(self, object, &history.activated_permanents)
+            })
     }
 
     pub(super) fn record_declared_blockers(&mut self, blockers: &[CardId]) {
-        for &blocker in blockers {
-            let reference = self.object_ref(blocker);
-            let rows = &mut self.turn_event_history_mut().declared_blockers;
-            if let Err(index) = rows.binary_search(&reference) {
-                rows.insert(index, reference);
-            }
+        if blockers.is_empty() {
+            return;
         }
+        // A player can submit blockers in any order. Inserting them into
+        // the middle one at a time can move the entire history per blocker.
+        let announced: Vec<_> = blockers.iter().map(|&id| self.object_ref(id)).collect();
+        let rows = &mut self.turn_event_history_mut().declared_blockers;
+        rows.extend(announced);
+        linear::order(rows, |&object| linear::identity(Some(object)));
+        rows.dedup();
     }
 
     pub(super) fn permanent_blocked_this_turn(&self, object: ObjectRef) -> bool {
         self.state
             .turn_event_history
             .as_ref()
-            .is_some_and(|history| history.declared_blockers.binary_search(&object).is_ok())
+            .is_some_and(|history| {
+                ability_evaluation::blocked(self, object, &history.declared_blockers)
+            })
     }
 
     pub(super) fn damage_to_players_this_turn(&self) -> &[PlayerDamageHistoryView] {

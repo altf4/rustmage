@@ -255,6 +255,47 @@ fn vitu_ghazi_inspector_checks_its_own_cast_payment_and_exact_target() {
 }
 
 #[test]
+fn linear_lookup_validates_a_complete_evidence_selection_once() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    put(&mut game, player, "Evidence Examiner", Zone::Battlefield);
+    let mut cards = (0..64)
+        .map(|_| put(&mut game, player, "Forest", Zone::Graveyard))
+        .collect::<Vec<_>>();
+    cards.push(put(&mut game, player, "Hill Giant", Zone::Graveyard));
+    pass_pair(&mut game);
+    pass_pair(&mut game);
+    assert_eq!(game.observe(player).evidence.unwrap().threshold, 4);
+    let objects = cards
+        .iter()
+        .map(|&id| game.object_ref(id))
+        .collect::<Vec<_>>();
+    for &object in &objects {
+        act(&mut game, Action::ChooseEvidence { object });
+    }
+    Game::take_relation_reads();
+    let finish = Action::FinishEvidence;
+    assert_eq!(
+        game.check_work(|| game.visit_requested_actions(Some(&finish), |a| a == finish)),
+        Some(true)
+    );
+    let reads = Game::take_relation_reads();
+    assert!(reads <= 2 * cards.len(), "{reads} reads for one selection");
+    let mut duplicate = objects.clone();
+    duplicate.push(objects[0]);
+    assert_eq!(
+        game.evidence_selection_total(player, None, &duplicate),
+        None
+    );
+    act(&mut game, finish);
+    assert!(
+        cards
+            .iter()
+            .all(|&id| game.object_view(id).zone == Zone::Exile)
+    );
+}
+
+#[test]
 fn evidence_examiner_investigates_each_own_collection_and_offers_one_on_own_combat() {
     let player = Player::P0;
     let mut game = scenario(player);

@@ -734,6 +734,7 @@ impl Game {
             return Vec::new();
         };
         let mut groups: Vec<(Player, ObjectRef, Vec<&RoleTimestampView>)> = Vec::new();
+        let mut locations = linear::IdIndex::default();
         for v in &state.attached {
             if !self.on_battlefield(v.aura.card) || self.object_ref(v.aura.card) != v.aura {
                 continue;
@@ -746,11 +747,9 @@ impl Game {
             {
                 continue;
             }
-            if let Some(g) = groups
-                .iter_mut()
-                .find(|g| g.0 == aura.controller && g.1 == v.recipient)
-            {
-                g.2.push(v);
+            let key = (linear::identity(Some(v.recipient)) << 1) | aura.controller.index() as u128;
+            if let Some(i) = locations.insert(key, groups.len()) {
+                groups[i].2.push(v);
             } else {
                 groups.push((aura.controller, v.recipient, vec![v]));
             }

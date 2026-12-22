@@ -2,8 +2,9 @@
 use super::*;
 
 pub(super) fn remember_paid_contributors(history: &mut Vec<ObjectRef>, contributors: &[ObjectRef]) {
+    let mut seen = linear::IdSet::objects(history);
     for &contributor in contributors {
-        if !history.contains(&contributor) {
+        if seen.insert(linear::identity(Some(contributor))) {
             history
                 .try_reserve(1)
                 .capacity("Crew or Saddle history capacity exhausted");
@@ -28,22 +29,24 @@ impl Game {
             .filter(|object| has_event(object.card))
             .map(|object| object.card)
             .collect();
+        let members = linear::IdSet::objects(selected);
+        let mut seen = linear::card_ids(&ids);
         // CR603.10 uses post-event characteristics. A participant can have a
         // real trigger granted by an attachment; freeze its effective post-tap
         // availability and grant origin before later costs or responses change it.
         for &id in &self.state.attachment_sources {
             if has_event(id)
-                && !ids.contains(&id)
+                && seen.insert(id)
                 && self
                     .attachment_recipient(id)
-                    .is_some_and(|recipient| selected.contains(&recipient))
+                    .is_some_and(|recipient| members.contains(linear::identity(Some(recipient))))
             {
                 ids.push(id);
             }
         }
         self.indexed_trigger_sources(&ids)
             .into_iter()
-            .filter(|(source, _)| selected.contains(&source.reference))
+            .filter(|(source, _)| members.contains(linear::identity(Some(source.reference))))
             .filter(|(source, grant)| {
                 source
                     .trigger_templates_from(grant.as_ref())

@@ -33,14 +33,18 @@ pub enum DungeonChoiceView {
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct DungeonState {
     current: [Option<DungeonPosition>; 2],
-    completed: [Vec<(Card, u64)>; 2],
+    completed: [legality_work::Rows<(Card, u64)>; 2],
     last_venture_turn: [Option<u32>; 2],
 }
 
 impl DungeonState {
     pub(super) fn bytes(&self) -> usize {
         std::mem::size_of::<Self>()
-            + self.completed.iter().map(Vec::len).sum::<usize>()
+            + self
+                .completed
+                .iter()
+                .map(legality_work::Rows::len)
+                .sum::<usize>()
                 * std::mem::size_of::<(Card, u64)>()
     }
 }
@@ -79,7 +83,7 @@ impl Game {
         let state = self.state.dungeons.as_deref()?;
         Some(std::array::from_fn(|index| DungeonPlayerView {
             current: state.current[index],
-            completed: state.completed[index].clone(),
+            completed: state.completed[index].to_vec(),
             ventured_this_turn: state.last_venture_turn[index] == Some(self.state.turn),
         }))
     }

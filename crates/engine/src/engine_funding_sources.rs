@@ -79,8 +79,8 @@ impl Sources {
         let mut involved = Vec::new();
         if basic {
             // An unrelated Aura need not prevent sharing basic land proofs.
-            // No endpoint of an grant, attachment or active ability can be shared.
-            involved.resize(world.resource_by_id.len(), false);
+            // No endpoint of a grant, attachment or active ability can be shared.
+            involved = legality_work::table(false, world.resource_by_id.len());
             if let Some(roles) = &state.roles {
                 for grant in legality_work::rows(&roles.source_linked_effects) {
                     involved[grant.source.card as usize] = true;

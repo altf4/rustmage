@@ -12,13 +12,13 @@ pub(super) struct CastRollback {
     pub(super) spell: CardId,
     foreign_choice: bool,
     bytes: usize,
-    pub(super) events: Vec<cast_rollback_mana::ManaEvent>,
+    pub(super) events: legality_work::Rows<cast_rollback_mana::ManaEvent>,
     pub(super) replay: Option<Box<cast_rollback_mana::ManaReplay>>,
     pub(super) capture: Option<Box<cast_mana_recording::ManaCapture>>,
-    pub(super) public_hand_cards: Vec<CardId>,
-    pub(super) obscured_hand_cards: Vec<CardId>,
-    pub(super) public_face_down: Vec<ObjectRef>,
-    pub(super) obscured_face_down: Vec<ObjectRef>,
+    pub(super) public_hand_cards: legality_work::Rows<CardId>,
+    pub(super) obscured_hand_cards: legality_work::Rows<CardId>,
+    pub(super) public_face_down: legality_work::Rows<ObjectRef>,
+    pub(super) obscured_face_down: legality_work::Rows<ObjectRef>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CastRollback {
@@ -37,13 +37,13 @@ impl CastRollback {
             spell,
             foreign_choice: false,
             bytes,
-            events: Vec::new(),
+            events: Default::default(),
             replay: None,
             capture: None,
-            public_hand_cards: Vec::new(),
-            obscured_hand_cards: Vec::new(),
-            public_face_down: Vec::new(),
-            obscured_face_down: Vec::new(),
+            public_hand_cards: Default::default(),
+            obscured_hand_cards: Default::default(),
+            public_face_down: Default::default(),
+            obscured_face_down: Default::default(),
         }
     }
     pub(super) fn bytes(&self) -> usize {
@@ -113,24 +113,30 @@ impl Game {
         cards: &[CardId],
         obscured: &[CardId],
     ) {
+        // A card publicly revealed during payment keeps its physical ID. Knowledge of
+        // the object still requires the exact incarnation in that hand.
+        let hidden = linear::IdSet::cards(obscured);
         self.state
             .known_hand
-            .retain(|reference| !obscured.contains(&reference.card));
+            .retain(|reference| !hidden.contains(reference.card));
+        let mut known = linear::IdSet::objects(&self.state.known_hand);
+        let mut included = linear::IdSet::cards(cards);
+        let mut additions = Vec::new();
         let mut public = cards.to_vec();
         for reference in &current.known_hand {
-            if !obscured.contains(&reference.card)
+            if !hidden.contains(reference.card)
                 && self
                     .state
                     .objects
                     .get(reference.card as usize)
                     .is_some_and(|o| o.zone == Zone::Hand && o.generation == reference.generation)
-                && !public.contains(&reference.card)
+                && included.insert(reference.card)
             {
                 public.push(reference.card);
             }
         }
         for id in public {
-            if obscured.contains(&id) {
+            if hidden.contains(id) {
                 continue;
             }
             let Some(object) = self.state.objects.get(id as usize) else {
@@ -139,8 +145,8 @@ impl Game {
             let owner = object.owner;
             if object.zone == Zone::Hand {
                 let reference = self.object_ref(id);
-                if !self.state.known_hand.contains(&reference) {
-                    self.state.known_hand.push(reference);
+                if known.insert(linear::identity(Some(reference))) {
+                    additions.push(reference);
                 }
             } else if object.zone == Zone::Library
                 && self.state.players[owner.index()].library.last() == Some(&id)
@@ -150,6 +156,9 @@ impl Game {
                 self.remember_library_top(owner, self.object_ref(id));
             }
         }
+        if !additions.is_empty() {
+            self.state.known_hand.extend(additions);
+        }
     }
     // Face-down exile is marked after the zone move, so sample completed
     // actions rather than assuming an exile destination is public at commit.
@@ -157,26 +166,32 @@ impl Game {
         let Some(rollback) = self.state.cast_rollback.as_ref() else {
             return;
         };
-        let public = self
-            .state
-            .objects
-            .iter()
-            .enumerate()
-            .filter_map(|(id, object)| {
-                let original = rollback.before.objects.get(id)?;
-                (original.zone == Zone::Hand
-                    && !rollback.obscured_hand_cards.contains(&(id as CardId))
-                    && object.zone == Zone::Exile
-                    && self
-                        .can_view_hideaway(original.owner.other(), self.object_ref(id as CardId)))
-                .then_some(id as CardId)
-            })
-            .collect::<Vec<_>>();
-        let rollback = self.state.cast_rollback.as_mut().unwrap();
-        for id in public {
-            if !rollback.public_hand_cards.contains(&id) {
-                rollback.public_hand_cards.push(id);
-            }
+        let hidden = linear::IdSet::cards(&rollback.obscured_hand_cards);
+        let mut known = linear::IdSet::cards(&rollback.public_hand_cards);
+        let public = ability_evaluation::during_visit(self, || {
+            self.state
+                .objects
+                .iter()
+                .enumerate()
+                .filter_map(|(id, object)| {
+                    let original = rollback.before.objects.get(id)?;
+                    let id = id as CardId;
+                    (original.zone == Zone::Hand
+                        && object.zone == Zone::Exile
+                        && !hidden.contains(id)
+                        && self.can_view_hideaway(original.owner.other(), self.object_ref(id))
+                        && known.insert(id))
+                    .then_some(id)
+                })
+                .collect::<Vec<_>>()
+        });
+        if !public.is_empty() {
+            self.state
+                .cast_rollback
+                .as_mut()
+                .unwrap()
+                .public_hand_cards
+                .extend(public);
         }
     }
     // A private choice may move any of the choosing player's hand cards.
@@ -208,6 +223,7 @@ impl Game {
             )
             .filter_map(|item| self.live_hand_activation_source(item))
             .collect();
+        let revealed = linear::IdSet::objects(&revealed);
         if self.state.cast_rollback.is_some() {
             let candidates: Vec<_> = self
                 .state
@@ -219,13 +235,12 @@ impl Game {
                         && object.owner == player
                         && object.is_card()
                         && matches(object.card)
-                        && !revealed.contains(&self.object_ref(id as CardId)))
+                        && !revealed
+                            .contains(linear::identity(Some(self.object_ref(id as CardId)))))
                     .then_some(id as CardId)
                 })
                 .collect();
-            for id in candidates {
-                self.obscure_rollback_hand_card(id);
-            }
+            self.obscure_rollback_hand_cards(&candidates);
         }
         let objects = &self.state.objects;
         self.state.known_hand.retain(|reference| {
@@ -233,7 +248,7 @@ impl Game {
                 object.generation == reference.generation
                     && (object.owner != player
                         || !matches(object.card)
-                        || revealed.contains(reference))
+                        || revealed.contains(linear::identity(Some(*reference))))
             })
         });
     }
@@ -241,20 +256,30 @@ impl Game {
     // Once an original hand card enters a hidden library, its physical ID is
     // no longer public evidence that later objects are the same card.
     pub(super) fn obscure_rollback_hand_card(&mut self, id: CardId) {
+        self.obscure_rollback_hand_cards(&[id]);
+    }
+    fn obscure_rollback_hand_cards(&mut self, ids: &[CardId]) {
+        if ids.is_empty() {
+            return;
+        }
         let Some(rollback) = self.state.cast_rollback.as_mut() else {
             return;
         };
-        if rollback
-            .before
-            .objects
-            .get(id as usize)
-            .is_some_and(|o| matches!(o.zone, Zone::Hand | Zone::Library))
-        {
-            rollback.public_hand_cards.retain(|&known| known != id);
-            if !rollback.obscured_hand_cards.contains(&id) {
+        let mut hidden = linear::IdSet::cards(&rollback.obscured_hand_cards);
+        for &id in ids {
+            if rollback
+                .before
+                .objects
+                .get(id as usize)
+                .is_some_and(|o| matches!(o.zone, Zone::Hand | Zone::Library))
+                && hidden.insert(id)
+            {
                 rollback.obscured_hand_cards.push(id);
             }
         }
+        rollback
+            .public_hand_cards
+            .retain(|&known| !hidden.contains(known));
     }
     pub(super) fn begin_combat_rollback(&mut self, actor: Player) {
         assert!(self.state.cast_rollback.is_none());
@@ -449,6 +474,9 @@ impl Game {
     pub(super) fn finish_cast_rollback(&mut self, fundable: bool) {
         self.capture_public_hand_exiles();
         if !fundable {
+            // An unsuccessful private preview is discarded in full.
+            // Only a real player choice can require a rollback replay.
+            auto_tap::limits::manual_only();
             let Some(rollback) = self.state.cast_rollback.take() else {
                 return;
             };

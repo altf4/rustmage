@@ -208,6 +208,122 @@ fn a_prevented_cloak_restores_the_exact_face_down_exile_card() {
 }
 
 #[test]
+fn rollback_visibility_restores_public_hand_once_and_honors_obscured_cards() {
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let ids: Vec<_> = (0..96).map(|_| put(&mut g, p, "Opt", Zone::Hand)).collect();
+    let mut restored = g.clone();
+    for &id in &ids[48..] {
+        g.remember_public_hand(g.object_ref(id));
+    }
+    for &id in &ids[..16] {
+        restored.remember_public_hand(g.object_ref(id));
+    }
+    let obscured: Vec<_> = ids.iter().step_by(3).copied().collect();
+    Game::limit_next_legality_check(ids.len() * 24);
+    assert_eq!(
+        g.check_work(|| restored.restore_public_hand_knowledge(&g.state, &ids[..64], &obscured)),
+        Some(())
+    );
+    let expected = ids
+        .iter()
+        .enumerate()
+        .filter(|(i, _)| i % 3 != 0)
+        .map(|(_, &id)| g.object_ref(id))
+        .collect::<Vec<_>>();
+    assert_eq!(restored.state.known_hand.as_slice(), expected.as_slice());
+    assert_eq!(restored.observe(p.other()).objects.len(), expected.len());
+    assert_eq!(g.state.known_hand.len(), 48);
+}
+
+#[test]
+fn rollback_visibility_captures_only_public_exiles_in_original_order() {
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let ids: Vec<_> = (0..128)
+        .map(|_| put(&mut g, p, "Shock", Zone::Hand))
+        .collect();
+    let mut branch = g.clone();
+    branch.begin_combat_rollback(p);
+    for (i, &id) in ids.iter().enumerate() {
+        branch.move_object(id, Zone::Exile);
+        if i % 2 == 0 {
+            branch.remember_face_down_exile(branch.object_ref(id), 1 << p.index(), None);
+        }
+    }
+    Game::limit_next_legality_check(ids.len() * 32);
+    assert_eq!(
+        g.check_work(|| {
+            branch.capture_public_hand_exiles();
+            branch.capture_public_hand_exiles();
+        }),
+        Some(())
+    );
+    let expected: Vec<_> = ids.iter().copied().skip(1).step_by(2).collect();
+    assert_eq!(
+        branch
+            .state
+            .cast_rollback
+            .as_ref()
+            .unwrap()
+            .public_hand_cards,
+        expected
+    );
+    assert!(g.state.known_hand.is_empty());
+}
+
+#[test]
+fn rollback_visibility_restores_face_down_knowledge_by_exact_incarnation() {
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let objects: Vec<_> = (0..64)
+        .map(|_| {
+            let id = put(&mut g, p, "Shock", Zone::Hand);
+            g.object_ref(id)
+        })
+        .collect();
+    g.stage_hidden_cloaks(p, objects);
+    assert!(!g.advance_entries());
+    let mut restored = g.clone();
+    let rows = &mut g.state.manifest.as_mut().unwrap().permanents;
+    assert_eq!(rows.len(), 64);
+    let public: Vec<_> = rows.iter().take(32).map(|r| r.object).collect();
+    let hidden: Vec<_> = rows.iter().step_by(4).map(|r| r.object).collect();
+    let prior = rows[63].known_to;
+    let seen = 1 << p.other().index();
+    for row in rows.iter_mut() {
+        row.known_to |= seen;
+    }
+    rows[63].object.generation += 1;
+    Game::limit_next_legality_check(64 * 16);
+    assert_eq!(
+        g.check_work(|| restored.restore_public_face_down(&g.state, &public, &hidden)),
+        Some(())
+    );
+    for (i, row) in restored
+        .state
+        .manifest
+        .as_ref()
+        .unwrap()
+        .permanents
+        .iter()
+        .enumerate()
+    {
+        assert_eq!(row.known, i < 32 && i % 4 != 0);
+        assert_eq!(
+            row.known_to,
+            if i % 4 == 0 {
+                0
+            } else if i == 63 {
+                prior
+            } else {
+                prior | seen
+            }
+        );
+    }
+}
+
+#[test]
 fn a_hidden_hand_card_enters_with_a_fresh_public_handle() {
     let player = Player::P0;
     let other = player.other();

@@ -94,24 +94,56 @@ impl Announcement {
 #[derive(Clone)]
 pub(super) struct EntryProjection {
     /// Opt-in restoration origins; these are copy changes, never entry history.
-    pub copy_origins: Vec<(ObjectRef, Option<u64>)>,
-    pub provided_origins: Vec<(ObjectRef, Option<u64>)>,
+    pub copy_origins: legality_work::Rows<(ObjectRef, Option<u64>)>,
+    pub provided_origins: legality_work::Rows<(ObjectRef, Option<u64>)>,
     pub temporary_copies: temporary_copy::Rows,
-    pub manifested: Vec<(ObjectRef, Card)>,
-    pub static_sources: Vec<CardId>,
-    pub attachment_sources: Vec<CardId>,
+    pub manifested: legality_work::Rows<(ObjectRef, Card)>,
+    pub static_sources: legality_work::Rows<CardId>,
+    pub attachment_sources: legality_work::Rows<CardId>,
     pub roles: roles::RoleState,
     pub hand_size: hand_size::HandSizeState,
     pub controls: continuous_control::ControlState,
     pub entry_values: entry_choices::Rows,
-    pub order: Vec<ObjectRef>,
+    pub order: legality_work::Rows<ObjectRef>,
     /// Every committed entry, independent of whether it provides a timestamped
     /// continuous effect. Power-up and public entry facts use this exact history.
-    pub entered: Vec<EntryTurnFact>,
-    pub craft_materials: Vec<(ObjectRef, Vec<ObjectRef>)>,
+    pub entered: legality_work::Rows<EntryTurnFact>,
+    pub craft_materials: legality_work::Rows<(ObjectRef, legality_work::Rows<ObjectRef>)>,
     pub lands_entered: [u64; 2],
-    pub battle_protectors: Vec<(ObjectRef, Player)>,
-    pub consumed: Vec<ObjectRef>,
+    pub battle_protectors: legality_work::Rows<(ObjectRef, Player)>,
+}
+
+// These are batch-local. A later projection can lose a provider to a
+// copy effect, and must build its own membership using the new rows.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+struct EntrySources {
+    providers: linear::IdSet,
+    attachments: linear::IdSet,
+}
+impl EntrySources {
+    fn new(p: &EntryProjection) -> Self {
+        let mut result = Self {
+            providers: Default::default(),
+            attachments: Default::default(),
+        };
+        legality_work::relation_reads(p.static_sources.len() + p.attachment_sources.len());
+        for &id in &p.static_sources {
+            result.providers.insert(id);
+        }
+        for &id in &p.attachment_sources {
+            result.attachments.insert(id);
+        }
+        result
+    }
+    fn include(&mut self, p: &mut EntryProjection, id: CardId, card: Card) {
+        legality_work::relation_reads(1);
+        if self.providers.insert(id) {
+            p.static_sources.push(id);
+        }
+        if card.is_attachment_source() && self.attachments.insert(id) {
+            p.attachment_sources.push(id);
+        }
+    }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl EntryProjection {
@@ -131,15 +163,15 @@ impl EntryProjection {
             .linked
             .retain(|row| row.active(w.object(row.source.card)));
         Self {
-            copy_origins: Vec::new(),
-            provided_origins: Vec::new(),
+            copy_origins: Default::default(),
+            provided_origins: Default::default(),
             temporary_copies: w.temporary_copy_rows_state().clone(),
             manifested: w
                 .game
                 .state
                 .manifest
                 .as_ref()
-                .map_or_else(Vec::new, |state| {
+                .map_or_else(Default::default, |state| {
                     state
                         .permanents
                         .iter()
@@ -150,24 +182,24 @@ impl EntryProjection {
                         .map(|row| (row.object, row.underlying))
                         .collect()
                 }),
-            static_sources: w.static_sources().to_vec(),
-            attachment_sources: w.attachment_sources().to_vec(),
+            static_sources: w.static_sources().into(),
+            attachment_sources: w.attachment_sources().into(),
             roles: w.roles().cloned().unwrap_or_default(),
             hand_size,
             controls: w.controls().cloned().unwrap_or_default(),
             entry_values: w.entry_rows().clone(),
-            order: Vec::new(),
-            entered: Vec::new(),
-            craft_materials: Vec::new(),
+            order: Default::default(),
+            entered: Default::default(),
+            craft_materials: Default::default(),
             lands_entered: std::array::from_fn(|p| w.game.state.players[p].lands_entered_this_turn),
-            battle_protectors: Vec::new(),
-            consumed: Vec::new(),
+            battle_protectors: Default::default(),
         }
     }
-    fn register(&mut self, source: ObjectRef, card: Card) -> u64 {
+    fn register(&mut self, source: ObjectRef, card: Card, sources: &mut EntrySources) -> u64 {
         self.order.push(source);
         let timestamp = self.roles.next_timestamp();
-        self.register_at(source, card, timestamp)
+        sources.include(self, source.card, card);
+        self.register_effects(source, card, timestamp)
     }
     pub(super) fn register_at(&mut self, source: ObjectRef, card: Card, timestamp: u64) -> u64 {
         if !self.static_sources.contains(&source.card) {
@@ -176,6 +208,9 @@ impl EntryProjection {
         if card.is_attachment_source() && !self.attachment_sources.contains(&source.card) {
             self.attachment_sources.push(source.card);
         }
+        self.register_effects(source, card, timestamp)
+    }
+    fn register_effects(&mut self, source: ObjectRef, card: Card, timestamp: u64) -> u64 {
         if let Some(spec) = card.base_stat_setter() {
             self.roles.base_stats.push(BaseStatsEffectView {
                 recipient: source,
@@ -339,7 +374,7 @@ impl FundingState<'_> {
         }
         let mut seed = self.clone();
         seed.prospective_entrant = Some(movement.before.id);
-        if !seed.resources.iter().any(|r| r.id == movement.before.id) {
+        if seed.resource_by_id[movement.before.id as usize] == usize::MAX {
             seed.push_resource(Resource {
                 id: movement.before.id,
                 attacking: false,
@@ -499,6 +534,9 @@ impl FundingState<'_> {
                 next.remember_payment_departure(m.before.id);
             }
         }
+        let projection = next.entry_projection.as_ref().unwrap();
+        let mut entries_at = projection.entered.len();
+        let mut sources = EntrySources::new(projection);
         for m in &moves {
             if m.skipped {
                 continue;
@@ -551,11 +589,7 @@ impl FundingState<'_> {
                 .map(|row| (row.physical_card, row.physical_kind));
             let physical_card =
                 physical_copy.map_or(next.object(m.before.id).card, |value| value.0);
-            let row = next
-                .resources
-                .iter_mut()
-                .find(|r| r.id == m.before.id)
-                .expect("entry resource retained");
+            let row = &mut next.resources[next.resource_by_id[m.before.id as usize]];
             let o = &mut row.object;
             if let Some((card, kind)) = physical_copy {
                 o.card = card;
@@ -674,12 +708,7 @@ impl FundingState<'_> {
                 if let Some(materials) = m.craft_materials.as_deref() {
                     p.craft_materials.push((source, materials.clone()));
                 }
-                if !p.static_sources.contains(&row.id) {
-                    p.static_sources.push(row.id)
-                }
-                if o.card.is_attachment_source() && !p.attachment_sources.contains(&row.id) {
-                    p.attachment_sources.push(row.id)
-                }
+                sources.include(p, row.id, o.card);
             }
             if m.before.zone == Zone::Stack && !m.cast_added_creature_types.is_empty() {
                 subtypes::continue_cast_type_effects(
@@ -744,7 +773,7 @@ impl FundingState<'_> {
             if entry_copy {
                 p.roles.next_timestamp();
             }
-            let timestamp = p.register(source, m.before.card);
+            let timestamp = p.register(source, m.before.card, &mut sources);
             if entry_copy
                 && let Some(rows) = p.temporary_copies.as_mut()
                 && let Some(row) = rows.iter_mut().find(|row| row.object == source)
@@ -796,6 +825,7 @@ impl FundingState<'_> {
                         definition,
                         spec,
                     );
+                    sources.attachments.insert(source.card);
                 }
             }
             if m.food_return.is_some() {
@@ -960,11 +990,7 @@ impl FundingState<'_> {
                         Some(turn)
                     },
                 });
-                let row = next
-                    .resources
-                    .iter_mut()
-                    .find(|r| r.id == recipient.card)
-                    .unwrap();
+                let row = &mut next.resources[next.resource_by_id[recipient.card as usize]];
                 row.object.gained_keywords = row.object.gained_keywords.union(keywords);
             }
         }
@@ -986,6 +1012,7 @@ impl FundingState<'_> {
                 .hand_size
                 .register(source, m.before.card);
         }
+        let mut controlled = None;
         for m in &moves {
             if m.skipped || m.destination != Zone::Battlefield || !m.before.card.controls_attached()
             {
@@ -994,7 +1021,14 @@ impl FundingState<'_> {
             if let Some(target) = m.attachment {
                 let controller = next.object(target.card).controller;
                 let p = next.entry_projection.as_mut().unwrap();
-                if !p.controls.bases.iter().any(|r| r.object == target) {
+                let bases = controlled.get_or_insert_with(|| {
+                    let mut seen = linear::IdSet::default();
+                    for row in &p.controls.bases {
+                        seen.insert(linear::identity(Some(row.object)));
+                    }
+                    seen
+                });
+                if bases.insert(linear::identity(Some(target))) {
                     p.controls.bases.push(continuous_control::ControlBase {
                         object: target,
                         controller,
@@ -1052,10 +1086,7 @@ impl FundingState<'_> {
                 continue;
             }
             let reconfigure = equipment::has_reconfigure(&next, source.card);
-            next.resources
-                .iter_mut()
-                .find(|r| r.id == source.card)
-                .unwrap()
+            next.resources[next.resource_by_id[source.card as usize]]
                 .object
                 .attached_to = Some(recipient);
             let p = next.entry_projection.as_mut().unwrap();
@@ -1102,12 +1133,11 @@ impl FundingState<'_> {
             };
             let projection = next.entry_projection.as_mut().unwrap();
             // The final control layer may differ from the movement's initial controller.
-            let entry = projection
-                .entered
-                .iter_mut()
-                .rev()
-                .find(|entry| entry.object == source)
-                .expect("projected battlefield entry");
+            // The first pass appended exactly one record per non-skipped
+            // battlefield movement, in this same order.
+            let entry = &mut projection.entered[entries_at];
+            debug_assert_eq!(entry.object, source);
+            entries_at += 1;
             entry.controller = controller;
             entry.creature_types = creature_types;
             if kinds & 16 != 0 {
@@ -1206,10 +1236,7 @@ impl FundingState<'_> {
                 total.add(kind, amount.get(kind));
             }
             let after = CounterAmounts::from(&total).keyword_amounts();
-            next.resources
-                .iter_mut()
-                .find(|row| row.id == object.card)
-                .unwrap()
+            next.resources[next.resource_by_id[object.card as usize]]
                 .object
                 .counters = total.hot();
             live_counters::set(&mut next.named_counters, *object, total.into_named());
@@ -1244,59 +1271,61 @@ impl Game {
     /// the resulting world. Pending entry and replacement decisions belong
     /// to the affected player and are never simulated by the menu.
     pub(in crate::engine) fn current_cast_costs_fundable(&self) -> bool {
-        if self.state.entry_batch.is_some() || self.state.replacements.is_some() {
-            return true;
-        }
-        let Some(a) = self.state.announcing.as_ref() else {
-            return true;
-        };
-        let transaction = a.cast_costs.as_ref().is_some_and(|c| c.mana_closed);
-        let nested = self
-            .state
-            .mana_announcement_stack
-            .as_deref()
-            .and_then(|frames| frames.split_last())
-            .filter(|_| a.production.is_some());
-        let (world, goal) = if a.mana_output.is_some() {
-            // The owned child has already paid. Its continuation is a frozen
-            // parent declaration or a non-announcement resume, never its costs.
-            (self.paid_mana_parent_world(a), None)
-        } else if transaction {
-            (self.cast_cost_world(a), None)
-        } else if let Some((parent, _)) = nested {
-            let goal = self.funding_goal(&parent.announcement);
-            let mut world = FundingState::from_game_with_convoke(
-                self,
-                &goal,
-                parent.announcement.item.kind == StackKind::Spell
-                    && convoke::item_potential(self, &parent.announcement.item),
-            );
-            world.set_purpose(self.purpose_for_item(&parent.announcement.item));
-            world.set_payment_context(&parent.announcement);
-            (world, Some(goal))
-        } else {
-            let goal = self.funding_goal(a);
-            let mut world = FundingState::from_game_with_convoke(
-                self,
-                &goal,
-                a.item.kind == StackKind::Spell && convoke::item_potential(self, &a.item),
-            );
-            world.set_purpose(self.purpose_for_item(&a.item));
-            world.set_payment_context(a);
-            (world, Some(goal))
-        };
-        let complete = |w: &FundingState<'_>| {
-            if a.mana_output.is_some() {
-                w.visit_paid_mana_output(a, None, &mut |completed| {
-                    completed.paid_mana_parent_fundable(a)
-                })
-            } else if let Some(goal) = &goal {
-                w.visit_paid_mana_output(a, None, &mut |completed| completed.reachable(goal))
-            } else {
-                w.cost_completion()
+        self.choice_hint(|| {
+            if self.state.entry_batch.is_some() || self.state.replacements.is_some() {
+                return true;
             }
-        };
-        complete(&world)
+            let Some(a) = self.state.announcing.as_ref() else {
+                return true;
+            };
+            let transaction = a.cast_costs.as_ref().is_some_and(|c| c.mana_closed);
+            let nested = self
+                .state
+                .mana_announcement_stack
+                .as_deref()
+                .and_then(|frames| frames.split_last())
+                .filter(|_| a.production.is_some());
+            let (world, goal) = if a.mana_output.is_some() {
+                // The owned child has already paid. Its continuation is a frozen
+                // parent declaration or a non-announcement resume, never its costs.
+                (self.paid_mana_parent_world(a), None)
+            } else if transaction {
+                (self.cast_cost_world(a), None)
+            } else if let Some((parent, _)) = nested {
+                let goal = self.funding_goal(&parent.announcement);
+                let mut world = FundingState::from_game_with_convoke(
+                    self,
+                    &goal,
+                    parent.announcement.item.kind == StackKind::Spell
+                        && convoke::item_potential(self, &parent.announcement.item),
+                );
+                world.set_purpose(self.purpose_for_item(&parent.announcement.item));
+                world.set_payment_context(&parent.announcement);
+                (world, Some(goal))
+            } else {
+                let goal = self.funding_goal(a);
+                let mut world = FundingState::from_game_with_convoke(
+                    self,
+                    &goal,
+                    a.item.kind == StackKind::Spell && convoke::item_potential(self, &a.item),
+                );
+                world.set_purpose(self.purpose_for_item(&a.item));
+                world.set_payment_context(a);
+                (world, Some(goal))
+            };
+            let complete = |w: &FundingState<'_>| {
+                if a.mana_output.is_some() {
+                    w.visit_paid_mana_output(a, None, &mut |completed| {
+                        completed.paid_mana_parent_fundable(a)
+                    })
+                } else if let Some(goal) = &goal {
+                    w.visit_paid_mana_output(a, None, &mut |completed| completed.reachable(goal))
+                } else {
+                    w.cost_completion()
+                }
+            };
+            complete(&world)
+        })
     }
 }
 
@@ -1349,10 +1378,7 @@ impl<'g> FundingState<'g> {
                     total.add(kind, placed.get(kind));
                 }
                 let after = CounterAmounts::from(&total).keyword_amounts();
-                next.resources
-                    .iter_mut()
-                    .find(|row| row.id == object.card)
-                    .unwrap()
+                next.resources[next.resource_by_id[object.card as usize]]
                     .object
                     .counters = total.hot();
                 live_counters::set(&mut next.named_counters, object, total.into_named());
@@ -1630,9 +1656,9 @@ impl<'g> FundingState<'g> {
                     let mut next = world.clone();
                     for object in objects {
                         let Some(resource) = next
-                            .resources
-                            .iter_mut()
-                            .find(|resource| resource.id == object.card)
+                            .resource_by_id
+                            .get(object.card as usize)
+                            .and_then(|&index| next.resources.get_mut(index))
                         else {
                             return false;
                         };
@@ -1700,12 +1726,7 @@ impl FundingState<'_> {
                 .push(row);
             return;
         }
-        let target = &mut self
-            .resources
-            .iter_mut()
-            .find(|r| r.id == object.card)
-            .unwrap()
-            .object;
+        let target = &mut self.resources[self.resource_by_id[object.card as usize]].object;
         let recipe = row
             .materialize_into(target, Some(row.active()), None)
             .expect("the chosen entry copy has an active layer");

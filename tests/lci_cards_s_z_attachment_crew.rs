@@ -260,6 +260,36 @@ fn crew(game: &mut Game, vehicle: CardId, contributors: &[CardId]) {
 }
 
 #[test]
+fn linear_lookup_for_schooner_crew_targets() {
+    let p = Player::P1;
+    let mut game = scenario(p);
+    let vehicle = candidate(&mut game, p, "Subterranean Schooner", Zone::Battlefield);
+    let n = 32;
+    for _ in 0..n {
+        put(&mut game, p, "Bear Cub", Zone::Battlefield);
+    }
+    let paid = (0..n)
+        .map(|_| put(&mut game, p, "Grizzly Bears", Zone::Battlefield))
+        .collect::<Vec<_>>();
+    crew(&mut game, vehicle, &paid);
+    attack(&mut game, vehicle);
+    advance(&mut game, |game| {
+        matches!(game.state.pending, Pending::Targets { .. })
+    });
+    Game::take_relation_reads();
+    let actions = game.legal_actions();
+    let reads = Game::take_relation_reads();
+    assert_eq!(
+        actions
+            .into_iter()
+            .filter(|a| matches!(a, Action::ChooseTarget { .. }))
+            .collect::<Vec<_>>(),
+        paid.into_iter().map(target).collect::<Vec<_>>()
+    );
+    assert!(reads <= 8 * n, "{reads} crew reads for {n} contributors");
+}
+
+#[test]
 fn subterranean_schooner_targets_only_a_creature_that_crewed_its_exact_incarnation() {
     let p = Player::P1;
     let mut game = scenario(p);

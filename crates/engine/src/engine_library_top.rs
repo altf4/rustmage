@@ -71,8 +71,8 @@ pub(super) struct LibraryTopState {
     /// Private exact current-top knowledge, indexed by library owner.
     pub private_known_top: Option<Box<PrivateKnownTop>>,
     mana_offer: Option<TopManaOffer>,
-    pub cast_uses: Vec<LibraryTopCastUse>,
-    continuous_sources: Vec<CardId>,
+    pub cast_uses: legality_work::Rows<LibraryTopCastUse>,
+    continuous_sources: legality_work::Rows<CardId>,
     continuously_revealed: [Option<ObjectRef>; 2],
     continuous_interrupted: [bool; 2],
 }
@@ -131,7 +131,7 @@ impl Game {
             .filter(|state| !state.cast_uses.is_empty())
             .map(|state| {
                 legality_work::charge(self.state.objects.len());
-                let mut index = vec![Vec::new(); self.state.objects.len()];
+                let mut index = legality_work::table(Vec::new(), self.state.objects.len());
                 for used in legality_work::rows(&state.cast_uses) {
                     if used.player == actor {
                         index[used.permission.source.card as usize].push(used.permission);
@@ -139,7 +139,7 @@ impl Game {
                 }
                 index
             });
-        let mut visited = vec![false; self.state.objects.len()];
+        let mut visited = legality_work::table(false, self.state.objects.len());
         for id in self.state.static_sources.iter().copied().chain(copied) {
             if std::mem::replace(&mut visited[id as usize], true) {
                 continue;

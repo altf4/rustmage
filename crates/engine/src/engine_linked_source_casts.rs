@@ -63,19 +63,12 @@ impl Game {
         if exiled.zone != Zone::Exile || !exiled.is_card() {
             return None;
         }
-        self.state
-            .linked_choices
-            .as_ref()?
-            .links
-            .iter()
-            .any(|link| {
-                link.source == source
-                    && link.ability_origin == origin
-                    && link.acquired_link_cohort.is_none()
-                    && link.exiled == self.object_ref(card)
-                    && (!this_turn || link.exiled_turn == self.state.turn)
-            })
-            .then_some(definition)
+        self.any_exile_link(self.object_ref(card), Some(source), |link| {
+            link.ability_origin == origin
+                && link.acquired_link_cohort.is_none()
+                && (!this_turn || link.exiled_turn == self.state.turn)
+        })
+        .then_some(definition)
     }
     pub(super) fn has_linked_life_play_permission(&self, player: Player, card: CardId) -> bool {
         self.has_own_turn_linked_permission(player, card, |fragment| {
@@ -108,15 +101,12 @@ impl Game {
             return false;
         }
         let exact = self.object_ref(card);
-        self.state.linked_choices.as_ref().is_some_and(|state| {
-            state.links.iter().any(|link| {
-                link.exiled == exact
-                    && link.acquired_link_cohort.is_none()
-                    && self
-                        .live_linked_source(player, link.source)
-                        .is_some_and(|(_, origin)| origin == link.ability_origin)
-                    && self.active_rule_fragment(link.source.card, permission)
-            })
+        self.any_exile_link(exact, None, |link| {
+            link.acquired_link_cohort.is_none()
+                && self
+                    .live_linked_source(player, link.source)
+                    .is_some_and(|(_, origin)| origin == link.ability_origin)
+                && self.active_rule_fragment(link.source.card, permission)
         })
     }
 
@@ -149,12 +139,7 @@ impl Game {
                 && self.active_rule_fragment(source.card, |f| {
                     matches!(f, StaticAbilityFragment::PlayLinkedExileFreeOnceOnOwnTurn)
                 })
-                && !links.free_cast_uses.iter().any(|used| {
-                    used.source == source
-                        && used.ability_origin == link.ability_origin
-                        && used.player == player
-                        && used.turn == self.state.turn
-                });
+                && !self.linked_free_used(source, player, link.ability_origin);
             if !class && !free {
                 continue;
             }
@@ -442,19 +427,7 @@ impl Game {
     ) -> Option<u64> {
         let definition = self.linked_source_definition(player, source, card, true)?;
         let origin = self.copy_ability_origin(source);
-        if self
-            .state
-            .linked_choices
-            .as_ref()?
-            .free_cast_uses
-            .iter()
-            .any(|used| {
-                used.source == source
-                    && used.ability_origin == origin
-                    && used.player == player
-                    && used.turn == self.state.turn
-            })
-        {
+        if self.linked_free_used(source, player, origin) {
             return None;
         }
         let subtypes = definition
@@ -625,14 +598,27 @@ impl Game {
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
         let object = self.object_ref(card);
-        let copied = self
-            .state
-            .copy_recipes
-            .as_ref()
-            .into_iter()
-            .flat_map(|rows| rows.iter().map(|row| row.object.card))
-            .filter(|id| !self.state.static_sources.contains(id));
-        for id in self.state.static_sources.iter().copied().chain(copied) {
+        let Some(choices) = self.state.linked_choices.as_ref() else {
+            return false;
+        };
+        if choices.links.is_empty() && choices.collected_exiles.is_empty() {
+            return false;
+        }
+        let index = ability_evaluation::exile_index(self);
+        let all;
+        let providers = if let Some(index) = &index
+            && !self.player_collected_exile(player, object)
+        {
+            let Some(row) = index.grants(object) else {
+                return false;
+            };
+            row.providers.as_slice()
+        } else {
+            // Collection can grant a play from an unrelated static source.
+            all = ability_world::CharacteristicWorld::static_source_candidates(self);
+            all.as_slice()
+        };
+        for &id in providers {
             let source = self.object_ref(id);
             if let Some(limit) = self.linked_free_cast_limit(player, source, card) {
                 let physical = self.state.objects[card as usize].card;

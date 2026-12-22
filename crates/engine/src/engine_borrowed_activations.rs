@@ -260,6 +260,7 @@ fn source_ids<W: CharacteristicWorld + ?Sized>(world: &W, include_graveyard: boo
     } else {
         Vec::new()
     };
+    let mut seen = linear::card_ids(&sources);
     for link in world
         .game()
         .state
@@ -268,7 +269,7 @@ fn source_ids<W: CharacteristicWorld + ?Sized>(world: &W, include_graveyard: boo
         .into_iter()
         .flat_map(|rows| rows.iter())
     {
-        if !sources.contains(&link.source.card) {
+        if seen.insert(link.source.card) {
             sources.push(link.source.card);
         }
     }

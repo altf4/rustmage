@@ -59,7 +59,7 @@ impl Game {
             return false;
         }
         let mut selected = chosen.to_vec();
-        let mut used = vec![false; self.state.objects.len()];
+        let mut used = legality_work::table(false, self.state.objects.len());
         let eligible = |r| {
             !Self::variable_cost_source_conflict(&goal, r)
                 && self.additional_candidate_for_funding(spec, goal.actor, source, r)
@@ -119,7 +119,10 @@ impl Game {
         let Some(minimum) = spec.kind.variable_cost_minimum() else {
             return false;
         };
-        let selected = a.additional_group.as_deref().map_or(&[][..], Vec::as_slice);
+        let selected = a
+            .additional_group
+            .as_deref()
+            .map_or(&[][..], |rows| rows.as_slice());
         if a.additional_group_complete || selected.len() < usize::from(minimum) {
             return false;
         }

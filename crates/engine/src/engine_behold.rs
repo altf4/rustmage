@@ -73,7 +73,7 @@ impl Game {
         else {
             unreachable!("behold type payment")
         };
-        let mut counts = vec![0usize; crate::CREATURE_TYPES.len()];
+        let mut counts = legality_work::table(0usize, crate::CREATURE_TYPES.len());
         for (i, object) in self.state.objects.iter().enumerate() {
             if (object.zone == Zone::Hand && object.owner == item.controller
                 || object.zone == Zone::Battlefield && object.controller == item.controller)

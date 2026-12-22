@@ -65,6 +65,28 @@ fn foretold_cast(object: ObjectRef) -> Action {
 }
 
 #[test]
+fn linear_lookup_skips_cards_foretold_this_turn() {
+    let _rules = fixture();
+    let p = Player::P1;
+    let mut game = scenario(p);
+    let n = 32;
+    for _ in 0..n {
+        let card = put(&mut game, p, INSTANT, Zone::Hand);
+        game.state.players[p.index()].mana = [0, 0, 0, 0, 0, 2];
+        foretell(&mut game, card);
+    }
+    Game::take_relation_reads();
+    let actions = game.legal_actions();
+    let reads = Game::take_relation_reads();
+    assert!(
+        !actions
+            .iter()
+            .any(|a| matches!(a, Action::AnnounceForetold { .. }))
+    );
+    assert!(reads <= 8 * n, "{reads} reads for {n} foretold cards");
+}
+
+#[test]
 fn foretell_is_a_private_priority_special_action_with_owned_payment() {
     let _rules = fixture();
     let player = Player::P1;

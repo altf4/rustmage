@@ -321,7 +321,7 @@ fn intrinsic_toxic<W: ability_world::CharacteristicWorld + ?Sized>(
 pub(super) fn next_effect(pending: &[bool], dependencies: &[Vec<usize>], times: &[u64]) -> usize {
     // Iterative Kosaraju avoids a call-stack limit on large legal effect sets.
     let n = pending.len();
-    let mut seen = vec![false; n];
+    let mut seen = legality_work::table(false, n);
     let mut finished = Vec::new();
     for root in 0..n {
         if !pending[root] || seen[root] {
@@ -342,13 +342,13 @@ pub(super) fn next_effect(pending: &[bool], dependencies: &[Vec<usize>], times: 
             }
         }
     }
-    let mut reverse = vec![Vec::new(); n];
+    let mut reverse = legality_work::table(Vec::new(), n);
     for (from, edges) in dependencies.iter().enumerate() {
         for &to in edges {
             reverse[to].push(from);
         }
     }
-    let mut components = vec![usize::MAX; n];
+    let mut components = legality_work::table(usize::MAX, n);
     let mut count = 0;
     for root in finished.into_iter().rev() {
         if components[root] != usize::MAX {
@@ -366,7 +366,7 @@ pub(super) fn next_effect(pending: &[bool], dependencies: &[Vec<usize>], times: 
         }
         count += 1;
     }
-    let mut waiting = vec![false; count];
+    let mut waiting = legality_work::table(false, count);
     for (from, edges) in dependencies.iter().enumerate() {
         for &to in edges {
             if components[from] != components[to] {
@@ -396,8 +396,8 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
     if merged {
         inherited_activations::seed_merged_activations(world, &mut objects, &mut inherited_slots);
     }
-    let mut pending = vec![true; effects.len()];
-    let mut started = vec![false; effects.len()];
+    let mut pending = legality_work::table(true, effects.len());
+    let mut started = legality_work::table(false, effects.len());
     let times: Vec<_> = effects.iter().map(|e| e.timestamp).collect();
     // Even an unsuccessful dependency check can inspect every recipient
     // and every conditional grant of the other effect.
@@ -430,7 +430,7 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
             break;
         }
         legality_work::product(width, probes);
-        let mut dependencies = vec![Vec::new(); effects.len()];
+        let mut dependencies = legality_work::table(Vec::new(), effects.len());
         for (i, effect) in effects.iter().enumerate() {
             if !pending[i]
                 || (effect.started_earlier

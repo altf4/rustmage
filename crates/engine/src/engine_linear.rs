@@ -286,16 +286,26 @@ impl super::Game {
 /// Each path in this compressed binary trie tests strictly descending bits.
 /// At most 128 probes and two new nodes per distinct key.
 #[derive(Default)]
-pub(super) struct IdSet {
+pub(super) struct IdIndex {
     nodes: Vec<Node>,
 }
 #[derive(Clone, Copy)]
 enum Node {
-    Leaf(u128),
+    Leaf(u128, usize),
     Branch { bit: u32, children: [usize; 2] },
 }
 
+#[derive(Default)]
+pub(super) struct IdSet(IdIndex);
+
 impl IdSet {
+    pub(super) fn cards(cards: &[super::CardId]) -> Self {
+        let mut ids = Self::default();
+        for &id in cards {
+            ids.insert(id);
+        }
+        ids
+    }
     pub(super) fn objects(objects: &[super::ObjectRef]) -> Self {
         let mut ids = Self::default();
         for &r in objects {
@@ -304,36 +314,48 @@ impl IdSet {
         ids
     }
     pub(super) fn len(&self) -> usize {
-        Vec::len(&self.nodes).div_ceil(2)
+        self.0.nodes.len().div_ceil(2)
     }
-    fn leaf(&self, key: u128) -> u128 {
+    pub(super) fn contains(&self, key: impl Into<u128>) -> bool {
+        self.0.get(key.into()).is_some()
+    }
+    pub(super) fn insert(&mut self, key: impl Into<u128>) -> bool {
+        self.0.insert(key.into(), 0).is_none()
+    }
+}
+impl IdIndex {
+    fn leaf(&self, key: u128) -> (u128, usize) {
         let mut i = 0;
         loop {
             match self.nodes[i] {
-                Node::Leaf(value) => return value,
+                Node::Leaf(value, row) => return (value, row),
                 Node::Branch { bit, children } => i = children[((key >> bit) & 1) as usize],
             }
         }
     }
-    pub(super) fn contains(&self, key: impl Into<u128>) -> bool {
+    pub(super) fn get(&self, key: u128) -> Option<usize> {
         super::legality_work::charge(1);
         #[cfg(feature = "test-support")]
         MEMBERSHIP_WORK.set((MEMBERSHIP_WORK.get().0, MEMBERSHIP_WORK.get().1 + 1));
-        let key = key.into();
-        !self.nodes.is_empty() && self.leaf(key) == key
+        if self.nodes.is_empty() {
+            return None;
+        }
+        let (found, index) = self.leaf(key);
+        (found == key).then_some(index)
     }
-    pub(super) fn insert(&mut self, key: impl Into<u128>) -> bool {
+    /// Keep the first row, returning its position if the key already exists.
+    pub(super) fn insert(&mut self, key: u128, index: usize) -> Option<usize> {
         super::legality_work::charge(1);
         #[cfg(feature = "test-support")]
         MEMBERSHIP_WORK.set((MEMBERSHIP_WORK.get().0 + 1, MEMBERSHIP_WORK.get().1));
-        let key = key.into();
         if self.nodes.is_empty() {
-            self.nodes.push(Node::Leaf(key));
-            return true;
+            self.nodes.push(Node::Leaf(key, index));
+            return None;
         }
-        let diff = self.leaf(key) ^ key;
+        let (found, previous) = self.leaf(key);
+        let diff = found ^ key;
         if diff == 0 {
-            return false;
+            return Some(previous);
         }
         let split = 127 - diff.leading_zeros();
         let mut i = 0;
@@ -344,13 +366,33 @@ impl IdSet {
         }
         let old = self.nodes.len();
         self.nodes.push(self.nodes[i]);
-        self.nodes.push(Node::Leaf(key));
+        self.nodes.push(Node::Leaf(key, index));
         let side = ((key >> split) & 1) as usize;
         self.nodes[i] = Node::Branch {
             bit: split,
             children: [old + 1 - side, old + side],
         };
-        true
+        None
+    }
+}
+
+/// Temporary row groups use the same fixed-width, non-hashing index.
+#[derive(Default)]
+pub(super) struct IdMap<T> {
+    positions: IdIndex,
+    values: Vec<T>,
+}
+impl<T: Default> IdMap<T> {
+    pub(super) fn get(&self, key: u128) -> Option<&T> {
+        self.positions.get(key).map(|i| &self.values[i])
+    }
+    pub(super) fn entry(&mut self, key: u128) -> &mut T {
+        let next = self.values.len();
+        let i = self.positions.insert(key, next).unwrap_or_else(|| {
+            self.values.push(T::default());
+            next
+        });
+        &mut self.values[i]
     }
 }
 

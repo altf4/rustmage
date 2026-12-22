@@ -7,7 +7,7 @@ use ability_world::CharacteristicWorld;
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct TriggerMultiplicityState {
-    providers: Vec<CardId>,
+    providers: legality_work::Rows<CardId>,
     incarnation_uses: Option<SharedVec<IncarnationTriggerUse>>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]

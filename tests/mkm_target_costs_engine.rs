@@ -165,6 +165,48 @@ fn repeated_entry_counters_keep_separate_events_and_apply_each_replacement() {
 }
 
 #[test]
+fn target_surcharge_reserves_fee_tables_before_testing_a_closed_group() {
+    let spell = Card::from_name("No More Lies").unwrap();
+    let _scope = fixture_rules::activate(&[(spell, &SURCHARGE)]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    g.state.players[0].mana = WWUU;
+    for _ in 0..96 {
+        put(&mut g, p, "Bear Cub", Zone::Graveyard);
+    }
+    let card = put(&mut g, p, "No More Lies", Zone::Hand);
+    act(&mut g, Action::AnnounceCast { card });
+    let a = g.state.announcing.as_ref().unwrap();
+    let completion = target_costs::CostedTargetCompletion {
+        item: &a.item,
+        plan: a.plan,
+        optional_targets_help: false,
+        discount_for_creature: false,
+        discount_for_own_creature: false,
+    };
+    let check = || {
+        g.costed_target_completion(
+            &completion,
+            &mut Vec::new(),
+            a.group,
+            true,
+            &mut |targets| targets.is_empty(),
+        )
+    };
+    let n = g.state.objects.len();
+    let before = g.snapshot();
+    Game::limit_next_legality_check(n);
+    assert_eq!(
+        g.check_work(check),
+        None,
+        "two fee tables each cover the entire board"
+    );
+    Game::limit_next_legality_check(3 * n);
+    assert_eq!(g.check_work(check), Some(true));
+    assert_eq!(before, g.snapshot());
+}
+
+#[test]
 fn ordinary_target_surcharge_locks_colored_mana_and_counts_surviving_players() {
     let spell = Card::from_name("No More Lies").unwrap();
     let _scope = fixture_rules::activate(&[(spell, &SURCHARGE)]);

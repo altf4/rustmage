@@ -75,6 +75,7 @@ impl FundingGoal {
         self.generic != 0 || self.required.iter().any(|&amount| amount != 0)
     }
 
+    #[cfg(feature = "test-support")]
     fn mana_total(&self) -> u128 {
         u128::from(self.generic) + self.required.into_iter().map(u128::from).sum::<u128>()
     }
@@ -203,7 +204,7 @@ pub(super) struct FundingState<'g> {
     day_night: Option<crate::cards::DayNight>,
     active: Player,
     mana: [u128; 6],
-    lots: Vec<mana_lots::Lot>,
+    lots: legality_work::Rows<mana_lots::Lot>,
     purpose: mana_lots::Purpose,
     payment_source: Option<ObjectRef>,
     payment_mana_life_increase: u64,
@@ -212,18 +213,18 @@ pub(super) struct FundingState<'g> {
     required_face_up: Option<ObjectRef>,
     pub(super) contributors: Option<Box<crew::ContributorSelection>>,
     // Sparse last-known facts for exact enclosing sources that leave a speculative world.
-    payment_departures: Vec<PaymentDeparture>,
-    watched_sources: Vec<ObjectRef>,
+    payment_departures: legality_work::Rows<PaymentDeparture>,
+    watched_sources: legality_work::Rows<ObjectRef>,
     life: i128,
     other_life: i128,
     life_replacement_possible: bool,
     inheritance_possible: bool,
     hidden_library_tops: u8,
-    resources: Vec<Resource>,
+    resources: legality_work::Rows<Resource>,
     // Direct lookup for each characteristic query. Appended resources use
     // the same index, so a scan of N sources never needs N prefix searches.
-    resource_by_id: Vec<usize>,
-    unblocked: Vec<bool>,
+    resource_by_id: legality_work::Rows<usize>,
+    unblocked: legality_work::Rows<bool>,
     named_counters: live_counters::Rows,
     copy_recipes: copies::Rows,
     counter_placement_history: counter_placement_history::Rows,
@@ -237,15 +238,15 @@ pub(super) struct FundingState<'g> {
     food_sacrificed: [bool; 2],
     pub(super) zone_change_turn_history: turn_facts::ZoneChangeTurnHistory,
     plus_one_counter_recipients: [bool; 2],
-    sacrifice_group: Vec<ObjectRef>,
-    cost_group: Option<(AdditionalCost, Vec<ObjectRef>)>,
+    sacrifice_group: legality_work::Rows<ObjectRef>,
+    cost_group: Option<(AdditionalCost, legality_work::Rows<ObjectRef>)>,
     cast_costs: Option<Box<CostContext>>,
     entry_projection: Option<Box<EntryProjection>>,
     /// A projected completion removes only its resolved child from CR605.3c's
     /// active-instance chain; the real game's immutable active frames stay intact.
-    active_mana_keys: Option<Vec<mana_announcements::ManaActivationKey>>,
-    borrowed_uses: Vec<(ObjectRef, u64)>,
-    self_grant_uses: Vec<(ObjectRef, u64)>,
+    active_mana_keys: Option<legality_work::Rows<mana_announcements::ManaActivationKey>>,
+    borrowed_uses: legality_work::Rows<(ObjectRef, u64)>,
+    self_grant_uses: legality_work::Rows<(ObjectRef, u64)>,
     graveyard_borrowing: graveyard_borrowing::Rows,
     borrowed_slots: borrowed_activations::SlotRows,
 }
@@ -393,10 +394,9 @@ impl ability_world::CharacteristicWorld for FundingState<'_> {
         &self.copy_recipes
     }
     fn static_sources(&self) -> &[CardId] {
-        legality_work::rows(
-            self.entry_projection
-                .as_ref()
-                .map_or(&self.game.state.static_sources, |p| &p.static_sources),
+        self.entry_projection.as_ref().map_or_else(
+            || self.game.state.static_sources.as_slice(),
+            |p| p.static_sources.as_slice(),
         )
     }
     fn trigger_multiplier_sources(&self) -> &[CardId] {
@@ -406,12 +406,9 @@ impl ability_world::CharacteristicWorld for FundingState<'_> {
         )
     }
     fn attachment_sources(&self) -> &[CardId] {
-        legality_work::rows(
-            self.entry_projection
-                .as_ref()
-                .map_or(&self.game.state.attachment_sources, |p| {
-                    &p.attachment_sources
-                }),
+        self.entry_projection.as_ref().map_or_else(
+            || self.game.state.attachment_sources.as_slice(),
+            |p| p.attachment_sources.as_slice(),
         )
     }
     fn roles(&self) -> Option<&roles::RoleState> {
@@ -505,10 +502,13 @@ impl ability_world::CharacteristicWorld for FundingState<'_> {
         self.game
     }
     fn object(&self, id: CardId) -> &Object {
-        legality_work::charge(1);
-        self.resources
-            .get(self.resource_by_id[id as usize])
-            .map_or(&self.game.state.objects[id as usize], |r| &r.object)
+        // Both tables already meter point access. Read only the selected
+        // row. Looking up the physical fallback eagerly doubles the cost in
+        // payment windows that revisit an overlay for every legal color.
+        match self.resource_by_id[id as usize] {
+            usize::MAX => &self.game.state.objects[id as usize],
+            index => &self.resources[index].object,
+        }
     }
     fn counter_placements_this_turn(&self) -> &counter_placement_history::Rows {
         &self.counter_placement_history
@@ -717,17 +717,7 @@ fn mana_requirements_payable<W: CharacteristicWorld + ?Sized>(
     }
     payable(pool, required, generic)
 }
-// Funding is counterfactual. Its pools can exceed the concrete mana storage
-// bound without overflowing an observation or excluding a mathematically legal plan.
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-fn funding_payments(pool: [u128; 6], colored: Mana, generic: u64, mut emit: impl FnMut([u64; 6])) {
-    visit_funding_payments(pool, colored, generic, |payment| {
-        emit(payment);
-        false
-    });
-}
-
-/// Enumerate in the same order as `funding_payments`, stopping when accepted.
+/// Visit the bounded payment witnesses, stopping at the first accepted one.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 fn visit_funding_payments(
     pool: [u128; 6],
@@ -917,6 +907,7 @@ fn source_obligations<W: CharacteristicWorld + ?Sized>(
     }
 }
 
+#[cfg(feature = "test-support")]
 /// Upper bound on total mana gained by all remaining uses of one pure mana
 /// ability. Converters may improve colors but cannot create spendable quantity.
 /// Overlapping resource/life/counter costs across abilities are deliberately
@@ -966,7 +957,10 @@ fn activation_gain_upper<'a>(
     uses.saturating_mul(gain)
 }
 
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+// Independent upper bounds are kept for the historical pruning tests.
+// The runtime never speculates about a future mana inventory.
+#[cfg(feature = "test-support")]
+#[rustmage_test_access::fixture]
 impl<'g> FundingState<'g> {
     // Paying costs can remove a negative modifier or change a scaling count.
     // Current power is not an upper bound on later production. Real moves still
@@ -1115,7 +1109,10 @@ impl<'g> FundingState<'g> {
             value => value,
         }
     }
+}
 
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl<'g> FundingState<'g> {
     fn set_purpose(&mut self, purpose: mana_lots::Purpose) {
         self.purpose = purpose;
         if self.inheritance_possible
@@ -1154,7 +1151,7 @@ impl<'g> FundingState<'g> {
     /// An object absent from the projection still has its real game value.
     fn include_missing_resources(&mut self, include: impl Fn(CardId, &Object) -> bool) {
         let state = &self.game.state;
-        let mut indexed = vec![(false, false); state.objects.len()];
+        let mut indexed = legality_work::table((false, false), state.objects.len());
         for r in &self.resources {
             indexed[r.id as usize].0 = true;
         }
@@ -1324,7 +1321,7 @@ impl<'g> FundingState<'g> {
                 })
             })
         });
-        let mut include = vec![false; game.state.objects.len()];
+        let mut include = legality_work::table(false, game.state.objects.len());
         for link in game
             .state
             .borrowed_links
@@ -1347,8 +1344,8 @@ impl<'g> FundingState<'g> {
         if let Some((r, ..)) = &goal.source {
             include[r.card as usize] = true;
         }
-        let mut attacking = vec![false; game.state.objects.len()];
-        let mut unblocked = vec![false; game.state.objects.len()];
+        let mut attacking = legality_work::table(false, game.state.objects.len());
+        let mut unblocked = legality_work::table(false, game.state.objects.len());
         for attacker in &game.state.attackers {
             attacking[attacker.card as usize] = true;
             unblocked[attacker.card as usize] = !attacker.blocked;
@@ -1378,13 +1375,13 @@ impl<'g> FundingState<'g> {
                 object: object.clone(),
             })
             .collect();
-        let mut resource_by_id = vec![usize::MAX; game.state.objects.len()];
+        let mut resource_by_id = legality_work::table(usize::MAX, game.state.objects.len());
         for (slot, resource) in resources.iter().enumerate() {
             resource_by_id[resource.id as usize] = slot;
         }
         let mut result = Self {
-            resource_by_id,
-            unblocked,
+            resource_by_id: resource_by_id.into(),
+            unblocked: unblocked.into(),
             prospective_entrant: None,
             enduring_story: game.state.players.each_ref().map(|p| p.enduring_story),
             artifact_activated: [Player::P0, Player::P1].map(|player| {
@@ -1458,7 +1455,7 @@ impl<'g> FundingState<'g> {
                     ) {
                         return None;
                     }
-                    Some((spec, a.additional_group.as_ref()?.to_vec()))
+                    Some((spec, a.additional_group.as_deref()?.clone()))
                 }),
             sacrifice_group: game
                 .state
@@ -1471,10 +1468,11 @@ impl<'g> FundingState<'g> {
                         })
                 })
                 .and_then(|a| a.additional_group.as_ref())
-                .map_or_else(Vec::new, |g| g.to_vec()),
+                .map_or_else(Vec::new, |g| g.to_vec())
+                .into(),
             graveyard_borrowing: game.state.graveyard_borrowing.clone(),
             borrowed_slots: game.state.borrowed_slots.clone(),
-            self_grant_uses: Vec::new(),
+            self_grant_uses: Default::default(),
             borrowed_uses: game
                 .state
                 .borrowed_uses
@@ -1484,7 +1482,8 @@ impl<'g> FundingState<'g> {
                         .filter(|row| row.lifetime || row.turn == game.state.turn)
                         .map(|row| (row.source, row.slot))
                         .collect()
-                }),
+                })
+                .into(),
             game,
             inheritance_possible,
             hidden_library_tops: 0,
@@ -1520,18 +1519,18 @@ impl<'g> FundingState<'g> {
             active: game.state.active,
             day_night: game.state.day_night,
             mana: game.state.players[goal.actor.index()].mana.map(u128::from),
-            lots: game.mana_lots(goal.actor).to_vec(),
+            lots: game.mana_lots(goal.actor).into(),
             purpose: game.funding_purpose(goal),
             payment_source: goal.source.as_ref().map(|(source, ..)| *source),
             payment_mana_life_increase: game.mana_activation_life_increase_for_goal(goal),
             required_face_up: game.face_up_payment().map(|request| request.object),
             contributors: game.contributor_requirement(goal),
-            payment_departures: Vec::new(),
-            watched_sources: Vec::new(),
+            payment_departures: Default::default(),
+            watched_sources: Default::default(),
             life: game.state.players[goal.actor.index()].life,
             other_life: game.state.players[goal.actor.other().index()].life,
             life_replacement_possible,
-            resources,
+            resources: resources.into(),
             named_counters: game.state.named_counters.clone(),
             counter_placement_history: game.state.counter_placement_history.clone(),
         };
@@ -2226,7 +2225,7 @@ impl<'g> FundingState<'g> {
             .filter(|g| g.len() <= cast_cost_planning::MAX_DEPARTURES)
             .unwrap_or_default();
         let mut classes = sources::Sources::new(self, goal, active);
-        let mut spans = vec![0usize..0; self.resources.len()];
+        let mut spans = legality_work::table(0usize..0, self.resources.len());
         for resource in 0..only.map_or(self.resources.len(), |i| i + 1) {
             let Some(first) = classes.representative(self, resource) else {
                 continue;
@@ -2601,7 +2600,7 @@ impl<'g> FundingState<'g> {
                     });
             }
             let actions = self.action_moves(goal);
-            let mut proofs = vec![None; actions.len()];
+            let mut proofs = legality_work::table(None, actions.len());
             actions.into_iter().any(|step| {
                 *proofs[step.proof].get_or_insert_with(|| viable(&step)) && emit(self.action(&step))
             })
@@ -2624,48 +2623,6 @@ impl<'g> FundingState<'g> {
         )
     }
 
-    fn visit_tap_mana_cost_groups(
-        &self,
-        spec: AdditionalCost,
-        source: ObjectRef,
-        prefix: &[ObjectRef],
-        excluded: impl Fn(ObjectRef) -> bool,
-        emit: &mut dyn FnMut(&[ObjectRef]) -> bool,
-    ) -> bool {
-        let EffectChoiceKind::TapPermanents(amount) = spec.kind.payment_kind() else {
-            unreachable!("mana tap group requires a tap cost")
-        };
-        self.visit_exact_mana_cost_groups(spec, source, amount as usize, prefix, excluded, emit)
-    }
-    fn visit_forage_mana_cost_groups(
-        &self,
-        source: ObjectRef,
-        route: Option<ForageRoute>,
-        prefix: &[ObjectRef],
-        exclude_source: bool,
-        emit: &mut dyn FnMut(ExternalManaCost) -> bool,
-    ) -> bool {
-        ForageRoute::MANA_COST_ROUTES.into_iter().any(|candidate| {
-            if route.is_some_and(|route| route != candidate) {
-                return false;
-            }
-            let (spec, count) = candidate.mana_cost().expect("forage mana cost");
-            self.visit_exact_mana_cost_groups(
-                spec,
-                source,
-                count,
-                prefix,
-                |object| exclude_source && object == source,
-                &mut |objects| {
-                    emit(ExternalManaCost {
-                        selection: additional_costs::ManaCostObjects::from_slice(objects),
-                        kind: spec.kind,
-                        exact: true,
-                    })
-                },
-            )
-        })
-    }
     fn visit_evidence_mana_cost_groups(
         &self,
         spec: AdditionalCost,
@@ -2680,7 +2637,7 @@ impl<'g> FundingState<'g> {
         let eligible = |object| self.cost_object(spec, object, source);
         // Validate the supplied prefix and extend it at most once. This
         // never trades one proposed cost object for another.
-        let mut taken = vec![false; self.game.state.objects.len()];
+        let mut taken = legality_work::table(false, self.game.state.objects.len());
         let mut selected = prefix.to_vec();
         for &object in prefix {
             if std::mem::replace(&mut taken[object.card as usize], true) || !eligible(object) {
@@ -2701,39 +2658,6 @@ impl<'g> FundingState<'g> {
             }
         }
         total >= u128::from(threshold) && emit(&selected)
-    }
-    fn visit_exact_mana_cost_groups(
-        &self,
-        spec: AdditionalCost,
-        source: ObjectRef,
-        amount: usize,
-        prefix: &[ObjectRef],
-        excluded: impl Fn(ObjectRef) -> bool,
-        emit: &mut dyn FnMut(&[ObjectRef]) -> bool,
-    ) -> bool {
-        let eligible = |object| !excluded(object) && self.cost_object(spec, object, source);
-        if amount == 0 || prefix.len() > amount {
-            return false;
-        }
-        // Validate the supplied prefix and extend it at most once. This
-        // never trades one proposed cost object for another.
-        let mut taken = vec![false; self.game.state.objects.len()];
-        let mut selected = prefix.to_vec();
-        for &object in prefix {
-            if std::mem::replace(&mut taken[object.card as usize], true) || !eligible(object) {
-                return false;
-            }
-        }
-        for entry in &self.resources {
-            if selected.len() == amount {
-                break;
-            }
-            let object = self.reference(entry.id);
-            if !taken[object.card as usize] && eligible(object) {
-                selected.push(object);
-            }
-        }
-        selected.len() == amount && emit(&selected)
     }
     fn refresh_enduring_projection(&mut self) {
         let acquired = storied::acquisitions(self);
@@ -3210,9 +3134,7 @@ impl<'g> FundingState<'g> {
     fn add_funding_tap_bonus(&mut self, bonus: &mana_tap_bonus::TapBonusOutput) {
         if bonus.total != [0; 6] {
             self.add_completed_mana(bonus.total, None);
-            for &(quality, mana) in &bonus.lots {
-                mana_lots::add_lot(&mut self.lots, quality, mana.map(u128::from));
-            }
+            mana_lots::add_bonus_lots(&mut self.lots, &bonus.lots);
         }
     }
     fn completed_mana_fits(&self, production: Mana, tap_bonus: Mana) -> bool {
@@ -3302,6 +3224,11 @@ impl<'g> FundingState<'g> {
         }
         finish(split.production(min))
     }
+}
+
+#[cfg(feature = "test-support")]
+#[rustmage_test_access::fixture]
+impl<'g> FundingState<'g> {
     fn attached_to_opposing_permanent(&self, id: CardId) -> bool {
         self.object(id).attached_to.is_some_and(|recipient| {
             self.reference(recipient.card) == recipient
@@ -3398,7 +3325,6 @@ impl<'g> FundingState<'g> {
             })
     }
 
-    #[cfg(feature = "test-support")]
     fn total_mana_upper(&self) -> u128 {
         self.mana_upper_until(u128::MAX, self.tap_mana_effects_upper(false), false)
             .0
@@ -3800,6 +3726,10 @@ impl<'g> FundingState<'g> {
         }
         upper
     }
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl<'g> FundingState<'g> {
     /// Plain materialized copies may remain fixed during a tap-only search.
     /// Any temporary layer must be bound to its own exact live incarnation.
     fn fixed_copy_recipes(&self) -> bool {
@@ -3826,6 +3756,11 @@ impl<'g> FundingState<'g> {
                 })
             })
     }
+}
+
+#[cfg(feature = "test-support")]
+#[rustmage_test_access::fixture]
+impl<'g> FundingState<'g> {
     /// Bound each source's alternative taps once for quantity and independently
     /// for each color. A one-mana filter pays for its input out of that quantity.
     /// The bound is inconclusive for dynamic sources, entries and
@@ -3894,7 +3829,6 @@ impl<'g> FundingState<'g> {
             && self.entry_projection.as_deref().is_none_or(|p| {
                 !p.roles.source_linked_effects.is_empty()
                     && p.entered.is_empty()
-                    && p.consumed.is_empty()
                     && state.roles.as_deref() == Some(&p.roles)
                     && self.resources.iter().all(|r| r.object == state.objects[r.id as usize])
             })
@@ -4557,7 +4491,10 @@ impl<'g> FundingState<'g> {
         }
         (linked_planner().joint_colors_possible)(goal.required, required_mask, fixed, &flexible)
     }
+}
 
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl<'g> FundingState<'g> {
     fn mismatched_bound_source(&self) -> bool {
         self.game
             .state
@@ -4573,7 +4510,11 @@ impl<'g> FundingState<'g> {
                         .is_some_and(|bound| Some(bound) != self.day_night)
             })
     }
+}
 
+#[cfg(feature = "test-support")]
+#[rustmage_test_access::fixture]
+impl<'g> FundingState<'g> {
     fn optimistic(&self, goal: &FundingGoal) -> bool {
         self.optimistic_with_tap_input(goal, None)
     }
@@ -4943,6 +4884,10 @@ impl<'g> FundingState<'g> {
         }
         covers_cost(upper)
     }
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl<'g> FundingState<'g> {
     fn convoke_masks(&self) -> [u64; 32] {
         let used = self
             .cast_costs
@@ -5081,6 +5026,11 @@ impl<'g> FundingState<'g> {
             })
         })
     }
+}
+
+#[cfg(feature = "test-support")]
+#[rustmage_test_access::fixture]
+impl<'g> FundingState<'g> {
     // For an unresolved color, grant the symbol in every color. The net
     // loss of at least one mana is already unavoidable for a locked {2}.
     fn filter_input_deficit(
@@ -5125,7 +5075,10 @@ impl<'g> FundingState<'g> {
             && !self.optimistic_with_tap_input(spell, Some((child, output)))
             && self.fixed_payment_inventory(Self::only_tap_mana)
     }
+}
 
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl<'g> FundingState<'g> {
     fn action(&self, step: &FundingMove) -> Action {
         let card = self.resources[step.resource].id;
         if let Some((_, grant_timestamp)) = step.self_grant {
@@ -5274,7 +5227,7 @@ impl Game {
         }
         let mut state = FundingState::from_game(self, &goal);
         state.set_purpose(purpose);
-        state.cost_group = Some((spec, group.to_vec()));
+        state.cost_group = Some((spec, group.into()));
         state.reachable(&goal)
     }
     pub(super) fn can_fund_sacrifice_group(
@@ -5284,7 +5237,7 @@ impl Game {
         group: &[ObjectRef],
     ) -> bool {
         let mut state = FundingState::from_game(self, &goal);
-        state.sacrifice_group = group.to_vec();
+        state.sacrifice_group = group.into();
         state.reachable(&goal)
     }
     pub(super) fn can_fund(&self, goal: FundingGoal) -> bool {
@@ -5390,7 +5343,7 @@ impl Game {
             .contributors
             .as_mut()
             .expect("Crew or Saddle requirement");
-        selection.selected = selected.to_vec();
+        selection.selected = selected.into();
         selection.complete = complete;
         world.set_purpose(self.purpose_for_item(&a.item));
         if Self::pure_contributor_cost(&goal, a) {
@@ -6266,7 +6219,7 @@ impl Game {
                 spec,
                 a.creature_counter_cost
                     .as_deref()
-                    .map_or(&[], Vec::as_slice),
+                    .map_or(&[], |rows| rows.as_slice()),
             );
         }
         if a.item
@@ -7048,7 +7001,7 @@ impl Game {
                         ForageRoute::MANA_COST_ROUTES.into_iter().any(|route| {
                             candidate.forage = Some(Box::new(forage::ForageSelection {
                                 route: Some(route),
-                                selected: Vec::new(),
+                                selected: Default::default(),
                                 skip_to: 0,
                             }));
                             self.manual_mana_fundable(&candidate)
@@ -7305,11 +7258,13 @@ impl Game {
     }
 
     pub(super) fn can_fund_room_unlock(&self, request: RoomUnlockPaymentView) -> bool {
-        let goal = request.goal();
-        let mut world = FundingState::from_game(self, &goal);
-        world.set_purpose(mana_lots::Purpose::UnlockDoor);
-        world.reachable_with_completion(&goal, None, &mut |world| {
-            request.source_is_current(world) && world.cost_completion()
+        self.choice_hint(|| {
+            let goal = request.goal();
+            let mut world = FundingState::from_game(self, &goal);
+            world.set_purpose(mana_lots::Purpose::UnlockDoor);
+            world.reachable_with_completion(&goal, None, &mut |world| {
+                request.source_is_current(world) && world.cost_completion()
+            })
         })
     }
 
@@ -7350,11 +7305,13 @@ impl Game {
     }
 
     pub(super) fn plot_payment_fundable(&self, request: PlotPaymentView) -> bool {
-        let goal = request.goal();
-        let mut state = FundingState::from_game(self, &goal);
-        state.set_purpose(request.purpose());
-        state.reachable_with_completion(&goal, None, &mut |world| {
-            request.source_is_current(world) && world.cost_completion()
+        self.choice_hint(|| {
+            let goal = request.goal();
+            let mut state = FundingState::from_game(self, &goal);
+            state.set_purpose(request.purpose());
+            state.reachable_with_completion(&goal, None, &mut |world| {
+                request.source_is_current(world) && world.cost_completion()
+            })
         })
     }
 
@@ -7611,7 +7568,7 @@ impl FundingState<'_> {
         if selected.is_empty() {
             return Some(Vec::new());
         }
-        let mut counts = vec![Counters::default(); self.resource_by_id.len()];
+        let mut counts = legality_work::table(Counters::default(), self.resource_by_id.len());
         for &(object, kind) in selected {
             let id = object.card as usize;
             if *self.resource_by_id.get(id)? == usize::MAX
@@ -7627,7 +7584,7 @@ impl FundingState<'_> {
 
     #[cfg(feature = "test-support")]
     fn project_counter_cost_removal(&mut self, index: usize, kind: CounterKind, amount: u64) {
-        let mut paid = vec![Counters::default(); self.resource_by_id.len()];
+        let mut paid = legality_work::table(Counters::default(), self.resource_by_id.len());
         paid[self.resources[index].id as usize] = Counters::of(kind, amount);
         self.project_counter_payments(&paid);
     }
@@ -7638,7 +7595,7 @@ impl FundingState<'_> {
         if paid.is_empty() {
             return;
         }
-        let mut updated = vec![None; paid.len()];
+        let mut updated = legality_work::table(None, paid.len());
         let index = live_counters::Index::new(&self.named_counters, paid.len());
         for (id, cost) in paid.iter().enumerate().filter(|(_, c)| !c.is_empty()) {
             let r = self.reference(id as CardId);
@@ -7867,7 +7824,7 @@ impl Game {
         FundingState::from_game(self, &goal).counter_payment_possible(
             &goal,
             requirement,
-            selected.map_or(&[], Vec::as_slice),
+            selected.map_or(&[], |rows| rows.as_slice()),
         )
     }
 
@@ -7942,15 +7899,17 @@ impl Game {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn combat_tax_fundable(&self, player: Player, generic: u32) -> bool {
-        let goal = FundingGoal {
-            reserve: None,
-            actor: player,
-            required: [0; 6],
-            generic,
-            source: None,
-        };
-        let state = FundingState::from_game(self, &goal);
-        Self::combat_funding_reachable(&state, &goal)
+        self.choice_hint(|| {
+            let goal = FundingGoal {
+                reserve: None,
+                actor: player,
+                required: [0; 6],
+                generic,
+                source: None,
+            };
+            let state = FundingState::from_game(self, &goal);
+            Self::combat_funding_reachable(&state, &goal)
+        })
     }
     fn combat_funding_reachable(state: &FundingState<'_>, goal: &FundingGoal) -> bool {
         if state.game.state.attack_enlist.is_none() {
@@ -8183,7 +8142,7 @@ impl FundingState<'_> {
         next.activation_tap_payment = None;
         // Reaching a non-announcement resume completed every mana frame. Only
         // the now-finished chain is retired; a repeatable converter may run anew.
-        next.active_mana_keys = Some(Vec::new());
+        next.active_mana_keys = Some(Default::default());
         if let Pending::FaceUpPayment { .. } = pending {
             next.required_face_up = self.game.face_up_payment().map(|r| r.object);
         }
@@ -8276,7 +8235,7 @@ impl Game {
             world.cost_group = None;
             world.convoke = false;
             world.activation_tap_payment = None;
-            world.active_mana_keys = Some(Vec::new());
+            world.active_mana_keys = Some(Default::default());
             world
         }
     }

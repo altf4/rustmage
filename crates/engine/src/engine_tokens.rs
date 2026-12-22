@@ -176,7 +176,7 @@ impl Game {
             let mut moves = self.allocate_copy_group_entries(
                 controller,
                 &accepted_groups,
-                &vec![None; accepted_groups.len()],
+                &legality_work::table(None, accepted_groups.len()),
             );
             let mut index = 0;
             for (group_index, group) in groups.iter().enumerate() {

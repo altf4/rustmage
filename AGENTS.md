@@ -76,7 +76,11 @@ Catalogue entries or partial card implementations do not satisfy it.
   Read [the legality contract](docs/legality.md) and add deterministic scaling
   checks for new paths, including combat and non-mana decisions.
   Enter `Game::check_work` at new public query boundaries. Charge growing
-  inner scans and products **before** doing the work. Extend the source
+  inner scans and products **before** doing the work. Use `legality_work::Rows`
+  or `SharedVec` in nested state and selection records too. Index repeated
+  lookups once per visit. Use `legality_work::table` to charge temporary
+  tables before initializing them. Include histories and borrowed slices
+  in the review, even when the result is empty. Extend the source
   audit in `crates/test-access/tests/legality.rs` for new query paths.
   The allowance is a backstop. Document the bound for loops it cannot see.
 - Extend the shared legal-action generator in `Game::visit_unfiltered_actions`.

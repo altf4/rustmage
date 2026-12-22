@@ -332,6 +332,58 @@ fn collector_mills_both_players_only_after_combat_damage_to_a_player() {
 }
 
 #[test]
+fn forever_young_indexes_each_graveyard_target_once_during_private_ordering() {
+    let mut g = scenario(P1);
+    let spell = put(&mut g, P1, "Forever Young", Zone::Hand);
+    let mut picked = Vec::new();
+    let mut ignored = Vec::new();
+    for _ in 0..32 {
+        picked.push(put(&mut g, P1, "Grizzly Bears", Zone::Graveyard));
+        ignored.push(put(&mut g, P1, "Hill Giant", Zone::Graveyard));
+    }
+    act(&mut g, Action::AnnounceCast { card: spell });
+    for &id in picked.iter().rev() {
+        act(&mut g, target(id));
+    }
+    act(&mut g, Action::FinishTargets);
+    pay(&mut g);
+    pass_pair(&mut g);
+
+    let check = |g: &Game, remaining: &[CardId]| {
+        Game::take_relation_reads();
+        let actual = g
+            .legal_actions()
+            .into_iter()
+            .filter_map(|action| match action {
+                Action::ChooseEffectObject { object } => Some(object),
+                _ => None,
+            })
+            .collect::<Vec<_>>();
+        let reads = Game::take_relation_reads();
+        assert_eq!(
+            actual,
+            remaining
+                .iter()
+                .map(|&id| g.object_ref(id))
+                .collect::<Vec<_>>()
+        );
+        assert_eq!(reads, picked.len(), "one pass over the target list");
+        assert!(g.observe(P0).effect_choice.is_none());
+    };
+    check(&g, &picked);
+    let before = g.snapshot();
+    let not_chosen = Action::ChooseEffectObject {
+        object: g.object_ref(ignored[31]),
+    };
+    reject(&mut g, not_chosen);
+    assert_eq!(g.snapshot(), before);
+    select(&mut g, picked[0]);
+    check(&g, &picked[1..]);
+    g.restore(&before).unwrap();
+    check(&g, &picked);
+}
+
+#[test]
 fn forever_young_draws_after_private_ordering_and_only_fizzles_if_all_chosen_targets_are_illegal() {
     let mut g = scenario(P1);
     let spell = put(&mut g, P1, "Forever Young", Zone::Hand);

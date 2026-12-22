@@ -143,11 +143,13 @@ impl Game {
             .target_allocations
             .as_deref()
             .map_or(&[][..], |v| v.as_slice());
-        let used = selected
+        let used = legality_work::rows(selected)
             .iter()
             .try_fold(0u64, |sum, row| sum.checked_add(row.amount))
             .capacity("declared division exhausted");
-        let mut recipients = item.targets.iter().filter(|bound| bound.group == group);
+        let mut recipients = legality_work::rows(&item.targets)
+            .iter()
+            .filter(|bound| bound.group == group);
         let target = *recipients.nth(selected.len())?;
         let others = u64::try_from(recipients.count()).expect("bounded targets");
         let remaining = total.checked_sub(used).expect("bounded allocation");

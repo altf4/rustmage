@@ -32,6 +32,7 @@ struct Layers {
     controlled_subtypes: Vec<(Player, &'static [&'static str], bool)>,
     attackers: Option<Vec<usize>>,
     blockers: Option<Vec<usize>>,
+    block_pairs: Option<linear::IdSet>,
     entries: Option<Vec<usize>>,
     recipes: Option<Vec<usize>>,
     named_counters: Option<Vec<usize>>,
@@ -40,6 +41,13 @@ struct Layers {
     ignores_defender: Option<linear::IdSet>,
     cannot_block: Option<linear::IdSet>,
     attacked: Option<linear::IdSet>,
+    activated: Option<linear::IdSet>,
+    blocked: Option<linear::IdSet>,
+    exile: Option<Rc<linked_choices::ExileIndex>>,
+    foretold: Option<Vec<usize>>,
+    plotted: Option<Vec<usize>>,
+    crew_contributors: Option<(ObjectRef, linear::IdSet)>,
+    saddle_contributors: Option<(ObjectRef, linear::IdSet)>,
 }
 thread_local! {
     static MENU: RefCell<Option<Layers>> = const { RefCell::new(None) };
@@ -79,6 +87,7 @@ pub(super) fn during_visit<T>(world: &impl CharacteristicWorld, visit: impl FnOn
             controlled_subtypes: Vec::new(),
             attackers: None,
             blockers: None,
+            block_pairs: None,
             entries: None,
             recipes: None,
             named_counters: None,
@@ -87,6 +96,13 @@ pub(super) fn during_visit<T>(world: &impl CharacteristicWorld, visit: impl FnOn
             ignores_defender: None,
             cannot_block: None,
             attacked: None,
+            activated: None,
+            blocked: None,
+            exile: None,
+            foretold: None,
+            plotted: None,
+            crew_contributors: None,
+            saddle_contributors: None,
         })),
     );
     visit()
@@ -121,8 +137,7 @@ fn by_card<'a, W: CharacteristicWorld + ?Sized, T: 'a>(
     let position = current(world, |layers| {
         let index = table(layers).get_or_insert_with(|| {
             let n = world.game().state.objects.len();
-            legality_work::charge(n);
-            let mut index = vec![usize::MAX; n];
+            let mut index = legality_work::table(usize::MAX, n);
             legality_work::charge(count);
             for i in (0..count).rev() {
                 index[key(row(i)) as usize] = i;
@@ -210,6 +225,23 @@ pub(super) fn blocking(game: &Game, id: CardId) -> bool {
     )
     .is_some()
 }
+pub(super) fn blocking_source(game: &Game, blocker: CardId, attacker: CardId) -> bool {
+    let key = |b: CardId, a: CardId| (u128::from(b) << 64) | u128::from(a);
+    current(game, |layers| {
+        layers
+            .block_pairs
+            .get_or_insert_with(|| {
+                let mut pairs = linear::IdSet::default();
+                for &(b, a) in &game.state.blocks {
+                    pairs.insert(key(b, a));
+                }
+                pairs
+            })
+            .contains(key(blocker, attacker))
+    })
+    .unwrap_or_else(|| game.state.blocks.contains(&(blocker, attacker)))
+}
+
 pub(super) fn entry<W: CharacteristicWorld + ?Sized>(
     world: &W,
     object: ObjectRef,
@@ -246,6 +278,76 @@ fn exact_member<'a>(
             .contains(linear::identity(Some(object)))
     })
     .unwrap_or_else(|| fallback(legality_work::rows(read())))
+}
+
+pub(super) fn exile_index(game: &Game) -> Option<Rc<linked_choices::ExileIndex>> {
+    let choices = game.state.linked_choices.as_ref()?;
+    current(game, |layers| {
+        Rc::clone(
+            layers
+                .exile
+                .get_or_insert_with(|| Rc::new(choices.index_exiles(game))),
+        )
+    })
+}
+
+pub(super) fn plotted(game: &Game, id: CardId) -> Option<&plot::PlottedCard> {
+    let rows = &game.state.plot.as_ref()?.cards;
+    by_card(
+        game,
+        rows.len(),
+        |i| &rows[i],
+        id,
+        |layers| &mut layers.plotted,
+        |row| row.object.card,
+    )
+}
+
+pub(super) fn foretold(game: &Game, object: ObjectRef) -> Option<&plot::ForetoldCard> {
+    let rows = &game.state.plot.as_ref()?.foretold;
+    by_card(
+        game,
+        rows.len(),
+        |i| &rows[i],
+        object.card,
+        |layers| &mut layers.foretold,
+        |row| row.object.card,
+    )
+    .filter(|row| row.object == object)
+}
+
+/// A target clause can ask about every permanent. Cache contributors for
+/// the exact source, including its generation. A different source debits
+/// the full replacement scan, even if a later clause returns to this one.
+pub(super) fn paid_contributor(
+    game: &Game,
+    source: ObjectRef,
+    object: ObjectRef,
+    saddle: bool,
+) -> bool {
+    let read = || {
+        let rows = if saddle {
+            game.saddle_contributors(source)
+        } else {
+            game.crew_contributors(source)
+        };
+        legality_work::relation_reads(rows.len());
+        legality_work::rows(rows)
+    };
+    current(game, |layers| {
+        let slot = if saddle {
+            &mut layers.saddle_contributors
+        } else {
+            &mut layers.crew_contributors
+        };
+        if slot.as_ref().is_some_and(|(cached, _)| *cached != source) {
+            *slot = None;
+        }
+        slot.get_or_insert_with(|| (source, linear::IdSet::objects(read())))
+            .1
+            .contains(linear::identity(Some(object)))
+    })
+    .unwrap_or_else(|| read().contains(&object))
 }
 
 pub(super) fn crewed(game: &Game, object: ObjectRef) -> bool {
@@ -304,6 +406,32 @@ pub(super) fn attacked(game: &Game, object: ObjectRef) -> bool {
         object,
         |l| &mut l.attacked,
         |rows| rows.contains(&object),
+    )
+}
+pub(super) fn activated(
+    game: &Game,
+    object: ObjectRef,
+    history: &legality_work::Rows<ObjectRef>,
+) -> bool {
+    exact_member(
+        game,
+        || history,
+        object,
+        |l| &mut l.activated,
+        |rows| rows.binary_search(&object).is_ok(),
+    )
+}
+pub(super) fn blocked(
+    game: &Game,
+    object: ObjectRef,
+    history: &legality_work::Rows<ObjectRef>,
+) -> bool {
+    exact_member(
+        game,
+        || history,
+        object,
+        |l| &mut l.blocked,
+        |rows| rows.binary_search(&object).is_ok(),
     )
 }
 
@@ -1644,8 +1772,8 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
     let game = world.game();
     let mut effects = Vec::new();
     let mut groups = Vec::new();
-    let mut first_group = vec![0; game.state.objects.len()];
-    let mut times = vec![None; game.state.objects.len()];
+    let mut first_group = legality_work::table(0, game.state.objects.len());
+    let mut times = legality_work::table(None, game.state.objects.len());
     if let Some(roles) = world.roles() {
         for row in &roles.ability_timestamps {
             if world.reference(row.source.card) == row.source {

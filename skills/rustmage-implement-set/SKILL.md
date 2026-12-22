@@ -81,10 +81,12 @@ work counts, and test the manual route through play. Include combat, targeting,
 activated abilities, additional costs and other decisions in this review.
 
 Keep new public queries within `Game::check_work`. Use `legality_work::Rows`
-or `SharedVec` for new tables in `State`, `PlayerState`, `Object` and
-`RoleState`. Build an index once per visit for repeated lookups. Charge
-scans and products before doing the work. Reserve only the range borrowed
-when a helper takes a slice. A point read must stay constant time.
+or `SharedVec` for variable-length tables in state and selections, including
+nested records and mana projections. Index repeated lookups once per visit
+by exact object or ability. Preserve menu order. Include temporary vectors
+and borrowed slices when counting work. Charge scans and products before
+doing the work. Use `legality_work::table` to reserve the cost of initializing
+scratch space. A point read must stay constant time.
 The source audit cannot establish that an unmetered callback is linear.
 Test the raw action when indexed suggestions run out and replay every
 recommended tap as an ordinary action on an independent branch.

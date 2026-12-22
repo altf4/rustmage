@@ -73,7 +73,7 @@ pub(super) struct ExploreSequence {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct ExploreState {
-    pub sources: Vec<CardId>,
+    pub sources: legality_work::Rows<CardId>,
     pub known_top: [Option<ObjectRef>; 2],
     pub last: Option<ExploreEventView>,
     last_reference_viewers: u8,

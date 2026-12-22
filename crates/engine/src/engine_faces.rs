@@ -354,7 +354,10 @@ impl Game {
         let entries: Vec<_> = self
             .departed_source_entries(item, Zone::Exile, true, None)
             .map(|mut entry| {
-                entry.craft_materials = item.craft_materials.clone();
+                entry.craft_materials = item
+                    .craft_materials
+                    .as_deref()
+                    .map(|rows| Box::new(rows.as_slice().into()));
                 entry
             })
             .collect();

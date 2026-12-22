@@ -387,6 +387,22 @@ impl SpellView {
         self.refer_sources(objects.into_iter().map(DamageSourceRef::Object));
     }
     pub(super) fn refer_sources(&mut self, objects: impl IntoIterator<Item = DamageSourceRef>) {
+        let key = |r: DamageSourceRef| match r {
+            DamageSourceRef::Object(object) => linear::identity(Some(object)),
+            DamageSourceRef::StackObject { stack_object } => {
+                (1u128 << 127) | u128::from(stack_object)
+            }
+        };
+        let mut seen = linear::IdSet::default();
+        if let Some(rows) = self
+            .event_object
+            .as_ref()
+            .and_then(|e| e.semantic_objects.as_ref())
+        {
+            for &r in legality_work::rows(rows) {
+                seen.insert(key(r));
+            }
+        }
         for object in objects {
             if self.event_object.is_none() {
                 let primary = match object {
@@ -408,7 +424,7 @@ impl SpellView {
                 continue;
             }
             let rows = event.semantic_objects.get_or_insert_with(Default::default);
-            if !rows.contains(&object) {
+            if seen.insert(key(object)) {
                 rows.push(object);
             }
         }

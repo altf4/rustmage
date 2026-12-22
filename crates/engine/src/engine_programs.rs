@@ -70,8 +70,8 @@ pub(super) struct RememberedDamage {
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct ResolutionFacts {
     pub card_type: Option<crate::cards::CardTypeChoice>,
-    pub targets: Vec<TargetCardFacts>,
-    pub copy_targets: Vec<(ObjectRef, Option<CopyRecipe>)>,
+    pub targets: legality_work::Rows<TargetCardFacts>,
+    pub copy_targets: legality_work::Rows<(ObjectRef, Option<CopyRecipe>)>,
     pub damage: Option<RememberedDamage>,
     pub revealed_library_batch: Option<SharedVec<ObjectRef>>,
     pub remembered_controller_counts: [u64; 2],
@@ -131,8 +131,8 @@ pub(super) struct Resolution {
     pub optional_wheel: Option<OptionalWheel>,
     pub color_sequence: Option<Box<super::color_sequences::ColorCounterSequence>>,
     pub discards: [usize; 2],
-    pub selected_discards: [Vec<CardId>; 2],
-    pub milled: Vec<ObjectRef>,
+    pub selected_discards: [legality_work::Rows<CardId>; 2],
+    pub milled: legality_work::Rows<ObjectRef>,
     pub(super) discarded_card: Option<ObjectRef>,
     pub(super) discarded_kinds: u16,
     pub milled_selection: Option<Box<super::milled_selection::MilledSelection>>,
@@ -164,10 +164,10 @@ pub(super) struct LibraryChoice {
     remember_top: bool,
     pub return_within_life_gained: bool,
     pub return_noncreature_nonland: bool,
-    pub remaining: Vec<CardId>,
-    pub top: Vec<CardId>,
-    pub bottom: Vec<CardId>,
-    pub graveyard: Vec<CardId>,
+    pub remaining: legality_work::Rows<CardId>,
+    pub top: legality_work::Rows<CardId>,
+    pub bottom: legality_work::Rows<CardId>,
+    pub graveyard: legality_work::Rows<CardId>,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -298,10 +298,10 @@ impl Game {
             remember_top: false,
             return_within_life_gained: false,
             return_noncreature_nonland: false,
-            remaining,
-            top: Vec::new(),
-            bottom: Vec::new(),
-            graveyard: Vec::new(),
+            remaining: remaining.into(),
+            top: Default::default(),
+            bottom: Default::default(),
+            graveyard: Default::default(),
         }));
         self.state.pending = Pending::EffectLibrary { player };
         true
@@ -528,7 +528,7 @@ impl Game {
                 .map(|id| self.object_ref(id));
             let cards = entries::life_replacement_exile_cards(library, count, entering);
             if let Some(Some(receipt)) = &frozen
-                && receipt.exiled.as_ref() != cards.as_ref()
+                && receipt.exiled.as_ref().map(|rows| rows.as_slice()) != cards.as_deref()
             {
                 self.fail_frozen_mana_replay();
                 return;
@@ -5540,7 +5540,7 @@ impl Game {
                                 item.cast.filter(|_| !item.is_copy).map(|c| c.origin);
                             movement.evoked = item.cast.is_some_and(|c| c.evoked);
                             movement.apply_impending_cost(item.cast);
-                            movement.linked_cast_exile = linked_cast_exile;
+                            movement.linked_cast_exile = linked_cast_exile.into();
                             movement.offspring_paid =
                                 item.cast.is_some_and(|c| c.offspring == Some(true));
                             movement.gift = item.gift_context().map(Box::new);
@@ -5720,7 +5720,7 @@ impl Game {
                             .map(|object| (object, None))
                             .collect()
                     } else {
-                        Vec::new()
+                        Default::default()
                     },
                     ..ResolutionFacts::default()
                 })
@@ -5764,8 +5764,8 @@ impl Game {
             mana_payment: None,
             forage: None,
             repeated_life_choice: None,
-            selected_discards: [Vec::new(), Vec::new()],
-            milled: Vec::new(),
+            selected_discards: Default::default(),
+            milled: Default::default(),
             discarded_card: None,
             discarded_kinds: 0,
             milled_selection: None,
@@ -10298,7 +10298,7 @@ impl Game {
                 }
                 Instruction::RememberSourceLinkedExiles => {
                     let linked = self.linked_exile_for_item(&item);
-                    self.state.resolving.as_mut().unwrap().milled = linked;
+                    self.state.resolving.as_mut().unwrap().milled = linked.into();
                 }
                 Instruction::GrantExiledResultCastAfterCastingSpell => {
                     self.grant_remembered_exile_permission(
@@ -10523,7 +10523,12 @@ impl Game {
                 Instruction::PlayRememberedExilePaid => {
                     let cards = self.state.resolving.as_ref().unwrap().milled.clone();
                     if !cards.is_empty() {
-                        self.offer_cards_paid_cast(item.controller, Zone::Exile, cards, None);
+                        self.offer_cards_paid_cast(
+                            item.controller,
+                            Zone::Exile,
+                            cards.into(),
+                            None,
+                        );
                         self.state
                             .resolution_free_casts
                             .as_mut()
@@ -12038,7 +12043,7 @@ impl Game {
                         assert!(!choices.is_empty() && u16::try_from(choices.len()).is_ok());
                         self.state.pending = Pending::KeywordChoice {
                             player: item.controller,
-                            recipients: Box::new(recipients),
+                            recipients: Box::new(recipients.into()),
                             choices,
                         };
                         return;
@@ -14704,7 +14709,7 @@ impl Game {
                             distinct_colors: 0,
                             distinct_powers: false,
                             paired_qualities: None,
-                            selected: Vec::new(),
+                            selected: Default::default(),
                             distributed: None,
                             revealed_cohort: None,
                             destination_pending: false,
@@ -14732,7 +14737,7 @@ impl Game {
                             distinct_colors: 0,
                             distinct_powers: false,
                             paired_qualities: Some(roles),
-                            selected: Vec::new(),
+                            selected: Default::default(),
                             distributed: None,
                             revealed_cohort: None,
                             destination_pending: false,
@@ -14760,7 +14765,7 @@ impl Game {
                             distinct_colors: 0,
                             distinct_powers: false,
                             paired_qualities: None,
-                            selected: Vec::new(),
+                            selected: Default::default(),
                             distributed: None,
                             revealed_cohort: None,
                             destination_pending: false,
@@ -14943,7 +14948,7 @@ impl Game {
                                 Instruction::SearchDistinctPowers(_)
                             ),
                             paired_qualities: None,
-                            selected: Vec::new(),
+                            selected: Default::default(),
                             distributed: None,
                             revealed_cohort: None,
                             destination_pending: false,
@@ -15004,7 +15009,7 @@ impl Game {
                             distinct_colors: 0,
                             distinct_powers: false,
                             paired_qualities: None,
-                            selected: Vec::new(),
+                            selected: Default::default(),
                             distributed: None,
                             revealed_cohort: None,
                             destination_pending: false,
@@ -16028,10 +16033,10 @@ impl Game {
                                     instruction,
                                     Instruction::SurveilOneReturnNoncreatureNonland
                                 ),
-                                remaining,
-                                top: Vec::new(),
-                                bottom: Vec::new(),
-                                graveyard: Vec::new(),
+                                remaining: remaining.into(),
+                                top: Default::default(),
+                                bottom: Default::default(),
+                                graveyard: Default::default(),
                             }));
                         self.state.pending = Pending::EffectLibrary {
                             player: item.controller,

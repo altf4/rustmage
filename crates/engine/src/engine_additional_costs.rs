@@ -329,7 +329,10 @@ impl Game {
         else {
             return false;
         };
-        let selected = a.additional_group.as_deref().map_or(&[][..], Vec::as_slice);
+        let selected = a
+            .additional_group
+            .as_deref()
+            .map_or(&[][..], |rows| rows.as_slice());
         materials.accepts(selected.len()) && self.cast_cost_group_fundable(selected, true)
     }
     pub(super) fn resolution_payment_candidate(
@@ -987,7 +990,7 @@ impl Game {
             return false;
         }
         let mut group = chosen.to_vec();
-        let mut used = vec![false; self.state.objects.len()];
+        let mut used = legality_work::table(false, self.state.objects.len());
         for r in chosen {
             if std::mem::replace(&mut used[r.card as usize], true) {
                 return false;
@@ -1024,7 +1027,7 @@ impl Game {
     ) -> bool {
         let source = goal.source.as_ref().expect("activation source").0;
         let mut selected = Vec::with_capacity(usize::from(amount).min(self.state.objects.len()));
-        let mut used = vec![false; self.state.objects.len()];
+        let mut used = legality_work::table(false, self.state.objects.len());
         // Keys are parts of printed names in the fixed catalogue. The tree
         // depth is bounded independently of the number of objects in play.
         let mut names = std::collections::BTreeSet::new();
@@ -1100,7 +1103,7 @@ impl Game {
             });
             let selected = current
                 .and_then(|a| a.additional_group.as_deref())
-                .map_or(&[][..], Vec::as_slice);
+                .map_or(&[][..], |rows| rows.as_slice());
             return self.variable_cost_group_fundable(
                 goal.clone(),
                 self.funding_purpose(&goal),
@@ -1127,7 +1130,7 @@ impl Game {
                         && a.item.controller == goal.actor
                 })
                 .and_then(|a| a.creature_counter_cost.as_deref())
-                .map_or(&[][..], Vec::as_slice);
+                .map_or(&[][..], |rows| rows.as_slice());
             return self.counter_cost_fundable(goal, purpose, spec, selected);
         }
         if matches!(
@@ -1417,9 +1420,7 @@ impl Game {
             _ => None,
         };
         if let Some(amount) = group_amount {
-            let group = a
-                .additional_group
-                .get_or_insert_with(|| Box::new(Vec::new()));
+            let group = a.additional_group.get_or_insert_with(Box::default);
             group.push(object);
             if group.len() < amount {
                 return;
@@ -2302,11 +2303,11 @@ impl Game {
             creature_counter_payments: a
                 .creature_counter_cost
                 .as_ref()
-                .map_or_else(Vec::new, |v| v.as_ref().clone()),
+                .map_or_else(Vec::new, |v| v.as_ref().to_vec()),
             selected_group: a
                 .additional_group
                 .as_ref()
-                .map_or_else(Vec::new, |v| v.as_ref().clone()),
+                .map_or_else(Vec::new, |v| v.as_ref().to_vec()),
             paid: a.additional_paid,
             can_finish_group: spec
                 .kind

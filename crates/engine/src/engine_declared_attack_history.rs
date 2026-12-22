@@ -25,8 +25,8 @@ struct DeclaredAttackRow {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct DeclaredAttackHistory {
-    queried: Vec<&'static str>,
-    rows: Vec<DeclaredAttackRow>,
+    queried: legality_work::Rows<&'static str>,
+    rows: legality_work::Rows<DeclaredAttackRow>,
     combat_start: usize,
     /// Actual player and planeswalker controller seats attacked by each player this turn.
     player_or_planeswalker_defenders: [u8; 2],
@@ -83,7 +83,7 @@ impl Game {
             .state
             .declared_attack_history
             .as_ref()
-            .map_or_else(Vec::new, |h| h.queried.clone());
+            .map_or_else(Vec::new, |h| h.queried.to_vec());
         // Public definitions opt in even when currently suppressed: restoration
         // during the combat must not query newly changed live characteristics.
         for (id, object) in self
@@ -153,13 +153,13 @@ impl Game {
             .collect::<Vec<_>>();
         let history = self.state.declared_attack_history.get_or_insert_with(|| {
             Box::new(DeclaredAttackHistory {
-                queried: Vec::new(),
-                rows: Vec::new(),
+                queried: Default::default(),
+                rows: Default::default(),
                 combat_start: 0,
                 player_or_planeswalker_defenders: [0; 2],
             })
         });
-        history.queried = queried;
+        history.queried = queried.into();
         history.rows.extend(rows);
         history.player_or_planeswalker_defenders[player.index()] |= defenders;
     }
@@ -207,16 +207,11 @@ impl Game {
             row.view.player == player
                 && subtype.is_none_or(|typ| row.view.granted_subtypes.has(row.view.definition, typ))
         };
+        let mut seen = linear::IdSet::default();
         history
             .rows
             .iter()
-            .enumerate()
-            .filter(|(index, row)| {
-                matches(row)
-                    && !history.rows[..*index].iter().any(|previous| {
-                        previous.view.object == row.view.object && matches(previous)
-                    })
-            })
+            .filter(|row| matches(row) && seen.insert(linear::identity(Some(row.view.object))))
             .count()
     }
     pub(super) fn declared_attack_this_combat(&self, object: ObjectRef) -> bool {

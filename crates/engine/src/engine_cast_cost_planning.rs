@@ -34,21 +34,21 @@ pub(super) struct CostContext {
     source: ObjectRef,
     source_tap_reserved: bool,
     source_counter_reservation: Counters,
-    clauses: Vec<CastCostRow>,
+    clauses: legality_work::Rows<CastCostRow>,
     active: Option<u16>,
-    casualty: Vec<CasualtyDeclaration>,
-    conspire: Vec<ConspireDeclaration>,
+    casualty: legality_work::Rows<CasualtyDeclaration>,
+    conspire: legality_work::Rows<ConspireDeclaration>,
     additional: Option<AdditionalCost>,
     additional_life: bool,
     forage: Option<ForageRoute>,
     origin_forage: Option<forage::ForageSelection>,
-    paid_evidence: Vec<ObjectRef>,
-    escape_exiles: Vec<ObjectRef>,
-    selected: Vec<ObjectRef>,
+    paid_evidence: legality_work::Rows<ObjectRef>,
+    escape_exiles: legality_work::Rows<ObjectRef>,
+    selected: legality_work::Rows<ObjectRef>,
     exact: bool,
-    counters: Vec<(ObjectRef, CounterKind)>,
+    counters: legality_work::Rows<(ObjectRef, CounterKind)>,
     mana: Option<ManaCost>,
-    teammates: Vec<ObjectRef>,
+    teammates: legality_work::Rows<ObjectRef>,
     teamwork_exact: bool,
     delve_selected: bool,
     pub(super) tap_payment_used: usize,
@@ -107,7 +107,7 @@ impl CostContext {
         if need == 0 || self.exact {
             return;
         }
-        let mut produces = vec![false; reserved.len()];
+        let mut produces = legality_work::table(false, reserved.len());
         for m in modes {
             produces[world.resources[m.resource].id as usize] = true;
         }
@@ -135,12 +135,7 @@ impl CostContext {
         }
     }
 
-    pub(super) fn only_mana_remaining(&self) -> bool {
-        self.clauses
-            .iter()
-            .all(|row| row.paid || row.clause == CastCostClause::Mana)
-    }
-
+    #[cfg(feature = "test-support")]
     pub(super) fn crafts_permanents(&self) -> bool {
         self.clauses.iter().any(|row| {
             !row.paid
@@ -156,6 +151,7 @@ impl CostContext {
         })
     }
 
+    #[cfg(feature = "test-support")]
     pub(super) fn needs_web_return(&self) -> bool {
         self.clauses
             .iter()
@@ -177,18 +173,22 @@ impl CostContext {
         // Paid selections remain on the announcement as receipts. Only an
         // unpaid printed cost can supply the current choice's prefix.
         if !a.additional_paid {
-            selected = a.additional_group.as_deref().cloned().unwrap_or_default();
+            selected = a
+                .additional_group
+                .as_deref()
+                .map(|rows| rows.to_vec())
+                .unwrap_or_default();
             if selected.is_empty() {
                 selected.extend(a.additional);
             }
             exact = a.additional.is_some() || a.additional_group_complete;
             if let Some(f) = &a.forage {
-                selected = f.selected.clone();
+                selected = f.selected.to_vec();
                 exact = f.complete();
             }
         }
         if let Some(e) = a.evidence.as_ref().filter(|e| !e.paid) {
-            selected = e.selected.clone();
+            selected = e.selected.to_vec();
             exact = e.complete;
         }
         let mut source_tap_reserved = false;
@@ -221,7 +221,7 @@ impl CostContext {
             mana_closed: c.mana_closed,
             source_tap_reserved,
             source_counter_reservation,
-            teammates: c.teammates.clone(),
+            teammates: c.teammates.as_slice().into(),
             teamwork_exact: false,
             actor: a.item.controller,
             life_cost_kind: life_loss::CostKind::item(&a.item),
@@ -246,7 +246,7 @@ impl CostContext {
                 .source
                 .expect("cost announcement has object source")
                 .object,
-            clauses: c.clauses.clone(),
+            clauses: c.clauses.as_slice().into(),
             active: c.active,
             casualty: a.casualty.as_deref().cloned().unwrap_or_default(),
             conspire: a.conspire.as_deref().cloned().unwrap_or_default(),
@@ -254,9 +254,9 @@ impl CostContext {
             additional_life: a.additional_life,
             forage: a.forage.as_ref().and_then(|v| v.route),
             origin_forage: c.origin_forage.as_deref().cloned(),
-            paid_evidence: c.paid_evidence.clone(),
-            escape_exiles: c.escape_exiles.clone(),
-            selected,
+            paid_evidence: c.paid_evidence.as_slice().into(),
+            escape_exiles: c.escape_exiles.as_slice().into(),
+            selected: selected.into(),
             exact,
             // The announcement retains the printed payment as an observation receipt.
             // Falco's separate counter clause starts with its own empty selection.
@@ -268,7 +268,7 @@ impl CostContext {
                     .cloned()
                     .unwrap_or_default()
             } else {
-                Vec::new()
+                Default::default()
             },
         }))
     }
@@ -297,14 +297,8 @@ impl FundingState<'_> {
     pub(super) fn mana_window_open(&self, goal: &FundingGoal) -> bool {
         goal.requires_mana() && self.cast_costs.as_ref().is_none_or(|c| !c.mana_closed)
     }
-    // Even a pure alternative price (such as Treasure-only mana) may
-    // install a context for a proposal. It has no separate costs to order.
-    pub(super) fn has_cost_rows(&self) -> bool {
-        self.cast_costs
-            .as_deref()
-            .is_some_and(|c| !c.clauses.is_empty())
-    }
 
+    #[cfg(feature = "test-support")]
     /// Keep a fixed mana requirement for reveals, graveyard exiles, craft and
     /// witnessed returns. The fixed-world proof separately excludes departures
     /// that could restore mana sources or change an attached recipient.
@@ -350,6 +344,7 @@ impl FundingState<'_> {
                     })
         })
     }
+    #[cfg(feature = "test-support")]
     /// In the fixed tap-only proof, a live exile link is inert unless one of
     /// the remaining ordered costs can remove its source. Unknown cost packets
     /// are rejected separately by `fixed_mana_costs`.
@@ -1346,6 +1341,7 @@ impl FundingState<'_> {
                     choices.push((Some(Zone::Exile), None));
                 }
                 if o.zone == Zone::Battlefield && kinds & 1 != 0 && !o.is_token() {
+let mut gains=linear::IdSet::default();
                     for &id in self.static_sources() {
                         let provider = self.object(id);
                         let Some(ZoneReplacementRule::ExileOpposingNontokenCreatureDeathLinked {
@@ -1359,7 +1355,7 @@ impl FundingState<'_> {
                             && self.printed_abilities_available(id)
                         {
                             let choice = (Some(Zone::Exile), Some((provider.controller, life)));
-                            if !choices.contains(&choice) {
+if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
                                 choices.push(choice);
                             }
                         }
@@ -1692,7 +1688,7 @@ impl FundingState<'_> {
     }
     pub(super) fn set_cost_counter_prefix(&mut self, selected: &[(ObjectRef, CounterKind)]) {
         if let Some(c) = &mut self.cast_costs {
-            c.counters = selected.to_vec();
+            c.counters = selected.into();
         }
     }
     /// Ordered payment starts after the mana ability window (CR 601.2g–h).
@@ -1725,6 +1721,7 @@ impl FundingState<'_> {
         self.complete_cost_rows(context, &context.unpaid())
     }
 
+    #[cfg(feature = "test-support")]
     /// A linked permanent may return when the player pays a nonmana cost.
     /// That return is too late to tap. A sacrifice or other departure during
     /// a mana activation can instead return a live producer, so require every
@@ -1833,7 +1830,7 @@ impl FundingState<'_> {
         };
         // In this packet neither evidence nor mana contributors can add a
         // graveyard card. Ignore prohibitions for a conservative upper bound.
-        let mut spent = vec![false; self.game.state.objects.len()];
+        let mut spent = legality_work::table(false, self.game.state.objects.len());
         for paid in &c.paid_evidence {
             spent[paid.card as usize] = true;
         }
@@ -2436,7 +2433,7 @@ impl FundingState<'_> {
     }
     pub(in crate::engine) fn set_teamwork_prefix(&mut self, selected: &[ObjectRef], exact: bool) {
         let c = self.cast_costs.as_mut().expect("teamwork cost context");
-        c.teammates = selected.to_vec();
+        c.teammates = selected.into();
         c.teamwork_exact = exact;
     }
     fn complete_teamwork_clause(
@@ -2460,7 +2457,7 @@ impl FundingState<'_> {
         }
         let mut next = self.clone();
         let mut sum = saddle::PowerSum::default();
-        let mut selected = vec![false; self.game.state.objects.len()];
+        let mut selected = legality_work::table(false, self.game.state.objects.len());
         for &r in &c.teammates {
             if std::mem::replace(&mut selected[r.card as usize], true) {
                 return false;
@@ -3037,7 +3034,7 @@ impl FundingState<'_> {
         }
         // A printed cost can already own a specific permanent while a
         // different clause (e.g. forage) still needs its own witness.
-        let mut spent = vec![false; self.game.state.objects.len()];
+        let mut spent = legality_work::table(false, self.game.state.objects.len());
         if collecting_evidence {
             for r in &c.paid_evidence {
                 spent[r.card as usize] = true;
@@ -3160,7 +3157,7 @@ impl FundingState<'_> {
                 candidates.swap(0, best);
             }
         }
-        let mut eligible = vec![None; self.game.state.objects.len()];
+        let mut eligible = legality_work::table(None, self.game.state.objects.len());
         for &r in &candidates {
             eligible[r.card as usize] = Some(r);
         }
@@ -3248,7 +3245,7 @@ impl FundingState<'_> {
         {
             return false;
         }
-        let mut used = vec![false; self.game.state.objects.len()];
+        let mut used = legality_work::table(false, self.game.state.objects.len());
         let distinct = matches!(
             spec.kind.payment_kind(),
             EffectChoiceKind::SacrificeDifferentNames(_)
@@ -3389,7 +3386,7 @@ impl FundingState<'_> {
             return false;
         };
         if paid.is_empty() {
-            paid.resize(self.resource_by_id.len(), Counters::default());
+            paid = legality_work::table(Counters::default(), self.resource_by_id.len());
         }
         let mut covered = 0u128;
         let mut left = needed as u64;
@@ -3525,22 +3522,22 @@ impl Game {
                 })
                 .collect(),
             active: None,
-            casualty: Vec::new(),
-            conspire: Vec::new(),
+            casualty: Default::default(),
+            conspire: Default::default(),
             additional: Some(spec),
             additional_life: false,
             forage: None,
             origin_forage: None,
-            paid_evidence: Vec::new(),
-            escape_exiles: Vec::new(),
-            selected: Vec::new(),
+            paid_evidence: Default::default(),
+            escape_exiles: Default::default(),
+            selected: Default::default(),
             exact: false,
-            counters: Vec::new(),
+            counters: Default::default(),
             mana: Some(ManaCost {
                 colored: goal.required,
                 generic: goal.generic,
             }),
-            teammates: Vec::new(),
+            teammates: Default::default(),
             teamwork_exact: false,
         })));
         if spec.kind.additional_life_payment().is_some()
@@ -3922,7 +3919,7 @@ impl Game {
         };
         let mut world = self.cast_cost_world(a);
         let c = world.cast_costs.as_mut().unwrap();
-        c.selected = vec![object];
+        c.selected = vec![object].into();
         c.exact = true;
         world.cost_completion()
     }
@@ -3935,9 +3932,9 @@ impl Game {
         let mut world = self.cast_cost_world(a);
         let c = world.cast_costs.as_mut().unwrap();
         if let Some(origin) = &mut c.origin_forage {
-            origin.selected = selected.to_vec();
+            origin.selected = selected.into();
         } else {
-            c.selected = selected.to_vec();
+            c.selected = selected.into();
             c.exact = exact;
         }
         world.cost_completion()
@@ -3948,7 +3945,7 @@ impl Game {
     ) -> bool {
         let a = self.state.announcing.as_ref().unwrap();
         let mut world = self.cast_cost_world(a);
-        world.cast_costs.as_mut().unwrap().counters = selected.to_vec();
+        world.cast_costs.as_mut().unwrap().counters = selected.into();
         world.cost_completion()
     }
     pub(in crate::engine) fn conspire_intent_fundable(&self, pay: bool) -> bool {
@@ -4044,7 +4041,7 @@ impl Game {
                 delve_selected: false,
                 tap_payment_used: 0,
                 mana_closed: false,
-                teammates: Vec::new(),
+                teammates: Default::default(),
                 teamwork_exact: false,
                 actor: goal.actor,
                 life_cost_kind: goal.life_cost_kind(purpose),
@@ -4055,19 +4052,19 @@ impl Game {
                     card: 0,
                     generation: 0,
                 },
-                clauses: Vec::new(),
+                clauses: Default::default(),
                 active: None,
-                casualty: Vec::new(),
-                conspire: Vec::new(),
+                casualty: Default::default(),
+                conspire: Default::default(),
                 additional: None,
                 additional_life: false,
                 forage: None,
                 origin_forage: None,
-                paid_evidence: Vec::new(),
-                escape_exiles: Vec::new(),
-                selected: Vec::new(),
+                paid_evidence: Default::default(),
+                escape_exiles: Default::default(),
+                selected: Default::default(),
                 exact: false,
-                counters: Vec::new(),
+                counters: Default::default(),
             })));
         }
         let c = world.cast_costs.as_mut().unwrap();
@@ -4150,7 +4147,7 @@ impl Game {
         let grants = current
             .and_then(|a| a.casualty.as_deref())
             .cloned()
-            .unwrap_or_else(|| self.casualty_grants(goal.actor, spell.card, source));
+            .unwrap_or_else(|| self.casualty_grants(goal.actor, spell.card, source).into());
         if !ordered_additional
             && grants.is_empty()
             && extra.is_empty()
@@ -4244,7 +4241,10 @@ impl Game {
                     });
                 }
                 for &clause in extra {
-                    if !clauses.iter().any(|r| r.clause == clause) {
+                    if !legality_work::rows(&clauses)
+                        .iter()
+                        .any(|r| r.clause == clause)
+                    {
                         clauses.push(CastCostRow {
                             clause,
                             paid: false,
@@ -4259,7 +4259,7 @@ impl Game {
                         .is_some_and(|c| c.mana_closed),
                     teammates: current
                         .and_then(|a| a.cast_costs.as_ref())
-                        .map_or_else(Vec::new, |c| c.teammates.clone()),
+                        .map_or_else(Default::default, |c| c.teammates.as_slice().into()),
                     teamwork_exact: false,
                     actor: goal.actor,
                     life_cost_kind: life_loss::CostKind::SpellOrNonmanaActivation,
@@ -4289,9 +4289,9 @@ impl Game {
                     source,
                     source_tap_reserved: false,
                     source_counter_reservation: Counters::default(),
-                    clauses,
+                    clauses: clauses.into(),
                     active: None,
-                    casualty: casualty.to_vec(),
+                    casualty: casualty.clone(),
                     conspire: current
                         .and_then(|a| a.conspire.as_deref())
                         .cloned()
@@ -4300,11 +4300,11 @@ impl Game {
                     additional_life: current.is_some_and(|a| a.additional_life),
                     forage: chosen_route,
                     origin_forage: None,
-                    paid_evidence: Vec::new(),
-                    escape_exiles: Vec::new(),
-                    selected: selected.to_vec(),
+                    paid_evidence: Default::default(),
+                    escape_exiles: Default::default(),
+                    selected: selected.into(),
                     exact,
-                    counters: counters.to_vec(),
+                    counters: counters.into(),
                 };
                 let mut world = FundingState::from_game_with_convoke(
                     self,
@@ -4361,24 +4361,25 @@ impl Game {
                     clause: CastCostClause::Mana,
                     paid: false,
                 },
-            ],
+            ]
+            .into(),
             active: None,
-            casualty: Vec::new(),
-            conspire: Vec::new(),
+            casualty: Default::default(),
+            conspire: Default::default(),
             additional: Some(spec),
             additional_life: false,
             forage: None,
             origin_forage: None,
-            paid_evidence: Vec::new(),
-            escape_exiles: Vec::new(),
-            selected: selected.to_vec(),
+            paid_evidence: Default::default(),
+            escape_exiles: Default::default(),
+            selected: selected.into(),
             exact: false,
-            counters: Vec::new(),
+            counters: Default::default(),
             mana: Some(ManaCost {
                 colored: goal.required,
                 generic: goal.generic,
             }),
-            teammates: Vec::new(),
+            teammates: Default::default(),
             teamwork_exact: false,
         })));
         world.reachable(&goal)

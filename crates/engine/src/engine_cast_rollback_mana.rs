@@ -50,7 +50,7 @@ pub(super) struct LifePaymentReceipt {
     pub amount: i128,
     pub loss: life_loss::LossPlan,
     pub entry_index: Option<usize>,
-    pub exiled: Option<Vec<ObjectRef>>,
+    pub exiled: Option<legality_work::Rows<ObjectRef>>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -103,30 +103,30 @@ pub(super) struct ManaEvent {
     pub production: Mana,
     /// Mana produced by triggered mana abilities after this event.
     pub tap_bonus: Mana,
-    pub tap_bonus_lots: Vec<(mana_lots::Quality, Mana)>,
+    pub tap_bonus_lots: legality_work::Rows<(mana_lots::Quality, Mana)>,
     pub recolor: Option<u8>,
     /// The source actually lost a Time counter after this mana was produced.
     pub time_removal: Option<ObjectRef>,
-    pub damage: Option<Box<Vec<ManaDamageStep>>>,
+    pub damage: Option<Box<legality_work::Rows<ManaDamageStep>>>,
     pub quality: Option<mana_lots::Quality>,
-    pub spent_lots: Vec<(mana_lots::Quality, Mana)>,
+    pub spent_lots: legality_work::Rows<(mana_lots::Quality, Mana)>,
     /// Fully replaced, ordered activation-cost placements from the actual event.
-    pub counter_costs: Vec<Vec<replacements::CounterPlacement>>,
+    pub counter_costs: legality_work::Rows<legality_work::Rows<replacements::CounterPlacement>>,
     /// The actual source placement after production, including its replacements.
     pub counter_effect: Option<Box<replacements::CounterPlacement>>,
-    pub entries: Vec<entries::EntryBatch>,
-    pub life_payments: Vec<LifePaymentReceipt>,
-    pub life_gains: Vec<LifeGainReceipt>,
+    pub entries: legality_work::Rows<entries::EntryBatch>,
+    pub life_payments: legality_work::Rows<LifePaymentReceipt>,
+    pub life_gains: legality_work::Rows<LifeGainReceipt>,
     /// The actual post-production gain, before applying the recorded replacements.
     pub gain_followup: u16,
     /// Library order after each completed shuffle, shared with the original
     /// event until a later movement detaches the library.
-    pub shuffles: Vec<FrozenShuffle>,
-    pub moves: Vec<FrozenZoneMove>,
-    pub allocations: Vec<(CardId, u64)>,
-    pub triggers: Vec<SpellView>,
+    pub shuffles: legality_work::Rows<FrozenShuffle>,
+    pub moves: legality_work::Rows<FrozenZoneMove>,
+    pub allocations: legality_work::Rows<(CardId, u64)>,
+    pub triggers: legality_work::Rows<SpellView>,
     /// Waiting callbacks retain the actual activation packet and departure facts.
-    pub delayed_stack_triggers: Vec<SpellView>,
+    pub delayed_stack_triggers: legality_work::Rows<SpellView>,
     pub irreversible: bool,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -490,7 +490,7 @@ impl Game {
         let pool = self.state.players[event.actor.index()].mana.map(u128::from);
         let lots = self.mana_lots(event.actor);
         let ordinary = mana_lots::ordinary(pool, lots);
-        let mut allocations = vec![[0; 6]; lots.len()];
+        let mut allocations = legality_work::table([0; 6], lots.len());
         let mut ordinary_payment = payment;
         for &(quality, amounts) in &event.spent_lots {
             let Some(index) = lots.iter().position(|lot| lot.quality == quality) else {
@@ -514,7 +514,7 @@ impl Game {
             return false;
         }
         if !lots.is_empty() {
-            self.state.mana_lots.as_mut().unwrap().replay = Some(allocations);
+            self.state.mana_lots.as_mut().unwrap().replay = Some(allocations.into());
         }
         true
     }
@@ -775,7 +775,7 @@ impl Game {
                         threshold,
                         excluded: Some(source),
                         source_exiles: Box::default(),
-                        selected: objects.to_vec(),
+                        selected: objects.into(),
                         total,
                         complete: true,
                         paid: false,
@@ -802,9 +802,10 @@ impl Game {
                         EffectChoiceKind::TapPermanents(amount) => amount as usize,
                         _ => return false,
                     };
+                    let mut seen = linear::IdSet::default();
                     if objects.len() != amount
-                        || objects.iter().enumerate().any(|(index, &object)| {
-                            objects[..index].contains(&object)
+                        || objects.iter().any(|&object| {
+                            !seen.insert(linear::identity(Some(object)))
                                 || (matches!(kind, EffectChoiceKind::TapPermanents(_))
                                     && cost.tap
                                     && object == source)
@@ -815,7 +816,7 @@ impl Game {
                     }
                     forage = forage_route.map(|route| forage::ForageSelection {
                         route: Some(route),
-                        selected: objects.to_vec(),
+                        selected: objects.into(),
                         skip_to: 0,
                     });
                 }
@@ -834,14 +835,18 @@ impl Game {
             .as_mut()
             .unwrap()
             .active = Some(Box::new(ActiveManaReplay {
-            counter_costs: event.counter_costs.clone().into(),
-            entries: event.entries.clone().into(),
-            life_payments: event.life_payments.clone().into(),
-            life_gains: event.life_gains.clone().into(),
+            counter_costs: event
+                .counter_costs
+                .iter()
+                .map(|batch| batch.to_vec())
+                .collect(),
+            entries: event.entries.to_vec().into(),
+            life_payments: event.life_payments.to_vec().into(),
+            life_gains: event.life_gains.to_vec().into(),
             entries_seen: 0,
-            shuffles: event.shuffles.clone().into(),
-            moves: event.moves.clone().into(),
-            allocations: event.allocations.clone().into(),
+            shuffles: event.shuffles.to_vec().into(),
+            moves: event.moves.to_vec().into(),
+            allocations: event.allocations.to_vec().into(),
             failed: false,
         }));
         match &event.kind {
@@ -912,9 +917,7 @@ impl Game {
         self.add_quality_mana(event.actor, event.production, event.quality);
         if event.tap_bonus != [0; 6] {
             self.add_mana(event.actor, event.tap_bonus);
-            for &(quality, mana) in &event.tap_bonus_lots {
-                self.add_produced_mana_lot(event.actor, mana, quality);
-            }
+            self.add_tap_bonus_lots(event.actor, &event.tap_bonus_lots);
         }
         if event
             .time_removal
