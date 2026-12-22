@@ -186,10 +186,16 @@ On larger battlefields the helper can only pay a standalone mana-only
 spell with plain basic lands and at most 256 objects off the battlefield.
 It hands off before building a payment for potential contributors or
 selected evidence, and before exploring choices between tap-trigger
-colors. The same limits apply to floating mana. When recording both
-seats' evidence, at most 32 objects may be active outside the libraries
-and outside-game zone. A hidden card's identity never decides how many
-objects fit. These limits apply only to the optional policy.
+colors. The same limits apply to floating mana.
+
+`SearchGame` records both seats' views before each payment action. It allows
+up to 32 permanents and separately up to 64 active objects in other zones.
+A hand or graveyard card never takes a permanent's place in this count.
+The limit of 32 permanents still applies on an all-basic battlefield
+because the recorded views need the full payment menu. These counts use
+only zones, keeping hidden identities private. They limit the optional
+helper, leaving the player's individual actions available.
+
 Rustmage requires `panic = "unwind"` for transactional rejection. The
 engine rejects builds configured to abort on panic.
 

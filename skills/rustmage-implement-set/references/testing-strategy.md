@@ -101,6 +101,11 @@ final state. With enough ordinary mana, the complex source should stay
 unused. Check raw and indexed actions on independent branches and restore.
 Use optimized timings for context. Time thresholds cannot enforce a bound.
 
+Test automatic payments in both `Game` and `SearchGame`. Grow permanents
+and cards in other zones independently. A card in hand or in a graveyard
+must not count as a permanent. Compare both seats' recorded views with
+manual replay. Check the last supported size and the first handoff.
+
 Exercise `manual_actions` when a menu can be partial. Verify a named raw
 proposal and a rejected one, indexed agreement across the exposed prefix,
 and unchanged state on a forced handoff. Add new query boundaries to

@@ -711,6 +711,26 @@ fn scan(root: &Path) -> BTreeSet<String> {
         (
             "engine_auto_tap_limits.rs",
             "bounded_tap_interactions",
+            "bounded_tap_context",
+        ),
+        (
+            "engine_auto_tap_limits.rs",
+            "bounded_payment_view",
+            "small_battlefield",
+        ),
+        (
+            "engine_auto_tap_limits.rs",
+            "bounded_payment_view",
+            "bounded_tap_context",
+        ),
+        (
+            "engine_search_game.rs",
+            "payment_frames",
+            "bounded_payment_view",
+        ),
+        (
+            "engine_auto_tap_limits.rs",
+            "bounded_tap_context",
             "active_off_battlefield",
         ),
         (

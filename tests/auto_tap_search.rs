@@ -271,8 +271,17 @@ fn an_unselected_stadium_cannot_start_a_counter_projection_for_evidence() {
 
 #[test]
 fn a_large_pre_action_menu_leaves_both_histories_unchanged() {
-    // Too many active objects to construct the first pre-action menu.
-    check_evidence_plan("Grizzly Bears", 22, 20, AutoTapStatus::NeedsDecision);
+    // A recorded action must retain the entire pre-action menu, even
+    // though unrecorded play can pay on a larger board of basic lands.
+    check_evidence_plan("Grizzly Bears", 33, 24, AutoTapStatus::NeedsDecision);
+}
+
+#[test]
+fn hands_do_not_consume_the_recorded_payment_battlefield_limit() {
+    // Even this simple payment used to hand off at 22 lands because
+    // hands and the announced spell counted as permanents.
+    check_evidence_plan("Grizzly Bears", 22, 20, AutoTapStatus::Completed);
+    check_evidence_plan("Grizzly Bears", 32, 24, AutoTapStatus::Completed);
 }
 
 #[test]
@@ -330,6 +339,23 @@ fn check_evidence_plan(name: &str, minimum_lands: usize, deck: usize, expected: 
         units::{TEST_UNIT_ALLOCATIONS, TEST_UNIT_STEPS},
     };
     let mut live = evidence_deal(name, minimum_lands, deck, vec![Card::Island; 32]);
+    let objects = &live.game().state.objects;
+    assert_eq!(
+        objects
+            .iter()
+            .filter(|o| o.zone == Zone::Battlefield)
+            .count(),
+        minimum_lands
+    );
+    if minimum_lands >= 22 {
+        assert!(
+            objects
+                .iter()
+                .filter(|o| !matches!(o.zone, Zone::Library | Zone::Outside))
+                .count()
+                > 32
+        );
+    }
     let rev = live.game().revision();
     let id = live.game().attempt_view(P0).unwrap().attempt_id;
     let options = AutoTapOptions::default();
@@ -350,11 +376,11 @@ fn check_evidence_plan(name: &str, minimum_lands: usize, deck: usize, expected: 
     let allocations = TEST_UNIT_ALLOCATIONS.get();
     assert!(allocations <= 64);
     assert!(steps <= allocations * live.game().state.objects.len());
-    assert_eq!(steps != 0, name == "Gigantosaurus");
     assert_eq!(
         plan.status, expected,
-        "{steps} inspected, {allocations} allocations"
+        "{minimum_lands} lands, {steps} inspected, {allocations} allocations"
     );
+    assert_eq!(steps != 0, expected == AutoTapStatus::Completed);
     assert_eq!(live.snapshot(), root);
     assert_eq!(live.game().revision(), rev);
     assert_eq!(live.recorded_view_bytes(), bytes);

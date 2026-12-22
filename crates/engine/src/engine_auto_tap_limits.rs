@@ -264,21 +264,15 @@ impl Game {
             && s.stack.len() <= MAX_INTERACTIONS
     }
 
-    /// Exact observation includes *all* legal actions. Generating one such
-    /// menu per primitive is optional for a plain Game but mandatory when
-    /// recording a SearchGame. Bound the candidate surface separately.
+    /// A recorded payment needs both players' observations before each
+    /// primitive. Use the same separate zone limits as direct payment, but
+    /// keep the battlefield bound even when all the lands are basic.
     pub(in crate::engine) fn bounded_payment_view(&self) -> bool {
         [Player::P0, Player::P1]
             .into_iter()
             .all(|p| self.mana_lots(p).len() <= MAX_INTERACTIONS)
-            && self
-                .state
-                .objects
-                .iter()
-                .filter(|o| !matches!(o.zone, Zone::Library | Zone::Outside))
-                .nth(MAX_INTERACTIONS)
-                .is_none()
-            && self.bounded_tap_interactions()
+            && self.small_battlefield()
+            && self.bounded_tap_context()
     }
 
     pub(crate) fn auto_payment_observation(&self, actor: Player) -> Option<Observation> {
@@ -313,22 +307,21 @@ impl Game {
     /// The raw action interpreter can revisit every object for each interacting
     /// source. Limit that independent dimension before even the first tap.
     pub(super) fn bounded_tap_interactions(&self) -> bool {
+        // Only the unrecorded path can skip a full menu on a large board
+        // of plain basic lands.
+        self.bounded_tap_context() && (self.small_battlefield() || self.plain_basic_board())
+    }
+
+    fn bounded_tap_context(&self) -> bool {
         let s = &self.state;
-        if !self.bounded_registries()
-            || s.static_sources.len() > MAX_PROVIDERS
-            || s.tap_sources.len() > MAX_PROVIDERS
-            || s.roles.as_ref().is_some_and(|r| r.ability_timestamps.len() > MAX_INTERACTIONS)
-            // Outside the battlefield, only a bounded number of active
-            // objects can participate in costs, triggers and zone changes.
-            || s.objects.iter().filter(|o| active_off_battlefield(o.zone))
-                .nth(MAX_OFF_BATTLEFIELD).is_some()
-        {
-            return false;
-        }
-        // Small active boards can use the full direct-action interpreter.
-        // The unbounded case admits plain basic lands only. In particular a
-        // global layer must not turn N stats checks into N battlefield scans.
-        self.small_battlefield() || self.plain_basic_board()
+        self.bounded_registries()
+            && s.static_sources.len() <= MAX_PROVIDERS
+            && s.tap_sources.len() <= MAX_PROVIDERS
+            && s.roles.as_ref().is_none_or(|r| r.ability_timestamps.len() <= MAX_INTERACTIONS)
+            // Count active objects outside the battlefield separately.
+            // Their identities, including cards in hidden zones, are irrelevant.
+            && s.objects.iter().filter(|o| active_off_battlefield(o.zone))
+                .nth(MAX_OFF_BATTLEFIELD).is_none()
     }
 
     fn small_battlefield(&self) -> bool {
