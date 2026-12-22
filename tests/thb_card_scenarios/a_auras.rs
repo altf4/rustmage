@@ -309,6 +309,80 @@ fn fish_remains_an_enchantment_and_keeps_counters_and_later_grants() {
 }
 
 #[test]
+fn stars_enchantment_has_no_power_for_hawkeye() {
+    let p = Player::P0;
+    let q = Player::P1;
+    for (enchant, expected) in [(false, 16), (true, 18)] {
+        let mut g = scenario(p);
+        let hawk = put(&mut g, p, "Hawkeye, Young Avenger", Zone::Battlefield);
+        if enchant {
+            attach(&mut g, p, "One with the Stars", hawk);
+            assert_eq!(g.object_view(hawk).kinds, 32);
+        }
+        let shock = put(&mut g, p, "Shock", Zone::Hand);
+        cast(&mut g, shock, Some(Target::Player(q)));
+        settle(&mut g);
+        assert_eq!(
+            g.state.players[q.index()].life,
+            expected,
+            "enchanted = {enchant}"
+        );
+    }
+}
+
+#[test]
+fn stars_removes_vadriks_power_discount() {
+    let p = Player::P0;
+    for enchant in [false, true] {
+        let mut g = scenario(p);
+        let v = put(&mut g, p, "Vadrik, Astral Archmage", Zone::Hand);
+        cast(&mut g, v, None);
+        settle(&mut g);
+        if enchant {
+            attach(&mut g, p, "One with the Stars", v);
+            assert_eq!(g.object_view(v).kinds, 32);
+        }
+        let spell = put(&mut g, p, "Quick Study", Zone::Hand);
+        g.state.players[p.index()].mana = [0, 2, 0, 0, 0, 0];
+        let can_cast = g.legal_actions().iter().any(|a| {
+            matches!(
+                a,
+                Action::Cast { card, .. } | Action::AnnounceCast { card } if *card == spell
+            )
+        });
+        if can_cast {
+            cast(&mut g, spell, None);
+            settle(&mut g);
+            assert_eq!(g.state.players[p.index()].cards_drawn_this_turn, 2);
+        }
+        assert_eq!(can_cast, !enchant, "enchanted = {enchant}");
+    }
+}
+
+#[test]
+fn stars_preserves_liberators_counters_until_it_is_a_creature_again() {
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let lib = put(
+        &mut g,
+        p,
+        "Liberator, Urza's Battlethopter",
+        Zone::Battlefield,
+    );
+    let stars = attach(&mut g, p, "One with the Stars", lib);
+    assert_eq!(g.object_view(lib).kinds, 32);
+    let before = g.counter_count(lib, CounterKind::PlusOne);
+    let spell = put(&mut g, p, "Shock", Zone::Hand);
+    cast(&mut g, spell, Some(Target::Player(Player::P1)));
+    settle(&mut g);
+    assert_eq!(g.counter_count(lib, CounterKind::PlusOne), before + 1);
+    assert_eq!(stats(&g, lib), (0, 0));
+    g.move_object(stars, Zone::Hand);
+    let counters = i128::from(before) + 1;
+    assert_eq!(stats(&g, lib), (1 + counters, 2 + counters));
+}
+
+#[test]
 fn stars_preserves_abilities_colors_and_enchantment_subtypes_and_drops_illegal_auras() {
     let p = Player::P1;
     let mut g = scenario(p);
