@@ -247,6 +247,24 @@ impl FundingState<'_> {
             .is_some_and(|c| !c.clauses.is_empty())
     }
 
+    // A repeatable mana filter cannot change which life payments are legal.
+    // Keep the general search for costs that can change the battlefield or
+    // the resources available to another cost.
+    pub(super) fn only_mana_and_life_unpaid(&self) -> bool {
+        let Some(costs) = self.cast_costs.as_deref() else {
+            return false;
+        };
+        let mut life = false;
+        for row in costs.clauses.iter().filter(|row| !row.paid) {
+            match row.clause {
+                CastCostClause::Mana if costs.mana.is_some() => {}
+                CastCostClause::Life(_) | CastCostClause::AlternativeLife(_) => life = true,
+                _ => return false,
+            }
+        }
+        life
+    }
+
     /// Keep a fixed mana requirement for reveals, graveyard exiles, craft and
     /// witnessed returns. The fixed-world proof separately excludes departures
     /// that could restore mana sources or change an attached recipient.

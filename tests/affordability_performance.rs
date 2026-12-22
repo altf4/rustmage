@@ -1253,18 +1253,53 @@ fn check_renewable_progress(
     }));
 }
 
+// Inspect just the first renewal. A regression here must not recurse into
+// an unlimited sequence of mana activations.
+fn check_life_renewals(
+    world: &FundingState<'_>,
+    goal: &FundingGoal,
+    source: CardId,
+    short_life: bool,
+    henge_tapped: bool,
+) {
+    use rustmage_core::engine::funding::planner::Search;
+    let first = world
+        .moves(goal)
+        .into_iter()
+        .find(|step| world.resources[step.resource].id == source)
+        .unwrap();
+    assert!(world.visit_applied_for(&first, Some(goal), &mut |next| {
+        let search = Search {
+            world: next,
+            goal,
+            evidence: None,
+            visited: &mut HashSet::new(),
+            completion: &mut |w| w.cost_completion(),
+        };
+        let moves = search.moves(false);
+        assert!(
+            moves
+                .iter()
+                .any(|step| search.renewable_color(step).is_some())
+        );
+        assert_eq!(
+            search.renewable_shortfall(&moves),
+            short_life && henge_tapped
+        );
+        assert_eq!(search.can_postpone_renewals(&moves), short_life);
+        true
+    }));
+}
+
 #[test]
 fn a_free_filter_cannot_replace_phyrexian_life_for_plot() {
     use rustmage_core::cards::ManaCost;
-    use rustmage_core::engine::funding::planner::Search;
 
     let p = Player::P0;
     let (mut game, source) = free_filter(p);
     put(&mut game, p, "Fblthp, Lost on the Range", Zone::Battlefield);
     let henge = put(&mut game, p, "The Great Henge", Zone::Battlefield);
     let jace = put(&mut game, p, "Jace, the Perfected Mind", Zone::Library);
-    // Inspect one step and the pruning decisions directly. Never recurse into
-    // unlimited mana production while testing the termination condition.
     game.begin_library_top_plot(
         p,
         game.object_ref(jace),
@@ -1281,27 +1316,51 @@ fn a_free_filter_cannot_replace_phyrexian_life_for_plot() {
         game.state.players[p.index()].life = life;
         game.state.objects[henge as usize].tapped = tapped;
         let world = FundingState::from_game(&game, &goal);
-        let first = world
-            .moves(&goal)
-            .into_iter()
-            .find(|step| world.resources[step.resource].id == source)
-            .unwrap();
-        assert!(world.visit_applied_for(&first, Some(&goal), &mut |next| {
-            let search = Search {
-                world: next,
-                goal: &goal,
-                evidence: None,
-                visited: &mut HashSet::new(),
-                completion: &mut |world| request.can_complete(world),
-            };
-            let moves = search.moves(false);
-            assert!(moves.iter().any(|m| search.renewable_color(m).is_some()));
-            assert_eq!(search.renewable_shortfall(&moves), tapped && life < 2);
-            if !tapped {
-                assert!(search.can_postpone_renewals(&moves));
-            }
-            true
-        }));
+        check_life_renewals(&world, &goal, source, life < 2, tapped);
+    }
+}
+
+#[test]
+fn a_free_filter_cannot_replace_ordered_spell_life() {
+    let p = Player::P0;
+    for (name, method, fee) in [
+        ("Jace, the Perfected Mind", CastMethod::GrantedMayhem, 2),
+        ("Girder Goons", CastMethod::Blitz, 3),
+    ] {
+        let (mut game, source) = free_filter(p);
+        let henge = put(&mut game, p, "The Great Henge", Zone::Battlefield);
+        let card = put(&mut game, p, name, Zone::Graveyard);
+        let mut item = game.cast_preview(
+            p,
+            card,
+            Zone::Graveyard,
+            game.object_ref(card),
+            game.state.next_stack_id,
+            [0; 6],
+        );
+        item.cast.as_mut().unwrap().method = method;
+        let mut a = game.payment_announcement(item, Counters::default(), None, None);
+        if method == CastMethod::Blitz {
+            // Noctis adds three life alongside the selected blitz cost.
+            a.add_origin_life_cost(fee);
+            a.select_cost(0);
+        } else {
+            let index = (0..a.cost_options().count())
+                .find(|&i| a.phyrexian_spell_life_for_index(i) == Some(fee))
+                .unwrap();
+            a.select_cost(index);
+        }
+        a.initialize_cast_costs(false);
+        let goal = game.funding_goal(&a);
+        for (life, tapped) in [(fee, true), (fee - 1, true), (fee - 1, false)] {
+            game.state.players[p.index()].life = i128::from(life);
+            game.state.objects[henge as usize].tapped = tapped;
+            let mut world = FundingState::from_game(&game, &goal);
+            world.set_purpose(game.purpose_for_item(&a.item));
+            world.set_payment_context(&a);
+            assert!(world.has_cost_rows());
+            check_life_renewals(&world, &goal, source, life < fee, tapped);
+        }
     }
 }
 
