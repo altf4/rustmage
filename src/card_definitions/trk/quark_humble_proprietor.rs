@@ -1,6 +1,6 @@
 // Complete Oracle behavior, checked against pinned XMage or official release notes.
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Creature(2, 3),
+    effect: Effect::Creature(1, 2),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,

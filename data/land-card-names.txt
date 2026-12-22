@@ -30,6 +30,7 @@ Ancient Den
 Ancient Spring
 Ancient Tomb
 Ancient Ziggurat
+Andoria
 Animal Sanctuary
 Arcane Lighthouse
 Arcane Sanctum
@@ -44,6 +45,7 @@ Arena of Glory
 Argoth, Sanctum of Nature
 Arid Archway
 Arid Mesa
+Artificial Anomaly
 Asgardian Citadel
 Ash Barrens
 Atzal, Cave of Eternity
@@ -59,6 +61,7 @@ Azorius Guildgate
 Ba Sing Se
 Bad River
 Badlands
+Bajor
 Bala Ged Sanctuary
 Balamb Garden, SeeD Academy
 Baldur's Gate
@@ -141,6 +144,7 @@ Canopy Vista
 Canyon Slough
 Capital City
 Captivating Cave
+Cardassia Prime
 Cascade Bluffs
 Cascading Cataracts
 Castle Ardenvale
@@ -270,6 +274,7 @@ Dust Bowl
 Dwarven Hold
 Dwarven Mine
 Dwarven Ruins
+Earth, Sector 001
 Ebon Stronghold
 Echoing Deeps
 Eclipsed Realms
@@ -303,7 +308,9 @@ Fabled Passage
 Faceless Haven
 Faerie Conclave
 Fatehold Annex
+Federation Outpost
 Fell Mire
+Ferenginar
 Ferrous Lake
 Fertile Thicket
 Festering Gulch
@@ -359,6 +366,7 @@ Gallifrey Council Chamber
 Game Trail
 Garden of Freyalise
 Gargoyle Castle
+Gaseous Anomaly
 Gates of Istfell
 Gateway Plaza
 Gathering Place
@@ -664,6 +672,7 @@ Nephalia Academy
 Nephalia Drownyard
 Nesting Grounds
 New Benalia
+Ni'Var Science Academy
 Night Market
 Nimbus Maze
 Nivix, Aerie of the Firemind
@@ -688,6 +697,7 @@ Opal Palace
 Opulent Palace
 Oran-Rief, the Vastwood
 Orderly Plaza
+Orion
 Orzhov Basilica
 Orzhov Guildgate
 Orzhova, the Church of Deals
@@ -734,7 +744,10 @@ Prismatic Vista
 Promising Vein
 Public Thoroughfare
 Pym Technologies
+Q Continuum
+Qo'noS
 Quandrix Campus
+Quark's Bar
 Quicksand
 R&D's Secret Lair
 Rabanastre, Royal City
@@ -779,6 +792,7 @@ Rhystic Cave
 Riftstone Portal
 Rimewood Falls
 Riptide Laboratory
+Risa
 Rishadan Port
 Rith's Grove
 Rivendell
@@ -795,6 +809,7 @@ Rocky Roads
 Rocky Tar Pit
 Rogue's Passage
 Roiling Canopy
+Romulus
 Room of Refuge
 Rootbound Crag
 Rootwater Depths
@@ -933,6 +948,7 @@ Sorrow's Path
 Soulstone Sanctuary
 Soured Springs
 Spara's Headquarters
+Spatial Anomaly
 Spawning Bed
 Spawning Pool
 Spectacle Summit
@@ -948,6 +964,7 @@ Springjack Pasture
 Spymaster's Vault
 Stalking Stones
 Stardew Valley
+Starfleet Academy
 Stark Industries
 Starlit Sanctum
 Starting Town
@@ -963,6 +980,7 @@ Strip Mine
 Study
 Study Hall
 Submerged Boneyard
+Subspace Anomaly
 Subterranean Cavern
 Subterranean Hangar
 Suburban Sanctuary
@@ -1031,6 +1049,7 @@ Temple of Triumph
 Temple of the Dead
 Temple of the Dragon Queen
 Temple of the False God
+Temporal Anomaly
 Tendo Ice Bridge
 Terminal Moraine
 Terrain Generator
@@ -1057,6 +1076,7 @@ The Shire
 The Surgical Bay
 The Tabernacle at Pendrell Vale
 The Tomb of Aclazotz
+The Unicomplex
 The Upside Down
 The World Tree
 Theorist's Sanctum
@@ -1141,6 +1161,7 @@ Underground River
 Underground Sea
 Undergrowth Stadium
 Undiscovered Paradise
+Unexplored Territory
 Unholy Citadel
 Unholy Grotto
 University Campus
@@ -1191,6 +1212,7 @@ Volcanic Fissure
 Volcanic Island
 Voldaren Estate
 Volrath's Stronghold
+Vulcan
 Wandering Fumarole
 Wanderwine Hub
 War Room
