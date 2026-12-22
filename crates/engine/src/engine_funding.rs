@@ -451,8 +451,10 @@ impl ability_world::CharacteristicWorld for FundingState<'_> {
     fn zone_change_turn_history(&self) -> turn_facts::ZoneChangeTurnHistory {
         self.zone_change_turn_history.clone()
     }
-    fn borrowed_activation_used(&self, source: ObjectRef, slot: u64) -> bool {
-        self.borrowed_uses.contains(&(source, slot))
+    fn visit_active_borrowed_uses(&self, record: &mut dyn FnMut(ObjectRef, u64)) {
+        for &(source, slot) in &self.borrowed_uses {
+            record(source, slot);
+        }
     }
     fn entry_controller_this_turn(&self, source: ObjectRef) -> Option<Player> {
         self.game.entry_controller_this_turn(source).or_else(|| {

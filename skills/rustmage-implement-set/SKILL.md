@@ -82,6 +82,9 @@ the interaction. Keep ordinary Treasures eligible.
 Document the bound, test an adversarial success and failure with deterministic
 work counts, and test the manual route through play. Include combat, targeting,
 activated abilities, additional costs and other decisions in this review.
+At a fixed limit, check both the last supported case and the next one.
+Keep the player's complete declaration separate from the bounded alternatives
+used to check it. Preserve mandatory choices and proven requirements.
 
 Keep new public queries within `Game::check_work`. Use `legality_work::Rows`
 or `SharedVec` for variable-length tables in state and selections, including

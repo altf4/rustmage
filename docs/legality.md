@@ -139,6 +139,13 @@ walk the type changes once and return answers in provider order. Include
 equal timestamps in the test. Replaying the complete history for each
 grant multiplies the number of changes by the number of providers.
 
+For borrowed activations, index prior grants, slot numbers and uses for
+one immutable visit. Group donors by the source definition and controller.
+Check a raw proposal against its named donor and generation or inherited
+slot. Identical intrinsic taps on the same source can share an eligibility
+check. Emit each actual donor in its original position. A donor returning
+to the graveyard needs a new slot even if the card name is unchanged.
+
 Use `legality_work::Rows<T>` for an ordinary variable-length table in
 state, selections, pending announcements and mana projections. Include
 nested records such as exile permissions and crew histories. The wrapper
@@ -201,6 +208,20 @@ If the fixed limits prevent proving an optimum, leave the remaining
 assignment to the player. In this case the engine can accept a declaration
 whose score is below the true maximum. Never reject a declaration because
 an incomplete computation omitted an alternative.
+
+The limit on alternatives never truncates the declaration being scored.
+Index all submitted pairs by blocker and count blockers per attacker.
+Count repeated requirements independently and ignore stale incarnations.
+If too many static effects need a whole-board check, count uncertain points
+only for the submitted declaration. Reject it only if a known alternative
+scores more even under that assumption. Keep cancellation available if a
+declaration falls short.
+
+On a large battlefield, identify recipients of global, player-specific and
+individual attack requirements. Check unassigned candidates for a free,
+independently legal attack on the opposing player. A permanent that needs
+a type change to become a creature uses a separate bounded allowance.
+Unrelated lands cannot hide an ordinary creature's required attack.
 
 ## Regression gates
 

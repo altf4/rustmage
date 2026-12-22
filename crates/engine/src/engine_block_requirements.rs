@@ -11,6 +11,34 @@ const MAX_PAIRS: usize = 192;
 const MAX_TARGETS: usize = 8;
 const MAX_ROWS: usize = 256;
 
+// A live static check can inspect the entire board. Count uncertain
+// effects against the alternative and in favor of a submitted declaration.
+// This lets us reject only a declaration that a known legal one beats.
+struct StaticChecks {
+    remaining: usize,
+    uncertain: bool,
+    upper: bool,
+}
+
+impl StaticChecks {
+    fn new(upper: bool) -> Self {
+        Self {
+            remaining: MAX_PAIRS,
+            uncertain: false,
+            upper,
+        }
+    }
+
+    fn applies(&mut self, active: impl FnOnce() -> bool) -> bool {
+        if self.remaining == 0 {
+            self.uncertain = true;
+            return self.upper;
+        }
+        self.remaining -= 1;
+        active()
+    }
+}
+
 struct TargetProgress {
     card: CardId,
     minimum: usize,
@@ -93,7 +121,87 @@ impl Game {
             })
     }
 
-    fn intrinsic_block_requirements(&self, id: CardId, attacking: bool) -> usize {
+    fn printed_block_requirement(&self, id: CardId, checks: &mut StaticChecks) -> bool {
+        let applies = |fragment: &StaticAbilityFragment| {
+            matches!(fragment, StaticAbilityFragment::MustBeBlocked)
+        };
+        self.state.objects[id as usize]
+            .card
+            .static_ability_groups()
+            .iter()
+            .any(|group| group.fragments.iter().any(applies))
+            && checks.applies(|| {
+                self.characteristic_query()
+                    .continuous_fragment_available(id, applies)
+            })
+    }
+
+    fn attachment_requires_block(
+        &self,
+        source: CardId,
+        recipient: ObjectRef,
+        checks: &mut StaticChecks,
+    ) -> bool {
+        use ability_world::CharacteristicWorld;
+        let applies = |fragment: &StaticAbilityFragment| {
+            matches!(
+                fragment,
+                StaticAbilityFragment::AttachedAttackerMustBeBlocked
+            )
+        };
+        let object = &self.state.objects[source as usize];
+        object.attached_to == Some(recipient)
+            && object
+                .card
+                .static_ability_groups()
+                .iter()
+                .any(|group| group.fragments.iter().any(applies))
+            && checks.applies(|| {
+                let query = self.characteristic_query();
+                query.is_equipment(source)
+                    && query.attached(self.object_ref(source), recipient.card)
+                    && query.continuous_fragment_available(source, applies)
+            })
+    }
+
+    #[cfg(feature = "test-support")]
+    pub(in crate::engine) fn block_requirement_weight(&self, id: CardId) -> usize {
+        self.target_requirement_weight(id, &mut StaticChecks::new(false))
+    }
+
+    fn target_requirement_weight(&self, id: CardId, checks: &mut StaticChecks) -> usize {
+        let recipient = self.object_ref(id);
+        let attached = if self
+            .state
+            .attackers
+            .iter()
+            .any(|attacker| attacker.card == id)
+        {
+            self.state
+                .static_sources
+                .iter()
+                .filter(|&&source| self.attachment_requires_block(source, recipient, checks))
+                .count()
+        } else {
+            0
+        };
+        usize::from(self.printed_block_requirement(id, checks))
+            + attached
+            + self.state.combat_rules.as_ref().map_or(0, |rules| {
+                rules
+                    .must_be_blocked
+                    .iter()
+                    .filter(|&&r| r == recipient)
+                    .count()
+            })
+    }
+
+    fn intrinsic_block_requirements(
+        &self,
+        id: CardId,
+        attacking: bool,
+        checks: &mut StaticChecks,
+    ) -> usize {
         use crate::cards::StaticAbilityFragment;
         let object = &self.state.objects[id as usize];
         if object.zone != Zone::Battlefield {
@@ -112,20 +220,23 @@ impl Game {
                         (false, StaticAbilityFragment::BlocksEachCombat)
                             | (true, StaticAbilityFragment::MustBeBlockedByAll)
                     )
-                }) && query
-                    .get_or_init(|| self.characteristic_query())
-                    .continuous_group_available(self.object_ref(id), *index, group)
+                }) && checks.applies(|| {
+                    query
+                        .get_or_init(|| self.characteristic_query())
+                        .continuous_group_available(self.object_ref(id), *index, group)
+                })
             })
             .count()
     }
 
-    pub(super) fn creature_block_requirement_weight(
+    fn creature_block_requirement_weight(
         &self,
         blocker: CardId,
         attacker: CardId,
+        checks: &mut StaticChecks,
     ) -> usize {
-        self.intrinsic_block_requirements(blocker, false)
-            + self.intrinsic_block_requirements(attacker, true)
+        self.intrinsic_block_requirements(blocker, false, checks)
+            + self.intrinsic_block_requirements(attacker, true, checks)
             + self.state.combat_rules.as_ref().map_or(0, |rules| {
                 let blocker = self.object_ref(blocker);
                 let attacker = self.object_ref(attacker);
@@ -154,25 +265,37 @@ impl Game {
                 complete: false,
             };
         }
+        let mut checks = StaticChecks::new(false);
         let mut score = 0;
         for &(blocker, attacker) in selected {
             taken[blocker as usize] = true;
             let n = &mut counts[attacker as usize];
             if *n == 0 {
-                score += self.block_requirement_weight(attacker);
+                score += self.target_requirement_weight(attacker, &mut checks);
             }
             *n += 1;
-            score += self.creature_block_requirement_weight(blocker, attacker);
+            score += self.creature_block_requirement_weight(blocker, attacker, &mut checks);
         }
         let mut complete = true;
         let mut blockers = Vec::new();
         let mut inspected = 0;
+        let mut extra = 0;
         for (i, o) in self.state.objects.iter().enumerate() {
             if taken[i]
                 || o.zone != Zone::Battlefield
                 || o.tapped
                 || o.controller == self.state.active
             {
+                continue;
+            }
+            // Noncreatures must not hide an ordinary blocker later in the
+            // list. Check a bounded number for animation, then retain the
+            // witnesses found without claiming the maximum is exhaustive.
+            if o.card.kind_mask() & 1 == 0 && extra == MAX_BLOCKERS {
+                complete = false;
+                continue;
+            }
+            if !self.combat_candidate(i as CardId, 1, false, &mut extra) {
                 continue;
             }
             if inspected == MAX_BLOCKERS {
@@ -233,7 +356,7 @@ impl Game {
                     card: a.card,
                     minimum,
                     one,
-                    weight: self.block_requirement_weight(a.card),
+                    weight: self.target_requirement_weight(a.card, &mut checks),
                     stride: rows,
                 });
                 start += n.min(minimum) * rows;
@@ -255,7 +378,8 @@ impl Game {
                 if !self.can_block_pair(blocker, target.card) {
                     continue;
                 }
-                let pair = self.creature_block_requirement_weight(blocker, target.card);
+                let pair =
+                    self.creature_block_requirement_weight(blocker, target.card, &mut checks);
                 for (row, &from) in current.iter().enumerate() {
                     if let Some((to, first)) = target.advance(row) {
                         add_block(from, &mut next[to], company, pair + first);
@@ -277,7 +401,10 @@ impl Game {
                 choices[0].max(choices[1]).max(choices[3])
             })
             .max();
-        Score { possible, complete }
+        Score {
+            possible,
+            complete: complete && !checks.uncertain,
+        }
     }
 
     #[cfg(feature = "test-support")]
@@ -306,29 +433,72 @@ impl Game {
         !extension.complete || extension.possible == global.possible
     }
 
+    // Each blocker has already been checked against its target, with no
+    // priority between declarations. Count requirements against the actual
+    // pairs, even if the optimizer only considered a prefix of the army.
+    fn submitted_block_score(&self, chosen: &[(CardId, CardId)]) -> usize {
+        let mut counts = legality_work::table(0usize, self.state.objects.len());
+        let mut targets = legality_work::table(None, self.state.objects.len());
+        let mut score = 0;
+        let mut checks = StaticChecks::new(true);
+        legality_work::relation_reads(chosen.len());
+        for &(blocker, attacker) in chosen {
+            counts[attacker as usize] += 1;
+            targets[blocker as usize] = Some(self.object_ref(attacker));
+            score += self.intrinsic_block_requirements(blocker, false, &mut checks);
+        }
+
+        let blocks = |attacker: ObjectRef| {
+            if self.object_ref(attacker.card) == attacker {
+                counts[attacker.card as usize]
+            } else {
+                0
+            }
+        };
+        if let Some(rules) = &self.state.combat_rules {
+            legality_work::relation_reads(
+                rules.must_be_blocked.len()
+                    + rules.all_blockers_required.len()
+                    + rules.creature_requirements.len(),
+            );
+            for &attacker in &rules.must_be_blocked {
+                score += usize::from(blocks(attacker) != 0);
+            }
+            for &attacker in &rules.all_blockers_required {
+                score += blocks(attacker);
+            }
+            for row in &rules.creature_requirements {
+                if let Some(attacker) = targets[row.blocker.card as usize]
+                    && self.object_ref(row.blocker.card) == row.blocker
+                    && row.attacker.is_none_or(|required| required == attacker)
+                {
+                    score += 1;
+                }
+            }
+        }
+        for (i, &n) in counts.iter().enumerate() {
+            if n > 0 {
+                let id = i as CardId;
+                score += usize::from(self.printed_block_requirement(id, &mut checks));
+                score += n * self.intrinsic_block_requirements(id, true, &mut checks);
+            }
+        }
+        for &source in &self.state.static_sources {
+            if let Some(recipient) = self.state.objects[source as usize].attached_to
+                && blocks(recipient) != 0
+                && self.attachment_requires_block(source, recipient, &mut checks)
+            {
+                score += 1;
+            }
+        }
+        score
+    }
+
     pub(in crate::engine) fn block_requirements_complete(&self) -> bool {
         if !self.any_block_requirement() {
             return true;
         }
-        let best = self.block_score(&[]);
-        if best.possible == Some(0) {
-            return true;
-        }
-        let chosen = &self.state.selected_blocks;
-        if chosen.len() > MAX_BLOCKERS {
-            return true;
-        }
-        let mut counted = legality_work::table(false, self.state.objects.len());
-        let mut attained = 0;
-        for &(b, a) in chosen {
-            if !std::mem::replace(&mut counted[a as usize], true) {
-                attained += self.block_requirement_weight(a);
-            }
-            attained += self.creature_block_requirement_weight(b, a);
-        }
-        // If there are more interacting requirements than we can certify,
-        // the player declares the assignment. Still reject any declaration
-        // strictly dominated by a concrete alternative already found.
-        best.possible.is_none_or(|known| attained >= known)
+        let known = self.block_score(&[]).possible.unwrap_or(0);
+        known == 0 || self.submitted_block_score(&self.state.selected_blocks) >= known
     }
 }

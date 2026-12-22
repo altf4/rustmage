@@ -327,6 +327,102 @@ fn one_required_blocker_cannot_score_more_by_enabling_many_menace_bundles() {
 }
 
 #[test]
+fn a_long_block_declaration_still_has_to_meet_a_proven_requirement() {
+    let player = Player::P0;
+    let defender = player.other();
+    let mut game = scenario(player);
+    let required = put(&mut game, player, "Fear of Being Hunted", Zone::Battlefield);
+    let other = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let blockers: Vec<_> = (0..65)
+        .map(|_| put(&mut game, defender, "Bear Cub", Zone::Battlefield))
+        .collect();
+    declare(&mut game, &[required, other]);
+    pass_pair(&mut game);
+    assert_eq!(game.maximum_weighted_block_requirements(&[]), Some(1));
+    for &id in &blockers[..64] {
+        act(&mut game, block(id, other));
+    }
+    reject(&mut game, Action::FinishBlockers);
+    let mut met = game.clone();
+    act(&mut game, block(blockers[64], other));
+    let before = game.snapshot();
+    let actions = game.legal_actions();
+    assert!(!actions.contains(&Action::FinishBlockers), "{actions:?}");
+    reject(&mut game, Action::FinishBlockers);
+    let cancel = actions
+        .iter()
+        .position(|a| *a == Action::CancelBlockDeclaration)
+        .unwrap();
+    let mut indexed = game.clone();
+    indexed
+        .apply_index(defender, game.revision(), cancel)
+        .unwrap();
+    act(&mut game, Action::CancelBlockDeclaration);
+    assert_eq!(indexed.snapshot(), game.snapshot());
+    assert!(game.state.selected_blocks.is_empty());
+    game.restore(&before).unwrap();
+    assert_eq!(game.legal_actions(), actions);
+
+    act(&mut met, block(blockers[64], required));
+    Game::take_block_pair_checks();
+    let finish = met
+        .legal_actions()
+        .iter()
+        .position(|a| *a == Action::FinishBlockers)
+        .unwrap();
+    assert!(Game::take_block_pair_checks() <= 2 * 192);
+    let mut indexed = met.clone();
+    indexed
+        .apply_index(defender, met.revision(), finish)
+        .unwrap();
+    act(&mut met, Action::FinishBlockers);
+    assert_eq!(indexed.snapshot(), met.snapshot());
+    assert_eq!(met.state.blocks.len(), 65);
+}
+
+#[test]
+fn declared_pairs_score_duplicate_and_stale_requirements_once_per_row() {
+    let player = Player::P0;
+    let defender = player.other();
+    for n in [65, 256] {
+        let mut game = scenario(player);
+        let first = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+        let second = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+        for _ in 0..72 {
+            put(&mut game, defender, "Forest", Zone::Battlefield);
+        }
+        let blockers: Vec<_> = (0..n)
+            .map(|_| put(&mut game, defender, "Bear Cub", Zone::Battlefield))
+            .collect();
+        declare(&mut game, &[first, second]);
+        pass_pair(&mut game);
+        let target = game.object_ref(first);
+        let mut stale = game.object_ref(second);
+        stale.generation += 1;
+        let rules = game.state.combat_rules.get_or_insert_default();
+        rules
+            .must_be_blocked
+            .extend([target, stale].into_iter().cycle().take(2 * n));
+        rules.all_blockers_required.extend([target, stale]);
+        // The bounded alternative can put 64 blockers on the first attacker.
+        assert_eq!(game.maximum_weighted_block_requirements(&[]), Some(n + 64));
+        for (i, &id) in blockers.iter().enumerate() {
+            game.record_block(id, if i < 63 { first } else { second });
+        }
+        Game::take_relation_reads();
+        assert!(!game.block_requirements_complete());
+        let visits = Game::take_relation_reads();
+        assert_eq!(visits, 3 * n + 2);
+        game.clear_block_declaration();
+        for (i, &id) in blockers.iter().enumerate() {
+            game.record_block(id, if i < 63 || i + 1 == n { first } else { second });
+        }
+        // Attaining the known score suffices when no higher score is proved.
+        assert!(game.block_requirements_complete());
+    }
+}
+
+#[test]
 fn blocker_menu_scales_with_legal_pairs_even_when_no_one_can_reach() {
     let player = Player::P0;
     let defender = player.other();

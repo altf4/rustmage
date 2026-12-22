@@ -927,62 +927,6 @@ impl Game {
         // Repeated spells create independent requirements for the same object.
         rules.must_be_blocked.extend(recipients);
     }
-    pub(super) fn block_requirement_weight(&self, id: CardId) -> usize {
-        let matches_requirement = |fragment: &crate::cards::StaticAbilityFragment| {
-            matches!(fragment, crate::cards::StaticAbilityFragment::MustBeBlocked)
-        };
-        let static_requirement = self.state.objects[id as usize]
-            .card
-            .static_ability_groups()
-            .iter()
-            .any(|group| group.fragments.iter().any(matches_requirement))
-            && self
-                .characteristic_query()
-                .continuous_fragment_available(id, matches_requirement);
-        let attached_requirements = if self
-            .state
-            .attackers
-            .iter()
-            .any(|attacker| attacker.card == id)
-        {
-            use ability_world::CharacteristicWorld;
-            let query = self.characteristic_query();
-            let recipient = self.object_ref(id);
-            self.state
-                .static_sources
-                .iter()
-                .filter(|&&source| {
-                    let object = &self.state.objects[source as usize];
-                    let applies = |fragment: &crate::cards::StaticAbilityFragment| {
-                        matches!(
-                            fragment,
-                            crate::cards::StaticAbilityFragment::AttachedAttackerMustBeBlocked
-                        )
-                    };
-                    object.attached_to == Some(recipient)
-                        && query.is_equipment(source)
-                        && query.attached(self.object_ref(source), id)
-                        && object
-                            .card
-                            .static_ability_groups()
-                            .iter()
-                            .any(|group| group.fragments.iter().any(applies))
-                        && query.continuous_fragment_available(source, applies)
-                })
-                .count()
-        } else {
-            0
-        };
-        usize::from(static_requirement)
-            + attached_requirements
-            + self.state.combat_rules.as_ref().map_or(0, |rules| {
-                rules
-                    .must_be_blocked
-                    .iter()
-                    .filter(|&&r| r == self.object_ref(id))
-                    .count()
-            })
-    }
     pub(super) fn destroy_combat_damaged_players_permanents(&mut self, item: &SpellView) {
         let mut damaged = [false; 2];
         if let Some(rules) = &self.state.combat_rules {

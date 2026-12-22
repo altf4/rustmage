@@ -64,35 +64,48 @@ fn source_scope<W: CharacteristicWorld + ?Sized>(
 fn width(_card: Card) -> u64 {
     borrowed_activations::DONOR_SLOT_WIDTH
 }
-/// Existing exile and graveyard acquisitions occupy a single source-local space.
+// Acquisition numbers are local to one source incarnation. Old ranges
+// remain reserved even while their donor is gone. Only active rows can
+// supply a live ability.
+#[derive(Default)]
+pub(super) struct History {
+    next: u64,
+    active: Vec<usize>,
+}
+
+impl History {
+    fn reserve(&mut self, first: u64, width: u64) {
+        let end = first
+            .checked_add(width)
+            .capacity("borrowed activation slots exhausted");
+        self.next = self.next.max(end);
+    }
+
+    pub(super) fn index<W: CharacteristicWorld + ?Sized>(world: &W) -> linear::IdMap<Self> {
+        let mut histories = linear::IdMap::<Self>::default();
+        for (i, row) in world.graveyard_borrowing().iter().enumerate() {
+            let history = histories.entry(linear::identity(Some(row.source)));
+            history.reserve(row.first_slot, row.width);
+            if row.active {
+                history.active.push(i);
+            }
+        }
+        if let Some(links) = &world.game().state.borrowed_links {
+            for link in links.iter() {
+                histories
+                    .entry(linear::identity(Some(link.source)))
+                    .reserve(link.first_slot, link.width);
+            }
+        }
+        histories
+    }
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn next_slot<W: CharacteristicWorld + ?Sized>(world: &W, source: ObjectRef) -> u64 {
-    world
-        .graveyard_borrowing()
-        .iter()
-        .filter(|r| r.source == source)
-        .map(|r| {
-            r.first_slot
-                .checked_add(r.width)
-                .capacity("borrowed activation slots exhausted")
-        })
-        .chain(
-            world
-                .game()
-                .state
-                .borrowed_links
-                .as_ref()
-                .into_iter()
-                .flat_map(|r| r.iter())
-                .filter(|r| r.source == source)
-                .map(|r| {
-                    r.first_slot
-                        .checked_add(r.width)
-                        .capacity("borrowed activation slots exhausted")
-                }),
-        )
-        .max()
-        .unwrap_or(0)
+    ability_evaluation::acquisition_history(world)
+        .get(linear::identity(Some(source)))
+        .map_or(0, |rows| rows.next)
 }
 /// Pure candidate acquisition, including new exact donors introduced by a
 /// virtual sacrifice. Provisional identities agree with the subsequent real refresh.
@@ -114,38 +127,47 @@ fn rows_for_scope<W: CharacteristicWorld + ?Sized>(
     let provider = world.object(id).card;
     let controller = world.object(id).controller;
     let origin = world.ability_origin(id);
-    let mut next = next_slot(world, source);
-    let mut rows = Vec::new();
-    for i in 0..world.game().state.objects.len() {
-        let id = i as CardId;
-        let card = world.object(id);
-        if card.zone != Zone::Graveyard
-            || !card.is_card()
-            || !match scope {
-                GraveyardActivationScope::OwnedSubtype(subtype) => {
-                    card.owner == controller && world.subtypes(id).has(card.card, subtype)
-                }
-                GraveyardActivationScope::AllLands => world.kinds(id) & 2 != 0,
+    let index = ability_evaluation::acquisition_history(world);
+    let history = index.get(linear::identity(Some(source)));
+    let mut next = history.map_or(0, |rows| rows.next);
+    let mut retained = linear::IdIndex::default();
+    let key =
+        |donor: ObjectRef, card: Card| (linear::identity(Some(donor)) << 16) | card.index() as u128;
+    let acquisitions = world.graveyard_borrowing_state().as_ref();
+    if let (Some(history), Some(entries)) = (history, acquisitions) {
+        for &position in legality_work::rows(&history.active) {
+            let row = entries[position];
+            if row.provider == provider && row.origin == origin && row.controller == controller {
+                retained.insert(key(row.donor, row.definition), position);
             }
-        {
-            continue;
         }
+    }
+    let donors = ability_evaluation::graveyard_donors(world, provider, controller, || {
+        (0..world.game().state.objects.len())
+            .map(|i| i as CardId)
+            .filter(|&id| {
+                let card = world.object(id);
+                card.zone == Zone::Graveyard
+                    && card.is_card()
+                    && match scope {
+                        GraveyardActivationScope::OwnedSubtype(subtype) => {
+                            card.owner == controller && world.subtypes(id).has(card.card, subtype)
+                        }
+                        GraveyardActivationScope::AllLands => world.kinds(id) & 2 != 0,
+                    }
+            })
+            .collect()
+    });
+    let mut rows = Vec::new();
+    for &id in legality_work::rows(&donors) {
+        let card = world.object(id);
         let count = width(card.card);
         if count == 0 {
             continue;
         }
         let donor = world.reference(id);
-        let retained = world.graveyard_borrowing().iter().find(|r| {
-            r.active
-                && r.source == source
-                && r.provider == provider
-                && r.origin == origin
-                && r.controller == controller
-                && r.donor == donor
-                && r.definition == card.card
-        });
-        if let Some(row) = retained {
-            rows.push(*row);
+        if let Some(position) = retained.get(key(donor, card.card)) {
+            rows.push(acquisitions.expect("indexed acquisition")[position]);
         } else {
             let first_slot = next;
             next = next

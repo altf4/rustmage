@@ -194,6 +194,28 @@ fn player_attack_requirement_counts_only_player_defenders_and_ends_on_the_resolv
         reject(&mut game, Action::FinishAttackers);
         reject(&mut game, attack_walker.clone());
 
+        // The defender need not be the source of the requirement. Extra
+        // permanents must not make the free attack on the player optional.
+        let mut large = game.clone();
+        for _ in 0..72 {
+            put(&mut large, opponent, "Forest", Zone::Battlefield);
+        }
+        reject(&mut large, Action::FinishAttackers);
+        reject(&mut large, attack_walker.clone());
+        let mut large_taxed = large.clone();
+        put(
+            &mut large_taxed,
+            player,
+            "Prophetic Prism",
+            Zone::Battlefield,
+        );
+        let mut no_tax = large_taxed.clone();
+        act(&mut no_tax, Action::FinishAttackers);
+        act(&mut large_taxed, attack_walker.clone());
+        act(&mut large_taxed, Action::FinishAttackers);
+        act(&mut large, attack_player.clone());
+        act(&mut large, Action::FinishAttackers);
+
         let mut tapped = game.clone();
         tapped.state.objects[creature as usize].tapped = true;
         act(&mut tapped, Action::FinishAttackers);

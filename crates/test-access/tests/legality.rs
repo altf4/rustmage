@@ -671,6 +671,62 @@ fn scan(root: &Path) -> BTreeSet<String> {
         ("engine_targeting.rs", "target_clause", "paid_contributor"),
         ("engine_evidence.rs", "evidence_selection_total", "insert"),
         (
+            "engine_graveyard_borrowing.rs",
+            "rows_for_scope",
+            "acquisition_history",
+        ),
+        (
+            "engine_graveyard_borrowing.rs",
+            "rows_for_scope",
+            "graveyard_donors",
+        ),
+        (
+            "engine_borrowed_activations.rs",
+            "assign_slots",
+            "borrowed_uses",
+        ),
+        ("engine_borrowed_activations.rs", "assign_slots", "slot"),
+        (
+            "engine_borrowed_activations.rs",
+            "refreshed_slots",
+            "insert",
+        ),
+        (
+            "engine_borrowed_activations.rs",
+            "visit_borrowed_activations",
+            "requested",
+        ),
+        (
+            "engine_borrowed_activations.rs",
+            "visit_borrowed_activations",
+            "graveyard_tap_key",
+        ),
+        (
+            "engine_block_requirements.rs",
+            "block_requirements_complete",
+            "submitted_block_score",
+        ),
+        (
+            "engine_block_requirements.rs",
+            "submitted_block_score",
+            "table",
+        ),
+        (
+            "engine_block_requirements.rs",
+            "block_score",
+            "combat_candidate",
+        ),
+        (
+            "engine_combat_restrictions.rs",
+            "attack_declaration_complete",
+            "combat_candidate",
+        ),
+        (
+            "engine_combat_restrictions.rs",
+            "attack_declaration_complete",
+            "attack_requirement_sources",
+        ),
+        (
             "engine_borrowed_activations.rs",
             "chosen_trigger_donor",
             "link_index",

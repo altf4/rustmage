@@ -586,39 +586,49 @@ impl Game {
                     && attack.defender == Some(CombatDefender::Planeswalker(defender))
             })
     }
-    fn attack_requirement_sources(&self) -> impl Iterator<Item = CardId> + '_ {
-        let grants = self
-            .state
-            .self_granted_abilities
-            .as_deref()
-            .map_or(&[][..], |rows| rows.as_slice());
-        use crate::cards::StaticAbilityFragment;
-        // Recipient-bearing effects may compel objects outside static_sources.
-        let has_external_requirement = self.state.static_sources.iter().copied().any(|source| {
-            let object = &self.state.objects[source as usize];
-            self.active_rule_fragment(source, |fragment| match fragment {
-                StaticAbilityFragment::ControlledCreaturesAttackEachCombat
-                | StaticAbilityFragment::ControlledSubtypeAttacksEachCombat(_) => {
-                    object.controller == self.state.active
-                }
-                StaticAbilityFragment::AttachedCreatureAttacksEachCombat => {
-                    object.attached_to.is_some_and(|recipient| {
-                        self.on_battlefield(recipient.card)
-                            && self.object_ref(recipient.card) == recipient
-                            && self.state.objects[recipient.card as usize].controller
-                                == self.state.active
-                    })
-                }
-                _ => false,
-            })
-        });
+    fn attack_requirement_sources(&self, mut all: bool) -> impl Iterator<Item = CardId> + '_ {
+        use crate::cards::StaticAbilityFragment as F;
+        // Collect possible recipients only. The exact checks below still
+        // decide whether each effect applies. An unrelated static provider
+        // cannot consume the bounded set of attacker checks.
         let mut named = legality_work::table(false, self.state.objects.len());
         for &id in &self.state.static_sources {
-            named[id as usize] = true;
+            let object = &self.state.objects[id as usize];
+            for fragment in object
+                .card
+                .static_ability_groups()
+                .iter()
+                .flat_map(|group| group.fragments)
+            {
+                match fragment {
+                    F::AttacksEachCombat => named[id as usize] = true,
+                    F::ControlledCreaturesAttackEachCombat
+                    | F::ControlledSubtypeAttacksEachCombat(_) => {
+                        all |= object.controller == self.state.active;
+                    }
+                    F::AttachedCreatureAttacksEachCombat => {
+                        if let Some(r) = object.attached_to {
+                            named[r.card as usize] |= self.object_ref(r.card) == r;
+                        }
+                    }
+                    _ => {}
+                }
+            }
         }
-        for grant in grants {
-            if grant.kind == SelfGrantedAbilityKind::AttacksEachCombat {
-                named[grant.recipient.card as usize] = true;
+        if let Some(roles) = &self.state.roles {
+            for row in &roles.source_linked_effects {
+                if row.kind == SourceLinkedEffectKind::AttackPlayerUntilNextTurn {
+                    let r = row.recipient;
+                    named[r.card as usize] |= self.object_ref(r.card) == r;
+                }
+            }
+        }
+        if let Some(grants) = &self.state.self_granted_abilities {
+            for grant in grants.iter() {
+                if grant.kind == SelfGrantedAbilityKind::AttacksEachCombat {
+                    let r = grant.recipient;
+                    named[r.card as usize] |= self.object_ref(r.card) == r;
+                }
             }
         }
         if let Some(rules) = &self.state.combat_rules {
@@ -635,9 +645,10 @@ impl Game {
             .enumerate()
             .filter_map(move |(i, listed)| {
                 let object = &self.state.objects[i];
-                ((has_external_requirement || listed)
+                ((all || listed)
                     && object.zone == Zone::Battlefield
-                    && object.controller == self.state.active)
+                    && object.controller == self.state.active
+                    && !object.tapped)
                     .then_some(i as CardId)
             })
     }
@@ -713,7 +724,7 @@ impl Game {
             .filter(|(_, object)| object.zone == Zone::Battlefield && object.controller == actor)
             .map(|(id, _)| id as CardId);
         let mut eligible = (!require_all)
-            .then(|| self.attack_requirement_sources())
+            .then(|| self.attack_requirement_sources(false))
             .into_iter()
             .flatten()
             .chain(all_controlled)
@@ -867,6 +878,17 @@ impl Game {
         });
         let company = self.attack_declaration_has_company(&chosen);
         if !self.bounded_attack_assignment(actor) {
+            // Switching this creature to an untaxed, legal attack on
+            // the player costs no other creature a defender slot.
+            let player = CombatDefender::Player(actor.other());
+            if defender != player
+                && (self.player_attack_preference(actor) != 0
+                    || self.player_attack_requirement_count(card) != 0)
+                && self.attack_controller_taxes(actor.other()).0 == 0
+                && self.can_attack_defender(card, player)
+            {
+                return false;
+            }
             if company {
                 return true;
             }
@@ -895,7 +917,7 @@ impl Game {
             && !self.has_global_attack_requirement(actor)
             && !self.has_player_attack_requirements(actor)
             && !self
-                .attack_requirement_sources()
+                .attack_requirement_sources(false)
                 .any(|id| self.attacks_each_combat(id))
         {
             return true;
@@ -979,20 +1001,27 @@ impl Game {
                 && !self.has_planeswalker_attack_limit_provider()
         {
             let taxes = std::cell::OnceCell::new();
+            let player_required = !bounded && self.player_attack_preference(actor) != 0;
+            let all = player_required || self.has_global_attack_requirement(actor);
+            let mut extra = 0;
             return self
-                .attack_requirement_sources()
+                .attack_requirement_sources(all)
+                // Each selected attacker has already been checked. Look
+                // beyond them for the next independently required attack.
+                .filter(|&id| {
+                    !selected[id as usize] && self.combat_candidate(id, 1, false, &mut extra)
+                })
                 .take(COMBATANTS)
                 .all(|id| {
-                    selected[id as usize]
-                        || !self.attacks_each_combat(id)
+                    (!player_required && !self.attacks_each_combat(id))
                         || !self.can_declare_attacker(actor, id)
                         || {
                             let &(player_cost, walker_cost) =
                                 taxes.get_or_init(|| self.attack_controller_taxes(actor.other()));
                             if !bounded {
-                                // Only compel an independently legal attack. The
-                                // player chooses complex defender assignments.
-                                self.attack_requires_company(id)
+                                // The player decides assignments that require
+                                // matching, a tax or a second creature.
+                                (chosen.is_empty() && self.attack_requires_company(id))
                                     || player_cost != 0
                                     || !self.can_attack_defender(
                                         id,

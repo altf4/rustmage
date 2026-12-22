@@ -1096,18 +1096,14 @@ pub(super) trait CharacteristicWorld {
         characteristic_layers::colors(self, id)
     }
 
-    fn borrowed_activation_used(&self, source: ObjectRef, slot: u64) -> bool {
-        self.game()
-            .state
-            .borrowed_uses
-            .as_ref()
-            .is_some_and(|rows| {
-                rows.iter().any(|row| {
-                    row.source == source
-                        && row.slot == slot
-                        && (row.lifetime || row.turn == self.game().state.turn)
-                })
-            })
+    fn visit_active_borrowed_uses(&self, record: &mut dyn FnMut(ObjectRef, u64)) {
+        if let Some(rows) = &self.game().state.borrowed_uses {
+            for row in rows.iter() {
+                if row.lifetime || row.turn == self.game().state.turn {
+                    record(row.source, row.slot);
+                }
+            }
+        }
     }
     /// Activation-only permission: never grants the haste keyword or attack permission.
     fn activation_keywords(&self, id: CardId) -> Keywords {
@@ -3389,8 +3385,8 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for SourceTappedWorld<
     fn borrowed_slots(&self) -> &[borrowed_activations::SlotRow] {
         self.parent.borrowed_slots()
     }
-    fn borrowed_activation_used(&self, source: ObjectRef, slot: u64) -> bool {
-        self.parent.borrowed_activation_used(source, slot)
+    fn visit_active_borrowed_uses(&self, record: &mut dyn FnMut(ObjectRef, u64)) {
+        self.parent.visit_active_borrowed_uses(record)
     }
     fn entry_controller_this_turn(&self, source: ObjectRef) -> Option<Player> {
         self.parent.entry_controller_this_turn(source)

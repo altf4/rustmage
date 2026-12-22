@@ -7810,7 +7810,8 @@ impl Game {
                         return true;
                     }
                     if obj.zone == Zone::Battlefield
-                        && self.visit_borrowed_activations(card, actor, sorcery, &mut emit)
+                        && self
+                            .visit_borrowed_activations(card, actor, sorcery, proposed, &mut emit)
                     {
                         return true;
                     }

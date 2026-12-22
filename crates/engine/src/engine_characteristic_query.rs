@@ -2074,8 +2074,8 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for CharacteristicQuer
     fn graveyard_borrowing(&self) -> &[graveyard_borrowing::Row] {
         self.world.graveyard_borrowing()
     }
-    fn borrowed_activation_used(&self, source: ObjectRef, slot: u64) -> bool {
-        self.world.borrowed_activation_used(source, slot)
+    fn visit_active_borrowed_uses(&self, record: &mut dyn FnMut(ObjectRef, u64)) {
+        self.world.visit_active_borrowed_uses(record)
     }
     fn stored_recipe(&self, id: CardId) -> Option<CopyRecipe> {
         self.world.stored_recipe(id)

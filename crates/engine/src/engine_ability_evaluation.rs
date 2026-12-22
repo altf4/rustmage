@@ -41,6 +41,9 @@ struct Layers {
     temporary_copies: Option<linear::IdIndex>,
     borrowed_links: Option<Rc<borrowed_activations::LinkIndex>>,
     source_slots: Option<linear::IdMap<Vec<usize>>>,
+    borrowed_uses: Option<Rc<Uses>>,
+    acquisitions: Option<Rc<linear::IdMap<graveyard_borrowing::History>>>,
+    donors: linear::IdMap<Option<Rc<Vec<CardId>>>>,
     crewed: Option<linear::IdSet>,
     resolution_offers: Option<linear::IdSet>,
     graveyard_entries: Option<linear::IdSet>,
@@ -103,6 +106,9 @@ pub(super) fn during_visit<T>(world: &impl CharacteristicWorld, visit: impl FnOn
             temporary_copies: None,
             borrowed_links: None,
             source_slots: None,
+            borrowed_uses: None,
+            acquisitions: None,
+            donors: linear::IdMap::default(),
             crewed: None,
             resolution_offers: None,
             graveyard_entries: None,
@@ -288,6 +294,53 @@ pub(super) fn link_index<W: CharacteristicWorld + ?Sized>(
         )
     };
     current(world, index).or_else(|| current(game, index))
+}
+
+pub(super) fn acquisition_history<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+) -> Rc<linear::IdMap<graveyard_borrowing::History>> {
+    let build = || Rc::new(graveyard_borrowing::History::index(world));
+    current(world, |layers| {
+        Rc::clone(layers.acquisitions.get_or_insert_with(build))
+    })
+    .unwrap_or_else(build)
+}
+
+// The printed provider fixes the graveyard scope. A donor can depend
+// on the controller, so separate the two seats even for identical cards.
+pub(super) fn graveyard_donors<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    provider: Card,
+    controller: Player,
+    collect: impl FnOnce() -> Vec<CardId>,
+) -> Rc<Vec<CardId>> {
+    let key = (provider.index() * 2 + controller.index()) as u128;
+    if let Some(Some(donors)) = current(world, |layers| layers.donors.get(key).cloned().flatten()) {
+        return donors;
+    }
+    // Characteristic queries may read other indexes. Release the borrow
+    // of the visit before collecting the matching cards.
+    let donors = Rc::new(collect());
+    current(world, |layers| {
+        *layers.donors.entry(key) = Some(Rc::clone(&donors))
+    });
+    donors
+}
+
+pub(super) type Uses = linear::IdMap<linear::IdSet>;
+
+pub(super) fn borrowed_uses<W: CharacteristicWorld + ?Sized>(world: &W) -> Rc<Uses> {
+    let build = || {
+        let mut uses = Uses::default();
+        world.visit_active_borrowed_uses(&mut |source, slot| {
+            uses.entry(linear::identity(Some(source))).insert(slot);
+        });
+        Rc::new(uses)
+    };
+    current(world, |layers| {
+        Rc::clone(layers.borrowed_uses.get_or_insert_with(build))
+    })
+    .unwrap_or_else(build)
 }
 
 pub(super) fn source_slots<W: CharacteristicWorld + ?Sized>(

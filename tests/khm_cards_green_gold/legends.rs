@@ -289,6 +289,40 @@ fn kardur_requires_the_opponents_new_arrivals_to_attack_and_drains_for_each_atta
 }
 
 #[test]
+fn kardur_compels_a_single_legal_attack_across_the_assignment_boundary() {
+    let p = Player::P0;
+    let q = p.other();
+    let mut base = scenario(p);
+    enter(&mut base, p, "Kardur, Doomscourge");
+    settle(&mut base);
+    for (lands, owner) in [(62, p), (63, p), (96, q)] {
+        let mut g = base.clone();
+        for _ in 0..lands {
+            put(&mut g, owner, "Forest", Zone::Battlefield);
+        }
+        let enemy = put(&mut g, q, "Hill Giant", Zone::Battlefield);
+        g.state.active = q;
+        g.begin_step(Step::Attackers);
+        g.state.pending = Pending::Attackers;
+        assert!(g.attacks_each_combat(enemy));
+        let actions = g.legal_actions();
+        assert!(!actions.contains(&Action::FinishAttackers), "{lands} lands");
+        reject(&mut g, Action::FinishAttackers);
+        let mut tapped = g.clone();
+        tapped.state.objects[enemy as usize].tapped = true;
+        act(&mut tapped, Action::FinishAttackers);
+
+        let action = Action::Attack { card: enemy };
+        let index = actions.iter().position(|a| *a == action).unwrap();
+        let mut indexed = g.clone();
+        indexed.apply_index(q, g.revision(), index).unwrap();
+        act(&mut g, action);
+        assert_eq!(g.snapshot(), indexed.snapshot());
+        act(&mut g, Action::FinishAttackers);
+    }
+}
+
+#[test]
 fn maja_pumps_only_other_controlled_creatures_and_makes_a_warrior_for_its_controllers_land() {
     let p = Player::P1;
     let mut g = scenario(p);

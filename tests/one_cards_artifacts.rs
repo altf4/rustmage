@@ -366,6 +366,170 @@ fn one_artifacts_safehouse_borrows_land_abilities_from_both_graveyards() {
 }
 
 #[test]
+fn safehouse_checks_donors_and_slots_in_one_pass_per_visit() {
+    for n in [16, 128] {
+        let mut game = scenario(PLAYER);
+        let host = put(&mut game, PLAYER, "Mirran Safehouse", Zone::Battlefield);
+        let donors: Vec<_> = (0..n)
+            .map(|i| {
+                put(
+                    &mut game,
+                    if i % 2 == 0 { PLAYER } else { RIVAL },
+                    "Forest",
+                    Zone::Graveyard,
+                )
+            })
+            .collect();
+        game.refresh_graveyard_borrowing();
+        game.state.borrowed_slots = borrowed_activations::refreshed_slots(&game);
+        let old = game.observe(RIVAL).graveyard_borrowed_abilities.unwrap();
+        assert_eq!(old.len(), n);
+        for (i, row) in old.iter().enumerate() {
+            assert_eq!(row.graveyard, game.object_ref(donors[i]));
+            if i % 2 == 0 {
+                game.record_borrowed_use(game.object_ref(host), row.slot, false);
+            }
+        }
+        let before = game.snapshot();
+        Game::limit_next_legality_check(1024 + 64 * n);
+        let rows = game
+            .check_work(|| {
+                ability_evaluation::during_visit(&game, || {
+                    game.graveyard_borrowed_ability_views().unwrap()
+                })
+            })
+            .unwrap_or_else(|| panic!("repeated donor or ability scans with {n} lands"));
+        assert_eq!(rows.len(), n);
+        for (i, row) in rows.iter().enumerate() {
+            assert_eq!(row.slot, old[i].slot);
+            assert_eq!(row.used, i % 2 == 0);
+        }
+        assert_eq!(
+            Some(&rows),
+            game.observe(RIVAL).graveyard_borrowed_abilities.as_ref()
+        );
+        Game::limit_next_legality_check(1024 + 96 * n);
+        let refreshed = game
+            .check_work(|| {
+                ability_evaluation::during_visit(&game, || {
+                    borrowed_activations::refreshed_slots(&game)
+                })
+            })
+            .expect("registry refresh must not rescan assigned slots");
+        assert_eq!(refreshed, game.state.borrowed_slots);
+        assert_eq!(game.snapshot(), before);
+
+        let returned = donors[0];
+        game.move_object(returned, Zone::Exile);
+        game.refresh_graveyard_borrowing();
+        game.move_object(returned, Zone::Graveyard);
+        let next = game.observe(RIVAL).graveyard_borrowed_abilities.unwrap();
+        assert_ne!(next[0].graveyard, rows[0].graveyard);
+        assert!(next[0].slot > rows[n - 1].slot && !next[0].used);
+        assert_eq!(&next[1..], &rows[1..]);
+        game.restore(&before).unwrap();
+        assert_eq!(
+            game.observe(RIVAL).graveyard_borrowed_abilities.unwrap(),
+            rows
+        );
+    }
+}
+
+#[test]
+fn safehouse_lists_each_intrinsic_tap_and_checks_one_named_donor() {
+    for n in [16, 128, 512] {
+        let mut game = scenario(PLAYER);
+        let host = put(&mut game, PLAYER, "Mirran Safehouse", Zone::Battlefield);
+        let mut expected = Vec::new();
+        for i in 0..n {
+            let (owner, name, color) = if i % 2 == 0 {
+                (PLAYER, "Forest", 4)
+            } else {
+                (RIVAL, "Island", 1)
+            };
+            let card = put(&mut game, owner, name, Zone::Graveyard);
+            let mut production = [0; 6];
+            production[color] = 1;
+            expected.push(Action::AnnounceGraveyardBorrowedMana {
+                card: host,
+                graveyard: game.object_ref(card),
+                ability: Card::intrinsic_mana_activation_index(color),
+                counter_payment: Counters::default(),
+                production,
+            });
+        }
+        game.refresh_graveyard_borrowing();
+        game.state.borrowed_slots = borrowed_activations::refreshed_slots(&game);
+        let before = game.snapshot();
+        let last = expected.last().unwrap();
+        let budget = 8192 + 256 * n;
+        Game::limit_next_legality_check(budget);
+        let raw = game.check_work(|| game.visit_requested_actions(Some(last), |a| a == *last));
+        Game::limit_next_legality_check(budget);
+        let menu = game.legal_action_space();
+        assert_eq!(
+            (raw, menu.manual_actions),
+            (Some(true), false),
+            "{n} donors"
+        );
+        let choices: Vec<_> = menu
+            .choices
+            .iter()
+            .filter(|a| matches!(a, Action::AnnounceGraveyardBorrowedMana { .. }))
+            .cloned()
+            .collect();
+        assert_eq!(choices, expected);
+        let index = menu.choices.iter().position(|a| a == last).unwrap();
+        let mut stale = last.clone();
+        if let Action::AnnounceGraveyardBorrowedMana { graveyard, .. } = &mut stale {
+            graveyard.generation += 1;
+        }
+        reject(&mut game, stale);
+        assert_eq!(game.snapshot(), before);
+        let mut indexed = game.clone();
+        indexed.apply_index(PLAYER, game.revision(), index).unwrap();
+        act(&mut game, last.clone());
+        assert_eq!(game.snapshot(), indexed.snapshot());
+        game.restore(&before).unwrap();
+        game.state.objects[host as usize].tapped = true;
+        assert!(
+            !game
+                .legal_actions()
+                .iter()
+                .any(|action| matches!(action, Action::AnnounceGraveyardBorrowedMana { .. }))
+        );
+    }
+}
+
+#[test]
+fn safehouse_sources_share_the_graveyard_index_but_keep_their_own_slots() {
+    let mut game = scenario(PLAYER);
+    let donor = put(&mut game, PLAYER, "Forest", Zone::Graveyard);
+    let sources = (0..128)
+        .map(|_| put(&mut game, PLAYER, "Mirran Safehouse", Zone::Battlefield))
+        .collect::<Vec<_>>();
+    game.refresh_graveyard_borrowing();
+    game.state.borrowed_slots = borrowed_activations::refreshed_slots(&game);
+    let first = game.object_ref(sources[0]);
+    game.record_borrowed_use(first, 0, true);
+    Game::limit_next_legality_check(1024 + 128 * sources.len());
+    let views = game
+        .check_work(|| {
+            ability_evaluation::during_visit(&game, || {
+                game.graveyard_borrowed_ability_views().unwrap()
+            })
+        })
+        .expect("a single donor with many sources requires shared indexes");
+    assert_eq!(views.len(), sources.len());
+    for (row, source) in views.iter().zip(sources) {
+        assert_eq!(row.source, game.object_ref(source));
+        assert_eq!(row.graveyard, game.object_ref(donor));
+        assert_eq!(row.slot, 0);
+        assert_eq!(row.used, row.source == first);
+    }
+}
+
+#[test]
 fn one_artifacts_jailer_keeps_permanent_cards_in_graves_and_rejects_noncreature_casts() {
     let mut game = scenario(PLAYER);
     let jailer = put(&mut game, RIVAL, "Soulless Jailer", Zone::Battlefield);

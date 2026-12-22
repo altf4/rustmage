@@ -50,7 +50,13 @@ impl Game {
     /// A noncreature such as an animated land can participate too. Resolve
     /// at most one extra set of type changes. Only genuine candidates
     /// should consume rows needed by printed creatures and defenders.
-    fn combat_candidate(&self, id: CardId, mask: u16, plain: bool, extra: &mut usize) -> bool {
+    pub(super) fn combat_candidate(
+        &self,
+        id: CardId,
+        mask: u16,
+        plain: bool,
+        extra: &mut usize,
+    ) -> bool {
         if self.state.objects[id as usize].card.kind_mask() & mask != 0 {
             return true;
         }
@@ -219,7 +225,7 @@ impl Game {
         }
         let plain = proposed.is_none() && self.plain_armies();
         let check_completion = self.has_combat_company_rule(actor)
-            || self.opposing_attack_requirements(actor) != 0
+            || self.has_global_attack_requirement(actor)
             || self.has_player_attack_requirements(actor);
         let mut battles = Vec::new();
         let mut walkers = Vec::new();

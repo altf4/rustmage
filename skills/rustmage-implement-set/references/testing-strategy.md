@@ -75,6 +75,11 @@ explicit path. Recheck a new incarnation after a zone change.
 Cover the recheck after a real choice. If a failed payment can restore
 private information, test the exact visible objects on both branches.
 Index receipts and previously seen objects before looping over them.
+For borrowed abilities, grow the donor and recipient counts independently.
+Verify the last raw donor, slot lifetime and both views. For combat, include
+large boards with unrelated lands before a required attacker or blocker.
+Test a completed declaration longer than the assignment table, a known
+better alternative, a legal tie and cancellation after a rejected finish.
 
 For complex mana, assert the proposed cast is absent and rejects a raw attempt
 without mutation. Activate the ability at priority, make the player's choices,
