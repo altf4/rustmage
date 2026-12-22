@@ -9597,6 +9597,13 @@ impl Game {
                 face,
                 flash_surcharge,
             } => self.start_exile_allowance_cast(actor, object, allowance, face, flash_surcharge),
+            Action::AnnounceExileAllowanceAlternative {
+                object,
+                allowance,
+                method,
+            } => {
+                self.start_exile_allowance_alternative(actor, object, allowance, method);
+            }
             Action::AnnounceExileAllowanceBlitz { object, allowance } => {
                 self.start_exile_allowance_blitz(actor, object, allowance);
             }
@@ -10467,8 +10474,13 @@ impl Game {
                     assert_eq!(self.commit_outside_source_play(), card);
                 }
                 let graveyard_source = match action {
-                    Action::AnnounceSourceGraveyardDisguise { source, .. } => {
-                        Some(self.graveyard_source_play(source))
+                    Action::AnnounceSourceGraveyardDisguise {
+                        source, play_kind, ..
+                    } => {
+                        if !play_kind.consumed_on_cast_commit() {
+                            self.use_source_play(actor, source, play_kind);
+                        }
+                        self.deferred_graveyard_source_play(source, play_kind)
                     }
                     _ => None,
                 };

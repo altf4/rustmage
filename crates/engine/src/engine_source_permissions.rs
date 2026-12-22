@@ -451,8 +451,11 @@ impl Game {
                         continue;
                     }
                     let card = index as CardId;
-                    if kind == SourcePlayKind::FilteredGraveyardPlay
-                        && !casting_prohibited
+                    if matches!(
+                        kind,
+                        SourcePlayKind::FilteredGraveyardPlay
+                            | SourcePlayKind::GraveyardOrOutsidePermanent
+                    ) && !casting_prohibited
                         && let Some(definition) = self.disguise_cast_definition(card)
                         && (sorcery || self.cast_timing_granted(actor, definition))
                         && self.source_graveyard_play_accepts(
@@ -463,7 +466,11 @@ impl Game {
                             definition,
                         )
                         && self.disguise_mana_fundable(actor, card)
-                        && emit(Action::AnnounceSourceGraveyardDisguise { card, source })
+                        && emit(Action::AnnounceSourceGraveyardDisguise {
+                            card,
+                            source,
+                            play_kind: kind,
+                        })
                     {
                         return true;
                     }
@@ -587,10 +594,11 @@ impl Game {
                 let can_land = (card.is_land() && self.can_play_land_now(actor))
                     || self.can_play_modal_land_back(actor, card);
                 let can_spell = !casting_prohibited
-                    && CastFace::choices(card).any(|face| {
-                        face.definition(card)
-                            .is_some_and(|d| !d.is_land() && kind.accepts(d))
-                    });
+                    && (card.disguise_spec().is_some()
+                        || CastFace::choices(card).any(|face| {
+                            face.definition(card)
+                                .is_some_and(|d| !d.is_land() && kind.accepts(d))
+                        }));
                 if (can_land || can_spell)
                     && emit(Action::SelectOutsideSourcePlay { source, selection })
                 {
@@ -650,9 +658,22 @@ impl Game {
         if self.casting_prohibited_for(actor) || self.nonhand_cast_prohibited(actor) {
             return false;
         }
+        // Both Wish and The Holodeck allow the proposed face-down creature.
+        if definition.disguise_spec().is_some()
+            && self.permitted_cast_available(
+                actor,
+                card,
+                CastMethod::Disguise,
+                CastFace::Normal,
+                sorcery,
+                false,
+            )
+            && emit(Action::AnnounceDisguise { card })
+        {
+            return true;
+        }
         if offer.source.is_none() {
             for (method, action) in [
-                (CastMethod::Disguise, Action::AnnounceDisguise { card }),
                 (
                     CastMethod::Sneak,
                     Action::AnnounceSneak {
@@ -668,7 +689,6 @@ impl Game {
                 ),
             ] {
                 let available = match method {
-                    CastMethod::Disguise => definition.disguise_spec().is_some(),
                     CastMethod::Sneak => {
                         self.state.active == actor
                             && self.state.step == Step::Blockers

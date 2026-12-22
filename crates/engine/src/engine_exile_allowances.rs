@@ -193,6 +193,17 @@ impl Game {
         face: CastFace,
         allowance: u64,
     ) -> Option<LinkedExilePaidCast> {
+        let grant = self.exile_allowance_grant(player, object, allowance)?;
+        let physical = self.state.objects[object.card as usize].card;
+        Self::exile_allowance_cast_receipt(grant, physical, face)
+    }
+
+    fn exile_allowance_grant(
+        &self,
+        player: Player,
+        object: ObjectRef,
+        allowance: u64,
+    ) -> Option<&PaidExileAllowance> {
         if !self.is_exact_face_up_exile_card(object) {
             return None;
         }
@@ -208,8 +219,39 @@ impl Game {
                     && grant.view.expiry.active(self.state.turn)
                     && grant.contains(self, object)
             })?;
-        let physical = self.state.objects[object.card as usize].card;
-        Self::exile_allowance_cast_receipt(&grant.view, physical, face)
+        Some(&grant.view)
+    }
+
+    // Evaluate a face-down spell against the permission before inspecting
+    // the front face, which may even be a land.
+    fn exile_allowance_alternative(
+        &self,
+        grant: &PaidExileAllowance,
+        object: ObjectRef,
+        method: CastMethod,
+    ) -> Option<LinkedExilePaidCast> {
+        if grant.free_creature || grant.life_instead_of_mana {
+            return None;
+        }
+        let spell = match method {
+            CastMethod::Disguise => self.disguise_cast_definition(object.card)?,
+            _ => return None,
+        };
+        Self::exile_allowance_cast_receipt(grant, spell, CastFace::Normal)
+    }
+
+    pub(super) fn start_exile_allowance_alternative(
+        &mut self,
+        player: Player,
+        object: ObjectRef,
+        allowance: u64,
+        method: CastMethod,
+    ) {
+        let permission = self
+            .exile_allowance_grant(player, object, allowance)
+            .and_then(|grant| self.exile_allowance_alternative(grant, object, method))
+            .expect("approved exact exile alternative");
+        self.start_permitted_linked_alternative(player, object, method, permission);
     }
 
     fn exile_allowance_cast_receipt(
@@ -273,6 +315,17 @@ impl Game {
                 continue;
             }
             let allowance = grant.id;
+            let method = CastMethod::Disguise;
+            if let Some(permission) = self.exile_allowance_alternative(grant, object, method)
+                && self.paid_exile_alternative_available(player, object, method, permission)
+                && emit(Action::AnnounceExileAllowanceAlternative {
+                    object,
+                    allowance,
+                    method,
+                })
+            {
+                return true;
+            }
             for face in CastFace::choices(physical) {
                 let Some(receipt) = Self::exile_allowance_cast_receipt(grant, physical, face)
                 else {

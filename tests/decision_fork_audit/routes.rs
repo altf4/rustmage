@@ -1,6 +1,17 @@
 use super::*;
 
 pub(super) fn exercise(audit: &mut Audit) {
+    {
+        let mut t = Deal::new(&["The Holodeck"])
+            .pool(&["Basilica Stalker"])
+            .start(audit);
+        t.resolve("The Holodeck");
+        t.pick(|a| matches!(a, Action::SelectOutsideSourcePlay { .. }));
+        t.pick(|a| matches!(a, Action::AnnounceDisguise { .. }));
+        t.finish_payment();
+        t.pass();
+    }
+
     plot(audit);
     {
         let mut t = Deal::new(&["Behold the Multiverse"]).start(audit);

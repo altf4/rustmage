@@ -384,6 +384,11 @@ pub enum PaidCastOrigin {
     PaidResolution,
 }
 
+// Older actions only represented the filtered graveyard grant.
+fn filtered_graveyard_play() -> SourcePlayKind {
+    SourcePlayKind::FilteredGraveyardPlay
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum SourcePlayKind {
     GraveyardArtifactCreatureFinality,
@@ -630,7 +635,12 @@ define_actions! {
     AnnounceGraveyardFinality { card: CardId, sneak: bool },
     AnnounceGraveyardFace { object: ObjectRef, face: CastFace, flash_surcharge: bool, origin: PaidCastOrigin },
     AnnounceSourceGraveyard { card: CardId, source: ObjectRef, play_kind: SourcePlayKind, face: CastFace, flash_surcharge: bool },
-    AnnounceSourceGraveyardDisguise { card: CardId, source: ObjectRef },
+    AnnounceSourceGraveyardDisguise {
+        card: CardId,
+        source: ObjectRef,
+        #[serde(default = "filtered_graveyard_play")]
+        play_kind: SourcePlayKind,
+    },
     PlaySourceGraveyardLand { card: CardId, source: ObjectRef, play_kind: SourcePlayKind },
     SelectOutsideSourcePlay { source: ObjectRef, selection: Selection },
     SelectGrantedOutsidePlay { selection: Selection },
@@ -773,6 +783,7 @@ define_actions! {
     AnnounceLinkedPaid { object: ObjectRef, source: ObjectRef, face: CastFace, flash_surcharge: bool },
     AnnounceExileAllowance { object: ObjectRef, allowance: u64, face: CastFace, flash_surcharge: bool },
     AnnounceExileAllowanceBlitz { object: ObjectRef, allowance: u64 },
+    AnnounceExileAllowanceAlternative { object: ObjectRef, allowance: u64, method: CastMethod },
     PlayExileAllowanceLand { object: ObjectRef, allowance: u64 },
     PlayCollectedExileLand { object: ObjectRef, source: ObjectRef },
     PlayLinkedFreeLand { object: ObjectRef, source: ObjectRef, face: CastFace },

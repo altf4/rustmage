@@ -870,7 +870,10 @@ impl Game {
             _ => None,
         }
         .filter(|grant| {
-            grant.grants_flash || matches!(grant.usage, Some(LinkedExilePaidUse::Class { .. }))
+            grant.grants_flash
+                || matches!(grant.usage, Some(LinkedExilePaidUse::Class { .. }))
+                || (method == CastMethod::Disguise
+                    && matches!(grant.usage, Some(LinkedExilePaidUse::Collection { .. })))
         })
     }
 
@@ -915,6 +918,17 @@ impl Game {
         method: CastMethod,
     ) -> Option<LinkedExilePaidCast> {
         let permission = self.linked_alternative_permission(player, object, source, method)?;
+        self.paid_exile_alternative_available(player, object, method, permission)
+            .then_some(permission)
+    }
+
+    pub(super) fn paid_exile_alternative_available(
+        &self,
+        player: Player,
+        object: ObjectRef,
+        method: CastMethod,
+        permission: LinkedExilePaidCast,
+    ) -> bool {
         self.permitted_cast_with_alternative(
             player,
             object.card,
@@ -931,7 +945,6 @@ impl Game {
                 ..Default::default()
             },
         )
-        .then_some(permission)
     }
 
     pub(super) fn start_linked_alternative(
@@ -963,7 +976,7 @@ impl Game {
         self.start_permitted_linked_alternative(player, object, method, permission);
     }
 
-    fn start_permitted_linked_alternative(
+    pub(super) fn start_permitted_linked_alternative(
         &mut self,
         player: Player,
         object: ObjectRef,
