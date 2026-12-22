@@ -412,6 +412,16 @@ impl Game {
             && self.proposed_spell_matches(actor, object, definition, spells)
     }
 
+    pub(super) fn record_source_cast_finality(&mut self, item: &SpellView, kind: SourcePlayKind) {
+        if kind == SourcePlayKind::GraveyardArtifactCreatureFinality {
+            self.record_cast_entry_counters(
+                item.source.expect("cast permanent").object,
+                CounterKind::Finality,
+                1,
+            );
+        }
+    }
+
     pub(super) fn grant_graveyard_source_play_trigger(
         &mut self,
         recipient: ObjectRef,
@@ -455,6 +465,7 @@ impl Game {
                         kind,
                         SourcePlayKind::FilteredGraveyardPlay
                             | SourcePlayKind::GraveyardOrOutsidePermanent
+                            | SourcePlayKind::GraveyardArtifactCreatureFinality
                     ) && !casting_prohibited
                         && let Some(definition) = self.disguise_cast_definition(card)
                         && (sorcery || self.cast_timing_granted(actor, definition))
@@ -771,6 +782,16 @@ impl Game {
         assert_eq!(offer.object.card as usize + 1, self.state.objects.len());
         self.state.objects.pop();
         self.state.pending = Pending::Priority;
+    }
+
+    pub(super) fn commit_outside_disguise(&mut self) -> CardId {
+        // The face-down spell could be any of the known disguise candidates.
+        // Preserve public knowledge of unrelated outside cards.
+        let p = self.state.outside_play.as_ref().unwrap().player.index();
+        let outside = self.state.outside_game.as_mut().unwrap();
+        let pool = &outside.pools[p];
+        outside.known[p].retain(|&index| pool[usize::from(index)].disguise_spec().is_none());
+        self.commit_outside_source_play()
     }
 
     pub(super) fn commit_outside_source_play(&mut self) -> CardId {

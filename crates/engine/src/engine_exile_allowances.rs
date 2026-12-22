@@ -251,7 +251,12 @@ impl Game {
             .exile_allowance_grant(player, object, allowance)
             .and_then(|grant| self.exile_allowance_alternative(grant, object, method))
             .expect("approved exact exile alternative");
-        self.start_permitted_linked_alternative(player, object, method, permission);
+        self.start_permitted_linked_alternative(
+            player,
+            object,
+            method,
+            linked_source_casts::LinkedAlternative::Paid(permission),
+        );
     }
 
     fn exile_allowance_cast_receipt(
@@ -317,7 +322,12 @@ impl Game {
             let allowance = grant.id;
             let method = CastMethod::Disguise;
             if let Some(permission) = self.exile_allowance_alternative(grant, object, method)
-                && self.paid_exile_alternative_available(player, object, method, permission)
+                && self.paid_exile_alternative_available(
+                    player,
+                    object,
+                    method,
+                    linked_source_casts::LinkedAlternative::Paid(permission),
+                )
                 && emit(Action::AnnounceExileAllowanceAlternative {
                     object,
                     allowance,
