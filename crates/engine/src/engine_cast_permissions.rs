@@ -1139,10 +1139,11 @@ impl Game {
                 || !self.discarded_to_graveyard_this_turn(card)
                 || match method {
                     CastMethod::Mayhem => definition.mayhem_cost_options().is_none(),
-                    CastMethod::GrantedMayhem => {
-                        crate::cards::mana_symbols::printed_cost(definition.info().mana_cost)
-                            .is_none()
-                    }
+                    CastMethod::GrantedMayhem => crate::cards::mana_symbols::granted_cost(
+                        definition,
+                        definition.info().mana_cost,
+                    )
+                    .is_none(),
                     _ => unreachable!("Mayhem method"),
                 })
         {

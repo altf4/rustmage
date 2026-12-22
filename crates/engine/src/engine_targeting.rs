@@ -692,7 +692,7 @@ impl Announcement {
     }
 
     pub(super) fn mayhem_cost_options(&self) -> crate::cards::mana_symbols::ManaOptions {
-        use crate::cards::mana_symbols::{ManaOptions, printed_cost};
+        use crate::cards::mana_symbols::{ManaOptions, granted_cost};
 
         let card = self.item.source.expect("Mayhem source").card;
         if self
@@ -701,7 +701,7 @@ impl Announcement {
             .is_some_and(|cast| cast.method == CastMethod::GrantedMayhem)
         {
             ManaOptions::Printed(
-                printed_cost(card.info().mana_cost)
+                granted_cost(card, card.info().mana_cost)
                     .expect("granted Mayhem printed cost")
                     .options
                     .into_iter(),
@@ -737,12 +737,24 @@ impl Announcement {
                 if source.card.activation(ability).equip_pays_life_for_hand())
     }
 
-    fn phyrexian_activation(&self) -> Option<&'static ActivatedAbility> {
-        if let StackKind::ActivatedAbility { ability } = self.item.kind {
-            return Some(self.item.source?.card.activation(ability))
-                .filter(|definition| definition.has_phyrexian_activation_cost());
+    fn phyrexian_activation(&self) -> Option<Vec<(ManaCost, u16)>> {
+        let StackKind::ActivatedAbility { ability } = self.item.kind else {
+            return None;
+        };
+        let card = self.item.source?.card;
+        if ability == embalm::ACTIVATION_INDEX {
+            return card.has_phyrexian_spell_cost().then(|| {
+                let (colored, generic) = card.cost();
+                crate::cards::mana_symbols::phyrexian_payment_options(
+                    ManaCost { colored, generic },
+                    card.phyrexian_spell_symbols(),
+                )
+            });
         }
-        None
+        let definition = card.activation(ability);
+        definition
+            .has_phyrexian_activation_cost()
+            .then(|| definition.phyrexian_activation_costs())
     }
 
     pub(super) fn has_phyrexian_activation_cost(&self) -> bool {
@@ -759,6 +771,7 @@ impl Announcement {
             CastMethod::Normal
             | CastMethod::GrantedFlashback
             | CastMethod::GrantedEscape(_)
+            | CastMethod::GrantedMayhem
             | CastMethod::GraveyardCounterCost
             | CastMethod::GraveyardAdditionalCosts
             | CastMethod::LinkedExileCounterCost => {}
@@ -1071,19 +1084,15 @@ impl Announcement {
                     )
                 })
             }))
-            .chain(self.phyrexian_activation().into_iter().flat_map(|ability| {
-                ability
-                    .phyrexian_activation_costs()
-                    .into_iter()
-                    .skip(1)
-                    .map(|(cost, life)| {
-                        let route = if life == 2 {
-                            ActivationCostRoute::PhyrexianLife
-                        } else {
-                            ActivationCostRoute::PhyrexianMultipleLife(life)
-                        };
-                        (cost, route, SpellAlternative::None)
-                    })
+            .chain(self.phyrexian_activation().into_iter().flat_map(|choices| {
+                choices.into_iter().skip(1).map(|(cost, life)| {
+                    let route = match life {
+                        0 => ActivationCostRoute::Printed,
+                        2 => ActivationCostRoute::PhyrexianLife,
+                        _ => ActivationCostRoute::PhyrexianMultipleLife(life),
+                    };
+                    (cost, route, SpellAlternative::None)
+                })
             }))
             .chain(self.equip_zero_available.then_some((
                 ManaCost {

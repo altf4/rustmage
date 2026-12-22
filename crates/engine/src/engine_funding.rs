@@ -8737,13 +8737,13 @@ impl Game {
         let mut state = FundingState::from_game(self, &goal);
         state.set_purpose(request.purpose());
         state.reachable_with_completion(&goal, None, &mut HashSet::new(), &mut |world| {
-            request.source_is_current(world) && world.cost_completion()
+            request.can_complete(world) && world.cost_completion()
         })
     }
 
     pub(super) fn visit_plot_payment(&self, emit: &mut impl FnMut(Action) -> bool) -> bool {
         let request = self.plot_payment().unwrap();
-        if !request.source_is_current(self) {
+        if !request.can_complete(self) {
             return false;
         }
         let goal = request.goal();
@@ -9833,7 +9833,7 @@ impl FundingState<'_> {
                 Pending::PlotPayment { .. } => world
                     .game
                     .plot_payment()
-                    .is_some_and(|request| request.source_is_current(world)),
+                    .is_some_and(|request| request.can_complete(world)),
                 Pending::RoomUnlockPayment { .. } => world
                     .game
                     .state

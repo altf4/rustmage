@@ -12,6 +12,24 @@ pub(super) fn exercise(audit: &mut Audit) {
         t.pass();
     }
 
+    {
+        let mut t = Deal::new(&["Fblthp, Lost on the Range"])
+            .top(&["Omnath, Locus of All"])
+            .start(audit);
+        t.resolve("Fblthp, Lost on the Range");
+        t.pick(|a| {
+            matches!(
+                a,
+                Action::AnnounceLibraryTopPlot {
+                    phyrexian_life: Some(_),
+                    ..
+                }
+            )
+        });
+        t.pick(|a| matches!(a, Action::PayPlot { .. }));
+        assert_eq!(t.game().state.players[P0.index()].life, 18);
+    }
+
     plot(audit);
     {
         let mut t = Deal::new(&["Behold the Multiverse"]).start(audit);
