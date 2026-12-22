@@ -855,20 +855,20 @@ impl Game {
                 }
                 let card = i as CardId;
                 let front_types = self.current_kinds(card) & !spent_types;
+                // Start with the proposed face-down spell, then apply type grants
+                // such as Encroaching Mycosynth before checking available slots.
+                let disguise_types = if !casting_prohibited
+                    && let Some(face) = self.disguise_cast_definition(card)
+                    && (sorcery || self.cast_timing_granted(actor, face))
+                {
+                    self.spell_face_kinds_for(actor, self.object_ref(card), face) & !spent_types
+                } else {
+                    0
+                };
+                let can_disguise = disguise_types != 0 && self.disguise_mana_fundable(actor, card);
                 for permanent_type in PermanentType::ALL {
-                    // Check the proposed face-down creature independently of the
-                    // printed types (even a land can have disguise).
-                    if permanent_type == PermanentType::Creature
-                        && spent_types & permanent_type.mask() == 0
-                        && !casting_prohibited
-                        && object.card.disguise_spec().is_some()
-                        && (sorcery
-                            || self.cast_timing_granted(
-                                actor,
-                                Card::from_name("@face-down/disguise")
-                                    .expect("pinned catalogue identity"),
-                            ))
-                        && self.disguise_mana_fundable(actor, card)
+                    if can_disguise
+                        && disguise_types & permanent_type.mask() != 0
                         && emit(Action::AnnounceDisguiseGraveyard {
                             card,
                             permission,
