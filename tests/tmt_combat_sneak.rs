@@ -1,7 +1,7 @@
 //! TMNT's casting and attacking-entry contracts on the split engine.
 
 use crate::support::*;
-use rustmage as _;
+use rustmage::{SneakPermission, SourcePlayKind};
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
@@ -172,6 +172,31 @@ fn sneak_from_graveyard() {
             assert_eq!(g.observe(p).source_play_uses.len(), 1);
         }
     }
+}
+
+#[test]
+fn sneak_from_overflow_keeps_the_finality_counter_on_the_new_object() {
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let bear = put(&mut g, p, "Bear Cub", Zone::Battlefield);
+    let source = put(&mut g, p, "Overflow Submatrix", Zone::Battlefield);
+    let id = put(&mut g, p, "Leonardo, Cutting Edge", Zone::Graveyard);
+    attack_unblocked(&mut g, bear);
+    g.state.players[p.index()].mana = [1, 0, 0, 0, 0, 0];
+    let action = Action::AnnounceSneak {
+        card: id,
+        permission: Some(SneakPermission::Source {
+            source: g.object_ref(source),
+            kind: SourcePlayKind::GraveyardArtifactCreatureFinality,
+        }),
+    };
+    reject(&mut g, action.clone());
+    put(&mut g, p, "Encroaching Mycosynth", Zone::Battlefield);
+    finish_permitted_sneak(&mut g, bear, id, action);
+    assert_eq!(g.observe(p).source_play_uses.len(), 1);
+    assert_eq!(g.counter_count(id, CounterKind::Finality), 1);
+    g.move_object(id, Zone::Graveyard);
+    assert_eq!(g.object_view(id).zone, Zone::Exile);
 }
 
 #[test]
