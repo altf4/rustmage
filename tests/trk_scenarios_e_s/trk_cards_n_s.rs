@@ -164,6 +164,22 @@ fn activate(game: &mut Game, card: CardId, ability: u16, target: Option<CardId>)
     pay(game);
 }
 #[test]
+fn quark_printed_stats_and_lethal_damage() {
+    let mut g = scenario(Player::P0);
+    let id = put(
+        &mut g,
+        Player::P0,
+        "Quark, Humble Proprietor",
+        Zone::Battlefield,
+    );
+    let spell = put(&mut g, Player::P0, "Pyroclasm", Zone::Hand);
+    let printed = stats(&g, id);
+    cast(&mut g, spell, None);
+    settle(&mut g);
+    assert_eq!((printed, g.object_view(id).zone), ((1, 2), Zone::Graveyard));
+}
+
+#[test]
 fn untapped_land_cycle_selects_live_modes_only_after_two_other_lands() {
     for (name, color) in [
         ("Ni'Var Science Academy", 1),
