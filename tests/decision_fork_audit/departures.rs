@@ -69,6 +69,40 @@ pub(super) fn exercise(audit: &mut Audit) {
         t.finish_payment();
         t.pass();
     }
+    {
+        const MILL: CardRules = spell(&[Mill(PlayerSet::Controller, MillAmount::Fixed(1))]);
+        let mut t = Deal::new(&["Serra Paragon", "Opt", "Grizzly Bears", "Plains"])
+            .rules("Opt", &MILL)
+            .rules("Grizzly Bears", &BODY)
+            .top(&["Leonardo, Cutting Edge"])
+            .start(audit);
+        t.resolve("Serra Paragon");
+        t.resolve("Opt");
+        t.land("Plains");
+        t.until(K::Attackers);
+        t.act(Action::Attack {
+            card: t.id("Grizzly Bears"),
+        });
+        t.act(Action::FinishAttackers);
+        t.until(K::Blockers);
+        t.act(Action::FinishBlockers);
+        t.act(Action::TapMana {
+            card: t.id("Plains"),
+        });
+        t.pick(|a| {
+            matches!(
+                a,
+                Action::AnnounceSneak {
+                    permission: Some(_),
+                    ..
+                }
+            )
+        });
+        t.finish_payment();
+        t.pass();
+        assert_eq!(t.game().observe(P0).source_play_uses.len(), 1);
+    }
+
     optional_sacrifice(audit);
     sneak(audit);
     defenders(audit);

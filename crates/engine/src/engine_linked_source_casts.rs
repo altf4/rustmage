@@ -872,8 +872,7 @@ impl Game {
         .filter(|grant| {
             grant.grants_flash
                 || matches!(grant.usage, Some(LinkedExilePaidUse::Class { .. }))
-                || (method == CastMethod::Disguise
-                    && matches!(grant.usage, Some(LinkedExilePaidUse::Collection { .. })))
+                || matches!(grant.usage, Some(LinkedExilePaidUse::Collection { .. }))
         })
     }
 
@@ -886,10 +885,7 @@ impl Game {
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
         let card = object.card;
-        let sneak = (self.state.active == player
-            && self.state.step == Step::Blockers
-            && self.has_sneak_cost(player, card))
-        .then_some(CastMethod::Sneak);
+        let sneak = self.sneak_window(player, card).then_some(CastMethod::Sneak);
         for method in allow_disguise
             .then_some(CastMethod::Disguise)
             .into_iter()

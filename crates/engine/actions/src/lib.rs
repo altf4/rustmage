@@ -418,6 +418,17 @@ pub enum LandPlayPermission {
     TaxedExile,
 }
 
+/// Keep the original tuple representation for type-based permissions.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum SneakPermission {
+    GraveyardType(ObjectRef, PermanentType),
+    Source {
+        source: ObjectRef,
+        kind: SourcePlayKind,
+    },
+}
+
 /// The existing Web-slinging action uses the same independent paid origins.
 pub type WebSlingingOrigin = PaidCastOrigin;
 
@@ -912,7 +923,7 @@ define_actions! {
     AnnounceDisguiseGraveyard { card: CardId, permission: ObjectRef, permanent_type: PermanentType },
     AnnounceSneak { card: CardId,
         #[serde(skip_serializing_if = "Option::is_none")]
-        permission: Option<(ObjectRef, PermanentType)> },
+        permission: Option<SneakPermission> },
     AnnounceAdventure { card: CardId },
     AnnounceCleave { card: CardId, face: CastFace, flash_surcharge: bool, origin: PaidCastOrigin },
     AnnounceMutate {
