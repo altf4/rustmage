@@ -279,15 +279,19 @@ impl Game {
             return true;
         }
         let mana_cost = source.card.info().mana_cost;
-        // The inset Adventure or Omen is not a characteristic of the library card.
-        let mana_cost =
-            if source.card.adventure_spell().is_some() || source.card.omen_spell().is_some() {
-                mana_cost
-                    .split_once(" // ")
-                    .map_or(mana_cost, |(front, _)| front)
-            } else {
-                mana_cost
-            };
+        // Split cards (including Rooms) have both mana costs in the library
+        // (CR 709.4b). Other multi-part cards use only their main face.
+        let combined;
+        let mana_cost = match mana_cost.split_once(" // ") {
+            Some((left, right))
+                if source.card.split_faces().is_some() || source.card.room().is_some() =>
+            {
+                combined = format!("{left}{right}");
+                combined.as_str()
+            }
+            Some((front, _)) => front,
+            None => mana_cost,
+        };
         let Some(printed) = crate::cards::mana_symbols::printed_cost(mana_cost) else {
             // A nonexistent mana cost is unpayable, unlike an explicit {0}.
             return false;

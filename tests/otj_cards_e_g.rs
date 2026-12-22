@@ -108,6 +108,42 @@ fn ertha_jo_creates_a_mercenary_and_copies_its_sorcery_speed_activation() {
 }
 
 #[test]
+fn fblthp_plots_a_split_card() {
+    let p = Player::P0;
+    for (name, mana) in [
+        ("Bear Cub", [0, 0, 0, 0, 1, 1]),
+        ("Picklock Prankster", [0, 1, 0, 0, 0, 1]),
+        ("Push // Pull", [0, 0, 3, 0, 0, 5]),
+        ("Bottomless Pool // Locker Room", [0, 2, 0, 0, 0, 4]),
+        ("Push // Pull", [1, 0, 0, 2, 0, 5]),
+    ] {
+        let mut g = scenario(p);
+        put(&mut g, p, "Fblthp, Lost on the Range", Zone::Battlefield);
+        let id = put(&mut g, p, name, Zone::Library);
+        g.state.players[p.index()].mana = mana;
+        let plots_top = |a: &Action| {
+            matches!(a,
+            Action::AnnounceLibraryTopPlot { object, .. } if object.card == id)
+        };
+        g.state.players[p.index()].mana[5] -= 1;
+        assert!(
+            !g.legal_actions().iter().any(plots_top),
+            "{name} one mana short"
+        );
+        g.state.players[p.index()].mana = mana;
+        let action = g
+            .legal_actions()
+            .into_iter()
+            .find(plots_top)
+            .unwrap_or_else(|| panic!("cannot plot {name} with {mana:?}"));
+        apply_raw_and_index(&mut g, action);
+        choose(&mut g, |a| matches!(a, Action::PayPlot { .. }));
+        assert_eq!(g.object_view(id).zone, Zone::Exile);
+        assert_eq!(g.state.players[p.index()].mana, [0; 6]);
+    }
+}
+
+#[test]
 fn fblthp_plots_the_exact_private_top_and_wards_itself() {
     let player = Player::P0;
     let mut game = scenario(player);
