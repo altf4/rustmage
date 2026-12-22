@@ -21736,7 +21736,7 @@
     "src/catalogue.rs": "c4b3e7fcfaa6f5a43519943d2354cb20185d2f71e0f0545dd5fb7c53575a3c9a",
     "src/ffi.rs": "b66683ffcbb5b4ebc77f43d42fb4c5d8bfed3817a6777006bac85e0126093096",
     "src/generated/catalogue.rs": "7dc68693b92f18b3a86ac88bad5dfdb6cdb2e2ebd88b40f54d0cceda783f0e4b",
-    "src/lib.rs": "7a445c5463cead3f718527ab46e032ffd499d337f19c0a408e005a175981dd9b",
+    "src/lib.rs": "4e1a9eec5ad8619309425b0b41a0c63d3b9ea51bbd6019ba02301b6ec736a9fa",
     "tests/tdm_complete_games.rs": "c32cb72ee1eaa343fa6b4dc350fb03a2fa5401c9fc10bb3f5ff14d705cb82173"
   },
   "schema": 1,
