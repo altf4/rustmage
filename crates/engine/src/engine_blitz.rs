@@ -95,6 +95,27 @@ impl Game {
         )
     }
 
+    pub(super) fn start_blitz_with_origin(
+        &mut self,
+        actor: Player,
+        object: ObjectRef,
+        origin: PaidCastOrigin,
+        flash_surcharge: bool,
+    ) {
+        let spec = self.state.objects[object.card as usize]
+            .card
+            .blitz_spec()
+            .expect("approved Blitz alternative");
+        self.start_paid_cast_alternative(
+            actor,
+            object.card,
+            CastFace::Normal,
+            PaidCastAlternative::Blitz(spec),
+            flash_surcharge,
+            origin,
+        );
+    }
+
     pub(super) fn start_blitz_cast(
         &mut self,
         actor: Player,

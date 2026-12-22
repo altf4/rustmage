@@ -684,6 +684,128 @@ const CAST_REDUCTION: CardRules = CardRules {
 };
 
 #[test]
+fn disguise_from_graveyard() {
+    let p = Player::P0;
+    for source in ["Serra Paragon", "The Holodeck"] {
+        let mut g = scenario(p);
+        put(&mut g, p, source, Zone::Battlefield);
+        let id = put(&mut g, p, "Bubble Smuggler", Zone::Graveyard);
+        g.state.players[p.index()].mana = [0, 0, 0, 0, 0, 3];
+        let actions = g.legal_actions();
+        let action = actions.iter().find(|a| {
+            matches!(a,
+        Action::AnnounceSourceGraveyardDisguise { card, .. } if *card == id)
+        });
+        assert!(action.is_some(), "{source} {actions:?}");
+        act(&mut g, action.unwrap().clone());
+        pay(&mut g);
+        settle(&mut g);
+        assert!(g.is_face_down(g.object_ref(id)));
+        assert_eq!(stats(&g, id), (2, 2));
+        assert_eq!(g.observe(p).source_play_uses.len(), 1);
+        assert_eq!(g.state.players[p.index()].mana, [0; 6]);
+    }
+}
+
+#[test]
+fn witness_casts_with_disguise() {
+    let p = Player::P0;
+    for (name, mana) in [
+        ("Girder Goons", [0, 0, 1, 0, 0, 3]),
+        ("Basilica Stalker", [0, 0, 0, 0, 0, 3]),
+        ("Branch of Vitu-Ghazi", [0, 0, 0, 0, 0, 3]),
+    ] {
+        let mut g = scenario(p);
+        let witness = put(&mut g, p, "Unlucky Witness", Zone::Battlefield);
+        let id = put(&mut g, p, name, Zone::Library);
+        let spell = put(&mut g, p, "Murder", Zone::Hand);
+        cast(&mut g, spell, Some(Target::Card(witness)));
+        settle(&mut g);
+        assert_eq!(g.object_view(id).zone, Zone::Exile);
+        assert_eq!(g.observe(p).paid_exile_allowances[0].remaining, 1);
+        g.state.players[p.index()].mana = mana;
+        let action = g
+            .legal_actions()
+            .into_iter()
+            .find(|a| match a {
+                Action::AnnounceExileAllowanceBlitz { object, .. }
+                    if object.card == id && name == "Girder Goons" =>
+                {
+                    true
+                }
+                Action::AnnounceExileAllowanceAlternative {
+                    object,
+                    method: CastMethod::Disguise,
+                    ..
+                } if object.card == id => true,
+                _ => false,
+            })
+            .unwrap_or_else(|| panic!("missing alternative for {name}"));
+        resolve_exile_alternative(&mut g, id, name, action);
+        assert!(g.observe(p).paid_exile_allowances.is_empty());
+    }
+}
+
+#[test]
+fn evelyn_casts_with_disguise() {
+    let p = Player::P0;
+    for (name, mana) in [
+        ("Girder Goons", [0, 0, 1, 0, 0, 3]),
+        ("Basilica Stalker", [0, 0, 0, 0, 0, 3]),
+        ("Branch of Vitu-Ghazi", [0, 0, 0, 0, 0, 3]),
+    ] {
+        let mut g = scenario(p);
+        let evelyn = put(&mut g, p, "Evelyn, the Covetous", Zone::Hand);
+        let id = put(&mut g, p.other(), name, Zone::Library);
+        cast(&mut g, evelyn, None);
+        settle(&mut g);
+        assert_eq!(g.object_view(id).zone, Zone::Exile);
+        assert_eq!(g.counter_count(id, CounterKind::Collection), 1);
+        g.state.players[p.index()].mana = mana;
+        let action = g
+            .legal_actions()
+            .into_iter()
+            .find(|a| match a {
+                Action::AnnounceLinkedAlternative { object, method, .. } if object.card == id => {
+                    *method
+                        == if name == "Girder Goons" {
+                            CastMethod::Blitz
+                        } else {
+                            CastMethod::Disguise
+                        }
+                }
+                _ => false,
+            })
+            .unwrap_or_else(|| panic!("missing alternative for {name}"));
+        resolve_exile_alternative(&mut g, id, name, action);
+        assert_eq!(g.observe(p).source_play_uses.len(), 1);
+    }
+}
+
+fn resolve_exile_alternative(g: &mut Game, id: CardId, name: &str, action: Action) {
+    let p = Player::P0;
+    let mut short = g.clone();
+    short.state.players[p.index()].mana[5] -= 1;
+    reject(&mut short, action.clone());
+    act(g, action);
+    pay(g);
+    settle(g);
+    assert_eq!(g.object_view(id).zone, Zone::Battlefield);
+    assert_eq!(g.object_view(id).controller, p);
+    assert_eq!(g.state.players[p.index()].mana, [0; 6]);
+    if name == "Girder Goons" {
+        assert!(g.keywords(id).contains(Keywords::HASTE));
+    } else {
+        assert!(g.is_face_down(g.object_ref(id)));
+        assert_eq!(stats(g, id), (2, 2));
+        assert_eq!(
+            g.observe(p).face_down_permanents[0].underlying,
+            Card::from_name(name)
+        );
+    }
+}
+
+#[test]
 fn turn_discount_stacks_for_disguise_from_hand_or_exile_and_expires() {
     let discount = Card::from_name("Opt").unwrap();
     let _scope = fixture_rules::activate(&[(discount, &CAST_REDUCTION)]);

@@ -1,6 +1,17 @@
 use super::*;
 
 pub(super) fn exercise(audit: &mut Audit) {
+    {
+        let mut t = Deal::new(&["The Holodeck"])
+            .pool(&["Basilica Stalker"])
+            .start(audit);
+        t.resolve("The Holodeck");
+        t.pick(|a| matches!(a, Action::SelectOutsideSourcePlay { .. }));
+        t.pick(|a| matches!(a, Action::AnnounceDisguise { .. }));
+        t.finish_payment();
+        t.pass();
+    }
+
     plot(audit);
     {
         let mut t = Deal::new(&["Behold the Multiverse"]).start(audit);
@@ -8,6 +19,17 @@ pub(super) fn exercise(audit: &mut Audit) {
         assert_eq!(t.game().observe(P0).decision, "foretell_payment");
         t.pick(|a| matches!(a, Action::PayForetell { .. }));
     }
+    {
+        let mut t = Deal::new(&["The Holodeck"])
+            .pool(&["Girder Goons"])
+            .start(audit);
+        t.resolve("The Holodeck");
+        t.pick(|a| matches!(a, Action::SelectOutsideSourcePlay { .. }));
+        t.pick(|a| matches!(a, Action::AnnounceBlitzWithOrigin { .. }));
+        t.finish_payment();
+        t.pass();
+    }
+
     rooms(audit);
     library(audit);
     crew(audit);

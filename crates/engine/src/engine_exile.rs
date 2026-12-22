@@ -678,23 +678,20 @@ impl Game {
         sorcery: bool,
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
-        if !sorcery || !self.state.objects[card as usize].card.is_land() {
-            return false;
-        }
         let object = self.object_ref(card);
-        if !self.player_collected_exile(actor, object)
-            || self.state.land_played
-                && self
-                    .continuous_land_plays(actor)
-                    .checked_add(self.state.players[actor.index()].extra_land_plays_granted)
-                    .capacity("land allowance exhausted")
-                    <= self.state.continuous_land_plays_used
-        {
+        if !sorcery || !self.player_collected_exile(actor, object) {
             return false;
         }
         self.source_play_sources(actor, SourcePlayKind::CollectedExile)
             .into_iter()
-            .any(|source| emit(Action::PlayCollectedExileLand { object, source }))
+            .any(|source| {
+                self.visit_permitted_exile_lands(
+                    actor,
+                    object,
+                    LandPlayPermission::CollectedExile { source },
+                    emit,
+                )
+            })
     }
 
     pub(super) fn exile_top_play_until_source_exiles_another(&mut self, item: &SpellView) {
@@ -1004,6 +1001,7 @@ impl Game {
         let permissions = &self.state.exile_permissions;
         let first = permissions.partition_point(|permission| permission.object.card < card);
         let mut offered = Vec::new();
+        let mut offered_land = false;
         for permission in &permissions[first..] {
             if permission.object.card != card {
                 break;
@@ -1015,20 +1013,22 @@ impl Game {
                 || permission.player != actor
                 || !permission.expiry.active(self.state.turn)
                 || !self.exile_permission_guard(permission)
-                || offered.contains(&surcharge)
             {
                 continue;
             }
-            if current.card.is_land() {
-                return !permission.cast_only
-                    && sorcery
-                    && (!self.state.land_played
-                        || self
-                            .continuous_land_plays(actor)
-                            .checked_add(self.state.players[actor.index()].extra_land_plays_granted)
-                            .capacity("land allowance exhausted")
-                            > self.state.continuous_land_plays_used)
-                    && emit(Action::PlayTaxedExileLand { object });
+            if !offered_land && !permission.cast_only && sorcery {
+                offered_land = true;
+                if self.visit_permitted_exile_lands(
+                    actor,
+                    object,
+                    LandPlayPermission::TaxedExile,
+                    emit,
+                ) {
+                    return true;
+                }
+            }
+            if current.card.is_land() || offered.contains(&surcharge) {
+                continue;
             }
             offered.push(surcharge);
             if !casting_prohibited
@@ -1506,8 +1506,6 @@ impl Game {
         } else {
             entry_batch_triggers::EntryTriggerRules::default()
         };
-        self.graveyard_departure_triggers(events, entry_rules);
-        self.returned_hand_triggers(events);
         for event in events {
             if event.moved
                 && event.destination == Zone::Battlefield
@@ -1545,6 +1543,8 @@ impl Game {
         } else {
             Vec::new()
         };
+        self.graveyard_departure_triggers(events, entry_rules, &sources);
+        self.returned_hand_triggers(events);
         let first_batch_trigger = self.state.pending_triggers.len();
         self.batch_entry_triggers(events, &sources, entry_rules);
         self.observe_entry_triggers(first_batch_trigger, &sources);

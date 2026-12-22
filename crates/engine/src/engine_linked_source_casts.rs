@@ -233,6 +233,63 @@ impl Game {
             && self.state.stack.is_empty()
     }
 
+    /// Preserve the front-face actions (and their wire format) for each grant.
+    /// Back faces reuse exactly the same permission costs at commitment.
+    pub(super) fn permitted_land_play(
+        object: ObjectRef,
+        permission: LandPlayPermission,
+        face: CastFace,
+    ) -> Action {
+        if face == CastFace::Back {
+            return Action::PlayPermittedLandBack { object, permission };
+        }
+        debug_assert_eq!(face, CastFace::Normal);
+        match permission {
+            LandPlayPermission::GraveyardType { source } => Action::PlayGraveyardPermanent {
+                card: object.card,
+                permission: source,
+                permanent_type: PermanentType::Land,
+            },
+            LandPlayPermission::GraveyardSource { source, kind } => {
+                Action::PlaySourceGraveyardLand {
+                    card: object.card,
+                    source,
+                    play_kind: kind,
+                }
+            }
+            LandPlayPermission::CollectedExile { source } => {
+                Action::PlayCollectedExileLand { object, source }
+            }
+            LandPlayPermission::ExileAllowance { allowance } => {
+                Action::PlayExileAllowanceLand { object, allowance }
+            }
+            LandPlayPermission::TaxedExile => Action::PlayTaxedExileLand { object },
+        }
+    }
+
+    pub(super) fn visit_permitted_exile_lands(
+        &self,
+        player: Player,
+        object: ObjectRef,
+        permission: LandPlayPermission,
+        emit: &mut impl FnMut(Action) -> bool,
+    ) -> bool {
+        let physical = self.state.objects[object.card as usize].card;
+        (physical.is_land()
+            && self.can_play_land_now(player)
+            && emit(Self::permitted_land_play(
+                object,
+                permission,
+                CastFace::Normal,
+            )))
+            || (self.can_play_modal_land_back(player, physical)
+                && emit(Self::permitted_land_play(
+                    object,
+                    permission,
+                    CastFace::Back,
+                )))
+    }
+
     pub(super) fn can_play_modal_land_back(&self, player: Player, physical: Card) -> bool {
         !physical.transforming_double_face()
             && physical.back_face().is_some_and(|back| back.is_land())
@@ -813,7 +870,9 @@ impl Game {
             _ => None,
         }
         .filter(|grant| {
-            grant.grants_flash || matches!(grant.usage, Some(LinkedExilePaidUse::Class { .. }))
+            grant.grants_flash
+                || matches!(grant.usage, Some(LinkedExilePaidUse::Class { .. }))
+                || matches!(grant.usage, Some(LinkedExilePaidUse::Collection { .. }))
         })
     }
 
@@ -826,10 +885,7 @@ impl Game {
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
         let card = object.card;
-        let sneak = (self.state.active == player
-            && self.state.step == Step::Blockers
-            && self.has_sneak_cost(player, card))
-        .then_some(CastMethod::Sneak);
+        let sneak = self.sneak_window(player, card).then_some(CastMethod::Sneak);
         for method in allow_disguise
             .then_some(CastMethod::Disguise)
             .into_iter()
@@ -858,6 +914,17 @@ impl Game {
         method: CastMethod,
     ) -> Option<LinkedExilePaidCast> {
         let permission = self.linked_alternative_permission(player, object, source, method)?;
+        self.paid_exile_alternative_available(player, object, method, permission)
+            .then_some(permission)
+    }
+
+    pub(super) fn paid_exile_alternative_available(
+        &self,
+        player: Player,
+        object: ObjectRef,
+        method: CastMethod,
+        permission: LinkedExilePaidCast,
+    ) -> bool {
         self.permitted_cast_with_alternative(
             player,
             object.card,
@@ -874,7 +941,6 @@ impl Game {
                 ..Default::default()
             },
         )
-        .then_some(permission)
     }
 
     pub(super) fn start_linked_alternative(
@@ -906,7 +972,7 @@ impl Game {
         self.start_permitted_linked_alternative(player, object, method, permission);
     }
 
-    fn start_permitted_linked_alternative(
+    pub(super) fn start_permitted_linked_alternative(
         &mut self,
         player: Player,
         object: ObjectRef,

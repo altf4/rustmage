@@ -193,6 +193,17 @@ impl Game {
         face: CastFace,
         allowance: u64,
     ) -> Option<LinkedExilePaidCast> {
+        let grant = self.exile_allowance_grant(player, object, allowance)?;
+        let physical = self.state.objects[object.card as usize].card;
+        Self::exile_allowance_cast_receipt(grant, physical, face)
+    }
+
+    fn exile_allowance_grant(
+        &self,
+        player: Player,
+        object: ObjectRef,
+        allowance: u64,
+    ) -> Option<&PaidExileAllowance> {
         if !self.is_exact_face_up_exile_card(object) {
             return None;
         }
@@ -208,8 +219,41 @@ impl Game {
                     && grant.view.expiry.active(self.state.turn)
                     && grant.contains(self, object)
             })?;
-        let physical = self.state.objects[object.card as usize].card;
-        Self::exile_allowance_cast_receipt(&grant.view, physical, face)
+        Some(&grant.view)
+    }
+
+    // Check the proposed spell, which can differ from the front face.
+    fn exile_allowance_alternative(
+        &self,
+        grant: &PaidExileAllowance,
+        object: ObjectRef,
+        method: CastMethod,
+    ) -> Option<LinkedExilePaidCast> {
+        if grant.free_creature || grant.life_instead_of_mana {
+            return None;
+        }
+        let spell = match method {
+            CastMethod::Disguise => self.disguise_cast_definition(object.card)?,
+            CastMethod::Sneak if self.sneak_window(grant.player, object.card) => {
+                self.state.objects[object.card as usize].card
+            }
+            _ => return None,
+        };
+        Self::exile_allowance_cast_receipt(grant, spell, CastFace::Normal)
+    }
+
+    pub(super) fn start_exile_allowance_alternative(
+        &mut self,
+        player: Player,
+        object: ObjectRef,
+        allowance: u64,
+        method: CastMethod,
+    ) {
+        let permission = self
+            .exile_allowance_grant(player, object, allowance)
+            .and_then(|grant| self.exile_allowance_alternative(grant, object, method))
+            .expect("approved exact exile alternative");
+        self.start_permitted_linked_alternative(player, object, method, permission);
     }
 
     fn exile_allowance_cast_receipt(
@@ -273,6 +317,18 @@ impl Game {
                 continue;
             }
             let allowance = grant.id;
+            for method in [CastMethod::Disguise, CastMethod::Sneak] {
+                if let Some(permission) = self.exile_allowance_alternative(grant, object, method)
+                    && self.paid_exile_alternative_available(player, object, method, permission)
+                    && emit(Action::AnnounceExileAllowanceAlternative {
+                        object,
+                        allowance,
+                        method,
+                    })
+                {
+                    return true;
+                }
+            }
             for face in CastFace::choices(physical) {
                 let Some(receipt) = Self::exile_allowance_cast_receipt(grant, physical, face)
                 else {
@@ -340,15 +396,7 @@ impl Game {
         let Some(data) = &self.state.linked_choices else {
             return false;
         };
-        if !sorcery
-            || !self.state.objects[card as usize].card.is_land()
-            || self.state.land_played
-                && self
-                    .continuous_land_plays(player)
-                    .checked_add(self.state.players[player.index()].extra_land_plays_granted)
-                    .capacity("land allowance exhausted")
-                    <= self.state.continuous_land_plays_used
-        {
+        if !sorcery {
             return false;
         }
         let object = self.object_ref(card);
@@ -364,10 +412,14 @@ impl Game {
                         && grant.objects.contains(&object)
                 })
                 .any(|grant| {
-                    emit(Action::PlayExileAllowanceLand {
+                    self.visit_permitted_exile_lands(
+                        player,
                         object,
-                        allowance: grant.id,
-                    })
+                        LandPlayPermission::ExileAllowance {
+                            allowance: grant.id,
+                        },
+                        emit,
+                    )
                 })
     }
 

@@ -386,6 +386,7 @@ impl Game {
             | Action::CastRevealedDuringResolution { object, .. }
             | Action::CastFreeDuringResolution { object, .. }
             | Action::AnnounceBlitz { object }
+            | Action::AnnounceBlitzWithOrigin { object, .. }
             | Action::AnnounceTaxedExile { object, .. }
             | Action::AnnounceExileForZero { object, .. }
             | Action::AnnounceGraveyardFace { object, .. }
@@ -398,6 +399,7 @@ impl Game {
             | Action::AnnounceLinkedPaid { object, .. }
             | Action::AnnounceExileAllowance { object, .. }
             | Action::AnnounceExileAllowanceBlitz { object, .. }
+            | Action::AnnounceExileAllowanceAlternative { object, .. }
             | Action::AnnounceLinkedWaterbend { object, .. }
             | Action::AnnounceGraveyardPaid { object, .. }
             | Action::AnnounceJumpStart { object, .. }

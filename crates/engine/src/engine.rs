@@ -895,7 +895,7 @@ pub enum Step {
 
 #[cfg(feature = "test-support")]
 pub use rustmage_actions::deserialize_damage_amount;
-pub use rustmage_actions::{Action, Target};
+pub use rustmage_actions::{Action, LandPlayPermission, Target};
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -1264,6 +1264,7 @@ fn is_zero_u32(value: &u32) -> bool {
 
 pub use rustmage_actions::CastFace;
 pub use rustmage_actions::CastMethod;
+pub use rustmage_actions::SneakPermission;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize)]
@@ -9105,6 +9106,7 @@ impl Game {
             permanent_type,
             ..
         } = &action
+            && *permanent_type != PermanentType::Land
         {
             self.consume_graveyard_type(*permission, *permanent_type);
         }
@@ -9596,6 +9598,13 @@ impl Game {
                 face,
                 flash_surcharge,
             } => self.start_exile_allowance_cast(actor, object, allowance, face, flash_surcharge),
+            Action::AnnounceExileAllowanceAlternative {
+                object,
+                allowance,
+                method,
+            } => {
+                self.start_exile_allowance_alternative(actor, object, allowance, method);
+            }
             Action::AnnounceExileAllowanceBlitz { object, allowance } => {
                 self.start_exile_allowance_blitz(actor, object, allowance);
             }
@@ -9653,6 +9662,7 @@ impl Game {
             }
             Action::PlayLand { .. }
             | Action::PlayResolutionLandBack { .. }
+            | Action::PlayPermittedLandBack { .. }
             | Action::PlayLandBack { .. }
             | Action::PlayLinkedFreeLand { .. }
             | Action::PlayLinkedPaidLand { .. }
@@ -9666,6 +9676,19 @@ impl Game {
                 permanent_type: PermanentType::Land,
                 ..
             } => {
+                let (action, land_face) = match action {
+                    Action::PlayPermittedLandBack { object, permission } => (
+                        Self::permitted_land_play(object, permission, CastFace::Normal),
+                        Some(CastFace::Back),
+                    ),
+                    Action::PlayLinkedFreeLand { face, .. }
+                    | Action::PlayLinkedPaidLand { face, .. }
+                    | Action::PlayGrantedGraveyardLand { face, .. } => (action, Some(face)),
+                    Action::PlayLandBack { .. } | Action::PlayResolutionLandBack { .. } => {
+                        (action, Some(CastFace::Back))
+                    }
+                    _ => (action, None),
+                };
                 let explicit_exile_permission = self.state.resolution_free_casts.is_some()
                     || matches!(
                         action,
@@ -9674,15 +9697,6 @@ impl Game {
                             | Action::PlayLinkedFreeLand { .. }
                             | Action::PlayLinkedPaidLand { .. }
                     );
-                let land_face = match action {
-                    Action::PlayLinkedFreeLand { face, .. }
-                    | Action::PlayLinkedPaidLand { face, .. }
-                    | Action::PlayGrantedGraveyardLand { face, .. } => Some(face),
-                    Action::PlayLandBack { .. } | Action::PlayResolutionLandBack { .. } => {
-                        Some(CastFace::Back)
-                    }
-                    _ => None,
-                };
                 let (card, tapped) = match action {
                     Action::PlayGrantedGraveyardLand {
                         object, permission, ..
@@ -9690,7 +9704,11 @@ impl Game {
                         self.consume_graveyard_land_grant(permission);
                         (object.card, true)
                     }
-                    Action::PlayLand { card } | Action::PlayGraveyardPermanent { card, .. } => {
+                    Action::PlayLand { card } => (card, false),
+                    Action::PlayGraveyardPermanent {
+                        card, permission, ..
+                    } => {
+                        self.consume_graveyard_type(permission, PermanentType::Land);
                         (card, false)
                     }
                     Action::PlayLandBack { card } => {
@@ -10076,7 +10094,9 @@ impl Game {
                 cast.method = method;
                 cast.flash_surcharge = flash_surcharge;
                 let definition = item.source.unwrap().card;
-                if method == CastMethod::Cleave {
+                if method == CastMethod::Sneak {
+                    Self::configure_sneak(&mut item);
+                } else if method == CastMethod::Cleave {
                     Self::set_fixed_alternative_x(&mut item);
                 }
                 if matches!(method, CastMethod::Free | CastMethod::Blitz)
@@ -10235,6 +10255,18 @@ impl Game {
                     .power = 0;
                 self.open_payment_announcement(item, Counters::default(), None);
             }
+            Action::AnnounceGraveyardPaid {
+                object,
+                permission,
+                method: CastMethod::Blitz,
+                flash_surcharge,
+                ..
+            } => self.start_blitz_with_origin(
+                actor,
+                object,
+                PaidCastOrigin::GraveyardPaid { object, permission },
+                flash_surcharge,
+            ),
             Action::AnnounceGraveyardPaid {
                 object,
                 permission,
@@ -10431,12 +10463,39 @@ impl Game {
                 if self.state.outside_play.is_some() {
                     assert_eq!(self.commit_outside_source_play(), card);
                 }
-                if let Some((source, kind)) = permission {
-                    self.consume_graveyard_type(source, kind);
-                }
+                let graveyard_source = match permission {
+                    Some(SneakPermission::GraveyardType(source, kind)) => {
+                        self.consume_graveyard_type(source, kind);
+                        None
+                    }
+                    Some(SneakPermission::Source { source, kind }) => {
+                        if !kind.consumed_on_cast_commit() {
+                            self.use_source_play(actor, source, kind);
+                        }
+                        if kind == SourcePlayKind::GraveyardArtifactCreatureFinality {
+                            self.record_cast_entry_counters(
+                                self.object_ref(card),
+                                CounterKind::Finality,
+                                1,
+                            );
+                        }
+                        self.deferred_graveyard_source_play(source, kind)
+                    }
+                    None => None,
+                };
                 let mut item = self.cast_item(actor, card, [0; 6]);
                 Self::configure_sneak(&mut item);
-                self.open_payment_announcement(item, Counters::default(), None);
+                self.open_payment_announcement_configured(
+                    item,
+                    Counters::default(),
+                    None,
+                    None,
+                    |announcement| {
+                        announcement.limited_cast_permission = graveyard_source
+                            .map(LimitedCastPermission::GraveyardSource)
+                            .map(Box::new);
+                    },
+                );
             }
             Action::AnnounceDisguise { card }
             | Action::AnnounceDisguiseGraveyard { card, .. }
@@ -10445,8 +10504,13 @@ impl Game {
                     assert_eq!(self.commit_outside_source_play(), card);
                 }
                 let graveyard_source = match action {
-                    Action::AnnounceSourceGraveyardDisguise { source, .. } => {
-                        Some(self.graveyard_source_play(source))
+                    Action::AnnounceSourceGraveyardDisguise {
+                        source, play_kind, ..
+                    } => {
+                        if !play_kind.consumed_on_cast_commit() {
+                            self.use_source_play(actor, source, play_kind);
+                        }
+                        self.deferred_graveyard_source_play(source, play_kind)
                     }
                     _ => None,
                 };
@@ -10491,22 +10555,23 @@ impl Game {
             } => {
                 self.start_linked_alternative(actor, object, source, method);
             }
+            Action::AnnounceBlitzWithOrigin {
+                object,
+                origin,
+                flash_surcharge,
+            } => {
+                self.start_blitz_with_origin(actor, object, origin, flash_surcharge);
+            }
             Action::AnnounceBlitz { object } => {
                 if self.state.outside_play.is_some() {
                     assert_eq!(self.commit_outside_source_play(), object.card);
                 }
                 if matches!(self.state.pending, Pending::ResolutionCasts { .. }) {
-                    let spec = self.state.objects[object.card as usize]
-                        .card
-                        .blitz_spec()
-                        .expect("approved paid resolution Blitz");
-                    self.start_paid_cast_alternative(
+                    self.start_blitz_with_origin(
                         actor,
-                        object.card,
-                        CastFace::Normal,
-                        PaidCastAlternative::Blitz(spec),
-                        false,
+                        object,
                         PaidCastOrigin::PaidResolution,
+                        false,
                     );
                 } else {
                     self.start_blitz_cast(actor, object.card, None);
