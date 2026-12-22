@@ -331,6 +331,195 @@ fn holodeck_outside_selection_is_private_cancelable_and_shares_the_graveyard_use
     }
 }
 
+const MAMMOTH: &str = "Kazandu Mammoth // Kazandu Valley";
+
+fn play_valley(g: &mut Game, id: CardId) {
+    let p = Player::P0;
+    let before = g.snapshot();
+    let actions = g.legal_actions();
+    let index = actions.iter().position(|a| matches!(a, Action::PlayPermittedLandBack {object, ..} if *object == g.object_ref(id)))
+        .unwrap_or_else(|| panic!("no permission for Kazandu Valley: {actions:?}"));
+    let action = actions[index].clone();
+    let mut indexed = g.clone();
+    indexed.state.land_played = true;
+    reject(&mut indexed, action.clone());
+    indexed.restore(&before).unwrap();
+    indexed.apply_index(p, indexed.revision(), index).unwrap();
+    act(g, action.clone());
+    assert_eq!(indexed.snapshot(), g.snapshot());
+    assert!(g.state.land_played);
+    let land = g.object_view(id);
+    assert_eq!(
+        (land.zone, land.name, land.controller, land.tapped),
+        (Zone::Battlefield, "Kazandu Valley", p, true)
+    );
+    reject(g, action.clone());
+    indexed.restore(&before).unwrap();
+    assert!(indexed.legal_actions().contains(&action));
+}
+
+#[test]
+fn land_face_paragon() {
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let source = put(&mut g, p, "Serra Paragon", Zone::Battlefield);
+    let id = put(&mut g, p, MAMMOTH, Zone::Graveyard);
+    assert!(
+        g.legal_actions()
+            .contains(&rustmage::Action::PlayPermittedLandBack {
+                object: g.object_ref(id),
+                permission: rustmage::LandPlayPermission::GraveyardSource {
+                    source: g.object_ref(source),
+                    kind: rustmage::SourcePlayKind::FilteredGraveyardPlay,
+                },
+            })
+    );
+    play_valley(&mut g, id);
+    assert_eq!(g.observe(p).source_play_uses.len(), 1);
+    let grant = g.observe(p).temporary_abilities[0];
+    assert_eq!(grant.grantor, g.object_ref(source));
+    assert_eq!(grant.recipient, g.object_ref(id));
+}
+
+#[test]
+fn land_face_holodeck() {
+    let p = Player::P0;
+    let mut g = scenario(p);
+    put(&mut g, p, "The Holodeck", Zone::Battlefield);
+    let id = put(&mut g, p, MAMMOTH, Zone::Graveyard);
+    play_valley(&mut g, id);
+    assert_eq!(g.observe(p).source_play_uses.len(), 1);
+}
+
+#[test]
+fn land_face_muldrotha() {
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let source = put(&mut g, p, "Muldrotha, the Gravetide", Zone::Battlefield);
+    let id = put(&mut g, p, MAMMOTH, Zone::Graveyard);
+    play_valley(&mut g, id);
+    let bear = put(&mut g, p, "Bear Cub", Zone::Graveyard);
+    let forest = put(&mut g, p, "Forest", Zone::Graveyard);
+    g.state.players[p.index()].extra_land_plays_granted = 1;
+    let permission = g.object_ref(source);
+    assert!(g.legal_actions().contains(&Action::PlayGraveyardPermanent {
+        card: bear,
+        permission,
+        permanent_type: rustmage_core::PermanentType::Creature,
+    }));
+    reject(
+        &mut g,
+        Action::PlayGraveyardPermanent {
+            card: forest,
+            permission,
+            permanent_type: rustmage_core::PermanentType::Land,
+        },
+    );
+}
+
+#[test]
+fn land_face_evelyn() {
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let evelyn = put(&mut g, p, "Evelyn, the Covetous", Zone::Hand);
+    let id = put(&mut g, p.other(), MAMMOTH, Zone::Library);
+    cast(&mut g, evelyn, None);
+    settle(&mut g);
+    assert_eq!(g.object_view(id).zone, Zone::Exile);
+    assert_eq!(g.counter_count(id, CounterKind::Collection), 1);
+    play_valley(&mut g, id);
+    assert_eq!(g.observe(p).source_play_uses.len(), 1);
+    assert_eq!(g.object_view(id).owner, p.other());
+}
+
+#[test]
+fn land_face_witness() {
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let witness = put(&mut g, p, "Unlucky Witness", Zone::Battlefield);
+    let id = put(&mut g, p, MAMMOTH, Zone::Library);
+    let spell = put(&mut g, p, "Murder", Zone::Hand);
+    cast(&mut g, spell, Some(Target::Card(witness)));
+    settle(&mut g);
+    assert_eq!(g.object_view(id).zone, Zone::Exile);
+    assert_eq!(g.observe(p).paid_exile_allowances[0].remaining, 1);
+    play_valley(&mut g, id);
+    assert!(g.observe(p).paid_exile_allowances.is_empty());
+}
+
+#[test]
+fn land_face_inquisitor() {
+    let p = Player::P0;
+    let mut g = scenario(p.other());
+    let inquisitor = put(&mut g, p.other(), "Lightstall Inquisitor", Zone::Hand);
+    let id = put(&mut g, p, MAMMOTH, Zone::Hand);
+    put(&mut g, p, "Bear Cub", Zone::Hand);
+    cast(&mut g, inquisitor, None);
+    for _ in 0..4 {
+        act(&mut g, Action::Pass);
+    }
+    let object = g.object_ref(id);
+    act(&mut g, Action::SelectResolutionExile { object });
+    for _ in 0..80 {
+        if g.state.active == p && g.state.step == Step::Main1 {
+            break;
+        }
+        choose(&mut g, |a| {
+            matches!(
+                a,
+                Action::Pass
+                    | Action::FinishAttackers
+                    | Action::FinishBlockers
+                    | Action::PutTrigger { .. }
+            )
+        });
+    }
+    assert_eq!(g.actor(), Some(p));
+    assert_eq!(g.state.step, Step::Main1);
+    assert_eq!(g.object_view(id).zone, Zone::Exile);
+    play_valley(&mut g, id);
+}
+
+#[test]
+fn land_face_both_sides_of_a_pathway_remain_available() {
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let source = put(&mut g, p, "The Holodeck", Zone::Battlefield);
+    let id = put(
+        &mut g,
+        p,
+        "Branchloft Pathway // Boulderloft Pathway",
+        Zone::Graveyard,
+    );
+    let source = g.object_ref(source);
+    for (action, name) in [
+        (
+            Action::PlaySourceGraveyardLand {
+                card: id,
+                source,
+                play_kind: SourcePlayKind::GraveyardOrOutsidePermanent,
+            },
+            "Branchloft Pathway",
+        ),
+        (
+            Action::PlayPermittedLandBack {
+                object: g.object_ref(id),
+                permission: LandPlayPermission::GraveyardSource {
+                    source,
+                    kind: SourcePlayKind::GraveyardOrOutsidePermanent,
+                },
+            },
+            "Boulderloft Pathway",
+        ),
+    ] {
+        let mut child = g.clone();
+        act(&mut child, action);
+        assert_eq!(child.object_view(id).name, name);
+        assert!(!child.object_view(id).tapped);
+        assert_eq!(child.observe(p).source_play_uses.len(), 1);
+    }
+}
+
 #[test]
 fn holodeck_plays_a_graveyard_land_once_and_restore_recovers_the_permission() {
     let _rules = fixture_rules::activate(&[(Card::HillGiant, &HOLODECK)]);

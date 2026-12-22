@@ -394,6 +394,25 @@ pub enum SourcePlayKind {
     CollectedExile,
 }
 
+/// A land play that must preserve the specific grant used for it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum LandPlayPermission {
+    GraveyardType {
+        source: ObjectRef,
+    },
+    GraveyardSource {
+        source: ObjectRef,
+        kind: SourcePlayKind,
+    },
+    CollectedExile {
+        source: ObjectRef,
+    },
+    ExileAllowance {
+        allowance: u64,
+    },
+    TaxedExile,
+}
+
 /// The existing Web-slinging action uses the same independent paid origins.
 pub type WebSlingingOrigin = PaidCastOrigin;
 
@@ -773,6 +792,7 @@ define_actions! {
     },
     // Play the land back face of a modal double-faced card from an authorized zone.
     PlayLandBack { card: CardId },
+    PlayPermittedLandBack { object: ObjectRef, permission: LandPlayPermission },
     TapMana {
         card: CardId,
     },

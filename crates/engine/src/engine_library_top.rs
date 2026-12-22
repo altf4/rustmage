@@ -511,6 +511,7 @@ impl Game {
             action,
             Action::PlayLand { .. }
                 | Action::PlayLandBack { .. }
+                | Action::PlayPermittedLandBack { .. }
                 | Action::PlayTaxedExileLand { .. }
                 | Action::PlayGraveyardPermanent {
                     permanent_type: PermanentType::Land,

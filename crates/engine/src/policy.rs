@@ -726,6 +726,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::PlayLinkedFreeLand { .. }
             | Action::PlayLinkedPaidLand { .. }
             | Action::PlayLandBack { .. }
+            | Action::PlayPermittedLandBack { .. }
             | Action::PlayResolutionLandBack { .. }
             | Action::PlayCollectedExileLand { .. }
             | Action::PlayGraveyardPermanent {
