@@ -1506,8 +1506,6 @@ impl Game {
         } else {
             entry_batch_triggers::EntryTriggerRules::default()
         };
-        self.graveyard_departure_triggers(events, entry_rules);
-        self.returned_hand_triggers(events);
         for event in events {
             if event.moved
                 && event.destination == Zone::Battlefield
@@ -1545,6 +1543,8 @@ impl Game {
         } else {
             Vec::new()
         };
+        self.graveyard_departure_triggers(events, entry_rules, &sources);
+        self.returned_hand_triggers(events);
         let first_batch_trigger = self.state.pending_triggers.len();
         self.batch_entry_triggers(events, &sources, entry_rules);
         self.observe_entry_triggers(first_batch_trigger, &sources);
