@@ -308,7 +308,7 @@ fn the_pinned_tokens_and_emblem_supply_their_printed_characteristics_and_trigger
     settle(&mut game);
     for (index, name, subtype, color, kinds, legendary, expected) in [
         (5531, "Wizard Token", "Wizard", 4, 1, false, (0, 1)),
-        (5532, "Robot Token", "Warrior", 2, 17, false, (3, 3)),
+        (5532, "Robot Warrior Token", "Warrior", 2, 17, false, (3, 3)),
         (5533, "Angelo", "Dog", 17, 1, true, (1, 1)),
         (5534, "Darkstar", "Dog", 5, 1, true, (2, 2)),
     ] {
