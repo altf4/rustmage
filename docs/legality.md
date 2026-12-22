@@ -284,6 +284,10 @@ comparison sorts in covered code, and checks direct calls and unambiguous
 helper calls for cycles. It also checks for missing work guards at the
 public boundaries and expensive inner scans. It checks that variants in
 the priority action families have a matching `Game::priority_card` arm.
+Narrow permission visitors that run before the per-card loop as well.
+For a raw choice, select its exact source and object before checking
+affordability. For a menu, collect the graveyard once in object order.
+In particular, a tap must never check pairs of unrelated grants and cards.
 When a new action belongs to a different pending decision, test that decision
 and record the exception. The audit rejects raw vectors in
 state, pending decisions and selection types, including boxed and optional

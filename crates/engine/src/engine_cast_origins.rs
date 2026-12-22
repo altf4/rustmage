@@ -841,6 +841,7 @@ impl Game {
     pub(super) fn visit_graveyard_permanent_plays(
         &self,
         actor: Player,
+        proposed: Option<&Action>,
         sorcery: bool,
         casting_prohibited: bool,
         cast_alternatives: &[PaidCastAlternative],
@@ -849,7 +850,17 @@ impl Game {
         if actor != self.state.active {
             return false;
         }
+        let requested = match Self::priority_origin(proposed) {
+            Some(PaidCastOrigin::GraveyardType { permission, .. }) => Some(permission),
+            Some(_) => return false,
+            None => None,
+        };
+        let graveyard = std::cell::OnceCell::new();
+        let spent = std::cell::OnceCell::new();
         for &id in &self.state.static_sources {
+            if requested.is_some_and(|source| source != self.object_ref(id)) {
+                continue;
+            }
             let object = &self.state.objects[id as usize];
             if object.zone != Zone::Battlefield
                 || object.controller != actor
@@ -863,12 +874,30 @@ impl Game {
                 continue;
             }
             let permission = self.object_ref(id);
-            let spent_types = self.spent_graveyard_types(permission);
-            for (i, object) in self.state.objects.iter().enumerate() {
-                if object.zone != Zone::Graveyard || object.owner != actor || !object.is_card() {
-                    continue;
-                }
-                let card = i as CardId;
+            let cards = graveyard.get_or_init(|| self.priority_graveyard_cards(actor, proposed));
+            if cards.is_empty() {
+                return false;
+            }
+            // Index uses for this turn once. A source that has changed zones
+            // no longer owns its previous incarnation's spent type.
+            let spent_types = if let Some(uses) = self.state.graveyard_type_uses.as_deref() {
+                let masks = spent.get_or_init(|| {
+                    let mut masks = legality_work::table(0u16, self.state.objects.len());
+                    for row in legality_work::rows(uses) {
+                        if row.turn == self.state.turn
+                            && self.object_ref(row.source.card) == row.source
+                        {
+                            masks[row.source.card as usize] |= row.permanent_type.mask();
+                        }
+                    }
+                    masks
+                });
+                masks[id as usize]
+            } else {
+                0
+            };
+            for &card in legality_work::rows(cards) {
+                let object = &self.state.objects[card as usize];
                 let front_types = self.current_kinds(card) & !spent_types;
                 // Start with the proposed face-down spell, then apply type grants
                 // such as Encroaching Mycosynth before checking available slots.

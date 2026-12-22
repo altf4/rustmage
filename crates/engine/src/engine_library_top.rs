@@ -95,10 +95,16 @@ impl Game {
     pub(super) fn visit_limited_library_top_casts(
         &self,
         actor: Player,
+        proposed: Option<&Action>,
         sorcery: bool,
         cast_alternatives: &[PaidCastAlternative],
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
+        let requested = match Self::priority_origin(proposed) {
+            Some(PaidCastOrigin::LibraryTop { permission }) => Some(permission),
+            Some(_) => return false,
+            None => None,
+        };
         if self.state.static_sources.is_empty()
             && self
                 .state
@@ -111,6 +117,9 @@ impl Game {
         let Some(card) = self.top_library_card(actor) else {
             return false;
         };
+        if proposed.is_some_and(|a| Self::priority_card(a) != Some(card)) {
+            return false;
+        }
         let top = &self.state.objects[card as usize];
         if top.zone != Zone::Library || top.owner != actor {
             return false;
@@ -141,7 +150,9 @@ impl Game {
             });
         let mut visited = legality_work::table(false, self.state.objects.len());
         for id in self.state.static_sources.iter().copied().chain(copied) {
-            if std::mem::replace(&mut visited[id as usize], true) {
+            if requested.is_some_and(|p| p.source != self.object_ref(id))
+                || std::mem::replace(&mut visited[id as usize], true)
+            {
                 continue;
             }
             let provider = &self.state.objects[id as usize];
@@ -177,13 +188,15 @@ impl Game {
                     ability: u16::try_from(ability).expect("static ability index"),
                     copy_origin: self.copy_ability_origin(source),
                 };
-                if by_source.as_ref().is_some_and(|index| {
-                    legality_work::rows(&index[id as usize]).contains(&permission)
-                }) || (!copied_definition
-                    && evaluation
-                        .get_or_insert_with(|| self.evaluated_abilities())
-                        .as_ref()
-                        .is_some_and(|evaluation| !evaluation.group_available(source, ability)))
+                if requested.is_some_and(|p| p != permission)
+                    || by_source.as_ref().is_some_and(|index| {
+                        legality_work::rows(&index[id as usize]).contains(&permission)
+                    })
+                    || (!copied_definition
+                        && evaluation
+                            .get_or_insert_with(|| self.evaluated_abilities())
+                            .as_ref()
+                            .is_some_and(|evaluation| !evaluation.group_available(source, ability)))
                 {
                     continue;
                 }

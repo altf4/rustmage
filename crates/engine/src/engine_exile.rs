@@ -686,7 +686,7 @@ impl Game {
         if !sorcery || !self.player_collected_exile(actor, object) {
             return false;
         }
-        self.source_play_sources(actor, SourcePlayKind::CollectedExile)
+        self.source_play_sources(actor, SourcePlayKind::CollectedExile, None)
             .into_iter()
             .any(|source| {
                 self.visit_permitted_exile_lands(

@@ -6113,6 +6113,114 @@ impl Game {
         found.ok_or(Error::IllegalAction)
     }
 
+    // Direct permissions and alternative costs must narrow to the same
+    // physical grant. This is only a filter. The ordinary visitor checks
+    // the full action, including the incarnation, face and type.
+    fn priority_origin(action: Option<&Action>) -> Option<PaidCastOrigin> {
+        Some(match *action? {
+            Action::PlayGraveyardPermanent {
+                permission,
+                permanent_type,
+                ..
+            }
+            | Action::AnnounceGraveyardBack {
+                permission,
+                permanent_type,
+                ..
+            }
+            | Action::AnnounceGraveyardRoom {
+                permission,
+                permanent_type,
+                ..
+            }
+            | Action::AnnounceDisguiseGraveyard {
+                permission,
+                permanent_type,
+                ..
+            }
+            | Action::AnnounceSneak {
+                permission: Some(SneakPermission::GraveyardType(permission, permanent_type)),
+                ..
+            } => PaidCastOrigin::GraveyardType {
+                permission,
+                permanent_type,
+            },
+            Action::PlayPermittedLandBack {
+                permission: LandPlayPermission::GraveyardType { source },
+                ..
+            } => PaidCastOrigin::GraveyardType {
+                permission: source,
+                permanent_type: PermanentType::Land,
+            },
+            Action::AnnounceSourceGraveyard {
+                source,
+                play_kind: kind,
+                ..
+            }
+            | Action::AnnounceSourceGraveyardDisguise {
+                source,
+                play_kind: kind,
+                ..
+            }
+            | Action::PlaySourceGraveyardLand {
+                source,
+                play_kind: kind,
+                ..
+            }
+            | Action::PlayPermittedLandBack {
+                permission: LandPlayPermission::GraveyardSource { source, kind },
+                ..
+            }
+            | Action::AnnounceSneak {
+                permission: Some(SneakPermission::Source { source, kind }),
+                ..
+            } => PaidCastOrigin::SourcePlay {
+                source,
+                kind,
+                outside: false,
+            },
+            Action::AnnounceLibraryTop { permission, .. } => {
+                PaidCastOrigin::LibraryTop { permission }
+            }
+            Action::AnnounceGraveyardFace { origin, .. }
+            | Action::AnnounceFreeWithOrigin { origin, .. }
+            | Action::AnnounceBlitzWithOrigin { origin, .. }
+            | Action::AnnounceCleave { origin, .. }
+            | Action::AnnounceMutate { origin, .. }
+            | Action::AnnounceWebSlinging { origin, .. }
+            | Action::AnnounceCastWithManaAlternative { origin, .. }
+            | Action::AnnounceCastWithEvidenceAlternative { origin, .. }
+            | Action::AnnouncePrintedManaAndGraveyardExile { origin, .. }
+            | Action::AnnouncePrintedManaAlternative { origin, .. }
+            | Action::AnnounceCastWithTreasureAlternative { origin, .. } => origin,
+            _ => PaidCastOrigin::Ordinary,
+        })
+    }
+
+    // Each permission sees the same ordered set of candidates. Check object
+    // bounds before dereferencing a raw CardId supplied by a client.
+    pub(super) fn priority_graveyard_cards(
+        &self,
+        actor: Player,
+        proposed: Option<&Action>,
+    ) -> Vec<CardId> {
+        let eligible = |object: &Object| {
+            object.zone == Zone::Graveyard && object.owner == actor && object.is_card()
+        };
+        if let Some(action) = proposed {
+            return Self::priority_card(action)
+                .filter(|&id| self.state.objects.get(id as usize).is_some_and(eligible))
+                .into_iter()
+                .collect();
+        }
+        self.state
+            .objects
+            .iter()
+            .enumerate()
+            .filter_map(|(i, o)| eligible(o).then_some(i as CardId))
+            .collect()
+    }
+
     /// For a raw priority action, inspect only the object named by the
     /// proposal. An attached ability is enumerated from its grantor.
     fn priority_card(proposal: &Action) -> Option<CardId> {
@@ -7508,13 +7616,21 @@ impl Game {
                 let sorcery = actor == s.active
                     && matches!(s.step, Step::Main1 | Step::Main2)
                     && s.stack.is_empty();
-                if sorcery && self.can_take_companion(actor) && emit(Action::BeginCompanion) {
+                let requested = proposed.and_then(Self::priority_card);
+                if matches!(proposed, None | Some(Action::BeginCompanion))
+                    && sorcery
+                    && self.can_take_companion(actor)
+                    && emit(Action::BeginCompanion)
+                {
                     return true;
                 }
-                if self.visit_once_linked_plays(actor, &mut emit) {
+                if self.visit_once_linked_plays(actor, proposed, &mut emit) {
                     return true;
                 }
-                if sorcery && self.visit_library_top_plots(actor, &mut emit) {
+                if matches!(proposed, None | Some(Action::AnnounceLibraryTopPlot { .. }))
+                    && sorcery
+                    && self.visit_library_top_plots(actor, &mut emit)
+                {
                     return true;
                 }
                 let casting_prohibited = self.casting_prohibited_for(actor);
@@ -7553,6 +7669,7 @@ impl Game {
                 };
                 if self.visit_graveyard_permanent_plays(
                     actor,
+                    proposed,
                     sorcery,
                     nonhand_casting_prohibited,
                     &cast_alternatives,
@@ -7562,6 +7679,7 @@ impl Game {
                 }
                 if self.visit_source_graveyard_plays(
                     actor,
+                    proposed,
                     sorcery,
                     nonhand_casting_prohibited,
                     &cast_alternatives,
@@ -7571,18 +7689,20 @@ impl Game {
                 }
                 if self.visit_source_outside_plays(
                     actor,
+                    proposed,
                     nonhand_casting_prohibited,
                     &cast_alternatives,
                     &mut emit,
                 ) {
                     return true;
                 }
-                if self.visit_exiled_copy_grants(actor, &mut emit) {
+                if self.visit_exiled_copy_grants(actor, proposed, &mut emit) {
                     return true;
                 }
                 if !nonhand_casting_prohibited
                     && self.visit_limited_library_top_casts(
                         actor,
+                        proposed,
                         sorcery,
                         &cast_alternatives,
                         &mut emit,
@@ -7590,7 +7710,8 @@ impl Game {
                 {
                     return true;
                 }
-                if s.players[actor.index()].library_top_life_play
+                if matches!(proposed, None | Some(Action::AnnounceLibraryLife { .. }))
+                    && s.players[actor.index()].library_top_life_play
                     && !nonhand_casting_prohibited
                     && let Some(card) = self.top_library_card(actor)
                     && self.visit_mana_value_life_casts(
@@ -7603,7 +7724,6 @@ impl Game {
                 {
                     return true;
                 }
-                let requested = proposed.and_then(Self::priority_card);
                 // The work cutoff is observable. Resolve origin permissions and
                 // the physical top once, before consulting any hidden face.
                 let own_top = std::cell::OnceCell::new();

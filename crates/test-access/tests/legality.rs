@@ -1318,6 +1318,33 @@ fn scan(root: &Path) -> BTreeSet<String> {
             "visit_graveyard_life_casts",
             "insert",
         ),
+        // The priority helpers run before the per-card loop. Checking a
+        // Forest must not enumerate unrelated grants and graveyard cards.
+        (
+            "engine_cast_origins.rs",
+            "visit_graveyard_permanent_plays",
+            "priority_origin",
+        ),
+        (
+            "engine_cast_origins.rs",
+            "visit_graveyard_permanent_plays",
+            "priority_graveyard_cards",
+        ),
+        (
+            "engine_source_permissions.rs",
+            "visit_source_graveyard_plays",
+            "priority_origin",
+        ),
+        (
+            "engine_source_permissions.rs",
+            "visit_source_graveyard_plays",
+            "priority_graveyard_cards",
+        ),
+        (
+            "engine_library_top.rs",
+            "visit_limited_library_top_casts",
+            "priority_origin",
+        ),
     ];
     let mut issues = code.issues();
     assert!(

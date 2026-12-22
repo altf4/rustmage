@@ -88,6 +88,8 @@ At a fixed limit, check both the last supported case and the next one.
 Keep the player's complete declaration separate from the bounded alternatives
 used to check it. Preserve mandatory choices and proven requirements.
 Register new card-specific priority actions in `Game::priority_card`.
+Narrow permission visitors before the card loop too. Test a direct action on
+an unrelated object while scaling both granting sources and eligible cards.
 Exercise the same proposed object through a raw move, indexed play and replay.
 
 Keep new public queries within `Game::check_work`. Use `legality_work::Rows`

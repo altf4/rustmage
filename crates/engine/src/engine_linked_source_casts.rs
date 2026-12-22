@@ -129,17 +129,40 @@ impl Game {
     pub(super) fn visit_once_linked_plays(
         &self,
         player: Player,
+        proposed: Option<&Action>,
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
         let Some(links) = self.state.linked_choices.as_ref() else {
             return false;
+        };
+        // A blind attempt names a public marker. Never compare a hidden
+        // card's face or print a private identifier in order to narrow it.
+        let requested = match proposed {
+            None => None,
+            Some(
+                Action::AttemptHiddenLinkedPlay { source, marker }
+                | Action::AttemptHiddenLinkedDisguise { source, marker },
+            ) => {
+                let Some(object) = self.hidden_linked_object(*source, *marker) else {
+                    return false;
+                };
+                Some((*source, object.card))
+            }
+            Some(Action::AnnounceLinkedFree { card, source, .. }) => Some((*source, *card)),
+            Some(
+                Action::PlayLinkedFreeLand { object, source, .. }
+                | Action::PlayLinkedPaidLand { object, source, .. },
+            ) => Some((*source, object.card)),
+            // Revealed paid spells use the per-card linked casting visitor.
+            Some(_) => return false,
         };
         let mut proposal = None;
         let mut public_play_available = None;
         for link in &links.links {
             let source = link.source;
             let object = link.exiled;
-            if link.acquired_link_cohort.is_some()
+            if requested.is_some_and(|wanted| wanted != (source, object.card))
+                || link.acquired_link_cohort.is_some()
                 || self.state.objects[object.card as usize].zone != Zone::Exile
                 || self.object_ref(object.card) != object
                 || !self
