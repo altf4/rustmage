@@ -173,6 +173,7 @@ impl Game {
         &mut self,
         events: &[ZoneChange],
         entry_rules: entry_batch_triggers::EntryTriggerRules,
+        entry_sources: &[ObjectView],
     ) {
         let Some(observers) = events.iter().find_map(|e| e.graveyard_observers.as_ref()) else {
             return;
@@ -191,10 +192,11 @@ impl Game {
             return;
         }
         for source in observers.iter() {
-            let own = departed
-                .iter()
-                .copied()
-                .filter(|event| event.before.owner == source.controller);
+            let own = departed.iter().copied().filter(|event| {
+                event.before.owner == source.controller
+                    && (event.destination != Zone::Battlefield
+                        || !entry_rules.suppresses_source(source))
+            });
             for (index, ability) in source.trigger_templates() {
                 match ability.condition.event() {
                     TriggerCondition::CardsLeaveGraveyardKinds(_)
@@ -209,8 +211,15 @@ impl Game {
                             .collect();
                         if !matching.is_empty() && self.queue_trigger(source, index) {
                             let packet = self.state.pending_triggers.last_mut().unwrap();
+                            let mut entrants = Vec::new();
                             for event in matching {
                                 packet.refer_zone_event(event);
+                                if event.destination == Zone::Battlefield {
+                                    entrants.push(event.after);
+                                }
+                            }
+                            if !entrants.is_empty() {
+                                self.observe_graveyard_entry(source, &entrants, entry_sources);
                             }
                         }
                     }
@@ -218,13 +227,31 @@ impl Game {
                         for event in own.clone().filter(|event| event.before.is_creature()) {
                             // Preserve the original pre-event source and its multiplier
                             // witness; annotate each original before prepare expands it.
-                            self.queue_zone_trigger_from(source, index, event, None);
+                            if self.queue_zone_trigger_from(source, index, event, None)
+                                && event.destination == Zone::Battlefield
+                            {
+                                self.observe_graveyard_entry(source, &[event.after], entry_sources);
+                            }
                         }
                     }
                     _ => (),
                 }
             }
         }
+    }
+
+    // A graveyard departure and the resulting entry are one event. Keep the
+    // pre-move observer for the trigger and use the actual entrants for the
+    // entry rules. A "one or more" trigger has just one packet for its group.
+    fn observe_graveyard_entry(
+        &mut self,
+        source: &ObjectView,
+        entrants: &[ObjectRef],
+        entry_sources: &[ObjectView],
+    ) {
+        let first = self.state.pending_triggers.len() - 1;
+        self.add_entry_trigger_multiplicity(source, entrants);
+        self.observe_entry_triggers(first, entry_sources);
     }
 }
 
