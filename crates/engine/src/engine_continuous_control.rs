@@ -39,8 +39,8 @@ struct AppliedControl {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct ControlWatch {
-    sources: Vec<ObjectView>,
-    attached: Vec<(ObjectRef, Player)>,
+    sources: legality_work::Rows<ObjectView>,
+    attached: legality_work::Rows<(ObjectRef, Player)>,
 }
 impl ControlWatch {
     pub(super) fn owned_bytes(&self) -> usize {

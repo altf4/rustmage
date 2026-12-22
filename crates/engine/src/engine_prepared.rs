@@ -23,11 +23,7 @@ impl Game {
             .preparations
             .as_ref()
             .is_some_and(|rows| rows.iter().any(|r| r.spell_copy == copy))
-            || self
-                .state
-                .resolution_free_casts
-                .as_ref()
-                .is_some_and(|r| r.remaining.contains(&copy))
+            || ability_evaluation::resolution_offers(self, copy)
     }
 
     pub(super) fn is_prepared(&self, permanent: ObjectRef) -> bool {

@@ -6,7 +6,7 @@ use entry_tap::{EarlyEntryChoice, EntryTapEvent, ObservableEntryEffect};
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct Preparation {
-    pub(super) selected: Vec<ObjectRef>,
+    pub(super) selected: legality_work::Rows<ObjectRef>,
     pub(super) closed: bool,
     sacrificed: Option<u64>,
 }
@@ -507,7 +507,7 @@ impl Game {
         }
         let mut event = EntryTapEvent {
             index,
-            effects: Vec::new(),
+            effects: Default::default(),
             payment: None,
             reveal: None,
         };
@@ -603,7 +603,7 @@ impl Game {
             selected: movement
                 .devour_preparation
                 .as_ref()
-                .map_or_else(Vec::new, |prep| prep.selected.clone()),
+                .map_or_else(Vec::new, |prep| prep.selected.to_vec()),
             candidates: self.choice_hint(|| self.entry_devour_candidates()),
         })
     }

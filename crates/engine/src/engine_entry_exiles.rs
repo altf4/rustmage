@@ -6,8 +6,8 @@ use crate::cards::SearchFilter;
 pub(super) struct Preparation {
     pub done: bool,
     pub selection_closed: bool,
-    pub selected: Vec<ObjectRef>,
-    pub exiled: Vec<ObjectRef>,
+    pub selected: legality_work::Rows<ObjectRef>,
+    pub exiled: legality_work::Rows<ObjectRef>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Preparation {
@@ -143,7 +143,7 @@ impl Game {
         let selected = self.state.entry_batch.as_ref().unwrap().moves[index]
             .exile_preparation
             .as_ref()
-            .map_or_else(Vec::new, |p| p.selected.clone());
+            .map_or_else(Vec::new, |p| p.selected.to_vec());
         let ids = selected
             .iter()
             .filter(|r| {
@@ -179,7 +179,7 @@ impl Game {
             selected: m
                 .exile_preparation
                 .as_ref()
-                .map_or_else(Vec::new, |p| p.selected.clone()),
+                .map_or_else(Vec::new, |p| p.selected.to_vec()),
             candidates: self.choice_hint(|| self.entry_exile_candidates()),
         })
     }

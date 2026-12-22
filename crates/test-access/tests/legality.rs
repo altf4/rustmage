@@ -26,6 +26,10 @@ struct Code {
     current: Option<usize>,
     game: bool,
     unmetered: BTreeSet<String>,
+    // Follow fields across private helper types, including enum payloads.
+    table_roots: BTreeSet<String>,
+    table_links: BTreeMap<String, BTreeSet<String>>,
+    raw_tables: BTreeMap<String, BTreeSet<String>>,
     in_loop: usize,
 }
 
@@ -52,6 +56,37 @@ impl Code {
         self.file = file.to_owned();
         let parsed = syn::parse_file(source).unwrap_or_else(|error| panic!("{file}: {error}"));
         self.visit_file(&parsed);
+    }
+    fn table_field(&mut self, owner: &str, field: &str, ty: &syn::Type) {
+        let mut uses = TableUses::default();
+        uses.visit_type(ty);
+        if uses.0.contains("Vec") {
+            self.raw_tables
+                .entry(owner.to_owned())
+                .or_default()
+                .insert(field.to_owned());
+        }
+        self.table_links
+            .entry(owner.to_owned())
+            .or_default()
+            .extend(uses.0);
+    }
+    fn check_tables(&self, errors: &mut BTreeSet<String>) {
+        let mut seen = BTreeSet::new();
+        let mut todo: Vec<_> = self.table_roots.iter().collect();
+        while let Some(name) = todo.pop() {
+            if !seen.insert(name) {
+                continue;
+            }
+            if let Some(fields) = self.raw_tables.get(name) {
+                for field in fields {
+                    errors.insert(format!("{name}::{field} contains unmetered Vec. Use legality_work::Rows or SharedVec"));
+                }
+            }
+            if let Some(types) = self.table_links.get(name) {
+                todo.extend(types);
+            }
+        }
     }
 
     fn function(&mut self, sig: &syn::Signature, block: &syn::Block) {
@@ -132,6 +167,7 @@ impl Code {
                 .push(i);
         }
         let mut errors = self.unmetered.clone();
+        self.check_tables(&mut errors);
         let mut edges = vec![Vec::new(); self.bodies.len()];
         for (i, f) in self.bodies.iter().enumerate() {
             if f.executes {
@@ -223,10 +259,10 @@ impl Code {
 // A field added to a snapshot should not silently bypass charging as
 // soon as a helper accepts a slice. Inspect through Option, Box and arrays.
 #[derive(Default)]
-struct HasRawVec(bool);
-impl<'ast> Visit<'ast> for HasRawVec {
+struct TableUses(BTreeSet<String>);
+impl<'ast> Visit<'ast> for TableUses {
     fn visit_path_segment(&mut self, part: &'ast syn::PathSegment) {
-        self.0 |= part.ident == "Vec";
+        self.0.insert(part.ident.to_string());
         visit::visit_path_segment(self, part);
     }
 }
@@ -278,15 +314,22 @@ fn metered_membership(receiver: &syn::Expr) -> bool {
 }
 
 impl<'ast> Visit<'ast> for Code {
+    fn visit_item_type(&mut self, item: &'ast syn::ItemType) {
+        if !matches!(item.vis, syn::Visibility::Public(_)) {
+            self.table_field(&item.ident.to_string(), "alias", &item.ty);
+        }
+        visit::visit_item_type(self, item);
+    }
     fn visit_item_enum(&mut self, item: &'ast syn::ItemEnum) {
-        if item.ident == "Pending" {
+        let name = item.ident.to_string();
+        let root = name == "Pending";
+        if root {
+            self.table_roots.insert(name.clone());
+        }
+        if root || !matches!(item.vis, syn::Visibility::Public(_)) {
             for variant in &item.variants {
                 for field in &variant.fields {
-                    let mut raw = HasRawVec::default();
-                    raw.visit_type(&field.ty);
-                    if raw.0 {
-                        self.unmetered.insert(format!("Pending::{} contains unmetered Vec. Use legality_work::Rows or SharedVec",variant.ident));
-                    }
+                    self.table_field(&name, &variant.ident.to_string(), &field.ty);
                 }
             }
         }
@@ -294,7 +337,7 @@ impl<'ast> Visit<'ast> for Code {
     }
     fn visit_item_struct(&mut self, item: &'ast syn::ItemStruct) {
         let name = item.ident.to_string();
-        if name.ends_with("State")
+        let root = name.ends_with("State")
             || name.ends_with("Selection")
             || matches!(
                 name.as_str(),
@@ -332,21 +375,24 @@ impl<'ast> Visit<'ast> for Code {
                     | "TapBonusOutput"
                     | "TargetingLki"
                     | "TurnEventHistory"
-            )
-        {
+            );
+        if root {
+            self.table_roots.insert(name.clone());
+        }
+        // Public observations promise Vec to clients. Their callers must
+        // charge borrowed slices explicitly. Private records have no such
+        // constraint, even when their names do not end in State.
+        let shared = self.file == "shared_vec.rs" && name == "SharedVec";
+        if !shared && (root || !matches!(item.vis, syn::Visibility::Public(_))) {
             for field in &item.fields {
-                let mut raw = HasRawVec::default();
-                raw.visit_type(&field.ty);
-                if raw.0 {
-                    self.unmetered.insert(format!(
-                        "{}::{} contains unmetered Vec. Use legality_work::Rows or SharedVec",
-                        item.ident,
-                        field
-                            .ident
-                            .as_ref()
-                            .map_or_else(|| "tuple".to_owned(), ToString::to_string)
-                    ));
-                }
+                self.table_field(
+                    &name,
+                    &field
+                        .ident
+                        .as_ref()
+                        .map_or_else(|| "tuple".to_owned(), ToString::to_string),
+                    &field.ty,
+                );
             }
         }
         visit::visit_item_struct(self, item);
@@ -636,7 +682,35 @@ fn scan(root: &Path) -> BTreeSet<String> {
             "insert",
         ),
         ("engine_exile_allowances.rs", "contains", "exile_index"),
+        (
+            "engine_cast_origins.rs",
+            "resolution_offer_spends_any_mana",
+            "resolution_offers",
+        ),
+        (
+            "engine_cast_origins.rs",
+            "paid_resolution_reduction",
+            "resolution_offers",
+        ),
+        (
+            "engine_ability_evaluation.rs",
+            "resolution_offers",
+            "exact_member",
+        ),
         ("engine_mana_lots.rs", "add_lot", "charge"),
+        ("engine_next_entry_copies.rs", "applicable", "insert"),
+        ("engine_next_entry_copies.rs", "current_index", "get"),
+        ("engine_entry_copies.rs", "entry_copy_candidates", "insert"),
+        (
+            "engine_connive.rs",
+            "connive_replacements",
+            "applied_printed",
+        ),
+        (
+            "engine_funding.rs",
+            "collect_mana_moves",
+            "activation_keywords",
+        ),
         ("engine_mana_lots.rs", "add_bonus_lots", "insert"),
         (
             "engine_funding.rs",
@@ -839,7 +913,10 @@ fn private_tables_and_rescans_are_detected_outside_visit_functions() {
     code.parse(
         "engine_new_mechanic.rs",
         r#"
-        struct NewState { links: Option<Box<std::vec::Vec<CardId>>> }
+        struct NewState { links: Option<Box<std::vec::Vec<CardId>>>, next: Option<PhaseOfPlay> }
+        enum PhaseOfPlay { Copy(Box<Preparation>), Many { jobs: SharedVec<CustomMechanic> } }
+        struct Preparation { external: Vec<u64> }
+        struct CustomMechanic { previous: Box<[Option<Vec<CardId>>; 2]> }
         struct CostSelection { chosen: Vec<Ref> }
         struct Announcement { pending: Option<Vec<Ref>> }
         fn target_clause(){ contributors.contains(&object) }
@@ -896,6 +973,8 @@ fn private_tables_and_rescans_are_detected_outside_visit_functions() {
         "fee_slots",
         "active_modes",
         "Pending::Future",
+        "Preparation::external",
+        "CustomMechanic::previous",
     ] {
         assert!(
             issues.iter().any(|error| error.contains(pattern)),
@@ -911,7 +990,10 @@ fn private_tables_and_rescans_are_detected_outside_visit_functions() {
             let counts = vec![[0; 6]; 2];
         }
         fn indexed_effect_candidate(){picks.member(object)}
-        struct NewState { links: Option<Box<legality_work::Rows<Ref>>> }
+        struct NewState { links: Option<Box<legality_work::Rows<Ref>>>, next: Option<PhaseOfPlay> }
+        enum PhaseOfPlay { Copy(Box<Preparation>), Many { jobs: SharedVec<CustomMechanic> } }
+        struct Preparation { external: legality_work::Rows<u64> }
+        struct CustomMechanic { previous: Box<[Option<SharedVec<CardId>>; 2]> }
         fn target_clause(){ membership.contains(linear::identity(Some(card))) }
         fn gather(){ let mut rows=Vec::new(); for id in ids{rows.push(id);} rows.iter().any(|id|*id==key) }
         fn colors(){ mana[..5].iter().any(|n|*n!=0) }

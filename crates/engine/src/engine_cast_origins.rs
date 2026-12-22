@@ -1903,7 +1903,7 @@ impl Game {
                 self.resolution_owned_cards(offer.player, |zone| offer.includes_origin(zone)),
             )
         } else {
-            std::borrow::Cow::Borrowed(&offer.remaining)
+            std::borrow::Cow::Borrowed(legality_work::rows(&offer.remaining))
         }
     }
 
@@ -2178,7 +2178,7 @@ impl Game {
                 offer.player == actor
                     && offer.paid.is_some_and(|paid| paid.spend_any_mana)
                     && self.state.objects[card as usize].zone == offer.origin
-                    && offer.remaining.contains(&self.object_ref(card))
+                    && ability_evaluation::resolution_offers(self, self.object_ref(card))
             })
     }
     pub(super) fn paid_resolution_reduction(&self, actor: Player, card: CardId) -> u64 {
@@ -2191,7 +2191,8 @@ impl Game {
         }
         let object = self.object_ref(card);
         let zone = self.state.objects[card as usize].zone;
-        let eligible = offer.includes_origin(zone) && offer.remaining.contains(&object);
+        let eligible =
+            offer.includes_origin(zone) && ability_evaluation::resolution_offers(self, object);
         let casting = zone == Zone::Stack
             && offer
                 .pending_cast
@@ -2218,7 +2219,7 @@ impl Game {
             return None;
         }
         let offered = self.state.objects[card as usize].zone == offer.origin
-            && offer.remaining.contains(&self.object_ref(card));
+            && ability_evaluation::resolution_offers(self, self.object_ref(card));
         let announcing = self.state.announcing.as_ref().is_some_and(|announcement| {
             offer
                 .pending_cast

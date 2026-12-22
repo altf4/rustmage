@@ -37,10 +37,10 @@ pub struct DrawReplacementView {
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct DrawOrder {
     request: DrawRequest,
-    additional: Vec<ObjectRef>,
-    doublers: Vec<ObjectRef>,
-    exilers: Vec<DrawExileOffer>,
-    skip_empty: Vec<ObjectRef>,
+    additional: legality_work::Rows<ObjectRef>,
+    doublers: legality_work::Rows<ObjectRef>,
+    exilers: legality_work::Rows<DrawExileOffer>,
+    skip_empty: legality_work::Rows<ObjectRef>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -49,7 +49,7 @@ struct DrawRequest {
     amount: u128,
     replaced: bool,
     batch_checked: bool,
-    excluded_doublers: Vec<ObjectRef>,
+    excluded_doublers: legality_work::Rows<ObjectRef>,
     /// The activating hand object and its pre-discard types. This survives
     /// copied abilities, draw splitting and an intervening card movement.
     cycled: Option<(ObjectRef, u16)>,
@@ -77,7 +77,7 @@ impl DrawRequest {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct Protection {
-    objects: Vec<CardId>,
+    objects: legality_work::Rows<CardId>,
     source: ObjectRef,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -365,7 +365,7 @@ impl Game {
             replaced: false,
             followup: None,
             batch_checked: false,
-            excluded_doublers: Vec::new(),
+            excluded_doublers: Default::default(),
             cycled,
         });
     }
@@ -423,7 +423,7 @@ impl Game {
             followup,
             batch_checked: false,
             cycled: None,
-            excluded_doublers: Vec::new(),
+            excluded_doublers: Default::default(),
         });
     }
     fn perform_draw_request(&mut self, mut request: DrawRequest) {
@@ -465,10 +465,10 @@ impl Game {
                 if !doublers.is_empty() || !exilers.is_empty() {
                     self.offer_draw_order(DrawOrder {
                         request,
-                        additional,
-                        doublers,
-                        exilers,
-                        skip_empty,
+                        additional: additional.into(),
+                        doublers: doublers.into(),
+                        exilers: exilers.into(),
+                        skip_empty: skip_empty.into(),
                     });
                     return;
                 }
@@ -537,10 +537,10 @@ impl Game {
                         amount: 1,
                         ..request
                     },
-                    additional: Vec::new(),
-                    doublers,
-                    exilers,
-                    skip_empty,
+                    additional: Default::default(),
+                    doublers: doublers.into(),
+                    exilers: exilers.into(),
+                    skip_empty: skip_empty.into(),
                 });
                 return;
             }
@@ -642,8 +642,8 @@ impl Game {
         let order = self.state.miracle.as_ref()?.draw_order.as_ref()?;
         Some(DrawReplacementView {
             player: order.request.player,
-            additional_sources: order.additional.clone(),
-            doubling_sources: order.doublers.clone(),
+            additional_sources: order.additional.to_vec(),
+            doubling_sources: order.doublers.to_vec(),
             exile_sources: order
                 .exilers
                 .iter()
@@ -676,7 +676,7 @@ impl Game {
                     _ => None,
                 })
                 .collect(),
-            skip_empty_sources: order.skip_empty.clone(),
+            skip_empty_sources: order.skip_empty.to_vec(),
         })
     }
     pub(super) fn choose_draw_exile_replacement(&mut self, source: DrawExileOffer) {
@@ -737,7 +737,10 @@ impl Game {
             .as_mut()
             .unwrap()
             .protection
-            .push(Protection { objects, source });
+            .push(Protection {
+                objects: objects.into(),
+                source,
+            });
         true
     }
     pub(super) fn choose_miracle_reveal(&mut self, reveal: bool) {

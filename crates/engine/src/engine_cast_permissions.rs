@@ -1086,7 +1086,7 @@ impl Game {
                 .is_some_and(|casts| {
                     casts.siege_transformed
                         && casts.player == actor
-                        && casts.remaining.contains(&self.object_ref(card))
+                        && ability_evaluation::resolution_offers(self, self.object_ref(card))
                 })
         {
             return false;

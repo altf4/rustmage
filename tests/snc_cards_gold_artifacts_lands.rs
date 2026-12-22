@@ -1169,6 +1169,70 @@ fn interceptor_connives_before_choosing_the_spell_and_toluz_links_discarded_card
 }
 
 #[test]
+fn masked_bandits_grant_on_thran_portal_pays_one_life_for_black() {
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let forest = put(&mut g, p, "Forest", Zone::Battlefield);
+    let portal = put(&mut g, p, "Thran Portal", Zone::Hand);
+    act(&mut g, Action::PlayLand { card: portal });
+    act(
+        &mut g,
+        Action::ChooseEntryValue {
+            value: EntryChoiceValue::BasicLandType(BasicLandType::Forest),
+        },
+    );
+    let bandits = put(&mut g, p, "Masked Bandits", Zone::Hand);
+    announce_ability(&mut g, bandits, 0);
+    act(&mut g, target(portal));
+    pay(&mut g);
+    settle(&mut g);
+    g.state.players[0].mana = [0; 6];
+    let card = put(&mut g, p, "Tenacious Underdog", Zone::Hand);
+    let cast = Action::AnnounceCast { card };
+    let grantor = g.object_ref(bandits);
+    let production = [0, 0, 1, 0, 0, 0];
+    let granted = Action::AnnounceGrantedMana {
+        card: portal,
+        grantor,
+        production,
+    };
+    assert!(g.legal_actions().contains(&granted));
+    let mut unable = g.clone();
+    unable.state.players[0].life = 0;
+    assert!(!unable.legal_actions().contains(&cast));
+    assert!(g.legal_actions().contains(&cast));
+    act(&mut g, cast);
+    reject(
+        &mut g,
+        Action::TapGrantedMana {
+            card: portal,
+            grantor,
+            production,
+        },
+    );
+    let before = g.snapshot();
+    let mut by_index = g.clone();
+    let actions = g.legal_actions();
+    let index = actions
+        .iter()
+        .position(|a| *a == granted)
+        .expect("granted mana with a life cost");
+    by_index.apply_index(p, by_index.revision(), index).unwrap();
+    act(&mut g, granted);
+    assert_eq!(by_index.snapshot(), g.snapshot());
+    pay(&mut g);
+    assert!(g.object_view(portal).tapped);
+    assert_eq!(g.state.players[0].life, 19);
+    assert_eq!(g.state.players[0].mana, production);
+    act(&mut g, Action::TapMana { card: forest });
+    pay(&mut g);
+    assert_eq!(g.object_view(card).zone, Zone::Stack);
+    g.restore(&before).unwrap();
+    assert!(!g.object_view(portal).tapped);
+    assert_eq!(g.state.players[0].life, 20);
+}
+
+#[test]
 fn masked_bandits_grant_never_spreads_to_an_identical_forest() {
     let p = Player::P0;
     for granted in [0, 1] {

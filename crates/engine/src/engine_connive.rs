@@ -19,9 +19,9 @@ pub struct ConniveChoiceView {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct ConniveSequence {
     pub amount: u32,
-    pub remaining: Vec<ConniverView>,
+    pub remaining: legality_work::Rows<ConniverView>,
     pub current: Option<ConniverView>,
-    used: Vec<(ObjectRef, u16)>,
+    used: legality_work::Rows<(ObjectRef, u16)>,
     draw_started: bool,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -128,9 +128,9 @@ impl Game {
         assert!(self.state.resolving.as_ref().unwrap().connive.is_none());
         self.state.resolving.as_mut().unwrap().connive = Some(Box::new(ConniveSequence {
             amount,
-            remaining,
+            remaining: remaining.into(),
             current: None,
-            used: Vec::new(),
+            used: Default::default(),
             draw_started: false,
         }));
     }
@@ -149,6 +149,8 @@ impl Game {
         else {
             return Vec::new();
         };
+        legality_work::relation_reads(sequence.used.len());
+        let used = replacements::applied_printed(&sequence.used);
         let mut out = Vec::new();
         for &id in &self.state.static_sources {
             if !self.on_battlefield(id)
@@ -160,10 +162,14 @@ impl Game {
             let source = self.object_ref(id);
             for (index, spec) in card.replacement_effects().iter().enumerate() {
                 let ability = u16::try_from(index).expect("replacement slot");
-                if *spec == crate::cards::ReplacementSpec::ConniveDraw
-                    && !sequence.used.contains(&(source, ability))
-                    && self.continuous_fragment_available(id, |f| matches!(f, crate::cards::StaticAbilityFragment::Replacement(slot, _) if *slot == ability)) {
-                    out.push(replacements::ReplacementEffectView { source, source_card: card, ability });
+                if *spec != crate::cards::ReplacementSpec::ConniveDraw {
+                    continue;
+                }
+                legality_work::relation_reads(1);
+                if !used((source,ability)) && self.continuous_fragment_available(id, |f| {
+    matches!(f, crate::cards::StaticAbilityFragment::Replacement(slot, _) if *slot==ability)
+}){
+    out.push(replacements::ReplacementEffectView { source, source_card:card, ability });
                 }
             }
         }

@@ -7,7 +7,7 @@ pub(super) struct LibraryCastLook {
     player: Player,
     greatest_power: i128,
     public: bool,
-    objects: Vec<ObjectRef>,
+    objects: legality_work::Rows<ObjectRef>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl LibraryCastLook {
@@ -117,7 +117,7 @@ impl Game {
             player,
             greatest_power,
             public: false,
-            objects: objects.clone(),
+            objects: objects.clone().into(),
         }));
         self.state.resolution_free_casts = Some(Box::new(ResolutionFreeCasts {
             additional_origin: None,
@@ -291,7 +291,7 @@ impl Game {
             player: owner,
             greatest_power: 0,
             public: true,
-            objects,
+            objects: objects.into(),
         }));
         if let Some(object) = eligible {
             self.offer_exact_free_cast(owner, object, Zone::Library, None);

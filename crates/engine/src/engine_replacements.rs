@@ -320,15 +320,15 @@ struct CounterBatch {
     // Player poison additions commit with the permanent placements after all
     // permanent replacement choices have completed.
     player_events: player_counter_events::PlayerCounterEvents,
-    self_effects: Vec<SelfPlayerCounterReplacement>,
+    self_effects: legality_work::Rows<SelfPlayerCounterReplacement>,
     player_placed_by: Option<Player>,
     player_effect: [bool; 2],
     next_player: usize,
     proliferated: Option<Player>,
     completion: Option<Box<CounterCompletion>>,
-    placements: Vec<CounterPlacement>,
+    placements: legality_work::Rows<CounterPlacement>,
     next: usize,
-    used: Vec<CounterReplacementId>,
+    used: legality_work::Rows<CounterReplacementId>,
 }
 
 impl CounterBatch {
@@ -574,7 +574,7 @@ pub(super) enum TokenCompletion {
     RoleAttach(ObjectRef),
     RoleReflexive(Box<RoleReflexiveCompletion>),
     /// One mass creation event; original group indices retain exact recipients.
-    RoleAttachMany(Vec<ObjectRef>),
+    RoleAttachMany(legality_work::Rows<ObjectRef>),
     Mobilize,
     Attacking,
     AttackingOpponentOrPlaneswalker,
@@ -626,11 +626,11 @@ impl TokenCompletion {
 struct TokenBatch {
     first_this_turn: Option<bool>,
     optional: Option<ReplacementEffectView>,
-    recipes: Vec<Option<CopyRecipe>>,
+    recipes: legality_work::Rows<Option<CopyRecipe>>,
     player: Player,
-    groups: Vec<TokenGroupView>,
+    groups: legality_work::Rows<TokenGroupView>,
     effect: bool,
-    used: Vec<TokenReplacement>,
+    used: legality_work::Rows<TokenReplacement>,
     completion: TokenCompletion,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -645,15 +645,16 @@ impl TokenBatch {
         Self {
             first_this_turn: None,
             optional: None,
-            recipes: Vec::new(),
+            recipes: Default::default(),
             player,
             groups: vec![TokenGroupView {
                 token,
                 amount,
                 tapped,
-            }],
+            }]
+            .into(),
             effect: true,
-            used: Vec::new(),
+            used: Default::default(),
             completion,
         }
     }
@@ -667,15 +668,16 @@ impl TokenBatch {
         Self {
             first_this_turn: None,
             optional: None,
-            recipes: vec![Some(recipe)],
+            recipes: vec![Some(recipe)].into(),
             player,
             groups: vec![TokenGroupView {
                 token: recipe.definition,
                 amount,
                 tapped,
-            }],
+            }]
+            .into(),
             effect: true,
-            used: Vec::new(),
+            used: Default::default(),
             completion,
         }
     }
@@ -761,18 +763,18 @@ impl DamageReplacement {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct DamageBatch {
-    events: Vec<DamageEvent>,
+    events: legality_work::Rows<DamageEvent>,
     /// Exact resolving instruction which owns the player-damage result.
     remembering: Option<u64>,
-    heals: Vec<ObjectRef>,
-    damage_counters: Vec<DamageCounterReceipt>,
-    damage_mills: Vec<(Player, u128)>,
+    heals: legality_work::Rows<ObjectRef>,
+    damage_counters: legality_work::Rows<DamageCounterReceipt>,
+    damage_mills: legality_work::Rows<(Player, u128)>,
     prevention_triggers: Option<SharedVec<DamagePreventionReceipt>>,
     prevented_for_tokens: Option<SharedVec<(u64, u128)>>,
-    used_preventions: Vec<(ObjectRef, DamagePreventionKind)>,
+    used_preventions: legality_work::Rows<(ObjectRef, DamagePreventionKind)>,
     ordered_event: bool,
     next: usize,
-    used: Vec<DamageReplacementId>,
+    used: legality_work::Rows<DamageReplacementId>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -823,7 +825,7 @@ fn prevention_trigger_bytes(receipts: &Option<SharedVec<DamagePreventionReceipt>
 struct ProliferateBatch {
     player: Player,
     amount: u128,
-    used: Vec<(ObjectRef, u16)>,
+    used: legality_work::Rows<(ObjectRef, u16)>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -837,19 +839,19 @@ enum Event {
 #[derive(Clone, Debug, PartialEq, Eq)]
 enum Work {
     SimultaneousTokens {
-        ready: Vec<TokenBatch>,
+        ready: legality_work::Rows<TokenBatch>,
         remaining: VecDeque<TokenBatch>,
     },
     /// Exact token results; surrounding instructions wait for entry choices.
     CreatedTokens {
         player: Player,
-        created: Vec<ObjectRef>,
+        created: legality_work::Rows<ObjectRef>,
         completion: Box<TokenCompletion>,
     },
     /// Continue only after token creation and entry replacements have committed.
     CopiedSagaLore {
         player: Player,
-        created: Vec<ObjectRef>,
+        created: legality_work::Rows<ObjectRef>,
         next: usize,
         maximum: u8,
     },
@@ -860,15 +862,15 @@ enum Work {
     },
     CreatedGraveyardCounters {
         player: Player,
-        created: Vec<ObjectRef>,
+        created: legality_work::Rows<ObjectRef>,
         group: std::num::NonZeroU16,
     },
     Damage(DamageBatch),
-    DamageCounters(Vec<DamageCounterReceipt>),
-    DamageMills(Vec<(Player, u128)>),
+    DamageCounters(legality_work::Rows<DamageCounterReceipt>),
+    DamageMills(legality_work::Rows<(Player, u128)>),
     /// The rest of a simultaneous damage event waits for wither replacements.
     DamageResults {
-        events: Vec<DamageEvent>,
+        events: legality_work::Rows<DamageEvent>,
         remembering: Option<u64>,
         results: DamageResults,
         prevention_triggers: Option<SharedVec<DamagePreventionReceipt>>,
@@ -880,7 +882,7 @@ enum Work {
     },
     Proliferate(ProliferateBatch),
     DestroyAndCreate {
-        targets: Vec<BoundTarget>,
+        targets: legality_work::Rows<BoundTarget>,
         token: Card,
         amount: u16,
     },
@@ -1292,6 +1294,11 @@ fn applied<T: Copy>(rows: &[T], key: fn(T) -> u128) -> impl Fn(T) -> bool + use<
     }
     move |row| seen.contains(key(row))
 }
+pub(super) fn applied_printed(
+    rows: &[(ObjectRef, u16)],
+) -> impl Fn((ObjectRef, u16)) -> bool + use<> {
+    applied(rows, printed_key)
+}
 
 // Shield serials are unique within each kind of resolved prevention.
 // Source-bound shields instead use the exact incarnation. Protection
@@ -1444,7 +1451,7 @@ impl Game {
         if batch.amount == 0 {
             return Vec::new();
         }
-        let applied = applied(&batch.used, printed_key);
+        let applied = applied_printed(&batch.used);
         let world = self.characteristic_query();
         let mut out = Vec::new();
         for &id in legality_work::rows(&self.state.static_sources) {
@@ -1489,7 +1496,7 @@ impl Game {
         let batch = ProliferateBatch {
             player,
             amount: 1,
-            used,
+            used: used.into(),
         };
         if self.state.replacements.is_none() && self.proliferate_replacements(&batch).is_empty() {
             self.state
@@ -1618,7 +1625,7 @@ impl Game {
         if amount == 0 {
             return Vec::new();
         }
-        let applied = applied(used, printed_key);
+        let applied = applied_printed(used);
         let world = self.characteristic_query();
         let mut out = Vec::new();
         for &id in legality_work::rows(&self.state.static_sources) {
@@ -2866,17 +2873,17 @@ impl Game {
             _ => unreachable!(),
         });
         state.work.push_back(Work::Damage(DamageBatch {
-            events,
+            events: events.into(),
             remembering,
-            heals: Vec::new(),
-            damage_counters: Vec::new(),
-            damage_mills: Vec::new(),
+            heals: Default::default(),
+            damage_counters: Default::default(),
+            damage_mills: Default::default(),
             prevention_triggers: None,
             prevented_for_tokens: None,
-            used_preventions: Vec::new(),
+            used_preventions: Default::default(),
             ordered_event: false,
             next: 0,
-            used: Vec::new(),
+            used: Default::default(),
         }));
     }
     fn counter_replacements(
@@ -3269,15 +3276,15 @@ impl Game {
         }
         state.work.push_back(Work::Counters(CounterBatch {
             player_events,
-            self_effects,
+            self_effects: self_effects.into(),
             player_placed_by,
             player_effect: [player_effect; 2],
             next_player: 0,
             proliferated,
             completion,
-            placements,
+            placements: placements.into(),
             next: 0,
-            used: Vec::new(),
+            used: Default::default(),
         }));
     }
     pub(super) fn train(&mut self, item: &SpellView) {
@@ -4131,11 +4138,11 @@ impl Game {
             .map(|(player, group)| TokenBatch {
                 first_this_turn: None,
                 optional: None,
-                recipes: vec![recipe],
+                recipes: vec![recipe].into(),
                 player,
-                groups: vec![group],
+                groups: vec![group].into(),
                 effect: true,
-                used: Vec::new(),
+                used: Default::default(),
                 completion: TokenCompletion::CollectSimultaneous,
             })
             .collect();
@@ -4152,7 +4159,7 @@ impl Game {
             })
         });
         state.work.push_back(Work::SimultaneousTokens {
-            ready: Vec::new(),
+            ready: Default::default(),
             remaining,
         });
     }
@@ -4332,7 +4339,7 @@ impl Game {
             player,
             groups,
             effect: true,
-            used: Vec::new(),
+            used: Default::default(),
             completion,
         });
     }
@@ -4409,12 +4416,12 @@ impl Game {
         state.work.push_back(Work::Tokens(TokenBatch {
             first_this_turn: None,
             optional: None,
-            recipes: Vec::new(),
+            recipes: Default::default(),
             player,
             groups,
             effect: true,
-            used: Vec::new(),
-            completion: TokenCompletion::RoleAttachMany(recipients),
+            used: Default::default(),
+            completion: TokenCompletion::RoleAttachMany(recipients.into()),
         }));
     }
 
@@ -4427,11 +4434,11 @@ impl Game {
         self.stage_copy_token_batch(TokenBatch {
             first_this_turn: None,
             optional: None,
-            recipes: legality_work::table(None, groups.len()),
+            recipes: legality_work::table(None, groups.len()).into(),
             player,
-            groups,
+            groups: groups.into(),
             effect: true,
-            used: Vec::new(),
+            used: Default::default(),
             completion: TokenCompletion::None,
         });
     }
@@ -4527,7 +4534,7 @@ impl Game {
             })
         });
         state.work.push_back(Work::DestroyAndCreate {
-            targets,
+            targets: targets.into(),
             token,
             amount,
         });
@@ -4583,7 +4590,12 @@ impl Game {
                         created,
                         completion,
                     }) => {
-                        self.complete_created_tokens(&mut state, player, *completion, created);
+                        self.complete_created_tokens(
+                            &mut state,
+                            player,
+                            *completion,
+                            created.into(),
+                        );
                         continue;
                     }
                     Some(Work::CopiedSagaLore {
@@ -4612,7 +4624,7 @@ impl Game {
                         let item = self.state.resolving.as_ref().unwrap().item.clone();
                         self.register_delayed_token_cleanup(
                             &item,
-                            created,
+                            created.into(),
                             temporary_tokens::TokenCleanup::OwnEndStepSacrifice,
                         );
                         continue;
@@ -4642,15 +4654,15 @@ impl Game {
                             state.work.push_front(Work::Counters(CounterBatch {
                                 player_events: player_counter_events::PlayerCounterEvents::default(
                                 ),
-                                self_effects: Vec::new(),
+                                self_effects: Default::default(),
                                 player_placed_by: None,
                                 player_effect: [true; 2],
                                 next_player: 0,
                                 proliferated: None,
                                 completion: None,
-                                placements,
+                                placements: placements.into(),
                                 next: 0,
-                                used: Vec::new(),
+                                used: Default::default(),
                             }));
                         }
                         continue;
@@ -4696,15 +4708,15 @@ impl Game {
                             .sort_by_key(|p| (p.controller != self.state.active, p.object.card));
                         state.active = Some(Event::Counters(CounterBatch {
                             player_events: Default::default(),
-                            self_effects: Vec::new(),
+                            self_effects: Default::default(),
                             player_placed_by: None,
                             player_effect: [false; 2],
                             next_player: 0,
                             proliferated: None,
                             completion: None,
-                            placements,
+                            placements: placements.into(),
                             next: 0,
-                            used: Vec::new(),
+                            used: Default::default(),
                         }));
                     }
                     Some(Work::DamageMills(rows)) => {
@@ -4774,15 +4786,16 @@ impl Game {
                                 state.work.push_front(Work::Tokens(TokenBatch {
                                     first_this_turn: None,
                                     optional: None,
-                                    recipes: Vec::new(),
+                                    recipes: Default::default(),
                                     player,
                                     groups: vec![TokenGroupView {
                                         token,
                                         amount: u128::from(amount),
                                         tapped: false,
-                                    }],
+                                    }]
+                                    .into(),
                                     effect: true,
-                                    used: Vec::new(),
+                                    used: Default::default(),
                                     completion: TokenCompletion::None,
                                 }));
                                 // Leaving may immediately return an exiled permanent.
@@ -4923,22 +4936,22 @@ impl Game {
                             self.commit_damage_prevention_results(batch.prevention_triggers);
                         } else {
                             state.work.push_front(Work::DamageResults {
-                                events,
+                                events: events.into(),
                                 remembering: batch.remembering,
                                 results,
                                 prevention_triggers: batch.prevention_triggers,
                             });
                             state.work.push_front(Work::Counters(CounterBatch {
                                 player_events,
-                                self_effects: Vec::new(),
+                                self_effects: Default::default(),
                                 player_placed_by: Some(self.state.active),
                                 player_effect: [false; 2],
                                 next_player: 0,
                                 proliferated: None,
                                 completion: None,
-                                placements,
+                                placements: placements.into(),
                                 next: 0,
-                                used: Vec::new(),
+                                used: Default::default(),
                             }));
                         }
                         continue;
@@ -5041,7 +5054,7 @@ impl Game {
                         };
                         let totals = batch.player_events.totals();
                         self.commit_counter_placements(
-                            batch.placements,
+                            batch.placements.into(),
                             totals,
                             batch.player_placed_by,
                             batch.proliferated,
@@ -5115,7 +5128,7 @@ impl Game {
                                 let recipes = if batch.recipes.is_empty() {
                                     legality_work::table(None, batch.groups.len())
                                 } else {
-                                    batch.recipes.clone()
+                                    batch.recipes.to_vec()
                                 };
                                 let created = self.create_copy_groups_with_instructions(
                                     batch.player,
@@ -5128,7 +5141,7 @@ impl Game {
                                     if let Some(kind) = context.post_entry_counters_from_source {
                                         state.work.push_front(Work::CreatedTokens {
                                             player: batch.player,
-                                            created,
+                                            created: created.into(),
                                             completion: Box::new(
                                                 TokenCompletion::PostEntryCounters {
                                                     kind,
@@ -5157,7 +5170,7 @@ impl Game {
                                     );
                                     state.work.push_front(Work::CreatedTokens {
                                         player: batch.player,
-                                        created,
+                                        created: created.into(),
                                         completion: Box::new(batch.completion),
                                     });
                                     assert!(entry.replacement_resume.is_none());
@@ -5184,7 +5197,7 @@ impl Game {
                                 let sacrifice =
                                     matches!(batch.completion, TokenCompletion::Mobilize);
                                 self.start_mobilize_groups(
-                                    batch.groups,
+                                    batch.groups.into(),
                                     sacrifice,
                                     matches!(
                                         batch.completion,
@@ -5249,7 +5262,7 @@ impl Game {
                                 if let Some(entry) = self.state.entry_batch.as_mut() {
                                     state.work.push_front(Work::CreatedTokens {
                                         player: batch.player,
-                                        created,
+                                        created: created.into(),
                                         completion: Box::new(batch.completion),
                                     });
                                     assert!(entry.replacement_resume.is_none());
@@ -5350,7 +5363,7 @@ impl Game {
             if !created.is_empty() {
                 state.work.push_front(Work::CopiedSagaLore {
                     player,
-                    created,
+                    created: created.into(),
                     next: 0,
                     maximum,
                 });
@@ -5392,15 +5405,15 @@ impl Game {
             if !placements.is_empty() {
                 state.work.push_front(Work::Counters(CounterBatch {
                     player_events: player_counter_events::PlayerCounterEvents::default(),
-                    self_effects: Vec::new(),
+                    self_effects: Default::default(),
                     player_placed_by: None,
                     player_effect: [true; 2],
                     next_player: 0,
                     proliferated: None,
                     completion: None,
-                    placements,
+                    placements: placements.into(),
                     next: 0,
-                    used: Vec::new(),
+                    used: Default::default(),
                 }));
             }
         }
@@ -5418,7 +5431,7 @@ impl Game {
         if let TokenCompletion::GraveyardGroups(group) = completion {
             state.work.push_front(Work::CreatedGraveyardCounters {
                 player,
-                created: created.clone(),
+                created: created.clone().into(),
                 group,
             });
         }
@@ -5497,15 +5510,15 @@ impl Game {
         if !placements.is_empty() {
             state.work.push_front(Work::Counters(CounterBatch {
                 player_events: player_counter_events::PlayerCounterEvents::default(),
-                self_effects: Vec::new(),
+                self_effects: Default::default(),
                 player_placed_by: None,
                 player_effect: [true; 2],
                 next_player: 0,
                 proliferated: None,
                 completion: None,
-                placements,
+                placements: placements.into(),
                 next: 0,
-                used: Vec::new(),
+                used: Default::default(),
             }));
         }
     }
@@ -6063,7 +6076,7 @@ impl Game {
                     } else {
                         Vec::new()
                     },
-                    heals_before_damage: batch.heals.clone(),
+                    heals_before_damage: batch.heals.to_vec(),
                     damage_counters: batch
                         .damage_counters
                         .iter()
@@ -6090,7 +6103,7 @@ impl Game {
                             Some((receipt.effect.source, receipt.removal?, receipt.amount))
                         })
                         .collect(),
-                    damage_mills: batch.damage_mills.clone(),
+                    damage_mills: batch.damage_mills.to_vec(),
                     damage_event_order,
                 })
             }
@@ -6230,8 +6243,8 @@ impl Game {
                     counters: None,
                     player_counters: None,
                     proliferate: None,
-                    tokens: batch.groups.clone(),
-                    copy_recipes: batch.recipes.clone(),
+                    tokens: batch.groups.to_vec(),
+                    copy_recipes: batch.recipes.to_vec(),
                     role_attachments: match &batch.completion {
                         TokenCompletion::RoleAttach(recipient) => batch
                             .groups
@@ -6578,15 +6591,16 @@ impl Game {
         self.stage_copy_token_batch(TokenBatch {
             first_this_turn: None,
             optional: None,
-            recipes: vec![Some(*recipe)],
+            recipes: vec![Some(*recipe)].into(),
             player,
             groups: vec![TokenGroupView {
                 token: recipe.definition,
                 amount: 1,
                 tapped: true,
-            }],
+            }]
+            .into(),
             effect: true,
-            used: Vec::new(),
+            used: Default::default(),
             completion: TokenCompletion::Attacking,
         });
         true

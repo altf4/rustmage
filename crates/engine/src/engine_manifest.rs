@@ -144,7 +144,7 @@ pub(super) struct FaceDownPermanent {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct ManifestChoice {
     pub player: Player,
-    pub candidates: Vec<ObjectRef>,
+    pub candidates: legality_work::Rows<ObjectRef>,
     pub selected: Option<ObjectRef>,
     pub result: Option<ObjectRef>,
 }
@@ -154,7 +154,7 @@ pub(super) struct ManifestChoice {
 pub(super) struct ManifestSequence {
     player: Player,
     remaining: u128,
-    pub results: Vec<ObjectRef>,
+    pub results: legality_work::Rows<ObjectRef>,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -939,7 +939,7 @@ impl Game {
             Box::new(ManifestSequence {
                 player,
                 remaining: count,
-                results: Vec::new(),
+                results: Default::default(),
             })
         });
     }
@@ -1005,7 +1005,7 @@ impl Game {
                 let selected = (candidates.len() == 1).then(|| candidates[0]);
                 ManifestChoice {
                     player,
-                    candidates,
+                    candidates: candidates.into(),
                     selected,
                     result: None,
                 }

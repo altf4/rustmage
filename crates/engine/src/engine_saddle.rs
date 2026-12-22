@@ -351,7 +351,7 @@ impl Game {
                     a.item,
                     phase,
                     ActivationCostRoute::Printed,
-                    activations::ActivationPaymentCompletion::Saddle(f.selected.into()),
+                    activations::ActivationPaymentCompletion::Saddle(f.selected),
                 );
                 return;
             }

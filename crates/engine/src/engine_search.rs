@@ -18,7 +18,7 @@ pub(super) struct SearchResult {
     pub capture_next_entry: bool,
     pub closed: bool,
     /// Further exact returns, for example the other half of a melded permanent.
-    pub blink_companions: Vec<(ObjectRef, Option<(ObjectRef, Player)>)>,
+    pub blink_companions: legality_work::Rows<(ObjectRef, Option<(ObjectRef, Player)>)>,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]

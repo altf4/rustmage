@@ -37,6 +37,7 @@ struct Layers {
     recipes: Option<Vec<usize>>,
     named_counters: Option<Vec<usize>>,
     crewed: Option<linear::IdSet>,
+    resolution_offers: Option<linear::IdSet>,
     graveyard_entries: Option<linear::IdSet>,
     ignores_defender: Option<linear::IdSet>,
     cannot_block: Option<linear::IdSet>,
@@ -92,6 +93,7 @@ pub(super) fn during_visit<T>(world: &impl CharacteristicWorld, visit: impl FnOn
             recipes: None,
             named_counters: None,
             crewed: None,
+            resolution_offers: None,
             graveyard_entries: None,
             ignores_defender: None,
             cannot_block: None,
@@ -348,6 +350,27 @@ pub(super) fn paid_contributor(
             .contains(linear::identity(Some(object)))
     })
     .unwrap_or_else(|| read().contains(&object))
+}
+
+// A single live offer can price every card in a resolution menu.
+// Keep its public exact-object list in order and index the serials
+// only for this visit, never across a cast, a move or a restore.
+pub(super) fn resolution_offers(game: &Game, object: ObjectRef) -> bool {
+    game.state
+        .resolution_free_casts
+        .as_ref()
+        .is_some_and(|offer| {
+            exact_member(
+                game,
+                || {
+                    legality_work::relation_reads(offer.remaining.len());
+                    &offer.remaining
+                },
+                object,
+                |l| &mut l.resolution_offers,
+                |rows| rows.contains(&object),
+            )
+        })
 }
 
 pub(super) fn crewed(game: &Game, object: ObjectRef) -> bool {

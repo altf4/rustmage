@@ -215,8 +215,8 @@ impl Game {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct NightmareCull {
-    candidates: Vec<ObjectRef>,
-    protected: Vec<ObjectRef>,
+    candidates: legality_work::Rows<ObjectRef>,
+    protected: legality_work::Rows<ObjectRef>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn cull_bytes(cull: &Option<Box<NightmareCull>>) -> usize {

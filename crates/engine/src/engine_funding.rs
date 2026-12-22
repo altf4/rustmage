@@ -2224,7 +2224,7 @@ impl<'g> FundingState<'g> {
             .map(|grants| grants.as_slice())
             .filter(|g| g.len() <= cast_cost_planning::MAX_DEPARTURES)
             .unwrap_or_default();
-        let mut classes = sources::Sources::new(self, goal, active);
+        let mut classes = sources::SourceClasses::new(self, goal, active);
         let mut spans = legality_work::table(0usize..0, self.resources.len());
         for resource in 0..only.map_or(self.resources.len(), |i| i + 1) {
             let Some(first) = classes.representative(self, resource) else {
@@ -2275,7 +2275,7 @@ impl<'g> FundingState<'g> {
                 && !goal.reserves_source_tap(source)
                 && (!object.summoning_sick
                     || query.kinds(id) & 1 == 0
-                    || query.keywords(id).contains(Keywords::HASTE));
+                    || self.activation_keywords(id).contains(Keywords::HASTE));
             let mut offer = |recipe: ManaProduction,
                              ability: Option<u16>,
                              key: mana_announcements::ManaActivationKey,
@@ -2338,9 +2338,12 @@ impl<'g> FundingState<'g> {
                 source_origin: origin,
                 grant,
             };
-            if extra_life == 0
-                && tap_ready
-                && proposed.is_none_or(|a| matches!(a, Action::TapGrantedMana { .. }))
+            // A life increase changes how the grant is announced. Its
+            // mana and tap still belong to the same physical source.
+            // A direct auto-tap trace cannot open a child activation.
+            if tap_ready
+                && proposed
+                    .is_none_or(|a| extra_life == 0 && matches!(a, Action::TapGrantedMana { .. }))
             {
                 for grant in query.mana_grants(id).into_iter().take(sources::MAX_GRANTS) {
                     if !ordinary_mana::recipe(grant.production)
@@ -2364,7 +2367,7 @@ impl<'g> FundingState<'g> {
                         grant.production,
                         None,
                         key(index, Some(target)),
-                        grant.sacrifice,
+                        grant.sacrifice || extra_life != 0,
                         Some(grant.source),
                     );
                 }
@@ -5098,7 +5101,9 @@ impl<'g> FundingState<'g> {
             };
         }
         if let Some(grantor) = step.grantor {
-            if step.ability.is_some() {
+            // The synthetic grant slot is carried by the output key.
+            // It is not a printed activation on the receiving card.
+            if step.ability.is_some() || step.mana_activation_life_increase != 0 {
                 return Action::AnnounceGrantedMana {
                     card,
                     grantor,

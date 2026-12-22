@@ -25,8 +25,8 @@ enum Phase {
     },
     Choosing,
     Admitting {
-        hand: Vec<u16>,
-        library: Vec<u16>,
+        hand: legality_work::Rows<u16>,
+        library: legality_work::Rows<u16>,
         awaiting: Option<(u16, u64)>,
     },
 }
@@ -285,8 +285,8 @@ impl Game {
         hand.sort_unstable();
         library.sort_unstable();
         search.phase = Phase::Admitting {
-            hand,
-            library,
+            hand: hand.into(),
+            library: library.into(),
             awaiting: None,
         };
         self.state.linked_choices.as_mut().unwrap().legendary_search = Some(search);

@@ -5668,7 +5668,7 @@ impl Game {
                     self.finish_paid_crew(announcement.item, context)
                 }
                 activations::ActivationPaymentCompletion::Saddle(selected) => {
-                    self.finish_paid_saddle(announcement.item, selected)
+                    self.finish_paid_saddle(announcement.item, selected.into())
                 }
                 _ => unreachable!("contributor completion"),
             }

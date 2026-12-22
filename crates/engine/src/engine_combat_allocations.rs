@@ -105,7 +105,7 @@ struct ExcessDamage {
 struct SubtypeDamage {
     source: ObjectRef,
     subtype: &'static str,
-    recipients: Vec<ObjectRef>,
+    recipients: legality_work::Rows<ObjectRef>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CombatRulesState {
@@ -331,7 +331,7 @@ impl Game {
                 .subtype_damage = Some(Box::new(SubtypeDamage {
                 source: source.reference,
                 subtype,
-                recipients: Vec::new(),
+                recipients: Default::default(),
             }));
         } else if let Some(target) = bound.object {
             self.track_excess_damage(source, target);

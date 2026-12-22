@@ -66,11 +66,15 @@ on the same declined request.
 
 ## Observations and recovery
 
-Observation schema 257 adds the optional `attempt`, `last_attempt_outcome` and
-`special_mana_payments` fields. Use the current actor's observation.
-When `manual_actions` is true, indexed choices can be partial. A player
-can submit a raw action directly, subject to the same
-[legality checks](legality.md).
+Observation schema 257 added the optional `attempt`, `last_attempt_outcome`
+and `special_mana_payments` fields. Use the current actor's observation.
+
+Schema 259 adds the optional `manual_actions` flag to the observation and
+legal action space. Only the decision maker's observation can carry it.
+A missing flag means false. When true, indexed suggestions may be incomplete.
+The player can submit a specific raw action for a separate
+[legality check](legality.md). Activate sources with complex costs before
+declaring the spell or ability.
 
 The payer and the player controlling their decisions can see the active attempt.
 Read `attempt_id` from that view after announcing. IDs are local to the payer.

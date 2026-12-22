@@ -238,7 +238,7 @@ impl Game {
                 let remaining = request.remaining_mana();
                 return Some(WaterbendChoiceView {
                     source: resolution.item.source?.object,
-                    selected: selection.clone(),
+                    selected: selection.to_vec(),
                     remaining,
                     can_pay: convoke::payable_in(
                         self,
@@ -295,7 +295,7 @@ impl Game {
                 .as_mut()
                 .unwrap();
             assert!(waterbend.selected.is_none());
-            waterbend.selected = Some(Vec::new());
+            waterbend.selected = Some(Default::default());
             return;
         }
         let announcement = self

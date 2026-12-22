@@ -17,7 +17,7 @@ pub(super) struct HandDeployment {
     players: [Player; 2],
     mode: HandDeploymentMode,
     next: usize,
-    selected: [Vec<ObjectRef>; 2],
+    selected: [legality_work::Rows<ObjectRef>; 2],
     counts: [Option<usize>; 2],
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -49,7 +49,12 @@ impl HandDeployment {
     }
     pub(super) fn bytes(&self) -> usize {
         std::mem::size_of::<Self>()
-            + self.selected.iter().map(Vec::len).sum::<usize>() * std::mem::size_of::<ObjectRef>()
+            + self
+                .selected
+                .iter()
+                .map(legality_work::Rows::len)
+                .sum::<usize>()
+                * std::mem::size_of::<ObjectRef>()
     }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -200,7 +205,7 @@ impl Game {
                 players: [player, player.other()],
                 mode,
                 next: 0,
-                selected: std::array::from_fn(|_| Vec::new()),
+                selected: Default::default(),
                 counts: [None; 2],
             }));
         self.state.pending = Pending::HandCardChoice { player };
@@ -274,7 +279,7 @@ impl Game {
             actor,
             victim: Some(actor),
             required: 0,
-            selected: d.selected[actor.index()].clone(),
+            selected: d.selected[actor.index()].to_vec(),
             candidates: self
                 .state
                 .objects

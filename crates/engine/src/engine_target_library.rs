@@ -8,7 +8,7 @@ pub(super) struct TargetLibraryChoice {
     pub second_from_top: bool,
     /// Damage on an actual top placement; None is the ordinary owner choice.
     pub top_damage: Option<u16>,
-    pub targets: Vec<BoundTarget>,
+    pub targets: legality_work::Rows<BoundTarget>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl TargetLibraryChoice {
@@ -325,7 +325,7 @@ impl Game {
                 controller: item.controller,
                 second_from_top,
                 top_damage,
-                targets,
+                targets: targets.into(),
             }));
         self.advance_target_library()
     }

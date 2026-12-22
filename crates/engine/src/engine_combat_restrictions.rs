@@ -3,8 +3,8 @@ use super::*;
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) enum CombatDeclaration {
-    Attack(Vec<ObjectRef>),
-    Block(Vec<(ObjectRef, ObjectRef)>),
+    Attack(legality_work::Rows<ObjectRef>),
+    Block(legality_work::Rows<(ObjectRef, ObjectRef)>),
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]

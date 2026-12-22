@@ -210,6 +210,15 @@ def main(argv=None):
         # the per-set cache; compilation budgets are separate from game limits.
         ('clippy', ['cargo', 'clippy', '--workspace', '--all-targets', '--', '-D', 'warnings'],
          clippy_timeout),
+    ]
+    if args.test_artifacts:
+        # The workspace tests enable test-support in core. Check the planner
+        # and its core dependency with only the features available to users.
+        # The release path already builds these without fixture support.
+        commands.append(('production rules',
+                         ['cargo', 'check', '--locked', '-p', 'rustmage-funding', '--lib'],
+                         300 if windows else 180))
+    commands.append(
         ('native assurance', [sys.executable, 'scripts/run_native_tests.py',
                               '--target-dir', str(target), '--report', str(report_dir/'native.json'),
                               '--test-timeout', str(native_case_timeout),
@@ -218,8 +227,7 @@ def main(argv=None):
                               '--suite-timeout', str(native_suite_timeout),
                               '--compile-timeout', str(native_compile_timeout)]
                              + (['--retire-binaries'] if args.retire_native_binaries else []),
-         native_compile_timeout + native_suite_timeout + 20),
-    ]
+         native_compile_timeout + native_suite_timeout + 20))
     profile_dir = target/('debug' if args.test_artifacts else 'release')
     benchmark = profile_dir/executable_name('benchmark')
     source_library = (profile_dir/'deps' if args.test_artifacts else profile_dir)/library_name()

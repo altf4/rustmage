@@ -7,14 +7,14 @@ use super::*;
 const MAX_CLASSES: usize = 64;
 pub(super) const MAX_GRANTS: usize = 16;
 
-pub(super) struct Sources {
+pub(super) struct SourceClasses {
     independent: bool,
     basic: bool,
     involved: Vec<bool>,
     first: Vec<usize>,
 }
 
-impl Sources {
+impl SourceClasses {
     pub(super) fn new(
         world: &FundingState<'_>,
         goal: &FundingGoal,

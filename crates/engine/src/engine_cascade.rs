@@ -45,7 +45,7 @@ pub(super) enum CascadeState {
     Discovered(DiscoverResult),
     CastAndHand {
         player: Player,
-        bottom: Vec<ObjectRef>,
+        bottom: legality_work::Rows<ObjectRef>,
         choosing_hand: bool,
     },
 }
@@ -402,7 +402,7 @@ impl Game {
         resolution.milled = qualifying.as_slice().into();
         resolution.cascade = Some(Box::new(CascadeState::CastAndHand {
             player,
-            bottom,
+            bottom: bottom.into(),
             choosing_hand: false,
         }));
         if !qualifying.is_empty() {

@@ -58,7 +58,7 @@ pub(super) struct OptionalWheel {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct RememberedDamage {
-    pub permanents: Option<Vec<ObjectRef>>,
+    pub permanents: Option<legality_work::Rows<ObjectRef>>,
     pub creatures_only: bool,
     /// Union of colors missing from at least one permanent that took damage.
     pub missing_colors: u8,
@@ -13802,8 +13802,8 @@ impl Game {
                             player: item.controller,
                             subtype,
                             next: 0,
-                            selected: Vec::new(),
-                            successful: Vec::new(),
+                            selected: Default::default(),
+                            successful: Default::default(),
                             placed: false,
                         }));
                 }
@@ -18542,7 +18542,7 @@ impl Game {
                                 Instruction::DamageRememberPermanents(_)
                                     | Instruction::DamageRememberCreatures(_)
                             )
-                            .then(Vec::new),
+                            .then(Default::default),
                             creatures_only: matches!(
                                 instruction,
                                 Instruction::DamageRememberCreatures(_)

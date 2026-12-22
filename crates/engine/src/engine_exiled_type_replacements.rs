@@ -12,8 +12,8 @@ pub(super) struct ExileReceipt {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct Replacements {
-    remaining: Vec<ExileReceipt>,
-    pub revealed: Vec<ObjectRef>,
+    remaining: legality_work::Rows<ExileReceipt>,
+    pub revealed: legality_work::Rows<ObjectRef>,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -54,8 +54,8 @@ impl Game {
                 .as_mut()
                 .unwrap()
                 .exiled_type_replacements = Some(Box::new(Replacements {
-                remaining: receipts,
-                revealed: Vec::new(),
+                remaining: receipts.into(),
+                revealed: Default::default(),
             }));
         }
     }
@@ -175,7 +175,7 @@ impl Game {
                 .exiled_type_replacements
                 .as_mut()
                 .unwrap()
-                .revealed = revealed;
+                .revealed = revealed.into();
             let mut movement = self.entry_move(card, Zone::Battlefield, false);
             movement.controller = player;
             movement.public_origin = true;

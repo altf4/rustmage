@@ -185,7 +185,7 @@ pub struct StackPaymentView {
 pub(super) struct ResolutionWaterbend {
     pub amount: u32,
     /// Some only after the mana-ability window has closed.
-    pub selected: Option<Vec<ObjectRef>>,
+    pub selected: Option<legality_work::Rows<ObjectRef>>,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -211,7 +211,7 @@ impl ResolutionPayment {
             .waterbend
             .as_ref()
             .and_then(|cost| cost.selected.as_ref())
-            .map_or(0, Vec::len);
+            .map_or(0, legality_work::Rows::len);
         ManaCost {
             generic: self
                 .cost

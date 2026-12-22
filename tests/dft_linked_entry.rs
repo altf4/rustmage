@@ -152,7 +152,7 @@ fn prevented_selected_exile_grants_neither_entry_counters_nor_a_link_in_actual_o
     let mut m = g.entry_move(entrant, Zone::Battlefield, false);
     m.x = 1;
     m.exile_preparation = Some(Box::new(entry_exiles::Preparation {
-        selected: vec![reference],
+        selected: vec![reference].into(),
         selection_closed: true,
         ..Default::default()
     }));

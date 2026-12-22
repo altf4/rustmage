@@ -111,8 +111,13 @@ when branches should share storage until mutation. Borrowing a whole table,
 iterating, comparing or testing membership charges a complete pass. Indexing
 a range charges the number of rows borrowed. A point read stays constant
 time. Reserve the full cost of a possible copy on write even on a unique
-branch so that holding a snapshot cannot change a decision. The audit checks
-for raw vectors even inside an optional or boxed field of these structs.
+branch so that holding a snapshot cannot change a decision. The source audit
+follows type aliases, struct fields and enum variants from state and pending
+decisions. It checks nested private tables even inside options and boxes.
+Keep the shape of public snapshots stable. Charge borrowed lists from public
+records at the point of use. For example, a paid offer indexes its remaining
+objects once and reuses that index for both cost reductions and permission
+to spend any color.
 
 For a borrowed slice or a temporary list, charge the scan at the point
 of use with `legality_work::rows`. If checks for multiple candidates
@@ -174,9 +179,14 @@ an incomplete computation omitted an alternative.
    For example, from the repository root run
 
    ```sh
+   python3 scripts/resource_guard.py -- cargo check --locked -p rustmage-funding --lib
    python3 scripts/resource_guard.py -- cargo test -p rustmage-test-access --test fixture legality::
    python3 scripts/resource_guard.py -- cargo test --profile focus --test payment_scenarios --test affordability_performance --test mkm_scenarios
    ```
+
+CI checks the production funding and core crates in a separate invocation.
+A workspace test build enables fixture helpers, which can otherwise hide
+comparisons or conversions that are unavailable in production.
 
 The [source audit](../crates/test-access/tests/legality.rs) runs in
 `scripts/validate.py` during CI and set acceptance. It parses Rust, flags

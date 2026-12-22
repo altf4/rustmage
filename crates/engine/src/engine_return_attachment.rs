@@ -27,22 +27,22 @@ pub(super) struct ReturnAttachment {
     callback: Option<AttachmentCallback>,
     exact_equipment: Option<Box<[ObjectRef]>>,
     required: bool,
-    selected: Option<Vec<ObjectRef>>,
+    selected: Option<legality_work::Rows<ObjectRef>>,
     pairing: Option<Box<EquipmentPairing>>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct EquipmentPairing {
     remaining: VecDeque<ObjectRef>,
-    available: Vec<ObjectRef>,
+    available: legality_work::Rows<ObjectRef>,
     /// Map each chosen Equipment to one exact entrant for simultaneous attachment.
     assigned: BTreeMap<ObjectRef, ObjectRef>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct EquipmentOrder {
-    remaining: [Vec<ObjectRef>; 2],
-    chosen: Vec<ObjectRef>,
+    remaining: [legality_work::Rows<ObjectRef>; 2],
+    chosen: legality_work::Rows<ObjectRef>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl ReturnAttachment {
@@ -56,7 +56,12 @@ impl ReturnAttachment {
             })
             + self.order.as_ref().map_or(0, |order| {
                 std::mem::size_of::<EquipmentOrder>()
-                    + (order.remaining.iter().map(Vec::len).sum::<usize>() + order.chosen.len())
+                    + (order
+                        .remaining
+                        .iter()
+                        .map(legality_work::Rows::len)
+                        .sum::<usize>()
+                        + order.chosen.len())
                         * std::mem::size_of::<ObjectRef>()
             })
             + self.pairing.as_ref().map_or(0, |pairs| {
@@ -229,7 +234,8 @@ impl Game {
                 },
                 exact_equipment: None,
                 required: false,
-                selected: matches!(selection, ControlledEquipmentSelection::Any).then(Vec::new),
+                selected: matches!(selection, ControlledEquipmentSelection::Any)
+                    .then(Default::default),
                 pairing: None,
             }));
         self.advance_return_attachment()
@@ -366,8 +372,8 @@ impl Game {
                 selected: None,
                 pairing: None,
                 order: Some(Box::new(EquipmentOrder {
-                    remaining,
-                    chosen: Vec::new(),
+                    remaining: remaining.map(Into::into),
+                    chosen: Default::default(),
                 })),
             }));
         self.advance_return_attachment()
@@ -611,7 +617,7 @@ impl Game {
                             != Some(recipient)
                 });
                 let item = self.state.resolving.as_ref().unwrap().item.clone();
-                if self.order_equipment_attachments(&item, recipient, selected) {
+                if self.order_equipment_attachments(&item, recipient, selected.into()) {
                     return;
                 }
             } else if let Some(equipment) = equipment
@@ -639,8 +645,8 @@ impl Game {
         let recipient = frame.recipient?;
         let (candidates, prior_public_order) = if let Some(order) = &frame.order {
             (
-                order.remaining[player.index()].clone(),
-                order.chosen.clone(),
+                order.remaining[player.index()].to_vec(),
+                order.chosen.to_vec(),
             )
         } else {
             let mut candidates = Vec::new();
@@ -656,7 +662,7 @@ impl Game {
             ordering: frame.order.as_ref().map(|_| true),
             candidates,
             required: frame.required,
-            selected: frame.selected.clone(),
+            selected: frame.selected.as_ref().map(|rows| rows.to_vec()),
             prior_public_order,
             assignments: frame.pairing.as_ref().map(|pairs| {
                 pairs
@@ -757,7 +763,7 @@ impl Game {
             selected: None,
             pairing: Some(Box::new(EquipmentPairing {
                 remaining,
-                available,
+                available: available.into(),
                 assigned: BTreeMap::new(),
             })),
         }));
@@ -804,8 +810,8 @@ impl Game {
         remaining[frame.player.index()] = pairs.keys().copied().collect();
         frame.recipient = pairs.values().next().copied();
         frame.order = Some(Box::new(EquipmentOrder {
-            remaining,
-            chosen: Vec::new(),
+            remaining: remaining.map(Into::into),
+            chosen: Default::default(),
         }));
         self.state.resolving.as_mut().unwrap().return_attachment = Some(frame);
         self.advance_equipment_order()

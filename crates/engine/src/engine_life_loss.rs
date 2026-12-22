@@ -125,7 +125,7 @@ pub struct LifeLossChoice {
 pub(super) struct LossPlan {
     pub lost: i128,
     pub gained: i128,
-    pub transforms: Vec<(ObjectRef, Option<Card>)>,
+    pub transforms: legality_work::Rows<(ObjectRef, Option<Card>)>,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]

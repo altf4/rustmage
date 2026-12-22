@@ -82,8 +82,10 @@ activated abilities, additional costs and other decisions in this review.
 
 Keep new public queries within `Game::check_work`. Use `legality_work::Rows`
 or `SharedVec` for variable-length tables in state and selections, including
-nested records and mana projections. Index repeated lookups once per visit
-by exact object or ability. Preserve menu order. Include temporary vectors
+nested fields in structs and enum variants and mana projections. Charge
+borrowed lists in public records explicitly with `legality_work::rows`.
+Index repeated lookups once per visit by exact object or ability.
+Preserve menu order. Include temporary vectors
 and borrowed slices when counting work. Charge scans and products before
 doing the work. Use `legality_work::table` to reserve the cost of initializing
 scratch space. A point read must stay constant time.
@@ -200,6 +202,9 @@ Choose validation by changed behavior and integration state.
 - **Set acceptance.** Retain the complete-set game and interaction requirements
   below. Focused author checks never establish full-set acceptance.
 - **GitHub CI.** Use `python3 scripts/validate.py --test-artifacts --python smoke`.
+  CI checks core and funding without test support in a separate step.
+  To reproduce that phase after changing a shared type, use
+  `python3 scripts/resource_guard.py -- cargo check --locked -p rustmage-funding --lib`.
   Run native simulation, Standard gameplay and Python smoke using the artifacts
   from native assurance. Reserve release builds and ThinLTO for local production
   checks such as completed-set acceptance. Keep the existing Cargo profiles.

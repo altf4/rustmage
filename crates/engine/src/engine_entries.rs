@@ -300,7 +300,7 @@ pub(super) struct AtomicCostCheckpoint {
     pub before: Box<State>,
     pub bytes: usize,
     pub failure_pc: Option<usize>,
-    pub components: Vec<(ObjectRef, Zone)>,
+    pub components: legality_work::Rows<(ObjectRef, Zone)>,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -334,7 +334,7 @@ enum EntryCompletion {
         clippy::box_collection,
         reason = "Only linked returns carry these packets"
     )]
-    LinkedExileReturns(Box<Vec<DelayedTargetTriggerView>>),
+    LinkedExileReturns(Box<legality_work::Rows<DelayedTargetTriggerView>>),
     RememberMovesTo(Zone),
     RememberMovedObjectsTo(Zone),
     GainReturnedToughness(Player),
@@ -1037,8 +1037,8 @@ impl Game {
         moves: Vec<EntryMove>,
         triggers: Vec<DelayedTargetTriggerView>,
     ) {
-        let completion =
-            (!triggers.is_empty()).then(|| EntryCompletion::LinkedExileReturns(Box::new(triggers)));
+        let completion = (!triggers.is_empty())
+            .then(|| EntryCompletion::LinkedExileReturns(Box::new(triggers.into())));
         self.stage_entries_inner(moves, None, None, None, None, completion);
     }
     pub(super) fn stage_exile_for_type_replacements(&mut self, moves: Vec<EntryMove>) {
@@ -1321,7 +1321,7 @@ impl Game {
             {
                 tap_events.push(EntryTapEvent {
                     index,
-                    effects: Vec::new(),
+                    effects: Default::default(),
                     payment: None,
                     reveal: Some(reveal),
                 });
@@ -1398,7 +1398,7 @@ impl Game {
                 }
                 tap_events.push(EntryTapEvent {
                     index,
-                    effects,
+                    effects: effects.into(),
                     payment: None,
                     reveal: None,
                 });
@@ -1448,7 +1448,7 @@ impl Game {
         if !riot_order.is_empty() {
             linear::order(&mut riot_order, controller_order);
             batch.riot = Some(Box::new(riot::ChoiceOrder {
-                order: riot_order,
+                order: riot_order.into(),
                 next: 0,
             }));
         }
@@ -2538,7 +2538,7 @@ impl Game {
         }
         let revealed_library = match batch.completion {
             Some(EntryCompletion::LinkedExileReturns(rows)) => {
-                self.queue_linked_exile_return_triggers(*rows, &events);
+                self.queue_linked_exile_return_triggers((*rows).into(), &events);
                 None
             }
             Some(EntryCompletion::RememberRevealedLibrarySingleton(revealed)) => Some(revealed),

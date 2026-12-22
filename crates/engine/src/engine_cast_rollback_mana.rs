@@ -22,7 +22,7 @@ type FrozenZoneMove = (
     bool,
     Option<ZoneMoveCompletion>,
     bool,
-    Option<Box<Vec<ObjectRef>>>,
+    Option<Box<legality_work::Rows<ObjectRef>>>,
 );
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -240,7 +240,7 @@ impl ManaEvent {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct ActiveManaReplay {
-    counter_costs: VecDeque<Vec<replacements::CounterPlacement>>,
+    counter_costs: VecDeque<legality_work::Rows<replacements::CounterPlacement>>,
     entries: VecDeque<entries::EntryBatch>,
     life_payments: VecDeque<LifePaymentReceipt>,
     life_gains: VecDeque<LifeGainReceipt>,
@@ -838,7 +838,7 @@ impl Game {
             counter_costs: event
                 .counter_costs
                 .iter()
-                .map(|batch| batch.to_vec())
+                .map(|batch| batch.to_vec().into())
                 .collect(),
             entries: event.entries.to_vec().into(),
             life_payments: event.life_payments.to_vec().into(),
@@ -1023,7 +1023,7 @@ impl Game {
         if batch.is_none() {
             active.failed = true;
         }
-        Some(batch)
+        Some(batch.map(Into::into))
     }
     pub(super) fn fail_frozen_mana_replay(&mut self) {
         if let Some(active) = self

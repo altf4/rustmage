@@ -122,7 +122,7 @@ pub(super) struct Row {
     pub original_used: u64,
     pub original_provider_time: Option<u64>,
     pub original_hand_time: Option<u64>,
-    pub layers: Vec<Layer>,
+    pub layers: legality_work::Rows<Layer>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Row {
@@ -190,7 +190,8 @@ impl Row {
                     retained_link_origin: None,
                 },
                 used_abilities: 0,
-            }],
+            }]
+            .into(),
         }
     }
     pub(super) fn active(&self) -> &Layer {
@@ -711,7 +712,7 @@ impl Game {
                 original_used: old_used,
                 original_provider_time: self.copy_provider_time(object),
                 original_hand_time: self.copy_hand_time(object),
-                layers: Vec::new(),
+                layers: Default::default(),
             })
         } else {
             None

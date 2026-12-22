@@ -2902,11 +2902,17 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
             spec.kind = kind;
         }
         if let EffectChoiceKind::BlightCost(amount) = spec.kind.payment_kind() {
+            // Match the declaration once. A payment names exactly one object,
+            // while an unfinished proposal can still choose its subject.
+            let selected = match c.selected.as_slice() {
+                [] if !c.exact => None,
+                [object] => Some(*object),
+                _ => return false,
+            };
             return self.resources.iter().enumerate().any(|(slot, resource)| {
                 let object = self.reference(resource.id);
-                self.cost_object(spec, object, c.source)
-                    && (!c.exact || c.selected == [object])
-                    && (c.selected.is_empty() || c.selected == [object])
+                selected.is_none_or(|selected| selected == object)
+                    && self.cost_object(spec, object, c.source)
                     && self.visit_blight_cost_projection(slot, amount, &mut |next| {
                         accept(next, later, remaining)
                     })

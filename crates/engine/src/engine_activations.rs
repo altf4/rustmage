@@ -54,7 +54,7 @@ pub(super) enum ActivationPaymentCompletion {
     },
     AlreadyOnStack,
     Crew(CrewContext),
-    Saddle(Vec<ObjectRef>),
+    Saddle(legality_work::Rows<ObjectRef>),
 }
 
 /// Owned only while a counter-placement cost is waiting on replacements.
@@ -259,7 +259,7 @@ impl Game {
                 self.finish_paid_crew(payment.item, context);
             }
             ActivationPaymentCompletion::Saddle(selected) => {
-                self.finish_paid_saddle(payment.item, selected);
+                self.finish_paid_saddle(payment.item, selected.into());
             }
         }
         self.state.replacements.is_some()

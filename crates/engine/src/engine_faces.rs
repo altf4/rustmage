@@ -5,7 +5,7 @@ use crate::cards::{PERMANENT_KINDS, TransformationFilter};
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct TransformBatch {
     choices: std::collections::VecDeque<TransformChoice>,
-    objects: Vec<ObjectRef>,
+    objects: legality_work::Rows<ObjectRef>,
     watch: continuous_control::ControlWatch,
     previous: Option<Pending>,
     pub(super) resume: TransformResume,
@@ -634,7 +634,7 @@ impl Game {
         assert!(self.state.transform_choices.is_none());
         self.state.transform_choices = Some(Box::new(TransformBatch {
             choices: choices.into(),
-            objects,
+            objects: objects.into(),
             watch,
             previous: None,
             resume: TransformResume::Caller,

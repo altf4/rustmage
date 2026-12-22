@@ -157,6 +157,55 @@ fn pay_with_discard(g: &mut Game, discard: ObjectRef, island: CardId) {
 }
 
 #[test]
+fn paid_offers_index_mana_permissions_and_reductions_once_for_all_exiled_spells() {
+    let player = Player::P0;
+    let mut g = scenario(player);
+    g.state.players[0].mana = [0, 0, 0, 1, 0, 0];
+    let ids = (0..32)
+        .map(|_| put(&mut g, player, "Grizzly Bears", Zone::Exile))
+        .collect::<Vec<_>>();
+    let other = put(&mut g, player, "Grizzly Bears", Zone::Exile);
+    let remaining = ids.iter().map(|&id| g.object_ref(id)).collect();
+    g.offer_cards_with_paid_rules(
+        player,
+        Zone::Exile,
+        remaining,
+        Some(1),
+        ResolutionPaidCast {
+            generic_reduction: 1,
+            kinds: 1,
+            exile_instants_sorceries: false,
+            bottom_on_graveyard: false,
+            spend_any_mana: true,
+        },
+    );
+    let before = g.snapshot();
+    Game::take_relation_reads();
+    let actions = g
+        .legal_actions()
+        .into_iter()
+        .filter(|a| matches!(a, Action::CastExiledDuringResolution { .. }))
+        .collect::<Vec<_>>();
+    let reads = Game::take_relation_reads();
+    assert_eq!(
+        actions,
+        ids.iter()
+            .map(|&id| cast_action(&g, id))
+            .collect::<Vec<_>>()
+    );
+    assert_eq!(reads, ids.len(), "index the offer once per menu");
+    let refused = cast_action(&g, other);
+    reject(&mut g, refused);
+    let stale = ids[0];
+    g.move_object(stale, Zone::Graveyard);
+    g.move_object(stale, Zone::Exile);
+    let stale = cast_action(&g, stale);
+    reject(&mut g, stale);
+    g.restore(&before).unwrap();
+    assert!(g.legal_actions().contains(&actions[0]));
+}
+
+#[test]
 fn repeated_free_hand_casts_include_cards_returned_by_a_cost_and_hold_triggers() {
     let _rules = fixture_rules::activate(&[
         (

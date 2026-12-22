@@ -5,7 +5,7 @@ use super::*;
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct ProliferateGroup {
     pub count: u128,
-    pub used: Vec<(ObjectRef, u16)>,
+    pub used: legality_work::Rows<(ObjectRef, u16)>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -15,7 +15,7 @@ pub(super) struct ProliferateSequence {
     /// Compact equivalent siblings retain exactly the replacement effects already applied.
     pub pending: std::collections::VecDeque<ProliferateGroup>,
     pub ready: bool,
-    pub permanents: Vec<ObjectRef>,
+    pub permanents: legality_work::Rows<ObjectRef>,
     pub players: u8,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -41,7 +41,7 @@ impl ProliferateSequence {
                         .capacity("proliferate quantity exhausted")
                 },
             ),
-            selected_permanents: self.permanents.clone(),
+            selected_permanents: self.permanents.to_vec(),
             selected_players: [Player::P0, Player::P1]
                 .into_iter()
                 .filter(|p| self.players & (1 << p.index()) != 0)
@@ -106,7 +106,7 @@ impl Game {
                     remaining,
                     pending: std::collections::VecDeque::new(),
                     ready: false,
-                    permanents: Vec::new(),
+                    permanents: Default::default(),
                     players: 0,
                 }));
         }
@@ -132,14 +132,14 @@ impl Game {
                 used
             } else if sequence.remaining > 0 {
                 sequence.remaining -= 1;
-                Vec::new()
+                Default::default()
             } else {
                 self.state.resolving.as_mut().unwrap().proliferate = None;
                 return false;
             };
             // Each derived event retains its own applied-effect identities. Resolve
             // this event and its choice before inspecting its next sibling.
-            self.stage_proliferate_replacements(player, used);
+            self.stage_proliferate_replacements(player, used.into());
             if self.advance_replacements(false) {
                 return true;
             }

@@ -487,9 +487,7 @@ impl Game {
             })
         {
             let p = self.state.saddle_payment.take().unwrap();
-            return Some(activations::ActivationPaymentCompletion::Saddle(
-                p.selected.into(),
-            ));
+            return Some(activations::ActivationPaymentCompletion::Saddle(p.selected));
         }
         None
     }

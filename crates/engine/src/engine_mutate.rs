@@ -42,7 +42,7 @@ pub(super) struct MergedPermanent {
     /// Layer 1b masks the copiable abilities while the top is face down.
     pub masked_recipe: Option<Box<CopyRecipe>>,
     /// Top first. The original component keeps the battlefield object slot.
-    pub components: Vec<Component>,
+    pub components: legality_work::Rows<Component>,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -425,7 +425,7 @@ impl Game {
                     original_kind,
                     anchor_recipe,
                     masked_recipe: None,
-                    components: vec![original],
+                    components: vec![original].into(),
                 });
                 rows.len() - 1
             });
@@ -610,7 +610,7 @@ impl Game {
         let mut cards = plan
             .merge_order
             .take()
-            .unwrap_or_else(|| Box::new(row.physical_components(meld)));
+            .unwrap_or_else(|| Box::new(row.physical_components(meld).into()));
         let mut insertion = library_insertion;
         // The library is stored bottom first. Insert the lowest first and
         // advance past the original slot when we reach it.
@@ -639,10 +639,10 @@ impl Game {
                 .merge_departure_orders
                 .push(MergeDepartureOrder {
                     zone: destination,
-                    cards: cards.as_ref().clone(),
+                    cards: cards.as_ref().to_vec(),
                 });
         }
-        cards
+        Box::new((*cards).into())
     }
 
     fn move_merged_component(

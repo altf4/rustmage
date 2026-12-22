@@ -269,8 +269,8 @@ impl Hypothesis {
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct SearchChance {
     counts: [usize; 2],
-    opening: [Option<Vec<CardId>>; 2],
-    orders: [Arc<[Vec<CardId>]>; 2],
+    opening: [Option<super::legality_work::Rows<CardId>>; 2],
+    orders: [Arc<[super::legality_work::Rows<CardId>]>; 2],
     invalid: bool,
 }
 
@@ -709,7 +709,7 @@ impl SearchGame {
             return Err(ForkError::RegistrationMismatch);
         }
         let mut chance = SearchChance {
-            orders: shuffles.map(Arc::from),
+            orders: shuffles.map(|per_seat| per_seat.into_iter().map(Into::into).collect()),
             ..Default::default()
         };
         if let Some(orders) = opening {

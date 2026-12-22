@@ -2765,8 +2765,8 @@ pub struct CounterPlacementView {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct DamageResults {
-    gains: Vec<LifeTriggerView>,
-    excess_recipients: Vec<ExcessDamageRecipient>,
+    gains: legality_work::Rows<LifeTriggerView>,
+    excess_recipients: legality_work::Rows<ExcessDamageRecipient>,
     excess_damage_controllers: u8,
 }
 
@@ -6710,7 +6710,7 @@ impl Game {
                         return true;
                     }
                 }
-                for object in self.entry_copy_candidates() {
+                for object in self.entry_copy_candidates(index) {
                     if emit(Action::ChooseEntryCopy {
                         object: Some(object),
                     }) {
@@ -12404,7 +12404,7 @@ impl Game {
             before: Box::new(self.state.clone()),
             bytes: self.state_bytes(),
             failure_pc,
-            components: Vec::new(),
+            components: Default::default(),
         }
     }
 
@@ -14994,8 +14994,8 @@ impl Game {
         self.controlled_creature_damage_to_planeswalker_triggers(events);
         let (excess_recipients, excess_damage_controllers) = self.excess_damage_results(events);
         DamageResults {
-            gains,
-            excess_recipients,
+            gains: gains.into(),
+            excess_recipients: excess_recipients.into(),
             excess_damage_controllers,
         }
     }
@@ -15812,7 +15812,7 @@ impl Game {
             },
             immediate_blink_return: self.state.resolving.as_ref().and_then(|r| {
                 match r.exile_continuation.as_deref()? {
-                    return_links::ExileContinuation::Blink(blink) => Some(blink.rows.clone()),
+                    return_links::ExileContinuation::Blink(blink) => Some(blink.rows.to_vec()),
                     return_links::ExileContinuation::CopyToSubtype { .. } => None,
                 }
             }),
@@ -16656,7 +16656,7 @@ impl Game {
             role_choices: s
                 .sba_batch
                 .as_ref()
-                .map_or_else(Vec::new, |b| b.roles.clone()),
+                .map_or_else(Vec::new, |b| b.roles.to_vec()),
             base_stat_effects: s
                 .roles
                 .as_ref()
@@ -16740,7 +16740,7 @@ impl Game {
                         .map(|group| LegendGroupView {
                             controller: group.controller,
                             name: group.name,
-                            objects: group.objects.clone(),
+                            objects: group.objects.to_vec(),
                             keep: group.keep,
                         })
                         .collect()
@@ -17127,7 +17127,7 @@ impl Game {
                 .and_then(|r| r.connive.as_ref())
                 .map(|c| connive::ConniveChoiceView {
                     amount: c.amount,
-                    remaining: c.remaining.clone(),
+                    remaining: c.remaining.to_vec(),
                     current: c.current,
                 }),
             proliferate_choice: s

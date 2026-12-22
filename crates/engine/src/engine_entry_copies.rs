@@ -24,9 +24,9 @@ pub(super) struct Preparation {
     pub entry_counters: Counters,
     /// The exact donor of the replacement currently printed on the entrant.
     pub(super) origin: Option<ObjectRef>,
-    applied: Vec<ObjectRef>,
+    applied: legality_work::Rows<ObjectRef>,
     /// Resolved copy effects already applied to this member of its entry cohort.
-    pub(super) external: Vec<u64>,
+    pub(super) external: legality_work::Rows<u64>,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -136,7 +136,7 @@ pub(super) fn replace_blueprint(movement: &mut entries::EntryMove, recipe: CopyR
 pub(super) fn candidate<W: ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
     movement: &entries::EntryMove,
-    batch: &[entries::EntryMove],
+    entering: &linear::IdSet,
     id: CardId,
 ) -> bool {
     let definition = movement.before.card;
@@ -147,9 +147,7 @@ pub(super) fn candidate<W: ability_world::CharacteristicWorld + ?Sized>(
         | EntryCopySource::BattlefieldWithCreatureCopyBonus { .. }
         | EntryCopySource::BattlefieldWithControlledCounter(_)
         | EntryCopySource::BattlefieldAtMostManaSpent => {
-            !batch
-                .iter()
-                .any(|m| m.before.id == id && m.before.zone != Zone::Battlefield)
+            !entering.contains(id)
                 && definition
                     .entry_copy()
                     .unwrap()
@@ -307,18 +305,22 @@ impl Game {
             self.ghost_entry_preview(m)
         })
     }
-    pub(super) fn entry_copy_candidates(&self) -> Vec<ObjectRef> {
-        let Some(index) = self.current_entry_copy_index() else {
-            return Vec::new();
-        };
+    pub(super) fn entry_copy_candidates(&self, index: usize) -> Vec<ObjectRef> {
         let batch = self.state.entry_batch.as_ref().unwrap();
         let movement = &batch.moves[index];
         if !needs_copy(movement) {
             return Vec::new();
         }
+        let mut entering = linear::IdSet::default();
+        legality_work::relation_reads(batch.moves.len());
+        for m in &batch.moves {
+            if m.before.zone != Zone::Battlefield {
+                entering.insert(m.before.id);
+            }
+        }
         (0..self.state.objects.len())
             .map(|id| id as CardId)
-            .filter(|&id| candidate(self, movement, &batch.moves, id))
+            .filter(|&id| candidate(self, movement, &entering, id))
             .map(|id| self.object_ref(id))
             .collect()
     }
@@ -336,7 +338,7 @@ impl Game {
             let native = needs_copy(movement);
             let external =
                 next_entry_copies::applicable(self, movement, |m| self.ghost_entry_preview(m));
-            if native && self.entry_copy_candidates().is_empty() {
+            if native && self.entry_copy_candidates(index).is_empty() {
                 self.state.entry_batch.as_mut().unwrap().moves[index]
                     .copy_preparation
                     .get_or_insert_default()
@@ -437,7 +439,7 @@ impl Game {
             .into_iter()
             .map(|row| row.effect)
             .collect(),
-            candidates: self.entry_copy_candidates(),
+            candidates: self.entry_copy_candidates(index),
         })
     }
 }

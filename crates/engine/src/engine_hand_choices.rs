@@ -131,8 +131,8 @@ pub(super) struct HandInteraction {
     victim: Option<Player>,
     source: ObjectRef,
     required: usize,
-    selected: Vec<ObjectRef>,
-    candidates: Vec<ObjectRef>,
+    selected: legality_work::Rows<ObjectRef>,
+    candidates: legality_work::Rows<ObjectRef>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl HandInteraction {
@@ -217,10 +217,10 @@ impl Game {
             victim: Some(item.controller),
             source: item.source.expect("resolving behold source").object,
             required: 0,
-            selected: Vec::new(),
+            selected: Default::default(),
             // The choice still exists with no witness; pacing cannot disclose
             // whether an otherwise hidden hand contains the requested quality.
-            candidates: behold_candidates(self, item.controller, subtype, &[]),
+            candidates: behold_candidates(self, item.controller, subtype, &[]).into(),
         });
     }
     pub(super) fn start_behold_search_result(
@@ -243,8 +243,8 @@ impl Game {
             victim: Some(item.controller),
             source: source.object,
             required: 0,
-            selected: Vec::new(),
-            candidates,
+            selected: Default::default(),
+            candidates: candidates.into(),
         });
         true
     }
@@ -292,8 +292,8 @@ impl Game {
             victim: Some(victim),
             source: item.source.expect("object-backed hand choice").object,
             required: 0,
-            selected: Vec::new(),
-            candidates: self.exact_hand(victim),
+            selected: Default::default(),
+            candidates: self.exact_hand(victim).into(),
         });
         true
     }
@@ -308,8 +308,8 @@ impl Game {
             victim: Some(victim),
             source: item.source.expect("object-backed hand look").object,
             required: 0,
-            selected: Vec::new(),
-            candidates: self.exact_hand(victim),
+            selected: Default::default(),
+            candidates: self.exact_hand(victim).into(),
         });
         true
     }
@@ -326,8 +326,8 @@ impl Game {
             victim: Some(victim),
             source: item.source.expect("hand reveal source").object,
             required: 0,
-            selected: Vec::new(),
-            candidates,
+            selected: Default::default(),
+            candidates: candidates.into(),
         });
         true
     }
@@ -345,8 +345,8 @@ impl Game {
             victim: Some(victim),
             source: item.source.expect("hand inspection source").object,
             required: 0,
-            selected: Vec::new(),
-            candidates: self.exact_hand(victim),
+            selected: Default::default(),
+            candidates: self.exact_hand(victim).into(),
         });
         true
     }
@@ -367,8 +367,8 @@ impl Game {
             victim: Some(victim),
             source: item.source.expect("hand exile source").object,
             required: 1,
-            selected: Vec::new(),
-            candidates,
+            selected: Default::default(),
+            candidates: candidates.into(),
         });
         true
     }
@@ -393,8 +393,8 @@ impl Game {
             victim: Some(item.controller),
             source: item.source.expect("countdown source").object,
             required: 0,
-            selected: Vec::new(),
-            candidates: self.exact_hand(item.controller),
+            selected: Default::default(),
+            candidates: self.exact_hand(item.controller).into(),
         });
     }
 
@@ -406,8 +406,8 @@ impl Game {
             victim: Some(item.controller),
             source: item.source.expect("hand reveal source").object,
             required: 0,
-            selected: Vec::new(),
-            candidates: self.exact_hand(item.controller),
+            selected: Default::default(),
+            candidates: self.exact_hand(item.controller).into(),
         });
     }
 
@@ -434,8 +434,8 @@ impl Game {
             victim: Some(victim),
             source: source.object,
             required,
-            selected: Vec::new(),
-            candidates: hand,
+            selected: Default::default(),
+            candidates: hand.into(),
         };
         if interaction.candidates.len() == required {
             self.reveal_hand_refs(&interaction.candidates);
@@ -511,8 +511,8 @@ impl Game {
             victim,
             source: source.object,
             required: 0,
-            selected: Vec::new(),
-            candidates,
+            selected: Default::default(),
+            candidates: candidates.into(),
         });
         true
     }
@@ -545,8 +545,8 @@ impl Game {
             victim: Some(item.controller),
             source: item.source.expect("object-backed discard").object,
             required: 0,
-            selected: Vec::new(),
-            candidates,
+            selected: Default::default(),
+            candidates: candidates.into(),
         });
         true
     }
@@ -566,8 +566,8 @@ impl Game {
             victim: Some(controller),
             source: item.source.expect("object-backed hand reveal").object,
             required: 0,
-            selected: Vec::new(),
-            candidates,
+            selected: Default::default(),
+            candidates: candidates.into(),
         });
     }
     pub(super) fn start_revealed_hand_exile_linked(&mut self, item: &SpellView) -> bool {
@@ -600,8 +600,8 @@ impl Game {
             victim: Some(victim),
             source: item.source.expect("object-backed packet").object,
             required: usize::from(!optional),
-            selected: Vec::new(),
-            candidates,
+            selected: Default::default(),
+            candidates: candidates.into(),
         });
         true
     }
@@ -660,8 +660,8 @@ impl Game {
             victim: Some(victim),
             source,
             required: usize::from(!kind.optional()),
-            selected: Vec::new(),
-            candidates,
+            selected: Default::default(),
+            candidates: candidates.into(),
         };
         if interaction.candidates.is_empty()
             && !self.advance_hand_graveyard_choice(&mut interaction)
@@ -730,8 +730,8 @@ impl Game {
                 .expect("object-backed private hand choice")
                 .object,
             required: 0,
-            selected: Vec::new(),
-            candidates: hand,
+            selected: Default::default(),
+            candidates: hand.into(),
         });
         true
     }
@@ -776,8 +776,8 @@ impl Game {
                 .expect("object-backed revealed hand choice")
                 .object,
             required: usize::from(!kind.optional()),
-            selected: Vec::new(),
-            candidates,
+            selected: Default::default(),
+            candidates: candidates.into(),
         });
         true
     }
@@ -1307,7 +1307,7 @@ impl Game {
             actor: interaction.actor,
             victim: interaction.victim,
             required: interaction.required,
-            selected: interaction.selected.clone(),
+            selected: interaction.selected.to_vec(),
             candidates: self.choice_hint(|| self.hand_candidates(interaction).collect()),
             inspected_cards: matches!(
                 interaction.kind,

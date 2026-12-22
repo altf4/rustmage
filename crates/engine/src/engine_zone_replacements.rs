@@ -160,7 +160,7 @@ struct Base {
     actor: Player,
     action: Action,
     picks: SharedVec<Pick>,
-    stream_changes: Vec<(usize, search_game::StreamChange)>,
+    stream_changes: legality_work::Rows<(usize, search_game::StreamChange)>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -199,7 +199,7 @@ pub(super) fn test_checkpoint(state: State, object: ObjectRef, owner: Player) ->
                 actor: owner,
                 action: Action::Pass,
                 picks: SharedVec::default(),
-                stream_changes: Vec::new(),
+                stream_changes: Default::default(),
             },
             request: Request::Zone(ZoneRequest {
                 object,
@@ -280,7 +280,7 @@ pub(super) struct Plan {
     pub shuffle: Option<ZoneShuffle>,
     pub reflexive: Option<(u16, Box<ObjectView>)>,
     pub meld_companion_first: bool,
-    pub merge_order: Option<Box<Vec<ObjectRef>>>,
+    pub merge_order: Option<Box<legality_work::Rows<ObjectRef>>>,
     /// An insertion index measured from the bottom of the library.
     pub library_index: Option<usize>,
 }
@@ -1092,14 +1092,15 @@ impl Game {
             if let Some(row) = self.merged_permanent(before.reference) {
                 let components = row.physical_components(meld);
                 if components.len() > 1 {
-                    plan.merge_order = Some(Box::new(self.order_merged_components(
-                        MergeOrderingChoice {
+                    plan.merge_order = Some(Box::new(
+                        self.order_merged_components(MergeOrderingChoice {
                             permanent: before.reference,
                             destination: plan.card_destination(),
                             player,
                             components,
-                        },
-                    )));
+                        })
+                        .into(),
+                    ));
                 }
             } else if let Some(meld) = meld {
                 plan.meld_companion_first =
@@ -1511,7 +1512,7 @@ impl Game {
                 actor,
                 action: action.expect("zone-aware action"),
                 picks: SharedVec::default(),
-                stream_changes: Vec::new(),
+                stream_changes: Default::default(),
             }
         };
         self.state.pending = match &request {

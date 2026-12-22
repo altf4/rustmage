@@ -10,8 +10,8 @@ pub use rustmage_actions::LibraryPile;
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct Piles {
     controller: Player,
-    remaining: Vec<ObjectRef>,
-    separated: [Vec<ObjectRef>; 2],
+    remaining: legality_work::Rows<ObjectRef>,
+    separated: [legality_work::Rows<ObjectRef>; 2],
     partition: PilePartition,
     step: PileStep,
 }
@@ -112,7 +112,7 @@ impl LibraryPilesView {
 pub(super) struct KeepTypes {
     player: Player,
     next_type: usize,
-    selected: Vec<(PermanentType, ObjectRef)>,
+    selected: legality_work::Rows<(PermanentType, ObjectRef)>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Serialize)]
@@ -512,8 +512,8 @@ impl Game {
         }
         self.state.linked_choices.get_or_insert_default().piles = Some(Piles {
             controller: player,
-            remaining: Vec::new(),
-            separated,
+            remaining: Default::default(),
+            separated: separated.map(Into::into),
             partition: PilePartition::Hidden,
             step: PileStep::RevealOne,
         });
@@ -684,15 +684,15 @@ impl Game {
             controller: piles.controller,
             target,
             choosing: piles.step == PileStep::Choose,
-            remaining: piles.remaining.clone(),
-            piles: piles.separated.clone(),
+            remaining: piles.remaining.to_vec(),
+            piles: piles.separated.each_ref().map(|pile| pile.to_vec()),
         })
     }
     pub(super) fn start_keep_types(&mut self, player: Player) -> bool {
         self.state.linked_choices.get_or_insert_default().keep_types = Some(KeepTypes {
             player,
             next_type: 0,
-            selected: Vec::new(),
+            selected: Default::default(),
         });
         self.advance_keep_types()
     }
@@ -788,7 +788,7 @@ impl Game {
         Some(KeepTypesView {
             player: choice.player,
             permanent_type: PermanentType::ALL[choice.next_type],
-            selected: choice.selected.clone(),
+            selected: choice.selected.to_vec(),
             candidates: self.keep_type_candidates(choice),
         })
     }

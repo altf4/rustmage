@@ -6,7 +6,7 @@ use crate::cards::StaticAbilityFragment;
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct PhaseInHold {
-    recipients: Vec<ObjectRef>,
+    recipients: legality_work::Rows<ObjectRef>,
     controller: Player,
     created_on_turn: u32,
 }
