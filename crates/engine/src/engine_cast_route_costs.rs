@@ -134,6 +134,39 @@ impl Game {
         {
             return false;
         }
+        if let Some(spell) = self.disguise_cast_definition(card) {
+            let reference = self.object_ref(card);
+            let mut offered = Vec::new();
+            for &(filter, life, entry_counter) in rules {
+                if offered.contains(&(life, entry_counter))
+                    || !self.proposed_spell_matches(actor, reference, spell, filter)
+                {
+                    continue;
+                }
+                offered.push((life, entry_counter));
+                if self.permitted_cast_with_origin_rules(
+                    actor,
+                    card,
+                    CastMethod::Disguise,
+                    CastFace::Normal,
+                    sorcery,
+                    false,
+                    None,
+                    None,
+                    Some(life),
+                    false,
+                ) && emit(Action::AnnounceGraveyardWithLife {
+                    object: reference,
+                    face: CastFace::Normal,
+                    method: CastMethod::Disguise,
+                    flash_surcharge: false,
+                    life,
+                    entry_counter,
+                }) {
+                    return true;
+                }
+            }
+        }
         for (face, definition) in
             CastFace::choices(object.card).map(|face| (face, face.definition(object.card)))
         {
@@ -316,8 +349,13 @@ impl Game {
         flash_surcharge: bool,
         (life, entry_counter): (Option<u32>, Option<CounterKind>),
     ) {
-        let mut item = self.cast_item(actor, card, [0; 6]);
-        self.set_cast_face(&mut item, face);
+        let mut item = if method == CastMethod::Disguise {
+            self.cast_disguised_item(actor, card)
+        } else {
+            let mut item = self.cast_item(actor, card, [0; 6]);
+            self.set_cast_face(&mut item, face);
+            item
+        };
         let cast = item.cast.as_mut().unwrap();
         cast.method = method;
         cast.flash_surcharge = flash_surcharge;

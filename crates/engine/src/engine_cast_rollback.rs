@@ -399,6 +399,7 @@ impl Game {
             | Action::AnnounceLinkedPaid { object, .. }
             | Action::AnnounceExileAllowance { object, .. }
             | Action::AnnounceExileAllowanceBlitz { object, .. }
+            | Action::AnnounceExileAllowanceAlternative { object, .. }
             | Action::AnnounceLinkedWaterbend { object, .. }
             | Action::AnnounceGraveyardPaid { object, .. }
             | Action::AnnounceJumpStart { object, .. }

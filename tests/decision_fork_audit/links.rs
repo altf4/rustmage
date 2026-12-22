@@ -10,6 +10,27 @@ const fn enters(program: &'static [Instruction]) -> TriggeredAbility {
 }
 
 pub(super) fn exercise(audit: &mut Audit) {
+    {
+        let mut t = Deal::new(&["Unlucky Witness", "Shock"])
+            .top(&["Basilica Stalker", "Bear Cub"])
+            .start(audit);
+        t.resolve("Unlucky Witness");
+        t.cast("Shock", Some(t.target("Unlucky Witness")));
+        t.pass();
+        t.pass();
+        t.pick(|a| {
+            matches!(
+                a,
+                Action::AnnounceExileAllowanceAlternative {
+                    method: CastMethod::Disguise,
+                    ..
+                }
+            )
+        });
+        t.finish_payment();
+        t.pass();
+    }
+
     // Select from the source's actual links under each linked-exile rule.
     macro_rules! linked {
         ($effect:expr) => {{

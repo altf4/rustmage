@@ -412,6 +412,16 @@ impl Game {
             && self.proposed_spell_matches(actor, object, definition, spells)
     }
 
+    pub(super) fn record_source_cast_finality(&mut self, item: &SpellView, kind: SourcePlayKind) {
+        if kind == SourcePlayKind::GraveyardArtifactCreatureFinality {
+            self.record_cast_entry_counters(
+                item.source.expect("cast permanent").object,
+                CounterKind::Finality,
+                1,
+            );
+        }
+    }
+
     pub(super) fn grant_graveyard_source_play_trigger(
         &mut self,
         recipient: ObjectRef,
@@ -451,8 +461,12 @@ impl Game {
                         continue;
                     }
                     let card = index as CardId;
-                    if kind == SourcePlayKind::FilteredGraveyardPlay
-                        && !casting_prohibited
+                    if matches!(
+                        kind,
+                        SourcePlayKind::FilteredGraveyardPlay
+                            | SourcePlayKind::GraveyardOrOutsidePermanent
+                            | SourcePlayKind::GraveyardArtifactCreatureFinality
+                    ) && !casting_prohibited
                         && let Some(definition) = self.disguise_cast_definition(card)
                         && (sorcery || self.cast_timing_granted(actor, definition))
                         && self.source_graveyard_play_accepts(
@@ -463,7 +477,11 @@ impl Game {
                             definition,
                         )
                         && self.disguise_mana_fundable(actor, card)
-                        && emit(Action::AnnounceSourceGraveyardDisguise { card, source })
+                        && emit(Action::AnnounceSourceGraveyardDisguise {
+                            card,
+                            source,
+                            play_kind: kind,
+                        })
                     {
                         return true;
                     }
@@ -587,10 +605,11 @@ impl Game {
                 let can_land = (card.is_land() && self.can_play_land_now(actor))
                     || self.can_play_modal_land_back(actor, card);
                 let can_spell = !casting_prohibited
-                    && CastFace::choices(card).any(|face| {
-                        face.definition(card)
-                            .is_some_and(|d| !d.is_land() && kind.accepts(d))
-                    });
+                    && (card.disguise_spec().is_some()
+                        || CastFace::choices(card).any(|face| {
+                            face.definition(card)
+                                .is_some_and(|d| !d.is_land() && kind.accepts(d))
+                        }));
                 if (can_land || can_spell)
                     && emit(Action::SelectOutsideSourcePlay { source, selection })
                 {
@@ -650,9 +669,22 @@ impl Game {
         if self.casting_prohibited_for(actor) || self.nonhand_cast_prohibited(actor) {
             return false;
         }
+        // Both Wish and The Holodeck allow the proposed face-down creature.
+        if definition.disguise_spec().is_some()
+            && self.permitted_cast_available(
+                actor,
+                card,
+                CastMethod::Disguise,
+                CastFace::Normal,
+                sorcery,
+                false,
+            )
+            && emit(Action::AnnounceDisguise { card })
+        {
+            return true;
+        }
         if offer.source.is_none() {
             for (method, action) in [
-                (CastMethod::Disguise, Action::AnnounceDisguise { card }),
                 (
                     CastMethod::Sneak,
                     Action::AnnounceSneak {
@@ -668,7 +700,6 @@ impl Game {
                 ),
             ] {
                 let available = match method {
-                    CastMethod::Disguise => definition.disguise_spec().is_some(),
                     CastMethod::Sneak => {
                         self.state.active == actor
                             && self.state.step == Step::Blockers
@@ -751,6 +782,16 @@ impl Game {
         assert_eq!(offer.object.card as usize + 1, self.state.objects.len());
         self.state.objects.pop();
         self.state.pending = Pending::Priority;
+    }
+
+    pub(super) fn commit_outside_disguise(&mut self) -> CardId {
+        // The face-down spell could be any of the known disguise candidates.
+        // Preserve public knowledge of unrelated outside cards.
+        let p = self.state.outside_play.as_ref().unwrap().player.index();
+        let outside = self.state.outside_game.as_mut().unwrap();
+        let pool = &outside.pools[p];
+        outside.known[p].retain(|&index| pool[usize::from(index)].disguise_spec().is_none());
+        self.commit_outside_source_play()
     }
 
     pub(super) fn commit_outside_source_play(&mut self) -> CardId {

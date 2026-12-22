@@ -42,6 +42,22 @@ pub(super) struct LinkedExilePaidCast {
     pub usage: Option<LinkedExilePaidUse>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy)]
+pub(super) enum LinkedAlternative {
+    Paid(LinkedExilePaidCast),
+    RemoveCounters(u16),
+}
+
+impl LinkedAlternative {
+    fn terms(self) -> (Option<LinkedExilePaidCast>, Option<u16>) {
+        match self {
+            Self::Paid(grant) => (Some(grant), None),
+            Self::RemoveCounters(amount) => (None, Some(amount)),
+        }
+    }
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     fn live_linked_source(&self, player: Player, source: ObjectRef) -> Option<(Card, Option<u64>)> {
         let provider = self.state.objects.get(source.card as usize)?;
@@ -547,9 +563,19 @@ impl Game {
         card: CardId,
         face: CastFace,
     ) -> Option<u16> {
+        let spell = face.definition(self.state.objects.get(card as usize)?.card)?;
+        self.linked_counter_spell_permission(player, source, card, spell)
+    }
+
+    fn linked_counter_spell_permission(
+        &self,
+        player: Player,
+        source: ObjectRef,
+        card: CardId,
+        spell: Card,
+    ) -> Option<u16> {
         let definition = self.linked_source_definition(player, source, card, false)?;
         let exiled = &self.state.objects[card as usize];
-        let spell = face.definition(exiled.card)?;
         if self.state.active != player || exiled.owner != player || !spell.is_creature() {
             return None;
         }
@@ -852,22 +878,24 @@ impl Game {
         object: ObjectRef,
         source: ObjectRef,
         method: CastMethod,
-    ) -> Option<LinkedExilePaidCast> {
-        match method {
-            CastMethod::Disguise => self.linked_paid_spell_permission(
-                player,
-                source,
-                object,
-                self.disguise_cast_definition(object.card)?,
-            ),
-            CastMethod::Sneak => {
-                self.linked_paid_permission(player, source, object, CastFace::Normal)
-            }
-            _ => None,
+    ) -> Option<LinkedAlternative> {
+        let spell = match method {
+            CastMethod::Disguise => self.disguise_cast_definition(object.card)?,
+            CastMethod::Sneak => self.state.objects.get(object.card as usize)?.card,
+            _ => return None,
+        };
+        if let Some(grant) = self.linked_paid_spell_permission(player, source, object, spell)
+            && (method == CastMethod::Disguise
+                || grant.grants_flash
+                || matches!(grant.usage, Some(LinkedExilePaidUse::Class { .. })))
+        {
+            return Some(LinkedAlternative::Paid(grant));
         }
-        .filter(|grant| {
-            grant.grants_flash || matches!(grant.usage, Some(LinkedExilePaidUse::Class { .. }))
-        })
+        if method != CastMethod::Disguise {
+            return None;
+        }
+        self.linked_counter_spell_permission(player, source, object.card, spell)
+            .map(LinkedAlternative::RemoveCounters)
     }
 
     fn visit_linked_alternatives(
@@ -909,8 +937,20 @@ impl Game {
         object: ObjectRef,
         source: ObjectRef,
         method: CastMethod,
-    ) -> Option<LinkedExilePaidCast> {
+    ) -> Option<LinkedAlternative> {
         let permission = self.linked_alternative_permission(player, object, source, method)?;
+        self.paid_exile_alternative_available(player, object, method, permission)
+            .then_some(permission)
+    }
+
+    pub(super) fn paid_exile_alternative_available(
+        &self,
+        player: Player,
+        object: ObjectRef,
+        method: CastMethod,
+        permission: LinkedAlternative,
+    ) -> bool {
+        let (paid, counters) = permission.terms();
         self.permitted_cast_with_alternative(
             player,
             object.card,
@@ -918,16 +958,15 @@ impl Game {
             CastFace::Normal,
             self.linked_play_sorcery_timing(player),
             false,
-            None,
+            counters,
             None,
             None,
             false,
             cast_permissions::OriginAlternative {
-                linked_exile_paid: Some(permission),
+                linked_exile_paid: paid,
                 ..Default::default()
             },
         )
-        .then_some(permission)
     }
 
     pub(super) fn start_linked_alternative(
@@ -950,12 +989,12 @@ impl Game {
         self.start_permitted_linked_alternative(player, object, method, permission);
     }
 
-    fn start_permitted_linked_alternative(
+    pub(super) fn start_permitted_linked_alternative(
         &mut self,
         player: Player,
         object: ObjectRef,
         method: CastMethod,
-        permission: LinkedExilePaidCast,
+        permission: LinkedAlternative,
     ) {
         let mut item = match method {
             CastMethod::Disguise => {
@@ -970,10 +1009,12 @@ impl Game {
             }
             _ => unreachable!("approved linked alternative"),
         };
-        self.select_linked_paid_cast(&mut item, Some(permission));
-        self.open_payment_announcement_configured(item, Counters::default(), None, None, |a| {
-            a.limited_cast_permission =
-                Some(Box::new(LimitedCastPermission::LinkedExilePaid(permission)));
+        let (paid, counters) = permission.terms();
+        self.select_linked_paid_cast(&mut item, paid);
+        self.open_payment_announcement_configured(item, Counters::default(), None, counters, |a| {
+            a.limited_cast_permission = paid
+                .map(LimitedCastPermission::LinkedExilePaid)
+                .map(Box::new);
         });
     }
 

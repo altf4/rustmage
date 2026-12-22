@@ -260,7 +260,11 @@ fn a_face_down_permanent_spell_can_use_the_permanent_permission() {
     let source = game.object_ref(provider);
     act(
         &mut game,
-        Action::AnnounceSourceGraveyardDisguise { card, source },
+        Action::AnnounceSourceGraveyardDisguise {
+            card,
+            source,
+            play_kind: PLAY,
+        },
     );
     pay(&mut game);
     settle(&mut game);

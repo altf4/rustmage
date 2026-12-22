@@ -499,6 +499,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::AnnounceLinkedPaid { .. }
             | Action::AnnounceExileAllowance { .. }
             | Action::AnnounceExileAllowanceBlitz { .. }
+            | Action::AnnounceExileAllowanceAlternative { .. }
             | Action::AnnounceLinkedWaterbend { .. }
             | Action::AnnounceLinkedExileCounterCost { .. }
             | Action::AnnounceFlashback { .. }
