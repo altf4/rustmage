@@ -1258,7 +1258,7 @@ fn check_renewable_progress(
 fn mana_inventories(mut game: Game, player: Player) -> [Game; 2] {
     let original = game.clone();
     put(&mut game, player, "Castle Garenbrig", Zone::Battlefield);
-    [original, game]
+    [game, original]
 }
 
 // Inspect just the first renewal. A regression here must not recurse into
@@ -1359,6 +1359,53 @@ fn a_free_filter_cannot_replace_phyrexian_life_for_embalm() {
             let world = FundingState::from_game(&game, &goal);
             check_life_renewals(&world, &goal, source, life < 2, tapped);
         }
+        put(&mut game, p.other(), "Karn's Sylex", Zone::Battlefield);
+        game.state.players[p.index()].life = 20;
+        let world = FundingState::from_game(&game, &goal);
+        check_life_renewals(&world, &goal, source, true, true);
+    }
+}
+
+#[test]
+fn a_free_filter_cannot_repeat_a_life_gain_tap() {
+    let p = Player::P0;
+    let (mut game, source) = free_filter(p);
+    put(&mut game, p, "Castle Garenbrig", Zone::Battlefield);
+    put(&mut game, p, "The Great Henge", Zone::Battlefield);
+    put(&mut game, p, "Noctis, Prince of Lucis", Zone::Battlefield);
+    put(&mut game, p, "Encroaching Mycosynth", Zone::Battlefield);
+    let card = put(&mut game, p, "Tenacious Underdog", Zone::Graveyard);
+    let mut item = game.cast_preview(
+        p,
+        card,
+        Zone::Graveyard,
+        game.object_ref(card),
+        game.state.next_stack_id,
+        [0; 6],
+    );
+    item.cast.as_mut().unwrap().method = CastMethod::Blitz;
+    let mut a = game.payment_announcement(item, Counters::default(), None, None);
+    a.add_origin_life_cost(3); // Noctis
+    a.add_origin_life_cost(2); // Blitz
+    a.select_cost(0);
+    a.initialize_cast_costs(false);
+    let goal = game.funding_goal(&a);
+    game.state.players[p.index()].life = 1;
+    // The two payments need five life in all. A single Henge gains two
+    // unless The Wind Crystal doubles it. The Sylex forbids either payment.
+    for (extra, can_pay) in [
+        (None, false),
+        (Some("The Wind Crystal"), true),
+        (Some("Karn's Sylex"), false),
+    ] {
+        if let Some(name) = extra {
+            put(&mut game, p, name, Zone::Battlefield);
+        }
+        let mut world = FundingState::from_game(&game, &goal);
+        world.set_purpose(game.purpose_for_item(&a.item));
+        world.set_payment_context(&a);
+        assert!(!world.deferred_moves(&goal).is_empty());
+        check_life_renewals(&world, &goal, source, true, !can_pay);
     }
 }
 
@@ -1447,6 +1494,10 @@ fn a_free_filter_cannot_replace_dawnhand_counters_or_blitz_life() {
     let (mut game, source) = free_filter(p);
     let dawnhand = put(&mut game, p, "Dawnhand Dissident", Zone::Battlefield);
     let henge = put(&mut game, p, "The Great Henge", Zone::Battlefield);
+    let opponent = put(&mut game, p.other(), "Grizzly Bears", Zone::Battlefield);
+    game.add_counter(opponent, CounterKind::PlusOne, 1);
+    // A counter on our noncreature is no more useful than the opponent's.
+    game.add_counter(henge, CounterKind::PlusOne, 1);
     let card = put(&mut game, p, "Tenacious Underdog", Zone::Exile);
     let mut item = game.cast_preview(
         p,

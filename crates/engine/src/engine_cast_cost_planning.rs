@@ -259,16 +259,22 @@ impl FundingState<'_> {
             && (costs.mana.is_some() || !self.has_ordered_convoke())
     }
 
-    /// Only for a fixed inventory with no counter production or life
-    /// replacement. Treat a possible life gain as large enough for any cost.
-    pub(super) fn missing_life_or_counters(&self, goal: &FundingGoal, can_gain_life: bool) -> bool {
+    /// The caller has supplied every possible life gain in a fixed mana
+    /// inventory. No payment can add counters or replace a life payment.
+    pub(super) fn missing_life_or_counters(
+        &self,
+        goal: &FundingGoal,
+        stable_effects: bool,
+    ) -> bool {
         if let Some(request) = self.required_plot_payment {
-            return !can_gain_life && !request.can_pay_life(self);
+            return !request.can_pay_life(self);
         }
         if let Some((_, _, _, _, _, route)) = &goal.source {
-            return !can_gain_life
-                && route.extra_life() != 0
-                && self.life < i128::from(route.extra_life());
+            return if stable_effects {
+                !goal.activation_life_payable(self)
+            } else {
+                route.extra_life() != 0 && self.life < i128::from(route.extra_life())
+            };
         }
         let Some(costs) = &self.cast_costs else {
             return false;
@@ -285,17 +291,28 @@ impl FundingState<'_> {
                 _ => return false,
             }
         }
-        if !can_gain_life && life > 0 && self.life < life {
+        if life > 0
+            && (self.life < life
+                || stable_effects
+                    && !life_loss::cost_payment_allowed(self, costs.life_cost_kind, life))
+        {
             return true;
         }
         if counters == 0 {
             return false;
         }
-        // Count even counters on ineligible permanents as available.
+        // OriginCounters is paid from creatures the payer controls. When
+        // animations or ability changes could alter a type, overcount all
+        // permanents they control. No action in this inventory changes control.
         for index in 0..self.game.state.objects.len() {
             let id = index as CardId;
-            if self.object(id).zone == Zone::Battlefield {
-                counters = counters.saturating_sub(self.counter_amounts(id).total());
+            let object = self.object(id);
+            if object.zone != Zone::Battlefield || object.controller != self.actor {
+                continue;
+            }
+            let count = self.counter_amounts(id).total();
+            if count > 0 && (!stable_effects || CharacteristicWorld::kinds(self, id) & 1 != 0) {
+                counters = counters.saturating_sub(count);
             }
         }
         counters != 0

@@ -466,8 +466,6 @@ impl<'g> Search<'_, 'g> {
         {
             return self.insufficient_alone(moves);
         }
-        let mut can_gain_life = false;
-        let mut world = self.world.clone();
         if !self.world.fixed_payment_inventory(|a| {
             FundingState::tap_or_filter(a)
                 || (FundingState::tap_mana_cost(a)
@@ -485,6 +483,12 @@ impl<'g> Search<'_, 'g> {
         {
             return false;
         }
+        let stable_effects = self
+            .world
+            .roles()
+            .is_none_or(|r| r.animations.is_empty() && r.live_static.is_empty())
+            && !self.world.has_ability_removal();
+        let mut world = self.world.clone();
         for resource in &self.world.resources {
             let object = &resource.object;
             let id = resource.id;
@@ -505,6 +509,7 @@ impl<'g> Search<'_, 'g> {
                 output[color] = 1;
                 world.add_completed_mana(output, quality);
             }
+            let mut gain = 0;
             for ability in object.card.activations() {
                 let Some(production) = ability.mana_production() else {
                     continue;
@@ -512,7 +517,9 @@ impl<'g> Search<'_, 'g> {
                 if ability.cost.tap && object.tapped {
                     continue;
                 }
-                can_gain_life |= matches!(ability.mana_followup(), Some(ManaFollowup::GainLife(_)));
+                if let Some(ManaFollowup::GainLife(amount)) = ability.mana_followup() {
+                    gain = gain.max(amount);
+                }
                 self.world.production_upper(production).visit(|mana| {
                     let upper = if ability.cost.tap {
                         mana
@@ -523,29 +530,33 @@ impl<'g> Search<'_, 'g> {
                     false
                 });
             }
+            if gain != 0 {
+                // Each source can tap at most once. Give it its most
+                // favorable replacement order, even if its input is unaffordable.
+                world.life = if stable_effects {
+                    let amount = life_gain::replacement_amounts(
+                        self.world,
+                        self.goal.actor,
+                        i128::from(gain),
+                    )
+                    .into_iter()
+                    .max()
+                    .unwrap_or(i128::MAX);
+                    world.life.saturating_add(amount)
+                } else {
+                    i128::MAX
+                };
+            }
         }
-        // A paid tap can open a nested payment. Even unlimited mana cannot
-        // add counters, and only a usable life-gain ability can supply life.
-        if self
-            .world
-            .missing_life_or_counters(self.goal, can_gain_life)
-        {
+        if world.missing_life_or_counters(self.goal, stable_effects) {
             return true;
         }
         if ordered {
             return false;
         }
-        // Taps, including the permitted life gain without replacements,
-        // cannot remove a static prohibition.
-        // Keep sacrifices, borrowed abilities and temporary type changes
-        // on the full path, where a source may leave before the cost is paid.
-        if !self.world.reserved_costs_payable(self.goal)
-            && self
-                .world
-                .roles()
-                .is_none_or(|r| r.animations.is_empty() && r.live_static.is_empty())
-            && !self.world.has_ability_removal()
-        {
+        // Use the actual life total for the independent mana tests below.
+        world.life = self.world.life;
+        if stable_effects && !self.world.reserved_costs_payable(self.goal) {
             return true;
         }
         let payment = self.payment_in(&world);
