@@ -209,13 +209,17 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         self.layered_stats(id).1
     }
     pub(super) fn base_stats(&self, id: CardId) -> Stats {
+        self.base_stats_if_present(id).unwrap_or_default()
+    }
+    fn base_stats_if_present(&self, id: CardId) -> Option<Stats> {
         let object = self.object(id);
+        // CR 208.3: losing the creature type removes power and toughness.
+        // A Vehicle card still has printed values outside the battlefield.
+        if object.zone == Zone::Battlefield && !self.is_creature(id) {
+            return None;
+        }
         let recipe = self.recipe(id);
         let mut stats = if let Some((power, toughness)) = recipe.top().vehicle_stats() {
-            // CR 208.3: a Vehicle card keeps its power and toughness outside the battlefield.
-            if object.zone == Zone::Battlefield && !self.is_creature(id) {
-                return Stats::default();
-            }
             Stats { power, toughness }
         } else {
             match recipe.top().effect() {
@@ -259,25 +263,20 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                 };
             }
         }
-        let battlefield_creature = object.zone == Zone::Battlefield && self.is_creature(id);
-        if battlefield_creature {
+        if object.zone == Zone::Battlefield {
             stats = self.apply_base_stat_layers(id, stats);
         }
-        stats
+        Some(stats)
     }
     pub(super) fn layered_stats(&self, id: CardId) -> (Stats, Stats) {
+        // CR 107.2: use zero for missing values. Leave counters and modifiers
+        // on the object in case it becomes a creature again.
+        let Some(base) = self.base_stats_if_present(id) else {
+            return (Stats::default(), Stats::default());
+        };
         let object = self.object(id);
-        let base = self.base_stats(id);
-        // A noncreature Vehicle permanent has no effective power and toughness.
-        // Counters remain on it, ready for a later successful crew.
-        if object.zone == Zone::Battlefield
-            && object.card.vehicle_stats().is_some()
-            && !self.is_creature(id)
-        {
-            return (base, base);
-        }
         let mut stats = base;
-        let battlefield_creature = object.zone == Zone::Battlefield && self.is_creature(id);
+        let battlefield_creature = object.zone == Zone::Battlefield;
         if battlefield_creature
             || matches!(object.card.effect(), Effect::Creature(..))
             || object.card.vehicle_stats().is_some()
