@@ -69,17 +69,22 @@ enumeration, simulation of possible futures, or unbounded retry loops. Count
 indirect scans such as one walk over every permanent per candidate. Index once,
 use a fixed-size domain, or leave the sequence to the player.
 
-Only project independent mana sources with simple costs. Tapping the source,
-paying life and sacrificing the source itself (including Treasure) qualify.
-Triggers may fire normally. A cost involving another permanent, exiling a card
-or another stateful dependency must be paid by the player before the proposal.
-Require an explicit review of new cost and output variants before admitting
-them. Keep actual manual activations and their normal rules checks available.
-Check that combining two sources preserves each one's output. If one
-source leaving would change another, require manual preparation for
-the interaction. Keep ordinary Treasures eligible.
-Reserve all life costs together. Resolve life gain or damage from a mana
-ability at priority before relying on the resulting life total.
+Offer ordinary spells and activated abilities with an empty pool when simple
+sources suffice. Classify the cost by what it does. Tapping the source,
+paying life and sacrificing the source itself are simple. A trigger can fire.
+Check timing, prohibitions and the availability of legal targets. Let the
+player choose the targets, then allow auto-tap to pay the locked cost.
+A targeted effect does not itself complicate the activation cost.
+
+Only count independent mana sources. If producing mana requires another
+object to be tapped or sacrificed, a card to be exiled or an intervening
+choice, the player must activate that source before declaring the play.
+Keep these activations available at priority. Require explicit review of
+new cost and output variants before including them in automatic payment.
+Check that combining sources preserves their outputs. If one leaving would
+change another, require manual preparation for that interaction. Reserve
+all life costs together. Resolve life gain or damage from a mana ability
+at priority before relying on the resulting life total.
 
 Document the bound, test an adversarial success and failure with deterministic
 work counts, and test the manual route through play. Include combat, targeting,

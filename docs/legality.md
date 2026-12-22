@@ -36,12 +36,20 @@ not input sizes.
   An unsupported automatic payment must leave no partial payment or history.
   Never use elapsed time to decide what is legal.
 
-## Generate complex mana first
+## When the menu counts untapped sources
 
-A Forest can tap for green. A Treasure can tap and sacrifice itself.
-A printed life cost can be paid if life payment is allowed. A trigger firing
-does not by itself make a source complex. The auto-tapper still respects
-its caller's preferences and only commits actions it can validate.
+Offer a spell or activation when the current pool and simple sources can
+pay for it. An empty pool is fine. The player chooses the play, modes,
+targets and X. Once the cost is known, one call to `auto_pay_mana` can
+activate the sources and pay. It respects the caller's preferences.
+
+Tapping the source, paying life and sacrificing the source itself are
+simple costs. Ordinary triggers may fire. For example, Guerrilla Gorilla
+can sacrifice itself at sorcery speed to destroy a target noncreature
+artifact or noncreature enchantment. Check timing, the ability to sacrifice
+and the existence of a legal target. Let the player choose the target.
+The Gorilla leaves as a cost. Its effect resolves later. No mana is due.
+Haywire Mite also costs one green, which auto-tap can get from a Forest.
 
 Reserve all life costs on the proposed route together. For example,
 casting Tenacious Underdog with Noctis and Blitz requires both three life
@@ -49,6 +57,8 @@ and two life. A Starting Town paying for a Phyrexian plot must leave
 enough life to finish it. The Great Henge gains life as a separate effect.
 Activate it before the proposal and check the actual life total, including
 any replacement or prevention. The same applies to damage from a pain land.
+
+## When to generate mana first
 
 Molt Tender must exile a graveyard card. Activate it at priority, choose
 the card and color, and finish any actual decisions. Its mana then counts
@@ -75,10 +85,10 @@ at priority to add their mana before declaring the spell.
 
 Count a physical source once per proposed payment. If an ability can
 be used repeatedly by paying life, activate any extra uses in advance.
-Ordinary Treasures remain independent. When a source also supplies a
-static effect, the proposal can sacrifice at most one such provider,
-after the other producers. If two departing providers could affect one
-another, activate one first. The menu then checks the actual new board.
+When a source also supplies a static effect, the proposal can sacrifice
+at most one such provider, after the other producers. If two departing
+providers could affect one another, activate one first. The menu then
+checks the actual new board.
 
 ## Partial menus and the work limit
 

@@ -179,7 +179,10 @@ fn opposing_passage_leaves_the_payers_island_available_for_opt() {
             AutoTapStatus::NeedsDecision
         );
 
-        let opt = announce_spell(&mut game, payer, "Opt");
+        let opt = put(&mut game, payer, "Opt", Zone::Hand);
+        let announce = Action::AnnounceCast { card: opt };
+        assert!(game.observe(payer).actions.contains(&announce));
+        act(&mut game, announce);
         let result = verified_payment(&mut game, &Default::default());
         assert!(result.actions.contains(&Action::TapMana { card: island }));
         assert_eq!(result.payment, Some([0, 1, 0, 0, 0, 0]));
@@ -453,6 +456,106 @@ fn variable_mana_creature_is_preserved_or_used_according_to_the_shortfall() {
         let need_archdruid = floating == 0 || sick;
         assert_eq!(game.object_view(archdruid).tapped, need_archdruid);
         assert_eq!(game.object_view(elves).tapped, !need_archdruid);
+    }
+}
+
+#[test]
+fn self_sacrifice_activations_pay_only_the_mana_they_cost() {
+    for (name, player, paid, destination) in [
+        ("Guerrilla Gorilla", Player::P0, false, Zone::Graveyard),
+        ("Haywire Mite", Player::P1, true, Zone::Exile),
+    ] {
+        for permanent in ["Candy Trail", "Glorious Anthem"] {
+            let mut game = window(player);
+            let card = put(&mut game, player, name, Zone::Battlefield);
+            let forest = put(&mut game, player, "Forest", Zone::Battlefield);
+            let creatures = ["Gingerbrute", "Spirited Companion"]
+                .map(|name| put(&mut game, player.other(), name, Zone::Battlefield));
+            let announce = Action::AnnounceActivate {
+                card,
+                ability: 0,
+                counter_payment: Default::default(),
+            };
+            assert!(!game.observe(player).actions.contains(&announce));
+            reject(&mut game, announce.clone());
+
+            let victim = put(&mut game, player.other(), permanent, Zone::Battlefield);
+            let target = Target::Card(victim);
+            let mut prohibited = game.clone();
+            put(
+                &mut prohibited,
+                player.other(),
+                "Yasharn, Implacable Earth",
+                Zone::Battlefield,
+            );
+            assert!(!prohibited.observe(player).actions.contains(&announce));
+            reject(&mut prohibited, announce.clone());
+
+            let mut blocked = game.clone();
+            if paid {
+                blocked.state.objects[forest as usize].tapped = true;
+            } else {
+                blocked.state.step = Step::Upkeep;
+                let direct = Action::Activate {
+                    card,
+                    ability: 0,
+                    target: Some(target),
+                    payment: [0; 6],
+                    counter_payment: Default::default(),
+                };
+                assert!(game.observe(player).actions.contains(&direct));
+                reject(&mut prohibited, direct.clone());
+                reject(&mut blocked, direct.clone());
+                let mut immediate = game.clone();
+                act(&mut immediate, direct);
+                assert_eq!(immediate.object_view(card).zone, Zone::Graveyard);
+                assert!(!immediate.object_view(forest).tapped);
+                settle(&mut immediate);
+                assert_eq!(immediate.object_view(victim).zone, destination);
+            }
+            assert!(!blocked.observe(player).actions.contains(&announce));
+            reject(&mut blocked, announce.clone());
+            let view = game.observe(player);
+            let index = view.actions.iter().position(|a| a == &announce).unwrap();
+            game.apply_index(player, view.revision, index).unwrap();
+            for creature in creatures {
+                reject(
+                    &mut game,
+                    Action::ChooseTarget {
+                        target: Target::Card(creature),
+                    },
+                );
+            }
+            assert!(
+                game.legal_actions()
+                    .contains(&Action::ChooseTarget { target })
+            );
+            act(&mut game, Action::ChooseTarget { target });
+            if game.legal_actions().contains(&Action::FinishTargets) {
+                act(&mut game, Action::FinishTargets);
+            }
+
+            let result = verified_payment(&mut game, &AutoTapOptions::default());
+            let mut expected = Vec::new();
+            let mut payment = [0; 6];
+            if paid {
+                expected.push(Action::TapMana { card: forest });
+                payment[4] = 1;
+            }
+            expected.push(Action::PayCosts { payment });
+            assert_eq!(result.actions, expected);
+            assert_eq!(game.object_view(forest).tapped, paid);
+            assert_eq!(game.state.players[player.index()].mana, [0; 6]);
+            assert_eq!(game.object_view(card).zone, Zone::Graveyard);
+            assert_eq!(game.object_view(victim).zone, Zone::Battlefield);
+            settle(&mut game);
+            assert_eq!(game.object_view(victim).zone, destination);
+            // The Mite's death trigger still resolves normally.
+            assert_eq!(
+                game.state.players[player.index()].life,
+                if paid { 22 } else { 20 }
+            );
+        }
     }
 }
 

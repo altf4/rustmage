@@ -1,14 +1,20 @@
 # Automatic mana payment
 
-Generate mana from complex abilities at priority, before starting the cast.
-For example, activate Molt Tender and choose the graveyard card to exile.
-Once that action finishes, its mana is available in the pool.
+With an untapped Island and an empty mana pool, the legal menu can offer
+Opt. Choose the spell and call `auto_pay_mana` when payment is due. The
+helper taps the Island and pays for Opt in the same request.
 
-Use this optional helper after the player has chosen a spell or activation,
-modes, targets, X and other declarations. For example, when casting Boom Box
-with Counterspell in hand, two Islands, a Plains and a Mountain, the default
-plan pays with the Plains and Mountain. An explicit double-blue follow-up
-produces the same result.
+The same flow works for activated abilities. The player chooses modes,
+targets, X and other declarations. For example, Guerrilla Gorilla can
+sacrifice itself at sorcery speed to destroy a target noncreature artifact
+or noncreature enchantment. It needs no mana. Haywire Mite can exile the
+same kinds of targets for one green and its own sacrifice. After the player
+chooses the target, the helper can tap a Forest and pay. The source leaves
+as a cost. Its ability resolves later.
+
+If the play needs mana from a complex source, activate that source first.
+For example, using Molt Tender requires choosing a graveyard card to exile.
+Once that action finishes, the helper can use the mana in the pool.
 
 ## Native use
 
@@ -101,17 +107,24 @@ actions remain separate from automatic spell and activation payment.
 
 ## Preferences and limits
 
-The default allows Treasure and disallows optional life payments. It protects
-no individual sources, uses visible follow-up plays and asks for no additional
-distinct colors. Mana vectors use white, blue, black, red, green, colorless
-order. Source references include both card ID and generation.
+By default the helper can sacrifice a source to produce mana. Paying life
+requires opting in. The helper protects no individual sources by default,
+uses visible follow-up plays and asks for no additional distinct colors.
+Mana vectors use white, blue, black, red, green, colorless order. Source
+references include both card ID and generation.
 
 - `protected_sources` excludes those permanents from automatic taps.
 - `follow_up` supplies a mana cost. Alternatively, `follow_up_action` names
   a visible normal cast or printed battlefield activation. These are preferences
   for preserving resources. They cannot guarantee the later play is legal.
-- `allow_treasure`, `allow_life_payment` and `prefer_distinct_colors` (0–5)
-  adjust source and spending preferences for this request.
+- `allow_life_payment` permits optional life payments. Set
+  `prefer_distinct_colors` from 0 to 5 to request more colors.
+  See [`AutoTapOptions`](../crates/engine/src/engine_auto_tap.rs) for
+  all source preferences.
+
+For example, when casting Boom Box with Counterspell in hand, two Islands,
+a Plains and a Mountain, the default plan pays with the Plains and Mountain.
+An explicit double-blue follow-up produces the same result.
 
 The helper considers floating and restricted mana, flexible sources, selected
 multi-mana producers and mana-lot spends. It can decline complex layers,
@@ -198,19 +211,18 @@ the triggers, even if the Ancients have since left the battlefield.
 
 ## How the menu checks affordability
 
-The menu checks the current pool and self-contained sources. A tap,
-a life cost, and sacrificing the source itself can qualify. This includes
-Treasure. Two abilities on the same permanent share a physical source.
+The menu counts the current pool and sources with self-contained costs.
+Tapping or sacrificing the source itself and paying life can qualify.
+Two abilities on the same permanent share a physical source.
 Life costs share the payer's life total. The menu can offer choices the
 optional payment policy declines.
 
 A proposed payment uses each source at most once, even for an ability
 that can be activated repeatedly for life. Activate extra uses first.
-Self-sacrifice can also change another producer's output. Suppose Vraska,
-the Silencer returned two Nyxbloom Ancients as Treasures. Sacrificing
-the first gives three mana. The second gives one. Activate the first
-before declaring a spell that needs both. The menu will count the three
-floating mana and the remaining Treasure.
+Sacrificing a source can change another producer's output if the departing
+source also supplies a static effect. When two such producers depend on
+each other, activate one before declaring a spell that needs both. The
+menu can then use the floating mana and the other source's actual output.
 
 With one Forest, an untapped Molt Tender and a card in the graveyard, the
 menu can offer Tender's activation. It cannot count that activation toward

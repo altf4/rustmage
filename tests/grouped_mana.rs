@@ -381,10 +381,10 @@ fn complex_mana_must_be_generated_before_proposing_a_spell() {
             Action::ActivateMana { card, production, .. } | Action::AnnounceMana { card, production, .. }
             if card == source && production == green)).unwrap_or_else(||panic!("missing manual {name} in {actions:?}")).clone();
 
-        // An independent second Forest unlocks the spell. Neither the
-        // original manual action nor the helper can pay the extra cost here.
+        // Adding a second Forest makes the spell affordable. Protecting
+        // the first leaves no automatic way to replace it.
         let mut other = g.clone();
-        put(&mut other, P, "Forest", Zone::Battlefield);
+        let second = put(&mut other, P, "Forest", Zone::Battlefield);
         apply_both(&mut other, cast.clone());
         apply_both(&mut other, Action::ChooseX { value: 0 });
         reject(&mut other, manual.clone());
@@ -401,6 +401,16 @@ fn complex_mana_must_be_generated_before_proposing_a_spell() {
         assert!(report.actions.is_empty(), "{name}: {report:?}");
         assert_eq!(other.snapshot(), before);
         assert_eq!(other.revision(), revision);
+
+        // Without the protection, a single request uses the two Forests.
+        let paid = automatic(&mut other);
+        assert_eq!(paid.status, AutoTapStatus::Completed, "{name}: {paid:?}");
+        assert!(other.object_view(forest).tapped);
+        assert!(other.object_view(second).tapped);
+        assert!(!other.object_view(source).tapped);
+        assert_eq!(other.object_view(fuel).zone, Zone::Graveyard);
+        assert_eq!(other.object_view(card).zone, Zone::Stack);
+
         if name != "Molt Tender" {
             continue;
         }

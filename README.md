@@ -21,10 +21,12 @@ For simulations from a player's knowledge, start with [`SearchGame`](docs/decisi
 It records each seat's evidence and checks hypothetical games at any player
 decision. Exact copies of a live `Game` contain both players' secrets.
 
-For [automatic mana payment](docs/auto-tap.md), both `Game` and `SearchGame`
-can preview or apply a locked cost while validating each underlying action.
-[Legality and payment checks](docs/legality.md) use present information and
-bounded plans. Generate mana with complex costs before declaring a cast.
+The [legal menu](docs/legality.md) counts ordinary sources even with an
+empty mana pool. A player with an untapped Island can choose Opt directly.
+After the player chooses modes, targets and X, both `Game` and `SearchGame`
+can [tap sources and pay](docs/auto-tap.md) in one call. If an ability
+needs a separate decision to produce the mana, use it before declaring
+the spell or activation.
 
 The engine is available through a native Rust API and in-process Python bindings.
 Your application supplies the bot, learning algorithm, and reward function;

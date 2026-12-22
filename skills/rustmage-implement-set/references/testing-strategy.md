@@ -87,11 +87,19 @@ better alternative, a legal tie and cancellation after a rejected finish.
 Check reversible attacker choices separately from finishing a declaration.
 Include a tax, a free alternative and the first pair past the limit.
 
-For complex mana, assert the proposed cast is absent and rejects a raw attempt
-without mutation. Activate the ability at priority, make the player's choices,
-then verify the new menu, actual payment and final state. Include a positive
-simple source and preserve independent raw/index and restore behavior. Record
-optimized timings for context. Wall-clock thresholds cannot enforce a bound.
+Start with an empty pool and enough untapped ordinary sources. Verify that
+the menu offers the play, the player chooses any targets and one automatic
+payment finishes it. For an ability that sacrifices itself, check both zero
+mana and a mana cost. Assert the exact taps, the source leaving as a cost
+and the target changing only on resolution. Include an illegal target
+and a timing or payment failure.
+
+When only a complex source could supply the missing mana, assert the cast
+is absent and a raw attempt fails without mutation. Activate the source at
+priority, make the player's choices, then verify the new menu, payment and
+final state. With enough ordinary mana, the complex source should stay
+unused. Check raw and indexed actions on independent branches and restore.
+Use optimized timings for context. Time thresholds cannot enforce a bound.
 
 Exercise `manual_actions` when a menu can be partial. Verify a named raw
 proposal and a rejected one, indexed agreement across the exposed prefix,

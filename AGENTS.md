@@ -70,9 +70,11 @@ Catalogue entries or partial card implementations do not satisfy it.
 - Keep each legality check and the entire auto-tap request worst-case linear,
   including raw validation, failed proposals, projections and helper callbacks.
   Menu generation can additionally scale with emitted choices. Never search
-  recursively or enumerate alternative sequences. Leave complex choices to the
-  player. Require complex mana in the pool before declaration. Self-tap, life
-  and self-sacrifice are simple, including Treasure. Ordinary triggers are fine.
+  recursively or enumerate alternative sequences. Offer ordinary spells and
+  activations from an empty pool when simple sources suffice. Tapping the
+  source, paying life and sacrificing the source itself are simple costs.
+  Triggers may fire. Let the player choose targets, then allow automatic
+  payment. Require complex mana in the pool before declaration.
   Read [the legality contract](docs/legality.md) and add deterministic scaling
   checks for new paths, including combat and non-mana decisions.
   Enter `Game::check_work` at new public query boundaries. Charge growing
