@@ -59,17 +59,11 @@ impl Game {
         let Effect::Modal(modes) = card.effect() else {
             unreachable!("complete Tiered modal body")
         };
-        let source = self.object_ref(id);
-        modes
-            .iter()
-            .zip(costs)
-            .enumerate()
-            .any(|(index, (mode, extra))| {
-                self.spell_mode_eligible(actor, source, card, index)
-                    && self.cast_targets_available(mode.targets, actor, source)
-                    && Self::add_tiered_mana(base, *extra)
-                        .is_some_and(|cost| self.spell_can_fund(actor, id, cost))
-            })
+        let paired = &modes[..modes.len().min(costs.len())];
+        self.any_cast_mode(actor, self.object_ref(id), paired, |index| {
+            Self::add_tiered_mana(base, costs[index])
+                .is_some_and(|cost| self.spell_can_fund(actor, id, cost))
+        })
     }
     pub(super) fn mode_admitted(
         &self,

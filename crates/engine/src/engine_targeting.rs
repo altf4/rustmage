@@ -1948,10 +1948,45 @@ impl Game {
         if !plan.has_targets() {
             return true;
         }
+        self.with_cast_target_plans(actor, source, definition, |available| available(plan))
+    }
+
+    // Modes change the target plan and price, but move the same object to the
+    // stack. Keep one projection for the entire scan, including failed modes.
+    pub(super) fn any_cast_mode(
+        &self,
+        actor: Player,
+        source: ObjectRef,
+        modes: &[SpellMode],
+        accept: impl Fn(usize) -> bool,
+    ) -> bool {
+        let card = self.state.objects[source.card as usize].card;
+        self.with_cast_target_plans(actor, source, card, |available| {
+            modes.iter().enumerate().any(|(index, mode)| {
+                self.spell_mode_eligible(actor, source, card, index)
+                    && (!mode.targets.has_targets() || available(mode.targets))
+                    && accept(index)
+            })
+        })
+    }
+
+    fn with_cast_target_plans(
+        &self,
+        actor: Player,
+        source: ObjectRef,
+        definition: Card,
+        visit: impl FnOnce(&dyn Fn(TargetPlan) -> bool) -> bool,
+    ) -> bool {
         if let Some(world) = self.cast_departure(source, actor) {
-            self.cast_definition_targets_in_world(&world, plan, actor, source, definition)
+            world.with_layers(|world| {
+                visit(&|plan| {
+                    self.cast_definition_targets_in_world(world, plan, actor, source, definition)
+                })
+            })
         } else {
-            self.cast_definition_targets_in_world(self, plan, actor, source, definition)
+            visit(&|plan| {
+                self.cast_definition_targets_in_world(self, plan, actor, source, definition)
+            })
         }
     }
 
@@ -2013,7 +2048,16 @@ impl Game {
         context.spell_mana_value =
             Some(definition.fixed_mana_value() + u64::from(definition.x_symbols()) * u64::from(x));
         if let Some(world) = self.cast_departure(source, actor) {
-            self.target_specs_available_in_world(&world, plan, actor, source, Some(context), true)
+            world.with_layers(|world| {
+                self.target_specs_available_in_world(
+                    world,
+                    plan,
+                    actor,
+                    source,
+                    Some(context),
+                    true,
+                )
+            })
         } else {
             self.target_specs_available_in_world(self, plan, actor, source, Some(context), true)
         }
@@ -2034,7 +2078,9 @@ impl Game {
         }
         let qualification = TargetSourceCharacteristics::for_spell(source, definition);
         if let Some(world) = self.cast_departure(source, actor) {
-            self.minimum_target_x_in_world(&world, *base, spec, actor, source, qualification)
+            world.with_layers(|world| {
+                self.minimum_target_x_in_world(world, *base, spec, actor, source, qualification)
+            })
         } else {
             self.minimum_target_x_in_world(self, *base, spec, actor, source, qualification)
         }
@@ -3508,8 +3554,10 @@ impl Game {
     ) -> bool {
         let qualification = Some(TargetSourceCharacteristics::for_spell(source, definition));
         if let Some(world) = self.cast_departure(source, controller) {
-            let rule = self.live_mana_value_target_rule(&world, rule, source, controller);
-            self.target_matches_in_world(&world, rule, controller, source, target, qualification)
+            world.with_layers(|world| {
+                let rule = self.live_mana_value_target_rule(world, rule, source, controller);
+                self.target_matches_in_world(world, rule, controller, source, target, qualification)
+            })
         } else {
             let rule = self.live_mana_value_target_rule(self, rule, source, controller);
             self.target_matches_in_world(self, rule, controller, source, target, qualification)
@@ -4553,14 +4601,9 @@ impl Game {
         if item.kind == StackKind::Spell
             && let Some(world) = self.cast_departure(source, item.controller)
         {
-            return self.visit_target_candidates(
-                &world,
-                rule,
-                item.controller,
-                source,
-                query,
-                filter,
-            );
+            return world.with_layers(|world| {
+                self.visit_target_candidates(world, rule, item.controller, source, query, filter)
+            });
         }
         self.visit_target_candidates(self, rule, item.controller, source, query, filter)
     }
@@ -4583,7 +4626,9 @@ impl Game {
     ) -> bool {
         let qualification = Some(TargetSourceCharacteristics::for_spell(source, definition));
         if let Some(world) = self.cast_departure(source, controller) {
-            self.visit_targets_in_world(&world, rule, controller, source, qualification, emit)
+            world.with_layers(|world| {
+                self.visit_targets_in_world(world, rule, controller, source, qualification, emit)
+            })
         } else {
             self.visit_targets_in_world(self, rule, controller, source, qualification, emit)
         }
