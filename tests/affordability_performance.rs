@@ -2952,14 +2952,16 @@ fn equivalent_spells_after_the_first_eight_share_one_affordability_check() {
         }
         let before = game.snapshot();
         TEST_SOURCE_PROBES.set(0);
-        let actions = game.legal_actions();
+        let space = game.legal_action_space();
         let probes = TEST_SOURCE_PROBES.get();
+        assert!(!space.manual_actions, "incomplete menu for {count} copies");
         let first = *baseline.get_or_insert(probes);
         assert!(
             first > 0 && probes == first,
             "{probes} source checks for {count} copies, first {first}"
         );
-        let offered = actions
+        let offered = space
+            .choices
             .iter()
             .filter_map(|a| match a {
                 Action::AnnounceCast { card } if *card >= bears[0] => Some(*card),

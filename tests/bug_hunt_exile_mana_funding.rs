@@ -33,36 +33,7 @@ fn outrageous_robbery_offers_a_cast_fundable_by_off_color_lands() {
 fn threshold_linked_exile_is_also_fundable_by_off_color_lands() {
     let p = Player::P0;
     let mut game = scenario(p);
-    let summoner = put(&mut game, p, "Null Summoner", Zone::Hand);
-    let angel = put(&mut game, p.other(), "Serra Angel", Zone::Hand);
-    let lands: Vec<_> = (0..5)
-        .map(|_| put(&mut game, p, "Island", Zone::Battlefield))
-        .collect();
-    for _ in 0..7 {
-        put(&mut game, p, "Forest", Zone::Graveyard);
-    }
-    game.state.players[p.index()].mana = [0, 1, 1, 0, 0, 2];
-    cast(&mut game, summoner, None);
-    act(&mut game, Action::Pass);
-    act(&mut game, Action::Pass);
-    act(
-        &mut game,
-        Action::ChooseTarget {
-            target: Target::Player(p.other()),
-        },
-    );
-    let object = Some(game.object_ref(angel));
-    for _ in 0..8 {
-        if matches!(game.state.pending, Pending::HandCardChoice { .. }) {
-            break;
-        }
-        choose(&mut game, |action| {
-            matches!(action, Action::Pass | Action::FinishTargets)
-        });
-    }
-    act(&mut game, Action::ChooseHandCard { object });
-    settle(&mut game);
-    assert_eq!(game.state.players[p.index()].mana, [0; 6]);
+    let (angel, lands) = threshold_linked_angel(&mut game, p);
     cast_with_untapped_islands(game, p, angel, lands);
 }
 
