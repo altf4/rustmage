@@ -176,6 +176,14 @@ The guard uses a per-checkout target directory under
 are stored under `~/.cache/rustmage-build-reports`. Setting `XDG_CACHE_HOME`
 changes the cache root.
 
+Reuse the default target for everyday builds. Disposable targets can live in
+`/tmp`, where leftover files can keep using RAM or swap. The guard leaves
+custom targets in place, so [arrange cleanup](AGENTS.md#build-storage-and-cleanup)
+when creating them. Remove disposable files once the last consumer exits,
+even if the build fails or is cancelled. For an intentional clean validation,
+add `--fresh` to the command below. The validator removes its disposable
+target and keeps the reports and library snapshots.
+
 For local release validation, set `RUSTMAGE_XMAGE_SOURCE` to a checkout with
 the pinned XMage Git objects and run
 

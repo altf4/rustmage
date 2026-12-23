@@ -265,9 +265,12 @@ guard and existing timeouts. When proposing a build optimization, use the
 before/after comparison in the testing reference.
 
 Keep execution inputs fixed until their consuming job terminates. Poll the same
-running process after observation timeouts. Reuse the worktree's development cache
-through authoring, review fixes and acceptance; clean terminal disposable outputs
-when the worktree is retired. Keep newly published libraries in immutable per-run
+running process after observation timeouts. Follow the checkout's `AGENTS.md`
+build storage and cleanup rules. Remove disposable targets and scratch files
+in `/tmp` or elsewhere as soon as the last consumer exits, even if the run
+fails or is cancelled. Reuse the worktree's development cache
+through authoring, review fixes and acceptance, then reclaim its private cache
+when retiring the worktree. Keep newly published libraries in immutable per-run
 paths, separate from mutable compiler outputs. Never delete active outputs or
 overwrite/delete required shared libraries at their exact paths/hashes. Preserve
 useful work and reuse provenance/validation reports.
