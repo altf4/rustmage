@@ -555,47 +555,7 @@ impl Game {
                 self.state.announcing = Some(a);
             }
             CastCostClause::Mana => {
-                let delving = self.item_delve(&a.item);
-                let contributors = a.item.kind == StackKind::Spell
-                    && (self.item_convoke(&a.item) || self.item_improvise(&a.item) || delving)
-                    || a.tap_payment().is_some();
-                if contributors && a.convoke.is_none() {
-                    a.convoke = Some(Box::new(convoke::ConvokeSelection::new(
-                        a.total_cost.expect("locked mana cost"),
-                    )));
-                }
-                self.state.pending = if self.item_convoke(&a.item) {
-                    Pending::Convoke {
-                        player: a.item.controller,
-                    }
-                } else if improvise::potential(
-                    self,
-                    a.item
-                        .source
-                        .expect("cost announcement has object source")
-                        .card,
-                ) {
-                    Pending::Improvise {
-                        player: a.item.controller,
-                    }
-                } else if delving {
-                    Pending::Delve {
-                        player: a.item.controller,
-                    }
-                } else if let Some(payment) = a.tap_payment() {
-                    match payment.kind {
-                        waterbend::TapPaymentKind::Waterbend(_) => Pending::Waterbend {
-                            player: a.item.controller,
-                        },
-                        waterbend::TapPaymentKind::Creatures => Pending::CreatureTapPayment {
-                            player: a.item.controller,
-                        },
-                    }
-                } else {
-                    Pending::PayCosts {
-                        player: a.item.controller,
-                    }
-                };
+                self.state.pending = self.open_mana_clause(&mut a);
                 self.state.announcing = Some(a);
             }
             CastCostClause::CraftSource => {

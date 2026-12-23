@@ -117,6 +117,30 @@ fn craft_position(p: Player, islands: usize) -> (Game, CardId) {
 }
 
 #[test]
+fn opposing_ironheart_does_not_offer_improvise_for_craft() {
+    let p = Player::P0;
+    let (game, jewel) = craft_position(p, 5);
+    let payments = |mut game: Game| {
+        act(&mut game, announce(jewel));
+        act(&mut game, Action::BeginOrderedCosts);
+        choose_clause(&mut game, CastCostClause::Mana);
+        let actions = game.legal_actions();
+        assert_eq!(game.state.pending, Pending::PayCosts { player: p });
+        assert!(actions.iter().any(|a| matches!(a, Action::PayCosts { .. })));
+        actions
+    };
+    let control = payments(game.clone());
+    let mut opposed = game;
+    put(
+        &mut opposed,
+        p.other(),
+        "Ironheart, Clever Champion",
+        Zone::Battlefield,
+    );
+    assert_eq!(payments(opposed), control);
+}
+
+#[test]
 fn craft_mana_shortfall_is_pruned_before_any_search_expansion() {
     for p in [Player::P0, Player::P1] {
         let (mut game, jewel) = craft_position(p, 5);

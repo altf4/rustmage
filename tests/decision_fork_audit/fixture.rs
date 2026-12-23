@@ -150,6 +150,17 @@ impl Deal {
 // the entire rules checkpoint after normalizing only this replay metadata.
 #[track_caller]
 fn assert_reference(actual: &SearchGame, reference: &SearchGame) {
+    let game = actual.game();
+    // Every contributor prompt must have a selection for its advertised method.
+    let valid = match game.state.pending {
+        Pending::Convoke { .. } => game.convoke_choice().is_some(),
+        Pending::Improvise { .. } => game.improvise_choice().is_some(),
+        Pending::Delve { .. } => game.delve_choice().is_some(),
+        Pending::Waterbend { .. } => game.waterbend_choice().is_some(),
+        Pending::CreatureTapPayment { .. } => game.creature_tap_payment().is_some(),
+        _ => true,
+    };
+    assert!(valid, "missing selection for {:?}", game.state.pending);
     if actual.snapshot() == reference.snapshot() {
         return;
     }

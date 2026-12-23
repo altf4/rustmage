@@ -11202,10 +11202,10 @@ impl Game {
             Action::ChooseEndure { put_counters } => self.choose_endure(put_counters),
             Action::ChooseDungeon { dungeon } => self.choose_dungeon(dungeon),
             Action::ChooseDungeonRoom { room } => self.choose_dungeon_room(room),
-            Action::BeginConvoke => self.begin_convoke(),
+            Action::BeginConvoke => self.begin_contributors(convoke::ContributorKind::Convoke),
             Action::ChooseHarmonizer { object } => self.choose_harmonizer(object),
-            Action::BeginImprovise => self.begin_improvise(),
-            Action::BeginDelve => self.begin_delve(),
+            Action::BeginImprovise => self.begin_contributors(convoke::ContributorKind::Improvise),
+            Action::BeginDelve => self.begin_contributors(convoke::ContributorKind::Delve),
             Action::BeginWaterbend | Action::BeginCreatureTapPayment => {
                 self.begin_tap_payment();
             }

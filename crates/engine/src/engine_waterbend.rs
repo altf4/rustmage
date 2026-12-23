@@ -304,23 +304,17 @@ impl Game {
             .as_ref()
             .expect("payment announcement");
         let payment = announcement.tap_payment().expect("tap contributions");
+        if announcement.cast_costs.is_some() {
+            self.begin_ordered_costs();
+            return;
+        }
         let goal = self.funding_goal(announcement);
-        let announcement = self.state.announcing.as_mut().unwrap();
-        assert!(announcement.convoke.is_none());
-        announcement.convoke = Some(Box::new(convoke::ConvokeSelection::new(ManaCost {
+        let cost = ManaCost {
             colored: goal.required,
             generic: goal.generic,
-        })));
-        let player = announcement.item.controller;
-        self.state.pending = if let Some(costs) = &mut announcement.cast_costs {
-            costs.mana_closed = true;
-            Pending::CastCosts { player }
-        } else {
-            match payment.kind {
-                TapPaymentKind::Waterbend(_) => Pending::Waterbend { player },
-                TapPaymentKind::Creatures => Pending::CreatureTapPayment { player },
-            }
         };
+        self.state.pending = convoke::ContributorKind::Tap(payment.kind)
+            .open(self.state.announcing.as_mut().unwrap(), cost);
     }
 
     pub(super) fn choose_tap_payment_contributor(&mut self, object: ObjectRef) {

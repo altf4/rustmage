@@ -7067,16 +7067,23 @@ impl Game {
                 }
             });
         }
-        if done {
-            return true;
+        // A closed Mana clause can still spend floating mana, but cannot
+        // start a second payment or reopen the mana-ability window.
+        if done || self.cast_costs_mana_paid() {
+            return done;
         }
-        // A public suppressed/linked provider may grant convoke only after an
-        // additional cost. Let that cost be paid first; selecting the mana clause
-        // still requires a complete payment with the grant actually available.
-        let deferred_convoke = !convoke
-            && announcement.item.kind == StackKind::Spell
-            && convoke::item_potential(self, &announcement.item);
-        if (deferred_convoke
+        // An earlier nonmana cost may restore a suppressed grant. Offer cost
+        // ordering in that case and check the live grant at the Mana clause.
+        let improvise = self.item_improvise(&announcement.item);
+        let deferred_grant = announcement.item.kind == StackKind::Spell
+            && ((!convoke && convoke::item_potential(self, &announcement.item))
+                || (!improvise
+                    && state.has_ordered_convoke()
+                    && announcement
+                        .item
+                        .source
+                        .is_some_and(|s| improvise::potential(self, s.card))));
+        if (deferred_grant
             || delve::potential(self)
             || announcement
                 .conspire
@@ -7125,29 +7132,13 @@ impl Game {
             || announcement
                 .additional_cost()
                 .is_some_and(|s| s.kind.additional_life_payment().is_some()))
-            && announcement
-                .cast_costs
-                .as_ref()
-                .is_some_and(|c| !c.mana_closed)
+            && announcement.cast_costs.is_some()
             && state.cost_completion()
             && emit(Action::BeginOrderedCosts)
         {
             return true;
         }
-        // Closing the mana window can precede a nonmana cost that restores
-        // the grant. Individual artifact selections still require it live.
         let delving = self.item_delve(&announcement.item);
-        let artifact = self.item_improvise(&announcement.item)
-            || (announcement.item.kind == StackKind::Spell
-                && announcement.cast_costs.is_some()
-                && improvise::potential(
-                    self,
-                    announcement
-                        .item
-                        .source
-                        .expect("cost announcement has object source")
-                        .card,
-                ));
         let activation_tap = announcement
             .tap_payment()
             .and_then(|payment| match payment.kind {
@@ -7162,7 +7153,7 @@ impl Game {
                 }
                 waterbend::TapPaymentKind::Creatures => None,
             });
-        if (convoke || artifact || delving || activation_tap.is_some())
+        if (convoke || improvise || delving || activation_tap.is_some())
             && (if state.has_ordered_convoke() {
                 state.cost_completion()
             } else {
@@ -7178,7 +7169,7 @@ impl Game {
                 )
             })
             && ((convoke && emit(Action::BeginConvoke))
-                || (artifact && emit(Action::BeginImprovise))
+                || (improvise && emit(Action::BeginImprovise))
                 || (delving && emit(Action::BeginDelve))
                 || activation_tap.is_some_and(&mut *emit))
         {
