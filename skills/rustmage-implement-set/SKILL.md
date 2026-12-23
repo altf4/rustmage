@@ -120,6 +120,26 @@ recommended tap as an ordinary action on an independent branch.
 Follow [the legality contract](../../docs/legality.md) and the scaling tests in
 the testing reference before declaring a shared mechanic complete.
 
+## Check the cost of global static abilities
+
+Trace a whole board query before copying an existing card. A filter called
+for each recipient that scans all attackers turns a simple haste grant into
+quadratic work. Repeating that evaluation for each combatant compounds it.
+
+- Use the narrowest fragment that expresses the rule. For creatures you
+  control, consider `ControlledPermanentKeywords` with `kinds: 1` or
+  `ControlledCreatureKindBonus`. Preserve “other”, controller, mode, timing
+  and ability group. For an artifact **and** creature keyword grant, check
+  `ControlledPermanentAllKindsKeywords` for the required intersection.
+- Resolve attack status and subtypes only when the filter needs them. Share
+  one recipient's facts across subtype alternatives. Check a self-only
+  effect on its source. Evaluate a provider's threshold once per unchanged
+  query. Keep recipient-dependent counts separate and scope reuse to the
+  exact source incarnation, layer and board or payment projection.
+- For a new or changed shared path, follow the
+  [large-board checks](references/testing-strategy.md#test-global-static-abilities).
+  Reuse that proof for other cards taking the same path.
+
 ## Select complete-card work
 
 Complete one full set at a time. Foundations (FDN) is the first milestone; finish

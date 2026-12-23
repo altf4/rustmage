@@ -112,6 +112,23 @@ and unchanged state on a forced handoff. Add new query boundaries to
 `crates/test-access/tests/legality.rs`. Run its `fixture` suite and the
 owning rules tests through the resource guard before set acceptance.
 
+## Test global static abilities
+
+Measure a complete ability evaluation and a single characteristic query over
+all recipients separately. Test a small army and a large one (for example,
+40 and 171 tokens). Hold the board fixed and vary zero versus all attacking.
+An unconditional bonus should incur no extra attacker scans. For a combat
+grant, check the actual defender and an ineligible recipient. Change the
+board between queries and verify that the old result disappears.
+
+Use the guarded work meter where available. In the `bug_regressions` suite,
+`static_abilities` uses `Game::limit_next_legality_check` and `Game::check_work`
+to enforce a fixed allowance per input object and assert the resulting
+keywords and stats. Include a standalone query so an outer menu's index
+cannot hide repeated scans. If providers can multiply, vary their count
+independently and together with recipients. Explain any remaining product
+and count actual emitted rows separately. Wall time alone cannot prove the bound.
+
 ## Use cached focused runs while authoring
 
 The engine, per-set definitions and integration tests compile separately. Complete
