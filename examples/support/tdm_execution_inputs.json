@@ -311,7 +311,7 @@
     "crates/engine/src/engine_linked_choices.rs": "c9b9fe4a649690f7acbb254c57892e95c68da1811bfd8eee4fbf56a6691b782c",
     "crates/engine/src/engine_linked_copies.rs": "977d9e861b057c4fb71d7e40818d5550a8befaf84cfe1aa8388419db795c294c",
     "crates/engine/src/engine_linked_exile_effects.rs": "2959f4c8351254c49806c1b76bdea684635c7b57e9a97eb911cd721a1834c2ed",
-    "crates/engine/src/engine_linked_source_casts.rs": "7a185f1fd1a65dace045128323b481e0b44d9184fedbea24a59f09d2590d6604",
+    "crates/engine/src/engine_linked_source_casts.rs": "4c3866fbd457a608cf48b44f679718bbbf45e6c470590ec09a1bd067907d7ba0",
     "crates/engine/src/engine_live_counters.rs": "1a247907209739e49990e6bec8a980ed1c168e6ebf81ba439b0f14760ba46523",
     "crates/engine/src/engine_live_static_stats.rs": "4a7862615ca8542765b89782b0012aaaaffb89e7821eb8a04f4fe768f7eefd04",
     "crates/engine/src/engine_mana_announcements.rs": "78d81674a1defdf27d8766f0fad8ab4274a955bcedfed9cf7f4f58c0d7769842",
