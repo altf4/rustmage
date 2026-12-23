@@ -1066,6 +1066,11 @@ pub(super) trait CharacteristicWorld {
         self.life_lost_amount(player) > 0
     }
     fn attacking(&self, id: CardId) -> bool;
+    /// The underlying row is shared with projections. Check projected
+    /// membership and incarnation before using its defender.
+    fn attacker_row(&self, id: CardId) -> Option<&Attacker> {
+        ability_evaluation::attacker(self.game(), id)
+    }
     /// Exact current combat subject in this actual or projected world.
     fn attacking_defender(&self, id: CardId) -> Option<CombatDefender> {
         if !self.attacking(id)
@@ -1074,7 +1079,7 @@ pub(super) trait CharacteristicWorld {
         {
             return None;
         }
-        ability_evaluation::attacker(self.game(), id)?.defender
+        self.attacker_row(id)?.defender
     }
 
     /// Effective string name in this actual or speculative object world.

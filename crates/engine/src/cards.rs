@@ -10295,15 +10295,33 @@ impl CreatureFilter {
         same: bool,
         attacking: bool,
     ) -> bool {
+        self.matches_characteristics_with(card, token, kinds, || added, yours, same, || attacking)
+    }
+
+    // Resolving subtypes or combat membership can require a board walk.
+    #[allow(clippy::too_many_arguments)]
+    #[doc(hidden)]
+    pub fn matches_characteristics_with<S: SubtypeQuery>(
+        self,
+        card: Card,
+        token: bool,
+        kinds: u16,
+        added: impl FnOnce() -> S,
+        yours: bool,
+        same: bool,
+        attacking: impl FnOnce() -> bool,
+    ) -> bool {
         (match self.relation {
             0 => yours,
             1 => !yours,
             _ => true,
         }) && (!self.other || !same)
-            && self.subtype.is_none_or(|subtype| added.has(card, subtype))
-            && (!self.attacking || attacking)
             && self.tokens.is_none_or(|tokens| token == tokens)
             && (!self.artifact || kinds & 16 != 0)
+            && (!self.attacking || attacking())
+            && self
+                .subtype
+                .is_none_or(|subtype| added().has(card, subtype))
     }
 }
 
@@ -10335,6 +10353,32 @@ impl KeywordGrant {
         attacking: bool,
         own_turn: bool,
     ) -> bool {
+        self.matches_characteristics_with(
+            card,
+            token,
+            kinds,
+            || added,
+            yours,
+            same,
+            || attacking,
+            own_turn,
+        )
+    }
+
+    // Resolving subtypes or combat membership can require a board walk.
+    #[allow(clippy::too_many_arguments)]
+    #[doc(hidden)]
+    pub fn matches_characteristics_with<S: SubtypeQuery>(
+        self,
+        card: Card,
+        token: bool,
+        kinds: u16,
+        added: impl FnOnce() -> S,
+        yours: bool,
+        same: bool,
+        attacking: impl FnOnce() -> bool,
+        own_turn: bool,
+    ) -> bool {
         assert_eq!(
             self.filter.keyword,
             Keywords::NONE,
@@ -10344,7 +10388,7 @@ impl KeywordGrant {
             && (!self.source_only || same)
             // A tribal noun may also describe a noncreature kindred permanent.
             && (self.filter.subtype.is_some() || kinds & 1 != 0)
-            && self.filter.matches_characteristics(card, token, kinds, added, yours, same, attacking)
+            && self.filter.matches_characteristics_with(card, token, kinds, added, yours, same, attacking)
     }
 }
 

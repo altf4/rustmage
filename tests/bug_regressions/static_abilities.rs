@@ -1,0 +1,286 @@
+use crate::support::*;
+use rustmage as _;
+use rustmage_core::{cards::*, engine::*};
+
+const GNOME: Card = Card::from_catalogue_id(5267);
+
+fn army(name: &str, size: usize) -> (Game, Vec<CardId>) {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let source = put(&mut game, p, name, Zone::Battlefield);
+    if name == "Curse of Hospitality" {
+        game.state.objects[source as usize].attached_to_player = Some(p.other());
+    }
+    let mut attackers = Vec::new();
+    for _ in 0..size {
+        let card = spawn(&mut game, p, GNOME, Zone::Battlefield);
+        game.state.objects[card as usize].tapped = true;
+        game.state.attackers.push(Attacker {
+            card,
+            defender: Some(CombatDefender::Player(p.other())),
+            blocked: false,
+        });
+        attackers.push(card);
+    }
+    game.state.step = Step::Blockers;
+    (game, attackers)
+}
+
+#[test]
+fn ability_work_scales_with_the_army() {
+    for (name, expected) in [
+        ("Garruk's Uprising", Keywords::TRAMPLE),
+        ("Kaheera, the Orphanguard", Keywords::NONE),
+        ("Blade Historian", Keywords::DOUBLE_STRIKE),
+        ("Hellspur Posse Boss", Keywords::NONE),
+        ("At Knifepoint", Keywords::NONE),
+        ("Toby, Beastie Befriender", Keywords::FLYING),
+        (
+            "Jetmir, Nexus of Revels",
+            Keywords::VIGILANCE
+                .union(Keywords::TRAMPLE)
+                .union(Keywords::DOUBLE_STRIKE),
+        ),
+        ("Oviya, Automech Artisan", Keywords::TRAMPLE),
+        ("Curse of Hospitality", Keywords::TRAMPLE),
+        ("Yuan-Ti Malison", Keywords::NONE),
+        ("Gutter Skulker", Keywords::NONE),
+    ] {
+        for n in [40, 171] {
+            let (game, attackers) = army(name, n);
+            // A grant may pass over the board, but must not count the same
+            // objects or walk the attacker list again for each recipient.
+            Game::limit_next_legality_check(200 * game.state.objects.len());
+            let evaluation = game
+                .check_work(|| ability_evaluation::evaluate_abilities(&game))
+                .unwrap_or_else(|| panic!("{name} exceeded the ability budget at {n}"));
+            Game::limit_next_legality_check(200 * game.state.objects.len());
+            game.check_work(|| {
+                let query = game.characteristic_query();
+                for &id in &attackers {
+                    assert_eq!(query.keywords(id), expected, "{name}");
+                }
+            })
+            .unwrap_or_else(|| panic!("{name} exceeded the keyword budget at {n}"));
+            for id in attackers {
+                assert_eq!(
+                    evaluation.result.objects[id as usize].keywords, expected,
+                    "{name}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn stat_work_scales_with_the_army() {
+    for (name, expected) in [
+        ("Glorious Anthem", (2, 2)),
+        ("Goblin Oriflamme", (2, 1)),
+        ("Ferocity of the Wilds", (2, 1)),
+        ("Spider-Ham, Peter Porker", (1, 1)),
+        ("Jetmir, Nexus of Revels", (4, 1)),
+        ("Cid, Timeless Artificer", (2, 2)),
+    ] {
+        for n in [40, 171] {
+            let (game, attackers) = army(name, n);
+            Game::limit_next_legality_check(200 * game.state.objects.len());
+            game.check_work(|| {
+                let query = game.characteristic_query();
+                for id in attackers {
+                    let stats = query.stats(id);
+                    assert_eq!((stats.power, stats.toughness), expected, "{name}");
+                }
+            })
+            .unwrap_or_else(|| panic!("{name} exceeded the stat budget at {n}"));
+        }
+    }
+}
+
+#[test]
+fn jetmir_counts_are_per_source_and_refresh_when_a_creature_leaves() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    for player in [p, p.other()] {
+        put(
+            &mut game,
+            player,
+            "Jetmir, Nexus of Revels",
+            Zone::Battlefield,
+        );
+    }
+    let ours = put(&mut game, p, "Bear Cub", Zone::Battlefield);
+    let theirs = put(&mut game, p.other(), "Bear Cub", Zone::Battlefield);
+    let third = put(&mut game, p, "Bear Cub", Zone::Battlefield);
+    let check = |game: &Game, enabled: bool| {
+        let query = game.characteristic_query();
+        let evaluation = ability_evaluation::evaluate_abilities(game);
+        for (id, buffed) in [(ours, enabled), (theirs, false)] {
+            let keywords = evaluation.result.objects[id as usize].keywords;
+            assert_eq!(keywords.contains(Keywords::VIGILANCE), buffed);
+            assert_eq!(query.stats(id).power, if buffed { 3 } else { 2 });
+        }
+    };
+    check(&game, true);
+    game.move_object(third, Zone::Exile);
+    check(&game, false);
+}
+
+#[test]
+fn subtype_unions_match_each_recipient_once_and_exclude_the_source() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let boss = put(&mut game, p, "Hellspur Posse Boss", Zone::Battlefield);
+    let ham = put(&mut game, p, "Spider-Ham, Peter Porker", Zone::Battlefield);
+    let all = put(&mut game, p, "Feisty Spikeling", Zone::Battlefield);
+    let bear = put(&mut game, p, "Bear Cub", Zone::Battlefield);
+    let pirate = put(&mut game, p, "Spyglass Siren", Zone::Battlefield);
+    let enemy = put(&mut game, p.other(), "Feisty Spikeling", Zone::Battlefield);
+    let query = game.characteristic_query();
+    let evaluation = ability_evaluation::evaluate_abilities(&game);
+    for (id, haste, body) in [
+        (boss, false, (3, 5)), // A Lizard gets the bonus, but the Boss cannot grant itself haste.
+        (ham, false, (2, 2)),
+        (all, true, (3, 2)),
+        (bear, false, (3, 3)),
+        (pirate, true, (1, 1)),
+        (enemy, false, (2, 1)),
+    ] {
+        let keywords = evaluation.result.objects[id as usize].keywords;
+        assert_eq!(keywords.contains(Keywords::HASTE), haste, "card {id}");
+        let stats = query.stats(id);
+        assert_eq!((stats.power, stats.toughness), body, "card {id}");
+    }
+}
+
+#[test]
+fn entry_modes_and_attack_status_are_independent_for_each_recipient() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    for (player, mode) in [(p, 1), (p.other(), 0)] {
+        let siege = put(&mut game, player, "Frostcliff Siege", Zone::Battlefield);
+        game.set_entry_value(game.object_ref(siege), EntryChoiceValue::NamedMode(mode));
+    }
+    put(&mut game, p, "Blade Historian", Zone::Battlefield);
+    let card = put(&mut game, p, "Bear Cub", Zone::Battlefield);
+    let idle = put(&mut game, p, "Bear Cub", Zone::Battlefield);
+    let enemy = put(&mut game, p.other(), "Bear Cub", Zone::Battlefield);
+    game.state.step = Step::Attackers;
+    game.state.pending = Pending::Attackers;
+    act(&mut game, Action::Attack { card });
+    act(&mut game, Action::FinishAttackers);
+    let query = game.characteristic_query();
+    let evaluation = ability_evaluation::evaluate_abilities(&game);
+    let temur = Keywords::HASTE.union(Keywords::TRAMPLE);
+    for (id, power, keywords) in [
+        (card, 3, temur.union(Keywords::DOUBLE_STRIKE)),
+        (idle, 3, temur),
+        (enemy, 2, Keywords::NONE),
+    ] {
+        assert_eq!(query.stats(id).power, power);
+        assert_eq!(evaluation.result.objects[id as usize].keywords, keywords);
+    }
+}
+
+#[test]
+fn defenders_are_indexed_only_for_the_current_combat() {
+    let (mut game, gnomes) = army("Curse of Hospitality", 2);
+    let trample = |game: &Game| {
+        let evaluation = ability_evaluation::evaluate_abilities(game);
+        gnomes
+            .iter()
+            .map(|&id| {
+                evaluation.result.objects[id as usize]
+                    .keywords
+                    .contains(Keywords::TRAMPLE)
+            })
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(trample(&game), [true, true]);
+    game.state.attackers.clear();
+    assert_eq!(trample(&game), [false, false]);
+    game.state.attackers.push(Attacker {
+        card: gnomes[1],
+        defender: Some(CombatDefender::Player(Player::P1)),
+        blocked: false,
+    });
+    assert_eq!(trample(&game), [false, true]);
+}
+
+#[test]
+fn recipient_scaling_keeps_each_creatures_own_color_count() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    put(&mut game, p, "Forsaken Monument", Zone::Battlefield);
+    let gnome = spawn(&mut game, p, GNOME, Zone::Battlefield);
+    let bear = put(&mut game, p, "Bear Cub", Zone::Battlefield);
+    let query = game.characteristic_query();
+    for (id, expected) in [(gnome, (3, 3)), (bear, (2, 2))] {
+        let stats = query.stats(id);
+        assert_eq!((stats.power, stats.toughness), expected);
+    }
+}
+
+#[test]
+fn boarded_window_distinguishes_player_and_battle_in_one_army() {
+    let p = Player::P0;
+    for n in [40, 171] {
+        let (mut game, attackers) = army("Bear Cub", n);
+        put(&mut game, p.other(), "Boarded Window", Zone::Battlefield);
+        let battle = put(&mut game, p, "@fixture/siege-front", Zone::Battlefield);
+        let defender = game.object_ref(battle);
+        game.add_counter(battle, CounterKind::Defense, 8);
+        game.set_battle_protector(defender, p.other());
+        game.state.attackers[n - 1].defender = Some(CombatDefender::Battle(defender));
+        Game::limit_next_legality_check(200 * game.state.objects.len());
+        game.check_work(|| {
+            let query = game.characteristic_query();
+            for (index, id) in attackers.into_iter().enumerate() {
+                let stats = query.stats(id);
+                let power = i128::from(index == n - 1);
+                assert_eq!((stats.power, stats.toughness), (power, 1));
+            }
+        })
+        .expect("a defender lookup must not rescan the army");
+    }
+}
+
+#[test]
+fn self_grants_visit_only_their_provider_as_both_groups_grow() {
+    for (providers, recipients) in [(1, 171), (40, 40), (171, 40), (171, 171)] {
+        let p = Player::P0;
+        let (mut game, tokens) = army("Bear Cub", recipients);
+        let sources: Vec<_> = (0..providers)
+            .map(|_| put(&mut game, p, "Tonberry", Zone::Battlefield))
+            .collect();
+        Game::limit_next_legality_check(200 * game.state.objects.len());
+        let evaluation = game
+            .check_work(|| ability_evaluation::evaluate_abilities(&game))
+            .unwrap_or_else(|| panic!("self grants exceeded the budget at {providers} providers and {recipients} recipients"));
+        for id in sources {
+            assert_eq!(
+                evaluation.result.objects[id as usize].keywords,
+                Keywords::FIRST_STRIKE.union(Keywords::DEATHTOUCH)
+            );
+        }
+        for id in tokens {
+            assert_eq!(
+                evaluation.result.objects[id as usize].keywords,
+                Keywords::NONE
+            );
+        }
+    }
+}
+
+#[test]
+fn one_attacker_does_not_require_a_board_sized_table_for_each_idle_creature() {
+    let (mut game, tokens) = army("Blade Historian", 171);
+    game.state.attackers.truncate(1);
+    Game::limit_next_legality_check(160 * game.state.objects.len());
+    game.check_work(|| {
+        for (i, id) in tokens.into_iter().enumerate() {
+            assert_eq!(game.keywords(id).contains(Keywords::DOUBLE_STRIKE), i == 0);
+        }
+    })
+    .expect("each standalone lookup should only index one attacker");
+}

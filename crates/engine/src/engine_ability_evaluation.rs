@@ -414,6 +414,28 @@ pub(super) fn attacker(game: &Game, id: CardId) -> Option<&Attacker> {
         |a| a.card,
     )
 }
+
+/// Share actual combat rows across one standalone query. Size the index by
+/// attackers, since most objects may be idle. A visit already has its own index.
+pub(super) fn query_attacker<'a>(
+    game: &'a Game,
+    id: CardId,
+    attackers: &std::cell::OnceCell<linear::IdIndex>,
+) -> Option<&'a Attacker> {
+    let rows = &game.state.attackers;
+    if rows.len() <= 1 || current(game, |_| ()).is_some() {
+        return attacker(game, id);
+    }
+    let index = attackers.get_or_init(|| {
+        let mut index = linear::IdIndex::default();
+        for (i, attacker) in rows.iter().enumerate() {
+            index.insert(u128::from(attacker.card), i);
+        }
+        index
+    });
+    index.get(u128::from(id)).map(|i| &rows[i])
+}
+
 pub(super) fn blocking(game: &Game, id: CardId) -> bool {
     by_card(
         game,
@@ -700,7 +722,9 @@ fn shared_layers<W: CharacteristicWorld + ?Sized>(
     if let Some(set) = current(world, |view| slot(view, inherited).clone()).flatten() {
         return set;
     }
-    let set = Rc::new(evaluate(world, inherited));
+    // Standalone layer queries also need a single index of combat rows.
+    // Projections share the underlying combat list but evaluate their own objects.
+    let set = during_visit(world.game(), || Rc::new(evaluate(world, inherited)));
     current(world, |view| *slot(view, inherited) = Some(Rc::clone(&set)));
     set
 }
@@ -731,9 +755,11 @@ pub(super) fn controlled_subtype_keywords<W: CharacteristicWorld + ?Sized>(
                 && (!other || world.reference(id) != source)
                 && (!creature_only || world.kinds(id) & 1 != 0)
                 && (!legendary || world.legendary(id))
-                && subtypes
-                    .iter()
-                    .any(|&typ| world.subtypes(id).has(world.definition(id), typ)))
+                && {
+                    let added = world.subtypes(id);
+                    let card = world.definition(id);
+                    subtypes.iter().any(|&typ| added.has(card, typ))
+                })
             .then_some(keywords);
         }
         StaticAbilityFragment::ControlledSubtypeKeywords { subtype, keywords } => {
@@ -871,12 +897,33 @@ fn acquired_static_effect<W: CharacteristicWorld + ?Sized>(
         stats,
     ))
 }
+
+// A condition reads the provider in this world, independent of the recipient.
+// Keep the result local to this pass, including for a projected payment.
+fn grant_enabled<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    source: ObjectRef,
+    fragment: &StaticAbilityFragment,
+) -> bool {
+    match *fragment {
+        StaticAbilityFragment::KeywordGrant(_, grant)
+        | StaticAbilityFragment::StaticRuleGrant(_, grant) => {
+            (!grant.requires_life_gain || world.gained_life(world.object(source.card).controller))
+                && grant
+                    .condition
+                    .is_none_or(|value| world.value(value, source.card) != 0)
+        }
+        _ => true,
+    }
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 fn grant_fragment<W: CharacteristicWorld + ?Sized>(
     world: &W,
     source: ObjectRef,
     fragment: &StaticAbilityFragment,
     id: CardId,
+    subtypes: impl FnOnce() -> GrantedSubtypes,
     time: u64,
     mana_origin: ManaGrantOrigin,
 ) -> Option<LayerSixGrant> {
@@ -1060,7 +1107,10 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             bonus.keywords
         }
         StaticAbilityFragment::AttachmentAttackingKeywords(value) => {
-            if !world.attacking(id) || !world.attached(source, id) {
+            if provider.attached_to.is_none_or(|target| target.card != id)
+                || !world.attacking(id)
+                || !world.attached(source, id)
+            {
                 return None;
             }
             value
@@ -1714,18 +1764,16 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
         }
         StaticAbilityFragment::KeywordGrant(_, grant)
         | StaticAbilityFragment::StaticRuleGrant(_, grant) => {
-            if grant
-                .condition
-                .is_some_and(|value| world.value(value, source.card) == 0)
-                || (grant.requires_life_gain && !world.gained_life(provider.controller))
-                || !grant.matches_characteristics(
+            let same = world.reference(id) == source;
+            if (grant.source_only && !same)
+                || !grant.matches_characteristics_with(
                     target.card,
                     target.is_token(),
                     world.kinds(id),
-                    world.subtypes(id),
+                    subtypes,
                     own,
-                    world.reference(id) == source,
-                    world.attacking(id),
+                    same,
+                    || world.attacking(id),
                     provider.controller == world.game().state.active,
                 )
             {
@@ -2313,13 +2361,40 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                 };
                 let mut rows = Vec::new();
                 if provides {
-                    for (target, _) in game.state.objects.iter().enumerate() {
+                    // Keep the original fragment numbers and recipient order.
+                    // Most groups have no disabled grants and need no table.
+                    let mut disabled = None;
+                    for (index, fragment) in origin.fragments.iter().enumerate() {
+                        if !grant_enabled(world, source, fragment) {
+                            disabled.get_or_insert_with(|| {
+                                legality_work::table(false, origin.fragments.len())
+                            })[index] = true;
+                        }
+                    }
+                    // A group consisting entirely of self grants cannot emit
+                    // rows for any other object. Mixed groups keep the full pass.
+                    let self_only = origin.fragments.iter().all(|fragment| {
+                        matches!(fragment, StaticAbilityFragment::KeywordGrant(_, grant) if grant.source_only)
+                    });
+                    let targets = if self_only {
+                        i..i + 1
+                    } else {
+                        0..game.state.objects.len()
+                    };
+                    for target in targets {
+                        legality_work::charge(1);
+                        let id = target as CardId;
+                        let subtypes = std::cell::LazyCell::new(|| world.subtypes(id));
                         for (index, fragment) in origin.fragments.iter().enumerate() {
+                            if disabled.as_ref().is_some_and(|flags| flags[index]) {
+                                continue;
+                            }
                             if let Some(row) = grant_fragment(
                                 world,
                                 source,
                                 fragment,
-                                target as CardId,
+                                id,
+                                || *subtypes,
                                 time,
                                 ManaGrantOrigin::Static {
                                     line: origin.line,
@@ -2711,12 +2786,23 @@ pub(super) fn apply_rule_effects<W: CharacteristicWorld + ?Sized>(
                 ) {
                     continue;
                 }
-                for (recipient, _) in game.state.objects.iter().enumerate() {
+                if !grant_enabled(world, reference, fragment) {
+                    continue;
+                }
+                let recipients = match fragment {
+                    StaticAbilityFragment::StaticRuleGrant(_, grant) if grant.source_only => {
+                        i..i + 1
+                    }
+                    _ => 0..game.state.objects.len(),
+                };
+                for recipient in recipients {
+                    legality_work::charge(1);
                     if let Some(row) = grant_fragment(
                         world,
                         reference,
                         fragment,
                         recipient as CardId,
+                        || world.subtypes(recipient as CardId),
                         0,
                         ManaGrantOrigin::Static {
                             line: origin.line,
