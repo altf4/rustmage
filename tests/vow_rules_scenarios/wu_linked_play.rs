@@ -175,7 +175,7 @@ fn a_new_controller_uses_an_opaque_pile_marker_before_learning_the_kind_of_play(
             .filter(|a| matches!(a, Action::AttemptHiddenLinkedPlay { .. }))
             .collect();
         assert_eq!(attempts.len(), 1);
-        selections.push(attempts[0].clone());
+        selections.push(check_partial_menu(&g, &attempts[0]));
         // With no possible land or spell play, a face-down card cannot be
         // revealed merely by attempting its otherwise opaque marker.
         let mut locked = g.clone();
@@ -223,4 +223,51 @@ fn a_new_controller_uses_an_opaque_pile_marker_before_learning_the_kind_of_play(
         assert_eq!(g.observe(p).linked_free_cast_uses.len(), 1);
     }
     assert_eq!(selections[0], selections[1]);
+}
+
+#[test]
+fn blind_attempts_skip_ineligible_links_without_extra_marker_lookups() {
+    let p = Player::P0;
+    let back = Card::from_name("Anthem of Champions").unwrap();
+    let _rules = fixture_rules::activate(&[(back, &BACK)]);
+    for count in [1, 256] {
+        let mut g = scenario(p);
+        let id = spawn(&mut g, p, back, Zone::Battlefield);
+        let source = g.object_ref(id);
+        // Links from an acquired ability are skipped before any object or
+        // marker lookup. A blind proposal must skip them just as cheaply.
+        for _ in 0..count {
+            let card = spawn(&mut g, p, Card::Forest, Zone::Exile);
+            let object = g.object_ref(card);
+            g.record_linked_face_down_pile(object, 0, Some(source));
+            g.link_exile_with_cohort(source, None, Some(1), object);
+        }
+        let card = spawn(&mut g, p, Card::Forest, Zone::Exile);
+        let object = g.object_ref(card);
+        g.remember_linked_face_down_exile(source, None, object);
+        let marker = g.face_down_exile_marker(object).unwrap();
+        let attempt = Action::AttemptHiddenLinkedPlay { source, marker };
+        let (limit, _) = check_partial_menu(&g, &attempt);
+        let ceiling = 1024 + 64 * count;
+        assert!(limit <= ceiling, "{limit} units for {count} earlier links");
+
+        let wrong = Action::AttemptHiddenLinkedPlay {
+            source,
+            marker: g.face_down_exile_links()[0].marker,
+        };
+        // The visitor must skip the valid but unrelated marker and finish
+        // within the allowance even on rejection.
+        Game::limit_next_legality_check(ceiling);
+        assert_eq!(
+            g.check_work(|| g.visit_requested_actions(Some(&wrong), |a| {
+                matches!(a, Action::AttemptHiddenLinkedPlay { .. })
+            })),
+            Some(false)
+        );
+        reject(&mut g, wrong);
+        g.move_object(id, Zone::Hand);
+        g.move_object(id, Zone::Battlefield);
+        reject(&mut g, attempt);
+        assert!(!g.can_view_hideaway(p, object));
+    }
 }

@@ -375,6 +375,8 @@ fn each_affected_controller_orders_the_same_two_replacements_independently() {
     let view = g.observe(p).entry_copy.unwrap();
     assert_eq!(view.entrant, g.object_ref(own));
     assert_eq!(view.external, [first, second]);
+    assert_eq!(view.active_definition, None);
+    assert_eq!(view.origin, None);
     reject(&mut g, Action::ChooseEntryCopy { object: None });
     let checkpoint = g.snapshot();
     let mut branch = g.clone();

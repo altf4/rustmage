@@ -135,24 +135,24 @@ impl Game {
         let Some(links) = self.state.linked_choices.as_ref() else {
             return false;
         };
-        // A blind attempt names a public marker. Never compare a hidden
-        // card's face or print a private identifier in order to narrow it.
+        // Resolving a blind proposal up front charges a second scan of the
+        // links. Match its public marker only where the menu already reads it.
+        enum Request {
+            All,
+            Known(ObjectRef, CardId),
+            Blind(ObjectRef, u64),
+        }
         let requested = match proposed {
-            None => None,
+            None => Request::All,
             Some(
                 Action::AttemptHiddenLinkedPlay { source, marker }
                 | Action::AttemptHiddenLinkedDisguise { source, marker },
-            ) => {
-                let Some(object) = self.hidden_linked_object(*source, *marker) else {
-                    return false;
-                };
-                Some((*source, object.card))
-            }
-            Some(Action::AnnounceLinkedFree { card, source, .. }) => Some((*source, *card)),
+            ) => Request::Blind(*source, *marker),
+            Some(Action::AnnounceLinkedFree { card, source, .. }) => Request::Known(*source, *card),
             Some(
                 Action::PlayLinkedFreeLand { object, source, .. }
                 | Action::PlayLinkedPaidLand { object, source, .. },
-            ) => Some((*source, object.card)),
+            ) => Request::Known(*source, object.card),
             // Revealed paid spells use the per-card linked casting visitor.
             Some(_) => return false,
         };
@@ -161,8 +161,13 @@ impl Game {
         for link in &links.links {
             let source = link.source;
             let object = link.exiled;
-            if requested.is_some_and(|wanted| wanted != (source, object.card))
-                || link.acquired_link_cohort.is_some()
+            let wanted_marker = match requested {
+                Request::All => None,
+                Request::Known(s, card) if s == source && card == object.card => None,
+                Request::Blind(s, marker) if s == source => Some(marker),
+                _ => continue,
+            };
+            if link.acquired_link_cohort.is_some()
                 || self.state.objects[object.card as usize].zone != Zone::Exile
                 || self.object_ref(object.card) != object
                 || !self
@@ -182,14 +187,17 @@ impl Game {
             if !class && !free {
                 continue;
             }
-            if class && self.can_view_hideaway(player, object) {
-                // Paid spells are enumerated by the regular linked casting routes.
-                if self.visit_linked_class_lands(player, source, object, emit) {
-                    return true;
-                }
-                continue;
-            }
             if self.can_view_hideaway(player, object) {
+                if wanted_marker.is_some() {
+                    continue;
+                }
+                if class {
+                    // Paid spells are enumerated by the regular linked casting routes.
+                    if self.visit_linked_class_lands(player, source, object, emit) {
+                        return true;
+                    }
+                    continue;
+                }
                 let mut visit =
                     |game: &Game| game.visit_revealed_linked_play(player, source, object, emit);
                 let offered = if self.exiled_face_down(object) {
@@ -202,11 +210,14 @@ impl Game {
                 if offered {
                     return true;
                 }
-            } else if *public_play_available.get_or_insert_with(|| {
-                self.can_play_land_now(player)
-                    || (!self.casting_prohibited_for(player)
-                        && !self.nonhand_cast_prohibited(player))
-            }) && let Some(marker) = self.face_down_exile_marker(object)
+            } else if !matches!(requested, Request::Known(..))
+                && *public_play_available.get_or_insert_with(|| {
+                    self.can_play_land_now(player)
+                        || (!self.casting_prohibited_for(player)
+                            && !self.nonhand_cast_prohibited(player))
+                })
+                && let Some(marker) = self.face_down_exile_marker(object)
+                && wanted_marker.is_none_or(|wanted| wanted == marker)
             {
                 if emit(Action::AttemptHiddenLinkedPlay { source, marker }) {
                     return true;

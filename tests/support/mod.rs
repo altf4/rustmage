@@ -305,6 +305,49 @@ pub(crate) fn settle(g: &mut Game) {
     panic!("48-action resolution budget exhausted");
 }
 
+/// Check an indexed suggestion with just enough work to list it. Return the
+/// cutoff and prefix so fixtures can compare worlds with different hidden cards.
+#[track_caller]
+pub(crate) fn check_partial_menu(game: &Game, action: &Action) -> (usize, Vec<Action>) {
+    let actor = game.actor().unwrap();
+    let mut control = game.clone();
+    act(&mut control, action.clone());
+
+    let (mut low, mut high) = (0, 1 << 20);
+    while low < high {
+        let mid = (low + high) / 2;
+        Game::limit_next_legality_check(mid);
+        if game.legal_actions().contains(action) {
+            high = mid;
+        } else {
+            low = mid + 1;
+        }
+    }
+    Game::limit_next_legality_check(low);
+    let menu = game.legal_action_space();
+    assert!(menu.manual_actions);
+    let index = menu.choices.iter().position(|a| a == action).unwrap();
+
+    // Indexed lookup consumes the one-shot limit before it calls apply.
+    // Exercise raw validation independently with the same allowance.
+    let mut indexed = game.clone();
+    let mut raw = game.clone();
+    Game::limit_next_legality_check(low);
+    let by_index = indexed.apply_index(actor, game.revision(), index);
+    Game::limit_next_legality_check(low);
+    let by_action = raw.apply(actor, action.clone());
+    assert_eq!(
+        (by_index, by_action),
+        (Ok(()), Ok(())),
+        "{action:?} at {low} units"
+    );
+    for branch in [indexed, raw] {
+        assert_eq!(branch.snapshot(), control.snapshot());
+        assert_eq!(branch.revision(), control.revision());
+    }
+    (low, menu.choices)
+}
+
 /// Membership work must not scale with the numeric position of a choice.
 #[track_caller]
 pub(crate) fn check_numeric_proposal(game: &Game, action: Action, expected: bool) {

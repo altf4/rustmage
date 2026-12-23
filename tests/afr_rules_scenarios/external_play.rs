@@ -637,14 +637,18 @@ fn a_stolen_class_commits_to_disguise_before_the_new_controller_sees_the_card() 
             main_phase(&mut game, actor);
             game.state.players[actor.index()].mana = [0, 3, 0, 0, 0, 0];
             assert!(!game.can_view_hideaway(actor, object));
-            let actions = game.observe(actor).actions;
+            let marker = game.face_down_exile_marker(object).unwrap();
+            let disguise = Action::AttemptHiddenLinkedDisguise { source, marker };
+            let normal = Action::AttemptHiddenLinkedPlay { source, marker };
+            let actions = (
+                game.observe(actor).actions,
+                check_partial_menu(&game, &disguise),
+                check_partial_menu(&game, &normal),
+            );
             if let Some(previous) = &public_actions {
                 assert_eq!(previous, &actions);
             }
             public_actions = Some(actions);
-            let marker = game.face_down_exile_marker(object).unwrap();
-            let disguise = Action::AttemptHiddenLinkedDisguise { source, marker };
-            let normal = Action::AttemptHiddenLinkedPlay { source, marker };
             let known_method = Action::AnnounceLinkedAlternative {
                 object,
                 source,
@@ -738,6 +742,45 @@ fn a_stolen_class_commits_to_disguise_before_the_new_controller_sees_the_card() 
 }
 
 #[test]
+fn blind_disguise_skips_other_eligible_piles_of_the_same_class() {
+    let p = Player::P0;
+    let class = Card::from_name("Stormchaser's Talent").unwrap();
+    let smuggler = Card::from_name("Bubble Smuggler").unwrap();
+    let _scope = fixture_rules::activate(&[(class, &ROGUE)]);
+    let mut game = scenario(p);
+    let id = spawn(&mut game, p, class, Zone::Battlefield);
+    raise_class(&mut game, p, id);
+    let source = game.object_ref(id);
+    game.state.players[p.index()].mana = [0, 3, 0, 0, 0, 0];
+
+    // Alternate piles the current and former controller may look at.
+    let mut add_pile = |viewer: Player, card| {
+        let id = spawn(&mut game, viewer.other(), card, Zone::Exile);
+        let object = game.object_ref(id);
+        game.record_linked_face_down_pile(object, 1 << viewer.index(), Some(source));
+        game.link_exile_to_ability(source, None, object);
+        object
+    };
+    let earlier = 64;
+    for i in 0..earlier {
+        add_pile(if i % 2 == 0 { p } else { p.other() }, Card::Forest);
+    }
+    let object = add_pile(p.other(), smuggler);
+    let marker = game.face_down_exile_marker(object).unwrap();
+    let disguise = Action::AttemptHiddenLinkedDisguise { source, marker };
+    check_partial_menu(&game, &disguise);
+
+    // A raw request should fund only the selected pile.
+    Game::limit_next_legality_check(1024 + 64 * earlier);
+    act(&mut game, disguise);
+    pay(&mut game);
+    assert_eq!(
+        game.observe(p).face_down_spells[0].underlying,
+        Some(smuggler)
+    );
+}
+
+#[test]
 fn hostile_mana_payment_restores_the_stolen_class_pile_and_each_proposals_visibility() {
     let original = Player::P1;
     let caster = original.other();
@@ -801,6 +844,13 @@ fn hostile_mana_payment_restores_the_stolen_class_pile_and_each_proposals_visibi
     let floating = [0, 1, 0, 0, 0, 0];
     game.state.players[caster.index()].mana = floating;
     let disguise = Action::AttemptHiddenLinkedDisguise { source, marker };
+    reject(
+        &mut game,
+        Action::AttemptHiddenLinkedDisguise {
+            source,
+            marker: other_pile.marker,
+        },
+    );
     let sacrifice = Action::TapGrantedMana {
         card: prison,
         grantor: game.object_ref(grant),

@@ -7,6 +7,7 @@ mod auto_tap_payments;
 mod auto_tap_search;
 mod auto_tap_special;
 mod auto_tap_spending;
+mod bounded_choice_queries;
 mod grouped_mana;
 mod proposal_affordability;
 mod spell_funding_permissions;

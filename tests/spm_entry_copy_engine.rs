@@ -363,6 +363,132 @@ fn a_simultaneous_graveyard_entrant_is_a_blueprint_in_game_and_funding() {
 }
 
 #[test]
+fn superior_spider_man_shows_the_pending_copy_and_exact_link_to_both_players() {
+    let p = Player::P0;
+    let spider = "Superior Spider-Man";
+    let mut game = scenario(p);
+    let model = put(&mut game, p, "Uldaros Theorix", Zone::Battlefield);
+    let donors = ["Visage Bandit", "Waxen Shapethief", spider, spider]
+        .map(|name| put(&mut game, p, name, Zone::Graveyard));
+    let entrant = cast_copy(&mut game, spider);
+    let mut immediate = game.clone();
+    select(&mut immediate, None);
+    assert!(immediate.state.stack.is_empty());
+
+    let branches = donors.map(|donor| {
+        let mut branch = game.clone();
+        select(&mut branch, Some(game.object_ref(donor)));
+        branch
+    });
+    for viewer in [p, p.other()] {
+        let initial = game.observe(viewer).entry_copy.unwrap();
+        assert_eq!(initial.active_definition, Some(definition(spider)));
+        assert_eq!(initial.origin, None);
+        assert_eq!(initial.linked_exile, None);
+        assert!(initial.copy_recipe.is_none());
+        let prompts = branches
+            .each_ref()
+            .map(|g| g.observe(viewer).entry_copy.unwrap());
+        for [a, b] in [[0, 1], [2, 3]] {
+            assert_eq!(branches[a].revision(), branches[b].revision());
+            assert_eq!(branches[a].legal_actions(), branches[b].legal_actions());
+            assert_eq!(prompts[a].candidates, prompts[b].candidates);
+            assert_ne!(
+                serde_json::to_value(&prompts[a]).unwrap(),
+                serde_json::to_value(&prompts[b]).unwrap()
+            );
+        }
+        for (prompt, donor) in prompts.iter().zip(donors) {
+            let model = game.object_view(donor);
+            assert_eq!(prompt.entrant, initial.entrant);
+            assert_eq!(prompt.card, definition(spider));
+            assert_eq!(prompt.active_definition, Some(model.card));
+            assert_eq!(prompt.origin, Some(model.reference));
+            assert_eq!(prompt.linked_exile, Some(model.reference));
+            let recipe = prompt.copy_recipe.as_ref().unwrap();
+            assert_eq!(recipe.definition, model.card);
+            assert_eq!(recipe.exceptions.base, Some((4, 4)));
+            assert!(recipe.exceptions.spider_human_hero);
+            assert!(!recipe.exceptions.shapeshifter_rogue);
+        }
+    }
+    for (donor, mut branch) in donors.into_iter().zip(branches) {
+        if donor == donors[0] || donor == donors[1] {
+            let mut accepted = branch.clone();
+            select(&mut accepted, Some(game.object_ref(model)));
+            assert!(accepted.state.stack.is_empty());
+            let view = accepted.object_view(entrant);
+            assert_eq!(view.card, definition("Uldaros Theorix"));
+            for subtype in ["Shapeshifter", "Rogue"] {
+                assert_eq!(view.has_subtype(subtype), donor == donors[0]);
+            }
+        }
+        select(&mut branch, None);
+        assert_eq!(branch.state.stack.len(), 1);
+        let link = branch.state.stack[0].event_object.as_ref().unwrap();
+        assert_eq!(link.object, game.object_ref(donor));
+        settle(&mut branch);
+        assert_eq!(
+            branch.object_view(entrant).card,
+            game.object_view(donor).card
+        );
+        for id in donors {
+            let zone = if id == donor {
+                Zone::Exile
+            } else {
+                Zone::Graveyard
+            };
+            assert_eq!(branch.object_view(id).zone, zone);
+        }
+    }
+}
+
+#[test]
+fn repeating_one_entry_copy_model_shows_the_remaining_subtype_exceptions() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let naga = put(&mut game, p, "Naga Fleshcrafter", Zone::Graveyard);
+    let model = cast_copy(&mut game, "Superior Spider-Man");
+    let naga = game.object_ref(naga);
+    select(&mut game, Some(naga));
+    settle(&mut game);
+
+    let bandit = put(&mut game, p, "Visage Bandit", Zone::Graveyard);
+    let entrant = cast_copy(&mut game, "Superior Spider-Man");
+    let bandit = game.object_ref(bandit);
+    select(&mut game, Some(bandit));
+    let model = game.object_ref(model);
+    for keeps_bonus in [true, false, false] {
+        select(&mut game, Some(model));
+        for viewer in [p, p.other()] {
+            let prompt = game.observe(viewer).entry_copy.unwrap();
+            assert!(prompt.optional);
+            assert_eq!(
+                prompt.active_definition,
+                Some(definition("Naga Fleshcrafter"))
+            );
+            assert_eq!(prompt.origin, Some(model));
+            assert_eq!(prompt.linked_exile, None);
+            assert_eq!(
+                prompt.copy_recipe.unwrap().exceptions.shapeshifter_rogue,
+                keeps_bonus
+            );
+        }
+        let mut stopped = game.clone();
+        select(&mut stopped, None);
+        assert!(stopped.state.stack.is_empty());
+        assert_eq!(stopped.object_view(bandit.card).zone, Zone::Graveyard);
+        let view = stopped.object_view(entrant);
+        // Naga Fleshcrafter is itself a Snake Shapeshifter.
+        assert!(view.has_subtype("Shapeshifter"));
+        assert_eq!(view.has_subtype("Rogue"), keeps_bonus);
+        for subtype in ["Shapeshifter", "Rogue"] {
+            assert_eq!(view.granted_subtypes.contains(subtype), keeps_bonus);
+        }
+    }
+}
+
+#[test]
 fn a_later_as_entry_copy_displaces_the_first_copys_linked_trigger() {
     let _rules = fixture_rules::activate(&[
         (definition("Ghalta, Primal Hunger"), &GRAVEYARD_COPY),

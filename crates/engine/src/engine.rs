@@ -5676,8 +5676,7 @@ impl Game {
     }
     /// Exact bounds without allocating or enumerating numeric damage amounts.
     pub fn damage_assignment_range(&self) -> Option<DamageAssignmentRange> {
-        self.check_work(|| self.read_damage_assignment_range())
-            .flatten()
+        self.choice_hint(|| self.read_damage_assignment_range())
     }
     fn read_damage_assignment_range(&self) -> Option<DamageAssignmentRange> {
         if self.state.pending != Pending::Damage {

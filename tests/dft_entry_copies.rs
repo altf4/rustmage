@@ -387,6 +387,7 @@ fn a_private_hand_entry_copy_choice_does_not_expose_the_selected_card_early() {
     ]);
     let mut g = scenario(Player::P0);
     let blueprint = put(&mut g, Player::P0, "Swiftfoot Boots", Zone::Battlefield);
+    let bandit = put(&mut g, Player::P0, "Visage Bandit", Zone::Battlefield);
     let copy = put(&mut g, Player::P0, "Grizzly Bears", Zone::Hand);
     let spell = put(&mut g, Player::P0, "Opt", Zone::Hand);
     cast(&mut g, spell, None);
@@ -402,6 +403,15 @@ fn a_private_hand_entry_copy_choice_does_not_expose_the_selected_card_early() {
             .iter()
             .all(|view| view.id != copy)
     );
+    let mut nested = g.clone();
+    select_copy(&mut nested, bandit);
+    let prompt = nested.observe(Player::P0).entry_copy.unwrap();
+    assert_eq!(prompt.origin, Some(g.object_ref(bandit)));
+    assert!(prompt.copy_recipe.is_some());
+    let opponent = nested.observe(Player::P1);
+    assert!(opponent.entry_copy.is_none());
+    assert!(opponent.objects.iter().all(|view| view.id != copy));
+
     select_copy(&mut g, blueprint);
     settle(&mut g);
     assert!(
