@@ -10,6 +10,7 @@ mod auto_tap_spending;
 mod bounded_choice_queries;
 mod grouped_mana;
 mod proposal_affordability;
+mod spell_funding_permissions;
 
 fn treasure() -> rustmage::Card {
     rustmage::Card::from_name("@token/b60f6cd3b44b22bd289fe4e2").unwrap()

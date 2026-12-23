@@ -213,6 +213,41 @@ pub(crate) fn pay(g: &mut Game) {
     choose(g, |a| matches!(a, Action::PayCosts { .. }));
 }
 
+/// Resolve Null Summoner at threshold with only five untapped Islands left to pay.
+pub(crate) fn threshold_linked_angel(game: &mut Game, p: Player) -> (CardId, Vec<CardId>) {
+    let summoner = put(game, p, "Null Summoner", Zone::Hand);
+    let angel = put(game, p.other(), "Serra Angel", Zone::Hand);
+    let lands = (0..5)
+        .map(|_| put(game, p, "Island", Zone::Battlefield))
+        .collect();
+    for _ in 0..7 {
+        put(game, p, "Forest", Zone::Graveyard);
+    }
+    game.state.players[p.index()].mana = [0, 1, 1, 0, 0, 2];
+    cast(game, summoner, None);
+    act(game, Action::Pass);
+    act(game, Action::Pass);
+    act(
+        game,
+        Action::ChooseTarget {
+            target: Target::Player(p.other()),
+        },
+    );
+    let object = Some(game.object_ref(angel));
+    for _ in 0..8 {
+        if matches!(game.state.pending, Pending::HandCardChoice { .. }) {
+            break;
+        }
+        choose(game, |action| {
+            matches!(action, Action::Pass | Action::FinishTargets)
+        });
+    }
+    act(game, Action::ChooseHandCard { object });
+    settle(game);
+    assert_eq!(game.state.players[p.index()].mana, [0; 6]);
+    (angel, lands)
+}
+
 pub(crate) fn announce_hand_disguise(game: &mut Game, card: CardId) -> ObjectRef {
     act(game, Action::AnnounceDisguise { card });
     let object = game

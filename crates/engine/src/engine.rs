@@ -6422,10 +6422,6 @@ impl Game {
         if emit(Action::Concede) {
             return true;
         }
-        // This query is read-only: identical fixed spell costs share a funding
-        // result. Cache capacity affects work only, never the admitted action set.
-        type SpellFundingCacheEntry = (Mana, u32, Card, bool, bool);
-        let mut spell_funding_cache: Vec<SpellFundingCacheEntry> = Vec::new();
         match s.pending {
             Pending::OutsideEntryReplacement { .. } => {
                 if self.visit_outside_entry_replacements(&mut emit) {
@@ -7723,6 +7719,14 @@ impl Game {
                 {
                     return true;
                 }
+                // The actor and game are fixed for this visit. Equal costs can still
+                // have different mana restrictions or linked spending permissions.
+                #[derive(Clone, Copy, PartialEq, Eq)]
+                struct SpellFundingKey {
+                    cost: ManaCost,
+                    purpose: mana_lots::Purpose,
+                }
+                let mut spell_funding_cache: Vec<(SpellFundingKey, bool)> = Vec::new();
                 // The work cutoff is observable. Resolve origin permissions and
                 // the physical top once, before consulting any hidden face.
                 let own_top = std::cell::OnceCell::new();
@@ -8528,6 +8532,9 @@ impl Game {
                         .then(|| obj.card.impending_spec().map(|spec| spec.cost))
                         .flatten();
                     let costs = costs.chain(impending_cost);
+                    let purpose = std::cell::LazyCell::new(|| {
+                        self.spell_mana_purpose_for_card(actor, card, obj.card)
+                    });
                     let reduction = if completable {
                         let has_generic = costs.clone().any(|cost| cost.generic != 0);
                         self.direct_spell_reduction(actor, card, has_generic)
@@ -8558,8 +8565,7 @@ impl Game {
                             if obj.card.has_bargain() {
                                 return self.initial_bargain_fundable(actor, card, cost);
                             }
-                            // Object-specific mana permissions cannot share the
-                            // printed-definition-only prefunding cache.
+                            // Keep the full cost and payment checks for special casts.
                             let exile = self.exile_cast_modifiers(actor, card);
                             if self.spell_generic_tax(actor, card, self.effective_spell_card(card))
                                 != 0
@@ -8578,36 +8584,30 @@ impl Game {
                             {
                                 return self.spell_can_fund(actor, card, cost);
                             }
-                            let ManaCost { colored, generic } = reduction.apply_to_printed(cost);
-                            let own_hand = obj.zone == Zone::Hand && obj.owner == actor;
-                            let cached = legality_work::rows(&spell_funding_cache)
+                            let key = SpellFundingKey {
+                                cost: reduction.apply_to_printed(cost),
+                                purpose: *purpose,
+                            };
+                            if let Some((_, result)) = legality_work::rows(&spell_funding_cache)
                                 .iter()
-                                .find(|(required, amount, definition, from_hand, _)| {
-                                    *required == colored
-                                        && *amount == generic
-                                        && *definition == obj.card
-                                        && *from_hand == own_hand
-                                })
-                                .map(|(_, _, _, _, result)| *result);
-                            if let Some(result) = cached {
-                                result
-                            } else {
-                                let result = self.can_fund_for(
-                                    FundingGoal {
-                                        reserve: None,
-                                        actor,
-                                        required: colored,
-                                        generic,
-                                        source: None,
-                                    },
-                                    self.spell_mana_purpose_for_card(actor, card, obj.card),
-                                );
-                                if spell_funding_cache.len() < 64 {
-                                    spell_funding_cache
-                                        .push((colored, generic, obj.card, own_hand, result));
-                                }
-                                result
+                                .find(|(cached, _)| *cached == key)
+                            {
+                                return *result;
                             }
+                            let result = self.can_fund_for(
+                                FundingGoal {
+                                    reserve: None,
+                                    actor,
+                                    required: key.cost.colored,
+                                    generic: key.cost.generic,
+                                    source: None,
+                                },
+                                key.purpose,
+                            );
+                            if spell_funding_cache.len() < 64 {
+                                spell_funding_cache.push((key, result));
+                            }
+                            result
                         });
                         if can_fund
                             && emit(if flashback {
@@ -8633,7 +8633,7 @@ impl Game {
                         }
                         Some(_) => continue,
                     };
-                    let purpose = self.spell_mana_purpose_for_card(actor, card, obj.card);
+                    let purpose = *purpose;
                     let pool = self.available_mana(actor, purpose);
                     let payment_cost = |cost: ManaCost| {
                         let adjusted = cast_origins::payment_requirements(
