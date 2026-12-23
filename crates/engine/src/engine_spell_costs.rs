@@ -602,10 +602,7 @@ impl Game {
         }
         let source = self.object_ref(card);
         let available = match definition.effect() {
-            Effect::Modal(modes) => modes.iter().enumerate().any(|(index, mode)| {
-                self.spell_mode_eligible(actor, source, definition, index)
-                    && self.cast_targets_available(mode.targets, actor, source)
-            }),
+            Effect::Modal(modes) => self.any_cast_mode(actor, source, modes, |_| true),
             Effect::Spell(plan, _) | Effect::Aura(plan) => {
                 self.cast_targets_available(plan, actor, self.object_ref(card))
             }

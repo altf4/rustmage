@@ -1,4 +1,4 @@
-//! Resolve ability availability against one borrowed actual or mana-overlay world.
+//! Resolve ability availability against one borrowed board, cast or payment world.
 //! Static candidates stay registered while blank, so leaving the removal source
 //! restores them without a zone change or mutable derived cache.
 use super::ability_order::{
@@ -11,8 +11,8 @@ use super::*;
 use crate::cards::{AbilityLayer, StaticAbilityFragment};
 
 // Share a layer result only for the duration of the immutable borrow
-// that produced it. The real board and a funding projection can be live
-// simultaneously. A different projection always gets a fresh scope.
+// that produced it. The board, a proposed cast and a funding projection
+// can all be live at once. Each projection gets its own scope.
 // Addresses are compared only, never dereferenced or persisted.
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -22,6 +22,12 @@ use std::rc::Rc;
 pub(super) enum LayerOwner {
     Board(*const Game),
     Funding(*const ()),
+    Cast {
+        game: *const Game,
+        source: ObjectRef,
+        controller: Player,
+        definition: Card,
+    },
 }
 
 struct Layers {
@@ -60,7 +66,8 @@ struct Layers {
 }
 thread_local! {
     static MENU: RefCell<Option<Layers>> = const { RefCell::new(None) };
-static PAYMENT:RefCell<Option<Layers>>=const{RefCell::new(None)};
+    static PAYMENT: RefCell<Option<Layers>> = const { RefCell::new(None) };
+    static CAST: RefCell<Option<Layers>> = const { RefCell::new(None) };
 }
 type Scope = &'static std::thread::LocalKey<RefCell<Option<Layers>>>;
 impl LayerOwner {
@@ -68,6 +75,7 @@ impl LayerOwner {
         match self {
             Self::Board(_) => &MENU,
             Self::Funding(_) => &PAYMENT,
+            Self::Cast { .. } => &CAST,
         }
     }
 }
