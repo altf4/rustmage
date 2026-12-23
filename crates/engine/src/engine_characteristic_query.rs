@@ -13,7 +13,7 @@ pub(super) struct CharacteristicQuery<'a, W: CharacteristicWorld + ?Sized = Game
     world: &'a W,
     game: &'a Game,
     evaluation: Option<std::rc::Rc<AbilityEvaluation>>,
-    attackers: OnceCell<Vec<bool>>,
+    attackers: OnceCell<linear::IdIndex>,
     source_terms: RefCell<linear::IdMap<Vec<(StatValue, i128)>>>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -2250,7 +2250,17 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for CharacteristicQuer
         self.world.life_lost_amount(player)
     }
     fn attacking(&self, id: CardId) -> bool {
-        ability_evaluation::query_attacking(self.world, id, &self.attackers)
+        if matches!(
+            self.world.layer_owner(),
+            Some(ability_evaluation::LayerOwner::Board(_))
+        ) {
+            self.attacker_row(id).is_some()
+        } else {
+            self.world.attacking(id)
+        }
+    }
+    fn attacker_row(&self, id: CardId) -> Option<&Attacker> {
+        ability_evaluation::query_attacker(self.game, id, &self.attackers)
     }
     fn printed_abilities_available(&self, id: CardId) -> bool {
         self.object(id).zone != Zone::Battlefield

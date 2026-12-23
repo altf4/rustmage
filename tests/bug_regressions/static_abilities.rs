@@ -220,3 +220,67 @@ fn recipient_scaling_keeps_each_creatures_own_color_count() {
         assert_eq!((stats.power, stats.toughness), expected);
     }
 }
+
+#[test]
+fn boarded_window_distinguishes_player_and_battle_in_one_army() {
+    let p = Player::P0;
+    for n in [40, 171] {
+        let (mut game, attackers) = army("Bear Cub", n);
+        put(&mut game, p.other(), "Boarded Window", Zone::Battlefield);
+        let battle = put(&mut game, p, "@fixture/siege-front", Zone::Battlefield);
+        let defender = game.object_ref(battle);
+        game.add_counter(battle, CounterKind::Defense, 8);
+        game.set_battle_protector(defender, p.other());
+        game.state.attackers[n - 1].defender = Some(CombatDefender::Battle(defender));
+        Game::limit_next_legality_check(200 * game.state.objects.len());
+        game.check_work(|| {
+            let query = game.characteristic_query();
+            for (index, id) in attackers.into_iter().enumerate() {
+                let stats = query.stats(id);
+                let power = i128::from(index == n - 1);
+                assert_eq!((stats.power, stats.toughness), (power, 1));
+            }
+        })
+        .expect("a defender lookup must not rescan the army");
+    }
+}
+
+#[test]
+fn self_grants_visit_only_their_provider_as_both_groups_grow() {
+    for (providers, recipients) in [(1, 171), (40, 40), (171, 40), (171, 171)] {
+        let p = Player::P0;
+        let (mut game, tokens) = army("Bear Cub", recipients);
+        let sources: Vec<_> = (0..providers)
+            .map(|_| put(&mut game, p, "Tonberry", Zone::Battlefield))
+            .collect();
+        Game::limit_next_legality_check(200 * game.state.objects.len());
+        let evaluation = game
+            .check_work(|| ability_evaluation::evaluate_abilities(&game))
+            .unwrap_or_else(|| panic!("self grants exceeded the budget at {providers} providers and {recipients} recipients"));
+        for id in sources {
+            assert_eq!(
+                evaluation.result.objects[id as usize].keywords,
+                Keywords::FIRST_STRIKE.union(Keywords::DEATHTOUCH)
+            );
+        }
+        for id in tokens {
+            assert_eq!(
+                evaluation.result.objects[id as usize].keywords,
+                Keywords::NONE
+            );
+        }
+    }
+}
+
+#[test]
+fn one_attacker_does_not_require_a_board_sized_table_for_each_idle_creature() {
+    let (mut game, tokens) = army("Blade Historian", 171);
+    game.state.attackers.truncate(1);
+    Game::limit_next_legality_check(160 * game.state.objects.len());
+    game.check_work(|| {
+        for (i, id) in tokens.into_iter().enumerate() {
+            assert_eq!(game.keywords(id).contains(Keywords::DOUBLE_STRIKE), i == 0);
+        }
+    })
+    .expect("each standalone lookup should only index one attacker");
+}

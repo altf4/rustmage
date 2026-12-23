@@ -14785,11 +14785,12 @@ impl Game {
                 }
             }
             Step::Blockers => {
+                let query = self.characteristic_query();
                 self.state.first_strikers = self
                     .combatants()
                     .into_iter()
                     .filter(|&id| {
-                        let keywords = self.keywords(id);
+                        let keywords = query.keywords(id);
                         keywords.contains(Keywords::FIRST_STRIKE)
                             || keywords.contains(Keywords::DOUBLE_STRIKE)
                     })

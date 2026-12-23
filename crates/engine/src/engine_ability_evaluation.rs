@@ -414,31 +414,26 @@ pub(super) fn attacker(game: &Game, id: CardId) -> Option<&Attacker> {
         |a| a.card,
     )
 }
-/// A standalone characteristic query can inspect every creature outside
-/// a menu visit. Share its combat membership for that borrow only. Projected
-/// worlds provide their own answers, and a visit already has a board index.
-pub(super) fn query_attacking<W: CharacteristicWorld + ?Sized>(
-    world: &W,
+
+/// Share actual combat rows across one standalone query. Size the index by
+/// attackers, since most objects may be idle. A visit already has its own index.
+pub(super) fn query_attacker<'a>(
+    game: &'a Game,
     id: CardId,
-    attackers: &std::cell::OnceCell<Vec<bool>>,
-) -> bool {
-    if !matches!(world.layer_owner(), Some(LayerOwner::Board(_)))
-        || current(world, |_| ()).is_some()
-    {
-        return world.attacking(id);
-    }
-    let state = &world.game().state;
-    if state.attackers.is_empty() {
-        return false;
+    attackers: &std::cell::OnceCell<linear::IdIndex>,
+) -> Option<&'a Attacker> {
+    let rows = &game.state.attackers;
+    if rows.len() <= 1 || current(game, |_| ()).is_some() {
+        return attacker(game, id);
     }
     let index = attackers.get_or_init(|| {
-        let mut index = legality_work::table(false, state.objects.len());
-        for attacker in &state.attackers {
-            index[attacker.card as usize] = true;
+        let mut index = linear::IdIndex::default();
+        for (i, attacker) in rows.iter().enumerate() {
+            index.insert(u128::from(attacker.card), i);
         }
         index
     });
-    index.get(id as usize).copied().unwrap_or(false)
+    index.get(u128::from(id)).map(|i| &rows[i])
 }
 
 pub(super) fn blocking(game: &Game, id: CardId) -> bool {
@@ -1112,7 +1107,10 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             bonus.keywords
         }
         StaticAbilityFragment::AttachmentAttackingKeywords(value) => {
-            if !world.attached(source, id) || !world.attacking(id) {
+            if provider.attached_to.is_none_or(|target| target.card != id)
+                || !world.attacking(id)
+                || !world.attached(source, id)
+            {
                 return None;
             }
             value
@@ -2373,7 +2371,18 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                             })[index] = true;
                         }
                     }
-                    for (target, _) in game.state.objects.iter().enumerate() {
+                    // A group consisting entirely of self grants cannot emit
+                    // rows for any other object. Mixed groups keep the full pass.
+                    let self_only = origin.fragments.iter().all(|fragment| {
+                        matches!(fragment, StaticAbilityFragment::KeywordGrant(_, grant) if grant.source_only)
+                    });
+                    let targets = if self_only {
+                        i..i + 1
+                    } else {
+                        0..game.state.objects.len()
+                    };
+                    for target in targets {
+                        legality_work::charge(1);
                         let id = target as CardId;
                         let subtypes = std::cell::LazyCell::new(|| world.subtypes(id));
                         for (index, fragment) in origin.fragments.iter().enumerate() {
