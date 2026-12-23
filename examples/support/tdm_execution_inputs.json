@@ -7350,7 +7350,7 @@
     "src/card_definitions/fra/saheeli_jewel_of_avishkar.json": "36664628223e163b451abca77ef3cc63b20c65bc7b7b9119d33f239748b5fdb9",
     "src/card_definitions/fra/saheeli_jewel_of_avishkar.rs": "5bbc0ca7174ae66864ce8852142add71dabc89aaa4b8260f44d347c6cf1dc355",
     "src/card_definitions/fra/samut_hazoret_s_champion.json": "805fd8b1c8881cbde83d1b4515e54984ced7317b49c4b8c0a45a8f471387604b",
-    "src/card_definitions/fra/samut_hazoret_s_champion.rs": "c38a6e9c4b396822ed4762a8322722a270e148b49bfac7920e60f9f0aef119ea",
+    "src/card_definitions/fra/samut_hazoret_s_champion.rs": "a405a744c4ae0dec935389ee4aa2208b0520f4f184118863d0c5d1906eaae9cf",
     "src/card_definitions/fra/samut_tyrant_of_naktamun.json": "0fb08797d1c2ea411bc263872941f091a0e1a91f499d133d762dd2fcbfbd1948",
     "src/card_definitions/fra/samut_tyrant_of_naktamun.rs": "3f582164f81bb75745300edb5d6cd1b37175e745de83bbde6d3ae4504747439d",
     "src/card_definitions/fra/sanctum_lurker.json": "d68ef452f82e7cb63d474c45c051139d2791a7042c059c58481fe95dac6dbe99",
@@ -21743,7 +21743,7 @@
     "src/card_definitions/znr/zulaport_duelist.rs": "e525d3d2263f311016d0cd29c60d60dada023d1f971206d29050835fc8ac303b",
     "src/catalogue.rs": "c4b3e7fcfaa6f5a43519943d2354cb20185d2f71e0f0545dd5fb7c53575a3c9a",
     "src/ffi.rs": "b66683ffcbb5b4ebc77f43d42fb4c5d8bfed3817a6777006bac85e0126093096",
-    "src/generated/catalogue.rs": "943455f8941257a2f6d1f3fb509b34b5ebd10065dd26f57fa12bacd03aecd74c",
+    "src/generated/catalogue.rs": "686cf3a36dd25efc5fce159fdf2b918efa430ffe8c5d1bbf44228d81c27f9f0f",
     "src/lib.rs": "a5908453ccb2686e741019aa8c86d070090fdb94b1501f3399264d6ba1aa0ad5",
     "tests/tdm_complete_games.rs": "c32cb72ee1eaa343fa6b4dc350fb03a2fa5401c9fc10bb3f5ff14d705cb82173"
   },

@@ -124,6 +124,51 @@ fn anim_pakal_triggers_once_for_a_group_and_uses_last_known_counters_if_removed(
 }
 
 #[test]
+fn samut_grants_haste_without_scanning_attackers_for_each_gnome() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let samut = put(
+        &mut game,
+        player,
+        "Samut, Hazoret's Champion",
+        Zone::Battlefield,
+    );
+    let anim = put(
+        &mut game,
+        player,
+        "Anim Pakal, Thousandth Moon",
+        Zone::Battlefield,
+    );
+    let enemy = put(&mut game, player.other(), "Bear Cub", Zone::Battlefield);
+    let land = put(&mut game, player, "Mountain", Zone::Battlefield);
+    game.state.objects[samut as usize].summoning_sick = true;
+    game.add_counter(anim, CounterKind::PlusOne, 170);
+    attack(&mut game, &[samut]);
+    settle(&mut game);
+    let gnomes = tokens(&game, player, GNOME);
+    assert_eq!(gnomes.len(), 171);
+    assert_eq!(game.state.attackers.len(), 172);
+
+    // One full evaluation should fit a linear allowance. Looking up the
+    // attacker list separately for each recipient would exceed it.
+    Game::limit_next_legality_check(64 * game.state.objects.len());
+    let layers = game
+        .check_work(|| ability_evaluation::evaluate_abilities(&game))
+        .expect("Samut's haste only depends on controller and creature type");
+    let haste = |id: CardId| {
+        layers.result.objects[id as usize]
+            .keywords
+            .contains(Keywords::HASTE)
+    };
+    assert!(haste(samut) && haste(anim));
+    assert!(gnomes.iter().all(|token| haste(token.id)));
+    assert!(!haste(enemy) && !haste(land));
+
+    game.move_object(samut, Zone::Exile);
+    assert!(!game.keywords(gnomes[0].id).contains(Keywords::HASTE));
+}
+
+#[test]
 fn bedrock_tortoise_grants_own_turn_hexproof_and_uses_only_greater_toughness() {
     let player = Player::P0;
     let mut game = scenario(player);
