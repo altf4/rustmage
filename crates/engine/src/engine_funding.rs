@@ -6741,8 +6741,7 @@ impl Game {
     }
     /// Complete coupled allocation constraints after every nonmana selection.
     pub fn mana_payment_domain(&self) -> Option<ManaPaymentDomain> {
-        self.check_work(|| self.read_mana_payment_domain())
-            .flatten()
+        self.choice_hint(|| self.read_mana_payment_domain())
     }
     fn read_mana_payment_domain(&self) -> Option<ManaPaymentDomain> {
         if matches!(

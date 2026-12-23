@@ -1070,7 +1070,7 @@ fn scan(root: &Path) -> BTreeSet<String> {
             "reserved_objects",
         ),
         ("engine_entry_exiles.rs", "entry_exile_candidates", "insert"),
-        ("engine_funding.rs", "mana_payment_domain", "check_work"),
+        ("engine_funding.rs", "mana_payment_domain", "choice_hint"),
         // Projected objects use the metered index and exactly one row.
         ("engine_legality_work.rs", "get", "charge"),
         ("engine_legality_work.rs", "table", "charge"),
@@ -1113,7 +1113,7 @@ fn scan(root: &Path) -> BTreeSet<String> {
         (
             "engine_source_counter_cost.rs",
             "source_counter_choice",
-            "check_work",
+            "choice_hint",
         ),
         (
             "engine_target_allocations.rs",
@@ -1227,7 +1227,7 @@ fn scan(root: &Path) -> BTreeSet<String> {
         ("engine.rs", "apply_transaction_with_taps", "check_work"),
         ("engine.rs", "observe", "collect_actions"),
         ("engine.rs", "collect_actions", "check_work"),
-        ("engine.rs", "damage_assignment_range", "check_work"),
+        ("engine.rs", "damage_assignment_range", "choice_hint"),
         ("engine.rs", "indexed_action", "check_work"),
         ("engine.rs", "visit_actions_at", "charge"),
         ("shared_vec.rs", "deref", "charge"),

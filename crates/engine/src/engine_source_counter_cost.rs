@@ -52,8 +52,7 @@ impl Game {
     /// A compact u64 domain, independent of the mana-X grammar. Source tap and
     /// counter reservations remain owned by the enclosing announcement.
     pub fn source_counter_choice(&self) -> Option<SourceCounterChoiceView> {
-        self.check_work(|| self.read_source_counter_choice())
-            .flatten()
+        self.choice_hint(|| self.read_source_counter_choice())
     }
     fn read_source_counter_choice(&self) -> Option<SourceCounterChoiceView> {
         if !matches!(self.state.pending, Pending::SourceCounterAmount { .. }) {
