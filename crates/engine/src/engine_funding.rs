@@ -1943,22 +1943,24 @@ impl<'g> FundingState<'g> {
                     }
                 }
                 for grant in source.object.card.keyword_grants() {
-                    if grant
-                        .condition
-                        .is_none_or(|value| self.stat_value(value, source) != 0)
+                    let same = target.id == source.id
+                        && target.object.generation == source.object.generation;
+                    if (!grant.source_only || same)
                         && (!grant.requires_life_gain
                             || self.life_gained[source.object.controller.index()] > 0)
-                        && grant.matches_characteristics(
+                        && grant.matches_characteristics_with(
                             target.object.card,
                             target.object.is_token(),
                             self.kinds(target),
-                            self.granted_subtypes(target.id),
+                            || self.granted_subtypes(target.id),
                             target.object.controller == source.object.controller,
-                            target.id == source.id
-                                && target.object.generation == source.object.generation,
-                            target.attacking,
+                            same,
+                            || target.attacking,
                             source.object.controller == self.active,
                         )
+                        && grant
+                            .condition
+                            .is_none_or(|value| self.stat_value(value, source) != 0)
                     {
                         keywords = keywords.union(grant.keywords);
                     }

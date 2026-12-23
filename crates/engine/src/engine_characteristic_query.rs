@@ -5,6 +5,7 @@ use super::ability_evaluation::AbilityEvaluation;
 use super::ability_world::CharacteristicWorld;
 use super::*;
 use crate::cards::{LiveStatValue, LiveStaticEffect, RoleKind, StaticAbilityFragment};
+use std::cell::{LazyCell, OnceCell, RefCell};
 use std::ops::RangeBounds;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -12,6 +13,8 @@ pub(super) struct CharacteristicQuery<'a, W: CharacteristicWorld + ?Sized = Game
     world: &'a W,
     game: &'a Game,
     evaluation: Option<std::rc::Rc<AbilityEvaluation>>,
+    attackers: OnceCell<Vec<bool>>,
+    source_terms: RefCell<linear::IdMap<Vec<(StatValue, i128)>>>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl<W: CharacteristicWorld + ?Sized> std::ops::Deref for CharacteristicQuery<'_, W> {
@@ -37,6 +40,8 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             world,
             game: world.game(),
             evaluation: ability_evaluation::evaluate_if_needed(world),
+            attackers: OnceCell::new(),
+            source_terms: Default::default(),
         }
     }
 
@@ -146,6 +151,41 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
     fn stat_value(&self, value: StatValue, source: ObjectRef, owner: Player) -> i128 {
         self.game.stat_value_in_world(self, value, source, owner)
     }
+    /// Only for static grants evaluated from the source and its controller.
+    /// Cache leaves so different thresholds can share one count. Each exact
+    /// source has only its fixed printed terms, independent of recipient count.
+    fn source_stat_value(&self, value: StatValue, source: ObjectRef, controller: Player) -> i128 {
+        let key = linear::identity(Some(source));
+        linear::stat(value, |term| {
+            if let StatValue::Fixed(n) = term {
+                return i128::from(n);
+            }
+            // Direct player fields and absent histories cost less than a cache probe.
+            let direct = match term {
+                StatValue::ControllerSpeed | StatValue::HasEnduringStory => true,
+                StatValue::CreatureEntriesThisTurn { .. } => {
+                    self.state.creature_entry_history.is_none()
+                }
+                StatValue::DungeonsCompleted(_) | StatValue::DistinctDungeonsCompleted => {
+                    self.state.dungeons.is_none()
+                }
+                _ => false,
+            };
+            if direct {
+                return self.stat_value(term, source, controller);
+            }
+            if let Some(terms) = self.source_terms.borrow().get(key) {
+                legality_work::charge(terms.len());
+                if let Some((_, n)) = terms.iter().find(|(prior, _)| *prior == term) {
+                    return *n;
+                }
+            }
+            // Evaluation can itself query characteristics. Hold no borrow across it.
+            let n = self.stat_value(term, source, controller);
+            self.source_terms.borrow_mut().entry(key).push((term, n));
+            n
+        })
+    }
     fn stat_expression(&self, expr: StatExpr, source: ObjectRef, owner: Player) -> i128 {
         self.stat_value(expr.value, source, owner)
             .checked_mul(expr.multiplier)
@@ -159,19 +199,38 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         source: ObjectRef,
         id: CardId,
     ) -> bool {
+        self.creature_matches_any(std::slice::from_ref(&filter), controller, source, id)
+    }
+    fn creature_matches_any(
+        &self,
+        filters: &[CreatureFilter],
+        controller: Player,
+        source: ObjectRef,
+        id: CardId,
+    ) -> bool {
         let object = self.object(id);
-        object.zone == Zone::Battlefield
-            && self.is_creature(id)
-            && filter.matches_characteristics(
+        if object.zone != Zone::Battlefield || filters.is_empty() {
+            return false;
+        }
+        let kinds = self.current_kinds(id);
+        if kinds & 1 == 0 {
+            return false;
+        }
+        let token = CharacteristicWorld::is_token(self, id);
+        let same = self.object_ref(id) == source;
+        let subtypes = LazyCell::new(|| self.granted_subtypes(id));
+        let attacking = LazyCell::new(|| CharacteristicWorld::attacking(self, id));
+        filters.iter().any(|filter| {
+            filter.matches_characteristics_with(
                 object.card,
-                CharacteristicWorld::is_token(self, id),
-                self.current_kinds(id),
-                self.granted_subtypes(id),
+                token,
+                kinds,
+                || *subtypes,
                 object.controller == controller,
-                self.object_ref(id) == source,
-                ability_evaluation::attacker(self, id).is_some(),
-            )
-            && (filter.keyword == Keywords::NONE || self.keywords(id).contains(filter.keyword))
+                same,
+                || *attacking,
+            ) && (filter.keyword == Keywords::NONE || self.keywords(id).contains(filter.keyword))
+        })
     }
     pub(super) fn creatures_with_toughness_above_power(&self, player: Player) -> usize {
         (0..self.state.objects.len())
@@ -428,22 +487,29 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                             subtype,
                             value,
                             stats,
-                        } => Some((source, subtype, value, stats)),
+                        } => Some((true, subtype, value, stats)),
                         StaticAbilityFragment::ControlledCreatureRecipientScaling {
                             value,
                             stats,
-                        } => Some((id, None, value, stats)),
+                        } => Some((false, None, value, stats)),
                         _ => None,
                     };
-                    if let Some((subject, subtype, value, scale)) = scaling
+                    if let Some((from_source, subtype, value, scale)) = scaling
                         && object.controller == self.object(id).controller
                         && subtype.is_none_or(|typ| self.subtypes(id).has(self.definition(id), typ))
                         && self.continuous_fragment_available(source, |candidate| {
                             std::ptr::eq(candidate, fragment)
                         })
                     {
-                        let value =
-                            self.stat_value(value, self.object_ref(subject), object.controller);
+                        let value = if from_source {
+                            self.source_stat_value(
+                                value,
+                                self.object_ref(source),
+                                object.controller,
+                            )
+                        } else {
+                            self.stat_value(value, self.object_ref(id), object.controller)
+                        };
                         stats += Stats {
                             power: scale
                                 .power
@@ -514,17 +580,19 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         && self.continuous_fragment_available(source, |candidate| {
                             std::ptr::eq(candidate, fragment)
                         })
-                        && filters.iter().any(|&filter| {
-                            self.creature_matches(
-                                filter,
-                                object.controller,
-                                self.object_ref(source),
-                                id,
-                            )
-                        })
+                        && self.creature_matches_any(
+                            filters,
+                            object.controller,
+                            self.object_ref(source),
+                            id,
+                        )
                     {
                         let value = value.map_or(1, |value| {
-                            self.stat_value(value, self.object_ref(source), object.controller)
+                            self.source_stat_value(
+                                value,
+                                self.object_ref(source),
+                                object.controller,
+                            )
                         });
                         stats += Stats {
                             power: bonus
@@ -608,7 +676,11 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         })
                     {
                         let value = value.map_or(1, |value| {
-                            self.stat_value(value, self.object_ref(source), object.controller)
+                            self.source_stat_value(
+                                value,
+                                self.object_ref(source),
+                                object.controller,
+                            )
                         });
                         stats += Stats {
                             power: bonus.power.checked_mul(value).capacity("power exhausted"),
@@ -641,8 +713,11 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         })
                         && (!modifier.own_turn || self.state.active == object.controller)
                         && (!modifier.requires_life_gain || self.gained_life(object.controller))
-                        && self.stat_value(condition, self.object_ref(source), object.controller)
-                            != 0
+                        && self.source_stat_value(
+                            condition,
+                            self.object_ref(source),
+                            object.controller,
+                        ) != 0
                         && self.creature_matches(
                             modifier.filter,
                             object.controller,
@@ -1064,7 +1139,9 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             keywords = keywords.union(Keywords::MENACE).union(Keywords::CANT_BLOCK);
         }
         let reference = self.object_ref(id);
-        let attacking = ability_evaluation::attacker(self, id).is_some();
+        let target_kinds = LazyCell::new(|| self.current_kinds(id));
+        let attacking = LazyCell::new(|| CharacteristicWorld::attacking(self, id));
+        let subtypes = LazyCell::new(|| self.granted_subtypes(id));
         for source in CharacteristicWorld::static_source_candidates(self) {
             let object = self.object(source);
             if object.zone != Zone::Battlefield
@@ -1072,7 +1149,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             {
                 continue;
             }
-            if self.is_creature(id) && target.controller == object.controller {
+            if *target_kinds & 1 != 0 && target.controller == object.controller {
                 for &(kind, grant) in object.card.counter_keyword_grants() {
                     if self.counter_count(id, kind) > 0 {
                         keywords = keywords.union(grant);
@@ -1115,7 +1192,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                             keywords: grant,
                         } if target.controller == object.controller
                             && (!other || id != source)
-                            && CharacteristicWorld::kinds(self, id) & kinds != 0 =>
+                            && *target_kinds & kinds != 0 =>
                         {
                             keywords = keywords.union(grant)
                         }
@@ -1123,7 +1200,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                             kinds,
                             keywords: grant,
                         } if target.controller == object.controller
-                            && CharacteristicWorld::kinds(self, id) & kinds == kinds =>
+                            && *target_kinds & kinds == kinds =>
                         {
                             keywords = keywords.union(grant)
                         }
@@ -1133,7 +1210,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                             minimum,
                             keywords: grant,
                         } if target.controller == object.controller
-                            && CharacteristicWorld::kinds(self, id) & kinds == kinds
+                            && *target_kinds & kinds == kinds
                             && CharacteristicWorld::counter_count(self, source, kind) >= minimum =>
                         {
                             keywords = keywords.union(grant)
@@ -1141,7 +1218,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         StaticAbilityFragment::ControlledOtherCounteredCreatureKeywords(grant)
                             if target.controller == object.controller
                                 && id != source
-                                && CharacteristicWorld::kinds(self, id) & 1 != 0
+                                && *target_kinds & 1 != 0
                                 && self.counter_amounts(id).has_any() =>
                         {
                             keywords = keywords.union(grant)
@@ -1164,7 +1241,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         StaticAbilityFragment::GrantRiotToOtherControlledSubtype(subtype)
                             if target.controller == object.controller
                                 && id != source
-                                && CharacteristicWorld::subtypes(self, id)
+                                && subtypes
                                     .has(CharacteristicWorld::definition(self, id), subtype) =>
                         {
                             keywords = keywords.union(Keywords::RIOT)
@@ -1173,7 +1250,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                             condition,
                             keywords: grant,
                         } if target.controller == object.controller
-                            && self.is_creature(id)
+                            && *target_kinds & 1 != 0
                             && self.equipped(id)
                             && self.world.value(condition, source) != 0 =>
                         {
@@ -1181,14 +1258,14 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         }
                         StaticAbilityFragment::ControlledEquippedCreatureKeywords(grant)
                             if target.controller == object.controller
-                                && self.is_creature(id)
+                                && *target_kinds & 1 != 0
                                 && self.equipped(id) =>
                         {
                             keywords = keywords.union(grant)
                         }
                         StaticAbilityFragment::ControlledTappedKeywords { other, keywords: grant } | StaticAbilityFragment::ControlledUntappedCreatureKeywords { other, keywords: grant } if target.controller == object.controller
                             && target.tapped == matches!(fragment, StaticAbilityFragment::ControlledTappedKeywords { .. })
-                            && self.is_creature(id)
+                            && *target_kinds & 1 != 0
                             && (!other || id != source) =>
                         {
                             keywords = keywords.union(grant)
@@ -1213,7 +1290,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                             keywords: grant,
                         } if !target.tapped
                             && target.controller == object.controller
-                            && CharacteristicWorld::subtypes(self, id)
+                            && subtypes
                                 .has(CharacteristicWorld::definition(self, id), subtype) =>
                         {
                             keywords = keywords.union(grant)
@@ -1242,7 +1319,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         StaticAbilityFragment::CounterKeywordOther(kind, grant)
                             if source != id
                                 && target.controller == object.controller
-                                && self.is_creature(id)
+                                && *target_kinds & 1 != 0
                                 && self.counter_count(id, kind) > 0 =>
                         {
                             keywords = keywords.union(grant)
@@ -1250,7 +1327,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         StaticAbilityFragment::CounterKeywordOwnTurn(kind, grant)
                             if object.controller == self.state.active
                                 && target.controller == object.controller
-                                && self.is_creature(id)
+                                && *target_kinds & 1 != 0
                                 && self.counter_count(id, kind) > 0 =>
                         {
                             keywords = keywords.union(grant)
@@ -1260,17 +1337,20 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                 }
             }
             for grant in object.card.keyword_grants() {
-                if grant.condition.is_none_or(|value| {
-                    self.stat_value(value, self.object_ref(source), object.controller) != 0
-                }) && (!grant.requires_life_gain || self.gained_life(object.controller))
-                    && grant.matches_characteristics(
+                let provider = self.object_ref(source);
+                if (!grant.source_only || reference == provider)
+                    && grant.condition.is_none_or(|value| {
+                        self.source_stat_value(value, provider, object.controller) != 0
+                    })
+                    && (!grant.requires_life_gain || self.gained_life(object.controller))
+                    && grant.matches_characteristics_with(
                         target.card,
                         target.is_token(),
-                        self.current_kinds(id),
-                        self.granted_subtypes(id),
+                        *target_kinds,
+                        || *subtypes,
                         target.controller == object.controller,
-                        reference == self.object_ref(source),
-                        attacking,
+                        reference == provider,
+                        || *attacking,
                         object.controller == self.state.active,
                     )
                 {
@@ -1315,7 +1395,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         continue;
                     }
                     if spec.condition.is_some_and(|condition| {
-                        self.stat_value(condition, effect.source, source.controller) == 0
+                        self.source_stat_value(condition, effect.source, source.controller) == 0
                     }) {
                         continue;
                     }
@@ -1402,7 +1482,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         match value {
             LiveStatValue::Fixed(value) => value,
             LiveStatValue::ControllerLife => self.life(self.object(source.card).controller),
-            LiveStatValue::ControllerCreatureCount => self.stat_value(
+            LiveStatValue::ControllerCreatureCount => self.source_stat_value(
                 StatValue::Count(CountFilter {
                     zone: CountZone::Battlefield,
                     relation: 0,
@@ -2170,7 +2250,7 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for CharacteristicQuer
         self.world.life_lost_amount(player)
     }
     fn attacking(&self, id: CardId) -> bool {
-        self.world.attacking(id)
+        ability_evaluation::query_attacking(self.world, id, &self.attackers)
     }
     fn printed_abilities_available(&self, id: CardId) -> bool {
         self.object(id).zone != Zone::Battlefield
