@@ -120,6 +120,14 @@ Only the decision maker gets actions and the manual flag. Independent choice
 hints, such as whether a crew can finish, use the same bound. At the limit
 those hints or candidate lists may be absent.
 
+For a choice query that depends on live characteristics, abilities or
+funding, use `Game::choice_hint` at the query boundary. It calls
+`Game::check_work` and shares ability evaluations for one immutable visit.
+Nested queries reuse the caller's allowance and any active visit for the
+same world. This keeps independent reads during observation, validation
+and execution consistent with the menu. A query that only reads stored
+values and performs arithmetic can call `check_work` directly.
+
 Enter `Game::check_work` for new public queries. Reserve work with
 `legality_work::charge` or `product` before growing inner loops or
 allocations. Use `legality_work::table(value, len)` for variable-length
