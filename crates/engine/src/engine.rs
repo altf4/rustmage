@@ -8463,11 +8463,7 @@ impl Game {
                     }
                     let completable = match obj.card.effect() {
                         Effect::Modal(modes) => {
-                            let source = self.object_ref(card);
-                            modes.iter().enumerate().any(|(index, mode)| {
-                                self.spell_mode_eligible(actor, source, obj.card, index)
-                                    && self.cast_targets_available(mode.targets, actor, source)
-                            })
+                            self.any_cast_mode(actor, self.object_ref(card), modes, |_| true)
                         }
                         Effect::Spell(spec, _) | Effect::Aura(spec) => {
                             self.cast_targets_available(spec, actor, self.object_ref(card))

@@ -2250,6 +2250,97 @@ fn treasure_and_an_unpaid_tap_cannot_convert_ordinary_mana_into_snow() {
     assert!(FundingState::from_game(&game, &goal).reachable(&goal));
 }
 
+fn passage_target_game(p: Player) -> Game {
+    let mut game = scenario(p.other());
+    game.state.priority = p;
+    let passage = put(
+        &mut game,
+        p.other(),
+        "Multiversal Passage",
+        Zone::Battlefield,
+    );
+    game.set_entry_value(
+        game.object_ref(passage),
+        EntryChoiceValue::BasicLandType(rustmage_core::cards::BasicLandType::Plains),
+    );
+    game
+}
+
+#[test]
+fn passage_cast_target_checks_share_layers_across_candidates() {
+    let p = Player::P0;
+    let mut game = passage_target_game(p);
+    game.state.players[p.index()].mana = [0; 6];
+    let spell = put(&mut game, p, "Three Steps Ahead", Zone::Hand);
+
+    // The copy mode rejects every land. The observation uses three board
+    // evaluations plus one cast each for mode eligibility and tiered funding.
+    let mut lands = 1;
+    let counts = [15, 29].map(|size| {
+        while lands < size {
+            let island = put(&mut game, p, "Island", Zone::Battlefield);
+            game.state.objects[island as usize].tapped = true;
+            put(&mut game, p.other(), "Plains", Zone::Battlefield);
+            lands += 2;
+        }
+        let saved = game.snapshot();
+        let before = ability_evaluation::EVALUATION_COUNT.get();
+        let view = game.observe(p);
+        let evaluations = ability_evaluation::EVALUATION_COUNT.get() - before;
+        assert_eq!(view.actions, [Action::Concede, Action::Pass]);
+        assert!(!view.manual_actions);
+        assert_eq!(game.snapshot(), saved);
+        eprintln!("{size} lands took {evaluations} evaluations");
+        evaluations
+    });
+    assert_eq!(counts[0], counts[1]);
+    assert!(counts[0] <= 5);
+
+    // The draw mode remains legal when the player can pay for it.
+    game.state.players[p.index()].mana = [0, 3, 0, 0, 0, 0];
+    assert!(
+        game.legal_actions()
+            .contains(&Action::AnnounceCast { card: spell })
+    );
+}
+
+#[test]
+fn nested_cast_target_checks_restore_the_outer_projection() {
+    let p = Player::P0;
+    let mut game = passage_target_game(p);
+    let hand = put(&mut game, p, "Plummet", Zone::Hand);
+    let grave = put(&mut game, p, "Plummet", Zone::Graveyard);
+    for _ in 0..6 {
+        put(&mut game, p, "Forest", Zone::Graveyard);
+    }
+    let flyers = [(); 2].map(|_| {
+        Target::Card(put(
+            &mut game,
+            p,
+            "Theorix Metamage // Omit Variables",
+            Zone::Battlefield,
+        ))
+    });
+    // This flier has hexproof in both projections.
+    put(&mut game, p.other(), "Stoic Sphinx", Zone::Battlefield);
+    let spell = game.object_view(hand).card;
+    let (plan, _) = spell.spell_program(None).unwrap();
+    let rule = plan.single().unwrap().rule;
+    let mut seen = Vec::new();
+    let before = ability_evaluation::EVALUATION_COUNT.get();
+    game.visit_cast_targets(rule, p, game.object_ref(hand), spell, |target| {
+        if seen.is_empty() {
+            // Casting the other copy leaves six cards in the graveyard, so
+            // both Theorix creatures lose flying only in the nested scan.
+            assert!(!game.cast_targets_available(plan, p, game.object_ref(grave)));
+        }
+        seen.push(target);
+        false
+    });
+    assert_eq!(seen, flyers);
+    assert_eq!(ability_evaluation::EVALUATION_COUNT.get() - before, 2);
+}
+
 #[test]
 fn one_priority_menu_shares_current_layers_across_all_mana_sources() {
     let p = Player::P0;
