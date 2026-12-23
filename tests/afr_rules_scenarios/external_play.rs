@@ -637,14 +637,18 @@ fn a_stolen_class_commits_to_disguise_before_the_new_controller_sees_the_card() 
             main_phase(&mut game, actor);
             game.state.players[actor.index()].mana = [0, 3, 0, 0, 0, 0];
             assert!(!game.can_view_hideaway(actor, object));
-            let actions = game.observe(actor).actions;
+            let marker = game.face_down_exile_marker(object).unwrap();
+            let disguise = Action::AttemptHiddenLinkedDisguise { source, marker };
+            let normal = Action::AttemptHiddenLinkedPlay { source, marker };
+            let actions = (
+                game.observe(actor).actions,
+                check_partial_menu(&game, &disguise),
+                check_partial_menu(&game, &normal),
+            );
             if let Some(previous) = &public_actions {
                 assert_eq!(previous, &actions);
             }
             public_actions = Some(actions);
-            let marker = game.face_down_exile_marker(object).unwrap();
-            let disguise = Action::AttemptHiddenLinkedDisguise { source, marker };
-            let normal = Action::AttemptHiddenLinkedPlay { source, marker };
             let known_method = Action::AnnounceLinkedAlternative {
                 object,
                 source,
@@ -801,6 +805,13 @@ fn hostile_mana_payment_restores_the_stolen_class_pile_and_each_proposals_visibi
     let floating = [0, 1, 0, 0, 0, 0];
     game.state.players[caster.index()].mana = floating;
     let disguise = Action::AttemptHiddenLinkedDisguise { source, marker };
+    reject(
+        &mut game,
+        Action::AttemptHiddenLinkedDisguise {
+            source,
+            marker: other_pile.marker,
+        },
+    );
     let sacrifice = Action::TapGrantedMana {
         card: prison,
         grantor: game.object_ref(grant),
