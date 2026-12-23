@@ -26,11 +26,11 @@ pub(super) fn exercise(audit: &mut Audit) {
         t.resolve("Mirrorhall Mimic");
         t.pick(|a| matches!(a, Action::ChooseEntryCopy { object: Some(_) }));
     }
+    const MILL: CardRules = spell(&[Instruction::Mill(
+        PlayerSet::Controller,
+        MillAmount::Fixed(2),
+    )]);
     {
-        const MILL: CardRules = spell(&[Instruction::Mill(
-            PlayerSet::Controller,
-            MillAmount::Fixed(2),
-        )]);
         let mut t = Deal::new(&["Opt", "Mimeoplasm, Revered One"])
             .rules("Opt", &MILL)
             .top(&["Bear Cub", "Grizzly Bears"])
@@ -41,5 +41,20 @@ pub(super) fn exercise(audit: &mut Audit) {
         t.finish_payment();
         t.pass();
         t.first(K::EntryExile);
+    }
+    {
+        let mut t = Deal::new(&["Opt", "Bear Cub", "Superior Spider-Man"])
+            .rules("Opt", &MILL)
+            .top(&["Visage Bandit", "Waxen Shapethief"])
+            .start(audit);
+        t.resolve("Opt");
+        t.resolve("Bear Cub");
+        t.resolve("Superior Spider-Man");
+        let bandit = t.game().object_ref(t.id("Visage Bandit"));
+        t.act(Action::ChooseEntryCopy {
+            object: Some(bandit),
+        });
+        t.act(Action::ChooseEntryCopy { object: None });
+        t.pass();
     }
 }
