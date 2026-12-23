@@ -2742,6 +2742,12 @@ impl Game {
 }
 
 impl CastDepartureWorld<'_> {
+    // All candidates see the same departure. A nested cast may move a different
+    // card, so its layers must be discarded before the outer scan resumes.
+    pub(super) fn with_layers<T>(&self, visit: impl FnOnce(&Self) -> T) -> T {
+        ability_evaluation::during_visit(self, || visit(self))
+    }
+
     pub(super) fn with_definition(mut self, definition: Card) -> Self {
         self.spell.card = definition;
         self
@@ -2750,6 +2756,17 @@ impl CastDepartureWorld<'_> {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CharacteristicWorld for CastDepartureWorld<'_> {
+    fn layer_owner(&self) -> Option<ability_evaluation::LayerOwner> {
+        // Target-dependent prices can reconstruct this same departure inside
+        // the target visitor. The borrowed game fixes the original object and
+        // graveyard history. Only controller and spell face can be overridden.
+        Some(ability_evaluation::LayerOwner::Cast {
+            game: self.game,
+            source: self.reference(self.id),
+            controller: self.spell.controller,
+            definition: self.spell.card,
+        })
+    }
     fn game(&self) -> &Game {
         self.game
     }

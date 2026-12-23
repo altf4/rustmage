@@ -940,8 +940,9 @@ impl Game {
                         return false;
                     }
                     available += 1;
-                    can_qualify |= matches(target);
-                    nonmatching += usize::from(!matches(target));
+                    let matching = matches(target);
+                    can_qualify |= matching;
+                    nonmatching += usize::from(!matching);
                     false
                 });
                 if count + available < usize::from(spec.min) {
