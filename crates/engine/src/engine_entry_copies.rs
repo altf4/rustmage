@@ -46,7 +46,20 @@ impl Preparation {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct EntryCopyChoiceView {
     pub entrant: ObjectRef,
+    /// Original entrant, even after applying a copy replacement.
     pub card: Card,
+    /// Definition offering the native copy choice. Absent for external effects alone.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub active_definition: Option<Card>,
+    /// Exact object that supplied that ability, if it was copied during entry.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub origin: Option<ObjectRef>,
+    /// Current copiable values, including exceptions already applied.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub copy_recipe: Option<Box<CopyRecipe>>,
+    /// Graveyard object linked to the current copy's exile trigger, if any.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub linked_exile: Option<ObjectRef>,
     pub optional: bool,
     pub candidates: Vec<ObjectRef>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -438,13 +451,23 @@ impl Game {
         ) {
             return None;
         }
+        let native = needs_copy(movement);
+        let preparation = movement.copy_preparation.as_deref();
         Some(EntryCopyChoiceView {
             entrant: movement.before.reference,
             card: movement
                 .source_before
                 .as_ref()
                 .map_or(movement.before.card, |v| v.card),
-            optional: needs_copy(movement)
+            active_definition: native.then_some(movement.before.card),
+            origin: preparation.filter(|_| native).and_then(|p| p.origin),
+            copy_recipe: movement
+                .before
+                .copy_recipe
+                .filter(|_| movement.face_down.is_none())
+                .map(Box::new),
+            linked_exile: preparation.and_then(|p| p.exile).map(|link| link.object),
+            optional: native
                 && movement
                     .before
                     .card
