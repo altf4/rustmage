@@ -1109,7 +1109,7 @@ fn scan(root: &Path) -> BTreeSet<String> {
         ("engine_linear.rs", "order", "charge"),
         ("engine_mana_lots.rs", "mana_lot_spend_range", "check_work"),
         ("engine_mana_output.rs", "mana_split_choice", "check_work"),
-        ("engine_scalar_x.rs", "x_choice", "check_work"),
+        ("engine_scalar_x.rs", "x_choice", "choice_hint"),
         (
             "engine_source_counter_cost.rs",
             "source_counter_choice",

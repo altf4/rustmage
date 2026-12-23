@@ -712,7 +712,7 @@ impl Game {
     }
 
     pub fn x_choice(&self) -> Option<XChoiceView> {
-        self.check_work(|| self.read_x_choice()).flatten()
+        self.choice_hint(|| self.read_x_choice())
     }
     fn read_x_choice(&self) -> Option<XChoiceView> {
         if matches!(self.state.pending, Pending::FaceUpPayment { .. }) {
