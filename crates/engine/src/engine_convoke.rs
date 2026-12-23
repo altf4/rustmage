@@ -3,6 +3,34 @@ use super::*;
 use crate::cards::StaticAbilityFragment;
 
 pub use rustmage_actions::ConvokeContribution;
+
+/// The primary prompt for a shared contributor selection. Other live methods
+/// remain available in the same menu. Ordinary payment has no selection.
+#[derive(Clone, Copy)]
+pub(super) enum ContributorKind {
+    Convoke,
+    Improvise,
+    Delve,
+    Tap(waterbend::TapPaymentKind),
+}
+
+impl ContributorKind {
+    pub(super) fn open(self, a: &mut Announcement, cost: ManaCost) -> Pending {
+        assert!(a.convoke.is_none(), "contributor selection already open");
+        a.convoke = Some(Box::new(ConvokeSelection::new(cost)));
+        let player = a.item.controller;
+        match self {
+            Self::Convoke => Pending::Convoke { player },
+            Self::Improvise => Pending::Improvise { player },
+            Self::Delve => Pending::Delve { player },
+            Self::Tap(waterbend::TapPaymentKind::Waterbend(_)) => Pending::Waterbend { player },
+            Self::Tap(waterbend::TapPaymentKind::Creatures) => {
+                Pending::CreatureTapPayment { player }
+            }
+        }
+    }
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn contributions() -> [ConvokeContribution; 6] {
     [
@@ -299,40 +327,45 @@ impl Game {
             })
         })
     }
-    pub(super) fn begin_convoke(&mut self) {
-        self.begin_contributors(false);
-    }
-    pub(super) fn begin_improvise(&mut self) {
-        self.begin_contributors(true);
-    }
-    pub(super) fn begin_delve(&mut self) {
-        self.begin_contributors(false);
-        if let Pending::Convoke { player } = self.state.pending {
-            self.state.pending = Pending::Delve { player };
-        }
-    }
-    fn begin_contributors(&mut self, artifact: bool) {
-        let a = self.state.announcing.as_mut().unwrap();
-        assert!(a.item.kind == StackKind::Spell && a.convoke.is_none());
-        a.initialize_cast_costs(artifact);
-        a.convoke = Some(Box::new(ConvokeSelection::new(
-            a.total_cost.expect("locked total"),
-        )));
-        self.state.pending = if let Some(c) = &mut a.cast_costs {
-            c.mana_closed = true;
-            Pending::CastCosts {
-                player: a.item.controller,
-            }
-        } else if artifact {
-            Pending::Improvise {
-                player: a.item.controller,
-            }
+
+    /// Earlier clauses can remove or restore grants. Resolve them only when
+    /// paying Mana, preserving the primary prompt order for mixed methods.
+    pub(super) fn open_mana_clause(&self, a: &mut Announcement) -> Pending {
+        let kind = if self.item_convoke(&a.item) {
+            ContributorKind::Convoke
+        } else if self.item_improvise(&a.item) {
+            ContributorKind::Improvise
+        } else if self.item_delve(&a.item) {
+            ContributorKind::Delve
+        } else if let Some(payment) = a.tap_payment() {
+            ContributorKind::Tap(payment.kind)
         } else {
-            Pending::Convoke {
+            return Pending::PayCosts {
                 player: a.item.controller,
-            }
+            };
         };
+        let cost = a.total_cost.expect("locked mana cost");
+        kind.open(a, cost)
     }
+
+    pub(super) fn begin_contributors(&mut self, kind: ContributorKind) {
+        let a = self
+            .state
+            .announcing
+            .as_mut()
+            .expect("payment announcement");
+        assert_eq!(a.item.kind, StackKind::Spell);
+        a.initialize_cast_costs(matches!(kind, ContributorKind::Improvise));
+        if a.cast_costs.is_some() {
+            // Close the mana window now, but wait for the Mana clause to
+            // create its selection. No objects have been reserved yet.
+            self.begin_ordered_costs();
+            return;
+        }
+        let cost = a.total_cost.expect("locked mana cost");
+        self.state.pending = kind.open(a, cost);
+    }
+
     pub(super) fn choose_convoker(&mut self, object: ObjectRef, contribution: ConvokeContribution) {
         let colors = ability_world::CharacteristicWorld::colors(self, object.card);
         let f = self
@@ -356,8 +389,11 @@ impl Game {
         proposed: Option<&Action>,
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
-        let a = self.state.announcing.as_ref().unwrap();
-        let f = a.convoke.as_ref().unwrap();
+        let a = self
+            .state
+            .announcing
+            .as_ref()
+            .expect("contributor announcement");
         if !self.tap_contributors_valid(a) {
             return false;
         }
@@ -372,6 +408,12 @@ impl Game {
         if done {
             return true;
         }
+        // ContributorKind::open installs the selection. Even if a stale prompt
+        // lacks it, keep the domain's validated payments above, and never
+        // offer reservations that the announcement could not record.
+        let Some(f) = &a.convoke else {
+            return false;
+        };
         // The ordinary contribution of an untapped permanent is determined by
         // its five-color mask (zero for generic-only). A limited substitution
         // counts separately only when no unlimited method can already use it.

@@ -1315,6 +1315,44 @@ fn behold_and_granted_delve_share_the_ordered_mana_and_witness_frame() {
 }
 
 #[test]
+fn ordered_waterbend_waits_for_mana_and_ignores_an_opposing_improvise_grant() {
+    const SPELL: CardRules = CardRules {
+        extras: &CardExtras {
+            waterbend_additional: Some(WaterbendAdditional::Required(1)),
+            ..*BEHOLD_SPELL.extras
+        },
+        ..BEHOLD_SPELL
+    };
+    let _scope = fixture_rules::activate(&[(Card::from_name("Quick Study").unwrap(), &SPELL)]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    put(
+        &mut g,
+        p.other(),
+        "Ironheart, Clever Champion",
+        Zone::Battlefield,
+    );
+    let dragon = put(&mut g, p, "Shivan Dragon", Zone::Battlefield);
+    let card = put(&mut g, p, "Quick Study", Zone::Hand);
+    g.state.players[p.index()].mana = [0, 1, 0, 0, 0, 2];
+    act(&mut g, Action::AnnounceCast { card });
+    act(&mut g, Action::ChooseCastBehold { pay: true });
+    act(&mut g, Action::BeginWaterbend);
+    assert!(g.waterbend_choice().is_none());
+    cost_row(&mut g, CastCostClause::Mana);
+    assert_eq!(g.state.pending, Pending::Waterbend { player: p });
+    assert_eq!(g.waterbend_choice().unwrap().remaining.generic, 3);
+    let object = g.object_ref(dragon);
+    act(&mut g, Action::ChooseWaterbender { object });
+    assert!(!g.object_view(dragon).tapped);
+    pay(&mut g);
+    assert!(g.object_view(dragon).tapped);
+    behold(&mut g, dragon);
+    settle(&mut g);
+    assert_eq!(g.state.players[p.index()].life, 24);
+}
+
+#[test]
 fn behold_accepts_a_dragon_already_tapped_for_convoke_or_improvise() {
     const CONVOKE: CardRules = CardRules {
         extras: &CardExtras {

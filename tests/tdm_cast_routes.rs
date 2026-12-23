@@ -684,6 +684,13 @@ fn delve_pays_only_generic_and_commits_exact_graveyard_cards() {
     let _scope = fixture_rules::activate(&[(named("Bear Cub"), &DELVE)]);
     for p in [Player::P0, Player::P1] {
         let mut g = scenario(p);
+        // An opposing grant must not take precedence over the live delve prompt.
+        put(
+            &mut g,
+            p.other(),
+            "Ironheart, Clever Champion",
+            Zone::Battlefield,
+        );
         put(&mut g, p, "Bear Cub", Zone::Battlefield);
         let spell = put(&mut g, p, "Quick Study", Zone::Hand);
         let first = put(&mut g, p, "Forest", Zone::Graveyard);
@@ -1108,6 +1115,7 @@ fn delve_shares_one_locked_payment_with_convoke_and_improvise() {
         act(&mut g, Action::AnnounceCast { card: spell });
         act(&mut g, Action::BeginDelve);
         clause(&mut g, CastCostClause::Mana);
+        assert_eq!(g.state.pending, Pending::Convoke { player: p });
         let object = g.object_ref(if artifact { equipment } else { creature });
         act(
             &mut g,

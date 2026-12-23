@@ -136,3 +136,25 @@ fn graveyard(audit: &mut Audit) {
         t.pay();
     }
 }
+
+#[test]
+fn gristle_glutton_can_pay_in_a_fork_with_opposing_ironheart() {
+    let mut audit = Audit::default();
+    let glutton = "Gristle Glutton";
+    let ironheart = "Ironheart, Clever Champion";
+    let mut t = Deal::new(&[glutton])
+        .other(&[STARTER, ironheart])
+        .start(&mut audit);
+    t.resolve(glutton);
+    t.main_phase(2);
+    t.pick(|a| matches!(a, Action::ActivateMana { .. }));
+    t.resolve(ironheart);
+    t.main_phase(3);
+    t.announce_ability(glutton, 0);
+    t.act(Action::BeginOrderedCosts);
+    t.act(Action::ChooseCastCost { clause: 0 });
+    assert_eq!(t.kind(), K::PayCosts);
+    t.act(Action::PayCosts { payment: [0; 6] });
+    t.finish_payment();
+    assert!(t.game().object_view(t.id(glutton)).tapped);
+}
