@@ -270,6 +270,62 @@ fn linear_lookup_batch_entry_keeps_source_order_without_repeated_scans() {
 }
 
 #[test]
+fn x_menu_round_trip() {
+    let p = Player::P0;
+    for copies in [0, 96] {
+        let mut g = scenario(p);
+        g.state.players[p.index()].mana = [0; 6];
+        let card = put(&mut g, p, "Doppelgang", Zone::Hand);
+        for _ in 0..8 {
+            put(&mut g, p, "Island", Zone::Battlefield);
+            put(&mut g, p, "Forest", Zone::Battlefield);
+        }
+        // Repeated static sources exhaust the work limit if each X probe
+        // rebuilds the same ability information.
+        for _ in 0..copies {
+            put(&mut g, p.other(), "Doubling Season", Zone::Battlefield);
+        }
+        act(&mut g, Action::AnnounceCast { card });
+        let view = g.observe(p);
+        assert!(!view.manual_actions);
+        for value in 0..=4 {
+            let choice = Action::ChooseX { value };
+            let index = view.actions.iter().position(|a| a == &choice).unwrap();
+            let mut raw = g.clone();
+            let mut indexed = g.clone();
+            assert_eq!(
+                (
+                    raw.apply(p, choice),
+                    indexed.apply_index(p, view.revision, index)
+                ),
+                (Ok(()), Ok(())),
+                "X = {value} with {copies} static sources"
+            );
+            assert_eq!(raw.snapshot(), indexed.snapshot());
+            assert_eq!(raw.revision(), indexed.revision());
+        }
+
+        let domain = view.x_choice.unwrap();
+        assert_eq!(
+            domain.intervals,
+            [XInterval {
+                minimum: 0,
+                maximum: 4
+            }]
+        );
+        assert!(domain.alternating.is_empty());
+        assert_eq!(g.legal_action_space().x_choice.as_ref(), Some(&domain));
+        assert!(g.observe(p.other()).x_choice.is_none());
+        reject(&mut g, Action::ChooseX { value: 5 });
+
+        // Nested queries must share the outer allowance, even on exhaustion.
+        Game::limit_next_legality_check(0);
+        assert_eq!(g.check_work(|| g.x_choice()), None);
+        assert_eq!(g.x_choice(), Some(domain));
+    }
+}
+
+#[test]
 fn post_choice_cast_check_gets_one_shared_limit() {
     let p = Player::P0;
     let mut g = scenario(p);
