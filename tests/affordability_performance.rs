@@ -2305,6 +2305,50 @@ fn passage_cast_target_checks_share_layers_across_candidates() {
 }
 
 #[test]
+fn passage_cast_target_checks_reuse_layers_for_target_discounts() {
+    let p = Player::P0;
+    let mut game = passage_target_game(p);
+    let spell = put(&mut game, p, "Seized from Slumber", Zone::Hand);
+    let tapped = put(&mut game, p.other(), "Hill Giant", Zone::Battlefield);
+    game.state.objects[tapped as usize].tapped = true;
+    let mut creatures = 1;
+    let counts = [4, 32].map(|size| {
+        while creatures < size {
+            put(&mut game, p.other(), "Grizzly Bears", Zone::Battlefield);
+            creatures += 1;
+        }
+        let payment = [1, 0, 0, 0, 0, 1];
+        [[0; 6], payment].map(|mana| {
+            game.state.players[p.index()].mana = mana;
+            let before = ability_evaluation::EVALUATION_COUNT.get();
+            let menu = game.legal_action_space();
+            let evaluations = ability_evaluation::EVALUATION_COUNT.get() - before;
+            assert!(!menu.manual_actions);
+            if mana == payment {
+                assert_eq!(
+                    menu.choices,
+                    [
+                        Action::Concede,
+                        Action::Pass,
+                        Action::AnnounceCast { card: spell },
+                        Action::Cast {
+                            card: spell,
+                            target: Some(Target::Card(tapped)),
+                            payment
+                        },
+                    ]
+                );
+            } else {
+                assert_eq!(menu.choices, [Action::Concede, Action::Pass]);
+            }
+            evaluations
+        })
+    });
+    assert_eq!(counts[0], counts[1]);
+    assert!(counts[0].into_iter().all(|count| count <= 4));
+}
+
+#[test]
 fn nested_cast_target_checks_restore_the_outer_projection() {
     let p = Player::P0;
     let mut game = passage_target_game(p);

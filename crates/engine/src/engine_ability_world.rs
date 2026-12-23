@@ -2757,9 +2757,15 @@ impl CastDepartureWorld<'_> {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CharacteristicWorld for CastDepartureWorld<'_> {
     fn layer_owner(&self) -> Option<ability_evaluation::LayerOwner> {
-        Some(ability_evaluation::LayerOwner::Cast(
-            std::ptr::from_ref(self).cast(),
-        ))
+        // Target-dependent prices can reconstruct this same departure inside
+        // the target visitor. The borrowed game fixes the original object and
+        // graveyard history. Only controller and spell face can be overridden.
+        Some(ability_evaluation::LayerOwner::Cast {
+            game: self.game,
+            source: self.reference(self.id),
+            controller: self.spell.controller,
+            definition: self.spell.card,
+        })
     }
     fn game(&self) -> &Game {
         self.game

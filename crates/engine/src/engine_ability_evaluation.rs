@@ -22,7 +22,12 @@ use std::rc::Rc;
 pub(super) enum LayerOwner {
     Board(*const Game),
     Funding(*const ()),
-    Cast(*const ()),
+    Cast {
+        game: *const Game,
+        source: ObjectRef,
+        controller: Player,
+        definition: Card,
+    },
 }
 
 struct Layers {
@@ -70,7 +75,7 @@ impl LayerOwner {
         match self {
             Self::Board(_) => &MENU,
             Self::Funding(_) => &PAYMENT,
-            Self::Cast(_) => &CAST,
+            Self::Cast { .. } => &CAST,
         }
     }
 }
