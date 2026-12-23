@@ -277,9 +277,12 @@ Standard deck workload, compare decision counts and gameplay throughput over
 repeated runs, and verify raw/index/restore behavior. Keep these cold trials
 separate from routine card authoring.
 
-Keep reusable author targets while the worktree is active. Once jobs terminate
-and the worktree is retired, clean disposable outputs while preserving reports,
-useful uncommitted work and every required shared library at its exact path/hash.
+Arrange automatic cleanup of each trial's disposable target and scratch files
+after its final consumer exits, even on failure or cancellation. Verify cleanup
+before finishing. Keep reusable author targets until the worktree is retired.
+Preserve reports, useful uncommitted work and every required shared library
+at its exact path/hash.
+
 Report complete cards per elapsed implementation interval, full/focused run
 counts and measured validation time. Do not claim a speedup without measurements.
 Set-only complete games, all printed obligations, deterministic replay and owned

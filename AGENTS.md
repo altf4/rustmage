@@ -39,6 +39,24 @@ Catalogue entries or partial card implementations do not satisfy it.
   measurements. For script-only or documentation changes, start with the
   corresponding script tests or documentation checks.
 
+## Build storage and cleanup
+
+- Reuse the guard's warm Cargo target for routine work. Reserve
+  `python3 scripts/validate.py --fresh` for intentional clean builds. The validator
+  cleans its own fresh target. The guard leaves custom targets in place.
+- You can use `/tmp` for disposable targets and scratch files, including on
+  `tmpfs`, where leftovers consume RAM or swap. When a build, test or review
+  needs scratch space, create a private directory for that run and register
+  cleanup immediately with a `finally` block or shell exit trap.
+- Keep inputs fixed until all consumers exit, including tests and benchmarks.
+  Poll the same job after an observation timeout. Never delete active outputs.
+  On success, failure or cancellation, remove the run's disposable targets,
+  temporary source copies and scratch files as soon as the last consumer exits.
+  Verify cleanup before finishing. If blocked, report what remains and why.
+- Remove only your own disposable files. Never sweep `/tmp` or use `cargo clean`
+  for routine cleanup. Preserve warm caches, logs, reports, useful uncommitted
+  work and required shared libraries at their exact paths and hashes.
+
 ## Card implementation and repository checks
 
 - Author new card behavior directly in `src/card_definitions/<set>/<slug>.rs`, with its
@@ -110,15 +128,10 @@ Catalogue entries or partial card implementations do not satisfy it.
   `python3 scripts/validate.py --release --python smoke`. GitHub CI uses
   `python3 scripts/validate.py --test-artifacts --python smoke` so simulation,
   Standard gameplay and Python reuse the native test build.
-  Keep execution inputs fixed until consuming jobs actually terminate. Poll the
-  same running process after observation timeouts. Never delete active outputs.
-- Clean disposable completed build/test files promptly. Preserve every required
-  shared library at its exact path/hash and preserve useful uncommitted work.
 - Report complete supported cards, shared mechanics, remaining blockers and
   measured implementation/simulation throughput. Keep the full goal open until
   entire-pool behavior, interactions and performance are verified.
 
-- Reuse warm Cargo outputs; do not run clean builds during routine work.
 - Resource safety: run Cargo through `python3 scripts/resource_guard.py -- cargo ...`.
   Routine validation enters this runner automatically. It enforces one build
   across worktrees and one Cargo job/test thread. Linux with a user systemd manager
