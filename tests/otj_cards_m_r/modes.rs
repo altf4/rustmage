@@ -358,3 +358,78 @@ fn return_the_favor_can_copy_an_activation_whose_source_was_sacrificed() {
         assert_eq!(game.state.players[seat.index()].cards_drawn_this_turn, 1);
     }
 }
+
+#[test]
+fn return_the_favor_copies_memory_vessel_on_the_opponents_turn() {
+    let active = Player::P0;
+    let opponent = active.other();
+    let mut game = scenario(active);
+    let vessel = board(&mut game, active, "Memory Vessel");
+    let favor = hand(&mut game, opponent, "Return the Favor");
+    let shock = hand(&mut game, active, "Shock");
+    let land = hand(&mut game, opponent, "Forest");
+
+    // Leave enough cards below both batches for each player's next draw.
+    let play = |card| Action::PlayLand { card };
+    let [original, their_original] =
+        [active, opponent].map(|owner| play(top(&mut game, owner, "Forest")));
+    let [from_copy, their_copy] = [active, opponent].map(|owner| {
+        for _ in 0..6 {
+            top(&mut game, owner, "Forest");
+        }
+        play(top(&mut game, owner, "Forest"))
+    });
+
+    activate(&mut game, vessel, 0, &[]);
+    let ability = game.state.stack.last().unwrap().id;
+    act(&mut game, Action::Pass);
+    modal(&mut game, favor, 0, &[Target::Stack(ability)]);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    let copy = game.state.stack.last().unwrap();
+    assert!(copy.is_copy);
+    assert_eq!(copy.controller, opponent);
+    assert_eq!(game.state.active, active);
+    assert!(has(&game, &Action::AnnounceCast { card: shock }));
+
+    act(&mut game, Action::Pass);
+    crate::otj_e_l::apply_raw_and_index(&mut game, Action::Pass);
+    assert_eq!(game.state.stack.len(), 1);
+    assert_eq!(game.state.stack[0].id, ability);
+    for player in &game.state.players {
+        assert_eq!(player.library.len(), 9);
+    }
+    assert_eq!(game.state.exile_permissions.len(), 14);
+    assert!(game.state.exile_permissions.iter().all(|permission| {
+        permission.expiry == ExilePlayExpiry::StartOfNextTurn(opponent)
+            && permission.player == game.state.objects[permission.object.card as usize].owner
+    }));
+    assert_eq!(game.state.hand_play_bans.as_deref().unwrap(), &[opponent]);
+    reject(&mut game, Action::AnnounceCast { card: shock });
+
+    quiet(&mut game);
+    for player in &game.state.players {
+        assert_eq!(player.library.len(), 2);
+    }
+    assert_eq!(game.state.exile_permissions.len(), 28);
+    assert!(has(&game, &from_copy));
+    assert!(has(&game, &original));
+    reject(&mut game, their_copy.clone());
+
+    // The copy expires first. The original still forbids playing from hand.
+    reach(&mut game, |g| {
+        g.state.active == opponent && g.state.step == Step::Main1
+    });
+    assert_eq!(game.state.exile_permissions.len(), 14);
+    reject(&mut game, their_copy);
+    reject(&mut game, play(land));
+    act(&mut game, their_original);
+
+    reach(&mut game, |g| {
+        g.state.active == active && g.state.step == Step::Main1
+    });
+    assert!(game.state.exile_permissions.is_empty());
+    reject(&mut game, original);
+    restock_mana(&mut game, active);
+    cast(&mut game, shock, Some(Target::Player(opponent)));
+}
