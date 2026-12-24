@@ -1,4 +1,4 @@
-//! Ordered mana payments must use the grants live when the mana clause is chosen.
+//! Cost ordering, live payment grants and choices made while paying costs.
 use crate::support::*;
 use rustmage_core::cards::{CounterKind, Counters, Mana};
 use rustmage_core::engine::*;
@@ -189,5 +189,149 @@ fn sacrificing_a_grant_or_its_suppressor_changes_the_mana_prompt() {
         assert_eq!(g.object_view(bow).tapped, suppressed);
         assert_eq!(g.state.players[p.index()].mana, [0; 6]);
         assert_eq!(g.state.stack.len(), 1);
+    }
+}
+
+fn bargain(g: &mut Game, card: CardId, prison: CardId) {
+    act(g, Action::AnnounceCast { card });
+    let sacrifice = Some(g.object_ref(prison));
+    act(g, Action::ChooseBargain { sacrifice });
+}
+
+fn attach(g: &mut Game, host: CardId) {
+    let object = g.object_ref(host);
+    branch(g, Action::ChooseAuraAttachment { object });
+}
+
+#[test]
+fn foreign_attachment_finishes_bargain_before_the_returned_auras_trigger() {
+    let p = Player::P1;
+    let mut g = scenario(p);
+    let land = put(&mut g, p.other(), "Plains", Zone::Battlefield);
+    let aura = put(&mut g, p.other(), "Dimensional Exile", Zone::Battlefield);
+    g.state.objects[aura as usize].attached_to = Some(g.object_ref(land));
+    let light = put(&mut g, p, "Banishing Light", Zone::Hand);
+    cast(&mut g, light, None);
+    act(&mut g, Action::Pass);
+    act(&mut g, Action::Pass);
+    aim(&mut g, Target::Card(aura));
+    settle(&mut g);
+    assert_eq!(g.object_view(aura).zone, Zone::Exile);
+
+    let first = put(&mut g, p, "Bear Cub", Zone::Battlefield);
+    let second = put(&mut g, p, "Hill Giant", Zone::Battlefield);
+    let own = put(&mut g, p.other(), "Savannah Lions", Zone::Battlefield);
+    let spell = put(&mut g, p, "Beseech the Mirror", Zone::Hand);
+    g.state.players[p.index()].mana = [0, 0, 3, 0, 0, 1];
+    bargain(&mut g, spell, light);
+    pay(&mut g);
+    let attempt = g.observe(p).attempt.unwrap();
+    assert_eq!(g.actor(), Some(p.other()));
+    attach(&mut g, land);
+
+    assert_eq!(g.state.players[p.index()].mana, [0; 6]);
+    assert_eq!(g.object_view(light).zone, Zone::Graveyard);
+    assert!(g.state.cast_rollback.is_none());
+    assert_eq!(g.state.stack.len(), 1);
+    assert_eq!(Some(g.state.stack[0].id), attempt.context);
+    let receipt = g.observe(p).last_attempt_outcome.unwrap();
+    assert_eq!(receipt.attempt_id, attempt.attempt_id);
+    assert_eq!(receipt.outcome, AttemptOutcome::Completed);
+    assert!(g.observe(p.other()).last_attempt_outcome.is_none());
+    assert!(g.observe(p.other()).attempt.is_none());
+    assert_eq!(g.current_cast_costs_fundable(), None);
+    assert_eq!(g.actor(), Some(p.other()));
+    let target = |card| Action::ChooseTarget {
+        target: Target::Card(card),
+    };
+    assert_eq!(
+        g.legal_actions(),
+        [Action::Concede, target(first), target(second)]
+    );
+    reject(&mut g, target(own));
+    for (selected, other) in [(first, second), (second, first)] {
+        let mut child = g.clone();
+        branch(&mut child, target(selected));
+        assert_eq!(child.state.stack.len(), 2);
+        act(&mut child, Action::Pass);
+        act(&mut child, Action::Pass);
+        assert_eq!(child.object_view(selected).zone, Zone::Exile);
+        assert_eq!(child.object_view(other).zone, Zone::Battlefield);
+        assert_eq!(child.state.stack, g.state.stack);
+    }
+}
+
+#[test]
+fn foreign_attachment_rechecks_casualty_after_both_players_choose() {
+    let p = Player::P1;
+    let mut start = scenario(p);
+    let land = put(&mut start, p, "Plains", Zone::Battlefield);
+    let exile = put(&mut start, p, "Dimensional Exile", Zone::Battlefield);
+    start.state.objects[exile as usize].attached_to = Some(start.object_ref(land));
+    let enemy = put(&mut start, p.other(), "Hill Giant", Zone::Battlefield);
+    let shrink = put(&mut start, p.other(), "Unable to Scream", Zone::Battlefield);
+    start.state.objects[shrink as usize].attached_to = Some(start.object_ref(enemy));
+    let prison = put(&mut start, p, "Temporary Lockdown", Zone::Hand);
+    cast(&mut start, prison, None);
+    settle(&mut start);
+    let silver = put(
+        &mut start,
+        p,
+        "Silverquill, the Disputant",
+        Zone::Battlefield,
+    );
+    let spell = put(&mut start, p, "Candy Grapple", Zone::Hand);
+    start.state.players[p.index()].mana = [0, 0, 1, 0, 0, 0];
+
+    // The active player chooses first. Only Silverquill can pay casualty 1.
+    for active in [p.other(), p] {
+        let mut root = start.clone();
+        root.state.active = active;
+        bargain(&mut root, spell, prison);
+        act(&mut root, Action::ChooseCasualty { pay: true });
+        aim(&mut root, Target::Card(enemy));
+        act(&mut root, Action::TapMana { card: land });
+        pay(&mut root);
+        clause(&mut root, CastCostClause::Additional);
+        assert_eq!(root.actor(), Some(active));
+        for host in [silver, enemy] {
+            let mut g = root.clone();
+            for player in [active, active.other()] {
+                assert_eq!(g.actor(), Some(player));
+                attach(&mut g, if player == p { land } else { host });
+            }
+            if host == enemy {
+                assert!(g.state.cast_rollback.is_some());
+                assert!(!g.foreign_cast_choice_pending());
+                assert!(g.state.stack.is_empty());
+                assert_eq!(g.state.pending_triggers.len(), 1);
+                clause(&mut g, CastCostClause::Casualty(0));
+                let object = g.object_ref(silver);
+                branch(&mut g, Action::PayCasualty { object });
+                assert_eq!(g.object_view(spell).zone, Zone::Stack);
+                assert!(g.state.cast_rollback.is_none());
+                continue;
+            }
+            assert_eq!(g.state.pending, Pending::ManaRollback { player: p });
+            assert!(g.observe(p.other()).mana_rollback.is_none());
+            assert!(g.observe(p).mana_rollback.unwrap().can_keep);
+            assert_eq!(g.object_view(spell).zone, Zone::Hand);
+            assert_eq!(g.object_view(prison).zone, Zone::Battlefield);
+            for aura in [exile, shrink] {
+                assert_eq!(g.object_view(aura).zone, Zone::Exile);
+            }
+            for keep in [false, true] {
+                let mut child = g.clone();
+                branch(&mut child, Action::ChooseManaRollback { keep });
+                assert_eq!(child.object_view(land).tapped, keep);
+                assert!(child.state.stack.is_empty());
+                assert!(child.state.pending_triggers.is_empty());
+                assert_eq!(child.state.pending, Pending::Priority);
+                assert_eq!(
+                    child.observe(p).last_attempt_outcome.unwrap().outcome,
+                    AttemptOutcome::Failed
+                );
+            }
+        }
     }
 }

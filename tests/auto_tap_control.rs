@@ -336,10 +336,10 @@ fn post_choice_cast_check_gets_one_shared_limit() {
     let spell = put(&mut g, p, "Grizzly Bears", Zone::Hand);
     act(&mut g, Action::AnnounceCast { card: spell });
     let before = g.snapshot();
-    assert!(g.current_cast_costs_fundable());
+    assert_eq!(g.current_cast_costs_fundable(), Some(true));
     Game::limit_next_legality_check(1);
-    assert!(!g.current_cast_costs_fundable());
-    assert!(g.current_cast_costs_fundable());
+    assert_eq!(g.current_cast_costs_fundable(), Some(false));
+    assert_eq!(g.current_cast_costs_fundable(), Some(true));
     assert_eq!(g.snapshot(), before);
 }
 

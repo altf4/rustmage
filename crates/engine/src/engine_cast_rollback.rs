@@ -4,6 +4,12 @@
 //! preserving irreversible library actions and the completed events that remain.
 use super::*;
 
+enum PaymentCheck {
+    Deferred,
+    Committed,
+    Checked(bool),
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct CastRollback {
@@ -534,39 +540,87 @@ impl Game {
             self.prepare_triggers();
         }
     }
-    pub(super) fn clear_finished_cast_rollback(&mut self) {
-        if self.state.cast_rollback.is_none()
-            || matches!(self.state.pending, Pending::ManaRollback { .. })
-        {
-            return;
+
+    // Called after entry, replacement and tap-bonus choices have settled.
+    // A suspended payment still owns its checkpoint. A successful check only
+    // consumes the foreign choice, since another cost may cause another return.
+    // Return true when reversal has taken over the priority/trigger handoff.
+    pub(super) fn settle_cast_rollback(&mut self) -> bool {
+        let Some(rollback) = self.state.cast_rollback.as_ref() else {
+            return false;
+        };
+        match self.rollback_payment_check(rollback) {
+            PaymentCheck::Deferred => (),
+            PaymentCheck::Committed => self.state.cast_rollback = None,
+            PaymentCheck::Checked(fundable) => {
+                if !fundable || rollback.foreign_choice {
+                    self.finish_cast_rollback(fundable);
+                }
+                return !fundable;
+            }
         }
-        let casting = self
-            .state
-            .announcing
-            .as_ref()
-            .is_some_and(|a| a.item.kind == StackKind::Spell)
+        false
+    }
+
+    fn rollback_payment_check(&self, rollback: &CastRollback) -> PaymentCheck {
+        use PaymentCheck::*;
+        // A zone replay reinstates the foreign decision after consuming its
+        // saved picks. Never restore a checkpoint out from under the replay.
+        if rollback.replay.is_some()
             || self
                 .state
-                .mana_announcement_stack
+                .zone_rules
                 .as_ref()
-                .is_some_and(|frames| {
-                    frames
-                        .iter()
-                        .any(|f| f.announcement.item.kind == StackKind::Spell)
-                });
-        if (!casting
-            && !matches!(self.state.pending, Pending::RevealedLinkedPlay { .. })
-            && self.state.combat_payment.is_none()
-            && self.state.attack_enlist.is_none()
-            && self.face_up_payment().is_none()
-            && self.state.room_unlock_payment().is_none()
-            && !self.companion_payment_pending()
-            && !self.plot_payment().is_some_and(|request| request.foretell))
-            || self.outcome().is_some()
+                .is_some_and(|z| z.has_checkpoint())
+            || self.state.entry_batch.is_some()
+            || self.state.replacements.is_some()
+            || self.state.transform_choices.is_some()
+            || matches!(self.state.pending, Pending::EffectMana { .. })
+                && rollback.capture.is_some()
         {
-            self.state.cast_rollback = None;
+            return Deferred;
         }
+        let foreign = rollback.foreign_choice;
+        // The root owns the checkpoint, but a mana child can still be paying
+        // or producing mana for it. Check that continuation in its live world.
+        if foreign && let Some(fundable) = self.current_cast_costs_fundable() {
+            return Checked(fundable);
+        }
+        if self
+            .state
+            .root_announcement()
+            .is_some_and(|a| a.item.kind == StackKind::Spell)
+            || matches!(self.state.pending, Pending::RevealedLinkedPlay { .. })
+        {
+            return Deferred;
+        }
+        // These payments also require an unconditional check whenever their
+        // own prompt resumes, even without another player's intervention.
+        let pending = &self.state.pending;
+        let fundable = if let Some(payment) = &self.state.combat_payment {
+            (foreign || *pending == payment.pending())
+                .then(|| self.combat_tax_fundable(payment.player, payment.generic))
+        } else if self.state.attack_enlist.is_some() {
+            // Enlist also stays live during attack tax payment, handled above.
+            return Deferred;
+        } else if self.face_up_payment().is_some() {
+            (foreign || matches!(pending, Pending::FaceUpPayment { .. }))
+                .then(|| self.face_up_payment_fundable())
+        } else if let Some(request) = self.plot_payment().filter(|r| r.foretell) {
+            (foreign || matches!(pending, Pending::PlotPayment { .. }))
+                .then(|| self.plot_payment_fundable(*request))
+        } else if let Some(request) = self.state.room_unlock_payment() {
+            (foreign || matches!(pending, Pending::RoomUnlockPayment { .. }))
+                .then(|| self.can_fund_room_unlock(request))
+        } else if self.companion_payment_pending() {
+            (foreign || matches!(pending, Pending::CompanionPayment { .. }))
+                .then(|| self.can_take_companion(rollback.player))
+        } else {
+            return Committed;
+        };
+        fundable.map_or(Deferred, Checked)
     }
+
     fn preserve_irreversible_cast_library_changes(&mut self, current: &State, spell: CardId) {
         let changed = current
             .players
