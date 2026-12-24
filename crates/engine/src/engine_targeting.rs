@@ -2792,21 +2792,23 @@ impl Game {
     }
 
     /// Index compatible first picks in one traversal. A shared type needs
-    /// another card in its zone. A controller must supply the whole minimum.
+    /// another card in its zone. A controller or graveyard must supply the full minimum.
     fn target_partners(&self, a: &Announcement, count: usize) -> Option<IdSet> {
         if count != 0 || a.spec.min < 2 {
             return None;
         }
-        use TargetGroupConstraint::{SameController, SharedCardType, SharedCreatureType};
+        use TargetGroupConstraint::{
+            SameController, SameGraveyard, SharedCardType, SharedCreatureType,
+        };
         let constraint = a.spec.rule.group_constraint()?;
         if !matches!(
             constraint,
-            SharedCreatureType | SharedCardType | SameController
+            SharedCreatureType | SharedCardType | SameController | SameGraveyard
         ) {
             return None;
         }
         let mut supported = IdSet::default();
-        let mut by_controller = [Vec::new(), Vec::new()];
+        let mut by_player = [Vec::new(), Vec::new()];
         let mut first = Vec::<Option<CardId>>::new();
         self.visit_item_targets(&a.item, a.spec.rule, |target| {
             let Target::Card(id) = target else {
@@ -2842,14 +2844,15 @@ impl Game {
                         kinds &= kinds - 1;
                     }
                 }
-                SameController => by_controller[object.controller.index()].push(target),
+                SameController => by_player[object.controller.index()].push(target),
+                SameGraveyard => by_player[object.owner.index()].push(target),
                 _ => unreachable!(),
             }
             false
         });
-        for cohort in by_controller {
+        for cohort in by_player {
             if cohort.len() >= usize::from(a.spec.min) {
-                for target in cohort {
+                for &target in legality_work::rows(&cohort) {
                     supported.insert(linear::target(target));
                 }
             }
