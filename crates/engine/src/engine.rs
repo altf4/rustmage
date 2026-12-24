@@ -5982,6 +5982,12 @@ impl Game {
                 if self.advance_mana_tap_bonus() {
                     break;
                 }
+                // A cost can return a permanent whose trigger needs targets. Settle
+                // the payment before priority can reuse the announcement slot.
+                self.finish_cast_mana_action();
+                if self.settle_cast_rollback() {
+                    break;
+                }
                 if self.state.resolving.is_none()
                     && self.state.replacements.is_none()
                     && self.state.announcing.is_none()
@@ -6007,82 +6013,10 @@ impl Game {
                 break;
             }
         }
-        self.finish_cast_mana_action();
-        if self.foreign_cast_choice_pending()
-            && !(self
-                .state
-                .cast_rollback
-                .as_ref()
-                .is_some_and(|r| r.capture.is_some())
-                && (self.state.entry_batch.is_some()
-                    || self.state.replacements.is_some()
-                    || self.mana_tap_bonus_pending()
-                    // CR605: finish the owned mana ability, including its late
-                    // color/allocation choice, before reversing its parent cast.
-                    || (matches!(self.state.pending, Pending::EffectMana { .. })
-                        && self.state.announcing.as_ref().is_some_and(|a| a.mana_output.is_some()))))
-        {
-            let fundable = if self.state.announcing.is_some() {
-                self.current_cast_costs_fundable()
-            } else if let Some(payment) = &self.state.combat_payment {
-                self.combat_tax_fundable(payment.player, payment.generic)
-            } else if self.face_up_payment().is_some() {
-                self.face_up_payment_fundable()
-            } else if let Some(request) = self.plot_payment().filter(|request| request.foretell) {
-                self.plot_payment_fundable(*request)
-            } else if let Some(request) = self.state.room_unlock_payment() {
-                self.can_fund_room_unlock(request)
-            } else {
-                self.current_cast_costs_fundable()
-            };
-            self.finish_cast_rollback(fundable);
-        }
-        if matches!(
-            self.state.pending,
-            Pending::AttackPayment { .. } | Pending::BlockPayment { .. }
-        ) && self
-            .state
-            .combat_payment
-            .as_ref()
-            .is_some_and(|p| !self.combat_tax_fundable(p.player, p.generic))
-        {
-            self.finish_cast_rollback(false);
-        }
-        if matches!(self.state.pending, Pending::FaceUpPayment { .. })
-            && self.state.entry_batch.is_none()
-            && self.state.replacements.is_none()
-            && !self.face_up_payment_fundable()
-        {
-            self.finish_cast_rollback(false);
-        }
-        if matches!(self.state.pending, Pending::PlotPayment { .. })
-            && self.state.entry_batch.is_none()
-            && self.state.replacements.is_none()
-            && self
-                .plot_payment()
-                .is_some_and(|request| request.foretell && !self.plot_payment_fundable(*request))
-        {
-            self.finish_cast_rollback(false);
-        }
-        if let Pending::CompanionPayment { player } = self.state.pending
-            && self.state.entry_batch.is_none()
-            && self.state.replacements.is_none()
-            && !self.can_take_companion(player)
-        {
-            self.finish_cast_rollback(false);
-        }
-        if matches!(self.state.pending, Pending::RoomUnlockPayment { .. })
-            && self.state.entry_batch.is_none()
-            && self.state.replacements.is_none()
-            && self
-                .state
-                .room_unlock_payment()
-                .is_some_and(|request| !self.can_fund_room_unlock(request))
-        {
-            self.finish_cast_rollback(false);
+        if self.state.outcome.is_some() {
+            self.state.cast_rollback = None;
         }
         self.finish_library_visibility();
-        self.clear_finished_cast_rollback();
         self.refresh_copy_grant_availability();
         self.state.borrowed_slots = borrowed_activations::refreshed_slots(self);
         self.prune_modal_history();

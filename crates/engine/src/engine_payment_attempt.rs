@@ -55,12 +55,16 @@ impl State {
             .map(|p| &p.announcement)
     }
 
-    fn payment_root(&self) -> Option<&Announcement> {
+    pub(super) fn root_announcement(&self) -> Option<&Announcement> {
         self.mana_announcement_stack
             .as_ref()
             .and_then(|s| s.first())
             .map(|p| &p.announcement)
             .or(self.announcing.as_ref())
+    }
+
+    fn payment_root(&self) -> Option<&Announcement> {
+        self.root_announcement()
             .filter(|a| a.pay_window && !a.trigger)
     }
 

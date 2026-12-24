@@ -1267,17 +1267,18 @@ impl FundingState<'_> {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
-    /// Once a real choice is committed, check the remaining costs against
-    /// the resulting world. Pending entry and replacement decisions belong
-    /// to the affected player and are never simulated by the menu.
-    pub(in crate::engine) fn current_cast_costs_fundable(&self) -> bool {
-        self.choice_hint(|| {
-            if self.state.entry_batch.is_some() || self.state.replacements.is_some() {
-                return true;
-            }
-            let Some(a) = self.state.announcing.as_ref() else {
-                return true;
-            };
+    /// Only the active payment continuation has costs to check. A new
+    /// trigger or a prepaid target declaration has no funding goal here.
+    pub(in crate::engine) fn current_cast_costs_fundable(&self) -> Option<bool> {
+        let a = self.state.announcing.as_ref().filter(|a| {
+            a.pay_window
+                && !a.trigger
+                && matches!(
+                    a.item.kind,
+                    StackKind::Spell | StackKind::ActivatedAbility { .. }
+                )
+        })?;
+        Some(self.choice_hint(|| {
             let transaction = a.cast_costs.as_ref().is_some_and(|c| c.mana_closed);
             let nested = self
                 .state
@@ -1325,7 +1326,7 @@ impl Game {
                 }
             };
             complete(&world)
-        })
+        }))
     }
 }
 
