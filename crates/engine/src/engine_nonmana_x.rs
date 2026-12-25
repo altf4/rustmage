@@ -69,19 +69,19 @@ impl NonmanaActivation for ActivatedAbility {
 impl Announcement {
     pub(super) fn declares_target_value_x(&self) -> bool {
         matches!(self.item.kind, StackKind::ActivatedAbility { ability }
-            if self.item.source.expect("activation source").card.activation(ability).declares_target_value_x())
+            if self.item.source.is_some_and(|source| source.card.activation(ability).declares_target_value_x()))
     }
 
     pub(super) fn nonmana_x(&self) -> bool {
         match self.item.kind {
             StackKind::Spell => self.item.source.is_some_and(|s| s.card.spell_nonmana_x()),
-            StackKind::ActivatedAbility { ability } => self
-                .item
-                .source
-                .expect("activation source")
-                .card
-                .activation(ability)
-                .nonmana_x(),
+            StackKind::ActivatedAbility { ability } => match self.item.source {
+                Some(value) => value,
+                None => return false,
+            }
+            .card
+            .activation(ability)
+            .nonmana_x(),
             _ => false,
         }
     }
@@ -205,7 +205,7 @@ impl Game {
         let definition = a
             .item
             .source
-            .expect("activation source")
+            .or_rollback("activation source")
             .card
             .activation(ability);
         if definition.cost.additional.is_some_and(|additional| {

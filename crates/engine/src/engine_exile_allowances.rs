@@ -102,7 +102,7 @@ impl Game {
         let Some(source) = item.source else {
             return;
         };
-        let mut objects = std::mem::take(&mut self.state.resolving.as_mut().unwrap().milled);
+        let mut objects = std::mem::take(&mut self.state.active_resolution_mut().milled);
         objects.retain(|&object| self.is_exact_face_up_exile_card(object));
         if objects.is_empty()
             || remaining == 0
@@ -258,7 +258,7 @@ impl Game {
         let permission = self
             .exile_allowance_grant(player, object, allowance)
             .and_then(|grant| self.exile_allowance_alternative(grant, object, method))
-            .expect("approved exact exile alternative");
+            .or_rollback("approved exact exile alternative");
         self.start_permitted_linked_alternative(
             player,
             object,
@@ -450,7 +450,7 @@ impl Game {
     ) {
         let receipt = self
             .exile_allowance_permission(player, object, face, allowance)
-            .expect("approved exact exile allowance");
+            .or_rollback("approved exact exile allowance");
         self.start_selected_paid_exile_cast(player, object, face, flash_surcharge, receipt);
     }
 
@@ -462,7 +462,7 @@ impl Game {
     ) {
         let receipt = self
             .exile_allowance_permission(player, object, CastFace::Normal, allowance)
-            .expect("approved exact exile Blitz allowance");
+            .or_rollback("approved exact exile Blitz allowance");
         self.start_blitz_cast(player, object.card, Some(receipt));
     }
 
@@ -471,12 +471,12 @@ impl Game {
             .state
             .linked_choices
             .as_mut()
-            .unwrap()
+            .or_rollback("linked choice")
             .paid_exile_allowances;
         let index = grants
             .iter()
             .position(|grant| grant.view.id == allowance && grant.view.player == player)
-            .expect("unspent approved exile allowance");
+            .or_rollback("unspent approved exile allowance");
         let grant = &mut grants[index].view;
         grant.remaining -= 1;
         if grant.remaining == 0 {

@@ -72,6 +72,15 @@ pub struct Session {
     next_snapshot: u64,
 }
 
+// Prepare only the state affected by a request. A failed observation or
+// response encoding must leave the caller's revision and checkpoints valid.
+enum Change {
+    None,
+    Game(Box<Game>),
+    Save { id: u64, next: u64 },
+    Drop(u64),
+}
+
 impl Session {
     pub fn new(config: Config) -> Result<Self, crate::Error> {
         Ok(Self::from_game(Game::new(config)?))
@@ -107,6 +116,21 @@ impl Session {
     }
 
     pub fn request(&mut self, request: Request) -> Response {
+        let (response, change) = self.prepare(request);
+        self.commit(change);
+        response
+    }
+
+    fn stage(
+        &self,
+        update: impl FnOnce(&mut Game) -> Result<(), crate::Error>,
+    ) -> Result<Change, crate::Error> {
+        let mut game = Box::new(self.game.clone());
+        update(&mut game)?;
+        Ok(Change::Game(game))
+    }
+
+    fn prepare(&self, request: Request) -> (Response, Change) {
         let mut response = Response {
             schema: 2,
             revision: self.game.revision(),
@@ -116,39 +140,42 @@ impl Session {
             error: None,
             capacity: None,
         };
-        let result = match request {
-            Request::Observe { viewer } => {
-                response.observation = Some(self.game.observe(viewer));
-                Ok(())
-            }
+        let result: Result<Change, String> = match request {
+            Request::Observe { viewer } => self
+                .game
+                .try_observe(viewer)
+                .map(|view| {
+                    response.observation = Some(view);
+                    Change::None
+                })
+                .map_err(|e| response.engine_error(e)),
             Request::Step {
                 actor,
                 revision,
                 index,
                 viewer,
-            } => {
-                let result = self.game.apply_index(actor, revision, index);
-                if result.is_ok() {
-                    response.observation = Some(self.game.observe(viewer));
-                }
-                result.map_err(|e| response.engine_error(e))
-            }
+            } => self
+                .stage(|game| {
+                    game.apply_index(actor, revision, index)?;
+                    response.observation = Some(game.try_observe(viewer)?);
+                    Ok(())
+                })
+                .map_err(|e| response.engine_error(e)),
             Request::Act {
                 actor,
                 revision,
                 action,
                 viewer,
-            } => {
-                let result = if revision != self.game.revision() {
-                    Err(crate::Error::StaleRevision)
-                } else {
-                    self.game.apply(actor, action)
-                };
-                if result.is_ok() {
-                    response.observation = Some(self.game.observe(viewer));
-                }
-                result.map_err(|e| response.engine_error(e))
-            }
+            } => self
+                .stage(|game| {
+                    if revision != game.revision() {
+                        return Err(crate::Error::StaleRevision);
+                    }
+                    game.apply(actor, action)?;
+                    response.observation = Some(game.try_observe(viewer)?);
+                    Ok(())
+                })
+                .map_err(|e| response.engine_error(e)),
             Request::PlanManaPayment(request) => self
                 .game
                 .plan_mana_payment(
@@ -157,33 +184,34 @@ impl Session {
                     request.attempt_id,
                     &request.options,
                 )
-                .map(|plan| response.auto_tap = Some(plan))
+                .map(|plan| {
+                    response.auto_tap = Some(plan);
+                    Change::None
+                })
                 .map_err(|e| response.engine_error(e)),
             Request::AutoPayMana(request) => self
-                .game
-                .auto_pay_mana(
-                    request.actor,
-                    request.revision,
-                    request.attempt_id,
-                    &request.options,
-                )
-                .map(|plan| {
+                .stage(|game| {
+                    let plan = game.auto_pay_mana(
+                        request.actor,
+                        request.revision,
+                        request.attempt_id,
+                        &request.options,
+                    )?;
                     // A handoff leaves the caller's existing view valid.
                     // Do not inadvertently start a new, unrestricted menu search.
                     if !plan.actions.is_empty() {
-                        response.observation = self.game.auto_payment_observation(request.actor);
+                        response.observation = game.auto_payment_observation(request.actor)?;
                     }
                     response.auto_tap = Some(plan);
+                    Ok(())
                 })
                 .map_err(|e| response.engine_error(e)),
             Request::Snapshot => {
                 let id = self.next_snapshot;
                 match id.checked_add(1) {
                     Some(next) => {
-                        self.next_snapshot = next;
-                        self.snapshots.insert(id, self.game.snapshot());
                         response.snapshot = Some(id);
-                        Ok(())
+                        Ok(Change::Save { id, next })
                     }
                     None => {
                         response.capacity = Some(crate::CapacityExceeded {
@@ -195,25 +223,51 @@ impl Session {
             }
             Request::Restore { snapshot } => match self.snapshots.get(&snapshot) {
                 Some(saved) => self
-                    .game
-                    .restore(saved)
+                    .stage(|game| game.restore(saved))
                     .map_err(|e| response.engine_error(e)),
                 None => Err("unknown snapshot".into()),
             },
-            Request::DropSnapshot { snapshot } => match self.snapshots.remove(&snapshot) {
-                Some(_) => Ok(()),
+            Request::DropSnapshot { snapshot } => match self.snapshots.get(&snapshot) {
+                Some(_) => Ok(Change::Drop(snapshot)),
                 None => Err("unknown snapshot".into()),
             },
         };
-        response.revision = self.game.revision();
-        response.error = result.err();
-        response
+        let change = result.unwrap_or_else(|error| {
+            response.error = Some(error);
+            Change::None
+        });
+        if let Change::Game(game) = &change {
+            response.revision = game.revision();
+        }
+        (response, change)
+    }
+
+    fn commit(&mut self, change: Change) {
+        match change {
+            Change::None => {}
+            Change::Game(game) => self.game = *game,
+            Change::Save { id, next } => {
+                self.snapshots.insert(id, self.game.snapshot());
+                self.next_snapshot = next;
+            }
+            Change::Drop(id) => {
+                self.snapshots.remove(&id);
+            }
+        }
     }
 
     pub fn json(&mut self, input: &str) -> String {
-        match serde_json::from_str(input) {
-            Ok(request) => serde_json::to_string(&self.request(request)).expect("response serialization"),
-            Err(error) => serde_json::json!({ "schema": 2, "revision": self.game.revision(), "error": error.to_string() }).to_string(),
+        let request = match serde_json::from_str(input) {
+            Ok(request) => request,
+            Err(error) => return serde_json::json!({ "schema": 2, "revision": self.game.revision(), "error": error.to_string() }).to_string(),
+        };
+        let (response, change) = self.prepare(request);
+        match serde_json::to_string(&response) {
+            Ok(output) => {
+                self.commit(change);
+                output
+            }
+            Err(_) => serde_json::json!({ "schema": 2, "revision": self.game.revision(), "error": "response serialization failed" }).to_string(),
         }
     }
 }

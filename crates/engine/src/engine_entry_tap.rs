@@ -466,7 +466,7 @@ impl Game {
     }
     pub(super) fn advance_entry_tap_effects(&mut self) -> bool {
         loop {
-            let batch = self.state.entry_batch.as_ref().unwrap();
+            let batch = self.state.entry_batch.as_ref().or_rollback("entry batch");
             let Some(event) = batch.tap_events.get(batch.tap_next) else {
                 return false;
             };
@@ -503,7 +503,11 @@ impl Game {
                 continue;
             }
             if event.effects.is_empty() {
-                self.state.entry_batch.as_mut().unwrap().tap_next += 1;
+                self.state
+                    .entry_batch
+                    .as_mut()
+                    .or_rollback("entry batch")
+                    .tap_next += 1;
                 continue;
             }
             // Identical fixed replacements commute; there is no meaningful order
@@ -522,17 +526,17 @@ impl Game {
         }
     }
     pub(super) fn entry_tap_candidates(&self) -> Vec<EntryTapEffect> {
-        let batch = self.state.entry_batch.as_ref().unwrap();
+        let batch = self.state.entry_batch.as_ref().or_rollback("entry batch");
         batch.tap_events[batch.tap_next].effects.to_vec()
     }
     pub(super) fn choose_entry_tap_effect(&mut self, source: ObjectRef, intrinsic: bool) {
-        let batch = self.state.entry_batch.as_mut().unwrap();
+        let batch = self.state.entry_batch.as_mut().or_rollback("entry batch");
         let event = &mut batch.tap_events[batch.tap_next];
         let i = event
             .effects
             .iter()
             .position(|effect| effect.source == source && effect.intrinsic == intrinsic)
-            .expect("validated entry replacement");
+            .or_rollback("validated entry replacement");
         // Removal records once-per-event use independently of source incarnation
         // changes. No permanent moves or priority intervenes during this batch.
         let effect = event.effects.remove(i);
@@ -550,11 +554,11 @@ impl Game {
         }
     }
     pub(super) fn entry_behold_candidates(&self) -> Vec<ObjectRef> {
-        let batch = self.state.entry_batch.as_ref().unwrap();
+        let batch = self.state.entry_batch.as_ref().or_rollback("entry batch");
         let event = &batch.tap_events[batch.tap_next];
         event
             .reveal
-            .expect("entry reveal choice")
+            .or_rollback("entry reveal choice")
             .options(self, &batch.moves[event.index], &batch.moves)
             .0
     }
@@ -565,14 +569,14 @@ impl Game {
                 self.remember_public_hand(reference);
             }
         }
-        let batch = self.state.entry_batch.as_ref().unwrap();
+        let batch = self.state.entry_batch.as_ref().or_rollback("entry batch");
         let event = &batch.tap_events[batch.tap_next];
-        let rule = event.reveal.expect("entry reveal");
+        let rule = event.reveal.or_rollback("entry reveal");
         let satisfied = object.is_some()
             || rule
                 .options(self, &batch.moves[event.index], &batch.moves)
                 .1;
-        let batch = self.state.entry_batch.as_mut().unwrap();
+        let batch = self.state.entry_batch.as_mut().or_rollback("entry batch");
         let event = &mut batch.tap_events[batch.tap_next];
         event.reveal = None;
         let movement = &mut batch.moves[event.index];
@@ -592,7 +596,7 @@ impl Game {
             return false;
         };
         let player = movement.controller;
-        let batch = self.state.entry_batch.as_mut().unwrap();
+        let batch = self.state.entry_batch.as_mut().or_rollback("entry batch");
         let event = &mut batch.tap_events[batch.tap_next];
         event.payment = None;
         let movement = &mut batch.moves[event.index];

@@ -129,7 +129,7 @@ impl Game {
             Action::TapMana { card } => {
                 let mut production = [0; 6];
                 production[ability_world::CharacteristicWorld::intrinsic_mana_color(self, card)
-                    .unwrap()] = 1;
+                    .or_rollback("intrinsic mana color")] = 1;
                 self.start_cast_mana_capture(
                     actor,
                     ManaEventKind::Basic {
@@ -148,7 +148,7 @@ impl Game {
                     .find(|g| {
                         g.source == grantor && g.production.accepts_at_start(self, card, production)
                     })
-                    .expect("legal granted mana receipt")
+                    .or_rollback("legal granted mana receipt")
                     .sacrifice;
                 self.start_cast_mana_capture(
                     actor,
@@ -511,7 +511,7 @@ impl Game {
         if rollback.capture.as_ref().is_none_or(|c| !c.produced) {
             return;
         }
-        let mut capture = rollback.capture.take().unwrap();
+        let mut capture = rollback.capture.take().or_rollback("capture");
         capture.event.triggers = self.state.pending_triggers
             [capture.before.pending_triggers.len()..]
             .to_vec()

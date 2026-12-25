@@ -192,7 +192,7 @@ pub(crate) fn record_mana_step(g: &mut Game, action: Action) {
     let p = g.actor().unwrap();
     act(&mut g.clone(), action.clone());
     g.capture_cast_mana_action(p, &action);
-    g.apply_legal(p, action);
+    g.apply_legal(p, action).unwrap();
     assert!(!g.advance_replacements(true));
     assert!(!g.advance_entries());
     g.advance_mana_tap_bonus();

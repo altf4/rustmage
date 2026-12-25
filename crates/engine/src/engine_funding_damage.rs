@@ -137,7 +137,10 @@ impl FundingState<'_> {
         next.named_counters = result.state.named_counters.clone();
         next.plus_one_counter_recipients = result.plus_one_counter_recipients();
         next.counter_placement_history = result.state.counter_placement_history.clone();
-        let projected = next.entry_projection.as_mut().unwrap();
+        let projected = next
+            .entry_projection
+            .as_mut()
+            .or_rollback("entry projection");
         next.copy_recipes = result.state.copy_recipes.clone();
         projected.static_sources = result.state.static_sources.as_slice().into();
         projected.attachment_sources = result.state.attachment_sources.as_slice().into();
@@ -277,7 +280,10 @@ impl FundingState<'_> {
             source: if game.object_ref(source.card) == source {
                 game.damage_source(source.card)
             } else {
-                last_known.expect("departed mana damage source was captured with the payment")
+                match last_known {
+                    Some(value) => value,
+                    None => return false,
+                }
             },
             target: Target::Player(self.actor),
             amount: i128::from(amount),

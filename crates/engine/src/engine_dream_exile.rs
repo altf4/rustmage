@@ -22,7 +22,7 @@ impl Game {
             return;
         };
         let mark = DreamExileView {
-            object: spell.source.unwrap().object,
+            object: spell.source.or_rollback("object source").object,
             player: spell.controller,
             face: spell.cast.map_or(CastFace::Normal, |c| c.face),
             resolving: false,

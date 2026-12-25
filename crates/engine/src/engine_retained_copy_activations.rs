@@ -141,7 +141,9 @@ impl Game {
             && emit(Action::AnnounceRetainedCopyAbility { source })
     }
     pub(super) fn announce_retained_copy_ability(&mut self, source: ObjectRef) {
-        let template = self.retained_copy_template(source).unwrap();
+        let template = self
+            .retained_copy_template(source)
+            .or_rollback("retained copy template");
         let mut item = self.retained_copy_activation_packet(source, template);
         self.state.passes = 0;
         item.id = self.next_stack_id();
@@ -257,7 +259,11 @@ impl Game {
                 .as_mut()
                 .and_then(|rows| rows.iter_mut().find(|r| r.object == source.object))
         {
-            row.layers.last_mut().unwrap().value.retained_link_origin = Some(origin);
+            row.layers
+                .last_mut()
+                .or_rollback("layers")
+                .value
+                .retained_link_origin = Some(origin);
         }
     }
 }

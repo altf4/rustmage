@@ -1022,7 +1022,7 @@ impl Game {
                     player
                         .spells_cast_this_turn
                         .checked_sub(player.creature_spells_cast_this_turn)
-                        .expect("creature spell count cannot exceed total spell count"),
+                        .or_rollback("creature spell count cannot exceed total spell count"),
                 )
             }
             StatValue::OtherAttackingCreatureCount => objects()

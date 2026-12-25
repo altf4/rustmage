@@ -455,7 +455,7 @@ impl EntryMove {
                 .before
                 .card
                 .impending_spec()
-                .expect("paid impending cost");
+                .or_rollback("paid impending cost");
             self.cast_for_impending = true;
             self.effect_counter = Some((CounterKind::Time, spec.time_counters));
         }
@@ -1571,7 +1571,12 @@ impl Game {
     }
 
     pub(super) fn apply_uncast_creature_entry_exile(&mut self, index: usize) {
-        let movement = &self.state.entry_batch.as_ref().unwrap().moves[index];
+        let movement = &self
+            .state
+            .entry_batch
+            .as_ref()
+            .or_rollback("entry batch")
+            .moves[index];
         let before = movement
             .source_before
             .as_deref()
@@ -1581,7 +1586,12 @@ impl Game {
         rules.prevalidated_entry = true;
         rules.exile_on_entry = true;
         let plan = self.plan_zone_move(&before, Zone::Battlefield, rules);
-        let movement = &mut self.state.entry_batch.as_mut().unwrap().moves[index];
+        let movement = &mut self
+            .state
+            .entry_batch
+            .as_mut()
+            .or_rollback("entry batch")
+            .moves[index];
         movement.destination = plan.destination;
         movement.skipped = plan.prevented;
         movement.zone_plan = Some(plan);
@@ -1614,7 +1624,8 @@ impl Game {
         if movement.destination == Zone::Battlefield && movement.battle_protector.is_none() {
             movement
                 .counters
-                .remove(CounterKind::Defense, movement.before.card.printed_defense());
+                .remove(CounterKind::Defense, movement.before.card.printed_defense())
+                .or_rollback("missing printed defense counters");
         }
         if let Some(spec) = movement.before.card.entry_exile_counters()
             && let Some(preparation) = &movement.exile_preparation
@@ -2083,7 +2094,7 @@ impl Game {
                     self.state
                         .roles
                         .as_mut()
-                        .expect("active entry bonus")
+                        .or_rollback("active entry bonus")
                         .next_enchantment_creature_entry_counters[movement.controller.index()] = 0;
                 }
                 if movement.exile_on_exit {
@@ -2346,7 +2357,11 @@ impl Game {
             }
         }
         if !timestamp_cards.is_empty() {
-            self.state.roles.as_mut().unwrap().deferred_timestamps = false;
+            self.state
+                .roles
+                .as_mut()
+                .or_rollback("active roles")
+                .deferred_timestamps = false;
             for id in timestamp_cards {
                 if let Some(event) = events
                     .iter()
@@ -2366,7 +2381,11 @@ impl Game {
             }
         }
         if !hand_cards.is_empty() {
-            self.state.hand_size.as_mut().unwrap().deferred = false;
+            self.state
+                .hand_size
+                .as_mut()
+                .or_rollback("hand size")
+                .deferred = false;
             for id in hand_cards {
                 if let Some(event) = events
                     .iter()
@@ -2517,11 +2536,11 @@ impl Game {
                 .iter()
                 .filter(|event| event.moved && event.destination == destination)
                 .count();
-            self.state.resolving.as_mut().unwrap().moved_count =
+            self.state.active_resolution_mut().moved_count =
                 Some(u64::try_from(count).capacity("move count exhausted"));
         }
         if let Some(EntryCompletion::RememberMovedObjectsTo(destination)) = batch.completion {
-            self.state.resolving.as_mut().unwrap().milled = events
+            self.state.active_resolution_mut().milled = events
                 .iter()
                 .filter(|event| event.moved && event.destination == destination)
                 .map(|event| event.after)
@@ -2754,7 +2773,7 @@ impl Game {
                     .state
                     .entry_batch
                     .as_ref()
-                    .unwrap()
+                    .or_rollback("entry batch")
                     .moves
                     .iter()
                     .any(entry_devour::needs_devour);
@@ -2782,7 +2801,7 @@ impl Game {
                     }
                     self.replace_uncast_creature_entries();
                 }
-                let mut batch = *self.state.entry_batch.take().unwrap();
+                let mut batch = *self.state.entry_batch.take().or_rollback("entry batch");
                 // Devour can immediately return a card that was also scheduled
                 // to enter in this batch. The older move no longer has its object.
                 batch.moves.retain(|movement| {
@@ -2800,7 +2819,12 @@ impl Game {
                     .get(batch.next)
                     .map(|&index| (index, batch.moves[index].controller))
             }) {
-                let movement = &self.state.entry_batch.as_ref().unwrap().moves[index];
+                let movement = &self
+                    .state
+                    .entry_batch
+                    .as_ref()
+                    .or_rollback("entry batch")
+                    .moves[index];
                 if movement.choose_attacking_defender {
                     let attacking = self.attacking_return_combat(owner)
                         && (movement.attacking_entry_creature || movement.entry_kinds() & 1 != 0);
@@ -2812,7 +2836,12 @@ impl Game {
                         self.state.pending = Pending::EntryAttackingDefender { player: owner };
                         return true;
                     }
-                    let movement = &mut self.state.entry_batch.as_mut().unwrap().moves[index];
+                    let movement = &mut self
+                        .state
+                        .entry_batch
+                        .as_mut()
+                        .or_rollback("entry batch")
+                        .moves[index];
                     movement.choose_attacking_defender = false;
                     movement.attacking = attacking.then_some(CombatDefender::Player(owner.other()));
                     continue;
@@ -2855,7 +2884,11 @@ impl Game {
                     continue;
                 }
                 if !movement.needs_aura_attachment() {
-                    self.state.entry_batch.as_mut().unwrap().next += 1;
+                    self.state
+                        .entry_batch
+                        .as_mut()
+                        .or_rollback("entry batch")
+                        .next += 1;
                     continue;
                 }
                 let eligible =
@@ -2872,24 +2905,41 @@ impl Game {
                 }
                 // No object moves for an impossible entry, except an Aura on the
                 // stack goes to its owner's graveyard (CR303.4g).
-                let batch = self.state.entry_batch.as_mut().unwrap();
+                let batch = self.state.entry_batch.as_mut().or_rollback("entry batch");
                 batch.moves[index].reject_aura_entry();
                 batch.next += 1;
             }
             if self.advance_entry_riot() {
                 return true;
             }
-            if !self.state.entry_batch.as_ref().unwrap().entry_bonuses_ready {
-                let mut batch = self.state.entry_batch.take().unwrap();
+            if !self
+                .state
+                .entry_batch
+                .as_ref()
+                .or_rollback("entry batch")
+                .entry_bonuses_ready
+            {
+                let mut batch = self.state.entry_batch.take().or_rollback("entry batch");
                 self.add_entry_counter_bonuses(&mut batch.moves);
                 batch.entry_bonuses_ready = true;
                 Self::rebuild_entry_counter_order(&mut batch, self.state.active);
                 self.state.entry_batch = Some(batch);
             }
-            while self.state.entry_batch.as_ref().unwrap().counter_next
-                < self.state.entry_batch.as_ref().unwrap().counter_order.len()
+            while self
+                .state
+                .entry_batch
+                .as_ref()
+                .or_rollback("entry batch")
+                .counter_next
+                < self
+                    .state
+                    .entry_batch
+                    .as_ref()
+                    .or_rollback("entry batch")
+                    .counter_order
+                    .len()
             {
-                let batch = self.state.entry_batch.as_mut().unwrap();
+                let batch = self.state.entry_batch.as_mut().or_rollback("entry batch");
                 let index = batch.counter_order[batch.counter_next];
                 batch.counter_next += 1;
                 let m = batch.moves[index].clone();
@@ -2942,7 +2992,7 @@ impl Game {
             if self.advance_entry_timestamps() {
                 return true;
             }
-            let mut batch = *self.state.entry_batch.take().unwrap();
+            let mut batch = *self.state.entry_batch.take().or_rollback("entry batch");
             if let Some(checkpoint) = batch.atomic_cost.take() {
                 let invalid = checkpoint.components.iter().any(|&(reference, zone)| {
                     self.state
@@ -2963,7 +3013,7 @@ impl Game {
                         self.state
                             .resolving
                             .as_mut()
-                            .expect("atomic cost failure continuation")
+                            .or_rollback("atomic cost failure continuation")
                             .pc = pc;
                     }
                     if resume_program && self.state.resolving.is_some() {
@@ -2972,7 +3022,7 @@ impl Game {
                     return false;
                 }
             }
-            self.state.pending = batch.resume.clone().unwrap();
+            self.state.pending = batch.resume.clone().or_rollback("clone");
             let replacement_resume = batch.replacement_resume.take();
             let resume_entry = batch.resume_entry.take();
             let completes_manifest = self.state.manifest.as_ref().is_some_and(|state| {
@@ -3076,7 +3126,7 @@ impl Game {
         &self,
         only: Option<ObjectRef>,
     ) -> impl Iterator<Item = ObjectRef> + '_ {
-        let batch = self.state.entry_batch.as_ref().unwrap();
+        let batch = self.state.entry_batch.as_ref().or_rollback("entry batch");
         let movement = &batch.moves[batch.choices[batch.next]];
         let mut entering = linear::IdSet::default();
         legality_work::relation_reads(batch.moves.len());
@@ -3131,7 +3181,9 @@ impl Game {
         }
     }
     pub(super) fn entry_player_candidate(&self, player: Player) -> bool {
-        let batch = self.state.entry_batch.as_ref().unwrap();
+        let Some(batch) = self.state.entry_batch.as_ref() else {
+            return false;
+        };
         let movement = &batch.moves[batch.choices[batch.next]];
         movement.returned_aura.is_none()
             && ability_world::player_aura_can_enchant(
@@ -3147,7 +3199,9 @@ impl Game {
         player: Player,
         emit: &mut impl FnMut(CombatDefender) -> bool,
     ) -> bool {
-        let batch = self.state.entry_batch.as_ref().unwrap();
+        let Some(batch) = self.state.entry_batch.as_ref() else {
+            return false;
+        };
         let restricted =
             batch.moves[batch.choices[batch.next]].attacking_only_opponent_or_planeswalker;
         self.visit_attacking_defenders(player, &mut |defender| {
@@ -3165,19 +3219,19 @@ impl Game {
         })
     }
     pub(super) fn choose_entry_attacking_defender(&mut self, defender: CombatDefender) {
-        let batch = self.state.entry_batch.as_mut().unwrap();
+        let batch = self.state.entry_batch.as_mut().or_rollback("entry batch");
         let movement = &mut batch.moves[batch.choices[batch.next]];
         movement.choose_attacking_defender = false;
         movement.attacking = Some(defender);
     }
     pub(super) fn choose_aura_attachment(&mut self, target: ObjectRef) {
-        let batch = self.state.entry_batch.as_mut().unwrap();
+        let batch = self.state.entry_batch.as_mut().or_rollback("entry batch");
         let index = batch.choices[batch.next];
         batch.moves[index].attachment = Some(target);
         batch.next += 1;
     }
     pub(super) fn choose_aura_player_attachment(&mut self, player: Player) {
-        let batch = self.state.entry_batch.as_mut().unwrap();
+        let batch = self.state.entry_batch.as_mut().or_rollback("entry batch");
         batch.moves[batch.choices[batch.next]].player_attachment = Some(player);
         batch.next += 1;
     }
@@ -3212,7 +3266,9 @@ impl Game {
         if let Some((movement, cost)) = self.entry_tap_payment() {
             return self.state.players[movement.controller.index()].life >= i128::from(cost);
         }
-        let batch = self.state.entry_batch.as_ref().unwrap();
+        let Some(batch) = self.state.entry_batch.as_ref() else {
+            return false;
+        };
         let movement = &batch.moves[batch.choices[batch.next]];
         let EntryTapped::PayLife(cost) = movement.before.card.entry_tapped() else {
             unreachable!()
@@ -3224,7 +3280,7 @@ impl Game {
         if self.finish_entry_tap_payment(pay) {
             return;
         }
-        let batch = self.state.entry_batch.as_mut().unwrap();
+        let batch = self.state.entry_batch.as_mut().or_rollback("entry batch");
         let movement = &mut batch.moves[batch.choices[batch.next]];
         let EntryTapped::PayLife(cost) = movement.before.card.entry_tapped() else {
             unreachable!()
@@ -3369,7 +3425,7 @@ impl Game {
         })
     }
     fn remaining_timestamp_indices(&self) -> Vec<usize> {
-        let batch = self.state.entry_batch.as_ref().unwrap();
+        let batch = self.state.entry_batch.as_ref().or_rollback("entry batch");
         let mut chosen = legality_work::table(false, batch.moves.len());
         for &i in &batch.timestamp_order {
             chosen[i] = true;
@@ -3391,25 +3447,35 @@ impl Game {
         loop {
             let ids = self.remaining_timestamp_indices();
             if ids.is_empty() {
-                self.state.entry_batch.as_mut().unwrap().timestamps_ready = true;
+                self.state
+                    .entry_batch
+                    .as_mut()
+                    .or_rollback("entry batch")
+                    .timestamps_ready = true;
                 return false;
             }
             if ids.len() == 1 {
                 self.state
                     .entry_batch
                     .as_mut()
-                    .unwrap()
+                    .or_rollback("entry batch")
                     .timestamp_order
                     .push(ids[0]);
                 continue;
             }
-            let player = self.state.entry_batch.as_ref().unwrap().moves[ids[0]].controller;
+            let player = self
+                .state
+                .entry_batch
+                .as_ref()
+                .or_rollback("entry batch")
+                .moves[ids[0]]
+                .controller;
             self.state.pending = Pending::EntryTimestamp { player };
             return true;
         }
     }
     pub(super) fn entry_timestamp_candidates(&self) -> Vec<ObjectRef> {
-        let batch = self.state.entry_batch.as_ref().unwrap();
+        let batch = self.state.entry_batch.as_ref().or_rollback("entry batch");
         self.remaining_timestamp_indices()
             .into_iter()
             .map(|i| batch.moves[i].before.reference)
@@ -3420,16 +3486,20 @@ impl Game {
             .remaining_timestamp_indices()
             .into_iter()
             .find(|&i| {
-                self.state.entry_batch.as_ref().unwrap().moves[i]
+                self.state
+                    .entry_batch
+                    .as_ref()
+                    .or_rollback("entry batch")
+                    .moves[i]
                     .before
                     .reference
                     == object
             })
-            .expect("validated timestamp choice");
+            .or_rollback("validated timestamp choice");
         self.state
             .entry_batch
             .as_mut()
-            .unwrap()
+            .or_rollback("entry batch")
             .timestamp_order
             .push(i);
     }

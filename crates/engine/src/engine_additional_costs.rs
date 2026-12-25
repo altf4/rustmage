@@ -802,7 +802,9 @@ impl Game {
         cost: ManaCost,
         route: Option<ForageRoute>,
     ) -> bool {
-        let source = a.item.source.expect("spell announcement source");
+        let Some(source) = a.item.source else {
+            return false;
+        };
         self.spell_total_fundable_for_purpose(
             a.item.controller,
             source.id,
@@ -848,7 +850,7 @@ impl Game {
                     &[],
                     &[CastCostClause::Mana],
                 )
-                .expect("a declared discount always previews an ordered mana cost")
+                .or_rollback("a declared discount always previews an ordered mana cost")
             });
         }
         if let Some(result) = self.preview_optional_cast_costs(
@@ -977,7 +979,10 @@ impl Game {
             EffectChoiceKind::BeholdMany(n)
             | EffectChoiceKind::ExileSourceAndOtherPermanents { count: n, .. } => usize::from(n),
             kind @ (EffectChoiceKind::DiscardCards(_)
-            | EffectChoiceKind::DiscardXCards(Some(_))) => kind.discard_group_size().unwrap(),
+            | EffectChoiceKind::DiscardXCards(Some(_))) => match kind.discard_group_size() {
+                Some(value) => value,
+                None => return false,
+            },
             EffectChoiceKind::TapPermanents(n)
             | EffectChoiceKind::SacrificePermanents(n)
             | EffectChoiceKind::ReturnSnowLands(n)
@@ -1025,7 +1030,11 @@ impl Game {
         amount: u16,
         chosen: &[ObjectRef],
     ) -> bool {
-        let source = goal.source.as_ref().expect("activation source").0;
+        let source = match goal.source.as_ref() {
+            Some(value) => value,
+            None => return false,
+        }
+        .0;
         let mut selected = Vec::with_capacity(usize::from(amount).min(self.state.objects.len()));
         let mut used = legality_work::table(false, self.state.objects.len());
         // Keys are parts of printed names in the fixed catalogue. The tree
@@ -1088,7 +1097,11 @@ impl Game {
             return self.can_fund(goal);
         }
         if spec.kind.variable_cost_minimum().is_some() {
-            let source = goal.source.as_ref().expect("activation source").0;
+            let source = match goal.source.as_ref() {
+                Some(value) => value,
+                None => return false,
+            }
+            .0;
             let current = self.state.announcing.as_ref().filter(|a| {
                 !a.additional_paid
                     && a.item.controller == goal.actor
@@ -1116,7 +1129,11 @@ impl Game {
         if spec.kind.craft_materials().is_some() {
             return self.preview_ordered_activation_cost(goal, spec, true);
         }
-        let source = goal.source.as_ref().expect("activation source").0;
+        let source = match goal.source.as_ref() {
+            Some(value) => value,
+            None => return false,
+        }
+        .0;
         if spec.kind.counter_requirement(Some(source)).is_some() {
             let purpose = self.funding_purpose(&goal);
             let selected = self
@@ -1171,7 +1188,9 @@ impl Game {
     pub(super) fn additional_choice_available(&self, object: ObjectRef) -> bool {
         #[cfg(feature = "test-support")]
         legality_work::choice_check();
-        let a = self.state.announcing.as_ref().unwrap();
+        let Some(a) = self.state.announcing.as_ref() else {
+            return false;
+        };
         let Some(spec) = a.additional_cost() else {
             return false;
         };
@@ -1185,7 +1204,11 @@ impl Game {
                 && self.additional_candidate(
                     spec,
                     a.item.controller,
-                    a.item.source.expect("activation source").object,
+                    match a.item.source {
+                        Some(value) => value,
+                        None => return false,
+                    }
+                    .object,
                     object,
                 );
         }
@@ -1196,10 +1219,11 @@ impl Game {
             if !self.additional_candidate(
                 spec,
                 a.item.controller,
-                a.item
-                    .source
-                    .expect("cost announcement has object source")
-                    .object,
+                match a.item.source {
+                    Some(value) => value,
+                    None => return false,
+                }
+                .object,
                 object,
             ) {
                 return false;
@@ -1257,10 +1281,11 @@ impl Game {
                 || !self.additional_reservation_candidate(
                     spec,
                     a.item.controller,
-                    a.item
-                        .source
-                        .expect("cost announcement has object source")
-                        .object,
+                    match a.item.source {
+                        Some(value) => value,
+                        None => return false,
+                    }
+                    .object,
                     object,
                 )
             {
@@ -1296,10 +1321,11 @@ impl Game {
                 || !self.additional_reservation_candidate(
                     spec,
                     a.item.controller,
-                    a.item
-                        .source
-                        .expect("cost announcement has object source")
-                        .object,
+                    match a.item.source {
+                        Some(value) => value,
+                        None => return false,
+                    }
+                    .object,
                     object,
                 )
                 || (matches!(spec.kind.payment_kind(), EffectChoiceKind::TapPermanents(_))
@@ -1312,20 +1338,22 @@ impl Game {
                 self.funding_goal(a),
                 self.purpose_for_item(&a.item),
                 spec,
-                a.item
-                    .source
-                    .expect("cost announcement has object source")
-                    .object,
+                match a.item.source {
+                    Some(value) => value,
+                    None => return false,
+                }
+                .object,
                 &selected,
             );
         }
         if !self.additional_candidate_for_funding(
             spec,
             a.item.controller,
-            a.item
-                .source
-                .expect("cost announcement has object source")
-                .object,
+            match a.item.source {
+                Some(value) => value,
+                None => return false,
+            }
+            .object,
             object,
         ) {
             return false;
@@ -1350,7 +1378,7 @@ impl Game {
         self.additional_life_route_fundable(a)
     }
     pub(super) fn choose_additional_life(&mut self) {
-        let a = self.state.announcing.as_mut().unwrap();
+        let a = self.state.active_announcement_mut();
         a.additional_life = true;
         self.state.pending = Pending::PayCosts {
             player: a.item.controller,
@@ -1358,7 +1386,7 @@ impl Game {
         self.resume_cast_cost_selection();
     }
     pub(super) fn choose_additional_cost(&mut self, object: ObjectRef) {
-        let a = self.state.announcing.as_mut().unwrap();
+        let a = self.state.active_announcement_mut();
         if let Some(AdditionalCost {
             kind: EffectChoiceKind::UntapCreatures(amount),
             ..
@@ -1367,11 +1395,15 @@ impl Game {
             let group = a.additional_group.get_or_insert_default();
             group.push(object);
             if group.len() == usize::from(amount.get()) {
-                let mut a = self.state.announcing.take().unwrap();
+                let mut a = self
+                    .state
+                    .announcing
+                    .take()
+                    .or_rollback("active announcement");
                 let ids: Vec<_> = a
                     .additional_group
                     .as_deref()
-                    .unwrap()
+                    .or_rollback("additional cost group")
                     .iter()
                     .map(|object| object.card)
                     .collect();
@@ -1387,7 +1419,12 @@ impl Game {
             a.additional_group.get_or_insert_default().push(object);
             return;
         }
-        if let Some(materials) = a.additional_cost().unwrap().kind.craft_materials() {
+        if let Some(materials) = a
+            .additional_cost()
+            .or_rollback("additional cost")
+            .kind
+            .craft_materials()
+        {
             let group = a.additional_group.get_or_insert_default();
             group.push(object);
             if materials.maximum() != Some(group.len()) {
@@ -1402,13 +1439,18 @@ impl Game {
             return;
         }
         if matches!(
-            a.additional_cost().unwrap().kind,
+            a.additional_cost().or_rollback("additional cost").kind,
             EffectChoiceKind::ExileGraveyardSymbols { .. }
         ) {
             a.additional_group.get_or_insert_default().push(object);
             return;
         }
-        let group_amount = match a.additional_cost().unwrap().kind.payment_kind() {
+        let group_amount = match a
+            .additional_cost()
+            .or_rollback("additional cost")
+            .kind
+            .payment_kind()
+        {
             EffectChoiceKind::BeholdMany(n)
             | EffectChoiceKind::ExileSourceAndOtherPermanents { count: n, .. }
             | EffectChoiceKind::SacrificeDifferentNames(n) => Some(usize::from(n)),
@@ -1463,8 +1505,12 @@ impl Game {
             let group = a
                 .additional_group
                 .as_deref()
-                .expect("selected discard group");
-            let source = a.item.source.expect("cost has an object source").object;
+                .or_rollback("selected discard group");
+            let source = a
+                .item
+                .source
+                .or_rollback("cost has an object source")
+                .object;
             assert_eq!(group.len(), amount);
             assert!(group.iter().enumerate().all(|(index, &object)| {
                 !group[..index].contains(&object)
@@ -1498,31 +1544,31 @@ impl Game {
             && self.on_battlefield(
                 a.item
                     .source
-                    .expect("cost announcement has object source")
+                    .or_rollback("cost announcement has object source")
                     .object
                     .card,
             )
             && self.object_ref(
                 a.item
                     .source
-                    .expect("cost announcement has object source")
+                    .or_rollback("cost announcement has object source")
                     .object
                     .card,
             ) == a
                 .item
                 .source
-                .expect("cost announcement has object source")
+                .or_rollback("cost announcement has object source")
                 .object
         {
             a.item
                 .source
                 .as_mut()
-                .expect("activated ability source exists")
+                .or_rollback("activated ability source exists")
                 .facts = DamageFacts::from_view(
                 &self.object_view(
                     a.item
                         .source
-                        .expect("cost announcement has object source")
+                        .or_rollback("cost announcement has object source")
                         .object
                         .card,
                 ),
@@ -1532,13 +1578,13 @@ impl Game {
             let group = a
                 .additional_group
                 .as_deref()
-                .expect("selected behold group");
+                .or_rollback("selected behold group");
             assert_eq!(group.len(), usize::from(amount));
             for &object in group {
                 assert!(self.additional_candidate(
                     spec,
                     a.item.controller,
-                    a.item.source.unwrap().object,
+                    a.item.source.or_rollback("additional cost source").object,
                     object
                 ));
                 if self.state.objects[object.card as usize].zone == Zone::Hand {
@@ -1554,7 +1600,7 @@ impl Game {
                 |group| group.to_vec(),
             );
             assert!(materials.accepts(selected.len()));
-            let source = a.item.source.expect("craft source").object;
+            let source = a.item.source.or_rollback("craft source").object;
             assert!(selected.iter().all(|&object| self.additional_candidate(
                 spec,
                 a.item.controller,
@@ -1588,7 +1634,10 @@ impl Game {
         }
         if let EffectChoiceKind::ExileGraveyardSymbols { color, minimum } = spec.kind.payment_kind()
         {
-            let group = a.additional_group.as_deref().unwrap();
+            let group = a
+                .additional_group
+                .as_deref()
+                .or_rollback("additional cost group");
             assert!(self.graveyard_symbol_total(group, color) >= u128::from(minimum));
             assert!(group.iter().all(|&r| {
                 self.additional_candidate(
@@ -1596,7 +1645,7 @@ impl Game {
                     a.item.controller,
                     a.item
                         .source
-                        .expect("cost announcement has object source")
+                        .or_rollback("cost announcement has object source")
                         .object,
                     r,
                 )
@@ -1620,7 +1669,10 @@ impl Game {
             .kind
             .counter_requirement(a.item.source.map(|source| source.object))
         {
-            let selected = a.creature_counter_cost.as_ref().unwrap();
+            let selected = a
+                .creature_counter_cost
+                .as_ref()
+                .or_rollback("creature counter cost");
             assert_eq!(selected.len(), requirement.amount as usize);
             assert!(selected.iter().all(|&(object, kind)| {
                 requirement.kind.is_none_or(|expected| expected == kind)
@@ -1631,7 +1683,10 @@ impl Game {
             return;
         }
         if let EffectChoiceKind::ReturnSnowLands(amount) = spec.kind.payment_kind() {
-            let group = a.additional_group.as_deref().expect("selected snow lands");
+            let group = a
+                .additional_group
+                .as_deref()
+                .or_rollback("selected snow lands");
             assert_eq!(group.len(), amount as usize);
             assert!(group.iter().enumerate().all(|(i, &object)| {
                 !group[..i].contains(&object)
@@ -1652,7 +1707,7 @@ impl Game {
             let group = a
                 .additional_group
                 .as_ref()
-                .expect("selected sacrifice group");
+                .or_rollback("selected sacrifice group");
             assert_eq!(group.len(), amount);
             assert!(group.iter().all(|&r| {
                 self.additional_candidate(
@@ -1660,7 +1715,7 @@ impl Game {
                     a.item.controller,
                     a.item
                         .source
-                        .expect("cost announcement has object source")
+                        .or_rollback("cost announcement has object source")
                         .object,
                     r,
                 )
@@ -1669,7 +1724,7 @@ impl Game {
             if records_sacrifice_outcome(a) {
                 let paid = self
                     .sacrifice_cost_batch_outcome(&sacrifices)
-                    .expect("legal sacrifice group");
+                    .or_rollback("legal sacrifice group");
                 a.item.paid_additional_cost = Some(Box::new(paid));
             } else if matches!(spec.kind, EffectChoiceKind::SacrificePermanents(_)) {
                 assert!(
@@ -1686,8 +1741,8 @@ impl Game {
             let group = a
                 .additional_group
                 .as_deref()
-                .expect("selected hand exile cost");
-            let source = a.item.source.expect("spell source").object;
+                .or_rollback("selected hand exile cost");
+            let source = a.item.source.or_rollback("spell source").object;
             assert_eq!(group.len(), count as usize);
             assert!(
                 group
@@ -1706,8 +1761,15 @@ impl Game {
             _ => None,
         };
         if let Some(amount) = exile_count {
-            let group = a.additional_group.as_ref().expect("selected exile group");
-            let source = a.item.source.expect("cost has an object source").object;
+            let group = a
+                .additional_group
+                .as_ref()
+                .or_rollback("selected exile group");
+            let source = a
+                .item
+                .source
+                .or_rollback("cost has an object source")
+                .object;
             assert_eq!(group.len(), amount as usize);
             assert!(group.iter().enumerate().all(|(index, &r)| {
                 !group[..index].contains(&r)
@@ -1753,7 +1815,10 @@ impl Game {
             return;
         }
         if let EffectChoiceKind::TapPermanents(amount) = spec.kind.payment_kind() {
-            let group = a.additional_group.as_ref().expect("selected tap group");
+            let group = a
+                .additional_group
+                .as_ref()
+                .or_rollback("selected tap group");
             assert_eq!(group.len(), amount as usize);
             assert!(group.iter().all(|&r| {
                 !tap_cost_reserves_source(&self.funding_goal(a), r)
@@ -1762,7 +1827,7 @@ impl Game {
                         a.item.controller,
                         a.item
                             .source
-                            .expect("cost announcement has object source")
+                            .or_rollback("cost announcement has object source")
                             .object,
                         r,
                     )
@@ -1803,7 +1868,7 @@ impl Game {
             return;
         }
         if forage::is_forage_cost(spec) {
-            let selection = a.forage.as_ref().expect("forage cost selected");
+            let selection = a.forage.as_ref().or_rollback("forage cost selected");
             if selection.route != Some(ForageRoute::Black) {
                 self.commit_forage(a.item.controller, selection);
             }
@@ -1822,14 +1887,14 @@ impl Game {
             a.additional_paid = true;
             return;
         }
-        let object = a.additional.expect("additional cost selected");
+        let object = a.additional.or_rollback("additional cost selected");
         assert!(
             self.additional_candidate(
                 spec,
                 a.item.controller,
                 a.item
                     .source
-                    .expect("cost announcement has object source")
+                    .or_rollback("cost announcement has object source")
                     .object,
                 object
             ),
@@ -1839,7 +1904,7 @@ impl Game {
         if object
             == a.item
                 .source
-                .expect("cost announcement has object source")
+                .or_rollback("cost announcement has object source")
                 .object
         {
             self.refresh_local_source_counter_quantities(&mut a.item);
@@ -1870,7 +1935,7 @@ impl Game {
                         a.item
                             .cast
                             .as_mut()
-                            .expect("behold exile spell receipt")
+                            .or_rollback("behold exile spell receipt")
                             .behold_exiled = Some(event.after);
                     }
                 }
@@ -2233,7 +2298,7 @@ impl Game {
                         });
                     let mut paid = self
                         .sacrifice_cost_batch_outcome(&[(a.item.controller, object.card)])
-                        .expect("legal sacrifice cost");
+                        .or_rollback("legal sacrifice cost");
                     paid.sacrificed_creature_types = creature_types.filter(|_| paid.count == 1);
                     a.item.paid_additional_cost = Some(Box::new(paid));
                 } else {
@@ -2263,7 +2328,7 @@ impl Game {
                 selected: None,
                 candidates,
                 paid: false,
-                selected_group: a.cast_costs.as_ref().unwrap().escape_exiles.clone(),
+                selected_group: a.cast_costs.as_ref()?.escape_exiles.clone(),
                 creature_counter_payments: Vec::new(),
                 can_finish_group: None,
             });

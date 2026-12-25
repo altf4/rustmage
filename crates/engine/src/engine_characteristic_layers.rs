@@ -159,7 +159,7 @@ fn attached_effects<W: CharacteristicWorld + ?Sized, T>(
             for fragment in group.fragments {
                 if let Some(spec) = select(fragment) {
                     let timestamp = ability_evaluation::provider_time(world, reference)
-                        .expect("registered characteristic provider");
+                        .or_rollback("registered characteristic provider");
                     effects.push((timestamp, spec));
                 }
             }
@@ -754,7 +754,7 @@ fn loyalty_creature_effects<W: CharacteristicWorld + ?Sized>(
             })
             .map(|&source| {
                 ability_evaluation::provider_time(world, source)
-                    .expect("continuous type effect needs a timestamp")
+                    .or_rollback("continuous type effect needs a timestamp")
             })
     })
 }
@@ -968,7 +968,7 @@ pub(super) fn battlefield_names<W: CharacteristicWorld + ?Sized>(
     {
         return [name, ""];
     }
-    let doors = rooms::doors(world, id).expect("battlefield Room");
+    let doors = rooms::doors(world, id).or_rollback("battlefield Room");
     RoomDoor::ALL.map(|door| {
         if doors.is_open(door) {
             room.halves[door.index()].name()
@@ -1431,7 +1431,7 @@ impl Game {
         self.state
             .roles
             .as_mut()
-            .unwrap()
+            .or_rollback("active roles")
             .animations
             .extend(recipients.iter().copied().map(|object| AnimationView {
                 additional_card_types: addition.card_types,
@@ -1466,10 +1466,10 @@ impl Game {
             .state
             .roles
             .as_ref()
-            .unwrap()
+            .or_rollback("active roles")
             .animations
             .last()
-            .unwrap()
+            .or_rollback("animations")
             .timestamp;
         self.grant_source_permanent_trigger(item, ability, timestamp);
     }
@@ -1493,10 +1493,10 @@ impl Game {
             .state
             .roles
             .as_ref()
-            .unwrap()
+            .or_rollback("active roles")
             .animations
             .last()
-            .unwrap()
+            .or_rollback("animations")
             .timestamp;
         self.grant_self_ability_at(item, kind, timestamp);
     }
@@ -1518,7 +1518,7 @@ impl Game {
             return;
         }
         let timestamp = self.next_role_timestamp();
-        let roles = self.state.roles.as_mut().unwrap();
+        let roles = self.state.roles.as_mut().or_rollback("active roles");
         roles.animations.push(AnimationView {
             legendary: true,
             equipment_name: Some(name),
@@ -1599,7 +1599,7 @@ impl Game {
         self.state
             .roles
             .as_mut()
-            .unwrap()
+            .or_rollback("active roles")
             .animations
             .push(AnimationView {
                 name: Some(name),
@@ -1713,7 +1713,7 @@ impl Game {
                 self.state
                     .roles
                     .as_mut()
-                    .unwrap()
+                    .or_rollback("active roles")
                     .resolved_ability_modifications
                     .push(ResolvedAbilityModificationView {
                         recipient,

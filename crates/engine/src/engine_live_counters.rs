@@ -103,7 +103,9 @@ pub(super) fn apply_removals(rows: &mut Rows, updated: &mut [Option<(ObjectRef, 
         if *r != row.object {
             return true;
         }
-        let (_, counters) = updated[row.object.card as usize].take().unwrap();
+        let (_, counters) = updated[row.object.card as usize]
+            .take()
+            .or_rollback("apply removals");
         if let Some(named) = counters.into_named() {
             row.amounts = *named;
             true
@@ -211,7 +213,7 @@ impl Game {
             self.state
                 .roles
                 .as_mut()
-                .unwrap()
+                .or_rollback("active roles")
                 .forget_blighted_land(object);
             self.refresh_copy_grant_availability();
         }
@@ -304,7 +306,7 @@ impl Game {
             .into_iter()
             .filter(|kind| missing & kind.history_bit() != 0)
             .nth(index)
-            .expect("a missing counter kind was selected");
+            .or_rollback("a missing counter kind was selected");
         self.effect_counter_by(
             source.card,
             kind,
@@ -355,7 +357,7 @@ impl Game {
     }
 
     pub(super) fn complete_optional_source_counters(&mut self, skip_to: usize) {
-        let resolution = self.state.resolving.as_ref().unwrap();
+        let resolution = self.state.active_resolution();
         let Some(Instruction::MayPaySourceCounters { kind, amount, .. }) = resolution
             .program
             .get(resolution.pc.saturating_sub(1))
@@ -366,7 +368,7 @@ impl Game {
         if let Some(source) = self.source_for_counter_payment(&resolution.item, kind, amount) {
             self.pay_counters(source, &Counters::of(kind, amount));
         } else {
-            self.state.resolving.as_mut().unwrap().pc = skip_to;
+            self.state.active_resolution_mut().pc = skip_to;
         }
     }
 
@@ -375,7 +377,9 @@ impl Game {
             return;
         }
         let mut counters = self.counter_amounts(id).to_owned();
-        counters.pay(payment);
+        counters
+            .pay(payment)
+            .or_rollback("counter payment exceeds available counters");
         let paid = CounterAmounts::from(payment);
         if paid.named.is_some() && self.on_battlefield(id) {
             let controller = self.state.objects[id as usize].controller;

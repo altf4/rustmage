@@ -396,18 +396,18 @@ impl Game {
             .state
             .resolving
             .as_mut()
-            .unwrap()
+            .or_rollback("active resolution")
             .search
             .as_mut()
-            .unwrap();
+            .or_rollback("search");
         choice.selected.push(card);
         // Selections remain private and in their original zones until FinishSearch. Even
         // a maximum-sized selection has an explicit commit boundary for replay.
     }
 
     pub(super) fn choose_search_distribution(&mut self, chooser: Player, card: CardId) {
-        let resolution = self.state.resolving.as_mut().unwrap();
-        let choice = resolution.search.as_mut().unwrap();
+        let resolution = self.state.active_resolution_mut();
+        let choice = resolution.search.as_mut().or_rollback("search");
         let (player, count) = match choice.spec.destination {
             SearchDestination::BattlefieldThenHand { battlefield } => (chooser, battlefield),
             SearchDestination::OpponentChosenHandRestGraveyard => (chooser.other(), 1),
@@ -420,7 +420,7 @@ impl Game {
             }
             _ => unreachable!("validated split-search action"),
         };
-        let chosen = choice.distributed.as_mut().unwrap();
+        let chosen = choice.distributed.as_mut().or_rollback("distributed");
         chosen.push(card);
         if chosen.len() == usize::from(count) {
             self.commit_search(player);
@@ -432,10 +432,10 @@ impl Game {
             .state
             .resolving
             .as_mut()
-            .unwrap()
+            .or_rollback("active resolution")
             .search
             .as_mut()
-            .unwrap();
+            .or_rollback("search");
         if matches!(
             choice.spec.destination,
             SearchDestination::HandOrGraveyard | SearchDestination::HandOrBattlefieldIfArtifact
@@ -502,10 +502,10 @@ impl Game {
             .state
             .resolving
             .as_ref()
-            .unwrap()
+            .or_rollback("active resolution")
             .search
             .as_ref()
-            .unwrap();
+            .or_rollback("search");
         assert!(choice.spec.reveal && !choice.defer_shuffle);
         let cohort: Box<[_]> = choice
             .selected
@@ -520,10 +520,10 @@ impl Game {
             .state
             .resolving
             .as_mut()
-            .unwrap()
+            .or_rollback("active resolution")
             .search
             .as_mut()
-            .unwrap();
+            .or_rollback("search");
         let needs_choice = count != 0 && cohort.len() > usize::from(count);
         choice.distributed = Some(if needs_choice || count == 0 {
             Default::default()
@@ -593,7 +593,7 @@ impl Game {
         let assigned = choice
             .distributed
             .as_ref()
-            .expect("assigned shuffle results");
+            .or_rollback("assigned shuffle results");
         let enters = matches!(
             choice.spec.destination,
             SearchDestination::OpponentChosenShuffleRestBattlefield { .. }
@@ -601,7 +601,7 @@ impl Game {
         let cohort = choice
             .revealed_cohort
             .as_ref()
-            .expect("revealed search cohort");
+            .or_rollback("revealed search cohort");
         let to_library: Vec<_> = cohort
             .iter()
             .copied()
@@ -667,10 +667,10 @@ impl Game {
             .state
             .resolving
             .as_mut()
-            .unwrap()
+            .or_rollback("active resolution")
             .search
             .as_mut()
-            .unwrap();
+            .or_rollback("search");
         // The legal-action visitor validates the chosen destination against the private card.
         assert!(choice.destination_pending);
         choice.destination_pending = false;
@@ -701,15 +701,15 @@ impl Game {
             .state
             .resolving
             .as_mut()
-            .unwrap()
+            .or_rollback("active resolution")
             .search
             .take()
-            .unwrap();
+            .or_rollback("search");
         if self
             .state
             .resolving
             .as_ref()
-            .unwrap()
+            .or_rollback("active resolution")
             .optional_searches
             .as_ref()
             .is_some_and(|sequence| sequence.simultaneous.is_some())
@@ -719,11 +719,11 @@ impl Game {
                 .state
                 .resolving
                 .as_mut()
-                .unwrap()
+                .or_rollback("active resolution")
                 .optional_searches
                 .as_mut()
-                .unwrap();
-            let selected = sequence.simultaneous.as_mut().unwrap();
+                .or_rollback("optional searches");
+            let selected = sequence.simultaneous.as_mut().or_rollback("simultaneous");
             selected[player.index()] = found;
             if sequence.next == sequence.players.len() {
                 let ordered = sequence.players.map(|p| (p, selected[p.index()]));
@@ -744,7 +744,7 @@ impl Game {
             .state
             .resolving
             .as_ref()
-            .unwrap()
+            .or_rollback("active resolution")
             .search_result
             .as_ref()
             .and_then(|_| {
@@ -757,17 +757,13 @@ impl Game {
                 ))
             });
         if choice.defer_shuffle {
-            self.state
-                .resolving
-                .as_mut()
-                .unwrap()
-                .deferred_search_shuffle = true;
+            self.state.active_resolution_mut().deferred_search_shuffle = true;
         }
         if let Some(frame) = self
             .state
             .resolving
             .as_mut()
-            .unwrap()
+            .or_rollback("active resolution")
             .search_result
             .as_mut()
         {
@@ -799,7 +795,10 @@ impl Game {
             self.shuffle_library_except(player, &choice.selected);
             let library = &mut self.state.players[player.index()].library;
             for &id in &choice.selected {
-                let position = library.iter().position(|&card| card == id).unwrap();
+                let position = library
+                    .iter()
+                    .position(|&card| card == id)
+                    .or_rollback("commit search");
                 library.remove(position);
                 library.push(id);
             }
@@ -858,9 +857,7 @@ impl Game {
                 .map(|&card| self.object_ref(card))
                 .collect();
             self.state
-                .resolving
-                .as_mut()
-                .unwrap()
+                .active_resolution_mut()
                 .search_result
                 .get_or_insert_default()
                 .revealed = found;
@@ -906,7 +903,7 @@ impl Game {
                             .state
                             .resolving
                             .as_ref()
-                            .unwrap()
+                            .or_rollback("active resolution")
                             .item
                             .cast
                             .and_then(|c| c.beheld_type);
@@ -949,7 +946,12 @@ impl Game {
                         }
                     }
                     SearchDestination::OpponentChosenHandRestGraveyard => {
-                        if choice.distributed.as_ref().unwrap().contains(&id) {
+                        if choice
+                            .distributed
+                            .as_ref()
+                            .or_rollback("distributed")
+                            .contains(&id)
+                        {
                             Zone::Hand
                         } else {
                             Zone::Graveyard
@@ -976,12 +978,10 @@ impl Game {
                     movement.specified_attachment =
                         Some(entries::EntryAttachmentTarget::Permanent(
                             self.state
-                                .resolving
-                                .as_ref()
-                                .unwrap()
+                                .active_resolution()
                                 .item
                                 .source
-                                .expect("attachment search requires a source")
+                                .or_rollback("attachment search requires a source")
                                 .object,
                         ));
                 }
@@ -1100,7 +1100,7 @@ impl Game {
             && destroyed
                 .iter()
                 .any(|event| event.moved && event.before.id == id && event.before.kinds & 2 != 0);
-        self.state.resolving.as_mut().unwrap().optional_searches =
+        self.state.active_resolution_mut().optional_searches =
             Some(Box::new(OptionalSearchSequence {
                 players: [affected, item.controller],
                 next: 0,
@@ -1127,10 +1127,10 @@ impl Game {
             .state
             .resolving
             .as_mut()
-            .unwrap()
+            .or_rollback("active resolution")
             .choice
             .take()
-            .unwrap();
+            .or_rollback("pending choice");
         let lands: Vec<_> = choice
             .selected
             .into_iter()
@@ -1149,7 +1149,7 @@ impl Game {
         });
         if let Some(first) = affected.next() {
             let second = affected.next();
-            self.state.resolving.as_mut().unwrap().optional_searches =
+            self.state.active_resolution_mut().optional_searches =
                 Some(Box::new(OptionalSearchSequence {
                     players: [first, second.unwrap_or(first)],
                     next: 0,
@@ -1162,7 +1162,7 @@ impl Game {
     }
 
     pub(super) fn advance_optional_searches(&mut self) -> bool {
-        let resolution = self.state.resolving.as_mut().unwrap();
+        let resolution = self.state.active_resolution_mut();
         let Some(sequence) = resolution.optional_searches.as_ref() else {
             return false;
         };
@@ -1182,7 +1182,10 @@ impl Game {
             }
             true
         } else {
-            let sequence = resolution.optional_searches.take().unwrap();
+            let sequence = resolution
+                .optional_searches
+                .take()
+                .or_rollback("optional searches");
             if sequence.simultaneous.is_some() {
                 for player in sequence.players {
                     self.shuffle_library_cards(player);
@@ -1192,8 +1195,11 @@ impl Game {
         }
     }
     pub(super) fn choose_optional_search(&mut self, player: Player, accept: bool) {
-        let resolution = self.state.resolving.as_mut().unwrap();
-        let sequence = resolution.optional_searches.as_mut().unwrap();
+        let resolution = self.state.active_resolution_mut();
+        let sequence = resolution
+            .optional_searches
+            .as_mut()
+            .or_rollback("optional searches");
         sequence.next += 1;
         let tapped = sequence.tapped;
         if accept {

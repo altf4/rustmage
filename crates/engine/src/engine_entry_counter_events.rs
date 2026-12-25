@@ -35,7 +35,10 @@ impl Game {
                 .iter()
                 .all(|subtype| crate::cards::is_creature_type(subtype))
         );
-        let source = item.source.expect("creature type effect source").object;
+        let source = item
+            .source
+            .or_rollback("creature type effect source")
+            .object;
         let mut movement = self.entry_move(card, Zone::Battlefield, false);
         movement.controller = item.controller;
         movement.return_modification = Some((ReturnKind::AdditionalCreatureTypes(types), source));
@@ -192,11 +195,7 @@ impl Game {
                     if matches && self.queue_trigger(source, index) {
                         // This is an untargeted event-bound exact recipient. The
                         // historical first qualification is never rechecked.
-                        self.state
-                            .pending_triggers
-                            .last_mut()
-                            .unwrap()
-                            .entering_object = Some(object);
+                        self.state.pending_trigger_mut().entering_object = Some(object);
                     }
                 }
             }

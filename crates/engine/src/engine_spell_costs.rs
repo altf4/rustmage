@@ -20,7 +20,11 @@ impl SpellCostTraits {
     }
     pub(super) fn from_item(item: &SpellView) -> Self {
         Self {
-            subtypes: item.source.expect("spell source").facts.granted_subtypes,
+            subtypes: item
+                .source
+                .or_rollback("spell source")
+                .facts
+                .granted_subtypes,
             kicked: item.cast.is_some_and(|cast| cast.kicker_count() > 0),
         }
     }
@@ -58,7 +62,7 @@ impl SpellCostReduction {
 
     pub(crate) fn apply_to_printed(self, cost: ManaCost) -> ManaCost {
         self.apply(cost.colored, u64::from(cost.generic))
-            .expect("a reduced printed cost fits its original representation")
+            .or_rollback("a reduced printed cost fits its original representation")
     }
 }
 
@@ -94,7 +98,7 @@ impl Game {
         base: ManaCost,
         extra: u64,
     ) -> Vec<ManaCost> {
-        let source = a.item.source.expect("spell cost source");
+        let source = a.item.source.or_rollback("spell cost source");
         let matching = |definition: Card, self_only: bool| {
             definition.cost_reductions().iter().any(|rule| {
                 rule.source_only == self_only
@@ -359,7 +363,7 @@ impl Game {
         u64::from(if evidence {
             a.item
                 .source
-                .expect("cost announcement has object source")
+                .or_rollback("cost announcement has object source")
                 .card
                 .evidence_reduction()
         } else {
@@ -367,7 +371,7 @@ impl Game {
         }) + u64::from(if bargain {
             a.item
                 .source
-                .expect("cost announcement has object source")
+                .or_rollback("cost announcement has object source")
                 .card
                 .bargain_reduction()
         } else {
@@ -376,11 +380,11 @@ impl Game {
             let unit = a
                 .item
                 .source
-                .expect("spell source")
+                .or_rollback("spell source")
                 .card
                 .additional_cost()
                 .and_then(|spec| spec.kind.generic_reduction_per_card())
-                .expect("declared discount cost");
+                .or_rollback("declared discount cost");
             u64::from(count) * u64::from(unit)
         })
     }
@@ -398,10 +402,10 @@ impl Game {
             {
                 return a
                     .fixed_alternative_cost()
-                    .expect("printed harmonize mana cost");
+                    .or_rollback("printed harmonize mana cost");
             }
             if a.item.cast.is_some_and(|cast| cast.method.is_mayhem()) {
-                return a.mayhem_cost_options().next().expect("Mayhem cost");
+                return a.mayhem_cost_options().next().or_rollback("Mayhem cost");
             }
             if a.item
                 .cast
@@ -412,7 +416,7 @@ impl Game {
                 // needs no explicit mana-choice action.
                 return a
                     .cast_base_cost_for_index(0)
-                    .expect("printed escape mana cost");
+                    .or_rollback("printed escape mana cost");
             }
             if a.item.cast.is_some_and(|c| {
                 matches!(
@@ -427,10 +431,10 @@ impl Game {
             }) {
                 return a
                     .origin_alternative_cost
-                    .expect("selected alternative cost");
+                    .or_rollback("selected alternative cost");
             }
             if a.item.cast.is_some_and(|c| c.method == CastMethod::Sneak) {
-                return a.sneak_cost_options().next().expect("Sneak cost");
+                return a.sneak_cost_options().next().or_rollback("Sneak cost");
             }
             if a.item
                 .cast
@@ -439,10 +443,10 @@ impl Game {
                 return a
                     .item
                     .source
-                    .expect("cost announcement has object source")
+                    .or_rollback("cost announcement has object source")
                     .card
                     .harmonize_cost()
-                    .expect("Harmonize cost");
+                    .or_rollback("Harmonize cost");
             }
             if a.item
                 .cast
@@ -471,7 +475,7 @@ impl Game {
             }) {
                 return a
                     .fixed_alternative_cost()
-                    .expect("selected alternative cost");
+                    .or_rollback("selected alternative cost");
             }
             if a.item.cast.is_some_and(|c| {
                 matches!(
@@ -492,15 +496,15 @@ impl Game {
                 return a
                     .item
                     .source
-                    .expect("cost announcement has object source")
+                    .or_rollback("cost announcement has object source")
                     .card
                     .flashback_cost()
-                    .unwrap();
+                    .or_rollback("flashback cost");
             }
             assert!(
                 !a.item
                     .source
-                    .expect("cost announcement has object source")
+                    .or_rollback("cost announcement has object source")
                     .card
                     .has_hybrid_cost(),
                 "hybrid cost not chosen"
@@ -508,7 +512,7 @@ impl Game {
             let (colored, generic) = a
                 .item
                 .source
-                .expect("cost announcement has object source")
+                .or_rollback("cost announcement has object source")
                 .card
                 .cost();
             ManaCost { colored, generic }
@@ -519,13 +523,14 @@ impl Game {
                 base,
                 a.item
                     .source
-                    .expect("cost announcement has object source")
+                    .or_rollback("cost announcement has object source")
                     .card,
                 a.item.cast.is_some_and(|c| c.flash_surcharge),
             );
         }
         if a.cost.is_none() {
-            base = Self::with_tiered_mana(base, &a.item).expect("validated selected Tiered cost");
+            base =
+                Self::with_tiered_mana(base, &a.item).or_rollback("validated selected Tiered cost");
             base.generic = base
                 .generic
                 .checked_add(a.behold_decline_generic())
@@ -546,13 +551,13 @@ impl Game {
                 base,
                 a.item
                     .source
-                    .expect("cost announcement has object source")
+                    .or_rollback("cost announcement has object source")
                     .card,
                 a.item.cast.is_some_and(|c| c.offspring == Some(true)),
             ),
             a.item
                 .source
-                .expect("cost announcement has object source")
+                .or_rollback("cost announcement has object source")
                 .card,
             a.item.cast.as_ref(),
         );
@@ -560,7 +565,7 @@ impl Game {
     }
     pub(super) fn with_flash_surcharge(mut base: ManaCost, card: Card, pay: bool) -> ManaCost {
         if pay {
-            let extra = card.flash_surcharge().expect("flash surcharge recipe");
+            let extra = card.flash_surcharge().or_rollback("flash surcharge recipe");
             base.generic = base
                 .generic
                 .checked_add(extra.generic)
@@ -663,15 +668,21 @@ impl Game {
     }
 
     pub(super) fn choose_kicker_costs(&mut self, slots: u8, independent: bool) {
-        let a = self.state.announcing.as_mut().unwrap();
+        let a = self.state.active_announcement_mut();
         a.item
             .cast
             .as_mut()
-            .unwrap()
+            .or_rollback("cast record")
             .choose_kicker(slots, independent);
-        if a.item.source.unwrap().card.kicked_targets().is_some() {
-            let plan = self.target_spec(&self.state.announcing.as_ref().unwrap().item);
-            self.state.announcing.as_mut().unwrap().plan = plan;
+        if a.item
+            .source
+            .or_rollback("object source")
+            .card
+            .kicked_targets()
+            .is_some()
+        {
+            let plan = self.target_spec(&self.state.active_announcement().item);
+            self.state.active_announcement_mut().plan = plan;
         }
         self.continue_announcement_choices(false);
     }
@@ -687,15 +698,11 @@ impl Game {
 
     pub(super) fn kicker_proposal(&self, a: &Announcement, slots: u8) -> Option<Announcement> {
         let mut proposal = a.clone();
-        let source = proposal
-            .item
-            .source
-            .expect("cost announcement has object source");
+        let source = proposal.item.source?;
         proposal
             .item
             .cast
-            .as_mut()
-            .unwrap()
+            .as_mut()?
             .choose_kicker(slots, source.card.independent_kicker_costs().is_some());
         if let Some(mode) = proposal.item.mode
             && source.card.unkicked_mode_count().is_some()
@@ -718,7 +725,7 @@ impl Game {
     }
     pub(super) fn with_offspring_cost(mut base: ManaCost, card: Card, pay: bool) -> ManaCost {
         if pay {
-            let extra = card.offspring_cost().expect("offspring recipe");
+            let extra = card.offspring_cost().or_rollback("offspring recipe");
             base.generic = base
                 .generic
                 .checked_add(extra.generic)
@@ -739,16 +746,20 @@ impl Game {
             || a.has_ordered_life_cost()
         {
             let mut proposal = a.clone();
-            proposal.item.cast.as_mut().unwrap().offspring = Some(pay);
+            match proposal.item.cast.as_mut() {
+                Some(value) => value,
+                None => return false,
+            }
+            .offspring = Some(pay);
             return proposal
                 .cost_options()
                 .any(|cost| self.announcement_cost_fundable(&proposal, cost));
         }
-        let card = a
-            .item
-            .source
-            .expect("cost announcement has object source")
-            .card;
+        let card = match a.item.source {
+            Some(value) => value,
+            None => return false,
+        }
+        .card;
         if card.has_target_cost_modifier() || self.announcement_requires_target_payment(a) {
             return self.announcement_target_fundable(a, None, None, Some(pay), None, false);
         }
@@ -757,13 +768,13 @@ impl Game {
                 a.item.controller,
                 a.item
                     .source
-                    .expect("cost announcement has object source")
+                    .or_rollback("cost announcement has object source")
                     .id,
                 Self::with_offspring_cost(
                     cost,
                     a.item
                         .source
-                        .expect("cost announcement has object source")
+                        .or_rollback("cost announcement has object source")
                         .card,
                     pay,
                 ),

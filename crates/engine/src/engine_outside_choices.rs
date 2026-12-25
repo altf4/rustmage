@@ -18,7 +18,7 @@ pub(super) fn start_self_trace() {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[cfg(feature = "test-support")]
 pub(super) fn take_self_trace() -> Vec<(u64, u16)> {
-    TEST_SELF_TRACE.with(|trace| trace.borrow_mut().take().unwrap())
+    TEST_SELF_TRACE.with(|trace| trace.borrow_mut().take().or_rollback("borrow mut"))
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[cfg(feature = "test-support")]
@@ -28,7 +28,7 @@ pub(super) fn start_provider_trace() {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[cfg(feature = "test-support")]
 pub(super) fn take_provider_trace() -> Vec<(ObjectRef, u16)> {
-    TEST_PROVIDER_TRACE.with(|trace| trace.borrow_mut().take().unwrap())
+    TEST_PROVIDER_TRACE.with(|trace| trace.borrow_mut().take().or_rollback("borrow mut"))
 }
 pub use rustmage_actions::Selection;
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -187,7 +187,7 @@ struct NameIndex {
 impl NameIndex {
     fn keys(card: Card) -> Vec<&'static str> {
         let mut names: Vec<_> = outside_names::names(card)
-            .expect("validated outside card")
+            .or_rollback("validated outside card")
             .iter()
             .map(|name| crate::card_names::comparison_key(name))
             .collect();
@@ -243,7 +243,7 @@ impl OutsideGameState {
     }
     pub(super) fn candidates(&self, owner: Player) -> Vec<Selection> {
         let mut result: Vec<_> = (0..self.pools[owner.index()].len())
-            .map(|i| Selection::Pool(u16::try_from(i).expect("pool bound")))
+            .map(|i| Selection::Pool(u16::try_from(i).capacity("pool bound")))
             .collect();
         if self.mode == OutsideGameMode::LimitedSideboard {
             result.extend(
@@ -412,8 +412,12 @@ impl Game {
         true
     }
     pub(super) fn visit_outside_choices(&self, emit: &mut impl FnMut(Action) -> bool) -> bool {
-        let state = self.state.outside_game.as_ref().unwrap();
-        let choice = state.choice.as_ref().unwrap();
+        let Some(state) = self.state.outside_game.as_ref() else {
+            return false;
+        };
+        let Some(choice) = state.choice.as_ref() else {
+            return false;
+        };
         if choice.pair.is_some() {
             return emit(Action::ChooseOutsideRevealed { index: 0 })
                 || emit(Action::ChooseOutsideRevealed { index: 1 });
@@ -445,10 +449,11 @@ impl Game {
                 || if let Some(first) = choice.first {
                     state.distinct(choice.owner, first, candidate)
                 } else {
-                    names
-                        .as_ref()
-                        .unwrap()
-                        .has_distinct(state.card(choice.owner, candidate))
+                    match names.as_ref() {
+                        Some(value) => value,
+                        None => return false,
+                    }
+                    .has_distinct(state.card(choice.owner, candidate))
                 };
             let action = match candidate {
                 Selection::Pool(index) => Action::ChooseOutsideCard { index },
@@ -517,8 +522,8 @@ impl Game {
         {
             self.reveal_outside_pool_card(player, slot);
         }
-        let state = self.state.outside_game.as_mut().unwrap();
-        let choice = state.choice.as_mut().unwrap();
+        let state = self.state.outside_game.as_mut().or_rollback("outside game");
+        let choice = state.choice.as_mut().or_rollback("pending choice");
         if choice.kind == ChoiceKind::PrivateTop {
             let owner = choice.owner;
             state.choice = None;
@@ -560,14 +565,14 @@ impl Game {
         self.state
             .outside_game
             .as_mut()
-            .unwrap()
+            .or_rollback("outside game")
             .choice
             .as_mut()
-            .unwrap()
+            .or_rollback("pending choice")
             .first = None;
     }
     pub(super) fn decline_outside_cards(&mut self) {
-        let state = self.state.outside_game.as_mut().unwrap();
+        let state = self.state.outside_game.as_mut().or_rollback("outside game");
         state.choice = None;
         state.pending_entry = None;
         self.run_program();
@@ -680,7 +685,7 @@ impl Game {
             }
             let source = self.object_ref(id);
             for (index, spec) in object.card.replacement_effects().iter().enumerate() {
-                let ability = u16::try_from(index).expect("replacement index");
+                let ability = u16::try_from(index).capacity("replacement index");
                 let ReplacementSpec::OutsideEntry { relation, from, to } = *spec else {
                     continue;
                 };
@@ -745,7 +750,7 @@ impl Game {
                     .iter()
                     .enumerate()
                     .filter_map(|(i, effect)| {
-                        let id = u16::try_from(i).expect("validated self effect index");
+                        let id = u16::try_from(i).capacity("validated self effect index");
                         (effect.from == current && !event.self_applied.contains(&id)).then_some(id)
                     })
                     .collect()
@@ -760,10 +765,10 @@ impl Game {
             .state
             .outside_game
             .as_mut()
-            .unwrap()
+            .or_rollback("outside game")
             .pending_entry
             .as_mut()
-            .unwrap();
+            .or_rollback("pending entry");
         event.self_choices = self_choices.into();
         event.provider_choices = providers.into();
         true
@@ -812,10 +817,10 @@ impl Game {
             .state
             .outside_game
             .as_mut()
-            .unwrap()
+            .or_rollback("outside game")
             .pending_entry
             .as_mut()
-            .unwrap();
+            .or_rollback("pending entry");
         if !event.self_choices.contains(&id)
             || event.self_applied.contains(&id)
             || event.self_origin.is_none()
@@ -834,7 +839,7 @@ impl Game {
         #[cfg(feature = "test-support")]
         TEST_SELF_TRACE.with(|trace| {
             if let Some(events) = trace.borrow_mut().as_mut() {
-                events.push((event.self_origin.unwrap(), id));
+                events.push((event.self_origin.or_rollback("self origin"), id));
             }
         });
         event.self_choices.clear();
@@ -851,10 +856,10 @@ impl Game {
             .state
             .outside_game
             .as_ref()
-            .unwrap()
+            .or_rollback("outside game")
             .pending_entry
             .as_ref()
-            .unwrap();
+            .or_rollback("pending entry");
         let Some(candidate) = event
             .provider_choices
             .iter()
@@ -873,10 +878,10 @@ impl Game {
             .state
             .outside_game
             .as_mut()
-            .unwrap()
+            .or_rollback("outside game")
             .pending_entry
             .as_mut()
-            .unwrap();
+            .or_rollback("pending entry");
         event.destination = candidate.2;
         event.provider_applied.push((source, ability));
         #[cfg(feature = "test-support")]
@@ -946,25 +951,25 @@ impl Game {
         shuffle_after: bool,
     ) {
         let selected = Selection::Pool(index);
-        let origin = self.state.resolving.as_ref().unwrap().item.id;
+        let origin = self.state.active_resolution().item.id;
         self.start_outside_choice_inner(owner, ChoiceKind::PublicOne, Some(origin), &[]);
         self.state
             .outside_game
             .as_mut()
-            .unwrap()
+            .or_rollback("outside game")
             .choice
             .as_mut()
-            .unwrap()
+            .or_rollback("pending choice")
             .first = Some(selected);
         assert!(self.plan_outside_selection(selected));
         self.reveal_outside_pool_card(owner, index);
         self.state
             .outside_game
             .as_mut()
-            .unwrap()
+            .or_rollback("outside game")
             .pending_entry
             .as_mut()
-            .unwrap()
+            .or_rollback("pending entry")
             .shuffle_after = shuffle_after;
         self.advance_outside_entry();
     }
@@ -983,10 +988,10 @@ impl Game {
                 .state
                 .outside_game
                 .as_ref()
-                .unwrap()
+                .or_rollback("outside game")
                 .pending_entry
                 .as_ref()
-                .unwrap();
+                .or_rollback("pending entry");
             match event.self_choices.as_slice() {
                 [effect] => {
                     let effect = *effect;
@@ -1007,10 +1012,10 @@ impl Game {
                         .state
                         .outside_game
                         .as_ref()
-                        .unwrap()
+                        .or_rollback("outside game")
                         .choice
                         .as_ref()
-                        .unwrap()
+                        .or_rollback("pending choice")
                         .kind
                         == ChoiceKind::Companion;
                     let owner = event.owner;
@@ -1206,7 +1211,7 @@ impl Game {
     }
 
     pub(super) fn reveal_outside_pool_card(&mut self, owner: Player, slot: u16) {
-        let state = self.state.outside_game.as_mut().unwrap();
+        let state = self.state.outside_game.as_mut().or_rollback("outside game");
         let known = &mut state.known[owner.index()];
         if !known.contains(&slot) {
             known.push(slot);
@@ -1224,7 +1229,7 @@ impl Game {
     }
 
     pub(super) fn admit_revealed_outside_to_library(&mut self, owner: Player, slot: u16) {
-        let state = self.state.outside_game.as_mut().unwrap();
+        let state = self.state.outside_game.as_mut().or_rollback("outside game");
         let card = state.take_card(owner, Selection::Pool(slot), false);
         self.admit_outside_card(owner, card, OutsideAdmissionDestination::Library, false);
     }

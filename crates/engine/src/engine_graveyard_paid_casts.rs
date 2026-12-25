@@ -63,13 +63,13 @@ impl Announcement {
             self.item
                 .cast
                 .as_mut()
-                .expect("paid spell")
+                .or_rollback("paid spell")
                 .permission_enters_tapped = true;
         } else if permission.instant_sorcery_any_graveyard || permission.exact_card.is_some() {
             self.item
                 .cast
                 .as_mut()
-                .expect("paid spell")
+                .or_rollback("paid spell")
                 .exile_on_graveyard = true;
         }
         if permission.repeat_with_forage {
@@ -343,20 +343,25 @@ impl Game {
     ) {
         let permission = self
             .paid_graveyard_permission(actor, object, face, method, permission)
-            .expect("selected paid graveyard cast permission");
+            .or_rollback("selected paid graveyard cast permission");
         let mut item = if method == CastMethod::Disguise {
             self.cast_disguised_item(actor, object.card)
         } else {
             self.cast_item(actor, object.card, [0; 6])
         };
         self.set_cast_face(&mut item, face);
-        item.cast.as_mut().unwrap().method = method;
+        item.cast.as_mut().or_rollback("cast record").method = method;
         if method == CastMethod::Sneak {
             Self::configure_sneak(&mut item);
-        } else if method == CastMethod::Free && item.source.unwrap().card.x_symbols() > 0 {
+        } else if method == CastMethod::Free
+            && item.source.or_rollback("object source").card.x_symbols() > 0
+        {
             item.x = Some(0);
         }
-        item.cast.as_mut().unwrap().flash_surcharge = flash_surcharge;
+        item.cast
+            .as_mut()
+            .or_rollback("cast record")
+            .flash_surcharge = flash_surcharge;
         self.apply_paid_graveyard_spell_types(&mut item, permission);
         self.open_payment_announcement_configured(item, Counters::default(), None, None, |a| {
             a.set_paid_graveyard_cast_permission(permission);
@@ -373,16 +378,16 @@ impl Game {
                 .state
                 .linked_choices
                 .as_mut()
-                .unwrap()
+                .or_rollback("linked choice")
                 .graveyard_paid_permissions;
             let position = permissions
                 .iter()
                 .position(|row| *row == permission)
-                .expect("retained paid graveyard grant");
+                .or_rollback("retained paid graveyard grant");
             permissions.remove(position);
         }
         if let Some(kind) = permission.entry_counter {
-            self.record_cast_entry_counters(item.source.expect("paid spell").object, kind, 1);
+            self.record_cast_entry_counters(item.source.or_rollback("paid spell").object, kind, 1);
         }
     }
 
@@ -427,7 +432,7 @@ impl Game {
         self.state
             .linked_choices
             .as_mut()
-            .unwrap()
+            .or_rollback("linked choice")
             .graveyard_paid_permissions
             .retain(|row| row.id != permission);
     }

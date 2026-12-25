@@ -177,9 +177,9 @@ impl Game {
             .entry_batch_copy_options()
             .iter()
             .find(|row| row.object == object)
-            .unwrap()
+            .or_rollback("choose entry batch copy")
             .recipe;
-        let controller = self.state.resolving.as_ref().unwrap().item.controller;
+        let controller = self.state.active_resolution().item.controller;
         self.stage_copy_creation(controller, recipe, 1);
         self.run_program();
     }
@@ -397,11 +397,7 @@ impl Game {
         }
         if !entrants.is_empty() && self.queue_trigger(source, index) {
             self.add_entry_trigger_multiplicity(source, &entrants);
-            self.state
-                .pending_triggers
-                .last_mut()
-                .unwrap()
-                .refer_objects(entrants);
+            self.state.pending_trigger_mut().refer_objects(entrants);
         }
     }
 
@@ -423,7 +419,7 @@ impl Game {
                 recipe: self.copiable_recipe(object),
             })
             .collect();
-        let packet = self.state.pending_triggers.last_mut().unwrap();
+        let packet = self.state.pending_trigger_mut();
         packet.set_event_object(EventObjectView {
             object: entrants[0],
             facts: EventObjectFacts::CopiableGroup(rows),
@@ -566,11 +562,7 @@ impl Game {
         for cause in causes {
             for &(source, index) in &observers {
                 if self.queue_trigger(source, index) {
-                    self.state
-                        .pending_triggers
-                        .last_mut()
-                        .unwrap()
-                        .related_stack = Some(cause);
+                    self.state.pending_trigger_mut().related_stack = Some(cause);
                 }
             }
         }
@@ -632,11 +624,7 @@ impl Game {
                     self.queue_entry_copy_trigger(source, index, &entrants);
                 } else if !entrants.is_empty() && self.queue_trigger(source, index) {
                     self.add_entry_trigger_multiplicity(source, &entrants);
-                    self.state
-                        .pending_triggers
-                        .last_mut()
-                        .unwrap()
-                        .refer_objects(entrants);
+                    self.state.pending_trigger_mut().refer_objects(entrants);
                 }
             }
         }

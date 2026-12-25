@@ -41,7 +41,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::CreatureManaSpent {
-            minimum: std::num::NonZeroU64::new(3).unwrap(),
+            minimum: printed_nonzero!(3),
             event: &TriggerCondition::SpellCast {
                 relation: CastRelation::You,
                 filter: CastFilter::Creature,

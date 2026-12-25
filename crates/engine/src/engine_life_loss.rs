@@ -25,7 +25,7 @@ impl CostKind {
             StackKind::Spell => Self::SpellOrNonmanaActivation,
             StackKind::ActivatedAbility { ability } => Self::activation(
                 item.source
-                    .expect("activation source")
+                    .or_rollback("activation source")
                     .card
                     .activation(ability),
             ),

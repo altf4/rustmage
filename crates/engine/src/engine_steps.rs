@@ -202,8 +202,7 @@ impl Game {
                             }
                         )
                     {
-                        self.state.pending_triggers.last_mut().unwrap().event_player =
-                            Some(self.state.active);
+                        self.state.pending_trigger_mut().event_player = Some(self.state.active);
                     }
                 }
             }

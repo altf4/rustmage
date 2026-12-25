@@ -33,7 +33,7 @@ impl Game {
             let index = usize::from(
                 instance
                     .ability
-                    .expect("conditional deaths have a template"),
+                    .or_rollback("conditional deaths have a template"),
             );
             let trigger = instance.granting_card.triggers()[index];
             debug_assert!(trigger.condition.is_granted());
@@ -116,7 +116,7 @@ impl Game {
                                 source.additional_creature_death_triggers,
                             );
                         }
-                        let packet = self.state.pending_triggers.last_mut().unwrap();
+                        let packet = self.state.pending_trigger_mut();
                         if ability.program.iter().any(|instruction| {
                             matches!(
                                 instruction,
@@ -131,7 +131,7 @@ impl Game {
                             packet
                                 .event_object
                                 .as_mut()
-                                .expect("batch death receipt")
+                                .or_rollback("batch death receipt")
                                 .facts = EventObjectFacts::DeathBatchPower(power);
                         }
                         for event in matching {
@@ -157,7 +157,7 @@ impl Game {
         if !events.iter().any(|event| {
             event.moved && event.before.zone == Zone::Battlefield && event.destination == Zone::Hand
         }) {
-            self.state.resolving.as_mut().unwrap().pc += skip;
+            self.state.active_resolution_mut().pc += skip;
         }
         // Exact success is already committed, including returned tokens. A linked
         // return can now pause for entry choices without repeating this movement.

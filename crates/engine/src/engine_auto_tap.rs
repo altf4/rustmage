@@ -595,7 +595,7 @@ impl Game {
     ) -> Result<(AutoTapResult, Option<Game>), Error> {
         // Source queries can encounter the same recoverable numeric limits as a raw action.
         // Planning never owns the live state; expose any such failure through the ordinary API.
-        match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        transaction::attempt(|| {
             self.check_work(|| {
                 limits::bounded(|| {
                     self.build_auto_tap_branch(actor, revision, attempt_id, options, before_action)
@@ -603,13 +603,7 @@ impl Game {
             })
             .flatten()
             .unwrap_or_else(|| Ok((AutoTapResult::new(attempt_id, revision), None)))
-        })) {
-            Ok(result) => result,
-            Err(payload) => match payload.downcast::<CapacitySignal>() {
-                Ok(signal) => Err(Error::CapacityExceeded(signal.0)),
-                Err(payload) => std::panic::resume_unwind(payload),
-            },
-        }
+        })?
     }
 
     fn build_auto_tap_branch(
@@ -647,7 +641,11 @@ impl Game {
         {
             return Ok((result, None));
         }
-        let a = self.state.announcing.as_ref().expect("active payment");
+        let a = self
+            .state
+            .announcing
+            .as_ref()
+            .ok_or(Error::InvalidState("active payment"))?;
         let payer = a.item.controller;
         let followup = self.auto_tap_followup(payer, options)?;
         // A parent can be suspended during an entry, a replacement or another player's choice.
@@ -702,7 +700,7 @@ impl Game {
         for lot in self.mana_lots(a.item.controller) {
             if lot.quality.eligible(purpose) {
                 for (i, amount) in lot.amounts.into_iter().enumerate() {
-                    let amount = u32::try_from(amount).expect("subset of representable pool");
+                    let amount = u32::try_from(amount).capacity("subset of representable pool");
                     if lot.quality.restriction == ManaRestrictionView::Nongeneric
                         || lot.quality.treasure_source && avoid_treasure
                     {
@@ -812,7 +810,11 @@ impl Game {
             && solution.prefer_treasure
             && branch
                 .auto_tap_treasure_preference(
-                    branch.state.announcing.as_ref().unwrap(),
+                    branch
+                        .state
+                        .announcing
+                        .as_ref()
+                        .ok_or(Error::InvalidState("active announcement"))?,
                     reserved_life,
                     false,
                 )

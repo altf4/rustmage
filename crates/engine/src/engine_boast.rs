@@ -200,7 +200,7 @@ impl Game {
                     definition,
                     ability,
                 )
-                .expect("legally selected boast grant")
+                .or_rollback("legally selected boast grant")
             });
         item.source_ability_origin = static_origin
             .map(|origin| origin.timestamp)

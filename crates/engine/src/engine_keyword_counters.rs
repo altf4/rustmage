@@ -23,7 +23,7 @@ pub(super) fn sync_effects(
             state.keyword_effects.push(KeywordEffectView {
                 recipient: object,
                 origin: KeywordEffectOrigin::Counter { kind },
-                keywords: kind.keyword().unwrap(),
+                keywords: kind.keyword().or_rollback("keyword"),
                 rules: Keywords::NONE,
                 timestamp: time,
                 expires_turn: None,

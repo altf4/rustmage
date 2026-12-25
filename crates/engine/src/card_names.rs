@@ -13,7 +13,7 @@ fn land_names() -> &'static [CardName] {
     LANDS.get_or_init(|| {
         packed_lands()
             .lines()
-            .map(|name| CardName::from_name(name).expect("pinned selectable land name"))
+            .filter_map(CardName::from_name)
             .collect()
     })
 }
@@ -42,7 +42,7 @@ pub fn comparison_key(name: &str) -> &str {
     let pairs = INTERCHANGEABLE.get_or_init(|| {
         packed_interchangeable()
             .lines()
-            .map(|line| line.split_once('\t').expect("interchangeable name pair"))
+            .filter_map(|line| line.split_once('\t'))
             .collect()
     });
     pairs
@@ -95,7 +95,7 @@ impl CardName {
                 crate::cards::generated::catalogue()
                     .basic_land_names
                     .lines()
-                    .map(|name| CardName::from_name(name).expect("pinned basic land name"))
+                    .filter_map(CardName::from_name)
                     .collect()
             })
             .binary_search_by_key(&self.0, |name| name.0)

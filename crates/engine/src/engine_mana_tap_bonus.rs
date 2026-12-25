@@ -653,10 +653,10 @@ impl Game {
             .state
             .mana_lots
             .as_mut()
-            .unwrap()
+            .or_rollback("mana lots")
             .tap_bonus
             .take()
-            .unwrap();
+            .or_rollback("tap bonus");
         let option = choice.options[choice.at];
         let mut output = TapBonusOutput::default();
         output.add(production, option.quality);
@@ -671,10 +671,14 @@ impl Game {
         }
         choice.at += 1;
         if choice.at == choice.options.len() {
-            self.state.pending = choice.previous.expect("active bonus choice");
+            self.state.pending = choice.previous.or_rollback("active bonus choice");
             self.compact_mana_lots();
         } else {
-            self.state.mana_lots.as_mut().unwrap().tap_bonus = Some(choice);
+            self.state
+                .mana_lots
+                .as_mut()
+                .or_rollback("mana lots")
+                .tap_bonus = Some(choice);
         }
     }
 }

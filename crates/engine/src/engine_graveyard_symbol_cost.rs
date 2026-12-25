@@ -61,7 +61,7 @@ impl Game {
         self.state
             .resolution_free_casts
             .as_mut()
-            .unwrap()
+            .or_rollback("suspended cast")
             .casts_remaining = None;
         true
     }
@@ -141,7 +141,7 @@ impl Game {
 
     pub(super) fn exile_target_for_linked_copy(&mut self, item: &SpellView) {
         let tracked = self.exile_exact_target_for_copy(item, true);
-        self.state.resolving.as_mut().unwrap().remembered_objects =
+        self.state.active_resolution_mut().remembered_objects =
             tracked.map(|(original, _)| vec![original].into());
     }
     pub(super) fn copy_remembered_card_may_cast(
@@ -153,7 +153,7 @@ impl Game {
             .state
             .resolving
             .as_ref()
-            .unwrap()
+            .or_rollback("active resolution")
             .remembered_objects
             .as_ref()
             .and_then(|objects| objects.first())
@@ -185,7 +185,7 @@ impl Game {
             self.state
                 .resolution_free_casts
                 .as_mut()
-                .unwrap()
+                .or_rollback("suspended cast")
                 .alternative_cost = Some(cost);
         } else {
             self.offer_cards_paid_cast(player, origin, vec![copy], Some(1));
@@ -218,7 +218,7 @@ impl Game {
         let count = u16::try_from(
             self.stat_value(
                 value,
-                item.source.expect("resolving spell source").object,
+                item.source.or_rollback("resolving spell source").object,
                 item.controller,
             )
             .max(0),
@@ -274,16 +274,20 @@ impl Game {
             && self.can_fund_symbol_cost_group(
                 self.funding_goal(a),
                 self.purpose_for_item(&a.item),
-                a.additional_cost().unwrap(),
-                a.item
-                    .source
-                    .expect("cost announcement has object source")
-                    .object,
+                match a.additional_cost() {
+                    Some(value) => value,
+                    None => return false,
+                },
+                match a.item.source {
+                    Some(value) => value,
+                    None => return false,
+                }
+                .object,
                 selected,
             )
     }
     pub(super) fn finish_graveyard_symbol_cost(&mut self) {
-        let a = self.state.announcing.as_mut().unwrap();
+        let a = self.state.active_announcement_mut();
         a.additional = a.additional_group.as_ref().and_then(|v| v.last().copied());
         self.state.pending = Pending::PayCosts {
             player: a.item.controller,

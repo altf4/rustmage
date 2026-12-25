@@ -21,9 +21,7 @@ impl Game {
     pub(super) fn bind_permanent_copy_event(&mut self, object: ObjectRef) {
         let recipe = self.copiable_recipe(object);
         self.state
-            .pending_triggers
-            .last_mut()
-            .unwrap()
+            .pending_trigger_mut()
             .set_event_object(EventObjectView {
                 object,
                 facts: EventObjectFacts::Copiable(recipe),
@@ -51,7 +49,7 @@ impl Game {
 
     fn entering_copy_recipe(&self, item: &SpellView) -> CopyRecipe {
         self.event_permanent_copy_recipe(item)
-            .expect("copiable entrant facts")
+            .or_rollback("copiable entrant facts")
     }
 
     pub(super) fn create_event_permanent_copy(

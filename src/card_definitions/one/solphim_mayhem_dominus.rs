@@ -1,5 +1,3 @@
-use std::num::NonZeroU16;
-
 const DOUBLER: ReplacementSpec = ReplacementSpec::DoubleOpponentNoncombatDamage;
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -19,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             generic: 1,
             mana_component: true,
             additional: Some(AdditionalCost {
-                kind: EffectChoiceKind::DiscardCards(NonZeroU16::new(2).unwrap()),
+                kind: EffectChoiceKind::DiscardCards(printed_nonzero!(2)),
                 filter: SacrificeFilter {
                     kinds: 0,
                     keywords: Keywords::NONE,

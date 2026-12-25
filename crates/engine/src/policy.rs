@@ -5,15 +5,23 @@ use crate::{Action, CastMethod, Game, Observation, StackKind, Target, Zone};
 
 /// Deterministic simple policy: keep, play lands, cast, attack, block, tap, pass.
 /// Uses only the acting player's observation and the offered action list.
+/// Returns `actions.len()` if there is no actor or no action to choose.
 pub fn smoke_index(game: &Game, actions: &[Action]) -> usize {
-    let actor = game.actor().expect("nonterminal game");
-    let observation = game.observe(actor);
+    let Some(actor) = game.actor() else {
+        return actions.len();
+    };
+    let Ok(observation) = game.try_observe(actor) else {
+        return actions.len();
+    };
     smoke_index_from_observation(&observation, actions)
 }
 
 /// Score offered actions from the actor's observation, without observing twice.
+/// Returns `actions.len()` if there is no actor or no action to choose.
 pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action]) -> usize {
-    let actor = observation.actor.expect("nonterminal game");
+    let Some(actor) = observation.actor else {
+        return actions.len();
+    };
     // Fundable declarations are offered before any speculative mana activation.
     // Preserve spare sources for later steps once those declarations are exhausted.
     let tap_for_payment = observation.announcing.is_some()
@@ -22,35 +30,43 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
         || observation.payment_request.is_some()
         || observation.attack_payment.is_some()
         || observation.block_payment.is_some();
-    let resolution_mana_score = |payment: crate::Mana, production: crate::Mana| {
-        let request = observation.resolution_payment.as_ref().unwrap();
-        let pool = observation.players[request.payer.index()].mana;
-        let deficit = |pool: crate::Mana| {
-            std::iter::once(request.cost)
-                .chain(request.alternatives.iter().copied())
-                .map(|cost| {
-                    let colored: u64 = pool
-                        .iter()
-                        .zip(cost.colored)
-                        .map(|(&pool, need)| u64::from(need.saturating_sub(pool)))
-                        .sum();
-                    let spare: u64 = pool
-                        .iter()
-                        .zip(cost.colored)
-                        .map(|(&pool, need)| u64::from(pool.saturating_sub(need)))
-                        .sum();
-                    colored + u64::from(cost.generic).saturating_sub(spare)
-                })
-                .min()
-                .expect("resolution cost")
+    let resolution_mana_score =
+        |request: &crate::ResolutionPaymentView, payment: crate::Mana, production: crate::Mana| {
+            let pool = observation.players[request.payer.index()].mana;
+            let deficit = |pool: crate::Mana| {
+                std::iter::once(request.cost)
+                    .chain(request.alternatives.iter().copied())
+                    .map(|cost| {
+                        let colored: u64 = pool
+                            .iter()
+                            .zip(cost.colored)
+                            .map(|(&pool, need)| u64::from(need.saturating_sub(pool)))
+                            .sum();
+                        let spare: u64 = pool
+                            .iter()
+                            .zip(cost.colored)
+                            .map(|(&pool, need)| u64::from(pool.saturating_sub(need)))
+                            .sum();
+                        colored + u64::from(cost.generic).saturating_sub(spare)
+                    })
+                    .fold(u64::MAX, u64::min)
+            };
+            let mut after = pool;
+            for (i, amount) in after.iter_mut().enumerate() {
+                let Some(next) = amount
+                    .checked_sub(payment[i])
+                    .and_then(|n| n.checked_add(production[i]))
+                else {
+                    return -2;
+                };
+                *amount = next;
+            }
+            if deficit(after) < deficit(pool) {
+                70
+            } else {
+                -2
+            }
         };
-        let after = std::array::from_fn(|i| pool[i] - payment[i] + production[i]);
-        if deficit(after) < deficit(pool) {
-            70
-        } else {
-            -2
-        }
-    };
     let target_score = |program: &[Instruction], target: Target| -> i128 {
         let beneficial = program
             .iter()
@@ -146,15 +162,14 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
         | Action::BeginActivate { card, ability, .. }
         | Action::AnnounceActivate { card, ability, .. } = action
             && let Some(object) = observation.objects.iter().find(|o| o.id == *card)
-            && object.card.activations()[*ability as usize]
-                .program
-                .iter()
-                .any(|instruction| {
-                    matches!(
-                        instruction,
-                        Instruction::AttachSource | Instruction::EquipPlaneswalker
-                    )
-                })
+            && let Some(activation) = object.card.activations().get(usize::from(*ability))
+            && activation.program.iter().any(|instruction| {
+                matches!(
+                    instruction,
+                    Instruction::AttachSource | Instruction::EquipPlaneswalker
+                )
+            })
+            && u32::from(*ability) < u64::BITS
             && object.used_abilities & (1u64 << ability) != 0
         {
             return -10;
@@ -162,33 +177,43 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
         match action {
             Action::ChooseManaRollback { keep } => i128::from(*keep),
             Action::AssignLibraryPile { pile, .. } => {
-                let piles = observation.library_piles.as_ref().unwrap();
+                let Some(piles) = &observation.library_piles else {
+                    return 0;
+                };
                 // A balanced split is a generic deterministic baseline, using only
                 // the chooser's visible counts rather than library/RNG state.
                 let [first, second] = piles.counts();
                 i128::from((pile.index() == 0) == (first <= second))
             }
             Action::ChooseLibraryPile { pile } => {
-                let piles = observation.library_piles.as_ref().unwrap();
+                let Some(piles) = &observation.library_piles else {
+                    return 0;
+                };
                 // Give away the smaller pile using only its public size.
-                -i128::try_from(piles.counts()[pile.index()]).unwrap()
+                -(piles.counts()[pile.index()] as i128)
             }
             Action::AssignBattlefieldPile { pile, .. } => {
-                let view = observation.battlefield_piles.as_ref().unwrap();
+                let Some(view) = &observation.battlefield_piles else {
+                    return 0;
+                };
                 i128::from((pile.index() == 0) == (view.piles[0].len() <= view.piles[1].len()))
             }
             Action::ChooseBattlefieldPile { pile } => {
-                let view = observation.battlefield_piles.as_ref().unwrap();
-                -i128::try_from(view.piles[pile.index()].len()).unwrap()
+                let Some(view) = &observation.battlefield_piles else {
+                    return 0;
+                };
+                -(view.piles[pile.index()].len() as i128)
             }
-            Action::KeepPermanentType { object } => {
-                let permanent = observation
-                    .objects
-                    .iter()
-                    .find(|o| o.reference == *object)
-                    .unwrap();
-                permanent.power.max(0) + permanent.toughness.max(0)
-            }
+            Action::KeepPermanentType { object } => observation
+                .objects
+                .iter()
+                .find(|o| o.reference == *object)
+                .map_or(0, |permanent| {
+                    permanent
+                        .power
+                        .max(0)
+                        .saturating_add(permanent.toughness.max(0))
+                }),
             Action::ChooseExplore { graveyard, .. } => {
                 if *graveyard {
                     500
@@ -363,10 +388,10 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             Action::ChooseAuraPlayerAttachment { player } => {
                 target_score(&[], Target::Player(*player))
             }
-            Action::ChooseAuraAttachment { object } => aura_score(
-                observation.aura_entry.as_ref().unwrap().card,
-                Target::Card(object.card),
-            ),
+            Action::ChooseAuraAttachment { object } => observation
+                .aura_entry
+                .as_ref()
+                .map_or(0, |entry| aura_score(entry.card, Target::Card(object.card))),
             Action::ChooseHandCard { object: Some(_) }
             | Action::SelectMilled { .. }
             | Action::ChooseRevealedDiscard { .. } => 60,
@@ -703,8 +728,9 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
                 // Avoid voluntary lethal payment; the example still exercises
                 // both branches as life falls during games.
                 if *pay
-                    && observation.players[actor.index()].life
-                        > i128::from(observation.entry_life.as_ref().unwrap().cost) + 4
+                    && observation.entry_life.as_ref().is_some_and(|entry| {
+                        observation.players[actor.index()].life > i128::from(entry.cost) + 4
+                    })
                 {
                     80
                 } else if !*pay {
@@ -754,16 +780,18 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
                 .retarget
                 .as_ref()
                 .and_then(|r| {
-                    r.item.program().map(|(_, p)| {
-                        target_score(p, *target)
-                            - target_score(p, r.item.targets[*index as usize].target)
-                    })
+                    let previous = r.item.targets.get(*index as usize)?.target;
+                    r.item
+                        .program()
+                        .map(|(_, p)| target_score(p, *target) - target_score(p, previous))
                 })
                 .unwrap_or(0),
             Action::ChooseTarget { target }
             | Action::ChooseTargetCardType { target, .. }
             | Action::ChooseTargetColor { target, .. } => {
-                let item = observation.announcing.as_ref().unwrap();
+                let Some(item) = &observation.announcing else {
+                    return 0;
+                };
                 if item.kind == StackKind::Spell
                     && let Some(source) = item.source
                     && source.card.aura().is_some()
@@ -776,8 +804,8 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             Action::FinishTargets => 0,
             Action::ChooseMana { production } => mana_score(observation, *production),
             Action::TapGrantedMana { production, .. } => {
-                if observation.resolution_payment.is_some() {
-                    return resolution_mana_score([0; 6], *production);
+                if let Some(request) = &observation.resolution_payment {
+                    return resolution_mana_score(request, [0; 6], *production);
                 }
                 if tap_for_payment {
                     20 + mana_score(observation, *production)
@@ -805,8 +833,8 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
                 payment,
                 ..
             } => {
-                if observation.resolution_payment.is_some() {
-                    return resolution_mana_score(*payment, *production);
+                if let Some(request) = &observation.resolution_payment {
+                    return resolution_mana_score(request, *payment, *production);
                 }
                 if tap_for_payment {
                     20 + mana_score(observation, *production)
@@ -821,18 +849,21 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
                 target,
                 ..
             } => {
-                let object = observation
+                let Some(activation) = observation
                     .objects
                     .iter()
                     .find(|object| object.id == *card)
-                    .unwrap();
-                let program = object.card.activations()[*ability as usize].program;
+                    .and_then(|object| object.card.activations().get(usize::from(*ability)))
+                else {
+                    return 0;
+                };
+                let program = activation.program;
                 target
                     .map(|target| target_score(program, target) - 25)
                     .unwrap_or(35)
             }
             Action::Cast { card, target, .. } => {
-                let definition = observation
+                let Some(definition) = observation
                     .objects
                     .iter()
                     .find(|o| o.id == *card)
@@ -845,7 +876,9 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
                             .find(|top| top.object.card == *card)
                             .map(|top| top.card)
                     })
-                    .expect("visible legal cast");
+                else {
+                    return 0;
+                };
                 if definition.aura().is_some() {
                     return target.map(|t| aura_score(definition, t)).unwrap_or(-10);
                 }
@@ -866,7 +899,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::AttackBattle { .. }
             | Action::Block { .. } => 60,
             Action::ChooseDamageAsUnblocked { accept, .. } => 50 + i128::from(*accept),
-            Action::AssignDamage { amount, .. } => 50 + *amount,
+            Action::AssignDamage { amount, .. } => amount.saturating_add(50),
             Action::Bottom { .. } | Action::Discard { .. } => 50,
             Action::PutTrigger { .. } => 50,
             Action::ChooseLibraryDestination { .. }
@@ -893,9 +926,11 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
                 }
             }
             Action::TapMana { card } => {
-                if observation.resolution_payment.is_some() {
+                if let Some(request) = &observation.resolution_payment {
                     let mut production = [0; 6];
-                    let object = observation.objects.iter().find(|o| o.id == *card).unwrap();
+                    let Some(object) = observation.objects.iter().find(|o| o.id == *card) else {
+                        return -2;
+                    };
                     let color = if !object.card.is_land() && object.card.mana_color().is_some() {
                         object.card.mana_color()
                     } else if object.kinds & 2 != 0 {
@@ -905,10 +940,12 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
                             .or(object.card.mana_color())
                     } else {
                         object.card.mana_color()
-                    }
-                    .expect("legal mana action has a color");
-                    production[color] = 1;
-                    return resolution_mana_score([0; 6], production);
+                    };
+                    let Some(unit) = color.and_then(|i| production.get_mut(i)) else {
+                        return -2;
+                    };
+                    *unit = 1;
+                    return resolution_mana_score(request, [0; 6], production);
                 }
                 if tap_for_payment { 10 } else { -20 }
             }
@@ -957,8 +994,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
         .iter()
         .enumerate()
         .max_by_key(|(_, a)| score(a))
-        .map(|(i, _)| i)
-        .expect("legal action")
+        .map_or(actions.len(), |(i, _)| i)
 }
 
 fn mana_score(observation: &crate::Observation, production: crate::Mana) -> i128 {

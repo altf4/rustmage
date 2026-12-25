@@ -127,15 +127,15 @@ impl Game {
             .state
             .announcing
             .as_mut()
-            .unwrap()
+            .or_rollback("active announcement")
             .convoke
             .as_mut()
-            .unwrap();
+            .or_rollback("convoke");
         frame.remaining.generic = frame
             .remaining
             .generic
             .checked_sub(1)
-            .expect("generic delve share");
+            .or_rollback("generic delve share");
         frame.delved.push(object);
     }
     pub(super) fn pay_mana_contributors(&mut self, a: &mut Announcement) {

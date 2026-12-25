@@ -24,7 +24,10 @@ impl Game {
             .as_deref()
             .filter(|grant| grant.granted);
         TriggerUse {
-            source: item.source.expect("triggered ability has source").object,
+            source: item
+                .source
+                .or_rollback("triggered ability has source")
+                .object,
             ability,
             origin: item.source_ability_origin,
             acquired_link_cohort: item.acquired_link_cohort,

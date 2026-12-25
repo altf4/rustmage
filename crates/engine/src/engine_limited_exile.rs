@@ -90,11 +90,11 @@ impl Game {
             .state
             .linked_choices
             .as_mut()
-            .unwrap()
+            .or_rollback("linked choice")
             .play_grants
             .iter_mut()
             .find(|grant| grant.same_ability(approval))
-            .expect("approved linked play");
+            .or_rollback("approved linked play");
         grant.remaining = grant
             .remaining
             .checked_sub(1)

@@ -225,14 +225,14 @@ impl Game {
 
         let (counters, terms) = self
             .exile_zero_origin_terms(player, object, face, origin)
-            .expect("approved exact exile origin");
+            .or_rollback("approved exact exile origin");
         let mut item = self.cast_item(player, object.card, [0; 6]);
         self.set_cast_face(&mut item, face);
         if origin == ExileZeroOrigin::Ordinary {
-            let cast = item.cast.as_mut().unwrap();
+            let cast = item.cast.as_mut().or_rollback("cast record");
             cast.method = CastMethod::Free;
             cast.flash_surcharge = flash_surcharge;
-            if item.source.unwrap().card.x_symbols() > 0 {
+            if item.source.or_rollback("object source").card.x_symbols() > 0 {
                 item.x = Some(0);
             }
         } else {

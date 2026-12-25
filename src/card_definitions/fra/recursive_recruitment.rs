@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[Instruction::CreateTokensWithGraveyardGroups {
             token: Card(5298),
             amount: 2,
-            group: std::num::NonZeroU16::new(3).unwrap(),
+            group: printed_nonzero!(3),
         }],
     ),
     extras: &CardExtras {

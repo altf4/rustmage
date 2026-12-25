@@ -331,8 +331,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                     && p.value == expr.value
                     && p.multiplier == expr.multiplier
                 {
-                    power
-                        .unwrap()
+                    power?
                         .checked_add(expr.offset)
                         .and_then(|v| v.checked_sub(p.offset))
                         .capacity("toughness exhausted")
@@ -1716,16 +1715,15 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         _ => None,
                     };
                     if let Some(ability) = ability
-                        && self.object(id).card.triggers()[usize::from(ability)]
-                            .condition
-                            .is_granted()
-                        && self.object(id).card.triggers()[usize::from(ability)]
-                            .condition
-                            .event()
-                            == TriggerCondition::Ward
+                        && let Some(trigger) =
+                            self.object(id).card.triggers().get(usize::from(ability))
+                        && trigger.condition.is_granted()
+                        && trigger.condition.event() == TriggerCondition::Ward
+                        && let Some(timestamp) = transaction::metadata(
+                            ability_evaluation::provider_time(self.world, source),
+                            "missing Ward provider",
+                        )
                     {
-                        let timestamp = ability_evaluation::provider_time(self.world, source)
-                            .expect("static Ward provider registered");
                         grants.push(GrantedAbilityView {
                             grantor: source,
                             granting_card: self.object(id).card,
@@ -1797,7 +1795,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         line: u16,
         fragment: usize,
     ) -> Option<AttachmentTriggerView> {
-        let fragment = u16::try_from(fragment).expect("static fragment index");
+        let fragment = u16::try_from(fragment).ok()?;
         let timestamp = if let Some(evaluation) = &self.evaluation {
             evaluation.result.objects[grant.recipient.card as usize]
                 .grants
@@ -2087,12 +2085,12 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             token: if !obj.is_token() {
                 None
             } else if obj.is_copy_token() {
-                Some(
+                transaction::metadata(
                     self.stored_recipe(id)
-                        .or_else(|| (obj.zone == Zone::Outside).then(|| CopyRecipe::new(obj.card)))
-                        .expect("live runtime copy has an exact-incarnation recipe")
-                        .token_info(),
+                        .or_else(|| (obj.zone == Zone::Outside).then(|| CopyRecipe::new(obj.card))),
+                    "missing live token recipe",
                 )
+                .map(|recipe| recipe.token_info())
             } else {
                 obj.card.token_info().copied()
             },

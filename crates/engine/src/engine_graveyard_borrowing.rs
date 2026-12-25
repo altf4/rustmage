@@ -167,7 +167,7 @@ fn rows_for_scope<W: CharacteristicWorld + ?Sized>(
         }
         let donor = world.reference(id);
         if let Some(position) = retained.get(key(donor, card.card)) {
-            rows.push(acquisitions.expect("indexed acquisition")[position]);
+            rows.push(acquisitions.or_rollback("indexed acquisition")[position]);
         } else {
             let first_slot = next;
             next = next

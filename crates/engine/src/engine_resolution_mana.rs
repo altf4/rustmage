@@ -19,11 +19,11 @@ impl VariableResolutionManaPayment {
                 .unit
                 .generic
                 .checked_mul(count)
-                .expect("validated mana count"),
+                .or_rollback("validated mana count"),
             colored: self
                 .unit
                 .colored
-                .map(|value| value.checked_mul(count).expect("validated mana count")),
+                .map(|value| value.checked_mul(count).or_rollback("validated mana count")),
         }
     }
 }
@@ -76,18 +76,14 @@ impl Game {
                 let largest = unit.colored.into_iter().fold(unit.generic, u32::max);
                 Some(VariableResolutionManaPayment {
                     unpaid_skip: None,
-                    maximum: Some(
-                        u32::MAX
-                            .checked_div(largest)
-                            .expect("nonzero repeated mana cost"),
-                    ),
+                    maximum: Some(u32::MAX.checked_div(largest)?),
                     unit,
                 })
             }
             Instruction::MayPayGenericX { maximum, skip } => Some(VariableResolutionManaPayment {
                 unpaid_skip: Some(skip),
                 maximum: maximum.map(|value| {
-                    let item = &self.state.resolving.as_ref().unwrap().item;
+                    let item = &self.state.active_resolution().item;
                     self.item_amount(value, item).min(u128::from(u32::MAX)) as u32
                 }),
                 unit: generic_unit,
@@ -112,8 +108,11 @@ impl Game {
             Some(Instruction::MayPayColoredUnitsReflexive { .. }) => 0,
             _ => unreachable!("only optional variable costs can be declined before choosing X"),
         };
-        let resolution = self.state.resolving.as_mut().unwrap();
-        resolution.pc = resolution.pc.checked_add(skip).expect("program offset");
+        let resolution = self.state.active_resolution_mut();
+        resolution.pc = resolution
+            .pc
+            .checked_add(skip)
+            .or_rollback("program offset");
         assert!(resolution.pc <= resolution.program.len());
         self.run_program();
     }
@@ -121,12 +120,12 @@ impl Game {
     pub(super) fn choose_variable_resolution_mana_amount(&mut self, count: u32) {
         let payment = self
             .variable_resolution_mana_payment()
-            .expect("variable mana declaration");
+            .or_rollback("variable mana declaration");
         let optional_colored = matches!(
             self.previous_resolution_instruction(),
             Some(Instruction::MayPayColoredUnitsReflexive { .. })
         );
-        let resolution = self.state.resolving.as_mut().unwrap();
+        let resolution = self.state.active_resolution_mut();
         let payer = resolution.item.controller;
         match payment.unpaid_skip {
             None if optional_colored => {
@@ -216,8 +215,8 @@ impl ResolutionPayment {
             generic: self
                 .cost
                 .generic
-                .checked_sub(selected.try_into().expect("waterbend count"))
-                .expect("selected payment fits"),
+                .checked_sub(selected.try_into().capacity("waterbend count"))
+                .or_rollback("selected payment fits"),
             ..self.cost
         }
     }
@@ -341,10 +340,10 @@ impl Game {
             .state
             .resolving
             .as_mut()
-            .unwrap()
+            .or_rollback("active resolution")
             .mana_payment
             .as_mut()
-            .unwrap();
+            .or_rollback("mana payment");
         request.stack_payment = Some(StackPaymentView {
             generic_each,
             selected: Vec::new(),
@@ -358,11 +357,11 @@ impl Game {
             .state
             .resolving
             .as_mut()
-            .unwrap()
+            .or_rollback("active resolution")
             .mana_payment
             .as_mut()
-            .unwrap();
-        let payment = request.stack_payment.as_mut().unwrap();
+            .or_rollback("mana payment");
+        let payment = request.stack_payment.as_mut().or_rollback("stack payment");
         if let Some(id) = id {
             payment.selected.push(id);
             request.cost.generic = request
@@ -405,7 +404,7 @@ impl Game {
                 .any(|victim| victim.id == item.id && victim.kind != StackKind::Spell)
         });
         let events = self.move_objects_raw(&spells, Zone::Graveyard);
-        self.state.resolving.as_mut().unwrap().moved_count = Some(
+        self.state.active_resolution_mut().moved_count = Some(
             victims
                 .len()
                 .try_into()
@@ -525,7 +524,7 @@ impl Game {
                 _ => false,
             };
             if matched && self.queue_trigger(&source, index) {
-                let packet = self.state.pending_triggers.last_mut().unwrap();
+                let packet = self.state.pending_trigger_mut();
                 packet.refer_sources(item.semantic_stack_reference());
                 let reads_controller = matches!(event, TriggerCondition::SelfTargeted { .. })
                     && ability.program.iter().any(|op| {
@@ -614,7 +613,11 @@ impl Game {
                 };
                 self.queue_granted_ward(
                     &source,
-                    usize::from(grant.ability.expect("static ward has a trigger template")),
+                    usize::from(
+                        grant
+                            .ability
+                            .or_rollback("static ward has a trigger template"),
+                    ),
                     event,
                     item,
                 );
@@ -648,7 +651,7 @@ impl Game {
         item: &SpellView,
     ) {
         if self.queue_trigger_from(bearer, ability, Some(Box::new(grant))) {
-            let trigger = self.state.pending_triggers.last_mut().unwrap();
+            let trigger = self.state.pending_trigger_mut();
             trigger.refer_sources(item.semantic_stack_reference());
             trigger.related_stack = Some(StackLink {
                 id: item.id,
@@ -658,21 +661,19 @@ impl Game {
     }
 
     pub(super) fn start_ward_discard_or_mana(&mut self, item: &SpellView, cost: ManaCost) -> bool {
-        let related = item.related_stack.expect("ward stack association");
+        let related = item.related_stack.or_rollback("ward stack association");
         self.start_resolution_payment(item, cost, CounterSubject::Related, false, 0);
         self.state
-            .resolving
-            .as_mut()
-            .unwrap()
+            .active_resolution_mut()
             .mana_payment
             .as_mut()
-            .unwrap()
+            .or_rollback("mana payment")
             .discard = true;
         self.start_ward_discard_choice(item, related.controller);
         true
     }
     pub(super) fn start_ward_random_discard(&mut self, item: &SpellView) -> bool {
-        let related = item.related_stack.expect("ward stack association");
+        let related = item.related_stack.or_rollback("ward stack association");
         if !self.state.objects.iter().any(|object| {
             object.owner == related.controller && object.zone == Zone::Hand && object.is_card()
         }) {
@@ -681,13 +682,13 @@ impl Game {
         }
         self.state.pending = Pending::EffectOptional {
             player: related.controller,
-            skip_to: self.state.resolving.as_ref().unwrap().pc,
+            skip_to: self.state.active_resolution().pc,
         };
         true
     }
 
     pub(super) fn finish_ward_random_discard(&mut self, accept: bool) -> bool {
-        let resolution = self.state.resolving.as_ref().unwrap();
+        let resolution = self.state.active_resolution();
         if !resolution.pc.checked_sub(1).is_some_and(|previous| {
             matches!(
                 resolution.program[previous],
@@ -700,7 +701,7 @@ impl Game {
         let related = resolution
             .item
             .related_stack
-            .expect("ward stack association");
+            .or_rollback("ward stack association");
         if accept {
             let mut selected = Vec::new();
             self.select_random_hand_cards(related.controller, 1, &mut selected);
@@ -723,18 +724,16 @@ impl Game {
             return false;
         }
         self.state
-            .resolving
-            .as_mut()
-            .unwrap()
+            .active_resolution_mut()
             .mana_payment
             .as_mut()
-            .unwrap()
+            .or_rollback("mana payment")
             .discard_only = true;
         true
     }
     pub(super) fn finish_ward_discard(&mut self, card: CardId) {
-        let resolution = self.state.resolving.as_mut().unwrap();
-        let request = resolution.mana_payment.take().unwrap();
+        let resolution = self.state.active_resolution_mut();
+        let request = resolution.mana_payment.take().or_rollback("mana payment");
         assert!(request.discard);
         resolution.choice = None;
         let cause = resolution.item.controller;
@@ -763,7 +762,7 @@ impl Game {
         match subject {
             // The triggering payer is fixed even if the stack item leaves or changes
             // controller before this payment is offered (CR 118.12a).
-            CounterSubject::Related => Some(item.related_stack.expect("ward stack association")),
+            CounterSubject::Related => Some(item.related_stack?),
             CounterSubject::RelatedAbilityController => self.current_or_last_stack_link(item),
             CounterSubject::Targets => item.targets.iter().find_map(|target| {
                 self.bound_stack_item(target).map(|s| StackLink {
@@ -783,11 +782,11 @@ impl Game {
         unpaid_skip: usize,
     ) -> bool {
         let victim = self.resolution_payment_subject(item, subject);
-        let resolution = self.state.resolving.as_mut().unwrap();
+        let resolution = self.state.active_resolution_mut();
         let unpaid_pc = resolution
             .pc
             .checked_add(unpaid_skip)
-            .expect("program offset");
+            .or_rollback("program offset");
         assert!(unpaid_pc <= resolution.program.len());
         let Some(victim) = victim else {
             resolution.pc = unpaid_pc;
@@ -818,8 +817,11 @@ impl Game {
         cost: ManaCost,
         skip: usize,
     ) {
-        let resolution = self.state.resolving.as_mut().unwrap();
-        let unpaid_pc = resolution.pc.checked_add(skip).expect("program offset");
+        let resolution = self.state.active_resolution_mut();
+        let unpaid_pc = resolution
+            .pc
+            .checked_add(skip)
+            .or_rollback("program offset");
         assert!(unpaid_pc <= resolution.program.len());
         resolution.mana_payment = Some(Box::new(ResolutionPayment {
             payer,
@@ -842,10 +844,10 @@ impl Game {
             .state
             .resolving
             .as_mut()
-            .unwrap()
+            .or_rollback("active resolution")
             .mana_payment
             .as_mut()
-            .unwrap();
+            .or_rollback("mana payment");
         request.waterbend = Some(ResolutionWaterbend {
             amount,
             selected: None,
@@ -876,10 +878,10 @@ impl Game {
             .state
             .resolving
             .as_mut()
-            .unwrap()
+            .or_rollback("active resolution")
             .mana_payment
             .as_mut()
-            .unwrap();
+            .or_rollback("mana payment");
         request.life = Some(amount);
         self.state.pending = Pending::ResolutionLife {
             player: request.payer,
@@ -948,12 +950,10 @@ impl Game {
             })
             .collect();
         self.state
-            .resolving
-            .as_mut()
-            .unwrap()
+            .active_resolution_mut()
             .mana_payment
             .as_mut()
-            .unwrap()
+            .or_rollback("mana payment")
             .choices = Some(ResolutionCostChoices {
             options,
             selected: None,
@@ -970,11 +970,11 @@ impl Game {
             .state
             .resolving
             .as_mut()
-            .unwrap()
+            .or_rollback("active resolution")
             .mana_payment
             .as_mut()
-            .unwrap();
-        let choices = request.choices.as_mut().unwrap();
+            .or_rollback("mana payment");
+        let choices = request.choices.as_mut().or_rollback("choices");
         assert_ne!(choices.selected, Some(index));
         let choice = choices.options[usize::from(index)];
         choices.selected = Some(index);
@@ -1024,7 +1024,7 @@ impl Game {
         life: Option<i128>,
         required: ResolutionObjectCost,
     ) -> Vec<ObjectRef> {
-        let Some(source) = self.state.resolving.as_ref().unwrap().item.source else {
+        let Some(source) = self.state.active_resolution().item.source else {
             return Vec::new();
         };
         if required.count == 0 || !self.resolution_life_available(payer, life) {
@@ -1099,7 +1099,7 @@ impl Game {
 
     pub(super) fn resolution_objects_ready(&self, request: &ResolutionPayment) -> bool {
         request.object_cost().is_none_or(|required| {
-            let objects = &request.choices.as_ref().unwrap().objects;
+            let objects = &request.choices.as_ref().or_rollback("choices").objects;
             objects.len() == usize::from(required.count)
                 && (objects.is_empty() || {
                     let candidates =
@@ -1114,21 +1114,21 @@ impl Game {
             .state
             .resolving
             .as_ref()
-            .unwrap()
+            .or_rollback("active resolution")
             .mana_payment
             .as_ref()
-            .unwrap();
-        let required = request.object_cost().unwrap();
+            .or_rollback("mana payment");
+        let required = request.object_cost().or_rollback("object cost");
         let candidates = self.resolution_cost_objects(request.payer, request.life, required);
         let request = self
             .state
             .resolving
             .as_mut()
-            .unwrap()
+            .or_rollback("active resolution")
             .mana_payment
             .as_mut()
-            .unwrap();
-        let objects = &mut request.choices.as_mut().unwrap().objects;
+            .or_rollback("mana payment");
+        let objects = &mut request.choices.as_mut().or_rollback("choices").objects;
         objects.retain(|selected| candidates.contains(selected));
         assert!(objects.len() < usize::from(required.count) && !objects.contains(&object));
         objects.push(object);
@@ -1153,7 +1153,7 @@ impl Game {
             | EffectChoiceKind::DiscardNamed(_)
             | EffectChoiceKind::DiscardMatchingLegendary
             | EffectChoiceKind::DiscardLegendary => {
-                let cause = self.state.resolving.as_ref().unwrap().item.controller;
+                let cause = self.state.active_resolution().item.controller;
                 self.discard_batch_caused(&cards, None, Some(cause));
             }
             EffectChoiceKind::ExileGraveyard
@@ -1178,8 +1178,12 @@ impl Game {
         }
     }
     pub(super) fn can_pay_resolution_life(&self) -> bool {
-        let resolution = self.state.resolving.as_ref().unwrap();
-        let request = resolution.mana_payment.as_ref().unwrap();
+        let Some(resolution) = self.state.resolving.as_ref() else {
+            return false;
+        };
+        let Some(request) = resolution.mana_payment.as_ref() else {
+            return false;
+        };
         self.resolution_life_available(request.payer, request.life)
             && (!matches!(
                 resolution.program.get(resolution.pc.saturating_sub(1)),
@@ -1191,19 +1195,23 @@ impl Game {
             .state
             .resolving
             .as_mut()
-            .unwrap()
+            .or_rollback("active resolution")
             .mana_payment
             .take()
-            .unwrap();
+            .or_rollback("mana payment");
         if pay {
-            let resolution = self.state.resolving.as_ref().unwrap();
+            let resolution = self.state.active_resolution();
             if let Some(Instruction::MayPayLifeExileDeathAndCopy { exceptions, .. }) =
                 resolution.program.get(resolution.pc.saturating_sub(1))
             {
                 let item = resolution.item.clone();
-                self.pay_life_exile_death_and_copy(&item, request.life.unwrap(), **exceptions);
+                self.pay_life_exile_death_and_copy(
+                    &item,
+                    request.life.or_rollback("life"),
+                    **exceptions,
+                );
             } else {
-                self.pay_life(request.payer, request.life.unwrap());
+                self.pay_life(request.payer, request.life.or_rollback("life"));
             }
         } else {
             self.decline_resolution_payment(&request);
@@ -1211,7 +1219,7 @@ impl Game {
         self.run_program();
     }
     fn decline_resolution_payment(&mut self, request: &ResolutionPayment) {
-        self.state.resolving.as_mut().unwrap().pc = request.unpaid_pc;
+        self.state.active_resolution_mut().pc = request.unpaid_pc;
         if let Some(victim) = request.victim {
             self.counter_stack_item(victim, request.exile);
         }
@@ -1221,12 +1229,12 @@ impl Game {
             .state
             .resolving
             .as_mut()
-            .unwrap()
+            .or_rollback("active resolution")
             .mana_payment
             .take()
-            .unwrap();
+            .or_rollback("mana payment");
         if request.discard {
-            self.state.resolving.as_mut().unwrap().choice = None;
+            self.state.active_resolution_mut().choice = None;
         }
         if let Some(payment) = payment {
             self.spend_mana(request.payer, payment);
@@ -1241,21 +1249,19 @@ impl Game {
                 self.pay_life(request.payer, life);
             }
             if let Some(required) = request.object_cost() {
-                let objects = &request.choices.as_ref().unwrap().objects;
+                let objects = &request.choices.as_ref().or_rollback("choices").objects;
                 self.pay_resolution_objects(request.payer, required.cost, objects);
             }
             match self.previous_resolution_instruction() {
                 Some(Instruction::MayPayGenericX { .. }) => {
                     self.state
-                        .resolving
-                        .as_mut()
-                        .unwrap()
+                        .active_resolution_mut()
                         .facts
                         .get_or_insert_with(Default::default)
                         .resolution_x = Some(request.cost.generic);
                 }
                 Some(Instruction::PayXReflexiveForEntrant { ability }) => {
-                    let item = self.state.resolving.as_ref().unwrap().item.clone();
+                    let item = self.state.active_resolution().item.clone();
                     let index = self.state.pending_triggers.len();
                     self.queue_reflexive(&item, ability, None);
                     if let Some(trigger) = self.state.pending_triggers.get_mut(index) {
@@ -1268,11 +1274,11 @@ impl Game {
                     | Instruction::PayColoredUnitsReflexive { ability, .. }
                     | Instruction::PayRepeatedManaReflexive { ability, .. },
                 ) => {
-                    let item = self.state.resolving.as_ref().unwrap().item.clone();
+                    let item = self.state.active_resolution().item.clone();
                     self.queue_reflexive(&item, ability, None);
                 }
                 Some(Instruction::MayPayColoredUnitsReflexive { ability, color }) => {
-                    let mut item = self.state.resolving.as_ref().unwrap().item.clone();
+                    let mut item = self.state.active_resolution().item.clone();
                     item.x = Some(request.cost.colored[color.index()]);
                     self.queue_reflexive(&item, ability, None);
                 }

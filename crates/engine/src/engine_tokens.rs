@@ -187,7 +187,8 @@ impl Game {
                     let movement = &mut moves[index];
                     if group.token.role().is_some() {
                         movement.attachment = Some(
-                            recipient(group_index).expect("Role creation requires an attachment"),
+                            recipient(group_index)
+                                .or_rollback("Role creation requires an attachment"),
                         );
                     }
                     movement.attacking = defenders.map(|defenders| defenders[index]);
@@ -312,9 +313,13 @@ impl Game {
                     });
                 }
                 if token.role().is_some() {
-                    let recipient = attachment.expect("Role creation requires an attachment");
+                    let recipient = attachment.or_rollback("Role creation requires an attachment");
                     self.state.objects[id as usize].attached_to = Some(recipient);
-                    self.record_role(self.object_ref(id), recipient, timestamp.unwrap());
+                    self.record_role(
+                        self.object_ref(id),
+                        recipient,
+                        timestamp.or_rollback("timestamp"),
+                    );
                 }
                 self.record_nonland_entry(controller, id, self.current_kinds(id));
                 self.register_battlefield_sources(id);

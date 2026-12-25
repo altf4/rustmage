@@ -24,7 +24,7 @@ impl Game {
             .try_fold(0u64, |sum, p| sum.checked_add(p.spells_cast_this_turn))
             .capacity("storm count exhausted")
             .checked_sub(1)
-            .expect("actual cast counted")
+            .or_rollback("actual cast counted")
     }
     pub(super) fn queue_instant_sorcery_storm(&mut self, index: usize) {
         let spell = &self.state.stack[index];
@@ -55,7 +55,7 @@ impl Game {
                             AttachmentTriggerView {
                                 grantor: self.object_ref(id),
                                 granting_card: source.card,
-                                recipient: spell.source.expect("cast spell has source").object,
+                                recipient: spell.source.or_rollback("cast spell has source").object,
                                 defender: None,
                                 static_origin: None,
                                 granted: true,
@@ -69,11 +69,10 @@ impl Game {
         }
         for (grant, ability) in grants {
             self.queue_granted_spell_trigger(&spell, grant, ability);
-            self.state.pending_triggers.last_mut().unwrap().copy_event =
-                Some(Box::new(CopyEvent {
-                    spell: spell.clone(),
-                    amount: prior,
-                }));
+            self.state.pending_trigger_mut().copy_event = Some(Box::new(CopyEvent {
+                spell: spell.clone(),
+                amount: prior,
+            }));
         }
     }
 }

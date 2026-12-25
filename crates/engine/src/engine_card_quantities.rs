@@ -257,7 +257,7 @@ impl Game {
         {
             item.refresh_counter_quantities(|kind| {
                 self.source_counter_quantity_live(source, kind)
-                    .expect("exact live quantity source")
+                    .or_rollback("exact live quantity source")
             });
         }
     }

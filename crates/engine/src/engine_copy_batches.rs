@@ -11,7 +11,7 @@ impl Game {
             .state
             .resolving
             .as_mut()
-            .unwrap()
+            .or_rollback("active resolution")
             .remembered_copy_recipes
             .take()
         {

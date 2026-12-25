@@ -10,13 +10,19 @@ impl Game {
         flash_surcharge: bool,
     ) {
         debug_assert!(method.pays_life_for_mana_value());
-        let cast = item.cast.as_mut().unwrap();
+        let cast = item.cast.as_mut().or_rollback("cast record");
         cast.method = method;
         cast.flash_surcharge = flash_surcharge;
         cast.spend_any_mana = false;
         cast.exile_on_graveyard = false;
         cast.stash_origin = false;
-        if item.source.expect("cast spell has source").card.x_symbols() > 0 {
+        if item
+            .source
+            .or_rollback("cast spell has source")
+            .card
+            .x_symbols()
+            > 0
+        {
             item.x = Some(0);
         }
     }

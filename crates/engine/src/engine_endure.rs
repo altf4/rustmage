@@ -15,7 +15,7 @@ impl Game {
         if amount == 0 {
             return false;
         }
-        let source = item.source.expect("endure requires an object source");
+        let source = item.source.or_rollback("endure requires an object source");
         let live = self.on_battlefield(source.id) && self.object_ref(source.id) == source.object;
         let player = if live {
             self.state.objects[source.id as usize].controller
@@ -65,14 +65,14 @@ impl Game {
         let _ = i128::try_from(amount).capacity("endure token size exhausted");
         let (source, previous_controller) = match recipient {
             EndureRecipient::Source => {
-                let source = item.source.expect("endure requires an object source");
+                let source = item.source.or_rollback("endure requires an object source");
                 (source.object, source.facts.controller)
             }
             EndureRecipient::Entering => {
                 let event = item
                     .event_object
                     .as_ref()
-                    .expect("endure event controller facts");
+                    .or_rollback("endure event controller facts");
                 let EventObjectFacts::Controller(controller) = event.facts else {
                     unreachable!("endure event controller facts");
                 };

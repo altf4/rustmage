@@ -89,8 +89,15 @@ impl Game {
         }
     }
     pub(super) fn visit_mobilize_actions(&self, emit: &mut impl FnMut(Action) -> bool) -> bool {
-        let p = self.state.resolving.as_ref().unwrap().item.controller;
-        let f = self.state.mobilize.as_ref().unwrap();
+        let p = match self.state.resolving.as_ref() {
+            Some(value) => value,
+            None => return false,
+        }
+        .item
+        .controller;
+        let Some(f) = self.state.mobilize.as_ref() else {
+            return false;
+        };
         if f.defenders
             .iter()
             .any(|&d| !self.mobilize_defender_valid(p, d))
@@ -143,7 +150,7 @@ impl Game {
         sacrifice: bool,
         opponent_or_planeswalker: bool,
     ) -> bool {
-        let item = &self.state.resolving.as_ref().unwrap().item;
+        let item = &self.state.active_resolution().item;
         let token = groups[0].token;
         let total = groups
             .iter()
@@ -181,7 +188,7 @@ impl Game {
             self.state
                 .mobilize
                 .as_mut()
-                .unwrap()
+                .or_rollback("mobilize")
                 .defenders
                 .resize(amount, CombatDefender::Player(player.other()));
         }
@@ -194,7 +201,7 @@ impl Game {
         }
     }
     pub(super) fn choose_mobilize_defender(&mut self, defender: CombatDefender) {
-        let f = self.state.mobilize.as_mut().unwrap();
+        let f = self.state.mobilize.as_mut().or_rollback("mobilize");
         f.defenders.push(defender);
         if f.defenders.len() == f.amount {
             self.finish_mobilize();
@@ -210,9 +217,9 @@ impl Game {
         }
     }
     fn finish_mobilize(&mut self) {
-        let f = self.state.mobilize.take().unwrap();
+        let f = self.state.mobilize.take().or_rollback("mobilize");
         assert_eq!(f.amount, f.defenders.len());
-        let item = self.state.resolving.as_ref().unwrap().item.clone();
+        let item = self.state.active_resolution().item.clone();
         let Some(source) = item.source else {
             return;
         };
@@ -469,7 +476,7 @@ impl Game {
         let d = item
             .delayed_sacrifice
             .as_ref()
-            .expect("delayed sacrifice context");
+            .or_rollback("delayed sacrifice context");
         if d.destroy {
             let ids: Vec<_> = d
                 .tokens

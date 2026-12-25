@@ -21,7 +21,9 @@ impl Game {
         base: ManaCost,
     ) -> bool {
         let card = self.state.objects[id as usize].card;
-        let spec = card.blight().unwrap();
+        let Some(spec) = card.blight() else {
+            return false;
+        };
         let target_available = |bits: u64| match card.effect() {
             Effect::Modal(modes) => modes.iter().enumerate().any(|(i, mode)| {
                 i < 64
@@ -64,8 +66,16 @@ impl Game {
         .unwrap_or(false)
     }
     pub(super) fn blight_intent_fundable(&self, pay: bool) -> bool {
-        let mut a = self.state.announcing.as_ref().unwrap().clone();
-        a.item.cast.as_mut().unwrap().blight = Some(pay);
+        let mut a = match self.state.announcing.as_ref() {
+            Some(value) => value,
+            None => return false,
+        }
+        .clone();
+        match a.item.cast.as_mut() {
+            Some(value) => value,
+            None => return false,
+        }
+        .blight = Some(pay);
         a.initialize_cast_costs(convoke::item_cost_potential(self, &a.item));
         let available = if let Some(modes) = a.item.modes() {
             modes.iter().enumerate().any(|(i, m)| {
@@ -74,7 +84,13 @@ impl Game {
                     && self.item_targets_available(&a.item, m.targets)
             })
         } else {
-            match a.item.source.expect("spell source").card.effect() {
+            match match a.item.source {
+                Some(value) => value,
+                None => return false,
+            }
+            .card
+            .effect()
+            {
                 Effect::Spell(plan, _) => self.item_targets_available(&a.item, plan),
                 _ => false,
             }
@@ -85,16 +101,14 @@ impl Game {
         let improvise = improvise::potential(
             self,
             self.state
-                .announcing
-                .as_ref()
-                .unwrap()
+                .active_announcement()
                 .item
                 .source
-                .expect("cast announcement has source")
+                .or_rollback("cast announcement has source")
                 .card,
         );
-        let a = self.state.announcing.as_mut().unwrap();
-        a.item.cast.as_mut().unwrap().blight = Some(pay);
+        let a = self.state.active_announcement_mut();
+        a.item.cast.as_mut().or_rollback("cast record").blight = Some(pay);
         a.initialize_cast_costs(improvise);
         self.continue_announcement_choices(false);
     }
@@ -107,7 +121,11 @@ impl Game {
             let object = self.object_ref(id as CardId);
             if proposed.is_none_or(|a| *a == Action::PayBlight { object })
                 && self.state.objects[id].zone == Zone::Battlefield
-                && self.state.objects[id].controller == self.semantic_actor().unwrap()
+                && self.state.objects[id].controller
+                    == match self.semantic_actor() {
+                        Some(value) => value,
+                        None => return false,
+                    }
                 && self.is_creature(id as CardId)
                 && self.blight_subject_fundable(object)
                 && emit(Action::PayBlight { object })
@@ -118,9 +136,9 @@ impl Game {
         false
     }
     pub(super) fn pay_blight(&mut self, object: ObjectRef) {
-        let a = self.state.announcing.as_mut().unwrap();
-        let cost = a.cast_costs.as_mut().unwrap();
-        let active = cost.active.take().unwrap();
+        let a = self.state.active_announcement_mut();
+        let cost = a.cast_costs.as_mut().or_rollback("declared costs");
+        let active = cost.active.take().or_rollback("active");
         let CastCostClause::Blight { amount, .. } = cost.clauses[usize::from(active)].clause else {
             unreachable!()
         };
@@ -154,8 +172,10 @@ impl Game {
         goal: FundingGoal,
         _spec: AdditionalCost,
     ) -> bool {
-        let (source, index, counters, definition, slot, route) =
-            goal.source.as_ref().expect("blight activation");
+        let (source, index, counters, definition, slot, route) = match goal.source.as_ref() {
+            Some(value) => value,
+            None => return false,
+        };
         let mut packet = self.activation_packet(goal.actor, source.card, *index);
         packet.set_source_definition(*definition);
         packet.borrowed_slot = *slot;

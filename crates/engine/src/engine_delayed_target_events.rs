@@ -102,7 +102,7 @@ impl Game {
             .state
             .resolving
             .as_ref()
-            .unwrap()
+            .or_rollback("active resolution")
             .remembered_objects
             .clone()
         else {

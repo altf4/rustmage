@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     ),
     extras: &CardExtras {
         additional_cost: Some(AdditionalCost {
-            kind: EffectChoiceKind::DiscardCards(std::num::NonZeroU16::new(2).unwrap()),
+            kind: EffectChoiceKind::DiscardCards(printed_nonzero!(2)),
             filter: SacrificeFilter {
                 kinds: 0,
                 keywords: Keywords::NONE,

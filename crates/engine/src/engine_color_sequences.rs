@@ -36,8 +36,8 @@ impl Game {
             && self.has_subtype(object.card, subtype)
     }
     pub(super) fn choose_color_counter_recipient(&mut self, object: ObjectRef) {
-        let r = self.state.resolving.as_mut().unwrap();
-        let sequence = r.color_sequence.as_mut().unwrap();
+        let r = self.state.active_resolution_mut();
+        let sequence = r.color_sequence.as_mut().or_rollback("color sequence");
         let color = ChoiceColor::ALL[sequence.next];
         sequence.selected.push((color, object));
         sequence.next += 1;
@@ -48,9 +48,16 @@ impl Game {
         packet: u64,
         recipients: &[ObjectRef],
     ) {
-        let r = self.state.resolving.as_mut().expect("owned color result");
+        let r = self
+            .state
+            .resolving
+            .as_mut()
+            .or_rollback("owned color result");
         assert_eq!(r.item.id, packet, "color receipt belongs to another packet");
-        let sequence = r.color_sequence.as_mut().expect("owned color sequence");
+        let sequence = r
+            .color_sequence
+            .as_mut()
+            .or_rollback("owned color sequence");
         for &object in recipients {
             if !sequence.successful.contains(&object) {
                 sequence.successful.push(object);
@@ -72,10 +79,10 @@ impl Game {
                     .state
                     .resolving
                     .as_mut()
-                    .unwrap()
+                    .or_rollback("active resolution")
                     .color_sequence
                     .take()
-                    .unwrap();
+                    .or_rollback("color sequence");
                 if sequence.successful.len() >= 5 {
                     self.try_win_game(sequence.player);
                 }
@@ -96,17 +103,15 @@ impl Game {
                     return true;
                 }
                 self.state
-                    .resolving
-                    .as_mut()
-                    .unwrap()
+                    .active_resolution_mut()
                     .color_sequence
                     .as_mut()
-                    .unwrap()
+                    .or_rollback("color sequence")
                     .next += 1;
                 continue;
             }
-            let r = self.state.resolving.as_mut().unwrap();
-            let sequence = r.color_sequence.as_mut().unwrap();
+            let r = self.state.active_resolution_mut();
+            let sequence = r.color_sequence.as_mut().or_rollback("color sequence");
             sequence.placed = true;
             let mut changes: Vec<(ObjectRef, Counters)> = Vec::new();
             for &(_, object) in &sequence.selected {
@@ -166,7 +171,7 @@ impl Game {
             .state
             .resolving
             .as_ref()
-            .unwrap()
+            .or_rollback("active resolution")
             .remembered_objects
             .is_none()
         {
@@ -217,7 +222,7 @@ impl Game {
             .filter(|r| self.on_battlefield(r.card) && self.object_ref(r.card) == *r)
             .collect::<Vec<_>>();
         if !entrants.is_empty() {
-            self.state.resolving.as_mut().unwrap().remembered_objects = Some(entrants.into());
+            self.state.active_resolution_mut().remembered_objects = Some(entrants.into());
             // Separate instructions mean separate events, including replacement choices.
             self.begin_counter_choices(RemainingCounterChoices::RecipientsForKinds(
                 vec![kind].into(),
@@ -239,7 +244,7 @@ impl Game {
             .state
             .resolving
             .as_mut()
-            .unwrap()
+            .or_rollback("active resolution")
             .facts
             .get_or_insert_with(Default::default);
         facts.remembered_counter_distribution = Some(RememberedCounterDistribution {
@@ -257,13 +262,13 @@ impl Game {
             .state
             .resolving
             .as_mut()
-            .unwrap()
+            .or_rollback("active resolution")
             .facts
             .as_mut()
-            .unwrap()
+            .or_rollback("facts")
             .remembered_counter_distribution
             .as_mut()
-            .unwrap();
+            .or_rollback("remembered counter distribution");
         if matches!(
             distribution.remaining,
             RemainingCounterChoices::RecipientsForKinds(_)
@@ -329,7 +334,11 @@ impl Game {
                     }
                 }
             }
-            let choices = facts.remembered_counter_distribution.take().unwrap().chosen;
+            let choices = facts
+                .remembered_counter_distribution
+                .take()
+                .or_rollback("remembered counter distribution")
+                .chosen;
             if choices.is_empty() {
                 return false;
             }

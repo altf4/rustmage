@@ -148,9 +148,15 @@ python scripts/link_catalogue.py
 **Panicking extraction methods.** The guarded build uses the pinned
 Clippy driver for workspace crates during ordinary builds and checks. Calls to
 `Option` or `Result` methods `unwrap`, `expect`, `unwrap_err` and `expect_err`
-are compile errors, including in constant initializers. This applies to
-existing calls tracked in [#817](https://github.com/altf4/rustmage/issues/817).
+are compile errors, including in constant initializers. The rule covers all
+production calls tracked in [#817](https://github.com/altf4/rustmage/issues/817).
 Test harnesses, the test fixture macro and third-party dependencies are exempt.
+
+When a required rules record is missing during an action, the engine returns
+`Error::InvalidState` and restores the game and its revision. Call
+`Game::try_legal_actions`, `Game::try_legal_action_space` or `Game::try_observe`
+when a caller needs to distinguish a failed query from an empty menu or
+unavailable detail. Search and protocol responses use these checked reads.
 
 To see file and line diagnostics across independent crates, run
 

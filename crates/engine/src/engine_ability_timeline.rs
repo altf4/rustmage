@@ -356,7 +356,7 @@ impl Game {
         self.state
             .roles
             .as_mut()
-            .unwrap()
+            .or_rollback("active roles")
             .keyword_effects
             .push(KeywordEffectView {
                 recipient: spell,
@@ -458,7 +458,7 @@ impl Game {
             self.state
                 .roles
                 .as_mut()
-                .unwrap()
+                .or_rollback("active roles")
                 .keyword_effects
                 .push(KeywordEffectView {
                     recipient,
@@ -476,7 +476,7 @@ impl Game {
         amount: u32,
         duration: crate::cards::AnimationDuration,
     ) {
-        let source = item.source.expect("toxic grant source").object;
+        let source = item.source.or_rollback("toxic grant source").object;
         let query = self.characteristic_query();
         let ids: Vec<_> = self
             .state
@@ -512,7 +512,7 @@ impl Game {
             self.state
                 .roles
                 .as_mut()
-                .unwrap()
+                .or_rollback("active roles")
                 .keyword_effects
                 .push(KeywordEffectView {
                     recipient,
@@ -536,7 +536,12 @@ impl Game {
         if ids.is_empty() || keywords == Keywords::NONE {
             return;
         }
-        let rows = &mut self.state.roles.as_mut().unwrap().keyword_effects;
+        let rows = &mut self
+            .state
+            .roles
+            .as_mut()
+            .or_rollback("active roles")
+            .keyword_effects;
         let start = rows.len() - ids.len();
         for row in &mut rows[start..] {
             row.origin = KeywordEffectOrigin::ResolutionUntilNextTurn { source, controller };
@@ -597,7 +602,7 @@ impl Game {
         self.state
             .roles
             .as_mut()
-            .unwrap()
+            .or_rollback("active roles")
             .keyword_effects
             .push(KeywordEffectView {
                 recipient,

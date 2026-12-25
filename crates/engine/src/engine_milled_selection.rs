@@ -101,8 +101,11 @@ impl Game {
     /// The cohort itself supplies membership. Index only earlier selections
     /// and preserve the original order of all remaining public cards.
     pub(super) fn milled_candidates(&self) -> impl Iterator<Item = ObjectRef> + '_ {
-        let frame = self.state.resolving.as_ref().unwrap();
-        let choice = frame.milled_selection.as_deref().unwrap();
+        let frame = self.state.active_resolution();
+        let choice = frame
+            .milled_selection
+            .as_deref()
+            .or_rollback("milled selection");
         let chosen = linear::IdSet::objects(&choice.selected);
         frame.milled.iter().copied().filter(move |&object| {
             choice.selected.len() < choice.maximum
@@ -131,8 +134,7 @@ impl Game {
             milled: self
                 .state
                 .resolving
-                .as_ref()
-                .unwrap()
+                .as_ref()?
                 .milled
                 .iter()
                 .copied()
@@ -143,7 +145,7 @@ impl Game {
         })
     }
     pub(super) fn start_milled_selection(&mut self, spec: MilledSelectionSpec) -> bool {
-        let player = self.state.resolving.as_ref().unwrap().item.controller;
+        let player = self.state.active_resolution().item.controller;
         self.start_milled_selection_for(player, spec)
     }
     pub(super) fn start_milled_selection_for(
@@ -163,9 +165,9 @@ impl Game {
             spec.destination,
             MilledDestination::HandAndCount | MilledDestination::HandAndCountSubtype(_)
         ) {
-            self.state.resolving.as_mut().unwrap().moved_count = Some(0);
+            self.state.active_resolution_mut().moved_count = Some(0);
         }
-        let resolution = self.state.resolving.as_ref().unwrap();
+        let resolution = self.state.active_resolution();
         let eligible: Vec<_> = resolution
             .milled
             .iter()
@@ -192,7 +194,7 @@ impl Game {
                 return self.state.entry_batch.is_some();
             }
         };
-        self.state.resolving.as_mut().unwrap().milled_selection = Some(Box::new(MilledSelection {
+        self.state.active_resolution_mut().milled_selection = Some(Box::new(MilledSelection {
             player,
             owner,
             spec,
@@ -212,10 +214,10 @@ impl Game {
             .state
             .resolving
             .as_mut()
-            .unwrap()
+            .or_rollback("active resolution")
             .milled_selection
             .as_mut()
-            .unwrap();
+            .or_rollback("milled selection");
         choice.selected.push(object);
         if choice.selected.len() == choice.maximum {
             self.finish_milled_selection();
@@ -227,10 +229,10 @@ impl Game {
             .state
             .resolving
             .as_mut()
-            .unwrap()
+            .or_rollback("active resolution")
             .milled_selection
             .take()
-            .unwrap();
+            .or_rollback("milled selection");
         let selected: Vec<_> = choice
             .selected
             .into_iter()
@@ -299,7 +301,7 @@ impl Game {
         };
         let haste_and_return = match destination {
             MilledDestination::BattlefieldWithHasteAndReturn { ability } => {
-                Some((self.state.resolving.as_ref().unwrap().item.clone(), ability))
+                Some((self.state.active_resolution().item.clone(), ability))
             }
             _ => None,
         };
@@ -328,7 +330,7 @@ impl Game {
                     let mut incoming = self.entry_move(id, destination, false);
                     incoming.controller = player;
                     if let Some((item, _)) = &haste_and_return {
-                        let source = item.source.expect("milled return has a source");
+                        let source = item.source.or_rollback("milled return has a source");
                         incoming.keywords_after = Some((source.object, Keywords::HASTE));
                         incoming.keywords_after_permanent = true;
                     }
@@ -398,7 +400,7 @@ impl Game {
                 }
             }
             if count_hand {
-                self.state.resolving.as_mut().unwrap().moved_count = Some(hand_moves);
+                self.state.active_resolution_mut().moved_count = Some(hand_moves);
             }
         }
     }

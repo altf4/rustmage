@@ -73,7 +73,7 @@ impl FaceDownCause {
             Self::Disguise | Self::Cloak => "@face-down/disguise",
             Self::Manifest | Self::OtherEffect => "@face-down/manifest",
         };
-        Card::from_name(identity).expect("pinned face-down definition")
+        Card::from_name(identity).or_rollback("pinned face-down definition")
     }
 
     fn allows_creature_mana(self) -> bool {
@@ -316,7 +316,12 @@ impl Game {
             })
             .collect();
         for (index, mask) in learned {
-            self.state.manifest.as_mut().unwrap().permanents[index].known_to |= mask;
+            self.state
+                .manifest
+                .as_mut()
+                .or_rollback("manifest")
+                .permanents[index]
+                .known_to |= mask;
         }
     }
     pub(super) fn restore_public_face_down(
@@ -393,7 +398,7 @@ impl Game {
         })
     }
     pub(super) fn register_target_death(&mut self, item: &SpellView, kind: StackKind) {
-        let group = self.state.resolving.as_ref().unwrap().target_group;
+        let group = self.state.active_resolution().target_group;
         let Some(bound) = item
             .targets
             .iter()
@@ -466,13 +471,19 @@ impl Game {
                 player,
                 id,
                 GraveyardCastKind::Cast,
-                Card::from_name("@face-down/disguise").expect("pinned catalogue identity"),
+                match Card::from_name("@face-down/disguise") {
+                    Some(value) => value,
+                    None => return false,
+                },
             ),
             Zone::Exile => !object.is_spell_copy() && self.can_play_exiled(player, id),
             Zone::Library => self.can_cast_library_face(
                 player,
                 id,
-                Card::from_name("@face-down/disguise").expect("pinned catalogue identity"),
+                match Card::from_name("@face-down/disguise") {
+                    Some(value) => value,
+                    None => return false,
+                },
             ),
             _ => false,
         };
@@ -490,11 +501,8 @@ impl Game {
             || physical.disguise_spec().is_none()
             || !(physical.is_supported()
                 || cfg!(feature = "test-support")
-                    && (physical
-                        == Card::from_name("Bubble Smuggler").expect("pinned catalogue identity")
-                        || physical
-                            == Card::from_name("Concealed Weapon")
-                                .expect("pinned catalogue identity")))
+                    && (physical == Card::from_name("Bubble Smuggler")?
+                        || physical == Card::from_name("Concealed Weapon")?))
         {
             return None;
         }
@@ -565,7 +573,8 @@ impl Game {
                 card.owner != player || card.card.disguise_spec().is_none()
             });
         }
-        let definition = Card::from_name("@face-down/disguise").expect("pinned catalogue identity");
+        let definition =
+            Card::from_name("@face-down/disguise").or_rollback("pinned catalogue identity");
         let item =
             self.cast_item_with_face_down(player, id, [0; 6], Some((definition, private_handle)));
         let known_to = self.face_down_knowledge_mask(player);
@@ -574,7 +583,7 @@ impl Game {
             .get_or_insert_with(Default::default)
             .spells
             .push(FaceDownPermanent {
-                object: item.source.expect("face-down cast has source").object,
+                object: item.source.or_rollback("face-down cast has source").object,
                 underlying: physical,
                 cause: FaceDownCause::Disguise,
                 known,
@@ -605,8 +614,8 @@ impl Game {
         x_symbols: Option<std::num::NonZeroU8>,
     ) {
         self.reveal_face_down_permanent(object)
-            .expect("face-up payment reveals the exact permanent");
-        self.state.manifest.as_mut().unwrap().payment = Some(FaceUpPaymentView {
+            .or_rollback("face-up payment reveals the exact permanent");
+        self.state.manifest.as_mut().or_rollback("manifest").payment = Some(FaceUpPaymentView {
             object,
             controller: player,
             cost,
@@ -654,11 +663,17 @@ impl Game {
             .state
             .manifest
             .as_mut()
-            .unwrap()
+            .or_rollback("manifest")
             .payment
             .as_mut()
-            .unwrap();
-        let symbols = u32::from(request.x_symbols.take().expect("variable disguise").get());
+            .or_rollback("payment");
+        let symbols = u32::from(
+            request
+                .x_symbols
+                .take()
+                .or_rollback("variable disguise")
+                .get(),
+        );
         request.cost.generic += symbols * x;
         request.x = Some(x);
     }
@@ -667,10 +682,10 @@ impl Game {
             .state
             .manifest
             .as_mut()
-            .unwrap()
+            .or_rollback("manifest")
             .payment
             .take()
-            .unwrap();
+            .or_rollback("payment");
         self.spend_mana_for(
             request.controller,
             payment,
@@ -790,7 +805,11 @@ impl Game {
                 phyrexian_life: 0,
                 private: false,
             };
-            self.state.manifest.as_mut().unwrap().face_up_completion = Some((object, player, x));
+            self.state
+                .manifest
+                .as_mut()
+                .or_rollback("manifest")
+                .face_up_completion = Some((object, player, x));
             let mode = if self.state.resolving.is_some() {
                 replacements::ResumeMode::Program
             } else {
@@ -811,7 +830,7 @@ impl Game {
         let control_watch = self.freeze_control_watch();
         let physical = self
             .take_face_down_physical(object)
-            .expect("face-down incarnation");
+            .or_rollback("face-down incarnation");
         self.forget_hand_size_source(object);
         self.remove_face_providers(object.card);
         self.state.objects[object.card as usize].card = physical;
@@ -887,7 +906,7 @@ impl Game {
                     } else {
                         EventObjectFacts::Controller(controller)
                     };
-                    let packet = self.state.pending_triggers.last_mut().unwrap();
+                    let packet = self.state.pending_trigger_mut();
                     packet.event_player = Some(player);
                     if source.reference == object {
                         packet.x = Some(x);
@@ -922,17 +941,13 @@ impl Game {
                     && source.controller == event.player
                     && self.queue_trigger_from(&source, index, grant.map(Box::new))
                 {
-                    self.state
-                        .pending_triggers
-                        .last_mut()
-                        .unwrap()
-                        .manifest_event = Some(Box::new(event.clone()));
+                    self.state.pending_trigger_mut().manifest_event = Some(Box::new(event.clone()));
                 }
             }
         }
     }
     pub(super) fn begin_manifest_dread(&mut self, player: Player, count: u128) {
-        self.state.resolving.as_mut().unwrap().manifest_sequence = (count != 0).then(|| {
+        self.state.active_resolution_mut().manifest_sequence = (count != 0).then(|| {
             Box::new(ManifestSequence {
                 player,
                 remaining: count,
@@ -949,7 +964,7 @@ impl Game {
             .filter(|object| object.is_card())
             .fold(0, |mask, object| mask | (1 << object.owner.index()));
         if owners != 0 {
-            self.state.resolving.as_mut().unwrap().manifest_sequence = None;
+            self.state.active_resolution_mut().manifest_sequence = None;
             self.start_manifest_round(
                 [self.state.active, self.state.active.other()]
                     .into_iter()
@@ -1020,18 +1035,18 @@ impl Game {
             .state
             .manifest
             .as_mut()
-            .unwrap()
+            .or_rollback("manifest")
             .choices
             .iter_mut()
             .find(|choice| choice.needs_selection())
-            .unwrap();
+            .or_rollback("choose manifest");
         assert!(choice.candidates.contains(&selected));
         choice.selected = Some(selected);
         self.stage_manifest_round();
     }
 
     fn stage_manifest_round(&mut self) -> bool {
-        let state = self.state.manifest.as_ref().unwrap();
+        let state = self.state.manifest.as_ref().or_rollback("manifest");
         if let Some(choice) = state.pending_choice() {
             self.state.pending = Pending::Manifest {
                 player: choice.player,
@@ -1049,7 +1064,7 @@ impl Game {
                 let selected = choice.selected?;
                 Some(
                     self.manifest_entry(selected, choice.player)
-                        .expect("selected manifest card remains in library"),
+                        .or_rollback("selected manifest card remains in library"),
                 )
             })
             .collect();
@@ -1065,7 +1080,8 @@ impl Game {
     /// Called after the staged entry commits. Cards that weren't manifested,
     /// including a card whose entry was prevented, are moved simultaneously.
     pub(super) fn finish_manifest_entry(&mut self) {
-        let choices = std::mem::take(&mut self.state.manifest.as_mut().unwrap().choices);
+        let choices =
+            std::mem::take(&mut self.state.manifest.as_mut().or_rollback("manifest").choices);
         let remaining: Vec<_> = choices
             .iter()
             .flat_map(|choice| choice.candidates.iter().copied())
@@ -1306,10 +1322,15 @@ impl Game {
             || !(row.underlying.is_supported()
                 || cfg!(feature = "test-support")
                     && (row.underlying
-                        == Card::from_name("Bubble Smuggler").expect("pinned catalogue identity")
+                        == match Card::from_name("Bubble Smuggler") {
+                            Some(value) => value,
+                            None => return false,
+                        }
                         || row.underlying
-                            == Card::from_name("Concealed Weapon")
-                                .expect("pinned catalogue identity")))
+                            == match Card::from_name("Concealed Weapon") {
+                                Some(value) => value,
+                                None => return false,
+                            }))
         {
             return false;
         }

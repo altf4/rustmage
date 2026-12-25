@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             opponent_only: true,
         }),
         program: &[Instruction::LookTargetHandMayExileNonlandWithPlaySurcharge(
-            std::num::NonZeroU32::new(2).unwrap(),
+            printed_nonzero!(2),
         )],
     }],
     ..CardRules::EMPTY

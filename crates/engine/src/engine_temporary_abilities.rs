@@ -275,7 +275,7 @@ impl Game {
                         spell_traits,
                     )
                 });
-                let item = self.state.pending_triggers.last_mut().unwrap();
+                let item = self.state.pending_trigger_mut();
                 item.refer_objects(objects);
                 item.x = chosen_x;
                 item.cast_event = event.map(Box::new);
@@ -326,7 +326,10 @@ impl Game {
     ) {
         let grant = TemporaryAbilityView {
             recipient,
-            grantor: item.source.expect("temporary trigger has a source").object,
+            grantor: item
+                .source
+                .or_rollback("temporary trigger has a source")
+                .object,
             granting_card: item.trigger_definition(),
             ability,
             grantor_controller: item.controller,
@@ -631,9 +634,7 @@ impl Game {
                     .contains(&Instruction::DamageEachCreatureByDepartureManaValue)
             {
                 self.state
-                    .pending_triggers
-                    .last_mut()
-                    .unwrap()
+                    .pending_trigger_mut()
                     .set_event_object(EventObjectView {
                         object: event.before.reference,
                         facts: EventObjectFacts::DepartureManaValue(

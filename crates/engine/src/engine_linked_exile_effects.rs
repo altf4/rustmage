@@ -122,11 +122,7 @@ impl Game {
                         && candidate.acquired_link_cohort == cohort
                 }) && self.queue_trigger(&view, index)
                 {
-                    self.state
-                        .pending_triggers
-                        .last_mut()
-                        .unwrap()
-                        .refer_objects([played]);
+                    self.state.pending_trigger_mut().refer_objects([played]);
                 }
             }
         }
@@ -290,7 +286,7 @@ impl Game {
     ) {
         let source = item
             .source
-            .expect("linked exile requires an object source")
+            .or_rollback("linked exile requires an object source")
             .object;
         let ids: Vec<_> = item
             .targets
@@ -348,7 +344,7 @@ impl Game {
             .map(|object| self.object_mana_value(object.card))
             .max()
             .unwrap_or(0);
-        self.state.resolving.as_mut().unwrap().moved_count = Some(greatest);
+        self.state.active_resolution_mut().moved_count = Some(greatest);
         self.remember_linked_exile_events(item, &events);
         self.finish_zone_events(&events, &[]);
     }
@@ -358,9 +354,7 @@ impl Game {
         if capture_mutant && let Some(&id) = ids.first() {
             let card = self.state.objects[id as usize].card;
             self.state
-                .resolving
-                .as_mut()
-                .unwrap()
+                .active_resolution_mut()
                 .item
                 .captured_artifact_copy = Some(Box::new(mutant_copy(card)));
         }
@@ -368,7 +362,7 @@ impl Game {
     }
 
     pub(super) fn resolution_linked_exile_candidates(&self, source: ObjectRef) -> Vec<ObjectRef> {
-        let resolution = self.state.resolving.as_ref().unwrap();
+        let resolution = self.state.active_resolution();
         match self
             .state
             .linked_choices
@@ -468,7 +462,7 @@ impl Game {
             self.state
                 .linked_choices
                 .as_mut()
-                .unwrap()
+                .or_rollback("linked choice")
                 .linked_exile_mode = None;
             if let Some(&object) = candidates.first() {
                 self.finish_linked_exile_effect(mode, object);
@@ -494,13 +488,13 @@ impl Game {
         self.state
             .linked_choices
             .as_mut()
-            .unwrap()
+            .or_rollback("linked choice")
             .linked_exile_mode = None;
         self.run_program();
     }
 
     pub(super) fn finish_linked_exile_effect(&mut self, mode: LinkedExileMode, object: ObjectRef) {
-        let resolution = self.state.resolving.as_mut().unwrap();
+        let resolution = self.state.active_resolution_mut();
         let player = resolution.item.controller;
         match mode {
             LinkedExileMode::AssimilateCreature => {
@@ -510,7 +504,7 @@ impl Game {
                 self.state
                     .linked_choices
                     .as_mut()
-                    .unwrap()
+                    .or_rollback("linked choice")
                     .linked_exile_selected = Some(object);
                 let mut movement = self.entry_move(object.card, Zone::Battlefield, false);
                 movement.controller = player;
@@ -521,7 +515,11 @@ impl Game {
             }
             LinkedExileMode::CopyCreatureUntilEndOfTurn
             | LinkedExileMode::CopyCreatureAtManaValue(_) => {
-                let source = resolution.item.source.expect("linked copy source").object;
+                let source = resolution
+                    .item
+                    .source
+                    .or_rollback("linked copy source")
+                    .object;
                 let deadline = if mode == LinkedExileMode::CopyCreatureUntilEndOfTurn {
                     CopyDeadline::EndOfTurn
                 } else {

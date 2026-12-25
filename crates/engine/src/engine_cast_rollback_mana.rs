@@ -226,7 +226,7 @@ impl ManaEvent {
         match &self.kind {
             ManaEventKind::Basic { source } | ManaEventKind::Granted { source, .. } => *source,
             ManaEventKind::Activated { item, .. } => {
-                item.source.expect("mana activation has source").object
+                item.source.or_rollback("mana activation has source").object
             }
         }
     }
@@ -350,12 +350,12 @@ impl Game {
         }));
         self.state = rollback.before.clone();
         self.restore_public_hand_knowledge(
-            &rollback.replay.as_ref().unwrap().current,
+            &rollback.replay.as_ref().or_rollback("replay").current,
             &rollback.public_hand_cards,
             &rollback.obscured_hand_cards,
         );
         self.restore_public_face_down(
-            &rollback.replay.as_ref().unwrap().current,
+            &rollback.replay.as_ref().or_rollback("replay").current,
             &rollback.public_face_down,
             &rollback.obscured_face_down,
         );
@@ -433,8 +433,12 @@ impl Game {
     }
     pub(super) fn choose_mana_rollback(&mut self, keep: bool) {
         let (event, last) = {
-            let rollback = self.state.cast_rollback.as_ref().unwrap();
-            let replay = rollback.replay.as_ref().unwrap();
+            let rollback = self
+                .state
+                .cast_rollback
+                .as_ref()
+                .or_rollback("cast rollback");
+            let replay = rollback.replay.as_ref().or_rollback("replay");
             (
                 rollback.events[replay.index].clone(),
                 replay.index + 1 == rollback.events.len(),
@@ -449,14 +453,14 @@ impl Game {
         self.state
             .cast_rollback
             .as_mut()
-            .unwrap()
+            .or_rollback("cast rollback")
             .replay
             .as_mut()
-            .unwrap()
+            .or_rollback("replay")
             .index += 1;
         if last {
-            let mut rollback = self.state.cast_rollback.take().unwrap();
-            let replay = rollback.replay.take().unwrap();
+            let mut rollback = self.state.cast_rollback.take().or_rollback("cast rollback");
+            let replay = rollback.replay.take().or_rollback("replay");
             // Retaining an irreversible shuffle never draws again. Keep the
             // committed chance state even if the replayed library is identical
             // and needs no further zone restoration.
@@ -514,7 +518,11 @@ impl Game {
             return false;
         }
         if !lots.is_empty() {
-            self.state.mana_lots.as_mut().unwrap().replay = Some(allocations.into());
+            self.state
+                .mana_lots
+                .as_mut()
+                .or_rollback("mana lots")
+                .replay = Some(allocations.into());
         }
         true
     }
@@ -714,7 +722,7 @@ impl Game {
                 };
                 let definition = item
                     .source
-                    .expect("mana activation has source")
+                    .or_rollback("mana activation has source")
                     .card
                     .activation(ability);
                 let cost = definition.cost;
@@ -791,7 +799,10 @@ impl Game {
                             3 => ForageRoute::ExileThree,
                             _ => return false,
                         };
-                        (route.mana_cost().expect("forage mana cost").0, Some(route))
+                        (
+                            route.mana_cost().or_rollback("forage mana cost").0,
+                            Some(route),
+                        )
                     } else {
                         (*spec, None)
                     };
@@ -830,10 +841,10 @@ impl Game {
         self.state
             .cast_rollback
             .as_mut()
-            .unwrap()
+            .or_rollback("cast rollback")
             .replay
             .as_mut()
-            .unwrap()
+            .or_rollback("replay")
             .active = Some(Box::new(ActiveManaReplay {
             counter_costs: event
                 .counter_costs
@@ -949,13 +960,13 @@ impl Game {
             .state
             .cast_rollback
             .as_mut()
-            .unwrap()
+            .or_rollback("cast rollback")
             .replay
             .as_mut()
-            .unwrap()
+            .or_rollback("replay")
             .active
             .take()
-            .unwrap();
+            .or_rollback("active");
         if active.failed
             || !active.counter_costs.is_empty()
             || !active.entries.is_empty()
@@ -1059,13 +1070,13 @@ impl Game {
                 .state
                 .cast_rollback
                 .as_ref()
-                .unwrap()
+                .or_rollback("cast rollback")
                 .replay
                 .as_ref()
-                .unwrap()
+                .or_rollback("replay")
                 .active
                 .as_ref()
-                .unwrap()
+                .or_rollback("active")
                 .life_payments
                 .front()
                 .cloned();
@@ -1076,13 +1087,13 @@ impl Game {
                 self.state
                     .cast_rollback
                     .as_mut()
-                    .unwrap()
+                    .or_rollback("cast rollback")
                     .replay
                     .as_mut()
-                    .unwrap()
+                    .or_rollback("replay")
                     .active
                     .as_mut()
-                    .unwrap()
+                    .or_rollback("active")
                     .failed = true;
                 return true;
             }
@@ -1250,14 +1261,11 @@ impl Game {
         {
             self.state
                 .cast_rollback
-                .as_mut()
-                .unwrap()
+                .as_mut()?
                 .replay
-                .as_mut()
-                .unwrap()
+                .as_mut()?
                 .active
-                .as_mut()
-                .unwrap()
+                .as_mut()?
                 .failed = true;
         }
         self.state.free_tokens.retain(|&slot| slot != id);

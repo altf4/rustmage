@@ -121,7 +121,7 @@ impl Game {
                             AttachmentTriggerView {
                                 grantor: source.reference,
                                 granting_card: source.card,
-                                recipient: spell.source.expect("cast spell has source").object,
+                                recipient: spell.source.or_rollback("cast spell has source").object,
                                 defender: None,
                                 static_origin: None,
                                 granted: true,
@@ -286,7 +286,7 @@ impl Game {
             }
             false
         });
-        self.state.resolving.as_mut().unwrap().cascade = Some(Box::new(CascadeState::Active {
+        self.state.active_resolution_mut().cascade = Some(Box::new(CascadeState::Active {
             view: CascadeView {
                 controller: player,
                 maximum_mana_value: maximum.unwrap_or(u64::MAX),
@@ -398,7 +398,7 @@ impl Game {
                 false
             }
         });
-        let resolution = self.state.resolving.as_mut().unwrap();
+        let resolution = self.state.active_resolution_mut();
         resolution.milled = qualifying.as_slice().into();
         resolution.cascade = Some(Box::new(CascadeState::CastAndHand {
             player,
@@ -459,7 +459,7 @@ impl Game {
             return false;
         };
         let maximum_mana_value = maximum_mana_value(self);
-        self.state.resolving.as_mut().unwrap().cascade = Some(Box::new(CascadeState::Active {
+        self.state.active_resolution_mut().cascade = Some(Box::new(CascadeState::Active {
             view: CascadeView {
                 controller: item.controller,
                 maximum_mana_value: maximum_mana_value
@@ -544,7 +544,7 @@ impl Game {
             self.bottom_exact_library_exiles(&exiled);
         }
         if let Some(result) = discover {
-            self.state.resolving.as_mut().unwrap().cascade =
+            self.state.active_resolution_mut().cascade =
                 Some(Box::new(CascadeState::Discovered(result)));
             self.queue_discover_triggers(view.controller, result.amount);
         }
@@ -552,7 +552,7 @@ impl Game {
     }
 
     fn finish_exile_cast_and_hand(&mut self, player: Player, choosing_hand: bool) -> bool {
-        let resolution = self.state.resolving.as_ref().unwrap();
+        let resolution = self.state.active_resolution();
         if choosing_hand && resolution.milled_selection.is_some() {
             return true;
         }
@@ -566,7 +566,7 @@ impl Game {
                         && self.state.objects[object.card as usize].zone == Zone::Exile
                 })
                 .collect::<Vec<_>>();
-            let resolution = self.state.resolving.as_mut().unwrap();
+            let resolution = self.state.active_resolution_mut();
             resolution.milled = eligible.into();
             if resolution.milled.len() > 1 {
                 if let Some(CascadeState::CastAndHand { choosing_hand, .. }) =
@@ -592,9 +592,11 @@ impl Game {
                 self.move_milled_selection(player, &eligible, MilledDestination::Hand);
             }
         }
-        let resolution = self.state.resolving.as_mut().unwrap();
+        let resolution = self.state.active_resolution_mut();
         resolution.milled.clear();
-        let CascadeState::CastAndHand { bottom, .. } = *resolution.cascade.take().unwrap() else {
+        let CascadeState::CastAndHand { bottom, .. } =
+            *resolution.cascade.take().or_rollback("cascade")
+        else {
             unreachable!("active cast-and-hand sequence");
         };
         self.bottom_exact_library_exiles(&bottom);
@@ -643,9 +645,7 @@ impl Game {
                     && self.queue_trigger_from(&source, index, grant.map(Box::new))
                 {
                     self.state
-                        .pending_triggers
-                        .last_mut()
-                        .unwrap()
+                        .pending_trigger_mut()
                         .set_event_object(EventObjectView {
                             object: source.reference,
                             facts: EventObjectFacts::DiscoverAmount(amount),

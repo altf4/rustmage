@@ -195,7 +195,9 @@ impl Row {
         }
     }
     pub(super) fn active(&self) -> &Layer {
-        self.layers.last().expect("live temporary copy has a layer")
+        self.layers
+            .last()
+            .or_rollback("live temporary copy has a layer")
     }
     pub(super) fn view(&self) -> TemporaryCopyView {
         TemporaryCopyView {
@@ -717,7 +719,10 @@ impl Game {
         if let Some(row) = initial {
             rows.push(row);
         }
-        let row = rows.iter_mut().find(|row| row.object == object).unwrap();
+        let row = rows
+            .iter_mut()
+            .find(|row| row.object == object)
+            .or_rollback("apply temporary copy timestamped");
         if let Some(active) = row.layers.last_mut() {
             active.used_abilities = old_used;
         }
@@ -742,13 +747,13 @@ impl Game {
         self.state
             .temporary_copies
             .as_mut()
-            .unwrap()
+            .or_rollback("temporary copies")
             .iter_mut()
             .find(|row| row.object == object)
-            .unwrap()
+            .or_rollback("apply temporary copy timestamped")
             .layers
             .last_mut()
-            .unwrap()
+            .or_rollback("layers")
             .value
             .hand_timestamp = hand_time;
         if project_world {
@@ -783,7 +788,7 @@ impl Game {
         let Some(mut row) = self.temporary_copy_row(object).cloned() else {
             return false;
         };
-        row.layers.last_mut().unwrap().used_abilities =
+        row.layers.last_mut().or_rollback("layers").used_abilities =
             self.state.objects[object.card as usize].used_abilities;
         row.original_provider_time = Some(self.next_role_timestamp());
         row.original_hand_time = self.new_copy_hand_timestamp(row.physical_card);
@@ -796,10 +801,10 @@ impl Game {
             .state
             .temporary_copies
             .as_mut()
-            .unwrap()
+            .or_rollback("temporary copies")
             .iter_mut()
             .find(|saved| saved.object == object)
-            .unwrap() = row.clone();
+            .or_rollback("retimestamp temporary copy") = row.clone();
         self.materialize_copy_row(&row, true);
         self.retimestamp_self_granted_statics(object);
         true
@@ -829,10 +834,21 @@ impl Game {
         let Some(index) = rows.iter().position(|row| row.object == object) else {
             return;
         };
-        let mut row = self.state.temporary_copies.as_mut().unwrap().remove(index);
+        let mut row = self
+            .state
+            .temporary_copies
+            .as_mut()
+            .or_rollback("temporary copies")
+            .remove(index);
         row.layers.clear();
         self.materialize_copy_row(&row, false);
-        if self.state.temporary_copies.as_ref().unwrap().is_empty() {
+        if self
+            .state
+            .temporary_copies
+            .as_ref()
+            .or_rollback("temporary copies")
+            .is_empty()
+        {
             self.state.temporary_copies = None;
         }
     }
@@ -855,7 +871,7 @@ impl Game {
             }
             let old = row.active().value.origin;
             let old_len = row.layers.len();
-            row.layers.last_mut().unwrap().used_abilities =
+            row.layers.last_mut().or_rollback("layers").used_abilities =
                 objects[row.object.card as usize].used_abilities;
             row.layers.retain(|layer| {
                 layer
@@ -892,11 +908,15 @@ impl Game {
             return false;
         }
         let control_watch = refresh_control.then(|| self.freeze_control_watch());
-        let rows = self.state.temporary_copies.as_mut().unwrap();
+        let rows = self
+            .state
+            .temporary_copies
+            .as_mut()
+            .or_rollback("temporary copies");
         let mut changes = Vec::new();
         for row in rows.iter_mut() {
             let old_origin = row.active().value.origin;
-            row.layers.last_mut().unwrap().used_abilities =
+            row.layers.last_mut().or_rollback("layers").used_abilities =
                 self.state.objects[row.object.card as usize].used_abilities;
             row.layers.retain(|layer| !expires(layer.value.deadline));
             if row.layers.last().map(|layer| layer.value.origin) != Some(old_origin) {

@@ -100,20 +100,19 @@ impl Game {
     }
     pub(super) fn start_proliferate(&mut self, player: Player, remaining: u128) {
         if remaining != 0 {
-            self.state.resolving.as_mut().unwrap().proliferate =
-                Some(Box::new(ProliferateSequence {
-                    player,
-                    remaining,
-                    pending: std::collections::VecDeque::new(),
-                    ready: false,
-                    permanents: Default::default(),
-                    players: 0,
-                }));
+            self.state.active_resolution_mut().proliferate = Some(Box::new(ProliferateSequence {
+                player,
+                remaining,
+                pending: std::collections::VecDeque::new(),
+                ready: false,
+                permanents: Default::default(),
+                players: 0,
+            }));
         }
     }
     pub(super) fn advance_proliferate(&mut self) -> bool {
         loop {
-            let Some(sequence) = self.state.resolving.as_mut().unwrap().proliferate.as_mut() else {
+            let Some(sequence) = self.state.active_resolution_mut().proliferate.as_mut() else {
                 return false;
             };
             if sequence.ready {
@@ -134,7 +133,7 @@ impl Game {
                 sequence.remaining -= 1;
                 Default::default()
             } else {
-                self.state.resolving.as_mut().unwrap().proliferate = None;
+                self.state.active_resolution_mut().proliferate = None;
                 return false;
             };
             // Each derived event retains its own applied-effect identities. Resolve
@@ -150,10 +149,10 @@ impl Game {
             .state
             .resolving
             .as_mut()
-            .unwrap()
+            .or_rollback("active resolution")
             .proliferate
             .take()
-            .unwrap();
+            .or_rollback("proliferate");
         let mut counters = [[0; 5]; 2];
         for player in [Player::P0, Player::P1] {
             if sequence.players & (1 << player.index()) != 0 {
@@ -185,7 +184,7 @@ impl Game {
         sequence.players = 0;
         let player = sequence.player;
         if sequence.remaining != 0 || !sequence.pending.is_empty() {
-            self.state.resolving.as_mut().unwrap().proliferate = Some(sequence);
+            self.state.active_resolution_mut().proliferate = Some(sequence);
         }
         self.state.pending = Pending::Priority;
         self.proliferate_counters(changes, counters, player);

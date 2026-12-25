@@ -92,13 +92,13 @@ impl Game {
             GiftKind::Food | GiftKind::Treasure | GiftKind::TappedFish => {
                 let spec = item
                     .source
-                    .expect("gift spell has source")
+                    .or_rollback("gift spell has source")
                     .card
                     .gift()
-                    .expect("complete Gift recipe");
+                    .or_rollback("complete Gift recipe");
                 self.create_tokens(
                     context.beneficiary,
-                    spec.token.expect("Gift token factory"),
+                    spec.token.or_rollback("Gift token factory"),
                     1,
                     context.kind == GiftKind::TappedFish,
                 );
@@ -114,7 +114,11 @@ impl Game {
             return false;
         }
         let mut proposal = announcement.clone();
-        proposal.item.cast.as_mut().unwrap().gift = Some(match beneficiary {
+        match proposal.item.cast.as_mut() {
+            Some(value) => value,
+            None => return false,
+        }
+        .gift = Some(match beneficiary {
             None => GiftDeclaration::Declined,
             Some(beneficiary) => GiftDeclaration::Promised { beneficiary },
         });
@@ -136,8 +140,13 @@ impl Game {
     }
 
     pub(super) fn choose_gift(&mut self, beneficiary: Option<Player>) {
-        let announcement = self.state.announcing.as_mut().unwrap();
-        announcement.item.cast.as_mut().unwrap().gift = Some(match beneficiary {
+        let announcement = self.state.active_announcement_mut();
+        announcement
+            .item
+            .cast
+            .as_mut()
+            .or_rollback("cast record")
+            .gift = Some(match beneficiary {
             None => GiftDeclaration::Declined,
             Some(beneficiary) => GiftDeclaration::Promised { beneficiary },
         });

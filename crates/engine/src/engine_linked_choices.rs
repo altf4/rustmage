@@ -524,10 +524,10 @@ impl Game {
             .state
             .linked_choices
             .as_mut()
-            .unwrap()
+            .or_rollback("linked choice")
             .piles
             .as_mut()
-            .unwrap();
+            .or_rollback("piles");
         if piles.remaining.is_empty() {
             piles.step = PileStep::Choose;
         }
@@ -544,11 +544,15 @@ impl Game {
             .state
             .linked_choices
             .as_mut()
-            .unwrap()
+            .or_rollback("linked choice")
             .piles
             .as_mut()
-            .unwrap();
-        let at = piles.remaining.iter().position(|&o| o == object).unwrap();
+            .or_rollback("piles");
+        let at = piles
+            .remaining
+            .iter()
+            .position(|&o| o == object)
+            .or_rollback("assign linked pile");
         piles.remaining.remove(at);
         piles.separated[index].push(object);
         self.advance_piles();
@@ -558,10 +562,10 @@ impl Game {
             .state
             .linked_choices
             .as_mut()
-            .unwrap()
+            .or_rollback("linked choice")
             .piles
             .take()
-            .unwrap();
+            .or_rollback("piles");
         if let PilePartition::Battlefield { target } = piles.partition {
             let sacrifices = piles.separated[index]
                 .iter()
@@ -595,7 +599,11 @@ impl Game {
             self.state.pending = Pending::LinkedChoice {
                 player: piles.controller.other(),
             };
-            self.state.linked_choices.as_mut().unwrap().piles = Some(piles);
+            self.state
+                .linked_choices
+                .as_mut()
+                .or_rollback("linked choice")
+                .piles = Some(piles);
             return;
         }
         // A partition still in the library can hide its former known top.
@@ -721,10 +729,10 @@ impl Game {
                 .state
                 .linked_choices
                 .as_ref()
-                .unwrap()
+                .or_rollback("linked choice")
                 .keep_types
                 .as_ref()
-                .unwrap();
+                .or_rollback("keep types");
             if choice.next_type == PermanentType::ALL.len() {
                 break;
             }
@@ -737,20 +745,20 @@ impl Game {
             self.state
                 .linked_choices
                 .as_mut()
-                .unwrap()
+                .or_rollback("linked choice")
                 .keep_types
                 .as_mut()
-                .unwrap()
+                .or_rollback("keep types")
                 .next_type += 1;
         }
         let choice = self
             .state
             .linked_choices
             .as_mut()
-            .unwrap()
+            .or_rollback("linked choice")
             .keep_types
             .take()
-            .unwrap();
+            .or_rollback("keep types");
         let sacrifices: Vec<_> = self
             .state
             .objects
@@ -776,10 +784,10 @@ impl Game {
             .state
             .linked_choices
             .as_mut()
-            .unwrap()
+            .or_rollback("linked choice")
             .keep_types
             .as_mut()
-            .unwrap();
+            .or_rollback("keep types");
         choice
             .selected
             .push((PermanentType::ALL[choice.next_type], object));
@@ -802,7 +810,9 @@ impl Game {
         proposed: Option<&Action>,
         mut emit: impl FnMut(Action) -> bool,
     ) -> bool {
-        let data = self.state.linked_choices.as_ref().unwrap();
+        let Some(data) = self.state.linked_choices.as_ref() else {
+            return false;
+        };
         if let Some(piles) = &data.piles {
             if matches!(piles.partition, PilePartition::Battlefield { .. }) {
                 if piles.step == PileStep::Choose {
@@ -829,7 +839,9 @@ impl Game {
                     .any(|pile| emit(Action::AssignLibraryPile { object, pile }))
             });
         }
-        let choice = data.keep_types.as_ref().unwrap();
+        let Some(choice) = data.keep_types.as_ref() else {
+            return false;
+        };
         self.keep_type_candidates(choice, proposed)
             .into_iter()
             .any(|object| emit(Action::KeepPermanentType { object }))
@@ -881,7 +893,7 @@ impl Game {
         if candidates.is_empty() {
             return false;
         }
-        self.state.resolving.as_mut().unwrap().milled = candidates.into();
+        self.state.active_resolution_mut().milled = candidates.into();
         self.state.pending = Pending::RecoverMilled {
             player,
             filter: RecoveryFilter::Permanent,
@@ -939,7 +951,7 @@ impl Game {
             self.state
                 .linked_choices
                 .as_mut()
-                .unwrap()
+                .or_rollback("linked choice")
                 .hidden
                 .insert(object, hidden);
         }
@@ -1137,7 +1149,7 @@ impl Game {
     }
     pub(super) fn link_chosen_card_name(&mut self, item: &SpellView, name: crate::CardName) {
         let row = LinkedCardName {
-            source: item.source.expect("name choice source").object,
+            source: item.source.or_rollback("name choice source").object,
             definition: item.trigger_definition(),
             ability_origin: item.source_ability_origin,
             name,
@@ -1242,7 +1254,7 @@ impl Game {
             })
             .collect();
         if remember_count {
-            self.state.resolving.as_mut().unwrap().moved_count = Some(0);
+            self.state.active_resolution_mut().moved_count = Some(0);
             self.stage_entries_remembering_moves(moves, destination);
         } else {
             self.stage_entries(moves, None);

@@ -109,20 +109,20 @@ impl Game {
         self.state
             .linked_choices
             .as_ref()
-            .unwrap()
+            .or_rollback("linked choice")
             .legendary_search
             .as_ref()
-            .unwrap()
+            .or_rollback("legendary search")
     }
 
     fn legendary_search_mut(&mut self) -> &mut LegendarySplitSearch {
         self.state
             .linked_choices
             .as_mut()
-            .unwrap()
+            .or_rollback("linked choice")
             .legendary_search
             .as_mut()
-            .unwrap()
+            .or_rollback("legendary search")
     }
 
     fn legendary_candidates<'a>(
@@ -157,7 +157,9 @@ impl Game {
                     .copied()
                     .enumerate()
                     .map(move |(index, card)| Found {
-                        origin: Origin::Outside(u16::try_from(index).expect("outside pool bound")),
+                        origin: Origin::Outside(
+                            u16::try_from(index).capacity("outside pool bound"),
+                        ),
                         card,
                     })
             }))
@@ -201,7 +203,7 @@ impl Game {
                     return emit(Action::FinishSearch);
                 }
                 let chosen = search.chosen_indices();
-                (0..u16::try_from(search.found.len()).expect("search bound"))
+                (0..u16::try_from(search.found.len()).capacity("search bound"))
                     .filter(|&index| !chosen[usize::from(index)])
                     .any(|index| emit(Action::ChooseLegendaryFound { index }))
             }
@@ -224,8 +226,12 @@ impl Game {
 
     pub(super) fn choose_legendary_outside_card(&mut self, index: u16) {
         let owner = self.legendary_search().controller;
-        let card =
-            self.state.outside_game.as_ref().unwrap().pools[owner.index()][usize::from(index)];
+        let card = self
+            .state
+            .outside_game
+            .as_ref()
+            .or_rollback("outside game")
+            .pools[owner.index()][usize::from(index)];
         self.legendary_search_mut().found.push(Found {
             origin: Origin::Outside(index),
             card,
@@ -241,10 +247,10 @@ impl Game {
             .state
             .linked_choices
             .as_mut()
-            .unwrap()
+            .or_rollback("linked choice")
             .legendary_search
             .take()
-            .unwrap();
+            .or_rollback("legendary search");
         let controller = search.controller;
         if let Phase::Searching { library, .. } = search.phase {
             if library {
@@ -257,7 +263,11 @@ impl Game {
             }
             if search.required() > 0 {
                 search.phase = Phase::Choosing;
-                self.state.linked_choices.as_mut().unwrap().legendary_search = Some(search);
+                self.state
+                    .linked_choices
+                    .as_mut()
+                    .or_rollback("linked choice")
+                    .legendary_search = Some(search);
                 self.state.pending = Pending::LegendarySplitSearch {
                     player: controller.other(),
                 };
@@ -290,7 +300,11 @@ impl Game {
             library: library.into(),
             awaiting: None,
         };
-        self.state.linked_choices.as_mut().unwrap().legendary_search = Some(search);
+        self.state
+            .linked_choices
+            .as_mut()
+            .or_rollback("linked choice")
+            .legendary_search = Some(search);
         if !moves.is_empty() {
             self.stage_entries(moves, None);
         }
@@ -328,7 +342,7 @@ impl Game {
         }
         if let Some(slot) = hand.pop() {
             *awaiting = Some((slot, pool_version));
-            let origin = self.state.resolving.as_ref().unwrap().item.id;
+            let origin = self.state.active_resolution().item.id;
             self.admit_revealed_outside_to_hand(owner, origin, slot);
             return true;
         }

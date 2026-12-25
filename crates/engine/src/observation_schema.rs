@@ -18,12 +18,12 @@ const fn parse(text: &str) -> u32 {
             bytes[i] >= b'0' && bytes[i] <= b'9',
             "invalid observation schema version"
         );
-        value = value
-            .checked_mul(10)
-            .expect("observation schema version overflow");
-        value = value
-            .checked_add((bytes[i] - b'0') as u32)
-            .expect("observation schema version overflow");
+        let digit = (bytes[i] - b'0') as u32;
+        assert!(
+            value <= (u32::MAX - digit) / 10,
+            "observation schema version overflow"
+        );
+        value = value * 10 + digit;
         i += 1;
     }
     assert!(value > 0, "observation schema version must be positive");

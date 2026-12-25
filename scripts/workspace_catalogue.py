@@ -54,7 +54,7 @@ def render(root, metadata, records, version, definition_lines, legacy_catalogue,
                          ('token_info', "Option<&'static TokenInfo>"),
                          ('emblem_info', "Option<&'static EmblemInfo>")]:
         accessors.append(f'pub(super) fn {name}(card: Card) -> {result} {{ (catalogue().{name})(card) }}')
-    accessors += [f"pub(super) fn {field}(card: Card) -> {ty} {{ super::authored::rules(card).unwrap().extras.{field} }}"
+    accessors += [f"pub(super) fn {field}(card: Card) -> {ty} {{ super::authored::extras(card).{field} }}"
                   for field, ty in metadata['helper_interface']]
     outputs[root/'crates/engine/src/catalogue_accessors.rs'] = '\n'.join(accessors)+'\n'
     dependencies = []

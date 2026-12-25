@@ -173,7 +173,7 @@ impl Game {
                     _ => false,
                 };
                 if applies && self.queue_trigger_from(&source, index, grant.map(Box::new)) {
-                    let packet = self.state.pending_triggers.last_mut().unwrap();
+                    let packet = self.state.pending_trigger_mut();
                     packet.draw_event = Some(event);
                     packet.refer_objects([object]);
                 }

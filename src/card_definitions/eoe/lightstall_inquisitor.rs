@@ -18,9 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[Instruction::ChooseObjects {
-            kind: EffectChoiceKind::ExileFromHandWithPlaySurcharge(
-                std::num::NonZeroU32::new(1).unwrap(),
-            ),
+            kind: EffectChoiceKind::ExileFromHandWithPlaySurcharge(printed_nonzero!(1)),
             players: PlayerSet::Opponent,
             filter: SacrificeFilter {
                 kinds: 0,

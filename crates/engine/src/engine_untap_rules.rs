@@ -336,7 +336,10 @@ impl Game {
         let Pending::UntapStepChoice(mut choice) = pending else {
             unreachable!("untap step choice");
         };
-        let object = choice.remaining.pop().expect("one optional untap decision");
+        let object = choice
+            .remaining
+            .pop()
+            .or_rollback("one optional untap decision");
         if !untap {
             choice.declined.push(object);
         }
@@ -481,9 +484,7 @@ impl Game {
                     && self.queue_trigger_from(&source, index, grant.map(Box::new))
                 {
                     self.state
-                        .pending_triggers
-                        .last_mut()
-                        .unwrap()
+                        .pending_trigger_mut()
                         .set_event_object(EventObjectView {
                             object: source.reference,
                             facts: EventObjectFacts::UntapStepCount(amount),

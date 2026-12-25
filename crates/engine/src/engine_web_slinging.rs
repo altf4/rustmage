@@ -88,7 +88,7 @@ impl PaidCastAlternative {
             return;
         }
         announcement.origin_alternative_cost = Some(self.mana_base());
-        let cast = announcement.item.cast.as_mut().unwrap();
+        let cast = announcement.item.cast.as_mut().or_rollback("cast record");
         cast.treasure_mana_only = matches!(self, Self::Treasure(_));
         if let Self::Printed(cost) | Self::PrintedGraveyardExile { mana: cost, .. } = self {
             cast.printed_mana_alternative = Some(cost);
@@ -861,7 +861,7 @@ impl Game {
 
         let terms = self
             .paid_cast_terms(actor, card, face, origin)
-            .expect("selected independent casting permission");
+            .or_rollback("selected independent casting permission");
         if let PaidCastOrigin::GraveyardType {
             permission,
             permanent_type,
@@ -886,8 +886,11 @@ impl Game {
         }
         let mut item = self.cast_item(actor, card, [0; 6]);
         self.set_cast_face(&mut item, face);
-        item.cast.as_mut().unwrap().method = method;
-        item.cast.as_mut().unwrap().flash_surcharge = flash_surcharge;
+        item.cast.as_mut().or_rollback("cast record").method = method;
+        item.cast
+            .as_mut()
+            .or_rollback("cast record")
+            .flash_surcharge = flash_surcharge;
         if matches!(
             method,
             CastMethod::BeamMeUp | CastMethod::BeamMeUpGranted(_)
@@ -898,7 +901,8 @@ impl Game {
         if !matches!(method, CastMethod::BeamMeUpGranted(_)) {
             Self::set_fixed_alternative_x(&mut item);
         }
-        if method == CastMethod::Free && item.cast.unwrap().origin == Zone::Exile {
+        if method == CastMethod::Free && item.cast.or_rollback("cast record").origin == Zone::Exile
+        {
             Self::configure_exile_free_cast(&mut item, flash_surcharge);
         }
         if terms.alternative.linked_exile_paid.is_some()
@@ -919,12 +923,16 @@ impl Game {
         }
         if origin == PaidCastOrigin::Ordinary
             && !matches!(choice, PaidCastAlternative::WebSlinging(_))
-            && item.cast.unwrap().origin == Zone::Exile
+            && item.cast.or_rollback("cast record").origin == Zone::Exile
         {
             self.select_ordinary_paid_exile_cast(item.id);
         }
         if let Some(kind) = terms.entry_counter {
-            self.record_cast_entry_counters(item.source.unwrap().object, kind, 1);
+            self.record_cast_entry_counters(
+                item.source.or_rollback("object source").object,
+                kind,
+                1,
+            );
         }
         self.open_payment_announcement_configured(
             item,
@@ -960,7 +968,7 @@ impl Game {
     }
 
     pub(super) fn set_fixed_alternative_x(item: &mut SpellView) {
-        let card = item.source.unwrap().card;
+        let card = item.source.or_rollback("object source").card;
         if item
             .cast
             .is_some_and(|cast| cast.method == CastMethod::Cleave)
@@ -974,22 +982,25 @@ impl Game {
     }
 
     pub(super) fn configure_web_slinging(item: &mut SpellView) {
-        item.cast.as_mut().unwrap().method = CastMethod::WebSlinging;
+        item.cast.as_mut().or_rollback("cast record").method = CastMethod::WebSlinging;
         Self::set_fixed_alternative_x(item);
     }
 
     pub(super) fn pay_web_slinging_return(&mut self, object: ObjectRef) {
         let mana_value = self.object_mana_value(object.card);
-        let announcement = self.state.announcing.as_mut().unwrap();
-        let costs = announcement.cast_costs.as_mut().unwrap();
-        let index = usize::from(costs.active.take().unwrap());
+        let announcement = self.state.active_announcement_mut();
+        let costs = announcement
+            .cast_costs
+            .as_mut()
+            .or_rollback("declared costs");
+        let index = usize::from(costs.active.take().or_rollback("active"));
         costs.clauses[index].clause = CastCostClause::WebSlingingReturn(Some(object));
         costs.clauses[index].paid = true;
         announcement
             .item
             .cast
             .as_mut()
-            .unwrap()
+            .or_rollback("cast record")
             .web_slinging_return_mana_value = Some(mana_value);
         self.state.pending = Pending::CastCosts {
             player: announcement.item.controller,
@@ -1001,9 +1012,12 @@ impl Game {
     }
 
     pub(super) fn pay_beam_me_up_return(&mut self, object: ObjectRef) {
-        let announcement = self.state.announcing.as_mut().unwrap();
-        let costs = announcement.cast_costs.as_mut().unwrap();
-        let index = usize::from(costs.active.take().unwrap());
+        let announcement = self.state.active_announcement_mut();
+        let costs = announcement
+            .cast_costs
+            .as_mut()
+            .or_rollback("declared costs");
+        let index = usize::from(costs.active.take().or_rollback("active"));
         let provider = match costs.clauses[index].clause {
             CastCostClause::BeamMeUpReturn(_, provider) => provider,
             _ => unreachable!("selected Beam Me Up return clause"),

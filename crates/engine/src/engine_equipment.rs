@@ -235,7 +235,7 @@ impl Game {
             self.state
                 .roles
                 .as_mut()
-                .unwrap()
+                .or_rollback("active roles")
                 .animations
                 .push(characteristic_layers::reconfigure_form(source, timestamp));
         }
@@ -293,9 +293,7 @@ impl Game {
         };
         if self.queue_trigger_from(observer, index, Some(Box::new(event))) {
             self.state
-                .pending_triggers
-                .last_mut()
-                .unwrap()
+                .pending_trigger_mut()
                 .refer_objects([attachment.reference, recipient]);
         }
     }
@@ -354,13 +352,13 @@ impl Game {
         .then_some((source, recipient))
     }
     pub(super) fn complete_optional_source_attachment(&mut self, skip_to: usize) {
-        let resolution = self.state.resolving.as_ref().unwrap();
+        let resolution = self.state.active_resolution();
         match resolution.program.get(resolution.pc.saturating_sub(1)) {
             Some(Instruction::MayAttachSource { recipient, .. }) => {
                 let pair = self.new_source_attachment_pair(&resolution.item, *recipient);
                 if !pair.is_some_and(|(source, recipient)| self.attach_equipment(source, recipient))
                 {
-                    self.state.resolving.as_mut().unwrap().pc = skip_to;
+                    self.state.active_resolution_mut().pc = skip_to;
                 }
             }
             Some(Instruction::MayMoveAttachmentByGroups {

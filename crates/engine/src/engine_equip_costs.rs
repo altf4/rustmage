@@ -99,10 +99,12 @@ impl Game {
             !item.is_copy
                 && self.first_equip_zero_available(
                     item.controller,
-                    item.source
-                        .expect("activated ability has source")
-                        .card
-                        .activation(ability),
+                    match item.source {
+                        Some(value) => value,
+                        None => return false,
+                    }
+                    .card
+                    .activation(ability),
                 )
         } else {
             false
@@ -222,15 +224,14 @@ impl Game {
         index: usize,
     ) -> Option<Announcement> {
         if a.independent_additional_mana().is_some() {
-            let source = a.item.source.expect("object-backed spell");
-            let cast = a.item.cast.expect("spell cast choice");
+            let source = a.item.source?;
+            let cast = a.item.cast?;
             if cast.method.allows_printed_alternative()
                 && a.source_mana_alternative().is_none()
                 && !self.spell_cost_option_available_for_definition(
                     a.item.controller,
                     source.id,
-                    a.cast_base_cost_for_index(index)
-                        .expect("mana base of indexed cost"),
+                    a.cast_base_cost_for_index(index)?,
                     source.card,
                 )
             {
@@ -262,29 +263,29 @@ impl Game {
             if a.equip_zero_available
                 && proposal.activation_cost_route == ActivationCostRoute::Printed
                 && let StackKind::ActivatedAbility { ability } = proposal.item.kind
-                && proposal
-                    .item
-                    .source
-                    .expect("object-backed announcement")
+                && match proposal.item.source {
+                    Some(value) => value,
+                    None => return false,
+                }
+                .card
+                .activation(ability)
+                .cost
+                .remove
+                .is_some()
+                && !activations::counter_payments(
+                    match proposal.item.source {
+                        Some(value) => value,
+                        None => return false,
+                    }
                     .card
                     .activation(ability)
-                    .cost
-                    .remove
-                    .is_some()
-                && !activations::counter_payments(
-                    proposal
-                        .item
-                        .source
-                        .expect("cost announcement has object source")
-                        .card
-                        .activation(ability)
-                        .cost,
+                    .cost,
                     self.counter_amounts(
-                        proposal
-                            .item
-                            .source
-                            .expect("cost announcement has object source")
-                            .id,
+                        match proposal.item.source {
+                            Some(value) => value,
+                            None => return false,
+                        }
+                        .id,
                     ),
                     |payment| payment == proposal.counter_payment,
                 )

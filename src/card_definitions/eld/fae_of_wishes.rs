@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             generic: 1,
             mana_component: true,
             additional: Some(AdditionalCost {
-                kind: EffectChoiceKind::DiscardCards(std::num::NonZeroU16::new(2).unwrap()),
+                kind: EffectChoiceKind::DiscardCards(printed_nonzero!(2)),
                 filter: SacrificeFilter {
                     keywords: Keywords::NONE,
                     source_only: false,

@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::NoncreatureSpellCastLimit(
-            std::num::NonZeroU64::new(1).unwrap(),
+            printed_nonzero!(1),
         )],
     }],
     ..CardRules::EMPTY

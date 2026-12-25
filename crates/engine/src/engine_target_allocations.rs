@@ -116,16 +116,16 @@ impl Game {
             .state
             .announcing
             .as_ref()
-            .unwrap()
+            .or_rollback("active announcement")
             .item
             .has_scaled_division()
         {
             return;
         }
-        let mut item = self.state.announcing.as_ref().unwrap().item.clone();
+        let mut item = self.state.active_announcement().item.clone();
         self.capture_division(&mut item);
         let plan = self.target_spec(&item);
-        let a = self.state.announcing.as_mut().unwrap();
+        let a = self.state.active_announcement_mut();
         a.item.announced_division = item.announced_division;
         a.plan = plan;
     }
@@ -151,8 +151,8 @@ impl Game {
             .iter()
             .filter(|bound| bound.group == group);
         let target = *recipients.nth(selected.len())?;
-        let others = u64::try_from(recipients.count()).expect("bounded targets");
-        let remaining = total.checked_sub(used).expect("bounded allocation");
+        let others = u64::try_from(recipients.count()).ok()?;
+        let remaining = total.checked_sub(used)?;
         Some(TargetAmountChoiceView {
             target,
             remaining,
@@ -161,7 +161,7 @@ impl Game {
         })
     }
     pub(super) fn start_target_amounts(&mut self) -> bool {
-        let item = &self.state.announcing.as_ref().unwrap().item;
+        let item = &self.state.active_announcement().item;
         if let Some((group, _)) = item.division()
             && item.target_allocations.as_deref().map_or(0, |v| v.len())
                 < item
@@ -179,8 +179,10 @@ impl Game {
         }
     }
     pub(super) fn choose_target_amount(&mut self, amount: u64) {
-        let choice = self.target_amount_choice().expect("announced division");
-        let a = self.state.announcing.as_mut().unwrap();
+        let choice = self
+            .target_amount_choice()
+            .or_rollback("announced division");
+        let a = self.state.active_announcement_mut();
         a.item
             .target_allocations
             .get_or_insert_with(Default::default)

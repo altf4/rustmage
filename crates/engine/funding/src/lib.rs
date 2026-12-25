@@ -167,7 +167,8 @@ fn convoke_payable(pool: [u128; 6], required: Mana, generic: u32, masks: &[u64; 
         return false;
     }
     let deficits: [u64; 5] = std::array::from_fn(|i| {
-        u64::try_from(u128::from(required[i]).saturating_sub(pool[i])).unwrap()
+        // A deficit cannot exceed its u32 requirement.
+        u128::from(required[i]).saturating_sub(pool[i]) as u64
     });
     let mut subset = *masks;
     for bit in 0..5 {

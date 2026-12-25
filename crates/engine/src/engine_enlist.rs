@@ -133,10 +133,15 @@ impl Game {
         player: Player,
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
+        let enlist = self
+            .state
+            .attack_enlist
+            .as_ref()
+            .filter(|e| e.next < e.slots.len())
+            .or_rollback("attack enlist");
         if emit(Action::ChooseEnlist { contributor: None }) {
             return true;
         }
-        let enlist = self.state.attack_enlist.as_ref().unwrap();
         let tax = self.selected_attack_tax();
         for index in 0..self.state.objects.len() {
             let reference = self.object_ref(index as CardId);
@@ -155,7 +160,11 @@ impl Game {
             }
             if tax != 0 {
                 let mut preview = self.clone();
-                let enlist = preview.state.attack_enlist.as_mut().unwrap();
+                let enlist = preview
+                    .state
+                    .attack_enlist
+                    .as_mut()
+                    .or_rollback("attack enlist");
                 enlist.slots[enlist.next].contributor = Some(reference);
                 if !preview.combat_tax_fundable(player, tax) {
                     continue;
@@ -171,7 +180,11 @@ impl Game {
     }
 
     pub(super) fn choose_enlist(&mut self, player: Player, contributor: Option<ObjectRef>) {
-        let enlist = self.state.attack_enlist.as_mut().unwrap();
+        let enlist = self
+            .state
+            .attack_enlist
+            .as_mut()
+            .or_rollback("attack enlist");
         enlist.slots[enlist.next].contributor = contributor;
         enlist.next += 1;
         if enlist.next == enlist.slots.len() {
@@ -233,14 +246,13 @@ impl Game {
             }
             if self.queue_trigger(&slot.source, slot.ability) {
                 let power = self.stats(contributor.card).power;
-                self.state.pending_triggers.last_mut().unwrap().event_object =
-                    Some(Box::new(EventObjectView {
-                        object: contributor,
-                        facts: EventObjectFacts::ChosenCostCreaturePower(power),
-                        semantic_objects: None,
-                        conniver_creature: None,
-                        subtype_lki: None,
-                    }));
+                self.state.pending_trigger_mut().event_object = Some(Box::new(EventObjectView {
+                    object: contributor,
+                    facts: EventObjectFacts::ChosenCostCreaturePower(power),
+                    semantic_objects: None,
+                    conniver_creature: None,
+                    subtype_lki: None,
+                }));
             }
             if let Some(source) = live_source {
                 for (index, ability) in source.trigger_templates() {

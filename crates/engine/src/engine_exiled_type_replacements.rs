@@ -49,22 +49,17 @@ impl Game {
 
     pub(super) fn remember_exiled_type_receipts(&mut self, receipts: Vec<ExileReceipt>) {
         if !receipts.is_empty() {
-            self.state
-                .resolving
-                .as_mut()
-                .unwrap()
-                .exiled_type_replacements = Some(Box::new(Replacements {
-                remaining: receipts.into(),
-                revealed: Default::default(),
-            }));
+            self.state.active_resolution_mut().exiled_type_replacements =
+                Some(Box::new(Replacements {
+                    remaining: receipts.into(),
+                    revealed: Default::default(),
+                }));
         }
     }
 
     pub(super) fn exiled_type_candidates(&self, player: Player) -> impl Iterator<Item = ObjectRef> {
         self.state
-            .resolving
-            .as_ref()
-            .unwrap()
+            .active_resolution()
             .exiled_type_replacements
             .as_ref()
             .into_iter()
@@ -74,7 +69,11 @@ impl Game {
     }
 
     pub(super) fn advance_exiled_type_replacements(&mut self) -> bool {
-        let resolution = self.state.resolving.as_mut().unwrap();
+        let resolution = self
+            .state
+            .resolving
+            .as_mut()
+            .or_rollback("active resolution");
         let Some(sequence) = resolution.exiled_type_replacements.as_mut() else {
             return false;
         };
@@ -97,18 +96,14 @@ impl Game {
             .iter()
             .filter(|receipt| receipt.controller == player);
         let Some(receipt) = controlled.next().copied() else {
-            self.state
-                .resolving
-                .as_mut()
-                .unwrap()
-                .exiled_type_replacements = None;
+            self.state.active_resolution_mut().exiled_type_replacements = None;
             return false;
         };
         if controlled.next().is_none() {
             self.replace_exiled_type_permanent(player, receipt.exiled);
             return true;
         }
-        let item = self.state.resolving.as_ref().unwrap().item.clone();
+        let item = self.state.active_resolution().item.clone();
         let players = if player == item.controller {
             PlayerSet::Controller
         } else {
@@ -130,15 +125,15 @@ impl Game {
             .state
             .resolving
             .as_mut()
-            .unwrap()
+            .or_rollback("active resolution")
             .exiled_type_replacements
             .as_mut()
-            .unwrap();
+            .or_rollback("exiled type replacements");
         let index = sequence
             .remaining
             .iter()
             .position(|receipt| receipt.exiled == object && receipt.controller == player)
-            .expect("selected exact exile receipt");
+            .or_rollback("selected exact exile receipt");
         let receipt = sequence.remaining.remove(index);
         let mut revealed = Vec::new();
         let mut matching = None;
@@ -169,12 +164,10 @@ impl Game {
         }
         if let Some(card) = matching {
             self.state
-                .resolving
-                .as_mut()
-                .unwrap()
+                .active_resolution_mut()
                 .exiled_type_replacements
                 .as_mut()
-                .unwrap()
+                .or_rollback("exiled type replacements")
                 .revealed = revealed.into();
             let mut movement = self.entry_move(card, Zone::Battlefield, false);
             movement.controller = player;

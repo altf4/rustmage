@@ -195,7 +195,7 @@ impl Game {
             self.state
                 .cast_rollback
                 .as_mut()
-                .unwrap()
+                .or_rollback("cast rollback")
                 .public_hand_cards
                 .extend(public);
         }
@@ -356,7 +356,7 @@ impl Game {
             Action::AttemptHiddenLinkedPlay { source, marker }
             | Action::AttemptHiddenLinkedDisguise { source, marker } => {
                 self.hidden_linked_object(source, marker)
-                    .expect("approved blind proposal")
+                    .or_rollback("approved blind proposal")
                     .card
             }
             Action::AnnounceCast { card }
@@ -440,7 +440,12 @@ impl Game {
             | Action::AnnounceGraveyardWithLife { object, .. } => object.card,
             Action::AnnounceSelectedOutsidePermanent { .. }
             | Action::AnnounceSelectedOutsideSpell { .. } => {
-                self.state.outside_play.as_ref().unwrap().object.card
+                self.state
+                    .outside_play
+                    .as_ref()
+                    .or_rollback("outside play")
+                    .object
+                    .card
             }
             Action::PlayGraveyardPermanent { card, .. }
             | Action::PlaySourceGraveyardLand { card, .. }

@@ -1,14 +1,14 @@
 const BLUE: AmountValue = AmountValue::Divided {
     value: &AmountValue::ManaSpentOfColor(ChoiceColor::Blue),
-    divisor: std::num::NonZeroU16::new(2).unwrap(),
+    divisor: printed_nonzero!(2),
 };
 const BLACK: AmountValue = AmountValue::Divided {
     value: &AmountValue::ManaSpentOfColor(ChoiceColor::Black),
-    divisor: std::num::NonZeroU16::new(2).unwrap(),
+    divisor: printed_nonzero!(2),
 };
 const RED: AmountValue = AmountValue::Divided {
     value: &AmountValue::ManaSpentOfColor(ChoiceColor::Red),
-    divisor: std::num::NonZeroU16::new(2).unwrap(),
+    divisor: printed_nonzero!(2),
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {

@@ -377,7 +377,7 @@ pub(super) fn next_effect(pending: &[bool], dependencies: &[Vec<usize>], times: 
     (0..n)
         .filter(|&i| pending[i] && !waiting[components[i]])
         .min_by_key(|&i| (times[i], i))
-        .expect("nonempty dependency graph has a sink component")
+        .or_rollback("nonempty dependency graph has a sink component")
 }
 
 // With only unconditional grants, nothing can remove a provider or
@@ -626,7 +626,7 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
             filter,
         } = &effect.action
         {
-            let origin = world.ability_origin(effect.provider.expect("granting source"));
+            let origin = world.ability_origin(effect.provider.or_rollback("granting source"));
             for &recipient in &effect.recipients {
                 donors.inherit(
                     world,

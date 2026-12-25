@@ -52,13 +52,13 @@ pub(super) fn record(
         r.iter()
             .position(|row| row.object == object && row.placed_by == placed_by)
     }) {
-        let prior = rows.as_ref().unwrap()[index];
+        let prior = rows.as_ref().or_rollback("rows")[index];
         if (plus_one && !prior.plus_one)
             || (lore && !prior.lore)
             || (on_creature && !prior.on_creature)
             || (plus_one && on_creature && !prior.plus_one_on_creature)
         {
-            let row = &mut rows.as_mut().unwrap()[index];
+            let row = &mut rows.as_mut().or_rollback("rows")[index];
             row.plus_one |= plus_one;
             row.lore |= lore;
             row.on_creature |= on_creature;
@@ -91,7 +91,7 @@ pub(super) fn mark_creature_entry(rows: &mut Rows, object: ObjectRef) {
     }) {
         for row in rows
             .as_mut()
-            .unwrap()
+            .or_rollback("rows")
             .iter_mut()
             .filter(|row| row.object == object)
         {

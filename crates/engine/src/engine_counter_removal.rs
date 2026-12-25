@@ -106,16 +106,16 @@ impl Game {
             .state
             .resolving
             .as_mut()
-            .unwrap()
+            .or_rollback("active resolution")
             .target_counter_removal
             .take()
-            .unwrap();
+            .or_rollback("target counter removal");
         if self.on_battlefield(choice.target.card)
             && self.object_ref(choice.target.card) == choice.target
         {
             self.pay_counters(choice.target.card, &choice.selected);
             if !choice.selected.is_empty() {
-                let resolution = self.state.resolving.as_ref().unwrap();
+                let resolution = self.state.active_resolution();
                 if let Some(Instruction::MayRemoveAnySourceCounterReflexive(ability)) =
                     resolution.program.get(resolution.pc - 1)
                 {

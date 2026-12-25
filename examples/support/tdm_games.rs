@@ -770,7 +770,13 @@ impl Tracker {
             after,
         });
     }
-    fn before(&mut self, g: &Game, view: &Observation, action: &Action, preview_harmonize: bool) {
+    fn before(
+        &mut self,
+        g: &Game,
+        view: &Observation,
+        action: &Action,
+        preview_harmonize: bool,
+    ) -> Result<(), String> {
         // Read receipts only; neither these reads nor any private field affects policy.
         if let (
             Some(a),
@@ -789,10 +795,10 @@ impl Tracker {
                 let mut comparison = g.clone();
                 comparison
                     .apply(
-                        g.actor().unwrap(),
+                        g.actor().ok_or("missing actor for harmonize preview")?,
                         Action::ChooseHarmonizer { object: None },
                     )
-                    .expect("offered counterfactual choice");
+                    .map_err(|e| format!("harmonize preview failed: {e}"))?;
                 without_helper_generic = comparison
                     .state
                     .announcing
@@ -865,8 +871,7 @@ impl Tracker {
                                     && o.colors & (1 << color.index()) != 0
                             }),
                         "Call actual recipient subtype/color/controller mismatch",
-                    )
-                    .expect("offered exact subtype");
+                    )?;
                     let entry = self.calls.entry(r.item.id).or_default();
                     entry.controller = Some(r.item.controller);
                     entry
@@ -880,6 +885,7 @@ impl Tracker {
                 }
             }
         }
+        Ok(())
     }
     fn inspect(
         &mut self,
@@ -888,7 +894,7 @@ impl Tracker {
         action: &Action,
         decision: usize,
         g: &Game,
-    ) {
+    ) -> Result<(), String> {
         for packet in &after.packets {
             if packet.kind == StackKind::Spell && !packet.is_copy && !before.has_packet(packet.id) {
                 if packet.cast.is_some_and(|c| c.beheld == Some(true))
@@ -955,7 +961,10 @@ impl Tracker {
             .filter(|id| !after.has_packet(*id))
             .collect();
         for id in finished {
-            let proof = self.resolving.remove(&id).unwrap();
+            let proof = self
+                .resolving
+                .remove(&id)
+                .ok_or_else(|| format!("missing resolution proof for packet {id}"))?;
             self.resolved(proof, before, after, decision, g);
         }
         for (&packet, call) in &mut self.calls {
@@ -975,7 +984,7 @@ impl Tracker {
                         .exact(object)
                         .filter(|o| {
                             o.zone == Zone::Battlefield
-                                && o.controller == call.controller.unwrap()
+                                && Some(o.controller) == call.controller
                                 && g.has_subtype(object.card, "Dragon")
                                 && o.plus > count
                         })
@@ -991,6 +1000,7 @@ impl Tracker {
                 call.terminal_decision = Some(decision);
             }
         }
+        Ok(())
     }
     fn resolved(
         &mut self,
@@ -1547,7 +1557,10 @@ fn run_one(
                 "generic rejection memory filtered every action",
             )?;
             let offered: Vec<_> = eligible.iter().map(|(_, a)| a.clone()).collect();
-            let index = eligible[policy::smoke_index(&game, &offered)].0;
+            let index = eligible
+                .get(policy::smoke_index(&game, &offered))
+                .ok_or("no eligible TDM policy choice")?
+                .0;
             let action = actions[index].clone();
             if matches!(action, Action::Concede) {
                 return Err(format!(
@@ -1600,7 +1613,7 @@ fn run_one(
                     &observation,
                     &action,
                     sampled_root == Some("harmonize_contribution"),
-                );
+                )?;
                 Some(Frame::read(&game, &observation))
             } else {
                 None
@@ -1613,7 +1626,7 @@ fn run_one(
             basic.inspect(&game);
             if let (Some(t), Some(before)) = (&mut tracker, before) {
                 let after = Frame::read(&game, &game.observe(actor));
-                t.inspect(&before, &after, &action, decisions, &game);
+                t.inspect(&before, &after, &action, decisions, &game)?;
             }
             decisions += 1;
         }
@@ -1674,10 +1687,9 @@ fn run_one(
             let payload = serde_json::json!({"workload":WORKLOAD,"catalogue":CATALOGUE_VERSION,"deck_source_sha256":DECKS_SHA256,"harness_source_sha256":harness_sha256(),"execution_inputs_sha256":w.execution_inputs_sha256,"printed_outcome_ledger_sha256":w.proof_ledger_sha256,"physical_manifest_sha256":physical_manifest_sha256(),"trace_schema":2,"case_id":case.id(),"case":case,"ordered_config":config,"actions":trace,"decisions":decisions,"repetition":repetition,"turns":game.observe(case.starting_player).turn,"outcome":game.outcome(),"terminal_cause":cause,"cards_cast":basic.cards,"spell_colors":basic.colors,"cast_count":basic.casts,"meaningful_interactions":t.meaningful,"witness_counts":t.counts,"owned_root_proofs":owned_root_proofs,"witness_receipts":t.receipts,"owned_root_kinds":roots,"final_snapshot_debug_sha256":snapshot_hash,"final_both_observations_sha256":observations_hash});
             let bytes = serde_json::to_vec(&payload).map_err(err)?;
             let digest = sha256(&bytes);
-            let path = dir
-                .ok_or("verification requires persistent evidence directory")?
-                .join(format!("{}-trace.json", case.id()));
-            std::fs::create_dir_all(path.parent().unwrap()).map_err(err)?;
+            let dir = dir.ok_or("verification requires persistent evidence directory")?;
+            std::fs::create_dir_all(dir).map_err(err)?;
+            let path = dir.join(format!("{}-trace.json", case.id()));
             write_bytes(&path, &bytes)?;
             trace_file = Some(path.display().to_string());
             raw_trace_sha256 = Some(digest);
@@ -1695,7 +1707,7 @@ fn run_one(
             repetition,
             decisions,
             turns: game.observe(case.starting_player).turn,
-            outcome: game.outcome().unwrap(),
+            outcome: game.outcome().ok_or("missing terminal outcome")?,
             cause,
             cards_cast: basic.cards,
             spell_colors: basic.colors,
@@ -1843,7 +1855,7 @@ pub fn aggregate(w: &Workload, dir: &Path) -> Result<Report, String> {
             all = Some(r);
         }
     }
-    let mut result: Report = all.unwrap();
+    let mut result: Report = all.ok_or("no verification shards to aggregate")?;
     result.standard_cases = 48;
     result.freeform_cases = 4;
     result.games_per_second = result.games.len() as f64 / result.measured_seconds;

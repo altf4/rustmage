@@ -178,7 +178,9 @@ impl Game {
         proposed: Option<&Action>,
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
-        let s = self.hand_library_search().unwrap();
+        let s = self
+            .hand_library_search()
+            .or_rollback("hand library search");
         if s.include_graveyard {
             for zones in 1..=(HAND | LIBRARY | GRAVEYARD) {
                 if zones != s.zones
@@ -239,10 +241,10 @@ impl Game {
         self.state
             .linked_choices
             .as_mut()
-            .unwrap()
+            .or_rollback("linked choice")
             .hand_library_search
             .as_mut()
-            .unwrap()
+            .or_rollback("hand library search")
             .zones = (u8::from(hand) * HAND)
             | (u8::from(library) * LIBRARY)
             | (u8::from(graveyard) * GRAVEYARD);
@@ -254,30 +256,33 @@ impl Game {
             .state
             .linked_choices
             .as_mut()
-            .unwrap()
+            .or_rollback("linked choice")
             .hand_library_search
             .as_mut()
-            .unwrap();
+            .or_rollback("hand library search");
         match &mut search.selection {
             Selection::One {
                 object: selected, ..
             } => *selected = Some(object),
             Selection::Names { names, objects } => {
-                let slot = name_slot(*names, card).expect("legal named search candidate");
+                let slot = name_slot(*names, card).or_rollback("legal named search candidate");
                 objects[slot] = Some(object);
             }
         }
     }
     pub(super) fn finish_hand_library_search(&mut self) {
-        let selected = self.hand_library_selected(self.hand_library_search().unwrap());
+        let selected = self.hand_library_selected(
+            self.hand_library_search()
+                .or_rollback("hand library search"),
+        );
         let s = self
             .state
             .linked_choices
             .as_mut()
-            .unwrap()
+            .or_rollback("linked choice")
             .hand_library_search
             .take()
-            .unwrap();
+            .or_rollback("hand library search");
         let searched_library = s.zones & LIBRARY != 0;
         if searched_library {
             self.library_searched(s.player);

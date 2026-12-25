@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             mana_component: true,
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::RemovePermanentCounters {
-                    amount: std::num::NonZeroU16::new(2).unwrap(),
+                    amount: printed_nonzero!(2),
                     kind: CounterKind::PlusOne,
                     bearer_kinds: 1,
                 },

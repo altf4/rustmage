@@ -10,12 +10,9 @@ fn table() -> &'static HashMap<&'static str, Vec<&'static str>> {
         crate::cards::generated::catalogue()
             .outside_names
             .lines()
-            .map(|line| {
-                let mut fields = line.split('\t');
-                let id = fields.next().expect("outside name row has identity");
-                let names: Vec<_> = fields.collect();
-                assert!(!names.is_empty(), "outside name row has names");
-                (id, names)
+            .filter_map(|line| {
+                let (id, names) = line.split_once('\t')?;
+                Some((id, names.split('\t').collect()))
             })
             .collect()
     })

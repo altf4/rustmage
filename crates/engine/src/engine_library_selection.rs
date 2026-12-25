@@ -271,7 +271,7 @@ impl Game {
         let land = self.current_kinds(id) & 2 != 0;
         let battlefield = stage == TopLandStage::BattlefieldOrHand;
         self.remember_private_library_top(owner, owner, object);
-        self.state.resolving.as_mut().unwrap().selection = Some(Box::new(LibrarySelection {
+        self.state.active_resolution_mut().selection = Some(Box::new(LibrarySelection {
             // Ineligible hidden cards still take the same first decision. The
             // opponent must not infer landness from public resolution pacing.
             alternating: None,
@@ -338,12 +338,10 @@ impl Game {
         );
         if pending {
             self.state
-                .resolving
-                .as_mut()
-                .unwrap()
+                .active_resolution_mut()
                 .selection
                 .as_mut()
-                .unwrap()
+                .or_rollback("selection")
                 .top_land = Some(TopLandStage::HandThenLands);
         }
         pending
@@ -480,10 +478,10 @@ impl Game {
                     .state
                     .resolving
                     .as_mut()
-                    .unwrap()
+                    .or_rollback("active resolution")
                     .selection
                     .take()
-                    .unwrap();
+                    .or_rollback("selection");
                 frame.other_reveal = next;
                 next = Some(frame);
             }
@@ -492,7 +490,7 @@ impl Game {
         self.state.pending = Pending::EffectLibrarySelection {
             player: first.owner,
         };
-        self.state.resolving.as_mut().unwrap().selection = Some(first);
+        self.state.active_resolution_mut().selection = Some(first);
         true
     }
 
@@ -501,10 +499,10 @@ impl Game {
             .state
             .resolving
             .as_mut()
-            .unwrap()
+            .or_rollback("active resolution")
             .selection
             .take()
-            .unwrap();
+            .or_rollback("selection");
         for selected in &frame.selected {
             self.record_zone_reveal(
                 self.state.objects[selected.card as usize].card,
@@ -518,7 +516,7 @@ impl Game {
         {
             next.other_reveal = Some(frame);
             self.state.pending = Pending::EffectLibrarySelection { player: next.owner };
-            self.state.resolving.as_mut().unwrap().selection = Some(next);
+            self.state.active_resolution_mut().selection = Some(next);
             return true;
         }
         let frames = [other, Some(frame)];
@@ -632,12 +630,12 @@ impl Game {
                     effect.destination,
                     LibraryPickDestination::Battlefield | LibraryPickDestination::BattlefieldTapped
                 ));
-                self.state.resolving.as_mut().unwrap().moved_count = Some(0);
+                self.state.active_resolution_mut().moved_count = Some(0);
             }
             LibrarySelectionCompletion::OpponentRememberExile
             | LibrarySelectionCompletion::RememberExile => {
                 assert_eq!(effect.destination, LibraryPickDestination::Exile);
-                self.state.resolving.as_mut().unwrap().milled.clear();
+                self.state.active_resolution_mut().milled.clear();
             }
             LibrarySelectionCompletion::MayTransform
             | LibrarySelectionCompletion::ReflexiveEquipment(_) => {
@@ -760,7 +758,7 @@ impl Game {
         }
         let maximum_mana_value = effect.maximum_mana_value.map(|v| self.item_amount(v, item));
         if remembers_hand {
-            self.state.resolving.as_mut().unwrap().moved_count = Some(0);
+            self.state.active_resolution_mut().moved_count = Some(0);
         }
         let remaining: Vec<_> = self.state.players[owner.index()]
             .library
@@ -870,9 +868,9 @@ impl Game {
                 & 31
         });
         let requested = match spec.count {
-            LibrarySelectionCount::ControlledColors => {
-                available_colors.unwrap().count_ones() as usize
-            }
+            LibrarySelectionCount::ControlledColors => available_colors
+                .or_rollback("available colors")
+                .count_ones() as usize,
             LibrarySelectionCount::DistinctCardTypes(kinds) => kinds.count_ones() as usize,
             LibrarySelectionCount::OnePerKindGroup(_) => 2,
             LibrarySelectionCount::DistinctNoncreatureSpellTypesThisTurn => {
@@ -932,7 +930,7 @@ impl Game {
         } else {
             maximum
         };
-        self.state.resolving.as_mut().unwrap().selection = Some(Box::new(LibrarySelection {
+        self.state.active_resolution_mut().selection = Some(Box::new(LibrarySelection {
             alternating: None,
             other_reveal: None,
             top_land: None,
@@ -989,10 +987,10 @@ impl Game {
             .state
             .resolving
             .as_mut()
-            .unwrap()
+            .or_rollback("active resolution")
             .selection
             .as_mut()
-            .unwrap();
+            .or_rollback("selection");
         if minimum == frame.remaining.len() && !frame.public {
             frame.selected = std::mem::take(&mut frame.remaining);
             return self.finish_library_selection_internal();
@@ -1040,8 +1038,12 @@ impl Game {
         ) {
             return false;
         }
-        let resolution = self.state.resolving.as_mut().unwrap();
-        resolution.selection.as_mut().unwrap().alternating = Some(AlternatingLibraryPicks {
+        let resolution = self.state.active_resolution_mut();
+        resolution
+            .selection
+            .as_mut()
+            .or_rollback("selection")
+            .alternating = Some(AlternatingLibraryPicks {
             next: AlternatingLibraryPick::Hand,
             steps_left: look,
         });
@@ -1052,8 +1054,12 @@ impl Game {
         loop {
             let (owner, sequence, remaining, known_top) = {
                 let objects = &self.state.objects;
-                let resolution = self.state.resolving.as_mut().unwrap();
-                let frame = resolution.selection.as_mut().unwrap();
+                let resolution = self
+                    .state
+                    .resolving
+                    .as_mut()
+                    .or_rollback("active resolution");
+                let frame = resolution.selection.as_mut().or_rollback("selection");
                 let owner = frame.owner;
                 frame
                     .remaining
@@ -1063,7 +1069,7 @@ impl Game {
                     .retain(|&object| exact_library_card(objects, owner, object));
                 (
                     owner,
-                    frame.alternating.unwrap(),
+                    frame.alternating.or_rollback("alternating"),
                     frame.remaining.len(),
                     frame
                         .remaining
@@ -1079,10 +1085,12 @@ impl Game {
             }
             match (sequence.steps_left, remaining) {
                 (0, _) | (_, 0) => {
-                    self.state.resolving.as_mut().unwrap().selection = None;
+                    self.state.active_resolution_mut().selection = None;
                     return false;
                 }
-                (_, 1) => self.commit_alternating_library_pick(known_top.unwrap().card),
+                (_, 1) => {
+                    self.commit_alternating_library_pick(known_top.or_rollback("known top").card)
+                }
                 _ => {
                     self.state.pending = Pending::EffectLibrarySelection {
                         player: match sequence.next {
@@ -1098,11 +1106,15 @@ impl Game {
 
     fn commit_alternating_library_pick(&mut self, card: CardId) {
         let (owner, object, pick) = {
-            let resolution = self.state.resolving.as_mut().unwrap();
-            let frame = resolution.selection.as_mut().unwrap();
-            let index = frame.remaining.iter().position(|r| r.card == card).unwrap();
+            let resolution = self.state.active_resolution_mut();
+            let frame = resolution.selection.as_mut().or_rollback("selection");
+            let index = frame
+                .remaining
+                .iter()
+                .position(|r| r.card == card)
+                .or_rollback("commit alternating library pick");
             let object = frame.remaining[index];
-            let sequence = frame.alternating.as_mut().unwrap();
+            let sequence = frame.alternating.as_mut().or_rollback("alternating");
             let pick = sequence.next;
             sequence.steps_left = if frame.remaining.len() == 1 {
                 0
@@ -1255,10 +1267,10 @@ impl Game {
             .state
             .resolving
             .as_mut()
-            .unwrap()
+            .or_rollback("active resolution")
             .selection
             .as_mut()
-            .unwrap();
+            .or_rollback("selection");
         if f.alternating.is_some() {
             self.commit_alternating_library_pick(card);
             if !self.advance_alternating_library_picks() {
@@ -1266,7 +1278,11 @@ impl Game {
             }
             return;
         }
-        let index = f.remaining.iter().position(|r| r.card == card).unwrap();
+        let index = f
+            .remaining
+            .iter()
+            .position(|r| r.card == card)
+            .or_rollback("choose library selection");
         f.selected.push(f.remaining.remove(index));
     }
     pub(super) fn order_library_bottom(&mut self, card: CardId) {
@@ -1274,11 +1290,15 @@ impl Game {
             .state
             .resolving
             .as_mut()
-            .unwrap()
+            .or_rollback("active resolution")
             .selection
             .as_mut()
-            .unwrap();
-        let index = f.remaining.iter().position(|r| r.card == card).unwrap();
+            .or_rollback("selection");
+        let index = f
+            .remaining
+            .iter()
+            .position(|r| r.card == card)
+            .or_rollback("order library bottom");
         f.bottom.push(f.remaining.remove(index));
         if f.remaining.is_empty() {
             self.commit_library_selection();
@@ -1290,10 +1310,10 @@ impl Game {
             .state
             .resolving
             .as_ref()
-            .unwrap()
+            .or_rollback("active resolution")
             .selection
             .as_ref()
-            .unwrap();
+            .or_rollback("selection");
         let count = if count.random {
             count.eligible.len()
         } else {
@@ -1305,10 +1325,10 @@ impl Game {
                 .state
                 .resolving
                 .as_ref()
-                .unwrap()
+                .or_rollback("active resolution")
                 .selection
                 .as_ref()
-                .unwrap()
+                .or_rollback("selection")
                 .eligible[index]
                 .card;
             self.choose_library_selection(card);
@@ -1318,9 +1338,9 @@ impl Game {
         }
     }
     fn finish_library_selection_internal(&mut self) -> bool {
-        let resolution = self.state.resolving.as_mut().unwrap();
+        let resolution = self.state.active_resolution_mut();
         let chooser = resolution.item.controller;
-        let f = resolution.selection.as_mut().unwrap();
+        let f = resolution.selection.as_mut().or_rollback("selection");
         if f.completion == LibrarySelectionCompletion::RevealHandsInTurnOrder {
             return self.finish_each_library_hand_reveal();
         }
@@ -1391,22 +1411,20 @@ impl Game {
                 }
             }
             self.state
-                .resolving
-                .as_mut()
-                .unwrap()
+                .active_resolution_mut()
                 .selection
                 .as_mut()
-                .unwrap()
+                .or_rollback("selection")
                 .destination = LibraryPickDestination::Hand;
         }
         let f = self
             .state
             .resolving
             .as_mut()
-            .unwrap()
+            .or_rollback("active resolution")
             .selection
             .as_mut()
-            .unwrap();
+            .or_rollback("selection");
         if matches!(
             f.spec.remainder,
             LibraryRemainder::OptionalGraveyard | LibraryRemainder::OptionalBottom
@@ -1469,10 +1487,10 @@ impl Game {
             .state
             .resolving
             .as_mut()
-            .unwrap()
+            .or_rollback("active resolution")
             .selection
             .take()
-            .unwrap();
+            .or_rollback("selection");
         self.library_selected_to_hand(&frame);
         frame
             .remaining
@@ -1490,7 +1508,7 @@ impl Game {
         if forced {
             frame.selected.append(&mut frame.remaining);
         }
-        self.state.resolving.as_mut().unwrap().selection = Some(frame);
+        self.state.active_resolution_mut().selection = Some(frame);
         if forced {
             self.commit_library_selection();
             false
@@ -1505,10 +1523,10 @@ impl Game {
             .state
             .resolving
             .as_mut()
-            .unwrap()
+            .or_rollback("active resolution")
             .selection
             .take()
-            .unwrap();
+            .or_rollback("selection");
         frame
             .remaining
             .retain(|&card| exact_library_card(&self.state.objects, frame.owner, card));
@@ -1526,7 +1544,7 @@ impl Game {
                 frame.eligible.clone_from(&frame.remaining);
                 // With two cards left, both available destinations must receive a card.
                 frame.minimum = usize::from(frame.remaining.len() == 2);
-                self.state.resolving.as_mut().unwrap().selection = Some(frame);
+                self.state.active_resolution_mut().selection = Some(frame);
                 self.state.pending = Pending::EffectLibrarySelection { player: chooser };
                 true
             }
@@ -1536,7 +1554,7 @@ impl Game {
                 frame.selected = std::mem::take(&mut frame.remaining);
                 frame.destination = LibraryPickDestination::ExilePlayThisTurn;
                 frame.spec.remainder = LibraryRemainder::Keep;
-                self.state.resolving.as_mut().unwrap().selection = Some(frame);
+                self.state.active_resolution_mut().selection = Some(frame);
                 self.commit_library_selection();
                 false
             }
@@ -1558,10 +1576,10 @@ impl Game {
             .state
             .resolving
             .as_mut()
-            .unwrap()
+            .or_rollback("active resolution")
             .selection
             .take()
-            .unwrap();
+            .or_rollback("selection");
         if let Some(chosen) = frame.selected.pop() {
             assert_eq!(self.object_ref(chosen.card), chosen);
             assert_eq!(self.state.objects[chosen.card as usize].zone, Zone::Library);
@@ -1587,7 +1605,7 @@ impl Game {
         frame.spec.count = LibrarySelectionCount::All;
         frame.spec.remainder = LibraryRemainder::Graveyard;
         frame.maximum = frame.eligible.len();
-        self.state.resolving.as_mut().unwrap().selection = Some(frame);
+        self.state.active_resolution_mut().selection = Some(frame);
         // Keep the same private choice boundary even when no looked land qualifies.
         self.state.pending = Pending::EffectLibrarySelection { player: owner };
     }
@@ -1615,10 +1633,10 @@ impl Game {
             .state
             .resolving
             .as_mut()
-            .unwrap()
+            .or_rollback("active resolution")
             .selection
             .take()
-            .unwrap();
+            .or_rollback("selection");
         let owner = f.owner;
         if f.completion == LibrarySelectionCompletion::MayPutLookedTopInGraveyard {
             if let Some(&top) = f.selected.first()
@@ -1628,7 +1646,7 @@ impl Game {
             }
             return;
         }
-        let chooser = self.state.resolving.as_ref().unwrap().item.controller;
+        let chooser = self.state.active_resolution().item.controller;
         let remembers_hand = f.completion.tracks_hand_selection();
         let private_top_pick = !f.public && f.destination == LibraryPickDestination::Top;
         let preserves_looked_top = private_top_pick
@@ -1725,7 +1743,7 @@ impl Game {
                 self.library_selected_to_hand(&f);
             } else {
                 f.entering = true;
-                self.state.resolving.as_mut().unwrap().selection = Some(f);
+                self.state.active_resolution_mut().selection = Some(f);
                 self.stage_entries(moves, None);
             }
             return;
@@ -1780,7 +1798,7 @@ impl Game {
                 .iter()
                 .filter(|event| event.moved && event.destination == Zone::Hand)
                 .count();
-            self.state.resolving.as_mut().unwrap().moved_count =
+            self.state.active_resolution_mut().moved_count =
                 Some(u64::try_from(count).capacity("selected hand count exhausted"));
         }
         if matches!(
@@ -1795,7 +1813,7 @@ impl Game {
                             .exile_permissions
                             .iter_mut()
                             .find(|p| p.object == event.after && p.player == owner && !p.cast_only)
-                            .unwrap()
+                            .or_rollback("commit library selection")
                             .cast_only = true;
                     }
                 }
@@ -1821,7 +1839,7 @@ impl Game {
                     }
                 }
             }
-            self.state.resolving.as_mut().unwrap().remembered_objects =
+            self.state.active_resolution_mut().remembered_objects =
                 (!exiled.is_empty()).then(|| exiled.into());
         }
         if let LibraryPickDestination::ExileFaceDownPlay { spend_any_mana } = f.destination {
@@ -1833,8 +1851,8 @@ impl Game {
         }
         if f.destination == LibraryPickDestination::Hideaway {
             let events = self.move_objects_raw(&ids, Zone::Exile);
-            let item = &self.state.resolving.as_ref().unwrap().item;
-            let source = item.source.expect("hideaway has source").object;
+            let item = &self.state.active_resolution().item;
+            let source = item.source.or_rollback("hideaway has source").object;
             let origin = item.source_ability_origin;
             for event in &events {
                 if event.moved && event.destination == Zone::Exile {
@@ -1893,7 +1911,7 @@ impl Game {
                 } => (counters, Some(maximum_mana_value)),
                 _ => (&[][..], None),
             };
-            let resolution = self.state.resolving.as_mut().unwrap();
+            let resolution = self.state.active_resolution_mut();
             let public_origin = matches!(
                 f.completion,
                 LibrarySelectionCompletion::BattlefieldFallbackToHand { .. }
@@ -1902,7 +1920,10 @@ impl Game {
                 LibrarySelectionCompletion::BattlefieldFallbackToHand { keywords, .. }
                     if keywords != Keywords::NONE =>
                 {
-                    let source = resolution.item.source.expect("library entry grant source");
+                    let source = resolution
+                        .item
+                        .source
+                        .or_rollback("library entry grant source");
                     Some((source.object, keywords))
                 }
                 _ => None,
@@ -1931,7 +1952,7 @@ impl Game {
             LibrarySelectionCompletion::RememberExile
                 | LibrarySelectionCompletion::OpponentRememberExile
         ) {
-            self.state.resolving.as_mut().unwrap().milled = events
+            self.state.active_resolution_mut().milled = events
                 .iter()
                 .filter(|event| event.moved && event.destination == Zone::Exile)
                 .map(|event| event.after)
@@ -2124,12 +2145,10 @@ impl Game {
                 .then_some(event.after)
             }) {
                 self.state
-                    .resolving
-                    .as_mut()
-                    .unwrap()
+                    .active_resolution_mut()
                     .selection
                     .as_mut()
-                    .unwrap()
+                    .or_rollback("selection")
                     .selected[0] = redirected;
             }
             return;
@@ -2155,12 +2174,10 @@ impl Game {
             })
             .collect();
         self.state
-            .resolving
-            .as_mut()
-            .unwrap()
+            .active_resolution_mut()
             .selection
             .as_mut()
-            .unwrap()
+            .or_rollback("selection")
             .entered
             .extend(entered);
     }
@@ -2178,10 +2195,10 @@ impl Game {
             .state
             .resolving
             .as_mut()
-            .unwrap()
+            .or_rollback("active resolution")
             .selection
             .take()
-            .unwrap();
+            .or_rollback("selection");
         if accept && let Some(&recipient) = frame.entered.first() {
             self.transform_permanent(recipient);
         }
@@ -2201,11 +2218,14 @@ impl Game {
         })
     }
     fn advance_library_cloak(&mut self, mut frame: Box<LibrarySelection>) -> bool {
-        let controller = self.state.resolving.as_ref().unwrap().item.controller;
+        let controller = self.state.active_resolution().item.controller;
         // CR 701.58e: each card from the same library is cloaked separately.
         // Keep the selected order across entry and replacement continuations.
         for _ in 0..frame.selected.len() {
-            let object = frame.selected.pop().expect("remaining cloak selection");
+            let object = frame
+                .selected
+                .pop()
+                .or_rollback("remaining cloak selection");
             let entry = if frame.public {
                 self.face_down_entry(object, controller, FaceDownCause::Cloak, false)
             } else {
@@ -2213,7 +2233,7 @@ impl Game {
             };
             if let Some(entry) = entry {
                 frame.entering = true;
-                self.state.resolving.as_mut().unwrap().selection = Some(frame);
+                self.state.active_resolution_mut().selection = Some(frame);
                 self.stage_entries(vec![entry], None);
                 return true;
             }
@@ -2223,7 +2243,7 @@ impl Game {
     }
 
     pub(super) fn finish_entered_library_selection(&mut self) -> bool {
-        let resolution = self.state.resolving.as_ref().unwrap();
+        let resolution = self.state.active_resolution();
         let Some(frame) = resolution.selection.as_ref().filter(|frame| frame.entering) else {
             return false;
         };
@@ -2233,8 +2253,8 @@ impl Game {
                 .first()
                 .is_some_and(|&object| self.can_transform_permanent(object))
         {
-            let resolution = self.state.resolving.as_mut().unwrap();
-            let frame = resolution.selection.as_mut().unwrap();
+            let resolution = self.state.active_resolution_mut();
+            let frame = resolution.selection.as_mut().or_rollback("selection");
             frame.entering = false;
             frame.transform_pending = true;
             self.state.pending = Pending::EffectOptional {
@@ -2243,8 +2263,8 @@ impl Game {
             };
             return true;
         }
-        let resolution = self.state.resolving.as_mut().unwrap();
-        let mut frame = resolution.selection.take().unwrap();
+        let resolution = self.state.active_resolution_mut();
+        let mut frame = resolution.selection.take().or_rollback("selection");
         if frame.destination == LibraryPickDestination::Cloak {
             return self.advance_library_cloak(frame);
         }
@@ -2265,16 +2285,16 @@ impl Game {
                 completion,
                 LibrarySelectionCompletion::RememberEnteredCount(_)
             ) {
-                self.state.resolving.as_mut().unwrap().moved_count = Some(entered.len() as u64);
+                self.state.active_resolution_mut().moved_count = Some(entered.len() as u64);
             } else if let LibrarySelectionCompletion::ReflexiveEquipment(ability) = completion
                 && !entered.is_empty()
             {
-                let item = self.state.resolving.as_ref().unwrap().item.clone();
+                let item = self.state.active_resolution().item.clone();
                 self.queue_reflexive_objects(&item, ability, entered);
             } else if completion == LibrarySelectionCompletion::SacrificeEnteredAtNextOwnEndStep
                 && !entered.is_empty()
             {
-                let item = self.state.resolving.as_ref().unwrap().item.clone();
+                let item = self.state.active_resolution().item.clone();
                 self.register_delayed_token_cleanup(
                     &item,
                     entered.into(),

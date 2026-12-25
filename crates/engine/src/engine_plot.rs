@@ -80,12 +80,16 @@ impl PlotPaymentView {
     }
 
     fn choose_x(mut self, x: u32) -> Self {
-        let symbols = self.x_symbols.take().expect("variable Plot cost").get();
+        let symbols = self
+            .x_symbols
+            .take()
+            .or_rollback("variable Plot cost")
+            .get();
         self.cost.generic = self
             .cost
             .generic
-            .checked_add(symbols.checked_mul(x).expect("legal Plot X"))
-            .expect("legal Plot total");
+            .checked_add(symbols.checked_mul(x).or_rollback("legal Plot X"))
+            .or_rollback("legal Plot total");
         self
     }
 }
@@ -221,7 +225,10 @@ impl Game {
             controller: actor,
             cost: self.reduced_plot_cost(
                 actor,
-                self.state.objects[card as usize].card.plot_cost().unwrap(),
+                self.state.objects[card as usize]
+                    .card
+                    .plot_cost()
+                    .or_rollback("plot cost"),
             ),
             phyrexian_life: None,
             from_library: false,
@@ -371,7 +378,14 @@ impl Game {
     }
 
     pub(super) fn choose_plot_x(&mut self, value: u32) {
-        let request = self.state.plot.as_mut().unwrap().payment.as_mut().unwrap();
+        let request = self
+            .state
+            .plot
+            .as_mut()
+            .or_rollback("plot")
+            .payment
+            .as_mut()
+            .or_rollback("payment");
         *request = request.choose_x(value);
         self.state.pending = Pending::PlotPayment {
             player: request.controller,
@@ -379,7 +393,14 @@ impl Game {
     }
 
     pub(super) fn finish_plot(&mut self, payment: Mana) {
-        let pending = self.state.plot.as_mut().unwrap().payment.take().unwrap();
+        let pending = self
+            .state
+            .plot
+            .as_mut()
+            .or_rollback("plot")
+            .payment
+            .take()
+            .or_rollback("payment");
         self.spend_mana_for(pending.controller, payment, pending.purpose());
         if pending.foretell {
             self.foretell(pending);
@@ -576,7 +597,7 @@ impl Game {
             self.state
                 .plot
                 .as_mut()
-                .unwrap()
+                .or_rollback("plot")
                 .foretold
                 .push(ForetoldCard {
                     serial,
@@ -704,13 +725,13 @@ impl Game {
         flash_surcharge: bool,
         granted: bool,
     ) {
-        let cast = item.cast.as_mut().expect("foretold spell");
+        let cast = item.cast.as_mut().or_rollback("foretold spell");
         cast.method = CastMethod::Foretell;
         cast.flash_surcharge = flash_surcharge;
         cast.spend_any_mana = false;
         cast.exile_on_graveyard = false;
         cast.stash_origin = false;
-        let definition = item.source.expect("foretold spell source").card;
+        let definition = item.source.or_rollback("foretold spell source").card;
         if !granted && definition.foretell_x_symbols() == 0 && definition.x_symbols() > 0 {
             item.x = Some(0);
         }

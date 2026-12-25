@@ -129,8 +129,8 @@ impl Game {
         color: crate::cards::ChoiceColor,
         subtype: &'static str,
     ) {
-        let r = self.state.resolving.as_ref().unwrap();
-        let sequence = r.color_sequence.as_ref().unwrap();
+        let r = self.state.active_resolution();
+        let sequence = r.color_sequence.as_ref().or_rollback("color sequence");
         let player = sequence.player;
         let mut required = [0; 2];
         required[player.index()] = sequence.selected.len() as u32 + 1;
@@ -140,8 +140,12 @@ impl Game {
             .iter()
             .map(|(_, object)| *object)
             .collect();
-        let source = r.item.source.expect("object-backed color choice").object;
-        self.state.resolving.as_mut().unwrap().choice = Some(Box::new(EffectChoice {
+        let source = r
+            .item
+            .source
+            .or_rollback("object-backed color choice")
+            .object;
+        self.state.active_resolution_mut().choice = Some(Box::new(EffectChoice {
             discard_draw: None,
             discarded: None,
             kind: EffectChoiceKind::ColorCounter { color, subtype },
@@ -165,7 +169,7 @@ impl Game {
     pub(super) fn start_ward_discard_choice(&mut self, item: &SpellView, payer: Player) {
         let mut required = [0; 2];
         required[payer.index()] = 1;
-        self.state.resolving.as_mut().unwrap().choice = Some(Box::new(EffectChoice {
+        self.state.active_resolution_mut().choice = Some(Box::new(EffectChoice {
             discard_draw: None,
             discarded: None,
             kind: EffectChoiceKind::Discard,
@@ -173,7 +177,7 @@ impl Game {
             amount: 1,
             source: item
                 .source
-                .expect("effect choice requires object source")
+                .or_rollback("effect choice requires object source")
                 .object,
             required,
             selected: Default::default(),
@@ -196,22 +200,25 @@ impl Game {
     ) -> bool {
         let bearer_kinds = kind
             .resolution_counter_kinds()
-            .expect("counter payment kind");
-        let resolution = self.state.resolving.as_ref().unwrap();
+            .or_rollback("counter payment kind");
+        let resolution = self.state.active_resolution();
         let skip_to = unpaid_skip.map(|skip| {
-            let end = resolution.pc.checked_add(skip).expect("program offset");
+            let end = resolution
+                .pc
+                .checked_add(skip)
+                .or_rollback("program offset");
             assert!(end <= resolution.program.len());
             end
         });
         if !self.visit_resolution_counter_payments(item.controller, bearer_kinds, &mut |_| true) {
             if let Some(end) = skip_to {
-                self.state.resolving.as_mut().unwrap().pc = end;
+                self.state.active_resolution_mut().pc = end;
             }
             return false;
         }
         let mut required = [0; 2];
         required[item.controller.index()] = 1;
-        self.state.resolving.as_mut().unwrap().choice = Some(Box::new(EffectChoice {
+        self.state.active_resolution_mut().choice = Some(Box::new(EffectChoice {
             discard_draw: None,
             discarded: None,
             kind,
@@ -219,7 +226,7 @@ impl Game {
             amount: 1,
             source: item
                 .source
-                .expect("effect choice requires object source")
+                .or_rollback("effect choice requires object source")
                 .object,
             required,
             selected: Default::default(),
@@ -470,7 +477,9 @@ impl Game {
             EffectChoiceKind::ExcludeExiledCardFromCast { .. }
                 | EffectChoiceKind::ReturnRememberedExileToLibrary
         ) {
-            let resolution = self.state.resolving.as_ref().unwrap();
+            let Some(resolution) = self.state.resolving.as_ref() else {
+                return false;
+            };
             let card = &self.state.objects[object.card as usize];
             return card.zone == Zone::Exile
                 && self.object_ref(object.card) == object
@@ -490,7 +499,13 @@ impl Game {
             return false;
         }
         if let EffectChoiceKind::CopyRememberedExileCastFree { excluded_kinds } = choice.kind {
-            return player == self.state.resolving.as_ref().unwrap().item.controller
+            return player
+                == match self.state.resolving.as_ref() {
+                    Some(value) => value,
+                    None => return false,
+                }
+                .item
+                .controller
                 && self.remembered_exile_copy_candidate(object, excluded_kinds);
         }
         if matches!(
@@ -498,7 +513,11 @@ impl Game {
             EffectChoiceKind::ReturnTargetPlayersCreatures
                 | EffectChoiceKind::ExileTargetPlayersGreatestPowerCreature
         ) {
-            let item = &self.state.resolving.as_ref().unwrap().item;
+            let item = &match self.state.resolving.as_ref() {
+                Some(value) => value,
+                None => return false,
+            }
+            .item;
             return player == item.controller
                 && self.object_ref(object.card) == object
                 && self.on_battlefield(object.card)
@@ -510,7 +529,11 @@ impl Game {
                 && !picks.contains(object);
         }
         if choice.kind == EffectChoiceKind::CopyOtherControlledCastTarget {
-            let item = &self.state.resolving.as_ref().unwrap().item;
+            let item = &match self.state.resolving.as_ref() {
+                Some(value) => value,
+                None => return false,
+            }
+            .item;
             return item.controller == player && self.is_other_controlled_cast_target(item, object);
         }
         if matches!(choice.kind, EffectChoiceKind::UnattachEquipmentTapBearer(_)) {
@@ -538,7 +561,11 @@ impl Game {
             return self.keep_shared_type_candidate(choice, object);
         }
         if choice.kind == EffectChoiceKind::ReturnCombatDamageContributor {
-            let item = &self.state.resolving.as_ref().unwrap().item;
+            let item = &match self.state.resolving.as_ref() {
+                Some(value) => value,
+                None => return false,
+            }
+            .item;
             return item.controller == player
                 && self.on_battlefield(object.card)
                 && self.object_ref(object.card) == object
@@ -556,7 +583,11 @@ impl Game {
         if let EffectChoiceKind::TransformPermanent(filter)
         | EffectChoiceKind::OrderTransformations(filter) = choice.kind
         {
-            let item = &self.state.resolving.as_ref().unwrap().item;
+            let item = &match self.state.resolving.as_ref() {
+                Some(value) => value,
+                None => return false,
+            }
+            .item;
             return self.transformation_candidate(item, object, filter)
                 && match choice.kind {
                     EffectChoiceKind::TransformPermanent(_) => item.controller == player,
@@ -567,12 +598,20 @@ impl Game {
                 };
         }
         if let EffectChoiceKind::AttemptTransformPermanent(filter) = choice.kind {
-            let item = &self.state.resolving.as_ref().unwrap().item;
+            let item = &match self.state.resolving.as_ref() {
+                Some(value) => value,
+                None => return false,
+            }
+            .item;
             return item.controller == player
                 && self.transformation_filter_matches(item, object, filter);
         }
         if let EffectChoiceKind::GrowEquippedOrControlledNamedByHand(name) = choice.kind {
-            let item = &self.state.resolving.as_ref().unwrap().item;
+            let item = &match self.state.resolving.as_ref() {
+                Some(value) => value,
+                None => return false,
+            }
+            .item;
             return item.controller == player
                 && self.on_battlefield(object.card)
                 && self.object_ref(object.card) == object
@@ -623,23 +662,35 @@ impl Game {
             return false;
         }
         if choice.kind == EffectChoiceKind::SacrificeCombatDamageDealer
-            && self.live_combat_damage_dealer(&self.state.resolving.as_ref().unwrap().item)
-                != Some(object.card)
+            && self.live_combat_damage_dealer(
+                &match self.state.resolving.as_ref() {
+                    Some(value) => value,
+                    None => return false,
+                }
+                .item,
+            ) != Some(object.card)
         {
             return false;
         }
         let excluded = match choice.kind {
-            EffectChoiceKind::SacrificeExceptAttackingAttachment => self
-                .state
-                .resolving
-                .as_ref()
-                .unwrap()
+            EffectChoiceKind::SacrificeExceptAttackingAttachment => {
+                match self.state.resolving.as_ref() {
+                    Some(value) => value,
+                    None => return false,
+                }
                 .item
                 .attachment_trigger
                 .as_ref()
-                .map(|event| event.recipient),
+                .map(|event| event.recipient)
+            }
             EffectChoiceKind::SacrificeExceptSourceAttachment => self
-                .attached_permanent(&self.state.resolving.as_ref().unwrap().item)
+                .attached_permanent(
+                    &match self.state.resolving.as_ref() {
+                        Some(value) => value,
+                        None => return false,
+                    }
+                    .item,
+                )
                 .map(|id| self.object_ref(id)),
             _ => None,
         };
@@ -731,7 +782,14 @@ impl Game {
                 && choice.selected[player.index()].is_empty()
                 && self.has_subtype(object.card, subtype)
                 && self
-                    .reflexive_equipment_for(&self.state.resolving.as_ref().unwrap().item, object)
+                    .reflexive_equipment_for(
+                        &match self.state.resolving.as_ref() {
+                            Some(value) => value,
+                            None => return false,
+                        }
+                        .item,
+                        object,
+                    )
                     .next()
                     .is_some();
         }
@@ -822,7 +880,11 @@ impl Game {
             return !picks.contains(object) && self.face_up_disguise_creature(player, object);
         }
         if choice.kind == EffectChoiceKind::TransferSuspectToEventCreature {
-            let item = &self.state.resolving.as_ref().unwrap().item;
+            let item = &match self.state.resolving.as_ref() {
+                Some(value) => value,
+                None => return false,
+            }
+            .item;
             return player == item.controller
                 && choice.selected[player.index()].is_empty()
                 && self.can_transfer_suspect(item, object);
@@ -891,7 +953,12 @@ impl Game {
         {
             let owner = match choice.kind {
                 EffectChoiceKind::ReturnControllerGraveyardToHandRememberManaValue(_) => {
-                    self.state.resolving.as_ref().unwrap().item.controller
+                    match self.state.resolving.as_ref() {
+                        Some(value) => value,
+                        None => return false,
+                    }
+                    .item
+                    .controller
                 }
                 _ => player,
             };
@@ -1014,7 +1081,13 @@ impl Game {
             choice.kind.payment_kind(),
             EffectChoiceKind::DiscardedLand { .. }
         ) {
-            return self.state.resolving.as_ref().unwrap().item.controller == player
+            return match self.state.resolving.as_ref() {
+                Some(value) => value,
+                None => return false,
+            }
+            .item
+            .controller
+                == player
                 && self.object_ref(object.card) == object
                 && picks.member(object)
                 && matches!(
@@ -1093,7 +1166,12 @@ impl Game {
                 && self.graveyard_target_can_enter(object, player, maximum_mana_value);
         }
         if let EffectChoiceKind::ControllerGraveyardNonlegendaryCreature { .. } = choice.kind {
-            let controller = self.state.resolving.as_ref().unwrap().item.controller;
+            let controller = match self.state.resolving.as_ref() {
+                Some(value) => value,
+                None => return false,
+            }
+            .item
+            .controller;
             return choice.selected[player.index()].is_empty()
                 && self.nonlegendary_creature_in_graveyard(object, controller);
         }
@@ -1324,11 +1402,11 @@ impl Game {
                     } => {
                         let view = self.object_view(object.card);
                         view.is_creature()
-                            && view
-                                .power
-                                .checked_add(view.toughness)
-                                .expect("total statistics")
-                                .max(0)
+                            && match view.power.checked_add(view.toughness) {
+                                Some(value) => value,
+                                None => return false,
+                            }
+                            .max(0)
                                 <= i128::from(maximum_total_stats)
                     }
                     EffectChoiceKind::ExileFromHand => o.is_card(),
@@ -1462,7 +1540,7 @@ impl Game {
             amount: 0,
             source: item
                 .source
-                .expect("effect choice requires object source")
+                .or_rollback("effect choice requires object source")
                 .object,
             required: [0; 2],
             selected: Default::default(),
@@ -1509,7 +1587,7 @@ impl Game {
             choice.required[player.index()] =
                 u32::try_from(half.min(available)).capacity("half choice count exhausted");
         }
-        self.state.resolving.as_mut().unwrap().choice = Some(Box::new(choice));
+        self.state.active_resolution_mut().choice = Some(Box::new(choice));
         self.advance_effect_choice()
     }
     pub(super) fn start_discard_any_draw(
@@ -1546,8 +1624,8 @@ impl Game {
             );
             return false;
         }
-        let pc = self.state.resolving.as_ref().unwrap().pc;
-        self.state.resolving.as_mut().unwrap().choice = Some(Box::new(EffectChoice {
+        let pc = self.state.active_resolution().pc;
+        self.state.active_resolution_mut().choice = Some(Box::new(EffectChoice {
             discarded: None,
             discard_draw: Some(DiscardDrawChoice {
                 players: participants,
@@ -1560,7 +1638,7 @@ impl Game {
             amount: 0,
             source: item
                 .source
-                .expect("effect choice requires object source")
+                .or_rollback("effect choice requires object source")
                 .object,
             required: [0; 2],
             selected: Default::default(),
@@ -1608,7 +1686,7 @@ impl Game {
         life: u16,
     ) {
         if repetitions != 0 {
-            self.state.resolving.as_mut().unwrap().repeated_life_choice =
+            self.state.active_resolution_mut().repeated_life_choice =
                 Some(Box::new(RepeatedLifeChoice {
                     payer,
                     remaining: repetitions,
@@ -1617,7 +1695,7 @@ impl Game {
         }
     }
     pub(super) fn advance_repeated_life_choice(&mut self) -> bool {
-        let resolution = self.state.resolving.as_mut().unwrap();
+        let resolution = self.state.active_resolution_mut();
         let Some(sequence) = &mut resolution.repeated_life_choice else {
             return false;
         };
@@ -1787,7 +1865,7 @@ impl Game {
     ) -> bool {
         let count = u32::try_from(self.item_amount(amount, item)).unwrap_or(u32::MAX);
         let kind = if remember_count {
-            self.state.resolving.as_mut().unwrap().moved_count = Some(0);
+            self.state.active_resolution_mut().moved_count = Some(0);
             EffectChoiceKind::SacrificeAndCount
         } else {
             EffectChoiceKind::Sacrifice
@@ -1818,11 +1896,15 @@ impl Game {
             false,
             None,
         );
-        let resolution = self.state.resolving.as_mut().unwrap();
-        let choice = resolution.choice.as_mut().expect("private hand phase");
+        let resolution = self.state.active_resolution_mut();
+        let choice = resolution.choice.as_mut().or_rollback("private hand phase");
         choice.hand_entry_filter = Some(FilteredHandEntry { filter, follow_up });
-        choice.skip_to = Some(resolution.pc.checked_add(skip).expect("program offset"));
-        assert!(choice.skip_to.unwrap() <= resolution.program.len());
+        let next = resolution
+            .pc
+            .checked_add(skip)
+            .filter(|&next| next <= resolution.program.len())
+            .or_rollback("program offset");
+        choice.skip_to = Some(next);
         pending
     }
     pub(super) fn start_hand_creature_haste_sacrifice(
@@ -1869,9 +1951,9 @@ impl Game {
             )
     }
     pub(super) fn enter_selected_cards(&mut self) {
-        let resolution = self.state.resolving.as_mut().unwrap();
+        let resolution = self.state.active_resolution_mut();
         let player = resolution.item.controller;
-        let choice = resolution.choice.take().unwrap();
+        let choice = resolution.choice.take().or_rollback("pending choice");
         let moves = choice.selected[player.index()]
             .iter()
             .map(|reference| {
@@ -1885,9 +1967,9 @@ impl Game {
         }
     }
     pub(super) fn finish_repeat_blink_choice(&mut self) {
-        let resolution = self.state.resolving.as_mut().unwrap();
+        let resolution = self.state.active_resolution_mut();
         let player = resolution.item.controller;
-        let choice = resolution.choice.take().unwrap();
+        let choice = resolution.choice.take().or_rollback("pending choice");
         let ids = choice.selected[player.index()]
             .iter()
             .map(|reference| reference.card)
@@ -1895,7 +1977,7 @@ impl Game {
         let remaining = resolution
             .repeated_instruction_remaining
             .take()
-            .expect("repeat blink count");
+            .or_rollback("repeat blink count");
         if remaining > 0 {
             resolution.repeated_instruction_remaining = Some(remaining - 1);
             resolution.pc -= 1;
@@ -1910,12 +1992,12 @@ impl Game {
             .state
             .resolving
             .as_mut()
-            .unwrap()
+            .or_rollback("active resolution")
             .choice
             .take()
-            .unwrap();
+            .or_rollback("pending choice");
         let chosen = std::mem::take(&mut choice.selected[player.index()]);
-        let item = &self.state.resolving.as_ref().unwrap().item;
+        let item = &self.state.active_resolution().item;
         let chosen = chosen
             .into_iter()
             .filter(|&object| {
@@ -1926,9 +2008,9 @@ impl Game {
         self.transform_permanents(&chosen);
     }
     pub(super) fn finish_copy_different_named_permanents(&mut self) {
-        let resolution = self.state.resolving.as_mut().unwrap();
+        let resolution = self.state.active_resolution_mut();
         let player = resolution.item.controller;
-        let mut choice = resolution.choice.take().unwrap();
+        let mut choice = resolution.choice.take().or_rollback("pending choice");
         let selected = std::mem::take(&mut choice.selected[player.index()]);
         let recipes = selected
             .into_iter()
@@ -1938,9 +2020,9 @@ impl Game {
         self.stage_copy_recipes(player, recipes, 1, false);
     }
     pub(super) fn finish_selected_exile(&mut self) {
-        let resolution = self.state.resolving.as_mut().unwrap();
+        let resolution = self.state.active_resolution_mut();
         let player = resolution.item.controller;
-        let mut choice = resolution.choice.take().unwrap();
+        let mut choice = resolution.choice.take().or_rollback("pending choice");
         let selected = std::mem::take(&mut choice.selected[player.index()]);
         let linked_source = match choice.kind {
             EffectChoiceKind::ExileControlledUntilSourceLeaves { .. } => resolution
@@ -1963,10 +2045,10 @@ impl Game {
             choice.kind,
             EffectChoiceKind::ExileOnePerGraveyardLinked { .. }
         ) {
-            let item = self.state.resolving.as_ref().unwrap().item.clone();
+            let item = self.state.active_resolution().item.clone();
             self.remember_linked_exile_events(&item, &events);
         }
-        self.state.resolving.as_mut().unwrap().milled = events
+        self.state.active_resolution_mut().milled = events
             .iter()
             .filter(|event| event.moved && event.destination == Zone::Exile && event.was_card)
             .flat_map(ZoneChange::objects_after)
@@ -2074,9 +2156,9 @@ impl Game {
             .state
             .resolving
             .as_ref()
-            .unwrap()
+            .or_rollback("active resolution")
             .chosen_creature_type
-            .expect("preceding creature-type choice");
+            .or_rollback("preceding creature-type choice");
         let mut filter = evidence::cost(0).filter;
         filter.subtype = Some(chosen.name());
         self.start_graveyard_return_with_filter(item, 1, maximum, u64::MAX, true, filter)
@@ -2196,7 +2278,7 @@ impl Game {
             .state
             .resolving
             .as_ref()
-            .unwrap()
+            .or_rollback("active resolution")
             .remembered_objects
             .as_deref();
         let moves = self
@@ -2299,11 +2381,11 @@ impl Game {
             .state
             .resolving
             .as_mut()
-            .unwrap()
+            .or_rollback("active resolution")
             .choice
             .take()
-            .unwrap();
-        let resolution = self.state.resolving.as_ref().unwrap();
+            .or_rollback("pending choice");
+        let resolution = self.state.active_resolution();
         let item = &resolution.item;
         let player = item.controller;
         let instruction = resolution.program.get(resolution.pc.saturating_sub(1));
@@ -2413,7 +2495,9 @@ impl Game {
     }
 
     fn land_selection_zone(&self, zone: Zone) -> bool {
-        let resolution = self.state.resolving.as_ref().unwrap();
+        let Some(resolution) = self.state.resolving.as_ref() else {
+            return false;
+        };
         match resolution.program.get(resolution.pc.saturating_sub(1)) {
             Some(Instruction::ChooseOwnGraveyardLandReturn { .. })
             | Some(Instruction::ChooseTargetPlayerGraveyardLandReturn { .. })
@@ -2424,7 +2508,9 @@ impl Game {
     }
 
     fn land_selection_owner_matches(&self, player: Player, owner: Player) -> bool {
-        let resolution = self.state.resolving.as_ref().unwrap();
+        let Some(resolution) = self.state.resolving.as_ref() else {
+            return false;
+        };
         match resolution.program.get(resolution.pc.saturating_sub(1)) {
             Some(Instruction::MayChooseAnyGraveyardLandReturn { .. }) => true,
             Some(Instruction::ChooseTargetPlayerGraveyardLandReturn { .. }) => {
@@ -2492,13 +2578,13 @@ impl Game {
             .state
             .resolving
             .as_ref()
-            .unwrap()
+            .or_rollback("active resolution")
             .item
             .source
-            .expect("effect choice requires object source")
+            .or_rollback("effect choice requires object source")
             .object;
-        let pc = self.state.resolving.as_ref().unwrap().pc;
-        self.state.resolving.as_mut().unwrap().choice = Some(Box::new(EffectChoice {
+        let pc = self.state.active_resolution().pc;
+        self.state.active_resolution_mut().choice = Some(Box::new(EffectChoice {
             discard_draw: None,
             discarded: Some(objects.into_boxed_slice()),
             kind: EffectChoiceKind::DiscardedLand { tapped },
@@ -2524,10 +2610,10 @@ impl Game {
             .state
             .resolving
             .as_mut()
-            .unwrap()
+            .or_rollback("active resolution")
             .choice
             .take()
-            .unwrap();
+            .or_rollback("pending choice");
         if matches!(
             choice.kind.payment_kind(),
             EffectChoiceKind::UntapLands { .. }
@@ -2549,7 +2635,7 @@ impl Game {
             EffectChoiceKind::DiscardedLand { tapped } => (tapped, true),
             _ => unreachable!(),
         };
-        let player = self.state.resolving.as_ref().unwrap().item.controller;
+        let player = self.state.active_resolution().item.controller;
         let movements = choice.selected[player.index()]
             .iter()
             .filter(|reference| {
@@ -2559,7 +2645,11 @@ impl Game {
                 assert_eq!(self.object_ref(reference.card), *reference);
                 let object = &self.state.objects[reference.card as usize];
                 assert!(if discarded {
-                    choice.discarded.as_ref().unwrap().contains(reference)
+                    choice
+                        .discarded
+                        .as_ref()
+                        .or_rollback("discarded cards")
+                        .contains(reference)
                         && self.current_kinds(reference.card) & 2 != 0
                 } else {
                     self.land_selection_owner_matches(player, object.owner)
@@ -2623,7 +2713,7 @@ impl Game {
         };
         let reference = self.object_ref(id);
         let player = item.controller;
-        self.state.resolving.as_mut().unwrap().choice = Some(Box::new(EffectChoice {
+        self.state.active_resolution_mut().choice = Some(Box::new(EffectChoice {
             discard_draw: None,
             discarded: None,
             kind: EffectChoiceKind::TargetAttackingReturn { counter },
@@ -2631,7 +2721,7 @@ impl Game {
             amount: 1,
             source: item
                 .source
-                .expect("effect choice requires object source")
+                .or_rollback("effect choice requires object source")
                 .object,
             required: [0; 2],
             selected: std::array::from_fn(|i| {
@@ -2654,8 +2744,8 @@ impl Game {
         self.advance_target_attacking_return()
     }
     fn advance_target_attacking_return(&mut self) -> bool {
-        let resolution = self.state.resolving.as_ref().unwrap();
-        let choice = resolution.choice.as_ref().unwrap();
+        let resolution = self.state.active_resolution();
+        let choice = resolution.choice.as_ref().or_rollback("pending choice");
         let EffectChoiceKind::TargetAttackingReturn { counter } = choice.kind.payment_kind() else {
             unreachable!()
         };
@@ -2664,7 +2754,7 @@ impl Game {
         if self.object_ref(reference.card) != reference
             || self.state.objects[reference.card as usize].zone != Zone::Graveyard
         {
-            self.state.resolving.as_mut().unwrap().choice = None;
+            self.state.active_resolution_mut().choice = None;
             return false;
         }
         let combat = self.attacking_return_combat(player);
@@ -2683,10 +2773,10 @@ impl Game {
             .state
             .resolving
             .as_mut()
-            .unwrap()
+            .or_rollback("active resolution")
             .choice
             .take()
-            .unwrap();
+            .or_rollback("pending choice");
         let mut movement = self.entry_move(reference.card, Zone::Battlefield, true);
         movement.controller = player;
         movement.effect_counter = Some((counter, 1));
@@ -2702,19 +2792,22 @@ impl Game {
     }
     pub(super) fn choose_hand_defender(&mut self, defender: CombatDefender) {
         self.state
-            .resolving
-            .as_mut()
-            .unwrap()
+            .active_resolution_mut()
             .choice
             .as_mut()
-            .unwrap()
+            .or_rollback("pending choice")
             .hand_defender = Some(defender);
         if !self.advance_effect_choice() {
             self.run_program();
         }
     }
     pub(super) fn visit_hand_defenders(&self, emit: &mut impl FnMut(Action) -> bool) -> bool {
-        let player = self.state.resolving.as_ref().unwrap().item.controller;
+        let player = match self.state.resolving.as_ref() {
+            Some(value) => value,
+            None => return false,
+        }
+        .item
+        .controller;
         if emit(Action::ChooseHandDefender {
             defender: CombatDefender::Player(player.other()),
         }) {
@@ -2750,7 +2843,7 @@ impl Game {
             1,
             None,
             false,
-            Some(item.damage_event.expect("damaged player").player),
+            Some(item.damage_event.or_rollback("damaged player").player),
         )
     }
     #[allow(clippy::too_many_arguments)]
@@ -2793,7 +2886,7 @@ impl Game {
                 | EffectChoiceKind::RememberPermanentsMatching(_)
                 | EffectChoiceKind::RememberAnyPermanents
         ) {
-            self.state.resolving.as_mut().unwrap().remembered_objects = None;
+            self.state.active_resolution_mut().remembered_objects = None;
             if matches!(
                 kind,
                 EffectChoiceKind::RememberPermanents {
@@ -2802,7 +2895,7 @@ impl Game {
             ) && !item.source.is_some_and(|source| {
                 self.on_battlefield(source.id) && self.object_ref(source.id) == source.object
             }) {
-                self.state.resolving.as_mut().unwrap().pc += optional_skip.unwrap_or(0);
+                self.state.active_resolution_mut().pc += optional_skip.unwrap_or(0);
                 return false;
             }
         }
@@ -2815,7 +2908,7 @@ impl Game {
                     ..
                 }
         ) {
-            self.state.resolving.as_mut().unwrap().remembered_objects = None;
+            self.state.active_resolution_mut().remembered_objects = None;
         }
         if matches!(
             kind,
@@ -2825,7 +2918,7 @@ impl Game {
                     ..
                 }
         ) {
-            self.state.resolving.as_mut().unwrap().milled.clear();
+            self.state.active_resolution_mut().milled.clear();
         }
         if kind == EffectChoiceKind::ReturnRememberedCreature {
             assert_eq!(amount, 1, "one remembered creature return");
@@ -2838,7 +2931,7 @@ impl Game {
         } = kind
         {
             assert_eq!(amount, 1, "choose a single damage recipient");
-            self.state.resolving.as_mut().unwrap().remembered_objects = None;
+            self.state.active_resolution_mut().remembered_objects = None;
             let mut targets = item.targets.iter().filter_map(|bound| {
                 bound.object.filter(|object| {
                     bound.group == group
@@ -2861,7 +2954,7 @@ impl Game {
             EffectChoiceKind::ExileControlledPermanentsRemember
                 | EffectChoiceKind::ExileOwnedControlledPermanentsRemember
         ) {
-            self.state.resolving.as_mut().unwrap().milled.clear();
+            self.state.active_resolution_mut().milled.clear();
         }
         if any_number {
             assert_eq!(
@@ -2888,9 +2981,9 @@ impl Game {
                 | EffectChoiceKind::SacrificeAsCost
                 | EffectChoiceKind::SacrificeCreatureCost { .. }
         ) {
-            self.state.resolving.as_mut().unwrap().moved_count = Some(0);
+            self.state.active_resolution_mut().moved_count = Some(0);
         }
-        let resolution = self.state.resolving.as_ref().unwrap();
+        let resolution = self.state.active_resolution();
         let pc = resolution.pc;
         if matches!(kind, EffectChoiceKind::ExileSourceAndNamed { .. })
             && item.source.is_none_or(|source| {
@@ -2898,8 +2991,8 @@ impl Game {
                     || self.state.objects[source.id as usize].zone != Zone::Stack
             })
         {
-            self.state.resolving.as_mut().unwrap().pc =
-                pc + optional_skip.expect("optional source cost");
+            self.state.active_resolution_mut().pc =
+                pc + optional_skip.or_rollback("optional source cost");
             return false;
         }
         let source = if matches!(
@@ -2914,13 +3007,13 @@ impl Game {
                 .as_ref()
                 .filter(|event| event.granted)
             else {
-                self.state.resolving.as_mut().unwrap().pc = pc + optional_skip.unwrap_or(0);
+                self.state.active_resolution_mut().pc = pc + optional_skip.unwrap_or(0);
                 return false;
             };
             grant.grantor
         } else {
             item.source
-                .expect("effect choice requires object source")
+                .or_rollback("effect choice requires object source")
                 .object
         };
         let mut choice = EffectChoice {
@@ -2940,10 +3033,13 @@ impl Game {
             selected: Default::default(),
             greatest_value: [None; 2],
             negative_power_totals: [0; 2],
-            skip_to: optional_skip.map(|skip| pc.checked_add(skip).expect("program offset")),
+            skip_to: optional_skip.map(|skip| pc.checked_add(skip).or_rollback("program offset")),
         };
-        if let Some(skip_to) = choice.skip_to {
-            assert!(skip_to <= self.state.resolving.as_ref().unwrap().program.len());
+        if choice
+            .skip_to
+            .is_some_and(|pc| pc > self.state.active_resolution().program.len())
+        {
+            transaction::abort("invalid choice offset");
         }
         if let EffectChoiceKind::KeepNonlandTypesThenSacrifice {
             by_controller,
@@ -2958,12 +3054,12 @@ impl Game {
                 };
                 choice.required[chooser.index()] += available[player.index()].count_ones();
             }
-            self.state.resolving.as_mut().unwrap().choice = Some(Box::new(choice));
+            self.state.active_resolution_mut().choice = Some(Box::new(choice));
             return self.advance_effect_choice();
         }
         if kind.ordered_permanent_choice() {
             self.prepare_ordered_permanent_choices(&mut choice, item.controller);
-            self.state.resolving.as_mut().unwrap().choice = Some(Box::new(choice));
+            self.state.active_resolution_mut().choice = Some(Box::new(choice));
             return self.advance_effect_choice();
         }
         if kind.chooses_one_creature_per_controller() {
@@ -2975,7 +3071,7 @@ impl Game {
                 }
             }
             choice.required[item.controller.index()] = eligible.into_iter().map(u32::from).sum();
-            self.state.resolving.as_mut().unwrap().choice = Some(Box::new(choice));
+            self.state.active_resolution_mut().choice = Some(Box::new(choice));
             return self.advance_effect_choice();
         }
         // Unfiltered affordability follows the public hand count. A typed
@@ -3181,7 +3277,7 @@ impl Game {
                 && !private_choice
                 && available < amount as usize
             {
-                self.state.resolving.as_mut().unwrap().pc = skip_to;
+                self.state.active_resolution_mut().pc = skip_to;
                 return false;
             }
             choice.required[player.index()] = if private_choice {
@@ -3193,7 +3289,7 @@ impl Game {
         if matches!(kind, EffectChoiceKind::OrderTransformations(_)) {
             choice.amount = choice.required.iter().sum();
         }
-        self.state.resolving.as_mut().unwrap().choice = Some(Box::new(choice));
+        self.state.active_resolution_mut().choice = Some(Box::new(choice));
         self.advance_effect_choice()
     }
 
@@ -3258,7 +3354,13 @@ impl Game {
                     <= maximum
             }
             EffectChoiceKind::ExileOpposingPermanentsByEachPlayer(minimum) => {
-                candidate.controller != self.state.resolving.as_ref().unwrap().item.controller
+                candidate.controller
+                    != match self.state.resolving.as_ref() {
+                        Some(value) => value,
+                        None => return false,
+                    }
+                    .item
+                    .controller
                     && self.object_mana_value(object.card) >= minimum
             }
             _ => unreachable!("ordered permanent choice"),
@@ -3290,10 +3392,10 @@ impl Game {
             .state
             .resolving
             .as_mut()
-            .unwrap()
+            .or_rollback("active resolution")
             .choice
             .as_mut()
-            .unwrap();
+            .or_rollback("pending choice");
         choice.required[player.index()] = u32::try_from(choice.selected[player.index()].len())
             .capacity("permanent choice count exhausted");
         self.advance_effect_choice()
@@ -3338,9 +3440,9 @@ impl Game {
     }
 
     pub(super) fn finish_creature_and_land_selection(&mut self) {
-        let resolution = self.state.resolving.as_mut().unwrap();
+        let resolution = self.state.active_resolution_mut();
         let player = resolution.item.controller;
-        let choice = resolution.choice.take().unwrap();
+        let choice = resolution.choice.take().or_rollback("pending choice");
         let moves = choice.selected[player.index()]
             .iter()
             .map(|r| {
@@ -3360,10 +3462,10 @@ impl Game {
                 .state
                 .resolving
                 .as_ref()
-                .unwrap()
+                .or_rollback("active resolution")
                 .choice
                 .as_ref()
-                .unwrap();
+                .or_rollback("pending choice");
             let index = player.index();
             let remaining = choice.required[index] as usize - choice.selected[index].len();
             if remaining > 1 {
@@ -3374,14 +3476,12 @@ impl Game {
                 let object = self
                     .effect_candidates(choice, player)
                     .next()
-                    .expect("last transformation timestamp candidate");
+                    .or_rollback("last transformation timestamp candidate");
                 self.state
-                    .resolving
-                    .as_mut()
-                    .unwrap()
+                    .active_resolution_mut()
                     .choice
                     .as_mut()
-                    .unwrap()
+                    .or_rollback("pending choice")
                     .selected[index]
                     .push(object);
             }
@@ -3390,10 +3490,10 @@ impl Game {
             .state
             .resolving
             .as_mut()
-            .unwrap()
+            .or_rollback("active resolution")
             .choice
             .take()
-            .unwrap();
+            .or_rollback("pending choice");
         let objects: Vec<_> = choice.selected[active.index()]
             .iter()
             .chain(&choice.selected[active.other().index()])
@@ -3408,7 +3508,7 @@ impl Game {
             .state
             .resolving
             .as_ref()
-            .unwrap()
+            .or_rollback("active resolution")
             .choice
             .as_ref()
             .is_some_and(|c| c.kind == EffectChoiceKind::KeepSharedCreatureTypes)
@@ -3419,7 +3519,7 @@ impl Game {
             .state
             .resolving
             .as_ref()
-            .unwrap()
+            .or_rollback("active resolution")
             .choice
             .as_ref()
             .is_some_and(|c| matches!(c.kind, EffectChoiceKind::TargetAttackingReturn { .. }))
@@ -3431,10 +3531,10 @@ impl Game {
             .state
             .resolving
             .as_ref()
-            .unwrap()
+            .or_rollback("active resolution")
             .choice
             .as_ref()
-            .unwrap();
+            .or_rollback("pending choice");
         if matches!(choice.kind, EffectChoiceKind::OrderTransformations(_)) {
             return self.advance_transform_order();
         }
@@ -3452,7 +3552,7 @@ impl Game {
             }
         }
         if let EffectChoiceKind::NamedSearch { maximum, .. } = choice.kind.payment_kind() {
-            let player = self.state.resolving.as_ref().unwrap().item.controller;
+            let player = self.state.active_resolution().item.controller;
             if maximum.is_some_and(|maximum| {
                 choice.selected[player.index()].len() >= usize::from(maximum)
             }) {
@@ -3463,7 +3563,7 @@ impl Game {
             return true;
         }
         if let EffectChoiceKind::HandCreatures { maximum } = choice.kind {
-            let player = self.state.resolving.as_ref().unwrap().item.controller;
+            let player = self.state.active_resolution().item.controller;
             if choice.selected[player.index()].len() >= usize::from(maximum) {
                 self.enter_selected_cards();
                 return false;
@@ -3475,7 +3575,7 @@ impl Game {
             choice.kind,
             EffectChoiceKind::PhaseOutControlledPermanents { .. }
         ) {
-            let controller = self.state.resolving.as_ref().unwrap().item.controller;
+            let controller = self.state.active_resolution().item.controller;
             if choice.selected[controller.index()].len() >= choice.amount as usize {
                 self.finish_phase_out_selection();
                 return false;
@@ -3485,7 +3585,7 @@ impl Game {
             choice.kind,
             EffectChoiceKind::ReturnUpToPermanentsToHand { .. }
         ) {
-            let controller = self.state.resolving.as_ref().unwrap().item.controller;
+            let controller = self.state.active_resolution().item.controller;
             if choice.selected[controller.index()].len() >= choice.amount as usize {
                 self.finish_permanent_return_selection();
                 return false;
@@ -3498,7 +3598,7 @@ impl Game {
             )
         {
             self.state.pending = Pending::EffectChoice {
-                player: self.state.resolving.as_ref().unwrap().item.controller,
+                player: self.state.active_resolution().item.controller,
             };
             return true;
         }
@@ -3508,7 +3608,7 @@ impl Game {
             _ => None,
         };
         if let Some(maximum) = graveyard_return_limit {
-            let player = self.state.resolving.as_ref().unwrap().item.controller;
+            let player = self.state.active_resolution().item.controller;
             if choice.selected[player.index()].len() >= maximum as usize {
                 self.finish_graveyard_return_selection();
                 return false;
@@ -3520,7 +3620,7 @@ impl Game {
             choice.kind,
             EffectChoiceKind::TargetGraveyardPermanentToBattlefield { .. }
         ) {
-            let player = self.state.resolving.as_ref().unwrap().item.controller;
+            let player = self.state.active_resolution().item.controller;
             if choice.selected[player.index()].is_empty() {
                 self.state.pending = Pending::EffectChoice { player };
                 return true;
@@ -3529,7 +3629,7 @@ impl Game {
             return false;
         }
         if let EffectChoiceKind::UntapLands { maximum, .. } = choice.kind.payment_kind() {
-            let player = self.state.resolving.as_ref().unwrap().item.controller;
+            let player = self.state.active_resolution().item.controller;
             if choice.selected[player.index()].len() >= usize::from(maximum) {
                 self.finish_land_selection();
                 return false;
@@ -3541,7 +3641,7 @@ impl Game {
             choice.kind.payment_kind(),
             EffectChoiceKind::DiscardedLand { .. }
         ) {
-            let player = self.state.resolving.as_ref().unwrap().item.controller;
+            let player = self.state.active_resolution().item.controller;
             if !choice.selected[player.index()].is_empty() {
                 self.finish_land_selection();
                 return false;
@@ -3550,7 +3650,7 @@ impl Game {
             return true;
         }
         if let EffectChoiceKind::LandCards { maximum, .. } = choice.kind.payment_kind() {
-            let player = self.state.resolving.as_ref().unwrap().item.controller;
+            let player = self.state.active_resolution().item.controller;
             if choice.selected[player.index()].len() >= maximum as usize {
                 self.finish_land_selection();
                 return false;
@@ -3564,7 +3664,7 @@ impl Game {
             choice.kind,
             EffectChoiceKind::ExileOpposingPermanentsByEachPlayer(_)
         ) {
-            self.state.resolving.as_ref().unwrap().item.controller
+            self.state.active_resolution().item.controller
         } else {
             self.state.active
         };
@@ -3575,9 +3675,13 @@ impl Game {
             }
         }
         if choice.kind == EffectChoiceKind::OrderOwnGraveyardTargetsOnTop {
-            let resolution = self.state.resolving.as_mut().unwrap();
+            let resolution = self.state.active_resolution_mut();
             let player = resolution.item.controller;
-            let selected = resolution.choice.take().unwrap().selected;
+            let selected = resolution
+                .choice
+                .take()
+                .or_rollback("pending choice")
+                .selected;
             self.put_ordered_graveyard_cards_on_top(player, &selected[player.index()]);
             return false;
         }
@@ -3586,10 +3690,10 @@ impl Game {
                 .state
                 .resolving
                 .as_mut()
-                .unwrap()
+                .or_rollback("active resolution")
                 .choice
                 .take()
-                .unwrap();
+                .or_rollback("pending choice");
             let cards = choice
                 .selected
                 .into_iter()
@@ -3610,7 +3714,7 @@ impl Game {
             tapped,
         } = choice.kind
         {
-            let owner = self.state.resolving.as_ref().unwrap().item.controller;
+            let owner = self.state.active_resolution().item.controller;
             let moves = choice.selected[owner.index()]
                 .iter()
                 .copied()
@@ -3622,7 +3726,7 @@ impl Game {
                     movement
                 })
                 .collect();
-            self.state.resolving.as_mut().unwrap().choice = None;
+            self.state.active_resolution_mut().choice = None;
             self.stage_entries(moves, None);
             return false;
         }
@@ -3631,10 +3735,10 @@ impl Game {
                 .state
                 .resolving
                 .as_mut()
-                .unwrap()
+                .or_rollback("active resolution")
                 .choice
                 .take()
-                .unwrap();
+                .or_rollback("pending choice");
             let (player, object) = [Player::P0, Player::P1]
                 .into_iter()
                 .find_map(|player| {
@@ -3642,16 +3746,16 @@ impl Game {
                         .first()
                         .map(|object| (player, *object))
                 })
-                .expect("selected exile receipt");
+                .or_rollback("selected exile receipt");
             self.replace_exiled_type_permanent(player, object);
             return false;
         }
         if choice.kind == EffectChoiceKind::GraveyardTargetForHand {
-            let resolution = self.state.resolving.as_mut().unwrap();
+            let resolution = self.state.active_resolution_mut();
             let selected = resolution
                 .choice
                 .take()
-                .unwrap()
+                .or_rollback("pending choice")
                 .selected
                 .into_iter()
                 .flatten()
@@ -3664,8 +3768,12 @@ impl Game {
             return false;
         }
         if choice.kind == EffectChoiceKind::ReturnRememberedExileToLibrary {
-            let resolution = self.state.resolving.as_mut().unwrap();
-            let selected = resolution.choice.take().unwrap().selected;
+            let resolution = self.state.active_resolution_mut();
+            let selected = resolution
+                .choice
+                .take()
+                .or_rollback("pending choice")
+                .selected;
             // Exclude the chosen object even if a replacement keeps it in exile.
             resolution
                 .milled
@@ -3684,16 +3792,16 @@ impl Game {
             return false;
         }
         if let EffectChoiceKind::ExcludeExiledCardFromCast { maximum_casts } = choice.kind {
-            let resolution = self.state.resolving.as_mut().unwrap();
+            let resolution = self.state.active_resolution_mut();
             let controller = resolution.item.controller;
-            let choice = resolution.choice.take().unwrap();
+            let choice = resolution.choice.take().or_rollback("pending choice");
             let excluded = choice.selected[controller.other().index()].first().copied();
             return self.offer_free_casts_after_exclusion(controller, excluded, maximum_casts);
         }
         if let EffectChoiceKind::CopyRememberedExileCastFree { excluded_kinds } = choice.kind {
-            let resolution = self.state.resolving.as_mut().unwrap();
+            let resolution = self.state.active_resolution_mut();
             let controller = resolution.item.controller;
-            let choice = resolution.choice.take().unwrap();
+            let choice = resolution.choice.take().or_rollback("pending choice");
             let selected = choice.selected[controller.index()].first().copied();
             return selected.is_some_and(|object| {
                 self.offer_remembered_exile_copy(controller, object, excluded_kinds)
@@ -3704,30 +3812,30 @@ impl Game {
             EffectChoiceKind::TransformPermanent(_)
                 | EffectChoiceKind::AttemptTransformPermanent(_)
         ) {
-            let item = &self.state.resolving.as_ref().unwrap().item;
+            let item = &self.state.active_resolution().item;
             let selected = choice.selected[item.controller.index()]
                 .first()
                 .copied()
                 .filter(|&object| self.can_transform_in_resolution(item, object));
-            self.state.resolving.as_mut().unwrap().choice = None;
+            self.state.active_resolution_mut().choice = None;
             if let Some(object) = selected {
                 self.transform_permanent(object);
             }
             return false;
         }
         if choice.kind == EffectChoiceKind::TurnControlledCreatureFaceUp {
-            let player = self.state.resolving.as_ref().unwrap().item.controller;
+            let player = self.state.active_resolution().item.controller;
             let selected = choice.selected[player.index()].first().copied();
-            self.state.resolving.as_mut().unwrap().choice = None;
+            self.state.active_resolution_mut().choice = None;
             if let Some(object) = selected {
                 self.turn_manifest_face_up(object, player);
             }
             return false;
         }
         if let EffectChoiceKind::GrowEquippedOrControlledNamedByHand(_) = choice.kind {
-            let player = self.state.resolving.as_ref().unwrap().item.controller;
+            let player = self.state.active_resolution().item.controller;
             let recipient = choice.selected[player.index()].first().copied();
-            self.state.resolving.as_mut().unwrap().choice = None;
+            self.state.active_resolution_mut().choice = None;
             if let Some(object) = recipient {
                 let amount = self.hand_count(player) as i128;
                 self.state.objects[object.card as usize].growth += Stats {
@@ -3738,10 +3846,14 @@ impl Game {
             return false;
         }
         if let EffectChoiceKind::UnattachEquipmentTapBearer(keywords) = choice.kind {
-            let resolution = self.state.resolving.as_mut().unwrap();
+            let resolution = self.state.active_resolution_mut();
             let player = resolution.item.controller;
             let source = resolution.item.source.map(|source| source.object);
-            let selected = resolution.choice.take().unwrap().selected;
+            let selected = resolution
+                .choice
+                .take()
+                .or_rollback("pending choice")
+                .selected;
             if let (Some(&equipment), Some(source)) = (selected[player.index()].first(), source)
                 && let Some(bearer) = self.state.objects[equipment.card as usize].attached_to
                 && self.unattach(equipment)
@@ -3753,20 +3865,20 @@ impl Game {
             return false;
         }
         if choice.kind == EffectChoiceKind::DrawChosenCreatureToxic {
-            let controller = self.state.resolving.as_ref().unwrap().item.controller;
+            let controller = self.state.active_resolution().item.controller;
             let amount = choice.selected[controller.index()]
                 .first()
                 .map_or(0, |object| {
                     self.characteristic_query().toxic_value(object.card)
                 });
-            self.state.resolving.as_mut().unwrap().choice = None;
+            self.state.active_resolution_mut().choice = None;
             self.draw_many(controller, u128::from(amount));
             return false;
         }
         if choice.kind == EffectChoiceKind::CloakFromHand {
-            let player = self.state.resolving.as_ref().unwrap().item.controller;
+            let player = self.state.active_resolution().item.controller;
             let selected = choice.selected[player.index()].first().copied();
-            self.state.resolving.as_mut().unwrap().choice = None;
+            self.state.active_resolution_mut().choice = None;
             if selected.is_some() {
                 self.obscure_private_hand_selection(player);
             }
@@ -3779,11 +3891,11 @@ impl Game {
                 | EffectChoiceKind::DeployFromHandOrGraveyardAtMost { .. }
                 | EffectChoiceKind::DeployAttachmentToSource
         ) {
-            let player = self.state.resolving.as_ref().unwrap().item.controller;
+            let player = self.state.active_resolution().item.controller;
             let object = choice.selected[player.index()][0];
             let kind = choice.kind;
             let source = choice.source;
-            self.state.resolving.as_mut().unwrap().choice = None;
+            self.state.active_resolution_mut().choice = None;
             let mut entry = self.entry_move(object.card, Zone::Battlefield, false);
             assert_eq!(
                 entry.before.reference, object,
@@ -3808,7 +3920,7 @@ impl Game {
             return false;
         }
         if choice.kind.payment_kind() == EffectChoiceKind::CoverUpGraveyardCard {
-            let player = self.state.resolving.as_ref().unwrap().item.controller;
+            let player = self.state.active_resolution().item.controller;
             let selected = choice.selected[player.index()].first().copied();
             if let Some(reference) = selected {
                 let owner = self.state.objects[reference.card as usize].owner;
@@ -3819,10 +3931,10 @@ impl Game {
                     .state
                     .resolving
                     .as_mut()
-                    .unwrap()
+                    .or_rollback("active resolution")
                     .choice
                     .as_mut()
-                    .unwrap();
+                    .or_rollback("pending choice");
                 choice.kind = EffectChoiceKind::CoverUpSearch {
                     owner,
                     name,
@@ -3832,7 +3944,7 @@ impl Game {
                 self.state.pending = Pending::EffectChoice { player };
                 return true;
             }
-            self.state.resolving.as_mut().unwrap().choice = None;
+            self.state.active_resolution_mut().choice = None;
             return false;
         }
         if matches!(
@@ -3846,9 +3958,9 @@ impl Game {
             choice.kind.payment_kind(),
             EffectChoiceKind::HandPlot { .. }
         ) {
-            let player = self.state.resolving.as_ref().unwrap().item.controller;
+            let player = self.state.active_resolution().item.controller;
             let reference = choice.selected[player.index()][0];
-            self.state.resolving.as_mut().unwrap().choice = None;
+            self.state.active_resolution_mut().choice = None;
             let event = self.move_object(reference.card, Zone::Exile);
             self.commit_plotted_move(&event);
             return false;
@@ -3862,7 +3974,7 @@ impl Game {
                 | EffectChoiceKind::HandPermanent { .. }
                 | EffectChoiceKind::HandLand { .. }
         ) {
-            let controller = self.state.resolving.as_ref().unwrap().item.controller;
+            let controller = self.state.active_resolution().item.controller;
             let player = match (choice.kind.payment_kind(), &self.state.pending) {
                 (EffectChoiceKind::HandPermanent { .. }, Pending::EffectChoice { player }) => {
                     *player
@@ -3874,7 +3986,7 @@ impl Game {
                     .state
                     .resolving
                     .as_mut()
-                    .unwrap()
+                    .or_rollback("active resolution")
                     .search_result
                     .as_mut()
                     && frame.capture_next_entry
@@ -3882,12 +3994,12 @@ impl Game {
                     frame.capture_next_entry = false;
                     frame.closed = true;
                 }
-                self.state.resolving.as_mut().unwrap().choice = None;
+                self.state.active_resolution_mut().choice = None;
                 return false;
             };
             if choice.kind.payment_kind() == EffectChoiceKind::HandExileCopy {
                 let definition = self.state.objects[reference.card as usize].card;
-                self.state.resolving.as_mut().unwrap().choice = None;
+                self.state.active_resolution_mut().choice = None;
                 let events = self.move_objects_raw(&[reference.card], Zone::Exile);
                 let copied = events
                     .iter()
@@ -3923,22 +4035,20 @@ impl Game {
                     return true;
                 }
                 self.state
-                    .resolving
-                    .as_mut()
-                    .unwrap()
+                    .active_resolution_mut()
                     .choice
                     .as_mut()
-                    .unwrap()
+                    .or_rollback("pending choice")
                     .hand_defender = Some(CombatDefender::Player(player.other()));
             }
             let choice = self
                 .state
                 .resolving
                 .as_mut()
-                .unwrap()
+                .or_rollback("active resolution")
                 .choice
                 .take()
-                .unwrap();
+                .or_rollback("pending choice");
             let mut movement = self.entry_move(
                 reference.card,
                 Zone::Battlefield,
@@ -3969,7 +4079,7 @@ impl Game {
                     movement.keywords_after = Some((choice.source, Keywords::HASTE));
                     movement.keywords_after_permanent = true;
                 }
-                let item = self.state.resolving.as_ref().unwrap().item.clone();
+                let item = self.state.active_resolution().item.clone();
                 self.stage_entries_with_delayed_sacrifice(vec![movement], &item);
             }
             return false;
@@ -3978,10 +4088,10 @@ impl Game {
             .state
             .resolving
             .as_mut()
-            .unwrap()
+            .or_rollback("active resolution")
             .choice
             .take()
-            .unwrap();
+            .or_rollback("pending choice");
         if let EffectChoiceKind::SacrificeUnlessLoseLife { affected, life } = choice.kind {
             let sacrifices: Vec<_> = [self.state.active, self.state.active.other()]
                 .into_iter()
@@ -4057,7 +4167,7 @@ impl Game {
             EffectChoiceKind::CopyControlledNonlegendaryPermanent { .. }
                 | EffectChoiceKind::CopyOtherControlledCastTarget
         ) {
-            let item = self.state.resolving.as_ref().unwrap().item.clone();
+            let item = self.state.active_resolution().item.clone();
             if let Some(&object) = choice.selected[item.controller.index()].first() {
                 let recipe = self.copiable_recipe(object);
                 if choice.kind != EffectChoiceKind::CopyOtherControlledCastTarget {
@@ -4068,7 +4178,7 @@ impl Game {
             return false;
         }
         if choice.kind.chooses_one_creature_per_controller() {
-            let player = self.state.resolving.as_ref().unwrap().item.controller;
+            let player = self.state.active_resolution().item.controller;
             let survivors = &choice.selected[player.index()];
             let remaining = self
                 .state
@@ -4102,14 +4212,14 @@ impl Game {
         ) {
             let mut selected: Vec<_> = choice.selected.into_iter().flatten().collect();
             linear::order(&mut selected, |&r| linear::identity(Some(r)));
-            self.state.resolving.as_mut().unwrap().remembered_objects =
+            self.state.active_resolution_mut().remembered_objects =
                 (!selected.is_empty()).then(|| selected.into());
             return false;
         }
         if let EffectChoiceKind::ControllerGraveyardNonlegendaryCreature { types, counter } =
             choice.kind
         {
-            let item = &self.state.resolving.as_ref().unwrap().item;
+            let item = &self.state.active_resolution().item;
             if let Some(object) = choice.selected.iter().flatten().copied().next()
                 && self.nonlegendary_creature_in_graveyard(object, item.controller)
             {
@@ -4124,7 +4234,7 @@ impl Game {
             return false;
         }
         if let EffectChoiceKind::ReturnAttachmentRecipient { attachment } = choice.kind {
-            let player = self.state.resolving.as_ref().unwrap().item.controller;
+            let player = self.state.active_resolution().item.controller;
             self.finish_returned_attachment(
                 attachment,
                 choice.selected[player.index()].first().copied(),
@@ -4137,7 +4247,7 @@ impl Game {
             EffectChoiceKind::MoveOwnedGraveyardCard { .. }
                 | EffectChoiceKind::ExileDiscardBatchForCast
         ) {
-            let player = self.state.resolving.as_ref().unwrap().item.controller;
+            let player = self.state.active_resolution().item.controller;
             let Some(&object) = choice.selected[player.index()].first() else {
                 return false;
             };
@@ -4165,7 +4275,7 @@ impl Game {
                             permission.cast_only = true;
                         }
                     } else {
-                        let resolution = self.state.resolving.as_mut().unwrap();
+                        let resolution = self.state.active_resolution_mut();
                         resolution.milled.push(event.after);
                         resolution.remembered_objects = Some(vec![event.after].into());
                     }
@@ -4173,12 +4283,12 @@ impl Game {
                 moved
             };
             if !moved && let Some(skip) = choice.skip_to {
-                self.state.resolving.as_mut().unwrap().pc = skip;
+                self.state.active_resolution_mut().pc = skip;
             }
             return false;
         }
         if choice.kind == EffectChoiceKind::EquipmentRecipient {
-            let player = self.state.resolving.as_ref().unwrap().item.controller;
+            let player = self.state.active_resolution().item.controller;
             if let Some(&recipient) = choice.selected[player.index()].first() {
                 self.attach_equipment(choice.source, recipient);
             }
@@ -4194,7 +4304,7 @@ impl Game {
             } else {
                 return_attachment::ControlledEquipmentSelection::Any
             };
-            let item = self.state.resolving.as_ref().unwrap().item.clone();
+            let item = self.state.active_resolution().item.clone();
             return choice.selected[item.controller.index()]
                 .first()
                 .is_some_and(|&recipient| {
@@ -4205,7 +4315,7 @@ impl Game {
             choice.kind,
             EffectChoiceKind::ReflexiveEquipmentRecipient { .. }
         ) {
-            let item = self.state.resolving.as_ref().unwrap().item.clone();
+            let item = self.state.active_resolution().item.clone();
             if let Some(&recipient) = choice.selected[item.controller.index()].first() {
                 return self.choose_reflexive_equipment(&item, recipient);
             }
@@ -4215,14 +4325,14 @@ impl Game {
             choice.kind,
             EffectChoiceKind::AttachedEquipmentToDestroy { .. }
         ) {
-            let player = self.state.resolving.as_ref().unwrap().item.controller;
+            let player = self.state.active_resolution().item.controller;
             if let Some(&equipment) = choice.selected[player.index()].first() {
                 self.destroy_objects_outcome([equipment]);
             }
             return false;
         }
         if choice.kind == EffectChoiceKind::ReturnRememberedCreature {
-            let resolution = self.state.resolving.as_mut().unwrap();
+            let resolution = self.state.active_resolution_mut();
             let player = resolution.item.controller;
             resolution.remembered_objects = None;
             if let Some(&object) = choice.selected[player.index()].first() {
@@ -4233,7 +4343,7 @@ impl Game {
             return false;
         }
         if choice.kind == EffectChoiceKind::ReturnCraftedCreatureAttacking {
-            let player = self.state.resolving.as_ref().unwrap().item.controller;
+            let player = self.state.active_resolution().item.controller;
             if let Some(&object) = choice.selected[player.index()].first()
                 && self.crafted_exiled_creature(choice.source, object)
             {
@@ -4251,7 +4361,7 @@ impl Game {
                 | EffectChoiceKind::ExileFromHandLinked
                 | EffectChoiceKind::ExileFromHandLinkedFaceDownLook
         ) {
-            let item = self.state.resolving.as_ref().unwrap().item.clone();
+            let item = self.state.active_resolution().item.clone();
             let origin = match choice.kind {
                 EffectChoiceKind::ExileControlledLinked => Zone::Battlefield,
                 EffectChoiceKind::ExileGraveyardLinked => Zone::Graveyard,
@@ -4279,7 +4389,7 @@ impl Game {
             other_toughness,
         } = choice.kind
         {
-            let controller = self.state.resolving.as_ref().unwrap().item.controller;
+            let controller = self.state.active_resolution().item.controller;
             let selected = choice.selected[controller.index()].first().copied();
             self.finish_chosen_creature(
                 selected,
@@ -4290,7 +4400,7 @@ impl Game {
             );
             return false;
         }
-        let resolution = self.state.resolving.as_ref().unwrap();
+        let resolution = self.state.active_resolution();
         let instruction = resolution.program.get(resolution.pc.saturating_sub(1));
         if instruction == Some(&Instruction::Exploit) {
             let item = resolution.item.clone();
@@ -4312,8 +4422,8 @@ impl Game {
                         && self.sacrifice_cost_batch_atomic(&[(player, object.card)])
                 });
             if !paid {
-                self.state.resolving.as_mut().unwrap().pc =
-                    choice.skip_to.expect("optional grantor cost");
+                self.state.active_resolution_mut().pc =
+                    choice.skip_to.or_rollback("optional grantor cost");
             }
             return false;
         }
@@ -4329,7 +4439,7 @@ impl Game {
             {
                 // The bearer might have been the sacrifice. Use the packet with
                 // its updated departure facts to create the independent trigger.
-                let item = self.state.resolving.as_ref().unwrap().item.clone();
+                let item = self.state.active_resolution().item.clone();
                 self.queue_reflexive_objects(&item, ability, item.reflexive_action_objects());
             }
             return false;
@@ -4349,10 +4459,10 @@ impl Game {
                     self.sacrifice_cost_batch_outcome(&[(player, object.card)])
                         .map(|_| mana_value)
                 });
-            let resolution = self.state.resolving.as_mut().unwrap();
+            let resolution = self.state.active_resolution_mut();
             resolution.sacrificed_mana_value = receipt;
             if receipt.is_none() {
-                resolution.pc = choice.skip_to.unwrap();
+                resolution.pc = choice.skip_to.or_rollback("skip to");
             }
             return false;
         }
@@ -4369,7 +4479,7 @@ impl Game {
                 let card_types = choice.selected[player.index()]
                     .first()
                     .and_then(|&object| self.paid_sacrifice_card_types(player, object));
-                let resolution = self.state.resolving.as_mut().unwrap();
+                let resolution = self.state.active_resolution_mut();
                 match card_types {
                     Some(kinds) if remember => {
                         resolution
@@ -4377,7 +4487,7 @@ impl Game {
                             .get_or_insert_with(Default::default)
                             .sacrificed_card_types = Some(kinds);
                     }
-                    None => resolution.pc = choice.skip_to.expect("optional sacrifice"),
+                    None => resolution.pc = choice.skip_to.or_rollback("optional sacrifice"),
                     _ => {}
                 }
                 return false;
@@ -4389,11 +4499,11 @@ impl Game {
                     .and_then(|&object| self.paid_sacrifice_card_types(player, object))
                     .is_some()
                 {
-                    let resolution = self.state.resolving.as_mut().unwrap();
+                    let resolution = self.state.active_resolution_mut();
                     let skip_to = resolution
                         .pc
                         .checked_add(skip_if_paid)
-                        .expect("program offset");
+                        .or_rollback("program offset");
                     assert!(skip_to <= resolution.program.len());
                     resolution.pc = skip_to;
                 }
@@ -4407,9 +4517,9 @@ impl Game {
             .state
             .resolving
             .as_ref()
-            .unwrap()
+            .or_rollback("active resolution")
             .program
-            .get(self.state.resolving.as_ref().unwrap().pc.saturating_sub(1))
+            .get(self.state.active_resolution().pc.saturating_sub(1))
             .is_some_and(|i| {
                 matches!(
                     i,
@@ -4430,7 +4540,7 @@ impl Game {
                 .flat_map(|p| choice.selected[p.index()].iter().map(move |r| (p, r.card)))
                 .collect();
             if !valid || !self.sacrifice_cost_batch_atomic(&sacrifices) {
-                let related = self.state.resolving.as_ref().unwrap().item.related_stack;
+                let related = self.state.active_resolution().item.related_stack;
                 if let Some(related) = related {
                     self.counter_stack_item(related.id, false);
                 }
@@ -4455,7 +4565,7 @@ impl Game {
             _ => None,
         };
         if let Some(destination) = exile_destination {
-            let player = self.state.resolving.as_ref().unwrap().item.controller;
+            let player = self.state.active_resolution().item.controller;
             if let Some(&object) = choice.selected[player.index()].first()
                 && self.object_ref(object.card) == object
                 && self.state.objects[object.card as usize].zone == Zone::Exile
@@ -4465,7 +4575,7 @@ impl Game {
             return false;
         }
         if let Some((pair, condition)) = meld::selected_pair(choice.kind) {
-            let player = self.state.resolving.as_ref().unwrap().item.controller;
+            let player = self.state.active_resolution().item.controller;
             let partner = choice.selected[player.index()].first().copied();
             self.meld_chosen_pair(player, choice.source, partner, pair, condition);
             return false;
@@ -4507,7 +4617,7 @@ impl Game {
             return false;
         }
         if choice.kind.payment_kind() == EffectChoiceKind::PowerDifferenceBoost {
-            let controller = self.state.resolving.as_ref().unwrap().item.controller;
+            let controller = self.state.active_resolution().item.controller;
             let selected = &choice.selected[controller.index()];
             let amount = match selected.as_slice() {
                 [one, other] => self
@@ -4517,7 +4627,7 @@ impl Game {
                 [_] => 0,
                 _ => unreachable!("the mandatory choice selects one or two creatures"),
             };
-            self.state.resolving.as_mut().unwrap().power_difference =
+            self.state.active_resolution_mut().power_difference =
                 Some(Box::new(PowerDifferenceView {
                     recipients: Box::from(selected.as_slice()),
                     amount: i128::try_from(amount).capacity("power difference exhausted"),
@@ -4525,7 +4635,7 @@ impl Game {
                 }));
             self.draw_many(controller, amount);
         } else if choice.kind.payment_kind() == EffectChoiceKind::CopyExiledTriggerCreature {
-            let item = self.state.resolving.as_ref().unwrap().item.clone();
+            let item = self.state.active_resolution().item.clone();
             if let Some(&card) = choice.selected[item.controller.index()].first()
                 && self.object_ref(card.card) == card
                 && self.state.objects[card.card as usize].zone == Zone::Exile
@@ -4548,7 +4658,7 @@ impl Game {
                 self.apply_temporary_copy(recipient, recipe, CopyDeadline::EndOfTurn);
             }
         } else if let EffectChoiceKind::ExileSourceAndNamed { amount, .. } = choice.kind {
-            let item = self.state.resolving.as_ref().unwrap().item.clone();
+            let item = self.state.active_resolution().item.clone();
             let selected = &choice.selected[item.controller.index()];
             // Validate every component before committing any movement. An
             // interrupted/replayed choice must not partially pay a stale cost.
@@ -4568,20 +4678,22 @@ impl Game {
                     .iter()
                     .all(|&r| self.effect_choice_candidate(&eligible, item.controller, r))
             {
-                self.state.resolving.as_mut().unwrap().pc =
-                    choice.skip_to.expect("optional resolution cost");
+                self.state.active_resolution_mut().pc =
+                    choice.skip_to.or_rollback("optional resolution cost");
                 return false;
             }
-            let failure_pc = choice.skip_to.expect("optional resolution cost");
+            let failure_pc = choice.skip_to.or_rollback("optional resolution cost");
             let checkpoint = self.atomic_zone_cost_checkpoint(Some(failure_pc));
             let mut moves = Vec::with_capacity(selected.len() + 1);
             moves.push((
-                item.source.expect("valid resolution cost source").object,
+                item.source
+                    .or_rollback("valid resolution cost source")
+                    .object,
                 Zone::Exile,
             ));
             moves.extend(selected.iter().map(|&reference| (reference, Zone::Exile)));
             let Some(plans) = self.plan_atomic_zone_cost(&moves) else {
-                self.state.resolving.as_mut().unwrap().pc = failure_pc;
+                self.state.active_resolution_mut().pc = failure_pc;
                 return false;
             };
             if plans
@@ -4592,7 +4704,7 @@ impl Game {
             } else if let Some(events) = self.commit_atomic_zone_cost(plans) {
                 self.finish_zone_events(&events, &[]);
             } else {
-                self.state.resolving.as_mut().unwrap().pc = failure_pc;
+                self.state.active_resolution_mut().pc = failure_pc;
             }
         } else if let EffectChoiceKind::Blight(amount) | EffectChoiceKind::BlightCost(amount) =
             choice.kind
@@ -4618,7 +4730,7 @@ impl Game {
                 replacements::ResumeMode::Program,
             );
         } else if let EffectChoiceKind::AmassGoblins(amount) = choice.kind.payment_kind() {
-            let item = self.state.resolving.as_ref().unwrap().item.clone();
+            let item = self.state.active_resolution().item.clone();
             // The owned selection seat is the amassing player. The resolving
             // ability retains its original controller, which can be another player.
             if let Some((player, recipient)) =
@@ -4636,18 +4748,18 @@ impl Game {
                 .state
                 .resolving
                 .as_ref()
-                .unwrap()
+                .or_rollback("active resolution")
                 .item
                 .controller
                 .index()]
             .first()
             .copied()
             {
-                let player = self.state.resolving.as_ref().unwrap().item.controller;
+                let player = self.state.active_resolution().item.controller;
                 self.finish_empower_jace(player, recipient, amount);
             }
         } else if choice.kind.payment_kind() == EffectChoiceKind::ExileCreatureAndGraveyard {
-            let item = &self.state.resolving.as_ref().unwrap().item;
+            let item = &self.state.active_resolution().item;
             let player = item
                 .targets
                 .iter()
@@ -4655,7 +4767,7 @@ impl Game {
                     Target::Player(player) => Some(player),
                     _ => None,
                 })
-                .expect("targeted player");
+                .or_rollback("targeted player");
             let mut ids: Vec<_> = self
                 .state
                 .objects
@@ -4711,7 +4823,7 @@ impl Game {
                                 && event.destination == Zone::Exile
                         })
                         .count();
-                    self.state.resolving.as_mut().unwrap().moved_count = Some(moved as u64);
+                    self.state.active_resolution_mut().moved_count = Some(moved as u64);
                 }
                 if choice.kind == EffectChoiceKind::ExileCardFromAnyGraveyardRemember {
                     let mut actual: Vec<_> = events
@@ -4720,7 +4832,7 @@ impl Game {
                         .map(|event| event.after)
                         .collect();
                     linear::order(&mut actual, |&r| linear::identity(Some(r)));
-                    let resolving = self.state.resolving.as_mut().unwrap();
+                    let resolving = self.state.active_resolution_mut();
                     // Both conditional exile instructions and linked-object instructions
                     // can follow this choice. Remember only completed moves.
                     resolving.milled = actual.as_slice().into();
@@ -4737,7 +4849,7 @@ impl Game {
                     choice.kind,
                     EffectChoiceKind::ExileNoncreatureNonlandFromGraveyard { .. }
                 ) {
-                    let item = self.state.resolving.as_ref().unwrap().item.clone();
+                    let item = self.state.active_resolution().item.clone();
                     for event in &events {
                         if event.moved && event.destination == Zone::Exile {
                             self.grant_linked_waterbend_cast(&item, event.after);
@@ -4759,7 +4871,7 @@ impl Game {
         ) {
             // The resolving packet captures the payer/cause. A legal chosen cost
             // is paid even if its zone-change destination is replaced.
-            let controller = self.state.resolving.as_ref().unwrap().item.controller;
+            let controller = self.state.active_resolution().item.controller;
             let (payer, reference) = [Player::P0, Player::P1]
                 .into_iter()
                 .find_map(|player| {
@@ -4767,7 +4879,7 @@ impl Game {
                         .first()
                         .map(|&object| (player, object))
                 })
-                .expect("one chosen payer");
+                .or_rollback("one chosen payer");
             assert_eq!(self.object_ref(reference.card), reference);
             if self.state.objects[reference.card as usize].zone == Zone::Hand {
                 self.discard_batch_caused(&[reference.card], None, Some(controller));
@@ -4783,7 +4895,7 @@ impl Game {
                 .iter()
                 .map(|&id| i128::from(self.object_mana_value(id)))
                 .sum();
-            let cause = self.state.resolving.as_ref().unwrap().item.controller;
+            let cause = self.state.active_resolution().item.controller;
             let after = choice
                 .discard_draw
                 .map(|draw| discard_events::DiscardAfter::DrawActual {
@@ -4819,7 +4931,7 @@ impl Game {
                     .iter()
                     .filter(|event| event.sacrificed_by.is_some())
                     .count();
-                self.state.resolving.as_mut().unwrap().moved_count = Some(actual as u64);
+                self.state.active_resolution_mut().moved_count = Some(actual as u64);
                 return false;
             }
             if matches!(
@@ -4837,9 +4949,9 @@ impl Game {
                 {
                     let paid = u64::try_from(sacrifices.len())
                         .capacity("sacrifice payment count exhausted");
-                    self.state.resolving.as_mut().unwrap().moved_count = Some(paid);
+                    self.state.active_resolution_mut().moved_count = Some(paid);
                 } else if let Some(skip_to) = choice.skip_to {
-                    self.state.resolving.as_mut().unwrap().pc = skip_to;
+                    self.state.active_resolution_mut().pc = skip_to;
                 }
                 return false;
             }
@@ -4847,7 +4959,7 @@ impl Game {
                 .state
                 .resolving
                 .as_ref()
-                .unwrap()
+                .or_rollback("active resolution")
                 .program
                 .iter()
                 .any(|instruction| {
@@ -4856,17 +4968,17 @@ impl Game {
                         Instruction::CreateTokenIfControllerSacrificed(_)
                     )
                 });
-            let controller = self.state.resolving.as_ref().unwrap().item.controller;
+            let controller = self.state.active_resolution().item.controller;
             let controller_subject = choice.selected[controller.index()].first().copied();
             if remembers_controller_sacrifice {
-                self.state.resolving.as_mut().unwrap().moved_count = Some(0);
+                self.state.active_resolution_mut().moved_count = Some(0);
             }
             if !sacrifices.is_empty() {
                 if self
                     .state
                     .resolving
                     .as_ref()
-                    .unwrap()
+                    .or_rollback("active resolution")
                     .program
                     .iter()
                     .any(|i| {
@@ -4886,13 +4998,13 @@ impl Game {
                         .map(|&(_, id)| self.stats(id).power)
                         .try_fold(0i128, |sum, value| sum.checked_add(value))
                         .capacity("sacrificed power exhausted");
-                    self.state.resolving.as_mut().unwrap().sacrificed_power = Some(Box::new(power));
+                    self.state.active_resolution_mut().sacrificed_power = Some(Box::new(power));
                 }
                 if self
                     .state
                     .resolving
                     .as_ref()
-                    .unwrap()
+                    .or_rollback("active resolution")
                     .program
                     .iter()
                     .any(Instruction::reads_sacrificed_toughness)
@@ -4902,18 +5014,14 @@ impl Game {
                         .map(|&(_, id)| self.stats(id).toughness)
                         .try_fold(0i128, |sum, n| sum.checked_add(n))
                         .capacity("sacrificed toughness exhausted");
-                    self.state
-                        .resolving
-                        .as_mut()
-                        .unwrap()
-                        .item
-                        .sacrificed_toughness = Some(Box::new(toughness));
+                    self.state.active_resolution_mut().item.sacrificed_toughness =
+                        Some(Box::new(toughness));
                 }
                 let reflexive_power = self
                     .state
                     .resolving
                     .as_ref()
-                    .unwrap()
+                    .or_rollback("active resolution")
                     .program
                     .iter()
                     .find_map(|instruction| match instruction {
@@ -4939,12 +5047,12 @@ impl Game {
                     let succeeded = controller_subject.is_some_and(|object| {
                         self.object_ref(object.card) != object || !self.on_battlefield(object.card)
                     });
-                    self.state.resolving.as_mut().unwrap().moved_count = Some(u64::from(succeeded));
+                    self.state.active_resolution_mut().moved_count = Some(u64::from(succeeded));
                 }
                 if let Some((object, power)) = reflexive_power
                     && (!self.on_battlefield(object.card) || self.object_ref(object.card) != object)
                 {
-                    self.state.resolving.as_mut().unwrap().item.sacrificed_power =
+                    self.state.active_resolution_mut().item.sacrificed_power =
                         Some(Box::new(power));
                 }
             }
@@ -4957,10 +5065,10 @@ impl Game {
             .state
             .resolving
             .as_mut()
-            .unwrap()
+            .or_rollback("active resolution")
             .choice
             .take()
-            .unwrap();
+            .or_rollback("pending choice");
         self.return_effect_choice_to_hand(*choice);
     }
 
@@ -4985,7 +5093,7 @@ impl Game {
         ) && let Some(&chosen) = ids.first()
         {
             let value = self.object_mana_value(chosen);
-            self.state.resolving.as_mut().unwrap().moved_count = Some(value);
+            self.state.active_resolution_mut().moved_count = Some(value);
         }
         if !ids.is_empty() {
             let events = self.move_objects_raw(&ids, Zone::Hand);
@@ -4996,7 +5104,7 @@ impl Game {
             ) {
                 // The chosen return is a resolution cost (CR 118.11–12).
                 // A replacement can modify the move without undoing its payment.
-                self.state.resolving.as_mut().unwrap().moved_count = Some(ids.len() as u64);
+                self.state.active_resolution_mut().moved_count = Some(ids.len() as u64);
             }
             if matches!(
                 choice.kind,
@@ -5018,7 +5126,7 @@ impl Game {
                             }
                     })
                     .count();
-                self.state.resolving.as_mut().unwrap().moved_count = Some(count as u64);
+                self.state.active_resolution_mut().moved_count = Some(count as u64);
             }
             self.finish_zone_events(&events, &[]);
         }
@@ -5029,11 +5137,11 @@ impl Game {
             .state
             .resolving
             .as_mut()
-            .unwrap()
+            .or_rollback("active resolution")
             .choice
             .take()
-            .unwrap();
-        let player = self.state.resolving.as_ref().unwrap().item.controller;
+            .or_rollback("pending choice");
+        let player = self.state.active_resolution().item.controller;
         let ids: Vec<_> = choice.selected[player.index()]
             .iter()
             .map(|r| r.card)
@@ -5049,7 +5157,7 @@ impl Game {
                     .iter()
                     .filter(|event| event.moved && event.destination == Zone::Library)
                     .count() as u64;
-                self.state.resolving.as_mut().unwrap().moved_count = Some(moved);
+                self.state.active_resolution_mut().moved_count = Some(moved);
             }
             events
         } else {
@@ -5060,9 +5168,9 @@ impl Game {
     }
 
     pub(super) fn finish_sacrifice_selection(&mut self) {
-        let resolution = self.state.resolving.as_mut().unwrap();
+        let resolution = self.state.active_resolution_mut();
         let player = resolution.item.controller;
-        let choice = resolution.choice.take().unwrap();
+        let choice = resolution.choice.take().or_rollback("pending choice");
         let spec = AdditionalCost {
             kind: EffectChoiceKind::Sacrifice,
             filter: choice.filter,
@@ -5078,11 +5186,11 @@ impl Game {
         if !sacrifices.is_empty() {
             let events = self
                 .sacrifice_cost_batch_events(&sacrifices)
-                .expect("validated sacrifice selections");
+                .or_rollback("validated sacrifice selections");
             let actual = events
                 .iter()
                 .filter(|event| event.sacrificed_by == Some(player));
-            let resolution = self.state.resolving.as_mut().unwrap();
+            let resolution = self.state.active_resolution_mut();
             resolution.moved_count = Some(actual.clone().count() as u64);
             if choice.kind == EffectChoiceKind::SacrificeSelectionForPower {
                 let power = actual
@@ -5095,9 +5203,9 @@ impl Game {
     }
 
     fn damage_chosen_target(&mut self, object: ObjectRef, amount: i32) {
-        let resolution = self.state.resolving.as_mut().unwrap();
+        let resolution = self.state.active_resolution_mut();
         resolution.remembered_objects = Some(vec![object].into());
-        let source = self.program_damage_source(&self.state.resolving.as_ref().unwrap().item);
+        let source = self.program_damage_source(&self.state.active_resolution().item);
         if self.on_battlefield(object.card) && self.object_ref(object.card) == object {
             self.apply_damage_batch(&[DamageEvent {
                 source,
@@ -5110,9 +5218,9 @@ impl Game {
     }
 
     pub(super) fn finish_tap_selection(&mut self) {
-        let resolution = self.state.resolving.as_mut().unwrap();
+        let resolution = self.state.active_resolution_mut();
         let player = resolution.item.controller;
-        let mut choice = resolution.choice.take().unwrap();
+        let mut choice = resolution.choice.take().or_rollback("pending choice");
         let selected = std::mem::take(&mut choice.selected[player.index()]);
         let taps = selected
             .into_iter()
@@ -5120,13 +5228,13 @@ impl Game {
             .map(|object| (player, object.card))
             .collect::<Vec<_>>();
         let count = self.tap_objects_by(taps) as u64;
-        self.state.resolving.as_mut().unwrap().moved_count = Some(count);
+        self.state.active_resolution_mut().moved_count = Some(count);
     }
 
     pub(super) fn finish_reflexive_graveyard_exile(&mut self, ability: u16) {
-        let resolution = self.state.resolving.as_mut().unwrap();
+        let resolution = self.state.active_resolution_mut();
         let player = resolution.item.controller;
-        let choice = resolution.choice.take().unwrap();
+        let choice = resolution.choice.take().or_rollback("pending choice");
         let ids: Vec<_> = choice.selected[player.index()]
             .iter()
             .map(|object| object.card)
@@ -5136,7 +5244,7 @@ impl Game {
         }
         let events = self.move_objects_raw(&ids, Zone::Exile);
         self.finish_zone_events(&events, &[]);
-        let item = self.state.resolving.as_ref().unwrap().item.clone();
+        let item = self.state.active_resolution().item.clone();
         self.queue_reflexive_objects(
             &item,
             ability,
@@ -5147,9 +5255,9 @@ impl Game {
     }
 
     pub(super) fn finish_lore_counter_selection(&mut self) {
-        let resolution = self.state.resolving.as_mut().unwrap();
+        let resolution = self.state.active_resolution_mut();
         let player = resolution.item.controller;
-        let mut choice = resolution.choice.take().unwrap();
+        let mut choice = resolution.choice.take().or_rollback("pending choice");
         let EffectChoiceKind::RemoveLoreForSourceCounters(kind) = choice.kind else {
             unreachable!("lore counter selection");
         };
@@ -5175,7 +5283,7 @@ impl Game {
             .state
             .resolving
             .as_ref()
-            .unwrap()
+            .or_rollback("active resolution")
             .choice
             .as_ref()
             .is_some_and(|c| matches!(c.kind, EffectChoiceKind::ColorCounter { .. }))
@@ -5188,10 +5296,10 @@ impl Game {
             .state
             .resolving
             .as_mut()
-            .unwrap()
+            .or_rollback("active resolution")
             .choice
             .as_mut()
-            .unwrap();
+            .or_rollback("pending choice");
         if matches!(
             choice.kind,
             EffectChoiceKind::CounterDistribution { .. }
@@ -5218,15 +5326,15 @@ impl Game {
     }
 
     pub(super) fn decline_effect_payment(&mut self) {
-        let player = self.semantic_actor().expect("effect choice actor");
+        let player = self.semantic_actor().or_rollback("effect choice actor");
         let choice = self
             .state
             .resolving
             .as_mut()
-            .unwrap()
+            .or_rollback("active resolution")
             .choice
             .as_mut()
-            .unwrap();
+            .or_rollback("pending choice");
         if matches!(
             choice.kind,
             EffectChoiceKind::SacrificeUnlessLoseLife { .. }
@@ -5241,10 +5349,10 @@ impl Game {
             .state
             .resolving
             .as_mut()
-            .unwrap()
+            .or_rollback("active resolution")
             .choice
             .as_mut()
-            .unwrap()
+            .or_rollback("pending choice")
             .discard_draw
             .as_mut()
         {
@@ -5258,13 +5366,12 @@ impl Game {
             .state
             .resolving
             .as_mut()
-            .unwrap()
+            .or_rollback("active resolution")
             .choice
             .take()
-            .unwrap();
+            .or_rollback("pending choice");
         if let EffectChoiceKind::DiscardOneMatchingOr { otherwise, .. } = choice.kind {
-            self.state.resolving.as_mut().unwrap().discards[player.index()] =
-                usize::from(otherwise);
+            self.state.active_resolution_mut().discards[player.index()] = usize::from(otherwise);
             self.run_program();
             return;
         }
@@ -5282,7 +5389,7 @@ impl Game {
             .state
             .resolving
             .as_mut()
-            .unwrap()
+            .or_rollback("active resolution")
             .search_result
             .as_mut()
             && frame.capture_next_entry
@@ -5290,7 +5397,7 @@ impl Game {
             frame.capture_next_entry = false;
             frame.closed = true;
         }
-        let resolution = self.state.resolving.as_ref().unwrap();
+        let resolution = self.state.active_resolution();
         if matches!(choice.kind, EffectChoiceKind::SacrificeOrDiscard { .. })
             && let Some(sequence) = &resolution.repeated_life_choice
         {
@@ -5310,7 +5417,7 @@ impl Game {
             })
             .then_some(resolution.item.related_stack)
             .flatten();
-        self.state.resolving.as_mut().unwrap().pc = choice.skip_to.expect("optional payment");
+        self.state.active_resolution_mut().pc = choice.skip_to.or_rollback("optional payment");
         if let Some(victim) = ward_victim {
             self.counter_stack_item(victim.id, false);
         }
@@ -5339,11 +5446,11 @@ impl Game {
             object.controller
         };
         let name = self.object_name(id);
-        self.state.resolving.as_mut().unwrap().exile_name_search =
+        self.state.active_resolution_mut().exile_name_search =
             Some(Box::new((owner, name, remember_exiles)));
         let events = self.move_objects_raw(&[id], Zone::Exile);
         if remember_exiles {
-            self.state.resolving.as_mut().unwrap().milled = events
+            self.state.active_resolution_mut().milled = events
                 .iter()
                 .filter(|event| event.moved && event.destination == Zone::Exile)
                 .map(|event| event.after)
@@ -5365,14 +5472,14 @@ impl Game {
         }
         let id = victim.id;
         let controller = victim.controller;
-        let name = self.object_name(victim.source.expect("spell object").id);
-        self.state.resolving.as_mut().unwrap().exile_name_search =
+        let name = self.object_name(victim.source.or_rollback("spell object").id);
+        self.state.active_resolution_mut().exile_name_search =
             Some(Box::new((controller, name, false)));
         self.counter_stack_item(id, false);
     }
 
     pub(super) fn resume_exile_name_search(&mut self) -> bool {
-        let resolution = self.state.resolving.as_mut().unwrap();
+        let resolution = self.state.active_resolution_mut();
         let Some(search) = resolution.exile_name_search.take() else {
             return false;
         };
@@ -5406,9 +5513,9 @@ impl Game {
             .state
             .resolving
             .as_ref()
-            .unwrap()
+            .or_rollback("active resolution")
             .chosen_card_name
-            .expect("preceding card-name choice");
+            .or_rollback("preceding card-name choice");
         self.start_effect_choice(
             item,
             EffectChoiceKind::NamedSearch {
@@ -5433,10 +5540,10 @@ impl Game {
             .state
             .resolving
             .as_mut()
-            .unwrap()
+            .or_rollback("active resolution")
             .choice
             .take()
-            .unwrap();
+            .or_rollback("pending choice");
         let (owner, draws_for_hand, hand_exile_token) = match choice.kind.payment_kind() {
             EffectChoiceKind::CoverUpSearch {
                 owner,
@@ -5451,7 +5558,7 @@ impl Game {
             } => (owner, draw_for_hand, hand_exile_token),
             _ => unreachable!(),
         };
-        let player = self.state.resolving.as_ref().unwrap().item.controller;
+        let player = self.state.active_resolution().item.controller;
         if owner == player {
             self.library_searched(player);
         }
@@ -5467,7 +5574,7 @@ impl Game {
                 ..
             }
         ) {
-            self.state.resolving.as_mut().unwrap().milled.extend(
+            self.state.active_resolution_mut().milled.extend(
                 events
                     .iter()
                     .filter(|event| event.moved && event.destination == Zone::Exile)
@@ -5651,31 +5758,30 @@ impl Game {
                     && self.is_creature(id as CardId)
             }))
         });
-        self.state.resolving.as_mut().unwrap().choice =
-            Some(Box::new(effect_choices::EffectChoice {
-                kind: EffectChoiceKind::KeepSharedCreatureTypes,
-                filter: evidence::cost(0).filter,
-                amount: 1,
-                source: item.source.expect("choice source").object,
-                required,
-                selected: Default::default(),
-                skip_to: None,
-                greatest_value: [None; 2],
-                negative_power_totals: [0; 2],
-                discard_mana_value_life: None,
-                hand_defender: None,
-                entry_life_bonus: None,
-                hand_entry_filter: None,
-                equipment_recipient: None,
-                blight_copy_attacking: false,
-                discard_draw: None,
-                discarded: None,
-            }));
+        self.state.active_resolution_mut().choice = Some(Box::new(effect_choices::EffectChoice {
+            kind: EffectChoiceKind::KeepSharedCreatureTypes,
+            filter: evidence::cost(0).filter,
+            amount: 1,
+            source: item.source.or_rollback("choice source").object,
+            required,
+            selected: Default::default(),
+            skip_to: None,
+            greatest_value: [None; 2],
+            negative_power_totals: [0; 2],
+            discard_mana_value_life: None,
+            hand_defender: None,
+            entry_life_bonus: None,
+            hand_entry_filter: None,
+            equipment_recipient: None,
+            blight_copy_attacking: false,
+            discard_draw: None,
+            discarded: None,
+        }));
         self.advance_keep_shared_types()
     }
     pub(super) fn advance_keep_shared_types(&mut self) -> bool {
-        let resolution = self.state.resolving.as_ref().unwrap();
-        let choice = resolution.choice.as_ref().unwrap();
+        let resolution = self.state.active_resolution();
+        let choice = resolution.choice.as_ref().or_rollback("pending choice");
         if self.keep_shared_type_player(choice).is_some() {
             self.state.pending = Pending::EffectChoice {
                 player: resolution.item.controller,
@@ -5686,10 +5792,10 @@ impl Game {
             .state
             .resolving
             .as_mut()
-            .unwrap()
+            .or_rollback("active resolution")
             .choice
             .take()
-            .unwrap();
+            .or_rollback("pending choice");
         // Freeze characteristics before any sacrifice can remove a subtype provider.
         let anchors: [Option<ObjectView>; 2] = std::array::from_fn(|index| {
             choice.selected[index]

@@ -116,7 +116,7 @@ impl Game {
     pub(super) fn exile_cards_remember(&mut self, ids: &[CardId]) {
         let before = self.death_trigger_sources();
         let events = self.move_objects_raw(ids, Zone::Exile);
-        self.state.resolving.as_mut().unwrap().milled = events
+        self.state.active_resolution_mut().milled = events
             .iter()
             .filter(|event| event.moved && event.destination == Zone::Exile && event.was_card)
             .flat_map(ZoneChange::objects_after)
@@ -138,12 +138,12 @@ impl Game {
             .iter()
             .filter(|event| event.moved && event.destination == Zone::Exile)
             .count();
-        self.state.resolving.as_mut().unwrap().moved_count =
+        self.state.active_resolution_mut().moved_count =
             Some(u64::try_from(count).capacity("exiled creature count exhausted"));
         self.finish_zone_events(&events, &before);
     }
     pub(super) fn return_exiled_result_to_hands(&mut self) {
-        let objects = std::mem::take(&mut self.state.resolving.as_mut().unwrap().milled);
+        let objects = std::mem::take(&mut self.state.active_resolution_mut().milled);
         let moves = objects
             .into_iter()
             .filter(|r| {
@@ -161,7 +161,7 @@ impl Game {
     }
 
     pub(super) fn put_remembered_exiled_permanents_onto_battlefield(&mut self) {
-        let objects = std::mem::take(&mut self.state.resolving.as_mut().unwrap().milled);
+        let objects = std::mem::take(&mut self.state.active_resolution_mut().milled);
         let moves = objects
             .into_iter()
             .filter(|r| {
@@ -238,7 +238,9 @@ impl Game {
         proposed: Option<&Action>,
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
-        let d = self.hand_deployment().unwrap();
+        let Some(d) = self.hand_deployment() else {
+            return false;
+        };
         let Some(player) = d.actor() else {
             return false;
         };
@@ -298,10 +300,10 @@ impl Game {
             .state
             .linked_choices
             .as_mut()
-            .unwrap()
+            .or_rollback("linked choice")
             .deployment
             .as_mut()
-            .unwrap();
+            .or_rollback("deployment");
         let player = d.players[d.next];
         if let Some(object) = object {
             d.selected[player.index()].push(object);
@@ -321,10 +323,10 @@ impl Game {
             .state
             .linked_choices
             .as_mut()
-            .unwrap()
+            .or_rollback("linked choice")
             .deployment
             .as_mut()
-            .unwrap();
+            .or_rollback("deployment");
         let players = d.players;
         let player_count = d.player_count();
         let mode = d.mode;
@@ -349,7 +351,10 @@ impl Game {
         self.run_program();
     }
     pub(super) fn exile_damaged_library_until_nonland(&mut self, item: &SpellView) {
-        let player = item.damage_event.expect("damaged player packet").player;
+        let player = item
+            .damage_event
+            .or_rollback("damaged player packet")
+            .player;
         let ids = self.state.players[player.index()]
             .library
             .iter()
@@ -357,7 +362,7 @@ impl Game {
             .copied()
             .filter(|&id| self.state.objects[id as usize].is_card())
             .collect::<Vec<_>>();
-        self.state.resolving.as_mut().unwrap().milled.clear();
+        self.state.active_resolution_mut().milled.clear();
         for id in ids {
             let events = self.move_objects_raw(&[id], Zone::Exile);
             let nonland = events
@@ -366,7 +371,7 @@ impl Game {
                 .map(|e| e.after);
             self.finish_zone_events(&events, &[]);
             if let Some(object) = nonland {
-                self.state.resolving.as_mut().unwrap().milled.push(object);
+                self.state.active_resolution_mut().milled.push(object);
                 break;
             }
         }
@@ -377,7 +382,7 @@ impl Game {
                 && self.object_ref(source.id) == source.object
                 && !replacements::counters_prohibited(self, source.object)
         }) {
-            let skip_to = self.state.resolving.as_ref().unwrap().pc;
+            let skip_to = self.state.active_resolution().pc;
             self.state.pending = Pending::EffectOptional {
                 player: item.controller,
                 skip_to,
@@ -389,7 +394,7 @@ impl Game {
         }
     }
     pub(super) fn complete_optional_source_counter_cast(&mut self, accept: bool) {
-        let r = self.state.resolving.as_ref().unwrap();
+        let r = self.state.active_resolution();
         if r.program.get(r.pc.saturating_sub(1))
             != Some(&Instruction::MayCounterSourceOtherwiseCast)
         {
@@ -397,7 +402,7 @@ impl Game {
         }
         let item = r.item.clone();
         if accept {
-            self.state.resolving.as_mut().unwrap().milled.clear();
+            self.state.active_resolution_mut().milled.clear();
             if let Some(source) = item.source
                 && self.on_battlefield(source.id)
                 && self.object_ref(source.id) == source.object

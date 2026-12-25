@@ -106,12 +106,10 @@ impl Game {
         };
         let recipe = self.copiable_recipe(object);
         self.state
-            .resolving
-            .as_mut()
-            .unwrap()
+            .active_resolution_mut()
             .facts
             .as_mut()
-            .unwrap()
+            .or_rollback("facts")
             .copy_targets[index]
             .1 = Some(recipe);
     }
@@ -309,7 +307,7 @@ impl Game {
         remember_entrants: bool,
     ) {
         if remember_entrants {
-            self.state.resolving.as_mut().unwrap().remembered_objects = None;
+            self.state.active_resolution_mut().remembered_objects = None;
         }
         let Some(id) = item.targets.iter().find_map(|b| match b.target {
             Target::Card(id) => Some(id),
@@ -371,16 +369,13 @@ impl Game {
         });
         recipe.color_override = Some(1 << color.index());
         recipe.replacement_subtype = Some(
-            crate::cards::CreatureType::from_name(subtype).expect("valid copy creature subtype"),
+            crate::cards::CreatureType::from_name(subtype)
+                .or_rollback("valid copy creature subtype"),
         );
         self.stage_copy_creation(item.controller, recipe, 1);
     }
     pub(super) fn exile_target_remember_spirit_copy(&mut self, item: &SpellView) {
-        self.state
-            .resolving
-            .as_mut()
-            .unwrap()
-            .remembered_copy_recipes = None;
+        self.state.active_resolution_mut().remembered_copy_recipes = None;
         let Some(object) = item.targets.iter().find_map(|bound| {
             let Target::Card(id) = bound.target else {
                 return None;
@@ -410,11 +405,7 @@ impl Game {
             recipe.exceptions.add_colors = 0;
             // Exile can suspend for a linked permanent's entry. Keep the copiable
             // values in the resolution so creation begins after that entry completes.
-            self.state
-                .resolving
-                .as_mut()
-                .unwrap()
-                .remembered_copy_recipes = Some(vec![recipe].into());
+            self.state.active_resolution_mut().remembered_copy_recipes = Some(vec![recipe].into());
         }
         self.move_object(object.card, Zone::Exile);
     }
@@ -463,7 +454,7 @@ impl Game {
         if !self.can_exile_death_copy_cards(item) {
             return;
         }
-        let event = item.event_object.as_ref().unwrap();
+        let event = item.event_object.as_ref().or_rollback("event object");
         let EventObjectFacts::DeathCopy(facts) = &event.facts else {
             unreachable!("validated death recipe");
         };
@@ -499,7 +490,9 @@ impl Game {
             recipe,
             1,
             replacements::TokenCompletion::LinkExilesToCopiedTrigger {
-                group: recipe.copied_trigger_group.expect("added trigger group"),
+                group: recipe
+                    .copied_trigger_group
+                    .or_rollback("added trigger group"),
                 exiled,
             },
         );
@@ -514,7 +507,7 @@ impl Game {
         if !self.can_exile_death_copy_cards(item) {
             return;
         }
-        let event = item.event_object.as_ref().unwrap();
+        let event = item.event_object.as_ref().or_rollback("event object");
         let EventObjectFacts::DeathCopy(facts) = &event.facts else {
             unreachable!("death copy cost has a frozen recipe");
         };
@@ -529,7 +522,7 @@ impl Game {
         self.pay_life(item.controller, life);
         let events = self
             .commit_atomic_zone_cost(plans)
-            .expect("frozen exact exile cost");
+            .or_rollback("frozen exact exile cost");
         self.finish_zone_events(&events, &[]);
         if recipe.can_create_token() {
             self.stage_copy_creation(item.controller, recipe.with_exceptions(exceptions), 1);

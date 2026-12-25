@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             kind: CounterKind::PlusOne,
             amount: AmountValue::Divided {
                 value: &AmountValue::ManaSpentOfColor(ChoiceColor::White),
-                divisor: std::num::NonZeroU16::new(2).unwrap(),
+                divisor: printed_nonzero!(2),
             },
         }],
     }],

@@ -966,6 +966,12 @@ pub fn rules(card: Card) -> Option<&'static CardRules> {
         .get(card.index())
         .copied()
 }
+/// Missing identities have no optional abilities. Honor scenario overrides
+/// through the same lookup as the rest of the authored rules.
+pub(super) fn extras(card: Card) -> &'static CardExtras {
+    rules(card).map_or(&CardExtras::EMPTY, |rules| rules.extras)
+}
+
 pub fn mode_costs(card: Card) -> Option<&'static [ManaCost]> {
     rules(card).and_then(|r| r.mode_costs)
 }

@@ -9,7 +9,7 @@ pub(super) struct LinkedCopyCapture {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn exile_and_capture_attached_copy(&mut self, item: &SpellView) {
-        self.state.resolving.as_mut().unwrap().linked_copy = None;
+        self.state.active_resolution_mut().linked_copy = None;
         let Some(source) = item.source else {
             return;
         };
@@ -47,16 +47,15 @@ impl Game {
                     exiled,
                     return_zone: event.before.zone,
                 }));
-            self.state.resolving.as_mut().unwrap().linked_copy =
-                Some(Box::new(LinkedCopyCapture {
-                    source: source.object,
-                    recipe,
-                }));
+            self.state.active_resolution_mut().linked_copy = Some(Box::new(LinkedCopyCapture {
+                source: source.object,
+                recipe,
+            }));
         }
         self.finish_zone_events(&events, &[]);
     }
     pub(super) fn apply_captured_attached_copy(&mut self) {
-        let Some(capture) = self.state.resolving.as_mut().unwrap().linked_copy.take() else {
+        let Some(capture) = self.state.active_resolution_mut().linked_copy.take() else {
             return;
         };
         if !self.on_battlefield(capture.source.card)

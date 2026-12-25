@@ -612,10 +612,10 @@ impl Game {
                     self.state
                         .face_changes
                         .as_mut()
-                        .unwrap()
+                        .or_rollback("face changes")
                         .iter_mut()
                         .find(|row| row.object == object)
-                        .unwrap()
+                        .or_rollback("apply as transform")
                         .chosen_opponent = Some(choice);
                 }
             }
@@ -672,9 +672,16 @@ impl Game {
         }
     }
     pub(super) fn finish_transform_choice(&mut self, action: Action) {
-        let batch = self.state.transform_choices.as_mut().unwrap();
-        let c = batch.choices.pop_front().unwrap();
-        self.state.pending = batch.previous.take().expect("presented transform choice");
+        let batch = self
+            .state
+            .transform_choices
+            .as_mut()
+            .or_rollback("transform choices");
+        let c = batch.choices.pop_front().or_rollback("pop front");
+        self.state.pending = batch
+            .previous
+            .take()
+            .or_rollback("presented transform choice");
         match (c.kind, action) {
             (
                 TransformChoiceKind::CopyLinkedCreature(definition),
@@ -749,7 +756,11 @@ impl Game {
             return false;
         }
         if let Some(c) = self.current_transform_choice() {
-            let b = self.state.transform_choices.as_mut().unwrap();
+            let b = self
+                .state
+                .transform_choices
+                .as_mut()
+                .or_rollback("transform choices");
             b.previous.get_or_insert_with(|| self.state.pending.clone());
             self.state.pending = Pending::AsTransform {
                 player: c.controller,
@@ -808,7 +819,7 @@ impl Game {
                 if ability.condition.event() == TriggerCondition::ChosenPlayerLosesGame
                     && self.queue_trigger(&source, index)
                 {
-                    self.state.pending_triggers.last_mut().unwrap().event_player = Some(loser);
+                    self.state.pending_trigger_mut().event_player = Some(loser);
                 }
             }
         }
@@ -860,9 +871,7 @@ impl Game {
                     };
                     if matched && self.queue_trigger_from(source, index, grant.map(Box::new)) {
                         self.state
-                            .pending_triggers
-                            .last_mut()
-                            .unwrap()
+                            .pending_trigger_mut()
                             .set_event_object(EventObjectView {
                                 object,
                                 facts: EventObjectFacts::Controller(transformed.controller),

@@ -14,25 +14,21 @@ pub fn phyrexian_payment_options(
         let mut expanded = Vec::new();
         for &(cost, life) in &options {
             let mut discounted = cost;
-            discounted.colored[primary.index()] = discounted.colored[primary.index()]
-                .checked_sub(1)
-                .expect("Phyrexian symbol requires its primary color in the mana base");
-            let alternate_color = secondary.map(|color| {
+            let Some(remaining) = discounted.colored[primary.index()].checked_sub(1) else {
+                // A missing printed primary invalidates the entire declaration.
+                return Vec::new();
+            };
+            discounted.colored[primary.index()] = remaining;
+            let alternate_color = secondary.and_then(|color| {
                 let mut alternative = discounted;
-                alternative.colored[color.index()] = alternative.colored[color.index()]
-                    .checked_add(1)
-                    .expect("Phyrexian mana quantity");
-                (alternative, life)
+                alternative.colored[color.index()] =
+                    alternative.colored[color.index()].checked_add(1)?;
+                Some((alternative, life))
             });
-            for option in [
-                (cost, life),
-                (
-                    discounted,
-                    life.checked_add(2).expect("Phyrexian life cost"),
-                ),
-            ]
-            .into_iter()
-            .chain(alternate_color)
+            let pay_life = life.checked_add(2).map(|total| (discounted, total));
+            for option in std::iter::once((cost, life))
+                .chain(pay_life)
+                .chain(alternate_color)
             {
                 if !expanded.contains(&option) {
                     expanded.push(option);

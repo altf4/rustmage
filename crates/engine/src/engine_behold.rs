@@ -22,13 +22,13 @@ impl Announcement {
     pub(super) fn needs_behold(&self) -> bool {
         self.pay_window
             && self.item.kind == StackKind::Spell
-            && self
-                .item
-                .source
-                .expect("cast source")
-                .card
-                .behold_cast()
-                .is_some()
+            && match self.item.source {
+                Some(value) => value,
+                None => return false,
+            }
+            .card
+            .behold_cast()
+            .is_some()
             && self.item.cast.is_some_and(|cast| cast.beheld.is_none())
     }
     pub(super) fn behold_decline_generic(&self) -> u32 {
@@ -66,10 +66,19 @@ impl Game {
         if wanted == Some(None) {
             return false;
         }
-        let item = &self.state.announcing.as_ref().unwrap().item;
-        let source = item.source.unwrap();
-        let EffectChoiceKind::OptionalBeholdType(amount) =
-            source.card.additional_cost().unwrap().kind
+        let item = &match self.state.announcing.as_ref() {
+            Some(value) => value,
+            None => return false,
+        }
+        .item;
+        let Some(source) = item.source else {
+            return false;
+        };
+        let EffectChoiceKind::OptionalBeholdType(amount) = match source.card.additional_cost() {
+            Some(value) => value,
+            None => return false,
+        }
+        .kind
         else {
             unreachable!("behold type payment")
         };
@@ -90,13 +99,21 @@ impl Game {
         }
         crate::CREATURE_TYPES.iter().zip(counts).any(|(name, n)| {
             n >= usize::from(amount)
-                && offer(Some(crate::cards::CreatureType::from_name(name).unwrap()))
+                && offer(Some(
+                    crate::cards::CreatureType::from_name(name).or_rollback("visit behold types"),
+                ))
         })
     }
 
     pub(super) fn behold_type_fundable(&self, kind: Option<crate::cards::CreatureType>) -> bool {
-        let mut a = self.state.announcing.as_ref().unwrap().clone();
-        let cast = a.item.cast.as_mut().unwrap();
+        let mut a = match self.state.announcing.as_ref() {
+            Some(value) => value,
+            None => return false,
+        }
+        .clone();
+        let Some(cast) = a.item.cast.as_mut() else {
+            return false;
+        };
         cast.beheld_type = kind;
         cast.behold_type_declared = true;
         a.cost_options()
@@ -107,11 +124,11 @@ impl Game {
             .state
             .announcing
             .as_mut()
-            .unwrap()
+            .or_rollback("active announcement")
             .item
             .cast
             .as_mut()
-            .unwrap();
+            .or_rollback("cast record");
         cast.beheld_type = kind;
         cast.behold_type_declared = true;
         self.continue_announcement_choices(false);
@@ -128,7 +145,7 @@ impl Game {
                     return false;
                 }
                 let mut proposal = a.clone();
-                proposal.item.mode = Some(u16::try_from(index).expect("mode index"));
+                proposal.item.mode = Some(u16::try_from(index).capacity("mode index"));
                 proposal.plan = mode.targets;
                 self.price_behold_mode(&proposal, cost)
             });
@@ -138,15 +155,25 @@ impl Game {
     fn price_behold_mode(&self, a: &Announcement, cost: ManaCost) -> bool {
         let mut proposal = a.clone();
         if a.needs_bargain() {
-            let source = a.item.source.expect("behold spell");
+            let Some(source) = a.item.source else {
+                return false;
+            };
             let sacrifice = (source.card.bargain_reduction() != 0)
                 .then(|| self.bargain_witness(a.item.controller, source.object))
                 .flatten();
-            proposal.item.cast.as_mut().unwrap().bargain = Some(sacrifice.is_some());
+            match proposal.item.cast.as_mut() {
+                Some(value) => value,
+                None => return false,
+            }
+            .bargain = Some(sacrifice.is_some());
             proposal.additional = sacrifice;
         }
         if a.has_ordered_origin_payment() && a.needs_evidence() {
-            proposal.item.cast.as_mut().unwrap().evidence = Some(false);
+            match proposal.item.cast.as_mut() {
+                Some(value) => value,
+                None => return false,
+            }
+            .evidence = Some(false);
         }
         proposal.cost = Some(cost);
         proposal
@@ -204,7 +231,11 @@ impl Game {
             return false;
         }
         let mut proposal = a.clone();
-        proposal.item.cast.as_mut().expect("cast receipt").beheld = Some(pay);
+        match proposal.item.cast.as_mut() {
+            Some(value) => value,
+            None => return false,
+        }
+        .beheld = Some(pay);
         // Intent precedes the mana equivalent; preview all permitted equivalents.
         proposal.cost = None;
         proposal.initialize_cast_costs(convoke::item_cost_potential(self, &proposal.item));
@@ -214,20 +245,18 @@ impl Game {
     }
     pub(super) fn choose_cast_behold(&mut self, pay: bool) {
         self.state
-            .announcing
-            .as_mut()
-            .unwrap()
+            .active_announcement_mut()
             .item
             .cast
             .as_mut()
-            .unwrap()
+            .or_rollback("cast record")
             .beheld = Some(pay);
         self.continue_announcement_choices(false);
     }
     fn behold_cost_requirement(&self) -> (&'static str, bool) {
-        let a = self.state.announcing.as_ref().unwrap();
-        let costs = a.cast_costs.as_ref().unwrap();
-        match costs.clauses[usize::from(costs.active.unwrap())].clause {
+        let a = self.state.active_announcement();
+        let costs = a.cast_costs.as_ref().or_rollback("declared costs");
+        match costs.clauses[usize::from(costs.active.or_rollback("active"))].clause {
             CastCostClause::Behold(subtype) => (subtype, true),
             CastCostClause::RevealHandSubtype(subtype) => (subtype, false),
             _ => unreachable!("active behold cost"),
@@ -239,14 +268,14 @@ impl Game {
             Some(_) => return Vec::new(),
             None => None,
         };
-        let a = self.state.announcing.as_ref().unwrap();
+        let a = self.state.active_announcement();
         let (subtype, allow_battlefield) = self.behold_cost_requirement();
         let mut candidates = Vec::new();
         hand_choices::visit_subtype_witnesses(
             self,
             a.item.controller,
             subtype,
-            &[a.item.source.unwrap().object],
+            &[a.item.source.or_rollback("object source").object],
             allow_battlefield,
             requested,
             |object| {
@@ -278,16 +307,16 @@ impl Game {
             .state
             .announcing
             .as_ref()
-            .unwrap()
+            .or_rollback("active announcement")
             .item
             .uses_chosen_cost_power()
             .then(|| self.chosen_cost_power_event(object));
-        let a = self.state.announcing.as_mut().unwrap();
+        let a = self.state.active_announcement_mut();
         if let Some(event) = power_event {
             a.item.set_event_object(event);
         }
-        let costs = a.cast_costs.as_mut().unwrap();
-        let index = usize::from(costs.active.take().unwrap());
+        let costs = a.cast_costs.as_mut().or_rollback("declared costs");
+        let index = usize::from(costs.active.take().or_rollback("active"));
         costs.clauses[index].paid = true;
         self.finish_announcement();
     }

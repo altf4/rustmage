@@ -1,6 +1,6 @@
 use rustmage::{Card, Config, DeckRules, Game, Player};
 
-pub(super) fn decks() -> [Vec<Card>; 2] {
+pub(super) fn decks() -> Result<[Vec<Card>; 2], String> {
     let mut white = vec![Card::Plains; 28];
     for name in [
         "Savannah Lions",
@@ -12,7 +12,10 @@ pub(super) fn decks() -> [Vec<Card>; 2] {
         "Shrike Force",
         "Iron Giant",
     ] {
-        white.extend([Card::from_name(name).unwrap(); 4]);
+        white.extend(
+            [Card::from_name(name).ok_or_else(|| format!("missing Standard smoke card {name}"))?;
+                4],
+        );
     }
     let mut green = vec![Card::Forest; 24];
     for name in [
@@ -26,13 +29,16 @@ pub(super) fn decks() -> [Vec<Card>; 2] {
         "Bear Cub",
         "Jibbirik Omnivore",
     ] {
-        green.extend([Card::from_name(name).unwrap(); 4]);
+        green.extend(
+            [Card::from_name(name).ok_or_else(|| format!("missing Standard smoke card {name}"))?;
+                4],
+        );
     }
-    [white, green]
+    Ok([white, green])
 }
 
 pub fn run(games: usize) -> Result<(), Box<dyn std::error::Error>> {
-    let [white, green] = decks();
+    let [white, green] = decks()?;
     let mut total_decisions = 0;
     for seed in 0..games {
         let mut game = Game::new(Config {
@@ -53,7 +59,9 @@ pub fn run(games: usize) -> Result<(), Box<dyn std::error::Error>> {
             }
             game.legal_actions_into(&mut actions);
             let index = rustmage::policy::smoke_index(&game, &actions);
-            game.apply(game.actor().unwrap(), actions[index].clone())?;
+            let actor = game.actor().ok_or("missing Standard smoke actor")?;
+            let action = actions.get(index).ok_or("no legal Standard smoke action")?;
+            game.apply(actor, action.clone())?;
         }
         if game.outcome().is_none() {
             return Err("self-play budget reached without a terminal result".into());

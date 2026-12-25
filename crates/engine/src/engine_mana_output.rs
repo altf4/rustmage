@@ -133,7 +133,7 @@ impl ManaOutput {
                 .find(|row| row.kind == kind)
                 .map_or(self.source_amount, |row| i128::from(row.count))
         } else {
-            item.source.expect("mana source").facts.power
+            item.source.or_rollback("mana source").facts.power
         }
     }
     pub(super) fn domain<W: CharacteristicWorld + ?Sized>(
@@ -395,7 +395,8 @@ impl Game {
     }
 
     pub fn mana_split_choice(&self) -> Option<ManaSplitChoiceView> {
-        self.check_work(|| self.read_mana_split_choice()).flatten()
+        transaction::advisory(|| self.check_work(|| self.read_mana_split_choice()).flatten())
+            .unwrap_or_default()
     }
     fn read_mana_split_choice(&self) -> Option<ManaSplitChoiceView> {
         let Pending::EffectMana {
@@ -421,9 +422,11 @@ impl Game {
 
     /// Exact membership for the current split, including any enclosing payment.
     pub fn mana_split_production_legal(&self, production: Mana) -> bool {
-        self.mana_split_choice().is_some_and(|choice| {
-            choice.contains_allocation(production)
-                && (!choice.guided || self.mana_output_choice_fundable(production))
+        self.choice_hint(|| {
+            self.read_mana_split_choice().is_some_and(|choice| {
+                choice.contains_allocation(production)
+                    && (!choice.guided || self.mana_output_choice_fundable(production))
+            })
         })
     }
 
@@ -549,7 +552,7 @@ impl Game {
         }
         self.suspend_mana_announcement();
         let mut a = self.payment_announcement(item, counters, Some(production), None);
-        let source = a.item.source.expect("activation source").object;
+        let source = a.item.source.or_rollback("activation source").object;
         let total = (0..a.cost_options().count())
             .find_map(|slot| {
                 a.select_cost(slot);
@@ -570,7 +573,7 @@ impl Game {
                                     + cost.generic
                     })
             })
-            .expect("legal direct mana payment has a cost option");
+            .or_rollback("legal direct mana payment has a cost option");
         a.total_cost = Some(total);
         a.payment = Some(payment);
         a.mana_output = Some(output);
@@ -582,7 +585,7 @@ impl Game {
         true
     }
     pub(super) fn finish_mana_output(&mut self, mut a: Announcement) {
-        let output = a.mana_output.as_ref().expect("owned mana output");
+        let output = a.mana_output.as_ref().or_rollback("owned mana output");
         let amount = output.fallback_amount(&a.item);
         let domain = output.domain(self, amount);
         if output.choice.is_none()
@@ -617,11 +620,11 @@ impl Game {
             production = Some(mana);
             true
         });
-        let production = production.expect("frozen mana choice remains legal after costs");
+        let production = production.or_rollback("frozen mana choice remains legal after costs");
         self.complete_mana_output(&mut a, production);
     }
     pub(super) fn complete_mana_output(&mut self, a: &mut Announcement, production: Mana) {
-        let output = a.mana_output.take().expect("owned paid mana output");
+        let output = a.mana_output.take().or_rollback("owned paid mana output");
         self.add_mana_tap_event(
             a.item.controller,
             output.instance.source,

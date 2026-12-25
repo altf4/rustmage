@@ -107,7 +107,9 @@ impl Game {
         a: &Announcement,
         sacrifice: Option<ObjectRef>,
     ) -> bool {
-        let source = a.item.source.expect("Bargain source");
+        let Some(source) = a.item.source else {
+            return false;
+        };
         let changes_targets = source.card.bargain_targets().is_some();
         if changes_targets
             || a.source_mana_alternative().is_some()
@@ -124,7 +126,11 @@ impl Game {
                 return false;
             }
             let mut proposal = a.clone();
-            proposal.item.cast.as_mut().unwrap().bargain = Some(sacrifice.is_some());
+            match proposal.item.cast.as_mut() {
+                Some(value) => value,
+                None => return false,
+            }
+            .bargain = Some(sacrifice.is_some());
             proposal.additional = sacrifice;
             if changes_targets {
                 proposal.plan = self.target_spec(&proposal.item);
@@ -147,13 +153,19 @@ impl Game {
     }
 
     pub(super) fn choose_bargain(&mut self, sacrifice: Option<ObjectRef>) {
-        let a = self.state.announcing.as_mut().unwrap();
-        a.item.cast.as_mut().unwrap().bargain = Some(sacrifice.is_some());
+        let a = self.state.active_announcement_mut();
+        a.item.cast.as_mut().or_rollback("cast record").bargain = Some(sacrifice.is_some());
         a.additional = sacrifice;
-        if a.item.source.unwrap().card.bargain_targets().is_some() {
+        if a.item
+            .source
+            .or_rollback("object source")
+            .card
+            .bargain_targets()
+            .is_some()
+        {
             let item = a.item.clone();
             let plan = self.target_spec(&item);
-            self.state.announcing.as_mut().unwrap().plan = plan;
+            self.state.active_announcement_mut().plan = plan;
         }
         self.continue_announcement_choices(false);
     }

@@ -94,7 +94,7 @@ impl Game {
         let Some(player) = self.linked_exile_emblem_controller(link.emblem) else {
             return;
         };
-        for object in self.state.resolving.as_ref().unwrap().milled.clone() {
+        for object in self.state.active_resolution().milled.clone() {
             if self.state.objects[object.card as usize].is_card()
                 && !self.exiled_face_down(object)
                 && let Some(permission) = self.grant_exile_play_permission_with_expiry(

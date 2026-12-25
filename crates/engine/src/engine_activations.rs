@@ -196,7 +196,9 @@ impl Game {
         let StackKind::ActivatedAbility { ability } = item.kind else {
             unreachable!("only activations pay activation costs")
         };
-        let source = item.source.expect("activated ability has an object source");
+        let source = item
+            .source
+            .or_rollback("activated ability has an object source");
         let mut definition = *source.card.activation(ability);
         if route.replaces_printed_cost() {
             assert!(definition.is_equip());
@@ -244,7 +246,11 @@ impl Game {
             } => {
                 self.add_mana_tap_event(
                     actor,
-                    payment.item.source.expect("mana ability source").object,
+                    payment
+                        .item
+                        .source
+                        .or_rollback("mana ability source")
+                        .object,
                     payment.item.tap_mana_bonus(self),
                     production,
                     quality,
@@ -400,6 +406,7 @@ impl Game {
                 )
                 .is_some()
             }
+            ActivationGuard::Never => false,
             ActivationGuard::Always => true,
             ActivationGuard::SourceAttackedThisTurn | ActivationGuard::Boast => {
                 ability_evaluation::attacked(self, self.object_ref(source))
@@ -782,7 +789,7 @@ impl Game {
                     } else {
                         let packet = self
                             .granted_mana_packet(actor, card, grant.source, production)
-                            .expect("live grant");
+                            .or_rollback("live grant");
                         self.mana_packet_fundable(&packet, Counters::default(), production)
                             && emit(Action::AnnounceGrantedMana {
                                 card,
@@ -805,7 +812,10 @@ impl Game {
             let source = self.object_ref(card);
             let packet = self.granted_mana_template_packet(actor, source, grant.source, ability);
             if self.visit_activation_mana_outputs(
-                rules.mana_production().expect("mana template"),
+                match rules.mana_production() {
+                    Some(value) => value,
+                    None => return false,
+                },
                 card,
                 grant.granting_card,
                 ability,
@@ -1320,7 +1330,9 @@ impl Game {
         let StackKind::ActivatedAbility { ability } = item.kind else {
             unreachable!()
         };
-        let source = item.source.expect("activated ability has an object source");
+        let source = item
+            .source
+            .or_rollback("activated ability has an object source");
         let mut definition = *source.card.activation(ability);
         if route.replaces_printed_cost() {
             assert!(definition.is_equip());
@@ -1389,7 +1401,9 @@ impl Game {
         route: ActivationCostRoute,
         definition: &ActivatedAbility,
     ) -> bool {
-        let source = item.source.expect("activated ability has an object source");
+        let source = item
+            .source
+            .or_rollback("activated ability has an object source");
         let cost: ActivationCost = definition.cost;
         debug_assert!(life_loss::activation_payment_allowed(
             self,
@@ -1556,7 +1570,9 @@ impl Game {
 
     /// Pay the signed loyalty cost as one counter event.
     fn pay_activation_loyalty(&mut self, item: &SpellView, definition: &ActivatedAbility) {
-        let source = item.source.expect("activated ability has an object source");
+        let source = item
+            .source
+            .or_rollback("activated ability has an object source");
         let cost = definition.cost;
         if let Some(change) = cost.loyalty {
             if change < 0 {
@@ -1578,7 +1594,9 @@ impl Game {
     /// Tap is a distinct cost phase: a later counter replacement choice must
     /// not repeat the tap event when payment resumes.
     fn pay_activation_tap(&mut self, item: &mut SpellView, definition: &ActivatedAbility) {
-        let source = item.source.expect("activated ability has an object source");
+        let source = item
+            .source
+            .or_rollback("activated ability has an object source");
         let cost = definition.cost;
         // Capture the tap event before a subsequent sacrifice/discard/exile
         // changes the source incarnation. All other paid source costs are set.
@@ -1599,7 +1617,9 @@ impl Game {
 
     /// A typed source-counter cost is a separate placement event from loyalty.
     fn pay_activation_source_counter(&mut self, item: &SpellView) {
-        let source = item.source.expect("activated ability has an object source");
+        let source = item
+            .source
+            .or_rollback("activated ability has an object source");
         let StackKind::ActivatedAbility {
             ability: definition_index,
         } = item.kind
@@ -1617,7 +1637,9 @@ impl Game {
         item: &mut SpellView,
         definition: &ActivatedAbility,
     ) {
-        let source = item.source.expect("activated ability has an object source");
+        let source = item
+            .source
+            .or_rollback("activated ability has an object source");
         let cost = definition.cost;
         self.refresh_local_source_counter_quantities(item);
         self.refresh_local_source_quantities(item);
@@ -1634,7 +1656,7 @@ impl Game {
             let source = self.object_view(source.id);
             item.source
                 .as_mut()
-                .expect("activated ability source exists")
+                .or_rollback("activated ability source exists")
                 .facts = DamageFacts::from_view(&source);
             item.source_keywords = source.keywords;
             item.source_tapped = source.tapped;
@@ -1643,7 +1665,7 @@ impl Game {
         }
         if definition.origin == ActivationOrigin::GraveyardBottomLibrary {
             self.move_object_to_library_position(source.object, LibraryDestination::Bottom)
-                .expect("legal graveyard-to-library source cost must move its exact card");
+                .or_rollback("legal graveyard-to-library source cost must move its exact card");
         } else if cost.exile_self {
             let event = self.move_object_as_exile_cost(source.id, item.controller);
             if definition.program.iter().any(|instruction| {

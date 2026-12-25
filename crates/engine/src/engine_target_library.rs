@@ -174,7 +174,10 @@ impl Game {
                 .rev()
                 .filter(|id| order[**id as usize].is_some())
             {
-                *id = ordered.next().expect("successful library arrival").card;
+                *id = ordered
+                    .next()
+                    .or_rollback("successful library arrival")
+                    .card;
             }
             if self.top_library_card(owner) == Some(first.card) {
                 if placed.len() == 1 {
@@ -319,37 +322,35 @@ impl Game {
         if targets.is_empty() {
             return false;
         }
-        self.state.resolving.as_mut().unwrap().target_library =
-            Some(Box::new(TargetLibraryChoice {
-                source: item.target_source(),
-                controller: item.controller,
-                second_from_top,
-                top_damage,
-                targets: targets.into(),
-            }));
+        self.state.active_resolution_mut().target_library = Some(Box::new(TargetLibraryChoice {
+            source: item.target_source(),
+            controller: item.controller,
+            second_from_top,
+            top_damage,
+            targets: targets.into(),
+        }));
         self.advance_target_library()
     }
     fn advance_target_library(&mut self) -> bool {
         loop {
-            let r = self.state.resolving.as_ref().unwrap();
-            let f = r.target_library.as_ref().unwrap();
+            let r = self.state.active_resolution();
+            let f = r.target_library.as_ref().or_rollback("target library");
             let Some(&bound) = f.targets.first() else {
-                self.state.resolving.as_mut().unwrap().target_library = None;
+                self.state.active_resolution_mut().target_library = None;
                 return false;
             };
             if self.valid_library_target(&r.item, bound) {
                 self.state.pending = Pending::TargetLibrary {
-                    player: self.state.objects[bound.object.unwrap().card as usize].owner,
+                    player: self.state.objects[bound.object.or_rollback("object").card as usize]
+                        .owner,
                 };
                 return true;
             }
             self.state
-                .resolving
-                .as_mut()
-                .unwrap()
+                .active_resolution_mut()
                 .target_library
                 .as_mut()
-                .unwrap()
+                .or_rollback("target library")
                 .targets
                 .remove(0);
         }
@@ -359,12 +360,24 @@ impl Game {
         object: ObjectRef,
         destination: LibraryDestination,
     ) {
-        let r = self.state.resolving.as_ref().unwrap();
-        let bound = r.target_library.as_ref().unwrap().targets[0];
+        let r = self.state.active_resolution();
+        let bound = r
+            .target_library
+            .as_ref()
+            .or_rollback("target library")
+            .targets[0];
         assert_eq!(bound.object, Some(object));
         if self.valid_library_target(&r.item, bound) {
-            let source = r.target_library.as_ref().unwrap().source;
-            let top_damage = r.target_library.as_ref().unwrap().top_damage;
+            let source = r
+                .target_library
+                .as_ref()
+                .or_rollback("target library")
+                .source;
+            let top_damage = r
+                .target_library
+                .as_ref()
+                .or_rollback("target library")
+                .top_damage;
             let item = r.item.clone();
             let owner = self.state.objects[object.card as usize].owner;
             let placed = self.move_target_to_library(source, object, destination);
@@ -385,12 +398,10 @@ impl Game {
             }
         }
         self.state
-            .resolving
-            .as_mut()
-            .unwrap()
+            .active_resolution_mut()
             .target_library
             .as_mut()
-            .unwrap()
+            .or_rollback("target library")
             .targets
             .remove(0);
         if !self.advance_target_library() {

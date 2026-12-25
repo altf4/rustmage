@@ -1,5 +1,3 @@
-use std::num::NonZeroU16;
-
 const ARTIFACT_CREATURE_OR_VEHICLE: &[ControlledPermanentFilter] = &[
     ControlledPermanentFilter {
         all_kinds: 1 | 16,
@@ -35,7 +33,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 mana_component: true,
                 additional: Some(AdditionalCost {
                     kind: EffectChoiceKind::RemovePermanentCounters {
-                        amount: NonZeroU16::new(2).unwrap(),
+                        amount: printed_nonzero!(2),
                         kind: CounterKind::PlusOne,
                         bearer_kinds: 16,
                     },

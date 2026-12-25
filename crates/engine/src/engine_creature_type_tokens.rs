@@ -27,19 +27,21 @@ pub(super) struct SecretCreatureType {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn visit_creature_type_tokens(&self, emit: &mut impl FnMut(Action) -> bool) -> bool {
-        let resolution = self.state.resolving.as_ref().unwrap();
+        let Some(resolution) = self.state.resolving.as_ref() else {
+            return false;
+        };
         let names = match resolution.program[resolution.pc - 1] {
             Instruction::ChooseSecretCreatureType(types) => types,
             _ => crate::CREATURE_TYPES,
         };
         names.iter().any(|name| {
             emit(Action::ChooseCreatureType {
-                creature_type: CreatureType::from_name(name).expect("validated taxonomy"),
+                creature_type: CreatureType::from_name(name).or_rollback("validated taxonomy"),
             })
         })
     }
     pub(super) fn choose_type_for_tokens(&mut self, creature_type: CreatureType) {
-        let r = self.state.resolving.as_mut().unwrap();
+        let r = self.state.active_resolution_mut();
         let instruction = r.program[r.pc - 1];
         if !matches!(instruction, Instruction::ChooseSecretCreatureType(_)) {
             r.chosen_creature_type = Some(creature_type);
@@ -50,7 +52,7 @@ impl Game {
             Instruction::ChooseSecretCreatureType(_) => {
                 let row = SecretCreatureType {
                     view: SecretCreatureTypeView {
-                        source: r.item.source.expect("object-backed choice").object,
+                        source: r.item.source.or_rollback("object-backed choice").object,
                         chooser: player,
                         creature_type,
                     },
@@ -135,7 +137,7 @@ impl Game {
     }
 
     pub(super) fn reveal_chosen_creature_type_for_payment(&self, item: &mut SpellView) {
-        let source = item.source.expect("linked choice activation");
+        let source = item.source.or_rollback("linked choice activation");
         let kind = self
             .secret_creature_type(
                 source.object,
@@ -143,7 +145,7 @@ impl Game {
                 item.controller,
                 item.source_ability_origin,
             )
-            .expect("legal secret reveal cost");
+            .or_rollback("legal secret reveal cost");
         item.set_event_object(EventObjectView {
             object: source.object,
             facts: EventObjectFacts::RevealedCreatureType(kind),
@@ -177,9 +179,9 @@ impl Game {
             .state
             .resolving
             .as_ref()
-            .unwrap()
+            .or_rollback("active resolution")
             .chosen_creature_type
-            .expect("preceding creature type choice");
+            .or_rollback("preceding creature type choice");
         self.return_creature_subtype(controller, kind.name());
     }
     pub(super) fn return_creature_subtype(&mut self, controller: Player, subtype: &str) {

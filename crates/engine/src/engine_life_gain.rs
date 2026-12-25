@@ -200,7 +200,7 @@ impl Game {
     pub(super) fn gain_life_for_damage_event_players(&mut self, item: &SpellView) {
         let event = item
             .damage_event
-            .expect("life gain requires its damage event");
+            .or_rollback("life gain requires its damage event");
         let amount = i128::try_from(event.amount).capacity("damage life gain amount exhausted");
         if item.controller == event.player {
             self.gain_life(

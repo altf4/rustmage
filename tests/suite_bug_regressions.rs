@@ -41,6 +41,8 @@ mod bug_hunt_token_names;
 mod bug_hunt_transform_copy;
 mod bug_hunt_zone_controller;
 mod bug_hunt_zone_replacement_order;
+#[path = "bug_regressions/card_types.rs"]
+mod card_types;
 mod decision_forks;
 mod decision_interruptions;
 mod decision_payments;

@@ -40,7 +40,10 @@ impl Announcement {
     }
 
     fn add_defiler_life(&mut self, color: usize) {
-        let selection = self.defiler_selection.as_mut().unwrap();
+        let selection = self
+            .defiler_selection
+            .as_mut()
+            .or_rollback("defiler selection");
         selection.reductions[color] = selection.reductions[color]
             .checked_add(1)
             .capacity("Defiler reduction exhausted");
@@ -48,7 +51,10 @@ impl Announcement {
     }
 
     fn choose_defiler_offer(&mut self, pay: bool) {
-        let selection = self.defiler_selection.as_mut().unwrap();
+        let selection = self
+            .defiler_selection
+            .as_mut()
+            .or_rollback("defiler selection");
         let color = selection.offers[selection.next].color.index();
         selection.next += 1;
         if pay {
@@ -133,7 +139,7 @@ impl Game {
     fn defiler_offers(&self, item: &SpellView) -> Vec<DefilerOffer> {
         let mut offers = Vec::new();
         if item.kind == StackKind::Spell {
-            let source = item.source.expect("a spell has a source");
+            let source = item.source.or_rollback("a spell has a source");
             self.visit_defiler_offers(
                 item.controller,
                 source.object,
@@ -149,7 +155,7 @@ impl Game {
     }
 
     pub(super) fn begin_defiler_choices(&mut self) -> bool {
-        let a = self.state.announcing.as_ref().unwrap();
+        let a = self.state.active_announcement();
         if !a.pay_window || a.item.kind != StackKind::Spell {
             return false;
         }
@@ -158,14 +164,18 @@ impl Game {
             if offers.is_empty() {
                 return false;
             }
-            self.state.announcing.as_mut().unwrap().defiler_selection =
+            self.state.active_announcement_mut().defiler_selection =
                 Some(Box::new(DefilerSelection {
                     offers: offers.into(),
                     ..DefilerSelection::default()
                 }));
         }
-        let a = self.state.announcing.as_ref().unwrap();
-        if a.defiler_selection.as_ref().unwrap().is_complete() {
+        let a = self.state.active_announcement();
+        if a.defiler_selection
+            .as_ref()
+            .or_rollback("defiler selection")
+            .is_complete()
+        {
             return false;
         }
         self.state.pending = Pending::Defiler {
@@ -184,9 +194,7 @@ impl Game {
 
     pub(super) fn choose_defiler(&mut self, pay: bool) {
         self.state
-            .announcing
-            .as_mut()
-            .unwrap()
+            .active_announcement_mut()
             .choose_defiler_offer(pay);
         self.continue_announcement_choices(false);
     }

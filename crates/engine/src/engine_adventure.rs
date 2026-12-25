@@ -110,7 +110,7 @@ impl Game {
     }
     /// A popped/resolving packet still owns the last stack characteristics.
     pub(super) fn chosen_spell_before(&self, item: &SpellView) -> ObjectView {
-        let source = item.source.expect("adventure spell has a source");
+        let source = item.source.or_rollback("adventure spell has a source");
         let mut before = self.object_view(source.id);
         if before.zone == Zone::Stack && before.reference == source.object {
             before.card = source.card;

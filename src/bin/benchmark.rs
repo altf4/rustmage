@@ -11,35 +11,63 @@ use std::time::Instant;
 
 // Optional second argument loads the exact mainboards and checks every sideboard
 // card too. The existing native smoke policy supplies all gameplay decisions.
-fn named_decks(path: &str) -> Vec<(String, Vec<Card>)> {
-    let data: serde_json::Value =
-        serde_json::from_str(&std::fs::read_to_string(path).expect("decklist archive"))
-            .expect("decklist JSON");
-    data["decks"]
-        .as_object()
-        .expect("named decks")
-        .iter()
-        .map(|(name, list)| {
-            let mut mainboard = Vec::new();
-            for side in ["mainboard", "sideboard"] {
-                let mut count = 0usize;
-                for row in list[side].as_array().expect("deckboard") {
-                    let name = row["name"].as_str().expect("card name");
-                    let card = Card::from_name(name)
-                        .unwrap_or_else(|| panic!("unknown pool card: {name}"));
-                    assert!(card.is_supported(), "gated pool card: {name}");
-                    let quantity = usize::try_from(row["quantity"].as_u64().expect("quantity"))
-                        .expect("quantity range");
-                    count += quantity;
-                    if side == "mainboard" {
-                        mainboard.extend(std::iter::repeat_n(card, quantity));
-                    }
+fn named_decks(path: &str) -> Result<Vec<(String, Vec<Card>)>, String> {
+    #[derive(serde::Deserialize)]
+    struct Archive {
+        decks: std::collections::BTreeMap<String, Deck>,
+    }
+    #[derive(serde::Deserialize)]
+    struct Deck {
+        mainboard: Vec<Row>,
+        sideboard: Vec<Row>,
+    }
+    #[derive(serde::Deserialize)]
+    struct Row {
+        name: String,
+        quantity: usize,
+    }
+
+    let data = std::fs::read_to_string(path).map_err(|e| format!("cannot read {path}: {e}"))?;
+    let archive: Archive =
+        serde_json::from_str(&data).map_err(|e| format!("invalid decklist archive {path}: {e}"))?;
+    if archive.decks.is_empty() {
+        return Err(format!("no named decks in {path}"));
+    }
+    let mut named = Vec::new();
+    for (name, deck) in archive.decks {
+        let mut mainboard = Vec::with_capacity(60);
+        for (side, rows, limit) in [
+            ("mainboard", deck.mainboard, 60),
+            ("sideboard", deck.sideboard, 15),
+        ] {
+            let mut remaining = limit;
+            for row in rows {
+                let card = Card::from_name(&row.name)
+                    .ok_or_else(|| format!("{name} {side}: unknown pool card {}", row.name))?;
+                if !card.is_supported() {
+                    return Err(format!("{name} {side}: gated pool card {}", row.name));
                 }
-                assert_eq!(count, if side == "mainboard" { 60 } else { 15 });
+                if row.quantity > remaining {
+                    return Err(format!(
+                        "{name} {side} exceeds {limit} cards at {}",
+                        row.name
+                    ));
+                }
+                remaining -= row.quantity;
+                if side == "mainboard" {
+                    mainboard.extend(std::iter::repeat_n(card, row.quantity));
+                }
             }
-            (name.clone(), mainboard)
-        })
-        .collect()
+            if remaining != 0 {
+                return Err(format!(
+                    "{name} {side} needs {limit} cards, got {}",
+                    limit - remaining
+                ));
+            }
+        }
+        named.push((name, mainboard));
+    }
+    Ok(named)
 }
 
 #[derive(Default)]
@@ -61,16 +89,15 @@ impl AutoTapMetrics {
         attempt_id: u64,
         verify: bool,
         remaining: usize,
-    ) -> u64 {
+    ) -> Result<u64, Box<dyn std::error::Error>> {
         let revision = game.revision();
         let options = AutoTapOptions::default();
         let branch = verify.then(|| game.clone());
         let start = Instant::now();
-        let result = game
-            .auto_pay_mana_with_limit(actor, revision, attempt_id, &options, remaining)
-            .unwrap();
+        let result =
+            game.auto_pay_mana_with_limit(actor, revision, attempt_id, &options, remaining)?;
         self.latency_ns
-            .push(u64::try_from(start.elapsed().as_nanos()).expect("request duration"));
+            .push(u64::try_from(start.elapsed().as_nanos())?);
         match result.status {
             AutoTapStatus::Completed => self.completed += 1,
             AutoTapStatus::Paid => self.paid += 1,
@@ -78,29 +105,24 @@ impl AutoTapMetrics {
             AutoTapStatus::InsufficientSupportedMana => self.insufficient += 1,
         }
         let count = result.actions.len() as u64;
-        assert_eq!(
-            game.revision() - revision,
-            count,
-            "auto-tap primitive trace length"
-        );
-        assert_eq!(
-            matches!(
+        if game.revision().checked_sub(revision) != Some(count)
+            || matches!(
                 result.status,
                 AutoTapStatus::Completed | AutoTapStatus::Paid
-            ),
-            count != 0
-        );
+            ) != (count != 0)
+        {
+            return Err("auto-tap result disagrees with the primitive action trace".into());
+        }
         if let Some(mut replay) = branch {
             for action in &result.actions {
-                replay.apply(actor, action.clone()).unwrap();
+                replay.apply(actor, action.clone())?;
             }
-            assert!(
-                replay.snapshot() == game.snapshot(),
-                "assisted payment replay diverged"
-            );
+            if replay.snapshot() != game.snapshot() {
+                return Err("assisted payment replay diverged".into());
+            }
         }
         self.primitives += count;
-        count
+        Ok(count)
     }
 
     fn report(mut self, decisions: u64) -> serde_json::Value {
@@ -154,13 +176,19 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     if first.as_deref() == Some("--standard-smoke") {
         let games = args.next().as_deref().unwrap_or("1").parse()?;
+        if games == 0 {
+            return Err("game count must be positive".into());
+        }
         return standard::run(games);
     }
-    let games: usize = first
-        .unwrap_or_else(|| "1000".into())
-        .parse()
-        .expect("game count");
-    assert!(games > 0);
+    let games = first
+        .as_deref()
+        .unwrap_or("1000")
+        .parse::<usize>()
+        .map_err(|e| format!("invalid game count: {e}"))?;
+    if games == 0 {
+        return Err("game count must be positive".into());
+    }
     let deck: Vec<_> = [
         vec![Card::Mountain; 24],
         vec![Card::LightningBolt; 20],
@@ -180,8 +208,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let named = archive
         .as_deref()
         .map(named_decks)
+        .transpose()?
         .unwrap_or_else(|| vec![("native-smoke".into(), deck)]);
-    assert!(!named.is_empty());
     let deck_rules = if archive.is_some() {
         DeckRules::Standard
     } else {
@@ -209,7 +237,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut branch = root.clone();
     let start = Instant::now();
     for _ in 0..clone_iterations {
-        branch.restore(black_box(&saved)).unwrap();
+        branch.restore(black_box(&saved))?;
         black_box(&branch);
     }
     let restore_ns = start.elapsed().as_nanos() as f64 / clone_iterations as f64;
@@ -222,19 +250,23 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let mut game = start_game(seed, seed as u64)?;
         let mut count = 0;
         while game.outcome().is_none() {
-            let actor = game.actor().unwrap();
+            let actor = game
+                .actor()
+                .ok_or_else(|| format!("seed {seed}, decision {count}: no actor"))?;
             if auto_tap
                 && game.decision_kind() == Some(DecisionKind::PayCosts)
                 && let Some(attempt) = game.attempt_view(actor)
                 && attempt.locked_cost.is_some()
             {
-                let steps = metrics.pay(
-                    &mut game,
-                    actor,
-                    attempt.attempt_id,
-                    verify,
-                    (99_999 - count) as usize,
-                );
+                let steps = metrics
+                    .pay(
+                        &mut game,
+                        actor,
+                        attempt.attempt_id,
+                        verify,
+                        (99_999 - count) as usize,
+                    )
+                    .map_err(|e| format!("seed {seed}, decision {count}: auto-tap failed: {e}"))?;
                 if steps > 0 {
                     count += steps;
                     continue;
@@ -244,7 +276,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             game.legal_actions_into(&mut actions);
             let index = rustmage::policy::smoke_index(&game, &actions);
             let revision = game.revision();
-            let action = actions[index].clone();
+            let action = actions
+                .get(index)
+                .ok_or_else(|| format!("seed {seed}, decision {count}: no legal action"))?
+                .clone();
             let owned = verify.then(|| {
                 let snapshot = game.snapshot();
                 let branch = {
@@ -253,24 +288,32 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 };
                 (snapshot, branch)
             });
-            game.apply(actor, action.clone()).unwrap_or_else(|error| {
-                panic!("seed {seed}, decision {count}, {action:?}: {error:?}")
-            });
+            game.apply(actor, action.clone())
+                .map_err(|error| format!("seed {seed}, decision {count}, {action:?}: {error}"))?;
             if let Some((snapshot, mut branch)) = owned {
-                branch.apply_index(actor, revision, index).unwrap();
-                assert!(
-                    branch.snapshot() == game.snapshot(),
-                    "indexed branch diverged at seed {seed}, decision {count}"
-                );
-                branch.restore(&snapshot).unwrap();
-                branch.apply(actor, action).unwrap();
-                assert!(
-                    branch.snapshot() == game.snapshot(),
-                    "restored branch diverged at seed {seed}, decision {count}"
-                );
+                branch.apply_index(actor, revision, index)?;
+                if branch.snapshot() != game.snapshot() {
+                    return Err(format!(
+                        "indexed branch diverged at seed {seed}, decision {count}"
+                    )
+                    .into());
+                }
+                branch.restore(&snapshot)?;
+                branch.apply(actor, action)?;
+                if branch.snapshot() != game.snapshot() {
+                    return Err(format!(
+                        "restored branch diverged at seed {seed}, decision {count}"
+                    )
+                    .into());
+                }
             }
             count += 1;
-            assert!(count < 100_000, "benchmark did not terminate naturally");
+            if count >= 100_000 {
+                return Err(format!(
+                    "benchmark seed {seed} did not terminate in {count} decisions"
+                )
+                .into());
+            }
         }
         max_game = max_game.max(count);
         decisions += count;

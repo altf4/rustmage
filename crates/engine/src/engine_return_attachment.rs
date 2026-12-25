@@ -219,25 +219,23 @@ impl Game {
         let Some(source) = item.source else {
             return false;
         };
-        self.state.resolving.as_mut().unwrap().return_attachment =
-            Some(Box::new(ReturnAttachment {
-                origin: source.object,
-                player: item.controller,
-                recipient: Some(recipient),
-                entering: false,
-                order: None,
-                callback: match selection {
-                    ControlledEquipmentSelection::UntilNextEndStep(ability) => {
-                        Some(AttachmentCallback::UnattachAtNextEndStep(ability))
-                    }
-                    _ => None,
-                },
-                exact_equipment: None,
-                required: false,
-                selected: matches!(selection, ControlledEquipmentSelection::Any)
-                    .then(Default::default),
-                pairing: None,
-            }));
+        self.state.active_resolution_mut().return_attachment = Some(Box::new(ReturnAttachment {
+            origin: source.object,
+            player: item.controller,
+            recipient: Some(recipient),
+            entering: false,
+            order: None,
+            callback: match selection {
+                ControlledEquipmentSelection::UntilNextEndStep(ability) => {
+                    Some(AttachmentCallback::UnattachAtNextEndStep(ability))
+                }
+                _ => None,
+            },
+            exact_equipment: None,
+            required: false,
+            selected: matches!(selection, ControlledEquipmentSelection::Any).then(Default::default),
+            pairing: None,
+        }));
         self.advance_return_attachment()
     }
     pub(super) fn attach_prior_source_equipment(&mut self, item: &SpellView, group: u16) -> bool {
@@ -306,19 +304,18 @@ impl Game {
         let Some(source) = item.source else {
             return false;
         };
-        self.state.resolving.as_mut().unwrap().return_attachment =
-            Some(Box::new(ReturnAttachment {
-                origin: source.object,
-                player: item.controller,
-                recipient: Some(recipient),
-                entering: false,
-                order: None,
-                callback: None,
-                exact_equipment: Some(equipment.into_boxed_slice()),
-                required,
-                selected: None,
-                pairing: None,
-            }));
+        self.state.active_resolution_mut().return_attachment = Some(Box::new(ReturnAttachment {
+            origin: source.object,
+            player: item.controller,
+            recipient: Some(recipient),
+            entering: false,
+            order: None,
+            callback: None,
+            exact_equipment: Some(equipment.into_boxed_slice()),
+            required,
+            selected: None,
+            pairing: None,
+        }));
         self.advance_return_attachment()
     }
     pub(super) fn order_equipment_attachments(
@@ -360,22 +357,21 @@ impl Game {
         for candidates in &mut remaining {
             candidates.sort_unstable();
         }
-        self.state.resolving.as_mut().unwrap().return_attachment =
-            Some(Box::new(ReturnAttachment {
-                origin: source.object,
-                player: item.controller,
-                recipient: Some(recipient),
-                entering: false,
-                callback: reflexive.map(AttachmentCallback::Reflexive),
-                exact_equipment: None,
-                required: false,
-                selected: None,
-                pairing: None,
-                order: Some(Box::new(EquipmentOrder {
-                    remaining: remaining.map(Into::into),
-                    chosen: Default::default(),
-                })),
-            }));
+        self.state.active_resolution_mut().return_attachment = Some(Box::new(ReturnAttachment {
+            origin: source.object,
+            player: item.controller,
+            recipient: Some(recipient),
+            entering: false,
+            callback: reflexive.map(AttachmentCallback::Reflexive),
+            exact_equipment: None,
+            required: false,
+            selected: None,
+            pairing: None,
+            order: Some(Box::new(EquipmentOrder {
+                remaining: remaining.map(Into::into),
+                chosen: Default::default(),
+            })),
+        }));
         self.advance_return_attachment()
     }
     pub(super) fn return_source_with_equipment(&mut self, item: &SpellView, counter: CounterKind) {
@@ -387,19 +383,18 @@ impl Game {
         {
             return;
         }
-        self.state.resolving.as_mut().unwrap().return_attachment =
-            Some(Box::new(ReturnAttachment {
-                origin: source.object,
-                player: item.controller,
-                recipient: None,
-                entering: true,
-                order: None,
-                callback: None,
-                exact_equipment: None,
-                required: false,
-                selected: None,
-                pairing: None,
-            }));
+        self.state.active_resolution_mut().return_attachment = Some(Box::new(ReturnAttachment {
+            origin: source.object,
+            player: item.controller,
+            recipient: None,
+            entering: true,
+            order: None,
+            callback: None,
+            exact_equipment: None,
+            required: false,
+            selected: None,
+            pairing: None,
+        }));
         let mut movement = self.entry_move(source.id, Zone::Battlefield, false);
         movement.controller = item.controller;
         movement.effect_counter = Some((counter, 1));
@@ -507,18 +502,22 @@ impl Game {
             };
             return true;
         }
-        self.state.resolving.as_mut().unwrap().return_attachment = None;
+        self.state.active_resolution_mut().return_attachment = None;
         false
     }
     fn advance_equipment_order(&mut self) -> bool {
-        let resolution = self.state.resolving.as_mut().unwrap();
+        let resolution = self
+            .state
+            .resolving
+            .as_mut()
+            .or_rollback("active resolution");
         let order = resolution
             .return_attachment
             .as_mut()
-            .unwrap()
+            .or_rollback("return attachment")
             .order
             .as_mut()
-            .unwrap();
+            .or_rollback("order");
         // CR 613.7m: each controller orders their own attachments, in APNAP order.
         for player in [self.state.active, self.state.active.other()] {
             let remaining = &mut order.remaining[player.index()];
@@ -528,9 +527,12 @@ impl Game {
             }
             order.chosen.append(remaining);
         }
-        let frame = resolution.return_attachment.take().unwrap();
-        let recipient = frame.recipient.unwrap();
-        let chosen = frame.order.unwrap().chosen;
+        let frame = resolution
+            .return_attachment
+            .take()
+            .or_rollback("return attachment");
+        let recipient = frame.recipient.or_rollback("recipient");
+        let chosen = frame.order.or_rollback("order").chosen;
         if let Some(pairs) = frame.pairing {
             self.attach_equipment_assignments(
                 chosen
@@ -543,7 +545,7 @@ impl Game {
         if !attached.is_empty()
             && let Some(AttachmentCallback::Reflexive(ability)) = frame.callback
         {
-            let item = self.state.resolving.as_ref().unwrap().item.clone();
+            let item = self.state.active_resolution().item.clone();
             self.queue_reflexive_objects(
                 &item,
                 ability,
@@ -558,14 +560,16 @@ impl Game {
         proposed: Option<&Action>,
         mut emit: impl FnMut(Action) -> bool,
     ) -> bool {
-        let frame = self
-            .state
-            .resolving
-            .as_ref()
-            .unwrap()
-            .return_attachment
-            .as_ref()
-            .unwrap();
+        let frame = match match self.state.resolving.as_ref() {
+            Some(value) => value,
+            None => return false,
+        }
+        .return_attachment
+        .as_ref()
+        {
+            Some(value) => value,
+            None => return false,
+        };
         if let Some(order) = &frame.order {
             return order.remaining[player.index()].iter().any(|&equipment| {
                 emit(Action::ChooseEquipmentAttachment {
@@ -587,10 +591,13 @@ impl Game {
         player: Player,
         equipment: Option<ObjectRef>,
     ) {
-        let resolution = self.state.resolving.as_mut().unwrap();
-        let frame = resolution.return_attachment.as_mut().unwrap();
+        let resolution = self.state.active_resolution_mut();
+        let frame = resolution
+            .return_attachment
+            .as_mut()
+            .or_rollback("return attachment");
         if let Some(order) = &mut frame.order {
-            let equipment = equipment.expect("mandatory timestamp ordering");
+            let equipment = equipment.or_rollback("mandatory timestamp ordering");
             let remaining = &mut order.remaining[player.index()];
             remaining.retain(|r| *r != equipment);
             order.chosen.push(equipment);
@@ -603,7 +610,7 @@ impl Game {
             let recipient = frame
                 .recipient
                 .take()
-                .expect("current entrant for attachment choice");
+                .or_rollback("current entrant for attachment choice");
             if let Some(equipment) = equipment {
                 pairs.available.retain(|&remaining| remaining != equipment);
                 pairs.assigned.insert(equipment, recipient);
@@ -615,7 +622,10 @@ impl Game {
             selected.push(equipment);
             return;
         }
-        let frame = resolution.return_attachment.take().unwrap();
+        let frame = resolution
+            .return_attachment
+            .take()
+            .or_rollback("return attachment");
         if let Some(recipient) = frame.recipient {
             if let Some(mut selected) = frame.selected {
                 // Reattaching to the same creature changes neither attachment nor timestamp.
@@ -624,7 +634,7 @@ impl Game {
                         && self.state.objects[equipment.card as usize].attached_to
                             != Some(recipient)
                 });
-                let item = self.state.resolving.as_ref().unwrap().item.clone();
+                let item = self.state.active_resolution().item.clone();
                 if self.order_equipment_attachments(&item, recipient, selected.into()) {
                     return;
                 }
@@ -632,7 +642,7 @@ impl Game {
                 && self.attach_equipment(equipment, recipient)
                 && let Some(AttachmentCallback::UnattachAtNextEndStep(ability)) = frame.callback
             {
-                let item = self.state.resolving.as_ref().unwrap().item.clone();
+                let item = self.state.active_resolution().item.clone();
                 self.schedule_delayed_step(
                     &item,
                     TriggerStep::End,
@@ -702,7 +712,7 @@ impl Game {
     }
 
     pub(super) fn start_single_entrant_equipment_choice(&mut self, item: &SpellView) -> bool {
-        let Some(entrants) = &self.state.resolving.as_ref().unwrap().remembered_objects else {
+        let Some(entrants) = &self.state.active_resolution().remembered_objects else {
             return false;
         };
         let mut eligible = entrants
@@ -733,7 +743,7 @@ impl Game {
         let Some(origin) = item.source.map(|source| source.object) else {
             return false;
         };
-        let Some(entrants) = &self.state.resolving.as_ref().unwrap().remembered_objects else {
+        let Some(entrants) = &self.state.active_resolution().remembered_objects else {
             return false;
         };
         let available: Vec<_> = self
@@ -753,7 +763,7 @@ impl Game {
             return false;
         }
         let remaining = entrants.iter().copied().collect();
-        let resolution = self.state.resolving.as_mut().unwrap();
+        let resolution = self.state.active_resolution_mut();
         resolution.return_attachment = Some(Box::new(ReturnAttachment {
             origin,
             player: item.controller,
@@ -778,13 +788,24 @@ impl Game {
             .state
             .resolving
             .as_mut()
-            .unwrap()
+            .or_rollback("active resolution")
             .return_attachment
             .take()
-            .unwrap();
-        while !frame.pairing.as_ref().unwrap().available.is_empty() {
+            .or_rollback("return attachment");
+        while !frame
+            .pairing
+            .as_ref()
+            .or_rollback("pairing")
+            .available
+            .is_empty()
+        {
             if frame.recipient.is_none() {
-                frame.recipient = frame.pairing.as_mut().unwrap().remaining.pop_front();
+                frame.recipient = frame
+                    .pairing
+                    .as_mut()
+                    .or_rollback("pairing")
+                    .remaining
+                    .pop_front();
             }
             if frame.recipient.is_none() {
                 break;
@@ -793,12 +814,12 @@ impl Game {
                 self.state.pending = Pending::EquipmentAttachment {
                     player: frame.player,
                 };
-                self.state.resolving.as_mut().unwrap().return_attachment = Some(frame);
+                self.state.active_resolution_mut().return_attachment = Some(frame);
                 return true;
             }
             frame.recipient = None;
         }
-        let pairs = &frame.pairing.as_ref().unwrap().assigned;
+        let pairs = &frame.pairing.as_ref().or_rollback("pairing").assigned;
         if pairs.len() < 2 {
             self.attach_equipment_assignments(
                 pairs
@@ -816,7 +837,7 @@ impl Game {
             remaining: remaining.map(Into::into),
             chosen: Default::default(),
         }));
-        self.state.resolving.as_mut().unwrap().return_attachment = Some(frame);
+        self.state.active_resolution_mut().return_attachment = Some(frame);
         self.advance_equipment_order()
     }
 }

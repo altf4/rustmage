@@ -139,7 +139,9 @@ impl Game {
         if emit(Action::ChooseCompanion { index: None }) {
             return true;
         }
-        let outside = self.state.outside_game.as_ref().unwrap();
+        let Some(outside) = self.state.outside_game.as_ref() else {
+            return false;
+        };
         let mut checks = HashMap::new();
         for (i, &card) in outside.pools[player.index()].iter().enumerate() {
             if let Some(condition) =
@@ -148,7 +150,7 @@ impl Game {
                     .entry(condition)
                     .or_insert_with(|| self.companion_eligible(player, minimum, condition))
                 && emit(Action::ChooseCompanion {
-                    index: Some(u16::try_from(i).expect("outside pool bound")),
+                    index: Some(u16::try_from(i).capacity("outside pool bound")),
                 })
             {
                 return true;
@@ -163,7 +165,7 @@ impl Game {
         };
         if let Some(index) = slot {
             self.reveal_outside_pool_card(owner, index);
-            let outside = self.state.outside_game.as_mut().unwrap();
+            let outside = self.state.outside_game.as_mut().or_rollback("outside game");
             outside.companions.declarations[owner.index()] = Some(Declaration {
                 card: outside.pools[owner.index()][usize::from(index)],
                 slot,
@@ -214,18 +216,32 @@ impl Game {
     }
 
     pub(super) fn begin_companion(&mut self, player: Player) {
-        self.state.outside_game.as_mut().unwrap().companions.paying = true;
+        self.state
+            .outside_game
+            .as_mut()
+            .or_rollback("outside game")
+            .companions
+            .paying = true;
         self.state.passes = 0;
         self.state.pending = Pending::CompanionPayment { player };
     }
 
     pub(super) fn pay_companion(&mut self, player: Player, payment: Mana) {
         self.spend_mana_for(player, payment, mana_lots::Purpose::Other);
-        let companions = &mut self.state.outside_game.as_mut().unwrap().companions;
+        let companions = &mut self
+            .state
+            .outside_game
+            .as_mut()
+            .or_rollback("outside game")
+            .companions;
         companions.paying = false;
-        let declaration = companions.declarations[player.index()].as_mut().unwrap();
+        let declaration = companions.declarations[player.index()]
+            .as_mut()
+            .or_rollback("pay companion");
         declaration.action_taken = true;
-        let slot = declaration.slot.expect("chosen companion remains outside");
+        let slot = declaration
+            .slot
+            .or_rollback("chosen companion remains outside");
         self.admit_companion(player, slot);
     }
 }

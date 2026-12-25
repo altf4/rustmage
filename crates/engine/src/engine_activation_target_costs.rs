@@ -133,7 +133,7 @@ impl Game {
         let StackKind::ActivatedAbility { ability } = item.kind else {
             return 0;
         };
-        let source = item.source.expect("activation source");
+        let source = item.source.or_rollback("activation source");
         ability_world::CharacteristicWorld::activation_generic_increase_for(
             self,
             source.id,
@@ -163,11 +163,11 @@ impl Game {
         }
         let life = self.equip_hand_life_cost(a);
         if life != 0 {
-            let a = self.state.announcing.as_mut().unwrap();
+            let a = self.state.active_announcement_mut();
             a.add_origin_life_cost(life);
             a.initialize_cast_costs(false);
         }
-        let a = self.state.announcing.as_ref().unwrap();
+        let a = self.state.active_announcement();
         if a.additional_cost()
             .is_some_and(|c| c.kind.uses_target_mana_value())
         {
@@ -176,16 +176,14 @@ impl Game {
             };
             let minimum = self.object_mana_value(target);
             self.state
-                .announcing
-                .as_mut()
-                .unwrap()
+                .active_announcement_mut()
                 .cast_costs
                 .as_mut()
-                .expect("ordered mana-value exile cost")
+                .or_rollback("ordered mana-value exile cost")
                 .target_mana_value = Some(minimum);
         }
-        let a = self.state.announcing.as_ref().unwrap();
-        let source = a.item.source.expect("activation source");
+        let a = self.state.active_announcement();
+        let source = a.item.source.or_rollback("activation source");
         let increase = self.item_activation_generic_increase(&a.item, false);
         let discount = self.item_activation_discount(&a.item);
         let target_discount = if source.card.activation_target_color_discount(ability) != 0 {
@@ -193,7 +191,7 @@ impl Game {
                 .item
                 .targets
                 .first()
-                .expect("one mandatory color target")
+                .or_rollback("one mandatory color target")
                 .target;
             self.activation_target_discount(
                 a.item.controller,
@@ -210,7 +208,7 @@ impl Game {
             discount.with_ordinary(target_discount),
             increase,
         );
-        let mut total = minimum.expect("validated activation total");
+        let mut total = minimum.or_rollback("validated activation total");
         let order_costs = alternate.and_then(|alternate| {
             let mut candidate = a.clone();
             candidate.activation_generic_increase = increase;
@@ -226,7 +224,7 @@ impl Game {
                 None
             }
         });
-        let a = self.state.announcing.as_mut().unwrap();
+        let a = self.state.active_announcement_mut();
         a.activation_generic_increase = increase;
         a.activation_discount = u32::try_from(discount.ordinary).unwrap_or(u32::MAX);
         if let Some(totals) = order_costs {
@@ -251,7 +249,7 @@ impl Game {
         let StackKind::ActivatedAbility { ability } = a.item.kind else {
             unreachable!()
         };
-        let source = a.item.source.expect("activation source");
+        let source = a.item.source.or_rollback("activation source");
         let discount =
             self.item_activation_discount(&a.item)
                 .with_ordinary(self.activation_target_discount(
@@ -290,7 +288,7 @@ impl Game {
     ) -> ManaCost {
         let discount = self.activation_target_discount(actor, source, definition, ability, target);
         base.generic = u32::try_from(u64::from(base.generic).saturating_sub(discount))
-            .expect("a target discount cannot increase the cost");
+            .capacity("a target discount cannot increase the cost");
         base
     }
 
@@ -298,7 +296,7 @@ impl Game {
         let StackKind::ActivatedAbility { ability } = item.kind else {
             unreachable!("activation target discount");
         };
-        let source = item.source.expect("activation source");
+        let source = item.source.or_rollback("activation source");
         let matching_target = source
             .card
             .activation_target_reduction(ability)
@@ -358,7 +356,9 @@ impl Game {
         let StackKind::ActivatedAbility { ability } = packet.kind else {
             unreachable!("activated packet");
         };
-        let source = packet.source.expect("activated packet source");
+        let Some(source) = packet.source else {
+            return false;
+        };
         if !self.packet_boast_available(packet, ability, source) {
             return false;
         }
@@ -405,7 +405,7 @@ impl Game {
             let spec = proposal
                 .plan
                 .single()
-                .expect("one-target activation cost modifier");
+                .or_rollback("one-target activation cost modifier");
             TargetPrices::new(self, packet.controller, source.object, source.card, ability)
                 .fund_best_target(Some(packet), spec.rule, |target| {
                     let mut candidate = proposal.clone();
@@ -416,7 +416,7 @@ impl Game {
                         source.card,
                         ability,
                         target,
-                        proposal.cost.expect("selected activation cost"),
+                        proposal.cost.or_rollback("selected activation cost"),
                     ));
                     self.activation_packet_fundable(&candidate)
                 })
@@ -505,7 +505,9 @@ impl Game {
                         return true;
                     }
                 } else {
-                    let spec = plan.single().expect("one-target activation cost modifier");
+                    let Some(spec) = plan.single() else {
+                        return false;
+                    };
                     if TargetPrices::new(self, goal.actor, *source, *definition, *index)
                         .fund_best_target(None, spec.rule, |target| {
                             fund(self.activation_target_total(
@@ -526,7 +528,9 @@ impl Game {
         if !Self::activation_target_sensitive(*definition, *index) {
             return self.activation_can_fund(goal, ability.cost.additional);
         }
-        let spec = plan.single().expect("one-target activation cost modifier");
+        let Some(spec) = plan.single() else {
+            return false;
+        };
         TargetPrices::new(self, goal.actor, *source, *definition, *index).fund_best_target(
             None,
             spec.rule,
@@ -565,11 +569,12 @@ impl Game {
             || a.equip_pays_life_for_hand()
             || a.additional_cost()
                 .is_some_and(|c| c.kind.uses_target_mana_value())
-            || a.item
-                .source
-                .expect("activation source")
-                .card
-                .activation_target_color_discount(ability)
+            || match a.item.source {
+                Some(value) => value,
+                None => return false,
+            }
+            .card
+            .activation_target_color_discount(ability)
                 != 0
             || a.activation_discounts().leave_one != 0
         {
@@ -586,13 +591,13 @@ impl Game {
                     (
                         a.item
                             .source
-                            .expect("cost announcement has object source")
+                            .or_rollback("cost announcement has object source")
                             .object,
                         ability,
                         a.counter_payment.clone(),
                         a.item
                             .source
-                            .expect("cost announcement has object source")
+                            .or_rollback("cost announcement has object source")
                             .card,
                         a.item.borrowed_slot,
                         a.activation_cost_route,
@@ -626,7 +631,7 @@ impl Game {
                         a.item.target_source(),
                         a.item
                             .source
-                            .expect("cost announcement has object source")
+                            .or_rollback("cost announcement has object source")
                             .card,
                         ability,
                         target,
@@ -643,11 +648,13 @@ impl Game {
         if let Some(target) = chosen {
             fund_target(target)
         } else {
-            let spec = a
-                .plan
-                .single()
-                .expect("one-target activation cost modifier");
-            let source = a.item.source.expect("activation source");
+            let spec = match a.plan.single() {
+                Some(value) => value,
+                None => return false,
+            };
+            let Some(source) = a.item.source else {
+                return false;
+            };
             TargetPrices::new(self, a.item.controller, source.object, source.card, ability)
                 .fund_best_target(Some(&a.item), spec.rule, fund_target)
         }
@@ -670,7 +677,7 @@ impl Game {
                     return false;
                 }
                 let mut proposal = a.clone();
-                proposal.item.mode = Some(u16::try_from(index).expect("mode index"));
+                proposal.item.mode = Some(u16::try_from(index).capacity("mode index"));
                 proposal.plan = self.target_spec(&proposal.item);
                 self.price_equipment_mode(&proposal, extra, finished)
             });
@@ -687,7 +694,9 @@ impl Game {
         let StackKind::ActivatedAbility { ability } = a.item.kind else {
             unreachable!("equipment activation");
         };
-        let source = a.item.source.expect("equipment activation source");
+        let Some(source) = a.item.source else {
+            return false;
+        };
         let increase = self.item_activation_generic_increase(&a.item, false);
         let base_discounts = self.item_activation_discount(&a.item);
         let fund = |choice: &Announcement| {
@@ -731,7 +740,11 @@ impl Game {
                         };
                         let minimum = self.object_mana_value(target.card);
                         selected.initialize_cast_costs(false);
-                        selected.cast_costs.as_mut().unwrap().target_mana_value = Some(minimum);
+                        selected
+                            .cast_costs
+                            .as_mut()
+                            .or_rollback("declared costs")
+                            .target_mana_value = Some(minimum);
                     }
                     self.activation_packet_fundable(&selected)
                 })
@@ -772,7 +785,11 @@ impl Game {
                 selected.add_origin_life_cost(self.equip_hand_life_cost(a));
                 if let Some(minimum) = minimum {
                     selected.initialize_cast_costs(false);
-                    selected.cast_costs.as_mut().unwrap().target_mana_value = Some(minimum);
+                    selected
+                        .cast_costs
+                        .as_mut()
+                        .or_rollback("declared costs")
+                        .target_mana_value = Some(minimum);
                 }
                 self.activation_packet_fundable(&selected)
             })
@@ -800,7 +817,7 @@ impl Game {
             if let Some(target) = chosen {
                 self.activation_target_choice_fundable(proposal, target)
             } else {
-                let source = a.item.source.expect("activation source");
+                let source = a.item.source.or_rollback("activation source");
                 let StackKind::ActivatedAbility { ability } = a.item.kind else {
                     unreachable!()
                 };
@@ -809,7 +826,7 @@ impl Game {
                         Some(&a.item),
                         a.plan
                             .single()
-                            .expect("one-target activation cost modifier")
+                            .or_rollback("one-target activation cost modifier")
                             .rule,
                         |target| self.activation_target_choice_fundable(proposal, target),
                     )
@@ -839,11 +856,10 @@ impl Game {
             return false;
         }
         let source = self.object_ref(card);
-        let spec = definition
-            .activation(ability)
-            .targets
-            .single()
-            .expect("one-target activation cost modifier");
+        let spec = match definition.activation(ability).targets.single() {
+            Some(value) => value,
+            None => return false,
+        };
         let requested = match proposed {
             None => None,
             Some(Action::Activate {

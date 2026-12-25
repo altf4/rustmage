@@ -47,11 +47,13 @@ pub(super) fn group_enabled<W: CharacteristicWorld + ?Sized>(
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn trigger_available(source: &ObjectView, definition: Card, index: usize) -> bool {
-    crate::cards::authored::rules(definition)
-        .unwrap()
-        .extras
-        .entry_mode_triggers
-        .iter()
-        .find(|(slot, _)| usize::from(*slot) == index)
-        .is_none_or(|(_, mode)| source.active_entry_mode == Some(*mode))
+    match crate::cards::authored::rules(definition) {
+        Some(value) => value,
+        None => return false,
+    }
+    .extras
+    .entry_mode_triggers
+    .iter()
+    .find(|(slot, _)| usize::from(*slot) == index)
+    .is_none_or(|(_, mode)| source.active_entry_mode == Some(*mode))
 }

@@ -12,7 +12,7 @@ const MODIFIER: ScalingModifier = ScalingModifier {
             other: false,
             cards_only: true,
         }),
-        size: std::num::NonZeroU16::new(7).unwrap(),
+        size: printed_nonzero!(7),
     },
     stats: Stats {
         power: 2,

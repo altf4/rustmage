@@ -189,7 +189,7 @@ impl Game {
                             _ => false,
                         };
                         if matches_event && self.queue_trigger(&source, index) {
-                            let packet = self.state.pending_triggers.last_mut().unwrap();
+                            let packet = self.state.pending_trigger_mut();
                             packet.refer_objects([explorer.object]);
                             if matches!(
                                 ability.condition.event(),
@@ -217,7 +217,7 @@ impl Game {
     }
     fn set_explore_sequence(&mut self, explorer: Explorer, amount: u128) {
         if amount != 0 {
-            let resolution = self.state.resolving.as_mut().unwrap();
+            let resolution = self.state.active_resolution_mut();
             assert!(resolution.explore.is_none());
             resolution.explore = Some(Box::new(ExploreSequence {
                 explorer,
@@ -297,12 +297,10 @@ impl Game {
             .and_then(|event| self.live_explorer(event.after));
         if let Some(explorer) = explorer {
             self.state
-                .resolving
-                .as_mut()
-                .unwrap()
+                .active_resolution_mut()
                 .explore
                 .as_mut()
-                .unwrap()
+                .or_rollback("explore")
                 .explorer = Explorer::Ready(explorer);
         }
     }
@@ -327,17 +325,17 @@ impl Game {
     /// Advance one scry or explore. The program settles replacements first and
     /// calls back before advancing to the next printed instruction.
     pub(super) fn advance_explore(&mut self) -> bool {
-        let resolution = self.state.resolving.as_ref().unwrap();
-        let sequence = resolution.explore.as_ref().unwrap();
+        let resolution = self.state.active_resolution();
+        let sequence = resolution.explore.as_ref().or_rollback("explore");
         if resolution.library.is_some() || sequence.choice.is_some() {
             return true;
         }
         let Explorer::Ready(explorer) = sequence.explorer else {
-            self.state.resolving.as_mut().unwrap().explore = None;
+            self.state.active_resolution_mut().explore = None;
             return false;
         };
         if sequence.remaining == 0 {
-            self.state.resolving.as_mut().unwrap().explore = None;
+            self.state.active_resolution_mut().explore = None;
             return false;
         }
         let (explorer, scries) = sequence.scries.map_or_else(
@@ -351,10 +349,10 @@ impl Game {
             .state
             .resolving
             .as_mut()
-            .unwrap()
+            .or_rollback("active resolution")
             .explore
             .as_mut()
-            .unwrap();
+            .or_rollback("explore");
         sequence.explorer = Explorer::Ready(explorer);
         if scries != 0 {
             sequence.scries = Some(scries - 1);
@@ -373,12 +371,10 @@ impl Game {
         if let Some(card) = revealed {
             let reference_viewers = self.reveal_library_reference_viewers(player);
             self.state
-                .resolving
-                .as_mut()
-                .unwrap()
+                .active_resolution_mut()
                 .explore
                 .as_mut()
-                .unwrap()
+                .or_rollback("explore")
                 .reference_viewers = reference_viewers;
             self.remember_library_top(player, card.object);
             if card.card.is_land() {
@@ -413,12 +409,10 @@ impl Game {
         }
         if let Some(revealed) = revealed {
             self.state
-                .resolving
-                .as_mut()
-                .unwrap()
+                .active_resolution_mut()
                 .explore
                 .as_mut()
-                .unwrap()
+                .or_rollback("explore")
                 .choice = Some(ExploreChoiceView {
                 explorer,
                 revealed,
@@ -441,13 +435,13 @@ impl Game {
             .state
             .resolving
             .as_mut()
-            .unwrap()
+            .or_rollback("active resolution")
             .explore
             .as_mut()
-            .unwrap()
+            .or_rollback("explore")
             .choice
             .take()
-            .unwrap();
+            .or_rollback("pending choice");
         let (destination, result) = if graveyard {
             let movement = self.move_object(choice.revealed.object.card, Zone::Graveyard);
             (movement.destination, movement.after)

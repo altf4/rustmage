@@ -3190,7 +3190,7 @@ impl ManaInWorld for ManaProduction {
                 if let Some(EntryChoiceValue::Color(color)) =
                     world.entry_value(world.reference(source))
                 {
-                    mana[color.index()] = self.chosen_color_amount().expect("chosen color");
+                    mana[color.index()] = self.chosen_color_amount().or_rollback("chosen color");
                 }
                 Self::Fixed(mana)
             }

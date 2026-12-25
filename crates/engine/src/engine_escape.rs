@@ -34,8 +34,16 @@ impl Announcement {
     }
 
     pub(super) fn add_escape_cost(&mut self) {
-        let amount = match self.item.cast.unwrap().method {
-            CastMethod::Escape => self.item.source.unwrap().card.escape_cost().unwrap().1,
+        let amount = match self.item.cast.or_rollback("cast record").method {
+            CastMethod::Escape => {
+                self.item
+                    .source
+                    .or_rollback("object source")
+                    .card
+                    .escape_cost()
+                    .or_rollback("escape cost")
+                    .1
+            }
             CastMethod::GrantedEscape(amount) => amount,
             _ => unreachable!("escape cast"),
         };
@@ -129,7 +137,7 @@ impl Game {
     ) {
         let mut item = self.cast_item(actor, object.card, [0; 6]);
         self.set_cast_face(&mut item, face);
-        let cast = item.cast.as_mut().unwrap();
+        let cast = item.cast.as_mut().or_rollback("cast record");
         cast.method = granted.map_or(CastMethod::Escape, CastMethod::GrantedEscape);
         cast.flash_surcharge = flash_surcharge;
         if granted.is_none() {
@@ -145,18 +153,29 @@ impl Game {
     }
 
     pub(super) fn choose_escape_exile(&mut self, object: ObjectRef, amount: u16) {
-        let mut a = self.state.announcing.take().unwrap();
-        let costs = a.cast_costs.as_mut().unwrap();
+        let mut a = self
+            .state
+            .announcing
+            .take()
+            .or_rollback("active announcement");
+        let costs = a.cast_costs.as_mut().or_rollback("declared costs");
         costs.escape_exiles.push(object);
         if costs.escape_exiles.len() < usize::from(amount) {
             self.state.announcing = Some(a);
             return;
         }
-        let index = costs.active.take().unwrap();
+        let index = costs.active.take().or_rollback("active");
         costs.clauses[usize::from(index)].paid = true;
         // Commit the simultaneous exile once. The receipt stays on this
         // clause and cannot overwrite an additional discard or sacrifice.
-        self.pay_exile_cost_group(&a, &a.cast_costs.as_ref().unwrap().escape_exiles, None);
+        self.pay_exile_cost_group(
+            &a,
+            &a.cast_costs
+                .as_ref()
+                .or_rollback("declared costs")
+                .escape_exiles,
+            None,
+        );
         self.state.announcing = Some(a);
         if self.state.entry_batch.is_none() && self.state.replacements.is_none() {
             self.finish_announcement();

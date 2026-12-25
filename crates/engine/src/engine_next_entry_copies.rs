@@ -29,7 +29,7 @@ impl NextEntryCopyView {
             live(self.model)
         } else {
             self.last_known
-                .expect("the unavailable exact model was sampled before leaving")
+                .or_rollback("the unavailable exact model was sampled before leaving")
         }
     }
 }
@@ -161,7 +161,10 @@ pub(super) fn apply(movement: &mut EntryMove, row: NextEntryCopyView, recipe: Co
     } else {
         entry_copies::replace_blueprint(movement, recipe);
     }
-    let copy = movement.copy_preparation.as_mut().unwrap();
+    let copy = movement
+        .copy_preparation
+        .as_mut()
+        .or_rollback("copy preparation");
     copy.origin = Some(row.model);
     copy.external.push(row.effect);
 }
@@ -228,14 +231,26 @@ impl Game {
     pub(super) fn capture_next_entry_copy_departure(&mut self, before: &ObjectView) {
         if before.zone == Zone::Battlefield && watches(self, before.reference) {
             let recipe = self.copiable_recipe(before.reference);
-            freeze(self.state.roles.as_mut().unwrap(), before.reference, recipe);
+            freeze(
+                self.state.roles.as_mut().or_rollback("active roles"),
+                before.reference,
+                recipe,
+            );
         }
     }
     pub(super) fn apply_next_entry_copy(&mut self, index: usize, effect: u64) {
-        let row = *rows(self).iter().find(|row| row.effect == effect).unwrap();
+        let row = *rows(self)
+            .iter()
+            .find(|row| row.effect == effect)
+            .or_rollback("apply next entry copy");
         let recipe = row.blueprint(self, |object| self.copiable_recipe(object));
         apply(
-            &mut self.state.entry_batch.as_mut().unwrap().moves[index],
+            &mut self
+                .state
+                .entry_batch
+                .as_mut()
+                .or_rollback("entry batch")
+                .moves[index],
             row,
             recipe,
         );

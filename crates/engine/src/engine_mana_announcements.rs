@@ -51,7 +51,7 @@ impl Game {
         let Some(frames) = self.state.mana_announcement_stack.as_mut() else {
             return false;
         };
-        let frame = frames.pop().expect("nonempty mana payment stack");
+        let frame = frames.pop().or_rollback("nonempty mana payment stack");
         if frames.is_empty() {
             self.state.mana_announcement_stack = None;
         }

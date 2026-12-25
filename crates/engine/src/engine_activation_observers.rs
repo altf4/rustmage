@@ -68,7 +68,7 @@ impl Game {
                 if ability.condition.event() == TriggerCondition::CreatureAbilityActivated
                     && self.queue_trigger(&source, index)
                 {
-                    let packet = self.state.pending_triggers.last_mut().unwrap();
+                    let packet = self.state.pending_trigger_mut();
                     packet.refer_objects([object]);
                     packet.refer_sources(stack);
                 }
@@ -147,7 +147,7 @@ impl Game {
         let source = self.object_view(object.card);
         for (index, grant) in triggers {
             if self.queue_trigger_from(&source, index, grant) {
-                let packet = self.state.pending_triggers.last_mut().unwrap();
+                let packet = self.state.pending_trigger_mut();
                 packet.set_event_object(EventObjectView {
                     object,
                     facts: EventObjectFacts::ManaAbilityOutput(amount),
@@ -160,7 +160,7 @@ impl Game {
     }
 
     pub(super) fn allow_source_loyalty_twice_if_returned(&mut self, item: &SpellView) {
-        if self.state.resolving.as_ref().unwrap().moved_count != Some(1) {
+        if self.state.active_resolution().moved_count != Some(1) {
             return;
         }
         let Some(source) = item.source else {
@@ -233,7 +233,7 @@ impl Game {
                 .state
                 .activation_observers
                 .as_ref()
-                .unwrap()
+                .or_rollback("activation observers")
                 .iter()
                 .filter(|&&id| {
                     self.on_battlefield(id)
@@ -254,8 +254,7 @@ impl Game {
                         == TriggerCondition::OpponentCastsOrActivatesChosenName
                         && self.queue_trigger(&source, index)
                     {
-                        self.state.pending_triggers.last_mut().unwrap().event_player =
-                            Some(item.controller);
+                        self.state.pending_trigger_mut().event_player = Some(item.controller);
                     }
                 }
             }
@@ -275,7 +274,7 @@ impl Game {
                 .state
                 .activation_observers
                 .as_ref()
-                .unwrap()
+                .or_rollback("activation observers")
                 .iter()
                 .filter(|&&id| self.on_battlefield(id))
                 .map(|&id| self.object_view(id))
@@ -311,7 +310,7 @@ impl Game {
                         _ => false,
                     };
                     if qualifies && self.queue_trigger(&source, index) {
-                        let trigger = self.state.pending_triggers.last_mut().unwrap();
+                        let trigger = self.state.pending_trigger_mut();
                         if matches!(
                             event,
                             TriggerCondition::NonmanaAbilityActivatedBy(_)
@@ -359,7 +358,7 @@ impl Game {
                 .state
                 .activation_observers
                 .as_ref()
-                .unwrap()
+                .or_rollback("activation observers")
                 .iter()
                 .filter(|&&id| self.on_battlefield(id))
                 .map(|&id| self.object_view(id))
@@ -394,7 +393,7 @@ impl Game {
                         _ => false,
                     };
                     if triggered && self.queue_trigger(&source, index) {
-                        let packet = self.state.pending_triggers.last_mut().unwrap();
+                        let packet = self.state.pending_trigger_mut();
                         packet.refer_sources(item.semantic_stack_reference());
                         if ability.condition.event()
                             == TriggerCondition::OpponentLoyaltyAbilityActivated

@@ -322,7 +322,14 @@ impl Game {
                 .all(|&r| self.crew_eligible(p.source, p.actor, r))
     }
     fn crew_sum(&self, maximum: bool) -> PowerSum {
-        let p = self.state.crew.as_ref().unwrap().payment.as_ref().unwrap();
+        let p = self
+            .state
+            .crew
+            .as_ref()
+            .or_rollback("crew")
+            .payment
+            .as_ref()
+            .or_rollback("payment");
         self.contributor_sum(p.source, p.actor, &p.selected, false, maximum, None)
     }
     pub(super) fn crew_choice(&self, viewer: Player) -> Option<CrewChoiceView> {
@@ -361,7 +368,7 @@ impl Game {
         let Some(minimum) = a
             .item
             .source
-            .expect("cost announcement has object source")
+            .or_rollback("cost announcement has object source")
             .card
             .activation(ability)
             .crew_minimum()
@@ -380,7 +387,7 @@ impl Game {
         }
         let state = self.state.crew.get_or_insert_with(Default::default);
         state.payment = Some(Box::new(CrewPayment {
-            source: a.item.source.expect("Crew source").object,
+            source: a.item.source.or_rollback("Crew source").object,
             actor: a.item.controller,
             minimum,
             selected: Default::default(),
@@ -392,7 +399,14 @@ impl Game {
         true
     }
     pub(super) fn choose_crewer(&mut self, object: ObjectRef) {
-        let p = self.state.crew.as_mut().unwrap().payment.as_mut().unwrap();
+        let p = self
+            .state
+            .crew
+            .as_mut()
+            .or_rollback("crew")
+            .payment
+            .as_mut()
+            .or_rollback("payment");
         p.selected
             .try_reserve(1)
             .capacity("Crew selection capacity exhausted");
@@ -400,24 +414,42 @@ impl Game {
     }
     pub(super) fn finish_crew_payment(&mut self) {
         assert!(self.crew_valid());
-        let p = self.state.crew.as_ref().unwrap().payment.as_ref().unwrap();
+        let p = self
+            .state
+            .crew
+            .as_ref()
+            .or_rollback("crew")
+            .payment
+            .as_ref()
+            .or_rollback("payment");
         assert!(self.contributor_selection_fundable(&p.selected, true));
         let actor = p.actor;
         let free = self
             .state
             .announcing
             .as_ref()
-            .unwrap()
+            .or_rollback("active announcement")
             .total_cost
-            .expect("frozen Crew cost")
+            .or_rollback("frozen Crew cost")
             == ManaCost {
                 colored: [0; 6],
                 generic: 0,
             };
         if free && self.crew_sum(false).enough(p.minimum) {
             let sum = self.crew_sum(false);
-            let p = self.state.crew.as_mut().unwrap().payment.take().unwrap();
-            let mut a = self.state.announcing.take().unwrap();
+            let p = self
+                .state
+                .crew
+                .as_mut()
+                .or_rollback("crew")
+                .payment
+                .take()
+                .or_rollback("payment");
+            let mut a = self
+                .state
+                .announcing
+                .take()
+                .or_rollback("active announcement");
             let context = CrewContext {
                 contributors: p.selected.into(),
                 paid_power: sum.represented(),
@@ -437,10 +469,10 @@ impl Game {
         self.state
             .crew
             .as_mut()
-            .unwrap()
+            .or_rollback("crew")
             .payment
             .as_mut()
-            .unwrap()
+            .or_rollback("payment")
             .complete = true;
         self.state.pending = Pending::PayCosts { player: actor };
     }
@@ -463,7 +495,7 @@ impl Game {
                     p.complete && p.source == source.object && p.actor == item.controller
                 })
         {
-            let p = self.state.crew.as_ref().unwrap().payment.as_ref().unwrap();
+            let p = self.state.crew.as_ref()?.payment.as_ref()?;
             let sum = self.contributor_sum(
                 p.source,
                 p.actor,
@@ -472,7 +504,7 @@ impl Game {
                 false,
                 Some(source.facts),
             );
-            let p = self.state.crew.as_mut().unwrap().payment.take().unwrap();
+            let p = self.state.crew.as_mut()?.payment.take()?;
             assert!(sum.enough(p.minimum));
             return Some(activations::ActivationPaymentCompletion::Crew(
                 CrewContext {
@@ -486,14 +518,14 @@ impl Game {
                 p.complete && p.source == source.object && p.actor == item.controller
             })
         {
-            let p = self.state.saddle_payment.take().unwrap();
+            let p = self.state.saddle_payment.take()?;
             return Some(activations::ActivationPaymentCompletion::Saddle(p.selected));
         }
         None
     }
 
     pub(super) fn finish_paid_crew(&mut self, mut item: SpellView, context: CrewContext) {
-        let vehicle = item.source.expect("Crew has an object source").object;
+        let vehicle = item.source.or_rollback("Crew has an object source").object;
         let history = &mut self.crew_history_mut(vehicle).contributors;
         crew_participants::remember_paid_contributors(history, &context.contributors);
         self.tap_objects_as(
@@ -507,7 +539,7 @@ impl Game {
         let participants = self.capture_crew_saddle_participants(&context.contributors);
         self.queue_crew_saddle_participant_triggers(
             participants,
-            item.source.expect("Crew has an object source").object,
+            item.source.or_rollback("Crew has an object source").object,
         );
         item.crew = Some(Box::new(context));
         self.state.priority = item.controller;
@@ -575,11 +607,7 @@ impl Game {
                     if ability.condition.event() == TriggerCondition::CrewedVehicleAttacks
                         && self.queue_attack_trigger_from(&source, index, None)
                     {
-                        self.state
-                            .pending_triggers
-                            .last_mut()
-                            .unwrap()
-                            .refer_objects([vehicle]);
+                        self.state.pending_trigger_mut().refer_objects([vehicle]);
                     }
                 }
             }

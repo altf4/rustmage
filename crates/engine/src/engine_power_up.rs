@@ -138,7 +138,7 @@ impl Iterator for ActivationManaCosts {
             };
             self.reduction_index += 1;
             let [minimum, alternate] = reduced_totals(
-                self.base.unwrap(),
+                self.base?,
                 reduction,
                 self.discounts,
                 self.x + u64::from(self.generic_increase),
@@ -327,7 +327,11 @@ impl Game {
             .as_ref()
             .is_some_and(|r| r.iter().any(|r| r.object == object))
         {
-            let rows = self.state.power_up_uses.as_mut().unwrap();
+            let rows = self
+                .state
+                .power_up_uses
+                .as_mut()
+                .or_rollback("power up uses");
             rows.retain(|r| r.object != object);
             if rows.is_empty() {
                 self.state.power_up_uses = None;

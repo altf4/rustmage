@@ -22,15 +22,16 @@ struct Scenario {
     expect_outside: bool,
 }
 
-fn outside(spell: &'static str, basic: Card, mountain: bool) -> Scenario {
+fn outside(spell: &'static str, basic: Card, mountain: bool) -> Result<Scenario> {
     // These independent fixture streams give the same opening hand IDs and
     // library order in a twelve-card deck. Slot 2 is in the starting hand.
     let mut main = vec![basic; 12];
-    main[1] = Card::from_name(spell).unwrap();
+    main[1] =
+        Card::from_name(spell).ok_or_else(|| format!("missing fork fixture spell {spell}"))?;
     if mountain {
         main[2] = Card::Mountain;
     }
-    Scenario {
+    Ok(Scenario {
         name: spell,
         sample: Config {
             decks: [main, vec![Card::Forest; 12]],
@@ -40,7 +41,7 @@ fn outside(spell: &'static str, basic: Card, mountain: bool) -> Scenario {
         },
         host_seed: 66_080,
         expect_outside: true,
-    }
+    })
 }
 
 fn script(scenario: &Scenario) -> Result<Script> {
@@ -50,18 +51,28 @@ fn script(scenario: &Scenario) -> Result<Script> {
         if actions.len() >= 4096 {
             return Err("fixture failed to terminate".into());
         }
-        let view = baseline.observe(actor);
+        let view = baseline.try_observe(actor)?;
         let menu = &view.actions;
         let index = menu
             .iter()
             .position(|a| matches!(a, Action::PlayLand { card: 2 }) && scenario.expect_outside)
             .unwrap_or_else(|| policy::smoke_index_from_observation(&view, menu));
-        let action = menu[index].clone();
-        assert_ne!(action, Action::Concede);
+        let action = menu
+            .get(index)
+            .ok_or("no legal action for fork fixture")?
+            .clone();
+        if action == Action::Concede {
+            return Err("fork fixture ran out of non-concession actions".into());
+        }
         baseline.apply(actor, action.clone())?;
         actions.push((actor, action));
     }
-    Ok((actions, baseline.outcome().unwrap()))
+    Ok((
+        actions,
+        baseline
+            .outcome()
+            .ok_or("fork fixture ended without an outcome")?,
+    ))
 }
 
 #[derive(Default)]
@@ -85,6 +96,9 @@ struct Times {
 }
 
 fn latency(data: &mut [Duration]) -> Value {
+    if data.is_empty() {
+        return json!({"p50_us": null, "p95_us": null});
+    }
     data.sort_unstable();
     let us =
         |percentile: usize| data[(data.len() * percentile).div_ceil(100) - 1].as_secs_f64() * 1e6;
@@ -119,11 +133,12 @@ fn rollout(world: &SearchGame, actor: Player, action: &Action) -> Result<i128> {
     let mut branch = world.clone().into_game();
     branch.apply(actor, action.clone())?;
     if let Some(reply) = branch.actor() {
-        let view = branch.observe(reply);
+        let view = branch.try_observe(reply)?;
         let i = policy::smoke_index_from_observation(&view, &view.actions);
-        branch.apply(reply, view.actions[i].clone())?;
+        let action = view.actions.get(i).ok_or("no legal rollout reply")?;
+        branch.apply(reply, action.clone())?;
     }
-    let players = branch.observe(actor).players;
+    let players = branch.try_observe(actor)?.players;
     Ok(players[actor.index()].life - players[actor.other().index()].life)
 }
 
@@ -144,7 +159,10 @@ fn measure(scenario: &Scenario, runs: usize, details: bool) -> Result<()> {
             let actor = *actor;
             let seat = actor.index();
             let rev = host.game().revision();
-            let kind = host.game().decision_kind().unwrap();
+            let kind = host
+                .game()
+                .decision_kind()
+                .ok_or_else(|| format!("missing host decision at revision {rev}"))?;
             // Baseline for a trusted caller with both hands and future chance.
             // This game and its copies never enter the hypothesis or rollouts.
             assert_eq!(exact.revision(), rev);
@@ -175,18 +193,20 @@ fn measure(scenario: &Scenario, runs: usize, details: bool) -> Result<()> {
             let imported = start.elapsed();
 
             let slot = &mut cursors[seat];
-            if let Some((cursor, used)) = slot {
+            let replay = if let Some((cursor, used)) = slot {
                 cursor.advance(&root, moves[*used..].to_vec())?;
                 *used = moves.len();
+                cursor
             } else {
                 let first = Hypothesis::new(
                     scenario.sample.decks.clone(),
                     scenario.sample.seed,
                     moves.clone(),
                 );
-                *slot = Some((SearchReplay::new(&root, first)?, moves.len()));
-            }
-            let replay = &slot.as_ref().unwrap().0;
+                &mut slot
+                    .insert((SearchReplay::new(&root, first)?, moves.len()))
+                    .0
+            };
             let updated = start.elapsed();
             let warm = replay.fork(seed)?;
             let forked = start.elapsed();
@@ -200,14 +220,13 @@ fn measure(scenario: &Scenario, runs: usize, details: bool) -> Result<()> {
             times.max_state_bytes = times.max_state_bytes.max(warm.game().state_bytes());
             times.max_view_bytes = times.max_view_bytes.max(warm.recorded_view_bytes());
             let scoring = Instant::now();
-            let view = warm.game().observe(actor);
+            let view = warm.game().try_observe(actor)?;
             let candidates: Vec<_> = view
                 .actions
                 .iter()
                 .filter(|a| **a != Action::Concede)
                 .take(WIDTH)
                 .collect();
-            assert!(!candidates.is_empty());
             let mut scores = [0i128; WIDTH];
             for j in 0..WORLD_COUNT {
                 let next;
@@ -221,8 +240,12 @@ fn measure(scenario: &Scenario, runs: usize, details: bool) -> Result<()> {
                     scores[i] += rollout(simulation, actor, a)?;
                 }
             }
-            let best = (0..candidates.len()).max_by_key(|&i| scores[i]).unwrap();
-            black_box(candidates[best]);
+            let best = candidates
+                .iter()
+                .zip(scores)
+                .max_by_key(|(_, score)| *score)
+                .ok_or_else(|| format!("no fork candidate for {kind:?} at revision {rev}"))?;
+            black_box(*best.0);
             // The cached path prepares only its suffix. Charge the full
             // proposal above to the separate cold comparison.
             let search = projected + (forked - imported) + scoring.elapsed();
@@ -282,7 +305,7 @@ pub fn run(runs: usize, details: bool) -> Result<()> {
     let standard = Scenario {
         name: "Standard smoke",
         sample: Config {
-            decks: super::standard::decks(),
+            decks: super::standard::decks()?,
             seed: 0,
             starting_player: Player::P0,
             deck_rules: DeckRules::Standard,
@@ -291,8 +314,8 @@ pub fn run(runs: usize, details: bool) -> Result<()> {
         expect_outside: false,
     };
     for scenario in [
-        outside("Extrapolate the Impossible", Card::Swamp, false),
-        outside("North Wind Avatar", Card::Island, true),
+        outside("Extrapolate the Impossible", Card::Swamp, false)?,
+        outside("North Wind Avatar", Card::Island, true)?,
         standard,
     ] {
         measure(&scenario, runs, details)?;

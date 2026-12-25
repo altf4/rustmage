@@ -16,7 +16,7 @@ const DISCARD_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
         StaticAbilityFragment::SelfGraveyardCastWithAdditionalCosts {
             life: 0,
             additional: AdditionalCost {
-                kind: EffectChoiceKind::DiscardCards(std::num::NonZeroU16::new(2).unwrap()),
+                kind: EffectChoiceKind::DiscardCards(printed_nonzero!(2)),
                 filter: ANY_CARD,
             },
         },

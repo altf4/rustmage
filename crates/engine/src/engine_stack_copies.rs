@@ -223,8 +223,13 @@ impl Game {
             TargetRule::YourSpellKinds { kinds } => {
                 item.kind == StackKind::Spell
                     && item.controller == controller
-                    && self.current_kinds(item.source.expect("spell source exists").id)
-                        & u16::from(kinds)
+                    && self.current_kinds(
+                        match item.source {
+                            Some(value) => value,
+                            None => return false,
+                        }
+                        .id,
+                    ) & u16::from(kinds)
                         != 0
             }
             TargetRule::SpellTargetsControlledArtifactOrCreature
@@ -240,18 +245,32 @@ impl Game {
             }
             TargetRule::CreatureOrLegendarySpell => {
                 item.kind == StackKind::Spell
-                    && (item.source.expect("spell source exists").card.kind_mask() & 1 != 0
-                        || item
-                            .source
-                            .expect("spell source exists")
-                            .card
-                            .is_legendary())
+                    && (match item.source {
+                        Some(value) => value,
+                        None => return false,
+                    }
+                    .card
+                    .kind_mask()
+                        & 1
+                        != 0
+                        || match item.source {
+                            Some(value) => value,
+                            None => return false,
+                        }
+                        .card
+                        .is_legendary())
             }
             TargetRule::SpellKinds { kinds, excluded } => {
                 if item.kind != StackKind::Spell {
                     return false;
                 }
-                let current = self.current_kinds(item.source.expect("spell source exists").id);
+                let current = self.current_kinds(
+                    match item.source {
+                        Some(value) => value,
+                        None => return false,
+                    }
+                    .id,
+                );
                 (kinds == 0 || current & kinds != 0) && current & excluded == 0
             }
             TargetRule::SpellKindsControlled {
@@ -264,7 +283,9 @@ impl Game {
                 {
                     return false;
                 }
-                let source = item.source.expect("spell source exists");
+                let Some(source) = item.source else {
+                    return false;
+                };
                 let current = self.current_kinds(source.id);
                 (kinds == 0 || current & kinds != 0) && current & excluded == 0
             }
@@ -277,7 +298,11 @@ impl Game {
                     && (colors == 0
                         || ability_world::CharacteristicWorld::colors(
                             self,
-                            item.source.expect("spell source exists").id,
+                            match item.source {
+                                Some(value) => value,
+                                None => return false,
+                            }
+                            .id,
                         ) & colors
                             != 0)
                     && (min_mana..=max_mana).contains(&item.mana_value())
@@ -350,7 +375,7 @@ impl Game {
                 .filter(|spell| spell.kind == StackKind::Spell)
                 .map(|spell| spell.controller)
         });
-        let resolution = self.state.resolving.as_mut().expect("resolving spell");
+        let resolution = self.state.resolving.as_mut().or_rollback("resolving spell");
         if let Some(player) = controller {
             // The following instruction offers the caster a filtered free cast.
             self.state.pending = Pending::EffectOptional {
@@ -389,7 +414,7 @@ impl Game {
             false
         };
         if exiled {
-            self.state.resolving.as_mut().unwrap().pc = skip_to;
+            self.state.active_resolution_mut().pc = skip_to;
         }
         self.run_program();
         true
@@ -470,7 +495,11 @@ impl Game {
                 retained.push(trigger);
             }
         }
-        self.state.stack_copy_data.as_mut().unwrap().delayed = retained.into();
+        self.state
+            .stack_copy_data
+            .as_mut()
+            .or_rollback("stack copy data")
+            .delayed = retained.into();
         self.release_stack_copy_state();
     }
     pub(super) fn capture_mana_copies(&mut self, index: usize) {
@@ -551,8 +580,12 @@ impl Game {
     ) {
         let Some(index) = stack else { return };
         let spell = self.state.stack[index].clone();
-        let instant_or_sorcery = CastFilter::InstantSorcery
-            .matches(spell.source.expect("object-backed spell or trigger").card);
+        let instant_or_sorcery = CastFilter::InstantSorcery.matches(
+            spell
+                .source
+                .or_rollback("object-backed spell or trigger")
+                .card,
+        );
         self.capture_cast_callbacks_classified(
             spell,
             first_trigger,
@@ -597,7 +630,7 @@ impl Game {
         // permissions retain their narrower event population after this loop.
         let prepared = spell
             .source
-            .expect("object-backed spell or trigger")
+            .or_rollback("object-backed spell or trigger")
             .card
             .is_prepared_face();
         let prior = self.state.players[spell.controller.index()]
@@ -692,24 +725,24 @@ impl Game {
                     let power = if self.on_battlefield(
                         trigger
                             .source
-                            .expect("object-backed spell or trigger")
+                            .or_rollback("object-backed spell or trigger")
                             .object
                             .card,
                     ) && self.object_ref(
                         trigger
                             .source
-                            .expect("object-backed spell or trigger")
+                            .or_rollback("object-backed spell or trigger")
                             .object
                             .card,
                     ) == trigger
                         .source
-                        .expect("object-backed spell or trigger")
+                        .or_rollback("object-backed spell or trigger")
                         .object
                     {
                         self.stats(
                             trigger
                                 .source
-                                .expect("object-backed spell or trigger")
+                                .or_rollback("object-backed spell or trigger")
                                 .object
                                 .card,
                         )
@@ -717,7 +750,7 @@ impl Game {
                     } else {
                         trigger
                             .source
-                            .expect("object-backed spell or trigger")
+                            .or_rollback("object-backed spell or trigger")
                             .facts
                             .power
                     };
@@ -726,7 +759,7 @@ impl Game {
             {
                 trigger.id = self.next_stack_id();
                 if condition == TriggerCondition::DelayedSpellCastCreature {
-                    let event = creature_cast.expect("matched committed creature cast");
+                    let event = creature_cast.or_rollback("matched committed creature cast");
                     trigger.refer_objects([event.object]);
                     trigger.cast_event = Some(Box::new(event));
                     trigger.x = spell.x;
@@ -754,7 +787,11 @@ impl Game {
                 retained.push(trigger);
             }
         }
-        self.state.stack_copy_data.as_mut().unwrap().delayed = retained.into();
+        self.state
+            .stack_copy_data
+            .as_mut()
+            .or_rollback("stack copy data")
+            .delayed = retained.into();
         self.release_stack_copy_state();
     }
     #[cfg(feature = "test-support")]
@@ -766,7 +803,7 @@ impl Game {
         let mut spell = self.state.stack[index].clone();
         // Preserve an actual spell object and stack id, while substituting the
         // existing prepared-face marker. Classification is explicitly non-instant.
-        spell.source.as_mut().unwrap().card = Card::test_index(5458);
+        spell.source.as_mut().or_rollback("object source").card = Card::test_index(5458);
         self.capture_cast_callbacks_classified(
             spell,
             first_trigger,
@@ -795,7 +832,7 @@ impl Game {
         let object = Object {
             card: template
                 .source
-                .expect("object-backed spell or trigger")
+                .or_rollback("object-backed spell or trigger")
                 .card,
             copy_kind: CopyKind::Spell,
             owner: controller,
@@ -835,7 +872,7 @@ impl Game {
         let source = copy
             .source
             .as_mut()
-            .expect("a copied spell has an object source");
+            .or_rollback("a copied spell has an object source");
         source.id = card;
         source.object = self.object_ref(card);
         source.facts.controller = controller;
@@ -866,7 +903,7 @@ impl Game {
         copy.cast_event = None;
         if template
             .source
-            .expect("object-backed spell or trigger")
+            .or_rollback("object-backed spell or trigger")
             .card
             .kind_mask()
             & crate::cards::PERMANENT_KINDS
@@ -880,12 +917,14 @@ impl Game {
                     CopyRecipe::new(
                         template
                             .source
-                            .expect("object-backed spell or trigger")
+                            .or_rollback("object-backed spell or trigger")
                             .card,
                     )
                 });
             self.set_copy_recipe(
-                copy.source.expect("object-backed spell or trigger").object,
+                copy.source
+                    .or_rollback("object-backed spell or trigger")
+                    .object,
                 recipe,
             );
             copy.source_copy_recipe = Some(Box::new(recipe));
@@ -894,7 +933,11 @@ impl Game {
         // Evaluate after installing the recipe so the new spell has its own
         // copiable values and the continuous effects of its own controller.
         copy.source_keywords = self.keywords(card);
-        copy.source.as_mut().unwrap().facts.granted_subtypes = self.granted_subtypes(card);
+        copy.source
+            .as_mut()
+            .or_rollback("object source")
+            .facts
+            .granted_subtypes = self.granted_subtypes(card);
         copy
     }
     pub(super) fn copy_target_spell(
@@ -915,7 +958,7 @@ impl Game {
         };
         if template
             .source
-            .expect("object-backed spell or trigger")
+            .or_rollback("object-backed spell or trigger")
             .card
             .spell_cannot_be_copied()
         {
@@ -928,11 +971,17 @@ impl Game {
                 .as_deref()
                 .copied()
                 .unwrap_or_else(|| {
-                    CopyRecipe::new(copy.source.expect("object-backed spell or trigger").card)
+                    CopyRecipe::new(
+                        copy.source
+                            .or_rollback("object-backed spell or trigger")
+                            .card,
+                    )
                 });
             recipe = recipe.with_exceptions(exceptions);
             self.set_copy_recipe(
-                copy.source.expect("object-backed spell or trigger").object,
+                copy.source
+                    .or_rollback("object-backed spell or trigger")
+                    .object,
                 recipe,
             );
             copy.source_copy_recipe = Some(Box::new(recipe));
@@ -1198,12 +1247,7 @@ impl Game {
             .iter()
             .find(|spell| spell.id == event.spell.id)
             .unwrap_or(&event.spell);
-        (!template
-            .source
-            .expect("object-backed spell or trigger")
-            .card
-            .spell_cannot_be_copied())
-        .then_some(template)
+        (!template.source?.card.spell_cannot_be_copied()).then_some(template)
     }
 
     pub(super) fn copy_captured_spell_modified(
@@ -1251,7 +1295,7 @@ impl Game {
             return false;
         };
         let mut copy = self.allocate_spell_copy(&template, controller);
-        let copy_source = copy.source.expect("allocated spell copy has a source");
+        let copy_source = copy.source.or_rollback("allocated spell copy has a source");
         let keywords = match modification {
             CapturedSpellModification::Nonlegendary
             | CapturedSpellModification::NonlegendaryWithStartingLoyalty(_)
@@ -1306,7 +1350,11 @@ impl Game {
             {
                 self.grant_stack_keywords_expiring(original.object, keywords, None);
             }
-            self.grant_stack_keywords_expiring(copy.source.unwrap().object, keywords, None);
+            self.grant_stack_keywords_expiring(
+                copy.source.or_rollback("object source").object,
+                keywords,
+                None,
+            );
         }
         self.state
             .stack_copy_data
@@ -1366,8 +1414,10 @@ impl Game {
                 if item.remember_source_types_at_departure(before)
                     && delayed_copy_reads_source_power(item)
                 {
-                    item.source.as_mut().expect("delayed source exists").facts =
-                        DamageFacts::from_view(before);
+                    item.source
+                        .as_mut()
+                        .or_rollback("delayed source exists")
+                        .facts = DamageFacts::from_view(before);
                     item.source_keywords = before.keywords;
                     item.source_tapped = before.tapped;
                 }
@@ -1431,7 +1481,9 @@ impl Game {
     fn stack_target_relations_hold(&self, item: &SpellView, index: usize) -> bool {
         let bound = item.targets[index];
         let plan = self.target_spec(item);
-        let spec = plan.group(bound.group).unwrap();
+        let Some(spec) = plan.group(bound.group) else {
+            return false;
+        };
         if let Some(fits) = self.target_fits_assigned_slot(item, index, spec.rule, bound.target) {
             return self.same_target_object(bound) && fits;
         }
@@ -1520,7 +1572,7 @@ impl Game {
         }
         let plan = self.target_spec(&r.item);
         r.item.targets.iter().enumerate().all(|(index, bound)| {
-            let spec = plan.group(bound.group).unwrap();
+            let spec = plan.group(bound.group).or_rollback("group");
             if *bound == r.template.targets[index] {
                 // An inherited illegal target may remain. A new choice cannot
                 // invalidate an unchanged target that was legal before the edits.
@@ -1543,14 +1595,16 @@ impl Game {
         proposed: Option<&Action>,
         mut emit: impl FnMut(Action) -> bool,
     ) -> bool {
-        let r = self
-            .state
-            .stack_copy_data
-            .as_ref()
-            .unwrap()
-            .retarget
-            .as_ref()
-            .unwrap();
+        let r = match match self.state.stack_copy_data.as_ref() {
+            Some(value) => value,
+            None => return false,
+        }
+        .retarget
+        .as_ref()
+        {
+            Some(value) => value,
+            None => return false,
+        };
         if proposed.is_none_or(|a| matches!(a, Action::FinishStackTargets))
             && self.stack_targets_finished(r)
             && emit(Action::FinishStackTargets)
@@ -1588,7 +1642,9 @@ impl Game {
             {
                 return true;
             }
-            let spec = self.target_spec(&r.item).group(old.group).unwrap();
+            let Some(spec) = self.target_spec(&r.item).group(old.group) else {
+                return false;
+            };
             if self.visit_retarget_candidates(&r.item, spec.rule, requested, |target| {
                 self.new_stack_target_legal(r, index, target)
                     && emit(Action::SetStackTarget {
@@ -1608,10 +1664,10 @@ impl Game {
             .state
             .stack_copy_data
             .as_mut()
-            .unwrap()
+            .or_rollback("stack copy data")
             .retarget
             .as_mut()
-            .unwrap();
+            .or_rollback("retarget");
         bound.group = r.item.targets[index].group;
         r.item.retarget_allocation(&r.template, index, bound);
         r.item.targets[index] = bound;
@@ -1621,10 +1677,10 @@ impl Game {
             .state
             .stack_copy_data
             .as_mut()
-            .unwrap()
+            .or_rollback("stack copy data")
             .retarget
             .as_mut()
-            .unwrap();
+            .or_rollback("retarget");
         let index = index as usize;
         let restored = r.template.targets[index];
         r.item.retarget_allocation(&r.template, index, restored);
@@ -1641,10 +1697,10 @@ impl Game {
             .state
             .stack_copy_data
             .as_ref()
-            .unwrap()
+            .or_rollback("stack copy data")
             .retarget
             .as_ref()
-            .unwrap()
+            .or_rollback("retarget")
             .clone();
         if let Some((id, _)) = r.victim {
             if let Some(index) = self.state.stack.iter().position(|s| s.id == id) {
@@ -1655,18 +1711,30 @@ impl Game {
         } else {
             self.push_targeted_stack_copy(r.item.clone());
         }
-        let state = self.state.stack_copy_data.as_mut().unwrap();
+        let state = self
+            .state
+            .stack_copy_data
+            .as_mut()
+            .or_rollback("stack copy data");
         if r.remaining == 0 {
             state.retarget = None;
         } else {
             let copy = if r.template.kind == StackKind::Spell {
                 let copy = self.allocate_spell_copy(&r.template, r.item.controller);
-                self.grant_stack_keywords_expiring(copy.source.unwrap().object, r.keywords, None);
+                self.grant_stack_keywords_expiring(
+                    copy.source.or_rollback("object source").object,
+                    r.keywords,
+                    None,
+                );
                 copy
             } else {
                 self.allocate_ability_copy(&r.template, r.item.controller)
             };
-            self.state.stack_copy_data.as_mut().unwrap().retarget = Some(Retarget {
+            self.state
+                .stack_copy_data
+                .as_mut()
+                .or_rollback("stack copy data")
+                .retarget = Some(Retarget {
                 item: copy,
                 remaining: r.remaining - 1,
                 ..r
@@ -1684,8 +1752,12 @@ impl Game {
             return;
         }
         let spell = &self.state.stack[position];
-        let source = spell.source.expect("committed spell has an object");
-        let packet = self.state.pending_triggers.last_mut().unwrap();
+        let source = spell.source.or_rollback("committed spell has an object");
+        let packet = self
+            .state
+            .pending_triggers
+            .last_mut()
+            .or_rollback("pending trigger");
         packet.event_player = Some(spell.controller);
         packet.related_stack = Some(StackLink {
             id: spell.id,
@@ -1714,7 +1786,8 @@ impl Game {
             && !self.state.cast_sources.is_empty()
         {
             let copy = &self.state.stack[position];
-            let kinds = self.current_kinds(copy.source.expect("copied spell has an object").id);
+            let kinds =
+                self.current_kinds(copy.source.or_rollback("copied spell has an object").id);
             for (source, grant, exact_ability) in self.spell_trigger_sources(player, true) {
                 for (index, ability) in source.trigger_templates_from(grant.as_ref()) {
                     if exact_ability.is_some_and(|exact| index != exact) {
@@ -1731,7 +1804,7 @@ impl Game {
                             == TriggerCondition::EnchantedPlayerCastsNonfirstOrCopiesSpell
                         && self.queue_trigger_from(&source, index, grant.map(Box::new))
                     {
-                        self.state.pending_triggers.last_mut().unwrap().event_player = Some(player);
+                        self.state.pending_trigger_mut().event_player = Some(player);
                     }
                 }
             }
@@ -1794,7 +1867,7 @@ impl Game {
                 && (r.victim.is_none() || self.visit_retarget_actions(None, |_| true))
             {
                 self.state.pending = Pending::Retarget {
-                    player: self.state.resolving.as_ref().unwrap().item.controller,
+                    player: self.state.active_resolution().item.controller,
                 };
                 return true;
             }
@@ -1837,7 +1910,7 @@ impl Game {
                     let item = resolution.item.clone();
                     let copy = self
                         .allocate_cast_spell_copy_to_source(&item)
-                        .expect("validated copy with a forced target");
+                        .or_rollback("validated copy with a forced target");
                     self.push_targeted_stack_copy(copy);
                 }
             }
