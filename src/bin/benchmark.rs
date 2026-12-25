@@ -182,17 +182,23 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .map(named_decks)
         .unwrap_or_else(|| vec![("native-smoke".into(), deck)]);
     assert!(!named.is_empty());
-    let config = Config {
-        decks: [named[0].1.clone(), named[1 % named.len()].1.clone()],
-        seed: 42,
-        starting_player: Player::P0,
-        deck_rules: if archive.is_some() {
-            DeckRules::Standard
-        } else {
-            DeckRules::Freeform
-        },
+    let deck_rules = if archive.is_some() {
+        DeckRules::Standard
+    } else {
+        DeckRules::Freeform
     };
-    let root = Game::new(config.clone()).unwrap();
+    let start_game = |index: usize, seed| {
+        let (left, first) = &named[index % named.len()];
+        let (right, second) = &named[(index + 1) % named.len()];
+        Game::new(Config {
+            decks: [first.clone(), second.clone()],
+            seed,
+            starting_player: Player::P0,
+            deck_rules,
+        })
+        .map_err(|error| format!("Cannot start {left} vs {right} at seed {seed}. {error}"))
+    };
+    let root = start_game(0, 42)?;
     let saved = root.snapshot();
     let clone_iterations = 100_000;
     let start = Instant::now();
@@ -213,13 +219,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut metrics = AutoTapMetrics::default();
     let start = Instant::now();
     for seed in 0..games {
-        let mut config = config.clone();
-        config.seed = seed as u64;
-        config.decks = [
-            named[seed % named.len()].1.clone(),
-            named[(seed + 1) % named.len()].1.clone(),
-        ];
-        let mut game = Game::new(config).unwrap();
+        let mut game = start_game(seed, seed as u64)?;
         let mut count = 0;
         while game.outcome().is_none() {
             let actor = game.actor().unwrap();

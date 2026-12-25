@@ -15656,6 +15656,11 @@ impl Game {
             .is_some_and(|p| self.shares_information(viewer, p));
         let makes_decision = self.actor() == Some(viewer);
         let choice_player = self.choice_information_player(viewer);
+        // Concession ends the decision even if the resolving spell retains its search.
+        let search_player = match s.pending {
+            Pending::EffectSearch { player } => Some(player),
+            _ => None,
+        };
         let query = self.characteristic_query();
         // Keep observation indexes separate from the menu. The amount of work
         // available to a candidate must not depend on the viewer's knowledge.
@@ -17206,7 +17211,7 @@ impl Game {
                 .revealed_search_cards()
                 .map(|r| query.object_view(r.card))
                 .collect(),
-            search_choice: if owns_choice && matches!(s.pending, Pending::EffectSearch { .. }) {
+            search_choice: if owns_choice && search_player.is_some() {
                 s.resolving
                     .as_ref()
                     .and_then(|r| r.search.as_ref())
@@ -17236,25 +17241,24 @@ impl Game {
                 .as_ref()
                 .and_then(|r| r.search.as_ref())
                 .filter(|choice| choice.destination_pending && (choice.spec.reveal || owns_choice))
-                .map(|choice| SearchDestinationChoiceView {
-                    player: self.semantic_actor().unwrap(),
+                .zip(search_player)
+                .map(|(choice, player)| SearchDestinationChoiceView {
+                    player,
                     cards: choice
                         .selected
                         .iter()
                         .map(|&id| query.object_view(id))
                         .collect(),
-                    destinations: choice
-                        .destinations(self, self.semantic_actor().unwrap())
-                        .collect(),
+                    destinations: choice.destinations(self, player).collect(),
                 }),
             search_distribution: s
                 .resolving
                 .as_ref()
                 .and_then(|r| r.search.as_ref())
                 .and_then(|choice| {
+                    let player = search_player?;
                     let assigned = choice.distributed.as_ref()?;
                     if let Some(cohort) = &choice.revealed_cohort {
-                        let player = self.semantic_actor()?;
                         let candidates: Vec<_> = cohort
                             .iter()
                             .filter(|&&object| {
@@ -17315,7 +17319,7 @@ impl Game {
                         _ => return None,
                     };
                     Some(SearchDistributionView {
-                        player: self.semantic_actor().unwrap(),
+                        player,
                         battlefield_count,
                         hand_count: None,
                         candidates: choice

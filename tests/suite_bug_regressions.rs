@@ -1,5 +1,7 @@
 mod support;
 
+#[path = "bug_regressions/benchmark.rs"]
+mod benchmark;
 mod bug_hunt_activation_targets;
 mod bug_hunt_airbend;
 mod bug_hunt_archaic_draw;
@@ -42,5 +44,7 @@ mod decision_interruptions;
 mod decision_payments;
 #[path = "bug_regressions/outside_forks.rs"]
 mod outside_forks;
+#[path = "bug_regressions/search_concession.rs"]
+mod search_concession;
 #[path = "bug_regressions/static_abilities.rs"]
 mod static_abilities;
