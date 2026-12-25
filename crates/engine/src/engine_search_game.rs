@@ -848,6 +848,7 @@ impl SearchGame {
         let mut opponent = opponent.into_iter();
         let mut alternatives = Vec::<Alternative>::new();
         let mut deepest = i;
+        let mut capacity_limited = false;
         loop {
             deepest = deepest.max(i);
             let expected = position
@@ -910,25 +911,31 @@ impl SearchGame {
                             .ok_or(ForkError::InferenceLimit { frame: i })?;
                     }
                     let mut other = DecisionEvidence::for_fork(&self.game, viewer.other())?;
-                    let applied = self.game.apply(actor, action.clone());
-                    if matches!(
-                        applied,
-                        Err(Error::InvalidState(_) | Error::CapacityExceeded(_))
-                    ) {
-                        return Err(ForkError::EvidenceUnavailable);
-                    }
-                    if applied.is_ok() {
-                        if actor != viewer {
-                            other.action = Some(action);
+                    match self.game.apply(actor, action.clone()) {
+                        Ok(()) => {
+                            if actor != viewer {
+                                other.action = Some(action);
+                            }
+                            self.evidence.histories[viewer.other().index()].push(Arc::new(other));
+                            self.evidence.histories[viewer.index()]
+                                .push(position.history[i].clone());
+                            i += 1;
+                            break;
                         }
-                        self.evidence.histories[viewer.other().index()].push(Arc::new(other));
-                        self.evidence.histories[viewer.index()].push(position.history[i].clone());
-                        i += 1;
-                        break;
+                        // A guessed opponent action can exceed capacity even
+                        // when a later alternative explains the entire history.
+                        // Apply restored the checkpoint, so try that alternative.
+                        Err(Error::CapacityExceeded(_)) => capacity_limited = true,
+                        Err(Error::InvalidState(_)) => return Err(ForkError::EvidenceUnavailable),
+                        Err(_) => {}
                     }
                 }
                 let Some(choice) = alternatives.last_mut() else {
-                    return Err(ForkError::IncompatibleHistory { frame: deepest });
+                    return Err(if capacity_limited {
+                        ForkError::EvidenceUnavailable
+                    } else {
+                        ForkError::IncompatibleHistory { frame: deepest }
+                    });
                 };
                 i = choice.frame;
                 self.game.clone_from(&choice.before);

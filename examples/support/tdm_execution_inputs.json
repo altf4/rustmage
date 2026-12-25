@@ -362,7 +362,7 @@
     "crates/engine/src/engine_sba.rs": "d1c830fcf602629d640cc8eecd6e448aa990a72dc9537d9d97594a69470fa17f",
     "crates/engine/src/engine_scalar_x.rs": "012ed6227777d67906b31e3b8a6e7c9a400d325d3e75ca5273f756dbe8cad5c7",
     "crates/engine/src/engine_search.rs": "b44733125ca043e4f55a1101a34aa725d06d1479fb45beed32c0f8889153654b",
-    "crates/engine/src/engine_search_game.rs": "30b1e242679916774f21a54b959cf13189dc893a378ec4bf63fe044092ac41d8",
+    "crates/engine/src/engine_search_game.rs": "1504e23089100b99a7c2c5f590b8be9ae840c5a7368e9b48d1244ba66b38ce91",
     "crates/engine/src/engine_self_granted.rs": "3d4bc636abab6b215e2be2e35e87ac91e574fbc94342c21e3b3df345d8f6058d",
     "crates/engine/src/engine_self_granted_activations.rs": "35b051e0d4cf7a2a14a521ada418b160d0077776a040696c01f38680117fa4fc",
     "crates/engine/src/engine_shield_harness.rs": "b4d5774458f4bd4b708fee45e434007ab2e4dcfe0f3149015b474574f5c8b84d",
