@@ -1,5 +1,6 @@
 mod support;
 
+mod bug_hunt_activation_targets;
 mod bug_hunt_airbend;
 mod bug_hunt_archaic_draw;
 mod bug_hunt_attached_target;

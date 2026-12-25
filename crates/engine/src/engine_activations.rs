@@ -951,7 +951,12 @@ impl Game {
                                 })
                             },
                         );
-                    if targets_available && fundable() {
+                    // Both announcement routes choose targets before payment.
+                    // Validate the whole group once, independently of the payment row.
+                    if !targets_available {
+                        return false;
+                    }
+                    if fundable() {
                         let done = if let Some(production) = ability.mana_production() {
                             self.visit_activation_mana_outputs(
                                 production,
@@ -1118,31 +1123,16 @@ impl Game {
                                     },
                                 );
                             }
-                            let plan = ability.targets;
-                            let packet = self.activation_packet(actor, card, index as u16);
-                            let Some(spec) = plan.single() else {
-                                return self.item_targets_available(&packet, plan)
-                                    && emit(Action::BeginActivate {
-                                        card,
-                                        ability: index as u16,
-                                        payment,
-                                        counter_payment: counter_payment.clone(),
-                                    });
-                            };
-                            if spec.max > 1 || (spec.max > 0 && ability.cost.remove.is_some()) {
-                                let mut count = 0;
-                                self.visit_item_targets(&packet, spec.rule, |_| {
-                                    count += 1;
-                                    false
+                            let Some(spec) = ability.targets.single().filter(|spec| {
+                                spec.max == 0 || (spec.max == 1 && ability.cost.remove.is_none())
+                            }) else {
+                                return emit(Action::BeginActivate {
+                                    card,
+                                    ability: index as u16,
+                                    payment,
+                                    counter_payment: counter_payment.clone(),
                                 });
-                                return count >= usize::from(spec.min)
-                                    && emit(Action::BeginActivate {
-                                        card,
-                                        ability: index as u16,
-                                        payment,
-                                        counter_payment: counter_payment.clone(),
-                                    });
-                            }
+                            };
                             (spec.min == 0
                                 && emit(Action::Activate {
                                     card,
