@@ -275,7 +275,10 @@ impl Game {
             && self.bounded_tap_context()
     }
 
-    pub(crate) fn auto_payment_observation(&self, actor: Player) -> Option<Observation> {
+    pub(crate) fn auto_payment_observation(
+        &self,
+        actor: Player,
+    ) -> Result<Option<Observation>, Error> {
         // A fresh priority can include unrelated cast, target and activation
         // searches. Only attach a view on the simple occupied-stack path,
         // where the actor has no instant-speed proposal to price.
@@ -299,9 +302,9 @@ impl Game {
                 _ => true,
             })
         {
-            return None;
+            return Ok(None);
         }
-        bounded(|| self.observe(actor))
+        bounded(|| self.try_observe(actor)).transpose()
     }
 
     /// The raw action interpreter can revisit every object for each interacting

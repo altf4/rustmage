@@ -152,7 +152,7 @@ pub(super) fn controllers<W: super::ability_world::CharacteristicWorld + ?Sized>
         let Some(target) = aura.attached_to.filter(|&r| present(r)) else {
             continue;
         };
-        let timestamp = timestamps[id as usize].expect("registered layer-two source");
+        let timestamp = timestamps[id as usize].or_rollback("registered layer-two source");
         effects.push(AppliedControl {
             object: target,
             controller: aura.controller,
@@ -285,7 +285,7 @@ impl Game {
         self.state
             .controls
             .as_mut()
-            .unwrap()
+            .or_rollback("controls")
             .effects
             .push(ControlEffect {
                 object,
@@ -462,7 +462,7 @@ impl Game {
             .filter(|row| row.kind.changes_control() && source_linked_effects::active(self, row))
             .map(|row| row.recipient)
             .collect();
-        let state = self.state.controls.as_mut().unwrap();
+        let state = self.state.controls.as_mut().or_rollback("controls");
         state.bases.retain(|row| present(row.object));
         state.effects.retain(|row| {
             present(row.object)
@@ -500,7 +500,7 @@ impl Game {
                     if ability.condition.event() == TriggerCondition::OpponentTakesPermanent
                         && self.queue_trigger(source, index)
                     {
-                        let packet = self.state.pending_triggers.last_mut().unwrap();
+                        let packet = self.state.pending_trigger_mut();
                         packet.refer_objects([object]);
                         packet.event_player = Some(previous.other());
                     }
@@ -544,7 +544,7 @@ impl Game {
             // A later indefinite effect supersedes older temporary control.
             // Future temporary effects then start from this new baseline.
             self.forget_temporary_control(object);
-            let state = self.state.controls.as_mut().unwrap();
+            let state = self.state.controls.as_mut().or_rollback("controls");
             state.effects.retain(|row| {
                 row.object != object
                     || (row.expires_turn.is_none() && row.expires_after_next_turn.is_none())

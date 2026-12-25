@@ -9,102 +9,25 @@ use std::time::Instant;
 
 const POOL_SEEDS: &[u64] = &[0, 7];
 const THEME_SEEDS: &[u64] = &[0, 7, 19, 31];
-const BASICS: [&str; 5] = ["Plains", "Island", "Swamp", "Mountain", "Forest"];
-fn members() -> BTreeSet<Card> {
-    let manifest: serde_json::Value =
-        serde_json::from_str(include_str!("../data/sets/ecl.json")).unwrap();
-    let cards = manifest["cards"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .map(|row| Card::from_name(row["name"].as_str().unwrap()).expect("frozen member identity"))
-        .collect::<BTreeSet<_>>();
-    assert_eq!(cards.len(), 273, "frozen physical membership changed");
-    for card in &cards {
-        assert!(
-            card.is_supported(),
-            "full-set acceptance still gates {}",
-            card.identity()
-        );
-    }
-    cards
+#[path = "support/acceptance.rs"]
+mod acceptance;
+#[path = "support/theme_decks.rs"]
+mod theme_decks;
+use acceptance::Result;
+
+fn members() -> Result<BTreeSet<Card>> {
+    acceptance::members(include_str!("../data/sets/ecl.json"), 273)
 }
-fn pool_decks(members: &BTreeSet<Card>) -> Vec<Vec<Card>> {
-    let mut cards = members.iter().copied().collect::<Vec<_>>();
-    cards.sort_by_key(|card| (card.colors(), card.fixed_mana_value(), card.name()));
-    let (lands, spells): (Vec<_>, Vec<_>) = cards.iter().copied().partition(|card| card.is_land());
-    let groups = spells.chunks(9).collect::<Vec<_>>();
-    let count = groups.len().max(lands.len().div_ceil(6));
-    let mut decks = Vec::new();
-    for index in 0..count {
-        let group = groups[index % groups.len()];
-        let colors = group.iter().fold(0u8, |mask, card| mask | card.colors());
-        let mut basics = BASICS
-            .iter()
-            .enumerate()
-            .filter(|(i, _)| colors & (1 << i) != 0)
-            .map(|(_, name)| Card::from_name(name).unwrap())
-            .collect::<Vec<_>>();
-        if basics.is_empty() {
-            basics.push(Card::from_name("Forest").unwrap());
-        }
-        let mut deck = (0..24)
-            .map(|i| basics[i % basics.len()])
-            .collect::<Vec<_>>();
-        for &card in group {
-            deck.extend([card; 4]);
-        }
-        while deck.len() < 60 {
-            deck.push(basics[deck.len() % basics.len()]);
-        }
-        decks.push(deck);
-    }
-    // Distribute every set land into real spell decks, four copies each.
-    for (index, land) in lands.into_iter().enumerate() {
-        let first = 4 * (index / count);
-        decks[index % count][first..first + 4].fill(land);
-    }
-    assert_eq!(
-        decks.iter().flatten().copied().collect::<BTreeSet<_>>(),
-        cards.into_iter().collect()
-    );
-    decks
-}
-fn theme_decks(members: &BTreeSet<Card>) -> Vec<Vec<Card>> {
-    let themes: Vec<(String, Vec<String>)> =
-        serde_json::from_str(include_str!("../tests/data/lorwyn_eclipsed_themes.json")).unwrap();
-    themes
-        .into_iter()
-        .map(|(colors, names)| {
-            assert_eq!(names.len(), 9);
-            let cards = names
-                .iter()
-                .map(|name| Card::from_name(name).unwrap())
-                .collect::<Vec<_>>();
-            assert!(
-                cards
-                    .iter()
-                    .all(|card| members.contains(card) && card.is_supported())
-            );
-            let lands = colors
-                .chars()
-                .map(|color| Card::from_name(BASICS["WUBRG".find(color).unwrap()]).unwrap())
-                .collect::<Vec<_>>();
-            let mut deck = (0..24).map(|i| lands[i % lands.len()]).collect::<Vec<_>>();
-            for card in cards {
-                deck.extend([card; 4]);
-            }
-            deck
-        })
-        .collect()
-}
+
 type Workload = (&'static str, Vec<Vec<Card>>, &'static [u64]);
-fn workloads() -> Vec<Workload> {
-    let members = members();
-    let pool = pool_decks(&members);
-    let themes = theme_decks(&members);
+fn workloads(members: &BTreeSet<Card>) -> Result<Vec<Workload>> {
+    let pool = theme_decks::pool_decks(members)?;
+    let themes = theme_decks::theme_decks(
+        members,
+        include_str!("../tests/data/lorwyn_eclipsed_themes.json"),
+    )?;
     // Black mana pays every spell here, including Lluwen's and Willow's hybrids.
-    let mut graveyard = vec![Card::from_name("Swamp").unwrap(); 24];
+    let mut graveyard = vec![Card::Swamp; 24];
     for name in [
         "Twilight Diviner",
         "Dose of Dawnglow",
@@ -116,7 +39,7 @@ fn workloads() -> Vec<Workload> {
         "Blighted Blackthorn",
         "Moonshadow",
     ] {
-        graveyard.extend([Card::from_name(name).unwrap(); 4]);
+        graveyard.extend([acceptance::card(name)?; 4]);
     }
     // Keep the original 220 cyclic pairings intact; the extra scope adds 16 games.
     let graveyard = vec![graveyard, themes[0].clone()];
@@ -125,11 +48,11 @@ fn workloads() -> Vec<Workload> {
         assert!(deck.iter().all(|card| members.contains(card)));
         assert!(deck.iter().any(|card| !card.is_land()));
     }
-    vec![
+    Ok(vec![
         ("entire pool", pool, POOL_SEEDS),
         ("mechanic themes", themes, THEME_SEEDS),
         ("graveyard entry copies", graveyard, THEME_SEEDS),
-    ]
+    ])
 }
 #[derive(Default)]
 struct Evidence {
@@ -436,10 +359,13 @@ fn active_packet(observation: &Observation) -> Option<&SpellView> {
         .as_ref()
         .or_else(|| observation.stack.last())
 }
-fn semantic_observation(game: &Game, viewer: Player) -> serde_json::Value {
-    let mut value = serde_json::to_value(game.observe(viewer)).unwrap();
-    value.as_object_mut().unwrap().remove("revision");
+fn semantic_observation(game: &Game, viewer: Player) -> Result<serde_json::Value> {
+    let mut value = serde_json::to_value(game.observe(viewer))?;
     value
+        .as_object_mut()
+        .ok_or("expected an observation object")?
+        .remove("revision");
+    Ok(value)
 }
 fn private_effect(kind: EffectChoiceKind) -> bool {
     matches!(
@@ -488,7 +414,9 @@ fn check_privacy(view: &Observation, actor: Player) {
         assert!(!private_choice(view));
     }
 }
-fn run_workloads(workloads: Vec<Workload>, verify: bool) -> Evidence {
+fn run_workloads(verify: bool) -> Result<Evidence> {
+    let members = members()?;
+    let workloads = workloads(&members)?;
     let trace_steps = verify && std::env::var_os("RUSTMAGE_ECL_TRACE").is_some();
     let start = Instant::now();
     let mut evidence = Evidence::default();
@@ -508,7 +436,7 @@ fn run_workloads(workloads: Vec<Workload>, verify: bool) -> Evidence {
                         );
                     }
                     let game_start = Instant::now();
-                    let mut game = Game::new(config()).unwrap();
+                    let mut game = Game::new(config())?;
                     let mut journal = Vec::new();
                     evidence.harvested.clear();
                     evidence.harvest_intents.clear();
@@ -536,15 +464,17 @@ fn run_workloads(workloads: Vec<Workload>, verify: bool) -> Evidence {
                             }
                         };
                         let decision_start = verify.then(Instant::now);
-                        let actor = game.actor().unwrap();
+                        let actor = game.actor().ok_or("missing actor in ongoing game")?;
                         trace("observe_before");
                         let before_view = game.observe(actor);
                         let actions = &before_view.actions;
-                        assert!(!actions.is_empty());
                         trace("policy");
                         let index =
                             rustmage::policy::smoke_index_from_observation(&before_view, actions);
-                        let action = actions[index].clone();
+                        let action = actions
+                            .get(index)
+                            .ok_or("no legal action for smoke policy")?
+                            .clone();
                         assert!(
                             !matches!(action, Action::Concede),
                             "policy dead end scope={scope} pair={pair} seed={seed} starter={starting_player:?} decision={decisions} view={:?}",
@@ -581,29 +511,29 @@ fn run_workloads(workloads: Vec<Workload>, verify: bool) -> Evidence {
                                     parent.clone()
                                 };
                                 trace("branch_apply_index");
-                                child.apply_index(actor, revision, index).unwrap();
+                                child.apply_index(actor, revision, index)?;
                                 trace("branch_apply_raw");
-                                game.apply(actor, action.clone()).unwrap();
+                                game.apply(actor, action.clone())?;
                                 assert_eq!(child.snapshot(), game.snapshot());
                                 for viewer in [Player::P0, Player::P1] {
                                     assert_eq!(
-                                        serde_json::to_value(child.observe(viewer)).unwrap(),
-                                        serde_json::to_value(game.observe(viewer)).unwrap()
+                                        serde_json::to_value(child.observe(viewer))?,
+                                        serde_json::to_value(game.observe(viewer))?
                                     );
                                 }
                                 let after = game.snapshot();
                                 trace("restore");
-                                game.restore(&snapshot).unwrap();
+                                game.restore(&snapshot)?;
                                 assert_eq!(
                                     game.apply_index(actor, revision, index),
                                     Err(Error::StaleRevision)
                                 );
-                                game.apply(actor, action.clone()).unwrap();
+                                game.apply(actor, action.clone())?;
                                 assert_eq!(game.snapshot(), after);
                                 evidence.branches += 1;
                             } else {
                                 trace("apply_raw");
-                                game.apply(actor, action.clone()).unwrap();
+                                game.apply(actor, action.clone())?;
                             }
                             trace("observe_transition");
                             let after_view = game.observe(actor);
@@ -619,7 +549,7 @@ fn run_workloads(workloads: Vec<Workload>, verify: bool) -> Evidence {
                             evidence.transition(&before_view, &after_view, &action);
                             journal.push((actor, action));
                         } else {
-                            game.apply(actor, action).unwrap();
+                            game.apply(actor, action)?;
                         }
                         if let Some(decision_start) = decision_start
                             && decision_start.elapsed().as_secs() >= 1
@@ -635,25 +565,25 @@ fn run_workloads(workloads: Vec<Workload>, verify: bool) -> Evidence {
                         eprintln!(
                             "ECL_REPLAY start scope={scope} pair={pair} seed={seed} starter={starting_player:?} decisions={decisions}"
                         );
-                        let mut replay = Game::new(config()).unwrap();
+                        let mut replay = Game::new(config())?;
                         for (replayed, (actor, action)) in journal.into_iter().enumerate() {
                             if trace_steps {
                                 eprintln!(
                                     "ECL_REPLAY_ACTION decision={replayed} actor={actor:?} action={action:?}"
                                 );
                             }
-                            replay.apply(actor, action).unwrap();
+                            replay.apply(actor, action)?;
                             evidence.replayed += 1;
                         }
                         assert_eq!(replay.snapshot(), game.snapshot());
                         for viewer in [Player::P0, Player::P1] {
                             assert_eq!(
-                                semantic_observation(&replay, viewer),
-                                semantic_observation(&game, viewer)
+                                semantic_observation(&replay, viewer)?,
+                                semantic_observation(&game, viewer)?
                             );
                         }
                     }
-                    match game.outcome().unwrap() {
+                    match game.outcome().ok_or("missing game outcome")? {
                         Outcome::Winner(Player::P0) => evidence.wins[0] += 1,
                         Outcome::Winner(Player::P1) => evidence.wins[1] += 1,
                         Outcome::Draw => evidence.draws += 1,
@@ -679,8 +609,8 @@ fn run_workloads(workloads: Vec<Workload>, verify: bool) -> Evidence {
     let elapsed = start.elapsed().as_secs_f64();
     let result = serde_json::json!({
         "mode": if verify { "verified natural games" } else { "optimized policy simulation" },
-        "physical_members": members().len(),
-        "supported_members": members().iter().filter(|c| c.is_supported()).count(),
+        "physical_members": members.len(),
+        "supported_members": members.iter().filter(|c| c.is_supported()).count(),
         "workloads": workloads.iter().map(|(scope, decks, seeds)| serde_json::json!({
             "scope": scope, "decks": decks.len(), "seeds": seeds, "starters": ["P0", "P1"]
         })).collect::<Vec<_>>(),
@@ -707,10 +637,10 @@ fn run_workloads(workloads: Vec<Workload>, verify: bool) -> Evidence {
         "executed": evidence.executed
     });
     println!("ECL_ACCEPTANCE {result}");
-    evidence
+    Ok(evidence)
 }
-fn lorwyn_eclipsed_entire_pool_and_theme_acceptance() {
-    let evidence = run_workloads(workloads(), true);
+fn lorwyn_eclipsed_entire_pool_and_theme_acceptance() -> Result<()> {
+    let evidence = run_workloads(true)?;
     assert!(
         evidence.games > 100
             && evidence.decisions > 10000
@@ -754,25 +684,26 @@ fn lorwyn_eclipsed_entire_pool_and_theme_acceptance() {
             "mechanic not executed in final workload: {mechanic}"
         );
     }
+    Ok(())
 }
 #[allow(
     clippy::assertions_on_constants,
     reason = "the measurement must reject debug runs without preventing example compilation"
 )]
-fn lorwyn_eclipsed_optimized_throughput() {
+fn lorwyn_eclipsed_optimized_throughput() -> Result<()> {
     assert!(
         !cfg!(debug_assertions),
         "optimized workload must run with --release"
     );
-    let evidence = run_workloads(workloads(), false);
+    let evidence = run_workloads(false)?;
     assert!(evidence.games > 100 && evidence.decisions > 10000);
+    Ok(())
 }
 
-fn main() -> Result<(), &'static str> {
+fn main() -> Result<()> {
     match std::env::args().nth(1).as_deref() {
         Some("verify") => lorwyn_eclipsed_entire_pool_and_theme_acceptance(),
         Some("benchmark") => lorwyn_eclipsed_optimized_throughput(),
-        _ => return Err("use verify or benchmark"),
+        _ => Err("use verify or benchmark".into()),
     }
-    Ok(())
 }

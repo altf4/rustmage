@@ -75,7 +75,7 @@ impl Game {
         let Some(index) = self.current_entry_exile_index() else {
             return Vec::new();
         };
-        let batch = self.state.entry_batch.as_ref().unwrap();
+        let batch = self.state.entry_batch.as_ref().or_rollback("entry batch");
         let m = &batch.moves[index];
         let selected = m
             .exile_preparation
@@ -84,7 +84,11 @@ impl Game {
         if selected.len() >= m.x as usize {
             return Vec::new();
         }
-        let spec = m.before.card.entry_exile_counters().unwrap();
+        let spec = m
+            .before
+            .card
+            .entry_exile_counters()
+            .or_rollback("entry exile counters");
         let mut reserved = linear::IdSet::default();
         for other in &batch.moves {
             if !other.skipped && other.destination == Zone::Battlefield {
@@ -116,14 +120,25 @@ impl Game {
             let Some(index) = self.current_entry_exile_index() else {
                 return false;
             };
-            if !self.state.entry_batch.as_ref().unwrap().moves[index]
+            if !self
+                .state
+                .entry_batch
+                .as_ref()
+                .or_rollback("entry batch")
+                .moves[index]
                 .exile_preparation
                 .as_ref()
                 .is_some_and(|p| p.selection_closed)
                 && !self.entry_exile_candidates().is_empty()
             {
                 self.state.pending = Pending::EntryExile {
-                    player: self.state.entry_batch.as_ref().unwrap().moves[index].controller,
+                    player: self
+                        .state
+                        .entry_batch
+                        .as_ref()
+                        .or_rollback("entry batch")
+                        .moves[index]
+                        .controller,
                 };
                 return true;
             }
@@ -131,16 +146,29 @@ impl Game {
         }
     }
     pub(super) fn choose_entry_exile(&mut self, object: ObjectRef) {
-        let index = self.current_entry_exile_index().unwrap();
-        self.state.entry_batch.as_mut().unwrap().moves[index]
+        let index = self
+            .current_entry_exile_index()
+            .or_rollback("current entry exile index");
+        self.state
+            .entry_batch
+            .as_mut()
+            .or_rollback("entry batch")
+            .moves[index]
             .exile_preparation
             .get_or_insert_default()
             .selected
             .push(object);
     }
     pub(super) fn finish_entry_exile(&mut self) {
-        let index = self.current_entry_exile_index().unwrap();
-        let selected = self.state.entry_batch.as_ref().unwrap().moves[index]
+        let index = self
+            .current_entry_exile_index()
+            .or_rollback("current entry exile index");
+        let selected = self
+            .state
+            .entry_batch
+            .as_ref()
+            .or_rollback("entry batch")
+            .moves[index]
             .exile_preparation
             .as_ref()
             .map_or_else(Vec::new, |p| p.selected.to_vec());
@@ -158,7 +186,12 @@ impl Game {
             .filter(|e| e.moved && e.destination == Zone::Exile)
             .map(|e| e.after)
             .collect();
-        let prep = self.state.entry_batch.as_mut().unwrap().moves[index]
+        let prep = self
+            .state
+            .entry_batch
+            .as_mut()
+            .or_rollback("entry batch")
+            .moves[index]
             .exile_preparation
             .get_or_insert_default();
         prep.done = true;

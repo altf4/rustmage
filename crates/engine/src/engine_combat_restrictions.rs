@@ -191,7 +191,11 @@ impl Game {
 
     pub(super) fn pay_combat_tax(&mut self, actor: Player, payment: Mana) {
         self.spend_mana_for(actor, payment, mana_lots::Purpose::Other);
-        let context = self.state.combat_payment.take().unwrap();
+        let context = self
+            .state
+            .combat_payment
+            .take()
+            .or_rollback("combat payment");
         match context.declaration {
             CombatDeclaration::Attack(attackers) => {
                 let live: Vec<_> = attackers

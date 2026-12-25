@@ -156,11 +156,7 @@ impl Game {
                         if observer.controller == controller
                             && self.queue_trigger_from(&observer, index, grant.map(Box::new))
                         {
-                            self.state
-                                .pending_triggers
-                                .last_mut()
-                                .unwrap()
-                                .refer_objects([dealer]);
+                            self.state.pending_trigger_mut().refer_objects([dealer]);
                         }
                     }
                 }
@@ -223,7 +219,7 @@ impl Game {
                     if !self.queue_trigger_from(&observer, index, grant.map(Box::new)) {
                         continue;
                     }
-                    let packet = self.state.pending_triggers.last_mut().unwrap();
+                    let packet = self.state.pending_trigger_mut();
                     packet.refer_sources([DamageSourceRef::StackObject {
                         stack_object: spell_id,
                     }]);
@@ -555,7 +551,7 @@ impl Game {
                     if !self.queue_trigger(&source, index) {
                         continue;
                     }
-                    let packet = self.state.pending_triggers.last_mut().unwrap();
+                    let packet = self.state.pending_trigger_mut();
                     packet.refer_objects(contributors);
                     let battle = match recipient {
                         CombatDamageRecipient::Player(player) => {
@@ -570,8 +566,11 @@ impl Game {
                         }
                         CombatDamageRecipient::Permanent(battle) => Some(battle),
                     };
-                    packet.event_object.as_mut().unwrap().facts =
-                        EventObjectFacts::CombatDamageCohort { battle, amount };
+                    packet
+                        .event_object
+                        .as_mut()
+                        .or_rollback("event object")
+                        .facts = EventObjectFacts::CombatDamageCohort { battle, amount };
                 }
             }
         }
@@ -588,7 +587,11 @@ impl Game {
         if !self.queue_trigger_from(source, index, grant) {
             return;
         }
-        let trigger = self.state.pending_triggers.last_mut().unwrap();
+        let trigger = self
+            .state
+            .pending_triggers
+            .last_mut()
+            .or_rollback("pending trigger");
         trigger.creature_combat_event = Some(Box::new(receipt));
         match recipient {
             CombatDamageRecipient::Player(player) => {
@@ -687,7 +690,7 @@ impl Game {
                 } else if event == TriggerCondition::AttachedDealtCombatDamage
                     && self.queue_trigger(&source, index)
                 {
-                    let trigger = self.state.pending_triggers.last_mut().unwrap();
+                    let trigger = self.state.pending_trigger_mut();
                     trigger.refer_objects([recipient]);
                     if ability.program.iter().any(|instruction| {
                         matches!(

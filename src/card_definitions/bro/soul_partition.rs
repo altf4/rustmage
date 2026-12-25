@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             max_mana: u32::MAX,
         }),
         &[Instruction::ExileTargetsPlayForOwnersWithOpponentSurcharge(
-            std::num::NonZeroU32::new(2).unwrap(),
+            printed_nonzero!(2),
         )],
     ),
 

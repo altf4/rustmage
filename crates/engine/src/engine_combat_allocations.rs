@@ -405,10 +405,10 @@ impl Game {
         self.state
             .combat_rules
             .as_mut()
-            .unwrap()
+            .or_rollback("combat rules")
             .excess
             .as_mut()
-            .unwrap()
+            .or_rollback("excess")
             .lethal = lethal;
     }
 
@@ -536,10 +536,10 @@ impl Game {
             .state
             .combat_rules
             .as_mut()
-            .unwrap()
+            .or_rollback("combat rules")
             .subtype_damage
             .as_mut()
-            .unwrap()
+            .or_rollback("subtype damage")
             .recipients;
         if !recipients.contains(&recipient) {
             recipients.push(recipient);
@@ -939,7 +939,7 @@ impl Game {
                 }
             }
         }
-        let x = u64::from(item.x.expect("announced X"));
+        let x = u64::from(item.x.or_rollback("announced X"));
         let ids: Vec<_> = self
             .state
             .objects
@@ -968,34 +968,35 @@ impl Announcement {
                     || self.blight_x_cost()
                     || self.nonmana_x()
                     || self.payment_x_symbols() > 0
-                    || self
-                        .item
-                        .source
-                        .expect("cost announcement has object source")
-                        .card
-                        .life_x_cost()
+                    || match self.item.source {
+                        Some(value) => value,
+                        None => return false,
+                    }
+                    .card
+                    .life_x_cost()
             }
             StackKind::ActivatedAbility { ability } => {
-                self.item
-                    .source
-                    .expect("cost announcement has object source")
-                    .card
-                    .activation_x_symbols(ability)
+                match self.item.source {
+                    Some(value) => value,
+                    None => return false,
+                }
+                .card
+                .activation_x_symbols(ability)
                     > 0
-                    || self
-                        .item
-                        .source
-                        .expect("activation source")
-                        .card
-                        .activation(ability)
-                        .life_x_cost()
-                    || self
-                        .item
-                        .source
-                        .expect("activation source")
-                        .card
-                        .activation(ability)
-                        .nonmana_x()
+                    || match self.item.source {
+                        Some(value) => value,
+                        None => return false,
+                    }
+                    .card
+                    .activation(ability)
+                    .life_x_cost()
+                    || match self.item.source {
+                        Some(value) => value,
+                        None => return false,
+                    }
+                    .card
+                    .activation(ability)
+                    .nonmana_x()
             }
             _ => false,
         }

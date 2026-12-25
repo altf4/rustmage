@@ -354,16 +354,22 @@ impl Game {
             self.set_cast_face(&mut item, face);
             item
         };
-        let cast = item.cast.as_mut().unwrap();
+        let cast = item.cast.as_mut().or_rollback("cast record");
         cast.method = method;
         cast.flash_surcharge = flash_surcharge;
         if method == CastMethod::Sneak {
             Self::configure_sneak(&mut item);
-        } else if method == CastMethod::Free && item.source.unwrap().card.x_symbols() != 0 {
+        } else if method == CastMethod::Free
+            && item.source.or_rollback("object source").card.x_symbols() != 0
+        {
             item.x = Some(0);
         }
         if let Some(counter) = entry_counter {
-            self.record_cast_entry_counters(item.source.unwrap().object, counter, 1);
+            self.record_cast_entry_counters(
+                item.source.or_rollback("object source").object,
+                counter,
+                1,
+            );
         }
         self.open_payment_announcement_with_origin_rules(
             item,

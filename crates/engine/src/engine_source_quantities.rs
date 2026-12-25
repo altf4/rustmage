@@ -475,7 +475,7 @@ impl Game {
         item.source_counter_lki =
             card_quantities::counter_quantity_facts(program, targets, |kind| {
                 self.source_counter_quantity_live(source, kind)
-                    .expect("exact activated quantity source")
+                    .or_rollback("exact activated quantity source")
             });
         if selected(program) != SelectedQuantities::default()
             || reads_chosen_type(program)
@@ -534,7 +534,10 @@ impl Game {
             return;
         }
         let view = self.object_view(source.card);
-        let saved = item.source_quantity_lki.as_mut().unwrap();
+        let saved = item
+            .source_quantity_lki
+            .as_mut()
+            .or_rollback("source quantity lki");
         if saved.mutations.is_some() {
             saved.mutations = Some(self.mutation_count(source));
         }

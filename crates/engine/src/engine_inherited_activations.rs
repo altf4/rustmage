@@ -762,7 +762,7 @@ impl DonorInventories {
     fn inventory(&self, id: CardId) -> &DonorInventory {
         self.0[id as usize]
             .as_deref()
-            .expect("indexed layer-six donor")
+            .or_rollback("indexed layer-six donor")
     }
 
     pub(super) fn is_empty(&self) -> bool {

@@ -60,11 +60,7 @@ impl Game {
     }
 
     pub(super) fn destroy_targets_remember_copies(&mut self, item: &SpellView, minimum_x: u32) {
-        self.state
-            .resolving
-            .as_mut()
-            .unwrap()
-            .remembered_copy_recipes = None;
+        self.state.active_resolution_mut().remembered_copy_recipes = None;
         if item.x.unwrap_or(0) < minimum_x {
             self.destroy_targets_outcome(&item.targets);
             return;
@@ -83,11 +79,8 @@ impl Game {
             .filter_map(|event| copies.get(&event.before.reference).copied())
             .collect();
         // Linked returns can suspend resolution before the creation instruction.
-        self.state
-            .resolving
-            .as_mut()
-            .unwrap()
-            .remembered_copy_recipes = (!recipes.is_empty()).then(|| recipes.into());
+        self.state.active_resolution_mut().remembered_copy_recipes =
+            (!recipes.is_empty()).then(|| recipes.into());
         self.finish_zone_events(&events, &observers);
     }
 
@@ -96,7 +89,7 @@ impl Game {
             .state
             .resolving
             .as_ref()
-            .unwrap()
+            .or_rollback("active resolution")
             .remembered_objects
             .as_ref()
             .map(|objects| {
@@ -138,7 +131,7 @@ impl Game {
             .flat_map(ZoneChange::objects_after)
             .filter(|object| self.current_kinds(object.card) & 1 != 0)
             .collect();
-        self.state.resolving.as_mut().unwrap().remembered_objects =
+        self.state.active_resolution_mut().remembered_objects =
             (!cards.is_empty()).then(|| cards.into());
         // An exile-until return can pause resolution here for its own entry choices.
         self.finish_zone_events(&events, &observers);
@@ -149,7 +142,7 @@ impl Game {
             .state
             .resolving
             .as_mut()
-            .unwrap()
+            .or_rollback("active resolution")
             .remembered_objects
             .take()
         else {
@@ -354,7 +347,7 @@ impl Game {
                 })
                 .collect();
             receipts.sort_unstable();
-            self.state.resolving.as_mut().unwrap().remembered_objects =
+            self.state.active_resolution_mut().remembered_objects =
                 (!receipts.is_empty()).then(|| receipts.into());
         }
         self.finish_zone_events(&events, &observers);
@@ -425,9 +418,7 @@ impl Game {
 
     fn remember_controller_counts(&mut self, counts: [u64; 2]) {
         self.state
-            .resolving
-            .as_mut()
-            .unwrap()
+            .active_resolution_mut()
             .facts
             .get_or_insert_with(Default::default)
             .remembered_controller_counts = counts;
@@ -438,7 +429,7 @@ impl Game {
             .state
             .resolving
             .as_mut()
-            .unwrap()
+            .or_rollback("active resolution")
             .facts
             .as_mut()
             .map_or([0; 2], |facts| {
@@ -464,7 +455,7 @@ impl Game {
         item: &SpellView,
         any: &'static [CostMatch],
     ) -> bool {
-        let source = item.source.expect("sacrifice effect source").object;
+        let source = item.source.or_rollback("sacrifice effect source").object;
         let filter = evidence::cost(0).filter;
         let kind = EffectChoiceKind::FilteredCost {
             action: CostAction::Sacrifice,

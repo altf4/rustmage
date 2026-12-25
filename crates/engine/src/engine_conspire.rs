@@ -57,8 +57,8 @@ impl Game {
                             grant: ConspireGrant {
                                 source: self.object_ref(id),
                                 definition: o.card,
-                                group: u16::try_from(group).expect("static group index"),
-                                fragment: u16::try_from(fragment).expect("static fragment index"),
+                                group: u16::try_from(group).capacity("static group index"),
+                                fragment: u16::try_from(fragment).capacity("static fragment index"),
                             },
                             declared: false,
                             pay: false,
@@ -91,14 +91,14 @@ impl Game {
         (!rows.is_empty()).then(|| Box::new(rows.into()))
     }
     pub(super) fn choose_conspire(&mut self, pay: bool) {
-        let a = self.state.announcing.as_mut().unwrap();
+        let a = self.state.active_announcement_mut();
         let row = a
             .conspire
             .as_mut()
-            .unwrap()
+            .or_rollback("conspire")
             .iter_mut()
             .find(|r| !r.declared)
-            .unwrap();
+            .or_rollback("choose conspire");
         row.declared = true;
         row.pay = pay;
         self.continue_announcement_choices(false);

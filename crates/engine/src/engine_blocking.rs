@@ -388,7 +388,9 @@ impl Game {
     }
 
     pub(super) fn record_block(&mut self, blocker: CardId, attacker: CardId) {
-        let slots = self.block_slots_with(attacker).expect("validated block");
+        let slots = self
+            .block_slots_with(attacker)
+            .or_rollback("validated block");
         if self.state.combat_rules.is_some() || slots.iter().any(Option::is_some) {
             self.state
                 .combat_rules

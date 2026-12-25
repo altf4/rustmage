@@ -328,7 +328,7 @@ impl GrantedSubtypes {
             for subtype in card.intrinsic_creature_subtype_bundles().flatten() {
                 result.insert(
                     crate::cards::CreatureType::from_name(subtype)
-                        .expect("authenticated intrinsic creature subtype"),
+                        .or_rollback("authenticated intrinsic creature subtype"),
                 );
             }
             return result;
@@ -478,7 +478,7 @@ impl GrantedSubtypes {
         } else {
             self.additional_creature_types.insert(
                 crate::cards::CreatureType::from_name(subtype)
-                    .expect("authenticated immutable creature subtype grant"),
+                    .or_rollback("authenticated immutable creature subtype grant"),
             );
         }
     }
@@ -699,7 +699,7 @@ impl SpellView {
     pub(super) fn add_cast_creature_types(&mut self, types: &'static [&'static str]) {
         self.source
             .as_mut()
-            .expect("typed spell")
+            .or_rollback("typed spell")
             .facts
             .granted_subtypes
             .add_creature_types(types);
@@ -743,10 +743,10 @@ impl Game {
         self.state
             .roles
             .as_mut()
-            .unwrap()
+            .or_rollback("active roles")
             .creature_types
             .push(CreatureTypesEffectView {
-                recipient: item.source.expect("typed spell").object,
+                recipient: item.source.or_rollback("typed spell").object,
                 source: permission.source,
                 types: permission.additional_types,
                 additional: true,
@@ -1027,7 +1027,7 @@ pub(super) fn in_world<W: super::ability_world::CharacteristicWorld + ?Sized>(
                     )
                 {
                     let timestamp = ability_evaluation::provider_time(world, reference)
-                        .expect("registered conditional type source");
+                        .or_rollback("registered conditional type source");
                     changes.push((timestamp, characteristic_layers::SubtypeChange::All));
                 }
             }
@@ -1039,7 +1039,7 @@ pub(super) fn in_world<W: super::ability_world::CharacteristicWorld + ?Sized>(
         && let Some(EntryChoiceValue::BasicLandType(kind)) = world.entry_value(reference)
     {
         let timestamp = ability_evaluation::provider_time(world, reference)
-            .expect("registered type source timestamp");
+            .or_rollback("registered type source timestamp");
         let change = if additive {
             characteristic_layers::SubtypeChange::AddBasicLand(kind)
         } else {
@@ -1049,7 +1049,7 @@ pub(super) fn in_world<W: super::ability_world::CharacteristicWorld + ?Sized>(
     }
     let source_time = |source: ObjectRef| {
         ability_evaluation::provider_time(world, source)
-            .expect("registered layer-four provider timestamp")
+            .or_rollback("registered layer-four provider timestamp")
     };
     if target_kinds & CREATURE_OR_KINDRED != 0 {
         for &source in world.static_sources() {
@@ -1142,7 +1142,7 @@ pub(super) fn in_world<W: super::ability_world::CharacteristicWorld + ?Sized>(
                         CreatureSubtypeGrant::Named(name)
                         | CreatureSubtypeGrant::OtherNamed(name) => Some(
                             crate::cards::CreatureType::from_name(name)
-                                .expect("authenticated immutable creature subtype grant"),
+                                .or_rollback("authenticated immutable creature subtype grant"),
                         ),
                         CreatureSubtypeGrant::Chosen => match world.entry_value(origin) {
                             Some(EntryChoiceValue::CreatureType(typ)) => Some(typ),
@@ -1440,13 +1440,13 @@ pub(super) fn nonbasic_land_type_setters<W: ability_world::CharacteristicWorld +
     let mut first = candidates.next();
     let mut retained = Vec::new();
     if let Some(second) = candidates.next() {
-        retained.push(first.take().expect("first setter candidate"));
+        retained.push(first.take().or_rollback("first setter candidate"));
         retained.push(second);
         retained.extend(candidates);
         let oldest = *retained
             .iter()
             .min_by_key(|&&(source, timestamp, _)| (timestamp, source))
-            .expect("multiple setter candidates");
+            .or_rollback("multiple setter candidates");
         // A setter whose own source is a nonbasic land depends on the other
         // setters. In a mutual dependency loop, the oldest sets the land
         // types first and removes the other printed setters.
@@ -1810,7 +1810,7 @@ impl Game {
         &mut self,
         kind: crate::cards::BasicLandType,
     ) {
-        let item = &self.state.resolving.as_ref().unwrap().item;
+        let item = &self.state.active_resolution().item;
         let Some(source) = item.source else {
             return;
         };

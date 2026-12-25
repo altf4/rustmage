@@ -102,7 +102,11 @@ impl Game {
         if !self.has_cast_entry_counters(spell) {
             return;
         }
-        let rows = self.state.cast_entry_counters.as_mut().unwrap();
+        let rows = self
+            .state
+            .cast_entry_counters
+            .as_mut()
+            .or_rollback("cast entry counters");
         rows.retain(|row| row.spell != spell);
         if rows.is_empty() {
             self.state.cast_entry_counters = None;

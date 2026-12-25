@@ -1,5 +1,3 @@
-use std::num::NonZeroU16;
-
 const TAP: ActivatedAbility = ActivatedAbility {
     origin: ActivationOrigin::Battlefield,
     guard: ActivationGuard::Always,
@@ -40,7 +38,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 sacrifice: true,
                 additional: Some(AdditionalCost {
                     kind: EffectChoiceKind::RemovePermanentCounters {
-                        amount: NonZeroU16::new(10).unwrap(),
+                        amount: printed_nonzero!(10),
                         kind: CounterKind::Oil,
                         bearer_kinds: 0,
                     },

@@ -663,10 +663,24 @@ pub struct DiceRollSpec {
     pub sides: std::num::NonZeroU16,
     pub subtract_hand_size: bool,
 }
+/// A printed integer that must be positive. The const block rejects zero
+/// while compiling the definition, so there is no runtime error path.
+#[macro_export]
+macro_rules! printed_nonzero {
+    ($value:literal) => {
+        const {
+            match ::std::num::NonZero::new($value) {
+                Some(value) => value,
+                None => panic!("a printed quantity must be positive"),
+            }
+        }
+    };
+}
+pub use crate::printed_nonzero;
 impl DiceRollSpec {
     pub const D20: Self = Self {
         count: std::num::NonZeroU16::MIN,
-        sides: std::num::NonZeroU16::new(20).unwrap(),
+        sides: printed_nonzero!(20),
         subtract_hand_size: false,
     };
 }
@@ -1135,7 +1149,8 @@ impl CreatureType {
         CREATURE_TYPES
             .binary_search(&name)
             .ok()
-            .map(|i| Self(u16::try_from(i).expect("creature taxonomy fits u16")))
+            .and_then(|i| u16::try_from(i).ok())
+            .map(Self)
     }
     pub fn name(self) -> &'static str {
         CREATURE_TYPES[self.index()]
@@ -1165,8 +1180,9 @@ pub struct PlaneswalkerType(u16);
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl PlaneswalkerType {
     pub fn all() -> impl Iterator<Item = Self> {
-        (0..crate::engine::PLANESWALKER_TYPES.len())
-            .map(|index| Self(u16::try_from(index).expect("planeswalker taxonomy fits u16")))
+        const COUNT: usize = crate::engine::PLANESWALKER_TYPES.len();
+        const { assert!(COUNT <= u16::MAX as usize) }
+        (0..COUNT as u16).map(Self)
     }
     pub fn from_name(name: &str) -> Option<Self> {
         Self::all().find(|kind| kind.name() == name)
@@ -3549,6 +3565,14 @@ pub enum DisguiseCostModifier {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl ManaCost {
+    /// Alternatives exist only for a declared price. A missing price must not
+    /// introduce a free route or promote an alternative to the primary price.
+    #[doc(hidden)]
+    pub fn options(base: Option<Self>, alternatives: &'static [Self]) -> ManaCostOptions {
+        let alternatives = if base.is_some() { alternatives } else { &[] };
+        base.into_iter().chain(alternatives.iter().copied())
+    }
+
     pub const ZERO: Self = Self {
         colored: [0; 6],
         generic: 0,
@@ -3718,7 +3742,7 @@ pub struct BeholdCastSpec {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub type ManaCostOptions = std::iter::Chain<
-    std::iter::Once<ManaCost>,
+    std::option::IntoIter<ManaCost>,
     std::iter::Copied<std::slice::Iter<'static, ManaCost>>,
 >;
 
@@ -11306,9 +11330,17 @@ impl CounterAmounts<'_> {
 
     #[doc(hidden)]
     pub fn contains(self, payment: &Counters) -> bool {
-        CounterKind::ALL
-            .into_iter()
-            .all(|kind| self.get(kind) >= payment.get(kind))
+        self.hot.plus_one >= payment.plus_one
+            && self.hot.minus_one >= payment.minus_one
+            && self.hot.stun >= payment.stun
+            && self.hot.loyalty >= payment.loyalty
+            && self.hot.lore >= payment.lore
+            && payment.named.as_ref().is_none_or(|named| {
+                named
+                    .0
+                    .iter()
+                    .all(|&(kind, amount)| self.get(kind) >= amount)
+            })
     }
     #[doc(hidden)]
     pub fn to_owned(self) -> Counters {
@@ -11426,15 +11458,11 @@ impl Counters {
         }
     }
     #[doc(hidden)]
-    pub fn remove(&mut self, kind: CounterKind, amount: u64) {
-        if amount > 0 {
-            self.set(
-                kind,
-                self.get(kind)
-                    .checked_sub(amount)
-                    .expect("validated counter payment"),
-            );
+    pub fn remove(&mut self, kind: CounterKind, amount: u64) -> Option<()> {
+        if amount != 0 {
+            self.set(kind, self.get(kind).checked_sub(amount)?);
         }
+        Some(())
     }
     #[doc(hidden)]
     pub fn owned_bytes(&self) -> usize {
@@ -11444,7 +11472,11 @@ impl Counters {
         })
     }
     #[doc(hidden)]
-    pub fn pay(&mut self, payment: &Self) {
+    /// Validate the entire payment before changing either inline or named counters.
+    pub fn pay(&mut self, payment: &Self) -> Option<()> {
+        if !CounterAmounts::from(&*self).contains(payment) {
+            return None;
+        }
         self.plus_one -= payment.plus_one;
         self.minus_one -= payment.minus_one;
         self.stun -= payment.stun;
@@ -11452,9 +11484,10 @@ impl Counters {
         self.lore -= payment.lore;
         if let Some(values) = &payment.named {
             for (kind, n) in &values.0 {
-                self.remove(*kind, *n);
+                self.remove(*kind, *n)?;
             }
         }
+        Some(())
     }
 }
 
@@ -13284,7 +13317,7 @@ impl TriggerCondition {
     }
     #[doc(hidden)]
     pub fn event(self) -> Self {
-        match self.clauses().last().expect("trigger event") {
+        match self.clauses().last().unwrap_or(self) {
             Self::SelfDiesWithCounters | Self::SelfDiesWithCounterAtLeast { .. } => Self::SelfDies,
             Self::SpellCastMatchingSourceCounters { relation, .. } => Self::SpellCast {
                 relation,
@@ -13358,11 +13391,13 @@ impl ActivationCost {
     };
     #[doc(hidden)]
     pub fn mana_options(self) -> ManaCostOptions {
-        std::iter::once(ManaCost {
-            colored: self.colored,
-            generic: self.generic,
-        })
-        .chain(self.alternatives.iter().copied())
+        ManaCost::options(
+            Some(ManaCost {
+                colored: self.colored,
+                generic: self.generic,
+            }),
+            self.alternatives,
+        )
     }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -13410,6 +13445,8 @@ pub enum ActivationGuard {
     SourceAttackedThisTurn,
     /// The bearer's declared attack and this ability's activation quota.
     Boast,
+    /// A missing ability cannot be activated, even with a zero cost.
+    Never,
     Always,
     OwnTurn,
     /// Both starting restrictions must already hold before announcement.
@@ -13477,6 +13514,7 @@ impl ActivationGuard {
             | Self::ClassLevelExactly(_)
             | Self::ControlColorsAtLeast(_)
             | Self::GraveyardSubtype(_)
+            | Self::Never
             | Self::Always
             | Self::SourceSolved
             | Self::RevealChosenSecretCreatureType
@@ -14419,10 +14457,7 @@ impl Card {
     /// Immutable inset spell definition; never a second physical deck card.
     #[doc(hidden)]
     pub fn transforming_double_face(self) -> bool {
-        authored::rules(self)
-            .unwrap()
-            .extras
-            .transforming_double_face
+        authored::extras(self).transforming_double_face
     }
     #[doc(hidden)]
     pub fn bound_face(self) -> Option<DayNight> {
@@ -14566,10 +14601,10 @@ impl Card {
     #[doc(hidden)]
     pub fn mayhem_cost_options(self) -> Option<ManaCostOptions> {
         let extras = authored::rules(self)?.extras;
-        Some(
-            std::iter::once(extras.mayhem_cost?)
-                .chain(extras.mayhem_cost_alternatives.iter().copied()),
-        )
+        Some(ManaCost::options(
+            Some(extras.mayhem_cost?),
+            extras.mayhem_cost_alternatives,
+        ))
     }
     #[doc(hidden)]
     pub fn has_mayhem_land(self) -> bool {
@@ -14657,19 +14692,13 @@ impl Card {
         if !r.extras.mana_alternative_replaces_additional {
             return None;
         }
-        let alternative = *r.extras.cost_alternatives.first()?;
+        let mut fee = *r.extras.cost_alternatives.first()?;
         let (colored, generic) = self.cost();
-        Some(ManaCost {
-            colored: std::array::from_fn(|i| {
-                alternative.colored[i]
-                    .checked_sub(colored[i])
-                    .expect("additional mana branch")
-            }),
-            generic: alternative
-                .generic
-                .checked_sub(generic)
-                .expect("additional generic branch"),
-        })
+        for (amount, base) in fee.colored.iter_mut().zip(colored) {
+            *amount = amount.checked_sub(base)?;
+        }
+        fee.generic = fee.generic.checked_sub(generic)?;
+        Some(fee)
     }
     #[doc(hidden)]
     pub fn flashback_additional(self) -> Option<AdditionalCost> {
@@ -14968,9 +14997,7 @@ impl Card {
     }
     #[doc(hidden)]
     pub fn self_granted_activation_template(self, index: u16) -> bool {
-        authored::rules(self)
-            .unwrap()
-            .extras
+        authored::extras(self)
             .self_granted_activation_templates
             .contains(&index)
     }
@@ -14986,9 +15013,7 @@ impl Card {
     }
     #[doc(hidden)]
     pub fn attached_activation_exiles(self, index: u16) -> bool {
-        authored::rules(self)
-            .unwrap()
-            .extras
+        authored::extras(self)
             .attachment_activation_exile_costs
             .contains(&index)
     }
@@ -15096,10 +15121,7 @@ impl Card {
     }
     #[doc(hidden)]
     pub fn borrows_exiled_activations(self) -> bool {
-        authored::rules(self)
-            .unwrap()
-            .extras
-            .borrows_exiled_activations
+        authored::extras(self).borrows_exiled_activations
             || self.grants_chosen_linked_creature_abilities()
     }
     #[doc(hidden)]
@@ -15124,7 +15146,10 @@ impl Card {
                     .into_iter(),
             )
         } else {
-            mana_symbols::ManaOptions::Static(self.activation(index).cost.mana_options())
+            mana_symbols::ManaOptions::Static(self.try_activation(index).map_or_else(
+                || ManaCost::options(None, &[]),
+                |ability| ability.cost.mana_options(),
+            ))
         }
     }
     #[doc(hidden)]
@@ -15145,8 +15170,24 @@ impl Card {
     }
     #[doc(hidden)]
     pub fn activation(self, index: u16) -> &'static ActivatedAbility {
+        // A stale descriptor must not manufacture a mana color or a payable action.
+        const UNAVAILABLE: ActivatedAbility = ActivatedAbility {
+            guard: ActivationGuard::Never,
+            origin: ActivationOrigin::Battlefield,
+            cost: ActivationCost::ZERO,
+            targets: TargetPlan::NONE,
+            program: &[],
+            cycling: false,
+            exhaust: false,
+            sorcery: false,
+            once_per_turn: false,
+        };
+        self.try_activation(index).unwrap_or(&UNAVAILABLE)
+    }
+    #[doc(hidden)]
+    pub fn try_activation(self, index: u16) -> Option<&'static ActivatedAbility> {
         if index == crate::engine::embalm::ACTIVATION_INDEX {
-            return &crate::engine::embalm::TEMPLATE;
+            return Some(&crate::engine::embalm::TEMPLATE);
         }
         if matches!(index, Self::GRANTED_TAP_MANA | Self::GRANTED_SACRIFICE_MANA) {
             const TAP: ActivatedAbility = ActivatedAbility {
@@ -15172,11 +15213,11 @@ impl Card {
                 },
                 ..TAP
             };
-            return if index == Self::GRANTED_TAP_MANA {
+            return Some(if index == Self::GRANTED_TAP_MANA {
                 &TAP
             } else {
                 &SACRIFICE
-            };
+            });
         }
         if index >= activation_slots::INTRINSIC_COLORLESS {
             static INTRINSIC: [ActivatedAbility; 6] = [
@@ -15338,13 +15379,13 @@ impl Card {
                 },
             ];
             let color = if index == u16::MAX {
-                self.mana_color().expect("captured printed intrinsic mana")
+                self.mana_color()?
             } else {
                 usize::from(u16::MAX - index - 1)
             };
-            &INTRINSIC[color]
+            INTRINSIC.get(color)
         } else {
-            &self.activations()[usize::from(index)]
+            self.activations().get(usize::from(index))
         }
     }
     fn has_printed_mana_ability(self) -> bool {
@@ -15406,7 +15447,7 @@ impl Card {
         }
         #[cfg(feature = "test-support")]
         if issue_93_copy_cost_fixture::enabled()
-            && self == Card::from_name("Fanatical Firebrand").unwrap()
+            && Some(self) == Card::from_name("Fanatical Firebrand")
         {
             return issue_93_copy_cost_fixture::abilities();
         }
@@ -15447,7 +15488,7 @@ impl Card {
     }
     #[doc(hidden)]
     pub fn read_ahead(self) -> bool {
-        authored::rules(self).unwrap().extras.read_ahead
+        authored::extras(self).read_ahead
     }
     #[doc(hidden)]
     pub fn enters_counters(self) -> Counters {
@@ -15458,32 +15499,26 @@ impl Card {
         counters.loyalty = self.starting_loyalty();
         counters.lore = u64::from(self.saga_final_chapter().is_some() && !self.read_ahead());
         counters.add(CounterKind::Defense, self.printed_defense());
-        for &(kind, amount) in authored::rules(self).unwrap().extras.fixed_entry_counters {
+        for &(kind, amount) in authored::extras(self).fixed_entry_counters {
             counters.add(kind, amount);
         }
         counters
     }
     #[doc(hidden)]
     pub fn printed_defense(self) -> u64 {
-        authored::rules(self).unwrap().extras.battle_defense
+        authored::extras(self).battle_defense
     }
     #[doc(hidden)]
     pub fn as_turned_face_up_counters(self) -> &'static [(CounterKind, TurnUpCounterAmount)] {
-        authored::rules(self)
-            .unwrap()
-            .extras
-            .as_turned_face_up_counters
+        authored::extras(self).as_turned_face_up_counters
     }
     #[doc(hidden)]
     pub fn opening_hand_battlefield(self) -> bool {
-        authored::rules(self)
-            .unwrap()
-            .extras
-            .opening_hand_battlefield
+        authored::extras(self).opening_hand_battlefield
     }
     #[doc(hidden)]
     pub fn named_activation_lock(self) -> bool {
-        authored::rules(self).unwrap().extras.named_activation_lock
+        authored::extras(self).named_activation_lock
     }
     #[doc(hidden)]
     pub fn notes_controller_life_as_enters(self) -> bool {
@@ -15499,36 +15534,27 @@ impl Card {
                     maximum,
                 });
         }
-        authored::rules(self).unwrap().extras.entry_choice
+        authored::extras(self).entry_choice
     }
     #[doc(hidden)]
     pub fn chosen_entry_counters(self) -> Option<CounterKind> {
-        authored::rules(self).unwrap().extras.chosen_entry_counters
+        authored::extras(self).chosen_entry_counters
     }
     #[doc(hidden)]
     pub fn power_up_abilities(self) -> &'static [u16] {
-        authored::rules(self).unwrap().extras.power_up_abilities
+        authored::extras(self).power_up_abilities
     }
     #[doc(hidden)]
     pub fn power_up_additional_uses(self) -> u32 {
-        authored::rules(self)
-            .unwrap()
-            .extras
-            .power_up_additional_uses
+        authored::extras(self).power_up_additional_uses
     }
     #[doc(hidden)]
     pub fn power_up_other_creature_reduction(self) -> u32 {
-        authored::rules(self)
-            .unwrap()
-            .extras
-            .power_up_other_creature_reduction
+        authored::extras(self).power_up_other_creature_reduction
     }
     #[doc(hidden)]
     pub fn power_up_mana_cost_alternatives(self) -> &'static [ManaCost] {
-        authored::rules(self)
-            .unwrap()
-            .extras
-            .power_up_mana_cost_alternatives
+        authored::extras(self).power_up_mana_cost_alternatives
     }
     #[doc(hidden)]
     pub fn activation_target_reduction(self, ability: u16) -> Option<TargetActivationReduction> {
@@ -15542,9 +15568,7 @@ impl Card {
                 generic: 1,
             });
         }
-        authored::rules(self)
-            .unwrap()
-            .extras
+        authored::extras(self)
             .activation_target_reductions
             .iter()
             .find(|(index, _)| *index == ability)
@@ -15552,9 +15576,7 @@ impl Card {
     }
     #[doc(hidden)]
     pub fn activation_target_counter_discount(self, ability: u16) -> Option<CounterKind> {
-        authored::rules(self)
-            .unwrap()
-            .extras
+        authored::extras(self)
             .activation_target_counter_discounts
             .iter()
             .find(|(index, _)| *index == ability)
@@ -15562,9 +15584,7 @@ impl Card {
     }
     #[doc(hidden)]
     pub fn activation_target_color_discount(self, ability: u16) -> u32 {
-        authored::rules(self)
-            .unwrap()
-            .extras
+        authored::extras(self)
             .activation_target_color_discounts
             .iter()
             .find(|(slot, _)| *slot == ability)
@@ -15584,7 +15604,7 @@ impl Card {
     }
     #[doc(hidden)]
     pub fn activation_subtype_discount(self, ability: u16) -> Option<(&'static str, bool)> {
-        let extras = authored::rules(self).unwrap().extras;
+        let extras = authored::extras(self);
         extras
             .activation_subtype_discounts
             .iter()
@@ -15599,9 +15619,7 @@ impl Card {
     }
     #[doc(hidden)]
     pub fn activation_counter_discount(self, ability: u16) -> Option<CounterKind> {
-        authored::rules(self)
-            .unwrap()
-            .extras
+        authored::extras(self)
             .activation_counter_discounts
             .iter()
             .find(|(index, _)| *index == ability)
@@ -15612,9 +15630,7 @@ impl Card {
         self,
         ability: u16,
     ) -> impl Iterator<Item = ActivationGenericReduction> {
-        authored::rules(self)
-            .unwrap()
-            .extras
+        authored::extras(self)
             .activation_generic_reductions
             .iter()
             .filter_map(move |&(index, reduction)| (index == ability).then_some(reduction))
@@ -15627,9 +15643,7 @@ impl Card {
         {
             return Some((kind, 1));
         }
-        authored::rules(self)
-            .unwrap()
-            .extras
+        authored::extras(self)
             .activation_put_counters
             .iter()
             .find(|(index, _, _)| *index == ability)
@@ -15637,21 +15651,15 @@ impl Card {
     }
     #[doc(hidden)]
     pub fn cast_entry_counters(self) -> &'static [(CounterKind, u64)] {
-        authored::rules(self).unwrap().extras.cast_entry_counters
+        authored::extras(self).cast_entry_counters
     }
     #[doc(hidden)]
     pub fn graveyard_cast_entry_counters(self) -> &'static [(CounterKind, u64)] {
-        authored::rules(self)
-            .unwrap()
-            .extras
-            .graveyard_cast_entry_counters
+        authored::extras(self).graveyard_cast_entry_counters
     }
     #[doc(hidden)]
     pub fn hand_cast_entry_counters(self) -> &'static [(CounterKind, u64)] {
-        authored::rules(self)
-            .unwrap()
-            .extras
-            .hand_cast_entry_counters
+        authored::extras(self).hand_cast_entry_counters
     }
     #[doc(hidden)]
     pub fn entry_counter_rules(self) -> &'static [EntryCounterRule] {
@@ -15716,10 +15724,7 @@ impl Card {
     }
     #[doc(hidden)]
     pub fn off_turn_spell_surcharge(self) -> u32 {
-        authored::rules(self)
-            .unwrap()
-            .extras
-            .off_turn_spell_surcharge
+        authored::extras(self).off_turn_spell_surcharge
     }
     #[doc(hidden)]
     pub fn target_cost_reduction(self) -> Option<&'static TargetSpellReduction> {
@@ -15727,7 +15732,7 @@ impl Card {
     }
     #[doc(hidden)]
     pub fn target_cost_increase(self) -> Option<&'static TargetSpellIncrease> {
-        authored::rules(self).unwrap().extras.target_cost_increase
+        authored::extras(self).target_cost_increase
     }
     #[doc(hidden)]
     pub fn additional_target_mana(self) -> Option<ManaCost> {
@@ -15809,8 +15814,7 @@ impl Card {
     }
     #[doc(hidden)]
     pub fn phyrexian_spell_symbols(self) -> impl Iterator<Item = PhyrexianSymbol> {
-        let extras =
-            authored::rules(self).map_or(&authored::CardExtras::EMPTY, |rules| rules.extras);
+        let extras = authored::extras(self);
         extras
             .phyrexian_spell_symbols
             .iter()
@@ -15837,7 +15841,7 @@ impl Card {
         generated::collect_evidence(self).map_or(0, |v| v.1)
     }
     pub fn has_improvise(self) -> bool {
-        authored::rules(self).unwrap().extras.has_improvise
+        authored::extras(self).has_improvise
     }
     pub fn has_convoke(self) -> bool {
         generated::has_convoke(self)
@@ -15935,12 +15939,8 @@ impl Card {
     }
     #[doc(hidden)]
     pub fn flashback_cost_options(self) -> ManaCostOptions {
-        std::iter::once(self.flashback_cost().expect("flashback cost")).chain(
-            authored::rules(self)
-                .map_or(&[][..], |r| r.extras.flashback_cost_alternatives)
-                .iter()
-                .copied(),
-        )
+        let extras = authored::extras(self);
+        ManaCost::options(extras.flashback_cost, extras.flashback_cost_alternatives)
     }
     #[doc(hidden)]
     pub fn zone_replacement(self) -> Option<ZoneReplacementRule> {
@@ -15951,27 +15951,23 @@ impl Card {
         authored::rules(self).and_then(|r| r.extras.additional_mana_alternative)
     }
     #[doc(hidden)]
-    pub fn add_mana_cost(base: ManaCost, extra: ManaCost) -> ManaCost {
-        ManaCost {
-            colored: std::array::from_fn(|i| {
-                base.colored[i]
-                    .checked_add(extra.colored[i])
-                    .expect("additional colored cost")
-            }),
-            generic: base
-                .generic
-                .checked_add(extra.generic)
-                .expect("additional generic cost"),
+    pub fn add_mana_cost(mut base: ManaCost, extra: ManaCost) -> Option<ManaCost> {
+        for (amount, addition) in base.colored.iter_mut().zip(extra.colored) {
+            *amount = amount.checked_add(addition)?;
         }
+        base.generic = base.generic.checked_add(extra.generic)?;
+        Some(base)
     }
     #[doc(hidden)]
     pub fn cost_options(self) -> ManaCostOptions {
         let definition = &generated::catalogue().definitions[self.0 as usize];
-        std::iter::once(ManaCost {
-            colored: definition.colored,
-            generic: definition.generic,
-        })
-        .chain(generated::cost_alternatives(self).iter().copied())
+        ManaCost::options(
+            Some(ManaCost {
+                colored: definition.colored,
+                generic: definition.generic,
+            }),
+            generated::cost_alternatives(self),
+        )
     }
     #[doc(hidden)]
     pub fn spell_payments(
@@ -16023,8 +16019,8 @@ pub mod issue_93_mana_counter_fixture {
         if mode == 0 {
             return None;
         }
-        let loot = card == Card::from_name("Loot, the Pathfinder").unwrap();
-        let devotee = card == Card::from_name("Abzan Devotee").unwrap();
+        let loot = Some(card) == Card::from_name("Loot, the Pathfinder");
+        let devotee = Some(card) == Card::from_name("Abzan Devotee");
         match mode {
             1 if loot => Some(CounterKind::Stun),
             2 if loot || devotee => Some(CounterKind::PlusOne),

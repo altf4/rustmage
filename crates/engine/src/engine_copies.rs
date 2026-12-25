@@ -60,7 +60,7 @@ impl SampledTokenSize {
     pub(super) fn signed(size: i128) -> Self {
         let magnitude = size.unsigned_abs();
         Self {
-            upper: std::num::NonZeroU64::new(((magnitude >> 64) as u64) + 1).unwrap(),
+            upper: std::num::NonZeroU64::MIN.saturating_add((magnitude >> 64) as u64),
             lower: magnitude as u64,
             negative: size < 0,
             fixed_toughness: None,
@@ -72,11 +72,12 @@ impl SampledTokenSize {
     }
     pub fn value(self) -> i128 {
         let magnitude = (u128::from(self.upper.get() - 1) << 64) | u128::from(self.lower);
+        // signed() stores an i128 magnitude. Wrapping negation also restores
+        // i128::MIN, whose unsigned magnitude is one past i128::MAX.
         if self.negative {
-            // Only the magnitude of i128::MIN cannot be represented as i128.
-            i128::try_from(magnitude).map_or(i128::MIN, |value| -value)
+            (magnitude as i128).wrapping_neg()
         } else {
-            i128::try_from(magnitude).expect("validated positive token size")
+            magnitude as i128
         }
     }
     pub(super) fn base(self) -> Stats {
@@ -119,7 +120,10 @@ impl CopyFaces {
             Some(_) => Self::Double {
                 physical_front: definition.front_face(),
                 front: definition.front_face(),
-                back: definition.front_face().other_face().unwrap(),
+                back: definition
+                    .front_face()
+                    .other_face()
+                    .or_rollback("other face"),
                 back_up: definition.face_parent().is_some(),
             },
             None => Self::Single,
@@ -242,7 +246,8 @@ impl CopyRecipe {
         self.exceptions.add_keywords = self.exceptions.add_keywords.without(Keywords::CHANGELING);
         self.clear_added_creature_types();
         self.replacement_subtype = Some(
-            crate::cards::CreatureType::from_name(subtype).expect("valid copy creature subtype"),
+            crate::cards::CreatureType::from_name(subtype)
+                .or_rollback("valid copy creature subtype"),
         );
         self.color_override = Some(colors);
         self.exceptions.add_colors = 0;
@@ -427,7 +432,7 @@ impl Game {
         let Some(index) = self.copy_recipe_index(object) else {
             return;
         };
-        let rows = self.state.copy_recipes.as_mut().unwrap();
+        let rows = self.state.copy_recipes.as_mut().or_rollback("copy recipes");
         rows.remove(index);
         if rows.is_empty() {
             self.state.copy_recipes = None;
@@ -438,7 +443,7 @@ impl Game {
             return;
         };
         assert_eq!(before.card, after.card);
-        self.state.copy_recipes.as_mut().unwrap()[index].object = after;
+        self.state.copy_recipes.as_mut().or_rollback("copy recipes")[index].object = after;
     }
     pub(super) fn release_unentered_copy(&mut self, object: ObjectRef) {
         self.clear_copy_recipe(object);

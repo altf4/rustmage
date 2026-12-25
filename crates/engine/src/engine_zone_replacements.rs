@@ -636,14 +636,16 @@ impl Game {
         &self,
         mut emit: impl FnMut(Action) -> bool,
     ) -> bool {
-        let choice = self
-            .state
-            .zone_rules
-            .as_ref()
-            .unwrap()
-            .choice
-            .as_ref()
-            .unwrap();
+        let choice = match match self.state.zone_rules.as_ref() {
+            Some(value) => value,
+            None => return false,
+        }
+        .choice
+        .as_ref()
+        {
+            Some(value) => value,
+            None => return false,
+        };
         match &choice.request {
             Request::Zone(request) => request
                 .view
@@ -767,7 +769,7 @@ impl Game {
             return effects
                 .iter()
                 .position(|e| (e.source, e.ability) == (source, ability))
-                .expect("live life loss replacement");
+                .or_rollback("live life loss replacement");
         }
         std::panic::resume_unwind(Box::new(Request::LifeLoss(LifeLossChoice {
             player,
@@ -798,7 +800,7 @@ impl Game {
             return effects
                 .iter()
                 .position(|effect| effect.source == source && effect.ability == ability)
-                .expect("live life gain replacement");
+                .or_rollback("live life gain replacement");
         }
         std::panic::resume_unwind(Box::new(Request::LifeGain(LifeGainReplacementChoice {
             player,
@@ -1032,7 +1034,7 @@ impl Game {
                 .map(|((before, _, _, data), plan)| {
                     (
                         before,
-                        plan.expect("every affected player was considered"),
+                        plan.or_rollback("every affected player was considered"),
                         data,
                     )
                 })
@@ -1169,7 +1171,7 @@ impl Game {
                 .components
                 .iter()
                 .position(|&object| object == first)
-                .expect("each ordered component is still available");
+                .or_rollback("each ordered component is still available");
             ordered.push(choice.components.remove(index));
         }
         ordered.extend(choice.components);
@@ -1394,12 +1396,12 @@ impl Game {
             completion: match effect {
                 ZoneReplacementKind::DreamExile => Some(ZoneMoveCompletion::Dream),
                 ZoneReplacementKind::Rebound => Some(ZoneMoveCompletion::Rebound(
-                    rules.rebound.expect("marked rebound"),
+                    rules.rebound.or_rollback("marked rebound"),
                 )),
                 ZoneReplacementKind::Plot => Some(ZoneMoveCompletion::Plot),
                 ZoneReplacementKind::Madness => Some(ZoneMoveCompletion::Madness),
                 ZoneReplacementKind::AdventureExile => Some(ZoneMoveCompletion::Adventure(
-                    rules.resolution_face.expect("resolving adventure").0,
+                    rules.resolution_face.or_rollback("resolving adventure").0,
                 )),
                 ZoneReplacementKind::LibraryBottom if !exile_on_exit => {
                     Some(ZoneMoveCompletion::LibraryBottom)
@@ -1410,7 +1412,7 @@ impl Game {
                             .linked_graveyard_exiles
                             .iter()
                             .find(|replacement| replacement.source == source)
-                            .expect("frozen linked replacement source"),
+                            .or_rollback("frozen linked replacement source"),
                     ))
                 }
                 ZoneReplacementKind::ExileWithCounter { counter, .. } => {
@@ -1461,7 +1463,7 @@ impl Game {
                             .reflexive_exiles
                             .iter()
                             .find(|(index, view)| *index == ability && view.reference == source)
-                            .expect("frozen selected replacement source")
+                            .or_rollback("frozen selected replacement source")
                             .1
                             .clone(),
                     ),
@@ -1482,7 +1484,7 @@ impl Game {
         request: Request,
         checkpoint: State,
         actor: Player,
-        action: Option<Action>,
+        action: Action,
         revision: u64,
     ) -> Result<(), Error> {
         let Some(next_revision) = revision.checked_add(1) else {
@@ -1510,7 +1512,7 @@ impl Game {
                 state: Box::new(state),
                 bytes,
                 actor,
-                action: action.expect("zone-aware action"),
+                action,
                 picks: SharedVec::default(),
                 stream_changes: Default::default(),
             }
@@ -1540,28 +1542,38 @@ impl Game {
         self.revision = next_revision;
         Ok(())
     }
-    pub(super) fn choose_mana_expiry_replacement(&mut self, color: ChoiceColor) {
-        self.choose_ordered_event(Selection::ManaExpiry(color));
+    pub(super) fn choose_mana_expiry_replacement(
+        &mut self,
+        color: ChoiceColor,
+    ) -> Result<(), Error> {
+        self.choose_ordered_event(Selection::ManaExpiry(color))
     }
-    pub(super) fn choose_zone_replacement(&mut self, effect: ZoneReplacementKind) {
-        self.choose_ordered_event(Selection::Zone(effect));
+    pub(super) fn choose_zone_replacement(
+        &mut self,
+        effect: ZoneReplacementKind,
+    ) -> Result<(), Error> {
+        self.choose_ordered_event(Selection::Zone(effect))
     }
-    pub(super) fn choose_life_replacement(&mut self, source: ObjectRef, ability: u16) {
-        self.choose_ordered_event(Selection::Life { source, ability });
+    pub(super) fn choose_life_replacement(
+        &mut self,
+        source: ObjectRef,
+        ability: u16,
+    ) -> Result<(), Error> {
+        self.choose_ordered_event(Selection::Life { source, ability })
     }
-    pub(super) fn choose_meld_order(&mut self, first: ObjectRef) {
-        self.choose_ordered_event(Selection::MeldOrder { first });
+    pub(super) fn choose_meld_order(&mut self, first: ObjectRef) -> Result<(), Error> {
+        self.choose_ordered_event(Selection::MeldOrder { first })
     }
-    fn choose_ordered_event(&mut self, selection: Selection) {
+    fn choose_ordered_event(&mut self, selection: Selection) -> Result<(), Error> {
         let foreign_cast_choice = self.foreign_cast_choice_pending();
         let choice = self
             .state
             .zone_rules
             .as_mut()
-            .unwrap()
+            .ok_or(Error::InvalidState("zone rules"))?
             .choice
             .take()
-            .unwrap();
+            .ok_or(Error::InvalidState("pending choice"))?;
         let mut base = choice.base;
         base.picks.push(match (choice.request, selection) {
             (Request::Zone(request), Selection::Zone(effect)) => Pick::Zone(ZonePick {
@@ -1617,26 +1629,25 @@ impl Game {
         } else {
             self.apply_transaction(actor, action)
         };
-        result.expect("saved legal zone action remains legal");
+        result?;
         let replay = self
             .state
             .zone_rules
             .as_mut()
-            .unwrap()
+            .ok_or(Error::InvalidState("zone rules"))?
             .replay
             .take()
-            .unwrap();
-        assert_eq!(
-            replay.next,
-            replay.base.picks.len(),
-            "complete zone replay prefix"
-        );
+            .ok_or(Error::InvalidState("replay"))?;
+        if replay.next != replay.base.picks.len() {
+            return Err(Error::InvalidState("incomplete zone replay prefix"));
+        }
         self.revision = revision;
         // The saved action runs as its original actor. Retain the actual foreign
         // replacement decision only after replay bookkeeping has been consumed.
         if foreign_cast_choice {
             self.mark_foreign_cast_choice();
         }
+        Ok(())
     }
 }
 

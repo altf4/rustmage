@@ -22,8 +22,15 @@ pub enum ForkError {
     InvalidOrder,
     InvalidSeedFrame,
     WrongActionCount,
-    IncompatibleHistory { frame: usize },
-    InferenceLimit { frame: usize },
+    /// Insufficient evidence to validate this world. Never expose either
+    /// player's private observation or a wire-format error to a sampler.
+    EvidenceUnavailable,
+    IncompatibleHistory {
+        frame: usize,
+    },
+    InferenceLimit {
+        frame: usize,
+    },
 }
 
 impl std::fmt::Display for ForkError {
@@ -56,26 +63,37 @@ impl SearchGame {
 }
 
 impl DecisionEvidence {
-    fn capture(game: &Game, viewer: Player) -> Self {
+    fn capture(game: &Game, viewer: Player) -> Result<Self, Error> {
         #[cfg(feature = "test-support")]
         CAPTURES.set(CAPTURES.get() + 1);
-        let mut view = game.observe(viewer);
+        let mut view = game.try_observe(viewer)?;
         view.revision = 0;
         let observation = serde_json::to_vec(&view)
-            .expect("observation wire format")
+            .map_err(|_| Error::InvalidState("cannot serialize search observation"))?
             .into_boxed_slice();
-        let space = (view.actor == Some(viewer)).then(|| {
-            serde_json::to_vec(&game.action_space_with_choices(view.actions, view.manual_actions))
-                .expect("legal action wire format")
-                .into_boxed_slice()
-        });
-        Self {
+        let space = if view.actor == Some(viewer) {
+            let choices = super::transaction::attempt(|| {
+                game.action_space_with_choices(view.actions, view.manual_actions)
+            })?;
+            Some(
+                serde_json::to_vec(&choices)
+                    .map_err(|_| Error::InvalidState("cannot serialize search action space"))?
+                    .into_boxed_slice(),
+            )
+        } else {
+            None
+        };
+        Ok(Self {
             actor: view.actor,
             observation,
             space,
             action: None,
-            shuffles: SearchChance::evidence(game).counts,
-        }
+            shuffles: SearchChance::evidence(game)?.counts,
+        })
+    }
+
+    fn for_fork(game: &Game, viewer: Player) -> Result<Self, ForkError> {
+        Self::capture(game, viewer).map_err(|_| ForkError::EvidenceUnavailable)
     }
 
     pub fn observation(&self) -> &[u8] {
@@ -278,14 +296,17 @@ impl SearchChance {
     // During mana reversal the board is replayed from the pre-cast state.
     // Irreversible library events have already happened, and the state that
     // owns them will be restored when the reversal choices finish.
-    fn evidence(game: &Game) -> &Self {
+    fn evidence(game: &Game) -> Result<&Self, Error> {
         let state = &game.state;
         let committed = state
             .cast_rollback
             .as_ref()
             .and_then(|cast| cast.replay.as_ref())
             .map_or(state, |replay| &replay.current);
-        committed.search_chance.as_deref().expect("recorded game")
+        committed
+            .search_chance
+            .as_deref()
+            .ok_or(Error::InvalidState("missing search chance history"))
     }
 
     pub(super) fn bytes(&self) -> usize {
@@ -492,11 +513,10 @@ impl SearchGame {
         });
         let chance = Some(Box::new(chance));
         let rules = config.deck_rules;
-        let mut game = match outside {
-            Some(outside) => Game::new_with_outside_setup(config, outside, companions, chance)?,
-            None if companions => return Err(Error::InvalidDeck("missing companion setup".into())),
-            None => Game::new_inner(config, None, false, chance)?,
-        };
+        if outside.is_none() && companions {
+            return Err(Error::InvalidDeck("missing companion setup".into()));
+        }
+        let mut game = Game::new_inner(config, outside, companions, chance)?;
         game.register_commanders(rules, commanders)?;
         Ok(Self {
             game,
@@ -546,14 +566,19 @@ impl SearchGame {
         attempt_id: u64,
         options: &AutoTapOptions,
     ) -> Result<AutoTapResult, Error> {
-        self.game
-            .auto_tap_branch(actor, revision, attempt_id, options, &mut |game, _| {
-                Self::payment_frames(game);
-            })
-            .map(|(result, _)| result)
+        let mut captured = Ok(());
+        let (result, _) =
+            self.game
+                .auto_tap_branch(actor, revision, attempt_id, options, &mut |game, _| {
+                    if captured.is_ok() {
+                        captured = Self::payment_frames(game).map(drop);
+                    }
+                })?;
+        captured?;
+        Ok(result)
     }
 
-    fn payment_frames(game: &Game) -> [DecisionEvidence; 2] {
+    fn payment_frames(game: &Game) -> Result<[DecisionEvidence; 2], Error> {
         if !game.bounded_payment_view() {
             super::auto_tap::limits::hand_off();
         }
@@ -583,17 +608,27 @@ impl SearchGame {
     ) -> Result<AutoTapResult, Error> {
         // Only buffer the suffix. Each frame must see the position *before* its
         // own primitive, including any intermediate mana-lot spending choices.
-        let mut suffix = Vec::new();
+        let mut suffix = Ok(Vec::new());
         let (result, branch) =
             self.game
                 .auto_tap_branch(actor, revision, attempt_id, options, &mut |game, _| {
-                    suffix.push(Self::payment_frames(game));
+                    if let Ok(frames) = &mut suffix {
+                        match Self::payment_frames(game) {
+                            Ok(pair) => frames.push(pair),
+                            Err(error) => suffix = Err(error),
+                        }
+                    }
                 })?;
+        let suffix = suffix?;
         if let Some(game) = branch {
             if result.actions.len() > max_steps {
                 return Err(Error::StepLimitExceeded);
             }
-            assert_eq!(suffix.len(), result.actions.len());
+            if suffix.len() != result.actions.len() {
+                return Err(Error::InvalidState(
+                    "payment trace and search evidence disagree",
+                ));
+            }
             for (frames, action) in suffix.into_iter().zip(&result.actions) {
                 self.record_action(actor, action.clone(), frames);
             }
@@ -602,21 +637,23 @@ impl SearchGame {
         Ok(result)
     }
 
-    fn capture_frames(game: &Game) -> [DecisionEvidence; 2] {
-        SEATS.map(|viewer| DecisionEvidence::capture(game, viewer))
+    fn capture_frames(game: &Game) -> Result<[DecisionEvidence; 2], Error> {
+        Ok([
+            DecisionEvidence::capture(game, Player::P0)?,
+            DecisionEvidence::capture(game, Player::P1)?,
+        ])
     }
 
     pub fn apply(&mut self, actor: Player, action: Action) -> Result<(), Error> {
-        let mut frames = None;
-        self.game
-            .apply_primitive(actor, action.clone(), None, &mut |game, _| {
-                frames = Some(Self::capture_frames(game));
-            })?;
-        self.record_action(
-            actor,
-            action,
-            frames.expect("accepted action has a pre-action frame"),
-        );
+        // The callback runs only after validation. Keep the primitive private
+        // until both pre-action observations are ready to journal.
+        let mut branch = self.game.clone();
+        let mut frames = Err(Error::InvalidState("missing pre-action search evidence"));
+        branch.apply_primitive(actor, action.clone(), None, &mut |game, _| {
+            frames = Self::capture_frames(game);
+        })?;
+        self.record_action(actor, action, frames?);
+        self.game = branch;
         Ok(())
     }
 
@@ -648,7 +685,12 @@ impl SearchGame {
     pub fn apply_at(&mut self, position: &SearchPosition, action: Action) -> Result<(), Error> {
         let now = self
             .search_position(position.viewer(), position.revision())
-            .map_err(|_| Error::StaleRevision)?;
+            .map_err(|error| match error {
+                ForkError::EvidenceUnavailable => {
+                    Error::InvalidState("search evidence unavailable")
+                }
+                _ => Error::StaleRevision,
+            })?;
         if now != *position {
             return Err(Error::StaleRevision);
         }
@@ -656,7 +698,7 @@ impl SearchGame {
         // Keep it for the journal instead of serializing the same menu again.
         let actor = position.viewer();
         let current = Arc::unwrap_or_clone(now.current);
-        let other = DecisionEvidence::capture(&self.game, actor.other());
+        let other = DecisionEvidence::capture(&self.game, actor.other())?;
         let frames = match actor {
             Player::P0 => [current, other],
             Player::P1 => [other, current],
@@ -679,7 +721,7 @@ impl SearchGame {
             registration: self.evidence.registrations[viewer.index()].clone(),
             revision,
             history: self.evidence.histories[viewer.index()].clone(),
-            current: Arc::new(DecisionEvidence::capture(&self.game, viewer)),
+            current: Arc::new(DecisionEvidence::for_fork(&self.game, viewer)?),
         })
     }
 
@@ -744,7 +786,8 @@ impl SearchGame {
             return Err(ForkError::InvalidSeedFrame);
         }
         world.replay(position, opponent_actions, inference_limit, &reseeds)?;
-        let chance = SearchChance::evidence(&world.game);
+        let chance =
+            SearchChance::evidence(&world.game).map_err(|_| ForkError::EvidenceUnavailable)?;
         if chance.invalid
             || chance.opening.iter().any(Option::is_some)
             || (0..2).any(|i| chance.counts[i] < chance.orders[i].len())
@@ -767,7 +810,7 @@ impl SearchGame {
             final_root: true,
         });
         // A new stream must not change the legal funding paths at this node.
-        if DecisionEvidence::capture(&self.game, position.viewer()) != *position.current {
+        if DecisionEvidence::for_fork(&self.game, position.viewer())? != *position.current {
             return Err(ForkError::IncompatibleHistory {
                 frame: position.history.len(),
             });
@@ -805,6 +848,7 @@ impl SearchGame {
         let mut opponent = opponent.into_iter();
         let mut alternatives = Vec::<Alternative>::new();
         let mut deepest = i;
+        let mut capacity_limited = false;
         loop {
             deepest = deepest.max(i);
             let expected = position
@@ -817,9 +861,11 @@ impl SearchGame {
                     final_root: false,
                 });
             }
-            let mut actual = DecisionEvidence::capture(&self.game, viewer);
+            let mut actual = DecisionEvidence::for_fork(&self.game, viewer)?;
             actual.action.clone_from(&expected.action);
-            let valid = !SearchChance::evidence(&self.game).invalid;
+            let valid = !SearchChance::evidence(&self.game)
+                .map_err(|_| ForkError::EvidenceUnavailable)?
+                .invalid;
             let mut next = None;
             if valid && &actual == expected {
                 if i == position.history.len() {
@@ -832,7 +878,8 @@ impl SearchGame {
                 } else {
                     let mut choices = self
                         .game
-                        .legal_actions()
+                        .try_legal_actions()
+                        .map_err(|_| ForkError::EvidenceUnavailable)?
                         .into_iter()
                         .filter(|a| *a != Action::Concede)
                         .collect::<Vec<_>>()
@@ -852,7 +899,10 @@ impl SearchGame {
 
             loop {
                 if let Some(action) = next {
-                    let actor = self.game.actor().expect("historical decision");
+                    let actor = self
+                        .game
+                        .actor()
+                        .ok_or(ForkError::IncompatibleHistory { frame: i })?;
                     if actor != viewer
                         && let Some(left) = &mut limit
                     {
@@ -860,19 +910,32 @@ impl SearchGame {
                             .checked_sub(1)
                             .ok_or(ForkError::InferenceLimit { frame: i })?;
                     }
-                    let mut other = DecisionEvidence::capture(&self.game, viewer.other());
-                    if self.game.apply(actor, action.clone()).is_ok() {
-                        if actor != viewer {
-                            other.action = Some(action);
+                    let mut other = DecisionEvidence::for_fork(&self.game, viewer.other())?;
+                    match self.game.apply(actor, action.clone()) {
+                        Ok(()) => {
+                            if actor != viewer {
+                                other.action = Some(action);
+                            }
+                            self.evidence.histories[viewer.other().index()].push(Arc::new(other));
+                            self.evidence.histories[viewer.index()]
+                                .push(position.history[i].clone());
+                            i += 1;
+                            break;
                         }
-                        self.evidence.histories[viewer.other().index()].push(Arc::new(other));
-                        self.evidence.histories[viewer.index()].push(position.history[i].clone());
-                        i += 1;
-                        break;
+                        // A guessed opponent action can exceed capacity even
+                        // when a later alternative explains the entire history.
+                        // Apply restored the checkpoint, so try that alternative.
+                        Err(Error::CapacityExceeded(_)) => capacity_limited = true,
+                        Err(Error::InvalidState(_)) => return Err(ForkError::EvidenceUnavailable),
+                        Err(_) => {}
                     }
                 }
                 let Some(choice) = alternatives.last_mut() else {
-                    return Err(ForkError::IncompatibleHistory { frame: deepest });
+                    return Err(if capacity_limited {
+                        ForkError::EvidenceUnavailable
+                    } else {
+                        ForkError::IncompatibleHistory { frame: deepest }
+                    });
                 };
                 i = choice.frame;
                 self.game.clone_from(&choice.before);

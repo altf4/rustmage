@@ -69,11 +69,7 @@ impl Game {
                 {
                     // This is the exact non-targeted permanent whose activation
                     // was paid for, not the contributor and not an announced target.
-                    self.state
-                        .pending_triggers
-                        .last_mut()
-                        .unwrap()
-                        .entering_object = Some(recipient);
+                    self.state.pending_trigger_mut().entering_object = Some(recipient);
                 }
             }
         }

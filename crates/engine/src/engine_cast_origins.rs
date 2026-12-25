@@ -761,7 +761,7 @@ impl Game {
             .filter(|&face| face != CastFace::Back || !physical.transforming_double_face())
             .filter_map(|face| face.definition(physical))
             .chain(physical.disguise_spec().map(|_| {
-                Card::from_name("@face-down/disguise").expect("pinned catalogue identity")
+                Card::from_name("@face-down/disguise").or_rollback("pinned catalogue identity")
             }))
             .any(|definition| {
                 if foreign {
@@ -1313,7 +1313,7 @@ impl Game {
         self.state
             .resolution_free_casts
             .as_mut()
-            .unwrap()
+            .or_rollback("suspended cast")
             .alternative_cost = Some(cost);
         if self.visit_resolution_casts(item.controller, &mut |action| {
             matches!(action, Action::CastExiledDuringResolution { .. })
@@ -1386,7 +1386,7 @@ impl Game {
         player: Player,
         minimum: u16,
     ) -> bool {
-        let exiled = std::mem::take(&mut self.state.resolving.as_mut().unwrap().milled);
+        let exiled = std::mem::take(&mut self.state.active_resolution_mut().milled);
         if exiled.is_empty() || exiled.len() < usize::from(minimum) {
             self.move_exact_exiles_to_hand(&exiled);
             return false;
@@ -1429,7 +1429,7 @@ impl Game {
         for player in [self.state.active, self.state.active.other()] {
             self.exile_until_first_nonland_recording(player, |object| exiled.push(object));
         }
-        self.state.resolving.as_mut().unwrap().milled = exiled.into();
+        self.state.active_resolution_mut().milled = exiled.into();
         self.start_effect_choice(
             item,
             EffectChoiceKind::ExcludeExiledCardFromCast { maximum_casts },
@@ -1446,7 +1446,7 @@ impl Game {
         excluded: Option<ObjectRef>,
         maximum_casts: u16,
     ) -> bool {
-        let mut remaining = std::mem::take(&mut self.state.resolving.as_mut().unwrap().milled);
+        let mut remaining = std::mem::take(&mut self.state.active_resolution_mut().milled);
         remaining.retain(|&object| {
             let card = &self.state.objects[object.card as usize];
             excluded != Some(object)
@@ -1471,7 +1471,14 @@ impl Game {
     ) -> bool {
         self.is_exact_face_up_exile_card(object)
             && self.current_kinds(object.card) & excluded_kinds == 0
-            && legality_work::rows(&self.state.resolving.as_ref().unwrap().milled).contains(&object)
+            && legality_work::rows(
+                &match self.state.resolving.as_ref() {
+                    Some(value) => value,
+                    None => return false,
+                }
+                .milled,
+            )
+            .contains(&object)
     }
 
     pub(super) fn choose_remembered_exile_to_copy(
@@ -1483,13 +1490,13 @@ impl Game {
             .state
             .resolving
             .as_ref()
-            .unwrap()
+            .or_rollback("active resolution")
             .milled
             .iter()
             .copied()
             .filter(|&object| self.remembered_exile_copy_candidate(object, excluded_kinds));
         let Some(first) = candidates.next() else {
-            self.state.resolving.as_mut().unwrap().milled.clear();
+            self.state.active_resolution_mut().milled.clear();
             return false;
         };
         if candidates.next().is_none() {
@@ -1530,7 +1537,7 @@ impl Game {
         self.state
             .resolution_free_casts
             .as_mut()
-            .unwrap()
+            .or_rollback("suspended cast")
             .casts_remaining = None;
         true
     }
@@ -1542,7 +1549,7 @@ impl Game {
         excluded_kinds: u16,
     ) -> bool {
         let valid = self.remembered_exile_copy_candidate(object, excluded_kinds);
-        self.state.resolving.as_mut().unwrap().milled.clear();
+        self.state.active_resolution_mut().milled.clear();
         if !valid {
             return false;
         }
@@ -1584,7 +1591,7 @@ impl Game {
         self.state
             .resolution_free_casts
             .as_mut()
-            .unwrap()
+            .or_rollback("suspended cast")
             .discard_instead_of_mana = true;
         true
     }
@@ -1750,7 +1757,7 @@ impl Game {
         self.state
             .resolution_free_casts
             .as_mut()
-            .unwrap()
+            .or_rollback("suspended cast")
             .spell_kinds = spell_kinds;
     }
 
@@ -1764,12 +1771,16 @@ impl Game {
             .state
             .resolving
             .as_ref()
-            .unwrap()
+            .or_rollback("active resolution")
             .remembered_objects
             .as_ref()
             .map_or_else(Vec::new, |objects| objects.to_vec());
         self.offer_exact_free_casts(player, objects, Zone::Exile, None, true);
-        let offer = self.state.resolution_free_casts.as_mut().unwrap();
+        let offer = self
+            .state
+            .resolution_free_casts
+            .as_mut()
+            .or_rollback("suspended cast");
         offer.spell_kinds = spell_kinds;
         // This instruction has an inclusive ceiling. The shared cast offer uses an exclusive bound.
         offer.maximum_mana_value = maximum.checked_add(1);
@@ -1797,7 +1808,7 @@ impl Game {
         self.state
             .resolution_free_casts
             .as_mut()
-            .unwrap()
+            .or_rollback("suspended cast")
             .casts_remaining = Some(count);
     }
 
@@ -1888,7 +1899,11 @@ impl Game {
 
     pub(super) fn offer_owned_hand_graveyard_exile_free(&mut self, player: Player) {
         self.offer_exact_free_casts(player, Vec::new(), Zone::Hand, None, false);
-        let offer = self.state.resolution_free_casts.as_mut().unwrap();
+        let offer = self
+            .state
+            .resolution_free_casts
+            .as_mut()
+            .or_rollback("suspended cast");
         offer.additional_origin = Some(Zone::Graveyard);
         offer.include_owned_viewable_exile = true;
     }
@@ -1908,7 +1923,11 @@ impl Game {
             Some(total_mana_value),
             false,
         );
-        let offer = self.state.resolution_free_casts.as_mut().unwrap();
+        let offer = self
+            .state
+            .resolution_free_casts
+            .as_mut()
+            .or_rollback("suspended cast");
         offer.additional_origin = Some(Zone::Graveyard);
         offer.spell_kinds = spell_kinds;
         offer.casts_remaining = Some(maximum_casts);
@@ -1920,7 +1939,7 @@ impl Game {
         self.state
             .resolution_free_casts
             .as_mut()
-            .unwrap()
+            .or_rollback("suspended cast")
             .casts_remaining = None;
     }
 
@@ -1956,7 +1975,7 @@ impl Game {
     }
 
     pub(super) fn offer_hand_free_cast_sharing_type(&mut self, item: &SpellView) -> bool {
-        self.state.resolving.as_mut().unwrap().moved_count = Some(0);
+        self.state.active_resolution_mut().moved_count = Some(0);
         let Some(event) = item.cast_event.as_deref() else {
             return false;
         };
@@ -1964,7 +1983,7 @@ impl Game {
         self.state
             .resolution_free_casts
             .as_mut()
-            .unwrap()
+            .or_rollback("suspended cast")
             .maximum_mana_value = Some(event.mana_value);
         true
     }
@@ -2045,7 +2064,7 @@ impl Game {
         }
         let world = self
             .cast_departure(self.object_ref(card), actor)
-            .expect("proposed spell in a library or graveyard")
+            .or_rollback("proposed spell in a library or graveyard")
             .with_definition(definition);
         characteristic_query::CharacteristicQuery::in_world(&world).base_stats(card)
     }
@@ -2131,7 +2150,11 @@ impl Game {
             maximum_mana_value,
             false,
         );
-        let offer = self.state.resolution_free_casts.as_mut().unwrap();
+        let offer = self
+            .state
+            .resolution_free_casts
+            .as_mut()
+            .or_rollback("suspended cast");
         offer.spell_kinds = spell_kinds;
         offer.exile_on_graveyard = true;
         true
@@ -2430,8 +2453,10 @@ impl Game {
                 && !free.siege_transformed
                 && free.maximum_mana_value.is_none_or(|maximum| maximum > 0)
                 && (filter == CastFilter::Any || {
-                    let face =
-                        Card::from_name("@face-down/disguise").expect("pinned catalogue identity");
+                    let face = match Card::from_name("@face-down/disguise") {
+                        Some(value) => value,
+                        None => return false,
+                    };
                     qualifies(face, self.spell_face_kinds_for(player, object, face))
                 })
                 && self.disguise_mana_fundable(player, object.card)
@@ -2645,12 +2670,13 @@ impl Game {
             .state
             .resolution_free_casts
             .as_ref()
-            .expect("resolution cast offer");
-        let paid = offer.paid.expect("paid resolution cast offer");
-        let cast = item.cast.as_mut().expect("spell cast details");
+            .or_rollback("resolution cast offer");
+        let paid = offer.paid.or_rollback("paid resolution cast offer");
+        let cast = item.cast.as_mut().or_rollback("spell cast details");
         cast.spend_any_mana = paid.spend_any_mana;
         cast.exile_on_graveyard = offer.exile_on_graveyard
-            || (paid.exile_instants_sorceries && item.source.unwrap().card.kind_mask() & 12 != 0);
+            || (paid.exile_instants_sorceries
+                && item.source.or_rollback("object source").card.kind_mask() & 12 != 0);
         cast.stash_origin = false;
     }
 
@@ -2677,25 +2703,29 @@ impl Game {
         alternative: Option<PaidCastAlternative>,
         configure: impl FnOnce(&mut Self, &mut SpellView),
     ) {
-        let offer = self.state.resolution_free_casts.as_ref().unwrap();
+        let offer = self
+            .state
+            .resolution_free_casts
+            .as_ref()
+            .or_rollback("suspended cast");
         let paid = offer.paid;
         let discard_instead_of_mana = offer.discard_instead_of_mana;
         let alternative_cost = self
             .state
             .resolution_free_casts
             .as_ref()
-            .unwrap()
+            .or_rollback("suspended cast")
             .alternative_cost;
         let exile_on_graveyard = self
             .state
             .resolution_free_casts
             .as_ref()
-            .unwrap()
+            .or_rollback("suspended cast")
             .exile_on_graveyard;
         self.state
             .resolution_free_casts
             .as_mut()
-            .unwrap()
+            .or_rollback("suspended cast")
             .remaining
             .retain(|&r| r != object);
         self.reveal_hideaway_object(object);
@@ -2703,7 +2733,7 @@ impl Game {
         if let Some(free) = self.state.resolution_free_casts.as_mut()
             && (free.casts_remaining.is_some() || free.remaining_mana_value.is_some())
         {
-            free.pending_cast = Some((item.id, item.source.expect("casting source").object));
+            free.pending_cast = Some((item.id, item.source.or_rollback("casting source").object));
         }
         self.set_cast_face(&mut item, face);
         let method = method_override.unwrap_or_else(|| {
@@ -2715,16 +2745,25 @@ impl Game {
                 CastMethod::Free
             }
         });
-        let cast = item.cast.as_mut().unwrap();
+        let cast = item.cast.as_mut().or_rollback("cast record");
         cast.method = method;
         cast.spend_any_mana |= paid.is_some_and(|paid| paid.spend_any_mana);
         if method.is_harmonize() {
             self.configure_harmonize_cast(&mut item, method);
         }
-        item.cast.as_mut().unwrap().exile_on_graveyard = exile_on_graveyard
+        item.cast
+            .as_mut()
+            .or_rollback("cast record")
+            .exile_on_graveyard = exile_on_graveyard
             || paid.is_some_and(|p| {
                 p.exile_instants_sorceries
-                    && item.source.expect("cast spell has source").card.kind_mask() & (4 | 8) != 0
+                    && item
+                        .source
+                        .or_rollback("cast spell has source")
+                        .card
+                        .kind_mask()
+                        & (4 | 8)
+                        != 0
             });
         if matches!(
             method,
@@ -2736,9 +2775,18 @@ impl Game {
                 | CastMethod::GrantedZeroFlashback
                 | CastMethod::GrantedFixedFlashback(_)
                 | CastMethod::Mayhem
-        ) && item.source.expect("cast spell has source").card.x_symbols() > 0
+        ) && item
+            .source
+            .or_rollback("cast spell has source")
+            .card
+            .x_symbols()
+            > 0
             && !(method == CastMethod::Flashback
-                && item.source.unwrap().card.flashback_uses_counter_x())
+                && item
+                    .source
+                    .or_rollback("object source")
+                    .card
+                    .flashback_uses_counter_x())
         {
             item.x = Some(0);
         }
@@ -2786,7 +2834,11 @@ impl Game {
         {
             return;
         }
-        let rows = self.state.graveyard_type_uses.as_mut().unwrap();
+        let rows = self
+            .state
+            .graveyard_type_uses
+            .as_mut()
+            .or_rollback("graveyard type uses");
         rows.retain(|row| row.source != source);
         if rows.is_empty() {
             self.state.graveyard_type_uses = None;
@@ -2806,16 +2858,16 @@ impl Game {
             && free.pending_cast.is_some_and(|(pending, _)| pending == id)
         {
             if let Some(left) = &mut free.casts_remaining {
-                *left = left.checked_sub(1).expect("a legal quota cast");
+                *left = left.checked_sub(1).or_rollback("a legal quota cast");
             }
             if let Some(left) = &mut free.remaining_mana_value {
-                *left = left.checked_sub(value).expect("a legal budget cast");
+                *left = left.checked_sub(value).or_rollback("a legal budget cast");
             }
             free.pending_cast = None;
             if self.resolution_cast_instruction()
                 == Some(Instruction::LookLibraryTopMayCastFreeOncePerTurn)
             {
-                let item = self.state.resolving.as_ref().unwrap().item.clone();
+                let item = self.state.active_resolution().item.clone();
                 self.record_optional_ability_use(&item);
             }
         }

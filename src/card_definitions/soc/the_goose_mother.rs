@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 token: Card(5246),
                 amount: AmountValue::Divided {
                     value: &AmountValue::Sum(&[AmountValue::ChosenX, AmountValue::Fixed(1)]),
-                    divisor: std::num::NonZeroU16::new(2).unwrap(),
+                    divisor: printed_nonzero!(2),
                 },
                 tapped: false,
             }],

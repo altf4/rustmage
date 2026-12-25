@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             Instruction::DrawRemembered(AmountValue::Divided {
                 value: &AmountValue::Stat(StatValue::DistinctControlledCreatureTypesExcept("Borg")),
-                divisor: std::num::NonZeroU16::new(5).unwrap(),
+                divisor: printed_nonzero!(5),
             }),
             Instruction::IfRememberedDrawsBelow {
                 minimum: 3,

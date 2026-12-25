@@ -53,7 +53,7 @@ impl Game {
         self.state
             .roles
             .as_mut()
-            .unwrap()
+            .or_rollback("active roles")
             .resolved_ability_modifications
             .push(ResolvedAbilityModificationView {
                 recipient,

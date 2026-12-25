@@ -122,8 +122,7 @@ impl Game {
 
     fn replace_destruction_with_healing(&mut self, id: CardId) {
         let mut counters = self.counter_amounts(id).to_owned();
-        let amount = counters.get(CounterKind::PlusOne);
-        counters.remove(CounterKind::PlusOne, amount);
+        counters.set(CounterKind::PlusOne, 0);
         self.set_counters(id, counters);
         let object = &mut self.state.objects[id as usize];
         object.damage = 0;

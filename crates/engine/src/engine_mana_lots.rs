@@ -314,7 +314,8 @@ impl Quality {
                 ManaRestriction::SpellKinds(kinds) => ManaRestrictionView::SpellKinds(kinds),
                 ManaRestriction::CreatureSpellSubtype(subtype) => {
                     ManaRestrictionView::CreatureSpell(
-                        CreatureType::from_name(subtype).expect("typed creature mana restriction"),
+                        CreatureType::from_name(subtype)
+                            .or_rollback("typed creature mana restriction"),
                     )
                 }
                 ManaRestriction::SpellSubtypeAny(subtypes) => {
@@ -898,7 +899,7 @@ impl SpendRequest {
             remaining,
         )
         .into_iter()
-        .map(|allocation| allocation.map(|used| u32::try_from(used).expect("concrete payment")))
+        .map(|allocation| allocation.map(|used| u32::try_from(used).capacity("concrete payment")))
         .collect()
     }
 
@@ -921,8 +922,8 @@ impl SpendRequest {
             for (color, value) in group.iter_mut().enumerate() {
                 let (minimum, _) = supply
                     .bounds(lot, color, remaining, self.costs.first().copied())
-                    .expect("validated payment has a debit");
-                *value = u32::try_from(minimum).expect("concrete payment");
+                    .or_rollback("validated payment has a debit");
+                *value = u32::try_from(minimum).capacity("concrete payment");
                 remaining[color] -= minimum;
                 supply.commit(lot, color, minimum);
             }
@@ -956,8 +957,8 @@ impl SpendChoice {
                 .bounds(lot, self.cursor % 6, self.remaining, cost)
             {
                 intervals.push((
-                    u32::try_from(lo).expect("concrete payment"),
-                    u32::try_from(hi).expect("concrete payment"),
+                    u32::try_from(lo).capacity("concrete payment"),
+                    u32::try_from(hi).capacity("concrete payment"),
                 ));
             }
         };
@@ -1016,7 +1017,7 @@ impl SpendChoice {
             }
         }
         let minimum = joined[0].0;
-        let maximum = joined.last().unwrap().1;
+        let maximum = joined.last().or_rollback("joined").1;
         // Materialize separated display ranges only for the public menu.
         // A single raw choice is checked directly against the intervals.
         let values =
@@ -1070,7 +1071,7 @@ pub(super) fn add_bonus_lots(lots: &mut Vec<Lot>, bonus: &[(Quality, Mana)]) {
         let amounts = mana.map(u128::from);
         let key = quality
             .tap_bonus_key()
-            .expect("tap bonus captures an ordinary producer");
+            .or_rollback("tap bonus captures an ordinary producer");
         if let Some(index) = first.insert(key, lots.len()) {
             merge_lot(&mut lots[index], amounts);
         } else {
@@ -1210,7 +1211,7 @@ impl Game {
         }
         let purpose = purpose.with_live_characteristics(self, actor);
         available(pool.map(u128::from), self.mana_lots(actor), purpose)
-            .map(|amount| u32::try_from(amount).expect("subset of concrete mana pool"))
+            .map(|amount| u32::try_from(amount).capacity("subset of concrete mana pool"))
     }
     pub(super) fn mana_quality(
         &self,
@@ -1328,7 +1329,7 @@ impl Game {
         });
         self.add_mana_tap_event(
             item.controller,
-            item.source.expect("mana ability source").object,
+            item.source.or_rollback("mana ability source").object,
             item.tap_mana_bonus(self),
             mana,
             quality,
@@ -1813,7 +1814,7 @@ impl Game {
                     amounts: group
                         .lot
                         .amounts
-                        .map(|n| u32::try_from(n).expect("concrete lot bound")),
+                        .map(|n| u32::try_from(n).capacity("concrete lot bound")),
                 }
             }));
         }
@@ -1823,7 +1824,7 @@ impl Game {
         &mut self,
         actor: Player,
         action: Action,
-        checkpoint: State,
+        checkpoint: &State,
         revision: u64,
     ) {
         let request = self
@@ -1850,7 +1851,7 @@ impl Game {
         }
         // Discard the tentative pure-state transaction using apply's original
         // checkpoint. RNG, costs, trigger queues and revisions all roll back.
-        self.state = checkpoint;
+        self.state = checkpoint.clone();
         self.state.mana_lots.get_or_insert_default().choice = Some(Box::new(choice));
         self.state.pending = Pending::ManaLotSpend { player: actor };
         self.revision = revision.checked_add(1).capacity("revision exhausted");
@@ -1863,7 +1864,11 @@ impl Game {
     ) -> Result<(), Error> {
         if action == Action::Concede {
             before(self, &action);
-            self.state.mana_lots.as_mut().unwrap().choice = None;
+            self.state
+                .mana_lots
+                .as_mut()
+                .ok_or(Error::InvalidState("mana lots"))?
+                .choice = None;
             return self.apply_transaction(actor, action);
         }
         if self.semantic_actor() != Some(actor) {
@@ -1886,22 +1891,23 @@ impl Game {
             return Err(Error::IllegalAction);
         }
         before(self, &action);
-        let mut choice = self
+        let lots = self
             .state
             .mana_lots
             .as_mut()
-            .unwrap()
+            .ok_or(Error::InvalidState("mana lots"))?;
+        let mut choice = lots
             .choice
             .take()
-            .unwrap();
+            .ok_or(Error::InvalidState("mana lot choice"))?;
         choice.commit(amount);
         if choice.advance() {
-            self.state.mana_lots.as_mut().unwrap().choice = Some(choice);
+            lots.choice = Some(choice);
             self.revision = self.revision.checked_add(1).capacity("revision exhausted");
             return Ok(());
         }
         self.state.pending = choice.pending;
-        self.state.mana_lots.as_mut().unwrap().replay = Some(
+        lots.replay = Some(
             choice
                 .request
                 .concrete_allocation(&choice.spent, choice.remaining)
@@ -1934,7 +1940,7 @@ impl Game {
             source.treasure_mana_only = item.cast.is_some_and(|c| c.treasure_mana_only);
             source.color_payment_source = item.cast.and_then(|c| c.color_payment_source);
             source.linked_mana_source =
-                self.threshold_linked_source(item.source.expect("object-backed packet").id);
+                self.threshold_linked_source(item.source.or_rollback("object-backed packet").id);
             Purpose::Spell(source)
         } else if let StackKind::ActivatedAbility { ability } = item.kind {
             let source = if self
@@ -1981,7 +1987,7 @@ impl Game {
             source.subtypes = a
                 .item
                 .source
-                .expect("spell announcement")
+                .or_rollback("spell announcement")
                 .facts
                 .granted_subtypes;
         }
@@ -2014,7 +2020,7 @@ impl Game {
             || self.state.announcing.as_ref().is_some_and(|a| {
                 a.item
                     .source
-                    .expect("cost announcement has object source")
+                    .or_rollback("cost announcement has object source")
                     .id
                     == card
                     && a.item.cast.is_some_and(|c| c.spend_any_mana)
@@ -2037,7 +2043,7 @@ impl Game {
             || self.state.announcing.as_ref().is_some_and(|a| {
                 a.item
                     .source
-                    .expect("cost announcement has object source")
+                    .or_rollback("cost announcement has object source")
                     .id
                     == card
                     && a.item.cast.is_some_and(|c| c.stash_origin)
@@ -2069,7 +2075,8 @@ impl Game {
         }
         let pool = self.state.players[actor.index()].mana.map(u128::from);
         let purpose = purpose.with_live_characteristics(self, actor);
-        let lots = self.state.mana_lots.as_ref().unwrap().pools[actor.index()].clone();
+        let lots =
+            self.state.mana_lots.as_ref().or_rollback("mana lots").pools[actor.index()].clone();
         let ordinary = payable_ordinary(pool, &lots, purpose);
         let available = available(pool, &lots, purpose);
         assert!(
@@ -2079,7 +2086,13 @@ impl Game {
                 .all(|(i, n)| u128::from(*n) <= available[i]),
             "validated mana purpose"
         );
-        let replay = self.state.mana_lots.as_mut().unwrap().replay.take();
+        let replay = self
+            .state
+            .mana_lots
+            .as_mut()
+            .or_rollback("mana lots")
+            .replay
+            .take();
         let selected = if let Some(selected) = replay {
             selected
         } else {
@@ -2094,7 +2107,7 @@ impl Game {
                     }
                 }
             }
-            let state = self.state.mana_lots.as_mut().unwrap();
+            let state = self.state.mana_lots.as_mut().or_rollback("mana lots");
             assert!(state.trace.is_none(), "one committed payment per action");
             let request = SpendRequest {
                 costs: state.prepared.take().unwrap_or_default(),
@@ -2115,7 +2128,7 @@ impl Game {
         };
         self.record_cast_mana_spent_lots(&lots, &selected);
         let mut outcome = SpendOutcome::default();
-        let state = self.state.mana_lots.as_mut().unwrap();
+        let state = self.state.mana_lots.as_mut().or_rollback("mana lots");
         let mut ordinary_payment = payment;
         let mut inert_copy_sources = Vec::new();
         // Attribute all lots from one producer to its first payment row.
@@ -2183,7 +2196,10 @@ impl Game {
             if allocation != [0; 6]
                 && original.quality.spell_bonus == ManaSpellBonusView::CopyRedInstantSorcery
             {
-                let source = original.quality.copy_source.expect("copy mana attribution");
+                let source = original
+                    .quality
+                    .copy_source
+                    .or_rollback("copy mana attribution");
                 if matches!(purpose, Purpose::Spell(facts) if facts.kinds & (4 | 8) != 0 && facts.card.colors() & 8 != 0)
                 {
                     let amount = allocation.into_iter().map(u64::from).sum();
@@ -2207,7 +2223,7 @@ impl Game {
         // The legacy retained-red subset is contained in the ordinary residual.
         let player = &mut self.state.players[actor.index()];
         let ordinary_red =
-            u32::try_from(ordinary[3]).expect("concrete ordinary bound") - player.combat_red_mana;
+            u32::try_from(ordinary[3]).capacity("concrete ordinary bound") - player.combat_red_mana;
         player.combat_red_mana -= ordinary_payment[3].saturating_sub(ordinary_red);
         for (held, paid) in player.mana.iter_mut().zip(payment) {
             *held -= paid
@@ -2440,7 +2456,7 @@ fn lift_spending_allocation(
         };
         for (color, left) in debit.iter_mut().enumerate() {
             let used = (*left).min(lot.amounts[color]);
-            allocation[index][color] = u64::try_from(used).expect("funding payment bound");
+            allocation[index][color] = u64::try_from(used).capacity("funding payment bound");
             *left -= used;
         }
     }
@@ -2505,7 +2521,7 @@ pub(super) fn visit_cost_allocations(
             if lo != hi && auto_tap::limits::active() {
                 auto_tap::limits::hand_off();
             }
-            selected[row][color] = u64::try_from(lo).expect("funding payment bound");
+            selected[row][color] = u64::try_from(lo).capacity("funding payment bound");
             supply.commit(lot, color, lo);
             left[color] -= lo;
         }

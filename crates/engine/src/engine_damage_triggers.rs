@@ -80,7 +80,7 @@ impl Game {
         if event.combat || event.source.facts.colors() == 0 {
             return;
         }
-        let amount = u128::try_from(event.amount).expect("positive damage");
+        let amount = u128::try_from(event.amount).capacity("positive damage");
         let totals = &mut self.state.players[event.source.controller.index()]
             .noncombat_damage_dealt_by_color_this_turn;
         add_noncombat_color_totals(totals, event.source.facts.colors(), amount);
@@ -269,11 +269,7 @@ impl Game {
                         if self.has_subtype(recipient.card, subtype)
                             && self.queue_trigger_from(&source, index, grant.map(Box::new))
                         {
-                            self.state
-                                .pending_triggers
-                                .last_mut()
-                                .unwrap()
-                                .refer_objects([recipient]);
+                            self.state.pending_trigger_mut().refer_objects([recipient]);
                         }
                     }
                 }
@@ -284,9 +280,7 @@ impl Game {
                     && self.queue_trigger_from(&source, index, grant.map(Box::new))
                 {
                     self.state
-                        .pending_triggers
-                        .last_mut()
-                        .unwrap()
+                        .pending_trigger_mut()
                         .set_event_object(EventObjectView {
                             object: reference,
                             facts: EventObjectFacts::DamageDealt { amount },
@@ -317,7 +311,7 @@ impl Game {
         };
         let source = spell
             .source
-            .expect("resolving instant or sorcery has a source");
+            .or_rollback("resolving instant or sorcery has a source");
         let amount = events
             .iter()
             .filter(|event| {
@@ -326,7 +320,7 @@ impl Game {
                     && event.target == Target::Card(target.card)
             })
             .fold(0u128, |sum, event| {
-                sum.checked_add(u128::try_from(event.amount).expect("positive damage"))
+                sum.checked_add(u128::try_from(event.amount).capacity("positive damage"))
                     .capacity("spell target damage amount exhausted")
             });
         if amount == 0
@@ -347,7 +341,7 @@ impl Game {
                     == TriggerCondition::ControlledSpellDamagesSoleCreatureTarget
                     && self.queue_trigger_from(&observer, index, grant.map(Box::new))
                 {
-                    let packet = self.state.pending_triggers.last_mut().unwrap();
+                    let packet = self.state.pending_trigger_mut();
                     packet.set_event_object(EventObjectView {
                         object: target,
                         facts: EventObjectFacts::DamageDealt { amount },
@@ -411,9 +405,7 @@ impl Game {
                             amount as u128,
                         );
                         self.state
-                            .pending_triggers
-                            .last_mut()
-                            .unwrap()
+                            .pending_trigger_mut()
                             .refer_objects([recipient, dealer.reference]);
                     }
                 }
@@ -453,7 +445,7 @@ impl Game {
                 .entry((event.source, player, event.combat))
                 .or_insert(0u128);
             *amount = amount
-                .checked_add(u128::try_from(event.amount).expect("positive damage"))
+                .checked_add(u128::try_from(event.amount).capacity("positive damage"))
                 .capacity("damage amount exhausted");
         }
         if hits.is_empty() {
@@ -679,17 +671,15 @@ impl Game {
                                 continue;
                             }
                             if self.queue_trigger_from(&source, index, grant.map(Box::new)) {
-                                self.state
-                                    .pending_triggers
-                                    .last_mut()
-                                    .unwrap()
-                                    .set_event_object(EventObjectView {
+                                self.state.pending_trigger_mut().set_event_object(
+                                    EventObjectView {
                                         object: hit.object,
                                         facts: EventObjectFacts::ExcessDamage { amount },
                                         semantic_objects: None,
                                         conniver_creature: None,
                                         subtype_lki: None,
-                                    });
+                                    },
+                                );
                             }
                         }
                     }
@@ -774,11 +764,7 @@ impl Game {
                     {
                         self.capture_damage_received_trigger(ability.program, recipient, amount);
                         if condition == combat {
-                            self.state
-                                .pending_triggers
-                                .last_mut()
-                                .unwrap()
-                                .creature_combat_event =
+                            self.state.pending_trigger_mut().creature_combat_event =
                                 Some(Box::new(CreatureCombatEventView { dealer, amount }));
                         }
                     }
@@ -832,7 +818,7 @@ impl Game {
             }
             let amount = hits.entry(self.object_ref(id)).or_insert(0u128);
             *amount = amount
-                .checked_add(u128::try_from(event.amount).expect("positive damage"))
+                .checked_add(u128::try_from(event.amount).capacity("positive damage"))
                 .capacity("damage-received amount exhausted");
         }
         if hits.is_empty() {
@@ -889,7 +875,12 @@ impl Game {
             }
         }
         if has_temporary_observers {
-            let grants = self.state.temporary_abilities.as_ref().unwrap().to_vec();
+            let grants = self
+                .state
+                .temporary_abilities
+                .as_ref()
+                .or_rollback("temporary abilities")
+                .to_vec();
             for grant in grants {
                 let Some(&amount) = hits.get(&grant.recipient) else {
                     continue;
@@ -978,7 +969,7 @@ impl Game {
                         Target::Card(id) => Some(self.object_ref(id)),
                         _ => None,
                     };
-                    let packet = self.state.pending_triggers.last_mut().unwrap();
+                    let packet = self.state.pending_trigger_mut();
                     Self::bind_damage_dealer(packet, dealer);
                     if let Some(recipient) = recipient {
                         packet.damage_received =
@@ -1096,14 +1087,18 @@ impl Game {
         if !self.queue_trigger_from(recipient, index, grant.map(Box::new)) {
             return;
         }
-        let packet = self.state.pending_triggers.last_mut().unwrap();
+        let packet = self.state.pending_trigger_mut();
         Self::bind_damage_dealer(packet, dealer);
         if packet.triggered_ability().condition.event()
             == TriggerCondition::SelfDamagedBySourceTrackController
         {
             // Keep the event player for historical consumers and let the exact
             // event object refresh the dealer's last-known facts on departure.
-            packet.event_object.as_mut().unwrap().facts = EventObjectFacts::DamageActor(dealer);
+            packet
+                .event_object
+                .as_mut()
+                .or_rollback("event object")
+                .facts = EventObjectFacts::DamageActor(dealer);
         }
         packet.damage_received = Some(Box::new(DamageReceivedView {
             recipient: recipient.reference,
@@ -1149,9 +1144,7 @@ impl Game {
         }) {
             let controller = self.state.objects[recipient.card as usize].controller;
             self.state
-                .pending_triggers
-                .last_mut()
-                .unwrap()
+                .pending_trigger_mut()
                 .set_event_object(EventObjectView {
                     object: recipient,
                     facts: EventObjectFacts::Controller(controller),
@@ -1160,11 +1153,8 @@ impl Game {
                     subtype_lki: None,
                 });
         }
-        self.state
-            .pending_triggers
-            .last_mut()
-            .unwrap()
-            .damage_received = Some(Box::new(DamageReceivedView { recipient, amount }));
+        self.state.pending_trigger_mut().damage_received =
+            Some(Box::new(DamageReceivedView { recipient, amount }));
     }
 
     fn queue_damage_trigger(
@@ -1183,7 +1173,7 @@ impl Game {
             .state
             .pending_triggers
             .last()
-            .unwrap()
+            .or_rollback("pending trigger")
             .triggered_ability();
         let program = ability.program;
         let copy_dealer = program.iter().any(|instruction| {
@@ -1206,7 +1196,7 @@ impl Game {
                     && self.object_ref(dealer.card) == *dealer
             })
             .map(|dealer| (dealer, self.copiable_recipe(dealer)));
-        let packet = self.state.pending_triggers.last_mut().unwrap();
+        let packet = self.state.pending_trigger_mut();
         let retain_event_player = ability.condition.event()
             == TriggerCondition::CombatDamageToController
             || program.iter().any(|instruction| {

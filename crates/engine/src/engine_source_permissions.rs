@@ -193,10 +193,10 @@ impl Game {
             .state
             .exiled_copy_grants
             .as_ref()
-            .unwrap()
+            .or_rollback("exiled copy grants")
             .iter()
             .find(|row| row.recipient == source)
-            .unwrap();
+            .or_rollback("announce exiled copy grant");
         let mut item = self.exiled_copy_packet(row, actor);
         item.id = self.next_stack_id();
         self.state.passes = 0;
@@ -351,7 +351,7 @@ impl Game {
                 } => Some((spells, maximum_mana_value, lands, granted_trigger)),
                 _ => None,
             })
-            .expect("exact graveyard play source");
+            .or_rollback("exact graveyard play source");
         (definition, spells, maximum, lands, grant)
     }
 
@@ -397,7 +397,7 @@ impl Game {
             }
             SourcePlayKind::GraveyardCastSacrificeCreature => {
                 let provider = self.copiable_recipe(source).definition;
-                let spells = provider
+                let spells = match provider
                     .static_ability_groups()
                     .iter()
                     .flat_map(|group| group.fragments)
@@ -407,7 +407,7 @@ impl Game {
                         ) => Some(filter),
                         _ => None,
                     })
-                    .expect("exact graveyard sacrifice permission");
+                     { Some(value) => value, None => return false };
                 (spells, None, false)
             }
             _ => {
@@ -427,7 +427,7 @@ impl Game {
     pub(super) fn record_source_cast_finality(&mut self, item: &SpellView, kind: SourcePlayKind) {
         if kind == SourcePlayKind::GraveyardArtifactCreatureFinality {
             self.record_cast_entry_counters(
-                item.source.expect("cast permanent").object,
+                item.source.or_rollback("cast permanent").object,
                 CounterKind::Finality,
                 1,
             );
@@ -700,7 +700,7 @@ impl Game {
             .state
             .outside_game
             .as_ref()
-            .unwrap()
+            .or_rollback("outside game")
             .card(actor, selection);
         let object = self.allocate_outside_play_object(actor, card);
         self.state.outside_play = Some(OutsidePlay {
@@ -720,7 +720,9 @@ impl Game {
         if emit(Action::CancelOutsideSourcePlay) {
             return true;
         }
-        let offer = self.state.outside_play.as_ref().unwrap();
+        let Some(offer) = self.state.outside_play.as_ref() else {
+            return false;
+        };
         let actor = offer.player;
         let card = offer.object.card;
         let definition = self.state.objects[card as usize].card;
@@ -842,7 +844,7 @@ impl Game {
     }
 
     pub(super) fn cancel_outside_source_play(&mut self) {
-        let offer = self.state.outside_play.take().unwrap();
+        let offer = self.state.outside_play.take().or_rollback("outside play");
         assert_eq!(offer.object.card as usize + 1, self.state.objects.len());
         self.state.objects.pop();
         self.state.pending = Pending::Priority;
@@ -851,20 +853,27 @@ impl Game {
     pub(super) fn commit_outside_disguise(&mut self) -> CardId {
         // The face-down spell could be any of the known disguise candidates.
         // Preserve public knowledge of unrelated outside cards.
-        let p = self.state.outside_play.as_ref().unwrap().player.index();
-        let outside = self.state.outside_game.as_mut().unwrap();
+        let p = self
+            .state
+            .outside_play
+            .as_ref()
+            .or_rollback("outside play")
+            .player
+            .index();
+        let outside = self.state.outside_game.as_mut().or_rollback("outside game");
         let pool = &outside.pools[p];
         outside.known[p].retain(|&index| pool[usize::from(index)].disguise_spec().is_none());
         self.commit_outside_source_play()
     }
 
     pub(super) fn commit_outside_source_play(&mut self) -> CardId {
-        let offer = self.state.outside_play.take().unwrap();
-        let card = self.state.outside_game.as_mut().unwrap().take_card(
-            offer.player,
-            offer.selection,
-            false,
-        );
+        let offer = self.state.outside_play.take().or_rollback("outside play");
+        let card = self
+            .state
+            .outside_game
+            .as_mut()
+            .or_rollback("outside game")
+            .take_card(offer.player, offer.selection, false);
         assert_eq!(self.state.objects[offer.object.card as usize].card, card);
         if let Some(source) = offer.source {
             self.use_source_play(
@@ -873,7 +882,11 @@ impl Game {
                 SourcePlayKind::GraveyardOrOutsidePermanent,
             );
         } else {
-            self.state.outside_game.as_mut().unwrap().plays_remaining[offer.player.index()] -= 1;
+            self.state
+                .outside_game
+                .as_mut()
+                .or_rollback("outside game")
+                .plays_remaining[offer.player.index()] -= 1;
         }
         self.state.pending = Pending::Priority;
         offer.object.card

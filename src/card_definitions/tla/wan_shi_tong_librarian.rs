@@ -18,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     PlayerSet::Controller,
                     AmountValue::Divided {
                         value: &AmountValue::ChosenX,
-                        divisor: std::num::NonZeroU16::new(2).unwrap(),
+                        divisor: printed_nonzero!(2),
                     },
                 ),
             ],

@@ -262,9 +262,9 @@ impl Game {
         self.add_combats_after_current_main(1);
         let mut trigger = Self::begin_combat_packet(item, ability);
         trigger.id = self.next_stack_id();
-        let rules = self.state.combat_rules.as_mut().unwrap();
+        let rules = self.state.combat_rules.as_mut().or_rollback("combat rules");
         let position = if rules.inserted_phases.is_empty() {
-            ScheduledCombatPosition::AfterMain(rules.after_main.unwrap().remaining)
+            ScheduledCombatPosition::AfterMain(rules.after_main.or_rollback("after main").remaining)
         } else {
             ScheduledCombatPosition::Inserted(
                 u64::try_from(rules.inserted_phases.len() - 1)

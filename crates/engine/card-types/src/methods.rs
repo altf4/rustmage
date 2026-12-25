@@ -1,4 +1,5 @@
 //! Queries that depend only on a printed ability or counter values.
+use crate::capacity::CapacityExt;
 use crate::cards::*;
 use crate::engine::Zone;
 
@@ -32,7 +33,7 @@ impl ActivatedAbility {
                 .take_while(|i| **i == Instruction::ActivationX)
                 .count(),
         )
-        .expect("activation X header count")
+        .capacity("activation X header count")
     }
     pub fn minimum_x(&self) -> u32 {
         match self.program.first() {

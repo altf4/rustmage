@@ -1,6 +1,6 @@
 const HALF_ROUNDED_UP: AmountValue = AmountValue::Divided {
     value: &AmountValue::Sum(&[AmountValue::RememberedExileManaValue, AmountValue::Fixed(1)]),
-    divisor: std::num::NonZeroU16::new(2).unwrap(),
+    divisor: printed_nonzero!(2),
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {

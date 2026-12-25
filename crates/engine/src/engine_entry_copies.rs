@@ -161,19 +161,20 @@ pub(super) fn candidate<W: ability_world::CharacteristicWorld + ?Sized>(
         | EntryCopySource::BattlefieldWithControlledCounter(_)
         | EntryCopySource::BattlefieldAtMostManaSpent => {
             !entering.contains(id)
-                && definition
-                    .entry_copy()
-                    .unwrap()
-                    .filters
-                    .iter()
-                    .any(|&filter| {
-                        battlefield_groups::filter_matches_in_world(
-                            world,
-                            filter,
-                            movement.controller,
-                            id,
-                        )
-                    })
+                && match definition.entry_copy() {
+                    Some(value) => value,
+                    None => return false,
+                }
+                .filters
+                .iter()
+                .any(|&filter| {
+                    battlefield_groups::filter_matches_in_world(
+                        world,
+                        filter,
+                        movement.controller,
+                        id,
+                    )
+                })
                 && (source != EntryCopySource::BattlefieldAtMostManaSpent
                     || world.mana_value(id)
                         <= movement
@@ -280,7 +281,10 @@ pub(super) fn apply_choice(
         EntryCopySource::GraveyardLand { tapped: true }
     );
     apply_blueprint(movement, recipe);
-    let preparation = movement.copy_preparation.as_mut().unwrap();
+    let preparation = movement
+        .copy_preparation
+        .as_mut()
+        .or_rollback("copy preparation");
     preparation.exile = exile;
     if let Some(counters) = entry_counters {
         for kind in CounterKind::ALL {
@@ -332,7 +336,7 @@ impl Game {
         index: usize,
         only: Option<ObjectRef>,
     ) -> impl Iterator<Item = ObjectRef> + '_ {
-        let batch = self.state.entry_batch.as_ref().unwrap();
+        let batch = self.state.entry_batch.as_ref().or_rollback("entry batch");
         let movement = &batch.moves[index];
         let mut entering = linear::IdSet::default();
         let ids = if needs_copy(movement) {
@@ -360,12 +364,21 @@ impl Game {
                 }
                 return false;
             };
-            let movement = &self.state.entry_batch.as_ref().unwrap().moves[index];
+            let movement = &self
+                .state
+                .entry_batch
+                .as_ref()
+                .or_rollback("entry batch")
+                .moves[index];
             let native = needs_copy(movement);
             let external =
                 next_entry_copies::applicable(self, movement, |m| self.ghost_entry_preview(m));
             if native && self.entry_copy_candidates(index, None).next().is_none() {
-                self.state.entry_batch.as_mut().unwrap().moves[index]
+                self.state
+                    .entry_batch
+                    .as_mut()
+                    .or_rollback("entry batch")
+                    .moves[index]
                     .copy_preparation
                     .get_or_insert_default()
                     .done = true;
@@ -380,15 +393,24 @@ impl Game {
                 index,
                 external: external.into_iter().map(|row| row.effect).collect(),
             };
-            self.state.entry_batch.as_mut().unwrap().offer = Some(offer);
+            self.state
+                .entry_batch
+                .as_mut()
+                .or_rollback("entry batch")
+                .offer = Some(offer);
             self.state.pending = Pending::EntryCopy { player };
             return true;
         }
     }
     pub(super) fn choose_entry_copy(&mut self, object: Option<ObjectRef>) {
-        let (index, ..) = self.entry_copy_offer().unwrap();
+        let (index, ..) = self.entry_copy_offer().or_rollback("entry copy offer");
         if let Some(object) = object {
-            let movement = &self.state.entry_batch.as_ref().unwrap().moves[index];
+            let movement = &self
+                .state
+                .entry_batch
+                .as_ref()
+                .or_rollback("entry batch")
+                .moves[index];
             let choice = chosen_blueprint(
                 self,
                 movement,
@@ -397,12 +419,21 @@ impl Game {
                 |m| self.ghost_entry_preview(m),
             );
             apply_choice(
-                &mut self.state.entry_batch.as_mut().unwrap().moves[index],
+                &mut self
+                    .state
+                    .entry_batch
+                    .as_mut()
+                    .or_rollback("entry batch")
+                    .moves[index],
                 object,
                 choice,
             );
         } else {
-            self.state.entry_batch.as_mut().unwrap().moves[index]
+            self.state
+                .entry_batch
+                .as_mut()
+                .or_rollback("entry batch")
+                .moves[index]
                 .copy_preparation
                 .get_or_insert_default()
                 .done = true;
@@ -426,8 +457,8 @@ impl Game {
         source.abilities = None;
         source.additional_triggers = 0;
         if self.queue_trigger(&source, usize::from(exile.ability)) {
-            let packet = self.state.pending_triggers.last_mut().unwrap();
-            packet.source.as_mut().unwrap().facts = facts;
+            let packet = self.state.pending_trigger_mut();
+            packet.source.as_mut().or_rollback("object source").facts = facts;
             packet.set_event_object(EventObjectView {
                 object: exile.object,
                 facts: EventObjectFacts::Identity,

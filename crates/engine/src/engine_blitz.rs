@@ -103,7 +103,7 @@ impl Game {
         let spec = self.state.objects[object.card as usize]
             .card
             .blitz_spec()
-            .expect("approved Blitz alternative");
+            .or_rollback("approved Blitz alternative");
         self.start_paid_cast_alternative(
             actor,
             object.card,
@@ -123,10 +123,10 @@ impl Game {
         let spec = self.state.objects[card as usize]
             .card
             .blitz_spec()
-            .expect("Blitz announcement requires a printed cost");
+            .or_rollback("Blitz announcement requires a printed cost");
         let mut item = self.cast_item(actor, card, [0; 6]);
-        item.cast.as_mut().expect("Blitz cast").method = CastMethod::Blitz;
-        if item.source.expect("Blitz source").card.x_symbols() > 0 {
+        item.cast.as_mut().or_rollback("Blitz cast").method = CastMethod::Blitz;
+        if item.source.or_rollback("Blitz source").card.x_symbols() > 0 {
             item.x = Some(0);
         }
         if let Some(approval) = approval {

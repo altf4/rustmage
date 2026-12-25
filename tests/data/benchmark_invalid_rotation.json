@@ -1,0 +1,16 @@
+{
+  "decks": {
+    "All Forests": {
+      "mainboard": [{"name": "Forest", "quantity": 60}],
+      "sideboard": [{"name": "Forest", "quantity": 15}]
+    },
+    "All Islands": {
+      "mainboard": [{"name": "Island", "quantity": 60}],
+      "sideboard": [{"name": "Island", "quantity": 15}]
+    },
+    "Five Elves": {
+      "mainboard": [{"name": "Forest", "quantity": 55}, {"name": "Llanowar Elves", "quantity": 5}],
+      "sideboard": [{"name": "Forest", "quantity": 15}]
+    }
+  }
+}

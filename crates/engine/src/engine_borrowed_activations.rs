@@ -194,7 +194,7 @@ pub(super) fn chosen_trigger_donor<W: CharacteristicWorld + ?Sized>(
     .then(|| AcquiredTriggersView {
         exiled: link.exiled,
         definition: donor.card,
-        cohort: link.chosen_cohort.expect("chosen linked donor"),
+        cohort: link.chosen_cohort.or_rollback("chosen linked donor"),
     })
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -973,7 +973,7 @@ impl Game {
         abilities(self, card)
             .into_iter()
             .find(|a| a.inherited.is_none() && a.donor == exiled && a.ability == index)
-            .expect("legal borrowed activation")
+            .or_rollback("legal borrowed activation")
     }
     pub(super) fn borrowed_activation_item(
         &mut self,
@@ -994,7 +994,7 @@ impl Game {
     ) -> SpellView {
         self.state.borrowed_slots = refreshed_slots(self);
         let descriptor = inherited_activations::descriptor(self, source, slot)
-            .expect("legal inherited activation");
+            .or_rollback("legal inherited activation");
         self.begin_borrowed_activation(actor, descriptor)
     }
     fn begin_borrowed_activation(&mut self, actor: Player, descriptor: Descriptor) -> SpellView {
@@ -1021,7 +1021,11 @@ impl Game {
         }
         self.bind_activation_source_quantities(&mut item, descriptor.rules().program);
         item.source_copy_recipe = Some(Box::new(
-            self.copiable_recipe(item.source.expect("activated ability has source").object),
+            self.copiable_recipe(
+                item.source
+                    .or_rollback("activated ability has source")
+                    .object,
+            ),
         ));
         item.borrowed_slot = Some(descriptor.slot);
         let cohort = descriptor.link_cohort();
@@ -1038,7 +1042,7 @@ impl Game {
         if self.start_direct_mana_output(item.clone(), counters.clone(), payment, production) {
             return;
         }
-        let source = item.source.expect("activated ability has source");
+        let source = item.source.or_rollback("activated ability has source");
         let actor = item.controller;
         let quality = self
             .announced_mana_quality(&item, Some(production))

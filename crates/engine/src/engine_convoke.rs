@@ -170,7 +170,7 @@ pub(super) fn payable_in<W: ability_world::CharacteristicWorld + ?Sized>(
     for mask in 1usize..32 {
         let i = mask.trailing_zeros() as usize;
         let deficit = u128::from(required[i]).saturating_sub(ordinary[i]);
-        needs[mask] = needs[mask ^ (1 << i)] + u64::try_from(deficit).unwrap();
+        needs[mask] = needs[mask ^ (1 << i)] + u64::try_from(deficit).capacity("payable in");
         let unmatched =
             u128::from(needs[mask]).saturating_sub(u128::from(subset[31] - subset[31 ^ mask]));
         if unmatched > flexible {
@@ -316,11 +316,7 @@ impl Game {
                     &[0; 32],
                 );
             Some(ConvokeChoiceView {
-                spell: a
-                    .item
-                    .source
-                    .expect("cost announcement has object source")
-                    .object,
+                spell: a.item.source?.object,
                 selected: f.selected.to_vec(),
                 remaining: f.remaining,
                 can_pay,
@@ -344,7 +340,7 @@ impl Game {
                 player: a.item.controller,
             };
         };
-        let cost = a.total_cost.expect("locked mana cost");
+        let cost = a.total_cost.or_rollback("locked mana cost");
         kind.open(a, cost)
     }
 
@@ -353,7 +349,7 @@ impl Game {
             .state
             .announcing
             .as_mut()
-            .expect("payment announcement");
+            .or_rollback("payment announcement");
         assert_eq!(a.item.kind, StackKind::Spell);
         a.initialize_cast_costs(matches!(kind, ContributorKind::Improvise));
         if a.cast_costs.is_some() {
@@ -362,7 +358,7 @@ impl Game {
             self.begin_ordered_costs();
             return;
         }
-        let cost = a.total_cost.expect("locked mana cost");
+        let cost = a.total_cost.or_rollback("locked mana cost");
         self.state.pending = kind.open(a, cost);
     }
 
@@ -372,10 +368,10 @@ impl Game {
             .state
             .announcing
             .as_mut()
-            .unwrap()
+            .or_rollback("active announcement")
             .convoke
             .as_mut()
-            .unwrap();
+            .or_rollback("convoke");
         assert!(contribution.apply(colors, &mut f.remaining));
         f.selected.push(ConvokePaymentView {
             object,
@@ -389,11 +385,10 @@ impl Game {
         proposed: Option<&Action>,
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
-        let a = self
-            .state
-            .announcing
-            .as_ref()
-            .expect("contributor announcement");
+        let a = match self.state.announcing.as_ref() {
+            Some(value) => value,
+            None => return false,
+        };
         if !self.tap_contributors_valid(a) {
             return false;
         }
@@ -559,7 +554,12 @@ impl Game {
                 return true;
             }
             if substitute {
-                let action = match payment.unwrap().kind {
+                let action = match match payment {
+                    Some(value) => value,
+                    None => return false,
+                }
+                .kind
+                {
                     waterbend::TapPaymentKind::Waterbend(_) => Action::ChooseWaterbender { object },
                     waterbend::TapPaymentKind::Creatures => {
                         Action::ChooseCreatureTapPayment { object }

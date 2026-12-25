@@ -54,7 +54,10 @@ impl Game {
         chosen: &[ObjectRef],
         exact: bool,
     ) -> bool {
-        let minimum = usize::from(spec.kind.variable_cost_minimum().expect("ranged cost"));
+        let minimum = usize::from(match spec.kind.variable_cost_minimum() {
+            Some(value) => value,
+            None => return false,
+        });
         if exact && chosen.len() < minimum {
             return false;
         }
@@ -92,7 +95,11 @@ impl Game {
         if a.additional_group_complete || legality_work::rows(&selected).contains(&object) {
             return false;
         }
-        let source = a.item.source.expect("cost source").object;
+        let source = match a.item.source {
+            Some(value) => value,
+            None => return false,
+        }
+        .object;
         if !self.additional_candidate_for_funding(spec, a.item.controller, source, object) {
             return false;
         }
@@ -133,7 +140,11 @@ impl Game {
             self.funding_goal(a),
             self.purpose_for_item(&a.item),
             spec,
-            a.item.source.expect("cost source").object,
+            match a.item.source {
+                Some(value) => value,
+                None => return false,
+            }
+            .object,
             selected,
             true,
         )
@@ -143,7 +154,7 @@ impl Game {
             self.variable_cost_selection_complete(),
             "incomplete ranged cost"
         );
-        let a = self.state.announcing.as_mut().unwrap();
+        let a = self.state.active_announcement_mut();
         a.additional_group.get_or_insert_default();
         a.additional_group_complete = true;
         self.state.pending = Pending::PayCosts {
@@ -156,17 +167,26 @@ impl Game {
         a: &mut Announcement,
         spec: AdditionalCost,
     ) {
-        let source = a.item.source.expect("cost source").object;
-        let selected = a.additional_group.as_deref().expect("selected ranged cost");
+        let source = a.item.source.or_rollback("cost source").object;
+        let selected = a
+            .additional_group
+            .as_deref()
+            .or_rollback("selected ranged cost");
         assert!(a.additional_group_complete);
-        assert!(selected.len() >= usize::from(spec.kind.variable_cost_minimum().unwrap()));
+        if spec
+            .kind
+            .variable_cost_minimum()
+            .is_none_or(|minimum| selected.len() < usize::from(minimum))
+        {
+            transaction::abort("incomplete variable cost");
+        }
         let mut used = linear::IdSet::default();
         assert!(selected.iter().all(|&r| {
             used.insert(linear::identity(Some(r)))
                 && self.additional_candidate(spec, a.item.controller, source, r)
         }));
         if self.object_ref(source.card) == source && self.on_battlefield(source.card) {
-            a.item.source.as_mut().unwrap().facts =
+            a.item.source.as_mut().or_rollback("object source").facts =
                 DamageFacts::from_view(&self.object_view(source.card));
             self.refresh_local_source_counter_quantities(&mut a.item);
         }
@@ -186,7 +206,7 @@ impl Game {
                             .collect::<Vec<_>>(),
                         captures_power.then_some(&mut total_power),
                     )
-                    .expect("legal ranged sacrifice cost");
+                    .or_rollback("legal ranged sacrifice cost");
                 if captures_power {
                     a.item.sacrificed_power = Some(Box::new(total_power));
                 }
@@ -204,7 +224,9 @@ impl Game {
                             .map(|r| self.object_mana_value(r.card))
                             .try_fold(0u64, u64::checked_add)
                             .capacity("exiled mana value exhausted");
-                        assert!(value >= minimum.expect("announced target mana value"));
+                        if minimum.is_none_or(|minimum| value < minimum) {
+                            transaction::abort("unpaid target mana value");
+                        }
                         Some(value)
                     }
                     _ => None,
@@ -237,7 +259,7 @@ impl Game {
                     .map(|&r| (r, Zone::Exile))
                     .collect::<Vec<_>>(),
             )
-            .expect("legal exile cost");
+            .or_rollback("legal exile cost");
         if plans
             .iter()
             .any(|(_, plan)| !plan.prevented && plan.destination == Zone::Battlefield)
@@ -263,7 +285,7 @@ impl Game {
         } else {
             let events = self
                 .commit_atomic_zone_cost(plans)
-                .expect("valid exile batch");
+                .or_rollback("valid exile batch");
             let paid = PaidAdditionalCostView {
                 count: events
                     .iter()

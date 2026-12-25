@@ -194,7 +194,9 @@ impl Game {
     }
 
     fn advance_dungeon_room(&mut self, player: Player, room: u16) {
-        let position = self.dungeon_position(player).expect("dungeon before room");
+        let position = self
+            .dungeon_position(player)
+            .or_rollback("dungeon before room");
         self.record_dungeon_room(player, position.object, position.dungeon, room);
     }
 
@@ -265,10 +267,10 @@ impl Game {
             .state
             .dungeons
             .as_deref_mut()
-            .expect("dungeon before completion");
+            .or_rollback("dungeon before completion");
         let position = state.current[player.index()]
             .take()
-            .expect("marker before completion");
+            .or_rollback("marker before completion");
         let history = &mut state.completed[player.index()];
         if let Some((_, count)) = history
             .iter_mut()

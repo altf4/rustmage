@@ -52,7 +52,7 @@ impl SpellView {
                     .temporary_copy
                     .as_ref()
                     .map(|copy| copy.active_origin);
-        **self.backup.as_mut().unwrap() = BackupSnapshot::new(before, printed);
+        **self.backup.as_mut().or_rollback("backup") = BackupSnapshot::new(before, printed);
     }
 }
 
@@ -62,18 +62,21 @@ impl Game {
         if !item.is_backup() {
             return;
         }
-        let source = item.source.expect("Backup trigger has a source").object;
+        let source = item
+            .source
+            .or_rollback("Backup trigger has a source")
+            .object;
         if self.on_battlefield(source.card) && self.object_ref(source.card) == source {
             item.remember_pending_backup_source(&self.object_view(source.card));
         }
-        item.backup.as_mut().unwrap().frozen = true;
+        item.backup.as_mut().or_rollback("backup").frozen = true;
     }
 
     pub(super) fn grant_backup_abilities(&mut self, item: &SpellView, grants: BackupGrants) {
         let snapshot = item
             .backup
             .as_ref()
-            .expect("backup grant on a Backup trigger");
+            .or_rollback("backup grant on a Backup trigger");
         debug_assert!(snapshot.frozen);
         if !snapshot.printed {
             return;
@@ -81,7 +84,10 @@ impl Game {
         let Some(recipient) = item.targets.first().and_then(|bound| bound.object) else {
             return;
         };
-        let source = item.source.expect("Backup trigger has a source").object;
+        let source = item
+            .source
+            .or_rollback("Backup trigger has a source")
+            .object;
         if recipient == source
             || !self.on_battlefield(recipient.card)
             || self.object_ref(recipient.card) != recipient

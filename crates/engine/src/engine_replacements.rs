@@ -10,7 +10,7 @@ impl Game {
         use ability_world::CharacteristicWorld as _;
 
         let loyalty = self.counter_count(id, CounterKind::Loyalty);
-        let damage = u128::try_from(damage).expect("positive damage");
+        let damage = u128::try_from(damage).capacity("positive damage");
         if damage < u128::from(loyalty) || loyalty == 0 {
             return damage.min(u128::from(loyalty)) as u64;
         }
@@ -817,7 +817,7 @@ impl DamageBatch {
         }
         self.same_recipient_hits()
             .map(|(index, &event)| DamageEventOrderView {
-                index: u32::try_from(index).expect("owned damage event index"),
+                index: u32::try_from(index).capacity("owned damage event index"),
                 event,
             })
             .collect()
@@ -1390,7 +1390,7 @@ pub(super) fn counter_replacements<W: super::ability_world::CharacteristicWorld 
                 }
                 _ => provider.controller == p.controller && counter_applies(spec, p),
             };
-            let ability = u16::try_from(index).expect("immutable replacement index");
+            let ability = u16::try_from(index).capacity("immutable replacement index");
             if applies
                 && !applied(CounterReplacementId::Printed(reference, ability))
                 && (if definition != provider.card {
@@ -1414,7 +1414,7 @@ pub(super) fn counter_replacements<W: super::ability_world::CharacteristicWorld 
     // lets its controller choose the order with external counter effects.
     if p.phyrexian_life != 0 && p.amount.loyalty > 0 {
         for (index, spec) in p.card.replacement_effects().iter().enumerate() {
-            let ability = u16::try_from(index).expect("immutable replacement index");
+            let ability = u16::try_from(index).capacity("immutable replacement index");
             if *spec == ReplacementSpec::Compleated
                 && !applied(CounterReplacementId::Printed(p.object, ability))
             {
@@ -1509,7 +1509,7 @@ impl Game {
                     CastRelation::Opponent => batch.player != object.controller,
                     CastRelation::Any => true,
                 };
-                let ability = u16::try_from(index).expect("replacement index");
+                let ability = u16::try_from(index).capacity("replacement index");
                 if related
                     && !applied((reference, ability))
                     && ability_world::CharacteristicWorld::fragment_available(
@@ -1540,12 +1540,10 @@ impl Game {
         };
         if self.state.replacements.is_none() && self.proliferate_replacements(&batch).is_empty() {
             self.state
-                .resolving
-                .as_mut()
-                .unwrap()
+                .active_resolution_mut()
                 .proliferate
                 .as_mut()
-                .unwrap()
+                .or_rollback("proliferate")
                 .ready = true;
             return;
         }
@@ -1675,7 +1673,7 @@ impl Game {
             }
             let reference = self.object_ref(id);
             for (index, &spec) in object.card.replacement_effects().iter().enumerate() {
-                let ability = u16::try_from(index).expect("replacement index");
+                let ability = u16::try_from(index).capacity("replacement index");
                 let applies = match spec {
                     ReplacementSpec::DoubleCountersPlacedByController { condition } => {
                         object.controller == placed_by
@@ -1834,7 +1832,7 @@ impl Game {
         })
     }
     pub(super) fn double_controlled_token_creation_this_turn(&mut self, item: &SpellView) {
-        let source = item.source.expect("token replacement has a source");
+        let source = item.source.or_rollback("token replacement has a source");
         let roles = self.state.roles.get_or_insert_default();
         let id = roles.next_acquisition();
         roles.token_doublers.push(TokenDoublerView {
@@ -1849,7 +1847,9 @@ impl Game {
         let Some(recipient) = self.live_remembered_permanents().next() else {
             return;
         };
-        let source = item.source.expect("resolved damage replacement source");
+        let source = item
+            .source
+            .or_rollback("resolved damage replacement source");
         let roles = self.state.roles.get_or_insert_default();
         let id = roles.next_acquisition();
         roles
@@ -1865,8 +1865,10 @@ impl Game {
     }
 
     pub(super) fn double_damage_to_damaged_player_until_next_turn(&mut self, item: &SpellView) {
-        let event = item.damage_event.expect("player damage trigger");
-        let source = item.source.expect("resolved damage replacement source");
+        let event = item.damage_event.or_rollback("player damage trigger");
+        let source = item
+            .source
+            .or_rollback("resolved damage replacement source");
         let roles = self.state.roles.get_or_insert_default();
         let id = roles.next_acquisition();
         roles.damage_doublers.push(DamageDoublerView {
@@ -1882,7 +1884,9 @@ impl Game {
         item: &SpellView,
         amount: u16,
     ) {
-        let source = item.source.expect("resolved damage replacement source");
+        let source = item
+            .source
+            .or_rollback("resolved damage replacement source");
         let roles = self.state.roles.get_or_insert_default();
         let id = roles.next_acquisition();
         roles
@@ -1895,7 +1899,9 @@ impl Game {
             });
     }
     pub(super) fn increase_controlled_noncombat_damage_this_turn(&mut self, item: &SpellView) {
-        let source = item.source.expect("resolved damage replacement source");
+        let source = item
+            .source
+            .or_rollback("resolved damage replacement source");
         let roles = self.state.roles.get_or_insert_default();
         let id = roles.next_acquisition();
         roles
@@ -1905,7 +1911,9 @@ impl Game {
                 source: source.object,
                 source_card: source.card,
                 controller: item.controller,
-                amount: item.x.expect("damage increase activation has a chosen X"),
+                amount: item
+                    .x
+                    .or_rollback("damage increase activation has a chosen X"),
             });
     }
     pub(super) fn increase_own_creature_counters_this_turn(
@@ -1917,7 +1925,9 @@ impl Game {
         if amount == 0 {
             return;
         }
-        let source = item.source.expect("resolved counter replacement source");
+        let source = item
+            .source
+            .or_rollback("resolved counter replacement source");
         let roles = self.state.roles.get_or_insert_default();
         let id = roles.next_acquisition();
         roles
@@ -1939,7 +1949,9 @@ impl Game {
         if amount == 0 {
             return;
         }
-        let source = item.source.expect("resolved counter replacement source");
+        let source = item
+            .source
+            .or_rollback("resolved counter replacement source");
         let roles = self.state.roles.get_or_insert_default();
         let id = roles.next_acquisition();
         roles
@@ -1957,7 +1969,7 @@ impl Game {
         item: &SpellView,
         scope: CreatureDamageShieldScope,
     ) {
-        let source = item.source.expect("prevention source");
+        let source = item.source.or_rollback("prevention source");
         let roles = self.state.roles.get_or_insert_default();
         let id = roles.next_acquisition();
         roles
@@ -1997,7 +2009,7 @@ impl Game {
             let object = &self.state.objects[id as usize];
             let source = self.object_ref(id);
             for (index, &spec) in object.card.replacement_effects().iter().enumerate() {
-                let ability = u16::try_from(index).expect("immutable replacement index");
+                let ability = u16::try_from(index).capacity("immutable replacement index");
                 if applied(DamageReplacementId::Printed(source, ability))
                     || !self.continuous_fragment_available(id, |f| {
                         matches!(f, crate::cards::StaticAbilityFragment::Replacement(slot, _) if usize::from(*slot) == index)
@@ -2289,7 +2301,7 @@ impl Game {
             }
         }
         let applied = |source, kind| {
-            consumed.contains(prevention_key(source, kind).expect("consumable shield"))
+            consumed.contains(prevention_key(source, kind).or_rollback("consumable shield"))
         };
         let prevention_allowed = self.damage_prevention_allowed(event);
         let mut out = Vec::new();
@@ -2599,7 +2611,7 @@ impl Game {
             ReplacementSpec::RedirectControllerDamageToEnchantedCreature => {
                 event.target = Target::Card(
                     self.enchanted_damage_recipient(choice.source.card)
-                        .expect("applicable damage redirection has an enchanted recipient"),
+                        .or_rollback("applicable damage redirection has an enchanted recipient"),
                 );
             }
             ReplacementSpec::PreventSelfDamageWithCounters
@@ -2665,7 +2677,7 @@ impl Game {
             spec @ (ReplacementSpec::PreventSelfDamageRemovingCounters { kind, .. }
             | ReplacementSpec::PreventSelfDamageAndRemoveOneCounter(kind)
             | ReplacementSpec::PreventSelfDamageAndRemoveCounters(kind)) => {
-                let amount = u128::try_from(event.amount).expect("positive damage");
+                let amount = u128::try_from(event.amount).capacity("positive damage");
                 if self.damage_prevention_allowed(event) {
                     event.amount = 0;
                 }
@@ -2686,7 +2698,7 @@ impl Game {
             }
             ReplacementSpec::PreventSelfDamageWithReflexive { ability } => {
                 let prevented = u128::try_from(std::mem::take(&mut event.amount))
-                    .expect("positive preventable damage");
+                    .capacity("positive preventable damage");
                 self.capture_prevention_result(
                     choice,
                     Some(ability),
@@ -2736,7 +2748,7 @@ impl Game {
                 .state
                 .pending_triggers
                 .pop()
-                .expect("queued reflexive trigger");
+                .or_rollback("queued reflexive trigger");
             // CR 603.12: a new reflexive ability is not a triggered ability of the permanent.
             packet.additional_triggers = 0;
             Box::new(packet)
@@ -2840,7 +2852,7 @@ impl Game {
             .damage_replacements(&batch.events[batch.next], &batch.used)
             .into_iter()
             .find(|choice| choice.id() == id)
-            .expect("legal damage replacement");
+            .or_rollback("legal damage replacement");
         self.apply_damage_replacement(choice, batch);
     }
     pub(super) fn damage_replacement_candidates_exist(&self, events: &[DamageEvent]) -> bool {
@@ -3048,7 +3060,7 @@ impl Game {
                 self.state
                     .entry_batch
                     .as_mut()
-                    .expect("owned entry counter batch")
+                    .or_rollback("owned entry counter batch")
                     .moves[index]
                     .counters = p.amount.clone();
             } else if self.on_battlefield(p.object.card)
@@ -3140,7 +3152,7 @@ impl Game {
             }
         }
         if completed {
-            match *completion.unwrap() {
+            match *completion.or_rollback("completion") {
                 CounterCompletion::Reflexive(context) => {
                     self.queue_reflexive(&context.item, context.ability, None)
                 }
@@ -3996,7 +4008,7 @@ impl Game {
         self.state
             .replacements
             .as_mut()
-            .unwrap()
+            .or_rollback("replacements")
             .work
             .push_back(Work::EmptyExplore {
                 explorer,
@@ -4021,7 +4033,7 @@ impl Game {
             for (i, &spec) in o.card.replacement_effects().iter().enumerate() {
                 if !self.continuous_fragment_available(id, |fragment| matches!(fragment,
                     crate::cards::StaticAbilityFragment::Replacement(slot, _) if usize::from(*slot) == i)) { continue; }
-                let ability = u16::try_from(i).expect("immutable replacement index");
+                let ability = u16::try_from(i).capacity("immutable replacement index");
                 let applicable = match spec {
                     ReplacementSpec::DoubleTokens { effects_only } => !effects_only || b.effect,
                     ReplacementSpec::MultiplyTokens { kinds, .. } => b.has_matching_group(kinds),
@@ -4074,7 +4086,7 @@ impl Game {
             ReplacementSpec::FirstTokensCopyAttached => {
                 let recipe = self
                     .attached_copy_recipe(choice.source)
-                    .expect("applicable attached permanent");
+                    .or_rollback("applicable attached permanent");
                 b.recipes = b
                     .groups
                     .iter_mut()
@@ -4093,14 +4105,14 @@ impl Game {
                 // The addition inherits the tapped instruction from its qualified creation.
                 let tapped = if let ReplacementSpec::AddTokenForSubtype { subtype, .. } = addition {
                     b.first_group_with_subtype(subtype)
-                        .expect("applicable token subtype")
+                        .or_rollback("applicable token subtype")
                         .tapped
                 } else if matches!(addition, ReplacementSpec::AddCreatureToken(_)) {
                     b.groups
                         .iter()
                         .enumerate()
                         .find(|(index, group)| group.amount > 0 && b.group_matches_kinds(*index, 1))
-                        .expect("qualified token group")
+                        .or_rollback("qualified token group")
                         .1
                         .tapped
                 } else {
@@ -4394,7 +4406,7 @@ impl Game {
             batch.groups.retain(|_| {
                 recipes
                     .next()
-                    .unwrap()
+                    .or_rollback("stage copy token batch")
                     .is_none_or(CopyRecipe::can_create_token)
             });
         }
@@ -4663,7 +4675,7 @@ impl Game {
                             self.state.replacements = Some(state);
                             return true;
                         }
-                        let item = self.state.resolving.as_ref().unwrap().item.clone();
+                        let item = self.state.active_resolution().item.clone();
                         self.register_delayed_token_cleanup(
                             &item,
                             created.into(),
@@ -4856,7 +4868,7 @@ impl Game {
                 }
             }
             let Some(active) = state.active.as_mut() else {
-                self.state.pending = state.resume.take().unwrap();
+                self.state.pending = state.resume.take().or_rollback("resume");
                 self.finish_face_up_counter_replacement();
                 if state.mode == ResumeMode::ActivationCosts
                     && self.state.activation_payment.is_some()
@@ -4884,12 +4896,10 @@ impl Game {
                                 unreachable!()
                             };
                             self.state
-                                .resolving
-                                .as_mut()
-                                .unwrap()
+                                .active_resolution_mut()
                                 .proliferate
                                 .as_mut()
-                                .unwrap()
+                                .or_rollback("proliferate")
                                 .ready = done.amount != 0;
                         }
                         [only] => {
@@ -4900,12 +4910,10 @@ impl Game {
                                 only.ability,
                             ) {
                                 self.state
-                                    .resolving
-                                    .as_mut()
-                                    .unwrap()
+                                    .active_resolution_mut()
                                     .proliferate
                                     .as_mut()
-                                    .unwrap()
+                                    .or_rollback("proliferate")
                                     .pending
                                     .push_front(siblings);
                             }
@@ -5358,11 +5366,14 @@ impl Game {
             .collect();
         if let TokenCompletion::LinkExilesToCopiedTrigger { group, exiled } = completion {
             // Interning preserves cohort partitions and may reuse the original template's timestamp.
-            let cohort = self.state.copied_trigger_groups.as_ref().unwrap()
-                [(group.get() - 1) as usize]
+            let cohort = self
+                .state
+                .copied_trigger_groups
+                .as_ref()
+                .or_rollback("copied trigger groups")[(group.get() - 1) as usize]
                 .templates()
                 .last()
-                .expect("added linked trigger")
+                .or_rollback("added linked trigger")
                 .cohort;
             for token in created {
                 let original = self
@@ -5381,7 +5392,7 @@ impl Game {
             return;
         }
         if matches!(completion, TokenCompletion::RememberEntrants) {
-            self.state.resolving.as_mut().unwrap().remembered_objects =
+            self.state.active_resolution_mut().remembered_objects =
                 (!created.is_empty()).then(|| created.into());
             return;
         }
@@ -5395,7 +5406,7 @@ impl Game {
             let any_aura = created.iter().any(|object| {
                 self.current_kinds(object.card) & 32 != 0 && self.has_subtype(object.card, "Aura")
             });
-            self.state.resolving.as_mut().unwrap().moved_count = Some(u64::from(any_aura));
+            self.state.active_resolution_mut().moved_count = Some(u64::from(any_aura));
             return;
         }
         if let TokenCompletion::SourceDeparture { item, ability } = completion {
@@ -5414,7 +5425,7 @@ impl Game {
             return;
         }
         if matches!(completion, TokenCompletion::Mobilize) {
-            let item = self.state.resolving.as_ref().unwrap().item.clone();
+            let item = self.state.active_resolution().item.clone();
             self.register_delayed_sacrifice(&item, created.clone());
         }
         if let TokenCompletion::AnimateNoncreatures(spec) = completion {
@@ -5463,7 +5474,7 @@ impl Game {
         let counters = match &completion {
             TokenCompletion::Counters { kind, amount } => Some(Counters::of(*kind, *amount)),
             TokenCompletion::PostEntryCounters { kind, amount } if !created.is_empty() => {
-                let item = &self.state.resolving.as_ref().unwrap().item;
+                let item = &self.state.active_resolution().item;
                 let count = u64::try_from(self.item_amount(*amount, item))
                     .capacity("created token counter quantity exhausted");
                 Some(Counters::of(*kind, count))
@@ -5495,12 +5506,10 @@ impl Game {
         {
             self.queue_reflexive(item, *ability, Some(first));
             self.state
-                .pending_triggers
-                .last_mut()
-                .unwrap()
+                .pending_trigger_mut()
                 .reflexive_subject
                 .as_mut()
-                .unwrap()
+                .or_rollback("reflexive subject")
                 .additional_objects = rest.to_vec();
         }
         if let TokenCompletion::RoleReflexive(c) = &completion
@@ -5586,7 +5595,7 @@ impl Game {
     }
 
     pub(super) fn choose_copied_saga_lore(&mut self, object: ObjectRef, amount: u8) {
-        let mut state = self.state.replacements.take().unwrap();
+        let mut state = self.state.replacements.take().or_rollback("replacements");
         let Some(Work::CopiedSagaLore { player, next, .. }) = state.work.front_mut() else {
             unreachable!("owned copy lore choice");
         };
@@ -5605,8 +5614,8 @@ impl Game {
     }
 
     pub(super) fn choose_created_token(&mut self, object: ObjectRef) {
-        let state = self.state.replacements.as_mut().unwrap();
-        let (source, _, _) = state.attachment.take().unwrap();
+        let state = self.state.replacements.as_mut().or_rollback("replacements");
+        let (source, _, _) = state.attachment.take().or_rollback("attachment");
         self.attach_equipment(source, object);
         self.advance_replacements(true);
     }
@@ -5614,22 +5623,24 @@ impl Game {
         &self,
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
-        let (_, recipients, optional) = self
-            .state
-            .replacements
-            .as_ref()
-            .unwrap()
-            .attachment
-            .as_ref()
-            .unwrap();
+        let (_, recipients, optional) = match match self.state.replacements.as_ref() {
+            Some(value) => value,
+            None => return false,
+        }
+        .attachment
+        .as_ref()
+        {
+            Some(value) => value,
+            None => return false,
+        };
         (*optional && emit(Action::ChooseOptional { accept: false }))
             || recipients
                 .iter()
                 .any(|&object| emit(Action::ChooseCreatedToken { object }))
     }
     pub(super) fn decline_created_attachment(&mut self) {
-        let state = self.state.replacements.as_mut().unwrap();
-        let (_, _, optional) = state.attachment.take().unwrap();
+        let state = self.state.replacements.as_mut().or_rollback("replacements");
+        let (_, _, optional) = state.attachment.take().or_rollback("attachment");
         assert!(optional, "mandatory creation attachment cannot be declined");
         self.advance_replacements(true);
     }
@@ -5641,16 +5652,17 @@ impl Game {
         })
     }
     pub(super) fn choose_self_counter_replacement(&mut self, effect: u16) {
-        let mut state = self.state.replacements.take().unwrap();
-        let Event::Counters(batch) = state.active.as_mut().unwrap() else {
+        let mut state = self.state.replacements.take().or_rollback("replacements");
+        let Event::Counters(batch) = state.active.as_mut().or_rollback("active") else {
             unreachable!()
         };
-        let (player, kind) = current_player_counter(batch, self.state.active).unwrap();
+        let (player, kind) =
+            current_player_counter(batch, self.state.active).or_rollback("current player counter");
         let selected = batch
             .remaining_self_effects(player, kind)
             .into_iter()
             .find(|e| e.effect == effect)
-            .unwrap();
+            .or_rollback("choose self counter replacement");
         apply_own_player_counter_replacement(batch, selected, self.state.active);
         self.state.replacements = Some(state);
         self.advance_replacements(true);
@@ -5661,14 +5673,14 @@ impl Game {
             self.run_program();
             return;
         }
-        let mut state = self.state.replacements.take().unwrap();
-        match state.active.as_mut().unwrap() {
+        let mut state = self.state.replacements.take().or_rollback("replacements");
+        match state.active.as_mut().or_rollback("active") {
             Event::Proliferate(batch) => {
                 let choice = self
                     .proliferate_replacements(batch)
                     .into_iter()
                     .find(|c| c.source == source && c.ability == ability)
-                    .unwrap();
+                    .or_rollback("choose replacement");
                 if let Some(siblings) = modify_proliferate(
                     choice.source_card.replacement_effects()[ability as usize],
                     batch,
@@ -5676,12 +5688,10 @@ impl Game {
                     ability,
                 ) {
                     self.state
-                        .resolving
-                        .as_mut()
-                        .unwrap()
+                        .active_resolution_mut()
                         .proliferate
                         .as_mut()
-                        .unwrap()
+                        .or_rollback("proliferate")
                         .pending
                         .push_front(siblings);
                 }
@@ -5695,7 +5705,8 @@ impl Game {
             Event::Counters(batch)
                 if current_player_counter(batch, self.state.active).is_some() =>
             {
-                let (player, kind) = current_player_counter(batch, self.state.active).unwrap();
+                let (player, kind) = current_player_counter(batch, self.state.active)
+                    .or_rollback("current player counter");
                 let amount = batch.player_events.events()[batch.next_player].amount;
                 let choice = self
                     .player_counter_replacements(
@@ -5708,7 +5719,7 @@ impl Game {
                     )
                     .into_iter()
                     .find(|c| c.source == source && c.ability == ability)
-                    .unwrap();
+                    .or_rollback("choose replacement");
                 self.apply_player_counter_replacement(batch, choice);
             }
             Event::Counters(batch) => {
@@ -5729,7 +5740,7 @@ impl Game {
                         }
                         _ => None,
                     })
-                    .unwrap();
+                    .or_rollback("choose replacement");
                 if choice.spec().optional_token_replacement() {
                     batch.optional = Some(choice);
                     self.state.replacements = Some(state);
@@ -5747,13 +5758,13 @@ impl Game {
             .counter_replacements(placement, &batch.used)
             .into_iter()
             .find(|choice| choice.id() == id)
-            .expect("offered counter replacement");
+            .or_rollback("offered counter replacement");
         choice.apply(placement);
         batch.used.push(id);
     }
 
     pub(super) fn choose_resolved_token_replacement(&mut self, effect: u64) {
-        let mut state = self.state.replacements.take().unwrap();
+        let mut state = self.state.replacements.take().or_rollback("replacements");
         let Some(Event::Tokens(batch)) = state.active.as_mut() else {
             unreachable!("resolved token replacement event")
         };
@@ -5761,13 +5772,13 @@ impl Game {
             .token_replacements(batch)
             .into_iter()
             .find(|choice| matches!(choice,TokenReplacement::Resolved(row) if row.id==effect))
-            .expect("applicable resolved token replacement");
+            .or_rollback("applicable resolved token replacement");
         self.modify_tokens(chosen, batch);
         self.state.replacements = Some(state);
         self.advance_replacements(true);
     }
     pub(super) fn choose_resolved_counter_replacement(&mut self, effect: u64) {
-        let mut state = self.state.replacements.take().unwrap();
+        let mut state = self.state.replacements.take().or_rollback("replacements");
         let Some(Event::Counters(batch)) = state.active.as_mut() else {
             unreachable!("resolved counter replacement event");
         };
@@ -5777,8 +5788,8 @@ impl Game {
     }
 
     pub(super) fn choose_resolved_damage_replacement(&mut self, effect: u64) {
-        let mut state = self.state.replacements.take().unwrap();
-        let Event::Damage(batch) = state.active.as_mut().unwrap() else {
+        let mut state = self.state.replacements.take().or_rollback("replacements");
+        let Event::Damage(batch) = state.active.as_mut().or_rollback("active") else {
             unreachable!("resolved damage replacement requires a damage event");
         };
         self.apply_chosen_damage_replacement(DamageReplacementId::Resolved(effect), batch);
@@ -5790,15 +5801,15 @@ impl Game {
         source: ObjectRef,
         kind: DamagePreventionKind,
     ) {
-        let mut state = self.state.replacements.take().unwrap();
-        let Event::Damage(batch) = state.active.as_mut().unwrap() else {
+        let mut state = self.state.replacements.take().or_rollback("replacements");
+        let Event::Damage(batch) = state.active.as_mut().or_rollback("active") else {
             unreachable!()
         };
         let choice = self
             .damage_preventions(&batch.events[batch.next], &batch.used_preventions)
             .into_iter()
             .find(|choice| choice.source == source && choice.kind == kind)
-            .unwrap();
+            .or_rollback("choose damage prevention");
         self.apply_damage_prevention(choice, batch);
         self.state.replacements = Some(state);
         self.advance_replacements(true);
@@ -5837,7 +5848,8 @@ impl Game {
                         self.consume_source_prevention(id, event)
                     }
                     DamagePreventionKind::CombatSourceForTokens(id) => {
-                        let amount = u128::try_from(event.amount).expect("positive damage packet");
+                        let amount =
+                            u128::try_from(event.amount).capacity("positive damage packet");
                         let receipts = batch
                             .prevented_for_tokens
                             .get_or_insert_with(Default::default);
@@ -5900,8 +5912,8 @@ impl Game {
         .unwrap_or(true)
     }
     pub(super) fn choose_damage_event(&mut self, index: u32) {
-        let mut state = self.state.replacements.take().unwrap();
-        let Event::Damage(batch) = state.active.as_mut().unwrap() else {
+        let mut state = self.state.replacements.take().or_rollback("replacements");
+        let Event::Damage(batch) = state.active.as_mut().or_rollback("active") else {
             unreachable!()
         };
         assert!(batch.offers_damage_event(index));
@@ -5923,14 +5935,16 @@ impl Game {
                 })
             });
         }
-        let active = self
-            .state
-            .replacements
-            .as_ref()
-            .unwrap()
-            .active
-            .as_ref()
-            .unwrap();
+        let active = match match self.state.replacements.as_ref() {
+            Some(value) => value,
+            None => return false,
+        }
+        .active
+        .as_ref()
+        {
+            Some(value) => value,
+            None => return false,
+        };
         if let Event::Tokens(batch) = active
             && let Some(choice) = batch.optional
         {
@@ -6002,7 +6016,10 @@ impl Game {
             Event::Proliferate(b) => self.proliferate_replacements(b),
             Event::Damage(_) => unreachable!("damage choices handled above"),
             Event::Counters(b) if current_player_counter(b, self.state.active).is_some() => {
-                let (player, kind) = current_player_counter(b, self.state.active).unwrap();
+                let (player, kind) = match current_player_counter(b, self.state.active) {
+                    Some(value) => value,
+                    None => return false,
+                };
                 self.player_counter_replacements(
                     player,
                     kind,
@@ -6162,7 +6179,7 @@ impl Game {
             Event::Counters(batch)
                 if current_player_counter(batch, self.state.active).is_some() =>
             {
-                let (player, kind) = current_player_counter(batch, self.state.active).unwrap();
+                let (player, kind) = current_player_counter(batch, self.state.active)?;
                 let self_counter_effects = batch.remaining_self_effects(player, kind);
                 let has_self_replacement = !self_counter_effects.is_empty();
                 Some(ReplacementChoiceView {
@@ -6181,9 +6198,7 @@ impl Game {
                         player,
                         kind,
                         amount: batch.player_events.events()[batch.next_player].amount,
-                        placed_by: batch
-                            .player_placed_by
-                            .expect("player counter effect controller"),
+                        placed_by: batch.player_placed_by?,
                         effect: batch.player_effect[player.index()],
                     }),
                     proliferate: None,
@@ -6521,11 +6536,11 @@ impl Game {
         accept: bool,
         replacement: Option<Card>,
     ) {
-        let mut state = self.state.replacements.take().unwrap();
+        let mut state = self.state.replacements.take().or_rollback("replacements");
         let Some(Event::Tokens(batch)) = state.active.as_mut() else {
             unreachable!()
         };
-        let choice = batch.optional.take().unwrap();
+        let choice = batch.optional.take().or_rollback("optional");
         if let Some(token) = replacement {
             batch.replace_token_recipes(token);
             batch.effect = true;
@@ -6558,10 +6573,10 @@ impl Game {
                 .state
                 .resolving
                 .as_ref()
-                .unwrap()
+                .or_rollback("active resolution")
                 .item
                 .source
-                .unwrap()
+                .or_rollback("object source")
                 .object;
             for movement in &mut moves {
                 movement.keywords_after = Some((source, Keywords::HASTE));
@@ -6626,7 +6641,7 @@ impl Game {
         let recipe = self
             .copiable_recipe(object)
             .with_exceptions(CopyExceptions::SACRIFICE_ONLY);
-        self.state.resolving.as_mut().unwrap().blight_copy = Some(Box::new(recipe));
+        self.state.active_resolution_mut().blight_copy = Some(Box::new(recipe));
     }
     /// The frozen pre-payment blueprint survives all counter replacement choices.
     /// This is an intrinsic copied ability, never a delayed sacrifice or haste grant.
@@ -6639,7 +6654,7 @@ impl Game {
         else {
             return false;
         };
-        let player = self.state.resolving.as_ref().unwrap().item.controller;
+        let player = self.state.active_resolution().item.controller;
         self.stage_copy_token_batch(TokenBatch {
             first_this_turn: None,
             optional: None,

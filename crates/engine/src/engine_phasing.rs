@@ -146,8 +146,8 @@ impl Game {
     }
 
     pub(super) fn finish_phase_out_selection(&mut self) {
-        let resolving = self.state.resolving.as_mut().unwrap();
-        let choice = resolving.choice.take().unwrap();
+        let resolving = self.state.active_resolution_mut();
+        let choice = resolving.choice.take().or_rollback("pending choice");
         let player = resolving.item.controller;
         let direct: Vec<_> = choice.selected[player.index()]
             .iter()

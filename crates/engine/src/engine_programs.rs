@@ -190,14 +190,14 @@ impl Game {
     fn exile_departed_source(&mut self, item: &SpellView, remember: bool) -> bool {
         let ids = self.departed_source_in_graveyard(item).collect::<Vec<_>>();
         if remember {
-            self.state.resolving.as_mut().unwrap().milled.clear();
+            self.state.active_resolution_mut().milled.clear();
         }
         if ids.is_empty() {
             return false;
         }
         let events = self.move_objects_raw(&ids, Zone::Exile);
         if remember {
-            self.state.resolving.as_mut().unwrap().milled.extend(
+            self.state.active_resolution_mut().milled.extend(
                 events
                     .iter()
                     .filter(|e| e.moved && e.destination == Zone::Exile)
@@ -293,7 +293,7 @@ impl Game {
             }
             return false;
         }
-        self.state.resolving.as_mut().unwrap().library = Some(Box::new(LibraryChoice {
+        self.state.active_resolution_mut().library = Some(Box::new(LibraryChoice {
             surveil,
             remember_top: false,
             return_within_life_gained: false,
@@ -317,11 +317,15 @@ impl Game {
             .state
             .resolving
             .as_mut()
-            .unwrap()
+            .or_rollback("active resolution")
             .library
             .as_mut()
-            .unwrap();
-        let index = choice.remaining.iter().position(|&id| id == card).unwrap();
+            .or_rollback("library");
+        let index = choice
+            .remaining
+            .iter()
+            .position(|&id| id == card)
+            .or_rollback("arrange library");
         choice.remaining.remove(index);
         match destination {
             LibraryDestination::Top => choice.top.push(card),
@@ -340,10 +344,10 @@ impl Game {
             .state
             .resolving
             .as_mut()
-            .unwrap()
+            .or_rollback("active resolution")
             .library
             .take()
-            .unwrap();
+            .or_rollback("library");
         let prior_top = self.top_library_card(player);
         let inspected = choice.top.len() + choice.bottom.len() + choice.graveyard.len();
         // No zone changes or observable partial rearrangement occur while choosing.
@@ -404,7 +408,7 @@ impl Game {
             self.remember_private_library_top(player, player, self.object_ref(card));
         }
         if choice.remember_top {
-            self.state.resolving.as_mut().unwrap().moved_count =
+            self.state.active_resolution_mut().moved_count =
                 Some(u64::try_from(choice.top.len()).capacity("surveil kept count exhausted"));
         }
         self.refresh_controllers();
@@ -439,11 +443,7 @@ impl Game {
                     && self.queue_trigger_from(&source, index, grant.map(Box::new))
                     && records_bottom
                 {
-                    self.state
-                        .pending_triggers
-                        .last_mut()
-                        .unwrap()
-                        .scried_to_bottom = bottom;
+                    self.state.pending_trigger_mut().scried_to_bottom = bottom;
                 }
             }
         }
@@ -617,7 +617,7 @@ impl Game {
                     _ => false,
                 };
                 if matched && self.queue_trigger(&source, index) {
-                    self.state.pending_triggers.last_mut().unwrap().life_event =
+                    self.state.pending_trigger_mut().life_event =
                         Some(LifeTriggerView { player, amount });
                 }
             }
@@ -698,11 +698,7 @@ impl Game {
                                 }
                                 && self.queue_trigger(&source, index)
                             {
-                                self.state
-                                    .pending_triggers
-                                    .last_mut()
-                                    .unwrap()
-                                    .refer_objects([object]);
+                                self.state.pending_trigger_mut().refer_objects([object]);
                             }
                         }
                     }
@@ -746,7 +742,7 @@ impl Game {
                             if placement.placed_by == source.controller
                                 && self.queue_trigger(&source, index)
                             {
-                                let packet = self.state.pending_triggers.last_mut().unwrap();
+                                let packet = self.state.pending_trigger_mut();
                                 packet.counter_placement = Some(Box::new(placement));
                                 match placement.recipient {
                                     CounterRecipient::Permanent(object) => {
@@ -780,11 +776,7 @@ impl Game {
                             .map(|(object, _, _)| object)
                             .collect();
                         if !matching.is_empty() && self.queue_trigger(&source, index) {
-                            self.state
-                                .pending_triggers
-                                .last_mut()
-                                .unwrap()
-                                .refer_objects(matching);
+                            self.state.pending_trigger_mut().refer_objects(matching);
                         }
                     }
                     _ => {}
@@ -821,7 +813,7 @@ impl Game {
             matches!(a.condition.event(), TriggerCondition::CounterThresholdCrossed { kind: expected, .. } if expected == kind)
         }) {
             let after = self.counter_count(object.card, kind);
-            let before = after.checked_sub(amount).expect("committed placement amount");
+            let before = after.checked_sub(amount).or_rollback("committed placement amount");
             let source = self.object_view(object.card);
             for (index, ability) in source.trigger_templates() {
                 if let TriggerCondition::CounterThresholdCrossed {
@@ -893,9 +885,7 @@ impl Game {
                     };
                     if qualifies && self.queue_trigger(&source, index) {
                         self.state
-                            .pending_triggers
-                            .last_mut()
-                            .unwrap()
+                            .pending_trigger_mut()
                             .set_event_object(EventObjectView {
                                 object,
                                 facts: EventObjectFacts::CountersPlaced { amount },
@@ -966,7 +956,7 @@ impl Game {
                     _ => false,
                 };
                 if matched && self.queue_trigger_from(&source, index, grant.map(Box::new)) {
-                    self.state.pending_triggers.last_mut().unwrap().life_event =
+                    self.state.pending_trigger_mut().life_event =
                         Some(LifeTriggerView { player, amount });
                     let extra = trigger_multiplicity::additional_life_gain_triggers(
                         &self.characteristic_query(),
@@ -1243,23 +1233,18 @@ impl Game {
                             self.capture_return_death(event, filter);
                         }
                         self.state
-                            .pending_triggers
-                            .last_mut()
-                            .unwrap()
+                            .pending_trigger_mut()
                             .capture_event_return(event, ability.program);
                         if ability.program.iter().any(|i| {
                             matches!(i, Instruction::ScheduleSacrificedArtifactCopy { .. })
                         }) {
-                            self.state
-                                .pending_triggers
-                                .last_mut()
-                                .unwrap()
-                                .captured_artifact_copy = Some(Box::new(
-                                event
-                                    .before
-                                    .copy_recipe
-                                    .unwrap_or_else(|| CopyRecipe::new(event.before.card)),
-                            ));
+                            self.state.pending_trigger_mut().captured_artifact_copy =
+                                Some(Box::new(
+                                    event
+                                        .before
+                                        .copy_recipe
+                                        .unwrap_or_else(|| CopyRecipe::new(event.before.card)),
+                                ));
                         }
                     }
                 }
@@ -1283,11 +1268,7 @@ impl Game {
                         && self.has_subtype(entered.id, subtype)
                         && self.queue_trigger(source, index)
                     {
-                        self.state
-                            .pending_triggers
-                            .last_mut()
-                            .unwrap()
-                            .entering_object = Some(entered.reference);
+                        self.state.pending_trigger_mut().entering_object = Some(entered.reference);
                     }
                 }
             }
@@ -1926,8 +1907,7 @@ impl Game {
                             )
                         })
                     {
-                        self.state.pending_triggers.last_mut().unwrap().event_player =
-                            Some(entered.controller);
+                        self.state.pending_trigger_mut().event_player = Some(entered.controller);
                     }
                     if ability.condition.event()
                         == TriggerCondition::OtherCreatureEntersYouIfGreaterStats
@@ -1941,14 +1921,11 @@ impl Game {
                             TriggerCondition::ControlledSubtypeEntersIfCastByController(_)
                         )
                     {
-                        self.state.pending_triggers.last_mut().unwrap().cast_event =
-                            event.cast_event.clone();
+                        self.state.pending_trigger_mut().cast_event = event.cast_event.clone();
                     }
                     if same && let Some(convokers) = &event.convokers {
                         self.state
-                            .pending_triggers
-                            .last_mut()
-                            .unwrap()
+                            .pending_trigger_mut()
                             .record_convokers(convokers.clone());
                     }
                     self.bind_stat_subject(event.after, ability.program);
@@ -1959,9 +1936,9 @@ impl Game {
                         && (source.card.x_symbols() > 0
                             || event.kicked && source.card.kicker_x_minimum().is_some())
                     {
-                        self.state.pending_triggers.last_mut().unwrap().x = Some(event.x);
+                        self.state.pending_trigger_mut().x = Some(event.x);
                     }
-                    let packet = self.state.pending_triggers.last_mut().unwrap();
+                    let packet = self.state.pending_trigger_mut();
                     packet.entering_object = Some(event.after);
                     if packet.event_object.as_ref().is_none_or(|event| event.facts == EventObjectFacts::Identity)
                         && ability.program.iter().any(|instruction| matches!(instruction,
@@ -2051,7 +2028,11 @@ impl Game {
             return false;
         }
         if source.additional_creature_death_triggers != 0 && event.is_creature_death() {
-            let packet = self.state.pending_triggers.last().unwrap();
+            let packet = self
+                .state
+                .pending_triggers
+                .last()
+                .or_rollback("pending trigger");
             let cause = packet.triggered_ability().condition.event();
             if !matches!(
                 cause,
@@ -2071,7 +2052,7 @@ impl Game {
         {
             let mut captured = **context;
             captured.entry = Some(event.after);
-            self.state.pending_triggers.last_mut().unwrap().gift = Some(Box::new(captured));
+            self.state.pending_trigger_mut().gift = Some(Box::new(captured));
         }
         if event.destination == Zone::Battlefield
             && event.after == source.reference
@@ -2080,7 +2061,7 @@ impl Game {
                 .state
                 .pending_triggers
                 .last()
-                .unwrap()
+                .or_rollback("pending trigger")
                 .program()
                 .is_some_and(|(_, program)| {
                     program.iter().any(|instruction| {
@@ -2098,7 +2079,7 @@ impl Game {
             .state
             .pending_triggers
             .last()
-            .unwrap()
+            .or_rollback("pending trigger")
             .triggered_ability();
         if ability.targets.reads_event_mana_value()
             || ability
@@ -2113,7 +2094,7 @@ impl Game {
         // effect-specific payload. Public zone moves may also find the new
         // object (CR400.7e); hidden pre-event hand/library identities are not
         // retained merely because they occurred in the implementation event.
-        let packet = self.state.pending_triggers.last_mut().unwrap();
+        let packet = self.state.pending_trigger_mut();
         let ability = packet.triggered_ability();
         let departure_observer =
             ability.condition.event() == TriggerCondition::CreatureCardLeavesYourGraveyard;
@@ -2225,8 +2206,7 @@ impl Game {
                 Zone::Battlefield | Zone::Stack | Zone::Graveyard | Zone::Exile | Zone::Command
             )
         {
-            self.state.pending_triggers.last_mut().unwrap().source_move =
-                Some(Box::new(event.source_movement()));
+            self.state.pending_trigger_mut().source_move = Some(Box::new(event.source_movement()));
         }
         true
     }
@@ -2366,7 +2346,7 @@ impl Game {
             )
         ) && self.state.triggered_this_turn.contains(&TriggerUse {
             source: source.reference,
-            ability: u16::try_from(index).expect("ability index"),
+            ability: u16::try_from(index).capacity("ability index"),
             origin: ability_origin,
             acquired_link_cohort,
             grantor,
@@ -2383,7 +2363,7 @@ impl Game {
             Some(TriggerLimit::Turn) => {
                 let used = TriggerUse {
                     source: source.reference,
-                    ability: u16::try_from(index).expect("ability index"),
+                    ability: u16::try_from(index).capacity("ability index"),
                     origin: ability_origin,
                     acquired_link_cohort,
                     grantor,
@@ -2400,7 +2380,7 @@ impl Game {
                 let used = IncarnationTriggerUse {
                     source: source.reference,
                     definition,
-                    ability: u16::try_from(index).expect("ability index"),
+                    ability: u16::try_from(index).capacity("ability index"),
                     origin: ability_origin,
                     acquired_link_cohort,
                     static_origin,
@@ -2487,7 +2467,7 @@ impl Game {
             cast: None,
             id,
             kind: StackKind::TriggeredAbility {
-                ability: u16::try_from(index).expect("ability index"),
+                ability: u16::try_from(index).capacity("ability index"),
             },
             source_transform: None,
 
@@ -2574,9 +2554,7 @@ impl Game {
         });
         if source_prevention::condition_refers_to_attachment(condition) {
             self.state
-                .pending_triggers
-                .last_mut()
-                .unwrap()
+                .pending_trigger_mut()
                 .refer_objects(source.attached_to);
         }
         if definition == source.card
@@ -2586,9 +2564,7 @@ impl Game {
                 .contains(&Instruction::SacrificeEntryChosenPermanent)
         {
             self.state
-                .pending_triggers
-                .last_mut()
-                .unwrap()
+                .pending_trigger_mut()
                 .set_event_object(EventObjectView {
                     object,
                     facts: EventObjectFacts::EntryChosenPermanent,
@@ -2628,7 +2604,7 @@ impl Game {
             .stack
             .iter_mut()
             .find(|entry| entry.id == item.id)
-            .expect("announced activation remains on the stack while costs are paid");
+            .or_rollback("announced activation remains on the stack while costs are paid");
         assert_eq!(
             slot.source.map(|source| source.object),
             item.source.map(|source| source.object)
@@ -3017,10 +2993,14 @@ impl Game {
 
     fn capture_linked_play(&mut self, player: Player, object: ObjectRef) {
         let facts = self.damage_facts(object.card);
-        let packet = self.state.pending_triggers.last_mut().unwrap();
+        let packet = self.state.pending_trigger_mut();
         packet.event_player = Some(player);
         packet.refer_objects([object]);
-        packet.event_object.as_mut().unwrap().subtype_lki = Some(facts);
+        packet
+            .event_object
+            .as_mut()
+            .or_rollback("event object")
+            .subtype_lki = Some(facts);
     }
 
     pub(super) fn land_play_triggers(
@@ -3064,11 +3044,7 @@ impl Game {
                     && ability.condition.matches_play_origin(Some(origin))
                     && self.queue_trigger_from(&source, index, grant.map(Box::new))
                 {
-                    self.state
-                        .pending_triggers
-                        .last_mut()
-                        .unwrap()
-                        .refer_objects([land]);
+                    self.state.pending_trigger_mut().refer_objects([land]);
                 }
             }
         }
@@ -3101,12 +3077,12 @@ impl Game {
             let cast = self.state.stack[index]
                 .cast
                 .as_mut()
-                .expect("committed spell has a cast record");
+                .or_rollback("committed spell has a cast record");
             cast.first_spell_cast_this_game = first;
             cast.cast_during_casters_main_phase =
                 self.state.active == caster && matches!(self.state.step, Step::Main1 | Step::Main2);
             if cast.method.is_escape() && cast.origin == Zone::Graveyard {
-                let source = self.state.stack[index].source.expect("escape spell");
+                let source = self.state.stack[index].source.or_rollback("escape spell");
                 self.state.objects[source.id as usize].cast_marker = Some(CastMarker::Escape);
             }
         }
@@ -3119,7 +3095,7 @@ impl Game {
             if card.records_modified_creatures_at_cast() {
                 let source = self.state.stack[index]
                     .source
-                    .expect("committed spell source");
+                    .or_rollback("committed spell source");
                 let count = self.stat_value(
                     crate::cards::StatValue::ControlledModifiedCreatures,
                     source.object,
@@ -3128,9 +3104,9 @@ impl Game {
                 self.state.stack[index]
                     .cast
                     .as_mut()
-                    .expect("committed spell has a cast record")
+                    .or_rollback("committed spell has a cast record")
                     .modified_creatures_at_cast =
-                    u32::try_from(count).expect("creature count fits object arena");
+                    u32::try_from(count).capacity("creature count fits object arena");
             }
             if let Some(subtype) = card.cast_controlled_subtype() {
                 let controlled = self.state.objects.iter().enumerate().any(|(id, object)| {
@@ -3141,13 +3117,13 @@ impl Game {
                 self.state.stack[index]
                     .cast
                     .as_mut()
-                    .expect("committed spell has a cast record")
+                    .or_rollback("committed spell has a cast record")
                     .controlled_subtype_at_cast = controlled;
             }
             if let Some(links) = self.state.stack[index].proposed_play_links.take() {
                 let played = self.state.stack[index]
                     .source
-                    .expect("committed spell")
+                    .or_rollback("committed spell")
                     .object;
                 self.linked_card_play_triggers(caster, played, &links);
             }
@@ -3204,7 +3180,7 @@ impl Game {
                     || card.keywords(),
                     |i| {
                         let item = &self.state.stack[i];
-                        let source = item.source.expect("committed creature spell");
+                        let source = item.source.or_rollback("committed creature spell");
                         if self.state.objects[source.id as usize].card == card {
                             self.keywords(source.id)
                         } else {
@@ -3258,7 +3234,7 @@ impl Game {
             let cast = self.state.stack[index]
                 .cast
                 .as_mut()
-                .expect("committed spell");
+                .or_rollback("committed spell");
             cast.cast_ordinal = ordinal;
             cast.cast_from_own_hand = origin == Some((Zone::Hand, true));
         }
@@ -3311,7 +3287,7 @@ impl Game {
                         && source.attached_to_player == Some(caster)
                         && self.queue_trigger_from(&source, index, grant.map(Box::new))
                     {
-                        self.state.pending_triggers.last_mut().unwrap().event_player = Some(caster);
+                        self.state.pending_trigger_mut().event_player = Some(caster);
                     }
                     continue;
                 }
@@ -3336,7 +3312,7 @@ impl Game {
                             Some(EntryChoiceValue::CardName(name)) if name.matches(spell_name))
                         && self.queue_trigger_from(&source, index, grant.map(Box::new))
                     {
-                        self.state.pending_triggers.last_mut().unwrap().event_player = Some(caster);
+                        self.state.pending_trigger_mut().event_player = Some(caster);
                     }
                     continue;
                 }
@@ -3475,7 +3451,11 @@ impl Game {
                             .iter()
                             .any(|op| matches!(op, Instruction::CastSpellDamagePlayersScaled(..)))
                             .then(|| self.damage_source(event.object.card));
-                        let packet = self.state.pending_triggers.last_mut().unwrap();
+                        let packet = self
+                            .state
+                            .pending_triggers
+                            .last_mut()
+                            .or_rollback("pending trigger");
                         packet.refer_objects(std::iter::once(event.object).chain(objects));
                         if let Some(source) = damage {
                             packet.set_event_object(EventObjectView {
@@ -3512,16 +3492,13 @@ impl Game {
                         let recipe = self
                             .copy_recipe(event.object)
                             .unwrap_or_else(|| CopyRecipe::new(event.card));
-                        self.state
-                            .pending_triggers
-                            .last_mut()
-                            .unwrap()
-                            .captured_artifact_copy = Some(Box::new(recipe));
+                        self.state.pending_trigger_mut().captured_artifact_copy =
+                            Some(Box::new(recipe));
                     }
                     // A cast trigger owns the triggering spell's chosen X even after that
                     // spell is countered or leaves the stack. ChosenX reads this packet.
                     let chosen_x = mode_count.or_else(|| stack.and_then(|i| self.state.stack[i].x));
-                    self.state.pending_triggers.last_mut().unwrap().x = chosen_x;
+                    self.state.pending_trigger_mut().x = chosen_x;
                     if ability.condition.mana_spent_rule().is_some()
                             || ability.condition.requires_mana_spent_above_source_power()
                             || ability.condition.requires_mana_spent_below_value()
@@ -3575,7 +3552,7 @@ impl Game {
                                 )
                             })
                         {
-                            self.state.pending_triggers.last_mut().unwrap().cast_event =
+                            self.state.pending_trigger_mut().cast_event =
                                 cast_event.map(Box::new);
                         }
                 }
@@ -3591,7 +3568,7 @@ impl Game {
             if !item.is_copy {
                 let chosen_x = item.x;
                 let sacrificed = item.cast.is_some_and(|cast| cast.ranged_sacrifices > 0);
-                let source = self.object_view(item.source.expect("cast spell has source").id);
+                let source = self.object_view(item.source.or_rollback("cast spell has source").id);
                 for (ability, trigger) in source.trigger_templates() {
                     let matched = match trigger.condition.event() {
                         TriggerCondition::SelfCast | TriggerCondition::SelfCastOrAttacks => true,
@@ -3603,7 +3580,7 @@ impl Game {
                         && trigger.condition.matches_play_origin(origin)
                         && self.queue_trigger(&source, ability)
                     {
-                        let pending = self.state.pending_triggers.last_mut().unwrap();
+                        let pending = self.state.pending_trigger_mut();
                         pending.cast_event = cast_event.map(Box::new);
                         pending.x = chosen_x;
                     }
@@ -3716,11 +3693,7 @@ impl Game {
                             };
                             if matches && self.queue_trigger(&source, index) {
                                 let object = self.object_ref(id);
-                                self.state
-                                    .pending_triggers
-                                    .last_mut()
-                                    .unwrap()
-                                    .refer_objects([object]);
+                                self.state.pending_trigger_mut().refer_objects([object]);
                             }
                         }
                     }
@@ -3759,11 +3732,7 @@ impl Game {
                                 && self.first_tap(reference)
                                 && self.queue_trigger(&source, index)
                             {
-                                self.state
-                                    .pending_triggers
-                                    .last_mut()
-                                    .unwrap()
-                                    .entering_object = Some(reference);
+                                self.state.pending_trigger_mut().entering_object = Some(reference);
                             }
                         }
                     }
@@ -3782,11 +3751,7 @@ impl Game {
                         } else {
                             for reference in matching {
                                 if self.queue_trigger(&source, index) {
-                                    self.state
-                                        .pending_triggers
-                                        .last_mut()
-                                        .unwrap()
-                                        .refer_objects([reference]);
+                                    self.state.pending_trigger_mut().refer_objects([reference]);
                                 }
                             }
                         }
@@ -3804,11 +3769,7 @@ impl Game {
         matching: Vec<ObjectRef>,
     ) {
         if !matching.is_empty() && self.queue_trigger(source, index) {
-            self.state
-                .pending_triggers
-                .last_mut()
-                .unwrap()
-                .refer_objects(matching);
+            self.state.pending_trigger_mut().refer_objects(matching);
         }
     }
 
@@ -3994,11 +3955,7 @@ impl Game {
                 {
                     let objects: Vec<_> =
                         declared.iter().map(|a| self.object_ref(a.card)).collect();
-                    self.state
-                        .pending_triggers
-                        .last_mut()
-                        .unwrap()
-                        .refer_objects(objects);
+                    self.state.pending_trigger_mut().refer_objects(objects);
                 }
                 let condition = ability.condition.event();
                 if let TriggerCondition::ControlledAttackWithExactly(count) = condition
@@ -4010,11 +3967,7 @@ impl Game {
                         .iter()
                         .map(|attack| self.object_ref(attack.card))
                         .collect();
-                    self.state
-                        .pending_triggers
-                        .last_mut()
-                        .unwrap()
-                        .refer_objects(attackers);
+                    self.state.pending_trigger_mut().refer_objects(attackers);
                 }
                 let event_subject = match condition {
                     TriggerCondition::SelfAttacksWithOneCompanion => match declared {
@@ -4049,7 +4002,7 @@ impl Game {
                             })
                         })
                         .then(|| self.counter_amounts(attacker.card).total());
-                    let item = self.state.pending_triggers.last_mut().unwrap();
+                    let item = self.state.pending_trigger_mut();
                     item.entering_object = Some(attacker);
                     if let Some(counters) = counters {
                         item.set_event_object(EventObjectView {
@@ -4068,11 +4021,7 @@ impl Game {
                         .map(|attack| self.object_ref(attack.card))
                         .collect();
                     if !attackers.is_empty() && self.queue_attack_trigger(&source, index) {
-                        self.state
-                            .pending_triggers
-                            .last_mut()
-                            .unwrap()
-                            .refer_objects(attackers);
+                        self.state.pending_trigger_mut().refer_objects(attackers);
                     }
                 }
                 enum AttackRequirement {
@@ -4165,7 +4114,7 @@ impl Game {
                             EventObjectFacts::DamageActor(self.damage_source(attacker.card))
                         };
                         if self.queue_attack_trigger(&source, index) {
-                            let trigger = self.state.pending_triggers.last_mut().unwrap();
+                            let trigger = self.state.pending_trigger_mut();
                             if matches!(
                                 condition,
                                 TriggerCondition::ControlledSubtypeAttacksAny(_)
@@ -4192,11 +4141,7 @@ impl Game {
                     && matches!(declared[0].defender, Some(CombatDefender::Player(_)))
                     && self.queue_attack_trigger(&source, index)
                 {
-                    self.state
-                        .pending_triggers
-                        .last_mut()
-                        .unwrap()
-                        .entering_object = Some(attacker);
+                    self.state.pending_trigger_mut().entering_object = Some(attacker);
                 }
                 if matches!(
                     condition,
@@ -4216,7 +4161,7 @@ impl Game {
                         if self.source_equipment_refs(event.reference).next().is_some()
                             && self.queue_attack_trigger(&source, index)
                         {
-                            let packet = self.state.pending_triggers.last_mut().unwrap();
+                            let packet = self.state.pending_trigger_mut();
                             if reads_equipment {
                                 packet.set_event_object(EventObjectView::with_attached_equipment(
                                     event.reference,
@@ -4238,11 +4183,7 @@ impl Game {
                             && self.queue_attack_trigger(&source, index)
                         {
                             let object = self.object_ref(attacker.card);
-                            self.state
-                                .pending_triggers
-                                .last_mut()
-                                .unwrap()
-                                .refer_objects([object]);
+                            self.state.pending_trigger_mut().refer_objects([object]);
                         }
                     }
                 }
@@ -4284,11 +4225,7 @@ impl Game {
                             .map(|attack| self.object_ref(attack.card))
                             .collect();
                         if !matching.is_empty() && self.queue_attack_trigger(&source, index) {
-                            self.state
-                                .pending_triggers
-                                .last_mut()
-                                .unwrap()
-                                .refer_objects(matching);
+                            self.state.pending_trigger_mut().refer_objects(matching);
                         }
                     }
                 }
@@ -4325,11 +4262,7 @@ impl Game {
                         && matching.len() >= minimum
                         && self.queue_attack_trigger(&source, index)
                     {
-                        self.state
-                            .pending_triggers
-                            .last_mut()
-                            .unwrap()
-                            .refer_objects(matching);
+                        self.state.pending_trigger_mut().refer_objects(matching);
                     }
                 }
                 let subtype_attack = match ability.condition.event() {
@@ -4356,15 +4289,12 @@ impl Game {
                         && let Some((&object, rest)) = matching.split_first()
                         && self.queue_attack_trigger(&source, index)
                     {
-                        self.state
-                            .pending_triggers
-                            .last_mut()
-                            .unwrap()
-                            .reflexive_subject = Some(Box::new(ReflexiveSubjectView {
-                            object,
-                            action: false,
-                            additional_objects: rest.to_vec(),
-                        }));
+                        self.state.pending_trigger_mut().reflexive_subject =
+                            Some(Box::new(ReflexiveSubjectView {
+                                object,
+                                action: false,
+                                additional_objects: rest.to_vec(),
+                            }));
                     }
                 }
                 if let TriggerCondition::AttackDeclared {
@@ -4405,11 +4335,7 @@ impl Game {
                         && self.step_guard(guard, actor, source.reference, source.tapped)
                         && self.queue_attack_trigger(&source, index)
                     {
-                        self.state
-                            .pending_triggers
-                            .last_mut()
-                            .unwrap()
-                            .refer_objects(objects);
+                        self.state.pending_trigger_mut().refer_objects(objects);
                     }
                 }
             }
@@ -4445,11 +4371,7 @@ impl Game {
         }
         for (_, objects) in groups {
             if self.queue_attack_trigger(source, index) {
-                self.state
-                    .pending_triggers
-                    .last_mut()
-                    .unwrap()
-                    .refer_objects(objects);
+                self.state.pending_trigger_mut().refer_objects(objects);
             }
         }
     }
@@ -4495,11 +4417,7 @@ impl Game {
                             if self.is_commander(source.controller, object)
                                 && self.queue_attack_trigger(&source, index)
                             {
-                                self.state
-                                    .pending_triggers
-                                    .last_mut()
-                                    .unwrap()
-                                    .entering_object = Some(object);
+                                self.state.pending_trigger_mut().entering_object = Some(object);
                             }
                         }
                     }
@@ -4516,7 +4434,7 @@ impl Game {
                             .iter()
                             .map(|row| self.object_ref(row.card))
                             .collect();
-                        let packet = self.state.pending_triggers.last_mut().unwrap();
+                        let packet = self.state.pending_trigger_mut();
                         packet.event_player = Some(actor);
                         packet.refer_objects(cohort);
                     }
@@ -4535,7 +4453,7 @@ impl Game {
                             .map(|attack| self.object_ref(attack.card))
                             .collect();
                         if !cohort.is_empty() && self.queue_attack_trigger(&source, index) {
-                            let packet = self.state.pending_triggers.last_mut().unwrap();
+                            let packet = self.state.pending_trigger_mut();
                             packet.event_player = Some(actor);
                             packet.refer_objects(cohort);
                         }
@@ -4549,11 +4467,14 @@ impl Game {
                                 && self.queue_attack_trigger(&source, index)
                             {
                                 let object = self.object_ref(attack.card);
-                                let packet = self.state.pending_triggers.last_mut().unwrap();
+                                let packet = self.state.pending_trigger_mut();
                                 packet.entering_object = Some(object);
                                 packet.refer_objects([object]);
-                                packet.event_object.as_mut().unwrap().facts =
-                                    EventObjectFacts::Controller(actor);
+                                packet
+                                    .event_object
+                                    .as_mut()
+                                    .or_rollback("event object")
+                                    .facts = EventObjectFacts::Controller(actor);
                             }
                         }
                     }
@@ -4576,7 +4497,7 @@ impl Game {
                             .iter()
                             .map(|row| self.object_ref(row.card))
                             .collect();
-                        let packet = self.state.pending_triggers.last_mut().unwrap();
+                        let packet = self.state.pending_trigger_mut();
                         packet.event_player = Some(actor);
                         packet.refer_objects(cohort);
                         if let Some(event) = &mut packet.event_object {
@@ -4587,15 +4508,12 @@ impl Game {
                         if let Some((&first, rest)) = attackers.split_first()
                             && self.queue_attack_trigger(&source, index)
                         {
-                            self.state
-                                .pending_triggers
-                                .last_mut()
-                                .unwrap()
-                                .reflexive_subject = Some(Box::new(ReflexiveSubjectView {
-                                object: first,
-                                action: false,
-                                additional_objects: rest.to_vec(),
-                            }));
+                            self.state.pending_trigger_mut().reflexive_subject =
+                                Some(Box::new(ReflexiveSubjectView {
+                                    object: first,
+                                    action: false,
+                                    additional_objects: rest.to_vec(),
+                                }));
                         }
                     }
                     _ => (),
@@ -4626,11 +4544,7 @@ impl Game {
                         && self.queue_trigger(&source, index)
                     {
                         let object = self.object_ref(id);
-                        self.state
-                            .pending_triggers
-                            .last_mut()
-                            .unwrap()
-                            .entering_object = Some(object);
+                        self.state.pending_trigger_mut().entering_object = Some(object);
                     }
                 }
             }
@@ -4661,11 +4575,7 @@ impl Game {
                                 && self.queue_trigger(&source, index)
                             {
                                 let object = self.object_ref(attacker);
-                                self.state
-                                    .pending_triggers
-                                    .last_mut()
-                                    .unwrap()
-                                    .refer_objects([object]);
+                                self.state.pending_trigger_mut().refer_objects([object]);
                             }
                         }
                     }
@@ -4788,7 +4698,11 @@ impl Game {
                         };
                         if matches && self.queue_trigger(&source, index) {
                             self.bind_trigger_damage_actor(object);
-                            let trigger = self.state.pending_triggers.last_mut().unwrap();
+                            let trigger = self
+                                .state
+                                .pending_triggers
+                                .last_mut()
+                                .or_rollback("pending trigger");
                             // The opponent of the attacking player defends players, planeswalkers, and battles.
                             trigger.event_player = Some(self.state.active.other());
                             trigger.refer_objects([object]);
@@ -4864,7 +4778,11 @@ impl Game {
                     )
                 })
                 .then(|| self.state.objects[id as usize].controller);
-            let packet = self.state.pending_triggers.last_mut().unwrap();
+            let packet = self
+                .state
+                .pending_triggers
+                .last_mut()
+                .or_rollback("pending trigger");
             if program.iter().any(|op| {
                 matches!(
                     op,
@@ -4879,8 +4797,11 @@ impl Game {
             packet.entering_object = Some(object);
             packet.refer_objects([object]);
             if let Some(controller) = controller {
-                packet.event_object.as_mut().unwrap().facts =
-                    EventObjectFacts::Controller(controller);
+                packet
+                    .event_object
+                    .as_mut()
+                    .or_rollback("event object")
+                    .facts = EventObjectFacts::Controller(controller);
             }
         }
     }
@@ -4920,9 +4841,7 @@ impl Game {
                         && self.queue_trigger(source, index)
                     {
                         self.state
-                            .pending_triggers
-                            .last_mut()
-                            .unwrap()
+                            .pending_trigger_mut()
                             .set_event_object(EventObjectView {
                                 object,
                                 facts: EventObjectFacts::Controller(actor),
@@ -5050,7 +4969,11 @@ impl Game {
             return false;
         }
         // A printed trigger limit caps all additional instances too.
-        let queued = self.state.pending_triggers.last().unwrap();
+        let queued = self
+            .state
+            .pending_triggers
+            .last()
+            .or_rollback("pending trigger");
         if queued
             .triggered_ability()
             .condition
@@ -5063,7 +4986,7 @@ impl Game {
             &self.characteristic_query(),
             source.id,
         );
-        let item = self.state.pending_triggers.last_mut().unwrap();
+        let item = self.state.pending_trigger_mut();
         item.additional_triggers = item
             .additional_triggers
             .checked_add(extra)
@@ -5176,7 +5099,7 @@ impl Game {
                 && self.queue_attack_trigger(source, index)
                 && let Some(player) = event_player
             {
-                self.state.pending_triggers.last_mut().unwrap().event_player = Some(player);
+                self.state.pending_trigger_mut().event_player = Some(player);
             }
         }
     }
@@ -5241,7 +5164,7 @@ impl Game {
     }
 
     pub(super) fn resolve_top(&mut self) {
-        let mut item = self.state.stack.pop().unwrap();
+        let mut item = self.state.stack.pop().or_rollback("stack item");
         self.retain_departing_stack_for_triggers(&item);
         // Radiation has an intervening-if condition at trigger and resolution.
         if let StackKind::InherentRule {
@@ -5258,7 +5181,9 @@ impl Game {
         if let StackKind::TriggeredAbility { ability } = item.kind
             && (!self.cast_payment_condition(
                 item.trigger_definition().triggers()[ability as usize].condition,
-                item.source.expect("triggered ability has source").object,
+                item.source
+                    .or_rollback("triggered ability has source")
+                    .object,
                 item.cast_event.as_deref(),
                 item.source_quantity_lki
                     .as_ref()
@@ -5320,7 +5245,7 @@ impl Game {
                         bindings
                             .iter()
                             .find(|(bound, _)| bound == target)
-                            .expect("retained target slot")
+                            .or_rollback("retained target slot")
                             .1
                     })
                     .collect(),
@@ -5338,14 +5263,14 @@ impl Game {
                 self.record_resolved_spell_name(&item);
                 self.state.pending = Pending::MutationPlacement {
                     choice: Box::new(MutationPlacement {
-                        spell: item.source.expect("mutating creature spell").object,
+                        spell: item.source.or_rollback("mutating creature spell").object,
                         target,
                         player: item.controller,
                     }),
                 };
                 return;
             }
-            item.cast.as_mut().unwrap().method = CastMethod::Normal;
+            item.cast.as_mut().or_rollback("cast record").method = CastMethod::Normal;
         } else if was_targeted && item.targets.is_empty() {
             if item.kind == StackKind::Spell {
                 if item.cast.is_some_and(|c| {
@@ -5356,7 +5281,10 @@ impl Game {
                 }) {
                     self.move_adventure_spell(&item, Zone::Graveyard);
                 } else {
-                    self.move_object(item.source.expect("spell has source").id, Zone::Graveyard);
+                    self.move_object(
+                        item.source.or_rollback("spell has source").id,
+                        Zone::Graveyard,
+                    );
                 }
             }
             self.give_priority();
@@ -5383,10 +5311,10 @@ impl Game {
             | StackKind::SiegeDefeat
             | StackKind::InherentRule { .. }
             | StackKind::ActivatedAbility { .. } => {
-                item.program().expect("selected ability program").1
+                item.program().or_rollback("selected ability program").1
             }
             StackKind::Spell => {
-                let source = item.source.expect("spell has source");
+                let source = item.source.or_rollback("spell has source");
                 let enters_tapped =
                     !item.is_copy && item.cast.is_some_and(|cast| cast.permission_enters_tapped);
                 match source.card.effect() {
@@ -5573,7 +5501,7 @@ impl Game {
                         return;
                     }
                     Effect::Spell(..) | Effect::Modal(_) => {
-                        item.program().expect("selected spell program").1
+                        item.program().or_rollback("selected spell program").1
                     }
                     Effect::Land | Effect::Emblem | Effect::Dungeon | Effect::Unsupported => {
                         unreachable!("unsupported spell admitted")
@@ -5829,7 +5757,7 @@ impl Game {
                 Some(
                     item.event_player
                         .or_else(|| item.attachment_trigger.as_ref()?.defender)
-                        .expect("event player must be captured"),
+                        .or_rollback("event player must be captured"),
                 ),
                 None,
             ],
@@ -5843,7 +5771,7 @@ impl Game {
                 let caster = item
                     .cast_event
                     .as_ref()
-                    .expect("casting player requires cast event")
+                    .or_rollback("casting player requires cast event")
                     .controller;
                 let player = if set == PlayerSet::CastingPlayer {
                     caster
@@ -5855,7 +5783,7 @@ impl Game {
             PlayerSet::DamagedPlayer => [
                 Some(
                     item.damage_event
-                        .expect("damaged player requires a damage event")
+                        .or_rollback("damaged player requires a damage event")
                         .player,
                 ),
                 None,
@@ -5863,7 +5791,7 @@ impl Game {
             PlayerSet::DrawingPlayer => [
                 Some(
                     item.draw_event
-                        .expect("drawing player requires draw event")
+                        .or_rollback("drawing player requires draw event")
                         .player,
                 ),
                 None,
@@ -5991,19 +5919,17 @@ impl Game {
             return false;
         }
         if wheel.next >= 3 {
-            self.state.resolving.as_mut().unwrap().optional_wheel = None;
+            self.state.active_resolution_mut().optional_wheel = None;
             return false;
         }
         self.state
-            .resolving
-            .as_mut()
-            .unwrap()
+            .active_resolution_mut()
             .optional_wheel
             .as_mut()
-            .unwrap()
+            .or_rollback("optional wheel")
             .next += 1;
         if wheel.next == 0 {
-            let cause = self.state.resolving.as_ref().unwrap().item.controller;
+            let cause = self.state.active_resolution().item.controller;
             let cards: Vec<_> = self
                 .state
                 .objects
@@ -6041,8 +5967,14 @@ impl Game {
         true
     }
     pub(super) fn run_program(&mut self) {
+        if let Err(reason) = self.try_run_program() {
+            transaction::abort(reason);
+        }
+    }
+
+    pub(super) fn try_run_program(&mut self) -> Result<(), &'static str> {
         if self.miracle_choice_pending() {
-            return;
+            return Ok(());
         }
         // Casting during an effect suspends its owned program, including through
         // additional-cost entry and replacement continuations.
@@ -6052,20 +5984,20 @@ impl Game {
                     player: free.player,
                 };
             }
-            return;
+            return Ok(());
         }
         loop {
             if self.state.outcome.is_some() {
                 self.state.resolving = None;
                 self.state.pending = Pending::Terminal;
-                return;
+                return Ok(());
             }
             self.sync_bound_faces();
             if let Some(batch) = &mut self.state.transform_choices {
                 if batch.resume == faces::TransformResume::Caller {
                     batch.resume = faces::TransformResume::Program;
                 }
-                return;
+                return Ok(());
             }
             // Type transitions remove combatants before the next instruction.
             self.refresh_combat_battle_types();
@@ -6076,48 +6008,54 @@ impl Game {
             self.remember_opposing_face_down_creatures();
             self.queue_state_triggers();
             if self.miracle_choice_pending() {
-                return;
+                return Ok(());
             }
             self.finish_power_difference_boost();
             if self.finish_cascade() || self.resume_cycling_draws() {
-                return;
+                return Ok(());
             }
             if self.advance_replacements(false) {
-                return;
+                return Ok(());
             }
             self.finish_pending_assimilated_form();
             if self.finish_blight_copy() {
                 // The creation continuation owns program resumption, including
                 // when all entries and their replacements complete immediately.
                 self.advance_replacements(true);
-                return;
+                return Ok(());
             }
             if self.advance_color_counter_sequence() {
-                return;
+                return Ok(());
             }
             if self.advance_remembered_counter_distribution() {
-                return;
+                return Ok(());
             }
             if self.advance_proliferate() {
-                return;
+                return Ok(());
             }
             if self.state.entry_batch.is_some()
                 || self
                     .state
                     .resolving
                     .as_ref()
-                    .unwrap()
+                    .ok_or("active resolution")?
                     .mana_payment
                     .is_some()
             {
-                return;
+                return Ok(());
             }
             if self.advance_exiled_type_replacements() {
                 if self.advance_entries_with_resume(false)
                     || self.state.replacements.is_some()
-                    || self.state.resolving.as_ref().unwrap().choice.is_some()
+                    || self
+                        .state
+                        .resolving
+                        .as_ref()
+                        .ok_or("active resolution")?
+                        .choice
+                        .is_some()
                 {
-                    return;
+                    return Ok(());
                 }
                 continue;
             }
@@ -6126,29 +6064,36 @@ impl Game {
             }
             self.refresh_inherited_link_continuity();
             if self.advance_manifest_dread() {
-                return;
+                return Ok(());
             }
             if self
                 .state
                 .resolving
                 .as_ref()
-                .unwrap()
+                .ok_or("active resolution")?
                 .choice
                 .as_ref()
                 .is_some_and(|choice| matches!(choice.kind, EffectChoiceKind::DiscardedLand { .. }))
                 && self.advance_effect_choice()
             {
-                return;
+                return Ok(());
             }
             if self.advance_repeated_life_choice() {
-                return;
+                return Ok(());
             }
-            if self.state.resolving.as_ref().unwrap().explore.is_some() {
+            if self
+                .state
+                .resolving
+                .as_ref()
+                .ok_or("active resolution")?
+                .explore
+                .is_some()
+            {
                 // A new placement batch must advance to an actual choice here.
                 // A previous explore may have resumed this same program from
                 // inside the action boundary's replacement settlement.
                 if self.advance_explore() && self.state.replacements.is_none() {
-                    return;
+                    return Ok(());
                 }
                 continue;
             }
@@ -6159,66 +6104,112 @@ impl Game {
                 continue;
             }
             if self.advance_legendary_split_search() {
-                return;
+                return Ok(());
             }
             if self.advance_optional_searches() {
-                return;
+                return Ok(());
             }
             if self.advance_return_attachment() {
-                return;
+                return Ok(());
             }
             if self.finish_entered_library_selection() {
-                return;
+                return Ok(());
             }
             if self.resume_exile_name_search() {
-                return;
+                return Ok(());
             }
-            if self.state.resolving.as_ref().unwrap().connive.is_some() && self.advance_connive() {
-                return;
+            if self
+                .state
+                .resolving
+                .as_ref()
+                .ok_or("active resolution")?
+                .connive
+                .is_some()
+                && self.advance_connive()
+            {
+                return Ok(());
             }
             // Each player chooses their discards privately in APNAP order.
             // Hand exhaustion completes that player's choices.
             for player in [self.state.active, self.state.active.other()] {
-                let remaining = self.state.resolving.as_ref().unwrap().discards[player.index()];
+                let remaining = self
+                    .state
+                    .resolving
+                    .as_ref()
+                    .ok_or("active resolution")?
+                    .discards[player.index()];
                 if remaining > 0 {
                     if self.hand_count(player)
-                        > self.state.resolving.as_ref().unwrap().selected_discards[player.index()]
-                            .len()
+                        > self
+                            .state
+                            .resolving
+                            .as_ref()
+                            .ok_or("active resolution")?
+                            .selected_discards[player.index()]
+                        .len()
                     {
                         self.state.pending = Pending::EffectDiscard { player, remaining };
-                        return;
+                        return Ok(());
                     }
-                    self.state.resolving.as_mut().unwrap().discards[player.index()] = 0;
+                    self.state
+                        .resolving
+                        .as_mut()
+                        .ok_or("active resolution")?
+                        .discards[player.index()] = 0;
                 }
             }
             // All choices precede the simultaneous discard event. Later players
             // must not see earlier players' selected hand identities.
-            let selected =
-                std::mem::take(&mut self.state.resolving.as_mut().unwrap().selected_discards);
+            let selected = std::mem::take(
+                &mut self
+                    .state
+                    .resolving
+                    .as_mut()
+                    .ok_or("active resolution")?
+                    .selected_discards,
+            );
             let discarded: Vec<_> = [self.state.active, self.state.active.other()]
                 .into_iter()
                 .flat_map(|player| selected[player.index()].iter().copied())
                 .collect();
-            let after = self.state.resolving.as_mut().unwrap().discard_after.take();
+            let after = self
+                .state
+                .resolving
+                .as_mut()
+                .ok_or("active resolution")?
+                .discard_after
+                .take();
             if !discarded.is_empty() || after.is_some() {
-                let cause = self.state.resolving.as_ref().unwrap().item.controller;
+                let cause = self
+                    .state
+                    .resolving
+                    .as_ref()
+                    .ok_or("active resolution")?
+                    .item
+                    .controller;
                 self.discard_batch_with_after(&discarded, None, Some(cause), after);
                 if self.state.entry_batch.is_some()
-                    || self.state.resolving.as_ref().unwrap().choice.is_some()
+                    || self
+                        .state
+                        .resolving
+                        .as_ref()
+                        .ok_or("active resolution")?
+                        .choice
+                        .is_some()
                     || self.miracle_choice_pending()
                 {
-                    return;
+                    return Ok(());
                 }
             }
-            let resolution = self.state.resolving.as_mut().unwrap();
+            let resolution = self.state.resolving.as_mut().ok_or("active resolution")?;
             let Some(instruction) = resolution.program.get(resolution.pc).copied() else {
                 self.abandon_linked_choices();
-                let item = self.state.resolving.take().unwrap().item;
+                let item = self.state.resolving.take().ok_or("active resolution")?.item;
                 self.record_resolved_spell_name(&item);
                 if item.kind == StackKind::Spell
                     && self.state.objects[item
                         .source
-                        .expect("instruction requires an object source")
+                        .ok_or("instruction requires an object source")?
                         .id as usize]
                         .zone
                         == Zone::Stack
@@ -6238,7 +6229,7 @@ impl Game {
                     self.queue_state_triggers();
                 }
                 self.give_priority();
-                return;
+                return Ok(());
             };
             resolution.pc += 1;
             let mut item = resolution.item.clone();
@@ -6328,17 +6319,17 @@ impl Game {
             match instruction {
                 Instruction::OfferMadnessCast(cost) => {
                     if self.offer_madness_cast(&item, cost) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::OfferMiracleCast(cost) => {
                     if self.offer_miracle_cast(&item, cost) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::Cascade => {
                     if self.start_cascade(&item) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::ExileUntilLesserInstantSorceryCastFreeThisTurn => {
@@ -6346,39 +6337,39 @@ impl Game {
                 }
                 Instruction::ExileUntilLesserLegendaryCastFree => {
                     if self.exile_until_lesser_legendary_cast_free(&item) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::Discover(amount) => {
                     if self.start_discover(item.controller, u64::from(amount)) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::DiscoverScaled(amount) => {
                     let amount = u64::try_from(self.item_amount(amount, &item))
                         .capacity("discover value exhausted");
                     if self.start_discover(item.controller, amount) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::CounterTargetThenDiscover => {
                     if self.counter_target_then_discover(&item) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::CounterTargetThenMillAndCastDifferentName => {
                     if self.counter_target_then_mill_and_cast_different_name(&item) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::ShuffleTargetThenDiscover => {
                     if self.shuffle_target_then_discover(&item) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::PrepareSource => self.prepare_permanent(
                     item.source
-                        .expect("instruction requires an object source")
+                        .ok_or("instruction requires an object source")?
                         .object,
                 ),
                 Instruction::PrepareControlledCreatures => {
@@ -6410,7 +6401,7 @@ impl Game {
                         player: item.controller,
                         kind,
                     };
-                    return;
+                    return Ok(());
                 }
                 Instruction::ExileTargetNamedCards { .. }
                 | Instruction::ExileTargetNamedCardsAndReplaceHand { .. }
@@ -6429,7 +6420,7 @@ impl Game {
                     };
                     if self.start_named_card_search(&item, maximum, draw_for_hand, hand_exile_token)
                     {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::CounterSpellThenSearchItsController => {
@@ -6449,7 +6440,7 @@ impl Game {
                     self.state.pending = Pending::LandCardName {
                         player: item.controller,
                     };
-                    return;
+                    return Ok(());
                 }
                 Instruction::Prepare { subject } => {
                     for id in self.keyword_subjects(&item, subject) {
@@ -6470,7 +6461,7 @@ impl Game {
                 }
                 Instruction::ExileTopInTwoPiles(size) => {
                     self.start_exiled_piles(item.controller, size);
-                    return;
+                    return Ok(());
                 }
                 Instruction::PartitionLibraryPiles(maximum)
                 | Instruction::PartitionRevealedLibraryPiles(maximum) => {
@@ -6481,7 +6472,7 @@ impl Game {
                         linked_choices::PilePartition::Revealed
                     };
                     if self.start_library_piles(item.controller, u128::from(maximum), partition) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::OpponentPartitionsHiddenLibraryPiles(maximum) => {
@@ -6494,7 +6485,7 @@ impl Game {
                             linked_choices::PilePartition::HiddenByOpponent,
                         )
                     {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::OpponentPartitionsRevealedLibraryPiles(amount) => {
@@ -6504,29 +6495,29 @@ impl Game {
                         amount,
                         linked_choices::PilePartition::RevealedByOpponent,
                     ) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::PartitionTargetPlayersPermanents => {
                     if let Some(target) = self.program_players(PlayerSet::Targeted, &item).next() {
                         self.start_battlefield_piles(item.controller, target);
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::KeepSharedCreatureTypes => {
                     if self.start_keep_shared_types(&item) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::KeepOneOfEachPermanentType => {
                     if self.start_keep_types(item.controller.other()) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::RememberOwnSacrifice => self.remember_own_sacrifice(),
                 Instruction::RecoverAnotherPermanent => {
                     if self.recover_another_permanent(item.controller) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::ReturnLinkedExileToHand
@@ -6558,7 +6549,7 @@ impl Game {
                 }
                 Instruction::IfLinkedExileSharesCardType { skip } => {
                     if !self.linked_exiles_share_card_type(&item) {
-                        self.state.resolving.as_mut().unwrap().pc += skip;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
                 Instruction::ExileLibraryBottomForScryLinked => {
@@ -6636,7 +6627,7 @@ impl Game {
                         _ => LinkedExileMode::CopyMutant,
                     };
                     if self.start_linked_exile_effect(&item, mode) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::ReturnOtherLinkedExileToHand => self.return_other_linked_exile(&item),
@@ -6647,7 +6638,7 @@ impl Game {
                 | Instruction::CastOneOwnedLinkedPaid(_) => {
                     let owned_paid = matches!(instruction, Instruction::CastOneOwnedLinkedPaid(_));
                     if self.start_linked_exile_cast(&item, owned_paid) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::ReturnGraveyardNameTapped => self.return_graveyard_name_tapped(&item),
@@ -6656,7 +6647,7 @@ impl Game {
                         self.state.pending = Pending::LinkedExile {
                             player: item.controller,
                         };
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::ScheduleOpponentAttackUntilNextTurn { ability } => {
@@ -6677,7 +6668,7 @@ impl Game {
                         .push(delayed);
                 }
                 Instruction::GrowCreaturesBlockingSource { power, toughness } => {
-                    let source = item.source.expect("blocked ability has a source").object;
+                    let source = item.source.ok_or("blocked ability has a source")?.object;
                     if self.object_ref(source.card) == source && self.on_battlefield(source.card) {
                         let blockers = self.live_blockers_of(source.card);
                         for id in blockers {
@@ -6715,7 +6706,7 @@ impl Game {
                     }
                     self.grant_keyword_effects(
                         &ids,
-                        item.source.expect("object-backed packet").object,
+                        item.source.ok_or("object-backed packet")?.object,
                         keywords,
                     );
                 }
@@ -6742,12 +6733,12 @@ impl Game {
                 }
                 Instruction::Meld(pair) => {
                     if self.begin_meld(&item, pair, None) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::MeldIfOwned(pair, condition) => {
                     if self.begin_meld(&item, pair, Some(condition)) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::ScheduleTurnTrigger {
@@ -6900,17 +6891,17 @@ impl Game {
                 }
                 Instruction::ExileTargetsCopyFreeWithBudget { mana_value } => {
                     if self.exile_targets_copy_free_with_budget(&item, mana_value) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::CopyPaidExiledCardsFree { maximum_casts } => {
                     if self.copy_paid_exiled_cards_free(&item, maximum_casts) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::CopyPreparedCastSpell => {
                     if self.copy_captured_prepared_spell(&item) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::SuspendCapturedSpell { time } => {
@@ -6929,7 +6920,7 @@ impl Game {
                         amount,
                         generic_reduction,
                     );
-                    return;
+                    return Ok(());
                 }
                 Instruction::ResolveExileCounterTick => self.resolve_exile_counter_tick(&item),
                 Instruction::ExileSourceWithLandfallReturn(counter) => {
@@ -6937,7 +6928,7 @@ impl Game {
                 }
                 Instruction::OfferExileLandfallCounter => {
                     if self.offer_exile_landfall_counter(&item) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::ApplyExileLandfallCounter { return_source } => {
@@ -6945,7 +6936,7 @@ impl Game {
                 }
                 Instruction::ResolveExileCounterCast => {
                     if self.resolve_exile_counter_cast(&item) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::ResolveSuspendTick => self.resolve_suspend_tick(&item),
@@ -6955,22 +6946,22 @@ impl Game {
                 Instruction::MayTargetSpellControllerExile => {
                     self.offer_target_spell_controller_exile(&item);
                     if matches!(self.state.pending, Pending::EffectOptional { .. }) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::ResolveReboundCast => {
                     if self.resolve_rebound_cast(&item) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::ResolveSuspendCast => {
                     if self.resolve_suspend_cast(&item) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::CopyCapturedSpell { retarget, .. } => {
                     if self.copy_captured_spell_with_targets(&item, retarget) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::CopyCapturedSpellModified {
@@ -6978,7 +6969,7 @@ impl Game {
                     modification,
                 } => {
                     if self.copy_captured_spell_modified(&item, retarget, modification) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::CopyCasualtySpell => {
@@ -6986,7 +6977,7 @@ impl Game {
                         CapturedSpellModification::NonlegendaryWithStartingLoyalty(u64::from(x))
                     });
                     if self.copy_captured_spell_modified(&item, true, modification) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::CopyCastSpell { .. }
@@ -6994,21 +6985,21 @@ impl Game {
                 | Instruction::CopyCastSpellForRangedSacrifices
                 | Instruction::CopyStormSpell => {
                     if self.copy_captured_spell(&item) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::CopyCastSpellForOtherInstantsSorceriesThisTurn => {
                     if self.copy_for_other_instants_sorceries(&item) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::MayCopyCastSpellTargetingSource => {
                     if self.cast_spell_copy_to_source_available(&item) {
                         self.state.pending = Pending::EffectOptional {
                             player: item.controller,
-                            skip_to: self.state.resolving.as_ref().unwrap().pc,
+                            skip_to: self.state.resolving.as_ref().ok_or("active resolution")?.pc,
                         };
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::CopyOneOtherControlledCastTarget => {
@@ -7020,7 +7011,7 @@ impl Game {
                         1,
                         None,
                     ) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::CreateCopyOfCastTarget(exceptions) => {
@@ -7034,29 +7025,29 @@ impl Game {
                     {
                         self.state.pending = Pending::EffectOptional {
                             player: item.controller,
-                            skip_to: self.state.resolving.as_ref().unwrap().pc,
+                            skip_to: self.state.resolving.as_ref().ok_or("active resolution")?.pc,
                         };
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::ChangeCastSpellTargets => {
                     if self.change_cast_spell_targets(&item) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::CopyRelatedTriggeredAbility => {
                     if self.copy_related_triggered_ability(&item) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::ChangeSingleStackTarget => {
                     if self.change_single_stack_target(&item) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::IfThisAbilityResolutionNumber { number, skip } => {
                     if self.ability_resolution_number(&item) != number {
-                        self.state.resolving.as_mut().unwrap().pc += skip;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
                 Instruction::IfActivationOrdinalAtLeast { minimum, skip } => {
@@ -7064,7 +7055,7 @@ impl Game {
                         .activation_ordinal(&item)
                         .is_none_or(|ordinal| ordinal < minimum)
                     {
-                        self.state.resolving.as_mut().unwrap().pc += skip;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
                 Instruction::GiveGift => self.give_gift(&item),
@@ -7105,17 +7096,17 @@ impl Game {
                 Instruction::HarnessSource => {
                     if self.on_battlefield(
                         item.source
-                            .expect("instruction requires an object source")
+                            .ok_or("instruction requires an object source")?
                             .object
                             .card,
                     ) && self.object_ref(
                         item.source
-                            .expect("instruction requires an object source")
+                            .ok_or("instruction requires an object source")?
                             .object
                             .card,
                     ) == item
                         .source
-                        .expect("instruction requires an object source")
+                        .ok_or("instruction requires an object source")?
                         .object
                     {
                         let rows = &mut self
@@ -7126,12 +7117,12 @@ impl Game {
                         if !rows.contains(
                             &item
                                 .source
-                                .expect("instruction requires an object source")
+                                .ok_or("instruction requires an object source")?
                                 .object,
                         ) {
                             rows.push(
                                 item.source
-                                    .expect("instruction requires an object source")
+                                    .ok_or("instruction requires an object source")?
                                     .object,
                             );
                         }
@@ -7165,7 +7156,7 @@ impl Game {
                     self.grant_keyword_effects(
                         &ids,
                         item.source
-                            .expect("instruction requires an object source")
+                            .ok_or("instruction requires an object source")?
                             .object,
                         keywords,
                     );
@@ -7186,7 +7177,7 @@ impl Game {
                     self.grant_keyword_effects(
                         &ids,
                         item.source
-                            .expect("instruction requires an object source")
+                            .ok_or("instruction requires an object source")?
                             .object,
                         keywords,
                     );
@@ -7235,7 +7226,7 @@ impl Game {
                 }
                 Instruction::IfGift { promised, skip } => {
                     if item.gift_context().is_some() != promised {
-                        self.state.resolving.as_mut().unwrap().pc += skip;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
                 Instruction::IfAnotherInstantSorceryCast { skip } => {
@@ -7244,7 +7235,7 @@ impl Game {
                     if self.state.players[item.controller.index()].instant_sorcery_cast_this_turn
                         <= u64::from(own_cast)
                     {
-                        self.state.resolving.as_mut().unwrap().pc += skip;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
                 Instruction::DrawChosenCreatureToxic => {
@@ -7256,12 +7247,12 @@ impl Game {
                         1,
                         None,
                     ) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::IfAnotherSpellCast { skip } => {
                     if self.item_amount(AmountValue::OtherSpellsCastThisTurn, &item) == 0 {
-                        self.state.resolving.as_mut().unwrap().pc += skip;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
                 Instruction::IfManaSpent {
@@ -7276,14 +7267,14 @@ impl Game {
                         .sum::<u64>();
                     if !minimum.is_none_or(|v| amount >= v) || !maximum.is_none_or(|v| amount <= v)
                     {
-                        self.state.resolving.as_mut().unwrap().pc += skip;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
                 Instruction::IfActivationManaSpent { condition, skip } => {
                     if !matches!(item.kind, StackKind::ActivatedAbility { .. })
                         || !item.activation_mana_payment.satisfies(condition)
                     {
-                        self.state.resolving.as_mut().unwrap().pc += skip;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
                 Instruction::FightSource => self.source_fight(&item),
@@ -7295,7 +7286,7 @@ impl Game {
                             if self.state.players[player.index()].life == life)
                     });
                     if !holds {
-                        self.state.resolving.as_mut().unwrap().pc += skip;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
                 Instruction::CounterOpponentsCounted => {
@@ -7303,7 +7294,7 @@ impl Game {
                 }
                 Instruction::CounterOpponentsUnlessPayEach(generic) => {
                     if self.start_stack_payment(item.controller.other(), generic) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::CounterAndDrawForController { amount } => {
@@ -7322,9 +7313,9 @@ impl Game {
                         .state
                         .resolving
                         .as_ref()
-                        .unwrap()
+                        .ok_or("active resolution")?
                         .chosen_creature_type
-                        .expect("preceding creature-type choice");
+                        .ok_or("preceding creature-type choice")?;
                     let count = self
                         .state
                         .objects
@@ -7388,7 +7379,7 @@ impl Game {
                         })
                     });
                     if !qualifies {
-                        self.state.resolving.as_mut().unwrap().pc += skip;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
                 Instruction::CounterThenDrawIfDiscounted => {
@@ -7408,12 +7399,12 @@ impl Game {
                     let count = self.amount_value(
                         amount,
                         item.source
-                            .expect("instruction requires an object source")
+                            .ok_or("instruction requires an object source")?
                             .object,
                         item.controller,
                     );
                     if self.start_mobilize(token, count, &item) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::SacrificeDelayedTokens => self.sacrifice_delayed_tokens(&item),
@@ -7446,7 +7437,7 @@ impl Game {
                 Instruction::ExileWarpedPermanent => self.exile_warped_permanent(&item),
                 Instruction::ResolveSiegeDefeat => {
                     if self.resolve_siege_defeat(&item) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::Crew { .. } => self.resolve_crew(&item),
@@ -7454,7 +7445,7 @@ impl Game {
                 Instruction::MarkSaddled(subject) => self.mark_saddled_subject(&item, subject),
                 Instruction::ChooseSaddleRiders(effect) => {
                     if self.start_saddle_rider_choice(&item, effect) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::AdditionalLandPlays(_) | Instruction::AdditionalLandPlaysScaled(_) => {
@@ -7477,7 +7468,7 @@ impl Game {
                         .capacity("land allowance exhausted");
                 }
                 Instruction::ControlledLandsEnterTappedUntilCleanup => {
-                    let source = item.source.expect("entry replacement source").object;
+                    let source = item.source.ok_or("entry replacement source")?.object;
                     self.state
                         .roles
                         .get_or_insert_default()
@@ -7493,12 +7484,12 @@ impl Game {
                         amount,
                         true,
                     ) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::PutOwnGraveyardTargetsOnTop => {
                     if self.start_order_graveyard_targets(&item) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::TopLibrary | Instruction::BottomLibrary => {
@@ -7506,9 +7497,9 @@ impl Game {
                         if self.valid_library_target(&item, *bound) {
                             self.move_target_to_library(
                                 item.source
-                                    .expect("instruction requires an object source")
+                                    .ok_or("instruction requires an object source")?
                                     .object,
-                                bound.object.unwrap(),
+                                bound.object.ok_or("object")?,
                                 if instruction == Instruction::TopLibrary {
                                     LibraryDestination::Top
                                 } else {
@@ -7520,7 +7511,7 @@ impl Game {
                 }
                 Instruction::PreventNextChosenSourceDamage { ability } => {
                     self.choose_source_prevention(ability);
-                    return;
+                    return Ok(());
                 }
                 Instruction::PreventNextTargetCombatDamageToPlayersForTokens(token) => {
                     self.shield_target_combat_damage_for_tokens(&item, token);
@@ -7530,7 +7521,7 @@ impl Game {
                         self.state.pending = Pending::EntryBatchCopy {
                             player: item.controller,
                         };
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::CreateTappedCopiesOfEntryBatch => {
@@ -7689,13 +7680,13 @@ impl Game {
                     if !self.defer_draw_protection(
                         ids.clone(),
                         item.source
-                            .expect("instruction requires an object source")
+                            .ok_or("instruction requires an object source")?
                             .object,
                     ) {
                         self.grant_keyword_effects(
                             &ids,
                             item.source
-                                .expect("instruction requires an object source")
+                                .ok_or("instruction requires an object source")?
                                 .object,
                             Keywords::INDESTRUCTIBLE,
                         );
@@ -7710,17 +7701,17 @@ impl Game {
                 }
                 Instruction::OwnerLibrary => {
                     if self.start_target_library(&item, false) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::OwnerLibraryTopOrBottomDamage(amount) => {
                     if self.start_target_library_damage(&item, amount) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::OwnerLibrarySecondFromTop => {
                     if self.start_target_library(&item, true) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::OwnerLibraryNthFromTop(n) => self.put_targets_nth_from_top(&item, n),
@@ -7749,11 +7740,11 @@ impl Game {
                     self.state.pending = Pending::ManaValueParity {
                         player: item.controller,
                     };
-                    return;
+                    return Ok(());
                 }
                 Instruction::Forage { skip } => {
                     self.start_resolution_forage(skip);
-                    return;
+                    return Ok(());
                 }
                 Instruction::CreateTokensReflexiveWithSubjects {
                     token,
@@ -7773,7 +7764,7 @@ impl Game {
                 }
                 Instruction::AttachReflexiveSubjects => {
                     if self.attach_reflexive_subjects(&item) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::GrantEquippedAttackers(keywords) => {
@@ -7795,7 +7786,7 @@ impl Game {
                     self.grant_keyword_effects(
                         &recipients,
                         item.source
-                            .expect("instruction requires an object source")
+                            .ok_or("instruction requires an object source")?
                             .object,
                         keywords,
                     );
@@ -7832,19 +7823,19 @@ impl Game {
                         self.state.objects[id as usize].counters.plus_one >= minimum
                     }) && self.on_battlefield(
                         item.source
-                            .expect("instruction requires an object source")
+                            .ok_or("instruction requires an object source")?
                             .id,
                     ) && self.object_ref(
                         item.source
-                            .expect("instruction requires an object source")
+                            .ok_or("instruction requires an object source")?
                             .id,
                     ) == item
                         .source
-                        .expect("instruction requires an object source")
+                        .ok_or("instruction requires an object source")?
                         .object
                         && self.state.objects[item
                             .source
-                            .expect("instruction requires an object source")
+                            .ok_or("instruction requires an object source")?
                             .id as usize]
                             .controller
                             == item.controller
@@ -7852,7 +7843,7 @@ impl Game {
                         self.sacrifice_batch(&[(
                             item.controller,
                             item.source
-                                .expect("instruction requires an object source")
+                                .ok_or("instruction requires an object source")?
                                 .id,
                         )]);
                     }
@@ -7867,7 +7858,7 @@ impl Game {
                 }
                 Instruction::ReturnTargetAttackingWithCounter(counter) => {
                     if self.start_target_attacking_return(&item, counter) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::MayTapSourceReflexive { .. }
@@ -7884,7 +7875,7 @@ impl Game {
                             player: item.controller,
                             skip_to,
                         };
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::Reflexive { ability } => {
@@ -7895,7 +7886,7 @@ impl Game {
                         .state
                         .resolving
                         .as_ref()
-                        .unwrap()
+                        .ok_or("active resolution")?
                         .remembered_objects
                         .as_ref()
                         .and_then(|objects| objects.first())
@@ -7983,7 +7974,7 @@ impl Game {
                                     && self.object_ref(id)
                                         != item
                                             .source
-                                            .expect("instruction requires an object source")
+                                            .or_rollback("instruction requires an object source")
                                             .object
                                     && !self.keywords(id).contains(Keywords::INDESTRUCTIBLE)
                             })
@@ -8009,7 +8000,7 @@ impl Game {
                     operation,
                 } => {
                     if self.start_room_choice(&item, selection, operation) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::IfRoomDoorAvailable {
@@ -8018,7 +8009,7 @@ impl Game {
                     skip,
                 } => {
                     if !self.room_choice_available(&item, selection, operation) {
-                        self.state.resolving.as_mut().unwrap().pc += skip;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
                 Instruction::ManifestDread | Instruction::ManifestDreadRepeated(_) => {
@@ -8057,7 +8048,7 @@ impl Game {
                         .and_then(|sequence| sequence.results.last().copied())
                     {
                         self.attach_equipment(
-                            item.source.expect("equipment trigger has a source").object,
+                            item.source.ok_or("equipment trigger has a source")?.object,
                             target,
                         );
                     }
@@ -8108,7 +8099,7 @@ impl Game {
                         1,
                         None,
                     ) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::AttachSourceToEntryResult => {
@@ -8132,9 +8123,9 @@ impl Game {
                             player: item.controller,
                             skip_to,
                         };
-                        return;
+                        return Ok(());
                     }
-                    self.state.resolving.as_mut().unwrap().pc = skip_to;
+                    self.state.resolving.as_mut().ok_or("active resolution")?.pc = skip_to;
                 }
                 Instruction::TurnTargetFaceUp => {
                     if let Some(object) = self.first_bound_face_down_permanent(&item) {
@@ -8153,7 +8144,7 @@ impl Game {
                         1,
                         Some(0),
                     ) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::TurnEntryResultFaceUp => {
@@ -8176,7 +8167,7 @@ impl Game {
                             // Resume after this incarnation has turned face up,
                             // without overwriting its pending counter placement.
                             if remaining.peek().is_some() {
-                                self.state.resolving.as_mut().unwrap().pc -= 1;
+                                self.state.resolving.as_mut().ok_or("active resolution")?.pc -= 1;
                             }
                             break;
                         }
@@ -8194,8 +8185,11 @@ impl Game {
                         (event.moved && event.destination == Zone::Exile && event.was_card)
                             .then_some(event)
                     });
-                    self.state.resolving.as_mut().unwrap().milled =
-                        exiled.iter().flat_map(ZoneChange::objects_after).collect();
+                    self.state
+                        .resolving
+                        .as_mut()
+                        .ok_or("active resolution")?
+                        .milled = exiled.iter().flat_map(ZoneChange::objects_after).collect();
                 }
                 Instruction::LookAtOpposingFaceDownCreaturesUntilEndOfTurn => {
                     self.state
@@ -8227,7 +8221,7 @@ impl Game {
                         .turn_facts
                         .face_down_entry_or_turn_up
                     {
-                        self.state.resolving.as_mut().unwrap().pc += skip;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
                 Instruction::DestroyAndCreateForController { token, amount } => {
@@ -8247,40 +8241,40 @@ impl Game {
                 }
                 Instruction::CollectEvidence { threshold, skip } => {
                     if self.start_resolution_evidence(threshold.into(), skip, false) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::CollectEvidenceX => {
                     self.state.pending = Pending::ResolutionX {
                         player: item.controller,
                     };
-                    return;
+                    return Ok(());
                 }
                 Instruction::ExileDepartedSourceCollectEvidenceReturnTapped(threshold) => {
                     if self.start_source_evidence_return(threshold.into()) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::CastLinkedEvidenceInstantOrSorcery { activation } => {
                     if self.offer_linked_evidence_cast(&item, activation) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::EvidenceWard(threshold) => {
                     if self.start_resolution_evidence(threshold.into(), 0, true) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::IfEvidence { skip } => {
                     if !(item.evidence_collected
                         || item.cast.is_some_and(|c| c.evidence == Some(true)))
                     {
-                        self.state.resolving.as_mut().unwrap().pc += skip;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
                 Instruction::SacrificeGreatestPower => {
                     if self.start_greatest_power_choice(&item) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::IfCastWithControlledSubtype { skip } => {
@@ -8288,22 +8282,22 @@ impl Game {
                         .cast
                         .is_some_and(|cast| cast.controlled_subtype_at_cast)
                     {
-                        self.state.resolving.as_mut().unwrap().pc += skip;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
                 Instruction::IfBargained { skip } => {
                     if !item.cast.is_some_and(|c| c.bargain == Some(true)) {
-                        self.state.resolving.as_mut().unwrap().pc += skip;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
                 Instruction::IfTeamwork { skip } => {
                     if !item.cast.is_some_and(|c| c.teamwork == Some(true)) {
-                        self.state.resolving.as_mut().unwrap().pc += skip;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
                 Instruction::IfBlighted { skip } => {
                     if !item.cast.is_some_and(|c| c.blight == Some(true)) {
-                        self.state.resolving.as_mut().unwrap().pc += skip;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
                 Instruction::IfSneakPaid { skip } => {
@@ -8311,17 +8305,17 @@ impl Game {
                         .cast
                         .is_some_and(|cast| cast.method == CastMethod::Sneak)
                     {
-                        self.state.resolving.as_mut().unwrap().pc += skip;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
                 Instruction::IfKicked { skip } => {
                     if !item.cast.is_some_and(|c| c.kicker == Some(true)) {
-                        self.state.resolving.as_mut().unwrap().pc += skip;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
                 Instruction::IfWaterbendPaid { skip } => {
                     if !item.cast.is_some_and(|cast| cast.waterbend == Some(true)) {
-                        self.state.resolving.as_mut().unwrap().pc += skip;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
                 Instruction::MayPayWaterbend {
@@ -8334,7 +8328,7 @@ impl Game {
                         unpaid_skip,
                     );
                     self.enable_resolution_waterbend(amount);
-                    return;
+                    return Ok(());
                 }
                 Instruction::CounterRelatedUnlessWaterbend(amount) => {
                     if self.start_resolution_payment(
@@ -8345,7 +8339,7 @@ impl Game {
                         0,
                     ) {
                         self.enable_resolution_waterbend(amount);
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::ExileTargetGraveyardForWaterbend => {
@@ -8360,7 +8354,7 @@ impl Game {
                             Some(0),
                         )
                     {
-                        return;
+                        return Ok(());
                     }
                 }
 
@@ -8370,7 +8364,11 @@ impl Game {
                             && matches!(bound.target, Target::Card(id)
                                 if self.on_battlefield(id) && self.state.objects[id as usize].tapped)
                     });
-                    self.state.resolving.as_mut().unwrap().moved_count = Some(u64::from(tapped));
+                    self.state
+                        .resolving
+                        .as_mut()
+                        .ok_or("active resolution")?
+                        .moved_count = Some(u64::from(tapped));
                 }
                 Instruction::IfTargetEnteredThisTurn { group, skip } => {
                     if !item.targets.iter().any(|bound| {
@@ -8381,7 +8379,7 @@ impl Game {
                                 .object
                                 .is_some_and(|object| self.entered_this_turn(object))
                     }) {
-                        self.state.resolving.as_mut().unwrap().pc += skip;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
                 Instruction::IfLiveTarget { predicate, skip } => {
@@ -8421,7 +8419,7 @@ impl Game {
                         }
                     });
                     if !matches {
-                        self.state.resolving.as_mut().unwrap().pc += skip;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
                 Instruction::IfTargetAttackingBattle { skip } => {
@@ -8432,7 +8430,7 @@ impl Game {
                                 .any(|attack| attack.card == id && self.is_battle_defender(attack.defender)))
                     });
                     if !attacking_battle {
-                        self.state.resolving.as_mut().unwrap().pc += skip;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
                 Instruction::IfTargetControllerPoisonAtLeast { minimum, skip } => {
@@ -8453,7 +8451,7 @@ impl Game {
                         })
                     });
                     if !eligible {
-                        self.state.resolving.as_mut().unwrap().pc += skip;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
                 Instruction::IfTargetManaValueAtMost { .. }
@@ -8473,7 +8471,7 @@ impl Game {
                                 if u128::from(self.object_mana_value(id)) <= maximum)
                     });
                     if !eligible {
-                        self.state.resolving.as_mut().unwrap().pc += skip;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
                 Instruction::IfTargetCardKinds { group, kinds, skip } => {
@@ -8485,12 +8483,12 @@ impl Game {
                                     && self.current_kinds(id) & kinds != 0)
                     });
                     if !matched {
-                        self.state.resolving.as_mut().unwrap().pc += skip;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
                 Instruction::IfEventObjectSubtype { subtype, skip } => {
                     if !self.event_object_has_subtype(&item, subtype) {
-                        self.state.resolving.as_mut().unwrap().pc += skip;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
                 Instruction::IfSubject {
@@ -8499,7 +8497,7 @@ impl Game {
                     skip,
                 } => {
                     if !self.subject_condition(&item, subject, filter) {
-                        self.state.resolving.as_mut().unwrap().pc += skip;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
                 Instruction::IfSubjectSuspected { subject, skip } => {
@@ -8508,7 +8506,7 @@ impl Game {
                         .into_iter()
                         .any(|id| self.is_suspected(id))
                     {
-                        self.state.resolving.as_mut().unwrap().pc += skip;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
                 Instruction::IfSubjectHasCounter {
@@ -8521,7 +8519,7 @@ impl Game {
                         .into_iter()
                         .any(|id| self.counter_count(id, kind) != 0)
                     {
-                        self.state.resolving.as_mut().unwrap().pc += skip;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
                 Instruction::IfSubjectSubtypeAny {
@@ -8533,7 +8531,7 @@ impl Game {
                         .iter()
                         .any(|name| self.subject_has_subtype(&item, subject, name))
                     {
-                        self.state.resolving.as_mut().unwrap().pc += skip;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
                 Instruction::IfSubjectSubtype {
@@ -8542,11 +8540,11 @@ impl Game {
                     skip,
                 } => {
                     if !self.subject_has_subtype(&item, subject, subtype) {
-                        self.state.resolving.as_mut().unwrap().pc += skip;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
                 Instruction::If { guard, skip } => {
-                    let source = item.source.expect("instruction requires an object source");
+                    let source = item.source.ok_or("instruction requires an object source")?;
                     let holds = match guard {
                         StepGuard::Expression {
                             value: StatValue::SourceAttacking,
@@ -8570,7 +8568,7 @@ impl Game {
                         ),
                     };
                     if !holds {
-                        self.state.resolving.as_mut().unwrap().pc += skip;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
                 Instruction::IfFirstSpellCastThisGame { skip } => {
@@ -8580,10 +8578,12 @@ impl Game {
                             cast.first_spell_cast_this_game && cast.caster == item.controller
                         })
                     {
-                        self.state.resolving.as_mut().unwrap().pc += skip;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
-                Instruction::Skip(skip) => self.state.resolving.as_mut().unwrap().pc += skip,
+                Instruction::Skip(skip) => {
+                    self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip
+                }
                 Instruction::AddRetainedManaScaled {
                     color,
                     amount,
@@ -8666,7 +8666,11 @@ impl Game {
                 Instruction::ShuffleHandAndGraveyardThenDraw(amount) => {
                     let mut choices = [Some(false); 2];
                     choices[item.controller.index()] = Some(true);
-                    self.state.resolving.as_mut().unwrap().optional_wheel = Some(OptionalWheel {
+                    self.state
+                        .resolving
+                        .as_mut()
+                        .ok_or("active resolution")?
+                        .optional_wheel = Some(OptionalWheel {
                         first: item.controller,
                         choices,
                         amount,
@@ -8677,7 +8681,11 @@ impl Game {
                 }
                 Instruction::BeginOptionalWheel(amount)
                 | Instruction::BeginOptionalShuffleWheel(amount) => {
-                    self.state.resolving.as_mut().unwrap().optional_wheel = Some(OptionalWheel {
+                    self.state
+                        .resolving
+                        .as_mut()
+                        .ok_or("active resolution")?
+                        .optional_wheel = Some(OptionalWheel {
                         first: self.state.active,
                         choices: [None; 2],
                         amount,
@@ -8687,26 +8695,26 @@ impl Game {
                     });
                 }
                 Instruction::AskOptionalWheel { first, skip } => {
-                    let wheel = resolution.optional_wheel.unwrap();
+                    let wheel = resolution.optional_wheel.ok_or("optional wheel")?;
                     let player = if first {
                         wheel.first
                     } else {
                         wheel.first.other()
                     };
-                    let skip_to = resolution.pc.checked_add(skip).expect("program offset");
+                    let skip_to = resolution.pc.checked_add(skip).ok_or("program offset")?;
                     assert!(skip_to <= resolution.program.len());
                     self.state.pending = Pending::EffectOptional { player, skip_to };
-                    return;
+                    return Ok(());
                 }
                 Instruction::RecordOptionalWheel { first, accept } => {
                     let wheel = self
                         .state
                         .resolving
                         .as_mut()
-                        .unwrap()
+                        .ok_or("active resolution")?
                         .optional_wheel
                         .as_mut()
-                        .unwrap();
+                        .ok_or("optional wheel")?;
                     let player = if first {
                         wheel.first
                     } else {
@@ -8718,43 +8726,43 @@ impl Game {
                     self.state
                         .resolving
                         .as_mut()
-                        .unwrap()
+                        .ok_or("active resolution")?
                         .optional_wheel
                         .as_mut()
-                        .unwrap()
+                        .ok_or("optional wheel")?
                         .running = true;
                 }
                 Instruction::MayPayByGainingLife { skip } => {
-                    let skip_to = resolution.pc.checked_add(skip).expect("program offset");
+                    let skip_to = resolution.pc.checked_add(skip).ok_or("program offset")?;
                     assert!(skip_to <= resolution.program.len());
                     if self.can_pay_by_gaining_life(item.controller) {
                         self.state.pending = Pending::EffectOptional {
                             player: item.controller,
                             skip_to,
                         };
-                        return;
+                        return Ok(());
                     }
-                    self.state.resolving.as_mut().unwrap().pc = skip_to;
+                    self.state.resolving.as_mut().ok_or("active resolution")?.pc = skip_to;
                 }
                 Instruction::MayPlayer { player, skip } => {
-                    let skip_to = resolution.pc.checked_add(skip).expect("program offset");
+                    let skip_to = resolution.pc.checked_add(skip).ok_or("program offset")?;
                     assert!(skip_to <= resolution.program.len());
                     let mut players = self.program_players(player, &item);
                     if let Some(player) = players.next() {
                         assert!(players.next().is_none(), "single-player optional effect");
                         self.state.pending = Pending::EffectOptional { player, skip_to };
-                        return;
+                        return Ok(());
                     }
-                    self.state.resolving.as_mut().unwrap().pc = skip_to;
+                    self.state.resolving.as_mut().ok_or("active resolution")?.pc = skip_to;
                 }
                 Instruction::MayTargetController { skip } => {
-                    let skip_to = resolution.pc.checked_add(skip).expect("program offset");
+                    let skip_to = resolution.pc.checked_add(skip).ok_or("program offset")?;
                     assert!(skip_to <= resolution.program.len());
                     if let Some(player) = self.resolution_target_controller() {
                         self.state.pending = Pending::EffectOptional { player, skip_to };
-                        return;
+                        return Ok(());
                     }
-                    self.state.resolving.as_mut().unwrap().pc = skip_to;
+                    self.state.resolving.as_mut().ok_or("active resolution")?.pc = skip_to;
                 }
                 Instruction::ExileRememberToughness => {
                     let target = item
@@ -8763,7 +8771,11 @@ impl Game {
                         .filter_map(|bound| bound.object)
                         .find(|r| self.on_battlefield(r.card) && self.object_ref(r.card) == *r);
                     let toughness = target.map_or(0, |r| self.stats(r.card).toughness.max(0));
-                    self.state.resolving.as_mut().unwrap().moved_count =
+                    self.state
+                        .resolving
+                        .as_mut()
+                        .ok_or("active resolution")?
+                        .moved_count =
                         Some(u64::try_from(toughness).capacity("target toughness exhausted"));
                     if let Some(target) = target {
                         self.move_object(target.card, Zone::Exile);
@@ -8787,7 +8799,7 @@ impl Game {
                     }
                 }
                 Instruction::MayPayEnteringPower { skip } => {
-                    let skip_to = resolution.pc.checked_add(skip).expect("program offset");
+                    let skip_to = resolution.pc.checked_add(skip).ok_or("program offset")?;
                     let amount = self
                         .resolved_stat_value(&item, ResolvedStatValue::EnteringPower)
                         .unwrap_or(0)
@@ -8797,9 +8809,9 @@ impl Game {
                             player: item.controller,
                             skip_to,
                         };
-                        return;
+                        return Ok(());
                     }
-                    self.state.resolving.as_mut().unwrap().pc = skip_to;
+                    self.state.resolving.as_mut().ok_or("active resolution")?.pc = skip_to;
                 }
                 Instruction::PayEnteringPowerLifeAndCounters => {
                     let amount = self
@@ -8820,28 +8832,33 @@ impl Game {
                     }
                 }
                 Instruction::MayOpponent { skip } => {
-                    let skip_to = resolution.pc.checked_add(skip).expect("program offset");
+                    let skip_to = resolution.pc.checked_add(skip).ok_or("program offset")?;
                     assert!(skip_to <= resolution.program.len());
                     self.state.pending = Pending::EffectOptional {
                         player: item.controller.other(),
                         skip_to,
                     };
-                    return;
+                    return Ok(());
                 }
                 Instruction::MayPayControllerLifeScaled { amount, skip } => {
                     let cost = i128::try_from(self.item_amount(amount, &item))
                         .capacity("life cost exceeds capacity");
                     if self.start_optional_resolution_life(item.controller, cost, skip) {
-                        return;
+                        return Ok(());
                     }
-                    self.state.resolving.as_mut().unwrap().pc += skip;
+                    self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                 }
                 Instruction::MayPayEventPlayerLife { amount, skip }
                 | Instruction::MayPayDamageDealerLife { amount, skip } => {
                     let payer = if matches!(instruction, Instruction::MayPayDamageDealerLife { .. })
                     {
                         let payer = self.event_object_controller(&item);
-                        self.state.resolving.as_mut().unwrap().item.event_player = payer;
+                        self.state
+                            .resolving
+                            .as_mut()
+                            .ok_or("active resolution")?
+                            .item
+                            .event_player = payer;
                         payer
                     } else {
                         item.event_player
@@ -8849,10 +8866,10 @@ impl Game {
                     if let Some(payer) = payer
                         && self.start_optional_resolution_life(payer, i128::from(amount), skip)
                     {
-                        return;
+                        return Ok(());
                     }
-                    let resolution = self.state.resolving.as_mut().unwrap();
-                    let skip_to = resolution.pc.checked_add(skip).expect("program offset");
+                    let resolution = self.state.resolving.as_mut().ok_or("active resolution")?;
+                    let skip_to = resolution.pc.checked_add(skip).ok_or("program offset")?;
                     assert!(skip_to <= resolution.program.len());
                     resolution.pc = skip_to;
                 }
@@ -8864,13 +8881,13 @@ impl Game {
                     } else {
                         item.controller.other()
                     };
-                    let skip_to = resolution.pc.checked_add(skip).expect("program offset");
+                    let skip_to = resolution.pc.checked_add(skip).ok_or("program offset")?;
                     assert!(skip_to <= resolution.program.len());
                     if amount != 0 && self.state.players[player.index()].life < i128::from(amount) {
-                        self.state.resolving.as_mut().unwrap().pc = skip_to;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc = skip_to;
                     } else {
                         self.state.pending = Pending::EffectOptional { player, skip_to };
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::ShuffleSourceIntoOwnerLibrary => {
@@ -8908,12 +8925,12 @@ impl Game {
                         .state
                         .resolving
                         .as_mut()
-                        .unwrap()
+                        .ok_or("active resolution")?
                         .repeated_instruction_remaining;
                     self.state
                         .resolving
                         .as_mut()
-                        .unwrap()
+                        .ok_or("active resolution")?
                         .repeated_instruction_remaining =
                         Some(remaining.unwrap_or_else(|| item.x.unwrap_or(0)));
                     if self.start_effect_choice(
@@ -8924,34 +8941,34 @@ impl Game {
                         0,
                         None,
                     ) {
-                        return;
+                        return Ok(());
                     }
                     self.state
                         .resolving
                         .as_mut()
-                        .unwrap()
+                        .ok_or("active resolution")?
                         .repeated_instruction_remaining = None;
                 }
                 Instruction::IfMayhemPaid { paid, skip } => {
                     if item.cast.is_some_and(|cast| cast.method.is_mayhem()) != paid {
-                        self.state.resolving.as_mut().unwrap().pc += skip;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
                 Instruction::IfPrintedManaAlternative { cost, paid, skip } => {
                     let selected = item.cast.and_then(|cast| cast.printed_mana_alternative);
                     if (selected == Some(cost)) != paid {
-                        self.state.resolving.as_mut().unwrap().pc += skip;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
                 Instruction::IfCastFromGraveyard { skip } => {
                     if item.is_copy || !item.cast.is_some_and(|cast| cast.origin == Zone::Graveyard)
                     {
-                        self.state.resolving.as_mut().unwrap().pc += skip;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
                 Instruction::IfNotCastFromHand { skip } => {
                     if !item.is_copy && item.cast.is_some_and(|cast| cast.origin == Zone::Hand) {
-                        self.state.resolving.as_mut().unwrap().pc += skip;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
                 Instruction::IfCastDuringYourMainPhase { skip } => {
@@ -8960,17 +8977,17 @@ impl Game {
                             cast.caster == item.controller && cast.cast_during_casters_main_phase
                         })
                     {
-                        self.state.resolving.as_mut().unwrap().pc += skip;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
                 Instruction::IfSpellWasForetold { skip } => {
                     if !item.cast.is_some_and(|cast| cast.was_foretold) {
-                        self.state.resolving.as_mut().unwrap().pc += skip;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
                 Instruction::IfCastFromNonHand { skip } => {
                     if item.is_copy || !item.cast.is_some_and(|cast| cast.origin != Zone::Hand) {
-                        self.state.resolving.as_mut().unwrap().pc += skip;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
                 Instruction::ExileSmallReturnUntilEndStep => {
@@ -8990,7 +9007,7 @@ impl Game {
                     self.state
                         .resolving
                         .as_mut()
-                        .unwrap()
+                        .ok_or("active resolution")?
                         .remembered_copy_recipes = recipe.map(|recipe| vec![recipe].into());
                     self.move_target_batch(&item.targets, Zone::Hand);
                 }
@@ -9201,10 +9218,10 @@ impl Game {
                         self.state
                             .linked_choices
                             .as_mut()
-                            .unwrap()
+                            .ok_or("linked choice")?
                             .delayed_steps
                             .last_mut()
-                            .unwrap()
+                            .ok_or("delayed steps")?
                             .item
                             .set_event_object((**death).clone());
                     }
@@ -9302,7 +9319,13 @@ impl Game {
                     relation,
                     ability,
                 } => {
-                    let objects = self.state.resolving.as_ref().unwrap().milled.clone();
+                    let objects = self
+                        .state
+                        .resolving
+                        .as_ref()
+                        .ok_or("active resolution")?
+                        .milled
+                        .clone();
                     self.schedule_delayed_step(&item, step, relation, ability, objects, None);
                 }
                 Instruction::ScheduleStepWithTargetThisTurn {
@@ -9356,7 +9379,7 @@ impl Game {
                         1,
                         Some(skip_if_unpaid),
                     ) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::SacrificeAttachmentGrantor => {
@@ -9373,7 +9396,7 @@ impl Game {
                         TargetZone::Battlefield => Zone::Battlefield,
                         TargetZone::Graveyard => Zone::Graveyard,
                     };
-                    let source = item.source.expect("instruction requires an object source");
+                    let source = item.source.ok_or("instruction requires an object source")?;
                     if self.object_ref(source.id) == source.object
                         && self.state.objects[source.id as usize].zone == zone
                     {
@@ -9392,28 +9415,28 @@ impl Game {
                 Instruction::ReturnSourceAuraAttached => {
                     if self.object_ref(
                         item.source
-                            .expect("instruction requires an object source")
+                            .ok_or("instruction requires an object source")?
                             .id,
                     ) == item
                         .source
-                        .expect("instruction requires an object source")
+                        .ok_or("instruction requires an object source")?
                         .object
                         && self.state.objects[item
                             .source
-                            .expect("instruction requires an object source")
+                            .ok_or("instruction requires an object source")?
                             .id as usize]
                             .zone
                             == Zone::Graveyard
                         && self.state.objects[item
                             .source
-                            .expect("instruction requires an object source")
+                            .ok_or("instruction requires an object source")?
                             .id as usize]
                             .owner
                             == item.controller
                         && let Some(target) = item.targets.first().and_then(|bound| bound.object)
                         && self.aura_can_enchant(
                             item.source
-                                .expect("instruction requires an object source")
+                                .ok_or("instruction requires an object source")?
                                 .card,
                             item.controller,
                             target,
@@ -9421,7 +9444,7 @@ impl Game {
                     {
                         let mut movement = self.entry_move(
                             item.source
-                                .expect("instruction requires an object source")
+                                .ok_or("instruction requires an object source")?
                                 .id,
                             Zone::Battlefield,
                             false,
@@ -9481,15 +9504,15 @@ impl Game {
                         .collect();
                     if self.object_ref(
                         item.source
-                            .expect("instruction requires an object source")
+                            .ok_or("instruction requires an object source")?
                             .id,
                     ) == item
                         .source
-                        .expect("instruction requires an object source")
+                        .ok_or("instruction requires an object source")?
                         .object
                         && self.state.objects[item
                             .source
-                            .expect("instruction requires an object source")
+                            .ok_or("instruction requires an object source")?
                             .id as usize]
                             .zone
                             == Zone::Graveyard
@@ -9497,7 +9520,7 @@ impl Game {
                         moves.push(
                             self.entry_move(
                                 item.source
-                                    .expect("instruction requires an object source")
+                                    .ok_or("instruction requires an object source")?
                                     .id,
                                 Zone::Battlefield,
                                 true,
@@ -9538,22 +9561,22 @@ impl Game {
                 Instruction::ReturnSourceToBattlefield { tapped } => {
                     if self.object_ref(
                         item.source
-                            .expect("instruction requires an object source")
+                            .ok_or("instruction requires an object source")?
                             .id,
                     ) == item
                         .source
-                        .expect("instruction requires an object source")
+                        .ok_or("instruction requires an object source")?
                         .object
                         && self.state.objects[item
                             .source
-                            .expect("instruction requires an object source")
+                            .ok_or("instruction requires an object source")?
                             .id as usize]
                             .zone
                             == Zone::Graveyard
                     {
                         let movement = self.entry_move(
                             item.source
-                                .expect("instruction requires an object source")
+                                .ok_or("instruction requires an object source")?
                                 .id,
                             Zone::Battlefield,
                             tapped,
@@ -9564,22 +9587,22 @@ impl Game {
                 Instruction::ReturnSourceToBattlefieldWithCounter { tapped, counter } => {
                     if self.object_ref(
                         item.source
-                            .expect("instruction requires an object source")
+                            .ok_or("instruction requires an object source")?
                             .id,
                     ) == item
                         .source
-                        .expect("instruction requires an object source")
+                        .ok_or("instruction requires an object source")?
                         .object
                         && self.state.objects[item
                             .source
-                            .expect("instruction requires an object source")
+                            .ok_or("instruction requires an object source")?
                             .id as usize]
                             .zone
                             == Zone::Graveyard
                     {
                         let mut movement = self.entry_move(
                             item.source
-                                .expect("instruction requires an object source")
+                                .ok_or("instruction requires an object source")?
                                 .id,
                             Zone::Battlefield,
                             tapped,
@@ -9590,31 +9613,31 @@ impl Game {
                     }
                 }
                 Instruction::MayPayWardPoison { amount: _, skip } => {
-                    let link = item.related_stack.expect("triggering stack object");
-                    let pc = self.state.resolving.as_ref().unwrap().pc;
+                    let link = item.related_stack.ok_or("triggering stack object")?;
+                    let pc = self.state.resolving.as_ref().ok_or("active resolution")?.pc;
                     if self.player_counters_prohibited(
                         link.controller,
                         crate::cards::PlayerCounterKind::Poison,
                     ) {
                         // A prohibition makes the cost impossible before replacements.
-                        self.state.resolving.as_mut().unwrap().pc = pc + skip;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc = pc + skip;
                     } else {
                         self.state.pending = Pending::EffectOptional {
                             player: link.controller,
                             skip_to: pc + skip,
                         };
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::PayWardPoison(amount) => {
                     let payer = item
                         .related_stack
-                        .expect("ward stack association")
+                        .ok_or("ward stack association")?
                         .controller;
                     self.pay_poison_counter_cost(payer, amount);
                 }
                 Instruction::CounterRelated => {
-                    let link = item.related_stack.expect("ward stack association");
+                    let link = item.related_stack.ok_or("ward stack association")?;
                     self.counter_stack_item(link.id, false);
                 }
                 Instruction::MoveBattlefield { filters, exile } => {
@@ -9646,7 +9669,7 @@ impl Game {
                     self.take_opposing_artifacts(&item)
                 }
                 Instruction::ReturnNewNonlandPermanents => {
-                    let source = item.source.expect("return trigger has a source").object;
+                    let source = item.source.ok_or("return trigger has a source")?.object;
                     let ids: Vec<_> = self
                         .state
                         .entered_this_turn
@@ -9703,13 +9726,17 @@ impl Game {
                 } => {
                     let gained = self.gain_control(&item, subject, controller);
                     if matches!(instruction, Instruction::GainControlRememberCount { .. }) {
-                        self.state.resolving.as_mut().unwrap().moved_count = Some(gained);
+                        self.state
+                            .resolving
+                            .as_mut()
+                            .ok_or("active resolution")?
+                            .moved_count = Some(gained);
                     }
                 }
                 Instruction::Assimilate(subject) => self.assimilate(&item, subject),
                 Instruction::AssimilateLinkedExileOrExileTarget => {
                     if self.assimilate_linked_or_exile_target(&item) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::IfSubjectControlledBy {
@@ -9725,13 +9752,13 @@ impl Game {
                         })
                     });
                     if !matches {
-                        self.state.resolving.as_mut().unwrap().pc += skip;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
                 Instruction::UnattachEventObject => self.unattach_event_object(&item),
                 Instruction::ReturnGraveyardAurasToControlledCreatures { .. } => {
                     if self.start_graveyard_aura_return(&item) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::ChooseGraveyardReturn {
@@ -9744,7 +9771,7 @@ impl Game {
                         total_mana_value,
                         true,
                     ) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::MayReturnGraveyardPermanentMatching(filter) => {
@@ -9761,27 +9788,27 @@ impl Game {
                         0,
                         Some(0),
                     ) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::ChooseGraveyardReturnCount(count) => {
                     // The object pool cannot supply more candidates than this.
                     let maximum = u32::try_from(self.item_amount(count, &item)).unwrap_or(u32::MAX);
                     if self.start_graveyard_return_selection(&item, maximum, u64::MAX, false) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::ChooseGraveyardCreatureReturnTappedAtMost(value) => {
                     let maximum = u64::try_from(self.item_amount(value, &item)).unwrap_or(u64::MAX);
                     if self.start_graveyard_return_selection(&item, 1, maximum, false) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::ChooseGraveyardPermanentReturnAtMost { kinds, amount } => {
                     let maximum =
                         u64::try_from(self.item_amount(amount, &item)).unwrap_or(u64::MAX);
                     if self.start_graveyard_return_for_kinds(&item, kinds, 1, maximum, false) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::ChooseGraveyardCreatureReturnTapped
@@ -9789,7 +9816,7 @@ impl Game {
                 | Instruction::ChooseGraveyardReturnFromEither
                 | Instruction::ChooseGraveyardReturnFromEitherWithDeathTrigger { .. } => {
                     if self.start_graveyard_return_selection(&item, 1, u64::MAX, false) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::ReturnRandomGraveyardCardToHand => {
@@ -9813,7 +9840,7 @@ impl Game {
                             None,
                         )
                     {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::ReturnGraveyardCreatureBelowDepartureManaValue => {
@@ -9837,12 +9864,12 @@ impl Game {
                             None,
                         )
                     {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::ChooseGraveyardReturnFromEach { kinds } => {
                     if self.start_graveyard_return_from_each(&item, kinds) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::ReturnGraveyardManaValue { kinds, value } => {
@@ -9883,7 +9910,7 @@ impl Game {
                 }
                 Instruction::SacrificeNonlandsExceptTypeChoices { by_controller } => {
                     if self.start_nonland_type_choices(&item, by_controller) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::ReturnNonlandsExceptEachPlayersChoice => {
@@ -9895,7 +9922,7 @@ impl Game {
                         1,
                         None,
                     ) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::DestroyCreaturesExceptChosenByPower(_)
@@ -9917,7 +9944,7 @@ impl Game {
                         1,
                         None,
                     ) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::SacrificeCreaturesExceptEachPlayersChoice(_)
@@ -9939,7 +9966,7 @@ impl Game {
                         0,
                         None,
                     ) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::DestroyCreaturesByToughness { maximum, remember } => {
@@ -9989,7 +10016,7 @@ impl Game {
                             None,
                         )
                     {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::PhaseOut(subject) => {
@@ -10058,7 +10085,7 @@ impl Game {
                 | Instruction::ChooseTargetPlayerGraveyardLandReturn { tapped }
                 | Instruction::MayChooseAnyGraveyardLandReturn { tapped } => {
                     if self.start_graveyard_land_return(&item, tapped) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::SacrificeOtherCreaturesRememberGraveyard => {
@@ -10188,9 +10215,9 @@ impl Game {
                         .state
                         .resolving
                         .as_ref()
-                        .unwrap()
+                        .ok_or("active resolution")?
                         .moved_count
-                        .expect("result instruction requires a preceding group move");
+                        .ok_or("result instruction requires a preceding group move")?;
                     if instruction == Instruction::DrawMoved {
                         self.draw_many(item.controller, u128::from(count));
                     } else {
@@ -10214,7 +10241,7 @@ impl Game {
                 }
                 Instruction::SolveSource => self.solve_case(
                     item.source
-                        .expect("instruction requires an object source")
+                        .ok_or("instruction requires an object source")?
                         .object,
                     item.controller,
                 ),
@@ -10298,7 +10325,11 @@ impl Game {
                 }
                 Instruction::RememberSourceLinkedExiles => {
                     let linked = self.linked_exile_for_item(&item);
-                    self.state.resolving.as_mut().unwrap().milled = linked.into();
+                    self.state
+                        .resolving
+                        .as_mut()
+                        .ok_or("active resolution")?
+                        .milled = linked.into();
                 }
                 Instruction::GrantExiledResultCastAfterCastingSpell => {
                     self.grant_remembered_exile_permission(
@@ -10419,7 +10450,7 @@ impl Game {
                             player: item.controller,
                             skip_to,
                         };
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::CastGraveyard {
@@ -10427,14 +10458,14 @@ impl Game {
                     exile_instants_sorceries,
                 } => {
                     self.offer_paid_graveyard_cast(&item, kinds, exile_instants_sorceries);
-                    return;
+                    return Ok(());
                 }
                 Instruction::CastOwnedCounteredExileFree {
                     counter,
                     spell_kinds,
                 } => {
                     self.offer_owned_countered_exile(item.controller, counter, spell_kinds);
-                    return;
+                    return Ok(());
                 }
                 Instruction::CastRememberedExileOrHand {
                     spell_kinds,
@@ -10445,11 +10476,11 @@ impl Game {
                         spell_kinds,
                         maximum_mana_value,
                     );
-                    return;
+                    return Ok(());
                 }
                 Instruction::CastOwnedHandGraveyardExileFree(_) => {
                     self.offer_owned_hand_graveyard_exile_free(item.controller);
-                    return;
+                    return Ok(());
                 }
                 Instruction::CastHandOrGraveyardFree {
                     spell_kinds,
@@ -10464,7 +10495,7 @@ impl Game {
                         total_mana_value,
                         exile_on_graveyard,
                     );
-                    return;
+                    return Ok(());
                 }
                 Instruction::CastOpponentGraveyardFreeThenExile => {
                     if self.offer_graveyard_free_cast_then_exile(
@@ -10473,7 +10504,7 @@ impl Game {
                         0,
                         None,
                     ) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::CastOneGraveyardFreeThenExile {
@@ -10487,14 +10518,14 @@ impl Game {
                         spell_kinds,
                         Some(maximum_mana_value),
                     ) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::CastTargetedGraveyardFree
                 | Instruction::CastTargetedGraveyardFreeWithoutExile => {
                     let exile = instruction == Instruction::CastTargetedGraveyardFree;
                     if self.offer_targeted_graveyard_cast(&item, None, exile) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::CastTargetedGraveyardPaid {
@@ -10509,7 +10540,7 @@ impl Game {
                         spend_any_mana,
                     };
                     if self.offer_targeted_graveyard_cast(&item, Some(paid), exile_on_graveyard) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::ExileTargetLibraryTopCastFree {
@@ -10517,11 +10548,17 @@ impl Game {
                     maximum_casts,
                 } => {
                     if self.exile_target_top_cast_free(&item, amount, maximum_casts) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::PlayRememberedExilePaid => {
-                    let cards = self.state.resolving.as_ref().unwrap().milled.clone();
+                    let cards = self
+                        .state
+                        .resolving
+                        .as_ref()
+                        .ok_or("active resolution")?
+                        .milled
+                        .clone();
                     if !cards.is_empty() {
                         self.offer_cards_paid_cast(
                             item.controller,
@@ -10532,14 +10569,18 @@ impl Game {
                         self.state
                             .resolution_free_casts
                             .as_mut()
-                            .unwrap()
+                            .ok_or("suspended cast")?
                             .allow_lands = true;
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::ExileTopMayCastPaid | Instruction::ExileTopMayCastPaidFrom(_) => {
                     // The result is set only when a child cast commits.
-                    self.state.resolving.as_mut().unwrap().moved_count = Some(0);
+                    self.state
+                        .resolving
+                        .as_mut()
+                        .ok_or("active resolution")?
+                        .moved_count = Some(0);
                     let library = match instruction {
                         Instruction::ExileTopMayCastPaidFrom(player) => {
                             self.program_players(player, &item).next()
@@ -10549,18 +10590,22 @@ impl Game {
                     if let Some(library) = library
                         && self.exile_top_offer_paid_cast(item.controller, library)
                     {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::ExileTargetCopyCastPaid => {
-                    self.state.resolving.as_mut().unwrap().moved_count = Some(0);
+                    self.state
+                        .resolving
+                        .as_mut()
+                        .ok_or("active resolution")?
+                        .moved_count = Some(0);
                     if self.exile_target_copy_offer_paid_cast(&item) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::ExileTargetCopyCastFree => {
                     if self.exile_target_copy_offer_free_cast(&item) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::ExileRandomGraveyardRemember(amount) => {
@@ -10575,42 +10620,56 @@ impl Game {
                 Instruction::ExileTargetForLinkedCopy => self.exile_target_for_linked_copy(&item),
                 Instruction::CopyRememberedCardMayCast { alternative } => {
                     if self.copy_remembered_card_may_cast(&item, alternative) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::CopyLinkedExileCardsCastFree => {
                     if self.copy_linked_exile_cards_cast_free(&item) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::CopyRememberedExileCastFree { excluded_kinds } => {
                     if self.choose_remembered_exile_to_copy(&item, excluded_kinds) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::ExileTargetCopyCastFreeRepeated(value) => {
                     if self.exile_target_copy_offer_repeated_free_cast(&item, value) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::ExileTargetsCopyCastFree => {
                     if self.exile_targets_copy_offer_free_cast(&item) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::ExileTargetsCopyCastPaid => {
                     if self.exile_targets_copy_offer_paid_cast(&item, None) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::IfOfferedCastDeclined { skip } => {
-                    if self.state.resolving.as_ref().unwrap().moved_count == Some(0) {
-                        self.state.resolving.as_mut().unwrap().pc += skip;
+                    if self
+                        .state
+                        .resolving
+                        .as_ref()
+                        .ok_or("active resolution")?
+                        .moved_count
+                        == Some(0)
+                    {
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
                 Instruction::IfOfferedCastCommitted { skip } => {
-                    if self.state.resolving.as_ref().unwrap().moved_count == Some(1) {
-                        self.state.resolving.as_mut().unwrap().pc += skip;
+                    if self
+                        .state
+                        .resolving
+                        .as_ref()
+                        .ok_or("active resolution")?
+                        .moved_count
+                        == Some(1)
+                    {
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
                 Instruction::AllowJaceLoyaltyAnytime => {
@@ -10625,11 +10684,11 @@ impl Game {
                 }
                 Instruction::ExileEachLibraryTopCastFree => {
                     self.exile_each_top_cast_free(item.controller);
-                    return;
+                    return Ok(());
                 }
                 Instruction::ExileEachLibraryThroughFirstNonlandCastFree => {
                     if self.offer_each_library_first_nonland_free_cast(item.controller) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::ExileRandomGraveyardPlayThisTurn => {
@@ -10640,7 +10699,7 @@ impl Game {
                 }
                 Instruction::MayDeployRememberedExileLandOrCastFree => {
                     if self.offer_remembered_exile_land_or_free_cast(item.controller) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::CopyRandomGraveyardPermanentUntilNonland => {
@@ -10648,7 +10707,7 @@ impl Game {
                 }
                 Instruction::CounterRelatedUnlessPayLife(amount) => {
                     if self.start_resolution_life(&item, i128::from(amount)) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::CounterUnlessPayCosts {
@@ -10664,7 +10723,7 @@ impl Game {
                         exile,
                         0,
                     ) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::CounterUnlessPayScaled { amount, exile } => {
@@ -10680,7 +10739,7 @@ impl Game {
                         exile,
                         0,
                     ) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::CounterUnlessPay {
@@ -10690,20 +10749,28 @@ impl Game {
                     unpaid_skip,
                 } => {
                     if self.start_resolution_payment(&item, cost, subject, exile, unpaid_skip) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::DrawDamageAmount => {
                     self.draw_many(
                         item.controller,
                         item.damage_event
-                            .expect("damage-sized effect requires event")
+                            .ok_or("damage-sized effect requires event")?
                             .amount,
                     );
                 }
                 Instruction::DiscardThenReturnLand { tapped } => {
-                    self.state.resolving.as_mut().unwrap().discards[item.controller.index()] = 1;
-                    self.state.resolving.as_mut().unwrap().discard_after =
+                    self.state
+                        .resolving
+                        .as_mut()
+                        .ok_or("active resolution")?
+                        .discards[item.controller.index()] = 1;
+                    self.state
+                        .resolving
+                        .as_mut()
+                        .ok_or("active resolution")?
+                        .discard_after =
                         Some(discard_events::DiscardAfter::ReturnLandFromGraveyard {
                             player: item.controller,
                             tapped,
@@ -10715,19 +10782,28 @@ impl Game {
                     tapped,
                 } => {
                     for player in self.program_players(players, &item) {
-                        self.state.resolving.as_mut().unwrap().discards[player.index()] =
-                            usize::from(amount);
+                        self.state
+                            .resolving
+                            .as_mut()
+                            .ok_or("active resolution")?
+                            .discards[player.index()] = usize::from(amount);
                     }
-                    self.state.resolving.as_mut().unwrap().discard_after =
-                        Some(discard_events::DiscardAfter::ChooseLand {
-                            player: item.controller,
-                            tapped,
-                        });
+                    self.state
+                        .resolving
+                        .as_mut()
+                        .ok_or("active resolution")?
+                        .discard_after = Some(discard_events::DiscardAfter::ChooseLand {
+                        player: item.controller,
+                        tapped,
+                    });
                 }
                 Instruction::DiscardHand(players) => {
                     for player in self.program_players(players, &item) {
-                        self.state.resolving.as_mut().unwrap().discards[player.index()] =
-                            self.hand_count(player);
+                        self.state
+                            .resolving
+                            .as_mut()
+                            .ok_or("active resolution")?
+                            .discards[player.index()] = self.hand_count(player);
                     }
                 }
                 Instruction::ReturnDiscardedByManaValue {
@@ -10747,7 +10823,7 @@ impl Game {
                         0,
                         None,
                     ) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::DiscardHandRememberCount(players)
@@ -10767,7 +10843,7 @@ impl Game {
                         .collect();
                     // Reset before dispatch: a linked entry may pause the batch, and
                     // an empty hand must overwrite any earlier instruction result.
-                    let resolution = self.state.resolving.as_mut().unwrap();
+                    let resolution = self.state.resolving.as_mut().ok_or("active resolution")?;
                     resolution.moved_count = Some(0);
                     let after = if matches!(instruction, Instruction::DiscardHandRememberCards(_)) {
                         resolution.remembered_objects = None;
@@ -10791,7 +10867,7 @@ impl Game {
                         for (index, effect) in effects.iter().enumerate() {
                             owned.push(replacements::SelfPlayerCounterReplacement {
                                 origin_stack_id: item.id,
-                                effect: u16::try_from(index).expect("self replacement index"),
+                                effect: u16::try_from(index).capacity("self replacement index"),
                                 player,
                                 kind,
                                 factor: effect.factor,
@@ -10863,7 +10939,7 @@ impl Game {
                     }
                 }
                 Instruction::MillLifeEvent => {
-                    let player = item.life_event.expect("saved life event").player;
+                    let player = item.life_event.ok_or("saved life event")?.player;
                     self.mill_batch(&[player], MillAmount::LifeEvent, item.controller);
                 }
                 Instruction::DrawForGraveyardsAtLeast(minimum) => {
@@ -10890,8 +10966,9 @@ impl Game {
                 }
                 Instruction::DrawAndRepeatMillingIfSharedType => {
                     if self.milled_cards_share_type() {
-                        let resolution = self.state.resolving.as_mut().unwrap();
-                        let mill = resolution.pc.checked_sub(2).expect("preceding mill");
+                        let resolution =
+                            self.state.resolving.as_mut().ok_or("active resolution")?;
+                        let mill = resolution.pc.checked_sub(2).ok_or("preceding mill")?;
                         assert!(matches!(resolution.program[mill], Instruction::Mill(..)));
                         // Keep the next mill scheduled through any private draw
                         // or replacement choice. A successful test consumes at
@@ -10907,7 +10984,13 @@ impl Game {
                         item.controller,
                     );
                     if milled >= usize::from(amount) {
-                        let item = self.state.resolving.as_ref().unwrap().item.clone();
+                        let item = self
+                            .state
+                            .resolving
+                            .as_ref()
+                            .ok_or("active resolution")?
+                            .item
+                            .clone();
                         self.queue_reflexive_objects(
                             &item,
                             ability,
@@ -10923,7 +11006,7 @@ impl Game {
                         _ => unreachable!(),
                     };
                     let enough_cards = self.library_card_count(item.controller) as u128 >= amount;
-                    let resolution = self.state.resolving.as_mut().unwrap();
+                    let resolution = self.state.resolving.as_mut().ok_or("active resolution")?;
                     if !enough_cards {
                         resolution.pc += 1;
                     } else {
@@ -10931,24 +11014,24 @@ impl Game {
                             player: item.controller,
                             skip_to: resolution.pc + 1,
                         };
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::SelectMilled(spec) => {
                     if self.start_milled_selection(spec) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::SelectTargetPlayerMilled(spec) => {
                     if let Some(player) = self.program_players(PlayerSet::Targeted, &item).next()
                         && self.start_milled_selection_for(player, spec)
                     {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::LookTopLandThenMayGraveyard => {
                     if self.start_top_land_selection(&item, library_selection::TopLandStage::Hand) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::LookTopMayPutLandOntoBattlefieldElseHand => {
@@ -10956,21 +11039,25 @@ impl Game {
                         &item,
                         library_selection::TopLandStage::BattlefieldOrHand,
                     ) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::LookTopOneToHandThenLandsTapped(amount) => {
                     if self.start_top_hand_then_lands(&item, amount) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::RefillEmptyLibraryFromGraveyard(amount) => {
                     if self.refill_empty_library_from_graveyard(&item, amount) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::CollectGraveyard => {
-                    self.state.resolving.as_mut().unwrap().milled = self
+                    self.state
+                        .resolving
+                        .as_mut()
+                        .ok_or("active resolution")?
+                        .milled = self
                         .state
                         .objects
                         .iter()
@@ -10988,18 +11075,18 @@ impl Game {
                 }
                 Instruction::CastLibraryTopUpToAttackingPower(amount) => {
                     self.cast_library_by_attacking_power(&item, amount);
-                    return;
+                    return Ok(());
                 }
                 Instruction::CastLibraryTopUpToSourcePower {
                     amount,
                     spell_kinds,
                 } => {
                     self.cast_library_by_source_power(&item, amount, spell_kinds);
-                    return;
+                    return Ok(());
                 }
                 Instruction::CastLibraryTopFree(amount) => {
                     if self.cast_library_top_free(item.controller, u128::from(amount), None) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::CastLibraryTopBelowManaValue(amount) => {
@@ -11009,41 +11096,41 @@ impl Game {
                         amount,
                         u64::try_from(amount).ok(),
                     ) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::LookLibraryTopPlayFreeElseHand(maximum) => {
                     let maximum = self.item_amount(maximum, &item);
                     if self.look_library_top_play_free_else_hand(item.controller, maximum) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::CastFilteredHandFree(_) => {
                     self.offer_hand_free_cast(item.controller, u128::MAX, None, false);
-                    return;
+                    return Ok(());
                 }
                 Instruction::CastAnyNumberFromHandFree => {
                     self.offer_any_number_from_hand_free(item.controller);
-                    return;
+                    return Ok(());
                 }
                 Instruction::CastHandFreeSharingCastType => {
                     if self.offer_hand_free_cast_sharing_type(&item) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::RevealTopLandOrCastFor(cost) => {
                     if self.reveal_top_land_or_cast(&item, cost) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::RevealLibraryUntilMayCastFree(filter) => {
                     if self.reveal_library_until_cast(&item, filter) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::LookLibraryTopMayCastFreeOncePerTurn => {
                     if self.offer_library_top_free_once_per_turn(&item) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::CastHandFreeUpTo(maximum)
@@ -11052,7 +11139,11 @@ impl Game {
                     let permanent_spell_only =
                         !matches!(instruction, Instruction::CastHandFreeUpTo(_));
                     if permanent_spell_only {
-                        self.state.resolving.as_mut().unwrap().moved_count = Some(0);
+                        self.state
+                            .resolving
+                            .as_mut()
+                            .ok_or("active resolution")?
+                            .moved_count = Some(0);
                     }
                     self.offer_hand_free_cast(
                         item.controller,
@@ -11060,7 +11151,7 @@ impl Game {
                         None,
                         permanent_spell_only,
                     );
-                    return;
+                    return Ok(());
                 }
                 Instruction::CastHandFreeUpToOfType {
                     maximum,
@@ -11072,7 +11163,7 @@ impl Game {
                         Some(permanent_type),
                         false,
                     );
-                    return;
+                    return Ok(());
                 }
                 Instruction::BottomLookedLibraryRandom => self.finish_library_cast_look(),
                 Instruction::ControlTargetPlayerNextTurn
@@ -11105,7 +11196,7 @@ impl Game {
                                 .object
                                 .is_some_and(|object| self.permanent_has_unearth(object.card))
                     }) {
-                        self.state.resolving.as_mut().unwrap().pc += skip;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
                 Instruction::ExileAllCreaturesCount => self.exile_all_creatures_count(),
@@ -11155,12 +11246,12 @@ impl Game {
                         1,
                         Some(0),
                     ) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::DeployHandPermanents => {
                     self.start_controller_hand_permanent_deployment(&item, None, SearchFilter::Any);
-                    return;
+                    return Ok(());
                 }
                 Instruction::DeployFilteredHandPermanents { maximum, filter } => {
                     if maximum != 0 {
@@ -11169,16 +11260,16 @@ impl Game {
                             Some(maximum),
                             filter,
                         );
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::DeployControllerHandCreatures => {
                     self.start_controller_hand_creature_deployment(&item);
-                    return;
+                    return Ok(());
                 }
                 Instruction::DeployHandCreaturesEach => {
                     self.start_hand_deployment();
-                    return;
+                    return Ok(());
                 }
                 Instruction::ReturnExiledResultToHands => self.return_exiled_result_to_hands(),
                 Instruction::PutRememberedExiledPermanentsOntoBattlefield => {
@@ -11189,7 +11280,7 @@ impl Game {
                 }
                 Instruction::MayCounterSourceOtherwiseCast => {
                     if self.offer_source_counter_or_cast(&item) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::LookTargetHandMayDiscardThenDraw
@@ -11197,7 +11288,7 @@ impl Game {
                     let nonland_only =
                         matches!(instruction, Instruction::LookTargetHandMayDiscardNonland);
                     if self.start_private_hand_discard(&item, nonland_only) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::LookTargetHand | Instruction::LookEventPlayerHand => {
@@ -11207,12 +11298,12 @@ impl Game {
                         PlayerSet::Targeted
                     };
                     if self.start_private_hand_look(&item, players) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::RevealTargetHandDiscardOrMoveExileToGraveyard => {
                     if self.start_reveal_discard_or_move_exile(&item) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::MayPutTargetPlayersExiledAdventureInGraveyard => {
@@ -11227,12 +11318,12 @@ impl Game {
                             Some(0),
                         )
                     {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::LookTargetHandMayExileUntilSourceLeaves => {
                     if self.start_private_hand_exile_until_source_leaves(&item) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::TargetPlayerExilesHandCard => {
@@ -11240,7 +11331,7 @@ impl Game {
                     if victim
                         .is_some_and(|victim| self.start_player_exiles_hand_card(&item, victim))
                     {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::ReturnToHandThenOwnerExilesCard => {
@@ -11254,28 +11345,28 @@ impl Game {
                         let owner = self.state.objects[id as usize].owner;
                         self.move_target_batch(&item.targets, Zone::Hand);
                         if self.start_player_exiles_hand_card(&item, owner) {
-                            return;
+                            return Ok(());
                         }
                     }
                 }
                 Instruction::MayRevealHandSubtype { subtype, .. } => {
                     self.start_optional_hand_reveal(&item, subtype);
-                    return;
+                    return Ok(());
                 }
                 Instruction::RevealHandSubtypeThenReflexive { subtype, ability } => {
                     self.start_reflexive_hand_reveal(&item, subtype, ability);
-                    return;
+                    return Ok(());
                 }
                 Instruction::RevealTargetHandSubsetDiscard(amount) => {
                     if self.start_hand_subset_discard(&item, amount) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::ExileUntilNonlandCastOrHand { maximum_mana_value } => {
                     if self.start_exile_until_nonland_cast_or_hand(&item, |_| {
                         maximum_mana_value.checked_add(1)
                     }) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::ExileUntilNonlandsCastOneThenHand {
@@ -11287,28 +11378,28 @@ impl Game {
                         count,
                         maximum_mana_value,
                     ) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::ExileTargetLibraryUntilNonlandCastFree => {
                     if let Some(library) = self.program_players(PlayerSet::Targeted, &item).next()
                         && self.start_exile_until_nonland_cast(&item, library, |_| None, false)
                     {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::ExileUntilNonlandCastBelowOrHand(value) => {
                     if self.start_exile_until_nonland_cast_or_hand(&item, |game| {
                         u64::try_from(game.item_amount(value, &item)).ok()
                     }) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::MayDiscardNonlandReflexive(ability)
                 | Instruction::MayDiscardAnyReflexive(ability) => {
                     let any_number = matches!(instruction, Instruction::MayDiscardAnyReflexive(_));
                     self.start_optional_reflexive_discard(&item, ability, any_number, None);
-                    return;
+                    return Ok(());
                 }
                 Instruction::MayDiscardOneNonlandReflexive(ability) => {
                     if self.start_optional_reflexive_discard(
@@ -11317,17 +11408,17 @@ impl Game {
                         false,
                         Some(crate::cards::SearchFilter::Nonland),
                     ) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::MayDiscardMatchingReflexive { filter, ability } => {
                     if self.start_optional_reflexive_discard(&item, ability, true, Some(filter)) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::RevealTargetHandMayExileLinked => {
                     if self.start_optional_revealed_hand_link(&item) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::CreateSizedTokensForLinkedExileOwners { token } => {
@@ -11335,7 +11426,7 @@ impl Game {
                 }
                 Instruction::ExileDamageEventLibraryCastFree => {
                     if self.exile_damage_event_library_cast_free(&item) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::ExileTargetTopPlayFree(amount) => {
@@ -11346,9 +11437,9 @@ impl Game {
                         self.state
                             .resolution_free_casts
                             .as_mut()
-                            .unwrap()
+                            .ok_or("suspended cast")?
                             .allow_lands = true;
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::ExileTopCastFree { amount, kinds } => {
@@ -11360,12 +11451,12 @@ impl Game {
                         None,
                         kinds,
                     ) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::RevealTargetHandExileLinked => {
                     if self.start_revealed_hand_exile_linked(&item) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::RevealOpponentHandExileUntilSourceLeaves { kinds } => {
@@ -11373,7 +11464,7 @@ impl Game {
                         &item,
                         hand_choices::HandChoiceKind::ExileRevealedKindsUntilSourceLeaves { kinds },
                     ) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::RevealTargetHandExileExceptKindsUntilSourceLeaves { excluded } => {
@@ -11383,12 +11474,12 @@ impl Game {
                             excluded,
                         },
                     ) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::RevealTargetHandExileUntilSourceLeaves => {
                     if self.start_revealed_hand_exile(&item) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::RevealTargetHandChoose { kinds, .. }
@@ -11410,12 +11501,12 @@ impl Game {
                         _ => hand_choices::HandChoiceKind::DiscardRevealedKinds { kinds },
                     };
                     if self.start_revealed_hand_kind_choice(&item, kind) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::LookTargetHandMayExileNonlandWithPlaySurcharge(surcharge) => {
                     if self.start_private_hand_exile_nonland_with_play_surcharge(&item, surcharge) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::LookTargetHandMayExileNonlandThenVictimDraw => {
@@ -11423,7 +11514,7 @@ impl Game {
                         &item,
                         hand_choices::HandChoiceKind::LookMayExileNonlandThenVictimDraw,
                     ) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::RevealTargetHandExileNonland
@@ -11440,11 +11531,21 @@ impl Game {
                             hand_choices::HandChoiceKind::ExileRevealedNonlandOrAnyGraveyardCard
                         }
                         Instruction::ExileNonlandFromRevealedHandOrGraveyard => {
-                            self.state.resolving.as_mut().unwrap().milled.clear();
+                            self.state
+                                .resolving
+                                .as_mut()
+                                .ok_or("active resolution")?
+                                .milled
+                                .clear();
                             hand_choices::HandChoiceKind::ExileNonlandFromHandOrGraveyard
                         }
                         Instruction::RevealTargetHandExileNonlandRemember => {
-                            self.state.resolving.as_mut().unwrap().milled.clear();
+                            self.state
+                                .resolving
+                                .as_mut()
+                                .ok_or("active resolution")?
+                                .milled
+                                .clear();
                             hand_choices::HandChoiceKind::ExileRevealedNonlandRemember
                         }
                         Instruction::RevealTargetHandMayExileNonlandThenExileOwnUnlessColor(
@@ -11478,7 +11579,7 @@ impl Game {
                     if let Some(victim) = victim
                         && self.start_revealed_hand_nonland_choice(&item, victim, kind)
                     {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::RevealHandDiscard { .. }
@@ -11527,7 +11628,7 @@ impl Game {
                             minimum,
                             maximum,
                         };
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::DestroyLoseManaValue => {
@@ -11554,7 +11655,7 @@ impl Game {
                         .state
                         .resolving
                         .as_ref()
-                        .unwrap()
+                        .ok_or("active resolution")?
                         .milled
                         .iter()
                         .any(|&object| self.can_recover_milled(item.controller, filter, object))
@@ -11563,7 +11664,7 @@ impl Game {
                             player: item.controller,
                             filter,
                         };
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::TapAttachmentEventRecipient => {
@@ -11585,7 +11686,7 @@ impl Game {
                 }
                 Instruction::AttachEquipmentToAttached { group } => {
                     if self.attach_selected_equipment_to_attached(&item, group) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::MayAttachControlledEquipment {
@@ -11597,7 +11698,7 @@ impl Game {
                         recipient,
                         return_attachment::ControlledEquipmentSelection::One(required_subtype),
                     ) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::MayAttachAnyControlledEquipment { recipient } => {
@@ -11606,7 +11707,7 @@ impl Game {
                         recipient,
                         return_attachment::ControlledEquipmentSelection::Any,
                     ) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::AttachAnyEquipmentToChosenSubtype(subtype) => {
@@ -11618,17 +11719,17 @@ impl Game {
                         1,
                         None,
                     ) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::MayAttachEquipmentToRememberedEntrants => {
                     if self.start_entrant_equipment_choices(&item) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::MayAttachOneEquipmentToRememberedEntrant => {
                     if self.start_single_entrant_equipment_choice(&item) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::MayAttachControlledEquipmentUntilNextEndStep {
@@ -11640,19 +11741,19 @@ impl Game {
                         recipient,
                         return_attachment::ControlledEquipmentSelection::UntilNextEndStep(ability),
                     ) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::AttachPriorSourceEquipment { recipient } => {
                     if self.attach_prior_source_equipment(&item, recipient) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::AttachEventEquipmentToSource => {
                     if let Some((recipient, equipment)) = self.event_equipment_for_source(&item)
                         && self.order_equipment_attachments(&item, recipient, equipment)
                     {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::MayAttachReflexiveEquipment { recipient_subtype } => {
@@ -11666,7 +11767,7 @@ impl Game {
                         1,
                         Some(0),
                     ) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::AttachEquipmentGroupsReflexive {
@@ -11675,7 +11776,7 @@ impl Game {
                     ability,
                 } => {
                     if self.attach_groups_reflexive(&item, equipment, recipient, ability) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::MayDestroyAttachedEquipment { recipient } => {
@@ -11687,11 +11788,11 @@ impl Game {
                         1,
                         Some(0),
                     ) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::MayIfTargetIsEquipped { group, skip } => {
-                    let skip_to = resolution.pc.checked_add(skip).expect("program offset");
+                    let skip_to = resolution.pc.checked_add(skip).ok_or("program offset")?;
                     assert!(skip_to <= resolution.program.len());
                     if self
                         .equipment_attached_to_target_group(&item, group)
@@ -11702,9 +11803,9 @@ impl Game {
                             player: item.controller,
                             skip_to,
                         };
-                        return;
+                        return Ok(());
                     }
-                    self.state.resolving.as_mut().unwrap().pc = skip_to;
+                    self.state.resolving.as_mut().ok_or("active resolution")?.pc = skip_to;
                 }
                 Instruction::DestroyAllEquipmentAttachedToTarget { group } => {
                     let equipment: Vec<_> = self
@@ -11733,29 +11834,29 @@ impl Game {
                 Instruction::GainClassLevel(level) => {
                     if self.on_battlefield(
                         item.source
-                            .expect("instruction requires an object source")
+                            .ok_or("instruction requires an object source")?
                             .object
                             .card,
                     ) && self.object_ref(
                         item.source
-                            .expect("instruction requires an object source")
+                            .ok_or("instruction requires an object source")?
                             .object
                             .card,
                     ) == item
                         .source
-                        .expect("instruction requires an object source")
+                        .ok_or("instruction requires an object source")?
                         .object
                     {
                         let object = &mut self.state.objects[item
                             .source
-                            .expect("instruction requires an object source")
+                            .ok_or("instruction requires an object source")?
                             .object
                             .card
                             as usize];
                         let changed = object.class_level != level;
                         object.class_level = level;
                         if changed {
-                            let source = self.object_view(item.source.expect("class source").id);
+                            let source = self.object_view(item.source.ok_or("class source")?.id);
                             for (index, ability) in source.trigger_templates() {
                                 if ability.condition.event()
                                     == TriggerCondition::BecomesClassLevel(level)
@@ -11768,7 +11869,7 @@ impl Game {
                 }
                 Instruction::AttachSourceReflexive { ability } => {
                     if let Some(target) = item.targets.iter().find_map(|bound| bound.object) {
-                        let source = item.source.expect("equipment ability has a source").object;
+                        let source = item.source.ok_or("equipment ability has a source")?.object;
                         if self.equipment_can_attach(source, target)
                             && self.state.objects[source.card as usize].attached_to != Some(target)
                             && self.attach_equipment(source, target)
@@ -11779,7 +11880,7 @@ impl Game {
                 }
                 Instruction::AttachSourceToEntering => {
                     if let Some(target) = item.entering_object {
-                        let source = item.source.expect("equipment ability has a source").object;
+                        let source = item.source.ok_or("equipment ability has a source")?.object;
                         self.attach_equipment(source, target);
                     }
                 }
@@ -11821,7 +11922,7 @@ impl Game {
                 | Instruction::EquipPlaneswalker
                 | Instruction::ReconfigureAttach => {
                     if let Some(target) = item.targets.iter().find_map(|bound| bound.object) {
-                        let source = item.source.expect("equip ability source").object;
+                        let source = item.source.ok_or("equip ability source")?.object;
                         if matches!(instruction, Instruction::EquipPlaneswalker) {
                             self.equip_planeswalker(source, target);
                         } else {
@@ -11830,16 +11931,16 @@ impl Game {
                     }
                 }
                 Instruction::MayAttachSource { recipient, skip } => {
-                    let skip_to = resolution.pc.checked_add(skip).expect("program offset");
+                    let skip_to = resolution.pc.checked_add(skip).ok_or("program offset")?;
                     assert!(skip_to <= resolution.program.len());
                     if self.new_source_attachment_pair(&item, recipient).is_some() {
                         self.state.pending = Pending::EffectOptional {
                             player: item.controller,
                             skip_to,
                         };
-                        return;
+                        return Ok(());
                     }
-                    self.state.resolving.as_mut().unwrap().pc = skip_to;
+                    self.state.resolving.as_mut().ok_or("active resolution")?.pc = skip_to;
                 }
                 Instruction::MayMoveAttachmentByGroups {
                     attachment,
@@ -11854,7 +11955,7 @@ impl Game {
                             player: item.controller,
                             skip_to,
                         };
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::AttachSourceToControlledCreature => {
@@ -11866,20 +11967,20 @@ impl Game {
                         1,
                         None,
                     ) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::EnsureJaceToken => self.ensure_jace_token(item.controller),
                 Instruction::EmpowerJace(amount) => {
                     if self.empower_jace(&item, u64::from(amount)) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::EmpowerJaceScaled(amount) => {
                     let amount = u64::try_from(self.item_amount(amount, &item))
                         .capacity("empower counter amount exhausted");
                     if self.empower_jace(&item, amount) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::EnsureGoblinArmy | Instruction::EnsureGoblinArmyFor(_) => {
@@ -11895,7 +11996,7 @@ impl Game {
                 }
                 Instruction::AmassGoblins(amount) | Instruction::AmassGoblinsThenAttach(amount) => {
                     if self.amass_goblins_for(&item, item.controller, u64::from(amount)) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::AmassGoblinsScaled { player, amount } => {
@@ -11906,7 +12007,7 @@ impl Game {
                     if let Some(player) = recipients.first().copied()
                         && self.amass_goblins_for(&item, player, amount)
                     {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::DrawIfTargetLegendaryKind(kinds) => {
@@ -11954,7 +12055,7 @@ impl Game {
                     self.state.pending = Pending::ResolutionPermanentType {
                         player: item.controller,
                     };
-                    return;
+                    return Ok(());
                 }
                 Instruction::ChooseNumberEachPlayerSacrificesCreatures { minimum, maximum } => {
                     assert!(minimum <= maximum, "empty creature sacrifice number range");
@@ -11963,17 +12064,17 @@ impl Game {
                         minimum,
                         maximum,
                     };
-                    return;
+                    return Ok(());
                 }
                 Instruction::EachPlayerSacrificesCreatures(amount) => {
                     if self.start_each_player_creature_sacrifice(&item, amount) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::ExileGraveyardCardsThenSkip { amount, skip } => {
                     if self.start_mandatory_graveyard_exile(&item, amount) {
-                        self.state.resolving.as_mut().unwrap().pc += skip;
-                        return;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
+                        return Ok(());
                     }
                 }
                 Instruction::ChooseNumberDestroyPowerAtLeast { minimum, maximum } => {
@@ -11983,7 +12084,7 @@ impl Game {
                         minimum,
                         maximum,
                     };
-                    return;
+                    return Ok(());
                 }
                 Instruction::DestroyCreaturesWithPowerAtLeast(minimum) => {
                     self.destroy_creatures_by_power(|power| power >= i128::from(minimum));
@@ -11992,20 +12093,31 @@ impl Game {
                     self.destroy_creatures_by_power(|power| power <= i128::from(maximum));
                 }
                 Instruction::ChooseCardType => {
-                    if let Some(facts) = self.state.resolving.as_mut().unwrap().facts.as_mut() {
+                    if let Some(facts) = self
+                        .state
+                        .resolving
+                        .as_mut()
+                        .ok_or("active resolution")?
+                        .facts
+                        .as_mut()
+                    {
                         facts.card_type = None;
                     }
                     self.state.pending = Pending::ResolutionCardType {
                         player: item.controller,
                     };
-                    return;
+                    return Ok(());
                 }
                 Instruction::ChooseColor => {
-                    self.state.resolving.as_mut().unwrap().chosen_color = None;
+                    self.state
+                        .resolving
+                        .as_mut()
+                        .ok_or("active resolution")?
+                        .chosen_color = None;
                     self.state.pending = Pending::ResolutionColor {
                         player: item.controller,
                     };
-                    return;
+                    return Ok(());
                 }
                 Instruction::ChooseSourceColorAndHexproof => {
                     if item.source.is_some_and(|source| {
@@ -12015,7 +12127,7 @@ impl Game {
                         self.state.pending = Pending::ResolutionColor {
                             player: item.controller,
                         };
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::ChooseGrantKeywords { choices, .. }
@@ -12046,7 +12158,7 @@ impl Game {
                             recipients: Box::new(recipients.into()),
                             choices,
                         };
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::ChooseSourceCounterKind(choices) => {
@@ -12060,11 +12172,16 @@ impl Game {
                             source: source.object,
                             choices,
                         };
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::ChooseTargetCounterKindToPut(choice) => {
-                    let group = self.state.resolving.as_ref().unwrap().target_group;
+                    let group = self
+                        .state
+                        .resolving
+                        .as_ref()
+                        .ok_or("active resolution")?
+                        .target_group;
                     if let Some(target) = item.targets.iter().find_map(|&bound| {
                         let object = bound.object?;
                         (bound.group == group
@@ -12081,12 +12198,12 @@ impl Game {
                             target,
                             choice,
                         };
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::AdjustEachTargetCounterKind => {
                     if self.begin_target_counter_adjustments(&item) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::ChooseTargetExistingCounterKindToPut => {
@@ -12103,7 +12220,7 @@ impl Game {
                             player: item.controller,
                             target,
                         };
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::CreateTokenChoice(tokens) => {
@@ -12111,7 +12228,7 @@ impl Game {
                         player: item.controller,
                         tokens,
                     };
-                    return;
+                    return Ok(());
                 }
                 Instruction::ExileHandCardCopy => {
                     if self.start_effect_choice(
@@ -12122,7 +12239,7 @@ impl Game {
                         1,
                         Some(0),
                     ) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::TargetStatsUntilNextTurn { power, toughness } => {
@@ -12157,7 +12274,14 @@ impl Game {
                     self.creature_stats_until_next_turn(&item, filter, power, toughness);
                 }
                 Instruction::CreateTokenIfControllerSacrificed(token) => {
-                    if self.state.resolving.as_ref().unwrap().moved_count == Some(1) {
+                    if self
+                        .state
+                        .resolving
+                        .as_ref()
+                        .ok_or("active resolution")?
+                        .moved_count
+                        == Some(1)
+                    {
                         self.create_tokens(item.controller, token, 1, false);
                     }
                 }
@@ -12173,12 +12297,12 @@ impl Game {
                         self.state
                             .resolving
                             .as_mut()
-                            .unwrap()
+                            .ok_or("active resolution")?
                             .choice
                             .as_mut()
-                            .unwrap()
+                            .ok_or("pending choice")?
                             .blight_copy_attacking = true;
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::ChooseObjects {
@@ -12190,7 +12314,7 @@ impl Game {
                 } => {
                     if self.start_effect_choice(&item, kind, players, filter, amount, optional_skip)
                     {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::MaySacrificeOrLoseLife {
@@ -12210,7 +12334,7 @@ impl Game {
                         1,
                         None,
                     ) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::SacrificeScaled {
@@ -12219,12 +12343,12 @@ impl Game {
                     amount,
                 } => {
                     if self.start_scaled_sacrifice(&item, players, filter, amount, false) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::Exploit => {
                     if self.start_exploit(&item) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::MaySacrificeForGrantedReflexive { filter, .. } => {
@@ -12236,11 +12360,15 @@ impl Game {
                         1,
                         Some(0),
                     ) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::MaySacrificeForManaValue { filter, skip } => {
-                    self.state.resolving.as_mut().unwrap().sacrificed_mana_value = None;
+                    self.state
+                        .resolving
+                        .as_mut()
+                        .ok_or("active resolution")?
+                        .sacrificed_mana_value = None;
                     if self.start_effect_choice(
                         &item,
                         EffectChoiceKind::Sacrifice,
@@ -12249,11 +12377,17 @@ impl Game {
                         1,
                         Some(skip),
                     ) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::MaySacrificeRememberCardTypes { filter, skip } => {
-                    if let Some(facts) = &mut self.state.resolving.as_mut().unwrap().facts {
+                    if let Some(facts) = &mut self
+                        .state
+                        .resolving
+                        .as_mut()
+                        .ok_or("active resolution")?
+                        .facts
+                    {
                         facts.sacrificed_card_types = None;
                     }
                     if self.start_effect_choice(
@@ -12264,7 +12398,7 @@ impl Game {
                         1,
                         Some(skip),
                     ) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::MaySacrificeMatchingTargetCardType { skip } => {
@@ -12282,7 +12416,7 @@ impl Game {
                         1,
                         Some(skip),
                     ) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::NextEntryCohortCopiesTarget { kinds } => {
@@ -12308,7 +12442,7 @@ impl Game {
                         .state
                         .resolving
                         .as_mut()
-                        .unwrap()
+                        .ok_or("active resolution")?
                         .facts
                         .as_mut()
                         .and_then(|facts| facts.sacrificed_card_types.take());
@@ -12322,7 +12456,7 @@ impl Game {
                             Some(0),
                         )
                     {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::OpponentsSacrificeMatchingPaidCardTypes => {
@@ -12339,12 +12473,12 @@ impl Game {
                             None,
                         )
                     {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::MaySacrificeAnyNumber(filter)
                 | Instruction::MaySacrificeAnyNumberForPower(filter) => {
-                    let resolution = self.state.resolving.as_mut().unwrap();
+                    let resolution = self.state.resolving.as_mut().ok_or("active resolution")?;
                     resolution.moved_count = Some(0);
                     let kind =
                         if matches!(instruction, Instruction::MaySacrificeAnyNumberForPower(_)) {
@@ -12355,7 +12489,7 @@ impl Game {
                         };
                     if self.start_effect_choice(&item, kind, PlayerSet::Controller, filter, 0, None)
                     {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::ChooseOpposingCreatureForDeparture {
@@ -12373,11 +12507,15 @@ impl Game {
                         1,
                         None,
                     ) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::CreateNonlegendaryCopyRecordAura(subject) => {
-                    self.state.resolving.as_mut().unwrap().moved_count = Some(0);
+                    self.state
+                        .resolving
+                        .as_mut()
+                        .ok_or("active resolution")?
+                        .moved_count = Some(0);
                     if let Some(mut recipe) = self.recipe_for_subject(&item, subject) {
                         recipe.overrides = Some(CopyOverrides {
                             legendary: Some(false),
@@ -12889,7 +13027,7 @@ impl Game {
                         &item,
                         linked_exile_effects::LinkedExileMode::CopyCreatureAtManaValue(value),
                     ) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::MayCopyLinkedExiledCreatureUntilEndOfTurn => {
@@ -12897,7 +13035,7 @@ impl Game {
                         &item,
                         linked_exile_effects::LinkedExileMode::CopyCreatureUntilEndOfTurn,
                     ) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::LinkRememberedExiledCards => {
@@ -12906,7 +13044,7 @@ impl Game {
                             .state
                             .resolving
                             .as_ref()
-                            .unwrap()
+                            .ok_or("active resolution")?
                             .remembered_objects
                             .clone();
                         for card in exiled.iter().flat_map(|objects| objects.iter().copied()) {
@@ -12956,7 +13094,7 @@ impl Game {
                         1,
                         Some(0),
                     ) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::IgnoreLegendRuleThisTurn => {
@@ -13149,7 +13287,7 @@ impl Game {
                 }
                 Instruction::SacrificeSourceOrSkip { skip } => {
                     if !self.try_sacrifice_exact_source(&item) {
-                        self.state.resolving.as_mut().unwrap().pc += skip;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
                 Instruction::SacrificeSourceReflexive { ability } => {
@@ -13204,7 +13342,7 @@ impl Game {
                     if self.can_exile_death_copy_cards(&item)
                         && self.start_optional_resolution_life(item.controller, i128::from(life), 0)
                     {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::ExileOtherNightmares => self.exile_other_nightmares(item.controller),
@@ -13227,7 +13365,7 @@ impl Game {
                         EffectChoiceKind::CounterDistribution { kind, filter },
                         false,
                     ) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::DistributeCountersAmongPermanentsScaled {
@@ -13244,7 +13382,7 @@ impl Game {
                         EffectChoiceKind::CounterDistribution { kind, filter },
                         allow_zero,
                     ) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::DistributeCountersAmongTargetPlayersPermanents {
@@ -13265,7 +13403,7 @@ impl Game {
                             true,
                         )
                     {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::DamageByGroup { first, other } => {
@@ -13279,7 +13417,11 @@ impl Game {
                 Instruction::DamageForExcess(amount) => self.damage_for_excess(&item, amount),
                 Instruction::RememberExcessDamage => {
                     let excess = self.take_tracked_excess_damage();
-                    self.state.resolving.as_mut().unwrap().moved_count = Some(excess);
+                    self.state
+                        .resolving
+                        .as_mut()
+                        .ok_or("active resolution")?
+                        .moved_count = Some(excess);
                 }
                 Instruction::GainExcessDamageLife => {
                     let amount = self.take_tracked_excess_damage();
@@ -13299,19 +13441,19 @@ impl Game {
                 Instruction::IfNoExcessDamage { skip } => {
                     if self.tracked_excess_damage() == 0 {
                         self.clear_tracked_excess_damage();
-                        self.state.resolving.as_mut().unwrap().pc += skip;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
                 Instruction::AmassExcessDamage => {
                     let amount = self.take_tracked_excess_damage();
                     if self.amass_goblins_for(&item, item.controller, amount) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::EmpowerJaceExcessDamage => {
                     let amount = self.take_tracked_excess_damage();
                     if self.empower_jace(&item, amount) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::DamageForSubtypeDestruction { amount, subtype } => {
@@ -13335,32 +13477,32 @@ impl Game {
                     exceptions,
                 } => {
                     if self.copy_target_spell(&item, group, retarget, exceptions) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::CopyTargetAbility { group } => {
                     if self.copy_target_ability(&item, group, 1) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::CopyTargetSpellOrAbility { group } => {
                     if self.copy_target_spell_or_ability(&item, group) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::CopyTargetAbilityX { group } => {
                     if self.copy_target_ability(&item, group, u64::from(item.x.unwrap_or(0))) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::CopyCapturedActivatedAbility => {
                     if self.copy_captured_activated_ability(&item) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::IfCoinFlipWon { skip } => {
                     if self.flip_coins(item.controller, 1) == 0 {
-                        self.state.resolving.as_mut().unwrap().pc += skip;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
                 Instruction::FlipCoinForCapturedSpell { win, loss } => {
@@ -13403,7 +13545,7 @@ impl Game {
                         _ => unreachable!(),
                     };
                     if self.start_half_choice(&item, players, kind, filter, round_up) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::DiscardUpToDraw { maximum } => {
@@ -13414,19 +13556,19 @@ impl Game {
                         false,
                         Some(usize::from(maximum)),
                     ) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::DiscardUpToDrawScaled { players, maximum } => {
                     let maximum =
                         usize::try_from(self.item_amount(maximum, &item)).unwrap_or(usize::MAX);
                     if self.start_discard_any_draw(&item, players, 0, false, Some(maximum)) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::OpponentSacrificeIfAbleElseDiscard { any } => {
                     if self.opponent_sacrifice_else_discard(&item, any) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::DestroyTargetsWithSubtype(subtype) => {
@@ -13470,7 +13612,7 @@ impl Game {
                 Instruction::DiscardUpToOneDraw => {
                     if self.start_discard_any_draw(&item, PlayerSet::Controller, 0, false, Some(1))
                     {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::DiscardAnyDraw {
@@ -13479,7 +13621,7 @@ impl Game {
                     required_all,
                 } => {
                     if self.start_discard_any_draw(&item, players, bonus, required_all, None) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::DamageCannotBePreventedThisTurn => {
@@ -13517,7 +13659,7 @@ impl Game {
                 } => self.add_extra_turn(item.controller, power_up_prohibited),
                 Instruction::VentureIntoDungeon(choices) => {
                     if self.start_venture(item.controller, choices) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::BecomeDayNight(designation) => self.become_day_night(designation),
@@ -13542,7 +13684,7 @@ impl Game {
                         player: item.controller,
                         skip_to: resolution.pc,
                     };
-                    return;
+                    return Ok(());
                 }
                 Instruction::ToggleDayNight => {
                     use crate::cards::DayNight;
@@ -13566,7 +13708,7 @@ impl Game {
                         0,
                         None,
                     ) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::ChoosePermanentToTransform(filter)
@@ -13585,12 +13727,12 @@ impl Game {
                         1,
                         None,
                     ) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::TransformPermanents(filter) => {
                     if self.start_transform_order(&item, filter) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::RequireBlocks(filter) => self.require_blocks(&item, filter),
@@ -13678,7 +13820,7 @@ impl Game {
                         EffectChoiceKind::RemoveCreatureCounters(1),
                         None,
                     ) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::MayRemoveCounterFromControlledPermanent { bearer_kinds, skip } => {
@@ -13687,7 +13829,7 @@ impl Game {
                         EffectChoiceKind::RemoveOnePermanentCounter { bearer_kinds },
                         Some(skip),
                     ) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::DestroyCombatDamagedPlayersPermanents => {
@@ -13702,7 +13844,7 @@ impl Game {
                         self.state
                             .resolving
                             .as_mut()
-                            .unwrap()
+                            .ok_or("active resolution")?
                             .target_counter_removal = Some(Box::new(TargetCounterRemovalView {
                             target: source.object,
                             minimum: 0,
@@ -13712,7 +13854,7 @@ impl Game {
                         self.state.pending = Pending::TargetCounterRemoval {
                             player: item.controller,
                         };
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::RemoveUpToTargetCounters(_)
@@ -13727,7 +13869,7 @@ impl Game {
                         Instruction::RemoveTargetCountersForCount(filter) => {
                             let count = self
                                 .item_amount(AmountValue::Stat(StatValue::Count(filter)), &item);
-                            Some(u64::try_from(count).expect("matching object count fits u64"))
+                            Some(u64::try_from(count).capacity("matching object count fits u64"))
                         }
                         _ => None,
                     };
@@ -13753,7 +13895,7 @@ impl Game {
                         ) {
                             self.counter_amounts(target.card)
                                 .total()
-                                .min(u128::from(maximum.unwrap()))
+                                .min(u128::from(maximum.ok_or("maximum")?))
                                 as u64
                         } else {
                             0
@@ -13761,7 +13903,7 @@ impl Game {
                         self.state
                             .resolving
                             .as_mut()
-                            .unwrap()
+                            .ok_or("active resolution")?
                             .target_counter_removal = Some(Box::new(TargetCounterRemovalView {
                             target,
                             minimum,
@@ -13778,7 +13920,7 @@ impl Game {
                         self.state.pending = Pending::TargetCounterRemoval {
                             player: item.controller,
                         };
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::DestroyEntering => {
@@ -13797,26 +13939,29 @@ impl Game {
                     }
                 }
                 Instruction::PutColorCountersAndWin { subtype } => {
-                    self.state.resolving.as_mut().unwrap().color_sequence =
-                        Some(Box::new(color_sequences::ColorCounterSequence {
-                            player: item.controller,
-                            subtype,
-                            next: 0,
-                            selected: Default::default(),
-                            successful: Default::default(),
-                            placed: false,
-                        }));
+                    self.state
+                        .resolving
+                        .as_mut()
+                        .ok_or("active resolution")?
+                        .color_sequence = Some(Box::new(color_sequences::ColorCounterSequence {
+                        player: item.controller,
+                        subtype,
+                        next: 0,
+                        selected: Default::default(),
+                        successful: Default::default(),
+                        placed: false,
+                    }));
                 }
                 Instruction::PutEventCountersOnTargets | Instruction::PutEventCounters { .. } => {
                     let subject = match instruction {
                         Instruction::PutEventCounters { subject } => subject,
                         _ => Subject::Targets,
                     };
-                    let event = item.event_object.as_ref().expect("counter event facts");
+                    let event = item.event_object.as_ref().ok_or("counter event facts")?;
                     let counters = event
                         .facts
                         .departure_counters()
-                        .expect("counter event facts");
+                        .ok_or("counter event facts")?;
                     let changes = self
                         .keyword_subjects(&item, subject)
                         .into_iter()
@@ -13915,7 +14060,11 @@ impl Game {
                     );
                 }
                 Instruction::SelectGroup(group) => {
-                    self.state.resolving.as_mut().unwrap().target_group = group;
+                    self.state
+                        .resolving
+                        .as_mut()
+                        .ok_or("active resolution")?
+                        .target_group = group;
                 }
                 Instruction::CreaturePowerDamageAny { source, recipient } => {
                     let source = item.targets.iter().find_map(|bound| {
@@ -14079,7 +14228,7 @@ impl Game {
                             std::array::from_fn(|i| i == item.controller.index()),
                             quality,
                         );
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::AddManaScaled { color, amount } => {
@@ -14115,7 +14264,7 @@ impl Game {
                                 _ => unreachable!("sacrifice condition"),
                             });
                     if !matches {
-                        self.state.resolving.as_mut().unwrap().pc += skip;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
                 Instruction::IfPaidDiscardWasNonland { skip } => {
@@ -14125,7 +14274,7 @@ impl Game {
                         .and_then(|paid| paid.discarded_kinds)
                         .is_some_and(|kinds| kinds & 2 == 0);
                     if !nonland {
-                        self.state.resolving.as_mut().unwrap().pc += skip;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
                 Instruction::AddManaChosenScaled { players, amount } => {
@@ -14139,21 +14288,21 @@ impl Game {
                         let production = ManaProduction::any_color(amount);
                         let quality = self.item_mana_quality(&item, production);
                         self.offer_effect_mana(item.controller, production, recipients, quality);
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::AddMana(production) => {
                     let quality = self.item_mana_quality(&item, production).map(|quality| {
                         quality.with_definition(
                             item.source
-                                .expect("instruction requires an object source")
+                                .or_rollback("instruction requires an object source")
                                 .card,
                         )
                     });
                     match production.base().in_world(
                         self,
                         item.source
-                            .expect("instruction requires an object source")
+                            .ok_or("instruction requires an object source")?
                             .id,
                     ) {
                         ManaProduction::ChosenColor
@@ -14193,7 +14342,7 @@ impl Game {
                                 std::array::from_fn(|i| i == item.controller.index()),
                                 quality,
                             );
-                            return;
+                            return Ok(());
                         }
                     }
                 }
@@ -14232,7 +14381,7 @@ impl Game {
                         crate::cards::ColorValue::Chosen => {
                             1 << self
                                 .resolution_chosen_color()
-                                .expect("preceding color choice")
+                                .ok_or("preceding color choice")?
                                 .index()
                         }
                     };
@@ -14241,7 +14390,7 @@ impl Game {
                         subjects.extend(item.targets.iter().filter_map(|bound| {
                             let spell = self.bound_stack_item(bound)?;
                             (spell.kind == StackKind::Spell)
-                                .then(|| spell.source.expect("spell source").id)
+                                .then(|| spell.source.or_rollback("spell source").id)
                         }));
                     }
                     self.set_color_effects(&subjects, colors, duration);
@@ -14468,7 +14617,7 @@ impl Game {
                         }
                     });
                     if !matches {
-                        self.state.resolving.as_mut().unwrap().pc += skip;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
                 Instruction::IfSourceCanReceiveCounters { skip }
@@ -14481,7 +14630,7 @@ impl Game {
                         .resolution_counter_subject(&item, subject)
                         .is_some_and(|object| !replacements::counters_prohibited(self, object));
                     if !payable {
-                        self.state.resolving.as_mut().unwrap().pc += skip;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
                 Instruction::PaySourceCounterPlacement {
@@ -14515,7 +14664,11 @@ impl Game {
                 }
                 Instruction::EachPlayerSearchesForBasicLand => {
                     let active = self.state.active;
-                    self.state.resolving.as_mut().unwrap().optional_searches =
+                    self.state
+                        .resolving
+                        .as_mut()
+                        .ok_or("active resolution")?
+                        .optional_searches =
                         Some(Box::new(super::search::OptionalSearchSequence {
                             players: [active, active.other()],
                             next: 0,
@@ -14545,7 +14698,7 @@ impl Game {
                         Some(counter),
                         haste_at,
                     );
-                    return;
+                    return Ok(());
                 }
                 Instruction::SearchLibraryAndOrGraveyardToBattlefieldUpToX(filter)
                 | Instruction::SearchLibraryAndOrGraveyardToBattlefield(filter) => {
@@ -14555,7 +14708,7 @@ impl Game {
                     )
                     .then_some(item.x.unwrap_or(0));
                     self.start_zone_search(&item, filter, maximum, None, None);
-                    return;
+                    return Ok(());
                 }
                 Instruction::SearchLibraryAndOrGraveyardToHand(filter)
                 | Instruction::SearchRequiredLibraryAndOrGraveyardToHand(filter) => {
@@ -14564,11 +14717,11 @@ impl Game {
                         Instruction::SearchLibraryAndOrGraveyardToHand(_)
                     );
                     self.start_zone_hand_search(&item, filter, may_decline);
-                    return;
+                    return Ok(());
                 }
                 Instruction::SearchLibraryGraveyardOrOutsideToHand(filter) => {
                     self.start_combined_hand_search(&item, filter);
-                    return;
+                    return Ok(());
                 }
                 Instruction::SearchHandAndOrLibrary(filter)
                 | Instruction::SearchGraveyardHandAndOrLibrary(filter)
@@ -14581,7 +14734,7 @@ impl Game {
                     )
                     .then(|| {
                         item.source
-                            .expect("attachment search requires a source")
+                            .or_rollback("attachment search requires a source")
                             .object
                     });
                     self.start_hand_library_search(
@@ -14590,11 +14743,11 @@ impl Game {
                         include_graveyard,
                         attach_to,
                     );
-                    return;
+                    return Ok(());
                 }
                 Instruction::SearchGraveyardHandLibraryForNames(names) => {
                     self.start_named_hand_library_search(item.controller, names);
-                    return;
+                    return Ok(());
                 }
                 Instruction::SearchCreatureManaValue { .. }
                 | Instruction::SearchCreatureBelowDepartureManaValueTapped
@@ -14621,7 +14774,7 @@ impl Game {
                             )
                         }
                         Instruction::SearchSharingSourceColor { kinds, destination } => {
-                            let source = item.source.expect("source color search");
+                            let source = item.source.ok_or("source color search")?;
                             let colors = if self.on_battlefield(source.id)
                                 && self.object_ref(source.id) == source.object
                             {
@@ -14644,13 +14797,13 @@ impl Game {
                                 if instruction == Instruction::SearchCreatureBelowCastManaValue {
                                     item.cast_event
                                         .as_ref()
-                                        .expect("captured creature spell")
+                                        .ok_or("captured creature spell")?
                                         .mana_value
                                 } else {
                                     item.event_object
                                         .as_ref()
                                         .and_then(|event| event.target_mana_value(self))
-                                        .expect("captured departure mana value")
+                                        .ok_or("captured departure mana value")?
                                 };
                             let filter = match bound.checked_sub(1) {
                                 Some(maximum) => crate::SearchFilter::KindsManaValue {
@@ -14683,7 +14836,7 @@ impl Game {
                                 .event_object
                                 .as_ref()
                                 .and_then(|event| event.target_mana_value(self))
-                                .expect("Aura entry mana value");
+                                .ok_or("Aura entry mana value")?;
                             (
                                 crate::SearchFilter::AuraWithoutSharedNameAtMost(maximum),
                                 crate::SearchDestination::BattlefieldAttachedToSource,
@@ -14691,89 +14844,98 @@ impl Game {
                             )
                         }
                     };
-                    self.state.resolving.as_mut().unwrap().search =
-                        Some(Box::new(search::SearchChoice {
-                            defer_shuffle,
-                            spec: SearchSpec {
-                                filter,
-                                maximum: 1,
-                                destination,
-                                tapped: instruction
-                                    == Instruction::SearchCreatureBelowDepartureManaValueTapped,
-                                reveal,
-                            },
-                            entry_counters: &[],
-                            minimum: 0,
-                            different_names: false,
-                            include_graveyard: false,
-                            distinct_colors: 0,
-                            distinct_powers: false,
-                            paired_qualities: None,
-                            selected: Default::default(),
-                            distributed: None,
-                            revealed_cohort: None,
-                            destination_pending: false,
-                        }));
+                    self.state
+                        .resolving
+                        .as_mut()
+                        .ok_or("active resolution")?
+                        .search = Some(Box::new(search::SearchChoice {
+                        defer_shuffle,
+                        spec: SearchSpec {
+                            filter,
+                            maximum: 1,
+                            destination,
+                            tapped: instruction
+                                == Instruction::SearchCreatureBelowDepartureManaValueTapped,
+                            reveal,
+                        },
+                        entry_counters: &[],
+                        minimum: 0,
+                        different_names: false,
+                        include_graveyard: false,
+                        distinct_colors: 0,
+                        distinct_powers: false,
+                        paired_qualities: None,
+                        selected: Default::default(),
+                        distributed: None,
+                        revealed_cohort: None,
+                        destination_pending: false,
+                    }));
                     self.state.pending = Pending::EffectSearch {
                         player: item.controller,
                     };
-                    return;
+                    return Ok(());
                 }
                 Instruction::SearchTwoQualitiesToHand(roles) => {
-                    self.state.resolving.as_mut().unwrap().search =
-                        Some(Box::new(search::SearchChoice {
-                            spec: SearchSpec {
-                                filter: crate::SearchFilter::AnyOf(roles),
-                                maximum: 2,
-                                destination: crate::SearchDestination::Hand,
-                                tapped: false,
-                                reveal: true,
-                            },
-                            defer_shuffle: false,
-                            entry_counters: &[],
-                            minimum: 0,
-                            different_names: false,
-                            include_graveyard: false,
-                            distinct_colors: 0,
-                            distinct_powers: false,
-                            paired_qualities: Some(roles),
-                            selected: Default::default(),
-                            distributed: None,
-                            revealed_cohort: None,
-                            destination_pending: false,
-                        }));
+                    self.state
+                        .resolving
+                        .as_mut()
+                        .ok_or("active resolution")?
+                        .search = Some(Box::new(search::SearchChoice {
+                        spec: SearchSpec {
+                            filter: crate::SearchFilter::AnyOf(roles),
+                            maximum: 2,
+                            destination: crate::SearchDestination::Hand,
+                            tapped: false,
+                            reveal: true,
+                        },
+                        defer_shuffle: false,
+                        entry_counters: &[],
+                        minimum: 0,
+                        different_names: false,
+                        include_graveyard: false,
+                        distinct_colors: 0,
+                        distinct_powers: false,
+                        paired_qualities: Some(roles),
+                        selected: Default::default(),
+                        distributed: None,
+                        revealed_cohort: None,
+                        destination_pending: false,
+                    }));
                     self.state.pending = Pending::EffectSearch {
                         player: item.controller,
                     };
-                    return;
+                    return Ok(());
                 }
                 Instruction::SearchLibraryAndGraveyardToExile(filter) => {
-                    self.state.resolving.as_mut().unwrap().search =
-                        Some(Box::new(search::SearchChoice {
-                            spec: SearchSpec {
-                                filter,
-                                maximum: u64::MAX,
-                                destination: crate::SearchDestination::ExileAndRemember,
-                                tapped: false,
-                                reveal: false,
-                            },
-                            defer_shuffle: false,
-                            entry_counters: &[],
-                            minimum: 0,
-                            different_names: false,
-                            include_graveyard: true,
-                            distinct_colors: 0,
-                            distinct_powers: false,
-                            paired_qualities: None,
-                            selected: Default::default(),
-                            distributed: None,
-                            revealed_cohort: None,
-                            destination_pending: false,
-                        }));
+                    self.state
+                        .resolving
+                        .as_mut()
+                        .ok_or("active resolution")?
+                        .search = Some(Box::new(search::SearchChoice {
+                        spec: SearchSpec {
+                            filter,
+                            maximum: u64::MAX,
+                            destination: crate::SearchDestination::ExileAndRemember,
+                            tapped: false,
+                            reveal: false,
+                        },
+                        defer_shuffle: false,
+                        entry_counters: &[],
+                        minimum: 0,
+                        different_names: false,
+                        include_graveyard: true,
+                        distinct_colors: 0,
+                        distinct_powers: false,
+                        paired_qualities: None,
+                        selected: Default::default(),
+                        distributed: None,
+                        revealed_cohort: None,
+                        destination_pending: false,
+                    }));
                     self.state.pending = Pending::EffectSearch {
                         player: item.controller,
                     };
-                    return;
+                    return Ok(());
                 }
                 Instruction::SearchFor { spec, .. }
                 | Instruction::Search(spec)
@@ -14829,7 +14991,7 @@ impl Game {
                     }
                     if matches!(instruction, Instruction::SearchDamageReceived(_)) {
                         spec.maximum = u64::try_from(
-                            item.damage_received.as_ref().expect("damage event").amount,
+                            item.damage_received.as_ref().ok_or("damage event")?.amount,
                         )
                         .unwrap_or(u64::MAX);
                     }
@@ -14845,7 +15007,7 @@ impl Game {
                             continue;
                         };
                         spec.filter = crate::SearchFilter::CreatureColorCount(
-                            u8::try_from(colors.count_ones() + 1).expect("color count"),
+                            u8::try_from(colors.count_ones() + 1).capacity("color count"),
                         );
                     }
                     if matches!(instruction, Instruction::SearchCreatureWithTargetName(_)) {
@@ -14870,7 +15032,7 @@ impl Game {
                             .state
                             .resolving
                             .as_ref()
-                            .unwrap()
+                            .ok_or("active resolution")?
                             .moved_count
                             .unwrap_or(0);
                     }
@@ -14912,49 +15074,53 @@ impl Game {
                             "required searches must not require finding a hidden quality"
                         );
                         spec.maximum.min(
-                            u64::try_from(self.library_card_count(player)).expect("library length"),
+                            u64::try_from(self.library_card_count(player))
+                                .capacity("library length"),
                         )
                     } else {
                         0
                     };
-                    self.state.resolving.as_mut().unwrap().search =
-                        Some(Box::new(search::SearchChoice {
-                            defer_shuffle: matches!(
+                    self.state
+                        .resolving
+                        .as_mut()
+                        .ok_or("active resolution")?
+                        .search = Some(Box::new(search::SearchChoice {
+                        defer_shuffle: matches!(
+                            instruction,
+                            Instruction::SearchWithoutShuffle(_)
+                                | Instruction::SearchDifferentNamesWithoutShuffle(_)
+                        ),
+                        spec,
+                        entry_counters: match instruction {
+                            Instruction::SearchTargetControllerWithEntryCounters {
+                                amounts,
+                                ..
+                            }
+                            | Instruction::SearchWithEntryCounters { amounts, .. } => amounts,
+                            _ => &[],
+                        },
+                        minimum,
+                        include_graveyard,
+                        different_names: include_graveyard
+                            || matches!(
                                 instruction,
-                                Instruction::SearchWithoutShuffle(_)
+                                Instruction::SearchDifferentNames(_)
                                     | Instruction::SearchDifferentNamesWithoutShuffle(_)
+                                    | Instruction::SearchDifferentNamesChosenX(_)
                             ),
-                            spec,
-                            entry_counters: match instruction {
-                                Instruction::SearchTargetControllerWithEntryCounters {
-                                    amounts,
-                                    ..
-                                }
-                                | Instruction::SearchWithEntryCounters { amounts, .. } => amounts,
-                                _ => &[],
-                            },
-                            minimum,
-                            include_graveyard,
-                            different_names: include_graveyard
-                                || matches!(
-                                    instruction,
-                                    Instruction::SearchDifferentNames(_)
-                                        | Instruction::SearchDifferentNamesWithoutShuffle(_)
-                                        | Instruction::SearchDifferentNamesChosenX(_)
-                                ),
-                            distinct_colors,
-                            distinct_powers: matches!(
-                                instruction,
-                                Instruction::SearchDistinctPowers(_)
-                            ),
-                            paired_qualities: None,
-                            selected: Default::default(),
-                            distributed: None,
-                            revealed_cohort: None,
-                            destination_pending: false,
-                        }));
+                        distinct_colors,
+                        distinct_powers: matches!(
+                            instruction,
+                            Instruction::SearchDistinctPowers(_)
+                        ),
+                        paired_qualities: None,
+                        selected: Default::default(),
+                        distributed: None,
+                        revealed_cohort: None,
+                        destination_pending: false,
+                    }));
                     self.state.pending = Pending::EffectSearch { player };
-                    return;
+                    return Ok(());
                 }
                 Instruction::PutRemainingRevealedSearchInHand => {
                     self.put_remaining_revealed_search_in_hand()
@@ -14965,7 +15131,7 @@ impl Game {
                             .state
                             .resolving
                             .as_mut()
-                            .unwrap()
+                            .ok_or("active resolution")?
                             .deferred_search_shuffle,
                     ) {
                         self.shuffle_library_cards(item.controller);
@@ -14981,7 +15147,7 @@ impl Game {
                     };
                     let value = value
                         .checked_add(u64::from(increment))
-                        .expect("sacrifice search mana value");
+                        .ok_or("sacrifice search mana value")?;
                     let filter =
                         if let Instruction::SearchSacrificedManaValue { kinds, .. } = instruction {
                             SearchFilter::KindsManaValue {
@@ -14992,44 +15158,53 @@ impl Game {
                         } else {
                             SearchFilter::SharesSacrificedCreatureTypeAtManaValue(value)
                         };
-                    self.state.resolving.as_mut().unwrap().search =
-                        Some(Box::new(search::SearchChoice {
-                            defer_shuffle: false,
-                            spec: SearchSpec {
-                                filter,
-                                maximum: 1,
-                                destination: crate::SearchDestination::Battlefield,
-                                tapped: false,
-                                reveal: false,
-                            },
-                            entry_counters: &[],
-                            minimum: 0,
-                            different_names: false,
-                            include_graveyard: false,
-                            distinct_colors: 0,
-                            distinct_powers: false,
-                            paired_qualities: None,
-                            selected: Default::default(),
-                            distributed: None,
-                            revealed_cohort: None,
-                            destination_pending: false,
-                        }));
+                    self.state
+                        .resolving
+                        .as_mut()
+                        .ok_or("active resolution")?
+                        .search = Some(Box::new(search::SearchChoice {
+                        defer_shuffle: false,
+                        spec: SearchSpec {
+                            filter,
+                            maximum: 1,
+                            destination: crate::SearchDestination::Battlefield,
+                            tapped: false,
+                            reveal: false,
+                        },
+                        entry_counters: &[],
+                        minimum: 0,
+                        different_names: false,
+                        include_graveyard: false,
+                        distinct_colors: 0,
+                        distinct_powers: false,
+                        paired_qualities: None,
+                        selected: Default::default(),
+                        distributed: None,
+                        revealed_cohort: None,
+                        destination_pending: false,
+                    }));
                     self.state.pending = Pending::EffectSearch {
                         player: item.controller,
                     };
-                    return;
+                    return Ok(());
                 }
                 Instruction::CaptureEntryResult => {
-                    self.state.resolving.as_mut().unwrap().search_result =
-                        Some(Box::new(search::SearchResult {
-                            capture_next_entry: true,
-                            ..search::SearchResult::default()
-                        }));
+                    self.state
+                        .resolving
+                        .as_mut()
+                        .ok_or("active resolution")?
+                        .search_result = Some(Box::new(search::SearchResult {
+                        capture_next_entry: true,
+                        ..search::SearchResult::default()
+                    }));
                 }
                 Instruction::ChooseCounterKindForEntryResult(kinds) => {
                     if let Some(entrant) = self.captured_entry_result() {
-                        self.state.resolving.as_mut().unwrap().remembered_objects =
-                            Some(vec![entrant].into());
+                        self.state
+                            .resolving
+                            .as_mut()
+                            .ok_or("active resolution")?
+                            .remembered_objects = Some(vec![entrant].into());
                         self.choose_counter_kinds_for_entrants(kinds);
                     }
                 }
@@ -15067,7 +15242,7 @@ impl Game {
                 }
                 Instruction::IfEntryResultSubtype { subtypes, skip } => {
                     if !self.captured_entry_result_has_subtype(subtypes) {
-                        self.state.resolving.as_mut().unwrap().pc += skip;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
                 Instruction::CopyNonlegendaryEntryResult { base } => {
@@ -15162,7 +15337,7 @@ impl Game {
                     {
                         self.register_delayed_return_exile(&item, recipient);
                         if let Some(rows) = self.state.delayed_returns.as_mut() {
-                            rows.last_mut().unwrap().view.own_end_step = own_end_step;
+                            rows.last_mut().ok_or("rows")?.view.own_end_step = own_end_step;
                         }
                     }
                 }
@@ -15190,12 +15365,15 @@ impl Game {
                     self.animate_permanent_group(&item, filters, spec);
                 }
                 Instruction::CaptureSearchResult => {
-                    self.state.resolving.as_mut().unwrap().search_result =
-                        Some(Box::new(search::SearchResult::default()));
+                    self.state
+                        .resolving
+                        .as_mut()
+                        .ok_or("active resolution")?
+                        .search_result = Some(Box::new(search::SearchResult::default()));
                 }
                 Instruction::CastExiledSearchResultFreeUpTo(maximum) => {
                     if self.offer_exiled_search_result_free_cast(item.controller, maximum) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::CastExiledSearchResultPaid => {
@@ -15206,7 +15384,7 @@ impl Game {
                             vec![object],
                             Some(1),
                         );
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::GrantFaceDownSearchResultPlay => {
@@ -15222,7 +15400,7 @@ impl Game {
                     }
                 }
                 Instruction::IfSearchedCardCheaperThanSacrificed { skip } => {
-                    let resolution = self.state.resolving.as_mut().unwrap();
+                    let resolution = self.state.resolving.as_mut().ok_or("active resolution")?;
                     let found = resolution
                         .search_result
                         .as_ref()
@@ -15235,7 +15413,7 @@ impl Game {
                     }
                 }
                 Instruction::IfSearchedCardLegendary { skip } => {
-                    let resolution = self.state.resolving.as_mut().unwrap();
+                    let resolution = self.state.resolving.as_mut().ok_or("active resolution")?;
                     if !resolution
                         .search_result
                         .as_ref()
@@ -15245,7 +15423,7 @@ impl Game {
                     }
                 }
                 Instruction::IfSearchedCardHasKinds { kinds, skip } => {
-                    let resolution = self.state.resolving.as_mut().unwrap();
+                    let resolution = self.state.resolving.as_mut().ok_or("active resolution")?;
                     if !resolution
                         .search_result
                         .as_ref()
@@ -15255,7 +15433,7 @@ impl Game {
                     }
                 }
                 Instruction::IfSearchPutInHand { skip } => {
-                    let resolution = self.state.resolving.as_mut().unwrap();
+                    let resolution = self.state.resolving.as_mut().ok_or("active resolution")?;
                     if !resolution
                         .search_result
                         .as_ref()
@@ -15266,16 +15444,16 @@ impl Game {
                 }
                 Instruction::BeholdToUntapSearchResult(subtype) => {
                     if self.start_behold_search_result(&item, subtype) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::MayBehold { subtype, .. } => {
                     self.start_optional_behold(&item, subtype);
-                    return;
+                    return Ok(());
                 }
                 Instruction::IfBeheld { beheld, skip } => {
                     if item.cast.is_some_and(|cast| cast.beheld == Some(true)) != beheld {
-                        self.state.resolving.as_mut().unwrap().pc += skip;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
                 Instruction::AnimateSearchResultWithCounters {
@@ -15302,7 +15480,7 @@ impl Game {
                         .state
                         .resolving
                         .as_ref()
-                        .unwrap()
+                        .ok_or("active resolution")?
                         .search_result
                         .as_ref()
                         .and_then(|result| result.entered);
@@ -15313,7 +15491,11 @@ impl Game {
                     {
                         self.untap_objects(&[land.card], untap_rules::UntapCause::Effect);
                     }
-                    self.state.resolving.as_mut().unwrap().search_result = None;
+                    self.state
+                        .resolving
+                        .as_mut()
+                        .ok_or("active resolution")?
+                        .search_result = None;
                 }
                 Instruction::RevealTopDrawIfArtifact => {
                     self.reveal_top_draw_if(&item, |game, id, _| game.current_kinds(id) & 16 != 0);
@@ -15342,7 +15524,7 @@ impl Game {
                         && matches!(instruction, Instruction::RevealTopMoveIfElseMayBottom(_))
                         && self.start_optional_bottom_of_top(&item)
                     {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::RevealEachTopForNonlandPermanents => {
@@ -15353,7 +15535,7 @@ impl Game {
                     amount,
                 } => {
                     if self.start_top_mana_offer(item.controller, minimum_colored_symbols, amount) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::RevealTopToHandLoseManaValue => {
@@ -15419,22 +15601,22 @@ impl Game {
                 }
                 Instruction::RevealHandForControlledCast(amount) => {
                     if self.start_hand_subset_controlled_cast(&item, amount) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::MarkCastDreamExile => self.mark_cast_dream_exile(&item),
                 Instruction::CastOwnedDreamCard => {
                     self.start_dream_free_cast(item.controller);
-                    return;
+                    return Ok(());
                 }
                 Instruction::ExileUntilNonlandCastByDiscarding => {
                     if self.offer_first_exiled_nonland_for_discard(item.controller) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::ExileNonlandLifeFreeCast => {
                     if self.exile_nonland_life_free_cast(item.controller) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::ExileUntilTotalManaValue { players, minimum }
@@ -15449,14 +15631,14 @@ impl Game {
                 Instruction::ExileTopChoosePlayScaled { amount, next_turn } => {
                     let count = self.item_amount(amount, &item);
                     if self.exile_top_choose_play(item.controller, count, next_turn) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::ExileOpponentTopChooseLandPlayWhileExiled(amount) => {
                     let count = self.item_amount(amount, &item);
                     if self.exile_opponent_top_choose_land_play_while_exiled(item.controller, count)
                     {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::ExileDeathCounterTotalUntilNextEnd => {
@@ -15465,7 +15647,7 @@ impl Game {
                 }
                 Instruction::ExileTopChoosePlay { amount, next_turn } => {
                     if self.exile_top_choose_play(item.controller, u128::from(amount), next_turn) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::RandomLinkedExileToBattlefield => {
@@ -15486,7 +15668,7 @@ impl Game {
                     }
                 }
                 Instruction::ReplaceNextDrawWithTopExilePlay(players) => {
-                    let source = item.source.expect("draw replacement source").object;
+                    let source = item.source.ok_or("draw replacement source")?.object;
                     for player in self.program_players(players, &item) {
                         self.replace_next_draw_with_top_exile_play(player, source);
                     }
@@ -15511,7 +15693,8 @@ impl Game {
                         self.remember_linked_exile_events(&item, &events);
                     }
                     if !matches!(instruction, Instruction::ExileTopLibrary { .. }) {
-                        let resolution = self.state.resolving.as_mut().unwrap();
+                        let resolution =
+                            self.state.resolving.as_mut().ok_or("active resolution")?;
                         let actual = events
                             .iter()
                             .filter(|event| event.moved && event.destination == Zone::Exile);
@@ -15546,7 +15729,7 @@ impl Game {
                             },
                         )
                     {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::PutCountersOnRememberedExiles { kind, amount } => {
@@ -15561,11 +15744,11 @@ impl Game {
                         1,
                         Some(0),
                     ) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::IfExiledLibraryCard { land, skip } => {
-                    let resolution = self.state.resolving.as_mut().unwrap();
+                    let resolution = self.state.resolving.as_mut().ok_or("active resolution")?;
                     let matched = if land {
                         resolution.exiled_library_land
                     } else {
@@ -15579,7 +15762,7 @@ impl Game {
                     if !self.exact_remembered_exile().is_some_and(|object| {
                         ability_world::CharacteristicWorld::kinds(self, object.card) & kinds != 0
                     }) {
-                        self.state.resolving.as_mut().unwrap().pc += skip;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
                 Instruction::IfRememberedExileMatches { filter, skip } => {
@@ -15587,7 +15770,7 @@ impl Game {
                     if !self.exact_remembered_exile().is_some_and(|object| {
                         self.library_selection_matches(filter, object.card, chosen_type)
                     }) {
-                        self.state.resolving.as_mut().unwrap().pc += skip;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
                 Instruction::ExileEachTopPlayOwnAndLesserFree => {
@@ -15633,7 +15816,7 @@ impl Game {
                 }
                 Instruction::ExileEachUntilNonlandCastRemainingFree { maximum_casts } => {
                     if self.start_exile_each_until_nonland_casts(&item, maximum_casts) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::ExileUntilNonlandGrantCopyCast { ability } => {
@@ -15641,7 +15824,7 @@ impl Game {
                 }
                 Instruction::CopyExiledSourceOfferPaidCast => {
                     if self.copy_exiled_source_offer_paid_cast(&item) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::ExileTopPlay { amount, next_turn } => {
@@ -15693,8 +15876,9 @@ impl Game {
                 Instruction::IfAmountParity { value, odd, skip } => {
                     let is_odd = !self.item_amount(value, &item).is_multiple_of(2);
                     if is_odd != odd {
-                        let resolution = self.state.resolving.as_mut().unwrap();
-                        let skip_to = resolution.pc.checked_add(skip).expect("program offset");
+                        let resolution =
+                            self.state.resolving.as_mut().ok_or("active resolution")?;
+                        let skip_to = resolution.pc.checked_add(skip).ok_or("program offset")?;
                         assert!(skip_to <= resolution.program.len());
                         resolution.pc = skip_to;
                     }
@@ -15702,7 +15886,11 @@ impl Game {
                 Instruction::RememberCount(value) => {
                     let count = u64::try_from(self.item_amount(value, &item))
                         .capacity("saved resolution count exhausted");
-                    self.state.resolving.as_mut().unwrap().moved_count = Some(count);
+                    self.state
+                        .resolving
+                        .as_mut()
+                        .ok_or("active resolution")?
+                        .moved_count = Some(count);
                 }
                 Instruction::IfAmountAtLeast {
                     value,
@@ -15710,7 +15898,7 @@ impl Game {
                     skip,
                 } => {
                     if self.item_amount(value, &item) < minimum {
-                        self.state.resolving.as_mut().unwrap().pc += skip;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
                 Instruction::IfEnteringPowerGreaterThanSource { skip } => {
@@ -15718,7 +15906,7 @@ impl Game {
                         .resolved_stat_value(&item, ResolvedStatValue::EnteringPower)
                         .zip(self.resolved_stat_value(&item, ResolvedStatValue::SourcePower));
                     if powers.is_none_or(|(entrant, source)| entrant <= source) {
-                        self.state.resolving.as_mut().unwrap().pc += skip;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
                 Instruction::IfResolvedStatAtLeast {
@@ -15730,7 +15918,7 @@ impl Game {
                         .resolved_stat_value(&item, value)
                         .is_none_or(|value| value < minimum)
                     {
-                        self.state.resolving.as_mut().unwrap().pc += skip;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
                 Instruction::UntapLands(maximum)
@@ -15749,7 +15937,7 @@ impl Game {
                         0,
                         None,
                     ) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::RevealUntilLandToGraveyard(players) => {
@@ -15785,11 +15973,11 @@ impl Game {
                 Instruction::Paradigm { ability } => self.resolve_paradigm(&item, ability),
                 Instruction::ExileUntilManaValueCastFree(minimum) => {
                     self.exile_until_mana_value_cast_free(item.controller, minimum);
-                    return;
+                    return Ok(());
                 }
                 Instruction::CastParadigmCopy => {
                     self.cast_paradigm_copy(&item);
-                    return;
+                    return Ok(());
                 }
                 Instruction::ExileResolvingSpell | Instruction::ReturnResolvingSpellToHand => {
                     if item.kind == StackKind::Spell
@@ -15809,7 +15997,7 @@ impl Game {
                     let allowed =
                         instruction == Instruction::PlayHideaway || self.has_coven(item.controller);
                     if allowed && self.play_hideaway(&item) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::SelectLibraryThenMayTransform(effect) => {
@@ -15818,12 +16006,12 @@ impl Game {
                         effect,
                         library_selection::LibrarySelectionCompletion::MayTransform,
                     ) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::OpponentExilesNonlandFromTop(look) => {
                     if self.start_opponent_nonland_exile(&item, look) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::CastOpponentFaceUpExileFree(maximum) => {
@@ -15834,7 +16022,7 @@ impl Game {
                             Zone::Exile,
                             maximum,
                         );
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::SelectLibraryToExileRemember(effect) => {
@@ -15843,7 +16031,7 @@ impl Game {
                         effect,
                         library_selection::LibrarySelectionCompletion::RememberExile,
                     ) {
-                        return;
+                        return Ok(());
                     }
                 }
                 // A single exiled permanent may have become multiple cards.
@@ -15852,13 +16040,20 @@ impl Game {
                 | Instruction::OpponentCastsRememberedExileFree
                 | Instruction::CastRememberedExilesFree
                 | Instruction::CastRememberedExileFreeUpTo(_) => {
-                    let exiled = std::mem::take(&mut self.state.resolving.as_mut().unwrap().milled)
-                        .into_iter()
-                        .filter(|object| {
-                            self.object_ref(object.card) == *object
-                                && self.state.objects[object.card as usize].zone == Zone::Exile
-                        })
-                        .collect::<Vec<_>>();
+                    let exiled = std::mem::take(
+                        &mut self
+                            .state
+                            .resolving
+                            .as_mut()
+                            .ok_or("active resolution")?
+                            .milled,
+                    )
+                    .into_iter()
+                    .filter(|object| {
+                        self.object_ref(object.card) == *object
+                            && self.state.objects[object.card as usize].zone == Zone::Exile
+                    })
+                    .collect::<Vec<_>>();
                     if !exiled.is_empty() {
                         let caster = if instruction == Instruction::OpponentCastsRememberedExileFree
                         {
@@ -15867,14 +16062,14 @@ impl Game {
                             item.controller
                         };
                         self.offer_repeated_exact_free_casts(caster, exiled, Zone::Exile);
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::CastOneRememberedExileFreeThenRestToHand { minimum } => {
                     if self
                         .cast_one_remembered_exile_free_then_rest_to_hand(item.controller, minimum)
                     {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::SelectLibraryThenReflexiveEquipment { effect, ability } => {
@@ -15883,12 +16078,12 @@ impl Game {
                         effect,
                         library_selection::LibrarySelectionCompletion::ReflexiveEquipment(ability),
                     ) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::AlternateRevealedLibraryPicks(look) => {
                     if self.start_alternating_library_picks(&item, look) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::SelectTargetLibraryFaceDownPlay {
@@ -15898,17 +16093,17 @@ impl Game {
                 } => {
                     if self.select_target_library_face_down_play(&item, look, count, spend_any_mana)
                     {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::EachRevealLibraryToHand { look, kind_groups } => {
                     if self.start_each_library_hand_reveal(&item, look, kind_groups) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::SelectLibraryTo(effect) => {
                     if self.start_library_selection_to(&item, effect) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::DeployFirstCreatureFromTargetControllersLibrary => {
@@ -15925,7 +16120,7 @@ impl Game {
                         effect,
                         library_selection::LibrarySelectionCompletion::SacrificeEnteredAtNextOwnEndStep,
                     ) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::SelectLibraryToHandGainLifeIfLegendary { effect, life } => {
@@ -15934,7 +16129,7 @@ impl Game {
                         effect,
                         library_selection::LibrarySelectionCompletion::GainLifeForLegendary(life),
                     ) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::SelectLibraryToHandRememberCount(effect) => {
@@ -15943,7 +16138,7 @@ impl Game {
                         effect,
                         library_selection::LibrarySelectionCompletion::RememberHandCount,
                     ) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::SelectLibraryToRememberEntryCount { effect, kinds } => {
@@ -15952,12 +16147,12 @@ impl Game {
                         effect,
                         library_selection::LibrarySelectionCompletion::RememberEnteredCount(kinds),
                     ) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::SelectLibrary(spec) => {
                     if self.start_library_selection(&item, spec) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::ScryTargetPlayer(amount)
@@ -15969,7 +16164,7 @@ impl Game {
                     if let Some(player) = self.program_players(player, &item).next()
                         && self.start_library_arrangement(player, usize::from(amount), false)
                     {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::Scry(_)
@@ -15993,21 +16188,25 @@ impl Game {
                             Instruction::Surveil(_) | Instruction::SurveilScaled(_)
                         ),
                     ) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::SurveilRememberTop(amount) => {
-                    self.state.resolving.as_mut().unwrap().moved_count = Some(0);
+                    self.state
+                        .resolving
+                        .as_mut()
+                        .ok_or("active resolution")?
+                        .moved_count = Some(0);
                     if self.start_library_arrangement(item.controller, usize::from(amount), true) {
                         self.state
                             .resolving
                             .as_mut()
-                            .unwrap()
+                            .ok_or("active resolution")?
                             .library
                             .as_mut()
-                            .unwrap()
+                            .ok_or("library")?
                             .remember_top = true;
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::SurveilOneReturnByLifeGained
@@ -16021,27 +16220,30 @@ impl Game {
                         .copied()
                         .collect();
                     if !remaining.is_empty() {
-                        self.state.resolving.as_mut().unwrap().library =
-                            Some(Box::new(LibraryChoice {
-                                surveil: true,
-                                remember_top: false,
-                                return_within_life_gained: matches!(
-                                    instruction,
-                                    Instruction::SurveilOneReturnByLifeGained
-                                ),
-                                return_noncreature_nonland: matches!(
-                                    instruction,
-                                    Instruction::SurveilOneReturnNoncreatureNonland
-                                ),
-                                remaining: remaining.into(),
-                                top: Default::default(),
-                                bottom: Default::default(),
-                                graveyard: Default::default(),
-                            }));
+                        self.state
+                            .resolving
+                            .as_mut()
+                            .ok_or("active resolution")?
+                            .library = Some(Box::new(LibraryChoice {
+                            surveil: true,
+                            remember_top: false,
+                            return_within_life_gained: matches!(
+                                instruction,
+                                Instruction::SurveilOneReturnByLifeGained
+                            ),
+                            return_noncreature_nonland: matches!(
+                                instruction,
+                                Instruction::SurveilOneReturnNoncreatureNonland
+                            ),
+                            remaining: remaining.into(),
+                            top: Default::default(),
+                            bottom: Default::default(),
+                            graveyard: Default::default(),
+                        }));
                         self.state.pending = Pending::EffectLibrary {
                             player: item.controller,
                         };
-                        return;
+                        return Ok(());
                     }
                     self.scry_or_surveil_event(item.controller, 0);
                 }
@@ -16054,7 +16256,7 @@ impl Game {
                         }
                         _ => unreachable!(),
                     };
-                    let related = item.related_stack.expect("ward payer and related object");
+                    let related = item.related_stack.ok_or("ward payer and related object")?;
                     let mut payer_item = item.clone();
                     payer_item.controller = related.controller;
                     let pending = self.start_effect_choice(
@@ -16069,23 +16271,23 @@ impl Game {
                         Some(0),
                     );
                     if pending {
-                        return;
+                        return Ok(());
                     }
                     self.counter_stack_item(related.id, false);
                 }
                 Instruction::CounterRelatedUnlessDiscard => {
                     if self.start_ward_discard_only(&item) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::CounterRelatedUnlessDiscardRandom => {
                     if self.start_ward_random_discard(&item) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::CounterRelatedUnlessDiscardOrPay(cost) => {
                     if self.start_ward_discard_or_mana(&item, cost) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::CounterRelatedUnlessPayManaLife { cost, life } => {
@@ -16094,12 +16296,12 @@ impl Game {
                         self.state
                             .resolving
                             .as_mut()
-                            .unwrap()
+                            .ok_or("active resolution")?
                             .mana_payment
                             .as_mut()
-                            .unwrap()
+                            .ok_or("mana payment")?
                             .life = Some(i128::from(life));
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::PayXReflexive { .. }
@@ -16111,20 +16313,26 @@ impl Game {
                     self.state.pending = Pending::ResolutionX {
                         player: item.controller,
                     };
-                    return;
+                    return Ok(());
                 }
                 Instruction::MayPayGenericX { .. } => {
-                    if let Some(facts) = &mut self.state.resolving.as_mut().unwrap().facts {
+                    if let Some(facts) = &mut self
+                        .state
+                        .resolving
+                        .as_mut()
+                        .ok_or("active resolution")?
+                        .facts
+                    {
                         facts.resolution_x = None;
                     }
                     self.state.pending = Pending::ResolutionX {
                         player: item.controller,
                     };
-                    return;
+                    return Ok(());
                 }
                 Instruction::MayPayCosts { costs, skip } => {
                     self.start_resolution_costs(&item, item.controller, None, costs, false, skip);
-                    return;
+                    return Ok(());
                 }
                 Instruction::MayPayCostsFor {
                     players,
@@ -16133,27 +16341,27 @@ impl Game {
                 } => {
                     if let Some(payer) = self.program_players(players, &item).next() {
                         self.start_resolution_costs(&item, payer, None, costs, false, skip);
-                        return;
+                        return Ok(());
                     }
-                    self.state.resolving.as_mut().unwrap().pc += skip;
+                    self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                 }
                 Instruction::MayPayMana { cost, skip } => {
                     self.start_optional_resolution_payment(item.controller, cost, skip);
-                    return;
+                    return Ok(());
                 }
                 Instruction::MayPayManaAlternatives { costs, skip } => {
                     let (&cost, alternatives) =
-                        costs.split_first().expect("nonempty payment choices");
+                        costs.split_first().ok_or("nonempty payment choices")?;
                     self.start_optional_resolution_payment(item.controller, cost, skip);
                     self.state
                         .resolving
                         .as_mut()
-                        .unwrap()
+                        .ok_or("active resolution")?
                         .mana_payment
                         .as_mut()
-                        .unwrap()
+                        .ok_or("mana payment")?
                         .alternatives = alternatives;
-                    return;
+                    return Ok(());
                 }
                 Instruction::CreateSizedToken { token, size } => {
                     let size = self.item_amount(size, &item);
@@ -16185,7 +16393,7 @@ impl Game {
                         recipe,
                         1,
                         replacements::TokenCompletion::Keywords {
-                            source: item.source.expect("powered token source").object,
+                            source: item.source.ok_or("powered token source")?.object,
                             keywords,
                         },
                     );
@@ -16259,12 +16467,12 @@ impl Game {
                 } => {
                     let amount = self.item_amount(amount, &item);
                     if self.start_scaled_endure(&item, recipient, amount, token) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::Endure { amount, token } => {
                     if self.start_fixed_endure(&item, amount, token) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::CreateTokensWithTemporaryKeywords {
@@ -16281,7 +16489,7 @@ impl Game {
                         replacements::TokenCompletion::Keywords {
                             source: item
                                 .source
-                                .expect("instruction requires an object source")
+                                .ok_or("instruction requires an object source")?
                                 .object,
                             keywords,
                         },
@@ -16329,7 +16537,7 @@ impl Game {
                         amount != 0,
                         "optional source-counter cost requires a positive amount"
                     );
-                    let skip_to = resolution.pc.checked_add(skip).expect("program offset");
+                    let skip_to = resolution.pc.checked_add(skip).ok_or("program offset")?;
                     assert!(skip_to <= resolution.program.len());
                     if self
                         .source_for_counter_payment(&item, kind, amount)
@@ -16339,40 +16547,41 @@ impl Game {
                             player: item.controller,
                             skip_to,
                         };
-                        return;
+                        return Ok(());
                     }
-                    self.state.resolving.as_mut().unwrap().pc = skip_to;
+                    self.state.resolving.as_mut().ok_or("active resolution")?.pc = skip_to;
                 }
                 Instruction::MayRemoveSourceCounter { kind, skip } => {
                     if self.on_battlefield(
                         item.source
-                            .expect("instruction requires an object source")
+                            .ok_or("instruction requires an object source")?
                             .id,
                     ) && self.object_ref(
                         item.source
-                            .expect("instruction requires an object source")
+                            .ok_or("instruction requires an object source")?
                             .id,
                     ) == item
                         .source
-                        .expect("instruction requires an object source")
+                        .ok_or("instruction requires an object source")?
                         .object
                         && self.counter_count(
                             item.source
-                                .expect("instruction requires an object source")
+                                .ok_or("instruction requires an object source")?
                                 .id,
                             kind,
                         ) > 0
                     {
-                        let resolution = self.state.resolving.as_ref().unwrap();
-                        let skip_to = resolution.pc.checked_add(skip).expect("program offset");
+                        let resolution =
+                            self.state.resolving.as_ref().ok_or("active resolution")?;
+                        let skip_to = resolution.pc.checked_add(skip).ok_or("program offset")?;
                         assert!(skip_to <= resolution.program.len());
                         self.state.pending = Pending::EffectOptional {
                             player: item.controller,
                             skip_to,
                         };
-                        return;
+                        return Ok(());
                     } else {
-                        self.state.resolving.as_mut().unwrap().pc += skip;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
                 Instruction::RemoveAllSourceCounters(kind) => {
@@ -16387,31 +16596,31 @@ impl Game {
                 Instruction::RemoveSourceCounterIfAny { kind, skip } => {
                     if self.on_battlefield(
                         item.source
-                            .expect("instruction requires an object source")
+                            .ok_or("instruction requires an object source")?
                             .id,
                     ) && self.object_ref(
                         item.source
-                            .expect("instruction requires an object source")
+                            .ok_or("instruction requires an object source")?
                             .id,
                     ) == item
                         .source
-                        .expect("instruction requires an object source")
+                        .ok_or("instruction requires an object source")?
                         .object
                         && self.counter_count(
                             item.source
-                                .expect("instruction requires an object source")
+                                .ok_or("instruction requires an object source")?
                                 .id,
                             kind,
                         ) > 0
                     {
                         self.pay_counters(
                             item.source
-                                .expect("instruction requires an object source")
+                                .ok_or("instruction requires an object source")?
                                 .id,
                             &Counters::of(kind, 1),
                         );
                     } else {
-                        self.state.resolving.as_mut().unwrap().pc += skip;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
                 Instruction::CreateTokensForChosenCreatureType { .. }
@@ -16422,7 +16631,7 @@ impl Game {
                     self.state.pending = Pending::CreatureTypeChoice {
                         player: item.controller,
                     };
-                    return;
+                    return Ok(());
                 }
                 Instruction::IfTargetHasRevealedCreatureType { skip } => {
                     let matches = item.event_object.as_ref().is_some_and(|event| {
@@ -16437,7 +16646,7 @@ impl Game {
                         })
                     });
                     if !matches {
-                        self.state.resolving.as_mut().unwrap().pc += skip;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
                 Instruction::CreateTokensWithSourceDeparture {
@@ -16479,7 +16688,11 @@ impl Game {
                     tapped,
                 } => {
                     let amount = self.item_amount(amount, &item);
-                    self.state.resolving.as_mut().unwrap().remembered_objects = None;
+                    self.state
+                        .resolving
+                        .as_mut()
+                        .ok_or("active resolution")?
+                        .remembered_objects = None;
                     self.stage_token_creation(
                         item.controller,
                         token,
@@ -16510,7 +16723,7 @@ impl Game {
                         .state
                         .resolving
                         .as_mut()
-                        .unwrap()
+                        .ok_or("active resolution")?
                         .repeated_instruction_remaining
                         .take()
                         .unwrap_or_else(|| {
@@ -16519,7 +16732,8 @@ impl Game {
                         });
                     if remaining > 0 {
                         if remaining > 1 {
-                            let resolution = self.state.resolving.as_mut().unwrap();
+                            let resolution =
+                                self.state.resolving.as_mut().ok_or("active resolution")?;
                             resolution.repeated_instruction_remaining = Some(remaining - 1);
                             resolution.pc -= 1;
                         }
@@ -16541,26 +16755,26 @@ impl Game {
                     let maximum = u32::try_from(self.item_amount(maximum, &item))
                         .capacity("land selection limit exhausted");
                     if self.start_land_selection(&item, maximum, tapped) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::PutHandLands { maximum, tapped } => {
                     let maximum =
                         u32::try_from(self.item_amount(maximum, &item)).unwrap_or(u32::MAX);
                     if self.start_land_selection(&item, maximum, tapped) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::PutHandCreatures { maximum } => {
                     if self.start_hand_creatures(&item, maximum) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::PutHandCreatureHasteSacrifice {
                     maximum_total_stats,
                 } => {
                     if self.start_hand_creature_haste_sacrifice(&item, maximum_total_stats) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::PutHandLand { tapped }
@@ -16570,15 +16784,15 @@ impl Game {
                         _ => 0,
                     };
                     if self.start_hand_land(&item, tapped, skip) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::DrawAndRepeatHandLand => {
-                    let resolution = self.state.resolving.as_mut().unwrap();
+                    let resolution = self.state.resolving.as_mut().ok_or("active resolution")?;
                     let offer = resolution
                         .pc
                         .checked_sub(2)
-                        .expect("preceding optional hand-land action");
+                        .ok_or("preceding optional hand-land action")?;
                     assert!(matches!(
                         resolution.program[offer],
                         Instruction::MayPutHandLand { skip: 1, .. }
@@ -16595,17 +16809,17 @@ impl Game {
                         self.state
                             .resolving
                             .as_mut()
-                            .unwrap()
+                            .ok_or("active resolution")?
                             .choice
                             .as_mut()
-                            .unwrap()
+                            .ok_or("pending choice")?
                             .entry_life_bonus = Some((subtype, life));
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::PutHandPermanent { maximum, tapped } => {
                     if self.start_hand_permanent(&item, maximum, tapped) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::PutHandPermanentHasteSacrifice(filter)
@@ -16617,7 +16831,7 @@ impl Game {
                             effect_choices::HandEntryFollowUp::Sacrifice
                         };
                     if self.start_filtered_hand_entry(&item, filter, u64::MAX, 0, follow_up) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::PutHandAndAttachEquipment { filter } => {
@@ -16631,16 +16845,16 @@ impl Game {
                         self.state
                             .resolving
                             .as_mut()
-                            .unwrap()
+                            .ok_or("active resolution")?
                             .choice
                             .as_mut()
-                            .unwrap()
+                            .ok_or("pending choice")?
                             .equipment_recipient = Some(
                             item.source
-                                .expect("instruction requires an object source")
+                                .ok_or("instruction requires an object source")?
                                 .object,
                         );
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::PutHandFiltered { filter, skip } => {
@@ -16651,7 +16865,7 @@ impl Game {
                         skip,
                         effect_choices::HandEntryFollowUp::None,
                     ) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::PutHandFilteredUpTo { filter, maximum } => {
@@ -16664,7 +16878,7 @@ impl Game {
                         0,
                         effect_choices::HandEntryFollowUp::None,
                     ) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::PutHandCreatureAndLand => {
@@ -16676,19 +16890,19 @@ impl Game {
                         2,
                         Some(0),
                     ) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::PutHandCreature => {
                     if self.start_hand_creature(&item) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::PutHandCreatureAttacking { maximum } => {
                     let maximum =
                         u32::try_from(self.item_amount(maximum, &item)).unwrap_or(u32::MAX);
                     if self.start_hand_creature_attacking(&item, maximum, None) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::PutHandCreatureAttackingBelowEventManaValue => {
@@ -16703,17 +16917,17 @@ impl Game {
                             None,
                         )
                     {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::PutHandCreatureSubtypeAttacking(subtype) => {
                     if self.start_hand_creature_attacking(&item, u32::MAX, Some(subtype)) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::DiscardManaValueLifeLoss => {
                     if self.start_discard_mana_value_life(&item) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::ExileIfDiesThisTurn => {
@@ -16742,7 +16956,7 @@ impl Game {
                                 self.current_or_phased_controller(bearer)
                                     .or_else(|| item.departed_controller(bearer))
                             });
-                    let resolution = self.state.resolving.as_mut().unwrap();
+                    let resolution = self.state.resolving.as_mut().ok_or("active resolution")?;
                     resolution.item.event_player = controller;
                     if controller.is_none() {
                         resolution.pc += skip;
@@ -16771,7 +16985,7 @@ impl Game {
                         false,
                         replacements::TokenCompletion::OptionalAttachSource(
                             item.source
-                                .expect("attachment requires an object source")
+                                .ok_or("attachment requires an object source")?
                                 .object,
                         ),
                     );
@@ -16784,7 +16998,7 @@ impl Game {
                         false,
                         replacements::TokenCompletion::JobAttach(
                             item.source
-                                .expect("instruction requires an object source")
+                                .ok_or("instruction requires an object source")?
                                 .object,
                         ),
                     );
@@ -16833,7 +17047,7 @@ impl Game {
                         false,
                         replacements::TokenCompletion::AttachCreatedTo(
                             item.source
-                                .expect("instruction requires an object source")
+                                .ok_or("instruction requires an object source")?
                                 .object,
                         ),
                     );
@@ -16891,46 +17105,46 @@ impl Game {
                             Some(0),
                         )
                     {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::IfOptionalAbilityUnused { skip }
                 | Instruction::MayOncePerTurn { skip }
                 | Instruction::MayOncePerAbilityEachTurn { skip }
                 | Instruction::MayCopyOncePerTurn { skip } => {
-                    let skip_to = resolution.pc.checked_add(skip).expect("program offset");
+                    let skip_to = resolution.pc.checked_add(skip).ok_or("program offset")?;
                     assert!(skip_to <= resolution.program.len());
                     let unavailable = matches!(instruction, Instruction::MayCopyOncePerTurn { .. })
                         && self.captured_copy_template(&item).is_none();
                     if unavailable || self.optional_ability_used(&item) {
-                        self.state.resolving.as_mut().unwrap().pc = skip_to;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc = skip_to;
                     } else if !matches!(instruction, Instruction::IfOptionalAbilityUnused { .. }) {
                         self.state.pending = Pending::EffectOptional {
                             player: item.controller,
                             skip_to,
                         };
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::MayForPlayer { player, skip } => {
-                    let skip_to = resolution.pc.checked_add(skip).expect("program offset");
+                    let skip_to = resolution.pc.checked_add(skip).ok_or("program offset")?;
                     assert!(skip_to <= resolution.program.len());
                     if let Some(player) = self.program_players(player, &item).next() {
                         self.state.pending = Pending::EffectOptional { player, skip_to };
-                        return;
+                        return Ok(());
                     }
-                    self.state.resolving.as_mut().unwrap().pc = skip_to;
+                    self.state.resolving.as_mut().ok_or("active resolution")?.pc = skip_to;
                 }
                 Instruction::MayDrawForPlayer { player, skip } => {
-                    let skip_to = resolution.pc.checked_add(skip).expect("program offset");
+                    let skip_to = resolution.pc.checked_add(skip).ok_or("program offset")?;
                     assert!(skip_to <= resolution.program.len());
                     if !self.draws_prohibited()
                         && let Some(player) = self.program_players(player, &item).next()
                     {
                         self.state.pending = Pending::EffectOptional { player, skip_to };
-                        return;
+                        return Ok(());
                     }
-                    self.state.resolving.as_mut().unwrap().pc = skip_to;
+                    self.state.resolving.as_mut().ok_or("active resolution")?.pc = skip_to;
                 }
                 Instruction::May { skip }
                 | Instruction::MayIfLibraryNotEmpty { skip }
@@ -16948,7 +17162,7 @@ impl Game {
                 | Instruction::MayDraw { skip }
                 | Instruction::MayCopyRelatedTriggeredAbility { skip }
                 | Instruction::MayExileTop { skip } => {
-                    let skip_to = resolution.pc.checked_add(skip).expect("program offset");
+                    let skip_to = resolution.pc.checked_add(skip).ok_or("program offset")?;
                     assert!(skip_to <= resolution.program.len());
                     let available = match instruction {
                         // CR 608.2d: the targets can still be legal when no card
@@ -17011,14 +17225,14 @@ impl Game {
                         _ => true,
                     };
                     if !available {
-                        self.state.resolving.as_mut().unwrap().pc = skip_to;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc = skip_to;
                         continue;
                     }
                     self.state.pending = Pending::EffectOptional {
                         player: item.controller,
                         skip_to,
                     };
-                    return;
+                    return Ok(());
                 }
                 Instruction::AirbendTargets => self.airbend_targets(&item),
                 Instruction::AirbendOtherCreatures => {
@@ -17081,7 +17295,7 @@ impl Game {
                 }
                 Instruction::ExileDepartedSourceRememberOrSkip(skip) => {
                     if !self.exile_departed_source(&item, true) {
-                        self.state.resolving.as_mut().unwrap().pc += skip;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
                 Instruction::PutExileTargetsIntoGraveyards => {
@@ -17096,15 +17310,15 @@ impl Game {
                     self.finish_zone_events(&events, &[]);
                 }
                 Instruction::MayExileDepartedSource { skip } => {
-                    let skip_to = resolution.pc.checked_add(skip).expect("program offset");
+                    let skip_to = resolution.pc.checked_add(skip).ok_or("program offset")?;
                     if self.departed_source_in_graveyard(&item).next().is_some() {
                         self.state.pending = Pending::EffectOptional {
                             player: item.controller,
                             skip_to,
                         };
-                        return;
+                        return Ok(());
                     }
-                    self.state.resolving.as_mut().unwrap().pc = skip_to;
+                    self.state.resolving.as_mut().ok_or("active resolution")?.pc = skip_to;
                 }
                 Instruction::ExileDepartedSourceReflexive { ability } => {
                     if self.exile_departed_source(&item, false) {
@@ -17155,7 +17369,11 @@ impl Game {
                                     && event.before.power <= i128::from(maximum)
                             })
                             .count();
-                        self.state.resolving.as_mut().unwrap().moved_count =
+                        self.state
+                            .resolving
+                            .as_mut()
+                            .ok_or("active resolution")?
+                            .moved_count =
                             Some(count.try_into().capacity("exiled creature count exhausted"));
                     }
                 }
@@ -17231,11 +17449,18 @@ impl Game {
                         .flat_map(ZoneChange::objects_after);
                     match instruction {
                         Instruction::ExileGraveyardRememberCount(_) => {
-                            self.state.resolving.as_mut().unwrap().moved_count =
-                                Some(actual.count() as u64);
+                            self.state
+                                .resolving
+                                .as_mut()
+                                .ok_or("active resolution")?
+                                .moved_count = Some(actual.count() as u64);
                         }
                         Instruction::ExileGraveyardRememberCards(_) => {
-                            self.state.resolving.as_mut().unwrap().milled = actual.collect();
+                            self.state
+                                .resolving
+                                .as_mut()
+                                .ok_or("active resolution")?
+                                .milled = actual.collect();
                         }
                         _ => {}
                     }
@@ -17250,7 +17475,7 @@ impl Game {
                 Instruction::Recruit { token } => {
                     let player = item.controller;
                     self.draw_many(player, 1);
-                    let resolution = self.state.resolving.as_mut().unwrap();
+                    let resolution = self.state.resolving.as_mut().ok_or("active resolution")?;
                     resolution.discards[player.index()] = 1;
                     resolution.discard_after =
                         Some(discard_events::DiscardAfter::Recruit(player, token));
@@ -17287,7 +17512,7 @@ impl Game {
                     for player in self.program_players(set, &item) {
                         self.draw_from_program(player, amount, &item);
                         if self.state.resolution_free_casts.is_some() {
-                            return;
+                            return Ok(());
                         }
                     }
                 }
@@ -17304,7 +17529,7 @@ impl Game {
                 }
                 Instruction::LookAtTargetLibraryTopMayPutInGraveyard => {
                     if self.look_at_target_top_for_graveyard(&item) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::DrawToHandSize { players, size } => {
@@ -17318,7 +17543,11 @@ impl Game {
                     self.draw_then_lose_life(item.controller, amount);
                 }
                 Instruction::DrawRememberedObjects(amount) => {
-                    self.state.resolving.as_mut().unwrap().remembered_objects = None;
+                    self.state
+                        .resolving
+                        .as_mut()
+                        .ok_or("active resolution")?
+                        .remembered_objects = None;
                     self.draw_remembering_objects(item.controller, amount, item.id);
                 }
                 Instruction::RevealRememberedHandMayCastOneFree => {
@@ -17326,7 +17555,7 @@ impl Game {
                         .state
                         .resolving
                         .as_mut()
-                        .unwrap()
+                        .ok_or("active resolution")?
                         .remembered_objects
                         .take()
                         .into_iter()
@@ -17347,29 +17576,37 @@ impl Game {
                             None,
                             false,
                         );
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::DrawRemembered(value) => {
                     let amount = self.item_amount(value, &item);
-                    self.state.resolving.as_mut().unwrap().remembered_draws = Some(0);
+                    self.state
+                        .resolving
+                        .as_mut()
+                        .ok_or("active resolution")?
+                        .remembered_draws = Some(0);
                     self.draw_many_recording(item.controller, amount, item.id);
                 }
                 Instruction::IfNoRememberedDraws { skip } => {
-                    let resolution = self.state.resolving.as_mut().unwrap();
+                    let resolution = self.state.resolving.as_mut().ok_or("active resolution")?;
                     if resolution.remembered_draws.take().unwrap_or(0) > 0 {
                         resolution.pc += skip;
                     }
                 }
                 Instruction::IfRememberedDrawsBelow { minimum, skip } => {
-                    let resolution = self.state.resolving.as_mut().unwrap();
+                    let resolution = self.state.resolving.as_mut().ok_or("active resolution")?;
                     if resolution.remembered_draws.take().unwrap_or(0) < u64::from(minimum) {
                         resolution.pc += skip;
                     }
                 }
                 Instruction::DrawGreatestCreaturePowerRemember => {
                     let player = item.controller;
-                    self.state.resolving.as_mut().unwrap().remembered_draws = Some(0);
+                    self.state
+                        .resolving
+                        .as_mut()
+                        .ok_or("active resolution")?
+                        .remembered_draws = Some(0);
                     let greatest = self
                         .state
                         .objects
@@ -17386,7 +17623,7 @@ impl Game {
                         .max(0);
                     self.draw_many_recording(
                         player,
-                        u128::try_from(greatest).expect("nonnegative power"),
+                        u128::try_from(greatest).capacity("nonnegative power"),
                         item.id,
                     );
                 }
@@ -17396,10 +17633,10 @@ impl Game {
                         .state
                         .resolving
                         .as_mut()
-                        .unwrap()
+                        .ok_or("active resolution")?
                         .remembered_draws
                         .take()
-                        .expect("remembered draw must precede its continuation");
+                        .ok_or("remembered draw must precede its continuation")?;
                     self.lose_life(player, i128::from(count));
                 }
                 Instruction::LoseOpponentGainSame(value) => {
@@ -17434,7 +17671,7 @@ impl Game {
                     for player in self.program_players(players, &item) {
                         affected[player.index()] = true;
                     }
-                    let resolution = self.state.resolving.as_mut().unwrap();
+                    let resolution = self.state.resolving.as_mut().ok_or("active resolution")?;
                     resolution.discards = affected.map(usize::from);
                     resolution.discard_after =
                         Some(discard_events::DiscardAfter::LoseLifeForDeclinedDiscard {
@@ -17444,7 +17681,7 @@ impl Game {
                         });
                 }
                 Instruction::DiscardEachOrOpponentLosesLife(amount) => {
-                    let resolution = self.state.resolving.as_mut().unwrap();
+                    let resolution = self.state.resolving.as_mut().ok_or("active resolution")?;
                     resolution.discards = [1; 2];
                     resolution.discard_after = Some(
                         discard_events::DiscardAfter::LoseLifeForMissingOpponentDiscard {
@@ -17473,19 +17710,19 @@ impl Game {
                     self.discard_batch_with_after(&selected, None, Some(item.controller), remember);
                 }
                 Instruction::UnlessDiscardedNonland { skip } => {
-                    let resolution = self.state.resolving.as_mut().unwrap();
+                    let resolution = self.state.resolving.as_mut().ok_or("active resolution")?;
                     if resolution.discarded_kinds != 0 && resolution.discarded_kinds & 2 == 0 {
                         resolution.pc += skip;
                     }
                 }
                 Instruction::IfDiscardedKinds { kinds, skip } => {
-                    let resolution = self.state.resolving.as_mut().unwrap();
+                    let resolution = self.state.resolving.as_mut().ok_or("active resolution")?;
                     if resolution.discarded_kinds & kinds == 0 {
                         resolution.pc += skip;
                     }
                 }
                 Instruction::DiscardOneRememberCard => {
-                    let resolution = self.state.resolving.as_mut().unwrap();
+                    let resolution = self.state.resolving.as_mut().ok_or("active resolution")?;
                     resolution.discards[item.controller.index()] = 1;
                     resolution.discard_after =
                         Some(discard_events::DiscardAfter::RememberOne(item.controller));
@@ -17498,7 +17735,7 @@ impl Game {
                         Instruction::DiscardExactlyReflexiveManaValue { amount, .. } => amount,
                         _ => 1,
                     };
-                    let resolution = self.state.resolving.as_mut().unwrap();
+                    let resolution = self.state.resolving.as_mut().ok_or("active resolution")?;
                     resolution.discards[item.controller.index()] = usize::from(amount);
                     resolution.discard_after =
                         Some(discard_events::DiscardAfter::ReflexiveManaValue {
@@ -17518,11 +17755,17 @@ impl Game {
                         });
                 }
                 Instruction::CastRememberedDiscardFree => {
-                    let card = self.state.resolving.as_mut().unwrap().discarded_card.take();
+                    let card = self
+                        .state
+                        .resolving
+                        .as_mut()
+                        .ok_or("active resolution")?
+                        .discarded_card
+                        .take();
                     if let Some(card) = card
                         && self.offer_discard_result_free_cast(item.controller, card)
                     {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::DiscardTwoNonlandReflexive(ability)
@@ -17533,7 +17776,7 @@ impl Game {
                         } else {
                             1
                         };
-                    let resolution = self.state.resolving.as_mut().unwrap();
+                    let resolution = self.state.resolving.as_mut().ok_or("active resolution")?;
                     resolution.discards[item.controller.index()] = amount;
                     resolution.discard_after = Some(discard_events::DiscardAfter::ReflexiveCount {
                         controller: item.controller,
@@ -17546,43 +17789,50 @@ impl Game {
                     opponent_choices,
                 } => {
                     self.start_legendary_split_search(item.controller, maximum, opponent_choices);
-                    return;
+                    return Ok(());
                 }
                 Instruction::Learn => {
                     self.start_learn(item.controller, item.id);
-                    return;
+                    return Ok(());
                 }
                 Instruction::ChooseOutsideCardToLibraryTop => {
                     self.start_outside_top_choice(item.controller);
-                    return;
+                    return Ok(());
                 }
                 Instruction::ChooseOutsideGameCard => {
                     self.start_single_outside_choice(item.controller, item.id);
-                    return;
+                    return Ok(());
                 }
                 Instruction::ChooseOutsideNoncreatureCard => {
                     self.start_noncreature_outside_choice(item.controller, item.id);
-                    return;
+                    return Ok(());
                 }
                 Instruction::ChooseNamedOutsideGameCard(name) => {
-                    let name = crate::CardName::from_name(name).expect("named outside card");
+                    let name = crate::CardName::from_name(name).ok_or("named outside card")?;
                     self.start_named_outside_choice(item.controller, item.id, name);
-                    return;
+                    return Ok(());
                 }
                 Instruction::RevealTwoOutsideCards => {
                     if self.start_outside_choice(item.controller) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::RevealTwoOutsideCardsWithSelf(effects) => {
                     if self.start_outside_choice_with_self(item.controller, item.id, effects) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::OpponentsDiscardTwoDrawUnlessTwoNonland => {
-                    self.state.resolving.as_mut().unwrap().discards
-                        [item.controller.other().index()] = 2;
-                    self.state.resolving.as_mut().unwrap().discard_after = Some(
+                    self.state
+                        .resolving
+                        .as_mut()
+                        .ok_or("active resolution")?
+                        .discards[item.controller.other().index()] = 2;
+                    self.state
+                        .resolving
+                        .as_mut()
+                        .ok_or("active resolution")?
+                        .discard_after = Some(
                         discard_events::DiscardAfter::DrawUnlessOpponentDiscardedTwoNonland(
                             item.controller,
                         ),
@@ -17593,7 +17843,7 @@ impl Game {
                     for player in self.program_players(players, &item) {
                         affected[player.index()] = true;
                     }
-                    let resolution = self.state.resolving.as_mut().unwrap();
+                    let resolution = self.state.resolving.as_mut().ok_or("active resolution")?;
                     resolution.discards = affected.map(usize::from);
                     resolution.discard_after =
                         Some(discard_events::DiscardAfter::DrawUnlessDiscardedManaValue {
@@ -17605,21 +17855,27 @@ impl Game {
                 Instruction::DiscardThenDrawForTypes { players, amount }
                 | Instruction::DiscardThenDrawForOwnCount { players, amount } => {
                     for player in self.program_players(players, &item) {
-                        self.state.resolving.as_mut().unwrap().discards[player.index()] =
-                            usize::from(amount);
+                        self.state
+                            .resolving
+                            .as_mut()
+                            .ok_or("active resolution")?
+                            .discards[player.index()] = usize::from(amount);
                     }
-                    self.state.resolving.as_mut().unwrap().discard_after =
-                        Some(match instruction {
-                            Instruction::DiscardThenDrawForOwnCount { .. } => {
-                                discard_events::DiscardAfter::DrawActual {
-                                    players: std::array::from_fn(|index| {
-                                        index == item.controller.index()
-                                    }),
-                                    bonus: 0,
-                                }
+                    self.state
+                        .resolving
+                        .as_mut()
+                        .ok_or("active resolution")?
+                        .discard_after = Some(match instruction {
+                        Instruction::DiscardThenDrawForOwnCount { .. } => {
+                            discard_events::DiscardAfter::DrawActual {
+                                players: std::array::from_fn(|index| {
+                                    index == item.controller.index()
+                                }),
+                                bonus: 0,
                             }
-                            _ => discard_events::DiscardAfter::DrawCardTypes(item.controller),
-                        });
+                        }
+                        _ => discard_events::DiscardAfter::DrawCardTypes(item.controller),
+                    });
                 }
                 Instruction::DiscardOneMatchingOr { filter, otherwise } => {
                     if self.start_effect_choice(
@@ -17630,7 +17886,7 @@ impl Game {
                         1,
                         Some(0),
                     ) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::Discard(set, _)
@@ -17648,15 +17904,21 @@ impl Game {
                         _ => unreachable!(),
                     };
                     for player in self.program_players(set, &item) {
-                        self.state.resolving.as_mut().unwrap().discards[player.index()] = amount;
+                        self.state
+                            .resolving
+                            .as_mut()
+                            .ok_or("active resolution")?
+                            .discards[player.index()] = amount;
                     }
                     if matches!(instruction, Instruction::DiscardRememberCount { .. }) {
-                        let resolution = self.state.resolving.as_mut().unwrap();
+                        let resolution =
+                            self.state.resolving.as_mut().ok_or("active resolution")?;
                         resolution.moved_count = None;
                         resolution.discard_after =
                             Some(discard_events::DiscardAfter::RememberActual);
                     } else if matches!(instruction, Instruction::DiscardRememberKinds(..)) {
-                        let resolution = self.state.resolving.as_mut().unwrap();
+                        let resolution =
+                            self.state.resolving.as_mut().ok_or("active resolution")?;
                         resolution.discarded_kinds = 0;
                         resolution.discard_after =
                             Some(discard_events::DiscardAfter::RememberKinds);
@@ -17705,13 +17967,13 @@ impl Game {
                 }
                 Instruction::EndTurn => {
                     self.end_turn_effect();
-                    return;
+                    return Ok(());
                 }
                 Instruction::WinGame => {
                     self.try_win_game(item.controller);
                     if self.state.outcome.is_some() {
                         self.state.resolving = None;
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::WinIfLibraryEmpty | Instruction::WinIfLibraryAtMostRememberedCount => {
@@ -17724,7 +17986,7 @@ impl Game {
                         self.try_win_game(item.controller);
                         if self.state.outcome.is_some() {
                             self.state.resolving = None;
-                            return;
+                            return Ok(());
                         }
                     }
                 }
@@ -17734,7 +17996,7 @@ impl Game {
                         self.try_win_game(item.controller);
                         if self.state.outcome.is_some() {
                             self.state.resolving = None;
-                            return;
+                            return Ok(());
                         }
                     }
                 }
@@ -17749,13 +18011,13 @@ impl Game {
                     if self.state.outcome.is_some() {
                         self.state.resolving = None;
                         self.state.pending = Pending::Terminal;
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::LoseGainedLife(set) => {
                     let amount = item
                         .life_event
-                        .expect("life-event program requires context")
+                        .ok_or("life-event program requires context")?
                         .amount;
                     for player in self.program_players(set, &item) {
                         self.lose_life(player, amount);
@@ -17850,7 +18112,7 @@ impl Game {
                 }
                 Instruction::LoseLifeTargetController(amount)
                 | Instruction::DamageTargetController(amount) => {
-                    let resolution = self.state.resolving.as_ref().unwrap();
+                    let resolution = self.state.resolving.as_ref().ok_or("active resolution")?;
                     let players: Vec<_> = resolution
                         .target_card_facts()
                         .iter()
@@ -17877,7 +18139,7 @@ impl Game {
                     }
                 }
                 Instruction::LoseLifeTargetCardManaValue(set) => {
-                    let resolution = self.state.resolving.as_ref().unwrap();
+                    let resolution = self.state.resolving.as_ref().ok_or("active resolution")?;
                     let amount = resolution
                         .target_card_facts()
                         .iter()
@@ -17942,7 +18204,7 @@ impl Game {
                             self.object_ref(id)
                                 != item
                                     .source
-                                    .expect("instruction requires an object source")
+                                    .or_rollback("instruction requires an object source")
                                     .object
                         })
                         .map(|id| (self.object_ref(id), Counters::of(kind, u64::from(amount))))
@@ -18167,7 +18429,7 @@ impl Game {
                                 filter,
                                 item.controller,
                                 item.source
-                                    .expect("instruction requires an object source")
+                                    .or_rollback("instruction requires an object source")
                                     .object,
                                 *id as CardId,
                             )
@@ -18224,15 +18486,15 @@ impl Game {
                 Instruction::UntapSource | Instruction::TapSource => {
                     if self.on_battlefield(
                         item.source
-                            .expect("instruction requires an object source")
+                            .ok_or("instruction requires an object source")?
                             .id,
                     ) && self.object_ref(
                         item.source
-                            .expect("instruction requires an object source")
+                            .ok_or("instruction requires an object source")?
                             .id,
                     ) == item
                         .source
-                        .expect("instruction requires an object source")
+                        .ok_or("instruction requires an object source")?
                         .object
                     {
                         if instruction == Instruction::TapSource {
@@ -18240,14 +18502,14 @@ impl Game {
                                 item.controller,
                                 &[item
                                     .source
-                                    .expect("instruction requires an object source")
+                                    .ok_or("instruction requires an object source")?
                                     .id],
                             );
                         } else {
                             self.untap_objects(
                                 &[item
                                     .source
-                                    .expect("instruction requires an object source")
+                                    .ok_or("instruction requires an object source")?
                                     .id],
                                 untap_rules::UntapCause::Effect,
                             );
@@ -18276,7 +18538,7 @@ impl Game {
                         .state
                         .resolving
                         .as_ref()
-                        .unwrap()
+                        .ok_or("active resolution")?
                         .target_card_facts()
                         .iter()
                         .find(|fact| fact.group == power_group)
@@ -18299,12 +18561,12 @@ impl Game {
                 }
                 Instruction::IfDealtDamageToPlayer { skip }
                 | Instruction::IfDealtDamageToPermanentWithoutColor { skip, .. } => {
-                    let resolution = self.state.resolving.as_mut().unwrap();
+                    let resolution = self.state.resolving.as_mut().ok_or("active resolution")?;
                     let batch = resolution
                         .facts
                         .as_mut()
                         .and_then(|facts| facts.damage.take())
-                        .expect("remembered damage must precede its continuation");
+                        .ok_or("remembered damage must precede its continuation")?;
                     let dealt = match instruction {
                         Instruction::IfDealtDamageToPermanentWithoutColor { color, .. } => {
                             batch.missing_colors & (1 << color.index()) != 0
@@ -18317,12 +18579,12 @@ impl Game {
                 }
                 Instruction::DiscardDamagedPlayers(_)
                 | Instruction::DamagedPlayersCannotGainLifeForGame => {
-                    let resolution = self.state.resolving.as_mut().unwrap();
+                    let resolution = self.state.resolving.as_mut().ok_or("active resolution")?;
                     let players = resolution
                         .facts
                         .as_mut()
                         .and_then(|facts| facts.damage.take())
-                        .expect("remembered damage must precede its continuation")
+                        .ok_or("remembered damage must precede its continuation")?
                         .players;
                     for player in [Player::P0, Player::P1] {
                         if players & (1 << player.index()) == 0 {
@@ -18347,7 +18609,7 @@ impl Game {
                 }
                 Instruction::ReturnUpToChosenCreatureTypeFromGraveyard(maximum) => {
                     if self.start_chosen_subtype_graveyard_return(&item, maximum) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::EnteringPowerDamagePlayers(players) => {
@@ -18416,7 +18678,7 @@ impl Game {
                         .state
                         .resolving
                         .as_ref()
-                        .unwrap()
+                        .ok_or("active resolution")?
                         .remembered_objects
                         .as_ref()
                         .and_then(|objects| objects.first())
@@ -18494,7 +18756,7 @@ impl Game {
                             .max(0),
                         Instruction::DamageDiscardAmount(_) => i128::from(
                             item.discard_event
-                                .expect("discard-sized effect requires event")
+                                .ok_or("discard-sized effect requires event")?
                                 .amount,
                         ),
                         _ => unreachable!(),
@@ -18533,7 +18795,7 @@ impl Game {
                         self.state
                             .resolving
                             .as_mut()
-                            .unwrap()
+                            .ok_or("active resolution")?
                             .facts
                             .get_or_insert_with(Default::default)
                             .damage = Some(RememberedDamage {
@@ -18652,20 +18914,20 @@ impl Game {
                         Subject::Source => {
                             if self.on_battlefield(
                                 item.source
-                                    .expect("instruction requires an object source")
+                                    .ok_or("instruction requires an object source")?
                                     .id,
                             ) && self.object_ref(
                                 item.source
-                                    .expect("instruction requires an object source")
+                                    .ok_or("instruction requires an object source")?
                                     .id,
                             ) == item
                                 .source
-                                .expect("instruction requires an object source")
+                                .ok_or("instruction requires an object source")?
                                 .object
                             {
                                 self.state.objects[item
                                     .source
-                                    .expect("instruction requires an object source")
+                                    .ok_or("instruction requires an object source")?
                                     .id
                                     as usize]
                                     .growth += stats;
@@ -18841,7 +19103,7 @@ impl Game {
                     self.state.pending = Pending::ResolutionBasicLandType {
                         player: item.controller,
                     };
-                    return;
+                    return Ok(());
                 }
                 Instruction::GrantAllBasicLandTypesUntilCleanup => {
                     self.grant_all_basic_land_types_until_cleanup(&item);
@@ -18871,7 +19133,7 @@ impl Game {
                 Instruction::ExileBattlefieldSource
                 | Instruction::ExileBattlefieldSourceOrSkip(_)
                 | Instruction::ExileSourceGainLifeIfMoved(_) => {
-                    let source = item.source.expect("battlefield exile has a source").object;
+                    let source = item.source.ok_or("battlefield exile has a source")?.object;
                     let exiled = self.on_battlefield(source.card)
                         && self.object_ref(source.card) == source
                         && {
@@ -18880,7 +19142,7 @@ impl Game {
                         };
                     match instruction {
                         Instruction::ExileBattlefieldSourceOrSkip(skip) if !exiled => {
-                            self.state.resolving.as_mut().unwrap().pc += skip;
+                            self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                         }
                         Instruction::ExileSourceGainLifeIfMoved(life) if exiled => {
                             self.gain_life(item.controller, i128::from(life));
@@ -18898,7 +19160,7 @@ impl Game {
                                     filter,
                                     item.controller,
                                     item.source
-                                        .expect("instruction requires an object source")
+                                        .or_rollback("instruction requires an object source")
                                         .object,
                                     id,
                                 )
@@ -18973,17 +19235,17 @@ impl Game {
                 Instruction::GrantSourceTriggerUntilEndOfTurn(ability) => {
                     if self.on_battlefield(
                         item.source
-                            .expect("instruction requires an object source")
+                            .ok_or("instruction requires an object source")?
                             .object
                             .card,
                     ) && self.object_ref(
                         item.source
-                            .expect("instruction requires an object source")
+                            .ok_or("instruction requires an object source")?
                             .object
                             .card,
                     ) == item
                         .source
-                        .expect("instruction requires an object source")
+                        .ok_or("instruction requires an object source")?
                         .object
                     {
                         self.grant_temporary_ability_to(
@@ -18991,7 +19253,7 @@ impl Game {
                             ability,
                             &[item
                                 .source
-                                .expect("instruction requires an object source")
+                                .ok_or("instruction requires an object source")?
                                 .object
                                 .card],
                         );
@@ -19000,17 +19262,17 @@ impl Game {
                 Instruction::GrantSourcePermanentTrigger(ability) => {
                     if self.on_battlefield(
                         item.source
-                            .expect("instruction requires an object source")
+                            .ok_or("instruction requires an object source")?
                             .object
                             .card,
                     ) && self.object_ref(
                         item.source
-                            .expect("instruction requires an object source")
+                            .ok_or("instruction requires an object source")?
                             .object
                             .card,
                     ) == item
                         .source
-                        .expect("instruction requires an object source")
+                        .ok_or("instruction requires an object source")?
                         .object
                     {
                         let timestamp = self.next_role_timestamp();
@@ -19058,7 +19320,7 @@ impl Game {
                     self.grant_keyword_effects(
                         &ids,
                         item.source
-                            .expect("instruction requires an object source")
+                            .ok_or("instruction requires an object source")?
                             .object,
                         keywords,
                     );
@@ -19066,15 +19328,15 @@ impl Game {
                 Instruction::GrantChosenColorHexproof(subject) => {
                     let color = self
                         .resolution_chosen_color()
-                        .expect("hexproof color chosen");
+                        .ok_or("hexproof color chosen")?;
                     let ids = self.keyword_subjects(&item, subject);
-                    let source = item.source.expect("hexproof grant source").object;
+                    let source = item.source.ok_or("hexproof grant source")?.object;
                     self.grant_keyword_effects(&ids, source, Keywords::hexproof_from_color(color));
                 }
                 Instruction::CannotBeBlockedByChosenColor(subject) => {
                     let color = self
                         .resolution_chosen_color()
-                        .expect("blocker color chosen");
+                        .ok_or("blocker color chosen")?;
                     let ids = self.keyword_subjects(&item, subject);
                     self.restrict_blocker_colors(&ids, color);
                 }
@@ -19090,7 +19352,7 @@ impl Game {
                     ids.retain(|&id| self.on_battlefield(id));
                     let source = item
                         .source
-                        .expect("instruction requires an object source")
+                        .ok_or("instruction requires an object source")?
                         .object;
                     self.grant_toxic(&ids, source, amount, duration);
                 }
@@ -19103,7 +19365,7 @@ impl Game {
                         self.same_target_object(bound)
                             && matches!(bound.target, Target::Card(id) if query.toxic_value(id) != 0)
                     }) {
-                        self.state.resolving.as_mut().unwrap().pc += skip;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
                 Instruction::GrantKeywords { subject, keywords } => {
@@ -19111,7 +19373,7 @@ impl Game {
                     self.grant_keyword_effects(
                         &ids,
                         item.source
-                            .expect("instruction requires an object source")
+                            .ok_or("instruction requires an object source")?
                             .object,
                         keywords,
                     );
@@ -19121,7 +19383,7 @@ impl Game {
                     ids.retain(|&id| self.on_battlefield(id));
                     self.grant_keyword_effects_for_incarnation(
                         &ids,
-                        item.source.expect("keyword grant has a source").object,
+                        item.source.ok_or("keyword grant has a source")?.object,
                         keywords,
                     );
                 }
@@ -19130,7 +19392,7 @@ impl Game {
                     self.grant_keywords_until_next_turn(
                         &ids,
                         item.source
-                            .expect("instruction requires an object source")
+                            .ok_or("instruction requires an object source")?
                             .object,
                         item.controller,
                         keywords,
@@ -19138,7 +19400,7 @@ impl Game {
                 }
                 Instruction::RemoveKeywordsForIncarnation { subject, keywords } => {
                     let recipients = self.keyword_subjects(&item, subject);
-                    let source = item.source.expect("keyword removal has a source").object;
+                    let source = item.source.ok_or("keyword removal has a source")?.object;
                     self.remove_keywords_with_expiration(
                         recipients,
                         keywords,
@@ -19153,7 +19415,7 @@ impl Game {
                         matches!(instruction, Instruction::RemoveKeywordsUntilNextTurn { .. })
                             .then_some(item.controller);
                     self.remove_group_keywords(
-                        item.source.expect("keyword removal has a source").object,
+                        item.source.ok_or("keyword removal has a source")?.object,
                         recipients,
                         keywords,
                         next_turn,
@@ -19180,7 +19442,7 @@ impl Game {
                         .collect::<Vec<_>>();
                     self.grant_keywords_until_next_turn(
                         &recipients,
-                        item.source.expect("keyword grant has a source").object,
+                        item.source.ok_or("keyword grant has a source")?.object,
                         item.controller,
                         keywords,
                     );
@@ -19191,7 +19453,7 @@ impl Game {
                         .collect::<Vec<_>>();
                     self.grant_keywords_until_next_turn(
                         &ids,
-                        item.source.expect("keyword grant has a source").object,
+                        item.source.ok_or("keyword grant has a source")?.object,
                         item.controller,
                         keywords,
                     );
@@ -19226,7 +19488,7 @@ impl Game {
                                 filter,
                                 item.controller,
                                 item.source
-                                    .expect("instruction requires an object source")
+                                    .or_rollback("instruction requires an object source")
                                     .object,
                                 id,
                             ) && match instruction {
@@ -19245,7 +19507,7 @@ impl Game {
                         .collect();
                     let source = item
                         .source
-                        .expect("instruction requires an object source")
+                        .ok_or("instruction requires an object source")?
                         .object;
                     if matches!(
                         instruction,
@@ -19262,7 +19524,7 @@ impl Game {
                     keywords,
                 } => {
                     let recipients = self.colored_creature_group(&item, filter, color);
-                    let source = item.source.expect("keyword grant has a source").object;
+                    let source = item.source.ok_or("keyword grant has a source")?.object;
                     self.grant_keyword_effects(&recipients, source, keywords);
                 }
                 Instruction::GrantRememberedCreatures(keywords)
@@ -19271,7 +19533,7 @@ impl Game {
                         .state
                         .resolving
                         .as_mut()
-                        .unwrap()
+                        .ok_or("active resolution")?
                         .remembered_objects
                         .take();
                     let affected: Vec<_> = objects
@@ -19285,7 +19547,7 @@ impl Game {
                         .collect();
                     let source = item
                         .source
-                        .expect("instruction requires an object source")
+                        .ok_or("instruction requires an object source")?
                         .object;
                     if matches!(instruction, Instruction::GrantRememberedCreatures(_)) {
                         self.grant_keyword_effects(&affected, source, keywords);
@@ -19307,7 +19569,7 @@ impl Game {
                                 filter,
                                 item.controller,
                                 item.source
-                                    .expect("instruction requires an object source")
+                                    .or_rollback("instruction requires an object source")
                                     .object,
                                 id,
                             )
@@ -19401,7 +19663,7 @@ impl Game {
                                 filter,
                                 item.controller,
                                 item.source
-                                    .expect("instruction requires an object source")
+                                    .or_rollback("instruction requires an object source")
                                     .object,
                                 id,
                             ) && excluding_subtype
@@ -19439,7 +19701,7 @@ impl Game {
                     toughness_per_count,
                     create_if_at_least,
                 } => {
-                    let source = item.source.expect("scaled creature change needs a source");
+                    let source = item.source.ok_or("scaled creature change needs a source")?;
                     let count = self
                         .stat_value(value, source.object, item.controller)
                         .max(0);
@@ -19546,7 +19808,7 @@ impl Game {
                                 filter,
                                 item.controller,
                                 item.source
-                                    .expect("instruction requires an object source")
+                                    .or_rollback("instruction requires an object source")
                                     .object,
                                 id,
                             )
@@ -19567,9 +19829,9 @@ impl Game {
                         .state
                         .resolving
                         .as_ref()
-                        .unwrap()
+                        .ok_or("active resolution")?
                         .chosen_creature_type
-                        .expect("preceding creature-type choice");
+                        .ok_or("preceding creature-type choice")?;
                     let query = self.characteristic_query();
                     let affected: Vec<_> = self
                         .state
@@ -19594,23 +19856,23 @@ impl Game {
                 Instruction::PutDiscardCounters(kind) => {
                     if self.on_battlefield(
                         item.source
-                            .expect("instruction requires an object source")
+                            .ok_or("instruction requires an object source")?
                             .id,
                     ) && self.object_ref(
                         item.source
-                            .expect("instruction requires an object source")
+                            .ok_or("instruction requires an object source")?
                             .id,
                     ) == item
                         .source
-                        .expect("instruction requires an object source")
+                        .ok_or("instruction requires an object source")?
                         .object
                     {
                         self.effect_counter(
                             item.source
-                                .expect("instruction requires an object source")
+                                .ok_or("instruction requires an object source")?
                                 .id,
                             kind,
-                            item.discard_event.expect("discard event").amount.into(),
+                            item.discard_event.ok_or("discard event")?.amount.into(),
                             replacements::ResumeMode::Program,
                         );
                     }
@@ -19629,7 +19891,7 @@ impl Game {
                             Self::count_object_matches(
                                 filter,
                                 item.source
-                                    .expect("instruction requires an object source")
+                                    .or_rollback("instruction requires an object source")
                                     .object,
                                 item.controller,
                                 *id as CardId,
@@ -19664,7 +19926,7 @@ impl Game {
                                 filter,
                                 item.controller,
                                 item.source
-                                    .expect("instruction requires an object source")
+                                    .or_rollback("instruction requires an object source")
                                     .object,
                                 id,
                             )
@@ -19679,9 +19941,12 @@ impl Game {
                         instruction,
                         Instruction::PutCreatureCountersAndRemember { .. }
                     ) {
-                        self.state.resolving.as_mut().unwrap().remembered_objects = (!affected
-                            .is_empty())
-                        .then(|| affected.iter().map(|(object, _)| *object).collect());
+                        self.state
+                            .resolving
+                            .as_mut()
+                            .ok_or("active resolution")?
+                            .remembered_objects = (!affected.is_empty())
+                            .then(|| affected.iter().map(|(object, _)| *object).collect());
                     }
                     self.effect_counters(affected, replacements::ResumeMode::Program);
                 }
@@ -19745,7 +20010,7 @@ impl Game {
                     kind,
                     amount,
                 } => {
-                    let source = item.source.expect("creature group source").object;
+                    let source = item.source.ok_or("creature group source")?.object;
                     let query = self.characteristic_query();
                     let changes = (0..self.state.objects.len())
                         .map(|id| id as CardId)
@@ -19800,7 +20065,7 @@ impl Game {
                             movement.effect_counter = Some((CounterKind::Flying, 1));
                             movement.ghost_vacuum_after = Some(
                                 item.source
-                                    .expect("instruction requires an object source")
+                                    .or_rollback("instruction requires an object source")
                                     .object,
                             );
                             movement
@@ -19845,7 +20110,11 @@ impl Game {
                                 && creatures.contains(&e.before.id)
                         })
                         .count();
-                    self.state.resolving.as_mut().unwrap().moved_count = Some(count as u64);
+                    self.state
+                        .resolving
+                        .as_mut()
+                        .ok_or("active resolution")?
+                        .moved_count = Some(count as u64);
                     self.finish_zone_events(&events, &[]);
                 }
                 Instruction::IfExiledCreature { skip } => {
@@ -19853,28 +20122,28 @@ impl Game {
                         .state
                         .resolving
                         .as_ref()
-                        .unwrap()
+                        .ok_or("active resolution")?
                         .moved_count
                         .unwrap_or(0)
                         == 0
                     {
-                        self.state.resolving.as_mut().unwrap().pc += skip;
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
                 Instruction::GainMissingTargetKeywordCounters => {
                     if self.on_battlefield(
                         item.source
-                            .expect("instruction requires an object source")
+                            .ok_or("instruction requires an object source")?
                             .object
                             .card,
                     ) && self.object_ref(
                         item.source
-                            .expect("instruction requires an object source")
+                            .ok_or("instruction requires an object source")?
                             .object
                             .card,
                     ) == item
                         .source
-                        .expect("instruction requires an object source")
+                        .ok_or("instruction requires an object source")?
                         .object
                         && let Some(target) = item.targets.iter().find_map(|bound| {
                             if self.same_target_object(*bound)
@@ -19891,13 +20160,13 @@ impl Game {
                         let donor = self.keywords(target);
                         let existing = self.keywords(
                             item.source
-                                .expect("instruction requires an object source")
+                                .ok_or("instruction requires an object source")?
                                 .object
                                 .card,
                         );
                         let mut counters = Counters::default();
                         for kind in CounterKind::KEYWORDS {
-                            let keyword = kind.keyword().unwrap();
+                            let keyword = kind.keyword().ok_or("keyword")?;
                             if donor.contains(keyword) && !existing.contains(keyword) {
                                 counters = counters.with(kind, 1);
                             }
@@ -19905,7 +20174,7 @@ impl Game {
                         self.effect_counters(
                             vec![(
                                 item.source
-                                    .expect("instruction requires an object source")
+                                    .ok_or("instruction requires an object source")?
                                     .object,
                                 counters,
                             )],
@@ -20568,7 +20837,7 @@ impl Game {
                 }
                 Instruction::ReturnTargetAttachmentToControlledCreature => {
                     if self.return_target_attachment(&item) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::ReturnToBattlefieldUnderControl => {
@@ -20686,7 +20955,11 @@ impl Game {
                         .iter()
                         .filter(|event| event.moved && event.destination == Zone::Hand)
                         .count();
-                    self.state.resolving.as_mut().unwrap().moved_count =
+                    self.state
+                        .resolving
+                        .as_mut()
+                        .ok_or("active resolution")?
+                        .moved_count =
                         Some(count.try_into().capacity("returned object count exhausted"));
                     self.finish_zone_events(&events, &[]);
                 }
@@ -20709,7 +20982,7 @@ impl Game {
                     bargain_only,
                 } => {
                     if self.start_target_graveyard_return(&item, maximum_mana_value, bargain_only) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::ChooseControlledPermanentToHand(filter) => {
@@ -20721,7 +20994,7 @@ impl Game {
                         1,
                         None,
                     ) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::MayReturnCombatDamageContributor => {
@@ -20733,7 +21006,7 @@ impl Game {
                         1,
                         Some(0),
                     ) {
-                        return;
+                        return Ok(());
                     }
                 }
                 Instruction::AllowSourceLoyaltyTwiceIfReturned => {
@@ -20803,7 +21076,7 @@ impl Game {
                     self.draw_many(item.controller, draws as u128);
                 }
                 Instruction::ReturnArtifactAsRobot => {
-                    let source = item.source.expect("return spell has a source");
+                    let source = item.source.ok_or("return spell has a source")?;
                     let moves = item
                         .targets
                         .iter()
@@ -20854,7 +21127,11 @@ impl Game {
                             e.moved && e.sacrificed_by.is_none() && e.before.kinds & kinds != 0
                         })
                         .count();
-                    self.state.resolving.as_mut().unwrap().moved_count = Some(count as u64);
+                    self.state
+                        .resolving
+                        .as_mut()
+                        .ok_or("active resolution")?
+                        .moved_count = Some(count as u64);
                     self.finish_zone_events(&events, &observers);
                 }
                 Instruction::DestroyThenRememberControlledOrToken => {
@@ -20864,7 +21141,11 @@ impl Game {
                             && (event.before.controller == item.controller
                                 || event.before.is_token())
                     });
-                    self.state.resolving.as_mut().unwrap().moved_count = Some(u64::from(qualifies));
+                    self.state
+                        .resolving
+                        .as_mut()
+                        .ok_or("active resolution")?
+                        .moved_count = Some(u64::from(qualifies));
                 }
                 Instruction::DestroyThenRememberIfControlled => {
                     let controlled = item.targets.iter().any(|&bound| {
@@ -20875,8 +21156,11 @@ impl Game {
                                         == item.controller
                             })
                     });
-                    self.state.resolving.as_mut().unwrap().moved_count =
-                        Some(u64::from(controlled));
+                    self.state
+                        .resolving
+                        .as_mut()
+                        .ok_or("active resolution")?
+                        .moved_count = Some(u64::from(controlled));
                     self.destroy_targets_outcome(&item.targets);
                 }
                 Instruction::DestroyAllTargets => {
@@ -20912,7 +21196,7 @@ impl Game {
                             .state
                             .resolving
                             .as_mut()
-                            .unwrap()
+                            .ok_or("active resolution")?
                             .search_result
                             .as_mut()
                         && frame.capture_next_entry

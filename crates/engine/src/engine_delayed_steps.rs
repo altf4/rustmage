@@ -229,7 +229,7 @@ impl Game {
                 ))
             })
         });
-        self.state.resolving.as_mut().unwrap().item.return_link = returning;
+        self.state.active_resolution_mut().item.return_link = returning;
         self.finish_zone_events(&events, &[]);
     }
 }

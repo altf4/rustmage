@@ -374,7 +374,7 @@ impl Game {
         }
     }
     pub(super) fn capture_return_death(&mut self, event: &ZoneChange, filter: ReturnDeathFilter) {
-        let trigger = self.state.pending_triggers.last_mut().unwrap();
+        let trigger = self.state.pending_trigger_mut();
         if matches!(filter, ReturnDeathFilter::Creature(_)) {
             trigger.event_player = Some(event.before.controller);
         }
@@ -451,7 +451,7 @@ impl Game {
             })
             .map(|event| ReturnLinkView::from_event(event, item.controller, None, true, true))
             .collect();
-        self.state.resolving.as_mut().unwrap().exile_continuation =
+        self.state.active_resolution_mut().exile_continuation =
             Some(Box::new(ExileContinuation::Blink(ImmediateBlink {
                 rows: returning,
                 attacking: false,
@@ -649,7 +649,7 @@ impl Game {
             .collect();
         // Departure events can themselves stage a choice-bearing linked return.
         // Keep our exact exiled incarnations owned until that entry batch finishes.
-        let resolution = self.state.resolving.as_mut().unwrap();
+        let resolution = self.state.active_resolution_mut();
         resolution.exile_continuation = Some(Box::new(ExileContinuation::Blink(ImmediateBlink {
             rows: returning,
             attacking: matches!(control, BlinkControl::Attacking(_)),
@@ -666,7 +666,7 @@ impl Game {
     }
 
     pub(super) fn resume_exile_continuation(&mut self) -> bool {
-        let resolution = self.state.resolving.as_mut().unwrap();
+        let resolution = self.state.active_resolution_mut();
         let Some(continuation) = resolution.exile_continuation.take() else {
             return false;
         };
@@ -719,10 +719,10 @@ impl Game {
                 .state
                 .resolving
                 .as_mut()
-                .unwrap()
+                .or_rollback("active resolution")
                 .search_result
                 .as_mut()
-                .expect("pending blink owns an entry capture");
+                .or_rollback("pending blink owns an entry capture");
             frame.capture_next_entry = true;
             frame.blink_companions = moves
                 .iter()
@@ -765,7 +765,7 @@ impl Game {
         }
         // A linked return can suspend in an as-enters choice before the next
         // instruction. Retain the departing creature's exact copy and return data.
-        self.state.resolving.as_mut().unwrap().exile_continuation =
+        self.state.active_resolution_mut().exile_continuation =
             Some(Box::new(ExileContinuation::CopyToSubtype {
                 subtype,
                 recipe,
@@ -932,7 +932,7 @@ impl Game {
             | ReturnKind::AdditionalCreatureTypes(_)
             | ReturnKind::Treasure => None,
             ReturnKind::Revival => {
-                let amount = link.counter.expect("captured revival counters").1;
+                let amount = link.counter.or_rollback("captured revival counters").1;
                 assert!(amount > 0);
                 link.set_recipient_values(
                     item.controller,
@@ -985,7 +985,10 @@ impl Game {
     }
 
     pub(super) fn return_targets_as_skeletons(&mut self, item: &SpellView) {
-        let source = item.source.expect("targeted return has a source").object;
+        let source = item
+            .source
+            .or_rollback("targeted return has a source")
+            .object;
         let moves = item
             .targets
             .iter()
@@ -1108,16 +1111,21 @@ impl Game {
         }
         if kind == ReturnKind::FlyingRobot {
             let timestamp = self.next_role_timestamp();
-            self.state.roles.as_mut().unwrap().animations.push(
-                characteristic_layers::flying_robot_form(recipient, timestamp),
-            );
+            self.state
+                .roles
+                .as_mut()
+                .or_rollback("active roles")
+                .animations
+                .push(characteristic_layers::flying_robot_form(
+                    recipient, timestamp,
+                ));
             return;
         }
         let Some((types, keywords)) = modification(kind) else {
             return;
         };
         let timestamp = self.next_role_timestamp();
-        let state = self.state.roles.as_mut().unwrap();
+        let state = self.state.roles.as_mut().or_rollback("active roles");
         state
             .creature_types
             .push(subtypes::CreatureTypesEffectView {
@@ -1191,7 +1199,7 @@ impl Game {
         expires_turn: Option<u32>,
         protection_from_everything: bool,
     ) {
-        let source = item.source.expect("prevention source");
+        let source = item.source.or_rollback("prevention source");
         self.state
             .roles
             .get_or_insert_default()

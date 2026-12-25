@@ -29,7 +29,7 @@ impl DiceRollView {
             *self
                 .kept
                 .last()
-                .expect("a dice group keeps at least one die"),
+                .or_rollback("a dice group keeps at least one die"),
         ) + self.modifier
     }
 }
@@ -109,11 +109,11 @@ impl Game {
             ignored,
             modifier,
         };
-        let resolution = self.state.resolving.as_mut().unwrap();
+        let resolution = self.state.active_resolution_mut();
         let instruction = resolution
             .pc
             .checked_sub(1)
-            .expect("executing roll instruction");
+            .or_rollback("executing roll instruction");
         resolution
             .facts
             .get_or_insert_with(Default::default)
@@ -183,12 +183,11 @@ impl Game {
         };
         for _ in 0..instances {
             if self.queue_trigger_from(source, index, grant.map(Box::new)) {
-                self.state.pending_triggers.last_mut().unwrap().dice_event =
-                    Some(Box::new(DiceTriggerView {
-                        sequence: roll.sequence,
-                        player: roll.player,
-                        result,
-                    }));
+                self.state.pending_trigger_mut().dice_event = Some(Box::new(DiceTriggerView {
+                    sequence: roll.sequence,
+                    player: roll.player,
+                    result,
+                }));
             }
         }
     }
@@ -211,7 +210,7 @@ impl Game {
                 .facts
                 .as_deref()
                 .and_then(|facts| facts.die_roll)
-                .expect("roll-again offer requires an earlier roll in the same resolution");
+                .or_rollback("roll-again offer requires an earlier roll in the same resolution");
             resolution.pc = pc;
         }
         self.run_program();

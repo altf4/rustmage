@@ -60,9 +60,9 @@ impl Game {
             .state
             .resolving
             .as_ref()
-            .unwrap()
+            .or_rollback("active resolution")
             .chosen_creature_type
-            .expect("preceding creature-type choice");
+            .or_rollback("preceding creature-type choice");
         let recipients: Vec<_> = self
             .state
             .objects
@@ -183,7 +183,7 @@ impl Game {
             self.state
                 .roles
                 .as_mut()
-                .unwrap()
+                .or_rollback("active roles")
                 .keyword_effects
                 .push(KeywordEffectView {
                     recipient,
@@ -408,7 +408,10 @@ impl Game {
         filter: CreatureFilter,
         color: crate::cards::ChoiceColor,
     ) -> Vec<CardId> {
-        let source = item.source.expect("creature group has a source").object;
+        let source = item
+            .source
+            .or_rollback("creature group has a source")
+            .object;
         let color_mask = 1 << color.index();
         let query = self.characteristic_query();
         (0..self.state.objects.len())
@@ -490,7 +493,10 @@ impl Game {
     }
 
     pub(super) fn exile_other_nonlands_at_most(&mut self, item: &SpellView, maximum: u64) {
-        let source = item.source.expect("counter removal has a source").object;
+        let source = item
+            .source
+            .or_rollback("counter removal has a source")
+            .object;
         let world = self.characteristic_query();
         let ids = self
             .state
@@ -541,7 +547,7 @@ impl Game {
         } else {
             self.destroy_ids_batch(ids)
         };
-        self.state.resolving.as_mut().unwrap().moved_count = Some(
+        self.state.active_resolution_mut().moved_count = Some(
             u64::try_from(
                 events
                     .iter()
@@ -614,13 +620,15 @@ impl Game {
                 .fold(0u8, |mask, event| {
                     mask | (1 << event.before.controller.index())
                 });
-            self.state.resolving.as_mut().unwrap().moved_count =
+            self.state.active_resolution_mut().moved_count =
                 Some(u64::from(controllers.count_ones()));
         }
         self.finish_zone_events(&events, &[]);
     }
     pub(super) fn program_damage_source(&self, item: &SpellView) -> DamageSource {
-        let source = item.source.expect("damage instruction requires a source");
+        let source = item
+            .source
+            .or_rollback("damage instruction requires a source");
         let mut facts = source.facts;
         if self.object_ref(source.id) == source.object
             && self.state.objects[source.id as usize].zone != Zone::PhasedOut

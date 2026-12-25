@@ -24,11 +24,7 @@ impl Game {
         let state = &self.state.objects[id as usize];
         if state.zone == Zone::Battlefield && self.is_creature(id) {
             self.record_fixed_control_batch([(object, item.controller)]);
-            self.state
-                .resolving
-                .as_mut()
-                .unwrap()
-                .pending_assimilated_form = Some(object);
+            self.state.active_resolution_mut().pending_assimilated_form = Some(object);
             self.effect_counters(
                 vec![(object, Counters::of(CounterKind::PlusOne, 1))],
                 replacements::ResumeMode::Program,

@@ -60,9 +60,14 @@ def cargo_environment():
     cache = Path(env.get('XDG_CACHE_HOME', Path.home()/'.cache')).expanduser()
     identity = hashlib.sha256(os.fsencode(root)).hexdigest()[:16]
     env.setdefault('CARGO_TARGET_DIR', str(cache/'rustmage-targets'/identity/'target'))
+    # Cargo discovers .cargo/config.toml from the caller's working directory,
+    # even with --manifest-path. Keep both wrappers active from any directory.
+    env['RUSTC_WORKSPACE_WRAPPER'] = 'clippy-driver'
     if sys.platform == 'win32':
         launcher = Path(__file__).with_name('rustc_guard_launcher.rs')
         digest = hashlib.sha256(launcher.read_bytes()+platform.machine().encode()).hexdigest()[:16]
         env['RUSTC_WRAPPER'] = str(cache/'rustmage-guard-launchers'/digest/'rustc_guard.exe')
         env['RUSTMAGE_RUSTC_GUARD'] = str(Path(__file__).with_name('rustc_guard.py').resolve())
+    else:
+        env['RUSTC_WRAPPER'] = str(root/'scripts/rustc_guard.py')
     return env

@@ -505,7 +505,7 @@ impl Game {
         player: Player,
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
-        let batch = self.state.sba_batch.as_ref().unwrap();
+        let batch = self.state.sba_batch.as_ref().or_rollback("sba batch");
         let mut offered = std::collections::BTreeSet::new();
         for group in &batch.groups {
             if group.controller == player && group.keep.is_none() {
@@ -521,18 +521,18 @@ impl Game {
     }
 
     pub(super) fn keep_legend(&mut self, object: ObjectRef) {
-        let batch = self.state.sba_batch.as_mut().unwrap();
+        let batch = self.state.sba_batch.as_mut().or_rollback("sba batch");
         let group = batch
             .groups
             .iter_mut()
             .find(|group| group.keep.is_none() && group.objects.contains(&object))
-            .unwrap();
+            .or_rollback("keep legend");
         group.keep = Some(object);
         self.advance_sba_choices();
     }
 
     pub(super) fn advance_sba_choices(&mut self) {
-        let batch = self.state.sba_batch.as_ref().unwrap();
+        let batch = self.state.sba_batch.as_ref().or_rollback("sba batch");
         for player in [self.state.active, self.state.active.other()] {
             if batch
                 .groups
@@ -551,7 +551,7 @@ impl Game {
                 return;
             }
         }
-        let batch = *self.state.sba_batch.take().unwrap();
+        let batch = *self.state.sba_batch.take().or_rollback("sba batch");
         self.commit_sba_batch(batch);
     }
 
@@ -566,7 +566,9 @@ impl Game {
             }
         }
         for group in &batch.groups {
-            let keep = group.keep.expect("every legend choice precedes the event");
+            let keep = group
+                .keep
+                .or_rollback("every legend choice precedes the event");
             batch.deaths.extend(
                 group
                     .objects
@@ -578,7 +580,7 @@ impl Game {
         for group in &batch.roles {
             let keep = group
                 .keep
-                .expect("every Role choice precedes the simultaneous event");
+                .or_rollback("every Role choice precedes the simultaneous event");
             batch
                 .deaths
                 .extend(group.objects.iter().filter(|&&r| r != keep).map(|r| r.card));

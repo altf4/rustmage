@@ -6,7 +6,7 @@ pub use rustmage_card_types::engine::ManaValueParity;
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn choose_mana_value_parity(&mut self, parity: ManaValueParity) {
-        let resolution = self.state.resolving.as_ref().unwrap();
+        let resolution = self.state.active_resolution();
         let source = resolution.item.source;
         let instruction = resolution.program[resolution.pc - 1];
         let other = instruction == Instruction::ChooseManaValueParityDestroyOthers;
@@ -28,7 +28,7 @@ impl Game {
         } else {
             self.destroy_ids_batch(ids)
         };
-        self.state.resolving.as_mut().unwrap().moved_count = Some(
+        self.state.active_resolution_mut().moved_count = Some(
             u64::try_from(
                 events
                     .iter()

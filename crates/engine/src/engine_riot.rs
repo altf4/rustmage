@@ -57,7 +57,7 @@ pub(super) fn potential(m: &EntryMove, grant_possible: bool) -> bool {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl EntryMove {
     pub(super) fn apply_riot(&mut self, counters: usize, haste: usize) {
-        let riot = self.riot.as_mut().expect("prepared Riot");
+        let riot = self.riot.as_mut().or_rollback("prepared Riot");
         debug_assert!(counters == 0 || riot.can_add_counter);
         riot.remaining -= counters + haste;
         riot.haste |= haste != 0;
@@ -114,13 +114,18 @@ impl Game {
             .as_deref()
             .and_then(EntryBatch::current_riot)
         {
-            let movement = &self.state.entry_batch.as_ref().unwrap().moves[index];
+            let movement = &self
+                .state
+                .entry_batch
+                .as_ref()
+                .or_rollback("entry batch")
+                .moves[index];
             let offer = if movement.skipped || movement.destination != Zone::Battlefield {
                 None
             } else {
                 movement.riot.or_else(|| self.preview_entry_riot(movement))
             };
-            let batch = self.state.entry_batch.as_mut().unwrap();
+            let batch = self.state.entry_batch.as_mut().or_rollback("entry batch");
             let movement = &mut batch.moves[index];
             if let Some(offer) = offer.filter(|offer| offer.remaining != 0) {
                 movement.riot = Some(offer);
@@ -133,14 +138,14 @@ impl Game {
                 // CR702.136b forces haste when no counter can be placed.
                 movement.apply_riot(0, offer.remaining);
             }
-            batch.riot.as_mut().unwrap().next += 1;
+            batch.riot.as_mut().or_rollback("riot").next += 1;
         }
         false
     }
 
     pub(super) fn choose_entry_riot(&mut self, counter: bool) {
-        let batch = self.state.entry_batch.as_mut().unwrap();
-        let index = batch.current_riot().unwrap();
+        let batch = self.state.entry_batch.as_mut().or_rollback("entry batch");
+        let index = batch.current_riot().or_rollback("current riot");
         batch.moves[index].apply_riot(usize::from(counter), usize::from(!counter));
     }
 
@@ -157,7 +162,7 @@ impl Game {
         )
         .then(|| EntryRiotChoiceView {
             entrant: movement.before.reference,
-            remaining: movement.riot.unwrap().remaining,
+            remaining: movement.riot.or_rollback("riot").remaining,
         })
     }
 }

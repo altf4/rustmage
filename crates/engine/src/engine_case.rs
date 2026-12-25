@@ -56,7 +56,7 @@ impl Game {
                     CastRelation::Any => true,
                 };
                 if matches && self.queue_trigger_from(&source, index, grant.map(Box::new)) {
-                    let packet = self.state.pending_triggers.last_mut().unwrap();
+                    let packet = self.state.pending_trigger_mut();
                     packet.event_player = Some(player);
                     packet.set_event_object(EventObjectView {
                         object,

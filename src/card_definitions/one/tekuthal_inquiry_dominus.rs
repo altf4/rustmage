@@ -22,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             mana_component: true,
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::RemoveOtherPermanentCounters {
-                    amount: std::num::NonZeroU16::new(3).unwrap(),
+                    amount: printed_nonzero!(3),
                     bearer_kinds: 1 | 16 | 64,
                 },
                 filter: SacrificeFilter {

@@ -1,5 +1,9 @@
+#[path = "support/iko.rs"]
+mod shared;
 mod support;
 
+#[path = "bug_regressions/benchmark.rs"]
+mod benchmark;
 mod bug_hunt_activation_targets;
 mod bug_hunt_airbend;
 mod bug_hunt_archaic_draw;
@@ -37,10 +41,14 @@ mod bug_hunt_token_names;
 mod bug_hunt_transform_copy;
 mod bug_hunt_zone_controller;
 mod bug_hunt_zone_replacement_order;
+#[path = "bug_regressions/card_types.rs"]
+mod card_types;
 mod decision_forks;
 mod decision_interruptions;
 mod decision_payments;
 #[path = "bug_regressions/outside_forks.rs"]
 mod outside_forks;
+#[path = "bug_regressions/search_concession.rs"]
+mod search_concession;
 #[path = "bug_regressions/static_abilities.rs"]
 mod static_abilities;

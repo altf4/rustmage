@@ -408,7 +408,7 @@ impl SpellView {
                 let primary = match object {
                     DamageSourceRef::Object(object) => object,
                     DamageSourceRef::StackObject { .. } => {
-                        self.source.expect("object-backed event").object
+                        self.source.or_rollback("object-backed event").object
                     }
                 };
                 self.event_object = Some(Box::new(EventObjectView {
@@ -419,7 +419,7 @@ impl SpellView {
                     subtype_lki: None,
                 }));
             }
-            let event = self.event_object.as_mut().unwrap();
+            let event = self.event_object.as_mut().or_rollback("event object");
             if object == DamageSourceRef::Object(event.object) {
                 continue;
             }
@@ -848,9 +848,7 @@ impl Game {
             return;
         };
         self.state
-            .pending_triggers
-            .last_mut()
-            .unwrap()
+            .pending_trigger_mut()
             .set_event_object(EventObjectView {
                 object,
                 facts,
@@ -874,9 +872,7 @@ impl Game {
             )
         }) {
             self.state
-                .pending_triggers
-                .last_mut()
-                .unwrap()
+                .pending_trigger_mut()
                 .set_event_object(EventObjectView {
                     object: entering.reference,
                     facts: EventObjectFacts::DamageActor(actor(entering)),
@@ -902,9 +898,7 @@ impl Game {
             )
         }) {
             self.state
-                .pending_triggers
-                .last_mut()
-                .unwrap()
+                .pending_trigger_mut()
                 .set_event_object(EventObjectView {
                     object: entering.reference,
                     facts: EventObjectFacts::Controller(entering.controller),
@@ -924,7 +918,7 @@ impl Game {
         if !uses_event_subtype(program) {
             return;
         }
-        let packet = self.state.pending_triggers.last_mut().unwrap();
+        let packet = self.state.pending_trigger_mut();
         let facts = DamageFacts::from_view(subject);
         if let Some(event) = &mut packet.event_object {
             assert!(
@@ -971,7 +965,7 @@ impl Game {
         }
     }
     pub(super) fn bind_creature_comparison(&mut self, source: &ObjectView, entering: &ObjectView) {
-        let p = self.state.pending_triggers.last_mut().unwrap();
+        let p = self.state.pending_trigger_mut();
         p.source_quantity_lki = Some(Box::new(SourceQuantityView {
             mutations: None,
             noted_life: None,
@@ -1064,15 +1058,20 @@ impl Game {
         {
             return true;
         }
-        let e = p.event_object.as_ref().expect("creature comparison event");
+        let Some(e) = p.event_object.as_ref() else {
+            return false;
+        };
         let EventObjectFacts::CreatureComparison(entrant) = e.facts else {
             unreachable!("comparison facts");
         };
-        let source = p
+        let source = match p
             .source_quantity_lki
             .as_ref()
             .and_then(|q| q.creature_comparison)
-            .expect("source comparison facts");
+        {
+            Some(value) => value,
+            None => return false,
+        };
         let Some(identity) = p.source else {
             return false;
         };
@@ -1105,9 +1104,7 @@ impl Game {
                 {
                     let facts = EventObjectFacts::DamageActor(self.damage_source(recipient.card));
                     self.state
-                        .pending_triggers
-                        .last_mut()
-                        .unwrap()
+                        .pending_trigger_mut()
                         .set_event_object(EventObjectView {
                             object: recipient,
                             facts,
@@ -1122,9 +1119,7 @@ impl Game {
     pub(super) fn bind_trigger_damage_actor(&mut self, object: ObjectRef) {
         let damage = self.damage_source(object.card);
         self.state
-            .pending_triggers
-            .last_mut()
-            .unwrap()
+            .pending_trigger_mut()
             .set_event_object(EventObjectView {
                 object,
                 facts: EventObjectFacts::DamageActor(damage),
@@ -1371,7 +1366,7 @@ impl Game {
     ) {
         let source = self
             .event_object_damage_source(p)
-            .expect("independent event damage actor");
+            .or_rollback("independent event damage actor");
         let events: Vec<_> = self
             .program_players(players, p)
             .map(|player| DamageEvent {
@@ -1426,7 +1421,7 @@ impl Game {
     pub(super) fn damage_event_object_controller(&mut self, item: &SpellView, amount: i32) {
         let controller = self
             .event_object_controller(item)
-            .expect("blocker controller facts");
+            .or_rollback("blocker controller facts");
         self.apply_damage_batch(&[DamageEvent {
             source: self.program_damage_source(item),
             target: Target::Player(controller),

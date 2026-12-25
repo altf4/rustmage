@@ -230,11 +230,7 @@ impl Game {
                     if ability.condition.event() == TriggerCondition::OwnAttackerAbilityTriggered
                         && self.queue_trigger(observer, index)
                     {
-                        self.state
-                            .pending_triggers
-                            .last_mut()
-                            .unwrap()
-                            .related_stack = Some(cause);
+                        self.state.pending_trigger_mut().related_stack = Some(cause);
                     }
                 }
             }

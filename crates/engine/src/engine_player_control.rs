@@ -102,7 +102,11 @@ impl Game {
     }
 
     fn refresh_player_control_visibility(&mut self) {
-        let state = self.state.player_control.as_ref().unwrap();
+        let state = self
+            .state
+            .player_control
+            .as_ref()
+            .or_rollback("player control");
         if let Some(control) = state.current() {
             self.remember_controlled_player_faces(control.player, control.controller);
         } else if state

@@ -92,7 +92,7 @@ impl Game {
             .filter(|event| event.moved && event.destination == Zone::Exile)
             .flat_map(ZoneChange::objects_after)
             .count();
-        self.state.resolving.as_mut().unwrap().moved_count =
+        self.state.active_resolution_mut().moved_count =
             Some(u64::try_from(moved).capacity("exiled card count exhausted"));
         for event in &events {
             if event.moved

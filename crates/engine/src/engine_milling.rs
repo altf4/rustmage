@@ -46,25 +46,23 @@ impl Game {
             }
             MillAmount::LifeEvent => usize::try_from(
                 self.state
-                    .resolving
-                    .as_ref()
-                    .unwrap()
+                    .active_resolution()
                     .item
                     .life_event
-                    .expect("saved life event")
+                    .or_rollback("saved life event")
                     .amount
                     .max(0),
             )
             .unwrap_or(usize::MAX),
             MillAmount::Fixed(n) => usize::from(n),
             MillAmount::ChosenX => {
-                usize::try_from(self.state.resolving.as_ref().unwrap().item.x.unwrap_or(0))
+                usize::try_from(self.state.active_resolution().item.x.unwrap_or(0))
                     .unwrap_or(usize::MAX)
             }
-            MillAmount::Amount(value) => usize::try_from(
-                self.item_amount(value, &self.state.resolving.as_ref().unwrap().item),
-            )
-            .unwrap_or(usize::MAX),
+            MillAmount::Amount(value) => {
+                usize::try_from(self.item_amount(value, &self.state.active_resolution().item))
+                    .unwrap_or(usize::MAX)
+            }
             MillAmount::ControllerLife => {
                 usize::try_from(self.state.players[controller.index()].life.max(0))
                     .unwrap_or(usize::MAX)
@@ -78,20 +76,20 @@ impl Game {
 
     pub(super) fn milled_cards_share_type(&self) -> bool {
         let mut types = 0;
-        self.state
-            .resolving
-            .as_ref()
-            .expect("milling program")
-            .milled
-            .iter()
-            .copied()
-            .filter(|&object| self.public_milled_object(object) && !self.exiled_face_down(object))
-            .any(|object| {
-                let kinds = self.current_kinds(object.card);
-                let shared = types & kinds != 0;
-                types |= kinds;
-                shared
-            })
+        match self.state.resolving.as_ref() {
+            Some(value) => value,
+            None => return false,
+        }
+        .milled
+        .iter()
+        .copied()
+        .filter(|&object| self.public_milled_object(object) && !self.exiled_face_down(object))
+        .any(|object| {
+            let kinds = self.current_kinds(object.card);
+            let shared = types & kinds != 0;
+            types |= kinds;
+            shared
+        })
     }
 
     /// The rad-trigger continuation uses the exact committed destinations and
@@ -131,7 +129,7 @@ impl Game {
         maximum: impl Fn(&Self, Player) -> usize,
     ) -> Vec<ZoneChange> {
         let events = self.move_milled_cards(players, maximum);
-        self.state.resolving.as_mut().unwrap().milled = events
+        self.state.active_resolution_mut().milled = events
             .iter()
             .filter(|event| event.moved)
             .map(|event| event.after)
@@ -219,7 +217,7 @@ impl Game {
         if amount == 0 {
             return false;
         }
-        self.state.resolving.as_mut().unwrap().milled = self
+        self.state.active_resolution_mut().milled = self
             .state
             .objects
             .iter()
@@ -284,9 +282,9 @@ impl Game {
         // The legal-action visitor already checked membership, generation, zone,
         // ownership and quality. Declining consumes this choice, without targeting.
         if let Some(object) = object {
-            let player = self.state.resolving.as_ref().unwrap().item.controller;
+            let player = self.state.active_resolution().item.controller;
             self.move_milled_selection(player, &[object], MilledDestination::Hand);
-            let resolution = self.state.resolving.as_mut().unwrap();
+            let resolution = self.state.active_resolution_mut();
             if let Instruction::RecoverMilledOrSkip { skip, .. } =
                 resolution.program[resolution.pc - 1]
             {

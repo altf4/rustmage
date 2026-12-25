@@ -515,7 +515,7 @@ impl Game {
             let Some(half) = face.split_half() else {
                 return false;
             };
-            let definition = face.definition(object.card).expect("split half");
+            let definition = face.definition(object.card).or_rollback("split half");
             self.ordinary_cast_face_origin_allowed(actor, card, face, definition)
                 && [false, true].into_iter().any(|flash_surcharge| {
                     self.permitted_cast_available(
@@ -782,7 +782,7 @@ impl Game {
         }
     }
     pub(super) fn grant_milled_play(&mut self, player: Player) {
-        let milled = self.state.resolving.as_ref().unwrap().milled.clone();
+        let milled = self.state.active_resolution().milled.clone();
         for object in milled {
             if self.object_ref(object.card) != object {
                 continue;
@@ -830,29 +830,35 @@ impl Game {
             return;
         }
         let physical =
-            self.state.objects[item.source.expect("cast spell has source").id as usize].card;
-        let definition = face.definition(physical).expect("validated spell face");
-        let cast = item.cast.as_mut().unwrap();
+            self.state.objects[item.source.or_rollback("cast spell has source").id as usize].card;
+        let definition = face
+            .definition(physical)
+            .or_rollback("validated spell face");
+        let cast = item.cast.as_mut().or_rollback("cast record");
         cast.face = face;
         cast.physical_card = Some(physical);
         item.set_source_definition(definition);
         item.source_keywords = definition.info().keywords;
         item.source
             .as_mut()
-            .expect("spell source exists")
+            .or_rollback("spell source exists")
             .facts
             .card = definition;
         item.source
             .as_mut()
-            .expect("spell source exists")
+            .or_rollback("spell source exists")
             .facts
             .colors = definition.colors();
         item.source
             .as_mut()
-            .expect("spell source exists")
+            .or_rollback("spell source exists")
             .facts
             .kinds = definition.kind_mask();
-        let facts = &mut item.source.as_mut().expect("spell source exists").facts;
+        let facts = &mut item
+            .source
+            .as_mut()
+            .or_rollback("spell source exists")
+            .facts;
         facts.power = match (face, definition.effect()) {
             (CastFace::Prototype, Effect::Creature(power, _)) => i128::from(power),
             _ => 0,
@@ -1185,7 +1191,9 @@ impl Game {
         let mut item =
             self.cast_preview(actor, card, object.zone, self.object_ref(card), 0, [0; 6]);
         if method == CastMethod::Disguise {
-            let source = item.source.as_mut().expect("face-down preview source");
+            let Some(source) = item.source.as_mut() else {
+                return false;
+            };
             source.card = definition;
             source.facts.card = definition;
             source.facts.kinds = definition.kind_mask();
@@ -1199,14 +1207,26 @@ impl Game {
         } else {
             self.set_cast_face(&mut item, face);
         }
-        item.cast.as_mut().unwrap().method = method;
-        item.cast.as_mut().unwrap().treasure_mana_only = treasure_mana_only;
+        match item.cast.as_mut() {
+            Some(value) => value,
+            None => return false,
+        }
+        .method = method;
+        match item.cast.as_mut() {
+            Some(value) => value,
+            None => return false,
+        }
+        .treasure_mana_only = treasure_mana_only;
         if method == CastMethod::Sneak {
             Self::configure_sneak(&mut item);
         }
         let warp =
             (method == CastMethod::Warp).then(|| warp::configure_cast(&mut item, granted_warp));
-        item.cast.as_mut().unwrap().flash_surcharge = flash_surcharge;
+        match item.cast.as_mut() {
+            Some(value) => value,
+            None => return false,
+        }
+        .flash_surcharge = flash_surcharge;
         if independent_free {
             Self::configure_exile_free_cast(&mut item, flash_surcharge);
         }
@@ -1595,7 +1615,7 @@ impl Game {
                     return false;
                 }
                 let mut choice = a.clone();
-                choice.item.mode = Some(u16::try_from(index).expect("mode index"));
+                choice.item.mode = Some(u16::try_from(index).capacity("mode index"));
                 choice.plan = plan;
                 fundable(&choice)
             });

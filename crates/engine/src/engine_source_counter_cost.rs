@@ -17,7 +17,7 @@ impl Game {
     /// source has billions of loyalty counters. Preserve ordinary activation
     /// funding, including taxes and the exact counters reserved for payment.
     pub(super) fn loyalty_target_amounts(&self, a: &Announcement, base: TargetRule) -> Vec<u64> {
-        let source = a.item.source.expect("loyalty activation source");
+        let source = a.item.source.or_rollback("loyalty activation source");
         let available = self.counter_count(source.id, CounterKind::Loyalty);
         let mut values = Vec::new();
         self.visit_item_targets(&a.item, base, |target| {
@@ -88,11 +88,14 @@ impl Game {
         })
     }
     pub(super) fn choose_source_counter_amount(&mut self, amount: u64) {
-        let kind = self.source_counter_choice().unwrap().kind;
-        let a = self.state.announcing.as_mut().unwrap();
+        let kind = self
+            .source_counter_choice()
+            .or_rollback("source counter choice")
+            .kind;
+        let a = self.state.active_announcement_mut();
         a.counter_payment = Counters::of(kind, amount);
         let loyalty_ability = matches!(a.item.kind, StackKind::ActivatedAbility { ability }
-            if a.item.source.expect("activated ability has a source").card.activation(ability).cost.loyalty.is_some());
+            if a.item.source.is_some_and(|source| source.card.activation(ability).cost.loyalty.is_some()));
         if kind == CounterKind::Loyalty && loyalty_ability {
             a.item.loyalty_x = Some(amount);
             a.item.x = u32::try_from(amount).ok();
@@ -103,8 +106,8 @@ impl Game {
             paid: false,
         });
         if loyalty_ability {
-            let plan = self.target_spec(&self.state.announcing.as_ref().unwrap().item);
-            self.state.announcing.as_mut().unwrap().plan = plan;
+            let plan = self.target_spec(&self.state.active_announcement().item);
+            self.state.active_announcement_mut().plan = plan;
         }
         self.continue_announcement_choices(false);
     }
@@ -149,8 +152,8 @@ impl Game {
         false
     }
     pub(super) fn pay_resolution_counter(&mut self, object: ObjectRef, counter: CounterKind) {
-        let resolution = self.state.resolving.as_mut().unwrap();
-        let kind = resolution.choice.take().unwrap().kind;
+        let resolution = self.state.active_resolution_mut();
+        let kind = resolution.choice.take().or_rollback("pending choice").kind;
         debug_assert!(kind.resolution_counter_kinds().is_some());
         let player = resolution.item.controller;
         self.pay_counters(object.card, &Counters::of(counter, 1));

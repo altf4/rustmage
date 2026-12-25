@@ -196,13 +196,7 @@ impl CostContext {
         if let StackKind::ActivatedAbility { ability } = a.item.kind
             && !a.activation_cost_route.replaces_printed_cost()
         {
-            let cost = a
-                .item
-                .source
-                .expect("activated ability has a source")
-                .card
-                .activation(ability)
-                .cost;
+            let cost = a.item.source?.card.activation(ability).cost;
             // Retain the frozen definition and selected route, including a
             // borrowed or granted ability whose source has different rules.
             source_tap_reserved = cost.tap;
@@ -241,11 +235,7 @@ impl CostContext {
                     let _ = ability;
                     a.cost_options().next()
                 }),
-            source: a
-                .item
-                .source
-                .expect("cost announcement has object source")
-                .object,
+            source: a.item.source?.object,
             clauses: c.clauses.as_slice().into(),
             active: c.active,
             casualty: a.casualty.as_deref().cloned().unwrap_or_default(),
@@ -628,7 +618,10 @@ impl FundingState<'_> {
             | EffectChoiceKind::ExileFromHand => hand > 0,
             kind @ (EffectChoiceKind::DiscardCards(_)
             | EffectChoiceKind::DiscardXCards(Some(_))) => {
-                hand >= kind.discard_group_size().unwrap()
+                hand >= match kind.discard_group_size() {
+                    Some(value) => value,
+                    None => return false,
+                }
             }
             EffectChoiceKind::ExileHandCardsOfColor { count, .. } => {
                 hand.saturating_add(self.game.state.exile_links.len()) >= count as usize
@@ -1514,7 +1507,7 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
             self.prepare_entry_projection();
             self.entry_projection
                 .as_mut()
-                .unwrap()
+                .or_rollback("entry projection")
                 .roles
                 .take_merged_permanent(before)
         } else {
@@ -2239,7 +2232,7 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
             CastCostClause::OriginCounters(amount) => {
                 let requirement = EffectChoiceKind::RemoveCreatureCounters(amount)
                     .counter_requirement(Some(c.source))
-                    .unwrap();
+                    .or_rollback("complete cost row");
                 if self.complete_counter_cost(accept, c, &later, &rest, requirement) {
                     return true;
                 }
@@ -2390,7 +2383,9 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
             CastCostClause::OriginDiscard(_)
             | CastCostClause::OriginSacrificeCreature(_)
             | CastCostClause::OriginGraveyardExile { .. } => {
-                let (cost, selected) = clause.origin_object_payment().unwrap();
+                let (cost, selected) = clause
+                    .origin_object_payment()
+                    .or_rollback("origin object payment");
                 let mut payment = c.clone();
                 payment.additional = Some(cost);
                 payment.selected = selected.into_iter().collect();
@@ -2433,7 +2428,10 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
         false
     }
     pub(in crate::engine) fn set_teamwork_prefix(&mut self, selected: &[ObjectRef], exact: bool) {
-        let c = self.cast_costs.as_mut().expect("teamwork cost context");
+        let c = self
+            .cast_costs
+            .as_mut()
+            .or_rollback("teamwork cost context");
         c.teammates = selected.into();
         c.teamwork_exact = exact;
     }
@@ -2731,7 +2729,10 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
         {
             return false;
         }
-        self.cast_costs.as_mut().unwrap().tap_payment_used += 1;
+        self.cast_costs
+            .as_mut()
+            .or_rollback("declared costs")
+            .tap_payment_used += 1;
         true
     }
     fn project_generic_tapper(&mut self, object: ObjectRef) -> bool {
@@ -3001,7 +3002,7 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
             }
             kind @ (EffectChoiceKind::DiscardCards(_)
             | EffectChoiceKind::DiscardXCards(Some(_))) => {
-                amount = kind.discard_group_size().unwrap()
+                amount = kind.discard_group_size().or_rollback("discard group size")
             }
             EffectChoiceKind::ReturnUnblockedAttacker | EffectChoiceKind::ReturnToHand => {
                 destination = Zone::Hand
@@ -3160,7 +3161,7 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
                         });
                         (sneak && self.unblocked[r.card as usize], held, roles)
                     })
-                    .unwrap();
+                    .or_rollback("complete additional");
                 candidates.swap(0, best);
             }
         }
@@ -3583,16 +3584,24 @@ impl Game {
         selected: &[ObjectRef],
         exact: bool,
     ) -> bool {
-        let a = self.state.announcing.as_ref().unwrap();
+        let Some(a) = self.state.announcing.as_ref() else {
+            return false;
+        };
         let mut world = self.cast_cost_world(a);
         world.set_teamwork_prefix(selected, exact);
         world.cost_completion()
     }
     pub(in crate::engine) fn blight_subject_fundable(&self, object: ObjectRef) -> bool {
-        let a = self.state.announcing.as_ref().unwrap();
+        let Some(a) = self.state.announcing.as_ref() else {
+            return false;
+        };
         let mut world = self.cast_cost_world(a);
-        let costs = world.cast_costs.as_mut().unwrap();
-        let active = costs.active.unwrap();
+        let Some(costs) = world.cast_costs.as_mut() else {
+            return false;
+        };
+        let Some(active) = costs.active else {
+            return false;
+        };
         let row = &mut costs.clauses[usize::from(active)];
         let CastCostClause::Blight { amount, .. } = row.clause else {
             return false;
@@ -3625,14 +3634,27 @@ impl Game {
         &self,
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
-        let a = self.state.announcing.as_ref().unwrap();
+        let Some(a) = self.state.announcing.as_ref() else {
+            return false;
+        };
         let world = self.cast_cost_world(a);
-        for (index, row) in a.cast_costs.as_ref().unwrap().clauses.iter().enumerate() {
+        for (index, row) in match a.cast_costs.as_ref() {
+            Some(value) => value,
+            None => return false,
+        }
+        .clauses
+        .iter()
+        .enumerate()
+        {
             if row.paid {
                 continue;
             }
             let mut choice = world.clone();
-            choice.cast_costs.as_mut().unwrap().active = Some(index as u16);
+            match choice.cast_costs.as_mut() {
+                Some(value) => value,
+                None => return false,
+            }
+            .active = Some(index as u16);
             if choice.cost_completion()
                 && emit(Action::ChooseCastCost {
                     clause: index as u16,
@@ -3648,9 +3670,13 @@ impl Game {
         proposed: Option<&Action>,
         emit: &mut dyn FnMut(Action) -> bool,
     ) -> bool {
-        let a = self.state.announcing.as_ref().unwrap();
+        let Some(a) = self.state.announcing.as_ref() else {
+            return false;
+        };
         let mut world = self.cast_cost_world(a);
-        let costs = world.cast_costs.as_ref().unwrap();
+        let Some(costs) = world.cast_costs.as_ref() else {
+            return false;
+        };
         let independent = world.independent_escape_completion(costs, &costs.unpaid());
         if independent == Some(false) || self.graveyard_exiles_prohibited() {
             return false;
@@ -3664,7 +3690,9 @@ impl Game {
                 continue;
             }
             let object = self.object_ref(id as CardId);
-            let costs = world.cast_costs.as_mut().unwrap();
+            let Some(costs) = world.cast_costs.as_mut() else {
+                return false;
+            };
             if object == costs.source
                 || paid.contains(linear::identity(Some(object)))
                 || proposed.is_some_and(
@@ -3677,11 +3705,16 @@ impl Game {
                 world
                     .cast_costs
                     .as_mut()
-                    .unwrap()
+                    .or_rollback("declared costs")
                     .escape_exiles
                     .push(object);
                 let completes = world.cost_completion();
-                world.cast_costs.as_mut().unwrap().escape_exiles.pop();
+                world
+                    .cast_costs
+                    .as_mut()
+                    .or_rollback("declared costs")
+                    .escape_exiles
+                    .pop();
                 completes
             });
             if completes && emit(Action::ChooseAdditionalCost { object }) {
@@ -3697,10 +3730,19 @@ impl Game {
         proposed: Option<&Action>,
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
-        let a = self.state.announcing.as_ref().unwrap();
+        let Some(a) = self.state.announcing.as_ref() else {
+            return false;
+        };
         let mut choice = self.cast_cost_world(a);
-        let (payment, _) = clause.origin_object_payment().unwrap();
-        let source = a.item.source.expect("object cost source").object;
+        let (payment, _) = match clause.origin_object_payment() {
+            Some(value) => value,
+            None => return false,
+        };
+        let source = match a.item.source {
+            Some(value) => value,
+            None => return false,
+        }
+        .object;
         for id in 0..self.state.objects.len() {
             let object = self.object_ref(id as CardId);
             if proposed
@@ -3711,8 +3753,13 @@ impl Game {
             if !self.additional_candidate(payment, a.item.controller, source, object) {
                 continue;
             }
-            let costs = choice.cast_costs.as_mut().unwrap();
-            let active = usize::from(costs.active.unwrap());
+            let Some(costs) = choice.cast_costs.as_mut() else {
+                return false;
+            };
+            let active = usize::from(match costs.active {
+                Some(value) => value,
+                None => return false,
+            });
             costs.clauses[active].clause = clause.with_origin_object(object);
             if choice.cost_completion() && emit(Action::ChooseAdditionalCost { object }) {
                 return true;
@@ -3726,7 +3773,9 @@ impl Game {
         proposed: Option<&Action>,
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
-        let a = self.state.announcing.as_ref().unwrap();
+        let Some(a) = self.state.announcing.as_ref() else {
+            return false;
+        };
         let mut choice = self.cast_cost_world(a);
         for attack in &self.state.attackers {
             let object = self.object_ref(attack.card);
@@ -3735,8 +3784,13 @@ impl Game {
             {
                 continue;
             }
-            let costs = choice.cast_costs.as_mut().unwrap();
-            let active = usize::from(costs.active.unwrap());
+            let Some(costs) = choice.cast_costs.as_mut() else {
+                return false;
+            };
+            let active = usize::from(match costs.active {
+                Some(value) => value,
+                None => return false,
+            });
             costs.clauses[active].clause = CastCostClause::SneakReturn(Some(object));
             if choice.cost_completion() && emit(Action::PaySneakReturn { object }) {
                 return true;
@@ -3749,7 +3803,9 @@ impl Game {
         proposed: Option<&Action>,
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
-        let announcement = self.state.announcing.as_ref().unwrap();
+        let Some(announcement) = self.state.announcing.as_ref() else {
+            return false;
+        };
         let mut choice = self.cast_cost_world(announcement);
         for (id, permanent) in self.state.objects.iter().enumerate() {
             if permanent.zone != Zone::Battlefield || !permanent.tapped {
@@ -3761,8 +3817,13 @@ impl Game {
             {
                 continue;
             }
-            let costs = choice.cast_costs.as_mut().unwrap();
-            let active = usize::from(costs.active.unwrap());
+            let Some(costs) = choice.cast_costs.as_mut() else {
+                return false;
+            };
+            let active = usize::from(match costs.active {
+                Some(value) => value,
+                None => return false,
+            });
             costs.clauses[active].clause = CastCostClause::WebSlingingReturn(Some(object));
             if choice.cost_completion() && emit(Action::PayWebSlingingReturn { object }) {
                 return true;
@@ -3775,7 +3836,9 @@ impl Game {
         proposed: Option<&Action>,
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
-        let announcement = self.state.announcing.as_ref().unwrap();
+        let Some(announcement) = self.state.announcing.as_ref() else {
+            return false;
+        };
         let mut choice = self.cast_cost_world(announcement);
         for (id, permanent) in self.state.objects.iter().enumerate() {
             if permanent.zone != Zone::Battlefield {
@@ -3787,8 +3850,13 @@ impl Game {
             {
                 continue;
             }
-            let costs = choice.cast_costs.as_ref().unwrap();
-            let active = usize::from(costs.active.unwrap());
+            let Some(costs) = choice.cast_costs.as_ref() else {
+                return false;
+            };
+            let active = usize::from(match costs.active {
+                Some(value) => value,
+                None => return false,
+            });
             let provider = match costs.clauses[active].clause {
                 CastCostClause::BeamMeUpReturn(_, provider) => provider,
                 _ => unreachable!("pending Beam Me Up return cost"),
@@ -3796,7 +3864,9 @@ impl Game {
             if Some(object) == provider || choice.beam_return_prohibited(object) {
                 continue;
             }
-            let costs = choice.cast_costs.as_mut().unwrap();
+            let Some(costs) = choice.cast_costs.as_mut() else {
+                return false;
+            };
             costs.clauses[active].clause = CastCostClause::BeamMeUpReturn(Some(object), provider);
             if choice.cost_completion() && emit(Action::PayBeamMeUpReturn { object }) {
                 return true;
@@ -3813,9 +3883,18 @@ impl Game {
         let Pending::ConspirePayment { instance, .. } = self.state.pending else {
             return false;
         };
-        let a = self.state.announcing.as_ref().unwrap();
+        let Some(a) = self.state.announcing.as_ref() else {
+            return false;
+        };
         let world = self.cast_cost_world(a);
-        let colors = CharacteristicWorld::colors(&world, a.item.source.unwrap().id);
+        let colors = CharacteristicWorld::colors(
+            &world,
+            match a.item.source {
+                Some(value) => value,
+                None => return false,
+            }
+            .id,
+        );
         let mut candidates: Vec<_> = (0..world.resources.len())
             .filter(|&index| world.conspire_candidate(a.item.controller, colors, index))
             .map(|index| world.reference(world.resources[index].id))
@@ -3823,7 +3902,9 @@ impl Game {
         // If the only other cost is ordinary floating mana, tapping a
         // particular pair cannot affect the price. Prove it once, then each
         // sorted suffix is exactly a row of legal choices.
-        let ctx = world.cast_costs.as_ref().unwrap();
+        let Some(ctx) = world.cast_costs.as_ref() else {
+            return false;
+        };
         let independent = ctx.clauses.iter().all(|row| {
             row.paid
                 || row.clause == CastCostClause::Conspire(instance)
@@ -3846,8 +3927,12 @@ impl Game {
                         .saturating_add(1),
                 );
                 let mut choice = world.clone();
-                choice.cast_costs.as_mut().unwrap().conspire[usize::from(instance)].objects =
-                    Some(objects);
+                choice
+                    .cast_costs
+                    .as_mut()
+                    .or_rollback("declared costs")
+                    .conspire[usize::from(instance)]
+                .objects = Some(objects);
                 if !choice.cost_completion() {
                     return false;
                 }
@@ -3886,7 +3971,9 @@ impl Game {
             Pending::CasualtyPayment { instance, .. } => instance,
             _ => return false,
         };
-        let a = self.state.announcing.as_ref().unwrap();
+        let Some(a) = self.state.announcing.as_ref() else {
+            return false;
+        };
         let mut world = self.cast_cost_world(a);
         let idx = usize::from(instance);
         let mut check = |object: ObjectRef| {
@@ -3896,13 +3983,18 @@ impl Game {
             let Some(resource) = world.resources.get(slot) else {
                 return false;
             };
-            let costs = world.cast_costs.as_ref().unwrap();
+            let costs = world.cast_costs.as_ref().or_rollback("declared costs");
             if resource.object.generation != object.generation
                 || !world.casualty_eligible(costs.actor, &costs.casualty[idx], resource)
             {
                 return false;
             }
-            world.cast_costs.as_mut().unwrap().casualty[idx].sacrifice = Some(object);
+            world
+                .cast_costs
+                .as_mut()
+                .or_rollback("declared costs")
+                .casualty[idx]
+                .sacrifice = Some(object);
             world.cost_completion() && emit(Action::PayCasualty { object })
         };
         if let Some(action) = proposed {
@@ -3925,7 +4017,9 @@ impl Game {
             return true;
         };
         let mut world = self.cast_cost_world(a);
-        let c = world.cast_costs.as_mut().unwrap();
+        let Some(c) = world.cast_costs.as_mut() else {
+            return false;
+        };
         c.selected = vec![object].into();
         c.exact = true;
         world.cost_completion()
@@ -3935,9 +4029,13 @@ impl Game {
         selected: &[ObjectRef],
         exact: bool,
     ) -> bool {
-        let a = self.state.announcing.as_ref().unwrap();
+        let Some(a) = self.state.announcing.as_ref() else {
+            return false;
+        };
         let mut world = self.cast_cost_world(a);
-        let c = world.cast_costs.as_mut().unwrap();
+        let Some(c) = world.cast_costs.as_mut() else {
+            return false;
+        };
         if let Some(origin) = &mut c.origin_forage {
             origin.selected = selected.into();
         } else {
@@ -3950,20 +4048,33 @@ impl Game {
         &self,
         selected: &[(ObjectRef, CounterKind)],
     ) -> bool {
-        let a = self.state.announcing.as_ref().unwrap();
+        let Some(a) = self.state.announcing.as_ref() else {
+            return false;
+        };
         let mut world = self.cast_cost_world(a);
-        world.cast_costs.as_mut().unwrap().counters = selected.into();
+        match world.cast_costs.as_mut() {
+            Some(value) => value,
+            None => return false,
+        }
+        .counters = selected.into();
         world.cost_completion()
     }
     pub(in crate::engine) fn conspire_intent_fundable(&self, pay: bool) -> bool {
-        let mut a = self.state.announcing.as_ref().unwrap().clone();
-        let row = a
-            .conspire
-            .as_mut()
-            .unwrap()
-            .iter_mut()
-            .find(|r| !r.declared)
-            .unwrap();
+        let mut a = match self.state.announcing.as_ref() {
+            Some(value) => value,
+            None => return false,
+        }
+        .clone();
+        let row = match match a.conspire.as_mut() {
+            Some(value) => value,
+            None => return false,
+        }
+        .iter_mut()
+        .find(|r| !r.declared)
+        {
+            Some(value) => value,
+            None => return false,
+        };
         row.pay = pay;
         row.declared = true;
         a.initialize_cast_costs(convoke::item_cost_potential(self, &a.item));
@@ -3992,21 +4103,32 @@ impl Game {
             })
     }
     pub(in crate::engine) fn casualty_intent_fundable(&self, pay: bool) -> bool {
-        let mut a = self.state.announcing.as_ref().unwrap().clone();
-        let row = a
-            .casualty
-            .as_mut()
-            .unwrap()
-            .iter_mut()
-            .find(|r| !r.declared)
-            .unwrap();
+        let mut a = match self.state.announcing.as_ref() {
+            Some(value) => value,
+            None => return false,
+        }
+        .clone();
+        let row = match match a.casualty.as_mut() {
+            Some(value) => value,
+            None => return false,
+        }
+        .iter_mut()
+        .find(|r| !r.declared)
+        {
+            Some(value) => value,
+            None => return false,
+        };
         row.pay = pay;
         row.declared = true;
         self.casualty_declaration_fundable(a)
     }
 
     pub(in crate::engine) fn casualty_x_fundable(&self, value: u32) -> bool {
-        let mut a = self.state.announcing.as_ref().unwrap().clone();
+        let mut a = match self.state.announcing.as_ref() {
+            Some(value) => value,
+            None => return false,
+        }
+        .clone();
         a.choose_casualty_x(value);
         self.casualty_declaration_fundable(a)
     }
@@ -4074,7 +4196,9 @@ impl Game {
                 counters: Default::default(),
             })));
         }
-        let c = world.cast_costs.as_mut().unwrap();
+        let Some(c) = world.cast_costs.as_mut() else {
+            return false;
+        };
         if !c
             .clauses
             .iter()
@@ -4113,7 +4237,7 @@ impl Game {
                 && a.item.controller == goal.actor
                 && a.item
                     .source
-                    .expect("cost announcement has object source")
+                    .or_rollback("cost announcement has object source")
                     .card
                     == spell.card
         });
@@ -4219,7 +4343,9 @@ impl Game {
                     && a.item.cast.is_some_and(|c| c.teamwork == Some(true))
                 {
                     clauses.push(CastCostRow {
-                        clause: CastCostClause::Teamwork(spell.card.teamwork().unwrap().minimum),
+                        clause: CastCostClause::Teamwork(
+                            spell.card.teamwork().or_rollback("teamwork").minimum,
+                        ),
                         paid: false,
                     });
                 }

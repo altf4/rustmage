@@ -132,10 +132,10 @@ impl Game {
             .state
             .self_granted_abilities
             .as_ref()
-            .unwrap()
+            .or_rollback("self granted abilities")
             .iter()
             .find(|row| row.recipient == source && row.timestamp == grant_timestamp)
-            .unwrap();
+            .or_rollback("announce self granted ability");
         let mut item = self.self_granted_activation_packet(row);
         item.id = self.next_stack_id();
         self.state.passes = 0;
@@ -143,7 +143,7 @@ impl Game {
     }
     pub(super) fn self_granted_activation_packet(&self, row: self_granted::Row) -> SpellView {
         let source = row.recipient;
-        let ability = row.kind.activation().expect("self-granted activation");
+        let ability = row.kind.activation().or_rollback("self-granted activation");
         let actor = self.state.objects[source.card as usize].controller;
         let mut item = self.activation_packet(actor, source.card, ability);
         item.set_source_definition(row.granting_card);

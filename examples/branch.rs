@@ -15,7 +15,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     game.apply(Player::P0, Action::FinishOpeningHand)?;
     game.apply(Player::P1, Action::FinishOpeningHand)?;
     let root = game.snapshot();
-    let actor = game.actor().unwrap();
+    let actor = game.actor().ok_or("no actor at the root")?;
     for action in game
         .legal_actions()
         .into_iter()
@@ -30,7 +30,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
             branch.legal_actions_into(&mut actions);
             let i = rustmage::policy::smoke_index(&branch, &actions);
-            branch.apply(branch.actor().unwrap(), actions[i].clone())?;
+            let actor = branch.actor().ok_or("no actor in ongoing branch")?;
+            let action = actions.get(i).ok_or("no legal action in ongoing branch")?;
+            branch.apply(actor, action.clone())?;
         }
         let value = match branch.outcome() {
             Some(Outcome::Winner(p)) if p == actor => Some(1),
@@ -41,6 +43,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         println!("{action:?}: {value:?}");
         assert_eq!(game.snapshot(), root);
     }
-    game.restore(&root).unwrap();
+    game.restore(&root)?;
     Ok(())
 }

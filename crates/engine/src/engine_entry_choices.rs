@@ -143,15 +143,20 @@ impl Game {
         {
             return;
         }
-        let rows = self.state.entry_values.as_mut().unwrap();
+        let rows = self.state.entry_values.as_mut().or_rollback("entry values");
         rows.retain(|row| row.object != object);
         if rows.is_empty() {
             self.state.entry_values = None;
         }
     }
     pub(super) fn apply_random_entry_value(&mut self, index: usize) -> bool {
-        let Some(EntryChoiceKind::RandomNumberRange { minimum, maximum }) =
-            self.state.entry_batch.as_ref().unwrap().moves[index].intrinsic_entry_choice()
+        let Some(EntryChoiceKind::RandomNumberRange { minimum, maximum }) = self
+            .state
+            .entry_batch
+            .as_ref()
+            .or_rollback("entry batch")
+            .moves[index]
+            .intrinsic_entry_choice()
         else {
             return false;
         };
@@ -173,12 +178,20 @@ impl Game {
         if matches!(self.state.pending, Pending::LandCardName { .. }) {
             return crate::CardName::lands().any(|name| emit(EntryChoiceValue::CardName(name)));
         }
-        let batch = self.state.entry_batch.as_ref().unwrap();
-        let movement = &batch.moves[self.current_entry_value_index().unwrap()];
-        match movement.before.card.entry_choice().unwrap() {
+        let Some(batch) = self.state.entry_batch.as_ref() else {
+            return false;
+        };
+        let movement = &batch.moves[match self.current_entry_value_index() {
+            Some(value) => value,
+            None => return false,
+        }];
+        match match movement.before.card.entry_choice() {
+            Some(value) => value,
+            None => return false,
+        } {
             EntryChoiceKind::NamedModes(names) => names.iter().enumerate().any(|(index, _)| {
                 emit(EntryChoiceValue::NamedMode(
-                    u16::try_from(index).expect("bounded entry modes"),
+                    u16::try_from(index).capacity("bounded entry modes"),
                 ))
             }),
             EntryChoiceKind::RandomNumberRange { .. } => unreachable!("automatic entry choice"),
@@ -224,9 +237,15 @@ impl Game {
                         .any(|object| emit(EntryChoiceValue::Object(object)))
             }
             kind @ (EntryChoiceKind::CreatureType | EntryChoiceKind::CreatureTypes(_)) => {
-                kind.creature_type_names().unwrap().iter().any(|name| {
+                match kind.creature_type_names() {
+                    Some(value) => value,
+                    None => return false,
+                }
+                .iter()
+                .any(|name| {
                     emit(EntryChoiceValue::CreatureType(
-                        crate::cards::CreatureType::from_name(name).unwrap(),
+                        crate::cards::CreatureType::from_name(name)
+                            .or_rollback("visit entry values"),
                     ))
                 })
             }
@@ -238,7 +257,7 @@ impl Game {
             let EntryChoiceValue::CardName(name) = value else {
                 unreachable!("legal card name choice")
             };
-            self.state.resolving.as_mut().unwrap().chosen_card_name = Some(name);
+            self.state.active_resolution_mut().chosen_card_name = Some(name);
             self.run_program();
             return;
         }
@@ -259,10 +278,16 @@ impl Game {
             self.run_program();
             return;
         }
-        let batch = self.state.entry_batch.as_ref().unwrap();
-        let index = self.current_entry_value_index().unwrap();
+        let batch = self.state.entry_batch.as_ref().or_rollback("entry batch");
+        let index = self
+            .current_entry_value_index()
+            .or_rollback("current entry value index");
         let movement = &batch.moves[index];
-        let kind = movement.before.card.entry_choice().unwrap();
+        let kind = movement
+            .before
+            .card
+            .entry_choice()
+            .or_rollback("entry choice");
         assert!(kind.matches(value));
         if let EntryChoiceValue::Object(chosen) = value {
             assert!(match kind {
@@ -291,7 +316,7 @@ impl Game {
         } else {
             0
         };
-        let batch = self.state.entry_batch.as_mut().unwrap();
+        let batch = self.state.entry_batch.as_mut().or_rollback("entry batch");
         batch.moves[index].set_entry_choice(value);
         if batch.copying {
             batch.moves[index].early_entry_choice =

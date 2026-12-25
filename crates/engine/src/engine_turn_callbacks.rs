@@ -452,7 +452,8 @@ impl Game {
                     .source
                     .is_some_and(|source| source.object == before.reference)
                 {
-                    item.source.as_mut().unwrap().facts = DamageFacts::from_view(before);
+                    item.source.as_mut().or_rollback("object source").facts =
+                        DamageFacts::from_view(before);
                     item.source_keywords = before.keywords;
                     item.source_tapped = before.tapped;
                     item.source_attachment = before.attached_to;

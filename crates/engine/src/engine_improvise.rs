@@ -122,11 +122,7 @@ impl Game {
                 return None;
             }
             Some(ImproviseChoiceView {
-                spell: a
-                    .item
-                    .source
-                    .expect("cost announcement has object source")
-                    .object,
+                spell: a.item.source?.object,
                 selected: f.improvised.to_vec(),
                 remaining: f.remaining,
                 can_pay: self.mana_payment_domain().is_some(),
@@ -138,15 +134,15 @@ impl Game {
             .state
             .announcing
             .as_mut()
-            .unwrap()
+            .or_rollback("active announcement")
             .convoke
             .as_mut()
-            .unwrap();
+            .or_rollback("convoke");
         f.remaining.generic = f
             .remaining
             .generic
             .checked_sub(1)
-            .expect("generic contribution");
+            .or_rollback("generic contribution");
         f.improvised.push(object);
     }
     pub(super) fn tap_contributors_valid(&self, a: &Announcement) -> bool {

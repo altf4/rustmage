@@ -322,7 +322,12 @@ impl Game {
             }
         }
         let timestamp = self.next_role_timestamp();
-        let rows = &mut self.state.roles.as_mut().unwrap().source_linked_effects;
+        let rows = &mut self
+            .state
+            .roles
+            .as_mut()
+            .or_rollback("active roles")
+            .source_linked_effects;
         for recipient in recipients {
             rows.push(SourceLinkedEffectView {
                 source,
@@ -549,7 +554,12 @@ impl Game {
             return;
         }
         let timestamp = self.next_role_timestamp();
-        let rows = &mut self.state.roles.as_mut().unwrap().source_linked_effects;
+        let rows = &mut self
+            .state
+            .roles
+            .as_mut()
+            .or_rollback("active roles")
+            .source_linked_effects;
         for recipient in recipients {
             rows.push(SourceLinkedEffectView {
                 source: source.object,
@@ -597,7 +607,7 @@ impl Game {
             self.state
                 .roles
                 .as_mut()
-                .unwrap()
+                .or_rollback("active roles")
                 .source_linked_effects
                 .push(SourceLinkedEffectView {
                     source: source.object,

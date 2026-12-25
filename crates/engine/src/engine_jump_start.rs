@@ -134,7 +134,7 @@ impl Game {
     ) {
         let mut item = self.cast_item(actor, object.card, [0; 6]);
         self.set_cast_face(&mut item, face);
-        let cast = item.cast.as_mut().unwrap();
+        let cast = item.cast.as_mut().or_rollback("cast record");
         cast.method = method;
         cast.flash_surcharge = flash_surcharge;
         if method == CastMethod::Free {

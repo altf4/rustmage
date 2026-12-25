@@ -348,7 +348,7 @@ impl Game {
                 objects.push(event.after);
             }
         }
-        let item = &mut self.state.resolving.as_mut().unwrap().item;
+        let item = &mut self.state.active_resolution_mut().item;
         item.set_reflexive_action_objects(objects);
     }
     pub(super) fn queue_reflexive(
@@ -485,7 +485,7 @@ impl Game {
     pub(super) fn sacrifice_source_reflexive(&mut self, item: &SpellView, ability: u16) {
         if self.try_sacrifice_exact_source(item) {
             // Departure refreshes the saved packet's last-known source facts.
-            let sacrificed = self.state.resolving.as_ref().unwrap().item.clone();
+            let sacrificed = self.state.active_resolution().item.clone();
             self.queue_reflexive_objects(
                 &sacrificed,
                 ability,
@@ -495,7 +495,7 @@ impl Game {
     }
 
     pub(super) fn complete_optional_source_reflexive(&mut self) {
-        let resolution = self.state.resolving.as_ref().unwrap();
+        let resolution = self.state.active_resolution();
         match resolution
             .program
             .get(resolution.pc.saturating_sub(1))
@@ -505,7 +505,7 @@ impl Game {
                 if self.exact_source_can_tap(&resolution.item) =>
             {
                 let item = resolution.item.clone();
-                let source = item.source.expect("tap source was checked");
+                let source = item.source.or_rollback("tap source was checked");
                 self.tap_objects_as(item.controller, &[source.id]);
                 if self.on_battlefield(source.id)
                     && self.object_ref(source.id) == source.object
@@ -759,7 +759,11 @@ impl Game {
             if roles.len() < 2 {
                 continue;
             }
-            let newest = roles.iter().map(|v| v.timestamp).max().unwrap();
+            let newest = roles
+                .iter()
+                .map(|v| v.timestamp)
+                .max()
+                .or_rollback("collect role choices");
             deaths.extend(
                 roles
                     .iter()
@@ -783,12 +787,12 @@ impl Game {
         choices
     }
     pub(super) fn keep_role(&mut self, object: ObjectRef) {
-        let batch = self.state.sba_batch.as_mut().unwrap();
+        let batch = self.state.sba_batch.as_mut().or_rollback("sba batch");
         batch
             .roles
             .iter_mut()
             .find(|g| g.keep.is_none() && g.objects.contains(&object))
-            .unwrap()
+            .or_rollback("keep role")
             .keep = Some(object);
         self.advance_sba_choices();
     }

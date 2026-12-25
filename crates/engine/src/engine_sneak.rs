@@ -95,12 +95,20 @@ impl Game {
             .iter()
             .find(|attack| attack.card == object.card)
             .and_then(|attack| attack.defender);
-        let announcement = self.state.announcing.as_mut().unwrap();
-        let costs = announcement.cast_costs.as_mut().unwrap();
-        let index = usize::from(costs.active.take().unwrap());
+        let announcement = self.state.active_announcement_mut();
+        let costs = announcement
+            .cast_costs
+            .as_mut()
+            .or_rollback("declared costs");
+        let index = usize::from(costs.active.take().or_rollback("active"));
         costs.clauses[index].clause = CastCostClause::SneakReturn(Some(object));
         costs.clauses[index].paid = true;
-        announcement.item.cast.as_mut().unwrap().sneak_defender = defender;
+        announcement
+            .item
+            .cast
+            .as_mut()
+            .or_rollback("cast record")
+            .sneak_defender = defender;
         self.state.pending = Pending::CastCosts {
             player: announcement.item.controller,
         };
@@ -110,8 +118,8 @@ impl Game {
         }
     }
     pub(super) fn configure_sneak(item: &mut SpellView) {
-        item.cast.as_mut().unwrap().method = CastMethod::Sneak;
-        if item.source.unwrap().card.x_symbols() > 0 {
+        item.cast.as_mut().or_rollback("cast record").method = CastMethod::Sneak;
+        if item.source.or_rollback("object source").card.x_symbols() > 0 {
             item.x = Some(0);
         }
     }

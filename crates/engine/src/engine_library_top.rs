@@ -185,7 +185,7 @@ impl Game {
                 let permission = LibraryTopCastPermission {
                     source,
                     definition: source_definition,
-                    ability: u16::try_from(ability).expect("static ability index"),
+                    ability: u16::try_from(ability).capacity("static ability index"),
                     copy_origin: self.copy_ability_origin(source),
                 };
                 if requested.is_some_and(|p| p != permission)
@@ -469,7 +469,7 @@ impl Game {
             .state
             .library_top
             .as_mut()
-            .expect("continuous reveal state");
+            .or_rollback("continuous reveal state");
         state.continuously_revealed = revealed;
         state.continuous_interrupted = [false; 2];
         if state
@@ -763,7 +763,7 @@ impl Game {
             .capacity("library reveal sequence exhausted");
         Some(LibraryRevealEvent {
             sequence,
-            source: source.expect("library effect requires source"),
+            source: source?,
             player,
             revealed,
             drawn: None,
@@ -795,8 +795,12 @@ impl Game {
             self.put_top_mana_offer_in_hand(offer);
             return false;
         }
-        self.state.library_top.as_mut().unwrap().mana_offer = Some(offer);
-        let skip_to = self.state.resolving.as_ref().unwrap().pc;
+        self.state
+            .library_top
+            .as_mut()
+            .or_rollback("library top")
+            .mana_offer = Some(offer);
+        let skip_to = self.state.active_resolution().pc;
         self.state.pending = Pending::EffectOptional { player, skip_to };
         true
     }
@@ -815,13 +819,17 @@ impl Game {
                 .state
                 .resolving
                 .as_ref()
-                .unwrap()
+                .or_rollback("active resolution")
                 .item
                 .source
-                .expect("library effect requires source")
+                .or_rollback("library effect requires source")
                 .object;
             let reveal = self.reveal_top_for_source(offer.player, Some(source));
-            self.state.library_top.as_mut().unwrap().reveal = reveal;
+            self.state
+                .library_top
+                .as_mut()
+                .or_rollback("library top")
+                .reveal = reveal;
             offer.revealed = true;
             let mask = ability_world::CharacteristicWorld::colors(self, offer.object.card) & 31;
             if mask != 0 && offer.amount != 0 {
@@ -829,11 +837,15 @@ impl Game {
                     mask,
                     amount: offer.amount,
                 };
-                let item = &self.state.resolving.as_ref().unwrap().item;
+                let item = &self.state.active_resolution().item;
                 let quality = self.item_mana_quality(item, production).map(|quality| {
-                    quality.with_definition(item.source.expect("library effect source").card)
+                    quality.with_definition(item.source.or_rollback("library effect source").card)
                 });
-                self.state.library_top.as_mut().unwrap().mana_offer = Some(offer);
+                self.state
+                    .library_top
+                    .as_mut()
+                    .or_rollback("library top")
+                    .mana_offer = Some(offer);
                 self.offer_effect_mana(
                     offer.player,
                     production,
@@ -906,9 +918,7 @@ impl Game {
         }
         if !revealed.is_empty() {
             self.state
-                .resolving
-                .as_mut()
-                .unwrap()
+                .active_resolution_mut()
                 .facts
                 .get_or_insert_with(Default::default)
                 .revealed_library_batch = Some(revealed.into());
@@ -922,7 +932,7 @@ impl Game {
             .state
             .resolving
             .as_mut()
-            .unwrap()
+            .or_rollback("active resolution")
             .facts
             .as_mut()
             .and_then(|facts| facts.revealed_library_batch.take())
@@ -966,7 +976,7 @@ impl Game {
         self.state
             .resolution_free_casts
             .as_mut()
-            .unwrap()
+            .or_rollback("suspended cast")
             .alternative_cost = Some(cost);
         true
     }
@@ -1129,12 +1139,17 @@ impl Game {
                 if self.state.objects[event.after.card as usize]
                     .card
                     .has_subtype(subtype)
-                    && self.on_battlefield(item.source.expect("library effect requires source").id)
-                    && self.object_ref(item.source.expect("library effect requires source").id)
-                        == item.source.expect("library effect requires source").object
+                    && self.on_battlefield(
+                        item.source.or_rollback("library effect requires source").id,
+                    )
+                    && self.object_ref(item.source.or_rollback("library effect requires source").id)
+                        == item
+                            .source
+                            .or_rollback("library effect requires source")
+                            .object
                 {
                     self.state.objects
-                        [item.source.expect("library effect requires source").id as usize]
+                        [item.source.or_rollback("library effect requires source").id as usize]
                         .growth += Stats {
                         power: i128::from(power),
                         toughness: i128::from(toughness),

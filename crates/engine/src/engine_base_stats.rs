@@ -56,7 +56,10 @@ impl Game {
         power: i32,
         toughness: i32,
     ) {
-        let source = item.source.expect("creature group has a source").object;
+        let source = item
+            .source
+            .or_rollback("creature group has a source")
+            .object;
         let recipients = (0..self.state.objects.len())
             .map(|id| id as CardId)
             .filter(|&id| self.creature_matches(filter, item.controller, source, id))

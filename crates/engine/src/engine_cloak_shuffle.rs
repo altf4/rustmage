@@ -20,9 +20,9 @@ impl Game {
     }
 
     pub(super) fn finish_exiling_face_up_disguise_creatures(&mut self) {
-        let resolution = self.state.resolving.as_mut().unwrap();
+        let resolution = self.state.active_resolution_mut();
         let player = resolution.item.controller;
-        let choice = resolution.choice.take().unwrap();
+        let choice = resolution.choice.take().or_rollback("pending choice");
         let mut ids: Vec<_> = choice.selected[player.index()]
             .iter()
             .copied()
@@ -48,7 +48,7 @@ impl Game {
         for &object in &cohort {
             self.remember_face_down_exile(object, 0, None);
         }
-        self.state.resolving.as_mut().unwrap().remembered_objects =
+        self.state.active_resolution_mut().remembered_objects =
             (!cohort.is_empty()).then(|| cohort.into());
         self.finish_zone_events(&events, &sources);
     }
@@ -58,7 +58,7 @@ impl Game {
             .state
             .resolving
             .as_mut()
-            .unwrap()
+            .or_rollback("active resolution")
             .remembered_objects
             .take()
         else {
@@ -103,8 +103,12 @@ impl Game {
         let (fresh, old) = self.fresh_hidden_card_slot(object)?;
         let mut movement = self
             .face_down_entry(fresh, controller, FaceDownCause::Cloak, false)
-            .expect("validated hidden cloak card");
-        movement.face_down.as_mut().unwrap().obscured_origin = Some(old);
+            .or_rollback("validated hidden cloak card");
+        movement
+            .face_down
+            .as_mut()
+            .or_rollback("face down")
+            .obscured_origin = Some(old);
         Some(movement)
     }
 
@@ -130,7 +134,7 @@ impl Game {
                 .checked_add(1)
                 .capacity("hidden card slot exhausted"),
         )
-        .unwrap();
+        .or_rollback("fresh hidden card slot");
         let fresh = self.duplicate_hidden_slot(original, 0);
         if origin == Zone::Library {
             self.replace_hidden_library_slot(owner, original.card, fresh.card);
@@ -165,7 +169,7 @@ impl Game {
             .library
             .iter_mut()
             .rfind(|slot| **slot == old)
-            .expect("hidden library card has a slot");
+            .or_rollback("hidden library card has a slot");
         *slot = fresh;
     }
 

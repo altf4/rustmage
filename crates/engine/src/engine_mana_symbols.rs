@@ -160,16 +160,16 @@ impl Supply {
         if self.separable(cost) {
             domain.available = self
                 .capped(cost)
-                .map(|n| u32::try_from(n).expect("concrete pool"));
+                .map(|n| u32::try_from(n).capacity("concrete pool"));
         } else {
             domain.nongeneric = Some(NongenericPaymentConstraint {
                 symbols,
                 restricted: self
                     .locked
-                    .map(|n| u32::try_from(n).expect("concrete pool")),
+                    .map(|n| u32::try_from(n).capacity("concrete pool")),
                 restricted_snow: self
                     .locked_snow
-                    .map(|n| u32::try_from(n).expect("concrete pool")),
+                    .map(|n| u32::try_from(n).capacity("concrete pool")),
             });
         }
     }
@@ -317,8 +317,8 @@ impl Supply {
                 let Some((lo, hi)) = self.interval(cost, lower, upper, Some(i), None) else {
                     return false;
                 };
-                paid[i] = u32::try_from(lo).expect("concrete pool");
-                last[i] = u32::try_from(hi).expect("concrete pool");
+                paid[i] = u32::try_from(lo).capacity("concrete pool");
+                last[i] = u32::try_from(hi).capacity("concrete pool");
             }
             if emit(paid) {
                 return true;
@@ -634,6 +634,10 @@ impl Game {
             false
         });
         assert!(!viable.is_empty(), "validated symbol payment has a cost");
-        self.state.mana_lots.as_mut().unwrap().prepared = Some(viable.into());
+        self.state
+            .mana_lots
+            .as_mut()
+            .or_rollback("mana lots")
+            .prepared = Some(viable.into());
     }
 }

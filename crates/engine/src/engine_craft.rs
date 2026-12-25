@@ -142,7 +142,7 @@ impl Game {
             self.craft_material_selection_complete(),
             "incomplete craft materials"
         );
-        let a = self.state.announcing.as_mut().unwrap();
+        let a = self.state.active_announcement_mut();
         a.additional_group.get_or_insert_default();
         a.additional_group_complete = true;
         a.additional = a

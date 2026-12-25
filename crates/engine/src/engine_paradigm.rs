@@ -148,7 +148,7 @@ impl Game {
                 && movement.destination == Zone::Exile
                 && let Some(index) = installed
             {
-                self.state.paradigm.as_mut().unwrap().delayed[index]
+                self.state.paradigm.as_mut().or_rollback("paradigm").delayed[index]
                     .refer_objects([movement.after]);
             }
         }

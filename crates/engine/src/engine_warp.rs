@@ -46,14 +46,14 @@ fn selected_spec(card: Card, granted_cost: Option<ManaCost>) -> WarpSpec {
     granted_cost
         .map(WarpSpec::fixed)
         .or_else(|| card.warp_spec())
-        .expect("a warp announcement has an alternative cost")
+        .or_rollback("a warp announcement has an alternative cost")
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn configure_cast(item: &mut SpellView, granted_cost: Option<ManaCost>) -> WarpSpec {
-    let card = item.source.expect("warp spell source").card;
+    let card = item.source.or_rollback("warp spell source").card;
     let spec = selected_spec(card, granted_cost);
-    let cast = item.cast.as_mut().expect("warp cast");
+    let cast = item.cast.as_mut().or_rollback("warp cast");
     cast.method = CastMethod::Warp;
     cast.granted_warp = granted_cost.is_some();
     if spec.x_symbols == 0 && card.x_symbols() > 0 {
@@ -75,7 +75,7 @@ impl SpellView {
 impl Announcement {
     pub(super) fn warp_spec(&self) -> WarpSpec {
         selected_spec(
-            self.item.source.expect("warp spell source").card,
+            self.item.source.or_rollback("warp spell source").card,
             self.origin_alternative_cost,
         )
     }
@@ -209,7 +209,10 @@ impl Game {
         let mut item = self.cast_item(actor, card, [0; 6]);
         self.set_cast_face(&mut item, face);
         let spec = configure_cast(&mut item, granted_cost);
-        item.cast.as_mut().unwrap().flash_surcharge = flash_surcharge;
+        item.cast
+            .as_mut()
+            .or_rollback("cast record")
+            .flash_surcharge = flash_surcharge;
         self.open_payment_announcement_configured(
             item,
             Counters::default(),
@@ -358,7 +361,7 @@ impl Game {
         let subject = item
             .delayed_warp_exile
             .as_ref()
-            .expect("Warp delayed context")
+            .or_rollback("Warp delayed context")
             .source;
         let Some(object) = self
             .state

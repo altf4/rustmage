@@ -144,7 +144,7 @@ impl Game {
                 if a.condition.event() == TriggerCondition::FoodsSacrificed
                     && self.queue_trigger(source, index)
                 {
-                    let packet = self.state.pending_triggers.last_mut().unwrap();
+                    let packet = self.state.pending_trigger_mut();
                     for event in &matching {
                         packet.refer_zone_event(event);
                     }
@@ -159,15 +159,13 @@ impl Game {
                 .as_ref()
                 .and_then(|costs| costs.origin_forage.as_deref())
                 .or(a.forage.as_deref())
-                .expect("forage declaration")
+                .or_rollback("forage declaration")
         } else {
             self.state
-                .resolving
-                .as_ref()
-                .unwrap()
+                .active_resolution()
                 .forage
                 .as_deref()
-                .expect("forage continuation")
+                .or_rollback("forage continuation")
         }
     }
     fn forage_selection_mut(&mut self) -> &mut ForageSelection {
@@ -176,15 +174,15 @@ impl Game {
                 .as_mut()
                 .and_then(|costs| costs.origin_forage.as_deref_mut())
                 .or(a.forage.as_deref_mut())
-                .expect("forage declaration")
+                .or_rollback("forage declaration")
         } else {
             self.state
                 .resolving
                 .as_mut()
-                .unwrap()
+                .or_rollback("active resolution")
                 .forage
                 .as_deref_mut()
-                .unwrap()
+                .or_rollback("forage")
         }
     }
     pub(super) fn announcement_reserve(
@@ -210,7 +208,7 @@ impl Game {
             return None;
         }
         a.additional.map(|r| {
-            let spec = a.additional_cost().unwrap();
+            let spec = a.additional_cost().or_rollback("additional cost");
             let spec = if spec.kind.alternative_object_payment().is_some() {
                 spec.in_zone(self.state.objects[r.card as usize].zone)
             } else {
@@ -305,7 +303,9 @@ impl Game {
         false
     }
     fn forage_route_available(&self, route: ForageRoute) -> bool {
-        let p = self.semantic_actor().unwrap();
+        let Some(p) = self.semantic_actor() else {
+            return false;
+        };
         if let Some(a) = &self.state.announcing {
             if a.cast_costs
                 .as_ref()
@@ -315,14 +315,17 @@ impl Game {
                     return false;
                 }
                 let mut proposal = a.clone();
-                proposal
-                    .cast_costs
-                    .as_mut()
-                    .unwrap()
-                    .origin_forage
-                    .as_mut()
-                    .unwrap()
-                    .route = Some(route);
+                match match proposal.cast_costs.as_mut() {
+                    Some(value) => value,
+                    None => return false,
+                }
+                .origin_forage
+                .as_mut()
+                {
+                    Some(value) => value,
+                    None => return false,
+                }
+                .route = Some(route);
                 return self.cast_cost_world(&proposal).cost_completion();
             }
             if matches!(self.state.pending, Pending::ForageMethod { .. })
@@ -331,7 +334,12 @@ impl Game {
                     || a.item.cast.is_some_and(|cast| cast.method.is_harmonize()))
             {
                 if route == ForageRoute::Black
-                    && a.additional_cost().unwrap().kind != EffectChoiceKind::ForageOrBlack
+                    && match a.additional_cost() {
+                        Some(value) => value,
+                        None => return false,
+                    }
+                    .kind
+                        != EffectChoiceKind::ForageOrBlack
                 {
                     return false;
                 }
@@ -371,7 +379,12 @@ impl Game {
                 && self.announcement_requires_target_payment(a)
             {
                 if route == ForageRoute::Black
-                    && a.additional_cost().unwrap().kind != EffectChoiceKind::ForageOrBlack
+                    && match a.additional_cost() {
+                        Some(value) => value,
+                        None => return false,
+                    }
+                    .kind
+                        != EffectChoiceKind::ForageOrBlack
                 {
                     return false;
                 }
@@ -391,7 +404,14 @@ impl Game {
             {
                 goal.required[2] -= 1;
             }
-            return self.forage_cost_fundable(goal, a.additional_cost().unwrap(), Some(route));
+            return self.forage_cost_fundable(
+                goal,
+                match a.additional_cost() {
+                    Some(value) => value,
+                    None => return false,
+                },
+                Some(route),
+            );
         }
         match route {
             ForageRoute::Black => false,
@@ -413,7 +433,9 @@ impl Game {
             return false;
         };
         let f = self.forage_selection();
-        let p = self.semantic_actor().unwrap();
+        let Some(p) = self.semantic_actor() else {
+            return false;
+        };
         if self.object_ref(r.card) != r || legality_work::rows(&f.selected).contains(&r) {
             return false;
         }
@@ -425,14 +447,23 @@ impl Game {
             let Some((cost, count)) = f.route.and_then(ForageRoute::mana_cost) else {
                 return false;
             };
-            let source = a.item.source.expect("mana activation has a source").object;
+            let source = match a.item.source {
+                Some(value) => value,
+                None => return false,
+            }
+            .object;
             if f.selected.len() >= count
                 || !self.additional_candidate_for_funding(cost, p, source, r)
             {
                 return false;
             }
             let mut proposal = a.clone();
-            proposal.forage.as_mut().unwrap().selected.push(r);
+            match proposal.forage.as_mut() {
+                Some(value) => value,
+                None => return false,
+            }
+            .selected
+            .push(r);
             return self.activation_total_fundable(&proposal);
         }
         let can_exile = || {
@@ -513,7 +544,7 @@ impl Game {
     }
     pub(super) fn choose_forage_route(&mut self, route: ForageRoute) {
         if matches!(self.state.pending, Pending::ForageMethod { .. }) {
-            self.state.announcing.as_mut().unwrap().forage = Some(ForageSelection::declared(route));
+            self.state.active_announcement_mut().forage = Some(ForageSelection::declared(route));
             self.continue_announcement_choices(false);
         } else {
             self.forage_selection_mut().route = Some(route);
@@ -526,7 +557,7 @@ impl Game {
         }
         if self.state.announcing.is_some() {
             self.state.pending = Pending::PayCosts {
-                player: self.semantic_actor().unwrap(),
+                player: self.semantic_actor().or_rollback("semantic actor"),
             };
             self.resume_cast_cost_selection();
         } else {
@@ -534,23 +565,26 @@ impl Game {
                 .state
                 .resolving
                 .as_mut()
-                .unwrap()
+                .or_rollback("active resolution")
                 .forage
                 .take()
-                .unwrap();
-            self.commit_forage(self.semantic_actor().unwrap(), &selection);
+                .or_rollback("forage");
+            self.commit_forage(
+                self.semantic_actor().or_rollback("semantic actor"),
+                &selection,
+            );
             self.run_program();
         }
     }
     pub(super) fn decline_forage(&mut self) {
-        let r = self.state.resolving.as_mut().unwrap();
-        let selection = r.forage.take().unwrap();
+        let r = self.state.active_resolution_mut();
+        let selection = r.forage.take().or_rollback("forage");
         r.pc = selection.skip_to;
         self.run_program();
     }
     pub(super) fn start_resolution_forage(&mut self, skip: usize) {
-        let r = self.state.resolving.as_mut().unwrap();
-        let skip_to = r.pc.checked_add(skip).expect("forage program offset");
+        let r = self.state.active_resolution_mut();
+        let skip_to = r.pc.checked_add(skip).or_rollback("forage program offset");
         assert!(skip_to <= r.program.len());
         let player = r.item.controller;
         r.forage = Some(Box::new(ForageSelection {
@@ -579,7 +613,7 @@ impl Game {
                 }
             );
         }
-        match selection.route.unwrap() {
+        match selection.route.or_rollback("route") {
             ForageRoute::Food => self.sacrifice_batch(&[(player, selection.selected[0].card)]),
             ForageRoute::ExileThree => {
                 let ids: Vec<_> = selection.selected.iter().map(|r| r.card).collect();

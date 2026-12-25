@@ -207,11 +207,7 @@ impl Game {
                     counter: grant.counter,
                 },
             );
-            self.state
-                .pending_triggers
-                .last_mut()
-                .unwrap()
-                .entering_object = Some(entrant.reference);
+            self.state.pending_trigger_mut().entering_object = Some(entrant.reference);
         }
     }
 
@@ -219,7 +215,7 @@ impl Game {
         let live = item
             .source
             .is_some_and(|source| self.is_exact_face_up_exile_card(source.object));
-        let resolution = self.state.resolving.as_mut().unwrap();
+        let resolution = self.state.active_resolution_mut();
         if !live {
             resolution.pc = resolution.program.len();
             return false;
@@ -243,7 +239,7 @@ impl Game {
         };
         if return_source {
             let count = self.counter_count(source.id, counter);
-            self.state.resolving.as_mut().unwrap().moved_count = Some(count);
+            self.state.active_resolution_mut().moved_count = Some(count);
             let mut entry = self.entry_move(source.id, Zone::Battlefield, false);
             entry.controller = self.state.objects[source.id as usize].owner;
             entry.effect_counter = Some((CounterKind::PlusOne, count));
@@ -363,7 +359,7 @@ impl Game {
         if !self.has_suspend(source.object) {
             return false;
         }
-        self.state.suspend.as_mut().unwrap().offering = Some(source.object);
+        self.state.suspend.as_mut().or_rollback("suspend").offering = Some(source.object);
         self.state.resolution_free_casts = Some(Box::new(ResolutionFreeCasts {
             additional_origin: None,
             include_owned_viewable_exile: false,
@@ -417,13 +413,13 @@ impl Game {
         let controller = item.controller;
         let creature = source.card.kind_mask() & 1 != 0;
         let object = source.object;
-        self.state.suspend.as_mut().unwrap().casting = None;
+        self.state.suspend.as_mut().or_rollback("suspend").casting = None;
         if creature {
             let timestamp = self.next_role_timestamp();
             self.state
                 .roles
                 .as_mut()
-                .unwrap()
+                .or_rollback("active roles")
                 .keyword_effects
                 .push(KeywordEffectView {
                     recipient: object,

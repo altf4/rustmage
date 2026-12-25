@@ -399,11 +399,13 @@ impl<'a, 'b> Draft<'a, 'b> {
             let available = |c: &usize| reserved & (1 << c) == 0 && paid[*c] < u32::MAX;
             // Spend expiring pool mana in bulk. Keep the last accessible color
             // where possible; true colorless can never count toward a color bonus.
-            let mut color = (0..TYPES)
+            let color = (0..TYPES)
                 .filter(available)
                 .filter(|&c| self.pool[c] > 0)
                 .min_by_key(|&c| (c != 5 && self.capacity.0[1 << c] == 1, c != 5, c));
-            if color.is_none() {
+            let c = if let Some(color) = color {
+                color
+            } else {
                 let choice = (0..TYPES)
                     .filter(available)
                     .filter_map(|c| {
@@ -415,9 +417,8 @@ impl<'a, 'b> Draft<'a, 'b> {
                     return false;
                 };
                 self.tap(s, m);
-                color = Some(c);
-            }
-            let c = color.unwrap();
+                c
+            };
             let amount = self.pool[c]
                 .min(self.generic_room(c))
                 .min(u64::from(self.cost.generic))

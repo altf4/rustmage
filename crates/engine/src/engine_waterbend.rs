@@ -169,8 +169,10 @@ impl Announcement {
     }
 
     pub(super) fn waterbend_alternative(&self) -> Option<ManaCost> {
-        (self.item.cast?.method == CastMethod::LinkedExileWaterbend)
-            .then(|| self.origin_alternative_cost.expect("linked waterbend base"))
+        (self.item.cast?.method == CastMethod::LinkedExileWaterbend).then(|| {
+            self.origin_alternative_cost
+                .or_rollback("linked waterbend base")
+        })
     }
 
     pub(super) fn needs_waterbend_cost(&self) -> bool {
@@ -287,13 +289,13 @@ impl Game {
                 .state
                 .resolving
                 .as_mut()
-                .unwrap()
+                .or_rollback("active resolution")
                 .mana_payment
                 .as_mut()
-                .unwrap()
+                .or_rollback("mana payment")
                 .waterbend
                 .as_mut()
-                .unwrap();
+                .or_rollback("waterbend");
             assert!(waterbend.selected.is_none());
             waterbend.selected = Some(Default::default());
             return;
@@ -302,8 +304,8 @@ impl Game {
             .state
             .announcing
             .as_ref()
-            .expect("payment announcement");
-        let payment = announcement.tap_payment().expect("tap contributions");
+            .or_rollback("payment announcement");
+        let payment = announcement.tap_payment().or_rollback("tap contributions");
         if announcement.cast_costs.is_some() {
             self.begin_ordered_costs();
             return;
@@ -314,7 +316,7 @@ impl Game {
             generic: goal.generic,
         };
         self.state.pending = convoke::ContributorKind::Tap(payment.kind)
-            .open(self.state.announcing.as_mut().unwrap(), cost);
+            .open(self.state.active_announcement_mut(), cost);
     }
 
     pub(super) fn choose_tap_payment_contributor(&mut self, object: ObjectRef) {
@@ -323,29 +325,33 @@ impl Game {
                 .state
                 .resolving
                 .as_mut()
-                .unwrap()
+                .or_rollback("active resolution")
                 .mana_payment
                 .as_mut()
-                .unwrap()
+                .or_rollback("mana payment")
                 .waterbend
                 .as_mut()
-                .unwrap();
-            waterbend.selected.as_mut().unwrap().push(object);
+                .or_rollback("waterbend");
+            waterbend
+                .selected
+                .as_mut()
+                .or_rollback("selected")
+                .push(object);
             return;
         }
         let frame = self
             .state
             .announcing
             .as_mut()
-            .unwrap()
+            .or_rollback("active announcement")
             .convoke
             .as_mut()
-            .unwrap();
+            .or_rollback("convoke");
         frame.remaining.generic = frame
             .remaining
             .generic
             .checked_sub(1)
-            .expect("generic share");
+            .or_rollback("generic share");
         frame.substituted.push(object);
     }
 }

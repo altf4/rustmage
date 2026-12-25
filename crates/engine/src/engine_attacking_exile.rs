@@ -24,7 +24,7 @@ impl Game {
             .collect();
         let sources = self.death_trigger_sources();
         let events = self.move_objects_raw(&ids, Zone::Exile);
-        self.state.resolving.as_mut().unwrap().moved_count = Some(moved_creature_count(&events));
+        self.state.active_resolution_mut().moved_count = Some(moved_creature_count(&events));
         self.finish_zone_events(&events, &sources);
     }
 }

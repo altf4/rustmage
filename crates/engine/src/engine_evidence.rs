@@ -279,7 +279,7 @@ impl Game {
     }
 
     pub(super) fn choose_resolution_evidence_x(&mut self, value: u32) {
-        self.state.resolving.as_mut().unwrap().item.x = Some(value);
+        self.state.active_resolution_mut().item.x = Some(value);
         assert!(self.start_resolution_evidence(u64::from(value), 0, false));
         self.evidence_selection_mut().optional = false;
     }
@@ -322,7 +322,11 @@ impl Game {
             self.can_fund_evidence_for(
                 goal,
                 self.object_ref(id),
-                card.collect_evidence_cost().unwrap().into(),
+                match card.collect_evidence_cost() {
+                    Some(value) => value,
+                    None => return false,
+                }
+                .into(),
                 self.spell_mana_purpose_for_card(p, id, card),
             )
         } else {
@@ -330,13 +334,19 @@ impl Game {
         }
     }
     pub(super) fn evidence_intent_fundable(&self, collect: bool) -> bool {
-        let a = self.state.announcing.as_ref().unwrap();
+        let Some(a) = self.state.announcing.as_ref() else {
+            return false;
+        };
         if a.has_ordered_origin_payment()
             || a.has_ordered_life_cost()
             || self.announcement_requires_target_payment(a)
         {
             let mut proposal = a.clone();
-            proposal.item.cast.as_mut().unwrap().evidence = Some(collect);
+            match proposal.item.cast.as_mut() {
+                Some(value) => value,
+                None => return false,
+            }
+            .evidence = Some(collect);
             return proposal
                 .cost_options()
                 .any(|cost| self.announcement_cost_fundable(&proposal, cost));
@@ -346,7 +356,7 @@ impl Game {
                 a.item.controller,
                 a.item
                     .source
-                    .expect("cost announcement has object source")
+                    .or_rollback("cost announcement has object source")
                     .id,
                 c,
                 collect,
@@ -364,24 +374,25 @@ impl Game {
                     .as_ref()
                     .and_then(|r| r.evidence.as_deref())
             })
-            .expect("evidence continuation")
+            .or_rollback("evidence continuation")
     }
     fn evidence_selection_mut(&mut self) -> &mut EvidenceSelection {
         if let Some(a) = &mut self.state.announcing {
-            a.evidence.as_deref_mut().unwrap()
+            a.evidence.as_deref_mut().or_rollback("evidence")
         } else {
             self.state
                 .resolving
                 .as_mut()
-                .unwrap()
+                .or_rollback("active resolution")
                 .evidence
                 .as_deref_mut()
-                .unwrap()
+                .or_rollback("evidence")
         }
     }
     pub(super) fn start_announcement_evidence(&mut self) {
-        let a = self.state.announcing.as_mut().unwrap();
-        let n = threshold(a.additional_cost().unwrap()).unwrap();
+        let a = self.state.active_announcement_mut();
+        let n = threshold(a.additional_cost().or_rollback("additional cost"))
+            .or_rollback("start announcement evidence");
         let p = a.item.controller;
         let excluded = a.item.source.map(|source| source.object);
         a.evidence = Some(Box::new(EvidenceSelection {
@@ -404,7 +415,7 @@ impl Game {
     }
 
     pub(super) fn start_source_evidence_return(&mut self, threshold: u64) -> bool {
-        let item = &self.state.resolving.as_ref().unwrap().item;
+        let item = &self.state.active_resolution().item;
         let (Some(source), Some(movement)) = (item.source, item.source_move.as_deref()) else {
             return false;
         };
@@ -436,26 +447,26 @@ impl Game {
         ward: bool,
         source_exiles: Box<[ObjectRef]>,
     ) -> bool {
-        let r = self.state.resolving.as_ref().unwrap();
+        let r = self.state.active_resolution();
         let p = if ward {
-            r.item.related_stack.unwrap().controller
+            r.item.related_stack.or_rollback("related stack").controller
         } else {
             r.item.controller
         };
         let skip_to =
             r.pc.checked_add(skip)
-                .expect("evidence continuation offset");
+                .or_rollback("evidence continuation offset");
         assert!(skip_to <= r.program.len());
         if !self.can_collect_evidence(p, n, &source_exiles) {
             if ward {
-                let link = r.item.related_stack.unwrap();
+                let link = r.item.related_stack.or_rollback("related stack");
                 self.counter_stack_item(link.id, false);
             } else {
-                self.state.resolving.as_mut().unwrap().pc = skip_to;
+                self.state.active_resolution_mut().pc = skip_to;
             }
             return false;
         }
-        self.state.resolving.as_mut().unwrap().evidence = Some(Box::new(EvidenceSelection {
+        self.state.active_resolution_mut().evidence = Some(Box::new(EvidenceSelection {
             player: p,
             threshold: n,
             excluded: None,
@@ -484,7 +495,9 @@ impl Game {
         };
         if a.production.is_some() {
             let mut proposal = a.clone();
-            let selection = proposal.evidence.as_mut().unwrap();
+            let Some(selection) = proposal.evidence.as_mut() else {
+                return false;
+            };
             if let Some(object) = extra {
                 selection.selected.push(object);
                 selection.total += u128::from(
@@ -586,9 +599,13 @@ impl Game {
             };
             self.resume_cast_cost_selection();
         } else {
-            let r = self.state.resolving.as_mut().unwrap();
-            let e = r.evidence.take().unwrap();
-            let source = r.item.source.expect("evidence effect has source").object;
+            let r = self.state.active_resolution_mut();
+            let e = r.evidence.take().or_rollback("evidence");
+            let source = r
+                .item
+                .source
+                .or_rollback("evidence effect has source")
+                .object;
             let exiled_sources = self.commit_evidence(&e, source, None);
             let entries: Vec<_> = exiled_sources
                 .into_iter()
@@ -605,10 +622,10 @@ impl Game {
         }
     }
     pub(super) fn decline_evidence(&mut self) {
-        let r = self.state.resolving.as_mut().unwrap();
-        let e = r.evidence.take().unwrap();
+        let r = self.state.active_resolution_mut();
+        let e = r.evidence.take().or_rollback("evidence");
         if e.ward {
-            let link = r.item.related_stack.unwrap();
+            let link = r.item.related_stack.or_rollback("related stack");
             self.counter_stack_item(link.id, false);
         } else {
             r.pc = e.skip_to;
@@ -616,7 +633,7 @@ impl Game {
         self.run_program();
     }
     pub(super) fn pay_cast_evidence(&mut self, a: &mut Announcement) {
-        let selection = a.evidence.as_mut().expect("selected evidence");
+        let selection = a.evidence.as_mut().or_rollback("selected evidence");
         selection.paid = true;
         if let Some(costs) = &mut a.cast_costs {
             assert!(
@@ -627,7 +644,11 @@ impl Game {
             );
             costs.paid_evidence.extend_from_slice(&selection.selected);
         }
-        self.commit_evidence(selection, a.item.source.unwrap().object, Some(&a.item));
+        self.commit_evidence(
+            selection,
+            a.item.source.or_rollback("object source").object,
+            Some(&a.item),
+        );
     }
 
     pub(super) fn evidence_selection_total(

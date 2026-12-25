@@ -19,7 +19,9 @@ impl Game {
         base: ManaCost,
     ) -> bool {
         let card = self.state.objects[id as usize].card;
-        let spec = card.teamwork().unwrap();
+        let Some(spec) = card.teamwork() else {
+            return false;
+        };
         let normal_targets = match card.effect() {
             Effect::Spell(plan, _) => self.cast_targets_available(plan, actor, self.object_ref(id)),
             Effect::Modal(modes) => modes.iter().enumerate().any(|(i, m)| {
@@ -68,7 +70,11 @@ impl Game {
     }
     pub(super) fn teamwork_intent_fundable(&self, announcement: &Announcement, pay: bool) -> bool {
         let mut a = announcement.clone();
-        a.item.cast.as_mut().unwrap().teamwork = Some(pay);
+        match a.item.cast.as_mut() {
+            Some(value) => value,
+            None => return false,
+        }
+        .teamwork = Some(pay);
         a.initialize_cast_costs(convoke::item_cost_potential(self, &a.item));
         if let Some(modes) = a.item.modes() {
             return modes.iter().enumerate().any(|(i, m)| {
@@ -79,7 +85,7 @@ impl Game {
                     return false;
                 }
                 let mut choice = a.clone();
-                choice.item.mode = Some(u16::try_from(i).expect("mode index"));
+                choice.item.mode = Some(u16::try_from(i).capacity("mode index"));
                 choice.plan = m.targets;
                 self.teamwork_proposal_fundable(&choice)
             });
@@ -91,20 +97,18 @@ impl Game {
         let improvise = improvise::potential(
             self,
             self.state
-                .announcing
-                .as_ref()
-                .unwrap()
+                .active_announcement()
                 .item
                 .source
-                .expect("cast announcement has source")
+                .or_rollback("cast announcement has source")
                 .card,
         );
-        let a = self.state.announcing.as_mut().unwrap();
-        a.item.cast.as_mut().unwrap().teamwork = Some(pay);
+        let a = self.state.active_announcement_mut();
+        a.item.cast.as_mut().or_rollback("cast record").teamwork = Some(pay);
         a.initialize_cast_costs(improvise);
         let item = a.item.clone();
         let plan = self.target_spec(&item);
-        self.state.announcing.as_mut().unwrap().plan = plan;
+        self.state.active_announcement_mut().plan = plan;
         self.continue_announcement_choices(false);
     }
     pub(super) fn visit_teamwork_payments(
@@ -112,8 +116,14 @@ impl Game {
         proposed: Option<&Action>,
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
-        let a = self.state.announcing.as_ref().unwrap();
-        let selected = &a.cast_costs.as_ref().unwrap().teammates;
+        let Some(a) = self.state.announcing.as_ref() else {
+            return false;
+        };
+        let selected = &match a.cast_costs.as_ref() {
+            Some(value) => value,
+            None => return false,
+        }
+        .teammates;
         let used = linear::IdSet::objects(selected);
         for (id, o) in self.state.objects.iter().enumerate() {
             let object = self.object_ref(id as CardId);
@@ -141,19 +151,17 @@ impl Game {
     }
     pub(super) fn choose_teammate(&mut self, object: ObjectRef) {
         self.state
-            .announcing
-            .as_mut()
-            .unwrap()
+            .active_announcement_mut()
             .cast_costs
             .as_mut()
-            .unwrap()
+            .or_rollback("declared costs")
             .teammates
             .push(object);
     }
     pub(super) fn finish_teamwork(&mut self) {
-        let a = self.state.announcing.as_mut().unwrap();
-        let c = a.cast_costs.as_mut().unwrap();
-        let active = c.active.take().unwrap();
+        let a = self.state.active_announcement_mut();
+        let c = a.cast_costs.as_mut().or_rollback("declared costs");
+        let active = c.active.take().or_rollback("active");
         assert!(matches!(
             c.clauses[usize::from(active)].clause,
             CastCostClause::Teamwork(_)
@@ -189,13 +197,7 @@ impl Game {
                 sum.add(self.stats(r.card).power);
             }
             Some(TeamworkChoiceView {
-                minimum: a
-                    .item
-                    .source
-                    .expect("cost announcement has object source")
-                    .card
-                    .teamwork()?
-                    .minimum,
+                minimum: a.item.source?.card.teamwork()?.minimum,
                 selected: selected.clone(),
                 selected_power: sum.represented(),
                 can_finish: self.teamwork_prefix_fundable(selected, true),

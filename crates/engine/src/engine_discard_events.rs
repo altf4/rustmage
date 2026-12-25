@@ -423,7 +423,7 @@ impl Game {
                         },
                     );
                     if self.state.pending_triggers.len() > before {
-                        let packet = self.state.pending_triggers.last_mut().unwrap();
+                        let packet = self.state.pending_trigger_mut();
                         packet.refer_objects([event.before.reference]);
                         packet.refer_zone_event(event);
                     }
@@ -431,7 +431,7 @@ impl Game {
                         && ability.condition.event() == TriggerCondition::SelfCycled
                         && self.state.pending_triggers.len() > before
                     {
-                        let packet = self.state.pending_triggers.last_mut().unwrap();
+                        let packet = self.state.pending_trigger_mut();
                         packet.x = cycling_x;
                         if ability
                             .program
@@ -545,18 +545,15 @@ impl Game {
                                 },
                             );
                             if self.state.pending_triggers.len() > prior {
-                                let packet = self.state.pending_triggers.last_mut().unwrap();
+                                let packet = self.state.pending_trigger_mut();
                                 packet.refer_objects([discarded.before.reference]);
                                 packet.refer_zone_event(discarded);
-                                self.state
-                                    .pending_triggers
-                                    .last_mut()
-                                    .unwrap()
-                                    .reflexive_subject = Some(Box::new(ReflexiveSubjectView {
-                                    object: discarded.after,
-                                    action: false,
-                                    additional_objects: Vec::new(),
-                                }));
+                                self.state.pending_trigger_mut().reflexive_subject =
+                                    Some(Box::new(ReflexiveSubjectView {
+                                        object: discarded.after,
+                                        action: false,
+                                        additional_objects: Vec::new(),
+                                    }));
                             }
                         }
                         continue;
@@ -573,7 +570,7 @@ impl Game {
                             },
                         );
                         if self.state.pending_triggers.len() > prior {
-                            let packet = self.state.pending_triggers.last_mut().unwrap();
+                            let packet = self.state.pending_trigger_mut();
                             let group = if one_or_more {
                                 matching.as_slice()
                             } else {
@@ -602,8 +599,11 @@ impl Game {
                                     .filter(|event| event.destination == Zone::Graveyard)
                                     .flat_map(|event| event.objects_after())
                                     .collect();
-                                packet.event_object.as_mut().unwrap().facts =
-                                    EventObjectFacts::DiscardGraveyardArrivals(arrivals);
+                                packet
+                                    .event_object
+                                    .as_mut()
+                                    .or_rollback("event object")
+                                    .facts = EventObjectFacts::DiscardGraveyardArrivals(arrivals);
                             }
                         }
                     }
@@ -624,10 +624,10 @@ impl Game {
                     .iter()
                     .filter_map(|event| self.discarded_card_kinds(event))
                     .fold(0, |all, kinds| all | kinds);
-                self.state.resolving.as_mut().unwrap().discarded_kinds = kinds;
+                self.state.active_resolution_mut().discarded_kinds = kinds;
             }
             Some(DiscardAfter::RememberOne(player)) => {
-                self.state.resolving.as_mut().unwrap().discarded_card = events
+                self.state.active_resolution_mut().discarded_card = events
                     .iter()
                     .find(|event| {
                         event.moved
@@ -647,11 +647,11 @@ impl Game {
                 ability,
             }) => {
                 let discarded = counts[controller.index()];
-                self.state.resolving.as_mut().unwrap().moved_count = Some(u64::from(discarded));
+                self.state.active_resolution_mut().moved_count = Some(u64::from(discarded));
                 if amount == 0 || discarded != u32::from(amount) {
                     return;
                 }
-                let item = self.state.resolving.as_ref().unwrap().item.clone();
+                let item = self.state.active_resolution().item.clone();
                 let Some(source) = item.source else {
                     return;
                 };
@@ -707,7 +707,7 @@ impl Game {
                 };
                 let count = events.iter().filter(relevant).count();
                 if count > 0 {
-                    let item = self.state.resolving.as_ref().unwrap().item.clone();
+                    let item = self.state.active_resolution().item.clone();
                     let before = self.state.pending_triggers.len();
                     let objects = events.iter().filter(relevant).flat_map(|e| {
                         std::iter::once(e.before.reference).chain(
@@ -724,9 +724,9 @@ impl Game {
                     });
                     self.queue_reflexive_objects(&item, ability, objects);
                     if self.state.pending_triggers.len() > before {
-                        let trigger = self.state.pending_triggers.last_mut().unwrap();
+                        let trigger = self.state.pending_trigger_mut();
                         trigger.reflexive_target_limit =
-                            Some(u32::try_from(count).expect("discard count exceeds u32"));
+                            Some(u32::try_from(count).capacity("discard count exceeds u32"));
                     }
                 }
             }
@@ -779,10 +779,10 @@ impl Game {
                         })
                         .map(|event| event.after)
                         .collect();
-                    self.state.resolving.as_mut().unwrap().remembered_objects =
+                    self.state.active_resolution_mut().remembered_objects =
                         (!public_cards.is_empty()).then(|| public_cards.into());
                 }
-                self.state.resolving.as_mut().unwrap().moved_count =
+                self.state.active_resolution_mut().moved_count =
                     Some(counts.into_iter().map(u64::from).sum());
             }
             Some(DiscardAfter::Recruit(player, token)) => {
@@ -922,10 +922,6 @@ impl Game {
         if !self.queue_trigger(source, index) {
             return;
         }
-        self.state
-            .pending_triggers
-            .last_mut()
-            .unwrap()
-            .discard_event = Some(event);
+        self.state.pending_trigger_mut().discard_event = Some(event);
     }
 }

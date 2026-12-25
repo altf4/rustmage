@@ -43,9 +43,15 @@ impl FundingState<'_> {
             let source = row.object;
             // A later projected event (such as a day/night change) must
             // not reconstruct expired layers, even if a mask hid them.
-            let p = self.entry_projection.as_mut().unwrap();
-            let rows = p.temporary_copies.as_mut().unwrap();
-            let index = rows.iter().position(|r| r.object == source).unwrap();
+            let p = self
+                .entry_projection
+                .as_mut()
+                .or_rollback("entry projection");
+            let rows = p.temporary_copies.as_mut().or_rollback("temporary copies");
+            let index = rows
+                .iter()
+                .position(|r| r.object == source)
+                .or_rollback("refresh source bound copies");
             if row.layers.is_empty() {
                 rows.remove(index);
                 if rows.is_empty() {
@@ -62,7 +68,7 @@ impl FundingState<'_> {
                 .resources
                 .iter_mut()
                 .find(|r| r.id == source.card)
-                .unwrap()
+                .or_rollback("refresh source bound copies")
                 .object;
             let recipe = row.materialize_into(object, active, p.roles.merged_permanent(source));
             let definition = object.card;

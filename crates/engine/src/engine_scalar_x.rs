@@ -100,7 +100,7 @@ impl Game {
             .filter(|a| {
                 a.item
                     .source
-                    .expect("cost announcement has object source")
+                    .or_rollback("cost announcement has object source")
                     .id
                     == id
                     && a.item.controller == actor
@@ -577,7 +577,7 @@ impl Game {
         let StackKind::ActivatedAbility { ability } = a.item.kind else {
             unreachable!("activation X announcement")
         };
-        let source = a.item.source.expect("activation source");
+        let source = a.item.source.or_rollback("activation source");
         let definition = source.card.activation(ability);
         let minimum = definition.minimum_x();
         let counted_objects = definition.counted_object_x_cost();
@@ -775,34 +775,16 @@ impl Game {
             self.sacrifice_value_x_intervals(a)
         } else if a.declares_target_value_x() {
             self.target_value_x_intervals(a)
-        } else if a.item.kind == StackKind::Spell
-            && a.item
-                .source
-                .expect("cost announcement has object source")
-                .card
-                .life_x_cost()
-        {
+        } else if a.item.kind == StackKind::Spell && a.item.source?.card.life_x_cost() {
             self.life_x_intervals(a)
         } else if a.item.kind == StackKind::Spell {
-            return Some(
-                self.scalar_x_intervals(
-                    a.item.controller,
-                    a.item
-                        .source
-                        .expect("cost announcement has object source")
-                        .id,
-                ),
-            );
+            return Some(self.scalar_x_intervals(a.item.controller, a.item.source?.id));
         } else {
             self.activation_x_intervals(a)
         };
         Some(XChoiceView {
             alternating: Vec::new(),
-            card: a
-                .item
-                .source
-                .expect("cost announcement has object source")
-                .object,
+            card: a.item.source?.object,
             intervals,
         })
     }
@@ -810,11 +792,9 @@ impl Game {
         let moved_count = || {
             u128::from(
                 self.state
-                    .resolving
-                    .as_ref()
-                    .unwrap()
+                    .active_resolution()
                     .moved_count
-                    .expect("quantity requires a saved resolution count"),
+                    .or_rollback("quantity requires a saved resolution count"),
             )
         };
         let source_counter = |kind| {
@@ -1138,7 +1118,7 @@ impl Game {
                 .state
                 .resolving
                 .as_ref()
-                .unwrap()
+                .or_rollback("active resolution")
                 .sacrificed_power
                 .as_deref()
                 .copied()
@@ -1153,11 +1133,9 @@ impl Game {
             }
             AmountValue::ResolutionSacrificedManaValue => u128::from(
                 self.state
-                    .resolving
-                    .as_ref()
-                    .unwrap()
+                    .active_resolution()
                     .sacrificed_mana_value
-                    .expect("paid sacrifice cost during this resolution"),
+                    .or_rollback("paid sacrifice cost during this resolution"),
             ),
             AmountValue::ExiledCostManaValue => item
                 .event_object
@@ -1195,7 +1173,10 @@ impl Game {
                 self.chosen_cost_creature_power(item).max(0) as u128
             }
             AmountValue::TappedCostCreaturePower => {
-                let event = item.event_object.as_ref().expect("tapped cost subject");
+                let event = item
+                    .event_object
+                    .as_ref()
+                    .or_rollback("tapped cost subject");
                 let EventObjectFacts::CreatureComparison(saved) = event.facts else {
                     unreachable!()
                 };
@@ -1229,7 +1210,7 @@ impl Game {
                 contribution.max(0) as u128
             }
             AmountValue::TargetCreaturePower => {
-                let r = self.state.resolving.as_ref().unwrap();
+                let r = self.state.active_resolution();
                 r.target_card_facts()
                     .iter()
                     .find(|f| f.group == r.target_group)
@@ -1332,7 +1313,7 @@ impl Game {
             AmountValue::DamageReceivedAmount => {
                 item.damage_received
                     .as_ref()
-                    .expect("damage-received amount requires its frozen packet")
+                    .or_rollback("damage-received amount requires its frozen packet")
                     .amount
             }
             AmountValue::DamagedPlayerStat(value) => {
@@ -1368,7 +1349,7 @@ impl Game {
                                 .as_ref()
                                 .map(|event| event.amount)
                         })
-                        .expect("saved damage event"),
+                        .or_rollback("saved damage event"),
                 }
             }
             AmountValue::DamageDealtThisWay => {
@@ -1377,7 +1358,7 @@ impl Game {
                     .as_ref()
                     .filter(|r| r.item.id == item.id)
                     .and_then(|r| r.facts.as_ref()?.damage.as_ref())
-                    .expect("damage quantity requires a preceding damage receipt")
+                    .or_rollback("damage quantity requires a preceding damage receipt")
                     .amount
             }
             AmountValue::CountersRemovedByPrevention => {
@@ -1399,7 +1380,7 @@ impl Game {
             AmountValue::CreatureCombatDamageAmount => {
                 item.creature_combat_event
                     .as_ref()
-                    .expect("equipped combat damage event")
+                    .or_rollback("equipped combat damage event")
                     .amount
             }
             AmountValue::PaidSourceCounterQuantity(kind) => item
@@ -1418,7 +1399,7 @@ impl Game {
             AmountValue::SourceEquipmentCount => self.source_equipment_quantity(item),
             AmountValue::SourcePower => self.signed_source_power(item).max(0) as u128,
             AmountValue::SourceMutations => {
-                let source = item.source.expect("source mutation quantity").object;
+                let source = item.source.or_rollback("source mutation quantity").object;
                 if self.object_ref(source.card) == source {
                     u128::from(self.mutation_count(source))
                 } else {
@@ -1430,9 +1411,11 @@ impl Game {
                     )
                 }
             }
-            AmountValue::LifeEventAmount => {
-                item.life_event.expect("saved life event").amount.max(0) as u128
-            }
+            AmountValue::LifeEventAmount => item
+                .life_event
+                .or_rollback("saved life event")
+                .amount
+                .max(0) as u128,
             AmountValue::ReflexiveTargetLimit => {
                 u128::from(item.reflexive_target_limit.unwrap_or(0))
             }
@@ -1458,7 +1441,7 @@ impl Game {
                 .state
                 .resolving
                 .as_ref()
-                .unwrap()
+                .or_rollback("active resolution")
                 .milled
                 .iter()
                 .filter(|reference| {
@@ -1472,7 +1455,7 @@ impl Game {
                 .state
                 .resolving
                 .as_ref()
-                .unwrap()
+                .or_rollback("active resolution")
                 .milled
                 .iter()
                 .copied()
@@ -1487,9 +1470,7 @@ impl Game {
             AmountValue::MilledCardsOfColor(color) => {
                 let query = self.characteristic_query();
                 self.state
-                    .resolving
-                    .as_ref()
-                    .unwrap()
+                    .active_resolution()
                     .milled
                     .iter()
                     .copied()
@@ -1505,7 +1486,7 @@ impl Game {
                 .state
                 .resolving
                 .as_ref()
-                .unwrap()
+                .or_rollback("active resolution")
                 .milled
                 .iter()
                 .copied()

@@ -474,7 +474,7 @@ impl FundingState<'_> {
             result = Some(world.clone());
             true
         });
-        *self = result.expect("deterministic projected life payment");
+        *self = result.or_rollback("deterministic projected life payment");
     }
 
     pub(super) fn pay_ordinary_projected_life(&mut self, player: Player, amount: i128) {
@@ -534,7 +534,9 @@ impl FundingState<'_> {
                 next.remember_payment_departure(m.before.id);
             }
         }
-        let projection = next.entry_projection.as_ref().unwrap();
+        let Some(projection) = next.entry_projection.as_ref() else {
+            return false;
+        };
         let mut entries_at = projection.entered.len();
         let mut sources = EntrySources::new(projection);
         for m in &moves {
@@ -648,7 +650,9 @@ impl FundingState<'_> {
                 card: row.id,
                 generation: o.generation,
             };
-            let projection = next.entry_projection.as_mut().unwrap();
+            let Some(projection) = next.entry_projection.as_mut() else {
+                return false;
+            };
             if m.uses_next_enchantment_creature_counters && m.destination == Zone::Battlefield {
                 projection.roles.next_enchantment_creature_entry_counters[m.controller.index()] = 0;
             }
@@ -686,33 +690,24 @@ impl FundingState<'_> {
                     .map(Box::new),
             );
             if m.destination == Zone::Battlefield {
-                next.entry_projection
-                    .as_mut()
-                    .unwrap()
-                    .entered
-                    .push(EntryTurnFact {
-                        object: source,
-                        controller: o.controller,
-                        zombie: false,
-                        equipment_or_spacecraft: false,
-                        creature_types: Default::default(),
-                    });
+                projection.entered.push(EntryTurnFact {
+                    object: source,
+                    controller: o.controller,
+                    zombie: false,
+                    equipment_or_spacecraft: false,
+                    creature_types: Default::default(),
+                });
                 if let Some(protector) = m.battle_protector {
-                    next.entry_projection
-                        .as_mut()
-                        .unwrap()
-                        .battle_protectors
-                        .push((source, protector));
+                    projection.battle_protectors.push((source, protector));
                 }
-                let p = next.entry_projection.as_mut().unwrap();
                 if let Some(materials) = m.craft_materials.as_deref() {
-                    p.craft_materials.push((source, materials.clone()));
+                    projection.craft_materials.push((source, materials.clone()));
                 }
-                sources.include(p, row.id, o.card);
+                sources.include(projection, row.id, o.card);
             }
             if m.before.zone == Zone::Stack && !m.cast_added_creature_types.is_empty() {
                 subtypes::continue_cast_type_effects(
-                    &mut next.entry_projection.as_mut().unwrap().roles,
+                    &mut projection.roles,
                     m.before.reference,
                     source,
                     m.destination,
@@ -744,16 +739,17 @@ impl FundingState<'_> {
             {
                 let source = next.reference(m.before.id);
                 let origin = next.ability_origin(source.card);
-                next.entry_projection
-                    .as_mut()
-                    .unwrap()
-                    .entry_values
-                    .get_or_insert_default()
-                    .push(entry_choices::ChoiceRow {
-                        object: source,
-                        value,
-                        origin,
-                    });
+                match next.entry_projection.as_mut() {
+                    Some(value) => value,
+                    None => return false,
+                }
+                .entry_values
+                .get_or_insert_default()
+                .push(entry_choices::ChoiceRow {
+                    object: source,
+                    value,
+                    origin,
+                });
             }
         }
         for &i in order {
@@ -762,7 +758,9 @@ impl FundingState<'_> {
                 continue;
             }
             let source = next.reference(m.before.id);
-            let p = next.entry_projection.as_mut().unwrap();
+            let Some(p) = next.entry_projection.as_mut() else {
+                return false;
+            };
             if !Self::entry_has_timestamp(m) {
                 continue;
             }
@@ -779,7 +777,12 @@ impl FundingState<'_> {
                 && let Some(row) = rows.iter_mut().find(|row| row.object == source)
             {
                 row.original_provider_time = Some(timestamp - 1);
-                row.layers.last_mut().unwrap().value.provider_timestamp = timestamp;
+                match row.layers.last_mut() {
+                    Some(value) => value,
+                    None => return false,
+                }
+                .value
+                .provider_timestamp = timestamp;
             }
             keyword_counters::sync_effects(
                 &mut p.roles,
@@ -886,7 +889,9 @@ impl FundingState<'_> {
             {
                 let source = next.reference(m.before.id);
                 let active = copy_grant_origins::program_grant_active(&next, source);
-                let p = next.entry_projection.as_mut().unwrap();
+                let Some(p) = next.entry_projection.as_mut() else {
+                    return false;
+                };
                 let origin = active.then(|| p.roles.next_timestamp());
                 p.provided_origins.retain(|(object, _)| *object != source);
                 p.provided_origins.push((source, origin));
@@ -902,7 +907,7 @@ impl FundingState<'_> {
             .then(|| {
                 next.entry_projection
                     .as_mut()
-                    .unwrap()
+                    .or_rollback("entry projection")
                     .roles
                     .next_timestamp()
             });
@@ -912,8 +917,12 @@ impl FundingState<'_> {
                 && let Some(origin) = m.ghost_vacuum_after
             {
                 let recipient = next.reference(m.before.id);
-                let p = next.entry_projection.as_mut().unwrap();
-                let timestamp = ghost_timestamp.expect("ghost entries have a timestamp");
+                let Some(p) = next.entry_projection.as_mut() else {
+                    return false;
+                };
+                let Some(timestamp) = ghost_timestamp else {
+                    return false;
+                };
                 p.roles
                     .creature_types
                     .push(subtypes::CreatureTypesEffectView {
@@ -942,11 +951,12 @@ impl FundingState<'_> {
                 && let Some(source) = m.as_entry_treasure_source()
             {
                 let recipient = next.reference(m.before.id);
-                next.entry_projection
-                    .as_mut()
-                    .unwrap()
-                    .roles
-                    .grant_returned_treasure(recipient, source, m.controller);
+                match next.entry_projection.as_mut() {
+                    Some(value) => value,
+                    None => return false,
+                }
+                .roles
+                .grant_returned_treasure(recipient, source, m.controller);
             }
         }
         for m in &moves {
@@ -955,18 +965,21 @@ impl FundingState<'_> {
                 && let Some(source) = m.as_entry_skeleton_source()
             {
                 let recipient = next.reference(m.before.id);
-                let p = next.entry_projection.as_mut().unwrap();
+                let Some(p) = next.entry_projection.as_mut() else {
+                    return false;
+                };
                 return_links::apply_skeleton_return(&mut p.roles, recipient, source);
             }
         }
         for m in &moves {
             if !m.skipped && m.destination == Zone::Battlefield && m.has_riot_haste() {
                 let recipient = next.reference(m.before.id);
-                next.entry_projection
-                    .as_mut()
-                    .unwrap()
-                    .roles
-                    .grant_riot_haste(recipient);
+                match next.entry_projection.as_mut() {
+                    Some(value) => value,
+                    None => return false,
+                }
+                .roles
+                .grant_riot_haste(recipient);
             }
         }
         for m in &moves {
@@ -976,7 +989,9 @@ impl FundingState<'_> {
             {
                 let recipient = next.reference(m.before.id);
                 let turn = next.game.state.turn;
-                let p = next.entry_projection.as_mut().unwrap();
+                let Some(p) = next.entry_projection.as_mut() else {
+                    return false;
+                };
                 let timestamp = p.roles.next_timestamp();
                 p.roles.keyword_effects.push(KeywordEffectView {
                     recipient,
@@ -996,21 +1011,23 @@ impl FundingState<'_> {
         }
         for m in &moves {
             if !m.skipped {
-                next.entry_projection
-                    .as_mut()
-                    .unwrap()
-                    .hand_size
-                    .forget(m.before.reference);
+                match next.entry_projection.as_mut() {
+                    Some(value) => value,
+                    None => return false,
+                }
+                .hand_size
+                .forget(m.before.reference);
             }
         }
         for i in Game::hand_entry_order_for(&moves, order, next.active) {
             let m = &moves[i];
             let source = next.reference(m.before.id);
-            next.entry_projection
-                .as_mut()
-                .unwrap()
-                .hand_size
-                .register(source, m.before.card);
+            match next.entry_projection.as_mut() {
+                Some(value) => value,
+                None => return false,
+            }
+            .hand_size
+            .register(source, m.before.card);
         }
         let mut controlled = None;
         for m in &moves {
@@ -1020,7 +1037,9 @@ impl FundingState<'_> {
             }
             if let Some(target) = m.attachment {
                 let controller = next.object(target.card).controller;
-                let p = next.entry_projection.as_mut().unwrap();
+                let Some(p) = next.entry_projection.as_mut() else {
+                    return false;
+                };
                 let bases = controlled.get_or_insert_with(|| {
                     let mut seen = linear::IdSet::default();
                     for row in &p.controls.bases {
@@ -1042,7 +1061,9 @@ impl FundingState<'_> {
                 && let Some((ReturnKind::WithoutAbilities, source)) = m.return_modification
             {
                 let recipient = next.reference(m.before.id);
-                let p = next.entry_projection.as_mut().unwrap();
+                let Some(p) = next.entry_projection.as_mut() else {
+                    return false;
+                };
                 let timestamp = p.roles.next_timestamp();
                 p.roles
                     .resolved_ability_modifications
@@ -1058,7 +1079,9 @@ impl FundingState<'_> {
                 && let Some(source) = m.blank_with_haste_after
             {
                 let recipient = next.reference(m.before.id);
-                let p = next.entry_projection.as_mut().unwrap();
+                let Some(p) = next.entry_projection.as_mut() else {
+                    return false;
+                };
                 let timestamp = p.roles.next_timestamp();
                 p.roles
                     .resolved_ability_modifications
@@ -1089,7 +1112,9 @@ impl FundingState<'_> {
             next.resources[next.resource_by_id[source.card as usize]]
                 .object
                 .attached_to = Some(recipient);
-            let p = next.entry_projection.as_mut().unwrap();
+            let Some(p) = next.entry_projection.as_mut() else {
+                return false;
+            };
             let timestamp = p.roles.next_timestamp();
             if reconfigure {
                 p.roles
@@ -1131,7 +1156,9 @@ impl FundingState<'_> {
             } else {
                 Default::default()
             };
-            let projection = next.entry_projection.as_mut().unwrap();
+            let Some(projection) = next.entry_projection.as_mut() else {
+                return false;
+            };
             // The final control layer may differ from the movement's initial controller.
             // The first pass appended exactly one record per non-skipped
             // battlefield movement, in this same order.
@@ -1241,7 +1268,11 @@ impl FundingState<'_> {
                 .counters = total.hot();
             live_counters::set(&mut next.named_counters, *object, total.into_named());
             keyword_counters::sync_effects(
-                &mut next.entry_projection.as_mut().unwrap().roles,
+                &mut match next.entry_projection.as_mut() {
+                    Some(value) => value,
+                    None => return false,
+                }
+                .roles,
                 *object,
                 before,
                 after,
@@ -1384,7 +1415,11 @@ impl<'g> FundingState<'g> {
                     .counters = total.hot();
                 live_counters::set(&mut next.named_counters, object, total.into_named());
                 keyword_counters::sync_effects(
-                    &mut next.entry_projection.as_mut().unwrap().roles,
+                    &mut next
+                        .entry_projection
+                        .as_mut()
+                        .or_rollback("entry projection")
+                        .roles,
                     object,
                     before,
                     after,
@@ -1534,9 +1569,10 @@ impl<'g> FundingState<'g> {
                 || step.self_grant.map_or(source.object.card, |g| g.0),
                 |f| f.definition,
             );
-            let ability = step
-                .borrowed
-                .map_or_else(|| card.activation(step.ability.unwrap()), |b| b.rules());
+            let ability = step.borrowed.map_or_else(
+                || card.activation(step.ability.or_rollback("ability")),
+                |b| b.rules(),
+            );
             let Some(spec) = ability
                 .cost
                 .additional
@@ -1606,7 +1642,7 @@ impl<'g> FundingState<'g> {
                     &mut |world, sacrifice_value| {
                         let bound_step = sacrifice_value.map(|value| {
                             let mut bound = step.clone();
-                            let output = bound.output.as_mut().expect("scaled mana output");
+                            let output = bound.output.as_mut().or_rollback("scaled mana output");
                             output.recipe = output.recipe.with_sacrifice_mana_value(value);
                             bound
                         });
@@ -1707,7 +1743,7 @@ impl FundingState<'_> {
         let origin = self
             .entry_projection
             .as_mut()
-            .unwrap()
+            .or_rollback("entry projection")
             .roles
             .next_acquisition();
         let row = temporary_copy::Row::as_entry(
@@ -1721,7 +1757,7 @@ impl FundingState<'_> {
         if self.face_down(object.card) {
             self.entry_projection
                 .as_mut()
-                .unwrap()
+                .or_rollback("entry projection")
                 .temporary_copies
                 .get_or_insert_default()
                 .push(row);
@@ -1730,14 +1766,17 @@ impl FundingState<'_> {
         let target = &mut self.resources[self.resource_by_id[object.card as usize]].object;
         let recipe = row
             .materialize_into(target, Some(row.active()), None)
-            .expect("the chosen entry copy has an active layer");
+            .or_rollback("the chosen entry copy has an active layer");
         if let Some(rows) = self.copy_recipes.as_mut() {
             rows.retain(|row| row.object != object);
         }
         let recipes = self.copy_recipes.get_or_insert_default();
         let index = recipes.partition_point(|row| row.object.card < object.card);
         recipes.insert(index, copies::CopyRow { object, recipe });
-        let p = self.entry_projection.as_mut().unwrap();
+        let p = self
+            .entry_projection
+            .as_mut()
+            .or_rollback("entry projection");
         p.copy_origins.retain(|(source, _)| *source != object);
         p.copy_origins.push((object, Some(origin)));
         linear::order(&mut p.copy_origins, |(r, _)| linear::identity(Some(*r)));

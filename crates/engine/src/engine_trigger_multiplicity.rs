@@ -371,7 +371,7 @@ impl Game {
             .state
             .pending_triggers
             .last_mut()
-            .expect("queued event trigger");
+            .or_rollback("queued event trigger");
         let StackKind::TriggeredAbility { ability } = packet.kind else {
             unreachable!("event trigger kind")
         };

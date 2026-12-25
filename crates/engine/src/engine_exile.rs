@@ -107,7 +107,7 @@ impl ExilePlayExpiry {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn top_library_cards(game: &Game, player: Player, amount: u128) -> Vec<CardId> {
     let library = &game.state.players[player.index()].library;
-    let count = usize::try_from(amount.min(library.len() as u128)).unwrap();
+    let count = usize::try_from(amount.min(library.len() as u128)).capacity("top library cards");
     library
         .iter()
         .rev()
@@ -272,7 +272,7 @@ impl Game {
             || self.linked_exile_play(player, card).is_some()
     }
     pub(super) fn grant_remembered_exile_land_play(&mut self, player: Player) {
-        let cards = std::mem::take(&mut self.state.resolving.as_mut().unwrap().milled);
+        let cards = std::mem::take(&mut self.state.active_resolution_mut().milled);
         for object in cards {
             let card = self.state.objects[object.card as usize].card;
             let has_land_face = card.is_land()
@@ -365,7 +365,7 @@ impl Game {
             .exile_permissions
             .iter_mut()
             .find(|r| r.object == object && r.player == player)
-            .unwrap();
+            .or_rollback("grant source bound exile cast");
         row.source = Some(source);
         row.cast_only = true;
         row.spend_any_mana = true;
@@ -426,7 +426,7 @@ impl Game {
         self.exile_top_play_from(player, player, amount, next_turn);
     }
     pub(super) fn exile_random_hand_card_remember(&mut self, players: PlayerSet, item: &SpellView) {
-        self.state.resolving.as_mut().unwrap().milled.clear();
+        self.state.active_resolution_mut().milled.clear();
         let Some(player) = self.program_players(players, item).next() else {
             return;
         };
@@ -450,17 +450,17 @@ impl Game {
             return false;
         };
         if self.state.objects[object.card as usize].card.is_land() {
-            let skip_to = self.state.resolving.as_ref().unwrap().pc;
+            let skip_to = self.state.active_resolution().pc;
             self.state.pending = Pending::EffectOptional { player, skip_to };
         } else {
-            self.state.resolving.as_mut().unwrap().milled.clear();
+            self.state.active_resolution_mut().milled.clear();
             self.offer_exact_free_cast(player, object, Zone::Exile, None);
         }
         true
     }
 
     pub(super) fn complete_optional_remembered_exile_land(&mut self, accept: bool) {
-        let resolution = self.state.resolving.as_ref().unwrap();
+        let resolution = self.state.active_resolution();
         if resolution.program.get(resolution.pc.saturating_sub(1))
             != Some(&Instruction::MayDeployRememberedExileLandOrCastFree)
         {
@@ -470,7 +470,7 @@ impl Game {
         let land = self
             .exact_remembered_exile()
             .filter(|&object| self.state.objects[object.card as usize].card.is_land());
-        self.state.resolving.as_mut().unwrap().milled.clear();
+        self.state.active_resolution_mut().milled.clear();
         if accept && let Some(land) = land {
             let mut movement = self.entry_move(land.card, Zone::Battlefield, false);
             movement.controller = player;
@@ -556,7 +556,7 @@ impl Game {
         let cards =
             self.random_graveyard_cards(player, usize::from(amount), |card| filter.matches(card));
         let events = self.move_objects_raw(&cards, Zone::Exile);
-        self.state.resolving.as_mut().unwrap().milled = events
+        self.state.active_resolution_mut().milled = events
             .iter()
             .filter(|event| event.moved && event.was_card && event.destination == Zone::Exile)
             .flat_map(ZoneChange::objects_after)
@@ -624,7 +624,7 @@ impl Game {
     }
 
     pub(super) fn put_counters_on_remembered_exiles(&mut self, kind: CounterKind, amount: u16) {
-        let objects = self.state.resolving.as_ref().unwrap().milled.clone();
+        let objects = self.state.active_resolution().milled.clone();
         for object in objects {
             let current = &self.state.objects[object.card as usize];
             if current.zone == Zone::Exile
@@ -771,7 +771,10 @@ impl Game {
         };
         let event = self.move_object(id, Zone::Exile);
         if event.moved && event.destination == Zone::Exile {
-            let source = item.source.expect("lore permission has a source").object;
+            let source = item
+                .source
+                .or_rollback("lore permission has a source")
+                .object;
             if (self.on_battlefield(source.card) && self.object_ref(source.card) == source)
                 || counter_placement_history::lore_placed(
                     &self.state.counter_placement_history,
@@ -865,7 +868,7 @@ impl Game {
                     None,
                     ExilePlayExpiry::WhileExiled,
                 )
-                .expect("face-down play permission requires an exact exile object");
+                .or_rollback("face-down play permission requires an exact exile object");
             permission.spend_any_mana = spend_any_mana;
         }
     }
@@ -891,7 +894,7 @@ impl Game {
         player: Player,
         subtype: &'static str,
     ) {
-        let exiled = std::mem::take(&mut self.state.resolving.as_mut().unwrap().milled);
+        let exiled = std::mem::take(&mut self.state.active_resolution_mut().milled);
         for object in exiled {
             if self.object_ref(object.card) == object
                 && self.state.objects[object.card as usize].zone == Zone::Exile
@@ -932,7 +935,7 @@ impl Game {
                 break;
             }
         }
-        self.state.resolving.as_mut().unwrap().milled = hits.into();
+        self.state.active_resolution_mut().milled = hits.into();
     }
 
     pub(super) fn exile_top_play_while_control_subtype(
@@ -1138,7 +1141,7 @@ impl Game {
             }
         }
         let disguised =
-            || Card::from_name("@face-down/disguise").expect("pinned catalogue identity");
+            || Card::from_name("@face-down/disguise").or_rollback("pinned catalogue identity");
         physical.disguise_spec().is_some()
             && (sorcery || self.cast_timing_granted(actor, disguised()))
             && self.disguise_mana_fundable_with_surcharge(actor, object.card, surcharge.get())
@@ -1152,7 +1155,7 @@ impl Game {
     }
 
     pub(super) fn configure_taxed_exile_cast(item: &mut SpellView, surcharge: u32) {
-        let cast = item.cast.as_mut().expect("taxed exile cast");
+        let cast = item.cast.as_mut().or_rollback("taxed exile cast");
         cast.exile_play_surcharge = surcharge;
         // Separate permissions cannot lend terms to the route being used.
         cast.spend_any_mana = false;
@@ -1175,12 +1178,14 @@ impl Game {
             self.cast_item(actor, object.card, [0; 6])
         };
         self.set_cast_face(&mut item, face);
-        let cast = item.cast.as_mut().expect("taxed exile cast");
+        let cast = item.cast.as_mut().or_rollback("taxed exile cast");
         cast.method = method;
         cast.flash_surcharge = flash_surcharge;
         if method == CastMethod::Sneak {
             Self::configure_sneak(&mut item);
-        } else if method == CastMethod::Free && item.source.unwrap().card.x_symbols() > 0 {
+        } else if method == CastMethod::Free
+            && item.source.or_rollback("object source").card.x_symbols() > 0
+        {
             item.x = Some(0);
         }
         Self::configure_taxed_exile_cast(&mut item, surcharge.get());
@@ -1195,7 +1200,7 @@ impl Game {
     ) -> bool {
         let ids = top_library_cards(self, player, amount);
         let events = self.move_objects_raw(&ids, Zone::Exile);
-        self.state.resolving.as_mut().unwrap().milled = events
+        self.state.active_resolution_mut().milled = events
             .iter()
             .filter(|e| e.moved && e.destination == Zone::Exile)
             .map(|e| e.after)
@@ -1219,7 +1224,7 @@ impl Game {
         let owner = chooser.other();
         let ids = top_library_cards(self, owner, amount);
         let events = self.move_objects_raw(&ids, Zone::Exile);
-        self.state.resolving.as_mut().unwrap().milled = events
+        self.state.active_resolution_mut().milled = events
             .iter()
             .filter(|event| event.moved && event.destination == Zone::Exile)
             .map(|event| event.after)
@@ -1280,7 +1285,7 @@ impl Game {
     pub(super) fn exile_until_source_leaves_remember_prior(&mut self, item: &SpellView) {
         let source = item
             .source
-            .expect("source-linked exile has a source")
+            .or_rollback("source-linked exile has a source")
             .object;
         let prior = self
             .state
@@ -1299,7 +1304,7 @@ impl Game {
                 && event.before.zone == Zone::Battlefield
                 && event.before.kinds & 1 != 0
         });
-        self.state.resolving.as_mut().unwrap().milled = if exiled_creature {
+        self.state.active_resolution_mut().milled = if exiled_creature {
             prior
         } else {
             Default::default()
@@ -1602,9 +1607,7 @@ impl Game {
                 if !entrants.is_empty() && self.queue_trigger(source, index) {
                     self.add_entry_trigger_multiplicity(source, entrants);
                     self.state
-                        .pending_triggers
-                        .last_mut()
-                        .unwrap()
+                        .pending_trigger_mut()
                         .refer_objects(entrants.iter().copied());
                 }
             }
@@ -1650,7 +1653,7 @@ impl Game {
                 // including raw returns and tokens, exactly once after the whole batch.
                 let placed_by = event
                     .entry_counter_player
-                    .expect("battlefield entry controller");
+                    .or_rollback("battlefield entry controller");
                 let counters = self.counter_amounts(event.after.card).to_owned();
                 // A successful true zone entry has a fresh exact incarnation.
                 self.controlled_creature_counter_events(
@@ -1673,7 +1676,7 @@ impl Game {
                         self.counter_amounts(event.after.card).to_owned(),
                         event
                             .entry_counter_player
-                            .expect("battlefield entry controller"),
+                            .or_rollback("battlefield entry controller"),
                     )
                 })
                 .collect();
@@ -1732,14 +1735,20 @@ impl Game {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn configure_exile_free_cast(item: &mut SpellView, flash_surcharge: bool) {
-        let cast = item.cast.as_mut().unwrap();
+        let cast = item.cast.as_mut().or_rollback("cast record");
         cast.method = CastMethod::Free;
         cast.flash_surcharge = flash_surcharge;
         cast.spend_any_mana = false;
         cast.exile_on_graveyard = false;
         cast.bottom_on_graveyard = false;
         cast.stash_origin = false;
-        if item.source.expect("cast spell has source").card.x_symbols() > 0 {
+        if item
+            .source
+            .or_rollback("cast spell has source")
+            .card
+            .x_symbols()
+            > 0
+        {
             item.x = Some(0);
         }
     }
@@ -2100,13 +2109,13 @@ pub(super) fn threshold_linked_source_available<W: ability_world::Characteristic
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn configure_airbend_cast(item: &mut SpellView, flash_surcharge: bool) {
-        let cast = item.cast.as_mut().expect("cast information");
+        let cast = item.cast.as_mut().or_rollback("cast information");
         cast.method = CastMethod::Airbend;
         cast.flash_surcharge = flash_surcharge;
         cast.spend_any_mana = false;
         cast.exile_on_graveyard = false;
         cast.stash_origin = false;
-        if item.source.expect("cast source").card.x_symbols() > 0 {
+        if item.source.or_rollback("cast source").card.x_symbols() > 0 {
             item.x = Some(0);
         }
     }
@@ -2173,11 +2182,11 @@ impl Game {
             .map(waterbend::generic_cost)
     }
     pub(super) fn configure_linked_waterbend_cast(item: &mut SpellView, flash_surcharge: bool) {
-        let cast = item.cast.as_mut().expect("cast information");
+        let cast = item.cast.as_mut().or_rollback("cast information");
         cast.method = CastMethod::LinkedExileWaterbend;
         cast.flash_surcharge = flash_surcharge;
         Self::configure_linked_paid_cast(item, None);
-        if item.source.expect("cast source").card.x_symbols() > 0 {
+        if item.source.or_rollback("cast source").card.x_symbols() > 0 {
             item.x = Some(0);
         }
     }
@@ -2247,7 +2256,7 @@ impl Game {
     ) {
         let base = self
             .linked_waterbend_cost(player, object, source)
-            .expect("approved linked waterbend permission");
+            .or_rollback("approved linked waterbend permission");
         let mut item = self.cast_item(player, object.card, [0; 6]);
         self.set_cast_face(&mut item, face);
         self.select_linked_paid_cast(&mut item, None);

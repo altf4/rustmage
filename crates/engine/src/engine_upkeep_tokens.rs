@@ -24,7 +24,7 @@ impl Game {
                 })
                 .count(),
         )
-        .expect("arena count fits u64");
+        .capacity("arena count fits u64");
         let mut delayed = item.clone();
         delayed.id = self.next_stack_id();
         delayed.kind = StackKind::DelayedTokenCreation { token, amount };

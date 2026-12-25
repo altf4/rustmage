@@ -156,7 +156,7 @@ impl Game {
             });
         recipe.copied_trigger_group = Some(
             NonZeroU32::new(u32::try_from(index + 1).capacity("copied trigger groups exhausted"))
-                .unwrap(),
+                .or_rollback("recipe with triggers"),
         );
         recipe
     }

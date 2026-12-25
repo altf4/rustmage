@@ -174,7 +174,7 @@ impl Game {
         proposed: Option<&Action>,
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
-        let s = self.zone_search().unwrap();
+        let s = self.zone_search().or_rollback("zone search");
         if s.zones.is_none() {
             if s.may_decline_zones
                 && emit(Action::ChooseSearchZones {
@@ -196,7 +196,10 @@ impl Game {
         if let Some(&Action::ChooseSearch { card }) = proposed {
             return selectable(card) && emit(Action::ChooseSearch { card });
         }
-        let (library, graveyard) = s.zones.unwrap();
+        let (library, graveyard) = match s.zones {
+            Some(value) => value,
+            None => return false,
+        };
         let may_access_outside = self.decision_controller(s.player) == s.player;
         let outside_open = s.outside.as_ref().is_some_and(|outside| outside.open);
         if s.outside.is_some() {
@@ -232,7 +235,7 @@ impl Game {
         }
         if may_access_outside {
             for (index, &card) in self.zone_search_outside_pool(s).iter().enumerate() {
-                let index = u16::try_from(index).expect("outside pool bound");
+                let index = u16::try_from(index).capacity("outside pool bound");
                 if s.filter.matches(card)
                     && selected_outside != Some(index)
                     && emit(Action::ChooseCombinedOutsideCard { index })
@@ -247,10 +250,10 @@ impl Game {
         self.state
             .linked_choices
             .as_mut()
-            .unwrap()
+            .or_rollback("linked choice")
             .zone_search
             .as_mut()
-            .unwrap()
+            .or_rollback("zone search")
             .zones = Some((library, graveyard));
     }
     pub(super) fn has_zone_search(&self) -> bool {
@@ -261,15 +264,15 @@ impl Game {
             .state
             .linked_choices
             .as_mut()
-            .unwrap()
+            .or_rollback("linked choice")
             .zone_search
             .as_mut()
-            .unwrap();
-        let zones = s.zones.as_mut().unwrap();
+            .or_rollback("zone search");
+        let zones = s.zones.as_mut().or_rollback("zones");
         match source {
             CombinedSearchSource::Library => zones.0 = true,
             CombinedSearchSource::Graveyard => zones.1 = true,
-            CombinedSearchSource::Outside => s.outside.as_mut().unwrap().open = true,
+            CombinedSearchSource::Outside => s.outside.as_mut().or_rollback("outside").open = true,
         }
     }
     pub(super) fn choose_zone_search_card(&mut self, id: CardId) {
@@ -278,10 +281,10 @@ impl Game {
             .state
             .linked_choices
             .as_mut()
-            .unwrap()
+            .or_rollback("linked choice")
             .zone_search
             .as_mut()
-            .unwrap();
+            .or_rollback("zone search");
         s.selected = Some(reference);
         if let Some(outside) = &mut s.outside {
             outside.selected = None;
@@ -292,26 +295,26 @@ impl Game {
             .state
             .linked_choices
             .as_mut()
-            .unwrap()
+            .or_rollback("linked choice")
             .zone_search
             .as_mut()
-            .unwrap();
+            .or_rollback("zone search");
         s.selected = None;
-        s.outside.as_mut().unwrap().selected = Some(index);
+        s.outside.as_mut().or_rollback("outside").selected = Some(index);
     }
     pub(super) fn finish_zone_search(&mut self) {
-        let s = self.zone_search().unwrap();
+        let s = self.zone_search().or_rollback("zone search");
         let selected = self.zone_search_selected(s);
         let selected_outside = self.zone_search_outside_selection(s);
         let s = self
             .state
             .linked_choices
             .as_mut()
-            .unwrap()
+            .or_rollback("linked choice")
             .zone_search
             .take()
-            .unwrap();
-        let library = s.zones.unwrap().0;
+            .or_rollback("zone search");
+        let library = s.zones.or_rollback("zones").0;
         if library {
             self.library_searched(s.player);
         }

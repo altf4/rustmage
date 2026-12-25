@@ -43,7 +43,7 @@ impl Game {
                         || source.card.unkicked_mode_count().is_none_or(|count| {
                             source
                                 .card
-                                .selected_mode_count(u16::try_from(index).expect("mode index"))
+                                .selected_mode_count(u16::try_from(index).capacity("mode index"))
                                 == Some(count)
                         }))
             })
@@ -55,7 +55,9 @@ impl Game {
         base: ManaCost,
     ) -> bool {
         let card = self.state.objects[id as usize].card;
-        let costs = card.tiered_costs().expect("Tiered recipe");
+        let Some(costs) = card.tiered_costs() else {
+            return false;
+        };
         let Effect::Modal(modes) = card.effect() else {
             unreachable!("complete Tiered modal body")
         };
@@ -71,7 +73,10 @@ impl Game {
         index: usize,
         kicker_changes_targets: bool,
     ) -> bool {
-        let mode = &a.item.modes().expect("modal announcement")[index];
+        let mode = &match a.item.modes() {
+            Some(value) => value,
+            None => return false,
+        }[index];
         !(a.item
             .mode_count_and_limit(index)
             .is_some_and(|(count, limit)| u32::from(count) > limit)
@@ -83,7 +88,10 @@ impl Game {
     }
 
     pub(super) fn mode_choice_fundable(&self, a: &Announcement, index: usize) -> bool {
-        let mode = &a.item.modes().expect("modal announcement")[index];
+        let mode = &match a.item.modes() {
+            Some(value) => value,
+            None => return false,
+        }[index];
         let kicker_changes_targets = a.item.kind == StackKind::Spell
             && a.pay_window
             && a.item
@@ -100,21 +108,21 @@ impl Game {
                     .is_some_and(|source| source.card.unkicked_mode_count().is_some()))
         {
             let mut proposal = a.clone();
-            proposal.item.mode = Some(u16::try_from(index).expect("mode index"));
+            proposal.item.mode = Some(u16::try_from(index).capacity("mode index"));
             proposal.plan = mode.targets;
-            return proposal
-                .item
-                .source
-                .expect("cost announcement has object source")
-                .card
-                .kicker_selections()
-                .any(|slots| self.kicker_choice_fundable(&proposal, slots));
+            return match proposal.item.source {
+                Some(value) => value,
+                None => return false,
+            }
+            .card
+            .kicker_selections()
+            .any(|slots| self.kicker_choice_fundable(&proposal, slots));
         }
-        let card = a
-            .item
-            .source
-            .expect("cost announcement has object source")
-            .card;
+        let card = match a.item.source {
+            Some(value) => value,
+            None => return false,
+        }
+        .card;
         let x_limits_targets = mode.targets.has_chosen_x_target_value();
         let x_changes_target_payment = a.item.kind == StackKind::Spell
             && a.pay_window
@@ -129,9 +137,11 @@ impl Game {
                     .item_targets_available(&a.item, mode.targets.bind_chosen_x_target_value(0));
             }
             let mut proposal = a.clone();
-            proposal.item.mode = Some(u16::try_from(index).expect("mode index"));
+            proposal.item.mode = Some(u16::try_from(index).capacity("mode index"));
             proposal.plan = mode.targets;
-            let source = a.item.source.expect("modal spell source");
+            let Some(source) = a.item.source else {
+                return false;
+            };
             return !self
                 .scalar_x_intervals_with_announcement(
                     a.item.controller,
@@ -146,7 +156,7 @@ impl Game {
             && self.announcement_requires_target_payment(a)
         {
             let mut proposal = a.clone();
-            proposal.item.mode = Some(u16::try_from(index).expect("mode index"));
+            proposal.item.mode = Some(u16::try_from(index).capacity("mode index"));
             proposal.plan = self.target_spec(&proposal.item);
             return proposal
                 .cost_options()
@@ -154,7 +164,7 @@ impl Game {
         }
         if a.pay_window && self.item_has_equipment_activation_target_discount(&a.item) {
             let mut proposal = a.clone();
-            proposal.item.mode = Some(u16::try_from(index).expect("mode index"));
+            proposal.item.mode = Some(u16::try_from(index).capacity("mode index"));
             proposal.plan = self.target_spec(&proposal.item);
             return self.announcement_activation_target_fundable(&proposal, None, false);
         }
@@ -173,7 +183,7 @@ impl Game {
             return false;
         }
         let mut proposal = a.clone();
-        proposal.item.mode = Some(u16::try_from(index).expect("mode index"));
+        proposal.item.mode = Some(u16::try_from(index).capacity("mode index"));
         proposal.plan = mode.targets;
         proposal
             .cost_options()
@@ -344,7 +354,7 @@ impl Game {
             .iter()
             .filter(|event| event.moved && event.destination == Zone::Library)
             .count();
-        self.state.resolving.as_mut().unwrap().moved_count =
+        self.state.active_resolution_mut().moved_count =
             Some(u64::try_from(count).capacity("shuffled card count exhausted"));
     }
 
@@ -368,7 +378,7 @@ impl Game {
             if !self.valid_library_target(item, *bound) {
                 continue;
             }
-            let object = bound.object.expect("public targeted object");
+            let object = bound.object.or_rollback("public targeted object");
             let before = self.object_view(object.card);
             let event = self.move_object(object.card, Zone::Library);
             // CR701.24c: replacement of the move does not cancel the shuffle.
@@ -388,7 +398,7 @@ impl Game {
     pub(super) fn multiply_target_stats(&mut self, item: &SpellView, factor: u8) {
         let extra = i128::from(factor)
             .checked_sub(1)
-            .expect("positive multiplier");
+            .or_rollback("positive multiplier");
         let affected = item
             .targets
             .iter()

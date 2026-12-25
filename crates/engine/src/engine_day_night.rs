@@ -180,7 +180,11 @@ impl entries::EntryMove {
         } else if copied.is_some() {
             // An as-entry copy effect continues to set the new permanent's
             // characteristics on either face. Turn only its underlying card.
-            movement.copy_preparation.as_mut().unwrap().entering_face = Some(back);
+            movement
+                .copy_preparation
+                .as_mut()
+                .or_rollback("copy preparation")
+                .entering_face = Some(back);
         } else {
             movement.project_printed_face(back);
             if !back.enchants_player() {

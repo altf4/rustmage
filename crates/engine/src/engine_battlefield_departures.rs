@@ -169,8 +169,11 @@ impl DepartureObservers {
 
 impl Game {
     pub(super) fn finish_chosen_creature(&mut self, chosen: Option<ObjectRef>, stats: Stats) {
-        let item = &self.state.resolving.as_ref().unwrap().item;
-        let source = item.source.expect("linked creature choice source").object;
+        let item = &self.state.active_resolution().item;
+        let source = item
+            .source
+            .or_rollback("linked creature choice source")
+            .object;
         let recipients = self.player_creature_recipients(PlayerSet::Each, item);
         if let Some(chosen) = chosen
             && self.on_battlefield(source.card)
@@ -501,14 +504,12 @@ impl Game {
                         && source.controller == before.controller
                         && self.queue_zone_trigger(source, index, event)
                     {
-                        self.state
-                            .pending_triggers
-                            .last_mut()
-                            .unwrap()
-                            .set_event_object(EventObjectView::with_attached_equipment(
+                        self.state.pending_trigger_mut().set_event_object(
+                            EventObjectView::with_attached_equipment(
                                 before.reference,
                                 equipment.clone(),
-                            ));
+                            ),
+                        );
                     }
                     continue;
                 }
@@ -539,8 +540,7 @@ impl Game {
                 };
                 if matched && self.queue_zone_trigger(source, index, event) {
                     if ability.condition.event() == TriggerCondition::CreatureBlockingSourceDies {
-                        self.state.pending_triggers.last_mut().unwrap().event_player =
-                            Some(before.controller);
+                        self.state.pending_trigger_mut().event_player = Some(before.controller);
                     }
                     self.capture_battlefield_departure_facts(event, ability.program);
                 }
@@ -585,7 +585,7 @@ impl Game {
                         continue;
                     }
                     let mut includes_death = first.is_creature_death();
-                    let packet = self.state.pending_triggers.last_mut().unwrap();
+                    let packet = self.state.pending_trigger_mut();
                     for event in matching {
                         includes_death |= event.is_creature_death();
                         packet.refer_zone_event(event);
@@ -763,9 +763,7 @@ impl Game {
 
     fn bind_battlefield_departure_facts(&mut self, event: &ZoneChange, facts: EventObjectFacts) {
         self.state
-            .pending_triggers
-            .last_mut()
-            .unwrap()
+            .pending_trigger_mut()
             .set_event_object(EventObjectView {
                 object: event.before.reference,
                 facts,

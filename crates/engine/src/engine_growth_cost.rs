@@ -412,10 +412,10 @@ impl Game {
             self.state
                 .roles
                 .as_mut()
-                .unwrap()
+                .or_rollback("active roles")
                 .base_stats
                 .last_mut()
-                .unwrap()
+                .or_rollback("base stats")
                 .permanent = true;
         }
         if keywords != Keywords::NONE {
@@ -423,10 +423,10 @@ impl Game {
             self.state
                 .roles
                 .as_mut()
-                .unwrap()
+                .or_rollback("active roles")
                 .keyword_effects
                 .last_mut()
-                .unwrap()
+                .or_rollback("keyword effects")
                 .expires_turn = None;
         }
         if let Some(ability) = ability {
@@ -544,7 +544,7 @@ impl Game {
         false
     }
     pub(super) fn announce_returned_aura_ability(&mut self, grantor: ObjectRef) {
-        let row = returned_auras::row(self, grantor.card).expect("active returned Aura");
+        let row = returned_auras::row(self, grantor.card).or_rollback("active returned Aura");
         self.announce_attached_template(
             grantor,
             row.definition,
@@ -563,7 +563,9 @@ impl Game {
         ability: u16,
         acquired_at: Option<u64>,
     ) {
-        let recipient = self.attachment_recipient(grantor.card).unwrap();
+        let recipient = self
+            .attachment_recipient(grantor.card)
+            .or_rollback("attachment recipient");
         let actor = self.state.objects[recipient.card as usize].controller;
         let mut item = self.attached_activation_packet(
             actor,
@@ -604,7 +606,10 @@ impl Game {
         self.bind_static_activation(&mut item, recipient, grantor, definition, ability);
         if let Some(timestamp) = acquired_at {
             item.source_ability_origin = Some(timestamp);
-            item.attachment_trigger.as_mut().unwrap().origin = Some(timestamp);
+            item.attachment_trigger
+                .as_mut()
+                .or_rollback("attachment trigger")
+                .origin = Some(timestamp);
         }
         item
     }
@@ -623,11 +628,7 @@ impl Game {
                     && let Some(recipient) = source.attached_to
                     && self.queue_trigger(&source, index)
                 {
-                    self.state
-                        .pending_triggers
-                        .last_mut()
-                        .unwrap()
-                        .refer_objects([recipient]);
+                    self.state.pending_trigger_mut().refer_objects([recipient]);
                 }
             }
         }
@@ -656,12 +657,19 @@ impl Game {
         proposed: Option<&Action>,
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
-        let a = self.state.announcing.as_ref().unwrap();
-        let spec = a.counter_cost_spec().unwrap();
-        let requirement = spec
+        let Some(a) = self.state.announcing.as_ref() else {
+            return false;
+        };
+        let Some(spec) = a.counter_cost_spec() else {
+            return false;
+        };
+        let requirement = match spec
             .kind
             .counter_requirement(a.item.source.map(|source| source.object))
-            .unwrap();
+        {
+            Some(value) => value,
+            None => return false,
+        };
         let mut selected = a
             .creature_counter_cost
             .as_ref()
@@ -706,7 +714,7 @@ impl Game {
         let Pending::AdditionalCost { player } = self.state.pending else {
             return;
         };
-        let a = self.state.announcing.as_ref().unwrap();
+        let a = self.state.active_announcement();
         if a.cast_costs.is_some()
             || a.counter_cost_spec().is_none()
             || self.current_counter_cost_payable(a)
@@ -718,19 +726,19 @@ impl Game {
     pub(super) fn open_counter_cost_mana(&mut self, player: Player) {
         // Mana abilities may produce a missing counter or return its bearer.
         // Open a mana window before selecting the ordered counter payment.
-        let a = self.state.announcing.as_mut().unwrap();
+        let a = self.state.active_announcement_mut();
         a.add_cast_cost_clause(CastCostClause::Mana);
         a.add_cast_cost_clause(CastCostClause::Additional);
         self.state.pending = Pending::PayCosts { player };
     }
     pub(super) fn choose_distributed_counter_cost(&mut self, object: ObjectRef, kind: CounterKind) {
-        let a = self.state.announcing.as_mut().unwrap();
+        let a = self.state.active_announcement_mut();
         let requirement = a
             .counter_cost_spec()
-            .unwrap()
+            .or_rollback("counter cost spec")
             .kind
             .counter_requirement(a.item.source.map(|source| source.object))
-            .unwrap();
+            .or_rollback("choose distributed counter cost");
         let selected = a.creature_counter_cost.get_or_insert_with(Box::default);
         selected.push((object, kind));
         if selected.len() == requirement.amount as usize {
@@ -772,11 +780,7 @@ impl Game {
                 }
                 for (dealer, amount) in amounts {
                     if self.queue_trigger(&source, index) {
-                        self.state
-                            .pending_triggers
-                            .last_mut()
-                            .unwrap()
-                            .creature_combat_event =
+                        self.state.pending_trigger_mut().creature_combat_event =
                             Some(Box::new(CreatureCombatEventView { dealer, amount }));
                     }
                 }

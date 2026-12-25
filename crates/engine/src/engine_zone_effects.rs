@@ -126,7 +126,7 @@ impl Game {
             self.state
                 .controls
                 .as_mut()
-                .unwrap()
+                .or_rollback("controls")
                 .effects
                 .push(continuous_control::ControlEffect {
                     object,
@@ -141,7 +141,7 @@ impl Game {
         self.untap_objects(ids, untap_rules::UntapCause::Effect);
         self.grant_keyword_effects(
             ids,
-            item.source.expect("spell has a source").object,
+            item.source.or_rollback("spell has a source").object,
             Keywords::HASTE,
         );
     }
@@ -345,7 +345,7 @@ impl Game {
     }
 
     pub(super) fn sacrifice_other_creatures_remember_graveyard(&mut self, item: &SpellView) {
-        let source = item.source.expect("sacrifice effect source").object;
+        let source = item.source.or_rollback("sacrifice effect source").object;
         let creatures: Vec<_> = self
             .state
             .objects
@@ -369,7 +369,7 @@ impl Game {
             })
             .flat_map(ZoneChange::objects_after)
             .collect();
-        self.state.resolving.as_mut().unwrap().remembered_objects =
+        self.state.active_resolution_mut().remembered_objects =
             (!graveyard_cards.is_empty()).then_some(graveyard_cards);
     }
 
@@ -378,7 +378,7 @@ impl Game {
             .state
             .resolving
             .as_mut()
-            .unwrap()
+            .or_rollback("active resolution")
             .remembered_objects
             .take();
         let moves = self

@@ -940,7 +940,7 @@ fn activation_gain_upper<'a>(
                 + option.colored.into_iter().map(u128::from).sum::<u128>()
         })
         .min()
-        .unwrap(); // mana_options always includes the primary cost.
+        .or_rollback("activation gain upper"); // mana_options always includes the primary cost.
     let gain = produced.saturating_sub(paid);
     if gain == 0 {
         return 0;
@@ -1250,11 +1250,18 @@ impl<'g> FundingState<'g> {
             .as_ref()
             .and_then(|rows| rows.iter().find(|row| row.object == before))
             .map_or_else(
-                || index.map(|index| self.copy_recipes.as_ref().unwrap()[index].recipe),
+                || {
+                    index.map(|index| {
+                        self.copy_recipes.as_ref().or_rollback("copy recipes")[index].recipe
+                    })
+                },
                 |row| row.original_recipe,
             );
         if let Some(index) = index {
-            self.copy_recipes.as_mut().unwrap().remove(index);
+            self.copy_recipes
+                .as_mut()
+                .or_rollback("copy recipes")
+                .remove(index);
         }
         // Restore the component's own identity, as in commit_planned_zone_move.
         let retained = if let Some(merged) = merge {
@@ -1706,7 +1713,7 @@ impl<'g> FundingState<'g> {
                         || additional_costs::legendary_name_match(self, goal.actor, r.card))
             })
             && reserve_obligations(self, goal, reserve.map(|r| &r.object), |_| {
-                self.keywords(reserve.expect("reserved resource"))
+                self.keywords(reserve.or_rollback("reserved resource"))
             })
             && source_obligations(
                 self,
@@ -2002,6 +2009,7 @@ impl<'g> FundingState<'g> {
             ActivationGuard::CastInstantSorceryThisTurn => {
                 self.game.state.players[actor.index()].instant_sorcery_cast_this_turn > 0
             }
+            ActivationGuard::Never => false,
             ActivationGuard::Always => true,
             ActivationGuard::ScriedOrSurveilledThisTurn => {
                 self.game.state.players[actor.index()].scried_or_surveilled_this_turn
@@ -2719,7 +2727,7 @@ impl<'g> FundingState<'g> {
             self.prepare_entry_projection();
             self.entry_projection
                 .as_mut()
-                .unwrap()
+                .or_rollback("entry projection")
                 .roles
                 .forget_blighted_land(recipient);
             self.refresh_control_projection();
@@ -2735,7 +2743,7 @@ impl<'g> FundingState<'g> {
             self.prepare_entry_projection();
             self.entry_projection
                 .as_mut()
-                .unwrap()
+                .or_rollback("entry projection")
                 .roles
                 .basic_land_types
                 .retain(|row| !row.expires_with(recipient, counters));
@@ -2750,7 +2758,11 @@ impl<'g> FundingState<'g> {
             let recipe = entry_copies::blueprint_in_world(self, id);
             self.prepare_entry_projection();
             next_entry_copies::freeze(
-                &mut self.entry_projection.as_mut().unwrap().roles,
+                &mut self
+                    .entry_projection
+                    .as_mut()
+                    .or_rollback("entry projection")
+                    .roles,
                 object,
                 recipe,
             );
@@ -2889,7 +2901,7 @@ impl<'g> FundingState<'g> {
         let object = &mut self.resources[step.resource].object;
         let mut departure = None;
         if let Some(index) = step.ability {
-            let cost = cost.expect("activation cost");
+            let cost = cost.or_rollback("activation cost");
             let borrowed = step.borrowed;
             if let Some(slot) = step.frozen.as_deref().and_then(|f| f.borrowed_slot) {
                 self.borrowed_uses.push((
@@ -2911,7 +2923,7 @@ impl<'g> FundingState<'g> {
             let mut counters =
                 live_counters::amounts(&self.named_counters, reference, object.counters).to_owned();
             let automatic_payment = rules
-                .expect("activation rules")
+                .or_rollback("activation rules")
                 .all_source_counter_payment(&step.counters, CounterAmounts::from(&counters))
                 .filter(|(_, amount)| *amount != 0)
                 .map(|(kind, amount)| {
@@ -2920,7 +2932,9 @@ impl<'g> FundingState<'g> {
                     payment
                 });
             let payment = automatic_payment.as_ref().unwrap_or(&step.counters);
-            counters.pay(payment);
+            counters
+                .pay(payment)
+                .or_rollback("counter payment exceeds available counters");
             let paid = CounterAmounts::from(payment);
             if paid.named.is_some() && object.zone == Zone::Battlefield {
                 self.zone_change_turn_history.removed_named_counters[object.controller.index()] |=
@@ -3046,7 +3060,11 @@ impl<'g> FundingState<'g> {
                 .fold(0, |mask, (i, n)| mask | if *n > 0 { 1 << i } else { 0 });
             if colors != 0 {
                 self.prepare_entry_projection();
-                let roles = &mut self.entry_projection.as_mut().unwrap().roles;
+                let roles = &mut self
+                    .entry_projection
+                    .as_mut()
+                    .or_rollback("entry projection")
+                    .roles;
                 let timestamp = roles.next_timestamp();
                 roles.animations.push(AnimationView::color(
                     source,
@@ -3066,7 +3084,9 @@ impl<'g> FundingState<'g> {
         let amount = self.counter_amounts(source.card);
         if amount.get(CounterKind::Time) != 0 {
             let mut counters = amount.to_owned();
-            counters.remove(CounterKind::Time, 1);
+            counters
+                .remove(CounterKind::Time, 1)
+                .or_rollback("missing time counter");
             let controller = self.object(source.card).controller;
             self.zone_change_turn_history.removed_named_counters[controller.index()] |=
                 CounterKind::Time.history_bit();
@@ -3469,7 +3489,8 @@ impl<'g> FundingState<'g> {
             {
                 // Tapped objects cannot pay tap costs in this closed search.
                 if (!object.tapped || !ability.cost.tap) && ability.mana_production().is_some() {
-                    let production = self.production_upper(ability.mana_production().unwrap());
+                    let production = self
+                        .production_upper(ability.mana_production().or_rollback("mana production"));
                     if ability.cost.tap {
                         // A one-mana conversion can fix a color without
                         // increasing quantity. Keep its actual move, any tap
@@ -5100,7 +5121,7 @@ impl<'g> FundingState<'g> {
             return Action::AnnounceGrantedManaTemplate {
                 source: self.reference(card),
                 grantor,
-                ability: step.ability.expect("grant template slot"),
+                ability: step.ability.or_rollback("grant template slot"),
                 production: step.production,
             };
         }
@@ -5126,7 +5147,7 @@ impl<'g> FundingState<'g> {
             }
             return Action::AnnounceMana {
                 card,
-                ability: step.ability.expect("external mana ability"),
+                ability: step.ability.or_rollback("external mana ability"),
                 counter_payment: step.counters.clone(),
                 production: step.production,
             };
@@ -5280,11 +5301,15 @@ impl Game {
         proposed: Option<&Action>,
         emit: &mut dyn FnMut(Action) -> bool,
     ) -> bool {
-        let a = self.state.announcing.as_ref().unwrap();
+        let Some(a) = self.state.announcing.as_ref() else {
+            return false;
+        };
         let goal = self.funding_goal(a);
         let mut world = FundingState::from_game(self, &goal);
         world.set_purpose(self.purpose_for_item(&a.item));
-        let choice = world.contributors.as_ref().unwrap();
+        let Some(choice) = world.contributors.as_ref() else {
+            return false;
+        };
         let ordinary = Self::pure_contributor_cost(&goal, a);
         if ordinary
             && !(goal.activation_life_payable(&world)
@@ -5342,17 +5367,16 @@ impl Game {
         selected: &[ObjectRef],
         complete: bool,
     ) -> bool {
-        let a = self
-            .state
-            .announcing
-            .as_ref()
-            .expect("contributor announcement");
+        let a = match self.state.announcing.as_ref() {
+            Some(value) => value,
+            None => return false,
+        };
         let goal = self.funding_goal(a);
         let mut world = FundingState::from_game(self, &goal);
-        let selection = world
-            .contributors
-            .as_mut()
-            .expect("Crew or Saddle requirement");
+        let selection = match world.contributors.as_mut() {
+            Some(value) => value,
+            None => return false,
+        };
         selection.selected = selected.into();
         selection.complete = complete;
         world.set_purpose(self.purpose_for_item(&a.item));
@@ -5476,14 +5500,16 @@ impl Game {
             && !a.additional_paid
             && let Some(group) = &a.additional_group
         {
-            let spec = a.additional_cost().expect("selected tap cost");
+            let Some(spec) = a.additional_cost() else {
+                return false;
+            };
             if !group.iter().all(|&r| {
                 self.additional_reservation_candidate(
                     spec,
                     a.item.controller,
                     a.item
                         .source
-                        .expect("cost announcement has object source")
+                        .or_rollback("cost announcement has object source")
                         .object,
                     r,
                 )
@@ -5509,7 +5535,7 @@ impl Game {
                         self.counter_amounts(r.card)
                     }),
                 object.map_or(0, |o| {
-                    self.object_kinds(goal.source.as_ref().unwrap().0.card, o)
+                    self.object_kinds(goal.source.as_ref().or_rollback("object source").0.card, o)
                 }),
                 self.state.players[goal.actor.index()].life,
                 self.mana_activation_life_increase_for_goal(&goal),
@@ -5634,7 +5660,7 @@ impl Game {
             &[],
             &[CastCostClause::Additional],
         )
-        .expect("an evidence clause always has an ordered payment preview")
+        .unwrap_or(false)
     }
     pub(super) fn announcement_payment_request(
         &self,
@@ -5670,14 +5696,7 @@ impl Game {
             || a.needs_mana_cost()
             || a.activation_order_costs().is_some()
             || a.spell_order_costs.is_some()
-            || (a
-                .item
-                .source
-                .expect("cost announcement has object source")
-                .card
-                .tiered_costs()
-                .is_some()
-                && a.item.mode.is_none())
+            || (a.item.source?.card.tiered_costs().is_some() && a.item.mode.is_none())
             || (a
                 .additional_cost()
                 .is_some_and(|spec| !forage::is_forage_cost(spec))
@@ -5749,9 +5768,11 @@ impl Game {
     pub(super) fn cost_discount_intervals(&self, a: &Announcement) -> Vec<XInterval> {
         let mut intervals: Vec<XInterval> = Vec::new();
         for count in 0..=self.cost_discount_limit(
-            a.printed_additional_cost().expect("discount cost").kind,
+            a.printed_additional_cost()
+                .or_rollback("discount cost")
+                .kind,
             a.item.controller,
-            a.item.source.expect("spell source").id,
+            a.item.source.or_rollback("spell source").id,
         ) {
             if !self.cost_discount_announcement_fundable(a, a.cost, count) {
                 continue;
@@ -5781,7 +5802,9 @@ impl Game {
             proposal.cost = cost;
         }
         proposal.declare_cost_discount_count(count);
-        let source = proposal.item.source.expect("spell source");
+        let Some(source) = proposal.item.source else {
+            return false;
+        };
         if self.announcement_requires_target_payment(&proposal)
             || source.card.has_target_cost_modifier()
         {
@@ -5869,7 +5892,11 @@ impl Game {
 
     fn price_spell_route(&self, a: &Announcement, price: &dyn Fn(&Announcement) -> bool) -> bool {
         if a.needs_kicker() {
-            let card = a.item.source.expect("spell announcement source").card;
+            let card = match a.item.source {
+                Some(value) => value,
+                None => return false,
+            }
+            .card;
             return card.kicker_selections().any(|slots| {
                 self.kicker_proposal(a, slots)
                     .is_some_and(|proposal| price(&proposal))
@@ -5891,7 +5918,9 @@ impl Game {
                 if self.price_chosen_announcement(&probe, cost) {
                     return true;
                 }
-                let source = a.item.source.expect("variable kicker source");
+                let Some(source) = a.item.source else {
+                    return false;
+                };
                 // A permanent with no printed X and no cast targets has a fixed mana value and a monotonically increasing price.
                 if source.card.x_symbols() == 0
                     && matches!(
@@ -5929,9 +5958,11 @@ impl Game {
             return a.cost_discount_count().map_or_else(
                 || {
                     (0..=self.cost_discount_limit(
-                        a.printed_additional_cost().expect("discount cost").kind,
+                        a.printed_additional_cost()
+                            .or_rollback("discount cost")
+                            .kind,
                         a.item.controller,
-                        a.item.source.expect("spell source").id,
+                        a.item.source.or_rollback("spell source").id,
                     ))
                         .any(|count| self.cost_discount_announcement_fundable(a, Some(cost), count))
                 },
@@ -5954,7 +5985,12 @@ impl Game {
                     return false;
                 }
                 let mut proposal = a.clone();
-                proposal.item.cast.as_mut().expect("cast receipt").beheld = Some(pay);
+                proposal
+                    .item
+                    .cast
+                    .as_mut()
+                    .or_rollback("cast receipt")
+                    .beheld = Some(pay);
                 proposal.cost = None;
                 proposal.initialize_cast_costs(convoke::item_cost_potential(self, &proposal.item));
                 proposal
@@ -5969,7 +6005,12 @@ impl Game {
         if a.needs_waterbend_cost() {
             return [false, true].into_iter().any(|pay| {
                 let mut proposal = a.clone();
-                proposal.item.cast.as_mut().unwrap().waterbend = Some(pay);
+                proposal
+                    .item
+                    .cast
+                    .as_mut()
+                    .or_rollback("cast record")
+                    .waterbend = Some(pay);
                 proposal
                     .cost_options()
                     .any(|c| self.price_after_waterbend(&proposal, c))
@@ -5979,6 +6020,9 @@ impl Game {
     }
 
     fn price_after_waterbend(&self, a: &Announcement, cost: ManaCost) -> bool {
+        let Some(cost_source) = a.item.source else {
+            return false;
+        };
         if a.item.kind == StackKind::Spell && self.announcement_requires_target_payment(a) {
             return self.target_payment_announcement_fundable(a, cost);
         }
@@ -6004,7 +6048,7 @@ impl Game {
             a.item.kind,
             StackKind::ActivatedAbility { ability }
                 if matches!(
-                    a.item.source.expect("activation source").card.activation(ability).program.first(),
+                    cost_source.card.activation(ability).program.first(),
                     Some(Instruction::WaterbendXCost { .. }),
                 )
         ) {
@@ -6038,12 +6082,7 @@ impl Game {
             return self.activation_packet_fundable(&proposal);
         }
         if let StackKind::ActivatedAbility { ability } = a.item.kind
-            && a.item
-                .source
-                .expect("activation source")
-                .card
-                .activation(ability)
-                .life_x_cost()
+            && cost_source.card.activation(ability).life_x_cost()
         {
             let mut proposal = a.clone();
             proposal.cost = Some(cost);
@@ -6057,8 +6096,13 @@ impl Game {
                 LimitedCastPermission::LinkedExilePaid(_) | LimitedCastPermission::PaidGraveyard(_)
             )
         ) {
-            let source = a.item.source.expect("linked cast source");
-            return (a.item.cast.unwrap().method != CastMethod::Normal
+            let source = cost_source;
+            return (match a.item.cast {
+                Some(value) => value,
+                None => return false,
+            }
+            .method
+                != CastMethod::Normal
                 || self.spell_cost_option_available_for_definition(
                     a.item.controller,
                     source.id,
@@ -6088,7 +6132,7 @@ impl Game {
             return self.self_graveyard_announcement_fundable(a, cost);
         }
         if a.exile_play_surcharge() > 0 {
-            let source = a.item.source.expect("surcharged spell source");
+            let source = cost_source;
             if a.item
                 .cast
                 .is_some_and(|cast| cast.method == CastMethod::Normal)
@@ -6117,10 +6161,10 @@ impl Game {
             let mut proposal = a.clone();
             proposal.cost = Some(cost);
             if let Some(x) = proposal.item.x {
-                let source = proposal
-                    .item
-                    .source
-                    .expect("variable alternative cost source");
+                let source = match proposal.item.source {
+                    Some(value) => value,
+                    None => return false,
+                };
                 let Some(total) = self.scalar_x_total_with_symbols(
                     proposal.item.controller,
                     source.id,
@@ -6167,36 +6211,18 @@ impl Game {
             }
             return self.any_harmonizer_fundable(&selected);
         }
-        if a.item.kind == StackKind::Spell
-            && a.item
-                .source
-                .expect("spell source")
-                .card
-                .behold_cast()
-                .is_some()
-        {
+        if a.item.kind == StackKind::Spell && cost_source.card.behold_cast().is_some() {
             return self.behold_announcement_fundable(a, cost);
         }
         if let StackKind::ActivatedAbility { ability } = a.item.kind
-            && (Self::activation_target_sensitive(
-                a.item
-                    .source
-                    .expect("cost announcement has object source")
-                    .card,
-                ability,
-            ) || self.item_has_equipment_activation_target_discount(&a.item))
+            && (Self::activation_target_sensitive(cost_source.card, ability)
+                || self.item_has_equipment_activation_target_discount(&a.item))
         {
             let mut proposal = a.clone();
             proposal.cost = Some(cost);
             return self.announcement_activation_target_fundable(&proposal, None, false);
         }
-        if a.item.kind == StackKind::Spell
-            && a.item
-                .source
-                .expect("spell source")
-                .card
-                .has_target_cost_modifier()
-        {
+        if a.item.kind == StackKind::Spell && cost_source.card.has_target_cost_modifier() {
             return self.announcement_target_fundable(a, None, Some(cost), None, None, false);
         }
         if a.flashback_counter_x() {
@@ -6235,21 +6261,10 @@ impl Game {
         if a.item
             .cast
             .is_some_and(|c| c.method == CastMethod::Flashback)
-            && let Some(spec) = a
-                .item
-                .source
-                .expect("cost announcement has object source")
-                .card
-                .flashback_additional()
+            && let Some(spec) = cost_source.card.flashback_additional()
         {
-            let Some(cost) = self.reduced_spell_cost(
-                a.item.controller,
-                a.item
-                    .source
-                    .expect("cost announcement has object source")
-                    .id,
-                cost,
-            ) else {
+            let Some(cost) = self.reduced_spell_cost(a.item.controller, cost_source.id, cost)
+            else {
                 return false;
             };
             let goal = FundingGoal {
@@ -6271,26 +6286,14 @@ impl Game {
                     | EffectChoiceKind::DiscardXCards(Some(_))
                     | EffectChoiceKind::ExileGraveyardSymbols { .. }
             ) {
-                return self.group_cost_fundable(
-                    goal,
-                    purpose,
-                    spec,
-                    a.item
-                        .source
-                        .expect("cost announcement has object source")
-                        .object,
-                    &[],
-                );
+                return self.group_cost_fundable(goal, purpose, spec, cost_source.object, &[]);
             }
             return self.state.objects.iter().enumerate().any(|(id, _)| {
                 let candidate = self.object_ref(id as CardId);
                 self.additional_reservation_candidate(
                     spec,
                     a.item.controller,
-                    a.item
-                        .source
-                        .expect("cost announcement has object source")
-                        .object,
+                    cost_source.object,
                     candidate,
                 ) && self.can_fund_for(
                     FundingGoal {
@@ -6302,14 +6305,8 @@ impl Game {
             });
         }
         if a.graveyard_origin_counter_cost().is_some() {
-            let Some(cost) = self.reduced_spell_cost(
-                a.item.controller,
-                a.item
-                    .source
-                    .expect("cost announcement has object source")
-                    .id,
-                cost,
-            ) else {
+            let Some(cost) = self.reduced_spell_cost(a.item.controller, cost_source.id, cost)
+            else {
                 return false;
             };
             return self.counter_cost_fundable(
@@ -6321,7 +6318,10 @@ impl Game {
                     source: None,
                 },
                 self.purpose_for_item(&a.item),
-                Self::creature_counter_spec(a.graveyard_origin_counter_cost().unwrap()),
+                Self::creature_counter_spec(match a.graveyard_origin_counter_cost() {
+                    Some(value) => value,
+                    None => return false,
+                }),
                 a.creature_counter_cost
                     .as_ref()
                     .map_or(&[], |v| v.as_slice()),
@@ -6341,11 +6341,7 @@ impl Game {
                 )
             })
         {
-            let definition = a
-                .item
-                .source
-                .expect("cost announcement has object source")
-                .card;
+            let definition = cost_source.card;
             let base = Self::with_kicker_cost(
                 Self::with_offspring_cost(
                     cost,
@@ -6359,70 +6355,38 @@ impl Game {
                 return match a.item.cast.and_then(|c| c.bargain) {
                     Some(true) => self.bargain_cost_fundable(
                         a.item.controller,
-                        a.item
-                            .source
-                            .expect("cost announcement has object source")
-                            .id,
+                        cost_source.id,
                         base,
                         a.additional,
                     ),
-                    Some(false) => self.bargain_cost_fundable(
-                        a.item.controller,
-                        a.item
-                            .source
-                            .expect("cost announcement has object source")
-                            .id,
-                        base,
-                        None,
-                    ),
-                    None => self.initial_bargain_fundable(
-                        a.item.controller,
-                        a.item
-                            .source
-                            .expect("cost announcement has object source")
-                            .id,
-                        base,
-                    ),
+                    Some(false) => {
+                        self.bargain_cost_fundable(a.item.controller, cost_source.id, base, None)
+                    }
+                    None => self.initial_bargain_fundable(a.item.controller, cost_source.id, base),
                 };
             }
             if definition.collect_evidence_cost().is_some() {
                 return match a.item.cast.and_then(|c| c.evidence) {
                     Some(collect) => self.evidence_cast_fundable(
                         a.item.controller,
-                        a.item
-                            .source
-                            .expect("cost announcement has object source")
-                            .id,
+                        cost_source.id,
                         base,
                         collect,
                     ),
                     None => {
-                        self.evidence_cast_fundable(
-                            a.item.controller,
-                            a.item
-                                .source
-                                .expect("cost announcement has object source")
-                                .id,
-                            base,
-                            false,
-                        ) || self.evidence_cast_fundable(
-                            a.item.controller,
-                            a.item
-                                .source
-                                .expect("cost announcement has object source")
-                                .id,
-                            base,
-                            true,
-                        )
+                        self.evidence_cast_fundable(a.item.controller, cost_source.id, base, false)
+                            || self.evidence_cast_fundable(
+                                a.item.controller,
+                                cost_source.id,
+                                base,
+                                true,
+                            )
                     }
                 };
             }
             let Some(total) = self.spell_total_for_traits(
                 a.item.controller,
-                a.item
-                    .source
-                    .expect("cost announcement has object source")
-                    .id,
+                cost_source.id,
                 base,
                 definition,
                 spell_costs::SpellCostTraits::from_item(&a.item),
@@ -6469,30 +6433,17 @@ impl Game {
             return world.reachable(&goal);
         }
         if a.item.kind == StackKind::Spell
-            && !self.spell_cost_option_available(
-                a.item.controller,
-                a.item
-                    .source
-                    .expect("cost announcement has object source")
-                    .id,
-                cost,
-            )
+            && !self.spell_cost_option_available(a.item.controller, cost_source.id, cost)
         {
             return false;
         }
         if a.item.kind == StackKind::Spell
-            && (a.payment_x_symbols() > 0
-                || a.item
-                    .source
-                    .expect("spell cost has a source")
-                    .card
-                    .x_symbols()
-                    > 0)
+            && (a.payment_x_symbols() > 0 || cost_source.card.x_symbols() > 0)
         {
             return a.item.x.is_some_and(|x| {
                 let mut proposal = a.clone();
                 proposal.cost = Some(cost);
-                let source = a.item.source.expect("spell announcement source");
+                let source = cost_source;
                 self.scalar_x_total_with_symbols(
                     a.item.controller,
                     source.id,
@@ -6506,46 +6457,21 @@ impl Game {
                 .is_some_and(|total| self.announcement_spell_total_fundable(a, total, None))
             });
         }
-        if a.item
-            .source
-            .expect("cost announcement has object source")
-            .card
-            .has_target_cost_modifier()
-            && a.item.kind == StackKind::Spell
-        {
+        if cost_source.card.has_target_cost_modifier() && a.item.kind == StackKind::Spell {
             return self.announcement_target_fundable(a, None, Some(cost), None, None, false);
         }
-        if a.item.kind == StackKind::Spell
-            && a.item
-                .source
-                .expect("cost announcement has object source")
-                .card
-                .collect_evidence_cost()
-                .is_some()
-        {
+        if a.item.kind == StackKind::Spell && cost_source.card.collect_evidence_cost().is_some() {
             return self.evidence_cast_fundable(
                 a.item.controller,
-                a.item
-                    .source
-                    .expect("cost announcement has object source")
-                    .id,
+                cost_source.id,
                 cost,
                 a.item.cast.is_some_and(|c| c.evidence == Some(true)),
             );
         }
-        if a.item.kind == StackKind::Spell
-            && a.item
-                .source
-                .expect("cost announcement has object source")
-                .card
-                .has_bargain()
-        {
+        if a.item.kind == StackKind::Spell && cost_source.card.has_bargain() {
             return self.bargain_cost_fundable(
                 a.item.controller,
-                a.item
-                    .source
-                    .expect("cost announcement has object source")
-                    .id,
+                cost_source.id,
                 cost,
                 a.additional,
             );
@@ -6553,29 +6479,17 @@ impl Game {
         match a.item.kind {
             StackKind::Spell => self.spell_can_fund_for_purpose(
                 a.item.controller,
-                a.item
-                    .source
-                    .expect("cost announcement has object source")
-                    .id,
+                cost_source.id,
                 Self::with_kicker_cost(
                     Self::with_offspring_cost(
                         cost,
-                        a.item
-                            .source
-                            .expect("cost announcement has object source")
-                            .card,
+                        cost_source.card,
                         a.item.cast.is_some_and(|c| c.offspring == Some(true)),
                     ),
-                    a.item
-                        .source
-                        .expect("cost announcement has object source")
-                        .card,
+                    cost_source.card,
                     a.item.cast.as_ref(),
                 ),
-                a.item
-                    .source
-                    .expect("cost announcement has object source")
-                    .card,
+                cost_source.card,
                 self.purpose_for_item(&a.item),
             ),
             StackKind::ActivatedAbility { ability } => self.activation_can_fund(
@@ -6585,16 +6499,10 @@ impl Game {
                     required: cost.colored,
                     generic: cost.generic,
                     source: Some((
-                        a.item
-                            .source
-                            .expect("cost announcement has object source")
-                            .object,
+                        cost_source.object,
                         ability,
                         a.counter_payment.clone(),
-                        a.item
-                            .source
-                            .expect("cost announcement has object source")
-                            .card,
+                        cost_source.card,
                         a.item.borrowed_slot,
                         a.activation_cost_route,
                     )),
@@ -6629,7 +6537,7 @@ impl Game {
             let cost = announcement
                 .total_cost
                 .or(announcement.cost)
-                .expect("selected equip route");
+                .or_rollback("selected equip route");
             return FundingGoal {
                 actor: announcement.item.controller,
                 required: cost.colored,
@@ -6654,7 +6562,7 @@ impl Game {
                             || announcement
                                 .item
                                 .source
-                                .expect("cost announcement has object source")
+                                .or_rollback("cost announcement has object source")
                                 .card
                                 .x_symbols()
                                 > 0
@@ -6665,12 +6573,12 @@ impl Game {
                                     announcement
                                         .item
                                         .source
-                                        .expect("cost announcement has object source")
+                                        .or_rollback("cost announcement has object source")
                                         .id,
                                     Self::announcement_base_cost(announcement),
                                     announcement.item.x.unwrap_or(0),
                                 )
-                                .expect("validated scalar cost");
+                                .or_rollback("validated scalar cost");
                         }
                         self.provisional_target_cost(
                             announcement,
@@ -6692,7 +6600,10 @@ impl Game {
                     .total_cost
                     .or(announcement.cost)
                     .unwrap_or_else(|| {
-                        announcement.cost_options().next().expect("activation cost")
+                        announcement
+                            .cost_options()
+                            .next()
+                            .or_rollback("activation cost")
                     });
                 FundingGoal {
                     reserve: self.announcement_reserve(announcement),
@@ -6704,14 +6615,14 @@ impl Game {
                             announcement
                                 .item
                                 .source
-                                .expect("cost announcement has object source")
+                                .or_rollback("cost announcement has object source")
                                 .object,
                             ability,
                             announcement.counter_payment.clone(),
                             announcement
                                 .item
                                 .source
-                                .expect("cost announcement has object source")
+                                .or_rollback("cost announcement has object source")
                                 .card,
                             announcement.item.borrowed_slot,
                             announcement.activation_cost_route,
@@ -6753,7 +6664,7 @@ impl Game {
             for lot in self.mana_lots(request.player) {
                 if lot.quality.restriction == ManaRestrictionView::Nongeneric {
                     for (amount, held) in available.iter_mut().zip(lot.amounts) {
-                        *amount -= u32::try_from(held).expect("subset of concrete mana pool");
+                        *amount -= u32::try_from(held).ok()?;
                     }
                 }
             }
@@ -6878,13 +6789,13 @@ impl Game {
             snow: (snow != 0).then(|| SnowPaymentConstraint {
                 required: snow,
                 available: mana_lots::available_snow(lots, purpose)
-                    .map(|amount| u32::try_from(amount).expect("subset of concrete mana pool")),
+                    .map(|amount| u32::try_from(amount).capacity("subset of concrete mana pool")),
             }),
             snow_as_any_color: (required[..5] != [0; 5]
                 && cast_origins::spends_snow_as_any_color(self, a.item.controller, purpose))
             .then(|| {
                 mana_lots::available_snow(lots, purpose)
-                    .map(|amount| u32::try_from(amount).expect("subset of concrete mana pool"))
+                    .map(|amount| u32::try_from(amount).capacity("subset of concrete mana pool"))
             }),
         };
         if let Some(supply) = payment_symbols::Supply::eligible(pool.map(u128::from), lots, purpose)
@@ -6959,7 +6870,11 @@ impl Game {
     }
     pub(super) fn waterbend_cost_fundable(&self, announcement: &Announcement, pay: bool) -> bool {
         let mut proposal = announcement.clone();
-        proposal.item.cast.as_mut().unwrap().waterbend = Some(pay);
+        match proposal.item.cast.as_mut() {
+            Some(value) => value,
+            None => return false,
+        }
+        .waterbend = Some(pay);
         proposal
             .cost_options()
             .any(|cost| self.announcement_cost_fundable(&proposal, cost))
@@ -7039,7 +6954,7 @@ impl Game {
         proposed: Option<&Action>,
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
-        let announcement = self.state.announcing.as_ref().unwrap();
+        let announcement = self.state.active_announcement();
         if announcement.cast_costs.as_ref().is_some_and(|c| {
             c.mana_closed
                 && c.active
@@ -7196,7 +7111,9 @@ impl Game {
         proposed: Option<&Action>,
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
-        let request = self.face_up_payment().unwrap();
+        let Some(request) = self.face_up_payment() else {
+            return false;
+        };
         if self.object_ref(request.object.card) != request.object
             || !self.on_battlefield(request.object.card)
             || self.state.objects[request.object.card as usize].controller != request.controller
@@ -7273,10 +7190,10 @@ impl Game {
         proposed: Option<&Action>,
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
-        let request = self
-            .state
-            .room_unlock_payment()
-            .expect("Room unlock payment");
+        let request = match self.state.room_unlock_payment() {
+            Some(value) => value,
+            None => return false,
+        };
         if !request.source_is_current(self) {
             return false;
         }
@@ -7319,7 +7236,9 @@ impl Game {
         proposed: Option<&Action>,
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
-        let request = self.plot_payment().unwrap();
+        let Some(request) = self.plot_payment() else {
+            return false;
+        };
         if !request.source_is_current(self) {
             return false;
         }
@@ -7371,23 +7290,10 @@ impl Game {
         proposed: Option<&Action>,
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
-        let request = self
-            .state
-            .resolving
-            .as_ref()
-            .unwrap()
-            .mana_payment
-            .as_ref()
-            .unwrap();
+        let resolution = self.state.active_resolution();
+        let request = resolution.mana_payment.as_ref().or_rollback("mana payment");
         if request.discard {
-            let choice = self
-                .state
-                .resolving
-                .as_ref()
-                .unwrap()
-                .choice
-                .as_ref()
-                .unwrap();
+            let choice = resolution.choice.as_ref().or_rollback("discard choice");
             for object in self.effect_candidates(choice, request.payer) {
                 if emit(Action::Discard { card: object.card }) {
                     return true;
@@ -7602,7 +7508,9 @@ impl FundingState<'_> {
             let r = self.reference(id as CardId);
             let object = &mut self.resources[self.resource_by_id[id]].object;
             let mut remaining = index.amounts(r, object.counters).to_owned();
-            remaining.pay(cost);
+            remaining
+                .pay(cost)
+                .or_rollback("projected counter payment exceeds available counters");
             self.zone_change_turn_history.removed_named_counters[object.controller.index()] |=
                 CounterAmounts::from(cost).named_mask();
             object.counters = remaining.hot();
@@ -7624,12 +7532,16 @@ impl FundingState<'_> {
                         *r == row.recipient && c.get(CounterKind::Blight) == 0
                     })
             };
-            let roles = self.roles().unwrap();
+            let roles = self.roles().or_rollback("active roles");
             if roles.basic_land_types.iter().any(expires)
                 || roles.source_linked_effects.iter().any(expired_blight)
             {
                 self.prepare_entry_projection();
-                let roles = &mut self.entry_projection.as_mut().unwrap().roles;
+                let roles = &mut self
+                    .entry_projection
+                    .as_mut()
+                    .or_rollback("entry projection")
+                    .roles;
                 roles.basic_land_types.retain(|row| !expires(row));
                 roles
                     .source_linked_effects
@@ -7812,13 +7724,13 @@ impl FundingState<'_> {
 impl Game {
     pub(super) fn current_counter_cost_payable(&self, announcement: &Announcement) -> bool {
         let goal = self.funding_goal(announcement);
-        let requirement = announcement
-            .counter_cost_spec()
-            .and_then(|cost| {
-                cost.kind
-                    .counter_requirement(announcement.item.source.map(|source| source.object))
-            })
-            .expect("distributed counter cost");
+        let requirement = match announcement.counter_cost_spec().and_then(|cost| {
+            cost.kind
+                .counter_requirement(announcement.item.source.map(|source| source.object))
+        }) {
+            Some(value) => value,
+            None => return false,
+        };
         let selected = announcement.creature_counter_cost.as_deref();
         // A selectable prefix can depend on future mana abilities. Only
         // keep selecting now if the complete payment fits the live inventory.
@@ -7849,7 +7761,9 @@ impl Game {
         selected: &[(ObjectRef, CounterKind)],
     ) -> bool {
         let source = goal.source.as_ref().map(|(source, ..)| *source);
-        let requirement = spec.kind.counter_requirement(source).unwrap();
+        let Some(requirement) = spec.kind.counter_requirement(source) else {
+            return false;
+        };
         if selected
             .iter()
             .any(|&(_, kind)| requirement.kind.is_some_and(|required| kind != required))
@@ -7925,7 +7839,24 @@ impl Game {
         proposed: Option<&Action>,
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
-        let payment = self.state.combat_payment.as_ref().unwrap();
+        // An abort is legal only when it has a declaration to restore.
+        let payment = self
+            .state
+            .combat_payment
+            .as_ref()
+            .filter(|payment| payment.pending() == self.state.pending)
+            .or_rollback("combat payment");
+        self.state
+            .cast_rollback
+            .as_ref()
+            .or_rollback("combat checkpoint");
+        let cancel = match payment.declaration {
+            CombatDeclaration::Attack(_) => Action::AbortAttackPayment,
+            CombatDeclaration::Block(_) => Action::AbortBlockPayment,
+        };
+        if emit(cancel) {
+            return true;
+        }
         let goal = FundingGoal {
             reserve: None,
             actor: payment.player,
@@ -7961,7 +7892,9 @@ impl Game {
         a: &Announcement,
         cost: ManaCost,
     ) -> bool {
-        let source = a.item.source.expect("graveyard route spell source");
+        let Some(source) = a.item.source else {
+            return false;
+        };
         let base = Self::with_kicker_cost(
             Self::with_offspring_cost(
                 cost,
@@ -8256,11 +8189,10 @@ impl Game {
     }
 
     pub(super) fn mana_output_choice_fundable(&self, production: Mana) -> bool {
-        let a = self
-            .state
-            .announcing
-            .as_ref()
-            .expect("owned mana announcement");
+        let a = match self.state.announcing.as_ref() {
+            Some(value) => value,
+            None => return false,
+        };
         // Free and optional resumes have no parent completion to constrain.
         if self.state.mana_announcement_stack.is_none()
             && a.mana_output
@@ -8280,14 +8212,16 @@ impl Game {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn tap_bonus_choice_fundable(&self, bonus: Mana) -> bool {
-        let choice = self
-            .state
-            .mana_lots
-            .as_ref()
-            .unwrap()
-            .tap_bonus
-            .as_ref()
-            .unwrap();
+        let choice = match match self.state.mana_lots.as_ref() {
+            Some(value) => value,
+            None => return false,
+        }
+        .tap_bonus
+        .as_ref()
+        {
+            Some(value) => value,
+            None => return false,
+        };
         if let Some(a) = &self.state.announcing {
             let goal = self.funding_goal(a);
             let mut world = FundingState::from_game_with_convoke(

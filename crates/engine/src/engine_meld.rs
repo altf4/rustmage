@@ -277,7 +277,7 @@ impl Game {
             self.state
                 .roles
                 .as_mut()
-                .unwrap()
+                .or_rollback("active roles")
                 .meld_departure_orders
                 .push(MeldDepartureOrder {
                     zone: destination,

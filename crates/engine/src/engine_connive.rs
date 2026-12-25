@@ -42,7 +42,10 @@ impl Game {
             Subject::Entering => item
                 .entering_object
                 .map(|object| {
-                    let saved = item.event_object.as_ref().expect("event conniver facts");
+                    let saved = item
+                        .event_object
+                        .as_ref()
+                        .or_rollback("event conniver facts");
                     assert_eq!(saved.object, object);
                     let EventObjectFacts::Controller(controller) = saved.facts else {
                         unreachable!("event conniver controller");
@@ -54,7 +57,9 @@ impl Game {
                         {
                             self.is_creature(object.card)
                         } else {
-                            saved.conniver_creature.expect("departed conniver kind")
+                            saved
+                                .conniver_creature
+                                .or_rollback("departed conniver kind")
                         },
                         controller: if self.on_battlefield(object.card)
                             && self.object_ref(object.card) == object
@@ -95,7 +100,7 @@ impl Game {
             Subject::Targets => item
                 .targets
                 .iter()
-                .filter(|bound| bound.group == self.state.resolving.as_ref().unwrap().target_group)
+                .filter(|bound| bound.group == self.state.active_resolution().target_group)
                 .filter_map(|bound| {
                     let Target::Card(id) = bound.target else {
                         return None;
@@ -125,8 +130,10 @@ impl Game {
         if remaining.is_empty() {
             return;
         }
-        assert!(self.state.resolving.as_ref().unwrap().connive.is_none());
-        self.state.resolving.as_mut().unwrap().connive = Some(Box::new(ConniveSequence {
+        if self.state.active_resolution().connive.is_some() {
+            transaction::abort("nested connive");
+        }
+        self.state.active_resolution_mut().connive = Some(Box::new(ConniveSequence {
             amount,
             remaining: remaining.into(),
             current: None,
@@ -161,7 +168,7 @@ impl Game {
             let card = self.state.objects[id as usize].card;
             let source = self.object_ref(id);
             for (index, spec) in card.replacement_effects().iter().enumerate() {
-                let ability = u16::try_from(index).expect("replacement slot");
+                let ability = u16::try_from(index).capacity("replacement slot");
                 if *spec != crate::cards::ReplacementSpec::ConniveDraw {
                     continue;
                 }
@@ -180,13 +187,13 @@ impl Game {
             .state
             .resolving
             .as_mut()
-            .unwrap()
+            .or_rollback("active resolution")
             .connive
             .as_mut()
-            .unwrap();
+            .or_rollback("connive");
         assert!(!sequence.draw_started && !sequence.used.contains(&(source, ability)));
         sequence.used.push((source, ability));
-        let player = sequence.current.unwrap().controller;
+        let player = sequence.current.or_rollback("current").controller;
         self.draw_many(player, 1);
     }
     pub(super) fn connive_replacement_choice(&self) -> Option<replacements::ReplacementChoiceView> {
@@ -229,16 +236,16 @@ impl Game {
             .state
             .resolving
             .as_mut()
-            .unwrap()
+            .or_rollback("active resolution")
             .connive
             .as_mut()
-            .unwrap();
+            .or_rollback("connive");
         assert!(sequence.current.is_none());
         let index = sequence
             .remaining
             .iter()
             .position(|c| c.object == object)
-            .unwrap();
+            .or_rollback("choose conniver");
         let current = sequence.remaining.remove(index);
         sequence.current = Some(current);
         sequence.used.clear();
@@ -253,20 +260,20 @@ impl Game {
                 .state
                 .resolving
                 .as_ref()
-                .unwrap()
+                .or_rollback("active resolution")
                 .connive
                 .as_ref()
-                .unwrap()
+                .or_rollback("connive")
                 .current
             {
                 if !self
                     .state
                     .resolving
                     .as_ref()
-                    .unwrap()
+                    .or_rollback("active resolution")
                     .connive
                     .as_ref()
-                    .unwrap()
+                    .or_rollback("connive")
                     .draw_started
                 {
                     let choices = self.connive_replacements();
@@ -276,13 +283,13 @@ impl Game {
                                 .state
                                 .resolving
                                 .as_mut()
-                                .unwrap()
+                                .or_rollback("active resolution")
                                 .connive
                                 .as_mut()
-                                .unwrap();
+                                .or_rollback("connive");
                             sequence.draw_started = true;
                             let amount = sequence.amount;
-                            self.state.resolving.as_mut().unwrap().discards
+                            self.state.active_resolution_mut().discards
                                 [current.controller.index()] = amount as usize;
                             self.draw_many(current.controller, u128::from(amount));
                         }
@@ -296,7 +303,7 @@ impl Game {
                     }
                     continue;
                 }
-                let r = self.state.resolving.as_ref().unwrap();
+                let r = self.state.active_resolution();
                 let player = current.controller;
                 let remaining = r.discards[player.index()];
                 if remaining > 0
@@ -305,7 +312,7 @@ impl Game {
                     self.state.pending = Pending::EffectDiscard { player, remaining };
                     return true;
                 }
-                let r = self.state.resolving.as_mut().unwrap();
+                let r = self.state.active_resolution_mut();
                 r.discards[player.index()] = 0;
                 let discarded = std::mem::take(&mut r.selected_discards[player.index()]);
                 let nonlands = u32::try_from(
@@ -315,7 +322,7 @@ impl Game {
                         .count(),
                 )
                 .capacity("connive count exhausted");
-                let cause = self.state.resolving.as_ref().unwrap().item.controller;
+                let cause = self.state.active_resolution().item.controller;
                 self.discard_batch_caused(&discarded, None, Some(cause));
                 if let Some(context) = self
                     .state
@@ -329,12 +336,10 @@ impl Game {
                         current.controller,
                     ));
                     self.state
-                        .resolving
-                        .as_mut()
-                        .unwrap()
+                        .active_resolution_mut()
                         .connive
                         .as_mut()
-                        .unwrap()
+                        .or_rollback("connive")
                         .current = None;
                     return true;
                 }
@@ -350,12 +355,10 @@ impl Game {
                     );
                 }
                 self.state
-                    .resolving
-                    .as_mut()
-                    .unwrap()
+                    .active_resolution_mut()
                     .connive
                     .as_mut()
-                    .unwrap()
+                    .or_rollback("connive")
                     .current = None;
                 if self.state.replacements.is_some() {
                     return true;
@@ -365,12 +368,12 @@ impl Game {
                 .state
                 .resolving
                 .as_ref()
-                .unwrap()
+                .or_rollback("active resolution")
                 .connive
                 .as_ref()
-                .unwrap();
+                .or_rollback("connive");
             if sequence.remaining.is_empty() {
-                self.state.resolving.as_mut().unwrap().connive = None;
+                self.state.active_resolution_mut().connive = None;
                 return false;
             }
             let player = if sequence
@@ -383,7 +386,7 @@ impl Game {
                 self.state.active.other()
             };
             let mut candidates = sequence.remaining.iter().filter(|c| c.controller == player);
-            let object = candidates.next().unwrap().object;
+            let object = candidates.next().or_rollback("advance connive").object;
             if candidates.next().is_some() {
                 self.state.pending = Pending::ConniveOrder { player };
                 return true;

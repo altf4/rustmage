@@ -246,6 +246,8 @@ pub use stack_copies::{CopyEvent, RetargetView};
 pub use target_allocations::{TargetAllocation, TargetAmountChoiceView};
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 const STARTING_LIFE: i128 = 20;
+#[path = "engine_transaction.rs"]
+mod transaction;
 use crate::capacity::{CapacityExt, CapacitySignal};
 use crate::cards::{
     ActivatedAbility, ActivationCost, ActivationGuard, ActivationOrigin, AdditionalCost,
@@ -259,6 +261,7 @@ use crate::cards::{
     StepGuard, StepValue, Subject, TargetGroupConstraint, TargetPlan, TargetPredicate, TargetRule,
     TargetSpec, TargetZone, TriggerCondition, TriggerStep,
 };
+use transaction::Rollback;
 #[doc(hidden)]
 #[path = "engine_milled_selection.rs"]
 pub mod milled_selection;
@@ -926,6 +929,8 @@ pub enum Outcome {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Error {
     CapacityExceeded(crate::CapacityExceeded),
+    /// A required continuation or rules record was missing. No action committed.
+    InvalidState(&'static str),
     IllegalAction,
     WrongActor,
     GameOver,
@@ -938,6 +943,7 @@ pub enum Error {
 impl std::fmt::Display for Error {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
+            Self::InvalidState(reason) => write!(f, "InvalidState: {reason}"),
             Self::CapacityExceeded(error) => write!(f, "CapacityExceeded: {}", error.resource),
             _ => write!(f, "{self:?}"),
         }
@@ -1434,7 +1440,7 @@ impl CastInfo {
     pub(super) fn kicker_count(&self) -> u8 {
         self.kicker_slots
             .map_or(u8::from(self.kicker == Some(true)), |slots| {
-                u8::try_from(slots.count_ones()).expect("u8 has at most eight set bits")
+                u8::try_from(slots.count_ones()).capacity("u8 has at most eight set bits")
             })
     }
 }
@@ -2163,7 +2169,7 @@ impl SpellView {
             .map(|event| event.after)
             .unwrap_or_else(|| {
                 self.source
-                    .expect("source-relative operation needs an object source")
+                    .or_rollback("source-relative operation needs an object source")
                     .object
             })
     }
@@ -2186,7 +2192,7 @@ impl SpellView {
         );
         self.source
             .as_mut()
-            .expect("inherent rules have no source definition")
+            .or_rollback("inherent rules have no source definition")
             .card = definition;
     }
 
@@ -2228,7 +2234,7 @@ impl SpellView {
                 .as_ref()
                 .filter(|event| event.granted)
                 .map_or(
-                    self.source.expect("object-backed stack kind").card,
+                    self.source.or_rollback("object-backed stack kind").card,
                     |event| event.granting_card,
                 )
         })
@@ -2243,12 +2249,10 @@ impl SpellView {
 
     pub(crate) fn modes(&self) -> Option<&'static [SpellMode]> {
         match self.kind {
-            StackKind::Spell => {
-                match self.source.expect("object-backed stack kind").card.effect() {
-                    Effect::Modal(modes) => Some(modes),
-                    _ => None,
-                }
-            }
+            StackKind::Spell => match self.source?.card.effect() {
+                Effect::Modal(modes) => Some(modes),
+                _ => None,
+            },
             StackKind::TriggeredAbility { ability } => match self.trigger_definition().triggers()
                 [ability as usize]
                 .program
@@ -2264,12 +2268,9 @@ impl SpellView {
                 ) => Some(modes),
                 _ => None,
             },
-            StackKind::ActivatedAbility { ability } => self
-                .source
-                .expect("object-backed stack kind")
-                .card
-                .activation(ability)
-                .modes(),
+            StackKind::ActivatedAbility { ability } => {
+                self.source?.card.activation(ability).modes()
+            }
             StackKind::DelayedSacrifice
             | StackKind::DelayedWarpExile
             | StackKind::SiegeDefeat
@@ -2340,10 +2341,7 @@ impl SpellView {
                         }
                         const OWN: TargetRule = graveyard_rule(0);
                         const OPPONENT: TargetRule = graveyard_rule(1);
-                        let player = self
-                            .damage_event
-                            .expect("damage-bound target requires event")
-                            .player;
+                        let player = self.damage_event?.player;
                         spec.rule = TargetRule::Filtered {
                             base: if player == self.controller {
                                 &OWN
@@ -2368,10 +2366,7 @@ impl SpellView {
                             TargetRule::DamagedPlayerObject { zone, kinds } => (zone, kinds),
                             _ => unreachable!(),
                         };
-                        let player = self
-                            .damage_event
-                            .expect("damage-bound target requires event")
-                            .player;
+                        let player = self.damage_event?.player;
                         spec.rule = TargetRule::Object {
                             zone,
                             kinds,
@@ -2398,9 +2393,7 @@ impl SpellView {
                         };
                         spec.rule = TargetRule::GraveCreaturePower {
                             excluded_subtype,
-                            maximum: Some(
-                                self.source.expect("object-backed stack kind").facts.power,
-                            ),
+                            maximum: Some(self.source?.facts.power),
                         };
                         TargetPlan::Single(spec)
                     }
@@ -2409,11 +2402,7 @@ impl SpellView {
                 Some((targets, a.program))
             }
             StackKind::ActivatedAbility { ability } => {
-                let a = &self
-                    .source
-                    .expect("object-backed stack kind")
-                    .card
-                    .activation(ability);
+                let a = &self.source?.card.activation(ability);
                 Some((a.targets, a.program))
             }
             StackKind::Spell
@@ -2435,7 +2424,7 @@ impl SpellView {
                         .is_some_and(|c| matches!(c.gift, Some(GiftDeclaration::Promised { .. })));
                     let plan = if promised {
                         self.source
-                            .expect("object-backed stack kind")
+                            .or_rollback("object-backed stack kind")
                             .card
                             .gift()
                             .map_or(plan, |gift| gift.promised_targets)
@@ -2444,7 +2433,7 @@ impl SpellView {
                     };
                     let plan = if self.cast.is_some_and(|c| c.teamwork == Some(true)) {
                         self.source
-                            .expect("object-backed stack kind")
+                            .or_rollback("object-backed stack kind")
                             .card
                             .teamwork()
                             .and_then(|s| s.paid_targets)
@@ -2454,7 +2443,7 @@ impl SpellView {
                     };
                     let plan = if self.cast.is_some_and(|c| c.kicker == Some(true)) {
                         self.source
-                            .expect("object-backed stack kind")
+                            .or_rollback("object-backed stack kind")
                             .card
                             .kicked_targets()
                             .unwrap_or(plan)
@@ -2463,7 +2452,7 @@ impl SpellView {
                     };
                     let plan = if self.cast.is_some_and(|c| c.bargain == Some(true)) {
                         self.source
-                            .expect("spell has a source")
+                            .or_rollback("spell has a source")
                             .card
                             .bargain_targets()
                             .unwrap_or(plan)
@@ -4894,7 +4883,10 @@ impl Game {
     ) -> Result<(), Error> {
         for (seat, card) in commanders.into_iter().enumerate() {
             let Some(card) = card else { continue };
-            if rules != DeckRules::Freeform || !card.is_legendary() {
+            if rules != DeckRules::Freeform
+                || card.index() >= Card::catalogue_len()
+                || !card.is_legendary()
+            {
                 return Err(Error::InvalidDeck(
                     "commander designations require legendary cards in Freeform".into(),
                 ));
@@ -4947,27 +4939,22 @@ impl Game {
         invite_companions: bool,
     ) -> Result<Self, Error> {
         let rules = config.deck_rules;
-        let mut game = Self::new_with_outside_setup(config, outside, invite_companions, None)?;
+        let mut game = Self::new_inner(config, Some(outside), invite_companions, None)?;
         game.register_commanders(rules, commanders)?;
         Ok(game)
     }
 
     pub fn new_with_outside(config: Config, outside: OutsideGameConfig) -> Result<Self, Error> {
-        Self::new_with_outside_setup(config, outside, false, None)
+        Self::new_inner(config, Some(outside), false, None)
     }
 
     /// Invite both seats to declare a companion before shuffling. The ordinary
     /// outside constructor records that both already declined this optional step.
     pub fn new_with_companions(config: Config, outside: OutsideGameConfig) -> Result<Self, Error> {
-        Self::new_with_outside_setup(config, outside, true, None)
+        Self::new_inner(config, Some(outside), true, None)
     }
 
-    fn new_with_outside_setup(
-        config: Config,
-        outside: OutsideGameConfig,
-        companions: bool,
-        search_chance: Option<Box<search_game::SearchChance>>,
-    ) -> Result<Self, Error> {
+    fn validate_outside(config: &Config, outside: &OutsideGameConfig) -> Result<(), Error> {
         if outside.mode == OutsideGameMode::ConstructedSideboard
             && config.deck_rules == DeckRules::Freeform
         {
@@ -4994,6 +4981,9 @@ impl Game {
                 ));
             }
             for &card in pool {
+                if card.index() >= Card::catalogue_len() {
+                    return Err(Error::InvalidDeck("unknown outside card identity".into()));
+                }
                 if card.is_token()
                     || card.is_emblem()
                     || card.is_dungeon()
@@ -5047,10 +5037,19 @@ impl Game {
                 }
             }
         }
-        Self::new_inner(config, Some(outside), companions, search_chance)
+        Ok(())
     }
 
     fn new_inner(
+        config: Config,
+        outside: Option<OutsideGameConfig>,
+        companions: bool,
+        search_chance: Option<Box<search_game::SearchChance>>,
+    ) -> Result<Self, Error> {
+        transaction::attempt(|| Self::build_game(config, outside, companions, search_chance))?
+    }
+
+    fn build_game(
         config: Config,
         outside: Option<OutsideGameConfig>,
         companions: bool,
@@ -5062,6 +5061,12 @@ impl Game {
                 return Err(Error::InvalidDeck(
                     "supported deck size is 7..=65535".into(),
                 ));
+            }
+            if deck
+                .iter()
+                .any(|card| card.index() >= Card::catalogue_len())
+            {
+                return Err(Error::InvalidDeck("unknown card identity".into()));
             }
             if config.deck_rules != DeckRules::Freeform {
                 if deck.len() < 60 {
@@ -5125,6 +5130,11 @@ impl Game {
                     )));
                 }
             }
+        }
+        // Combined deck limits read characteristics from both lists.
+        // Validate every main deck ID before looking at the sideboards.
+        if let Some(outside) = &outside {
+            Self::validate_outside(&config, outside)?;
         }
         let mut objects = Vec::with_capacity(config.decks.iter().map(Vec::len).sum());
         let mut players = std::array::from_fn(|_| PlayerState {
@@ -5198,7 +5208,10 @@ impl Game {
         });
         let rng = Rng(config.seed);
         let pending = if companions {
-            let minimum = match (config.deck_rules, outside.as_ref().unwrap().mode) {
+            let minimum = match (
+                config.deck_rules,
+                outside.as_ref().ok_or(Error::InvalidState("outside"))?.mode,
+            ) {
                 (_, OutsideGameMode::LimitedSideboard) => 40,
                 (DeckRules::Freeform, _) => 7,
                 _ => 60,
@@ -5647,6 +5660,11 @@ impl Game {
         self.semantic_actor().map(|p| self.decision_controller(p))
     }
 
+    /// Report failures in either the indexed menu or a numeric domain.
+    pub fn try_legal_action_space(&self) -> Result<LegalActionSpace, Error> {
+        transaction::attempt(|| self.legal_action_space())
+    }
+
     /// Indexed suggestions and numeric domains. If manual_actions is set,
     /// a raw proposal can name a source or pair outside the indexed rows.
     pub fn legal_action_space(&self) -> LegalActionSpace {
@@ -5682,13 +5700,14 @@ impl Game {
         if self.state.pending != Pending::Damage {
             return None;
         }
-        let choice = self.state.damage_choices.last().expect("damage choice");
+        let choice = self.state.damage_choices.last()?;
+        let &first = choice.blockers.first()?;
         if choice.as_unblocked_available {
             return None;
         }
         let minimum = if choice.blockers.len() == 1 && choice.trample {
             if choice.prior_blockers_lethal {
-                self.lethal_assignment(choice.source, choice.blockers[0])
+                self.lethal_assignment(choice.source, first)
                     .min(choice.remaining)
             } else {
                 choice.remaining
@@ -5698,7 +5717,7 @@ impl Game {
         };
         Some(DamageAssignmentRange {
             source: choice.source.reference,
-            target: Target::Card(choice.blockers[0]),
+            target: Target::Card(first),
             minimum,
             maximum: choice.remaining,
         })
@@ -5713,14 +5732,27 @@ impl Game {
         if self.semantic_actor().is_none() {
             return false;
         }
-        self.check_work(|| {
-            self.visit_actions(|a| {
-                out.push(a);
-                false
+        match transaction::advisory(|| {
+            self.check_work(|| {
+                self.visit_actions(|a| {
+                    out.push(a);
+                    false
+                })
             })
-        })
-        .is_none()
-            || self.manual_combat()
+        }) {
+            Ok(visited) => visited.is_none() || self.manual_combat(),
+            Err(_) => {
+                // Only work exhaustion permits a partial menu. Do not offer
+                // a speculative index or imply that a raw action is available.
+                out.clear();
+                false
+            }
+        }
+    }
+
+    /// A failed rules query is distinct from an empty menu or a work limit.
+    pub fn try_legal_actions(&self) -> Result<Vec<Action>, Error> {
+        transaction::attempt(|| self.legal_actions())
     }
 
     /// Concrete indexed suggestions in deterministic order.
@@ -5743,6 +5775,28 @@ impl Game {
         taps: Option<&funding::TapTrace<'_>>,
         before: &mut dyn FnMut(&Game, &Action),
     ) -> Result<(), Error> {
+        let checkpoint = self.state.clone();
+        let revision = self.revision;
+        let result = transaction::capture(|| {
+            self.try_primitive(actor, action, taps, before, &checkpoint, revision)
+        });
+        if !matches!(result, Ok(Ok(()))) {
+            // Restore before classifying an unwind, even if it belongs to the caller.
+            self.state = checkpoint;
+            self.revision = revision;
+        }
+        result.map_err(transaction::recover)?
+    }
+
+    fn try_primitive(
+        &mut self,
+        actor: Player,
+        action: Action,
+        taps: Option<&funding::TapTrace<'_>>,
+        before: &mut dyn FnMut(&Game, &Action),
+        checkpoint: &State,
+        revision: u64,
+    ) -> Result<(), Error> {
         // Conceding is always the caller's own choice, even while controlled.
         if action != Action::Concede && self.state.outcome.is_none() && self.actor() != Some(actor)
         {
@@ -5753,12 +5807,10 @@ impl Game {
         } else {
             self.semantic_actor().unwrap_or(actor)
         };
-        let deferred_action = self.state.mana_lots.is_some().then(|| action.clone());
+        let defer_mana = self.state.mana_lots.is_some();
         // A live static replacement can request a choice during an action even
         // before any zone-rule state exists (including during the SBA pass).
-        let zone_action = Some(action.clone());
-        let checkpoint = self.state.clone();
-        let revision = self.revision;
+        let zone_action = action.clone();
         let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
             if matches!(self.state.pending, Pending::ManaLotSpend { .. }) {
                 self.apply_mana_lot_choice(actor, action, before)?;
@@ -5807,21 +5859,17 @@ impl Game {
                 self.state.outcome = Some(Outcome::Draw);
                 self.state.pending = Pending::Terminal;
             }
-            self.record_payment_transition(&checkpoint);
+            self.record_payment_transition(checkpoint);
             Ok(())
         }));
         match result {
             Ok(Ok(())) => {
-                if let Some(action) = deferred_action {
-                    self.defer_mana_allocation(actor, action, checkpoint, revision);
+                if defer_mana {
+                    self.defer_mana_allocation(actor, zone_action, checkpoint, revision);
                 }
                 Ok(())
             }
-            Ok(Err(error)) => {
-                self.state = checkpoint;
-                self.revision = revision;
-                Err(error)
-            }
+            Ok(Err(error)) => Err(error),
             Err(payload) => match payload.downcast::<zone_replacements::Request>() {
                 Ok(request) => {
                     if self
@@ -5830,40 +5878,25 @@ impl Game {
                         .as_ref()
                         .is_some_and(|r| r.trace.is_some())
                     {
-                        let saved = checkpoint.clone();
                         self.defer_mana_allocation(
                             actor,
-                            zone_action.clone().expect("zone action"),
+                            zone_action.clone(),
                             checkpoint,
                             revision,
                         );
                         if matches!(self.state.pending, Pending::ManaLotSpend { .. }) {
                             return Ok(());
                         }
-                        return self.suspend_zone_replacement(
-                            *request,
-                            saved,
-                            actor,
-                            zone_action,
-                            revision,
-                        );
                     }
                     self.suspend_zone_replacement(
                         *request,
-                        checkpoint,
+                        checkpoint.clone(),
                         actor,
                         zone_action,
                         revision,
                     )
                 }
-                Err(payload) => {
-                    self.state = checkpoint;
-                    self.revision = revision;
-                    match payload.downcast::<CapacitySignal>() {
-                        Ok(signal) => Err(Error::CapacityExceeded(signal.0)),
-                        Err(payload) => std::panic::resume_unwind(payload),
-                    }
-                }
+                Err(payload) => std::panic::resume_unwind(payload),
             },
         }
     }
@@ -5958,7 +5991,7 @@ impl Game {
             self.clear_zone_reveals();
             self.prepare_symbol_allocations(actor, &action);
             self.prepare_library_visibility(&action);
-            self.apply_legal(actor, action);
+            self.apply_legal(actor, action)?;
             // Resolution is atomic with respect to SBAs and priority, even when
             // a program is suspended for an optional effect or discard choice.
             loop {
@@ -6036,12 +6069,14 @@ impl Game {
             return Err(Error::WrongActor);
         }
         let mut found = None;
-        self.check_work(|| {
-            self.visit_actions_at(None, index, |a| {
-                found = Some(a);
-                true
-            });
-        })
+        transaction::attempt(|| {
+            self.check_work(|| {
+                self.visit_actions_at(None, index, |a| {
+                    found = Some(a);
+                    true
+                });
+            })
+        })?
         .ok_or(Error::IllegalAction)?;
         found.ok_or(Error::IllegalAction)
     }
@@ -6382,23 +6417,24 @@ impl Game {
             }
             Pending::TargetCounterRemoval { .. } => {
                 let choice = s
-                    .resolving
-                    .as_ref()
-                    .unwrap()
+                    .active_resolution()
                     .target_counter_removal
                     .as_ref()
-                    .unwrap();
+                    .or_rollback("target counter removal");
                 if choice.selected.total() >= u128::from(choice.minimum)
                     && emit(Action::FinishTargetCounterRemoval)
                 {
                     return true;
                 }
                 if choice.maximum.is_none() {
-                    return self.counter_removal_domain().unwrap().representatives(
-                        &mut |counters| emit(Action::ChooseCounterRemoval { counters }),
-                    );
+                    return self
+                        .counter_removal_domain()
+                        .or_rollback("counter removal domain")
+                        .representatives(&mut |counters| {
+                            emit(Action::ChooseCounterRemoval { counters })
+                        });
                 }
-                if choice.selected.total() < u128::from(choice.maximum.unwrap()) {
+                if choice.selected.total() < u128::from(choice.maximum.or_rollback("maximum")) {
                     for counter in CounterKind::ALL {
                         if choice.selected.get(counter)
                             < self.counter_count(choice.target.card, counter)
@@ -6470,7 +6506,9 @@ impl Game {
                 }
             }
             Pending::CopiedSagaLore { .. } => {
-                let choice = self.copied_saga_lore_choice().unwrap();
+                let choice = self
+                    .copied_saga_lore_choice()
+                    .or_rollback("copied saga lore choice");
                 if let Some(a) = proposed {
                     return matches!(*a, Action::ChooseCopiedSagaLore { object, amount }
                         if object == choice.object && amount <= choice.maximum)
@@ -6556,7 +6594,7 @@ impl Game {
                 return self.visit_beam_me_up_return_cost(proposed, &mut emit);
             }
             Pending::TeamworkIntent { .. } => {
-                let a = s.announcing.as_ref().unwrap();
+                let a = s.active_announcement();
                 for pay in [false, true] {
                     if self.teamwork_intent_fundable(a, pay) && emit(Action::ChooseTeamwork { pay })
                     {
@@ -6613,22 +6651,18 @@ impl Game {
             }
             Pending::TargetLibrary { .. } => {
                 let object = s
-                    .resolving
-                    .as_ref()
-                    .unwrap()
+                    .active_resolution()
                     .target_library
                     .as_ref()
-                    .unwrap()
+                    .or_rollback("target library")
                     .targets[0]
                     .object
-                    .unwrap();
+                    .or_rollback("object");
                 for destination in s
-                    .resolving
-                    .as_ref()
-                    .unwrap()
+                    .active_resolution()
                     .target_library
                     .as_ref()
-                    .unwrap()
+                    .or_rollback("target library")
                     .destinations()
                 {
                     if emit(Action::ChooseLibraryDestination {
@@ -6678,7 +6712,7 @@ impl Game {
                 }
             }
             Pending::EntryReplacementEntrant { .. } => {
-                let batch = self.state.entry_batch.as_ref().unwrap();
+                let batch = self.state.entry_batch.as_ref().or_rollback("entry batch");
                 for &index in self.entry_replacement_entrant_indices() {
                     let object = batch.moves[index].before.reference;
                     if emit(Action::ChooseEntryReplacementEntrant { object }) {
@@ -6740,11 +6774,21 @@ impl Game {
                 }
             }
             Pending::EntryCopy { .. } => {
-                let (index, external) = self.entry_copy_offer().unwrap();
-                let movement = &self.state.entry_batch.as_ref().unwrap().moves[index];
+                let (index, external) = self.entry_copy_offer().or_rollback("entry copy offer");
+                let movement = &self
+                    .state
+                    .entry_batch
+                    .as_ref()
+                    .or_rollback("entry batch")
+                    .moves[index];
                 if proposed.is_none_or(|a| matches!(a, Action::ChooseEntryCopy { object: None }))
                     && entry_copies::needs_copy(movement)
-                    && movement.before.card.entry_copy().unwrap().optional
+                    && movement
+                        .before
+                        .card
+                        .entry_copy()
+                        .or_rollback("entry copy")
+                        .optional
                     && emit(Action::ChooseEntryCopy { object: None })
                 {
                     return true;
@@ -6907,7 +6951,7 @@ impl Game {
                 let resolution = s
                     .resolving
                     .as_ref()
-                    .expect("permanent type choice resolution");
+                    .or_rollback("permanent type choice resolution");
                 let Instruction::DestroyAllOfChosenPermanentType(types) =
                     resolution.program[resolution.pc - 1]
                 else {
@@ -6924,7 +6968,7 @@ impl Game {
             Pending::KeywordChoice { choices, .. } => {
                 for index in 0..choices.len() {
                     if emit(Action::ChooseKeyword {
-                        index: u16::try_from(index).expect("keyword choice count"),
+                        index: u16::try_from(index).capacity("keyword choice count"),
                     }) {
                         return true;
                     }
@@ -6998,7 +7042,11 @@ impl Game {
                 }
             }
             Pending::Proliferate { player } => {
-                let sequence = s.resolving.as_ref().unwrap().proliferate.as_ref().unwrap();
+                let sequence = s
+                    .active_resolution()
+                    .proliferate
+                    .as_ref()
+                    .or_rollback("proliferate");
                 let selected = linear::IdSet::objects(&sequence.permanents);
                 let counters = live_counters::Index::new(&s.named_counters, s.objects.len());
                 for (id, current) in s.objects.iter().enumerate() {
@@ -7027,7 +7075,11 @@ impl Game {
                 let _ = player;
             }
             Pending::EffectChoice { player } => {
-                let choice = s.resolving.as_ref().unwrap().choice.as_ref().unwrap();
+                let choice = s
+                    .active_resolution()
+                    .choice
+                    .as_ref()
+                    .or_rollback("pending choice");
                 if choice.kind == EffectChoiceKind::OrderExiledTypeReplacements {
                     return self
                         .exiled_type_candidates(player)
@@ -7299,7 +7351,7 @@ impl Game {
                 }
             }
             Pending::Role { player } => {
-                for group in &s.sba_batch.as_ref().unwrap().roles {
+                for group in &s.sba_batch.as_ref().or_rollback("sba batch").roles {
                     if group.controller == player && group.keep.is_none() {
                         for &object in &group.objects {
                             if emit(Action::KeepRole { object }) {
@@ -7315,10 +7367,10 @@ impl Game {
                 }
             }
             Pending::AdditionalCost { .. } => {
-                if s.announcing.as_ref().unwrap().paying_escape().is_some() {
+                if s.active_announcement().paying_escape().is_some() {
                     return self.visit_escape_exiles(proposed, &mut emit);
                 }
-                if let Some(clause) = s.announcing.as_ref().unwrap().ordered_origin_object_cost() {
+                if let Some(clause) = s.active_announcement().ordered_origin_object_cost() {
                     return self.visit_origin_object_cost(clause, proposed, &mut emit);
                 }
                 if proposed.is_none_or(|a| matches!(a, Action::FinishAdditionalCostGroup))
@@ -7349,12 +7401,12 @@ impl Game {
                     .state
                     .announcing
                     .as_ref()
-                    .unwrap()
+                    .or_rollback("active announcement")
                     .counter_cost_spec()
                     .is_some()
                 {
                     return self.visit_distributed_counter_cost(proposed, &mut emit)
-                        || self.optional_counter_cost_mana(s.announcing.as_ref().unwrap())
+                        || self.optional_counter_cost_mana(s.active_announcement())
                             && emit(Action::BeginOrderedCosts);
                 }
                 for (id, _) in s.objects.iter().enumerate() {
@@ -7393,7 +7445,7 @@ impl Game {
                 }
             }
             Pending::RoomChoice { .. } => {
-                if self.visit_room_choices(s.room_choice().expect("Room choice"), &mut emit) {
+                if self.visit_room_choices(s.room_choice().or_rollback("Room choice"), &mut emit) {
                     return true;
                 }
             }
@@ -7455,7 +7507,7 @@ impl Game {
                 }
                 let chosen = match s.pending {
                     Pending::EffectDiscard { .. } => {
-                        s.resolving.as_ref().unwrap().selected_discards[actor.index()].as_slice()
+                        s.active_resolution().selected_discards[actor.index()].as_slice()
                     }
                     Pending::Discard => s.cleanup_discards.as_slice(),
                     _ => &[],
@@ -8003,7 +8055,7 @@ impl Game {
                             || self.cast_timing_granted(
                                 actor,
                                 Card::from_name("@face-down/disguise")
-                                    .expect("pinned catalogue identity"),
+                                    .or_rollback("pinned catalogue identity"),
                             ))
                         && self.disguise_cast_fundable(actor, card)
                         && emit(Action::AnnounceDisguise { card })
@@ -8738,17 +8790,8 @@ impl Game {
                     return true;
                 }
             }
-            Pending::AttackPayment { .. } => {
-                if emit(Action::AbortAttackPayment)
-                    || self.visit_combat_tax_payment(proposed, &mut emit)
-                {
-                    return true;
-                }
-            }
-            Pending::BlockPayment { .. } => {
-                if emit(Action::AbortBlockPayment)
-                    || self.visit_combat_tax_payment(proposed, &mut emit)
-                {
+            Pending::AttackPayment { .. } | Pending::BlockPayment { .. } => {
+                if self.visit_combat_tax_payment(proposed, &mut emit) {
                     return true;
                 }
             }
@@ -8784,7 +8827,7 @@ impl Game {
                 return self.visit_block_pairs(pair, tax != 0, &mut fundable, skip, emit);
             }
             Pending::Damage => {
-                let choice = s.damage_choices.last().expect("damage choice");
+                let choice = s.damage_choices.last().or_rollback("damage choice");
                 if choice.as_unblocked_available {
                     return [false, true].into_iter().any(|accept| {
                         emit(Action::ChooseDamageAsUnblocked {
@@ -8793,7 +8836,9 @@ impl Game {
                         })
                     });
                 }
-                let range = self.damage_assignment_range().unwrap();
+                let range = self
+                    .damage_assignment_range()
+                    .or_rollback("damage assignment range");
                 if range.maximum - range.minimum <= 64 {
                     for amount in range.minimum..=range.maximum {
                         if emit(Action::AssignDamage {
@@ -8827,7 +8872,7 @@ impl Game {
                     .as_ref()
                     .and_then(|r| r.explore.as_ref())
                     .and_then(|explore| explore.choice.as_ref())
-                    .expect("pending explore choice");
+                    .or_rollback("pending explore choice");
                 for graveyard in [false, true] {
                     if emit(Action::ChooseExplore {
                         object: choice.revealed.object,
@@ -8842,9 +8887,9 @@ impl Game {
                     .state
                     .manifest
                     .as_ref()
-                    .unwrap()
+                    .or_rollback("manifest")
                     .pending_choice()
-                    .unwrap();
+                    .or_rollback("pending choice");
                 for &object in &choice.candidates {
                     if emit(Action::ChooseManifest { object }) {
                         return true;
@@ -8883,15 +8928,15 @@ impl Game {
                     let Action::ChooseBargain { sacrifice } = *a else {
                         return false;
                     };
-                    return self.bargain_choice_fundable(s.announcing.as_ref().unwrap(), sacrifice)
+                    return self.bargain_choice_fundable(s.active_announcement(), sacrifice)
                         && emit(a.clone());
                 }
-                return self.visit_bargain_choices(s.announcing.as_ref().unwrap(), |sacrifice| {
+                return self.visit_bargain_choices(s.active_announcement(), |sacrifice| {
                     emit(Action::ChooseBargain { sacrifice })
                 });
             }
             Pending::CastBehold { .. } => {
-                let a = s.announcing.as_ref().unwrap();
+                let a = s.active_announcement();
                 for pay in [false, true] {
                     if self.behold_intent_fundable(a, pay) && emit(Action::ChooseCastBehold { pay })
                     {
@@ -8950,7 +8995,7 @@ impl Game {
                 }
             }
             Pending::Defiler { .. } => {
-                let a = s.announcing.as_ref().unwrap();
+                let a = s.active_announcement();
                 for pay in [false, true] {
                     if self.defiler_choice_fundable(a, pay) && emit(Action::ChooseDefiler { pay }) {
                         return true;
@@ -8958,11 +9003,11 @@ impl Game {
                 }
             }
             Pending::Kicker { .. } => {
-                let a = s.announcing.as_ref().unwrap();
+                let a = s.active_announcement();
                 let card = a
                     .item
                     .source
-                    .expect("cost announcement has object source")
+                    .or_rollback("cost announcement has object source")
                     .card;
                 let independent = card.independent_kicker_costs().is_some();
                 for slots in card.kicker_selections() {
@@ -8978,7 +9023,7 @@ impl Game {
                 }
             }
             Pending::WaterbendCost { .. } => {
-                let a = s.announcing.as_ref().unwrap();
+                let a = s.active_announcement();
                 for pay in [false, true] {
                     if self.waterbend_cost_fundable(a, pay)
                         && emit(Action::ChooseWaterbendCost { pay })
@@ -8988,7 +9033,7 @@ impl Game {
                 }
             }
             Pending::Gift { .. } => {
-                let a = s.announcing.as_ref().unwrap();
+                let a = s.active_announcement();
                 for beneficiary in [None, Some(actor.other())] {
                     if self.gift_choice_fundable(a, beneficiary)
                         && emit(Action::ChooseGift { beneficiary })
@@ -8998,7 +9043,7 @@ impl Game {
                 }
             }
             Pending::Offspring { player: _ } => {
-                let a = s.announcing.as_ref().unwrap();
+                let a = s.active_announcement();
                 for pay in [false, true] {
                     if self.offspring_choice_fundable(a, pay)
                         && emit(Action::ChooseOffspring { pay })
@@ -9008,7 +9053,7 @@ impl Game {
                 }
             }
             Pending::SpellCost { player: _ } | Pending::ActivationCost { player: _ } => {
-                let a = s.announcing.as_ref().unwrap();
+                let a = s.active_announcement();
                 if let Some(costs) = &a.spell_order_costs {
                     return costs.iter().any(|cost| {
                         emit(Action::ChooseSpellReductionOrder {
@@ -9029,10 +9074,10 @@ impl Game {
                 }
             }
             Pending::Modes { .. } => {
-                let item = &s.announcing.as_ref().unwrap().item;
-                let modes = item.modes().expect("modal announcement");
+                let item = &s.active_announcement().item;
+                let modes = item.modes().or_rollback("modal announcement");
                 for (index, _) in modes.iter().enumerate() {
-                    if self.mode_choice_fundable(s.announcing.as_ref().unwrap(), index)
+                    if self.mode_choice_fundable(s.active_announcement(), index)
                         && emit(Action::ChooseMode { mode: index as u16 })
                     {
                         return true;
@@ -9040,7 +9085,9 @@ impl Game {
                 }
             }
             Pending::TargetAmount { .. } => {
-                let choice = self.target_amount_choice().unwrap();
+                let choice = self
+                    .target_amount_choice()
+                    .or_rollback("target amount choice");
                 if choice.maximum - choice.minimum <= 64 {
                     for amount in choice.minimum..=choice.maximum {
                         if emit(Action::AllocateTargetAmount { amount }) {
@@ -9061,7 +9108,7 @@ impl Game {
             }
             Pending::Retarget { .. } => return self.visit_retarget_actions(proposed, &mut emit),
             Pending::Targets { .. } => {
-                let announcement = s.announcing.as_ref().unwrap();
+                let announcement = s.active_announcement();
                 let requested = match proposed {
                     None | Some(Action::FinishTargets) => None,
                     Some(
@@ -9175,12 +9222,10 @@ impl Game {
             }
             Pending::ConniveOrder { player } => {
                 for conniver in &s
-                    .resolving
-                    .as_ref()
-                    .unwrap()
+                    .active_resolution()
                     .connive
                     .as_ref()
-                    .unwrap()
+                    .or_rollback("connive")
                     .remaining
                 {
                     if conniver.controller == player
@@ -9234,7 +9279,7 @@ impl Game {
                 if emit(Action::RecoverMilled { object: None }) {
                     return true;
                 }
-                for &object in &s.resolving.as_ref().unwrap().milled {
+                for &object in &s.active_resolution().milled {
                     if self.can_recover_milled(player, filter, object)
                         && emit(Action::RecoverMilled {
                             object: Some(object),
@@ -9245,7 +9290,7 @@ impl Game {
                 }
             }
             Pending::EffectSearch { player } => {
-                let choice = s.resolving.as_ref().unwrap().search.as_ref().unwrap();
+                let choice = s.active_resolution().search.as_ref().or_rollback("search");
                 if choice.destination_pending {
                     for destination in choice.destinations(self, player) {
                         if emit(Action::ChooseSearchDestination { destination }) {
@@ -9287,13 +9332,13 @@ impl Game {
                         }
                     }
                 } else {
-                    if u64::try_from(choice.selected.len()).expect("search length")
+                    if u64::try_from(choice.selected.len()).capacity("search length")
                         >= choice.minimum
                         && emit(Action::FinishSearch)
                     {
                         return true;
                     }
-                    if u64::try_from(choice.selected.len()).expect("search length")
+                    if u64::try_from(choice.selected.len()).capacity("search length")
                         < choice.spec.maximum
                     {
                         let available = choice.remaining_cards(self, player);
@@ -9313,7 +9358,11 @@ impl Game {
                 return self.visit_return_attachment_actions(player, proposed, emit);
             }
             Pending::EffectLibrarySelection { .. } => {
-                let f = s.resolving.as_ref().unwrap().selection.as_ref().unwrap();
+                let f = s
+                    .active_resolution()
+                    .selection
+                    .as_ref()
+                    .or_rollback("selection");
                 if f.ordering {
                     if matches!(
                         f.spec.remainder,
@@ -9344,7 +9393,11 @@ impl Game {
                 }
             }
             Pending::EffectLibrary { .. } => {
-                let choice = s.resolving.as_ref().unwrap().library.as_ref().unwrap();
+                let choice = s
+                    .active_resolution()
+                    .library
+                    .as_ref()
+                    .or_rollback("library");
                 for &card in &choice.remaining {
                     for destination in [
                         LibraryDestination::Top,
@@ -9383,7 +9436,7 @@ impl Game {
         false
     }
 
-    fn apply_legal(&mut self, actor: Player, action: Action) {
+    fn apply_legal(&mut self, actor: Player, action: Action) -> Result<(), Error> {
         if let Action::AnnounceSourceGraveyard {
             source, play_kind, ..
         } = &action
@@ -9442,7 +9495,10 @@ impl Game {
                 let card = self.commit_outside_source_play();
                 let mut item = self.cast_item(actor, card, [0; 6]);
                 self.set_cast_face(&mut item, face);
-                item.cast.as_mut().unwrap().flash_surcharge = flash_surcharge;
+                item.cast
+                    .as_mut()
+                    .ok_or(Error::InvalidState("cast record"))?
+                    .flash_surcharge = flash_surcharge;
                 self.open_payment_announcement(item, Counters::default(), None);
             }
             Action::ChooseLegendarySearchZones { library, outside } => {
@@ -9467,12 +9523,12 @@ impl Game {
                 self.choose_outside_provider(source, ability)
             }
             Action::ChooseOutsideSelfReplacement { effect } => self.choose_outside_self(effect),
-            Action::ChooseZoneReplacement { effect } => self.choose_zone_replacement(effect),
+            Action::ChooseZoneReplacement { effect } => self.choose_zone_replacement(effect)?,
             Action::ChooseManaExpiryReplacement { color } => {
-                self.choose_mana_expiry_replacement(color)
+                self.choose_mana_expiry_replacement(color)?
             }
-            Action::ChooseMeldOrder { first } => self.choose_meld_order(first),
-            Action::ChooseMergeOrder { first } => self.choose_meld_order(first),
+            Action::ChooseMeldOrder { first } => self.choose_meld_order(first)?,
+            Action::ChooseMergeOrder { first } => self.choose_meld_order(first)?,
             Action::ChooseMutationPlacement { on_top } => self.merge_mutating_spell(on_top),
             Action::ChooseDrawReplacement { source } => self.choose_draw_replacement(source),
             Action::ChooseDrawExileReplacement { source } => {
@@ -9501,7 +9557,7 @@ impl Game {
                     self.state.pending,
                     Pending::LifeGainReplacement { .. } | Pending::LifeLossReplacement { .. }
                 ) {
-                    self.choose_life_replacement(source, ability);
+                    self.choose_life_replacement(source, ability)?;
                 } else {
                     self.choose_replacement(source, ability);
                 }
@@ -9542,7 +9598,7 @@ impl Game {
             Action::DeclineForage => self.decline_forage(),
             Action::ChooseConniver { object } => {
                 self.choose_conniver(object);
-                self.run_program();
+                self.try_run_program().map_err(Error::InvalidState)?;
             }
             Action::SelectStackPayment { id } => self.select_stack_payment(Some(id)),
             Action::ConfirmStackPayments => self.select_stack_payment(None),
@@ -9567,7 +9623,10 @@ impl Game {
             }
             Action::AnnounceGraveyardAdditionalCosts { card } => {
                 let mut item = self.cast_item(actor, card, [0; 6]);
-                let cast = item.cast.as_mut().unwrap();
+                let cast = item
+                    .cast
+                    .as_mut()
+                    .ok_or(Error::InvalidState("cast record"))?;
                 cast.method = CastMethod::GraveyardAdditionalCosts;
                 if let Some(rule) = self.state.objects[card as usize]
                     .card
@@ -9579,7 +9638,10 @@ impl Game {
             }
             Action::AnnounceCounterGraveyard { card } => {
                 let mut item = self.cast_item(actor, card, [0; 6]);
-                item.cast.as_mut().unwrap().method = CastMethod::GraveyardCounterCost;
+                item.cast
+                    .as_mut()
+                    .ok_or(Error::InvalidState("cast record"))?
+                    .method = CastMethod::GraveyardCounterCost;
                 self.open_payment_announcement(item, Counters::default(), None);
             }
             Action::AnnounceSelfGrantedMana {
@@ -9592,10 +9654,10 @@ impl Game {
                     .state
                     .self_granted_abilities
                     .as_ref()
-                    .unwrap()
+                    .ok_or(Error::InvalidState("self granted abilities"))?
                     .iter()
                     .find(|row| row.recipient == source && row.timestamp == grant_timestamp)
-                    .unwrap();
+                    .ok_or(Error::InvalidState("apply legal"))?;
                 let mut item = self.self_granted_activation_packet(row);
                 item.id = self.next_stack_id();
                 self.open_payment_announcement(item, counter_payment, Some(production));
@@ -9657,13 +9719,19 @@ impl Game {
                 self.choose_resolution_cost_object(object)
             }
             Action::ChooseAdditionalCost { object } => {
-                if let Some(amount) = self.state.announcing.as_ref().unwrap().paying_escape() {
+                if let Some(amount) = self
+                    .state
+                    .announcing
+                    .as_ref()
+                    .ok_or(Error::InvalidState("active announcement"))?
+                    .paying_escape()
+                {
                     self.choose_escape_exile(object, amount);
                 } else if let Some(clause) = self
                     .state
                     .announcing
                     .as_ref()
-                    .unwrap()
+                    .ok_or(Error::InvalidState("active announcement"))?
                     .ordered_origin_object_cost()
                 {
                     self.pay_origin_object_clause(object, clause);
@@ -9677,12 +9745,16 @@ impl Game {
             Action::FinishGraveyardSymbolCost => self.finish_graveyard_symbol_cost(),
             Action::ChooseEntryTimestamp { object } => self.choose_entry_timestamp(object),
             Action::ChooseEntryReplacementEntrant { object } => {
-                let batch = self.state.entry_batch.as_mut().unwrap();
+                let batch = self
+                    .state
+                    .entry_batch
+                    .as_mut()
+                    .ok_or(Error::InvalidState("entry batch"))?;
                 batch
                     .moves
                     .iter_mut()
                     .find(|m| m.before.reference == object)
-                    .expect("eligible replacement entrant")
+                    .ok_or(Error::InvalidState("eligible replacement entrant"))?
                     .entry_replacement_selected = true;
             }
             Action::ChooseEntryReplacement { source, intrinsic } => {
@@ -9714,7 +9786,9 @@ impl Game {
             }
             Action::ChooseEntryCopy { object } => self.choose_entry_copy(object),
             Action::ChooseNextEntryCopy { effect } => {
-                let (index, ..) = self.entry_copy_offer().unwrap();
+                let (index, ..) = self
+                    .entry_copy_offer()
+                    .ok_or(Error::InvalidState("entry copy offer"))?;
                 self.apply_next_entry_copy(index, effect);
             }
             Action::ChooseEntryExile { object } => self.choose_entry_exile(object),
@@ -9953,7 +10027,7 @@ impl Game {
                 self.finish_suspend_offer();
                 self.finish_paradigm_copy_offer();
                 self.finish_resolution_free_casts();
-                self.run_program();
+                self.try_run_program().map_err(Error::InvalidState)?;
             }
             Action::AnnounceTaxedExile {
                 object,
@@ -10085,7 +10159,10 @@ impl Game {
                 movement.played_land = true;
                 if land_face == Some(CastFace::Back) {
                     movement.project_printed_face(
-                        self.state.objects[card as usize].card.back_face().unwrap(),
+                        self.state.objects[card as usize]
+                            .card
+                            .back_face()
+                            .ok_or(Error::InvalidState("back face"))?,
                     );
                 }
                 let played_face = movement.before.card;
@@ -10137,7 +10214,7 @@ impl Game {
             } => {
                 let mut item = self
                     .granted_mana_packet(actor, card, grantor, production)
-                    .expect("legal granted mana instance");
+                    .ok_or(Error::InvalidState("legal granted mana instance"))?;
                 item.id = self.next_stack_id();
                 self.open_payment_announcement(item, Counters::default(), Some(production));
             }
@@ -10151,15 +10228,15 @@ impl Game {
                     .find(|g| {
                         g.source == grantor && g.production.accepts_at_start(self, card, production)
                     })
-                    .expect("legal granted mana ability");
+                    .ok_or(Error::InvalidState("legal granted mana ability"))?;
                 if !matches!(grant.production.base(), ManaProduction::Fixed(_)) {
                     let mut item = self
                         .granted_mana_packet(actor, card, grantor, production)
-                        .expect("live grant");
+                        .ok_or(Error::InvalidState("live grant"))?;
                     item.id = self.next_stack_id();
                     if self.start_direct_mana_output(item, Counters::default(), [0; 6], production)
                     {
-                        return;
+                        return Ok(());
                     }
                 }
                 let quality = self.mana_quality(grant.production, card);
@@ -10178,8 +10255,8 @@ impl Game {
                 self.state.passes = 0;
             }
             Action::TapMana { card } => {
-                let color =
-                    ability_world::CharacteristicWorld::intrinsic_mana_color(self, card).unwrap();
+                let color = ability_world::CharacteristicWorld::intrinsic_mana_color(self, card)
+                    .ok_or(Error::InvalidState("intrinsic mana color"))?;
                 let mut production = [0; 6];
                 production[color] = 1;
                 let quality = self.mana_quality(ManaProduction::Fixed(production), card);
@@ -10227,18 +10304,28 @@ impl Game {
                         .then(|| self.state.objects[card as usize].card);
                 let mut item = self.cast_item(actor, card, [0; 6]);
                 self.set_cast_face(&mut item, face);
-                let origin_counter_cost = counter_origin.then(|| {
-                    item.source
-                        .expect("cast or activated ability has a source")
-                        .card
-                        .graveyard_counter_cost()
-                        .unwrap()
-                });
-                item.cast.as_mut().unwrap().method = CastMethod::Free;
-                item.cast.as_mut().unwrap().flash_surcharge = flash_surcharge;
+                let origin_counter_cost = if counter_origin {
+                    Some(
+                        item.source
+                            .and_then(|source| source.card.graveyard_counter_cost())
+                            .ok_or(Error::InvalidState("graveyard counter cost"))?,
+                    )
+                } else {
+                    None
+                };
+                item.cast
+                    .as_mut()
+                    .ok_or(Error::InvalidState("cast record"))?
+                    .method = CastMethod::Free;
+                item.cast
+                    .as_mut()
+                    .ok_or(Error::InvalidState("cast record"))?
+                    .flash_surcharge = flash_surcharge;
                 if item
                     .source
-                    .expect("cast or activated ability has a source")
+                    .ok_or(Error::InvalidState(
+                        "cast or activated ability has a source",
+                    ))?
                     .card
                     .x_symbols()
                     > 0
@@ -10271,7 +10358,10 @@ impl Game {
                 let mut item = self.cast_item(actor, card, [0; 6]);
                 self.set_cast_face(&mut item, face);
                 Self::configure_exile_free_cast(&mut item, flash_surcharge);
-                item.cast.as_mut().unwrap().bottom_on_graveyard = bottom_on_graveyard;
+                item.cast
+                    .as_mut()
+                    .ok_or(Error::InvalidState("cast record"))?
+                    .bottom_on_graveyard = bottom_on_graveyard;
                 self.open_payment_announcement(item, Counters::default(), None);
             }
             Action::AnnounceFreeFromPermission {
@@ -10282,11 +10372,19 @@ impl Game {
             } => {
                 let mut item = self.cast_item(actor, card, [0; 6]);
                 self.set_cast_face(&mut item, face);
-                item.cast.as_mut().unwrap().method = CastMethod::Free;
-                item.cast.as_mut().unwrap().flash_surcharge = flash_surcharge;
+                item.cast
+                    .as_mut()
+                    .ok_or(Error::InvalidState("cast record"))?
+                    .method = CastMethod::Free;
+                item.cast
+                    .as_mut()
+                    .ok_or(Error::InvalidState("cast record"))?
+                    .flash_surcharge = flash_surcharge;
                 if item
                     .source
-                    .expect("cast or activated ability has a source")
+                    .ok_or(Error::InvalidState(
+                        "cast or activated ability has a source",
+                    ))?
                     .card
                     .x_symbols()
                     > 0
@@ -10297,7 +10395,7 @@ impl Game {
                 self.state
                     .announcing
                     .as_mut()
-                    .expect("payment window")
+                    .ok_or(Error::InvalidState("payment window"))?
                     .limited_cast_permission =
                     Some(Box::new(LimitedCastPermission::FreeHand(permission)));
             }
@@ -10340,13 +10438,16 @@ impl Game {
                 } else {
                     let mut item = self.cast_item(actor, card, [0; 6]);
                     self.set_cast_face(&mut item, face);
-                    let cast = item.cast.as_mut().unwrap();
+                    let cast = item
+                        .cast
+                        .as_mut()
+                        .ok_or(Error::InvalidState("cast record"))?;
                     cast.method = method;
                     cast.flash_surcharge = flash_surcharge;
                     if method.fixed_granted_flashback()
                         && item
                             .source
-                            .expect("flashback spell has a source")
+                            .ok_or(Error::InvalidState("flashback spell has a source"))?
                             .card
                             .x_symbols()
                             > 0
@@ -10400,10 +10501,16 @@ impl Game {
                     self.set_cast_face(&mut item, face);
                     item
                 };
-                let cast = item.cast.as_mut().unwrap();
+                let cast = item
+                    .cast
+                    .as_mut()
+                    .ok_or(Error::InvalidState("cast record"))?;
                 cast.method = method;
                 cast.flash_surcharge = flash_surcharge;
-                let definition = item.source.unwrap().card;
+                let definition = item
+                    .source
+                    .ok_or(Error::InvalidState("object source"))?
+                    .card;
                 if method == CastMethod::Sneak {
                     Self::configure_sneak(&mut item);
                 } else if method == CastMethod::Cleave {
@@ -10442,7 +10549,10 @@ impl Game {
                 let flashback = matches!(action, Action::AnnounceFlashSurcharge { .. })
                     && self.state.objects[card as usize].zone == Zone::Graveyard;
                 let mut item = self.cast_item(actor, card, [0; 6]);
-                let cast = item.cast.as_mut().unwrap();
+                let cast = item
+                    .cast
+                    .as_mut()
+                    .ok_or(Error::InvalidState("cast record"))?;
                 cast.flash_surcharge = true;
                 if flashback {
                     cast.method = CastMethod::Flashback;
@@ -10456,7 +10566,10 @@ impl Game {
             } => {
                 let mut item = self.cast_item(actor, object.card, [0; 6]);
                 self.set_cast_face(&mut item, CastFace::Back);
-                let cast = item.cast.as_mut().expect("Disturb announces a spell");
+                let cast = item
+                    .cast
+                    .as_mut()
+                    .ok_or(Error::InvalidState("Disturb announces a spell"))?;
                 cast.method = CastMethod::Disturb;
                 cast.flash_surcharge = flash_surcharge;
                 self.open_payment_announcement(item, Counters::default(), None);
@@ -10467,7 +10580,10 @@ impl Game {
             } => {
                 let mut item = self.cast_item(actor, card, [0; 6]);
                 self.set_cast_face(&mut item, CastFace::Prototype);
-                item.cast.as_mut().unwrap().flash_surcharge = flash_surcharge;
+                item.cast
+                    .as_mut()
+                    .ok_or(Error::InvalidState("cast record"))?
+                    .flash_surcharge = flash_surcharge;
                 self.open_payment_announcement(item, Counters::default(), None);
             }
             Action::AnnounceBack { card } | Action::AnnounceGraveyardBack { card, .. } => {
@@ -10492,11 +10608,19 @@ impl Game {
                 } else {
                     let mut item = self.cast_item(actor, card, [0; 6]);
                     self.set_cast_face(&mut item, face);
-                    let cast = item.cast.as_mut().unwrap();
+                    let cast = item
+                        .cast
+                        .as_mut()
+                        .ok_or(Error::InvalidState("cast record"))?;
                     cast.method = method;
                     cast.flash_surcharge = flash_surcharge;
                     if method.fixed_granted_flashback()
-                        && item.source.expect("split spell source").card.x_symbols() > 0
+                        && item
+                            .source
+                            .ok_or(Error::InvalidState("split spell source"))?
+                            .card
+                            .x_symbols()
+                            > 0
                     {
                         item.x = Some(0);
                     }
@@ -10521,7 +10645,10 @@ impl Game {
                     RoomDoor::Right => CastFace::RoomRight,
                 };
                 self.set_cast_face(&mut item, face);
-                item.cast.as_mut().unwrap().flash_surcharge = flash_surcharge;
+                item.cast
+                    .as_mut()
+                    .ok_or(Error::InvalidState("cast record"))?
+                    .flash_surcharge = flash_surcharge;
                 self.open_payment_announcement(item, Counters::default(), None);
             }
             Action::AnnounceAdventure { card } | Action::AnnounceOmen { card } => {
@@ -10532,35 +10659,40 @@ impl Game {
                 } else {
                     physical.adventure_spell()
                 }
-                .unwrap();
+                .ok_or(Error::InvalidState("apply legal"))?;
                 let mut item = self.cast_item(actor, card, [0; 6]);
-                item.cast.as_mut().unwrap().face = if omen {
+                item.cast
+                    .as_mut()
+                    .ok_or(Error::InvalidState("cast record"))?
+                    .face = if omen {
                     CastFace::Omen
                 } else {
                     CastFace::Adventure
                 };
-                item.cast.as_mut().unwrap().physical_card =
-                    Some(self.state.objects[card as usize].card);
+                item.cast
+                    .as_mut()
+                    .ok_or(Error::InvalidState("cast record"))?
+                    .physical_card = Some(self.state.objects[card as usize].card);
                 item.set_source_definition(definition);
                 item.source_keywords = definition.info().keywords;
                 item.source
                     .as_mut()
-                    .expect("spell source exists")
+                    .ok_or(Error::InvalidState("spell source exists"))?
                     .facts
                     .card = definition;
                 item.source
                     .as_mut()
-                    .expect("spell source exists")
+                    .ok_or(Error::InvalidState("spell source exists"))?
                     .facts
                     .colors = definition.colors();
                 item.source
                     .as_mut()
-                    .expect("spell source exists")
+                    .ok_or(Error::InvalidState("spell source exists"))?
                     .facts
                     .kinds = definition.kind_mask();
                 item.source
                     .as_mut()
-                    .expect("spell source exists")
+                    .ok_or(Error::InvalidState("spell source exists"))?
                     .facts
                     .power = 0;
                 self.open_payment_announcement(item, Counters::default(), None);
@@ -10629,7 +10761,9 @@ impl Game {
             } => {
                 let counter = self
                     .self_graveyard_cast_entry_counter(actor, object)
-                    .expect("selected independent graveyard casting permission");
+                    .ok_or(Error::InvalidState(
+                        "selected independent graveyard casting permission",
+                    ))?;
                 self.start_graveyard_cast_with_terms(
                     actor,
                     object.card,
@@ -10671,7 +10805,9 @@ impl Game {
                     Self::configure_sneak(&mut item);
                 }
                 self.record_cast_entry_counters(
-                    item.source.unwrap().object,
+                    item.source
+                        .ok_or(Error::InvalidState("object source"))?
+                        .object,
                     CounterKind::Finality,
                     1,
                 );
@@ -10687,7 +10823,10 @@ impl Game {
                 let graveyard_source = self.deferred_graveyard_source_play(source, play_kind);
                 let mut item = self.cast_item(actor, card, [0; 6]);
                 self.set_cast_face(&mut item, face);
-                item.cast.as_mut().unwrap().flash_surcharge = flash_surcharge;
+                item.cast
+                    .as_mut()
+                    .ok_or(Error::InvalidState("cast record"))?
+                    .flash_surcharge = flash_surcharge;
                 self.record_source_cast_finality(&item, play_kind);
                 self.open_payment_announcement_configured(
                     item,
@@ -10723,13 +10862,16 @@ impl Game {
             } => {
                 let definition = face
                     .definition(self.state.objects[card as usize].card)
-                    .expect("selected cast face");
+                    .ok_or(Error::InvalidState("selected cast face"))?;
                 self.start_paid_cast_alternative(
                     actor,
                     card,
                     face,
                     PaidCastAlternative::Cleave(
-                        definition.cleave().expect("printed cleave cost").mana,
+                        definition
+                            .cleave()
+                            .ok_or(Error::InvalidState("printed cleave cost"))?
+                            .mana,
                     ),
                     flash_surcharge,
                     origin,
@@ -10821,20 +10963,31 @@ impl Game {
                     self.state
                         .resolution_free_casts
                         .as_mut()
-                        .unwrap()
+                        .ok_or(Error::InvalidState("suspended cast"))?
                         .remaining
                         .retain(|r| *r != object);
                 }
                 let mut item = self.cast_disguised_item(actor, card);
-                item.cast.as_mut().unwrap().method = CastMethod::Disguise;
+                item.cast
+                    .as_mut()
+                    .ok_or(Error::InvalidState("cast record"))?
+                    .method = CastMethod::Disguise;
                 if let Action::AnnounceSourceGraveyardDisguise { play_kind, .. } = action {
                     self.record_source_cast_finality(&item, play_kind);
                 }
                 if during_resolution {
-                    let free = self.state.resolution_free_casts.as_mut().unwrap();
+                    let free = self
+                        .state
+                        .resolution_free_casts
+                        .as_mut()
+                        .ok_or(Error::InvalidState("suspended cast"))?;
                     if free.casts_remaining.is_some() || free.remaining_mana_value.is_some() {
-                        free.pending_cast =
-                            Some((item.id, item.source.expect("casting source").object));
+                        free.pending_cast = Some((
+                            item.id,
+                            item.source
+                                .ok_or(Error::InvalidState("casting source"))?
+                                .object,
+                        ));
                     }
                     self.isolate_linked_paid_resolution_cast(&mut item);
                 }
@@ -10911,10 +11064,10 @@ impl Game {
             } => {
                 let definition = face
                     .definition(self.state.objects[object.card as usize].card)
-                    .expect("validated foretold face");
+                    .ok_or(Error::InvalidState("validated foretold face"))?;
                 let granted = self
                     .foretold_face_cost(object, face, definition)
-                    .expect("validated foretell permission");
+                    .ok_or(Error::InvalidState("validated foretell permission"))?;
                 let mut item = self.cast_item(actor, object.card, [0; 6]);
                 self.set_cast_face(&mut item, face);
                 Self::configure_foretold_cast(&mut item, flash_surcharge, granted.is_some());
@@ -10949,10 +11102,15 @@ impl Game {
                 if let Action::AnnouncePlottedFace { face, .. } = action {
                     self.set_cast_face(&mut item, face);
                 }
-                item.cast.as_mut().unwrap().method = CastMethod::Plot;
+                item.cast
+                    .as_mut()
+                    .ok_or(Error::InvalidState("cast record"))?
+                    .method = CastMethod::Plot;
                 if item
                     .source
-                    .expect("cast or activated ability has a source")
+                    .ok_or(Error::InvalidState(
+                        "cast or activated ability has a source",
+                    ))?
                     .card
                     .x_symbols()
                     > 0
@@ -10980,11 +11138,19 @@ impl Game {
                 } else {
                     let mut item = self.cast_item(actor, card, [0; 6]);
                     self.set_cast_face(&mut item, face);
-                    let cast = item.cast.as_mut().unwrap();
+                    let cast = item
+                        .cast
+                        .as_mut()
+                        .ok_or(Error::InvalidState("cast record"))?;
                     cast.method = method;
                     cast.flash_surcharge = flash_surcharge;
                     if method == CastMethod::Mayhem
-                        && item.source.expect("Mayhem source").card.x_symbols() > 0
+                        && item
+                            .source
+                            .ok_or(Error::InvalidState("Mayhem source"))?
+                            .card
+                            .x_symbols()
+                            > 0
                     {
                         item.x = Some(0);
                     }
@@ -11024,11 +11190,20 @@ impl Game {
             }
             Action::AnnounceFlashback { card } => {
                 let mut item = self.cast_item(actor, card, [0; 6]);
-                item.cast.as_mut().unwrap().method = CastMethod::Flashback;
-                if !item.source.unwrap().card.flashback_uses_counter_x()
+                item.cast
+                    .as_mut()
+                    .ok_or(Error::InvalidState("cast record"))?
+                    .method = CastMethod::Flashback;
+                if !item
+                    .source
+                    .ok_or(Error::InvalidState("object source"))?
+                    .card
+                    .flashback_uses_counter_x()
                     && item
                         .source
-                        .expect("cast or activated ability has a source")
+                        .ok_or(Error::InvalidState(
+                            "cast or activated ability has a source",
+                        ))?
                         .card
                         .x_symbols()
                         > 0
@@ -11155,7 +11330,11 @@ impl Game {
             } => self.choose_convoker(object, contribution),
             Action::ChooseManaRollback { keep } => self.choose_mana_rollback(keep),
             Action::PayCosts { payment } => {
-                let a = self.state.announcing.as_mut().unwrap();
+                let a = self
+                    .state
+                    .announcing
+                    .as_mut()
+                    .ok_or(Error::InvalidState("active announcement"))?;
                 a.payment = Some(payment);
                 if let Some(c) = &mut a.cast_costs
                     && let Some(index) = c
@@ -11199,7 +11378,7 @@ impl Game {
                         .stack
                         .iter_mut()
                         .find(|entry| entry.id == item.id)
-                        .expect("direct activation on stack")
+                        .ok_or(Error::InvalidState("direct activation on stack"))?
                         .targets
                         .push(bound);
                     self.target_becomes_bound(&item, bound);
@@ -11210,7 +11389,7 @@ impl Game {
                     .stack
                     .iter_mut()
                     .find(|entry| entry.id == item.id)
-                    .expect("direct activation on stack")
+                    .ok_or(Error::InvalidState("direct activation on stack"))?
                     .target_allocations = item.target_allocations.clone();
                 if let Some(phase) = self.pay_activation(&mut item, payment, counter_payment) {
                     self.suspend_activation_payment(
@@ -11238,13 +11417,13 @@ impl Game {
                     payment,
                     production,
                 ) {
-                    return;
+                    return Ok(());
                 }
                 let definition = self.state.objects[card as usize]
                     .card
                     .activation(ability)
                     .mana_production()
-                    .unwrap();
+                    .ok_or(Error::InvalidState("mana production"))?;
                 let quality = self.mana_quality(definition, card);
                 if let Some(phase) = self.pay_activation(&mut item, payment, counter_payment) {
                     self.suspend_activation_payment(
@@ -11261,7 +11440,9 @@ impl Game {
                 } else {
                     self.add_mana_tap_event(
                         actor,
-                        item.source.expect("mana ability source").object,
+                        item.source
+                            .ok_or(Error::InvalidState("mana ability source"))?
+                            .object,
                         item.tap_mana_bonus(self),
                         production,
                         quality,
@@ -11274,7 +11455,7 @@ impl Game {
             Action::ChooseMana { production } => {
                 if self.mana_tap_bonus_active() {
                     self.choose_mana_tap_bonus(production);
-                    return;
+                    return Ok(());
                 }
                 if self
                     .state
@@ -11286,9 +11467,9 @@ impl Game {
                         .state
                         .announcing
                         .take()
-                        .expect("paid mana announcement");
+                        .ok_or(Error::InvalidState("paid mana announcement"))?;
                     self.complete_mana_output(&mut a, production);
-                    return;
+                    return Ok(());
                 }
                 let quality = self
                     .state
@@ -11304,7 +11485,7 @@ impl Game {
                     }
                 }
                 self.finish_top_mana_offer();
-                self.run_program();
+                self.try_run_program().map_err(Error::InvalidState)?;
             }
             Action::BeginActivate {
                 card,
@@ -11314,11 +11495,20 @@ impl Game {
             } => {
                 let item = self.activation_item(actor, card, ability);
                 if self.start_announcement(item, false) {
-                    let announcement = self.state.announcing.as_mut().unwrap();
+                    let announcement = self
+                        .state
+                        .announcing
+                        .as_mut()
+                        .ok_or(Error::InvalidState("active announcement"))?;
                     announcement.payment = Some(payment);
                     announcement.counter_payment = counter_payment;
                 } else {
-                    let mut item = self.state.stack.last().unwrap().clone();
+                    let mut item = self
+                        .state
+                        .stack
+                        .last()
+                        .ok_or(Error::InvalidState("stack item"))?
+                        .clone();
                     if let Some(phase) = self.pay_activation(&mut item, payment, counter_payment) {
                         self.suspend_activation_payment(
                             item,
@@ -11334,23 +11524,38 @@ impl Game {
             Action::BeginCast { card, payment } => {
                 let item = self.cast_item(actor, card, [0; 6]);
                 if self.start_announcement(item, false) {
-                    self.state.announcing.as_mut().unwrap().payment = Some(payment);
+                    self.state
+                        .announcing
+                        .as_mut()
+                        .ok_or(Error::InvalidState("active announcement"))?
+                        .payment = Some(payment);
                 } else {
-                    let item = self.state.stack.last().unwrap().clone();
+                    let item = self
+                        .state
+                        .stack
+                        .last()
+                        .ok_or(Error::InvalidState("stack item"))?
+                        .clone();
                     let outcome = self.spend_mana_for(actor, payment, self.purpose_for_item(&item));
                     if outcome.haste {
                         self.grant_stack_keywords(
                             item.source
-                                .expect("cast or activated ability has a source")
+                                .ok_or(Error::InvalidState(
+                                    "cast or activated ability has a source",
+                                ))?
                                 .object,
                             Keywords::HASTE,
                         );
                     }
-                    let spell = self.state.stack.last_mut().unwrap();
+                    let spell = self
+                        .state
+                        .stack
+                        .last_mut()
+                        .ok_or(Error::InvalidState("stack item"))?;
                     spell
                         .cast
                         .as_mut()
-                        .unwrap()
+                        .ok_or(Error::InvalidState("cast record"))?
                         .record_payment(payment, outcome.treasure_units);
                     spell.mana_copy_sources = outcome.copies;
                     spell.record_mana_provenance(outcome.provenance);
@@ -11367,11 +11572,11 @@ impl Game {
                 self.state
                     .announcing
                     .as_mut()
-                    .unwrap()
+                    .ok_or(Error::InvalidState("active announcement"))?
                     .item
                     .cast
                     .as_mut()
-                    .unwrap()
+                    .ok_or(Error::InvalidState("cast record"))?
                     .evidence = Some(collect);
                 self.continue_announcement_choices(false);
             }
@@ -11403,7 +11608,7 @@ impl Game {
                 .state
                 .saddle_payment
                 .as_mut()
-                .unwrap()
+                .ok_or(Error::InvalidState("saddle payment"))?
                 .selected
                 .push(object),
             Action::FinishSaddle => self.finish_saddle_payment(),
@@ -11425,7 +11630,7 @@ impl Game {
             {
                 if self.choosing_evidence_x() {
                     self.choose_resolution_evidence_x(value);
-                    return;
+                    return Ok(());
                 }
                 self.choose_variable_resolution_mana_amount(value);
             }
@@ -11439,7 +11644,7 @@ impl Game {
                 self.state
                     .announcing
                     .as_mut()
-                    .unwrap()
+                    .ok_or(Error::InvalidState("active announcement"))?
                     .declare_cost_discount_count(value);
                 self.continue_announcement_choices(false);
             }
@@ -11453,26 +11658,45 @@ impl Game {
                 self.state
                     .announcing
                     .as_mut()
-                    .unwrap()
+                    .ok_or(Error::InvalidState("active announcement"))?
                     .choose_casualty_x(value);
                 self.continue_announcement_choices(false);
             }
             Action::ChooseX { value } => {
-                self.state.announcing.as_mut().unwrap().item.x = Some(value);
-                let a = self.state.announcing.as_mut().unwrap();
+                self.state
+                    .announcing
+                    .as_mut()
+                    .ok_or(Error::InvalidState("active announcement"))?
+                    .item
+                    .x = Some(value);
+                let a = self
+                    .state
+                    .announcing
+                    .as_mut()
+                    .ok_or(Error::InvalidState("active announcement"))?;
                 if (a.item.kind == StackKind::Spell
                     && a.item
                         .source
-                        .expect("cast or activated ability has a source")
+                        .ok_or(Error::InvalidState(
+                            "cast or activated ability has a source",
+                        ))?
                         .card
                         .life_x_cost())
-                    || matches!(a.item.kind, StackKind::ActivatedAbility { ability } if a.item.source.expect("activation source").card.activation(ability).life_x_cost())
+                    || matches!(a.item.kind, StackKind::ActivatedAbility { ability } if a.item.source.is_some_and(|source| source.card.activation(ability).life_x_cost()))
                 {
                     a.add_cast_cost_clause(CastCostClause::Life(value));
                 }
-                let a = self.state.announcing.as_ref().unwrap();
+                let a = self
+                    .state
+                    .announcing
+                    .as_ref()
+                    .ok_or(Error::InvalidState("active announcement"))?;
                 let plan = self.chosen_x_target_plan(a, value);
-                self.state.announcing.as_mut().unwrap().plan = plan;
+                self.state
+                    .announcing
+                    .as_mut()
+                    .ok_or(Error::InvalidState("active announcement"))?
+                    .plan = plan;
                 self.continue_announcement_choices(false);
             }
             Action::ChooseLibraryCastPermission { with_counter } => {
@@ -11485,11 +11709,11 @@ impl Game {
                 self.state
                     .announcing
                     .as_mut()
-                    .unwrap()
+                    .ok_or(Error::InvalidState("active announcement"))?
                     .item
                     .cast
                     .as_mut()
-                    .unwrap()
+                    .ok_or(Error::InvalidState("cast record"))?
                     .waterbend = Some(pay);
                 self.continue_announcement_choices(false);
             }
@@ -11500,11 +11724,11 @@ impl Game {
                 self.state
                     .announcing
                     .as_mut()
-                    .unwrap()
+                    .ok_or(Error::InvalidState("active announcement"))?
                     .item
                     .cast
                     .as_mut()
-                    .unwrap()
+                    .ok_or(Error::InvalidState("cast record"))?
                     .offspring = Some(pay);
                 self.continue_announcement_choices(false);
             }
@@ -11512,13 +11736,20 @@ impl Game {
                 self.choose_mana_cost(cost)
             }
             Action::ChooseSpellReductionOrder { generic } => {
-                let a = self.state.announcing.as_mut().unwrap();
-                let costs = a.spell_order_costs.take().expect("pending reduction order");
+                let a = self
+                    .state
+                    .announcing
+                    .as_mut()
+                    .ok_or(Error::InvalidState("active announcement"))?;
+                let costs = a
+                    .spell_order_costs
+                    .take()
+                    .ok_or(Error::InvalidState("pending reduction order"))?;
                 a.total_cost = Some(
                     *costs
                         .iter()
                         .find(|cost| cost.generic == generic)
-                        .expect("legal reduction order"),
+                        .ok_or(Error::InvalidState("legal reduction order"))?,
                 );
                 self.state.pending = Pending::Targets {
                     player: a.item.controller,
@@ -11590,7 +11821,11 @@ impl Game {
             }
             Action::ChooseDamageAsUnblocked { accept, .. } => {
                 if accept {
-                    let choice = self.state.damage_choices.pop().unwrap();
+                    let choice = self
+                        .state
+                        .damage_choices
+                        .pop()
+                        .ok_or(Error::InvalidState("damage choices"))?;
                     if let Some(target) = self.combat_defender_target(choice.defender) {
                         self.queue_hit(choice.source, target, choice.remaining, true);
                     }
@@ -11598,7 +11833,7 @@ impl Game {
                     self.state
                         .damage_choices
                         .last_mut()
-                        .unwrap()
+                        .ok_or(Error::InvalidState("damage choices"))?
                         .as_unblocked_available = false;
                 }
                 self.advance_damage_choices();
@@ -11607,15 +11842,28 @@ impl Game {
                 let Target::Card(blocker) = target else {
                     unreachable!()
                 };
-                let source = self.state.damage_choices.last().unwrap().source;
+                let source = self
+                    .state
+                    .damage_choices
+                    .last()
+                    .ok_or(Error::InvalidState("damage choices"))?
+                    .source;
                 let lethal = amount >= self.lethal_assignment(source, blocker);
                 self.queue_hit(source, target, amount, true);
-                let choice = self.state.damage_choices.last_mut().unwrap();
+                let choice = self
+                    .state
+                    .damage_choices
+                    .last_mut()
+                    .ok_or(Error::InvalidState("damage choices"))?;
                 choice.remaining -= amount;
                 choice.blockers.remove(0);
                 choice.prior_blockers_lethal &= lethal;
                 if choice.blockers.is_empty() {
-                    let choice = self.state.damage_choices.pop().unwrap();
+                    let choice = self
+                        .state
+                        .damage_choices
+                        .pop()
+                        .ok_or(Error::InvalidState("damage choices"))?;
                     if let Some(target) = self.combat_defender_target(choice.defender) {
                         self.queue_hit(source, target, choice.remaining, true);
                     }
@@ -11626,38 +11874,44 @@ impl Game {
                 permanent_type: kind,
             } => {
                 self.destroy_permanents_of_type(kind);
-                self.run_program();
+                self.try_run_program().map_err(Error::InvalidState)?;
             }
             Action::ChooseSacrificeNumber { value } => {
-                let item = self.state.resolving.as_ref().unwrap().item.clone();
+                let item = self
+                    .state
+                    .resolving
+                    .as_ref()
+                    .ok_or(Error::InvalidState("active resolution"))?
+                    .item
+                    .clone();
                 if !self.start_each_player_creature_sacrifice(&item, value) {
-                    self.run_program();
+                    self.try_run_program().map_err(Error::InvalidState)?;
                 }
             }
             Action::ChoosePowerThreshold { value } => {
                 self.destroy_creatures_by_power(|power| power >= i128::from(value));
-                self.run_program();
+                self.try_run_program().map_err(Error::InvalidState)?;
             }
             Action::ChooseBasicLandType { land_type } => {
                 self.set_target_basic_land_type_until_cleanup(land_type);
-                self.run_program();
+                self.try_run_program().map_err(Error::InvalidState)?;
             }
             Action::ChooseResolutionCardType { card_type } => {
                 self.state
                     .resolving
                     .as_mut()
-                    .unwrap()
+                    .ok_or(Error::InvalidState("active resolution"))?
                     .facts
                     .get_or_insert_default()
                     .card_type = Some(card_type);
-                self.run_program();
+                self.try_run_program().map_err(Error::InvalidState)?;
             }
             Action::ChooseResolutionColor { color } => {
                 let resolution = self
                     .state
                     .resolving
                     .as_mut()
-                    .expect("color choice resolution");
+                    .ok_or(Error::InvalidState("color choice resolution"))?;
                 if resolution.pc > 0
                     && matches!(
                         resolution.program[resolution.pc - 1],
@@ -11668,7 +11922,7 @@ impl Game {
                 } else {
                     self.choose_source_color_and_hexproof(color);
                 }
-                self.run_program();
+                self.try_run_program().map_err(Error::InvalidState)?;
             }
             Action::ChooseKeyword { index } => {
                 let Pending::KeywordChoice {
@@ -11689,13 +11943,15 @@ impl Game {
                     .state
                     .resolving
                     .as_ref()
-                    .unwrap()
+                    .ok_or(Error::InvalidState("active resolution"))?
                     .item
                     .source
-                    .expect("cast or activated ability has a source")
+                    .ok_or(Error::InvalidState(
+                        "cast or activated ability has a source",
+                    ))?
                     .object;
                 self.grant_keyword_effects(&ids, source, keywords);
-                self.run_program();
+                self.try_run_program().map_err(Error::InvalidState)?;
             }
             Action::ChooseSourceCounterKind { counter } => {
                 let Pending::SourceCounterKind { source, .. } = self.state.pending else {
@@ -11705,7 +11961,7 @@ impl Game {
                     vec![(source, Counters::of(counter, 1))],
                     replacements::ResumeMode::Program,
                 );
-                self.run_program();
+                self.try_run_program().map_err(Error::InvalidState)?;
             }
             Action::ChooseTargetCounterKindToPut { counter } => {
                 let Pending::TargetCounterKindToPut { target, choice, .. } = self.state.pending
@@ -11717,7 +11973,7 @@ impl Game {
                     counters.add(kind, amount);
                 }
                 self.effect_counters(vec![(target, counters)], replacements::ResumeMode::Program);
-                self.run_program();
+                self.try_run_program().map_err(Error::InvalidState)?;
             }
             Action::AdjustTargetCounter {
                 target,
@@ -11728,7 +11984,7 @@ impl Game {
             }
             Action::ChooseEntrantCounterKind { object, counter } => {
                 self.record_remembered_counter_recipient(counter, object);
-                self.run_program();
+                self.try_run_program().map_err(Error::InvalidState)?;
             }
             Action::ChooseTargetExistingCounterKindToPut { counter } => {
                 let Pending::TargetExistingCounterKindToPut { target, .. } = self.state.pending
@@ -11744,7 +12000,7 @@ impl Game {
                         replacements::ResumeMode::Program,
                     );
                 }
-                self.run_program();
+                self.try_run_program().map_err(Error::InvalidState)?;
             }
             Action::ChooseToken { token }
                 if matches!(self.state.pending, Pending::Replacement { .. }) =>
@@ -11753,16 +12009,16 @@ impl Game {
             }
             Action::ChooseToken { token } => {
                 self.create_tokens(actor, token, 1, false);
-                self.run_program();
+                self.try_run_program().map_err(Error::InvalidState)?;
             }
             Action::ProliferatePermanent { object } => {
                 self.state
                     .resolving
                     .as_mut()
-                    .unwrap()
+                    .ok_or(Error::InvalidState("active resolution"))?
                     .proliferate
                     .as_mut()
-                    .unwrap()
+                    .ok_or(Error::InvalidState("proliferate"))?
                     .permanents
                     .push(object);
             }
@@ -11770,26 +12026,30 @@ impl Game {
                 self.state
                     .resolving
                     .as_mut()
-                    .unwrap()
+                    .ok_or(Error::InvalidState("active resolution"))?
                     .proliferate
                     .as_mut()
-                    .unwrap()
+                    .ok_or(Error::InvalidState("proliferate"))?
                     .players |= 1 << player.index();
             }
             Action::FinishProliferate => {
                 self.finish_proliferate();
-                self.run_program();
+                self.try_run_program().map_err(Error::InvalidState)?;
             }
             Action::AnnounceSourceGrant { source, ability } => {
                 self.announce_controlled_activation_grant(source, source, ability)
             }
             Action::SelectGraveyardReturn { object } if self.learning() => {
-                self.state.outside_game.as_mut().unwrap().choice = None;
+                self.state
+                    .outside_game
+                    .as_mut()
+                    .ok_or(Error::InvalidState("outside game"))?
+                    .choice = None;
                 self.stage_entries(
                     vec![self.entry_move(object.card, Zone::Battlefield, false)],
                     None,
                 );
-                self.run_program();
+                self.try_run_program().map_err(Error::InvalidState)?;
             }
             Action::PutHandCreature { object }
             | Action::PutHandPermanent { object }
@@ -11810,14 +12070,14 @@ impl Game {
                     .state
                     .resolving
                     .as_ref()
-                    .unwrap()
+                    .ok_or(Error::InvalidState("active resolution"))?
                     .choice
                     .as_ref()
-                    .unwrap();
+                    .ok_or(Error::InvalidState("pending choice"))?;
                 match choice.kind {
                     kind if kind.ordered_permanent_choice() => {
                         if self.finish_ordered_permanent_choice(actor) {
-                            return;
+                            return Ok(());
                         }
                     }
                     EffectChoiceKind::RemoveLoreForSourceCounters(_) => {
@@ -11867,33 +12127,37 @@ impl Game {
                     }
                     _ => unreachable!("explicitly finished resolution selection"),
                 }
-                self.run_program();
+                self.try_run_program().map_err(Error::InvalidState)?;
             }
             Action::FinishGraveyardReturn => {
                 self.finish_graveyard_return_selection();
-                self.run_program();
+                self.try_run_program().map_err(Error::InvalidState)?;
             }
             Action::FinishLandSelection => {
                 self.finish_land_selection();
-                self.run_program();
+                self.try_run_program().map_err(Error::InvalidState)?;
             }
             Action::DeclineHandEntry => self.decline_effect_payment(),
             Action::FinishHandSelection => {
                 self.finish_creature_and_land_selection();
-                self.run_program();
+                self.try_run_program().map_err(Error::InvalidState)?;
             }
             Action::ChooseHandDefender { defender } => self.choose_hand_defender(defender),
             Action::Sacrifice { object } => self.choose_effect_object(actor, object),
             Action::DeclineEffectPayment => self.decline_effect_payment(),
             Action::Discard { card } if self.learning() => {
-                self.state.outside_game.as_mut().unwrap().choice = None;
+                self.state
+                    .outside_game
+                    .as_mut()
+                    .ok_or(Error::InvalidState("outside game"))?
+                    .choice = None;
                 self.discard_batch_with_after(
                     &[card],
                     None,
                     Some(actor),
                     Some(discard_events::DiscardAfter::DrawFixed(actor, 1)),
                 );
-                self.run_program();
+                self.try_run_program().map_err(Error::InvalidState)?;
             }
             Action::Discard { card } => {
                 if matches!(self.state.pending, Pending::ResolutionMana { .. }) {
@@ -11901,7 +12165,11 @@ impl Game {
                 } else if matches!(self.state.pending, Pending::EffectChoice { .. }) {
                     self.choose_effect_object(actor, self.object_ref(card));
                 } else if matches!(self.state.pending, Pending::EffectDiscard { .. }) {
-                    let resolution = self.state.resolving.as_mut().unwrap();
+                    let resolution = self
+                        .state
+                        .resolving
+                        .as_mut()
+                        .ok_or(Error::InvalidState("active resolution"))?;
                     resolution.discards[actor.index()] -= 1;
                     resolution.selected_discards[actor.index()].push(card);
                     if let Some(discard_events::DiscardAfter::LoseLifeForDeclinedDiscard {
@@ -11913,7 +12181,7 @@ impl Game {
                         // discard event is modified by a replacement effect.
                         paid[actor.index()] = true;
                     }
-                    self.run_program();
+                    self.try_run_program().map_err(Error::InvalidState)?;
                 } else {
                     self.state.cleanup_discards.push(card);
                     if !self.above_hand_limit(actor, self.state.cleanup_discards.len()) {
@@ -11929,7 +12197,7 @@ impl Game {
                     .ordering_triggers
                     .iter()
                     .position(|item| item.id == id)
-                    .unwrap();
+                    .ok_or(Error::InvalidState("apply legal"))?;
                 let item = self.state.ordering_triggers.remove(index);
                 if !self.start_announcement(item, true) {
                     self.continue_trigger_order();
@@ -11946,21 +12214,23 @@ impl Game {
                     .state
                     .resolving
                     .as_ref()
-                    .unwrap()
+                    .ok_or(Error::InvalidState("active resolution"))?
                     .choice
                     .as_ref()
-                    .unwrap();
-                let player = self.keep_shared_type_player(choice).unwrap();
+                    .ok_or(Error::InvalidState("pending choice"))?;
+                let player = self
+                    .keep_shared_type_player(choice)
+                    .ok_or(Error::InvalidState("keep shared type player"))?;
                 self.choose_effect_object(player, object);
             }
             Action::ChooseCounterRemoval { counters } => {
                 self.state
                     .resolving
                     .as_mut()
-                    .unwrap()
+                    .ok_or(Error::InvalidState("active resolution"))?
                     .target_counter_removal
                     .as_mut()
-                    .unwrap()
+                    .ok_or(Error::InvalidState("target counter removal"))?
                     .selected = counters;
                 self.finish_target_counter_removal();
             }
@@ -11968,18 +12238,24 @@ impl Game {
                 self.state
                     .resolving
                     .as_mut()
-                    .unwrap()
+                    .ok_or(Error::InvalidState("active resolution"))?
                     .target_counter_removal
                     .as_mut()
-                    .unwrap()
+                    .ok_or(Error::InvalidState("target counter removal"))?
                     .selected
                     .add(counter, 1);
             }
             Action::FinishTargetCounterRemoval => self.finish_target_counter_removal(),
             Action::ChooseRevealedDiscard { object } => {
-                let cause = self.state.resolving.as_ref().unwrap().item.controller;
+                let cause = self
+                    .state
+                    .resolving
+                    .as_ref()
+                    .ok_or(Error::InvalidState("active resolution"))?
+                    .item
+                    .controller;
                 self.discard_batch_caused(&[object.card], None, Some(cause));
-                self.run_program();
+                self.try_run_program().map_err(Error::InvalidState)?;
             }
             Action::RecoverMilled { object } => self.recover_milled(object),
             Action::ChooseHandLibrarySearchZones { hand, library } => {
@@ -12078,8 +12354,12 @@ impl Game {
             Action::ChooseOptional { accept: false }
                 if matches!(self.state.pending, Pending::EffectDiscard { .. }) =>
             {
-                self.state.resolving.as_mut().unwrap().discards[actor.index()] = 0;
-                self.run_program();
+                self.state
+                    .resolving
+                    .as_mut()
+                    .ok_or(Error::InvalidState("active resolution"))?
+                    .discards[actor.index()] = 0;
+                self.try_run_program().map_err(Error::InvalidState)?;
             }
             Action::ChooseOptional { accept: false }
                 if matches!(self.state.pending, Pending::EffectChoice { .. }) =>
@@ -12093,32 +12373,36 @@ impl Game {
             }
             Action::ChooseOptional { accept } => {
                 if self.complete_dice_repeat(accept) {
-                    return;
+                    return Ok(());
                 }
                 if self.complete_target_spell_controller_exile(accept) {
-                    return;
+                    return Ok(());
                 }
                 if self.complete_optional_spell_copy(accept) {
-                    return;
+                    return Ok(());
                 }
                 if self.complete_top_mana_offer(accept) {
-                    return;
+                    return Ok(());
                 }
                 if self.complete_optional_library_destination(accept) {
-                    return;
+                    return Ok(());
                 }
                 if self.complete_library_entry_transform(accept) {
-                    self.run_program();
-                    return;
+                    self.try_run_program().map_err(Error::InvalidState)?;
+                    return Ok(());
                 }
                 let Pending::EffectOptional { skip_to, .. } = self.state.pending else {
                     unreachable!()
                 };
                 if self.finish_ward_random_discard(accept) {
-                    return;
+                    return Ok(());
                 }
                 if !accept {
-                    self.state.resolving.as_mut().unwrap().pc = skip_to;
+                    self.state
+                        .resolving
+                        .as_mut()
+                        .ok_or(Error::InvalidState("active resolution"))?
+                        .pc = skip_to;
                 } else {
                     self.complete_optional_source_reflexive();
                     self.complete_optional_source_counters(skip_to);
@@ -12127,10 +12411,11 @@ impl Game {
                 }
                 self.complete_optional_source_counter_cast(accept);
                 self.complete_optional_remembered_exile_land(accept);
-                self.run_program();
+                self.try_run_program().map_err(Error::InvalidState)?;
             }
             Action::Concede => unreachable!(),
         }
+        Ok(())
     }
 
     fn next_mulligan(&mut self, actor: Player) {
@@ -12429,7 +12714,7 @@ impl Game {
             return Vec::new();
         }
         self.sacrifice_cost_batch_events(&permitted)
-            .expect("legal sacrifice batch")
+            .or_rollback("legal sacrifice batch")
     }
 
     /// Freeze and choose every replacement before committing a zone-change
@@ -12576,7 +12861,8 @@ impl Game {
                 if zone_replacements::TEST_FAKE_ENTRY_LIFE
                     .with(|target| target.get() == Some(movement.before.reference))
                 {
-                    movement.before.card = Card::from_name("Watery Grave").unwrap();
+                    movement.before.card =
+                        Card::from_name("Watery Grave").or_rollback("stage atomic zone cost");
                 }
                 movement.zone_plan = Some(plan);
                 Some(movement)
@@ -13615,7 +13901,8 @@ impl Game {
         if exposes_hidden_card
             && !(destination == Zone::Stack
                 && before.card
-                    == Card::from_name("@face-down/disguise").expect("pinned catalogue identity"))
+                    == Card::from_name("@face-down/disguise")
+                        .or_rollback("pinned catalogue identity"))
             && let Some(rollback) = &mut self.state.cast_rollback
             && rollback
                 .before
@@ -13800,7 +14087,7 @@ impl Game {
             let position = library
                 .iter()
                 .rposition(|&card| card == id)
-                .expect("library membership");
+                .or_rollback("library membership");
             library.remove(position);
         }
         if before.zone == Zone::Exile {
@@ -13898,7 +14185,7 @@ impl Game {
                         item.source_tapped = before.tapped;
                         item.source_attachment = before.attached_to;
                         item.source_attached_player = before.attached_to_player;
-                        item.source.as_mut().expect("matched source").facts =
+                        item.source.as_mut().or_rollback("matched source").facts =
                             DamageFacts::from_view(&before);
                         // Opt-in copy continuations read the last battlefield blueprint,
                         // not the blueprint from when the ability originally triggered.
@@ -13907,7 +14194,7 @@ impl Game {
                                 .copy_recipe
                                 .unwrap_or_else(|| CopyRecipe::new(before.card));
                             item.source_copy_recipe = (recipe.definition
-                                != item.source.expect("matched source").card
+                                != item.source.or_rollback("matched source").card
                                 || recipe.needs_source_snapshot())
                             .then(|| Box::new(recipe));
                         }
@@ -15200,7 +15487,7 @@ impl Game {
                     .state
                     .resolving
                     .as_mut()
-                    .expect("remembered damage must have its resolution");
+                    .or_rollback("remembered damage must have its resolution");
                 assert_eq!(
                     resolution.item.id, id,
                     "damage belongs to a different resolution"
@@ -15209,7 +15496,7 @@ impl Game {
                     .facts
                     .as_mut()
                     .and_then(|facts| facts.damage.as_mut())
-                    .expect("remembered damage result");
+                    .or_rollback("remembered damage result");
                 receipt.missing_colors |= missing_colors;
                 receipt.amount = receipt
                     .amount
@@ -15602,7 +15889,11 @@ impl Game {
                 self.state.pending = Pending::Damage;
                 return;
             }
-            let choice = self.state.damage_choices.pop().unwrap();
+            let choice = self
+                .state
+                .damage_choices
+                .pop()
+                .or_rollback("damage choices");
             self.queue_hit(
                 choice.source,
                 Target::Card(choice.blockers[0]),
@@ -15649,6 +15940,12 @@ impl Game {
     /// Player-facing information only. Unrevealed opponent hands and RNG state
     /// are absent. Explicit library looks/searches and partial declarations are
     /// projected only to their actor; known revealed hand incarnations are public.
+    /// Use this for evidence capture or protocol replies which must fail
+    /// atomically if a derived value cannot be represented.
+    pub fn try_observe(&self, viewer: Player) -> Result<Observation, Error> {
+        transaction::attempt(|| self.observe(viewer))
+    }
+
     pub fn observe(&self, viewer: Player) -> Observation {
         let s = &self.state;
         let owns_choice = self
@@ -15656,6 +15953,11 @@ impl Game {
             .is_some_and(|p| self.shares_information(viewer, p));
         let makes_decision = self.actor() == Some(viewer);
         let choice_player = self.choice_information_player(viewer);
+        // Concession ends the decision even if the resolving spell retains its search.
+        let search_player = match s.pending {
+            Pending::EffectSearch { player } => Some(player),
+            _ => None,
+        };
         let query = self.characteristic_query();
         // Keep observation indexes separate from the menu. The amount of work
         // available to a candidate must not depend on the viewer's knowledge.
@@ -15989,9 +16291,7 @@ impl Game {
                         source,
                         amount,
                         token,
-                        token_size: sampled_size.map(|size| {
-                            u128::try_from(size.value()).expect("nonnegative endure token size")
-                        }),
+                        token_size: sampled_size.and_then(|size| u128::try_from(size.value()).ok()),
                     }),
                     _ => None,
                 }
@@ -16663,30 +16963,27 @@ impl Game {
                 hand_count: hand_counts[i],
             }),
             milled_choice: self.milled_selection_view(viewer),
-            recovery_choice: match s.pending {
-                Pending::RecoverMilled { player, filter } => Some(RecoveryChoiceView {
-                    player,
-                    filter,
-                    milled: s
-                        .resolving
-                        .as_ref()
-                        .unwrap()
-                        .milled
-                        .iter()
-                        .copied()
-                        .filter(|&object| self.public_milled_object(object))
-                        .collect(),
-                    candidates: self.choice_hint(|| {
-                        s.resolving
-                            .as_ref()
-                            .unwrap()
+            recovery_choice: match (&s.pending, s.resolving.as_ref()) {
+                (&Pending::RecoverMilled { player, filter }, Some(resolution)) => {
+                    Some(RecoveryChoiceView {
+                        player,
+                        filter,
+                        milled: resolution
                             .milled
                             .iter()
                             .copied()
-                            .filter(|&object| self.can_recover_milled(player, filter, object))
-                            .collect()
-                    }),
-                }),
+                            .filter(|&object| self.public_milled_object(object))
+                            .collect(),
+                        candidates: self.choice_hint(|| {
+                            resolution
+                                .milled
+                                .iter()
+                                .copied()
+                                .filter(|&object| self.can_recover_milled(player, filter, object))
+                                .collect()
+                        }),
+                    })
+                }
                 _ => None,
             },
             effect_choice: self.effect_choice_view(viewer),
@@ -17081,14 +17378,12 @@ impl Game {
                 Vec::new()
             },
             cost_choices: if owns_choice
-                && s.announcing
-                    .as_ref()
-                    .is_some_and(|a| a.spell_order_costs.is_none())
+                && let Some(a) = s.announcing.as_ref()
+                && a.spell_order_costs.is_none()
                 && matches!(
                     s.pending,
                     Pending::SpellCost { .. } | Pending::ActivationCost { .. }
                 ) {
-                let a = s.announcing.as_ref().unwrap();
                 let mut accepted = detail_rows
                     .iter()
                     .filter_map(|row| match *row {
@@ -17115,9 +17410,11 @@ impl Game {
             } else {
                 Vec::new()
             },
-            mode_choices: if owns_choice && matches!(s.pending, Pending::Modes { .. }) {
-                let item = &s.announcing.as_ref().unwrap().item;
-                let modes = item.modes().expect("modal announcement");
+            mode_choices: if owns_choice
+                && matches!(s.pending, Pending::Modes { .. })
+                && let Some(item) = s.announcing.as_ref().map(|a| &a.item)
+                && let Some(modes) = item.modes()
+            {
                 detail_rows
                     .iter()
                     .filter_map(|row| {
@@ -17125,14 +17422,14 @@ impl Game {
                             return None;
                         };
                         let index = usize::from(mode);
-                        Some((index, &modes[index]))
+                        Some((index, modes.get(index)?))
                     })
                     .map(|(index, mode)| ModeChoiceView {
                         mode: index as u16,
                         text: mode.text,
-                        additional_mana: item.source.and_then(|source| {
-                            source.card.tiered_costs().map(|costs| costs[index])
-                        }),
+                        additional_mana: item
+                            .source
+                            .and_then(|source| source.card.tiered_costs()?.get(index).copied()),
                     })
                     .collect()
             } else {
@@ -17206,7 +17503,7 @@ impl Game {
                 .revealed_search_cards()
                 .map(|r| query.object_view(r.card))
                 .collect(),
-            search_choice: if owns_choice && matches!(s.pending, Pending::EffectSearch { .. }) {
+            search_choice: if owns_choice && search_player.is_some() {
                 s.resolving
                     .as_ref()
                     .and_then(|r| r.search.as_ref())
@@ -17236,25 +17533,24 @@ impl Game {
                 .as_ref()
                 .and_then(|r| r.search.as_ref())
                 .filter(|choice| choice.destination_pending && (choice.spec.reveal || owns_choice))
-                .map(|choice| SearchDestinationChoiceView {
-                    player: self.semantic_actor().unwrap(),
+                .zip(search_player)
+                .map(|(choice, player)| SearchDestinationChoiceView {
+                    player,
                     cards: choice
                         .selected
                         .iter()
                         .map(|&id| query.object_view(id))
                         .collect(),
-                    destinations: choice
-                        .destinations(self, self.semantic_actor().unwrap())
-                        .collect(),
+                    destinations: choice.destinations(self, player).collect(),
                 }),
             search_distribution: s
                 .resolving
                 .as_ref()
                 .and_then(|r| r.search.as_ref())
                 .and_then(|choice| {
+                    let player = search_player?;
                     let assigned = choice.distributed.as_ref()?;
                     if let Some(cohort) = &choice.revealed_cohort {
-                        let player = self.semantic_actor()?;
                         let candidates: Vec<_> = cohort
                             .iter()
                             .filter(|&&object| {
@@ -17315,7 +17611,7 @@ impl Game {
                         _ => return None,
                     };
                     Some(SearchDistributionView {
-                        player: self.semantic_actor().unwrap(),
+                        player,
                         battlefield_count,
                         hand_count: None,
                         candidates: choice

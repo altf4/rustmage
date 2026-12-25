@@ -218,7 +218,7 @@ impl Game {
             actor: item.controller,
             controller: item.controller,
             victim: Some(item.controller),
-            source: item.source.expect("resolving behold source").object,
+            source: item.source.or_rollback("resolving behold source").object,
             required: 0,
             selected: Default::default(),
             // The choice still exists with no witness; pacing cannot disclose
@@ -236,7 +236,7 @@ impl Game {
         };
         let candidates = behold_candidates(self, item.controller, subtype, &[]);
         if candidates.is_empty() {
-            self.state.resolving.as_mut().unwrap().search_result = None;
+            self.state.active_resolution_mut().search_result = None;
             return false;
         }
         self.set_hand_interaction(HandInteraction {
@@ -293,7 +293,7 @@ impl Game {
             actor: item.controller,
             controller: item.controller,
             victim: Some(victim),
-            source: item.source.expect("object-backed hand choice").object,
+            source: item.source.or_rollback("object-backed hand choice").object,
             required: 0,
             selected: Default::default(),
             candidates: self.exact_hand(victim).into(),
@@ -309,7 +309,7 @@ impl Game {
             actor: item.controller,
             controller: item.controller,
             victim: Some(victim),
-            source: item.source.expect("object-backed hand look").object,
+            source: item.source.or_rollback("object-backed hand look").object,
             required: 0,
             selected: Default::default(),
             candidates: self.exact_hand(victim).into(),
@@ -327,7 +327,7 @@ impl Game {
             actor: item.controller,
             controller: item.controller,
             victim: Some(victim),
-            source: item.source.expect("hand reveal source").object,
+            source: item.source.or_rollback("hand reveal source").object,
             required: 0,
             selected: Default::default(),
             candidates: candidates.into(),
@@ -346,7 +346,7 @@ impl Game {
             actor: item.controller,
             controller: item.controller,
             victim: Some(victim),
-            source: item.source.expect("hand inspection source").object,
+            source: item.source.or_rollback("hand inspection source").object,
             required: 0,
             selected: Default::default(),
             candidates: self.exact_hand(victim).into(),
@@ -368,7 +368,7 @@ impl Game {
             actor: victim,
             controller: item.controller,
             victim: Some(victim),
-            source: item.source.expect("hand exile source").object,
+            source: item.source.or_rollback("hand exile source").object,
             required: 1,
             selected: Default::default(),
             candidates: candidates.into(),
@@ -394,7 +394,7 @@ impl Game {
             actor: item.controller,
             controller: item.controller,
             victim: Some(item.controller),
-            source: item.source.expect("countdown source").object,
+            source: item.source.or_rollback("countdown source").object,
             required: 0,
             selected: Default::default(),
             candidates: self.exact_hand(item.controller).into(),
@@ -407,7 +407,7 @@ impl Game {
             actor: item.controller,
             controller: item.controller,
             victim: Some(item.controller),
-            source: item.source.expect("hand reveal source").object,
+            source: item.source.or_rollback("hand reveal source").object,
             required: 0,
             selected: Default::default(),
             candidates: self.exact_hand(item.controller).into(),
@@ -461,10 +461,10 @@ impl Game {
             .state
             .linked_choices
             .as_mut()
-            .unwrap()
+            .or_rollback("linked choice")
             .hand
             .as_mut()
-            .unwrap();
+            .or_rollback("hand");
         hand.kind = if hand.kind == HandChoiceKind::RevealSubset {
             HandChoiceKind::RevealSubsetForControlledCast
         } else {
@@ -546,7 +546,7 @@ impl Game {
             actor: item.controller,
             controller: item.controller,
             victim: Some(item.controller),
-            source: item.source.expect("object-backed discard").object,
+            source: item.source.or_rollback("object-backed discard").object,
             required: 0,
             selected: Default::default(),
             candidates: candidates.into(),
@@ -567,7 +567,7 @@ impl Game {
             actor: controller,
             controller,
             victim: Some(controller),
-            source: item.source.expect("object-backed hand reveal").object,
+            source: item.source.or_rollback("object-backed hand reveal").object,
             required: 0,
             selected: Default::default(),
             candidates: candidates.into(),
@@ -601,7 +601,7 @@ impl Game {
             actor: item.controller,
             controller: item.controller,
             victim: Some(victim),
-            source: item.source.expect("object-backed packet").object,
+            source: item.source.or_rollback("object-backed packet").object,
             required: usize::from(!optional),
             selected: Default::default(),
             candidates: candidates.into(),
@@ -639,7 +639,7 @@ impl Game {
         self.reveal_hand_refs(&hand);
         let source = item
             .source
-            .expect("object-backed revealed hand choice")
+            .or_rollback("object-backed revealed hand choice")
             .object;
         if matches!(
             kind,
@@ -730,7 +730,7 @@ impl Game {
             victim: Some(victim),
             source: item
                 .source
-                .expect("object-backed private hand choice")
+                .or_rollback("object-backed private hand choice")
                 .object,
             required: 0,
             selected: Default::default(),
@@ -776,7 +776,7 @@ impl Game {
             victim: Some(victim),
             source: item
                 .source
-                .expect("object-backed revealed hand choice")
+                .or_rollback("object-backed revealed hand choice")
                 .object,
             required: usize::from(!kind.optional()),
             selected: Default::default(),
@@ -912,14 +912,16 @@ proposed.is_none_or(|a| matches!(a,Action::ChooseHandCard {object:Some(wanted)} 
         if self.hand_deployment_active() {
             return self.visit_hand_deployment(proposed, emit);
         }
-        let interaction = self
-            .state
-            .linked_choices
-            .as_ref()
-            .unwrap()
-            .hand
-            .as_ref()
-            .unwrap();
+        let interaction = match match self.state.linked_choices.as_ref() {
+            Some(value) => value,
+            None => return false,
+        }
+        .hand
+        .as_ref()
+        {
+            Some(value) => value,
+            None => return false,
+        };
         if interaction.kind.optional() && emit(Action::ChooseHandCard { object: None }) {
             return true;
         }
@@ -938,10 +940,10 @@ proposed.is_none_or(|a| matches!(a,Action::ChooseHandCard {object:Some(wanted)} 
             .state
             .linked_choices
             .as_mut()
-            .unwrap()
+            .or_rollback("linked choice")
             .hand
             .take()
-            .unwrap();
+            .or_rollback("hand");
         if let HandChoiceKind::RevealSubtypeReflexive { ability, .. } = interaction.kind {
             if let Some(object) = object {
                 interaction.selected.push(object);
@@ -955,7 +957,7 @@ proposed.is_none_or(|a| matches!(a,Action::ChooseHandCard {object:Some(wanted)} 
                     && self.hand_choice_matches(&interaction, object)
             });
             self.reveal_hand_refs(&revealed);
-            let item = self.state.resolving.as_ref().unwrap().item.clone();
+            let item = self.state.active_resolution().item.clone();
             self.queue_reflexive_objects(&item, ability, revealed);
             self.run_program();
             return;
@@ -995,7 +997,7 @@ proposed.is_none_or(|a| matches!(a,Action::ChooseHandCard {object:Some(wanted)} 
             interaction.kind,
             HandChoiceKind::RevealSubset | HandChoiceKind::RevealSubsetForControlledCast
         ) {
-            interaction.selected.push(object.unwrap());
+            interaction.selected.push(object.or_rollback("object"));
             if interaction.selected.len() == interaction.required {
                 self.reveal_hand_refs(&interaction.selected);
                 interaction.candidates = std::mem::take(&mut interaction.selected);
@@ -1057,7 +1059,7 @@ proposed.is_none_or(|a| matches!(a,Action::ChooseHandCard {object:Some(wanted)} 
                         None,
                         Some(interaction.controller),
                         Some(discard_events::DiscardAfter::DrawFixed(
-                            interaction.victim.unwrap(),
+                            interaction.victim.or_rollback("victim"),
                             1,
                         )),
                     );
@@ -1070,7 +1072,7 @@ proposed.is_none_or(|a| matches!(a,Action::ChooseHandCard {object:Some(wanted)} 
                 }
                 HandChoiceKind::MayDiscardRevealedKinds { .. }
                 | HandChoiceKind::MayDiscardRevealedNonland => {
-                    let resolution = self.state.resolving.as_mut().unwrap();
+                    let resolution = self.state.active_resolution_mut();
                     let skip_if_chosen = match resolution.program[resolution.pc - 1] {
                         Instruction::RevealTargetHandMayDiscard { skip_if_chosen, .. }
                         | Instruction::RevealTargetHandMayDiscardNonland { skip_if_chosen } => {
@@ -1103,9 +1105,7 @@ proposed.is_none_or(|a| matches!(a,Action::ChooseHandCard {object:Some(wanted)} 
                     let event = self.move_object(object.card, Zone::Exile);
                     if event.moved && event.destination == Zone::Exile {
                         self.state
-                            .resolving
-                            .as_mut()
-                            .unwrap()
+                            .active_resolution_mut()
                             .milled
                             .extend(event.objects_after());
                     }
@@ -1118,7 +1118,7 @@ proposed.is_none_or(|a| matches!(a,Action::ChooseHandCard {object:Some(wanted)} 
                             & (1 << color.index())
                             == 0
                     {
-                        let item = self.state.resolving.as_ref().unwrap().item.clone();
+                        let item = self.state.active_resolution().item.clone();
                         if self.start_player_exiles_hand_card(&item, interaction.controller) {
                             return;
                         }
@@ -1160,7 +1160,7 @@ proposed.is_none_or(|a| matches!(a,Action::ChooseHandCard {object:Some(wanted)} 
                 }
                 HandChoiceKind::ExileRevealedKindsUntilSourceLeaves { .. }
                 | HandChoiceKind::ExileRevealedExceptKindsUntilSourceLeaves { .. } => {
-                    let item = self.state.resolving.as_ref().unwrap().item.clone();
+                    let item = self.state.active_resolution().item.clone();
                     let events = self.exile_objects_until_source_leaves_origin(
                         interaction.source,
                         &[object],
@@ -1188,7 +1188,7 @@ proposed.is_none_or(|a| matches!(a,Action::ChooseHandCard {object:Some(wanted)} 
                             .state
                             .resolving
                             .as_ref()
-                            .unwrap()
+                            .or_rollback("active resolution")
                             .item
                             .source_ability_origin;
                         self.state
@@ -1206,7 +1206,7 @@ proposed.is_none_or(|a| matches!(a,Action::ChooseHandCard {object:Some(wanted)} 
                 HandChoiceKind::ExileRevealedLinkedOptional => {
                     let event = self.move_object(object.card, Zone::Exile);
                     if event.moved && event.destination == Zone::Exile {
-                        let item = &self.state.resolving.as_ref().unwrap().item;
+                        let item = &self.state.active_resolution().item;
                         let ability_origin = item.source_ability_origin;
                         let acquired_link_cohort = item.linked_activation_cohort();
                         self.state
@@ -1230,7 +1230,7 @@ proposed.is_none_or(|a| matches!(a,Action::ChooseHandCard {object:Some(wanted)} 
                         .state
                         .resolving
                         .as_ref()
-                        .unwrap()
+                        .or_rollback("active resolution")
                         .search_result
                         .as_ref()
                         .and_then(|r| r.entered)
@@ -1256,11 +1256,11 @@ proposed.is_none_or(|a| matches!(a,Action::ChooseHandCard {object:Some(wanted)} 
         }
         if object.is_none() && interaction.kind == HandChoiceKind::DiscardRevealedNonlandOrMoveExile
         {
-            let item = self.state.resolving.as_ref().unwrap().item.clone();
+            let item = self.state.active_resolution().item.clone();
             if self.start_effect_choice(
                 &item,
                 EffectChoiceKind::MoveFaceUpExileToGraveyard {
-                    owner: interaction.victim.unwrap(),
+                    owner: interaction.victim.or_rollback("victim"),
                 },
                 PlayerSet::Controller,
                 evidence::cost(0).filter,
@@ -1271,7 +1271,7 @@ proposed.is_none_or(|a| matches!(a,Action::ChooseHandCard {object:Some(wanted)} 
             }
         }
         if interaction.kind == HandChoiceKind::Behold {
-            self.state.resolving.as_mut().unwrap().search_result = None;
+            self.state.active_resolution_mut().search_result = None;
         }
         if object.is_none()
             && matches!(
@@ -1279,7 +1279,7 @@ proposed.is_none_or(|a| matches!(a,Action::ChooseHandCard {object:Some(wanted)} 
                 HandChoiceKind::BeholdOptional { .. } | HandChoiceKind::RevealOptional { .. }
             )
         {
-            let resolution = self.state.resolving.as_mut().unwrap();
+            let resolution = self.state.active_resolution_mut();
             let skip = match resolution.program[resolution.pc - 1] {
                 Instruction::MayBehold { skip, .. }
                 | Instruction::MayRevealHandSubtype { skip, .. } => skip,

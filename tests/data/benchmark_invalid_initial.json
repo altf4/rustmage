@@ -1,0 +1,8 @@
+{
+  "decks": {
+    "Five Elves": {
+      "mainboard": [{"name": "Forest", "quantity": 55}, {"name": "Llanowar Elves", "quantity": 5}],
+      "sideboard": [{"name": "Forest", "quantity": 15}]
+    }
+  }
+}

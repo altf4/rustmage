@@ -86,6 +86,59 @@ class PortableBuildTests(unittest.TestCase):
             if passed:
                 shutil.rmtree(directory)
 
+    def test_panicking_extraction_fails_an_ordinary_build(self):
+        root = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory(prefix='rustmage-unwrap-') as tmp:
+            project = Path(tmp)
+            manifest = project/'Cargo.toml'
+            shutil.copyfile(root/'clippy.toml', project/'clippy.toml')
+            manifest.write_text(
+                '[package]\nname="unwrap-probe"\nversion="0.0.0"\nedition="2024"\n'
+                '[lib]\npath="lib.rs"\n', encoding='utf-8')
+            source = project/'lib.rs'
+
+            def compile_target(*args, cwd=root):
+                return subprocess.run(
+                    [sys.executable, str(root/'scripts/resource_guard.py'), '--', 'cargo', *args,
+                     '--manifest-path', str(manifest), '--target-dir', str(project/'target')],
+                    cwd=cwd, capture_output=True, text=True, timeout=30)
+
+            source.write_text('''pub fn sample(o: Option<u8>, r: Result<u8, u8>) {
+    o.unwrap();
+    o.expect("present");
+    r.unwrap();
+    r.expect("success");
+    r.unwrap_err();
+    r.expect_err("failure");
+    Option::unwrap(o);
+    Result::expect(r, "success");
+    assert_eq!(o.unwrap(), 0);
+}
+pub const fn from_const(o: Option<u8>) -> u8 { o.unwrap() }
+pub const TWO: std::num::NonZeroU16 = std::num::NonZeroU16::new(2).unwrap();
+pub const ONE: u8 = Some(1).expect("one");
+''', encoding='utf-8')
+            for command, cwd in [('build', root), ('check', project)]:
+                with self.subTest(command=command, cwd=cwd):
+                    bad = compile_target(command, '--message-format=short', cwd=cwd)
+                    self.assertNotEqual(bad.returncode, 0, bad.stderr)
+                    for line in [*range(2, 11), 12, 13, 14]:
+                        self.assertRegex(bad.stderr, rf'lib\.rs:{line}:\d+: error:')
+
+            source.write_text('''pub fn safe(o: Option<u8>) -> u8 { o.unwrap_or_default() }
+pub struct Local;
+impl Local { pub fn unwrap(self) -> u8 { 0 } }
+#[test]
+fn fixture() {
+    let n = Some(safe(None));
+    assert_eq!(n.unwrap(), Local.unwrap());
+}
+''', encoding='utf-8')
+            safe = compile_target('check')
+            self.assertEqual(safe.returncode, 0, safe.stderr)
+            good = compile_target('test', '--lib')
+            self.assertEqual(good.returncode, 0, good.stderr)
+
     def test_native_artifact_names(self):
         for platform, library, executable in [
                 ('linux', 'librustmage.so', 'benchmark'),

@@ -289,9 +289,7 @@ impl Game {
                     && self.queue_trigger(&observer, index)
                 {
                     self.state
-                        .pending_triggers
-                        .last_mut()
-                        .unwrap()
+                        .pending_trigger_mut()
                         .refer_sources(item.semantic_stack_reference());
                 }
             }

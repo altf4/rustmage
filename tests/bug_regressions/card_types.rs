@@ -1,0 +1,303 @@
+//! Shared catalogue and cost invariants used by every set.
+use rustmage as _;
+use rustmage_core::cards::{
+    authored::{CardExtras, CardRules},
+    mana_symbols::phyrexian_payment_options,
+    *,
+};
+use rustmage_core::{CardName, card_names};
+
+#[test]
+fn catalogue_and_fixture_extras_share_the_same_lookup() {
+    let catalogue = generated::catalogue();
+    assert_eq!(catalogue.rules.len(), catalogue.definitions.len());
+    for (id, rules) in catalogue.rules.iter().enumerate() {
+        let card = Card::test_index(id.try_into().unwrap());
+        assert_eq!(card.has_convoke(), rules.extras.has_convoke);
+        assert_eq!(card.has_improvise(), rules.extras.has_improvise);
+    }
+    let missing = Card::test_index(u16::MAX);
+    assert!(!missing.has_convoke());
+    assert!(!missing.has_improvise());
+    let _fixture = fixture_rules::activate(&[(
+        Card::Shock,
+        &CardRules {
+            extras: &CardExtras {
+                has_convoke: true,
+                has_improvise: true,
+                ..CardExtras::EMPTY
+            },
+            ..CardRules::EMPTY
+        },
+    )]);
+    assert!(Card::Shock.has_convoke());
+    assert!(Card::Shock.has_improvise());
+}
+
+#[test]
+fn name_tables_keep_all_pinned_choices_in_order() {
+    let catalogue = generated::catalogue();
+    assert!(
+        CardName::lands()
+            .map(CardName::as_str)
+            .eq(catalogue.land_names.lines())
+    );
+    assert!(
+        CardName::all()
+            .filter(|name| name.is_basic_land())
+            .map(CardName::as_str)
+            .eq(catalogue.basic_land_names.lines())
+    );
+    for row in catalogue.interchangeable_names.lines() {
+        let (original, key) = row.split_once('\t').unwrap();
+        assert_eq!(card_names::comparison_key(original), key);
+    }
+}
+
+#[test]
+fn absent_flashback_has_no_free_route() {
+    assert_eq!(Card::Mountain.flashback_cost_options().next(), None);
+    let card = Card::from_name("Twinned Vision").unwrap();
+    let costs = card.flashback_cost_options().collect::<Vec<_>>();
+    assert_eq!(costs.len(), 3);
+    assert_eq!(Some(costs[0]), card.flashback_cost());
+    assert_eq!(
+        costs[1..],
+        *authored::rules(card)
+            .unwrap()
+            .extras
+            .flashback_cost_alternatives
+    );
+}
+
+#[test]
+fn malformed_alternative_cannot_discount_the_printed_price() {
+    let _fixture = fixture_rules::activate(&[(
+        Card::Shock,
+        &CardRules {
+            extras: &CardExtras {
+                mana_alternative_replaces_additional: true,
+                cost_alternatives: &[ManaCost::ZERO],
+                ..CardExtras::EMPTY
+            },
+            ..CardRules::EMPTY
+        },
+    )]);
+    assert_eq!(Card::Shock.mana_additional_alternative(), None);
+}
+
+#[test]
+fn phyrexian_cost_requires_a_printed_primary_symbol() {
+    let symbol = PhyrexianSymbol::Mono(ChoiceColor::Blue);
+    assert!(phyrexian_payment_options(ManaCost::ZERO, [symbol]).is_empty());
+}
+
+#[test]
+fn overflowing_hybrid_payment_preserves_the_other_options() {
+    let base = ManaCost {
+        colored: [1, u32::MAX, 0, 0, 0, 0],
+        generic: 0,
+    };
+    let hybrid = PhyrexianSymbol::Hybrid {
+        primary: ChoiceColor::White,
+        secondary: ChoiceColor::Blue,
+    };
+    let mut discounted = base;
+    discounted.colored[0] = 0;
+    assert_eq!(
+        phyrexian_payment_options(base, [hybrid]),
+        [(base, 0), (discounted, 2)]
+    );
+}
+
+#[test]
+fn missing_intrinsic_mana_cannot_create_a_mana_ability() {
+    let slot = activation_slots::INTRINSIC_FALLBACK;
+    assert_eq!(Card::Shock.activation(slot).mana_production(), None);
+    assert_eq!(Card::Shock.activation_cost_options(slot).next(), None);
+    assert_eq!(
+        Card::LlanowarElves.activation(slot).mana_production(),
+        Some(ManaProduction::Fixed([0, 0, 0, 0, 1, 0]))
+    );
+}
+
+#[test]
+fn mixed_counter_payment_rejects_overdraw_atomically() {
+    let initial = Counters::of(CounterKind::PlusOne, 2).with(CounterKind::Time, 1);
+    let mut current = initial.clone();
+    assert!(
+        current
+            .pay(&Counters::of(CounterKind::PlusOne, 1).with(CounterKind::Time, 2))
+            .is_none()
+    );
+    assert_eq!(current, initial);
+    assert!(
+        current
+            .pay(&Counters::of(CounterKind::PlusOne, 3))
+            .is_none()
+    );
+    assert_eq!(current, initial);
+    assert!(current.pay(&initial).is_some());
+    assert!(current.is_empty());
+}
+
+#[test]
+fn an_unrepresentable_fee_is_never_a_free_payment() {
+    let max = ManaCost {
+        colored: [u32::MAX; 6],
+        generic: u32::MAX,
+    };
+    assert_eq!(Card::add_mana_cost(max, ManaCost::ZERO), Some(max));
+    assert_eq!(
+        Card::add_mana_cost(
+            max,
+            ManaCost {
+                generic: 1,
+                ..ManaCost::ZERO
+            }
+        ),
+        None
+    );
+    assert_eq!(
+        Card::add_mana_cost(
+            max,
+            ManaCost {
+                colored: [0, 0, 0, 1, 0, 0],
+                ..ManaCost::ZERO
+            }
+        ),
+        None
+    );
+}
+
+/// A deliberately inconsistent fixture changes life before asking for
+/// evidence no spell supplied. Both action paths must undo the entire pass.
+#[test]
+fn failed_resolution_restores_the_game_and_both_views() {
+    use crate::support::{act, cast, put, scenario};
+    use rustmage::{
+        Action, Error,
+        Player::{P0, P1},
+        Zone,
+    };
+    let _fixture = fixture_rules::activate(&[(
+        Card::Shock,
+        &CardRules {
+            effect: Effect::Spell(
+                TargetPlan::NONE,
+                &[
+                    Instruction::GainLife(PlayerSet::Controller, 3),
+                    Instruction::MillLifeEvent,
+                ],
+            ),
+            ..CardRules::EMPTY
+        },
+    )]);
+    let mut game = scenario(P0);
+    let spell = put(&mut game, P0, "Shock", Zone::Hand);
+    cast(&mut game, spell, None);
+    act(&mut game, Action::Pass);
+    let actor = game.actor().unwrap();
+    let revision = game.revision();
+    let menu = game.legal_actions();
+    let index = menu
+        .iter()
+        .position(|action| *action == Action::Pass)
+        .unwrap();
+    let views = |game: &rustmage::Game| {
+        [P0, P1].map(|p| serde_json::to_vec(&game.try_observe(p).unwrap()).unwrap())
+    };
+    let before = views(&game);
+    for indexed in [false, true] {
+        let result = if indexed {
+            game.apply_index(actor, revision, index)
+        } else {
+            game.apply(actor, Action::Pass)
+        };
+        assert_eq!(result, Err(Error::InvalidState("saved life event")));
+        assert_eq!(game.revision(), revision);
+        assert_eq!(game.legal_actions(), menu);
+        assert_eq!(views(&game), before);
+    }
+    game.apply(actor, Action::Concede).unwrap();
+    assert!(game.outcome().is_some());
+}
+
+#[test]
+fn invalid_catalogue_ids_are_rejected_before_reading_characteristics() {
+    use rustmage::{Config, DeckRules, Error, Game, OutsideGameConfig, OutsideGameMode, Player};
+    let missing = Card::test_index(u16::MAX);
+    let valid = Config {
+        decks: [vec![Card::Forest; 7], vec![Card::Island; 7]],
+        seed: 1,
+        starting_player: Player::P0,
+        deck_rules: DeckRules::Freeform,
+    };
+    let mut main = valid.clone();
+    main.decks[0][0] = missing;
+    assert!(matches!(Game::new(main), Err(Error::InvalidDeck(_))));
+    assert!(matches!(
+        Game::new_with_commanders(valid.clone(), [Some(missing), None]),
+        Err(Error::InvalidDeck(_))
+    ));
+    // Constructed setup also counts copies across main deck and sideboard.
+    // Neither constructor may read a card's deck limit before checking its ID.
+    let mut constructed = Config {
+        decks: [vec![Card::Forest; 60], vec![Card::Island; 60]],
+        deck_rules: DeckRules::Constructed,
+        ..valid.clone()
+    };
+    constructed.decks[0][0] = missing;
+    let sideboard = OutsideGameConfig {
+        mode: OutsideGameMode::ConstructedSideboard,
+        pools: [vec![], vec![]],
+    };
+    assert!(matches!(
+        Game::new_with_outside(constructed.clone(), sideboard.clone()),
+        Err(Error::InvalidDeck(_))
+    ));
+    assert!(matches!(
+        rustmage::SearchGame::new_with_outside(constructed, sideboard),
+        Err(Error::InvalidDeck(_))
+    ));
+    let outside = OutsideGameConfig {
+        mode: OutsideGameMode::CasualCollection,
+        pools: [vec![missing], vec![]],
+    };
+    assert!(matches!(
+        Game::new_with_outside(valid, outside),
+        Err(Error::InvalidDeck(_))
+    ));
+}
+
+#[test]
+fn missing_pending_data_never_becomes_valid_evidence() {
+    use crate::support::scenario;
+    use rustmage_core::engine::{Action, Error, Pending, Player};
+    let player = Player::P0;
+    for (pending, reason) in [
+        (Pending::Damage, "damage choice"),
+        (Pending::Legend { player }, "sba batch"),
+        (Pending::HandLibrarySearch { player }, "hand library search"),
+        (Pending::LibraryGraveyardSearch { player }, "zone search"),
+        (Pending::PayCosts { player }, "active announcement"),
+        (Pending::ResolutionMana { player }, "active resolution"),
+        (Pending::Enlist { player }, "attack enlist"),
+        (Pending::AttackPayment { player }, "combat payment"),
+        (Pending::BlockPayment { player }, "combat payment"),
+    ] {
+        let mut game = scenario(player);
+        game.state.pending = pending;
+        let revision = game.revision();
+        let error = Error::InvalidState(reason);
+        assert_eq!(game.try_legal_actions(), Err(error.clone()));
+        assert_eq!(game.try_legal_action_space().unwrap_err(), error);
+        assert_eq!(game.try_observe(Player::P0).unwrap_err(), error);
+        let mut stale = vec![Action::Pass];
+        game.legal_actions_into(&mut stale);
+        assert!(stale.is_empty());
+        assert_eq!(game.apply_index(Player::P0, revision, 1), Err(error));
+        assert_eq!(game.revision(), revision);
+        game.apply(Player::P0, Action::Concede).unwrap();
+    }
+}

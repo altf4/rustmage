@@ -161,7 +161,9 @@ fn is_candidate(
         return false;
     }
     let reference = world.reference(id);
-    let spec = movement.before.card.devour().expect("Devour selection");
+    let Some(spec) = movement.before.card.devour() else {
+        return false;
+    };
     world.kinds(id) & spec.kinds != 0
         && !world.sacrifice_prohibited(id)
         && !reserved.contains(linear::identity(Some(reference)))
@@ -178,7 +180,7 @@ pub(super) fn selections(
             movement
                 .devour_preparation
                 .as_ref()
-                .expect("Devour selections are closed")
+                .or_rollback("Devour selections are closed")
                 .selected
                 .iter()
                 .copied()
@@ -192,7 +194,10 @@ pub(super) fn record_results(
     was_sacrificed: impl Fn(ObjectRef) -> bool,
 ) {
     for movement in moves.iter_mut().filter(|movement| needs_devour(movement)) {
-        let prep = movement.devour_preparation.as_mut().unwrap();
+        let prep = movement
+            .devour_preparation
+            .as_mut()
+            .or_rollback("devour preparation");
         let count = prep
             .selected
             .iter()
@@ -211,7 +216,7 @@ pub(super) fn entry_counters(movement: &entries::EntryMove) -> u64 {
     else {
         return 0;
     };
-    let spec = movement.before.card.devour().expect("Devour result");
+    let spec = movement.before.card.devour().or_rollback("Devour result");
     count
         .checked_mul(u64::from(spec.counters_per_permanent))
         .capacity("devour counter amount exhausted")
@@ -227,7 +232,12 @@ impl Game {
         let Some(index) = self.current_entry_devour_index() else {
             return Vec::new();
         };
-        let moves = &self.state.entry_batch.as_ref().unwrap().moves;
+        let moves = &self
+            .state
+            .entry_batch
+            .as_ref()
+            .or_rollback("entry batch")
+            .moves;
         let reserved = reserved_objects(moves);
         (0..self.state.objects.len())
             .map(|id| id as CardId)
@@ -237,8 +247,14 @@ impl Game {
     }
 
     pub(super) fn choose_entry_devour(&mut self, object: ObjectRef) {
-        let index = self.current_entry_devour_index().unwrap();
-        self.state.entry_batch.as_mut().unwrap().moves[index]
+        let index = self
+            .current_entry_devour_index()
+            .or_rollback("current entry devour index");
+        self.state
+            .entry_batch
+            .as_mut()
+            .or_rollback("entry batch")
+            .moves[index]
             .devour_preparation
             .get_or_insert_default()
             .selected
@@ -246,8 +262,15 @@ impl Game {
     }
 
     pub(super) fn finish_entry_devour(&mut self) {
-        let index = self.current_entry_devour_index().unwrap();
-        let movement = &mut self.state.entry_batch.as_mut().unwrap().moves[index];
+        let index = self
+            .current_entry_devour_index()
+            .or_rollback("current entry devour index");
+        let movement = &mut self
+            .state
+            .entry_batch
+            .as_mut()
+            .or_rollback("entry batch")
+            .moves[index];
         movement.entry_replacement_selected = false;
         movement.devour_preparation.get_or_insert_default().closed = true;
     }
@@ -328,7 +351,11 @@ impl Game {
     }
 
     fn entry_replacement_precedes(&self, earlier: usize, later: usize) -> bool {
-        let moves = &self.state.entry_batch.as_ref().unwrap().moves;
+        let moves = &match self.state.entry_batch.as_ref() {
+            Some(value) => value,
+            None => return false,
+        }
+        .moves;
         let key = |index: usize| {
             (
                 !moves[index].entry_replacement_selected,
@@ -351,7 +378,7 @@ impl Game {
         }
     }
     fn next_entry_replacement_entrant_indices(&self) -> Vec<usize> {
-        let batch = self.state.entry_batch.as_ref().expect("entry batch");
+        let batch = self.state.entry_batch.as_ref().or_rollback("entry batch");
         if !batch.copying
             || batch.moves.len() < 2
             || self.uncast_creature_entry_exile_source().is_none()
@@ -377,7 +404,7 @@ impl Game {
             self.ghost_entry_preview(&movement.replacement_preview())
                 .is_some_and(|view| view.printed_abilities_available())
         };
-        let moves = &self.state.entry_batch.as_ref().unwrap().moves;
+        let moves = &self.state.entry_batch.as_ref()?.moves;
         if needs_devour(movement) && movement.devour_preparation.is_none() && abilities() && {
             let reserved = reserved_objects(moves);
             (0..self.state.objects.len())
@@ -397,7 +424,7 @@ impl Game {
 
     pub(super) fn advance_entry_replacement_entrant(&mut self) -> bool {
         loop {
-            let batch = self.state.entry_batch.as_ref().unwrap();
+            let batch = self.state.entry_batch.as_ref().or_rollback("entry batch");
             if let Some((index, movement)) = batch
                 .moves
                 .iter()
@@ -417,7 +444,11 @@ impl Game {
                         self.apply_uncast_creature_entry_exile(index);
                     }
                     None => {
-                        self.state.entry_batch.as_mut().unwrap().moves[index]
+                        self.state
+                            .entry_batch
+                            .as_mut()
+                            .or_rollback("entry batch")
+                            .moves[index]
                             .entry_replacement_selected = false;
                     }
                     _ => return false,
@@ -428,13 +459,20 @@ impl Game {
             match candidates.as_slice() {
                 [] => return false,
                 &[index] => {
-                    self.state.entry_batch.as_mut().unwrap().moves[index]
+                    self.state
+                        .entry_batch
+                        .as_mut()
+                        .or_rollback("entry batch")
+                        .moves[index]
                         .entry_replacement_selected = true
                 }
                 &[first, ..] => {
                     let player = batch.moves[first].controller;
-                    self.state.entry_batch.as_mut().unwrap().offer =
-                        Some(entries::EntryOffer::Entrants(candidates.into()));
+                    self.state
+                        .entry_batch
+                        .as_mut()
+                        .or_rollback("entry batch")
+                        .offer = Some(entries::EntryOffer::Entrants(candidates.into()));
                     self.state.pending = Pending::EntryReplacementEntrant { player };
                     return true;
                 }
@@ -482,7 +520,13 @@ impl Game {
             if self.apply_random_entry_value(index) {
                 continue;
             }
-            let player = self.state.entry_batch.as_ref().unwrap().moves[index].controller;
+            let player = self
+                .state
+                .entry_batch
+                .as_ref()
+                .or_rollback("entry batch")
+                .moves[index]
+                .controller;
             self.state.pending = Pending::EntryValue { player };
             return true;
         }
@@ -492,9 +536,18 @@ impl Game {
         if before.is_some_and(|later| !self.entry_replacement_precedes(index, later)) {
             return false;
         }
-        let player = self.state.entry_batch.as_ref().unwrap().moves[index].controller;
-        self.state.entry_batch.as_mut().unwrap().offer =
-            Some(entries::EntryOffer::Order { index, order });
+        let player = self
+            .state
+            .entry_batch
+            .as_ref()
+            .or_rollback("entry batch")
+            .moves[index]
+            .controller;
+        self.state
+            .entry_batch
+            .as_mut()
+            .or_rollback("entry batch")
+            .offer = Some(entries::EntryOffer::Order { index, order });
         self.state.pending = Pending::EntryReplacement { player };
         true
     }
@@ -504,7 +557,7 @@ impl Game {
         index: usize,
         kind: EntryReplacementEffectKind,
     ) {
-        let batch = self.state.entry_batch.as_mut().unwrap();
+        let batch = self.state.entry_batch.as_mut().or_rollback("entry batch");
         let movement = &mut batch.moves[index];
         if kind == EntryReplacementEffectKind::Devour {
             movement.devour_preparation.get_or_insert_default();
@@ -523,7 +576,9 @@ impl Game {
             payment: None,
             reveal: None,
         };
-        match ObservableEntryEffect::for_move(movement).expect("chosen observable entry effect") {
+        match ObservableEntryEffect::for_move(movement)
+            .or_rollback("chosen observable entry effect")
+        {
             ObservableEntryEffect::Reveal(reveal) => event.reveal = Some(reveal),
             ObservableEntryEffect::PayLife(cost) => event.payment = Some(cost),
             ObservableEntryEffect::Value(_) => unreachable!("entry value choice"),
@@ -536,7 +591,12 @@ impl Game {
             if self.advance_observable_entry_order(Some(index)) {
                 return Advance::Choosing;
             }
-            let movement = &self.state.entry_batch.as_ref().unwrap().moves[index];
+            let movement = &self
+                .state
+                .entry_batch
+                .as_ref()
+                .or_rollback("entry batch")
+                .moves[index];
             if !self.entry_devour_candidates().is_empty()
                 && self
                     .ghost_entry_preview(&movement.replacement_preview())
@@ -545,8 +605,11 @@ impl Game {
                 let player = movement.controller;
                 self.state.pending = if let Some(order) = self.competing_devour_replacements(index)
                 {
-                    self.state.entry_batch.as_mut().unwrap().offer =
-                        Some(entries::EntryOffer::Order { index, order });
+                    self.state
+                        .entry_batch
+                        .as_mut()
+                        .or_rollback("entry batch")
+                        .offer = Some(entries::EntryOffer::Order { index, order });
                     Pending::EntryReplacement { player }
                 } else {
                     Pending::EntryDevour { player }
@@ -559,7 +622,7 @@ impl Game {
             .state
             .entry_batch
             .as_ref()
-            .unwrap()
+            .or_rollback("entry batch")
             .moves
             .iter()
             .any(needs_devour)
@@ -570,7 +633,7 @@ impl Game {
         // No state changes during selection. Freeze and perform all selected
         // sacrifices together. Their zone events can immediately return linked
         // cards, so suspend this still-uncommitted batch during that entry.
-        let mut batch = self.state.entry_batch.take().unwrap();
+        let mut batch = self.state.entry_batch.take().or_rollback("entry batch");
         let sacrifices = selections(&batch.moves)
             .map(|(controller, object)| (controller, object.card))
             .collect::<Vec<_>>();

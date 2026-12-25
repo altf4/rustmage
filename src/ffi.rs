@@ -9,7 +9,7 @@ fn output(value: String) -> *mut c_char {
     // In particular, an escaped NUL in an unknown enum variant must remain an
     // ordinary error, not panic outside the FFI unwind boundary.
     CString::new(value.replace('\0', "\\0"))
-        .expect("NUL escaped above")
+        .unwrap_or_else(|_| c"{\"error\":\"invalid engine response\"}".to_owned())
         .into_raw()
 }
 

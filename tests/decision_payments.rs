@@ -484,3 +484,74 @@ fn companion_abort_forks_after_filtering_and_between_independent_tap_reversals()
     assert_eq!(view.players[0].mana, [0; 6]);
     assert_eq!(live.snapshot(), original);
 }
+
+/// The first hidden answer offered to the opponent would overflow mana.
+/// Inferring that answer must leave the other branch available.
+#[test]
+fn inference_tries_decline_after_an_overflowing_optional_payment() {
+    let _rules = fixture_rules::activate(&[(
+        Card::Shock,
+        &CardRules {
+            effect: Effect::Spell(
+                TargetPlan::NONE,
+                &[
+                    Instruction::MayPlayer {
+                        player: PlayerSet::Opponent,
+                        skip: 2,
+                    },
+                    Instruction::AddMana(ManaProduction::Fixed([u32::MAX, 0, 0, 0, 0, 0])),
+                    Instruction::AddMana(ManaProduction::Fixed([1, 0, 0, 0, 0, 0])),
+                ],
+            ),
+            ..CardRules::EMPTY
+        },
+    )]);
+    let mut decks = [vec![Card::Mountain; 7], vec![Card::Island; 7]];
+    decks[0][0] = Card::Shock;
+    let mut host = SearchGame::new(Config {
+        decks: decks.clone(),
+        seed: 7,
+        starting_player: P0,
+        deck_rules: DeckRules::Freeform,
+    })
+    .unwrap();
+    let accept = Action::ChooseOptional { accept: true };
+    let decline = Action::ChooseOptional { accept: false };
+    let mut explicit = Vec::new();
+    loop {
+        let game = host.game();
+        assert!(game.revision() < 60, "expected Shock's optional effect");
+        let actor = game.actor().unwrap();
+        let menu = game.try_legal_actions().unwrap();
+        if menu.contains(&accept) {
+            assert_eq!(actor, P1);
+            assert_eq!(menu.iter().find(|a| **a != Action::Concede), Some(&accept));
+            break;
+        }
+        let action = menu[policy::smoke_index(game, &menu)].clone();
+        if actor == P1 {
+            explicit.push(action.clone());
+        }
+        host.apply(actor, action).unwrap();
+    }
+    let before = host.snapshot();
+    assert!(matches!(
+        host.apply(P1, accept.clone()),
+        Err(Error::CapacityExceeded(_))
+    ));
+    assert_eq!(host.snapshot(), before);
+    host.apply(P1, decline).unwrap();
+    let position = host.search_position(P0, host.game().revision()).unwrap();
+    let order = crate::decision_forks::opening_order(&position);
+    let proposal =
+        |actions| Hypothesis::new(decks.clone(), 11, actions).with_opening_order(order.clone());
+    explicit.push(accept);
+    assert!(matches!(
+        SearchGame::from_hypothesis(&position, proposal(explicit), 13),
+        Err(rustmage::ForkError::EvidenceUnavailable)
+    ));
+    let inferred =
+        SearchGame::from_hypothesis(&position, proposal(vec![]).infer_opponent_actions(), 13)
+            .unwrap();
+    assert_eq!(inferred.game().legal_actions(), host.game().legal_actions());
+}

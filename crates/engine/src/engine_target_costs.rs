@@ -163,7 +163,7 @@ impl Game {
             }
         }
         if !taxes.is_empty() {
-            let query = query.unwrap();
+            let query = query.or_rollback("query");
             for (i, object) in self.state.objects.iter().enumerate() {
                 let id = i as CardId;
                 if object.zone != Zone::Battlefield
@@ -321,7 +321,7 @@ impl Game {
     /// Isolate changes in the set or number of targets available at each X.
     /// A homogeneous count-only discount is monotonic on each side of saturation.
     pub(super) fn add_target_price_x_cuts(&self, a: &Announcement, cuts: &mut Vec<u64>) -> bool {
-        let card = a.item.source.expect("spell cost source").card;
+        let card = a.item.source.or_rollback("spell cost source").card;
         if !self.announcement_requires_target_payment(a) && !card.has_target_cost_modifier() {
             return false;
         }
@@ -363,7 +363,7 @@ impl Game {
             .peekable();
         let threshold_division = threshold_cuts.peek().is_some();
         cuts.extend(threshold_cuts);
-        let card = a.item.source.expect("spell cost source").card;
+        let card = a.item.source.or_rollback("spell cost source").card;
         let target_factor = program.first().and_then(Instruction::x_target_factor);
         let group = self
             .exact_x_target_group(&a.item)
@@ -710,9 +710,15 @@ impl Game {
         let mut proposal = a.clone();
         proposal.cost = Some(cost);
         if let Some(offspring) = offspring {
-            proposal.item.cast.as_mut().unwrap().offspring = Some(offspring);
+            match proposal.item.cast.as_mut() {
+                Some(value) => value,
+                None => return false,
+            }
+            .offspring = Some(offspring);
         }
-        let source = proposal.item.source.expect("spell cost source");
+        let Some(source) = proposal.item.source else {
+            return false;
+        };
         let base = Self::announcement_base_cost(&proposal);
         let harmonizer = proposal.harmonizer.flatten();
         let discount = harmonizer
@@ -802,7 +808,9 @@ impl Game {
         a: &Announcement,
         cost: ManaCost,
     ) -> bool {
-        let source = a.item.source.expect("spell cost source");
+        let Some(source) = a.item.source else {
+            return false;
+        };
         if a.needs_kicker() {
             let independent = source.card.independent_kicker_costs().is_some();
             return source.card.kicker_selections().any(|slots| {
@@ -811,7 +819,7 @@ impl Game {
                     .item
                     .cast
                     .as_mut()
-                    .unwrap()
+                    .or_rollback("cast record")
                     .choose_kicker(slots, independent);
                 proposal.plan = self.target_spec(&proposal.item);
                 self.price_target_intent(&proposal, cost)
@@ -825,7 +833,9 @@ impl Game {
         if a.needs_bargain() || a.needs_evidence() || a.needs_gift() || a.needs_blight() {
             // An unchosen optional cost never justifies looking ahead to
             // another optional cost. Check the player's choice when supplied.
-            let cast = proposed.item.cast.as_mut().unwrap();
+            let Some(cast) = proposed.item.cast.as_mut() else {
+                return false;
+            };
             if a.needs_bargain() {
                 cast.bargain = Some(false);
             }
@@ -852,7 +862,7 @@ impl Game {
                     return false;
                 }
                 let mut proposal = a.clone();
-                proposal.item.mode = Some(u16::try_from(index).expect("mode index"));
+                proposal.item.mode = Some(u16::try_from(index).capacity("mode index"));
                 proposal.plan = self.target_spec(&proposal.item);
                 Self::with_tiered_mana(cost, &proposal.item)
                     .is_some_and(|total| self.price_target_mode(&proposal, total))
@@ -861,14 +871,18 @@ impl Game {
         self.price_target_mode(a, cost)
     }
     fn price_target_mode(&self, a: &Announcement, cost: ManaCost) -> bool {
-        let source = a.item.source.expect("spell cost source");
+        let Some(source) = a.item.source else {
+            return false;
+        };
         if let Some(index) = a.item.mode.map(usize::from)
             && (!self.teamwork_mode_allowed(&a.item, index)
                 || !self.blight_mode_allowed(&a.item, index))
         {
             return false;
         }
-        let cast = a.item.cast.expect("spell cast choices");
+        let Some(cast) = a.item.cast else {
+            return false;
+        };
         if cast.method == CastMethod::Normal
             && a.source_mana_alternative().is_none()
             && a.independent_additional_mana().is_none()
@@ -1013,7 +1027,7 @@ impl Game {
         reduction: u64,
         order: Option<&mut Vec<ManaCost>>,
     ) -> Option<ManaCost> {
-        let source = a.item.source.expect("spell cost source");
+        let source = a.item.source?;
         let c = Completion {
             actor: a.item.controller,
             source: a.item.target_source(),
@@ -1119,7 +1133,7 @@ impl Game {
             .filter(|a| {
                 a.item
                     .source
-                    .expect("cost announcement has object source")
+                    .or_rollback("cost announcement has object source")
                     .id
                     == id
                     && a.item.controller == actor
@@ -1237,10 +1251,11 @@ impl Game {
     ) -> bool {
         if let StackKind::ActivatedAbility { ability } = a.item.kind
             && (Self::activation_target_sensitive(
-                a.item
-                    .source
-                    .expect("cost announcement has object source")
-                    .card,
+                match a.item.source {
+                    Some(value) => value,
+                    None => return false,
+                }
+                .card,
                 ability,
             ) || self.item_has_equipment_activation_target_discount(&a.item))
         {
@@ -1249,7 +1264,11 @@ impl Game {
         if a.item.kind != StackKind::Spell || !a.pay_window {
             return true;
         }
-        let card = a.item.source.expect("spell cost source").card;
+        let card = match a.item.source {
+            Some(value) => value,
+            None => return false,
+        }
+        .card;
         let target_payment = self.announcement_requires_target_payment(a);
         if !target_payment && !card.has_target_cost_modifier() {
             return true;
@@ -1297,7 +1316,7 @@ impl Game {
                 cost,
                 a.item
                     .source
-                    .expect("cost announcement has object source")
+                    .or_rollback("cost announcement has object source")
                     .card,
                 offspring.unwrap_or_else(|| a.item.cast.is_some_and(|c| c.offspring == Some(true))),
             );
@@ -1305,7 +1324,7 @@ impl Game {
                 base,
                 a.item
                     .source
-                    .expect("cost announcement has object source")
+                    .or_rollback("cost announcement has object source")
                     .card,
                 a.item.cast.as_ref(),
             );
@@ -1367,7 +1386,7 @@ impl Game {
         let c = Completion {
             actor: a.item.controller,
             source: a.item.target_source(),
-            definition: a.item.source.expect("cost source").card,
+            definition: a.item.source.or_rollback("cost source").card,
             plan: a.plan,
             chosen: legality_work::rows(&a.item.targets),
             group: a.group,
@@ -1376,18 +1395,18 @@ impl Game {
         };
         let qualifies = self
             .completion_modifiers(&c)
-            .expect("completable target cost");
+            .or_rollback("completable target cost");
         self.target_total(
             a.item.controller,
             a.item
                 .source
-                .expect("cost announcement has object source")
+                .or_rollback("cost announcement has object source")
                 .id,
             base,
             qualifies,
             0,
             Self::announcement_optional_reduction(a),
         )
-        .expect("validated provisional cost")
+        .or_rollback("validated provisional cost")
     }
 }

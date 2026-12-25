@@ -473,7 +473,7 @@ impl Game {
         // distinguishable pile (CR 406.4). Only its opaque marker is offered.
         let object = self
             .hidden_linked_object(source, marker)
-            .expect("approved blind proposal");
+            .or_rollback("approved blind proposal");
         if disguise {
             // Query the exact permission without publishing the hidden identity.
             // Unlike a face-up proposal, CR 406.3a leaves this card face down.
@@ -990,13 +990,13 @@ impl Game {
         if method == CastMethod::Blitz {
             let permission = self
                 .linked_paid_permission(player, source, object, CastFace::Normal)
-                .expect("approved linked Blitz");
+                .or_rollback("approved linked Blitz");
             self.start_blitz_cast(player, object.card, Some(permission));
             return;
         }
         let permission = self
             .linked_alternative_permission(player, object, source, method)
-            .expect("approved linked casting permission");
+            .or_rollback("approved linked casting permission");
         self.start_permitted_linked_alternative(player, object, method, permission);
     }
 
@@ -1010,7 +1010,7 @@ impl Game {
         let mut item = match method {
             CastMethod::Disguise => {
                 let mut item = self.cast_disguised_item(player, object.card);
-                item.cast.as_mut().unwrap().method = CastMethod::Disguise;
+                item.cast.as_mut().or_rollback("cast record").method = CastMethod::Disguise;
                 item
             }
             CastMethod::Sneak => {
@@ -1033,7 +1033,7 @@ impl Game {
         item: &mut SpellView,
         permission: Option<LinkedExilePaidCast>,
     ) {
-        let cast = item.cast.as_mut().expect("paid spell");
+        let cast = item.cast.as_mut().or_rollback("paid spell");
         cast.spend_any_mana = permission.is_some_and(|grant| grant.spend_any_mana);
         cast.color_payment_source = permission.and_then(|grant| match grant.usage {
             Some(LinkedExilePaidUse::Class {
@@ -1083,7 +1083,7 @@ impl Game {
     ) {
         let permission = self
             .linked_paid_permission(player, source, object, face)
-            .expect("approved exact linked permission");
+            .or_rollback("approved exact linked permission");
         self.start_selected_paid_exile_cast(player, object, face, flash_surcharge, permission);
     }
 
@@ -1136,7 +1136,10 @@ impl Game {
         } else if permission.life_instead_of_mana {
             Self::configure_mana_value_life_cast(&mut item, CastMethod::ExileLife, flash_surcharge);
         } else {
-            item.cast.as_mut().unwrap().flash_surcharge = flash_surcharge;
+            item.cast
+                .as_mut()
+                .or_rollback("cast record")
+                .flash_surcharge = flash_surcharge;
         }
         self.open_payment_announcement_configured(item, Counters::default(), None, None, |a| {
             a.limited_cast_permission =
@@ -1180,11 +1183,14 @@ impl Game {
     ) {
         let amount = self
             .linked_counter_permission(player, source, card, face)
-            .expect("approved linked alternative");
+            .or_rollback("approved linked alternative");
         let mut item = self.cast_item(player, card, [0; 6]);
         self.set_cast_face(&mut item, face);
-        item.cast.as_mut().unwrap().flash_surcharge = flash_surcharge;
-        item.cast.as_mut().unwrap().method = CastMethod::LinkedExileCounterCost;
+        item.cast
+            .as_mut()
+            .or_rollback("cast record")
+            .flash_surcharge = flash_surcharge;
+        item.cast.as_mut().or_rollback("cast record").method = CastMethod::LinkedExileCounterCost;
         if let Some(data) = &mut self.state.linked_choices {
             data.play_approvals.retain(|row| row.0 != item.id);
         }

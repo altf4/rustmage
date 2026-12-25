@@ -145,7 +145,7 @@ impl Game {
                     }
                 ) && self.queue_trigger(&source, index)
                 {
-                    let packet = self.state.pending_triggers.last_mut().unwrap();
+                    let packet = self.state.pending_trigger_mut();
                     packet.refer_objects(Some(target));
                     packet.refer_sources(item.semantic_stack_reference());
                 }
@@ -224,7 +224,7 @@ impl Game {
                     && target != source.reference
                     && self.queue_trigger(&source, index)
                 {
-                    let packet = self.state.pending_triggers.last_mut().unwrap();
+                    let packet = self.state.pending_trigger_mut();
                     packet.refer_objects([target]);
                     packet.refer_sources(item.semantic_stack_reference());
                 }
@@ -232,7 +232,7 @@ impl Game {
                     && source.controller == item.controller
                     && self.queue_trigger(&source, index)
                 {
-                    let packet = self.state.pending_triggers.last_mut().unwrap();
+                    let packet = self.state.pending_trigger_mut();
                     packet.refer_sources(item.semantic_stack_reference());
                     packet.refer_objects(bound.object);
                 }
@@ -274,7 +274,7 @@ impl Game {
                 if ability.condition.event() == TriggerCondition::ControlledCreatureTargetedByBackup
                     && self.queue_trigger(&source, index)
                 {
-                    let packet = self.state.pending_triggers.last_mut().unwrap();
+                    let packet = self.state.pending_trigger_mut();
                     packet.related_stack = Some(StackLink {
                         id: item.id,
                         controller: item.controller,
@@ -371,7 +371,7 @@ impl Game {
                     _ => false,
                 };
                 if matched && self.queue_trigger(&source, index) {
-                    let packet = self.state.pending_triggers.last_mut().unwrap();
+                    let packet = self.state.pending_trigger_mut();
                     if event == TriggerCondition::OpponentTargetsControllerOrOtherPermanent {
                         packet.related_stack = Some(StackLink {
                             id: item.id,

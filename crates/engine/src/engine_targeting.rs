@@ -128,7 +128,7 @@ fn disjoint_target_pools(
         }
         let pair = [
             left,
-            u16::try_from(right_index).expect("target group index"),
+            u16::try_from(right_index).capacity("target group index"),
         ];
         let specs = [groups[usize::from(left)], *right];
         let mut needed = specs.map(|s| usize::from(s.min));
@@ -328,14 +328,18 @@ impl Announcement {
                 .and_then(|_| {
                     self.item
                         .source
-                        .expect("announcement has object source")
+                        .or_rollback("announcement has object source")
                         .card
                         .graveyard_counter_cost()
                 })
         })
     }
     pub(super) fn sneak_cost_options(&self) -> impl Iterator<Item = ManaCost> {
-        let card = self.item.source.expect("Sneak spell has a source").card;
+        let card = self
+            .item
+            .source
+            .or_rollback("Sneak spell has a source")
+            .card;
         let grant = self
             .origin_alternative_cost
             .filter(|cost| !card.sneak_cost_options().any(|printed| printed == *cost));
@@ -460,12 +464,7 @@ impl Announcement {
             .item
             .cast
             .is_some_and(|c| c.method == CastMethod::Flashback)
-            && let Some(spec) = self
-                .item
-                .source
-                .expect("announcement has object source")
-                .card
-                .flashback_additional()
+            && let Some(spec) = self.item.source?.card.flashback_additional()
         {
             let mut spec = spec;
             if let EffectChoiceKind::RemoveChosenXPermanentCounters { amount, .. } = &mut spec.kind
@@ -484,19 +483,11 @@ impl Announcement {
         }
         match self.item.kind {
             StackKind::Spell if self.graveyard_origin_counter_cost().is_some() => Some(
-                Game::creature_counter_spec(self.graveyard_origin_counter_cost().unwrap()),
+                Game::creature_counter_spec(self.graveyard_origin_counter_cost()?),
             ),
-            StackKind::Spell if self.item.cast.is_some_and(|c| c.evidence == Some(true)) => {
-                Some(evidence::cost(
-                    self.item
-                        .source
-                        .expect("announcement has object source")
-                        .card
-                        .collect_evidence_cost()
-                        .unwrap()
-                        .into(),
-                ))
-            }
+            StackKind::Spell if self.item.cast.is_some_and(|c| c.evidence == Some(true)) => Some(
+                evidence::cost(self.item.source?.card.collect_evidence_cost()?.into()),
+            ),
             StackKind::Spell if self.item.cast.is_some_and(|c| c.bargain == Some(true)) => {
                 Some(bargain::COST)
             }
@@ -504,12 +495,19 @@ impl Announcement {
                 if self.item.cast.is_some_and(|c| match c.method {
                     _ if self.independent_additional_mana().is_some() => false,
                     _ if self.source_mana_alternative().is_some() => {
-                        let base = self.source_mana_alternative().unwrap();
-                        let card = self.item.source.expect("object-backed announcement").card;
+                        let base = self
+                            .source_mana_alternative()
+                            .or_rollback("source mana alternative");
+                        let card = self
+                            .item
+                            .source
+                            .or_rollback("object-backed announcement")
+                            .card;
                         self.cost
                             .zip(card.mana_additional_alternative())
                             .is_some_and(|(chosen, fee)| {
-                                self.apply_cost_declarations(Card::add_mana_cost(base, fee))
+                                Card::add_mana_cost(base, fee)
+                                    .and_then(|sum| self.apply_cost_declarations(sum))
                                     == Some(chosen)
                             })
                     }
@@ -517,7 +515,7 @@ impl Announcement {
                         self.cost.is_some_and(|cost| {
                             self.item
                                 .source
-                                .expect("object-backed announcement")
+                                .or_rollback("object-backed announcement")
                                 .card
                                 .mana_alternative_replaces_additional(
                                     self.cost_before_exile_play_surcharge(cost),
@@ -549,7 +547,7 @@ impl Announcement {
                         }) && self
                             .item
                             .source
-                            .expect("object-backed announcement")
+                            .or_rollback("object-backed announcement")
                             .card
                             .mana_additional_alternative()
                             .is_some()
@@ -566,11 +564,7 @@ impl Announcement {
                 None
             }
             StackKind::Spell => {
-                let card = self
-                    .item
-                    .source
-                    .expect("announcement has object source")
-                    .card;
+                let card = self.item.source?.card;
                 self.item
                     .cast
                     .filter(|cast| cast.kicker == Some(true))
@@ -614,8 +608,7 @@ impl Announcement {
             }
             StackKind::ActivatedAbility { ability } => self
                 .item
-                .source
-                .expect("announcement has object source")
+                .source?
                 .card
                 .activation(ability)
                 .cost
@@ -679,7 +672,7 @@ impl Announcement {
 
     fn warp_cost_options(&self) -> crate::cards::ManaCostOptions {
         let spec = self.warp_spec();
-        std::iter::once(spec.mana).chain(spec.alternatives.iter().copied())
+        ManaCost::options(Some(spec.mana), spec.alternatives)
     }
     pub(super) fn exile_play_surcharge(&self) -> u32 {
         self.item.cast.map_or(0, |cast| cast.exile_play_surcharge)
@@ -692,7 +685,7 @@ impl Announcement {
         let mut cost = Game::with_tiered_mana(
             Game::with_flash_surcharge(
                 cost,
-                self.item.source.expect("object-backed announcement").card,
+                self.item.source?.card,
                 self.item.cast.is_some_and(|cast| cast.flash_surcharge),
             ),
             &self.item,
@@ -710,7 +703,8 @@ impl Announcement {
             .and_then(|source| source.card.mana_additional_alternative())
             .is_some_and(|fee| {
                 self.warp_cost_options().any(|base| {
-                    self.apply_cost_declarations(Card::add_mana_cost(base, fee)) == Some(cost)
+                    Card::add_mana_cost(base, fee).and_then(|sum| self.apply_cost_declarations(sum))
+                        == Some(cost)
                 })
             })
     }
@@ -718,7 +712,7 @@ impl Announcement {
     pub(super) fn mayhem_cost_options(&self) -> crate::cards::mana_symbols::ManaOptions {
         use crate::cards::mana_symbols::{ManaOptions, granted_cost};
 
-        let card = self.item.source.expect("Mayhem source").card;
+        let card = self.item.source.or_rollback("Mayhem source").card;
         if self
             .item
             .cast
@@ -726,12 +720,15 @@ impl Announcement {
         {
             ManaOptions::Printed(
                 granted_cost(card, card.info().mana_cost)
-                    .expect("granted Mayhem printed cost")
+                    .or_rollback("granted Mayhem printed cost")
                     .options
                     .into_iter(),
             )
         } else {
-            ManaOptions::Static(card.mayhem_cost_options().expect("printed Mayhem cost"))
+            ManaOptions::Static(
+                card.mayhem_cost_options()
+                    .or_rollback("printed Mayhem cost"),
+            )
         }
     }
 
@@ -741,7 +738,8 @@ impl Announcement {
             .and_then(|source| source.card.mana_additional_alternative())
             .is_some_and(|fee| {
                 self.mayhem_cost_options().any(|base| {
-                    self.apply_cost_declarations(Card::add_mana_cost(base, fee)) == Some(cost)
+                    Card::add_mana_cost(base, fee).and_then(|sum| self.apply_cost_declarations(sum))
+                        == Some(cost)
                 })
             })
     }
@@ -812,10 +810,10 @@ impl Announcement {
         let source_mana_alternative = self.source_mana_alternative();
         let options = match self.item.kind {
             StackKind::Spell if source_mana_alternative.is_some() => {
-                std::iter::once(source_mana_alternative.unwrap()).chain([].iter().copied())
+                ManaCost::options(source_mana_alternative, &[])
             }
             StackKind::Spell if self.waterbend_alternative().is_some() => {
-                std::iter::once(self.waterbend_alternative().unwrap()).chain([].iter().copied())
+                ManaCost::options(self.waterbend_alternative(), &[])
             }
             StackKind::Spell
                 if self
@@ -823,11 +821,7 @@ impl Announcement {
                     .cast
                     .is_some_and(|c| c.method.uses_resolution_alternative()) =>
             {
-                std::iter::once(
-                    self.origin_alternative_cost
-                        .expect("resolution alternative cost"),
-                )
-                .chain([].iter().copied())
+                ManaCost::options(self.origin_alternative_cost, &[])
             }
             StackKind::Spell
                 if self
@@ -835,8 +829,7 @@ impl Announcement {
                     .cast
                     .is_some_and(|c| c.method == CastMethod::Sneak) =>
             {
-                std::iter::once(self.sneak_cost_options().next().expect("Sneak cost"))
-                    .chain([].iter().copied())
+                ManaCost::options(self.sneak_cost_options().next(), &[])
             }
             StackKind::Spell
                 if self
@@ -844,11 +837,13 @@ impl Announcement {
                     .cast
                     .is_some_and(|c| c.method == CastMethod::Disguise) =>
             {
-                std::iter::once(ManaCost {
-                    colored: [0; 6],
-                    generic: 3,
-                })
-                .chain([].iter().copied())
+                ManaCost::options(
+                    Some(ManaCost {
+                        generic: 3,
+                        ..ManaCost::ZERO
+                    }),
+                    &[],
+                )
             }
             StackKind::Spell if self.item.cast.is_some_and(|c| c.method == CastMethod::Warp) => {
                 self.warp_cost_options()
@@ -867,11 +862,7 @@ impl Announcement {
                     )
                 }) =>
             {
-                std::iter::once(
-                    self.fixed_alternative_cost()
-                        .expect("selected alternative cost"),
-                )
-                .chain([].iter().copied())
+                ManaCost::options(self.fixed_alternative_cost(), &[])
             }
             StackKind::Spell
                 if self
@@ -879,15 +870,12 @@ impl Announcement {
                     .cast
                     .is_some_and(|cast| cast.method == CastMethod::Harmonize) =>
             {
-                std::iter::once(
+                ManaCost::options(
                     self.item
                         .source
-                        .expect("object-backed announcement")
-                        .card
-                        .harmonize_cost()
-                        .expect("harmonize cost"),
+                        .and_then(|source| source.card.harmonize_cost()),
+                    &[],
                 )
-                .chain([].iter().copied())
             }
             StackKind::Spell
                 if self
@@ -895,11 +883,10 @@ impl Announcement {
                     .cast
                     .is_some_and(|cast| cast.method == CastMethod::Flashback) =>
             {
-                self.item
-                    .source
-                    .expect("announcement has object source")
-                    .card
-                    .flashback_cost_options()
+                self.item.source.map_or_else(
+                    || ManaCost::options(None, &[]),
+                    |source| source.card.flashback_cost_options(),
+                )
             }
             StackKind::Spell
                 if self.item.cast.is_some_and(|cast| {
@@ -915,11 +902,11 @@ impl Announcement {
                 // A granted foretell route supplies its expanded payment options
                 // below, including an empty domain when announced X overflows.
                 let cost = if self.foretold_face.is_some() {
-                    ManaCost::ZERO
+                    Some(ManaCost::ZERO)
                 } else {
-                    self.fixed_alternative_cost().expect("exile cast cost")
+                    self.fixed_alternative_cost()
                 };
-                std::iter::once(cost).chain([].iter().copied())
+                ManaCost::options(cost, &[])
             }
             StackKind::Spell
                 if self.item.cast.is_some_and(|c| {
@@ -933,22 +920,17 @@ impl Announcement {
                     )
                 }) =>
             {
-                std::iter::once(ManaCost::ZERO).chain([].iter().copied())
+                ManaCost::options(Some(ManaCost::ZERO), &[])
             }
-            StackKind::Spell => self
-                .item
-                .source
-                .expect("announcement has object source")
-                .card
-                .cost_options(),
+            StackKind::Spell => self.item.source.map_or_else(
+                || ManaCost::options(None, &[]),
+                |source| source.card.cost_options(),
+            ),
             StackKind::ActivatedAbility { ability } => self
                 .item
                 .source
-                .expect("object-backed announcement")
-                .card
-                .activation(ability)
-                .cost
-                .mana_options(),
+                .and_then(|source| source.card.try_activation(ability))
+                .map_or_else(|| ManaCost::options(None, &[]), |a| a.cost.mana_options()),
             StackKind::TriggeredAbility { .. }
             | StackKind::DecayedAttack
             | StackKind::SuspendTick
@@ -979,7 +961,12 @@ impl Announcement {
             .cast
             .is_some_and(|cast| matches!(cast.method, CastMethod::GrantedEscape(_)))
             && let Some(cost) = crate::cards::mana_symbols::printed_cost(
-                self.item.source.expect("escape face").card.info().mana_cost,
+                self.item
+                    .source
+                    .or_rollback("escape face")
+                    .card
+                    .info()
+                    .mana_cost,
             )
         {
             // A card may also have unrelated alternative costs such as evoke.
@@ -994,7 +981,7 @@ impl Announcement {
         } else if let StackKind::ActivatedAbility { ability } = self.item.kind {
             self.item
                 .source
-                .expect("activated source")
+                .or_rollback("activated source")
                 .card
                 .activation_cost_options(ability)
         } else if self
@@ -1006,7 +993,7 @@ impl Announcement {
                 crate::cards::mana_symbols::printed_cost(
                     self.item
                         .source
-                        .expect("harmonize source")
+                        .or_rollback("harmonize source")
                         .card
                         .info()
                         .mana_cost,
@@ -1038,14 +1025,14 @@ impl Announcement {
             .and_then(|_| {
                 self.item
                     .source
-                    .expect("object-backed announcement")
+                    .or_rollback("object-backed announcement")
                     .card
                     .mana_additional_alternative()
             });
         let fee_bases = if warp {
             self.warp_cost_options()
         } else {
-            std::iter::once(fixed_alternative.unwrap_or(ManaCost::ZERO)).chain([].iter().copied())
+            ManaCost::options(fixed_alternative, &[])
         };
         let impending = self.item.cast.and_then(|cast| {
             if source_mana_alternative.is_some() || !cast.method.allows_printed_alternative() {
@@ -1137,12 +1124,13 @@ impl Announcement {
                         .then(|| {
                             self.item
                                 .source
-                                .expect("announcement has object source")
+                                .or_rollback("announcement has object source")
                                 .card
                                 .mana_additional_alternative()
                         })
                         .flatten()
-                        .map(move |extra| (Card::add_mana_cost(cost, extra), route, alternative)),
+                        .and_then(move |extra| Card::add_mana_cost(cost, extra))
+                        .map(move |sum| (sum, route, alternative)),
                 )
             })
             .flat_map(move |(cost, route, alternative)| {
@@ -1153,7 +1141,7 @@ impl Announcement {
                             5 * u64::from(
                                 self.item
                                     .source
-                                    .expect("activation source")
+                                    .or_rollback("activation source")
                                     .card
                                     .activation_target_color_discount(ability),
                             )
@@ -1192,14 +1180,14 @@ impl Announcement {
                     || (self
                         .item
                         .source
-                        .expect("announcement has object source")
+                        .or_rollback("announcement has object source")
                         .card
                         .cost_alternative_guard()
                         .is_none()
                         && !self
                             .item
                             .source
-                            .expect("object-backed announcement")
+                            .or_rollback("object-backed announcement")
                             .card
                             .mana_alternative_replaces_additional(*cost))
                     || *cost
@@ -1207,14 +1195,14 @@ impl Announcement {
                             colored: self
                                 .item
                                 .source
-                                .expect("announcement has object source")
+                                .or_rollback("announcement has object source")
                                 .card
                                 .cost()
                                 .0,
                             generic: self
                                 .item
                                 .source
-                                .expect("announcement has object source")
+                                .or_rollback("announcement has object source")
                                 .card
                                 .cost()
                                 .1,
@@ -1223,12 +1211,9 @@ impl Announcement {
             .flat_map(
                 move |(base, activation_route, activation_choice, spell_alternative)| {
                     let nonmana = independent_fee.map(|_| AdditionalCostRoute::Nonmana);
-                    let fee = inline_fee.map(|fee| {
-                        (
-                            Card::add_mana_cost(base, fee),
-                            Some(AdditionalCostRoute::Mana),
-                        )
-                    });
+                    let fee = inline_fee
+                        .and_then(|fee| Card::add_mana_cost(base, fee))
+                        .map(|sum| (sum, Some(AdditionalCostRoute::Mana)));
                     std::iter::once((base, nonmana)).chain(fee).filter_map(
                         move |(cost, additional_cost_route)| {
                             self.apply_cost_declarations(cost)
@@ -1245,7 +1230,7 @@ impl Announcement {
                 },
             )
             .chain(fee_bases.filter_map(move |base| {
-                let cost = self.apply_cost_declarations(Card::add_mana_cost(base, fixed_fee?))?;
+                let cost = self.apply_cost_declarations(Card::add_mana_cost(base, fixed_fee?)?)?;
                 Some(AnnouncementCostChoice {
                     cost,
                     base,
@@ -1272,7 +1257,7 @@ impl Announcement {
     ) -> [Option<ManaCost>; 2] {
         let (x, snow) = match self.item.kind {
             StackKind::ActivatedAbility { ability } if !choice.route.replaces_printed_cost() => {
-                let definition = self.item.source.expect("activation source").card;
+                let definition = self.item.source.or_rollback("activation source").card;
                 (
                     u64::from(self.item.x.unwrap_or(0))
                         * u64::from(definition.activation_x_symbols(ability)),
@@ -1334,7 +1319,10 @@ impl Announcement {
         }
     }
     pub(super) fn select_cost(&mut self, index: usize) {
-        let choice = self.cost_route_options().nth(index).expect("cost option");
+        let choice = self
+            .cost_route_options()
+            .nth(index)
+            .or_rollback("cost option");
         let phyrexian_life = match choice.spell_alternative {
             SpellAlternative::Phyrexian(life) if life != 0 => {
                 self.add_target_life_costs(std::iter::once(u32::from(life)));
@@ -1358,7 +1346,7 @@ impl Announcement {
         } else {
             self.cost_route_options()
                 .nth(index)
-                .expect("cost option")
+                .or_rollback("cost option")
                 .activation_route
         }
     }
@@ -1377,21 +1365,21 @@ impl Announcement {
             .unwrap_or_else(|| {
                 self.cost_route_options()
                     .next()
-                    .expect("activation cost")
+                    .or_rollback("activation cost")
                     .activation_choice
-                    .expect("activation route")
+                    .or_rollback("activation route")
             })
     }
     pub(super) fn needs_evidence(&self) -> bool {
         self.pay_window
             && self.item.kind == StackKind::Spell
-            && self
-                .item
-                .source
-                .expect("announcement has object source")
-                .card
-                .collect_evidence_cost()
-                .is_some()
+            && match self.item.source {
+                Some(value) => value,
+                None => return false,
+            }
+            .card
+            .collect_evidence_cost()
+            .is_some()
             && self.item.cast.is_some_and(|c| c.evidence.is_none())
     }
     pub(super) fn cost_discount_count(&self) -> Option<u32> {
@@ -1405,10 +1393,10 @@ impl Announcement {
         let kind = self
             .item
             .source
-            .expect("spell source")
+            .or_rollback("spell source")
             .card
             .additional_cost()
-            .expect("printed discount cost")
+            .or_rollback("printed discount cost")
             .kind;
         let costs = self.cast_costs.get_or_insert_with(Default::default);
         match kind {
@@ -1434,71 +1422,71 @@ impl Announcement {
     pub(super) fn needs_bargain(&self) -> bool {
         self.pay_window
             && self.item.kind == StackKind::Spell
-            && self
-                .item
-                .source
-                .expect("announcement has object source")
-                .card
-                .has_bargain()
+            && match self.item.source {
+                Some(value) => value,
+                None => return false,
+            }
+            .card
+            .has_bargain()
             && self.item.cast.is_some_and(|c| c.bargain.is_none())
     }
     pub(super) fn needs_blight(&self) -> bool {
         self.pay_window
             && self.item.kind == StackKind::Spell
-            && self
-                .item
-                .source
-                .expect("announcement has object source")
-                .card
-                .blight()
-                .is_some()
+            && match self.item.source {
+                Some(value) => value,
+                None => return false,
+            }
+            .card
+            .blight()
+            .is_some()
             && self.item.cast.is_some_and(|c| c.blight.is_none())
     }
     pub(super) fn needs_teamwork(&self) -> bool {
         self.pay_window
             && self.item.kind == StackKind::Spell
-            && self
-                .item
-                .source
-                .expect("announcement has object source")
-                .card
-                .teamwork()
-                .is_some()
+            && match self.item.source {
+                Some(value) => value,
+                None => return false,
+            }
+            .card
+            .teamwork()
+            .is_some()
             && self.item.cast.is_some_and(|c| c.teamwork.is_none())
     }
     pub(super) fn needs_kicker(&self) -> bool {
         self.pay_window
             && self.item.kind == StackKind::Spell
-            && self
-                .item
-                .source
-                .expect("announcement has object source")
-                .card
-                .has_kicker()
+            && match self.item.source {
+                Some(value) => value,
+                None => return false,
+            }
+            .card
+            .has_kicker()
             && self.item.cast.is_some_and(|c| c.kicker.is_none())
     }
     pub(super) fn needs_gift(&self) -> bool {
         self.pay_window
             && self.item.kind == StackKind::Spell
-            && self
-                .item
-                .source
-                .expect("announcement has object source")
-                .card
-                .gift()
-                .is_some()
+            && match self.item.source {
+                Some(value) => value,
+                None => return false,
+            }
+            .card
+            .gift()
+            .is_some()
             && self.item.cast.is_some_and(|c| c.gift.is_none())
     }
     pub(super) fn needs_offspring(&self) -> bool {
         self.pay_window
             && self.item.kind == StackKind::Spell
-            && self
-                .item
-                .source
-                .expect("announcement has object source")
-                .card
-                .offspring_cost()
-                .is_some()
+            && match self.item.source {
+                Some(value) => value,
+                None => return false,
+            }
+            .card
+            .offspring_cost()
+            .is_some()
             && self.item.cast.is_some_and(|c| c.offspring.is_none())
     }
     pub(super) fn needs_mana_cost(&self) -> bool {
@@ -1586,7 +1574,7 @@ impl<'a> TargetSourceCharacteristics<'a> {
         let source = item
             .source
             .as_ref()
-            .expect("target source characteristics require an object source");
+            .or_rollback("target source characteristics require an object source");
         Self {
             reference: source.object,
             snapshot: Some(&source.facts),
@@ -1644,7 +1632,7 @@ impl Game {
             if program.contains(&Instruction::TargetsExactlyX) {
                 assert_eq!(spec.min, 0, "exact X has an explicit dynamic minimum");
                 let required =
-                    usize::try_from(item.x.unwrap_or(0)).expect("X fits target capacity");
+                    usize::try_from(item.x.unwrap_or(0)).capacity("X fits target capacity");
                 // Exact-X templates may leave the static maximum at zero until X is chosen.
                 spec.max = if spec.max == 0 {
                     required
@@ -1677,7 +1665,7 @@ impl Game {
         if item.kind == StackKind::Spell
             && item
                 .source
-                .expect("spell has source")
+                .or_rollback("spell has source")
                 .card
                 .targets_up_to_x()
         {
@@ -1798,10 +1786,7 @@ impl Game {
     pub(super) fn exact_x_target_group(&self, item: &SpellView) -> Option<(u16, usize)> {
         let (_, program) = item.program()?;
         let group = Self::exact_x_group_in(program)?;
-        Some((
-            group,
-            usize::try_from(item.x.unwrap_or(0)).expect("X fits target capacity"),
-        ))
+        Some((group, usize::try_from(item.x.unwrap_or(0)).ok()?))
     }
 
     fn exact_x_group_in(program: &[Instruction]) -> Option<u16> {
@@ -1827,10 +1812,10 @@ impl Game {
         let Some((group, required)) = self.exact_x_target_group(&a.item) else {
             return true;
         };
-        let spec = self
-            .target_spec(&a.item)
-            .group(group)
-            .expect("exact X group exists");
+        let spec = match self.target_spec(&a.item).group(group) {
+            Some(value) => value,
+            None => return false,
+        };
         if required > spec.max {
             return false;
         }
@@ -2146,7 +2131,9 @@ impl Game {
             return plan == TargetPlan::NONE;
         }
         if let Some((group, required)) = self.exact_x_target_group(item) {
-            let spec = plan.group(group).expect("exact X group exists");
+            let Some(spec) = plan.group(group) else {
+                return false;
+            };
             let chosen = legality_work::rows(&item.targets)
                 .iter()
                 .filter(|b| b.group == group)
@@ -2576,9 +2563,15 @@ impl Game {
                 {
                     return false;
                 }
-                masks.push(self.target_slot_mask(rule, Target::Card(other)).unwrap());
+                masks.push(match self.target_slot_mask(rule, Target::Card(other)) {
+                    Some(value) => value,
+                    None => return false,
+                });
             }
-            masks.push(self.target_slot_mask(rule, target).unwrap());
+            masks.push(match self.target_slot_mask(rule, target) {
+                Some(value) => value,
+                None => return false,
+            });
             return card_type_assignment::distinct_type_assignment(&masks);
         }
         if constraint == TargetGroupConstraint::OptionalOtherThanEarlierGroups {
@@ -2651,9 +2644,9 @@ impl Game {
 
     pub(super) fn bind_announced_target(&mut self, target: Target, slot: Option<u16>) {
         let mut bound = self.bind_target(target);
-        let item = self.state.announcing.as_ref().unwrap().item.clone();
+        let item = self.state.active_announcement().item.clone();
         self.target_becomes_bound(&item, bound);
-        let announcement = self.state.announcing.as_mut().unwrap();
+        let announcement = self.state.active_announcement_mut();
         bound.group = announcement.group;
         if let Some(slot) = slot {
             let selected = announcement.item.targets.len();
@@ -3069,7 +3062,7 @@ impl Game {
         }
     }
     pub(super) fn choose_mana_cost(&mut self, index: u16) {
-        let a = self.state.announcing.as_mut().unwrap();
+        let a = self.state.active_announcement_mut();
         if let Some(totals) = a
             .activation_reductions
             .as_mut()
@@ -3087,10 +3080,12 @@ impl Game {
     }
 
     pub(super) fn choose_mode(&mut self, mode: u16) {
-        let item = &self.state.announcing.as_ref().unwrap().item;
+        let item = &self.state.active_announcement().item;
         if matches!(item.mode_count_and_limit(usize::from(mode)), Some((0, _))) {
             // CR700.2b/603.3c: choosing no modes removes the triggered ability.
-            assert!(self.state.announcing.take().unwrap().trigger);
+            if !self.state.announcing.take().is_some_and(|a| a.trigger) {
+                transaction::abort("missing trigger announcement");
+            }
             self.continue_trigger_order();
             return;
         }
@@ -3111,7 +3106,7 @@ impl Game {
         {
             self.record_modal_choice(key, mode);
         }
-        let announcement = self.state.announcing.as_mut().unwrap();
+        let announcement = self.state.active_announcement_mut();
         announcement.item.mode = Some(mode);
         // Its chosen mode is now fixed, including on copies. A new reflexive or
         // delayed ability created on resolution has its own modal bound.
@@ -3119,8 +3114,8 @@ impl Game {
         announcement.group = 0;
         // A trigger may already carry the entering spell's X. Bind the selected
         // mode's target count and restrictions before offering its first target.
-        let plan = self.target_spec(&self.state.announcing.as_ref().unwrap().item);
-        self.state.announcing.as_mut().unwrap().plan = plan;
+        let plan = self.target_spec(&self.state.active_announcement().item);
+        self.state.active_announcement_mut().plan = plan;
         if faces_dilemma {
             self.face_dilemma(dilemma_player);
         }
@@ -3142,7 +3137,9 @@ impl Game {
                     .source
                     .is_some_and(|s| self.protection_depends_on_x(s.card)))
         {
-            let source = item.source.expect("modal spell source");
+            let Some(source) = item.source else {
+                return false;
+            };
             return self.cast_definition_targets_available(
                 mode.targets,
                 item.controller,
@@ -3172,7 +3169,7 @@ impl Game {
             return self.item_targets_available(item, mode.targets);
         }
         let mut selected = item.clone();
-        selected.mode = Some(u16::try_from(index).expect("mode index"));
+        selected.mode = Some(u16::try_from(index).capacity("mode index"));
         self.item_targets_available(&selected, self.target_spec(&selected))
     }
 
@@ -3191,7 +3188,7 @@ impl Game {
                     CastRelation::Any => true,
                 };
                 if related && self.queue_trigger_from(&source, index, grant.map(Box::new)) {
-                    self.state.pending_triggers.last_mut().unwrap().event_player = Some(player);
+                    self.state.pending_trigger_mut().event_player = Some(player);
                 }
             }
         }
@@ -3199,7 +3196,7 @@ impl Game {
 
     pub(super) fn continue_announcement_choices(&mut self, needs_mode: bool) {
         self.freeze_library_entry_counter_choice();
-        let a = self.state.announcing.as_ref().unwrap();
+        let a = self.state.active_announcement();
         let player = a.item.controller;
         // CR601.2b announces the mode before a hybrid equivalent. Both
         // declarations precede targets, mana abilities and payment.
@@ -3267,20 +3264,16 @@ impl Game {
             }
             self.capture_announcement_division();
             let improvise =
-                convoke::item_cost_potential(self, &self.state.announcing.as_ref().unwrap().item);
-            if self.state.announcing.as_ref().unwrap().item.kind == StackKind::Spell
+                convoke::item_cost_potential(self, &self.state.active_announcement().item);
+            if self.state.active_announcement().item.kind == StackKind::Spell
                 && delve::potential(self)
             {
                 self.state
-                    .announcing
-                    .as_mut()
-                    .unwrap()
+                    .active_announcement_mut()
                     .add_cast_cost_clause(CastCostClause::Mana);
             }
             self.state
-                .announcing
-                .as_mut()
-                .unwrap()
+                .active_announcement_mut()
                 .initialize_cast_costs(improvise);
             self.state.pending = Pending::Targets { player };
             self.advance_target_groups();
@@ -3288,13 +3281,13 @@ impl Game {
     }
 
     pub(super) fn finish_target_group(&mut self) {
-        self.state.announcing.as_mut().unwrap().group += 1;
+        self.state.active_announcement_mut().group += 1;
         self.advance_target_groups();
     }
 
     fn advance_target_groups(&mut self) {
         loop {
-            let announcement = self.state.announcing.as_ref().unwrap();
+            let announcement = self.state.active_announcement();
             let Some(mut spec) = announcement.plan.group(announcement.group) else {
                 self.finish_announcement();
                 return;
@@ -3306,12 +3299,12 @@ impl Game {
             }
             if spec.max > 0 && self.visit_item_targets(item, spec.rule, |_| true) {
                 let player = item.controller;
-                self.state.announcing.as_mut().unwrap().spec = spec;
+                self.state.active_announcement_mut().spec = spec;
                 self.state.pending = Pending::Targets { player };
                 return;
             }
             assert_eq!(spec.min, 0, "validated group completion");
-            self.state.announcing.as_mut().unwrap().group += 1;
+            self.state.active_announcement_mut().group += 1;
         }
     }
 
@@ -4810,16 +4803,25 @@ impl Game {
             self.state
                 .linked_choices
                 .as_mut()
-                .unwrap()
+                .or_rollback("linked choice")
                 .play_approvals
                 .push((id, approval, independent_free));
         }
-        item.cast.as_mut().unwrap().was_foretold = was_foretold;
-        item.cast.as_mut().unwrap().stash_origin = stash_origin;
-        item.cast.as_mut().unwrap().opposing_ice_exile = opposing_ice_exile;
-        item.cast.as_mut().unwrap().spend_any_mana = modifiers.any_type;
-        item.cast.as_mut().unwrap().spend_any_color = modifiers.any_color || foreign_library_color;
-        item.cast.as_mut().unwrap().exile_on_graveyard = modifiers.exile_on_graveyard;
+        item.cast.as_mut().or_rollback("cast record").was_foretold = was_foretold;
+        item.cast.as_mut().or_rollback("cast record").stash_origin = stash_origin;
+        item.cast
+            .as_mut()
+            .or_rollback("cast record")
+            .opposing_ice_exile = opposing_ice_exile;
+        item.cast.as_mut().or_rollback("cast record").spend_any_mana = modifiers.any_type;
+        item.cast
+            .as_mut()
+            .or_rollback("cast record")
+            .spend_any_color = modifiers.any_color || foreign_library_color;
+        item.cast
+            .as_mut()
+            .or_rollback("cast record")
+            .exile_on_graveyard = modifiers.exile_on_graveyard;
         if let Some(purpose) = purpose {
             self.pay_direct_cast(&mut item, payment, purpose);
         }
@@ -4836,7 +4838,7 @@ impl Game {
         let outcome = self.spend_mana_for(item.controller, payment, purpose);
         if outcome.haste {
             self.grant_stack_keywords(
-                item.source.expect("paid spell source").object,
+                item.source.or_rollback("paid spell source").object,
                 Keywords::HASTE,
             );
             item.source_keywords = item.source_keywords.union(Keywords::HASTE);
@@ -4844,7 +4846,7 @@ impl Game {
         if outcome.uncounterable {
             self.mark_spell_uncounterable(item.id);
         }
-        let cast = item.cast.as_mut().expect("paid spell metadata");
+        let cast = item.cast.as_mut().or_rollback("paid spell metadata");
         cast.record_payment(payment, outcome.treasure_units);
         item.mana_copy_sources = outcome.copies;
         item.record_mana_provenance(outcome.provenance);
@@ -5028,7 +5030,7 @@ impl Game {
                 .iter()
                 .enumerate()
                 .filter(|(index, mode)| self.mode_targets_available(&item, *index, mode))
-                .map(|(index, _)| u16::try_from(index).expect("mode index"))
+                .map(|(index, _)| u16::try_from(index).capacity("mode index"))
                 .collect();
             if legal.is_empty() {
                 return false;
@@ -5040,7 +5042,7 @@ impl Game {
         if needs_mode
             && !item
                 .modes()
-                .unwrap()
+                .or_rollback("modes")
                 .iter()
                 .enumerate()
                 .any(|(index, mode)| {
@@ -5198,7 +5200,9 @@ impl Game {
         origin_counter_cost: Option<u16>,
         configure: impl FnOnce(&mut Announcement),
     ) {
-        let source = item.source.expect("payment announcement has object source");
+        let source = item
+            .source
+            .or_rollback("payment announcement has object source");
         self.reveal_hand_activation_source(&item);
         if item
             .cast
@@ -5271,14 +5275,14 @@ impl Game {
                 .as_ref()
                 .is_some_and(|pending| *pending != Pending::Priority)
         {
-            let selected = production.expect("mana resume has production");
+            let selected = production.or_rollback("mana resume has production");
             let recipe = self
                 .announced_mana_recipe(&announcement.item, production)
-                .expect("announced mana recipe");
+                .or_rollback("announced mana recipe");
             let instance = announcement
                 .item
                 .mana_activation_key()
-                .expect("mana activation");
+                .or_rollback("mana activation");
             announcement.mana_output = Some(Box::new(mana_output::ManaOutput::new(
                 self,
                 recipe,
@@ -5294,9 +5298,7 @@ impl Game {
         }
         self.state.announcing = Some(announcement);
         self.state
-            .announcing
-            .as_mut()
-            .unwrap()
+            .active_announcement_mut()
             .initialize_alternative_life();
         self.continue_announcement_choices(needs_mode);
     }
@@ -5309,7 +5311,7 @@ impl Game {
         origin_counter_cost: Option<u16>,
     ) -> Announcement {
         if let StackKind::ActivatedAbility { ability } = item.kind {
-            let definition = item.source.expect("activated ability source").card;
+            let definition = item.source.or_rollback("activated ability source").card;
             self.bind_activation_source_quantities(
                 &mut item,
                 definition.activation(ability).program,
@@ -5393,12 +5395,14 @@ impl Game {
             && announcement.pay_window
             && matches!(self.state.pending, Pending::Targets { .. })
         {
-            let announcement = self.state.announcing.as_ref().unwrap();
+            let announcement = self.state.active_announcement();
             if announcement.item.kind == StackKind::Spell && announcement.total_cost.is_none() {
                 let base = Self::announcement_base_cost(announcement);
                 let discount = announcement.harmonizer.flatten().map_or(0, |reference| {
                     self.harmonizer_discount(&announcement.item, reference)
-                        .expect("chosen Harmonizer remains available before cost determination")
+                        .or_rollback(
+                            "chosen Harmonizer remains available before cost determination",
+                        )
                 });
                 let extra =
                     Self::announcement_optional_reduction(announcement).saturating_add(discount);
@@ -5411,12 +5415,12 @@ impl Game {
                         true,
                         extra,
                     )
-                    .expect("validated graveyard cast surcharge")
+                    .or_rollback("validated graveyard cast surcharge")
                 } else if announcement.payment_x_symbols() > 0
                     || announcement
                         .item
                         .source
-                        .expect("announcement has object source")
+                        .or_rollback("announcement has object source")
                         .card
                         .x_symbols()
                         > 0
@@ -5426,31 +5430,31 @@ impl Game {
                         announcement
                             .item
                             .source
-                            .expect("announcement has object source")
+                            .or_rollback("announcement has object source")
                             .id,
                         base,
-                        announcement.item.x.expect("X chosen"),
+                        announcement.item.x.or_rollback("X chosen"),
                         announcement
                             .item
                             .source
-                            .expect("announcement has object source")
+                            .or_rollback("announcement has object source")
                             .card,
                         extra,
                     )
-                    .expect("validated scalar cost")
+                    .or_rollback("validated scalar cost")
                 } else {
                     self.target_spell_cost_with_extra(
                         announcement.item.controller,
                         announcement
                             .item
                             .source
-                            .expect("announcement has object source")
+                            .or_rollback("announcement has object source")
                             .id,
                         base,
                         &announcement.item.targets,
                         extra,
                     )
-                    .expect("validated target spell cost")
+                    .or_rollback("validated target spell cost")
                 };
                 let fees = self.locked_target_life_costs(announcement);
                 let mut orders = self.spell_reduction_orders(announcement, base, extra);
@@ -5458,7 +5462,7 @@ impl Game {
                 let initialize = !fees.is_empty() || evidence.is_some();
                 let can_contribute =
                     initialize && convoke::item_cost_potential(self, &announcement.item);
-                let announcement = self.state.announcing.as_mut().unwrap();
+                let announcement = self.state.active_announcement_mut();
                 if let Some(threshold) = evidence {
                     announcement.lock_target_evidence(threshold);
                 }
@@ -5472,7 +5476,7 @@ impl Game {
                     let template = announcement.clone();
                     orders.retain(|&cost| self.locked_spell_total_fundable(&template, cost));
                     if orders.len() > 1 {
-                        let announcement = self.state.announcing.as_mut().unwrap();
+                        let announcement = self.state.active_announcement_mut();
                         announcement.total_cost = None;
                         announcement.spell_order_costs = Some(orders.into_boxed_slice());
                         self.state.pending = Pending::SpellCost {
@@ -5481,16 +5485,16 @@ impl Game {
                         return;
                     }
                     if let Some(&cost) = orders.first() {
-                        self.state.announcing.as_mut().unwrap().total_cost = Some(cost);
+                        self.state.active_announcement_mut().total_cost = Some(cost);
                     }
                 }
             }
-            if self.state.announcing.as_ref().unwrap().cast_costs.is_none()
+            if self.state.active_announcement().cast_costs.is_none()
                 && self
                     .state
                     .announcing
                     .as_ref()
-                    .unwrap()
+                    .or_rollback("active announcement")
                     .additional_cost()
                     .and_then(evidence::threshold)
                     .is_some()
@@ -5498,7 +5502,7 @@ impl Game {
                 self.start_announcement_evidence();
                 return;
             }
-            let announcement = self.state.announcing.as_ref().unwrap();
+            let announcement = self.state.active_announcement();
             self.state.pending = if announcement.cast_costs.is_some()
                 || announcement
                     .additional_cost()
@@ -5533,7 +5537,11 @@ impl Game {
             self.open_counter_cost_mana_if_needed();
             return;
         }
-        let mut announcement = self.state.announcing.take().unwrap();
+        let mut announcement = self
+            .state
+            .announcing
+            .take()
+            .or_rollback("active announcement");
         self.capture_announced_cast_mana(&announcement);
         if announcement.cast_costs.is_none() && announcement.convoke.is_some() {
             self.pay_mana_contributors(&mut announcement);
@@ -5646,7 +5654,7 @@ impl Game {
                         announcement
                             .item
                             .source
-                            .expect("announcement has object source")
+                            .or_rollback("announcement has object source")
                             .object,
                         Keywords::HASTE,
                     );
@@ -5655,7 +5663,7 @@ impl Game {
                     .item
                     .cast
                     .as_mut()
-                    .unwrap()
+                    .or_rollback("cast record")
                     .record_payment(payment, outcome.treasure_units);
                 announcement.item.mana_copy_sources = outcome.copies;
                 announcement.item.record_mana_provenance(outcome.provenance);
@@ -5674,7 +5682,7 @@ impl Game {
             .state
             .announcing
             .take()
-            .expect("suspended activation announcement");
+            .or_rollback("suspended activation announcement");
         announcement.item = item;
         if announcement
             .additional_cost()
@@ -5768,11 +5776,15 @@ impl Game {
                                 .item
                                 .cast
                                 .as_mut()
-                                .expect("graveyard cast")
+                                .or_rollback("graveyard cast")
                                 .exile_on_graveyard = true;
                         }
                         self.grant_graveyard_source_play_trigger(
-                            announcement.item.source.expect("graveyard spell").object,
+                            announcement
+                                .item
+                                .source
+                                .or_rollback("graveyard spell")
+                                .object,
                             announcement.item.controller,
                             play,
                         );
@@ -5809,7 +5821,7 @@ impl Game {
                             Some(linked_source_casts::LinkedExilePaidUse::Class { .. }) | None => {}
                         }
                         if let Some(kind) = permission.entry_counter {
-                            let spell = announcement.item.source.expect("paid spell").object;
+                            let spell = announcement.item.source.or_rollback("paid spell").object;
                             self.record_cast_entry_counters(spell, kind, 1);
                         }
                     }

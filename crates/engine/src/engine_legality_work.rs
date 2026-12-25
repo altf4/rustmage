@@ -316,7 +316,11 @@ impl Game {
     // Optional candidate lists and finish hints are legality queries too.
     // Keep their work bounded when read independently of the action menu.
     pub(super) fn choice_hint<T: Default>(&self, read: impl FnOnce() -> T) -> T {
-        self.check_work(|| ability_evaluation::during_visit(self, read))
+        // A hint is optional. A missing prerequisite must not expose a partial
+        // answer or let a failure escape a stand-alone read.
+        transaction::advisory(|| self.check_work(|| ability_evaluation::during_visit(self, read)))
+            .ok()
+            .flatten()
             .unwrap_or_default()
     }
 

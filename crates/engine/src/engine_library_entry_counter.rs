@@ -62,7 +62,7 @@ impl Game {
         if counter.spell != item.id || counter.counter_faces & (1 << cast.face as u8) == 0 {
             return None;
         }
-        let definition = item.source.expect("library spell has source").card;
+        let definition = item.source?.card;
         if cast.method == CastMethod::Normal && item.x.is_none() && definition.x_symbols() > 0 {
             return None;
         }
@@ -87,10 +87,10 @@ impl Game {
             self.state
                 .linked_choices
                 .as_mut()
-                .unwrap()
+                .or_rollback("linked choice")
                 .library_entry_counter
                 .as_mut()
-                .unwrap()
+                .or_rollback("library entry counter")
                 .selected = Some(true);
         }
     }
@@ -115,10 +115,10 @@ impl Game {
         self.state
             .linked_choices
             .as_mut()
-            .unwrap()
+            .or_rollback("linked choice")
             .library_entry_counter
             .as_mut()
-            .unwrap()
+            .or_rollback("library entry counter")
             .selected = Some(with_counter);
         self.continue_announcement_choices(false);
     }

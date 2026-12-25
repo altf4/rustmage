@@ -82,7 +82,7 @@ impl Game {
                     == TriggerCondition::ControlledCreaturesOrGraveyardCardsExiled
                     && self.queue_trigger(source, index)
                 {
-                    let packet = self.state.pending_triggers.last_mut().unwrap();
+                    let packet = self.state.pending_trigger_mut();
                     for event in &qualifying {
                         packet.refer_zone_event(event);
                     }
@@ -116,7 +116,7 @@ impl Game {
                     == TriggerCondition::CardsExiledFromBattlefieldOrGraveyard
                     && self.queue_trigger(source, index)
                 {
-                    let packet = self.state.pending_triggers.last_mut().unwrap();
+                    let packet = self.state.pending_trigger_mut();
                     for event in events.iter().filter(|event| {
                         event.moved
                             && event.was_card
@@ -210,7 +210,7 @@ impl Game {
                             .filter(|event| event.before.kinds & kinds != 0)
                             .collect();
                         if !matching.is_empty() && self.queue_trigger(source, index) {
-                            let packet = self.state.pending_triggers.last_mut().unwrap();
+                            let packet = self.state.pending_trigger_mut();
                             let mut entrants = Vec::new();
                             for event in matching {
                                 packet.refer_zone_event(event);
@@ -324,9 +324,7 @@ impl Game {
                         );
                     }
                     self.state
-                        .pending_triggers
-                        .last_mut()
-                        .unwrap()
+                        .pending_trigger_mut()
                         .refer_objects(group.iter().copied());
                 }
             }

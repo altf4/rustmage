@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[Instruction::ExileUntilNonlandsCastOneThenHand {
-            count: std::num::NonZeroU16::new(2).unwrap(),
+            count: printed_nonzero!(2),
             maximum_mana_value: 4,
         }],
     }],

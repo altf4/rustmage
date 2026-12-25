@@ -284,14 +284,17 @@ impl Game {
             .iter()
             .enumerate()
             .filter(|(_, row)| row.recipient == source && row.effect_timestamp.is_some())
-            .map(|(index, row)| (row.effect_timestamp.unwrap(), index))
+            .map(|(index, row)| (row.effect_timestamp.or_rollback("effect timestamp"), index))
             .collect();
         linear::order(&mut indices, |&(time, _)| u128::from(time));
         // CR613.7a: retain relative static-effect order without reacquiring any ability.
         for (_, index) in indices {
             let timestamp = self.next_role_timestamp();
-            self.state.self_granted_abilities.as_mut().unwrap()[index].effect_timestamp =
-                Some(timestamp);
+            self.state
+                .self_granted_abilities
+                .as_mut()
+                .or_rollback("self granted abilities")[index]
+                .effect_timestamp = Some(timestamp);
         }
     }
     pub(super) fn forget_self_grants(&mut self, event: &ZoneChange) {

@@ -165,7 +165,7 @@ impl Game {
         effect: SaddleRiderEffect,
     ) -> bool {
         if effect == SaddleRiderEffect::SacrificeOneForPower {
-            self.state.resolving.as_mut().unwrap().sacrificed_power = None;
+            self.state.active_resolution_mut().sacrificed_power = None;
         }
         self.start_effect_choice(
             item,
@@ -178,8 +178,8 @@ impl Game {
     }
 
     pub(super) fn finish_saddle_rider_choice(&mut self, effect: SaddleRiderEffect) {
-        let resolution = self.state.resolving.as_mut().unwrap();
-        let choice = resolution.choice.take().unwrap();
+        let resolution = self.state.active_resolution_mut();
+        let choice = resolution.choice.take().or_rollback("pending choice");
         let controller = resolution.item.controller;
         let chosen = &choice.selected[controller.index()];
         match effect {
@@ -218,8 +218,7 @@ impl Game {
                 if let Some(&object) = chosen.first() {
                     let power = self.stats(object.card).power;
                     if self.sacrifice_cost_batch_atomic(&[(controller, object.card)]) {
-                        self.state.resolving.as_mut().unwrap().sacrificed_power =
-                            Some(Box::new(power));
+                        self.state.active_resolution_mut().sacrificed_power = Some(Box::new(power));
                     }
                 }
             }
@@ -266,7 +265,11 @@ impl Game {
                 .all(|&r| self.saddle_eligible(f.source, f.actor, r))
     }
     fn saddle_sums(&self, maximum: bool) -> PowerSum {
-        let f = self.state.saddle_payment.as_ref().unwrap();
+        let f = self
+            .state
+            .saddle_payment
+            .as_ref()
+            .or_rollback("saddle payment");
         self.contributor_sum(f.source, f.actor, &f.selected, true, maximum, None)
     }
     pub fn saddle_choice(&self) -> Option<SaddleChoiceView> {
@@ -304,7 +307,7 @@ impl Game {
         let Some(minimum) = a
             .item
             .source
-            .expect("cost announcement has object source")
+            .or_rollback("cost announcement has object source")
             .card
             .activation(ability)
             .saddle_minimum()
@@ -316,7 +319,7 @@ impl Game {
             return false;
         }
         self.state.saddle_payment = Some(Box::new(SaddlePayment {
-            source: a.item.source.expect("Saddle source").object,
+            source: a.item.source.or_rollback("Saddle source").object,
             actor: a.item.controller,
             minimum,
             selected: Default::default(),
@@ -329,23 +332,35 @@ impl Game {
     }
     pub(super) fn finish_saddle_payment(&mut self) {
         assert!(self.saddle_frame_valid());
-        let f = self.state.saddle_payment.as_ref().unwrap();
+        let f = self
+            .state
+            .saddle_payment
+            .as_ref()
+            .or_rollback("saddle payment");
         assert!(self.contributor_selection_fundable(&f.selected, true));
         let actor = f.actor;
         let free = self
             .state
             .announcing
             .as_ref()
-            .unwrap()
+            .or_rollback("active announcement")
             .total_cost
-            .expect("frozen Saddle cost")
+            .or_rollback("frozen Saddle cost")
             == ManaCost {
                 colored: [0; 6],
                 generic: 0,
             };
         if free && self.saddle_sums(false).enough(f.minimum) {
-            let f = self.state.saddle_payment.take().unwrap();
-            let mut a = self.state.announcing.take().unwrap();
+            let f = self
+                .state
+                .saddle_payment
+                .take()
+                .or_rollback("saddle payment");
+            let mut a = self
+                .state
+                .announcing
+                .take()
+                .or_rollback("active announcement");
             if let Some(phase) = self.pay_activation(&mut a.item, [0; 6], Counters::default()) {
                 self.suspend_activation_payment(
                     a.item,
@@ -358,11 +373,18 @@ impl Game {
             self.finish_paid_saddle(a.item, f.selected.into());
             return;
         }
-        self.state.saddle_payment.as_mut().unwrap().complete = true;
+        self.state
+            .saddle_payment
+            .as_mut()
+            .or_rollback("saddle payment")
+            .complete = true;
         self.state.pending = Pending::PayCosts { player: actor };
     }
     pub(super) fn finish_paid_saddle(&mut self, item: SpellView, selected: Vec<ObjectRef>) {
-        let mount = item.source.expect("Saddle has an object source").object;
+        let mount = item
+            .source
+            .or_rollback("Saddle has an object source")
+            .object;
         if !selected.is_empty() {
             // CR 702.171c: the tap cost relates the two incarnations even
             // when the activation never resolves or the mount leaves play.

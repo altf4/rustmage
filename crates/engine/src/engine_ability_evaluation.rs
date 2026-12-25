@@ -837,11 +837,15 @@ impl AbilityEvaluation {
     }
 
     pub fn group_available(&self, source: ObjectRef, group: usize) -> bool {
-        let row = self
-            .groups
-            .get(self.first_group[source.card as usize] + group)
+        let Some(row) = self
+            .first_group
+            .get(source.card as usize)
+            .and_then(|first| first.checked_add(group))
+            .and_then(|index| self.groups.get(index))
             .filter(|r| r.source == source && r.group == group)
-            .expect("bound immutable static-effect group");
+        else {
+            return false;
+        };
         row.enabled
             && (row.first_layer < AbilityLayer::Ability
                 || row.effect.is_some_and(|i| self.result.started[i])
@@ -852,7 +856,7 @@ impl AbilityEvaluation {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn timestamp<W: CharacteristicWorld + ?Sized>(world: &W, source: ObjectRef) -> u64 {
     provider_time(world, source)
-        .expect("layer6 static provider has a shared entry/attachment timestamp")
+        .or_rollback("layer6 static provider has a shared entry/attachment timestamp")
 }
 
 fn acquired_static_effect<W: CharacteristicWorld + ?Sized>(
@@ -2057,7 +2061,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
     }
     let provider_time = |source: ObjectRef| {
         times[source.card as usize]
-            .expect("layer6 static provider has a shared entry/attachment timestamp")
+            .or_rollback("layer6 static provider has a shared entry/attachment timestamp")
     };
     let mut equipped_bonuses = Vec::new();
     let mut objects: Vec<_> = game
@@ -2407,7 +2411,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                                 ManaGrantOrigin::Static {
                                     line: origin.line,
                                     fragment: u16::try_from(index)
-                                        .expect("immutable ability fragment"),
+                                        .capacity("immutable ability fragment"),
                                     timestamp: time,
                                 },
                             ) {
@@ -2540,7 +2544,10 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         abilities: Vec::new(),
                         mana: vec![GrantedManaAbility {
                             source: row.source,
-                            production: row.kind.land_tap_production().expect("land mana grant"),
+                            production: row
+                                .kind
+                                .land_tap_production()
+                                .or_rollback("land mana grant"),
                             sacrifice: false,
                             subtype_derived: false,
                             origin: Some(ManaGrantOrigin::Resolved(row.timestamp)),
@@ -2683,7 +2690,9 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                     effects.push(LayerSixEffect {
                         provider: None,
                         started_earlier: false,
-                        timestamp: grant.effect_timestamp.expect("self-granted static effect"),
+                        timestamp: grant
+                            .effect_timestamp
+                            .or_rollback("self-granted static effect"),
                         recipients,
                         action: LayerSixAction::SelfGrantedMana {
                             activation: None,
@@ -2722,7 +2731,9 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                 effects.push(LayerSixEffect {
                     provider: None,
                     started_earlier: false,
-                    timestamp: grant.effect_timestamp.expect("self-granted static effect"),
+                    timestamp: grant
+                        .effect_timestamp
+                        .or_rollback("self-granted static effect"),
                     recipients,
                     action: LayerSixAction::SelfGrantedKeywords {
                         source: grant.recipient.card,
@@ -2815,7 +2826,7 @@ pub(super) fn apply_rule_effects<W: CharacteristicWorld + ?Sized>(
                         ManaGrantOrigin::Static {
                             line: origin.line,
                             fragment: u16::try_from(fragment_index)
-                                .expect("immutable ability fragment"),
+                                .capacity("immutable ability fragment"),
                             timestamp: 0,
                         },
                     ) {

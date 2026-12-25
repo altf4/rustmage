@@ -254,7 +254,7 @@ pub(super) fn door_names<W: CharacteristicWorld + ?Sized>(
                 .has(world.definition(id), "Room")
                 .then(|| {
                     doors(world, id)
-                        .expect("Room doors")
+                        .or_rollback("Room doors")
                         .active_halves(room)
                         .map(Card::name)
                 })
@@ -279,7 +279,7 @@ impl Game {
             let Some(door) = face.room_door() else {
                 return false;
             };
-            let definition = face.definition(object.card).expect("Room half");
+            let definition = face.definition(object.card).or_rollback("Room half");
             self.ordinary_cast_face_origin_allowed(actor, card, face, definition)
                 && [false, true].into_iter().any(|flash_surcharge| {
                     self.permitted_cast_available(
@@ -403,7 +403,7 @@ impl Game {
         change: RoomChange,
         player: Player,
     ) {
-        let before = self.room_in_play(object).expect("legal Room choice");
+        let before = self.room_in_play(object).or_rollback("legal Room choice");
         let after = before.with(door, change == RoomChange::Unlock);
         assert_ne!(before, after, "a door changes designation once");
         let control_watch = self.freeze_control_watch();
@@ -425,7 +425,9 @@ impl Game {
             return false;
         };
         let definition = self.state.objects[object.card as usize].card;
-        let room = definition.room().expect("Room definition");
+        let Some(room) = definition.room() else {
+            return false;
+        };
         let reduction = self
             .state
             .static_sources
@@ -500,7 +502,7 @@ impl Game {
             .room_state
             .as_mut()
             .and_then(|room| Arc::make_mut(room).unlock_payment.take())
-            .expect("Room unlock payment");
+            .or_rollback("Room unlock payment");
         self.spend_mana_for(request.controller, payment, mana_lots::Purpose::UnlockDoor);
         self.state.pending = Pending::Priority;
         self.state.priority = request.controller;
@@ -587,7 +589,7 @@ impl Game {
             .room_state
             .as_mut()
             .and_then(|room| Arc::make_mut(room).choice.take())
-            .expect("Room choice");
+            .or_rollback("Room choice");
         self.state.pending = Pending::Priority;
         self.change_room_door(object, door, change, request.player);
         self.run_program();

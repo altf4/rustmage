@@ -14,7 +14,7 @@ impl Announcement {
                 self.spell_waterbend_additional(),
                 Some(crate::cards::WaterbendAdditional::RequiredX)
             ));
-        let card = self.item.source.expect("object-backed cost").card;
+        let card = self.item.source.or_rollback("object-backed cost").card;
         if self
             .item
             .cast
@@ -44,7 +44,7 @@ impl Announcement {
                 }
             }
             Some(CastMethod::Cleave) => {
-                u32::from(card.cleave().expect("printed cleave cost").x_symbols)
+                u32::from(card.cleave().or_rollback("printed cleave cost").x_symbols)
             }
             Some(
                 CastMethod::Sneak
@@ -98,8 +98,8 @@ pub(super) fn reduce(mut cost: ManaCost, amount: u32) -> ManaCost {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn configure_harmonize_cast(&mut self, item: &mut SpellView, method: CastMethod) {
-        let source = item.source.expect("harmonize source");
-        item.cast.as_mut().unwrap().method = method;
+        let source = item.source.or_rollback("harmonize source");
+        item.cast.as_mut().or_rollback("cast record").method = method;
         if method == CastMethod::Harmonize
             && source.card.harmonize_x_symbols() == 0
             && source.card.x_symbols() > 0
@@ -111,7 +111,7 @@ impl Game {
     }
 
     pub(super) fn harmonizer_discount(&self, item: &SpellView, object: ObjectRef) -> Option<u64> {
-        let source = item.source.expect("harmonize has a source");
+        let source = item.source?;
         if let Some(world) = self.cast_departure(source.object, item.controller) {
             contribution(&world, item.controller, object)
         } else {
@@ -126,7 +126,9 @@ impl Game {
         // Price one best contributor, without rebuilding the cast world or
         // funding the entire proposal once per creature.
         let player = a.item.controller;
-        let source = a.item.source.expect("harmonize source");
+        let Some(source) = a.item.source else {
+            return false;
+        };
         let departure = self.cast_departure(source.object, player);
         self.state
             .objects
@@ -160,7 +162,9 @@ impl Game {
             .unwrap_or_else(|| self.price_harmonize(a, object, discount))
     }
     fn price_harmonize(&self, a: &Announcement, object: Option<ObjectRef>, discount: u64) -> bool {
-        let source = a.item.source.expect("harmonize has a source");
+        let Some(source) = a.item.source else {
+            return false;
+        };
         if self.announcement_requires_target_payment(a) {
             let mut proposal = a.clone();
             proposal.harmonizer = Some(object);
@@ -195,7 +199,9 @@ impl Game {
     }
 
     pub(super) fn visit_harmonize_actions(&self, emit: &mut impl FnMut(Action) -> bool) -> bool {
-        let a = self.state.announcing.as_ref().unwrap();
+        let Some(a) = self.state.announcing.as_ref() else {
+            return false;
+        };
         if self.harmonize_choice_fundable(a, None)
             && emit(Action::ChooseHarmonizer { object: None })
         {
@@ -219,13 +225,13 @@ impl Game {
             .state
             .announcing
             .as_ref()
-            .unwrap()
+            .or_rollback("active announcement")
             .item
             .source
-            .expect("cast announcement has source")
+            .or_rollback("cast announcement has source")
             .card;
         let can_improvise = improvise::potential(self, definition);
-        let a = self.state.announcing.as_mut().unwrap();
+        let a = self.state.active_announcement_mut();
         a.harmonizer = Some(object);
         if let Some(reference) = object {
             a.add_cast_cost_clause(CastCostClause::Harmonize(reference));

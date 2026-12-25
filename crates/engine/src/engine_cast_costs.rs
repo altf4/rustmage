@@ -218,16 +218,23 @@ impl Announcement {
     }
     pub(super) fn lock_target_evidence(&mut self, threshold: u64) {
         self.add_cast_cost_clause(CastCostClause::Mana);
-        self.cast_costs.as_mut().unwrap().target_mana_value = Some(threshold);
+        self.cast_costs
+            .as_mut()
+            .or_rollback("declared costs")
+            .target_mana_value = Some(threshold);
     }
     pub(super) fn add_target_life_costs(&mut self, fees: impl Iterator<Item = u32>) {
         for amount in fees {
             self.add_cast_cost_clause(CastCostClause::Mana);
             // Each provider contributes a distinct cost even if the amounts coincide.
-            self.cast_costs.as_mut().unwrap().clauses.push(CastCostRow {
-                clause: CastCostClause::Life(amount),
-                paid: false,
-            });
+            self.cast_costs
+                .as_mut()
+                .or_rollback("declared costs")
+                .clauses
+                .push(CastCostRow {
+                    clause: CastCostClause::Life(amount),
+                    paid: false,
+                });
         }
     }
     pub(super) fn has_ordered_life_cost(&self) -> bool {
@@ -251,7 +258,7 @@ impl Announcement {
             .is_some_and(|c| c.method.pays_life_for_mana_value())
         {
             self.add_cast_cost_clause(CastCostClause::AlternativeLife(
-                u32::try_from(self.item.mana_value()).expect("spell mana value fits life cost"),
+                u32::try_from(self.item.mana_value()).capacity("spell mana value fits life cost"),
             ));
         }
     }
@@ -327,11 +334,11 @@ impl Announcement {
             self.add_cast_cost_clause(CastCostClause::Mana);
         }
         if self.item.cast.is_some_and(|cast| cast.beheld == Some(true)) {
-            let card = self.item.source.expect("cast source").card;
+            let card = self.item.source.or_rollback("cast source").card;
             let clause = if let Some(cost) = card.reveal_hand_subtype_or_pay() {
                 CastCostClause::RevealHandSubtype(cost.subtype)
             } else {
-                CastCostClause::Behold(card.behold_cast().expect("behold recipe").subtype)
+                CastCostClause::Behold(card.behold_cast().or_rollback("behold recipe").subtype)
             };
             self.add_cast_cost_clause(CastCostClause::Mana);
             self.add_cast_cost_clause(clause);
@@ -340,7 +347,7 @@ impl Announcement {
             && ((self
                 .item
                 .source
-                .expect("cost announcement has object source")
+                .or_rollback("cost announcement has object source")
                 .card
                 .has_convoke()
                 || improvise)
@@ -356,10 +363,10 @@ impl Announcement {
                 amount: self
                     .item
                     .source
-                    .expect("cost announcement has object source")
+                    .or_rollback("cost announcement has object source")
                     .card
                     .blight()
-                    .unwrap()
+                    .or_rollback("blight")
                     .amount,
                 selected: None,
             });
@@ -368,10 +375,10 @@ impl Announcement {
             self.add_cast_cost_clause(CastCostClause::Teamwork(
                 self.item
                     .source
-                    .expect("cost announcement has object source")
+                    .or_rollback("cost announcement has object source")
                     .card
                     .teamwork()
-                    .unwrap()
+                    .or_rollback("teamwork")
                     .minimum,
             ));
         }
@@ -382,7 +389,7 @@ impl Announcement {
             .flatten()
             .enumerate()
             .filter(|(_, r)| r.pay)
-            .map(|(i, _)| CastCostClause::Conspire(u16::try_from(i).expect("conspire index")))
+            .map(|(i, _)| CastCostClause::Conspire(u16::try_from(i).capacity("conspire index")))
             .collect();
         for clause in conspire {
             self.add_cast_cost_clause(clause);
@@ -395,7 +402,7 @@ impl Announcement {
             .flatten()
             .enumerate()
             .filter(|(_, r)| r.pay)
-            .map(|(i, _)| CastCostClause::Casualty(u16::try_from(i).expect("casualty index")))
+            .map(|(i, _)| CastCostClause::Casualty(u16::try_from(i).capacity("casualty index")))
             .collect();
         for clause in casualty {
             self.add_cast_cost_clause(clause);
@@ -416,7 +423,7 @@ impl Announcement {
             && (self
                 .item
                 .source
-                .expect("cost announcement has object source")
+                .or_rollback("cost announcement has object source")
                 .card
                 .has_convoke()
                 || improvise
@@ -495,10 +502,10 @@ impl Game {
                 let selected = a
                     .cast_costs
                     .as_mut()
-                    .unwrap()
+                    .or_rollback("declared costs")
                     .origin_forage
                     .take()
-                    .expect("origin forage selected");
+                    .or_rollback("origin forage selected");
                 self.commit_forage(a.item.controller, &selected);
                 if self.state.entry_batch.is_some() || self.state.replacements.is_some() {
                     return true;
@@ -531,16 +538,24 @@ impl Game {
             self.open_counter_cost_mana(player);
             return;
         }
-        let a = self.state.announcing.as_mut().unwrap();
-        a.cast_costs.as_mut().unwrap().mana_closed = true;
+        let a = self.state.active_announcement_mut();
+        a.cast_costs
+            .as_mut()
+            .or_rollback("declared costs")
+            .mana_closed = true;
         self.state.pending = Pending::CastCosts {
             player: a.item.controller,
         };
     }
     pub(super) fn choose_cast_cost(&mut self, index: u16) {
-        let mut a = self.state.announcing.take().unwrap();
-        let kind = a.cast_costs.as_ref().unwrap().clauses[usize::from(index)].clause;
-        a.cast_costs.as_mut().unwrap().active = Some(index);
+        let mut a = self
+            .state
+            .announcing
+            .take()
+            .or_rollback("active announcement");
+        let kind =
+            a.cast_costs.as_ref().or_rollback("declared costs").clauses[usize::from(index)].clause;
+        a.cast_costs.as_mut().or_rollback("declared costs").active = Some(index);
         match kind {
             CastCostClause::Blight { .. } => {
                 self.state.pending = Pending::BlightPayment {
@@ -559,9 +574,10 @@ impl Game {
                 self.state.announcing = Some(a);
             }
             CastCostClause::CraftSource => {
-                let source = a.item.source.expect("craft has source");
+                let source = a.item.source.or_rollback("craft has source");
                 let view = self.object_view(source.id);
-                a.item.source.as_mut().unwrap().facts = DamageFacts::from_view(&view);
+                a.item.source.as_mut().or_rollback("object source").facts =
+                    DamageFacts::from_view(&view);
                 a.item.source_keywords = view.keywords;
                 a.item.source_tapped = view.tapped;
                 a.item.source_attachment = view.attached_to;
@@ -574,14 +590,14 @@ impl Game {
                     Some(a.item.controller),
                 );
                 a.item.source_move = Some(Box::new(event.source_movement()));
-                let costs = a.cast_costs.as_mut().unwrap();
+                let costs = a.cast_costs.as_mut().or_rollback("declared costs");
                 costs.clauses[usize::from(index)].paid = true;
                 costs.active = None;
                 self.state.announcing = Some(a);
                 self.finish_announcement();
             }
             CastCostClause::Harmonize(object) => {
-                let c = a.cast_costs.as_mut().unwrap();
+                let c = a.cast_costs.as_mut().or_rollback("declared costs");
                 c.clauses[usize::from(index)].paid = true;
                 c.active = None;
                 let actor = a.item.controller;
@@ -602,7 +618,7 @@ impl Game {
                     i128::from(amount),
                 ));
                 self.pay_life(a.item.controller, i128::from(amount));
-                let c = a.cast_costs.as_mut().unwrap();
+                let c = a.cast_costs.as_mut().or_rollback("declared costs");
                 c.clauses[usize::from(index)].paid = true;
                 c.active = None;
                 self.state.announcing = Some(a);
@@ -645,7 +661,7 @@ impl Game {
                 a.creature_counter_cost = Some(Box::default());
                 let player = a.item.controller;
                 if amount == 0 {
-                    a.additional = Some(a.item.source.unwrap().object);
+                    a.additional = Some(a.item.source.or_rollback("object source").object);
                     self.state.pending = Pending::PayCosts { player };
                     self.state.announcing = Some(a);
                     self.resume_cast_cost_selection();
@@ -664,12 +680,14 @@ impl Game {
                 self.state.announcing = Some(a);
             }
             CastCostClause::OriginForage => {
-                a.cast_costs.as_mut().unwrap().origin_forage =
-                    Some(Box::new(forage::ForageSelection {
-                        route: None,
-                        selected: Default::default(),
-                        skip_to: 0,
-                    }));
+                a.cast_costs
+                    .as_mut()
+                    .or_rollback("declared costs")
+                    .origin_forage = Some(Box::new(forage::ForageSelection {
+                    route: None,
+                    selected: Default::default(),
+                    skip_to: 0,
+                }));
                 self.state.pending = Pending::Forage {
                     player: a.item.controller,
                 };
@@ -680,7 +698,7 @@ impl Game {
                 self.start_announcement_evidence();
             }
             CastCostClause::Additional => {
-                let spec = a.additional_cost().unwrap();
+                let spec = a.additional_cost().or_rollback("additional cost");
                 let p = a.item.controller;
                 let selected = a.additional.is_some()
                     || a.additional_group_complete
@@ -705,10 +723,13 @@ impl Game {
         }
     }
     pub(super) fn pay_origin_object_clause(&mut self, object: ObjectRef, clause: CastCostClause) {
-        let announcement = self.state.announcing.as_mut().unwrap();
+        let announcement = self.state.active_announcement_mut();
         let actor = announcement.item.controller;
-        let costs = announcement.cast_costs.as_mut().unwrap();
-        let active = costs.active.take().unwrap();
+        let costs = announcement
+            .cast_costs
+            .as_mut()
+            .or_rollback("declared costs");
+        let active = costs.active.take().or_rollback("active");
         let row = &mut costs.clauses[usize::from(active)];
         row.paid = true;
         row.clause = clause.with_origin_object(object);
@@ -733,12 +754,12 @@ impl Game {
         let Pending::ConspirePayment { instance, .. } = self.state.pending else {
             unreachable!()
         };
-        let a = self.state.announcing.as_mut().unwrap();
-        let row = &mut a.conspire.as_mut().unwrap()[usize::from(instance)];
+        let a = self.state.active_announcement_mut();
+        let row = &mut a.conspire.as_mut().or_rollback("conspire")[usize::from(instance)];
         row.objects = Some(objects);
         row.paid = true;
-        let costs = a.cast_costs.as_mut().unwrap();
-        let active = costs.active.take().unwrap();
+        let costs = a.cast_costs.as_mut().or_rollback("declared costs");
+        let active = costs.active.take().or_rollback("active");
         costs.clauses[usize::from(active)].paid = true;
         let actor = a.item.controller;
         self.tap_objects_as(actor, &objects.map(|r| r.card));
@@ -749,12 +770,12 @@ impl Game {
             Pending::CasualtyPayment { instance, .. } => instance,
             _ => unreachable!(),
         };
-        let a = self.state.announcing.as_mut().unwrap();
-        let row = &mut a.casualty.as_mut().unwrap()[usize::from(instance)];
+        let a = self.state.active_announcement_mut();
+        let row = &mut a.casualty.as_mut().or_rollback("casualty")[usize::from(instance)];
         row.sacrifice = Some(object);
         row.paid = true;
-        let costs = a.cast_costs.as_mut().unwrap();
-        let active = costs.active.take().unwrap();
+        let costs = a.cast_costs.as_mut().or_rollback("declared costs");
+        let active = costs.active.take().or_rollback("active");
         costs.clauses[usize::from(active)].paid = true;
         let player = a.item.controller;
         self.sacrifice_batch(&[(player, object.card)]);

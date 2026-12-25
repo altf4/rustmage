@@ -265,8 +265,11 @@ impl Game {
     ) -> CopyRecipe {
         let mut recipe = self.add_mutation_abilities(previous, donor.definition, cohort);
         if let Some(group) = donor.copied_trigger_group {
-            let extra = self.state.copied_trigger_groups.as_ref().unwrap()
-                [(group.get() - 1) as usize]
+            let extra = self
+                .state
+                .copied_trigger_groups
+                .as_ref()
+                .or_rollback("copied trigger groups")[(group.get() - 1) as usize]
                 .templates()
                 .to_vec();
             recipe = self.recipe_with_triggers(recipe, extra);
@@ -314,10 +317,10 @@ impl Game {
             .state
             .temporary_copies
             .as_mut()
-            .unwrap()
+            .or_rollback("temporary copies")
             .iter_mut()
             .find(|r| r.object == object)
-            .unwrap();
+            .or_rollback("mutate earlier copy layers");
         *stored = row;
     }
 
@@ -437,7 +440,7 @@ impl Game {
                 row.components
                     .iter_mut()
                     .find(|part| part.object == target)
-                    .expect("concealed anchor")
+                    .or_rollback("concealed anchor")
                     .known_to = original.known_to;
             }
             row.components.insert(0, added);
@@ -540,7 +543,7 @@ impl MergedPermanent {
             .components
             .iter()
             .find(|part| part.object == self.object)
-            .expect("original component stays with the live object")
+            .or_rollback("original component stays with the live object")
     }
     pub(super) fn physical_components(&self, meld: Option<meld::MeldEntry>) -> Vec<ObjectRef> {
         let mut cards: Vec<_> = self
@@ -576,7 +579,7 @@ impl Game {
                 .components
                 .iter_mut()
                 .find(|part| part.object == object)
-                .expect("original component stays with the live object");
+                .or_rollback("original component stays with the live object");
             part.card = other;
             if let Some(recipe) = &mut row.anchor_recipe {
                 assert_eq!(recipe.turn_face(), Some(other));

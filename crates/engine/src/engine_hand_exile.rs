@@ -18,7 +18,7 @@ impl Game {
             .collect();
         let amount = cards.len() as u128;
         let events = self.move_objects_raw(&cards, Zone::Exile);
-        self.state.resolving.as_mut().unwrap().milled = events
+        self.state.active_resolution_mut().milled = events
             .iter()
             .filter(|event| event.moved && event.destination == Zone::Exile)
             .map(|event| event.after)
@@ -33,7 +33,7 @@ impl Game {
         cast_only: bool,
         expiry: ExilePlayExpiry,
     ) {
-        let cards = std::mem::take(&mut self.state.resolving.as_mut().unwrap().milled);
+        let cards = std::mem::take(&mut self.state.active_resolution_mut().milled);
         for card in cards {
             if let Some(permission) =
                 self.grant_exile_play_permission_with_expiry(player, card, None, expiry)
@@ -66,7 +66,7 @@ impl Game {
         spend_any_mana: bool,
         free_cast_subtype: Option<&'static str>,
     ) {
-        let objects = std::mem::take(&mut self.state.resolving.as_mut().unwrap().milled);
+        let objects = std::mem::take(&mut self.state.active_resolution_mut().milled);
         for object in objects {
             let beneficiary = if expiry == ExilePlayExpiry::WhileExiledAfterCastingSpell {
                 self.state.objects[object.card as usize].owner
@@ -88,7 +88,7 @@ impl Game {
         player: Player,
         condition: ExileCastColor,
     ) {
-        let objects = std::mem::take(&mut self.state.resolving.as_mut().unwrap().milled);
+        let objects = std::mem::take(&mut self.state.active_resolution_mut().milled);
         let expiry = ExilePlayExpiry::Turn(self.state.turn);
         for object in objects {
             if let ExileCastColor::ExiledCard(color) = condition
@@ -125,7 +125,7 @@ impl Game {
     }
 
     pub(super) fn complete_optional_discard_exile_play(&mut self) {
-        let resolution = self.state.resolving.as_ref().unwrap();
+        let resolution = self.state.active_resolution();
         let Some(Instruction::MayExileDiscardedPlay { next_turn }) =
             resolution.program.get(resolution.pc.saturating_sub(1))
         else {

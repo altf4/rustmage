@@ -1,4 +1,8 @@
-const fn untap_cost(number: u16, white: u32, program: &'static [Instruction]) -> ActivatedAbility {
+const fn untap_cost(
+    number: std::num::NonZeroU16,
+    white: u32,
+    program: &'static [Instruction],
+) -> ActivatedAbility {
     ActivatedAbility {
         origin: ActivationOrigin::Battlefield,
         cost: ActivationCost {
@@ -6,7 +10,7 @@ const fn untap_cost(number: u16, white: u32, program: &'static [Instruction]) ->
             tap: true,
             mana_component: true,
             additional: Some(AdditionalCost {
-                kind: EffectChoiceKind::UntapCreatures(std::num::NonZeroU16::new(number).unwrap()),
+                kind: EffectChoiceKind::UntapCreatures(number),
                 filter: SacrificeFilter {
                     keywords: Keywords::NONE,
                     source_only: false,
@@ -34,7 +38,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
         untap_cost(
-            1,
+            printed_nonzero!(1),
             1,
             &[Instruction::CreateTokens {
                 token: Card::from_catalogue_id(7240),
@@ -42,8 +46,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 tapped: false,
             }],
         ),
-        untap_cost(2, 2, &[Instruction::Draw(PlayerSet::Controller, 1)]),
-        untap_cost(15, 5, &[Instruction::WinGame]),
+        untap_cost(
+            printed_nonzero!(2),
+            2,
+            &[Instruction::Draw(PlayerSet::Controller, 1)],
+        ),
+        untap_cost(printed_nonzero!(15), 5, &[Instruction::WinGame]),
     ],
     ..CardRules::EMPTY
 };

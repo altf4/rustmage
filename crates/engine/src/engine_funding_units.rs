@@ -167,7 +167,7 @@ impl Inventory {
                         amount,
                     )
                 })
-                .unwrap();
+                .or_rollback("finish source");
             // Record triggered mana separately so it keeps its own snow
             // status and spending restriction.
             let mut plain = output.bonus.total;

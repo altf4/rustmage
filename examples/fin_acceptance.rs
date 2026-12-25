@@ -6,6 +6,10 @@ use rustmage::{
 use std::collections::{BTreeMap, BTreeSet};
 use std::time::Instant;
 
+#[path = "support/acceptance.rs"]
+mod acceptance;
+use acceptance::{Result, card, color_index};
+
 const BASICS: [Card; 5] = [
     Card::Plains,
     Card::Island,
@@ -36,29 +40,12 @@ struct Case {
     config: Config,
 }
 
-fn card(name: &str) -> Card {
-    Card::from_name(name).unwrap_or_else(|| panic!("missing FIN identity {name}"))
-}
-
-fn standard_members() -> BTreeSet<Card> {
-    let manifest: serde_json::Value =
-        serde_json::from_str(include_str!("../data/sets/fin.json")).unwrap();
-    assert_eq!(manifest["card_count"].as_u64(), Some(312));
-    let mut cards: BTreeSet<_> = manifest["cards"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .map(|row| card(row["name"].as_str().unwrap()))
-        .collect();
-    assert_eq!(cards.len(), 312);
-    for member in &cards {
-        assert!(
-            member.is_supported(),
-            "gated FIN member {}",
-            member.identity()
-        );
-    }
-    for excluded in [card("Ragnarok, Divine Deliverance"), card("Vivi Ornitier")] {
+fn standard_members() -> Result<BTreeSet<Card>> {
+    let mut cards = acceptance::members(include_str!("../data/sets/fin.json"), 312)?;
+    for excluded in [
+        card("Ragnarok, Divine Deliverance")?,
+        card("Vivi Ornitier")?,
+    ] {
         assert!(cards.remove(&excluded));
         let mut deck = vec![Card::Forest; 59];
         deck.push(excluded);
@@ -78,7 +65,7 @@ fn standard_members() -> BTreeSet<Card> {
     }
     assert_eq!(cards.len(), 310);
     assert!(cards.iter().all(|card| card.is_standard_legal()));
-    cards
+    Ok(cards)
 }
 
 fn deck(colors: u8, featured: &[Card]) -> Vec<Card> {
@@ -97,7 +84,7 @@ fn deck(colors: u8, featured: &[Card]) -> Vec<Card> {
     cards
 }
 
-fn pool_decks(members: &BTreeSet<Card>) -> Vec<Deck> {
+fn pool_decks(members: &BTreeSet<Card>) -> Result<Vec<Deck>> {
     let (lands, mut spells): (Vec<_>, Vec<_>) =
         members.iter().copied().partition(|card| card.is_land());
     spells.sort_by_key(|card| (card.colors(), card.fixed_mana_value(), card.identity()));
@@ -123,7 +110,9 @@ fn pool_decks(members: &BTreeSet<Card>) -> Vec<Deck> {
         "Traveling Chocobo",
         "Loporrit Scout",
     ]
-    .map(card);
+    .into_iter()
+    .map(card)
+    .collect::<Result<Vec<_>>>()?;
     let mut decks: Vec<_> = spells
         .chunks(7)
         .enumerate()
@@ -154,6 +143,9 @@ fn pool_decks(members: &BTreeSet<Card>) -> Vec<Deck> {
         .collect();
     // Make room for each utility land without crowding out the decks' spell colors.
     let count = decks.len();
+    if count == 0 {
+        return Err("pool contains no spells".into());
+    }
     for (i, land) in lands
         .into_iter()
         .filter(|land| !BASICS.contains(land))
@@ -170,27 +162,35 @@ fn pool_decks(members: &BTreeSet<Card>) -> Vec<Deck> {
             .collect::<BTreeSet<_>>(),
         *members
     );
-    decks
+    Ok(decks)
 }
 
-fn cases(members: &BTreeSet<Card>, themes: &[Theme]) -> Vec<Case> {
+fn cases(members: &BTreeSet<Card>, themes: &[Theme]) -> Result<Vec<Case>> {
     let themes = themes
         .iter()
-        .map(|theme| {
-            let mask = theme.colors.bytes().fold(0, |mask, color| {
-                mask | (1 << COLORS.find(char::from(color)).unwrap())
-            });
-            let featured = theme.cards.each_ref().map(|name| card(name));
+        .map(|theme| -> Result<Deck> {
+            let mut mask = 0u8;
+            for color in theme.colors.chars() {
+                mask |= 1 << color_index(color)?;
+            }
+            if mask == 0 {
+                return Err(format!("missing colors for {}", theme.name).into());
+            }
+            let featured = theme
+                .cards
+                .iter()
+                .map(|name| card(name))
+                .collect::<Result<Vec<_>>>()?;
             assert!(featured.iter().all(|card| card.colors() & !mask == 0));
-            Deck {
+            Ok(Deck {
                 name: theme.name.clone(),
                 cards: deck(mask, &featured),
-            }
+            })
         })
-        .collect();
+        .collect::<Result<Vec<_>>>()?;
     let mut cases = Vec::new();
     for (scope, decks, seeds) in [
-        ("entire deck-legal pool", pool_decks(members), POOL_SEEDS),
+        ("entire deck-legal pool", pool_decks(members)?, POOL_SEEDS),
         ("mechanic themes", themes, THEME_SEEDS),
     ] {
         assert!(
@@ -216,7 +216,7 @@ fn cases(members: &BTreeSet<Card>, themes: &[Theme]) -> Vec<Case> {
             }
         }
     }
-    cases
+    Ok(cases)
 }
 
 #[derive(Default)]
@@ -488,15 +488,20 @@ fn check_privacy(view: &Observation, actor: Player) {
     }
 }
 
-fn semantic_view(game: &Game, player: Player) -> Vec<u8> {
+fn semantic_view(game: &Game, player: Player) -> serde_json::Result<Vec<u8>> {
     let mut view = game.observe(player);
     view.revision = 0;
-    serde_json::to_vec(&view).unwrap()
+    serde_json::to_vec(&view)
 }
 
-fn verify_branch(game: &mut Game, view: &Observation, index: usize, evidence: &mut Evidence) {
+fn verify_branch(
+    game: &mut Game,
+    view: &Observation,
+    index: usize,
+    evidence: &mut Evidence,
+) -> Result<()> {
     let actor = view.viewer;
-    let action = &view.actions[index];
+    let action = view.actions.get(index).ok_or("missing FIN branch action")?;
     let root = game.snapshot();
     assert_eq!(game.legal_actions(), view.actions);
     assert_eq!(
@@ -521,35 +526,34 @@ fn verify_branch(game: &mut Game, view: &Observation, index: usize, evidence: &m
         .find(|(i, other)| *i != index && !matches!(other, Action::Concede))
     {
         let mut sibling = indexed.clone();
-        sibling
-            .apply_index(actor, view.revision, sibling_index)
-            .unwrap();
+        sibling.apply_index(actor, view.revision, sibling_index)?;
         assert_eq!(game.snapshot(), root);
         assert_eq!(indexed.snapshot(), root);
-        indexed.apply_index(actor, view.revision, index).unwrap();
+        indexed.apply_index(actor, view.revision, index)?;
         evidence.distinct_siblings += usize::from(sibling.snapshot() != indexed.snapshot());
     } else {
-        indexed.apply_index(actor, view.revision, index).unwrap();
+        indexed.apply_index(actor, view.revision, index)?;
     }
 
-    game.apply(actor, action.clone()).unwrap();
+    game.apply(actor, action.clone())?;
     let committed = game.snapshot();
     assert_eq!(indexed.snapshot(), committed);
     for seat in [Player::P0, Player::P1] {
-        assert_eq!(semantic_view(&indexed, seat), semantic_view(game, seat));
+        assert_eq!(semantic_view(&indexed, seat)?, semantic_view(game, seat)?);
     }
-    game.restore(&root).unwrap();
+    game.restore(&root)?;
     assert_eq!(
         game.apply_index(actor, view.revision, index),
         Err(Error::StaleRevision)
     );
-    game.apply(actor, action.clone()).unwrap();
+    game.apply(actor, action.clone())?;
     assert_eq!(game.snapshot(), committed);
     evidence.owned_branches += 1;
+    Ok(())
 }
 
-fn play(case: &Case, verify: bool, evidence: &mut Evidence) {
-    let mut game = Game::new(case.config.clone()).unwrap();
+fn play(case: &Case, verify: bool, evidence: &mut Evidence) -> Result<()> {
+    let mut game = Game::new(case.config.clone())?;
     let mut journal = Vec::new();
     let mut private_boundaries = BTreeSet::new();
     let mut decisions = 0usize;
@@ -562,10 +566,14 @@ fn play(case: &Case, verify: bool, evidence: &mut Evidence) {
             case.config.seed,
             case.config.starting_player,
         );
-        let actor = game.actor().unwrap();
+        let actor = game.actor().ok_or("missing FIN actor in ongoing game")?;
         let before = game.observe(actor);
         let index = rustmage::policy::smoke_index_from_observation(&before, &before.actions);
-        let action = before.actions[index].clone();
+        let action = before
+            .actions
+            .get(index)
+            .ok_or("no legal FIN action for smoke policy")?
+            .clone();
         assert!(
             !matches!(action, Action::Concede),
             "FIN policy dead end in {} {:?}, seed {}, starter {:?}, turn {}, {}",
@@ -584,27 +592,27 @@ fn play(case: &Case, verify: bool, evidence: &mut Evidence) {
             if decisions.is_multiple_of(128)
                 || (private && private_boundaries.insert(before.decision))
             {
-                verify_branch(&mut game, &before, index, evidence);
+                verify_branch(&mut game, &before, index, evidence)?;
             } else {
-                game.apply(actor, action.clone()).unwrap();
+                game.apply(actor, action.clone())?;
             }
             evidence.transition(&before, &game.observe(actor), &action);
             journal.push((actor, action));
         } else {
-            game.apply(actor, action).unwrap();
+            game.apply(actor, action)?;
         }
         decisions += 1;
     }
 
     if verify {
-        let mut replay = Game::new(case.config.clone()).unwrap();
+        let mut replay = Game::new(case.config.clone())?;
         for (actor, action) in journal {
-            replay.apply(actor, action).unwrap();
+            replay.apply(actor, action)?;
             evidence.replayed += 1;
         }
         assert_eq!(replay.snapshot(), game.snapshot());
         for seat in [Player::P0, Player::P1] {
-            assert_eq!(semantic_view(&replay, seat), semantic_view(&game, seat));
+            assert_eq!(semantic_view(&replay, seat)?, semantic_view(&game, seat)?);
         }
         evidence.empty_library_endings += usize::from(
             game.observe(Player::P0)
@@ -613,19 +621,20 @@ fn play(case: &Case, verify: bool, evidence: &mut Evidence) {
                 .any(|player| player.library_count == 0),
         );
     }
-    match game.outcome().unwrap() {
+    match game.outcome().ok_or("missing FIN outcome")? {
         Outcome::Winner(winner) => evidence.wins[winner.index()] += 1,
         Outcome::Draw => evidence.draws += 1,
     }
     evidence.games += 1;
     evidence.decisions += decisions;
+    Ok(())
 }
 
 #[allow(
     clippy::assertions_on_constants,
     reason = "the measured benchmark requires an optimized binary"
 )]
-fn main() -> Result<(), &'static str> {
+fn main() -> Result<()> {
     let verify = match std::env::args().nth(1).as_deref() {
         Some("verify") => true,
         Some("benchmark") => {
@@ -635,11 +644,11 @@ fn main() -> Result<(), &'static str> {
             );
             false
         }
-        _ => return Err("use verify or benchmark"),
+        _ => return Err("use verify or benchmark".into()),
     };
-    let members = standard_members();
-    let themes: Vec<Theme> = serde_json::from_str(include_str!("support/fin_themes.json")).unwrap();
-    let cases = cases(&members, &themes);
+    let members = standard_members()?;
+    let themes: Vec<Theme> = serde_json::from_str(include_str!("support/fin_themes.json"))?;
+    let cases = cases(&members, &themes)?;
     let mut evidence = Evidence::default();
     let start = Instant::now();
     for (index, case) in cases.iter().enumerate() {
@@ -651,7 +660,12 @@ fn main() -> Result<(), &'static str> {
                 case.decks
             );
         }
-        play(case, verify, &mut evidence);
+        play(case, verify, &mut evidence).map_err(|e| {
+            format!(
+                "FIN {:?}, seed {}, starter {:?}: {e}",
+                case.decks, case.config.seed, case.config.starting_player
+            )
+        })?;
     }
     let seconds = start.elapsed().as_secs_f64();
     assert_eq!(evidence.games, cases.len());

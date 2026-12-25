@@ -470,7 +470,7 @@ impl Game {
             .state
             .resolving
             .as_ref()
-            .expect("resolving prevention")
+            .or_rollback("resolving prevention")
             .item
             .controller;
         let (candidates, stack_objects) = self.chosen_source_objects();
@@ -533,7 +533,7 @@ impl Game {
             .state
             .resolving
             .as_ref()
-            .expect("resolving prevention")
+            .or_rollback("resolving prevention")
             .item
             .clone();
         let permanent_spell = match chosen {
@@ -544,10 +544,13 @@ impl Game {
             }
             DamageSourceRef::StackObject { .. } => false,
         };
-        let roles = self.state.roles.as_mut().unwrap();
+        let roles = self.state.roles.as_mut().or_rollback("active roles");
         let id = roles.next_acquisition();
-        let state = roles.source_prevention.as_mut().unwrap();
-        let (choice, ability) = state.choice.take().expect("source choice");
+        let state = roles
+            .source_prevention
+            .as_mut()
+            .or_rollback("source prevention");
+        let (choice, ability) = state.choice.take().or_rollback("source choice");
         assert!(match chosen {
             DamageSourceRef::Object(object) =>
                 legality_work::rows(&choice.candidates).contains(&object),
@@ -557,7 +560,7 @@ impl Game {
         state.shields.push(Shield {
             view: ChosenSourceShieldView {
                 id,
-                source: item.source.expect("prevention source").object,
+                source: item.source.or_rollback("prevention source").object,
                 controller: choice.player,
                 chosen,
                 permanent: None,
@@ -587,7 +590,7 @@ impl Game {
             .push(Shield {
                 view: ChosenSourceShieldView {
                     id,
-                    source: item.source.expect("prevention source").object,
+                    source: item.source.or_rollback("prevention source").object,
                     controller: item.controller,
                     chosen: DamageSourceRef::Object(target),
                     permanent: None,
@@ -612,7 +615,12 @@ impl Game {
                     .source
                     .is_some_and(|source| source.object == before.reference)
                 {
-                    shield.item.source.as_mut().unwrap().facts = DamageFacts::from_view(before);
+                    shield
+                        .item
+                        .source
+                        .as_mut()
+                        .or_rollback("object source")
+                        .facts = DamageFacts::from_view(before);
                     shield.item.source_keywords = before.keywords;
                     shield.item.source_tapped = before.tapped;
                     shield.item.source_attachment = before.attached_to;
@@ -674,7 +682,7 @@ impl Game {
             })
             .map(|shield| DamagePreventionView {
                 source: shield.view.source,
-                source_card: shield.item.source.expect("prevention source").card,
+                source_card: shield.item.source.or_rollback("prevention source").card,
                 kind: if shield.view.combat_token.is_some() {
                     DamagePreventionKind::CombatSourceForTokens(shield.view.id)
                 } else {
@@ -688,18 +696,22 @@ impl Game {
             .state
             .roles
             .as_mut()
-            .unwrap()
+            .or_rollback("active roles")
             .source_prevention
             .as_mut()
-            .unwrap();
+            .or_rollback("source prevention");
         let index = state
             .shields
             .iter()
             .position(|shield| shield.view.id == id)
-            .expect("chosen shield");
+            .or_rollback("chosen shield");
         let shield = state.shields.remove(index);
         if state.shields.is_empty() && state.choice.is_none() {
-            self.state.roles.as_mut().unwrap().source_prevention = None;
+            self.state
+                .roles
+                .as_mut()
+                .or_rollback("active roles")
+                .source_prevention = None;
         }
         shield
     }
@@ -707,7 +719,10 @@ impl Game {
         let shield = self.remove_source_shield(id);
         (
             shield.view.controller,
-            shield.view.combat_token.expect("combat prevention shield"),
+            shield
+                .view
+                .combat_token
+                .or_rollback("combat prevention shield"),
         )
     }
     pub(super) fn expire_combat_source_prevention(&mut self) {
@@ -738,7 +753,7 @@ impl Game {
         let pending = self.state.pending_triggers.len();
         self.queue_reflexive(
             &item,
-            shield.ability.expect("prevention followup"),
+            shield.ability.or_rollback("prevention followup"),
             Some(event.source.reference),
         );
         if let Some(packet) = self.state.pending_triggers.get_mut(pending) {

@@ -257,11 +257,16 @@ impl Game {
                 return;
             }
             DrawExileOffer::Next(source) => {
-                let effects = &mut self.state.miracle.as_mut().unwrap().exile_replacements;
+                let effects = &mut self
+                    .state
+                    .miracle
+                    .as_mut()
+                    .or_rollback("miracle choice")
+                    .exile_replacements;
                 let index = effects
                     .iter()
                     .position(|effect| effect.player == player && effect.source == source)
-                    .expect("offered draw replacement");
+                    .or_rollback("offered draw replacement");
                 effects.remove(index);
                 1
             }
@@ -373,7 +378,7 @@ impl Game {
         let life = i128::try_from(amount).capacity("life quantity representation exhausted");
         self.draw_requests(player, amount, None);
         if self.miracle_choice_pending() {
-            let state = self.state.miracle.as_mut().unwrap();
+            let state = self.state.miracle.as_mut().or_rollback("miracle choice");
             assert!(state.life_loss_after_draw.is_none());
             state.life_loss_after_draw = Some((player, life));
         } else {
@@ -431,7 +436,7 @@ impl Game {
             self.state
                 .miracle
                 .as_mut()
-                .unwrap()
+                .or_rollback("miracle choice")
                 .draws
                 .push_back(request);
             return;
@@ -508,7 +513,7 @@ impl Game {
                             self.state
                                 .miracle
                                 .as_mut()
-                                .unwrap()
+                                .or_rollback("miracle choice")
                                 .draws
                                 .push_front(DrawRequest {
                                     amount: remaining,
@@ -561,7 +566,7 @@ impl Game {
                         .state
                         .resolving
                         .as_mut()
-                        .expect("draw followup must have its resolution");
+                        .or_rollback("draw followup must have its resolution");
                     assert_eq!(
                         resolving.item.id, id,
                         "draw request belongs to a different resolution"
@@ -577,7 +582,7 @@ impl Game {
                             let count = resolving
                                 .remembered_draws
                                 .as_mut()
-                                .expect("remembered draw counter");
+                                .or_rollback("remembered draw counter");
                             *count = count
                                 .checked_add(1)
                                 .capacity("remembered draw count exhausted");
@@ -613,7 +618,7 @@ impl Game {
                         self.state
                             .miracle
                             .as_mut()
-                            .unwrap()
+                            .or_rollback("miracle choice")
                             .draws
                             .push_front(DrawRequest {
                                 amount: remaining,
@@ -625,7 +630,7 @@ impl Game {
                         self.state
                             .miracle
                             .as_mut()
-                            .unwrap()
+                            .or_rollback("miracle choice")
                             .draws
                             .push_front(DrawRequest {
                                 amount: children,
@@ -684,10 +689,10 @@ impl Game {
             .state
             .miracle
             .as_mut()
-            .unwrap()
+            .or_rollback("miracle choice")
             .draw_order
             .take()
-            .unwrap();
+            .or_rollback("draw order");
         self.replace_draw_by_exiling(order.request.player, source);
         self.finish_pending_draws();
     }
@@ -695,10 +700,10 @@ impl Game {
         self.state
             .miracle
             .as_mut()
-            .unwrap()
+            .or_rollback("miracle choice")
             .draw_order
             .take()
-            .unwrap();
+            .or_rollback("draw order");
         self.finish_pending_draws();
     }
     pub(super) fn choose_draw_replacement(&mut self, source: ObjectRef) {
@@ -706,10 +711,10 @@ impl Game {
             .state
             .miracle
             .as_mut()
-            .unwrap()
+            .or_rollback("miracle choice")
             .draw_order
             .take()
-            .unwrap();
+            .or_rollback("draw order");
         let mut request = order.request;
         request.replace_exact_draw();
         if order.doublers.contains(&source) {
@@ -735,7 +740,7 @@ impl Game {
         self.state
             .miracle
             .as_mut()
-            .unwrap()
+            .or_rollback("miracle choice")
             .protection
             .push(Protection {
                 objects: objects.into(),
@@ -744,9 +749,16 @@ impl Game {
         true
     }
     pub(super) fn choose_miracle_reveal(&mut self, reveal: bool) {
-        let choice = self.state.miracle.as_mut().unwrap().choice.take().unwrap();
+        let choice = self
+            .state
+            .miracle
+            .as_mut()
+            .or_rollback("miracle choice")
+            .choice
+            .take()
+            .or_rollback("pending choice");
         if reveal {
-            let (grant, ability) = choice.grant.unwrap();
+            let (grant, ability) = choice.grant.or_rollback("grant");
             self.remember_public_hand(choice.object);
             let mut source = self.cast_preview(
                 choice.player,
@@ -761,7 +773,7 @@ impl Game {
         }
         // Every grant gets its own immediate reveal choice. Do not resume the
         // enclosing draw or put triggers on the stack between these choices.
-        let state = self.state.miracle.as_mut().unwrap();
+        let state = self.state.miracle.as_mut().or_rollback("miracle choice");
         if let Some(next) = state.remaining_choices.pop_front() {
             state.choice = Some(next);
             return;
@@ -780,7 +792,11 @@ impl Game {
         if !self.cycling_cast_pending() || self.state.resolution_free_casts.is_some() {
             return false;
         }
-        self.state.miracle.as_mut().unwrap().cycling_cast = false;
+        self.state
+            .miracle
+            .as_mut()
+            .or_rollback("miracle choice")
+            .cycling_cast = false;
         self.finish_pending_draws();
         true
     }
@@ -790,7 +806,13 @@ impl Game {
             return;
         }
         loop {
-            let next = self.state.miracle.as_mut().unwrap().draws.pop_front();
+            let next = self
+                .state
+                .miracle
+                .as_mut()
+                .or_rollback("miracle choice")
+                .draws
+                .pop_front();
             let Some(next) = next else {
                 break;
             };
@@ -799,7 +821,7 @@ impl Game {
                 return;
             }
         }
-        let state = self.state.miracle.as_mut().unwrap();
+        let state = self.state.miracle.as_mut().or_rollback("miracle choice");
         let life_loss = state.life_loss_after_draw.take();
         let protection = std::mem::take(&mut state.protection);
         if state.exile_replacements.is_empty() {
