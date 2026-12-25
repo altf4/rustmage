@@ -1,0 +1,3 @@
+# Include const initializers such as authored card definitions in the audit.
+allow-unwrap-in-consts = false
+allow-expect-in-consts = false

@@ -2,3 +2,5 @@
 jobs = 1
 # Refuse compilation outside the shared, memory-bounded build runner.
 rustc-wrapper = "scripts/rustc_guard.py"
+# Use Clippy as the compiler for workspace members, including ordinary builds.
+rustc-workspace-wrapper = "clippy-driver"

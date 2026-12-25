@@ -145,6 +145,23 @@ python -m pip install -r scripts/requirements-build.txt
 python scripts/link_catalogue.py
 ```
 
+**Panicking extraction methods.** In this checkout, Cargo uses the pinned
+Clippy driver for workspace crates during ordinary builds and checks. Calls to
+`Option` or `Result` methods `unwrap`, `expect`, `unwrap_err` and `expect_err`
+are compile errors, including in constant initializers. This applies to
+existing calls tracked in [#817](https://github.com/altf4/rustmage/issues/817).
+Test harnesses, the test fixture macro and third-party dependencies are exempt.
+
+To see file and line diagnostics across independent crates, run
+
+```sh
+python scripts/resource_guard.py -- cargo check --workspace --keep-going --message-format=short
+```
+
+Cargo can check a dependent crate only after its dependencies compile.
+Fix generated accessors in `scripts/workspace_catalogue.py` and regenerate
+with `python scripts/link_catalogue.py`.
+
 **Native library for Rust, C or Python.** Build the library and print the
 absolute path to the shared library for this platform.
 
