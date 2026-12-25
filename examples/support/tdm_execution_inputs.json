@@ -172,7 +172,7 @@
     "crates/engine/src/engine_battles.rs": "e36f9d983509d5348b2d95256117bf214661791f642328e496068f466e89c427",
     "crates/engine/src/engine_behold.rs": "ef8d391c60369015d530aff5c97a2b42c9eda663aeaae21aaa1e6445134068dd",
     "crates/engine/src/engine_bending.rs": "ffd75ee6c0beb423774c1e6cafd4dbe97ada10fc64fce2342e77b17ce7cc76be",
-    "crates/engine/src/engine_big_core.rs": "db255749452d6b803b1b9c9aa2fd7a5f7d0acfb014ef505435e159182d613e38",
+    "crates/engine/src/engine_big_core.rs": "c3a13f33dcbe6d7dbc7090691e7e0e4139a0e8543bcaf3c16f91b352efc0a395",
     "crates/engine/src/engine_blight.rs": "cfebc51d37807e0b86cf59438acab631d99deef1e5deefa70ffabbc08aa18f8a",
     "crates/engine/src/engine_blitz.rs": "3e872a176f3d4a99cd484e9c880b5762c2c664c9231df2a427c90474a383094a",
     "crates/engine/src/engine_block_requirements.rs": "a841877c47f289d66ed55183d980c90ecc9296f8f5e9677affc3de4673b5e8d6",

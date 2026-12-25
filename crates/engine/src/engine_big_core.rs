@@ -52,35 +52,28 @@ impl Game {
             .is_some_and(|bans| !bans.is_empty())
     }
     pub(super) fn resolve_memory_vessel(&mut self, item: &SpellView) {
-        // Until the activating player's next actual turn begins (CR614.10a).
-        assert_eq!(item.controller, self.state.active);
-        let mut ids = Vec::new();
-        for player in [Player::P0, Player::P1] {
-            ids.extend(
-                self.state.players[player.index()]
-                    .library
-                    .iter()
-                    .rev()
-                    .filter(|&&id| self.state.objects[id as usize].is_card())
-                    .take(7)
-                    .copied(),
-            );
-        }
+        // A copy can resolve for a nonactive player. Both effects last until
+        // the next actual turn of the player controlling this stack item.
+        let controller = item.controller;
+        let ids = [Player::P0, Player::P1]
+            .into_iter()
+            .flat_map(|player| exile::top_library_cards(self, player, 7))
+            .collect::<Vec<_>>();
         let events = self.move_objects_raw(&ids, Zone::Exile);
         for event in &events {
             if event.moved && event.destination == Zone::Exile {
-                self.grant_exile_play_permission(event.before.owner, event.after, false);
-                for permission in &mut self.state.exile_permissions {
-                    if permission.object == event.after && permission.player == event.before.owner {
-                        permission.expiry = ExilePlayExpiry::StartOfNextTurn(item.controller);
-                    }
-                }
+                self.grant_exile_play_permission_with_expiry(
+                    event.before.owner,
+                    event.after,
+                    None,
+                    ExilePlayExpiry::StartOfNextTurn(controller),
+                );
             }
         }
         self.state
             .hand_play_bans
             .get_or_insert_default()
-            .push(item.controller);
+            .push(controller);
         self.finish_zone_events(&events, &[]);
     }
 }
