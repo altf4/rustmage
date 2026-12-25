@@ -1,3 +1,5 @@
+#[path = "support/iko.rs"]
+mod shared;
 mod support;
 
 #[path = "bug_regressions/benchmark.rs"]

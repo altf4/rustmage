@@ -1,13 +1,9 @@
-use crate::support::*;
+use crate::{shared, support::*};
 use rustmage::{
     Action, Game, Outcome,
     Player::{P0, P1},
     Zone,
 };
-
-#[allow(dead_code)]
-#[path = "../support/iko.rs"]
-mod shared;
 
 fn finish_search(spell: &str, selected: &[&str]) -> Game {
     let mut game = scenario(P0);

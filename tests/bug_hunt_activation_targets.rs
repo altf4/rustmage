@@ -1,12 +1,9 @@
-use crate::support::*;
+use crate::{shared, support::*};
 use rustmage::{
     Action, CardId, Counters, Game, Keywords,
     Player::{P0, P1},
     Target, Zone,
 };
-
-#[path = "support/iko.rs"]
-mod shared;
 
 const CAULDRON: &str = "Pestilent Cauldron // Restorative Burst";
 const PAYMENT: [u32; 6] = [0, 0, 0, 0, 0, 4];
