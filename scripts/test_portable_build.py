@@ -97,11 +97,11 @@ class PortableBuildTests(unittest.TestCase):
                 '[lib]\npath="lib.rs"\n', encoding='utf-8')
             source = project/'lib.rs'
 
-            def compile_target(*args):
+            def compile_target(*args, cwd=root):
                 return subprocess.run(
-                    [sys.executable, 'scripts/resource_guard.py', '--', 'cargo', *args,
+                    [sys.executable, str(root/'scripts/resource_guard.py'), '--', 'cargo', *args,
                      '--manifest-path', str(manifest), '--target-dir', str(project/'target')],
-                    cwd=root, capture_output=True, text=True, timeout=30)
+                    cwd=cwd, capture_output=True, text=True, timeout=30)
 
             source.write_text('''pub fn sample(o: Option<u8>, r: Result<u8, u8>) {
     o.unwrap();
@@ -118,10 +118,12 @@ pub const fn from_const(o: Option<u8>) -> u8 { o.unwrap() }
 pub const TWO: std::num::NonZeroU16 = std::num::NonZeroU16::new(2).unwrap();
 pub const ONE: u8 = Some(1).expect("one");
 ''', encoding='utf-8')
-            bad = compile_target('build', '--message-format=short')
-            self.assertNotEqual(bad.returncode, 0, bad.stderr)
-            for line in [*range(2, 11), 12, 13, 14]:
-                self.assertRegex(bad.stderr, rf'lib\.rs:{line}:\d+: error:')
+            for command, cwd in [('build', root), ('check', project)]:
+                with self.subTest(command=command, cwd=cwd):
+                    bad = compile_target(command, '--message-format=short', cwd=cwd)
+                    self.assertNotEqual(bad.returncode, 0, bad.stderr)
+                    for line in [*range(2, 11), 12, 13, 14]:
+                        self.assertRegex(bad.stderr, rf'lib\.rs:{line}:\d+: error:')
 
             source.write_text('''pub fn safe(o: Option<u8>) -> u8 { o.unwrap_or_default() }
 pub struct Local;

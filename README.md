@@ -145,7 +145,7 @@ python -m pip install -r scripts/requirements-build.txt
 python scripts/link_catalogue.py
 ```
 
-**Panicking extraction methods.** In this checkout, Cargo uses the pinned
+**Panicking extraction methods.** The guarded build uses the pinned
 Clippy driver for workspace crates during ordinary builds and checks. Calls to
 `Option` or `Result` methods `unwrap`, `expect`, `unwrap_err` and `expect_err`
 are compile errors, including in constant initializers. This applies to
