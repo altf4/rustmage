@@ -376,3 +376,114 @@ fn changing_a_cast_spell_only_reports_new_entities() {
     assert_eq!(poison(&game, opponent), 2);
     assert_eq!(poison(&unchanged, opponent), 1);
 }
+
+#[test]
+fn opposing_target_acquisitions_group_player_and_permanents_including_the_source() {
+    const GROUPED: CardRules = CardRules {
+        effect: Effect::Permanent,
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::OpponentTargetsControllerOrPermanents,
+            targets: TargetPlan::NONE,
+            program: &[Instruction::DamagePlayers(PlayerSet::EventPlayer, 2)],
+        }],
+        ..CardRules::EMPTY
+    };
+    const ANY: TargetSpec = TargetSpec::one(TargetRule::Union(&[
+        TargetRule::Player {
+            opponent_only: false,
+        },
+        TargetRule::Object {
+            zone: TargetZone::Battlefield,
+            kinds: 0,
+            relation: -1,
+            other: false,
+            nonland: false,
+            tapped: false,
+            min_mana: 0,
+            max_mana: u32::MAX,
+        },
+    ]));
+    const PAIR: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Groups(&[ANY, ANY]),
+            &[Instruction::Draw(PlayerSet::Controller, 1)],
+        ),
+        ..CardRules::EMPTY
+    };
+    let card = Card::from_name("Opt").unwrap();
+    let copy_card = Card::Shock;
+    let listener_card = Card::from_name("Short Bow").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (card, &PAIR),
+        (listener_card, &GROUPED),
+        (copy_card, &COPY),
+        (Card::HillGiant, &CHANGE),
+    ]);
+    for defender in [Player::P0, Player::P1] {
+        let attacker = defender.other();
+        let mut start = scenario(attacker);
+        let source = spawn(&mut start, defender, listener_card, Zone::Battlefield);
+        let victim = put(&mut start, defender, "Bear Cub", Zone::Battlefield);
+        let other = put(&mut start, attacker, "Bear Cub", Zone::Battlefield);
+        let spell = spawn(&mut start, attacker, card, Zone::Hand);
+        let copy = spawn(&mut start, attacker, copy_card, Zone::Hand);
+        let mut changed = start.clone();
+        put(&mut changed, attacker, "Hill Giant", Zone::Battlefield);
+        announce(
+            &mut changed,
+            spell,
+            &[Target::Player(defender), Target::Card(victim)],
+        );
+        assert_eq!(stack_triggers(&changed, source), 1);
+        pass_priority(&mut changed);
+        pass_priority(&mut changed);
+        assert_eq!(
+            changed.state.pending,
+            Pending::Retarget { player: attacker }
+        );
+        act(
+            &mut changed,
+            Action::SetStackTarget {
+                index: 1,
+                target: Target::Card(source),
+            },
+        );
+        act(&mut changed, Action::FinishStackTargets);
+        assert_eq!(stack_triggers(&changed, source), 1);
+        settle(&mut changed);
+        assert_eq!(changed.state.players[attacker.index()].life, 16);
+        for (targets, expected) in [
+            ([Target::Player(defender), Target::Card(victim)], 1),
+            ([Target::Card(victim), Target::Card(victim)], 1),
+            ([Target::Card(source), Target::Card(other)], 1),
+            ([Target::Player(attacker), Target::Card(other)], 0),
+        ] {
+            let mut game = start.clone();
+            announce(&mut game, spell, &targets);
+            assert_eq!(stack_triggers(&game, source), expected);
+            if targets[0] == Target::Player(defender) {
+                let mut transferred = game.clone();
+                transferred.change_controller(transferred.object_ref(spell), defender);
+                assert_eq!(transferred.object_view(spell).controller, defender);
+                settle(&mut transferred);
+                assert_eq!(transferred.state.players[attacker.index()].life, 18);
+                assert_eq!(transferred.state.players[defender.index()].life, 20);
+
+                cast(&mut game, copy, Some(Target::Spell(spell)));
+                pass_priority(&mut game);
+                assert_eq!(game.state.pending, Pending::Retarget { player: attacker });
+                act(&mut game, Action::FinishStackTargets);
+                assert_eq!(stack_triggers(&game, source), 2);
+                settle(&mut game);
+                assert_eq!(game.state.players[attacker.index()].life, 16);
+            } else {
+                game.move_object(source, Zone::Exile);
+                settle(&mut game);
+                assert_eq!(
+                    game.state.players[attacker.index()].life,
+                    20 - 2 * expected as i128
+                );
+            }
+        }
+    }
+}

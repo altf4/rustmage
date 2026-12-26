@@ -281,14 +281,14 @@ impl LayerSixEffect {
         id: CardId,
         object: &LayerSixObject,
     ) -> bool {
-        let removes = self.recipients.contains(&id)
+        let recipient = self.recipients.contains(&id);
+        let removes = recipient
             && matches!(
                 self.action,
                 LayerSixAction::Remove | LayerSixAction::RemoveAndGrant(_)
             );
-        let removes_printed = removes
-            || self.recipients.contains(&id)
-                && matches!(self.action, LayerSixAction::RemovePrintedAndGrant(_));
+        let removes_printed =
+            removes || recipient && matches!(self.action, LayerSixAction::RemovePrintedAndGrant(_));
         let adds = self
             .grants()
             .iter()
@@ -463,17 +463,17 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
     let mut pending = legality_work::table(true, effects.len());
     let mut started = legality_work::table(false, effects.len());
     let times: Vec<_> = effects.iter().map(|e| e.timestamp).collect();
-    // Even an unsuccessful dependency check can inspect every recipient
-    // and every conditional grant of the other effect.
-    let mut width = effects.len();
-    let mut probes = effects.len();
-    for effect in effects {
-        width = width
+    let mut dependency_work = legality_work::table((0usize, 0usize), effects.len());
+    for (effect, work) in effects.iter().zip(&mut dependency_work) {
+        let grants = effect.grants();
+        let mut width = 1usize
             .saturating_add(effect.recipients.len())
-            .saturating_add(effect.grants().len());
-        // Charge nested grant lists even when a dependency probe fails
-        // on the very last ability. Live state tables charge their own reads.
-        for row in effect.grants() {
+            .saturating_add(grants.len());
+        // Source and acquired-ability checks traverse disjoint recipient and
+        // grant lists. Each conditional recipient and donor can inspect both.
+        let mut probes = 1usize;
+        legality_work::charge(grants.len());
+        for row in grants {
             width = width
                 .saturating_add(row.abilities.len())
                 .saturating_add(row.mana.len());
@@ -486,8 +486,9 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
         if let LayerSixAction::InheritActivations { donors, .. } = &effect.action {
             probes = probes.saturating_add(donors.len());
         }
+        legality_work::charge(width);
+        *work = (width, probes);
     }
-    legality_work::charge(width);
     let mut independent = independent_grants(effects, &objects);
     loop {
         let next =
@@ -499,6 +500,7 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
             } else {
                 // Abilities removed before their effect starts cannot supply an effect.
                 // A source's earlier-layer effect or a resolving instruction is exempt.
+                legality_work::product(effects.len(), 2);
                 for (i, effect) in effects.iter().enumerate() {
                     if pending[i] && !effect.active(&objects) {
                         pending[i] = false;
@@ -507,16 +509,13 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
                 if !pending.iter().any(|&p| p) {
                     break;
                 }
-                legality_work::product(width, probes);
                 let mut dependencies = legality_work::table(Vec::new(), effects.len());
                 for (i, effect) in effects.iter().enumerate() {
+                    let (_, probes) = dependency_work[i];
                     if !pending[i]
                         || (effect.started_earlier
                             && !matches!(effect.action, LayerSixAction::InheritActivations { .. })
-                            && !effect
-                                .grants()
-                                .iter()
-                                .any(|grant| grant.condition != GrantCondition::Always))
+                            && probes == 1)
                     {
                         continue;
                     }
@@ -546,10 +545,17 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
                     else {
                         continue;
                     };
+                    legality_work::charge(effects.len());
                     for (j, other) in effects.iter().enumerate() {
                         if i == j || !pending[j] {
                             continue;
                         }
+                        // Only distinct, pending pairs can probe dependencies.
+                        // A cohort can inspect a timed singleton without
+                        // obligating a scan of its own broad grant against itself.
+                        let (other_width, _) = dependency_work[j];
+                        legality_work::charge(effect.grants().len());
+                        legality_work::product(other_width, probes);
                         let source_dependency = !effect.started_earlier
                             && other.recipients.contains(&source)
                             && match other.action {

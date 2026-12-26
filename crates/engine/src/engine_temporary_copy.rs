@@ -7,6 +7,7 @@ use ability_world::CharacteristicWorld;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum ControlledCopyCohort {
     Nonlands,
+    OtherArtifacts,
     OtherCreatures { nonlegendary: bool },
 }
 
@@ -422,6 +423,7 @@ impl Game {
         }
         let nonlands = cohort == ControlledCopyCohort::Nonlands;
         // Both the recipe and recipients precede any copy/provider changes.
+        let query = std::cell::LazyCell::new(|| self.characteristic_query());
         let recipients = self
             .state
             .objects
@@ -431,10 +433,14 @@ impl Game {
                 let id = id as CardId;
                 (object.zone == Zone::Battlefield
                     && object.controller == item.controller
-                    && if nonlands {
-                        self.current_kinds(id) & 2 == 0
-                    } else {
-                        self.is_creature(id) && self.object_ref(id) != blueprint
+                    && match cohort {
+                        ControlledCopyCohort::Nonlands => self.current_kinds(id) & 2 == 0,
+                        ControlledCopyCohort::OtherCreatures { .. } => {
+                            self.is_creature(id) && self.object_ref(id) != blueprint
+                        }
+                        ControlledCopyCohort::OtherArtifacts => {
+                            query.kinds(id) & 16 != 0 && self.object_ref(id) != blueprint
+                        }
                     })
                 .then_some(self.object_ref(id))
             })

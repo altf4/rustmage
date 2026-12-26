@@ -2106,6 +2106,7 @@ impl Game {
             | EffectChoiceKind::ControllerGraveyardNonlegendaryCreature { .. }
             | EffectChoiceKind::TargetGraveyardPermanentToBattlefield { .. }
             | EffectChoiceKind::ReturnGraveyardToHand { .. }
+            | EffectChoiceKind::ReturnGraveyardToHandExcept { .. }
             | EffectChoiceKind::ReturnGraveyardToHandOrSubtype { .. }
             | EffectChoiceKind::ReturnGraveyardToHandMatching(_)
             | EffectChoiceKind::ReturnGraveyardToHandAsCost(_)

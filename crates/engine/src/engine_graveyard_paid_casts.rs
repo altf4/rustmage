@@ -1,7 +1,6 @@
 //! Owned paid casting permissions for this turn.
 use super::ability_world::CharacteristicWorld;
 use super::*;
-use std::sync::Arc;
 
 #[derive(Clone, Copy)]
 pub(super) enum PaidGraveyardGrant {
@@ -11,7 +10,6 @@ pub(super) enum PaidGraveyardGrant {
         repeat_with_forage: bool,
     },
     InstantSorceryAnyGraveyard,
-    OrdinaryExactCard(ObjectRef),
     ExactCard {
         object: ObjectRef,
         own_creature_target_surcharge: u32,
@@ -46,6 +44,12 @@ pub struct PaidGraveyardCastPermission {
     /// Generic increase on this cast route unless the spell targets a creature its caster controls.
     #[serde(skip_serializing_if = "crate::engine::is_zero_u32")]
     pub own_creature_target_surcharge: u32,
+}
+
+impl PaidGraveyardCastPermission {
+    pub(super) fn exact_card_id(&self) -> CardId {
+        self.exact_card.or_rollback("exact graveyard play").card
+    }
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -89,6 +93,7 @@ impl Announcement {
 
 impl Game {
     pub(super) fn grant_legendary_graveyard_play_this_turn(&mut self, item: &SpellView) {
+        let Some(source) = item.source else { return };
         let cohort: Vec<_> = self
             .state
             .objects
@@ -103,11 +108,51 @@ impl Game {
                 .then(|| self.object_ref(card))
             })
             .collect();
+        if cohort.is_empty() {
+            return;
+        }
+        let previous = self
+            .state
+            .linked_choices
+            .as_ref()
+            .and_then(|data| data.ordinary_graveyard_plays.clone());
+        let mut retained = previous.iter().flat_map(|rows| rows.iter()).peekable();
+        let mut merged = Vec::new();
+        let mut changed = false;
+        // Both inputs are already ordered by CardId. Replace a stale
+        // incarnation in place and keep the IDs of overlapping live grants.
         for object in cohort {
-            self.grant_paid_graveyard_cast_this_turn(
-                item,
-                PaidGraveyardGrant::OrdinaryExactCard(object),
-            );
+            while let Some(row) = retained.next_if(|row| row.exact_card_id() < object.card) {
+                merged.push(*row);
+            }
+            if let Some(row) = retained.next_if(|row| row.exact_card_id() == object.card)
+                && row.exact_card == Some(object)
+            {
+                merged.push(*row);
+                continue;
+            }
+            changed = true;
+            merged.push(PaidGraveyardCastPermission {
+                id: self.next_stack_id(),
+                source: source.object,
+                player: item.controller,
+                turn: self.state.turn,
+                entry_counter: None,
+                additional_types: &[],
+                repeat_with_forage: false,
+                instant_sorcery_any_graveyard: false,
+                exact_card: Some(object),
+                play_tapped: false,
+                ordinary_play: true,
+                own_creature_target_surcharge: 0,
+            });
+        }
+        if changed {
+            merged.extend(retained.copied());
+            self.state
+                .linked_choices
+                .get_or_insert_default()
+                .ordinary_graveyard_plays = Some(merged.into());
         }
     }
 
@@ -116,12 +161,9 @@ impl Game {
         object: ObjectRef,
     ) -> impl Iterator<Item = &PaidGraveyardCastPermission> {
         self.state.linked_choices.iter().flat_map(move |data| {
-            data.graveyard_paid_permissions.iter().chain(
-                data.ordinary_graveyard_plays
-                    .as_ref()
-                    .and_then(|rows| rows.get(&object.card))
-                    .filter(|row| row.exact_card == Some(object)),
-            )
+            data.graveyard_paid_permissions
+                .iter()
+                .chain(ability_evaluation::ordinary_graveyard_play(self, object))
         })
     }
 
@@ -138,7 +180,6 @@ impl Game {
                 repeat_with_forage,
             } => (entry_counter, additional_types, repeat_with_forage),
             PaidGraveyardGrant::InstantSorceryAnyGraveyard
-            | PaidGraveyardGrant::OrdinaryExactCard(_)
             | PaidGraveyardGrant::ExactCard { .. } => (None, &[][..], false),
         };
         assert!(
@@ -146,17 +187,6 @@ impl Game {
                 .iter()
                 .all(|subtype| crate::cards::is_creature_type(subtype))
         );
-        if let PaidGraveyardGrant::OrdinaryExactCard(object) = grant
-            && self
-                .state
-                .linked_choices
-                .as_ref()
-                .and_then(|data| data.ordinary_graveyard_plays.as_ref())
-                .and_then(|rows| rows.get(&object.card))
-                .is_some_and(|row| row.exact_card == Some(object))
-        {
-            return;
-        }
         let id = self.next_stack_id();
         let permission = PaidGraveyardCastPermission {
             id,
@@ -171,8 +201,7 @@ impl Game {
                 PaidGraveyardGrant::InstantSorceryAnyGraveyard
             ),
             exact_card: match grant {
-                PaidGraveyardGrant::ExactCard { object, .. }
-                | PaidGraveyardGrant::OrdinaryExactCard(object) => Some(object),
+                PaidGraveyardGrant::ExactCard { object, .. } => Some(object),
                 _ => None,
             },
             play_tapped: matches!(
@@ -182,7 +211,7 @@ impl Game {
                     ..
                 }
             ),
-            ordinary_play: matches!(grant, PaidGraveyardGrant::OrdinaryExactCard(_)),
+            ordinary_play: false,
             own_creature_target_surcharge: match grant {
                 PaidGraveyardGrant::ExactCard {
                     own_creature_target_surcharge,
@@ -191,15 +220,11 @@ impl Game {
                 _ => 0,
             },
         };
-        let data = self.state.linked_choices.get_or_insert_default();
-        if let PaidGraveyardGrant::OrdinaryExactCard(object) = grant {
-            let rows = data
-                .ordinary_graveyard_plays
-                .get_or_insert_with(Default::default);
-            Arc::make_mut(rows).insert(object.card, permission);
-        } else {
-            data.graveyard_paid_permissions.push(permission);
-        }
+        self.state
+            .linked_choices
+            .get_or_insert_default()
+            .graveyard_paid_permissions
+            .push(permission);
     }
 }
 
@@ -491,13 +516,18 @@ impl Game {
             .as_mut()
             .or_rollback("linked choice");
         if permission.ordinary_play {
-            let object = permission.exact_card.or_rollback("exact graveyard play");
             let rows = data
                 .ordinary_graveyard_plays
                 .as_mut()
-                .or_rollback("exact graveyard play table");
-            let removed = Arc::make_mut(rows).remove(&object.card);
-            assert_eq!(removed, Some(permission));
+                .or_rollback("exact graveyard plays");
+            let position = rows
+                .binary_search_by_key(
+                    &permission.exact_card_id(),
+                    PaidGraveyardCastPermission::exact_card_id,
+                )
+                .ok()
+                .or_rollback("retained exact graveyard play");
+            assert_eq!(rows.remove(position), permission);
             if rows.is_empty() {
                 data.ordinary_graveyard_plays = None;
             }

@@ -840,3 +840,95 @@ fn legendary_graveyard_play_snapshots_at_resolution_and_respects_incarnation() {
         );
     }
 }
+
+const FREE_COHORT_GRANT: CardRules = CardRules {
+    activated: &[ActivatedAbility {
+        cost: ActivationCost::ZERO,
+        ..LEGENDARY_GRAVEYARD_PLAY.activated[0]
+    }],
+    ..LEGENDARY_GRAVEYARD_PLAY
+};
+
+#[test]
+fn large_exact_graveyard_grants_share_one_metered_index_per_visit() {
+    let grantor = card("Nutrient Block");
+    let _rules = fixture_rules::activate(&[(grantor, &FREE_COHORT_GRANT)]);
+    let player = Player::P0;
+    for (board, graveyard, spacing) in [(320, 48, 8), (48, 192, 2)] {
+        let mut game = scenario(player);
+        // Exercise the index without funding every sorcery-speed spell in the menu.
+        game.state.step = Step::Upkeep;
+        let source = spawn(&mut game, player, grantor, Zone::Battlefield);
+        for _ in 0..board {
+            put(&mut game, player.other(), "Bear Cub", Zone::Battlefield);
+        }
+        let earlier = put(&mut game, player, "The Irencrag", Zone::Hand);
+        let candidates: Vec<_> = (0..graveyard)
+            .map(|index| {
+                let name = if index % spacing == 0 {
+                    "The Irencrag"
+                } else {
+                    "Bear Cub"
+                };
+                put(&mut game, player, name, Zone::Graveyard)
+            })
+            .collect();
+        let activate = Action::AnnounceActivate {
+            card: source,
+            ability: 0,
+            counter_payment: Counters::default(),
+        };
+        act(&mut game, activate.clone());
+        if matches!(game.state.pending, Pending::PayCosts { .. }) {
+            pay(&mut game);
+        }
+        settle(&mut game);
+
+        let initial = game.observe(player).paid_graveyard_cast_permissions;
+        let expected: Vec<_> = candidates
+            .iter()
+            .step_by(spacing)
+            .map(|&id| game.object_ref(id))
+            .collect();
+        assert_eq!(
+            initial
+                .iter()
+                .filter_map(|row| row.exact_card)
+                .collect::<Vec<_>>(),
+            expected
+        );
+        let saved = game.snapshot();
+        let mut branch = game.clone();
+        branch.move_object(earlier, Zone::Graveyard);
+        act(&mut branch, activate);
+        if matches!(branch.state.pending, Pending::PayCosts { .. }) {
+            pay(&mut branch);
+        }
+        settle(&mut branch);
+        let permissions = branch.observe(player).paid_graveyard_cast_permissions;
+        assert_eq!(permissions[0].exact_card, Some(branch.object_ref(earlier)));
+        assert_eq!(permissions[1..], initial);
+        assert_eq!(game.snapshot(), saved);
+
+        let next_id = permissions[0].id;
+        let mut expected_permissions = initial.iter();
+        Game::limit_next_legality_check(12 * game.state.objects.len());
+        game.check_work(|| {
+            ability_evaluation::during_visit(&game, || {
+                for (index, &id) in candidates.iter().enumerate() {
+                    let expected =
+                        (index % spacing == 0).then(|| *expected_permissions.next().unwrap());
+                    let found = game.paid_graveyard_permission(
+                        player,
+                        game.object_ref(id),
+                        CastFace::Normal,
+                        CastMethod::Normal,
+                        expected.map_or(next_id, |row| row.id),
+                    );
+                    assert_eq!(found, expected);
+                }
+            })
+        })
+        .expect("repeated graveyard permission checks share a single object index");
+    }
+}

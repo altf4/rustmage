@@ -5652,6 +5652,13 @@ impl Game {
                 }
                 _ => {
                     state.attachment = Some((source, eligible.into(), optional));
+                    // CR 301.5c assigns a mandatory equipment-recipient choice
+                    // to the Equipment's current controller.
+                    let player = if optional {
+                        player
+                    } else {
+                        self.state.objects[source.card as usize].controller
+                    };
                     self.state.pending = Pending::CreatedToken { player };
                 }
             }

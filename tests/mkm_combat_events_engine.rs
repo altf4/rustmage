@@ -1637,3 +1637,115 @@ fn attack_history_counters_use_live_declarations_across_controllers() {
     act(&mut indexed, Action::Pass);
     assert_eq!(game.snapshot(), indexed.snapshot());
 }
+
+#[test]
+fn attack_trigger_damages_only_the_current_or_last_player_or_planeswalker_defender() {
+    const ATTACKER: CardRules = CardRules {
+        effect: Effect::Creature(1, 2),
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::SelfAttacks,
+            targets: TargetPlan::NONE,
+            program: &[Instruction::DamageAttackedPlayerOrPlaneswalker(1)],
+        }],
+        ..CardRules::EMPTY
+    };
+    let card = named("Goblin Piker");
+    let _rules = fixture_rules::activate(&[(card, &ATTACKER)]);
+    let player = Player::P0;
+    let defender = player.other();
+    let mut root = scenario(player);
+    let attacker = spawn(&mut root, player, card, Zone::Battlefield);
+    let source = root.object_ref(attacker);
+    let walker = put(
+        &mut root,
+        defender,
+        "Liliana of the Veil",
+        Zone::Battlefield,
+    );
+    let alternate = put(
+        &mut root,
+        defender,
+        "Sorin the Mirthless",
+        Zone::Battlefield,
+    );
+    let battle = put(&mut root, player, "@fixture/siege-front", Zone::Battlefield);
+    for id in [walker, alternate] {
+        root.add_counter(id, CounterKind::Loyalty, 4);
+    }
+    root.add_counter(battle, CounterKind::Defense, 6);
+    let first = root.object_ref(walker);
+    let second = root.object_ref(alternate);
+    let siege = root.object_ref(battle);
+    root.set_battle_protector(siege, defender);
+    start_attackers(&mut root);
+
+    let declare = |game: &mut Game, action| {
+        act(game, action);
+        act(game, Action::FinishAttackers);
+        let trigger = game.state.stack.last().unwrap();
+        assert_eq!(trigger.source.unwrap().object, source);
+        assert!(trigger.targets.is_empty());
+    };
+    let mut attacking_walker = root.clone();
+    declare(
+        &mut attacking_walker,
+        Action::AttackPlaneswalker {
+            card: attacker,
+            defender: first,
+        },
+    );
+    let mut direct = attacking_walker.clone();
+    settle(&mut direct);
+    assert_eq!(direct.counter_count(walker, CounterKind::Loyalty), 3);
+    assert_eq!(direct.state.players[defender.index()].life, 20);
+
+    let mut reassigned = attacking_walker.clone();
+    reassigned.state.attackers[0].defender = Some(CombatDefender::Planeswalker(second));
+    let mut departed = reassigned.clone();
+    departed.move_object(attacker, Zone::Exile);
+    departed.move_object(attacker, Zone::Battlefield);
+    assert_ne!(departed.object_ref(attacker), source);
+    for mut branch in [reassigned, departed] {
+        settle(&mut branch);
+        assert_eq!(branch.counter_count(walker, CounterKind::Loyalty), 4);
+        assert_eq!(branch.counter_count(alternate, CounterKind::Loyalty), 3);
+        assert_eq!(branch.state.players[defender.index()].life, 20);
+    }
+
+    let mut left_combat = attacking_walker.clone();
+    left_combat.remove_from_combat(attacker, source);
+    let mut protected = attacking_walker.clone();
+    protected.state.objects[walker as usize].gained_keywords = Keywords::PROTECTION_RED;
+    let mut blinked_walker = attacking_walker;
+    blinked_walker.move_object(attacker, Zone::Exile);
+    blinked_walker.move_object(walker, Zone::Exile);
+    blinked_walker.move_object(walker, Zone::Battlefield);
+    blinked_walker.add_counter(walker, CounterKind::Loyalty, 4);
+    assert_ne!(blinked_walker.object_ref(walker), first);
+    for mut branch in [left_combat, protected, blinked_walker] {
+        let loyalty = branch.counter_count(walker, CounterKind::Loyalty);
+        settle(&mut branch);
+        assert_eq!(branch.counter_count(walker, CounterKind::Loyalty), loyalty);
+        assert_eq!(branch.counter_count(alternate, CounterKind::Loyalty), 4);
+        assert_eq!(branch.state.players[defender.index()].life, 20);
+    }
+
+    let mut attacking_battle = root.clone();
+    declare(
+        &mut attacking_battle,
+        Action::AttackBattle {
+            card: attacker,
+            defender: siege,
+        },
+    );
+    settle(&mut attacking_battle);
+    assert_eq!(
+        attacking_battle.counter_count(battle, CounterKind::Defense),
+        6
+    );
+    assert_eq!(attacking_battle.state.players[defender.index()].life, 20);
+
+    declare(&mut root, Action::Attack { card: attacker });
+    settle(&mut root);
+    assert_eq!(root.state.players[defender.index()].life, 19);
+}

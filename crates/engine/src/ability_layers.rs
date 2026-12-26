@@ -122,6 +122,12 @@ pub enum StaticAbilityFragment {
     },
     /// This spell may be cast for the specified fixed alternative mana cost.
     SelfAlternativeManaCost(ManaCost),
+    /// This fixed base also requires tapping the specified group of untapped permanents.
+    SelfAlternativeManaAndTapPermanents {
+        mana: ManaCost,
+        count: u16,
+        filter: SacrificeFilter,
+    },
     /// This fixed base also requires exiling one qualifying card from the caster's graveyard.
     SelfAlternativeManaAndGraveyardExile {
         mana: ManaCost,
@@ -1224,6 +1230,11 @@ pub enum StaticAbilityFragment {
         keyword: Keywords,
         grant: Keywords,
     },
+    /// Grant an ability to other controlled creatures with the specified live keyword.
+    OtherControlledCreatureKeywordGrant {
+        keyword: Keywords,
+        grant: Keywords,
+    },
     /// One grant to each matching controlled permanent in the subtype union.
     ControlledSubtypeUnionKeywords {
         subtypes: &'static [&'static str],
@@ -1282,6 +1293,8 @@ pub enum StaticAbilityFragment {
     },
     /// A layer-7c bonus to the source controller's current legendary creatures.
     ControlledLegendaryCreatureBonus(Stats),
+    /// A layer-7c bonus to the source controller's other multicolored creatures.
+    OtherControlledMulticoloredCreatureBonus(Stats),
     /// Each controlled nontoken creature gets +1/+1 per other controlled creature sharing a name.
     NontokenCreatureBonusPerSameName,
     /// A layer-7c bonus to controlled legendary creatures, scaled by a live quantity.

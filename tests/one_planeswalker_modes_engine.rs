@@ -1,6 +1,6 @@
 //! Shared loyalty costs and announcement-time allocation used by ONE planeswalkers.
 use crate::support::*;
-use rustmage_core::cards::authored::CardRules;
+use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
 
 const PLAYER_TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Player {
@@ -277,4 +277,318 @@ fn divided_damage_can_omit_positive_x_targets_and_drops_only_an_illegal_share() 
     assert_eq!(game.counter_count(walker, CounterKind::Loyalty), 1);
     assert_eq!(game.object_view(recipient).damage, 1);
     assert_eq!(game.object_view(doomed_target).damage, 0);
+}
+
+const DAMAGE_TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Object {
+    zone: TargetZone::Battlefield,
+    kinds: 1 | 64,
+    relation: -1,
+    other: false,
+    nonland: false,
+    tapped: false,
+    min_mana: 0,
+    max_mana: u32::MAX,
+}));
+const EXILING_DAMAGE: CardRules = CardRules {
+    effect: Effect::Permanent,
+    activated: &[
+        ActivatedAbility {
+            cost: ActivationCost {
+                loyalty: Some(0),
+                ..ActivationCost::ZERO
+            },
+            targets: DAMAGE_TARGET,
+            program: &[
+                Instruction::SourceCounterCost {
+                    kind: CounterKind::Loyalty,
+                },
+                Instruction::DamageScaled(AmountValue::ChosenX),
+                Instruction::ExileDamagedIfDiesThisTurn,
+            ],
+            ..ACTIVATE
+        },
+        ActivatedAbility {
+            cost: ActivationCost {
+                loyalty: Some(0),
+                ..ActivationCost::ZERO
+            },
+            targets: DAMAGE_TARGET,
+            program: &[Instruction::Damage(1)],
+            ..ACTIVATE
+        },
+    ],
+    ..CardRules::EMPTY
+};
+const REDIRECT: ReplacementSpec = ReplacementSpec::RedirectControlledDamageToSource;
+const REDIRECTOR: CardRules = CardRules {
+    effect: Effect::Creature(4, 4),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::Replacement(0, REDIRECT)],
+    }],
+    extras: &CardExtras {
+        replacement_effects: &[REDIRECT],
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+
+fn commit_loyalty_damage(game: &mut Game, source: CardId, target_id: CardId, amount: u64) {
+    announce(game, source, 0);
+    act(game, Action::ChooseSourceCounterAmount { amount });
+    target(game, Target::Card(target_id));
+    finish_targets(game);
+    pay(game);
+}
+
+fn destroy_damaged(game: &mut Game, player: Player, target_id: CardId) {
+    let removal = put(game, player, "Murder", Zone::Hand);
+    cast(game, removal, Some(Target::Card(target_id)));
+    settle(game);
+}
+
+#[test]
+fn loyalty_exiling_damage_marks_actual_positive_recipients_of_the_exact_packet() {
+    let _rules = fixture_rules::activate(&[
+        (named("Ajani, Caller of the Pride"), &EXILING_DAMAGE),
+        (Card::HillGiant, &REDIRECTOR),
+    ]);
+    let player = Player::P1;
+    let opponent = player.other();
+    let mut root = scenario(player);
+    let source = walker(&mut root, player);
+    let victim = put(&mut root, opponent, "Gigantosaurus", Zone::Battlefield);
+
+    for (amount, shield, destination) in [
+        (0, false, Zone::Graveyard),
+        (1, true, Zone::Graveyard),
+        (1, false, Zone::Exile),
+    ] {
+        let mut game = root.clone();
+        if shield {
+            game.add_counter(victim, CounterKind::Shield, 1);
+        }
+        commit_loyalty_damage(&mut game, source, victim, amount);
+        let old_source = game.object_ref(source);
+        game.move_object(source, Zone::Exile);
+        settle(&mut game);
+        assert_eq!(
+            game.object_view(victim).damage,
+            if shield { 0 } else { i128::from(amount) }
+        );
+        if destination == Zone::Exile {
+            let rules = game.state.death_exile_replacements.as_ref().unwrap();
+            assert_eq!(rules[0].source, old_source);
+            assert_eq!(rules[0].object, game.object_ref(victim));
+        }
+        destroy_damaged(&mut game, player, victim);
+        assert_eq!(game.object_view(victim).zone, destination);
+    }
+
+    let mut ordinary = root.clone();
+    announce(&mut ordinary, source, 1);
+    target(&mut ordinary, Target::Card(victim));
+    finish_targets(&mut ordinary);
+    pay(&mut ordinary);
+    settle(&mut ordinary);
+    destroy_damaged(&mut ordinary, player, victim);
+    assert_eq!(ordinary.object_view(victim).zone, Zone::Graveyard);
+
+    let mut redirected = root.clone();
+    let recipient = put(&mut redirected, opponent, "Hill Giant", Zone::Battlefield);
+    commit_loyalty_damage(&mut redirected, source, victim, 1);
+    settle(&mut redirected);
+    assert_eq!(redirected.object_view(victim).damage, 0);
+    assert_eq!(redirected.object_view(recipient).damage, 1);
+    destroy_damaged(&mut redirected, player, victim);
+    destroy_damaged(&mut redirected, player, recipient);
+    assert_eq!(redirected.object_view(victim).zone, Zone::Graveyard);
+    assert_eq!(redirected.object_view(recipient).zone, Zone::Exile);
+
+    let mut copied = root.clone();
+    let second = put(&mut copied, opponent, "Bear Cub", Zone::Battlefield);
+    let camera = put(
+        &mut copied,
+        player,
+        "Peter Parker's Camera",
+        Zone::Battlefield,
+    );
+    copied.add_counter(camera, CounterKind::Film, 1);
+    commit_loyalty_damage(&mut copied, source, victim, 1);
+    let original = copied.state.stack.last().unwrap().id;
+    act(
+        &mut copied,
+        Action::AnnounceActivate {
+            card: camera,
+            ability: 0,
+            counter_payment: Counters::of(CounterKind::Film, 1),
+        },
+    );
+    target(&mut copied, Target::Stack(original));
+    finish_targets(&mut copied);
+    pay(&mut copied);
+    act(&mut copied, Action::Pass);
+    act(&mut copied, Action::Pass);
+    act(
+        &mut copied,
+        Action::SetStackTarget {
+            index: 0,
+            target: Target::Card(second),
+        },
+    );
+    act(&mut copied, Action::FinishStackTargets);
+    settle(&mut copied);
+    assert_eq!(copied.object_view(victim).damage, 1);
+    assert_eq!(copied.object_view(second).damage, 1);
+    assert_eq!(copied.counter_count(source, CounterKind::Loyalty), 4);
+    destroy_damaged(&mut copied, player, second);
+    assert_eq!(copied.object_view(second).zone, Zone::Exile);
+
+    let walker = put(
+        &mut root,
+        opponent,
+        "Jace, the Perfected Mind",
+        Zone::Battlefield,
+    );
+    root.add_counter(walker, CounterKind::Loyalty, 1);
+    commit_loyalty_damage(&mut root, source, walker, 1);
+    settle(&mut root);
+    assert_eq!(root.object_view(walker).zone, Zone::Exile);
+}
+
+const FOLLOWER: Card = Card::from_catalogue_id(5547);
+const RED_WALKERS: BattlefieldFilter = BattlefieldFilter {
+    kinds: 64,
+    relation: 0,
+    nonland: false,
+    tapped: None,
+    without: Keywords::NONE,
+    subtype: None,
+    max_mana: u32::MAX,
+};
+const FOLLOWERS: CardRules = CardRules {
+    effect: Effect::Permanent,
+    activated: &[
+        ActivatedAbility {
+            cost: ActivationCost {
+                loyalty: Some(0),
+                ..ActivationCost::ZERO
+            },
+            program: &[Instruction::PutPermanentCountersWithAnyColor {
+                filters: &[RED_WALKERS],
+                colors: 8,
+                kind: CounterKind::Loyalty,
+                amount: AmountValue::Fixed(1),
+            }],
+            ..ACTIVATE
+        },
+        ActivatedAbility {
+            cost: ActivationCost {
+                loyalty: Some(0),
+                ..ActivationCost::ZERO
+            },
+            program: &[Instruction::CreateTokensWithPermanentKeywordsThenCleanup {
+                token: FOLLOWER,
+                amount: AmountValue::Fixed(2),
+                keywords: Keywords::HASTE,
+                cleanup: temporary_tokens::TokenCleanup::NextEndStepSacrifice,
+            }],
+            ..ACTIVATE
+        },
+    ],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn loyalty_counters_include_multicolored_walkers_with_the_requested_color() {
+    let _rules = fixture_rules::activate(&[(named("Ajani, Caller of the Pride"), &FOLLOWERS)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let source = walker(&mut game, player);
+    let red = put(
+        &mut game,
+        player,
+        "Chandra, Hope's Beacon",
+        Zone::Battlefield,
+    );
+    let multicolored = put(
+        &mut game,
+        player,
+        "Nahiri, the Unforgiving",
+        Zone::Battlefield,
+    );
+    let opposing = put(
+        &mut game,
+        opponent,
+        "Chandra, Dressed to Kill",
+        Zone::Battlefield,
+    );
+    for id in [red, multicolored, opposing] {
+        game.add_counter(id, CounterKind::Loyalty, 2);
+    }
+    announce(&mut game, source, 0);
+    pay(&mut game);
+    settle(&mut game);
+    for id in [red, multicolored] {
+        assert_eq!(game.counter_count(id, CounterKind::Loyalty), 3);
+    }
+    assert_eq!(game.counter_count(opposing, CounterKind::Loyalty), 2);
+    assert_eq!(game.counter_count(source, CounterKind::Loyalty), 5);
+}
+
+#[test]
+fn actual_created_tokens_gain_noncopiable_haste_that_outlasts_their_sacrifice_trigger() {
+    let _rules = fixture_rules::activate(&[(named("Ajani, Caller of the Pride"), &FOLLOWERS)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let source = walker(&mut game, player);
+    put(&mut game, player, "Doubling Season", Zone::Battlefield);
+    let first = game.state.objects.len() as CardId;
+    announce(&mut game, source, 1);
+    pay(&mut game);
+    settle(&mut game);
+    let originals = (first..first + 4).collect::<Vec<_>>();
+    assert_eq!(game.state.objects.len() as CardId, first + 4);
+    for &token in &originals {
+        assert!(game.object_view(token).is_token());
+        assert!(game.keywords(token).contains(Keywords::HASTE));
+    }
+
+    let copied = game.create_copy_groups_inner(
+        opponent,
+        &[TokenGroupView {
+            token: FOLLOWER,
+            amount: 1,
+            tapped: false,
+        }],
+        &[Some(game.copiable_recipe(game.object_ref(first)))],
+        None,
+    )[0];
+    assert!(!game.advance_entries());
+    assert!(!game.keywords(copied.card).contains(Keywords::HASTE));
+    game.record_control(game.object_ref(first), opponent, None);
+    game.move_object(source, Zone::Exile);
+    game.state.step = Step::Main2;
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    settle(&mut game);
+    for &token in &originals[1..] {
+        assert!(!game.on_battlefield(token));
+    }
+    assert!(game.on_battlefield(first));
+    assert!(game.on_battlefield(copied.card));
+
+    let turn = game.state.turn;
+    for _ in 0..6 {
+        if game.state.turn != turn {
+            break;
+        }
+        act(&mut game, Action::Pass);
+    }
+    assert_eq!(game.state.active, opponent);
+    assert!(game.keywords(first).contains(Keywords::HASTE));
+    assert!(!game.keywords(copied.card).contains(Keywords::HASTE));
 }

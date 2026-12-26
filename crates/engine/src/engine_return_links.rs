@@ -10,9 +10,25 @@ impl SpellView {
         let under_control = program
             .contains(&Instruction::ReturnEventCardToBattlefieldUnderControl)
             || program.contains(&Instruction::ReturnEventCardToBattlefieldTappedUnderControl);
-        if !(tapped || under_control || program.contains(&Instruction::ReturnEventCardToHand)) {
-            return;
-        }
+        let (under_control, tapped) =
+            if tapped || under_control || program.contains(&Instruction::ReturnEventCardToHand) {
+                (under_control, tapped)
+            } else {
+                if self.return_link.is_some() || event.destination != Zone::Graveyard {
+                    return;
+                }
+                let Some(values) = program.iter().find_map(|instruction| match *instruction {
+                    Instruction::ReturnDeathCardWithCounters {
+                        under_controller,
+                        tapped,
+                        ..
+                    } => Some((under_controller, tapped)),
+                    _ => None,
+                }) else {
+                    return;
+                };
+                values
+            };
         if event.destination != Zone::Graveyard
             && program
                 .iter()

@@ -60,6 +60,7 @@ pub(super) struct OptionalWheel {
 pub(super) struct RememberedDamage {
     pub permanents: Option<legality_work::Rows<ObjectRef>>,
     pub creatures_only: bool,
+    pub permanent_subtype: Option<&'static str>,
     /// Union of colors missing from at least one permanent that took damage.
     pub missing_colors: u8,
     pub players: u8,
@@ -1121,6 +1122,12 @@ impl Game {
                                 && (condition == TriggerCondition::ControlledLegendaryCreatureDies
                                     || source.reference != event.before.reference)
                         }
+                        TriggerCondition::OtherControlledMulticoloredCreatureDies => {
+                            source.reference != event.before.reference
+                                && source.controller == event.before.controller
+                                && event.before.is_creature()
+                                && event.before.colors.count_ones() >= 2
+                        }
                         TriggerCondition::ControlledPermanentWithSubtypeDies(subtype) => {
                             source.controller == event.before.controller
                                 && event.before.has_subtype(subtype)
@@ -1459,6 +1466,7 @@ impl Game {
                     | TriggerCondition::OpponentTargetsControlledCreature
                     | TriggerCondition::OpponentSpellTargetsControlledCreatureWithCounter(_)
                     | TriggerCondition::OpponentTargetsControlledPermanent
+                    | TriggerCondition::OpponentTargetsControllerOrPermanents
                     | TriggerCondition::OpponentTargetsControllerOrOtherPermanent
                     | TriggerCondition::ControlledAbilityTargetsPlayerOrPermanent
                     | TriggerCondition::OtherCreatureTargetedByControlledLandAbility { .. }
@@ -1623,6 +1631,7 @@ impl Game {
                     | TriggerCondition::SelfOrOtherControlledNontokenSubtypeDies(_)
                     | TriggerCondition::ControlledLegendaryCreatureDies
                     | TriggerCondition::OtherControlledLegendaryCreatureDies
+                    | TriggerCondition::OtherControlledMulticoloredCreatureDies
                     | TriggerCondition::AttachedCreatureDies
                     | TriggerCondition::PermanentToGraveyard { .. }
                     | TriggerCondition::CreatureDiesWithPowerGreaterThanSource
@@ -5096,11 +5105,25 @@ impl Game {
                     | TriggerCondition::SelfAttacksUnlessDefenderControlsCreatureSubtype(_)
             )
             .then_some(defending_player);
-            if matches
-                && self.queue_attack_trigger(source, index)
-                && let Some(player) = event_player
-            {
-                self.state.pending_trigger_mut().event_player = Some(player);
+            if matches && self.queue_attack_trigger(source, index) {
+                let packet = self.state.pending_trigger_mut();
+                if let Some(player) = event_player {
+                    packet.event_player = Some(player);
+                }
+                if ability.program.iter().any(|instruction| {
+                    matches!(
+                        instruction,
+                        Instruction::DamageAttackedPlayerOrPlaneswalker(_)
+                    )
+                }) {
+                    packet.set_event_object(EventObjectView {
+                        object: source.reference,
+                        facts: EventObjectFacts::DefenderAttackDepartures(Vec::new()),
+                        semantic_objects: None,
+                        conniver_creature: None,
+                        subtype_lki: None,
+                    });
+                }
             }
         }
     }
@@ -7547,6 +7570,12 @@ impl Game {
                         temporary_copy::ControlledCopyCohort::Nonlands,
                     );
                 }
+                Instruction::CopyTargetToOtherControlledArtifactsUntilEndOfTurn => {
+                    self.copy_target_to_controlled_cohort(
+                        &item,
+                        temporary_copy::ControlledCopyCohort::OtherArtifacts,
+                    );
+                }
                 Instruction::CopyTargetToOtherControlledCreatures
                 | Instruction::CopyTargetToOtherControlledCreaturesNonlegendary => {
                     let nonlegendary = matches!(
@@ -9813,6 +9842,37 @@ impl Game {
                         return Ok(());
                     }
                 }
+                Instruction::ChooseGraveyardCreatureReturnRememberChoice => {
+                    self.state.active_resolution_mut().remembered_objects = None;
+                    if self.start_graveyard_return_selection(&item, 1, u64::MAX, false) {
+                        return Ok(());
+                    }
+                }
+                Instruction::ReturnAnotherGraveyardCreatureToHand => {
+                    let excluded = self
+                        .state
+                        .active_resolution_mut()
+                        .remembered_objects
+                        .take()
+                        .and_then(|objects| objects.first().copied());
+                    let kind = excluded.map_or(
+                        EffectChoiceKind::ReturnGraveyardToHand { kinds: 1 },
+                        |excluded| EffectChoiceKind::ReturnGraveyardToHandExcept {
+                            kinds: 1,
+                            excluded,
+                        },
+                    );
+                    if self.start_effect_choice(
+                        &item,
+                        kind,
+                        PlayerSet::Controller,
+                        evidence::cost(0).filter,
+                        1,
+                        None,
+                    ) {
+                        return Ok(());
+                    }
+                }
                 Instruction::ChooseGraveyardCreatureReturnTappedAtMost(value) => {
                     let maximum = u64::try_from(self.item_amount(value, &item)).unwrap_or(u64::MAX);
                     if self.start_graveyard_return_selection(&item, 1, maximum, false) {
@@ -10115,6 +10175,16 @@ impl Game {
                 } => self.return_graveyard_creatures(&item, players, maximum_mana_value),
                 Instruction::ExileTargetAndItsControllersSameNameTokens => {
                     self.exile_target_and_matching_tokens(&item)
+                }
+                Instruction::ExileTargetCreatureAndMatchingCardsFromController => {
+                    self.exile_target_creature_and_matching_cards(&item);
+                }
+                Instruction::RevealTargetHandExileHandAndGraveyardExceptKinds(excluded) => {
+                    if let Some(victim) = self.program_players(PlayerSet::Targeted, &item).next() {
+                        self.reveal_and_exile_matching_hand_and_graveyard(victim, |query, id| {
+                            ability_world::CharacteristicWorld::kinds(query, id) & excluded == 0
+                        });
+                    }
                 }
                 Instruction::DestroyTargetNameGroup => self.destroy_target_name_group(&item),
                 Instruction::ReturnPermanentsWithoutKinds(excluded)
@@ -12726,11 +12796,25 @@ impl Game {
                     amount,
                     keywords,
                     ..
+                }
+                | Instruction::CreateTokensWithPermanentKeywordsThenCleanup {
+                    token,
+                    amount,
+                    keywords,
+                    ..
                 } => {
                     let cleanup = match instruction {
-                        Instruction::CreateTemporaryTokensThenCleanup { cleanup, .. } => cleanup,
+                        Instruction::CreateTemporaryTokensThenCleanup { cleanup, .. }
+                        | Instruction::CreateTokensWithPermanentKeywordsThenCleanup {
+                            cleanup,
+                            ..
+                        } => cleanup,
                         _ => temporary_tokens::TokenCleanup::NextEndStepSacrifice,
                     };
+                    let permanent_keywords = matches!(
+                        instruction,
+                        Instruction::CreateTokensWithPermanentKeywordsThenCleanup { .. }
+                    );
                     self.stage_token_creation(
                         item.controller,
                         token,
@@ -12740,7 +12824,7 @@ impl Game {
                             temporary_tokens::TokenInstructions {
                                 item: item.clone(),
                                 keywords,
-                                permanent_keywords: false,
+                                permanent_keywords,
                                 death_trigger: None,
                                 post_entry_counters_from_source: None,
                                 attack: temporary_tokens::TokenAttack::None,
@@ -13158,6 +13242,12 @@ impl Game {
                     amount,
                     ..
                 }
+                | Instruction::PutPermanentCountersWithAnyColor {
+                    filters,
+                    kind,
+                    amount,
+                    ..
+                }
                 | Instruction::PutLegendaryPermanentCountersScaled {
                     filters,
                     kind,
@@ -13173,6 +13263,9 @@ impl Game {
                         match instruction {
                             Instruction::PutPermanentCountersWithColors { colors, .. } => {
                                 ability_world::CharacteristicWorld::colors(game, id) == colors
+                            }
+                            Instruction::PutPermanentCountersWithAnyColor { colors, .. } => {
+                                ability_world::CharacteristicWorld::colors(game, id) & colors != 0
                             }
                             Instruction::PutLegendaryPermanentCountersScaled { .. } => {
                                 ability_world::CharacteristicWorld::legendary(game, id)
@@ -14403,13 +14496,19 @@ impl Game {
                 Instruction::DamageEventObjectController(amount) => {
                     self.damage_event_object_controller(&item, amount);
                 }
+                Instruction::DamageAttackedPlayerOrPlaneswalker(amount) => {
+                    self.damage_attacked_player_or_planeswalker(&item, i128::from(amount));
+                }
                 Instruction::DamageToEventObject(amount) => {
-                    self.damage_to_event_object(&item, i128::from(amount));
+                    self.damage_to_event_object(&item, i128::from(amount), None);
+                }
+                Instruction::DamageToEventObjectRememberSubtype { amount, subtype } => {
+                    self.damage_to_event_object(&item, i128::from(amount), Some(subtype));
                 }
                 Instruction::DamageToEventObjectScaled(amount) => {
                     let amount = i128::try_from(self.item_amount(amount, &item))
                         .capacity("damage amount representation exhausted");
-                    self.damage_to_event_object(&item, amount);
+                    self.damage_to_event_object(&item, amount, None);
                 }
                 Instruction::SetColors {
                     subject,
@@ -14741,6 +14840,7 @@ impl Game {
                             tapped: false,
                             simultaneous: Some([None; 2]),
                             maximum: 1,
+                            required_top: false,
                         }));
                 }
                 Instruction::DestroyLandAndSearch
@@ -15001,6 +15101,9 @@ impl Game {
                         player: item.controller,
                     };
                     return Ok(());
+                }
+                Instruction::EachTargetedPlayerSearchesToTop => {
+                    self.start_targeted_top_searches(&item);
                 }
                 Instruction::SearchFor { spec, .. }
                 | Instruction::Search(spec)
@@ -17884,6 +17987,10 @@ impl Game {
                     self.start_single_outside_choice(item.controller, item.id);
                     return Ok(());
                 }
+                Instruction::ChooseOutsideCreatureCard => {
+                    self.start_creature_outside_choice(item.controller, item.id);
+                    return Ok(());
+                }
                 Instruction::ChooseOutsideNoncreatureCard => {
                     self.start_noncreature_outside_choice(item.controller, item.id);
                     return Ok(());
@@ -18006,6 +18113,11 @@ impl Game {
                     }
                 }
                 Instruction::CreateEmblem(factory) => self.create_emblem(item.controller, factory),
+                Instruction::CreateEmblems { players, factory } => {
+                    for player in self.program_players(players, &item) {
+                        self.create_emblem(player, factory);
+                    }
+                }
                 Instruction::GrantRememberedExilesToEntryEmblem => {
                     self.grant_remembered_exiles_to_entry_emblem(&item)
                 }
@@ -18634,6 +18746,7 @@ impl Game {
                     self.apply_damage_batch(&events);
                 }
                 Instruction::IfDealtDamageToPlayer { skip }
+                | Instruction::IfDealtDamageToEventObject { skip }
                 | Instruction::IfDealtDamageToPermanentWithoutColor { skip, .. } => {
                     let resolution = self.state.resolving.as_mut().ok_or("active resolution")?;
                     let batch = resolution
@@ -18644,6 +18757,13 @@ impl Game {
                     let dealt = match instruction {
                         Instruction::IfDealtDamageToPermanentWithoutColor { color, .. } => {
                             batch.missing_colors & (1 << color.index()) != 0
+                        }
+                        Instruction::IfDealtDamageToEventObject { .. } => {
+                            item.event_object.as_ref().is_some_and(|event| {
+                                batch
+                                    .permanents
+                                    .is_some_and(|rows| rows.contains(&event.object))
+                            })
                         }
                         _ => batch.players != 0,
                     };
@@ -20974,10 +21094,12 @@ impl Game {
                             source.object,
                             item.controller,
                             counter,
+                            None,
                         );
                     }
                 }
-                Instruction::ReturnTargetTappedAttacking => {
+                Instruction::ReturnTargetTappedAttacking
+                | Instruction::ReturnTargetTappedAttackingWithDelayedSacrifice => {
                     if let Some(id) = item.targets.iter().find_map(|&bound| {
                         if let Target::Card(id) = bound.target
                             && self.same_target_object(bound)
@@ -20991,6 +21113,9 @@ impl Game {
                             self.object_ref(id),
                             item.controller,
                             None,
+                            (instruction
+                                == Instruction::ReturnTargetTappedAttackingWithDelayedSacrifice)
+                                .then_some(&item),
                         );
                     }
                 }

@@ -2721,6 +2721,9 @@ impl DamageFacts {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize)]
 pub struct DamageSource {
+    /// This exact damage-dealing packet installs a death replacement on actual recipients.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub exile_damaged_if_dies_this_turn: bool,
     pub facts: DamageFacts,
     pub object: CardId,
     pub reference: ObjectRef,
@@ -15286,6 +15289,7 @@ impl Game {
         let query = self.characteristic_query();
         facts.toxic = query.toxic_value(object);
         DamageSource {
+            exile_damaged_if_dies_this_turn: false,
             facts,
             object,
             reference: self.object_ref(object),
@@ -15519,6 +15523,16 @@ impl Game {
                     }
                     _ => 0,
                 };
+                let matches_subtype = self
+                    .state
+                    .active_resolution()
+                    .facts
+                    .as_ref()
+                    .and_then(|facts| facts.damage.as_ref())
+                    .and_then(|receipt| receipt.permanent_subtype)
+                    .is_none_or(|subtype| {
+                        matches!(event.target, Target::Card(card) if self.has_subtype(card, subtype))
+                    });
                 let resolution = self
                     .state
                     .resolving
@@ -15541,7 +15555,8 @@ impl Game {
                 match event.target {
                     Target::Player(p) => receipt.players |= 1 << p.index(),
                     Target::Card(id) => {
-                        if let Some(permanents) = &mut receipt.permanents
+                        if matches_subtype
+                            && let Some(permanents) = &mut receipt.permanents
                             && let Some(permanent) = permanent
                             && (!receipt.creatures_only || permanent.was_creature)
                             && self.state.objects[id as usize].zone == Zone::Battlefield
@@ -17135,7 +17150,7 @@ impl Game {
                         .graveyard_paid_permissions
                         .iter()
                         .chain(state.ordinary_graveyard_plays.iter().flat_map(|rows| {
-                            rows.values().filter(|row| {
+                            rows.iter().filter(|row| {
                                 row.exact_card.is_some_and(|object| {
                                     self.object_ref(object.card) == object
                                         && s.objects[object.card as usize].zone == Zone::Graveyard

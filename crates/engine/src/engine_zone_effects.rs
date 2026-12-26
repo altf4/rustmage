@@ -462,18 +462,24 @@ impl Game {
     fn target_name_group(
         &self,
         item: &SpellView,
-        include: impl Fn(&Object, Player) -> bool,
-    ) -> Vec<CardId> {
-        let Some(target) = item.targets.iter().find_map(|bound| {
+        include: impl Fn(
+            &characteristic_query::CharacteristicQuery<'_>,
+            CardId,
+            &Object,
+            Player,
+        ) -> bool,
+    ) -> Option<(&'static str, Player, Vec<CardId>)> {
+        let target = item.targets.iter().find_map(|bound| {
             bound.object.filter(|object| {
                 self.same_target_object(*bound) && self.on_battlefield(object.card)
             })
-        }) else {
-            return Vec::new();
-        };
-        let name = self.object_name(target.card);
+        })?;
+        use ability_world::CharacteristicWorld;
+        let query = self.characteristic_query();
+        let name = query.name(target.card);
         let controller = self.state.objects[target.card as usize].controller;
-        self.state
+        let ids = self
+            .state
             .objects
             .iter()
             .enumerate()
@@ -481,21 +487,41 @@ impl Game {
                 let id = index as CardId;
                 (object.zone == Zone::Battlefield
                     && (id == target.card
-                        || (include(object, controller)
-                            && crate::card_names::same_name(self.object_name(id), name))))
+                        || (include(&query, id, object, controller)
+                            && crate::card_names::same_name(query.name(id), name))))
                 .then_some(id)
             })
-            .collect()
+            .collect();
+        Some((name, controller, ids))
     }
     pub(super) fn exile_target_and_matching_tokens(&mut self, item: &SpellView) {
-        let ids = self.target_name_group(item, |object, controller| {
+        let Some((_, _, ids)) = self.target_name_group(item, |_, _, object, controller| {
             object.is_token() && object.controller == controller
-        });
+        }) else {
+            return;
+        };
         let events = self.move_objects_raw(&ids, Zone::Exile);
         self.finish_zone_events(&events, &[]);
     }
+    pub(super) fn exile_target_creature_and_matching_cards(&mut self, item: &SpellView) {
+        use ability_world::CharacteristicWorld;
+        let Some((name, controller, ids)) =
+            self.target_name_group(item, |query, id, object, controller| {
+                object.controller == controller && query.kinds(id) & 1 != 0
+            })
+        else {
+            return;
+        };
+        let events = self.move_objects_raw(&ids, Zone::Exile);
+        self.finish_zone_events(&events, &[]);
+        self.reveal_and_exile_matching_hand_and_graveyard(controller, |query, id| {
+            crate::card_names::same_name(query.name(id), name)
+        });
+    }
     pub(super) fn destroy_target_name_group(&mut self, item: &SpellView) {
-        let ids = self.target_name_group(item, |_, _| true);
+        let Some((_, _, ids)) = self.target_name_group(item, |_, _, _, _| true) else {
+            return;
+        };
         let (events, sources) = self.destroy_ids_batch(ids);
         self.finish_zone_events(&events, &sources);
     }

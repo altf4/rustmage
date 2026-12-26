@@ -54,13 +54,7 @@ pub struct ExileDeathReplacementView {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn register_damage_death_exile(&mut self, event: &DamageEvent) {
-        if !event
-            .source
-            .facts
-            .card
-            .spell_program(None)
-            .is_some_and(|(_, program)| program.contains(&Instruction::ExileDamagedIfDiesThisTurn))
-        {
+        if !event.source.exile_damaged_if_dies_this_turn {
             return;
         }
         let Target::Card(id) = event.target else {

@@ -180,38 +180,74 @@ fn every_available_permanent_card_kind_enters_together_and_the_cards_were_not_ca
 }
 #[test]
 fn aura_choices_use_existing_battlefield_objects_and_never_simultaneous_incoming_creatures() {
-    let _scope = fixture_rules::activate(&[(Card::from_name("Opt").unwrap(), &DEPLOY)]);
-    for existing in [false, true] {
-        let mut g = scenario(Player::P0);
-        let recipient = existing.then(|| put(&mut g, Player::P1, "Hill Giant", Zone::Battlefield));
-        if let Some(id) = recipient {
-            g.state.objects[id as usize].gained_keywords = Keywords::HEXPROOF;
-        }
-        let creature = put(&mut g, Player::P0, "Grizzly Bears", Zone::Hand);
-        let aura = put(&mut g, Player::P0, "Pacifism", Zone::Hand);
-        cast_deploy(&mut g, Player::P0);
-        select(&mut g, creature);
-        select(&mut g, aura);
-        finish(&mut g);
-        if let Some(recipient) = recipient {
-            assert!(matches!(g.state.pending, Pending::AuraEntry { .. }));
-            assert!(g.observe(Player::P0).hand_choice.is_none());
-            assert!(g.observe(Player::P1).hand_choice.is_none());
-            let incoming = g.object_ref(creature);
-            reject(&mut g, Action::ChooseAuraAttachment { object: incoming });
-            let object = g.object_ref(recipient);
-            act(&mut g, Action::ChooseAuraAttachment { object });
-            drain(&mut g);
+    const FILTERED: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[Instruction::DeployFilteredHandPermanents {
+                maximum: 2,
+                filter: SearchFilter::Any,
+            }],
+        ),
+        ..CardRules::EMPTY
+    };
+    let player = Player::P0;
+    for (deployment, limited) in [(&FILTERED, true), (&DEPLOY, false)] {
+        let _scope = fixture_rules::activate(&[(Card::from_name("Opt").unwrap(), deployment)]);
+        for existing in [false, true] {
+            let mut game = scenario(player);
+            let recipient =
+                existing.then(|| put(&mut game, player.other(), "Hill Giant", Zone::Battlefield));
+            if let Some(id) = recipient {
+                game.state.objects[id as usize].gained_keywords = Keywords::HEXPROOF;
+            }
+            let creature = put(&mut game, player, "Grizzly Bears", Zone::Hand);
+            let aura = put(&mut game, player, "Pacifism", Zone::Hand);
+            cast_deploy(&mut game, player);
+            select(&mut game, creature);
+            let object = game.object_ref(aura);
             assert_eq!(
-                g.state.objects[aura as usize].attached_to,
-                Some(g.object_ref(recipient)),
-                "non-target entry does not care about hexproof"
+                game.observe(player)
+                    .hand_choice
+                    .unwrap()
+                    .candidates
+                    .contains(&object),
+                existing
             );
-        } else {
-            drain(&mut g);
-            assert_eq!(g.state.objects[aura as usize].zone, Zone::Hand);
+            assert!(game.observe(player.other()).hand_choice.is_none());
+            if let Some(recipient) = recipient {
+                select(&mut game, aura);
+                if !limited {
+                    finish(&mut game);
+                }
+                assert!(matches!(game.state.pending, Pending::AuraEntry { .. }));
+                assert!(game.observe(player).hand_choice.is_none());
+                assert!(game.observe(player.other()).hand_choice.is_none());
+                let incoming = game.object_ref(creature);
+                reject(&mut game, Action::ChooseAuraAttachment { object: incoming });
+                let object = game.object_ref(recipient);
+                act(&mut game, Action::ChooseAuraAttachment { object });
+                drain(&mut game);
+                assert_eq!(
+                    game.state.objects[aura as usize].attached_to,
+                    Some(game.object_ref(recipient)),
+                    "non-target entry does not care about hexproof"
+                );
+            } else {
+                reject(
+                    &mut game,
+                    Action::ChooseHandCard {
+                        object: Some(object),
+                    },
+                );
+                finish(&mut game);
+                drain(&mut game);
+                assert_eq!(game.state.objects[aura as usize].zone, Zone::Hand);
+            }
+            assert_eq!(
+                game.state.objects[creature as usize].zone,
+                Zone::Battlefield
+            );
         }
-        assert_eq!(g.state.objects[creature as usize].zone, Zone::Battlefield);
     }
 }
 #[test]

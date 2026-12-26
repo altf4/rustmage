@@ -192,3 +192,174 @@ fn paid_return_chooses_the_defender_without_declaring_another_attacker() {
     );
     assert_eq!(indexed.declared_attackers_this_turn(player), 1);
 }
+
+#[test]
+fn reanimation_attack_uses_signed_live_and_departed_toughness_and_sacrifices_exact_entrant() {
+    const GRAVEYARD_CREATURE: TargetRule = TargetRule::Object {
+        zone: TargetZone::Graveyard,
+        kinds: 1,
+        relation: 0,
+        other: false,
+        nonland: false,
+        tapped: false,
+        min_mana: 0,
+        max_mana: u32::MAX,
+    };
+    const GRAVEYARD_ELEMENTAL: TargetRule = TargetRule::Filtered {
+        base: &GRAVEYARD_CREATURE,
+        predicate: &TargetPredicate::Subtype("Elemental"),
+    };
+    const ATTACKER: CardRules = CardRules {
+        effect: Effect::Creature(1, 2),
+        keywords: Keywords::HASTE,
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::SelfAttacks,
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
+                base: &GRAVEYARD_ELEMENTAL,
+                predicate: &TargetPredicate::ToughnessLessThanSourceToughness,
+            })),
+            program: &[Instruction::ReturnTargetTappedAttackingWithDelayedSacrifice],
+        }],
+        ..CardRules::EMPTY
+    };
+    const RETURNED: CardRules = CardRules {
+        effect: Effect::Creature(1, 1),
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::SelfAttacks,
+            targets: TargetPlan::NONE,
+            program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+        }],
+        ..CardRules::EMPTY
+    };
+    const NEGATIVE: CardRules = CardRules {
+        effect: Effect::Creature(1, -1),
+        ..CardRules::EMPTY
+    };
+
+    let small = Card::from_name("Brushfire Elemental").unwrap();
+    let negative = Card::from_name("Flamekin Gildweaver").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (Card::HillGiant, &ATTACKER),
+        (small, &RETURNED),
+        (negative, &NEGATIVE),
+    ]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut root = scenario(player);
+    let source = put(&mut root, player, "Hill Giant", Zone::Battlefield);
+    let small = spawn(&mut root, player, small, Zone::Graveyard);
+    let equal = put(&mut root, player, "Flamebraider", Zone::Graveyard);
+    let signed = spawn(&mut root, player, negative, Zone::Graveyard);
+    let wrong_type = put(&mut root, player, "Burglar Rat", Zone::Graveyard);
+    let opposing = put(&mut root, opponent, "Brushfire Elemental", Zone::Graveyard);
+    let walker = put(
+        &mut root,
+        opponent,
+        "Kaito, Cunning Infiltrator",
+        Zone::Battlefield,
+    );
+    root.add_counter(walker, CounterKind::Loyalty, 3);
+    let cut = |card| Action::ChooseTarget {
+        target: Target::Card(card),
+    };
+
+    let mut boosted = root.clone();
+    boosted.state.objects[source as usize].growth.toughness = 1;
+    attack(&mut boosted, &[source]);
+    act(&mut boosted, cut(equal));
+
+    let mut equal_again = boosted.clone();
+    equal_again.state.objects[source as usize].growth.toughness = 0;
+    resolve_top(&mut equal_again);
+    assert_eq!(equal_again.object_view(equal).zone, Zone::Graveyard);
+    assert!(equal_again.observe(player).delayed_sacrifices.is_empty());
+
+    let attacker = boosted.object_ref(source);
+    boosted.move_object(source, Zone::Exile);
+    boosted.move_object(source, Zone::Battlefield);
+    assert_ne!(boosted.object_ref(source), attacker);
+    resolve_top(&mut boosted);
+    assert_eq!(
+        boosted.state.pending,
+        Pending::EntryAttackingDefender { player }
+    );
+    act(
+        &mut boosted,
+        Action::ChooseEntryAttackingDefender {
+            defender: CombatDefender::Player(opponent),
+        },
+    );
+    assert_eq!(boosted.object_view(equal).zone, Zone::Battlefield);
+
+    attack(&mut root, &[source]);
+    for forbidden in [equal, wrong_type, opposing] {
+        assert!(!root.legal_actions().contains(&cut(forbidden)));
+        reject(&mut root, cut(forbidden));
+    }
+    let mut negative_lki = root.clone();
+    act(&mut negative_lki, cut(signed));
+    let signed_ref = negative_lki.object_ref(signed);
+    negative_lki.state.objects[source as usize].growth.toughness = -4;
+    negative_lki.move_object(source, Zone::Exile);
+    resolve_top(&mut negative_lki);
+    assert_eq!(negative_lki.object_ref(signed), signed_ref);
+    assert_eq!(negative_lki.object_view(signed).zone, Zone::Graveyard);
+    assert!(negative_lki.observe(player).delayed_sacrifices.is_empty());
+
+    act(&mut root, cut(small));
+    let graveyard = root.object_ref(small);
+    resolve_top(&mut root);
+    assert_eq!(
+        root.state.pending,
+        Pending::EntryAttackingDefender { player }
+    );
+    let defender = CombatDefender::Planeswalker(root.object_ref(walker));
+    let choice = Action::ChooseEntryAttackingDefender { defender };
+    let saved = root.snapshot();
+    let index = root
+        .legal_actions()
+        .iter()
+        .position(|a| *a == choice)
+        .unwrap();
+    let mut indexed = root.clone();
+    indexed.apply_index(player, root.revision(), index).unwrap();
+    act(&mut root, choice);
+    assert_eq!(root.snapshot(), indexed.snapshot());
+    indexed.restore(&saved).unwrap();
+    assert_eq!(indexed.object_ref(small), graveyard);
+
+    let returned = root.object_ref(small);
+    assert_ne!(returned, graveyard);
+    assert!(root.object_view(small).tapped);
+    assert!(
+        root.state
+            .attackers
+            .iter()
+            .any(|attack| attack.card == small && attack.defender == Some(defender))
+    );
+    assert_eq!(root.declared_attackers_this_turn(player), 1);
+    assert!(root.state.stack.is_empty());
+    assert_eq!(root.state.players[player.index()].life, 20);
+    let delayed = root.observe(player).delayed_sacrifices;
+    assert_eq!(delayed.len(), 1);
+    assert!(!delayed[0].own_end_step);
+    assert_eq!(delayed[0].tokens, [returned]);
+
+    let mut stolen = root.clone();
+    stolen.change_controller(returned, opponent);
+    let mut blinked = root.clone();
+    blinked.move_object(small, Zone::Exile);
+    blinked.move_object(small, Zone::Battlefield);
+    assert_ne!(blinked.object_ref(small), returned);
+    for (mut branch, expected) in [
+        (root, Zone::Graveyard),
+        (stolen, Zone::Battlefield),
+        (blinked, Zone::Battlefield),
+    ] {
+        branch.begin_step(Step::End);
+        branch.prepare_triggers();
+        settle(&mut branch);
+        assert_eq!(branch.object_view(small).zone, expected);
+        assert!(branch.observe(player).delayed_sacrifices.is_empty());
+    }
+}

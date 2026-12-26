@@ -449,6 +449,27 @@ impl Announcement {
             _ => self.printed_additional_cost(),
         }
     }
+    pub(super) fn printed_alternative_tap_cost(&self) -> Option<AdditionalCost> {
+        let cost = self.item.cast?.printed_mana_alternative?;
+        self.item
+            .source?
+            .card
+            .static_ability_groups()
+            .iter()
+            .flat_map(|group| group.fragments)
+            .find_map(|fragment| match *fragment {
+                StaticAbilityFragment::SelfAlternativeManaAndTapPermanents {
+                    mana,
+                    count,
+                    filter,
+                } if mana == cost => Some(AdditionalCost {
+                    kind: EffectChoiceKind::TapPermanents(u32::from(count)),
+                    filter,
+                }),
+                _ => None,
+            })
+    }
+
     pub(super) fn printed_additional_cost(&self) -> Option<AdditionalCost> {
         match self.activation_cost_route {
             ActivationCostRoute::FirstEquipZero => return None,
@@ -569,6 +590,7 @@ impl Announcement {
                     .cast
                     .filter(|cast| cast.kicker == Some(true))
                     .and_then(|_| card.kicker_additional_cost())
+                    .or_else(|| self.printed_alternative_tap_cost())
                     .or_else(|| {
                         (self.item.cast?.additional_cost_route != Some(AdditionalCostRoute::Mana))
                             .then(|| card.additional_cost())
@@ -4329,6 +4351,21 @@ impl Game {
                     }
                     TargetPredicate::ToughnessAtMost(n) => {
                         characteristics().stats(id).toughness <= i128::from(n)
+                    }
+                    TargetPredicate::ToughnessLessThanSourceToughness => {
+                        let characteristics = characteristics();
+                        let source_toughness = if lookup(source.card).is_some_and(|object| {
+                            object.zone == Zone::Battlefield
+                                && world.reference(source.card) == source
+                        }) {
+                            characteristics.stats(source.card).toughness
+                        } else {
+                            qualification
+                                .and_then(|facts| facts.source_quantities)
+                                .and_then(|facts| facts.toughness)
+                                .unwrap_or(0)
+                        };
+                        characteristics.stats(id).toughness < source_toughness
                     }
                     TargetPredicate::ToughnessAtMostStat(value) => {
                         characteristics().stats(id).toughness

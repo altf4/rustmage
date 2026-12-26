@@ -3,6 +3,7 @@ use super::*;
 use Instruction::*;
 
 pub(super) fn exercise(audit: &mut Audit) {
+    distinct_graveyard_returns(audit);
     private_discards(audit);
     inspect_opponent(audit);
     private_hand(audit);
@@ -404,4 +405,41 @@ fn sacrifice_before_reflexive_target(audit: &mut Audit) {
     });
     t.pass();
     assert_eq!(t.game().state.players[P1.index()].life, 18);
+}
+
+fn distinct_graveyard_returns(audit: &mut Audit) {
+    const MILL: CardRules = spell(&[Mill(PlayerSet::Controller, MillAmount::Fixed(2))]);
+    const RETURNS: CardRules = spell(&[
+        ChooseGraveyardCreatureReturnRememberChoice,
+        ReturnAnotherGraveyardCreatureToHand,
+    ]);
+    struct Prevent;
+    impl Drop for Prevent {
+        fn drop(&mut self) {
+            zone_replacements::TEST_PREVENT_ZONE_MOVE.with(|rule| rule.set(None));
+        }
+    }
+    let mut t = Deal::new(&["Opt", "Shock"])
+        .top(&["Grizzly Bears", "Bear Cub"])
+        .rules("Opt", &MILL)
+        .rules("Shock", &RETURNS)
+        .start(audit);
+    t.resolve("Opt");
+    let first = t.id("Grizzly Bears");
+    let second = t.id("Bear Cub");
+    let exact = t.game().object_ref(first);
+    let _prevent = Prevent;
+    zone_replacements::TEST_PREVENT_ZONE_MOVE.with(|rule| rule.set(Some(exact)));
+    t.resolve("Shock");
+    assert_eq!(t.kind(), K::EffectChoice);
+    let choose_first = Action::SelectGraveyardReturn { object: exact };
+    t.act(choose_first.clone());
+    assert_eq!(t.kind(), K::EffectChoice);
+    assert_eq!(t.game().object_ref(first), exact);
+    t.reject(choose_first);
+    t.act(Action::SelectGraveyardReturn {
+        object: t.game().object_ref(second),
+    });
+    assert_eq!(t.game().object_view(first).zone, Zone::Graveyard);
+    assert_eq!(t.game().object_view(second).zone, Zone::Hand);
 }

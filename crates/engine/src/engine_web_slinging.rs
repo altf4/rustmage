@@ -581,9 +581,10 @@ impl Game {
                 {
                     PaidCastAlternative::PrintedGraveyardExile { mana, kinds }
                 }
-                StaticAbilityFragment::SelfAlternativeManaCost(cost) if offers_normal_mana => {
-                    PaidCastAlternative::Printed(cost)
-                }
+                StaticAbilityFragment::SelfAlternativeManaCost(cost)
+                | StaticAbilityFragment::SelfAlternativeManaAndTapPermanents {
+                    mana: cost, ..
+                } if offers_normal_mana => PaidCastAlternative::Printed(cost),
                 _ => continue,
             };
             if !legality_work::rows(&intrinsic).contains(&choice) {
@@ -712,6 +713,11 @@ impl Game {
                         mana_base: (!matches!(method, CastMethod::Blitz | CastMethod::Free))
                             .then_some(cost),
                         treasure_mana_only: matches!(choice, PaidCastAlternative::Treasure(_)),
+                        printed_mana_alternative: matches!(
+                            choice,
+                            PaidCastAlternative::Printed(_)
+                                | PaidCastAlternative::PrintedGraveyardExile { .. }
+                        ),
                         evidence_threshold: choice.evidence_threshold(),
                         graveyard_exile: match choice {
                             PaidCastAlternative::PrintedGraveyardExile { kinds, .. } => Some(kinds),

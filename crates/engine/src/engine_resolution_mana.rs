@@ -465,9 +465,18 @@ impl Game {
     }
 
     pub(super) fn target_becomes_bound(&mut self, item: &SpellView, bound: BoundTarget) {
+        self.target_acquisition_event(item, bound, &item.targets);
+    }
+
+    pub(super) fn target_acquisition_event(
+        &mut self,
+        item: &SpellView,
+        bound: BoundTarget,
+        prior_acquisitions: &[BoundTarget],
+    ) {
         self.controlled_ability_target_acquired(item, bound);
         self.backup_target_acquired(item, bound);
-        self.controlled_target_acquired(item, bound);
+        self.controlled_target_acquired(item, bound, prior_acquisitions);
         let Target::Card(id) = bound.target else {
             return;
         };

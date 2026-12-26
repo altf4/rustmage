@@ -172,6 +172,7 @@ impl CardLayers for Card {
                             | StaticAbilityFragment::ControlledCreatureActivation(_)
                         | StaticAbilityFragment::ControlledCreatureKeywordActivation { .. }
                         | StaticAbilityFragment::ControlledCreatureKeywordGrant { .. }
+                        | StaticAbilityFragment::OtherControlledCreatureKeywordGrant { .. }
                             | StaticAbilityFragment::ControlledSubtypeActivation { .. }
                             | StaticAbilityFragment::ControlledNontokenCreatureActivation(_)
                             | StaticAbilityFragment::ControlledFaceDownCreatureActivation(_)

@@ -264,7 +264,7 @@ check_record!(
 check_record!(
     programs::RememberedDamage,
     switch [],
-    replay [permanents, creatures_only, missing_colors, players, amount]
+    replay [permanents, creatures_only, permanent_subtype, missing_colors, players, amount]
 );
 
 check_record!(
@@ -283,6 +283,12 @@ check_record!(
         library, selection, return_attachment, search, deferred_search_shuffle, search_result,
         exile_name_search, optional_searches, choice
     ]
+);
+
+check_record!(
+    OptionalSearchSequence,
+    switch [],
+    replay [players, next, land_controller_only, simultaneous, maximum, tapped, required_top]
 );
 
 check_record!(
@@ -345,4 +351,10 @@ check_record!(
     search_game::SearchChance,
     switch [orders],
     replay [counts, opening, invalid]
+);
+
+check_record!(
+    DamageSource,
+    switch [],
+    replay [exile_damaged_if_dies_this_turn, facts, object, reference, controller, keywords]
 );

@@ -720,8 +720,43 @@ impl Game {
             }
         }
     }
+    fn place_searched_cards_on_top(&mut self, player: Player, selected: &[CardId], reveal: bool) {
+        // The found cards stay in the same zone and retain their incarnations.
+        if self.state.players[player.index()].library.len() > 1 {
+            self.forget_library_top(player);
+        }
+        self.shuffle_library_except(player, selected);
+        let library = &mut self.state.players[player.index()].library;
+        for &id in selected {
+            let position = library
+                .iter()
+                .position(|&card| card == id)
+                .or_rollback("commit search");
+            library.remove(position);
+            library.push(id);
+        }
+        if let Some(&id) = selected.last() {
+            let top = self.object_ref(id);
+            if reveal {
+                self.remember_library_top(player, top);
+            } else {
+                self.remember_private_library_top(player, player, top);
+            }
+        }
+    }
+
     fn commit_search(&mut self, player: Player) {
-        self.library_searched(player);
+        // Both targeted players search as one event. Receipt collection does
+        // not shuffle, move cards or queue observers between their choices.
+        if !self
+            .state
+            .active_resolution()
+            .optional_searches
+            .as_ref()
+            .is_some_and(|sequence| sequence.required_top)
+        {
+            self.library_searched(player);
+        }
         let mut choice = self
             .state
             .resolving
@@ -750,7 +785,7 @@ impl Game {
                 .or_rollback("optional searches");
             let selected = sequence.simultaneous.as_mut().or_rollback("simultaneous");
             selected[player.index()] = found;
-            if sequence.next == sequence.players.len() {
+            if !sequence.required_top && sequence.next == sequence.players.len() {
                 let ordered = sequence.players.map(|p| (p, selected[p.index()]));
                 let moves = ordered
                     .into_iter()
@@ -812,29 +847,7 @@ impl Game {
                 !choice.defer_shuffle,
                 "a top search must shuffle before setting the top"
             );
-            // Searching leaves the found card in its original incarnation. The
-            // searcher witnesses the final top even when it was not revealed.
-            if self.state.players[player.index()].library.len() > 1 {
-                self.forget_library_top(player);
-            }
-            self.shuffle_library_except(player, &choice.selected);
-            let library = &mut self.state.players[player.index()].library;
-            for &id in &choice.selected {
-                let position = library
-                    .iter()
-                    .position(|&card| card == id)
-                    .or_rollback("commit search");
-                library.remove(position);
-                library.push(id);
-            }
-            if let Some(&id) = choice.selected.last() {
-                let top = self.object_ref(id);
-                if choice.spec.reveal {
-                    self.remember_library_top(player, top);
-                } else {
-                    self.remember_private_library_top(player, player, top);
-                }
-            }
+            self.place_searched_cards_on_top(player, &choice.selected, choice.spec.reveal);
             self.run_program();
             return;
         }
@@ -1099,9 +1112,38 @@ pub struct OptionalSearchSequence {
     pub maximum: u64,
     #[serde(skip)]
     pub tapped: bool,
+    #[serde(skip)]
+    pub required_top: bool,
 }
+
+impl OptionalSearchSequence {
+    fn participants(&self) -> &[Player] {
+        if self.land_controller_only || self.required_top && self.players[0] == self.players[1] {
+            &self.players[..1]
+        } else {
+            &self.players
+        }
+    }
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    pub(super) fn start_targeted_top_searches(&mut self, item: &SpellView) {
+        let mut players = self.program_players(PlayerSet::Targeted, item);
+        if let Some(first) = players.next() {
+            self.state.active_resolution_mut().optional_searches =
+                Some(Box::new(OptionalSearchSequence {
+                    players: [first, players.next().unwrap_or(first)],
+                    next: 0,
+                    land_controller_only: false,
+                    simultaneous: Some([None; 2]),
+                    maximum: 1,
+                    tapped: false,
+                    required_top: true,
+                }));
+        }
+    }
+
     pub(super) fn destroy_land_and_search(
         &mut self,
         item: &SpellView,
@@ -1133,6 +1175,7 @@ impl Game {
                 simultaneous: None,
                 maximum: 1 + u64::from(extra),
                 tapped: extra_basic_for_destroyed_land,
+                required_top: false,
             }));
     }
     pub(super) fn nonbasic_land_choice(&self, object: ObjectRef) -> bool {
@@ -1182,6 +1225,7 @@ impl Game {
                     simultaneous: None,
                     maximum: 1,
                     tapped: true,
+                    required_top: false,
                 }));
         }
     }
@@ -1194,12 +1238,7 @@ impl Game {
         if resolution.search.is_some() {
             return false;
         }
-        let participants = if sequence.land_controller_only {
-            1
-        } else {
-            sequence.players.len()
-        };
-        if let Some(&player) = sequence.players[..participants].get(sequence.next) {
+        if let Some(&player) = sequence.participants().get(sequence.next) {
             if sequence.simultaneous.is_some() {
                 self.choose_optional_search(player, true);
             } else {
@@ -1211,9 +1250,21 @@ impl Game {
                 .optional_searches
                 .take()
                 .or_rollback("optional searches");
-            if sequence.simultaneous.is_some() {
-                for player in sequence.players {
-                    self.shuffle_library_cards(player);
+            if let Some(selected) = sequence.simultaneous {
+                if sequence.required_top {
+                    for &player in sequence.participants() {
+                        self.library_searched(player);
+                    }
+                    for &player in sequence.participants() {
+                        let held = selected[player.index()]
+                            .filter(|&object| self.exact_search_shuffle_card(player, object))
+                            .map(|object| object.card);
+                        self.place_searched_cards_on_top(player, held.as_slice(), false);
+                    }
+                } else {
+                    for player in sequence.players {
+                        self.shuffle_library_cards(player);
+                    }
                 }
             }
             false
@@ -1226,19 +1277,29 @@ impl Game {
             .as_mut()
             .or_rollback("optional searches");
         sequence.next += 1;
-        let tapped = sequence.tapped;
+        let (tapped, maximum, required_top) =
+            (sequence.tapped, sequence.maximum, sequence.required_top);
         if accept {
-            resolution.search = Some(Box::new(SearchChoice {
+            let minimum = u64::from(required_top && self.library_card_count(player) != 0);
+            let (filter, destination) = if required_top {
+                (crate::SearchFilter::Any, SearchDestination::Top)
+            } else {
+                (
+                    crate::SearchFilter::BasicLand,
+                    SearchDestination::Battlefield,
+                )
+            };
+            self.state.active_resolution_mut().search = Some(Box::new(SearchChoice {
                 defer_shuffle: false,
                 spec: SearchSpec {
-                    filter: crate::SearchFilter::BasicLand,
-                    maximum: sequence.maximum,
-                    destination: SearchDestination::Battlefield,
+                    filter,
+                    maximum,
+                    destination,
                     tapped,
                     reveal: false,
                 },
                 entry_counters: &[],
-                minimum: 0,
+                minimum,
                 different_names: false,
                 include_graveyard: false,
                 distinct_colors: 0,

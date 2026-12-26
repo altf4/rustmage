@@ -265,6 +265,32 @@ impl Game {
             self.remember_public_hand(reference);
         }
     }
+    pub(super) fn reveal_and_exile_matching_hand_and_graveyard(
+        &mut self,
+        player: Player,
+        matches: impl Fn(&characteristic_query::CharacteristicQuery<'_>, CardId) -> bool,
+    ) {
+        let hand = self.exact_hand(player);
+        self.reveal_hand_refs(&hand);
+        let query = self.characteristic_query();
+        let cards = self
+            .state
+            .objects
+            .iter()
+            .enumerate()
+            .filter_map(|(index, object)| {
+                let id = index as CardId;
+                (object.owner == player
+                    && matches!(object.zone, Zone::Hand | Zone::Graveyard)
+                    && object.is_card()
+                    && matches(&query, id))
+                .then_some(id)
+            })
+            .collect::<Vec<_>>();
+        let events = self.move_objects_raw(&cards, Zone::Exile);
+        self.finish_zone_events(&events, &[]);
+    }
+
     pub(super) fn reveal_hand_distinct_mana_values(&mut self, player: Player) -> usize {
         let cards = self.exact_hand(player);
         self.reveal_hand_refs(&cards);

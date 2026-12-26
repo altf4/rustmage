@@ -1505,6 +1505,7 @@ impl<'g> FundingState<'g> {
                 let view = characteristic_query::CharacteristicQuery::in_world(self)
                     .object_view(source.card);
                 DamageSource {
+                    exile_damaged_if_dies_this_turn: false,
                     facts: DamageFacts::from_view(&view),
                     object: source.card,
                     reference: source,

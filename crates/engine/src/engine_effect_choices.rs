@@ -979,6 +979,7 @@ impl Game {
         }
         let graveyard_filter = match choice.kind {
             EffectChoiceKind::ReturnGraveyardToHand { kinds }
+            | EffectChoiceKind::ReturnGraveyardToHandExcept { kinds, .. }
             | EffectChoiceKind::ReturnUpToGraveyardToHand { kinds } => Some((kinds, None)),
             EffectChoiceKind::ReturnGraveyardToHandOrSubtype { kinds, subtype } => {
                 Some((kinds, Some(subtype)))
@@ -1023,6 +1024,9 @@ impl Game {
                 && ((kinds == 0 && subtype.is_none())
                     || self.current_kinds(object.card) & kinds != 0
                     || subtype.is_some_and(|subtype| self.has_subtype(object.card, subtype)))
+                && !matches!(choice.kind,
+                    EffectChoiceKind::ReturnGraveyardToHandExcept { excluded, .. }
+                        if excluded == object)
                 && !picks.contains(object);
         }
         let allowed_other_graveyard_card = || {
@@ -2390,11 +2394,21 @@ impl Game {
             .take()
             .or_rollback("pending choice");
         let resolution = self.state.active_resolution();
-        let item = &resolution.item;
-        let player = item.controller;
-        let instruction = resolution.program.get(resolution.pc.saturating_sub(1));
+        let player = resolution.item.controller;
+        let instruction = resolution
+            .program
+            .get(resolution.pc.saturating_sub(1))
+            .copied();
+        if instruction == Some(Instruction::ChooseGraveyardCreatureReturnRememberChoice) {
+            let selected = choice.selected[player.index()]
+                .first()
+                .copied()
+                .or_rollback("mandatory graveyard return choice");
+            self.state.active_resolution_mut().remembered_objects = Some(vec![selected].into());
+        }
+        let item = &self.state.active_resolution().item;
         let entry_counter = match instruction {
-            Some(Instruction::ChooseGraveyardReturnWithCounter(counter)) => Some((*counter, 1)),
+            Some(Instruction::ChooseGraveyardReturnWithCounter(counter)) => Some((counter, 1)),
             _ => None,
         };
         let tapped = matches!(
@@ -2476,7 +2490,7 @@ impl Game {
                 ability,
             }) = instruction
             {
-                let (item, ability) = (item.clone(), *ability);
+                let item = item.clone();
                 self.stage_entries_with_cleanup(
                     movements,
                     &item,
@@ -2675,6 +2689,7 @@ impl Game {
         object: ObjectRef,
         player: Player,
         counter: Option<CounterKind>,
+        delayed_sacrifice: Option<&SpellView>,
     ) {
         let card = &self.state.objects[object.card as usize];
         if self.object_ref(object.card) != object || card.zone != Zone::Graveyard {
@@ -2684,7 +2699,11 @@ impl Game {
         movement.controller = player;
         movement.choose_attacking_defender = true;
         movement.effect_counter = counter.map(|kind| (kind, 1));
-        self.stage_entries(vec![movement], None);
+        if let Some(item) = delayed_sacrifice {
+            self.stage_entries_with_delayed_sacrifice(vec![movement], item);
+        } else {
+            self.stage_entries(vec![movement], None);
+        }
     }
 
     pub(super) fn attacking_return_combat(&self, player: Player) -> bool {
@@ -5685,6 +5704,9 @@ impl Game {
             kind: match choice.kind {
                 // Existing public candidates show the available sacrifices.
                 EffectChoiceKind::SacrificeMatchingCardTypes(_) => EffectChoiceKind::Sacrifice,
+                EffectChoiceKind::ReturnGraveyardToHandExcept { kinds, .. } => {
+                    EffectChoiceKind::ReturnGraveyardToHand { kinds }
+                }
                 kind => kind,
             },
             amount: choice.amount,

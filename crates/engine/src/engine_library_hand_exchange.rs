@@ -228,8 +228,8 @@ impl Game {
                     o.card.is_creature()
                 }
                 HandDeploymentMode::ControllerPermanents { filter, .. } => {
-                    o.card.kind_mask() & crate::cards::PERMANENT_KINDS != 0
-                        && self.card_search_filter_matches(filter, player, object.card)
+                    self.card_search_filter_matches(filter, player, object.card)
+                        && self.can_offer_permanent_entry(object.card, player)
                 }
             }
     }

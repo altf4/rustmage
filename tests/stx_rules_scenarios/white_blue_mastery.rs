@@ -197,3 +197,176 @@ fn casting_without_paying_its_mana_cost_cannot_also_pay_the_printed_alternative(
     settle(&mut game);
     assert_eq!(game.state.players[p.index()].life, 21);
 }
+
+const ONE_WHITE: ManaCost = ManaCost {
+    colored: [1, 0, 0, 0, 0, 0],
+    generic: 0,
+};
+const GROUP_ALTERNATIVE: CardRules = CardRules {
+    effect: Effect::Creature(4, 4),
+    keywords: Keywords::FLYING,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::SelfAlternativeManaAndTapPermanents {
+            mana: ONE_WHITE,
+            count: 4,
+            filter: SacrificeFilter {
+                keywords: Keywords::FLYING,
+                source_only: false,
+                kinds: 1,
+                nonland: false,
+                other: false,
+                tokens: None,
+                artifact_enchantment_or_token: false,
+                subtype: None,
+            },
+        }],
+    }],
+    ..CardRules::EMPTY
+};
+const GRANTED_WHITE_ALTERNATIVE: CardRules = CardRules {
+    effect: Effect::Permanent,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::SpellAlternativeManaCost(ONE_WHITE)],
+    }],
+    ..CardRules::EMPTY
+};
+
+fn ordered_clause(game: &mut Game, clause: CastCostClause) {
+    let player = game.actor().unwrap();
+    let index = game
+        .observe(player)
+        .cast_costs
+        .unwrap()
+        .clauses
+        .iter()
+        .position(|row| row.clause == clause && !row.paid)
+        .unwrap();
+    act(
+        game,
+        Action::ChooseCastCost {
+            clause: index as u16,
+        },
+    );
+}
+
+#[test]
+fn a_printed_mana_and_tap_alternative_reserves_only_its_eligible_group() {
+    let creature = Card::from_name("Serra Angel").unwrap();
+    let artifact = Card::from_name("Short Bow").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (creature, &GROUP_ALTERNATIVE),
+        (artifact, &GRANTED_WHITE_ALTERNATIVE),
+    ]);
+    for player in [Player::P0, Player::P1] {
+        let opponent = player.other();
+        let mut game = scenario(player);
+        game.state.players[player.index()].mana = ONE_WHITE.colored;
+        let spell = spawn(&mut game, player, creature, Zone::Hand);
+        let natural = put(&mut game, player, "Healer's Hawk", Zone::Battlefield);
+        let gained = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+        game.state.objects[gained as usize].gained_keywords = Keywords::FLYING;
+        game.state.objects[gained as usize].summoning_sick = true;
+        let third = put(&mut game, player, "Healer's Hawk", Zone::Battlefield);
+        let tapped = put(&mut game, player, "Healer's Hawk", Zone::Battlefield);
+        game.state.objects[tapped as usize].tapped = true;
+        let enemy = put(&mut game, opponent, "Healer's Hawk", Zone::Battlefield);
+        let noncreature = put(&mut game, player, "Swiftfoot Boots", Zone::Battlefield);
+        game.state.objects[noncreature as usize].gained_keywords = Keywords::FLYING;
+
+        let dedicated = Action::AnnouncePrintedManaAlternative {
+            object: game.object_ref(spell),
+            face: CastFace::Normal,
+            cost: ONE_WHITE,
+            flash_surcharge: false,
+            origin: PaidCastOrigin::Ordinary,
+        };
+        let normal = Action::AnnounceCast { card: spell };
+        reject(&mut game, dedicated.clone());
+        reject(&mut game, normal.clone());
+
+        let mut full = game.clone();
+        full.state.players[player.index()].mana = [2, 0, 0, 0, 0, 3];
+        act(&mut full, normal);
+        pay(&mut full);
+        assert!(
+            full.state
+                .stack
+                .last()
+                .unwrap()
+                .cast
+                .unwrap()
+                .printed_mana_alternative
+                .is_none()
+        );
+        assert!(!full.object_view(natural).tapped);
+
+        let mut granted = game.clone();
+        let provider = spawn(&mut granted, player, artifact, Zone::Battlefield);
+        let external = Action::AnnounceCastWithManaAlternative {
+            object: granted.object_ref(spell),
+            provider: granted.object_ref(provider),
+            face: CastFace::Normal,
+            cost: ONE_WHITE,
+            flash_surcharge: false,
+            origin: PaidCastOrigin::Ordinary,
+        };
+        act(&mut granted, external);
+        pay(&mut granted);
+        assert!(!granted.object_view(gained).tapped);
+
+        let fourth = put(&mut game, player, "Llanowar Elves", Zone::Battlefield);
+        game.state.objects[fourth as usize].gained_keywords = Keywords::FLYING;
+        game.increase_spell_generic_cost_this_turn(player, 1);
+        // The fourth flyer is also the only available mana producer.
+        reject(&mut game, dedicated.clone());
+        game.state.players[player.index()].mana[5] = 1;
+        let checkpoint = game.snapshot();
+        let index = game
+            .legal_actions()
+            .iter()
+            .position(|row| *row == dedicated)
+            .unwrap();
+        let mut indexed = game.clone();
+        indexed
+            .apply_index(player, indexed.revision(), index)
+            .unwrap();
+        act(&mut game, dedicated.clone());
+        assert_eq!(game.snapshot(), indexed.snapshot());
+        game.restore(&checkpoint).unwrap();
+        act(&mut game, dedicated);
+        assert_eq!(game.snapshot(), indexed.snapshot());
+
+        act(&mut game, Action::BeginOrderedCosts);
+        ordered_clause(&mut game, CastCostClause::Mana);
+        pay(&mut game);
+        ordered_clause(&mut game, CastCostClause::Additional);
+        for id in [tapped, enemy, noncreature] {
+            let object = game.object_ref(id);
+            reject(&mut game, Action::ChooseAdditionalCost { object });
+        }
+        let object = game.object_ref(natural);
+        let first = Action::ChooseAdditionalCost { object };
+        act(&mut game, first.clone());
+        reject(&mut game, first);
+        for id in [gained, third, fourth] {
+            let object = game.object_ref(id);
+            act(&mut game, Action::ChooseAdditionalCost { object });
+        }
+
+        for id in [natural, gained, third, fourth] {
+            assert!(game.object_view(id).tapped);
+        }
+        for id in [enemy, noncreature] {
+            assert!(!game.object_view(id).tapped);
+        }
+        let cast = game.state.stack.last().unwrap().cast.unwrap();
+        assert_eq!(cast.printed_mana_alternative, Some(ONE_WHITE));
+        assert_eq!(cast.payment, [1, 0, 0, 0, 0, 1]);
+        settle(&mut game);
+        assert_eq!(game.object_view(spell).zone, Zone::Battlefield);
+    }
+}
