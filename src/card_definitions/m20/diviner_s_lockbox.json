@@ -110,5 +110,6 @@
     "oracle_text_sha256": "ae6900f0958174924b034fb1e310305121e87f99a0c8e67e869dfc0907a98e4d",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_artifacts.rs::diviners_lockbox_reveals_after_naming_and_draws_three_on_a_match"
 }

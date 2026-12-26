@@ -100,5 +100,6 @@
     "oracle_text_sha256": "4f7efb911fb5a0138aeda1c6d686c526bda632644dcd1009c36a7a7e736be5ef",
     "response_sha256": "100790203737efeeee48d37030fe1a3cf2df10e02a7b663dd97f1ad64f40f224"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_artifacts.rs::vilis_draws_for_each_paid_life_event_while_warchief_grows_only_on_the_first"
 }

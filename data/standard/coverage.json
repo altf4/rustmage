@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "0486a44c73785779a1193e23333944013e433c2d998f480c90778b42144087cc",
+  "catalogue_version": "e57ccc062e27658e77a1feb970befef72448fe214769b1a97e5773b8b65d8cb0",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 9645,
+  "implemented_total": 9666,
   "token_definitions": 373,
   "emblem_definitions": 40,
   "adventure_definitions": 105,
@@ -77386,8 +77386,8 @@
     {
       "name": "Air Elemental",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/air_elemental.rs",
       "set": "m20"
     },
@@ -77434,8 +77434,8 @@
     {
       "name": "Anvilwrought Raptor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/anvilwrought_raptor.rs",
       "set": "m20"
     },
@@ -77474,16 +77474,16 @@
     {
       "name": "Barony Vampire",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/barony_vampire.rs",
       "set": "m20"
     },
     {
       "name": "Bartizan Bats",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/bartizan_bats.rs",
       "set": "m20"
     },
@@ -77562,8 +77562,8 @@
     {
       "name": "Bogstomper",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/bogstomper.rs",
       "set": "m20"
     },
@@ -77858,8 +77858,8 @@
     {
       "name": "Diviner's Lockbox",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/diviner_s_lockbox.rs",
       "set": "m20"
     },
@@ -78098,8 +78098,8 @@
     {
       "name": "Goblin Assailant",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/goblin_assailant.rs",
       "set": "m20"
     },
@@ -78154,8 +78154,8 @@
     {
       "name": "Grafdigger's Cage",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/grafdigger_s_cage.rs",
       "set": "m20"
     },
@@ -78626,8 +78626,8 @@
     {
       "name": "Nimble Birdsticker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/nimble_birdsticker.rs",
       "set": "m20"
     },
@@ -78938,8 +78938,8 @@
     {
       "name": "Scuttlemutt",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/scuttlemutt.rs",
       "set": "m20"
     },
@@ -79002,8 +79002,8 @@
     {
       "name": "Siege Mastodon",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/siege_mastodon.rs",
       "set": "m20"
     },
@@ -79034,16 +79034,16 @@
     {
       "name": "Snapping Drake",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/snapping_drake.rs",
       "set": "m20"
     },
     {
       "name": "Sorcerer of the Fang",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/sorcerer_of_the_fang.rs",
       "set": "m20"
     },
@@ -79122,16 +79122,16 @@
     {
       "name": "Steel Overseer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/steel_overseer.rs",
       "set": "m20"
     },
     {
       "name": "Stone Golem",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/stone_golem.rs",
       "set": "m20"
     },
@@ -79250,8 +79250,8 @@
     {
       "name": "Vampire of the Dire Moon",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/vampire_of_the_dire_moon.rs",
       "set": "m20"
     },
@@ -79266,8 +79266,8 @@
     {
       "name": "Vengeful Warchief",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/vengeful_warchief.rs",
       "set": "m20"
     },
@@ -79282,8 +79282,8 @@
     {
       "name": "Vilis, Broker of Blood",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/vilis_broker_of_blood.rs",
       "set": "m20"
     },
@@ -79314,8 +79314,8 @@
     {
       "name": "Volcanic Dragon",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/volcanic_dragon.rs",
       "set": "m20"
     },
@@ -79330,8 +79330,8 @@
     {
       "name": "Vorstclaw",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/vorstclaw.rs",
       "set": "m20"
     },
@@ -79442,8 +79442,8 @@
     {
       "name": "Yoked Ox",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/yoked_ox.rs",
       "set": "m20"
     },

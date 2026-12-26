@@ -85,5 +85,6 @@
     "oracle_text_sha256": "f5420d3679159b9872fda725b10266783ced5e829ce5d4f055536cfa941b7e02",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_artifacts.rs::grafdiggers_cage_stops_graveyard_creature_entry_and_expires_with_its_source"
 }

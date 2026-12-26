@@ -75,5 +75,6 @@
     "oracle_text_sha256": "e8e32bc837a4c01e9ac12381470b3a34797b31a6d6fd93b3f91f7af0b194015d",
     "response_sha256": "100790203737efeeee48d37030fe1a3cf2df10e02a7b663dd97f1ad64f40f224"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_artifacts.rs::sorcerer_of_the_fang_targets_an_opponent_or_planeswalker_and_taps_as_a_cost"
 }

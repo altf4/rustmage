@@ -55,5 +55,6 @@
     "oracle_text_sha256": "e3137275cbb6cfc2cbf4db2d887300eb316741f2827fb056eba2e4e3eae90652",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_artifacts.rs::printed_creature_stats_subtypes_and_keywords_survive_a_normal_cast"
 }
