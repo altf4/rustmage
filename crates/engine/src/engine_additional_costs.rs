@@ -513,6 +513,7 @@ impl Game {
             | EffectChoiceKind::ReturnToHand
             | EffectChoiceKind::RemoveCreatureCounters(_)
             | EffectChoiceKind::RemoveCreatureCounter(_)
+            | EffectChoiceKind::RemoveOnePermanentCounter { .. }
             | EffectChoiceKind::RemoveChosenXPermanentCounters { .. }
             | EffectChoiceKind::RemovePermanentCounters { .. }
             | EffectChoiceKind::RemoveOtherPermanentCounters { .. }
@@ -638,6 +639,7 @@ impl Game {
             | EffectChoiceKind::ReturnToHand
             | EffectChoiceKind::RemoveCreatureCounters(_)
             | EffectChoiceKind::RemoveCreatureCounter(_)
+            | EffectChoiceKind::RemoveOnePermanentCounter { .. }
             | EffectChoiceKind::RemoveChosenXPermanentCounters { .. }
             | EffectChoiceKind::RemovePermanentCounters { .. }
             | EffectChoiceKind::RemoveOtherPermanentCounters { .. }
@@ -1681,6 +1683,13 @@ impl Game {
                 requirement.kind.is_none_or(|expected| expected == kind)
                     && counter_cost_bearer(self, a.item.controller, object, requirement)
             }));
+            if let StackKind::ActivatedAbility { ability } = a.item.kind
+                && let Some(source) = a.item.source
+                && activations::tap_before_single_counter_cost(source.card.activation(ability))
+            {
+                // The selected counter may supply the haste needed for the tap.
+                self.tap_objects_as(a.item.controller, &[source.id]);
+            }
             self.pay_selected_creature_counters(&mut a.item, selected);
             a.additional_paid = true;
             return;

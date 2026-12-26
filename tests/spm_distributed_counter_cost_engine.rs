@@ -192,6 +192,32 @@ fn one_counter_and_a_tap_cost_can_share_the_source_or_use_a_controlled_walker() 
 }
 
 #[test]
+fn a_source_can_tap_before_removing_its_own_haste_counter() {
+    let _rules = fixture_rules::activate(&[(
+        Card::from_name("Solemn Simulacrum").unwrap(),
+        &SINGLE_PERMANENT_COUNTER_DRAW,
+    )]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let source = put(&mut game, player, "Solemn Simulacrum", Zone::Battlefield);
+    game.state.objects[source as usize].summoning_sick = true;
+    reject(&mut game, draw_activation(source));
+    game.add_counter(source, CounterKind::Haste, 1);
+    assert!(game.keywords(source).contains(Keywords::HASTE));
+
+    act(&mut game, draw_activation(source));
+    let payment = remove_counter(game.object_ref(source), CounterKind::Haste);
+    act(&mut game, payment);
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut game);
+    }
+    assert!(game.object_view(source).tapped);
+    assert!(!game.keywords(source).contains(Keywords::HASTE));
+    settle(&mut game);
+    assert_eq!(game.hand_count(player), 1);
+}
+
+#[test]
 fn repeated_and_split_selections_pay_exact_artifacts_without_targets() {
     let _rules = fixture_rules::activate(&[(Card::from_name("Solemn Simulacrum").unwrap(), &DRAW)]);
     let player = Player::P0;

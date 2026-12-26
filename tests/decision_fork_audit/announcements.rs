@@ -5,6 +5,7 @@ const BODY: CardRules = opener(3, 4);
 pub(super) fn exercise(audit: &mut Audit) {
     loyalty_copy_retargets(audit);
     order_copies_of_resolution_casts(audit);
+    choose_one_permanent_counter(audit);
     // These declarations all change either what can be targeted or the
     // remaining cost clauses. Carry each choice through actual payment.
     for (name, answer) in [
@@ -80,6 +81,29 @@ pub(super) fn exercise(audit: &mut Audit) {
         t.act(Action::ChooseConspire { pay: true });
         t.finish_payment();
     }
+}
+
+fn choose_one_permanent_counter(audit: &mut Audit) {
+    let walker = "Teyo, the Shieldmage";
+    let mut t = Deal::new(&["Tuktuk Rubblefort", walker, "Soul Diviner"]).start(audit);
+    t.resolve("Tuktuk Rubblefort");
+    t.resolve(walker);
+    t.resolve("Soul Diviner");
+    let walker = t.id(walker);
+    let diviner = t.id("Soul Diviner");
+    let loyalty_before = t.game().counter_count(walker, CounterKind::Loyalty);
+    t.announce_ability("Soul Diviner", 0);
+    let object = t.game().object_ref(walker);
+    t.act(Action::ChooseCreatureCounterCost {
+        object,
+        counter: CounterKind::Loyalty,
+    });
+    t.finish_payment();
+    assert!(t.game().object_view(diviner).tapped);
+    assert_eq!(
+        t.game().counter_count(walker, CounterKind::Loyalty),
+        loyalty_before - 1
+    );
 }
 
 fn loyalty_copy_retargets(audit: &mut Audit) {
