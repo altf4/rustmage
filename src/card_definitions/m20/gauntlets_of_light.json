@@ -110,5 +110,6 @@
     "oracle_text_sha256": "44dd016ee45852b70f059a8fb1ce70fe2685a95f627f43fe551355a94f1dab24",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_white_blue_permanents.rs::gauntlets_uses_toughness_in_combat_and_grants_the_bearer_untap"
 }

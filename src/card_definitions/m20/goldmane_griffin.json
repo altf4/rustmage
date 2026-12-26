@@ -75,5 +75,6 @@
     "oracle_text_sha256": "0d96d0ddb80b87cfb73665cd1fa317554cb497fd3f4ae0a32337a098afdb75cf",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_white_blue_choices.rs::goldmane_griffin_finds_ajani_in_the_chosen_zones"
 }

@@ -95,5 +95,6 @@
     "oracle_text_sha256": "32e7e7121250d4c23af85d739a7006f61a4f3d1313d8cd068618c7284a6278d9",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_white_blue_permanents.rs::celestial_wind_modes_use_live_flyers_and_messenger_needs_a_yanling_planeswalker"
 }

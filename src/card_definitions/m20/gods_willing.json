@@ -55,5 +55,6 @@
     "oracle_text_sha256": "b135301e4b9bee51413d9d6d99bf83181962ddbaf2ab168749116953d05c6e0a",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_white_blue_choices.rs::gods_willing_chooses_protection_before_scrying"
 }

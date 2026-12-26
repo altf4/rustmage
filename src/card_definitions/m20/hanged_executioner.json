@@ -95,5 +95,6 @@
     "oracle_text_sha256": "e7ea5668f5696139243225f6b4ca264853cbbfe9cab3463e8858801ed533c9a1",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_white_blue_permanents.rs::executioner_makes_a_flying_spirit_and_herald_targets_other_flyers"
 }

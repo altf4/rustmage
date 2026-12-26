@@ -105,5 +105,6 @@
     "oracle_text_sha256": "9745419878cc8125dede2221d80168fc58b8fb9ec392dc58c080349aa8bdad3c",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_white_blue_permanents.rs::hard_cover_grants_the_enchanted_creatures_controller_a_tap_loot"
 }

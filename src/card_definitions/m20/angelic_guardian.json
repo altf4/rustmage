@@ -105,5 +105,6 @@
     "oracle_text_sha256": "9980188889e270eeda57b6ecbec646201a12a4e61bf1a34e9a81f66a9a86b319",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_white_blue_permanents.rs::guardian_protects_the_declaration_and_pegasus_needs_company"
 }

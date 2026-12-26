@@ -75,5 +75,6 @@
     "oracle_text_sha256": "a25c2b4ac814524ec2db88300e0a3e042d0bfe3101b00cbe0209b07215151e31",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_white_blue_choices.rs::boreal_elemental_taxes_opposing_spells_with_its_binding"
 }

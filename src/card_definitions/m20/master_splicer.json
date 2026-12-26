@@ -85,5 +85,6 @@
     "oracle_text_sha256": "a9b67c4af833cbafd88c7b2fc06a8471090d40ed04613f6f5396ea26781f24b5",
     "response_sha256": "100790203737efeeee48d37030fe1a3cf2df10e02a7b663dd97f1ad64f40f224"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_white_blue_permanents.rs::master_splicer_creates_a_phyrexian_golem_and_boosts_only_its_controllers_golems"
 }

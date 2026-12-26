@@ -70,5 +70,6 @@
     "oracle_text_sha256": "3c050f8d01d0a8d46f0c97fd35f6e096df8088ebf7627313a585126b11ce8d96",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_white_blue_choices.rs::leyline_of_anticipation_lets_its_controller_cast_a_sorcery_during_opposing_upkeep"
 }

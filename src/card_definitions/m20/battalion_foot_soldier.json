@@ -70,5 +70,6 @@
     "oracle_text_sha256": "838346be53d2038ed8e27925e7401f5370d4659df5ccbf02326cca49c281489c",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_white_blue_choices.rs::battalion_can_decline_or_search_for_two_exact_names_and_reveal_them"
 }

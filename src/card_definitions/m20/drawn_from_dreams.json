@@ -45,5 +45,6 @@
     "oracle_text_sha256": "e3f7de1403f2d4575c4c6c0c3231341fcaeede9372fcda031759f75868debcda",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_white_blue_choices.rs::drawn_from_dreams_takes_two_from_private_seven_and_octoprophet_scries_two"
 }
