@@ -643,6 +643,8 @@ define_actions! {
     DeclineForage,
     RevealMiracle,
     DeclineMiracle,
+    RevealDrawnCard,
+    DeclineDrawnCardReveal,
     AnnounceCounterGraveyard { card: CardId },
     AnnounceGraveyardAdditionalCosts { card: CardId },
     AnnounceGraveyardFinality { card: CardId, sneak: bool },

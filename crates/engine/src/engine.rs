@@ -129,7 +129,7 @@ pub mod miracle;
 #[path = "engine_storm.rs"]
 pub mod storm;
 pub use cascade::CascadeView;
-pub use miracle::{DrawReplacementView, MiracleChoiceView};
+pub use miracle::{DrawReplacementView, FirstDrawRevealView, MiracleChoiceView};
 #[doc(hidden)]
 #[path = "engine_paradigm.rs"]
 pub mod paradigm;
@@ -4677,6 +4677,8 @@ pub struct Observation {
     pub exile_landfall_returns: Option<Vec<suspend::ExileLandfallReturnView>>,
     pub cascade: Option<CascadeView>,
     pub miracle: Option<MiracleChoiceView>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub first_draw_reveal: Option<FirstDrawRevealView>,
     pub adventures: Vec<AdventurePermission>,
     pub spell_characteristics: Vec<SpellCharacteristicsView>,
     pub plotted_cards: Vec<PlottedCard>,
@@ -7612,6 +7614,9 @@ impl Game {
                     }
                     return false;
                 }
+                if self.first_draw_reveal_view(player).is_some() {
+                    return emit(Action::RevealDrawnCard) || emit(Action::DeclineDrawnCardReveal);
+                }
                 if self
                     .miracle_choice_view(player)
                     .is_some_and(|v| v.can_reveal)
@@ -9896,8 +9901,10 @@ impl Game {
                     }
                 }
             }
-            Action::RevealMiracle => self.choose_miracle_reveal(true),
-            Action::DeclineMiracle => self.choose_miracle_reveal(false),
+            Action::RevealMiracle | Action::RevealDrawnCard => self.choose_first_draw_reveal(true),
+            Action::DeclineMiracle | Action::DeclineDrawnCardReveal => {
+                self.choose_first_draw_reveal(false);
+            }
             Action::CastExiledDuringResolution { object, face }
             | Action::CastRevealedDuringResolution { object, face } => {
                 self.cast_during_resolution_with_cost(actor, object, face, None)
@@ -12651,7 +12658,7 @@ impl Game {
                 let event = self.move_object(id, Zone::Hand);
                 if event.moved && event.destination == Zone::Hand {
                     self.card_drawn(p, event.after);
-                    self.offer_miracle_reveal(p, id);
+                    self.offer_first_draw_reveal(p, id);
                     Some(event.after)
                 } else {
                     None
@@ -16756,6 +16763,9 @@ impl Game {
                 Pending::MiracleReveal { .. } if self.draw_replacement_view().is_some() => {
                     "draw_replacement"
                 }
+                Pending::MiracleReveal { .. } if self.first_draw_reveal_pending() => {
+                    "first_draw_reveal"
+                }
                 Pending::MiracleReveal { .. } => "miracle_reveal",
                 Pending::ResolutionCasts { .. } => "resolution_casts",
                 Pending::ManaLotSpend { .. } => "mana_lot_spend",
@@ -17132,6 +17142,7 @@ impl Game {
                 .as_ref()
                 .and_then(|r| r.cascade.as_deref()?.view().cloned()),
             miracle: self.miracle_choice_view(viewer),
+            first_draw_reveal: self.first_draw_reveal_view(viewer),
             draw_replacement: self.draw_replacement_view(),
             resolution_free_casts: s
                 .resolution_free_casts
@@ -17139,6 +17150,7 @@ impl Game {
                 .filter(|f| {
                     self.shares_information(viewer, f.player)
                         || (f.origin == Zone::Library && self.public_library_cast_offer())
+                        || (f.origin == Zone::Hand && self.public_draw_copy_cast_offer())
                         || !(matches!(f.origin, Zone::Hand | Zone::Library)
                             || f.alternative_cost.is_some())
                 })

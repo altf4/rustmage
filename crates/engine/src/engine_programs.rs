@@ -6355,6 +6355,11 @@ impl Game {
                         return Ok(());
                     }
                 }
+                Instruction::CopyRevealedDrawMayCast { generic_reduction } => {
+                    if self.offer_revealed_draw_copy_cast(&item, generic_reduction) {
+                        return Ok(());
+                    }
+                }
                 Instruction::OfferMiracleCast(cost) => {
                     if self.offer_miracle_cast(&item, cost) {
                         return Ok(());

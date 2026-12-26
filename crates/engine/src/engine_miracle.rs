@@ -1,6 +1,7 @@
 //! First-draw revelation and deferred draws are private, owned transactions.
 use super::*;
 use crate::cards::StaticAbilityFragment;
+use ability_world::CharacteristicWorld;
 use std::collections::VecDeque;
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Serialize)]
@@ -10,11 +11,26 @@ pub struct MiracleChoiceView {
     pub can_reveal: bool,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, Serialize)]
+pub struct FirstDrawRevealView {
+    pub object: ObjectRef,
+    pub card: Card,
+    pub source: ObjectRef,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+enum RevealKind {
+    Miracle(Option<(AttachmentTriggerView, u16)>),
+    FirstDraw { source: ObjectRef, trigger: u16 },
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct RevealChoice {
     player: Player,
     object: ObjectRef,
-    grant: Option<(AttachmentTriggerView, u16)>,
+    kind: RevealKind,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Serialize)]
@@ -67,6 +83,15 @@ enum DrawFollowup {
     Discard(u16),
     RevealAndRemoveSourceLoyalty,
 }
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct DrawCompletion {
+    player: Player,
+    object: ObjectRef,
+    resolution: u64,
+    followup: DrawFollowup,
+}
+
 impl DrawRequest {
     fn replace_exact_draw(&mut self) {
         if self
@@ -103,6 +128,7 @@ pub(super) struct MiracleState {
     choice: Option<RevealChoice>,
     draw_order: Option<DrawOrder>,
     remaining_choices: VecDeque<RevealChoice>,
+    after_reveal: Option<DrawCompletion>,
     draws: VecDeque<DrawRequest>,
     cycling_cast: bool,
     life_loss_after_draw: Option<(Player, i128)>,
@@ -289,62 +315,94 @@ impl Game {
             .as_ref()
             .is_some_and(|s| s.choice.is_some() || s.draw_order.is_some())
     }
-    pub(super) fn miracle_choice_view(&self, viewer: Player) -> Option<MiracleChoiceView> {
+    fn private_draw_reveal(&self, viewer: Player) -> Option<&RevealChoice> {
         let choice = self.state.miracle.as_ref()?.choice.as_ref()?;
-        if !self.shares_information(viewer, choice.player)
-            || !matches!(self.state.pending, Pending::MiracleReveal { .. })
-        {
+        (self.shares_information(viewer, choice.player)
+            && matches!(self.state.pending, Pending::MiracleReveal { .. }))
+        .then_some(choice)
+    }
+
+    pub(super) fn miracle_choice_view(&self, viewer: Player) -> Option<MiracleChoiceView> {
+        let choice = self.private_draw_reveal(viewer)?;
+        let RevealKind::Miracle(grant) = &choice.kind else {
             return None;
-        }
+        };
         Some(MiracleChoiceView {
             object: choice.object,
             card: self.state.objects[choice.object.card as usize].card,
-            can_reveal: choice.grant.is_some(),
+            can_reveal: grant.is_some(),
         })
     }
-    pub(super) fn offer_miracle_reveal(&mut self, player: Player, card: CardId) {
+
+    pub(super) fn first_draw_reveal_pending(&self) -> bool {
+        self.state
+            .miracle
+            .as_ref()
+            .and_then(|state| state.choice.as_ref())
+            .is_some_and(|choice| matches!(choice.kind, RevealKind::FirstDraw { .. }))
+    }
+
+    pub(super) fn first_draw_reveal_view(&self, viewer: Player) -> Option<FirstDrawRevealView> {
+        let choice = self.private_draw_reveal(viewer)?;
+        let RevealKind::FirstDraw { source, .. } = choice.kind else {
+            return None;
+        };
+        Some(FirstDrawRevealView {
+            object: choice.object,
+            card: self.state.objects[choice.object.card as usize].card,
+            source,
+        })
+    }
+
+    pub(super) fn offer_first_draw_reveal(&mut self, player: Player, card: CardId) {
         if self.state.players[player.index()].cards_drawn_this_turn != 1 {
             return;
         }
         let object = self.object_ref(card);
         let definition = self.state.objects[card as usize].card;
         let mut choices = VecDeque::new();
-        for &id in &self.state.static_sources {
-            let source = self.object_view(id);
-            if source.zone != Zone::Battlefield
-                || source.controller != player
-                || !source.printed_abilities_available()
-            {
+        let world = self.characteristic_query();
+        for &id in self.draw_rule_sources().iter() {
+            if !self.on_battlefield(id) || self.state.objects[id as usize].controller != player {
                 continue;
             }
-            for group in source.card.static_ability_groups() {
+            let source = self.object_ref(id);
+            let card = world.recipe(id).definition;
+            for (index, group) in card.static_ability_groups().iter().enumerate() {
                 for fragment in group.fragments {
-                    if let StaticAbilityFragment::HandMiracle { filter, ability } = *fragment {
-                        let grant = (filter.matches(definition)
-                            && self.state.objects[card as usize].zone == Zone::Hand)
-                            .then(|| {
+                    let kind = match *fragment {
+                        StaticAbilityFragment::HandMiracle { filter, ability }
+                            if world.printed_abilities_available(id) =>
+                        {
+                            // Keep a private slot even when its filter rejects the hidden card.
+                            let grant = filter.matches(definition).then(|| {
                                 (
                                     AttachmentTriggerView {
-                                        grantor: source.reference,
-                                        granting_card: source.card,
+                                        grantor: source,
+                                        granting_card: card,
                                         recipient: object,
                                         defender: None,
                                         static_origin: None,
                                         granted: true,
-                                        origin: source.copied_grant_origin(),
+                                        origin: world.object_view(id).copied_grant_origin(),
                                     },
                                     ability,
                                 )
                             });
-                        // Keep one private slot per public grant, even when its
-                        // filter rejects the hidden card. Otherwise the number
-                        // of decisions would reveal that card's eligibility.
-                        choices.push_back(RevealChoice {
-                            player,
-                            object,
-                            grant,
-                        });
-                    }
+                            RevealKind::Miracle(grant)
+                        }
+                        StaticAbilityFragment::RevealFirstDraw { trigger }
+                            if world.continuous_group_available(source, index, group) =>
+                        {
+                            RevealKind::FirstDraw { source, trigger }
+                        }
+                        _ => continue,
+                    };
+                    choices.push_back(RevealChoice {
+                        player,
+                        object,
+                        kind,
+                    });
                 }
             }
         }
@@ -625,54 +683,23 @@ impl Game {
                 if let Some(object) = self.draw_one_unreplaced_object(player)
                     && let Some((id, followup)) = request.followup
                 {
-                    let resolving = self
-                        .state
-                        .resolving
-                        .as_mut()
-                        .or_rollback("draw followup must have its resolution");
-                    assert_eq!(
-                        resolving.item.id, id,
-                        "draw request belongs to a different resolution"
-                    );
-                    match followup {
-                        DrawFollowup::RememberObject => {
-                            resolving
-                                .remembered_objects
-                                .get_or_insert_default()
-                                .push(object);
-                        }
-                        DrawFollowup::Remember => {
-                            let count = resolving
-                                .remembered_draws
-                                .as_mut()
-                                .or_rollback("remembered draw counter");
-                            *count = count
-                                .checked_add(1)
-                                .capacity("remembered draw count exhausted");
-                        }
-                        DrawFollowup::Discard(count) => {
-                            resolving.discards[player.index()] = usize::from(count);
-                            // Further draws from this request need no followup.
-                            request.followup = None;
-                        }
-                        DrawFollowup::RevealAndRemoveSourceLoyalty => {
-                            let source = resolving.item.source.map(|source| source.object);
-                            self.remember_public_hand(object);
-                            if let Some(source) = source
-                                && self.on_battlefield(source.card)
-                                && self.object_ref(source.card) == source
-                            {
-                                let value = self.state.objects[object.card as usize]
-                                    .card
-                                    .front_face()
-                                    .fixed_mana_value();
-                                let kind = CounterKind::Loyalty;
-                                let amount = value.min(self.counter_count(source.card, kind));
-                                if amount != 0 {
-                                    self.pay_counters(source.card, &Counters::of(kind, amount));
-                                }
-                            }
-                        }
+                    let completion = DrawCompletion {
+                        player,
+                        object,
+                        resolution: id,
+                        followup,
+                    };
+                    if self.miracle_choice_pending() {
+                        self.state
+                            .miracle
+                            .as_mut()
+                            .or_rollback("first draw reveal")
+                            .after_reveal = Some(completion);
+                    } else {
+                        self.complete_draw_followup(completion);
+                    }
+                    if matches!(followup, DrawFollowup::Discard(_)) {
+                        request.followup = None;
                     }
                 }
                 if self.miracle_choice_pending() {
@@ -682,6 +709,56 @@ impl Game {
             }
         }
     }
+    fn complete_draw_followup(&mut self, draw: DrawCompletion) {
+        let resolution = self
+            .state
+            .resolving
+            .as_mut()
+            .or_rollback("draw followup resolution");
+        assert_eq!(
+            resolution.item.id, draw.resolution,
+            "draw followup resolution"
+        );
+        match draw.followup {
+            DrawFollowup::RememberObject => {
+                resolution
+                    .remembered_objects
+                    .get_or_insert_default()
+                    .push(draw.object);
+            }
+            DrawFollowup::Remember => {
+                let count = resolution
+                    .remembered_draws
+                    .as_mut()
+                    .or_rollback("remembered draw count");
+                *count = count
+                    .checked_add(1)
+                    .capacity("remembered draw count exhausted");
+            }
+            DrawFollowup::Discard(count) => {
+                resolution.discards[draw.player.index()] = usize::from(count);
+            }
+            DrawFollowup::RevealAndRemoveSourceLoyalty => {
+                let source = resolution.item.source.map(|source| source.object);
+                self.remember_public_hand(draw.object);
+                if let Some(source) = source
+                    && self.on_battlefield(source.card)
+                    && self.object_ref(source.card) == source
+                {
+                    let value = self.state.objects[draw.object.card as usize]
+                        .card
+                        .front_face()
+                        .fixed_mana_value();
+                    let kind = CounterKind::Loyalty;
+                    let amount = value.min(self.counter_count(source.card, kind));
+                    if amount != 0 {
+                        self.pay_counters(source.card, &Counters::of(kind, amount));
+                    }
+                }
+            }
+        }
+    }
+
     pub(super) fn draw_replacement_view(&self) -> Option<DrawReplacementView> {
         let order = self.state.miracle.as_ref()?.draw_order.as_ref()?;
         Some(DrawReplacementView {
@@ -805,7 +882,7 @@ impl Game {
             });
         true
     }
-    pub(super) fn choose_miracle_reveal(&mut self, reveal: bool) {
+    pub(super) fn choose_first_draw_reveal(&mut self, reveal: bool) {
         let choice = self
             .state
             .miracle
@@ -815,18 +892,25 @@ impl Game {
             .take()
             .or_rollback("pending choice");
         if reveal {
-            let (grant, ability) = choice.grant.or_rollback("grant");
             self.remember_public_hand(choice.object);
-            let mut source = self.cast_preview(
-                choice.player,
-                choice.object.card,
-                Zone::Hand,
-                choice.object,
-                0,
-                [0; 6],
-            );
-            source.cast = None;
-            self.queue_granted_spell_trigger(&source, grant, ability);
+            match choice.kind {
+                RevealKind::Miracle(grant) => {
+                    let (grant, ability) = grant.or_rollback("grant");
+                    let mut source = self.cast_preview(
+                        choice.player,
+                        choice.object.card,
+                        Zone::Hand,
+                        choice.object,
+                        0,
+                        [0; 6],
+                    );
+                    source.cast = None;
+                    self.queue_granted_spell_trigger(&source, grant, ability);
+                }
+                RevealKind::FirstDraw { source, trigger } => {
+                    self.queue_revealed_first_draw(source, trigger, choice.object);
+                }
+            }
         }
         // Every grant gets its own immediate reveal choice. Do not resume the
         // enclosing draw or put triggers on the stack between these choices.
@@ -835,8 +919,64 @@ impl Game {
             state.choice = Some(next);
             return;
         }
+        if let Some(completion) = state.after_reveal.take() {
+            self.complete_draw_followup(completion);
+        }
         self.finish_pending_draws();
     }
+    fn queue_revealed_first_draw(&mut self, source: ObjectRef, trigger: u16, object: ObjectRef) {
+        let recipe = self.copiable_recipe(object);
+        if recipe.kinds() & (4 | 8) == 0 {
+            return;
+        }
+        let provider = self.object_view(source.card);
+        if provider.reference == source && self.queue_trigger(&provider, usize::from(trigger)) {
+            self.state.pending_trigger_mut().event_object = Some(Box::new(EventObjectView {
+                object,
+                facts: EventObjectFacts::RevealedDraw(recipe),
+                semantic_objects: None,
+                conniver_creature: None,
+                subtype_lki: None,
+            }));
+        }
+    }
+
+    pub(super) fn offer_revealed_draw_copy_cast(
+        &mut self,
+        item: &SpellView,
+        generic_reduction: u32,
+    ) -> bool {
+        let Some(event) = &item.event_object else {
+            return false;
+        };
+        let EventObjectFacts::RevealedDraw(recipe) = event.facts else {
+            return false;
+        };
+        let copy = self.allocate_card_copy_in_zone(recipe.definition, item.controller, Zone::Hand);
+        self.set_copy_recipe(copy, recipe);
+        self.remember_public_hand(copy);
+        self.offer_cards_with_paid_rules(
+            item.controller,
+            Zone::Hand,
+            vec![copy],
+            Some(1),
+            ResolutionPaidCast {
+                generic_reduction,
+                kinds: u8::MAX,
+                exile_instants_sorceries: false,
+                bottom_on_graveyard: false,
+                spend_any_mana: false,
+            },
+        );
+        if self.visit_resolution_casts(item.controller, &mut |action| {
+            !matches!(action, Action::FinishResolutionCasts)
+        }) {
+            return true;
+        }
+        self.finish_resolution_free_casts();
+        false
+    }
+
     fn cycling_cast_pending(&self) -> bool {
         self.state
             .miracle

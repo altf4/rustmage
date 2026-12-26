@@ -4,6 +4,7 @@ use Instruction::*;
 pub(super) fn exercise(audit: &mut Audit) {
     replace_draw(audit);
     replace_empty_draw(audit);
+    reveal_first_draw_and_cast(audit);
     top_land_tapped_or_hand(audit);
     {
         const EVENTS: CardRules = on_creature(&[
@@ -218,4 +219,39 @@ fn replace_empty_draw(audit: &mut Audit) {
     assert_eq!(t.game().observe(P0).decision, "draw_replacement");
     t.pick(|a| matches!(a, Action::ChooseWinEmptyDrawReplacement { .. }));
     assert_eq!(t.game().outcome(), Some(Outcome::Winner(P0)));
+}
+
+fn reveal_first_draw_and_cast(audit: &mut Audit) {
+    const PROVIDER: CardRules = CardRules {
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::RevealFirstDraw { trigger: 0 }],
+        }],
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::RevealedFirstDraw,
+            targets: TargetPlan::NONE,
+            program: &[CopyRevealedDrawMayCast {
+                generic_reduction: 2,
+            }],
+        }],
+        ..opener(2, 2)
+    };
+    const DRAW_TWO: CardRules = spell(&[Draw(PlayerSet::Controller, 2)]);
+    let mut t = Deal::new(&["Quick Study", "Hill Giant"])
+        .rules("Quick Study", &DRAW_TWO)
+        .rules("Hill Giant", &PROVIDER)
+        .top(&["Divination", "Forest"])
+        .start(audit);
+    t.resolve("Quick Study");
+    assert_eq!(t.kind(), K::MiracleReveal);
+    let offer = t.game().observe(P0).first_draw_reveal.unwrap();
+    assert_eq!(offer.card, named("Divination"));
+    assert!(t.game().observe(P1).first_draw_reveal.is_none());
+    t.act(Action::RevealDrawnCard);
+    t.pass();
+    assert_eq!(t.kind(), K::ResolutionCasts);
+    t.pick(|a| matches!(a, Action::CastRevealedDuringResolution { .. }));
+    t.pay();
+    t.pass();
 }

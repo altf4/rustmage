@@ -38,6 +38,7 @@ impl CastOrigins for Card {
                 matches!(
                     f,
                     StaticAbilityFragment::HandMiracle { .. }
+                        | StaticAbilityFragment::RevealFirstDraw { .. }
                         | StaticAbilityFragment::CascadeFromHand { .. }
                         | StaticAbilityFragment::LookAtLibraryTop
                         | StaticAbilityFragment::LookAtLibraryTopIf(_)
@@ -1301,6 +1302,13 @@ impl Game {
         )
     }
 
+    pub(super) fn public_draw_copy_cast_offer(&self) -> bool {
+        matches!(
+            self.resolution_cast_instruction(),
+            Some(Instruction::CopyRevealedDrawMayCast { .. })
+        )
+    }
+
     fn resolution_cast_alternative_method(&self) -> CastMethod {
         match self.resolution_cast_instruction() {
             Some(Instruction::OfferMadnessCast(_)) => CastMethod::Madness,
@@ -1348,7 +1356,11 @@ impl Game {
         let Some(offer) = self.state.resolution_free_casts.take() else {
             return;
         };
-        if offer.uncast_to_hand {
+        if self.public_draw_copy_cast_offer() {
+            for object in offer.remaining {
+                self.cease_card_copy(object);
+            }
+        } else if offer.uncast_to_hand {
             if offer.origin == Zone::Library {
                 self.finish_private_library_cast_to_hand(offer.player, &offer.remaining);
             } else {
@@ -1586,7 +1598,7 @@ impl Game {
         false
     }
 
-    pub(super) fn finish_committed_remembered_exile_copy(&mut self) -> bool {
+    pub(super) fn finish_committed_card_copy_offer(&mut self) -> bool {
         if self
             .state
             .resolution_free_casts
@@ -1594,7 +1606,10 @@ impl Game {
             .is_some_and(|offer| offer.casts_remaining == Some(0))
             && matches!(
                 self.resolution_cast_instruction(),
-                Some(Instruction::CopyRememberedExileCastFree { .. })
+                Some(
+                    Instruction::CopyRememberedExileCastFree { .. }
+                        | Instruction::CopyRevealedDrawMayCast { .. }
+                )
             )
         {
             self.finish_resolution_free_casts();
@@ -2558,7 +2573,9 @@ impl Game {
                         },
                     )
                     && emit(
-                        if origin == Zone::Library && self.public_library_cast_offer() {
+                        if (origin == Zone::Library && self.public_library_cast_offer())
+                            || (origin == Zone::Hand && self.public_draw_copy_cast_offer())
+                        {
                             Action::CastRevealedDuringResolution { object, face }
                         } else if origin == Zone::Hand
                             || (origin == Zone::Library && free.uncast_to_hand)

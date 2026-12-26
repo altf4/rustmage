@@ -122,7 +122,7 @@ impl Game {
             })
     }
 
-    fn draw_rule_sources(&self) -> Cow<'_, [CardId]> {
+    pub(super) fn draw_rule_sources(&self) -> Cow<'_, [CardId]> {
         if self.state.copy_recipes.is_some() {
             Cow::Owned(self.static_source_candidates())
         } else {

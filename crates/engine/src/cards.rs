@@ -4324,6 +4324,9 @@ pub enum Instruction {
     /// First program header: a homogeneous optional target bound from the packet.
     UpToTargets(AmountValue),
     OfferMiracleCast(ManaCost),
+    CopyRevealedDrawMayCast {
+        generic_reduction: u32,
+    },
     /// Offer the exact card exiled by the discard replacement for this cost.
     OfferMadnessCast(ManaCost),
     Cascade,
@@ -12438,6 +12441,8 @@ impl DepartureRule {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TriggerCondition {
+    /// An instant or sorcery was revealed by this source's first-draw ability.
+    RevealedFirstDraw,
     SelfMutates,
     ControlledCreatureMutates,
     /// Once per simultaneous group rolled by this ability's controller.

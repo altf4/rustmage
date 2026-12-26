@@ -327,6 +327,8 @@ impl Game {
                         | Action::ChooseCyclingDrawExile { .. }
                         | Action::ChooseSkipEmptyDrawReplacement { .. }
                         | Action::ChooseWinEmptyDrawReplacement { .. }
+                        | Action::RevealDrawnCard
+                        | Action::DeclineDrawnCardReveal
                         | Action::ChooseSelfCounterReplacement { .. }
                         | Action::ChooseZoneReplacement { .. }
                         | Action::ChooseMeldOrder { .. }

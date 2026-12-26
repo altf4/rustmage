@@ -487,6 +487,10 @@ pub enum StaticAbilityFragment {
     OwnTurnFreeHandInstantSorcery,
     /// One spell across hand and library top each own turn, per permanent.
     OwnTurnFreeHandOrLibraryTop,
+    /// The controller may reveal their first actual draw of the turn.
+    RevealFirstDraw {
+        trigger: u16,
+    },
     HandMiracle {
         filter: CastFilter,
         ability: u16,

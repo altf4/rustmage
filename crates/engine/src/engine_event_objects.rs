@@ -111,6 +111,8 @@ pub enum EventObjectFacts {
     BattlefieldManaValue(u64),
     /// The event subject's exact Equipment at its last battlefield departure.
     AttachedEquipment(Vec<ObjectRef>),
+    /// Copiable values of the hand card publicly revealed by this draw trigger.
+    RevealedDraw(CopyRecipe),
     DiscardedManaValue(u64),
     /// Frozen threshold of the completed discovery, independent of its result.
     DiscoverAmount(u64),
@@ -803,6 +805,7 @@ impl Game {
                     | EventObjectFacts::DepartureQuantities(_)
                     | EventObjectFacts::DepartureArrival(_)
                     | EventObjectFacts::RevealedCreatureType(_)
+                    | EventObjectFacts::RevealedDraw(_)
                     | EventObjectFacts::DiscardedManaValue(_)
                     | EventObjectFacts::DiscoverAmount(_)
                     | EventObjectFacts::CountersPlaced { .. }
