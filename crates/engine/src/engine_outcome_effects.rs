@@ -35,10 +35,16 @@ impl Game {
         &mut self,
         objects: impl IntoIterator<Item = ObjectRef>,
     ) -> (Vec<ZoneChange>, Vec<ObjectView>) {
+        let objects = objects.into_iter();
+        let multiple = objects.size_hint().1.is_none_or(|maximum| maximum > 1);
         let mut ids = Vec::new();
+        let mut seen = linear::IdSet::default();
         for object in objects {
             let id = object.card;
-            if self.on_battlefield(id) && self.object_ref(id) == object && !ids.contains(&id) {
+            if self.on_battlefield(id)
+                && self.object_ref(id) == object
+                && (!multiple || seen.insert(u128::from(id)))
+            {
                 ids.push(id);
             }
         }

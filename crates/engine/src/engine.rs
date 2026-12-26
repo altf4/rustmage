@@ -7251,6 +7251,7 @@ impl Game {
                             | EffectChoiceKind::ReturnGraveyardToHand { .. }
                             | EffectChoiceKind::ReturnGraveyardToHandMatching(_)
                             | EffectChoiceKind::ReturnGraveyardToHandAsCost(_)
+                            | EffectChoiceKind::CountersOnChosenPermanent { .. }
                             | EffectChoiceKind::CountersOnTarget { .. }
                             | EffectChoiceKind::CounterDistribution { .. }
                             | EffectChoiceKind::CounterDistributionForPlayer { .. }
@@ -7301,6 +7302,7 @@ impl Game {
                         | EffectChoiceKind::DrawChosenCreatureToxic
                         | EffectChoiceKind::GrowEquippedOrControlledNamedByHand(_)
                         | EffectChoiceKind::UnattachEquipmentTapBearer(_)
+                        | EffectChoiceKind::CountersOnChosenPermanent { .. }
                         | EffectChoiceKind::CountersOnTarget { .. }
                         | EffectChoiceKind::CounterDistribution { .. }
                         | EffectChoiceKind::CounterDistributionForPlayer { .. }

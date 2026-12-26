@@ -2564,6 +2564,11 @@ pub enum EffectChoiceKind {
         color: ChoiceColor,
         subtype: &'static str,
     },
+    /// Put all these counters on one chosen controlled permanent.
+    CountersOnChosenPermanent {
+        kind: CounterKind,
+        amount: u64,
+    },
     /// Put counters on chosen surviving permanents from an announced target group.
     CountersOnTarget {
         group: u16,
@@ -7489,6 +7494,12 @@ pub enum Instruction {
         amount: u16,
         optional_skip: Option<usize>,
     },
+    /// Choose one controlled permanent during resolution, even if the quantity is zero.
+    ChooseControlledPermanentForCounters {
+        filter: SacrificeFilter,
+        kind: CounterKind,
+        amount: AmountValue,
+    },
     MaySacrificeOrLoseLife {
         players: PlayerSet,
         filter: SacrificeFilter,
@@ -9810,6 +9821,8 @@ pub enum AmountValue {
     },
     /// Current mana value of the exact, surviving card target in this group.
     TargetCardManaValue(u16),
+    /// Sum the current mana values of this group's surviving exact card targets.
+    TargetCardsTotalManaValue(u16),
     /// Successful library-to-graveyard transitions for the surviving target this turn.
     TargetPlayerLibraryToGraveyardThisTurn,
     /// Current creatures controlled by the surviving player in the selected target group.

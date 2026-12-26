@@ -1969,6 +1969,7 @@ impl Game {
             | EffectChoiceKind::ColorCounter { .. }
             | EffectChoiceKind::CounterDistribution { .. }
             | EffectChoiceKind::CounterDistributionForPlayer { .. }
+            | EffectChoiceKind::CountersOnChosenPermanent { .. }
             | EffectChoiceKind::CountersOnTarget { .. }
             | EffectChoiceKind::RememberedEntrantCounter(_)
             | EffectChoiceKind::DeployRevealedSearchResult { .. }

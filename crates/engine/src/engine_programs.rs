@@ -5570,6 +5570,7 @@ impl Game {
                 Instruction::DamageByTargetPower { .. } => true,
                 Instruction::AmassGoblinsScaled { amount, .. }
                 | Instruction::Amass { amount, .. }
+                | Instruction::ChooseControlledPermanentForCounters { amount, .. }
                 | Instruction::DamageScaled(amount)
                 | Instruction::DamageAllTargetsScaled(amount)
                 | Instruction::DamageToEventObjectScaled(amount)
@@ -12564,6 +12565,24 @@ impl Game {
                 } => {
                     if self.start_effect_choice(&item, kind, players, filter, amount, optional_skip)
                     {
+                        return Ok(());
+                    }
+                }
+                Instruction::ChooseControlledPermanentForCounters {
+                    filter,
+                    kind,
+                    amount,
+                } => {
+                    let amount = u64::try_from(self.item_amount(amount, &item))
+                        .capacity("chosen permanent counter amount exhausted");
+                    if self.start_effect_choice(
+                        &item,
+                        EffectChoiceKind::CountersOnChosenPermanent { kind, amount },
+                        PlayerSet::Controller,
+                        filter,
+                        1,
+                        None,
+                    ) {
                         return Ok(());
                     }
                 }

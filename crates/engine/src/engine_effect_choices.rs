@@ -4635,6 +4635,22 @@ impl Game {
             self.meld_chosen_pair(player, choice.source, partner, pair, condition);
             return false;
         }
+        if let EffectChoiceKind::CountersOnChosenPermanent { kind, amount } = choice.kind {
+            let player = self.state.active_resolution().item.controller;
+            if let Some(&recipient) = choice.selected[player.index()].first()
+                && self.on_battlefield(recipient.card)
+                && self.object_ref(recipient.card) == recipient
+            {
+                self.effect_counter_by(
+                    recipient.card,
+                    kind,
+                    amount,
+                    player,
+                    replacements::ResumeMode::Program,
+                );
+            }
+            return false;
+        }
         if let EffectChoiceKind::CountersOnTarget { kind, amount, .. } = choice.kind {
             let changes = choice
                 .selected

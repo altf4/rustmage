@@ -14,6 +14,7 @@ pub(super) fn exercise(audit: &mut Audit) {
     move_adventure_and_damage_ally(audit);
     sacrifice_before_reflexive_target(audit);
     choose_amassed_army(audit);
+    choose_a_walker_after_destruction(audit);
 }
 
 fn choose_amassed_army(audit: &mut Audit) {
@@ -487,4 +488,70 @@ fn distinct_graveyard_returns(audit: &mut Audit) {
     });
     assert_eq!(t.game().object_view(first).zone, Zone::Graveyard);
     assert_eq!(t.game().object_view(second).zone, Zone::Hand);
+}
+
+fn choose_a_walker_after_destruction(audit: &mut Audit) {
+    const SPELL: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec {
+                rule: TargetRule::Object {
+                    zone: TargetZone::Battlefield,
+                    relation: 0,
+                    kinds: PLANESWALKER_KIND as u8,
+                    nonland: false,
+                    other: false,
+                    tapped: false,
+                    min_mana: 0,
+                    max_mana: u32::MAX,
+                },
+                min: 0,
+                max: usize::MAX,
+            }),
+            &[
+                DestroyCounted {
+                    kinds: PLANESWALKER_KIND,
+                },
+                ChooseControlledPermanentForCounters {
+                    filter: SacrificeFilter {
+                        kinds: PLANESWALKER_KIND as u8,
+                        nonland: false,
+                        other: false,
+                        source_only: false,
+                        keywords: Keywords::NONE,
+                        tokens: None,
+                        subtype: None,
+                        artifact_enchantment_or_token: false,
+                    },
+                    kind: CounterKind::Loyalty,
+                    amount: AmountValue::Multiple {
+                        value: &AmountValue::MovedCount,
+                        factor: 2,
+                    },
+                },
+            ],
+        ),
+        ..CardRules::EMPTY
+    };
+    let destroyed = "Chandra, Flame's Fury";
+    let candidate = "Ajani, Strength of the Pride";
+    let untouched = "Vivien, Arkbow Ranger";
+    let mut t = Deal::new(&["Opt", destroyed, candidate, untouched])
+        .rules("Opt", &SPELL)
+        .start(audit);
+    t.resolve(destroyed);
+    t.resolve(candidate);
+    t.resolve(untouched);
+    let chosen = t.id(candidate);
+    let other = t.id(untouched);
+    let before = t.game().object_view(chosen).counters.loyalty;
+    let other_before = t.game().object_view(other).counters.loyalty;
+    t.cast("Opt", Some(t.target(destroyed)));
+    t.pass();
+    assert_eq!(t.kind(), K::EffectChoice);
+    assert_eq!(t.game().object_view(t.id(destroyed)).zone, Zone::Graveyard);
+    t.act(Action::ChooseEffectObject {
+        object: t.game().object_ref(chosen),
+    });
+    assert_eq!(t.game().object_view(chosen).counters.loyalty, before + 2);
+    assert_eq!(t.game().object_view(other).counters.loyalty, other_before);
 }

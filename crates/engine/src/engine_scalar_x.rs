@@ -928,6 +928,18 @@ impl Game {
                     .then(|| u128::from(self.object_mana_value(id)))
                 })
                 .unwrap_or(0),
+            AmountValue::TargetCardsTotalManaValue(group) => item
+                .targets
+                .iter()
+                .filter_map(|&bound| {
+                    let Target::Card(id) = bound.target else {
+                        return None;
+                    };
+                    (bound.group == group && self.same_target_object(bound))
+                        .then(|| u128::from(self.object_mana_value(id)))
+                })
+                .try_fold(0u128, u128::checked_add)
+                .capacity("target mana values exhausted"),
             AmountValue::TargetDamagedThisTurn(group) => {
                 u128::from(item.targets.iter().any(|&bound| {
                     bound.group == group
