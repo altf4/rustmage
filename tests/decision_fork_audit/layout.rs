@@ -282,6 +282,12 @@ check_record!(
 );
 
 check_record!(
+    TargetPlayerCounterRemovalView,
+    switch [],
+    replay [target, maximum, selected]
+);
+
+check_record!(
     programs::Resolution,
     switch [],
     replay [

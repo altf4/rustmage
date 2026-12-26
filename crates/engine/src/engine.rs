@@ -753,7 +753,10 @@ pub use source_prevention::{ChosenSourceShieldView, DamageSourceChoiceView, Dama
 #[doc(hidden)]
 #[path = "engine_counter_removal.rs"]
 pub mod counter_removal;
-pub use counter_removal::CounterRemovalDomain;
+use counter_removal::TargetCounterRemoval;
+pub use counter_removal::{
+    CounterRemovalDomain, PlayerCounterRemovalDomain, TargetPlayerCounterRemovalView,
+};
 #[doc(hidden)]
 #[path = "engine_entry_batch_triggers.rs"]
 pub mod entry_batch_triggers;
@@ -1256,6 +1259,34 @@ impl PlayerState {
             .as_ref()
             .map_or(0, |c| c[kind.index() - 1])
     }
+    fn player_counters(&self) -> crate::cards::PlayerCounters {
+        let mut counters = crate::cards::PlayerCounters::default();
+        for kind in crate::cards::PlayerCounterKind::ALL {
+            counters.set(kind, self.player_counter(kind));
+        }
+        counters
+    }
+
+    fn remove_player_counters(&mut self, counters: crate::cards::PlayerCounters) {
+        self.poison_counters = self
+            .poison_counters
+            .checked_sub(counters.poison)
+            .or_rollback("chosen poison counters are present");
+        if let Some(nonpoison) = &mut self.other_player_counters {
+            let mut empty = true;
+            for kind in crate::cards::PlayerCounterKind::ALL.into_iter().skip(1) {
+                let amount = &mut nonpoison[kind.index() - 1];
+                *amount = amount
+                    .checked_sub(counters.get(kind))
+                    .or_rollback("chosen player counters are present");
+                empty &= *amount == 0;
+            }
+            if empty {
+                self.other_player_counters = None;
+            }
+        }
+    }
+
     fn add_player_counter(&mut self, kind: crate::cards::PlayerCounterKind, amount: u64) {
         if amount == 0 {
             return;
@@ -4316,6 +4347,8 @@ pub struct LegalActionSpace {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub counter_removal: Option<CounterRemovalDomain>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub player_counter_removal: Option<PlayerCounterRemovalDomain>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub source_counter_choice: Option<SourceCounterChoiceView>,
     pub mana_lot_spend: Option<ManaLotSpendRange>,
     pub mana_payment: Option<ManaPaymentDomain>,
@@ -4366,6 +4399,8 @@ pub struct Observation {
     pub keyword_choice: Option<KeywordChoiceView>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub target_counter_removal: Option<TargetCounterRemovalView>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub target_player_counter_removal: Option<TargetPlayerCounterRemovalView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub entry_batch_copy: Vec<EntryBatchCopyView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -5706,6 +5741,7 @@ impl Game {
         LegalActionSpace {
             target_amount: self.target_amount_choice(),
             counter_removal: self.counter_removal_domain(),
+            player_counter_removal: self.player_counter_removal_domain(),
             source_counter_choice: self.source_counter_choice(),
             mana_lot_spend: self.mana_lot_spend_range(),
             mana_payment: self.mana_payment_domain(),
@@ -5974,6 +6010,9 @@ impl Game {
                         })
                     } else if let Action::ChooseCounterRemoval { counters } = &action {
                         self.counter_removal_domain()
+                            .is_some_and(|domain| domain.contains(counters))
+                    } else if let Action::ChoosePlayerCounterRemoval { counters } = &action {
+                        self.player_counter_removal_domain()
                             .is_some_and(|domain| domain.contains(counters))
                     } else if let Action::ChooseSourceCounterAmount { amount } = &action {
                         self.source_counter_choice()
@@ -6446,6 +6485,12 @@ impl Game {
                     .target_counter_removal
                     .as_ref()
                     .or_rollback("target counter removal");
+                let choice = match choice.as_ref() {
+                    TargetCounterRemoval::Permanent(choice) => choice,
+                    TargetCounterRemoval::Player(choice) => {
+                        return self.visit_player_counter_removal(choice, emit);
+                    }
+                };
                 if choice.selected.total() >= u128::from(choice.minimum)
                     && emit(Action::FinishTargetCounterRemoval)
                 {
@@ -12286,26 +12331,35 @@ impl Game {
                 self.choose_effect_object(player, object);
             }
             Action::ChooseCounterRemoval { counters } => {
-                self.state
-                    .resolving
-                    .as_mut()
-                    .ok_or(Error::InvalidState("active resolution"))?
-                    .target_counter_removal
-                    .as_mut()
-                    .ok_or(Error::InvalidState("target counter removal"))?
-                    .selected = counters;
+                let TargetCounterRemoval::Permanent(choice) = self.target_counter_removal_mut()?
+                else {
+                    return Err(Error::InvalidState("permanent counter removal"));
+                };
+                choice.selected = counters;
                 self.finish_target_counter_removal();
             }
             Action::SelectTargetCounter { counter } => {
-                self.state
-                    .resolving
-                    .as_mut()
-                    .ok_or(Error::InvalidState("active resolution"))?
-                    .target_counter_removal
-                    .as_mut()
-                    .ok_or(Error::InvalidState("target counter removal"))?
-                    .selected
-                    .add(counter, 1);
+                let TargetCounterRemoval::Permanent(choice) = self.target_counter_removal_mut()?
+                else {
+                    return Err(Error::InvalidState("permanent counter removal"));
+                };
+                choice.selected.add(counter, 1);
+            }
+            Action::ChoosePlayerCounterRemoval { counters } => {
+                let TargetCounterRemoval::Player(choice) = self.target_counter_removal_mut()?
+                else {
+                    return Err(Error::InvalidState("player counter removal"));
+                };
+                choice.selected = counters;
+                self.finish_target_counter_removal();
+            }
+            Action::SelectTargetPlayerCounter { counter } => {
+                let TargetCounterRemoval::Player(choice) = self.target_counter_removal_mut()?
+                else {
+                    return Err(Error::InvalidState("player counter removal"));
+                };
+                let amount = choice.selected.get(counter);
+                choice.selected.set(counter, amount + 1);
             }
             Action::FinishTargetCounterRemoval => self.finish_target_counter_removal(),
             Action::ChooseRevealedDiscard { object } => {
@@ -16188,14 +16242,13 @@ impl Game {
                 }),
                 _ => None,
             },
-            target_counter_removal: if owns_choice
-                && matches!(s.pending, Pending::TargetCounterRemoval { .. })
-            {
-                s.resolving
-                    .as_ref()
-                    .and_then(|r| r.target_counter_removal.as_deref().cloned())
-            } else {
-                None
+            target_counter_removal: match self.visible_target_counter_removal(owns_choice) {
+                Some(TargetCounterRemoval::Permanent(choice)) => Some(choice.clone()),
+                _ => None,
+            },
+            target_player_counter_removal: match self.visible_target_counter_removal(owns_choice) {
+                Some(TargetCounterRemoval::Player(choice)) => Some(*choice),
+                _ => None,
             },
             face_down_permanents: self.face_down_views(viewer),
             face_down_spells: self.face_down_spell_views(viewer),
@@ -18176,10 +18229,7 @@ impl Game {
                     resolution
                         .target_counter_removal
                         .as_ref()
-                        .map_or(0, |choice| {
-                            std::mem::size_of::<TargetCounterRemovalView>()
-                                + choice.selected.owned_bytes()
-                        })
+                        .map_or(0, |choice| choice.owned_bytes())
                         + resolution
                             .sacrificed_power
                             .as_ref()

@@ -94,7 +94,7 @@ pub(super) struct Resolution {
     pub chosen_color: Option<crate::cards::ChoiceColor>,
     pub chosen_card_name: Option<crate::CardName>,
     pub chosen_creature_type: Option<crate::cards::CreatureType>,
-    pub target_counter_removal: Option<Box<TargetCounterRemovalView>>,
+    pub target_counter_removal: Option<Box<counter_removal::TargetCounterRemoval>>,
     pub linked_copy: Option<Box<linked_copies::LinkedCopyCapture>>,
     pub blight_copy: Option<Box<CopyRecipe>>,
     pub cascade: Option<Box<cascade::CascadeState>>,
@@ -14084,19 +14084,15 @@ impl Game {
                         && self.object_ref(source.object.card) == source.object
                         && self.counter_amounts(source.object.card).total() > 0
                     {
-                        self.state
-                            .resolving
-                            .as_mut()
-                            .ok_or("active resolution")?
-                            .target_counter_removal = Some(Box::new(TargetCounterRemovalView {
-                            target: source.object,
-                            minimum: 0,
-                            maximum: Some(1),
-                            selected: Counters::default(),
-                        }));
-                        self.state.pending = Pending::TargetCounterRemoval {
-                            player: item.controller,
-                        };
+                        self.start_target_counter_removal(
+                            item.controller,
+                            TargetCounterRemoval::Permanent(TargetCounterRemovalView {
+                                target: source.object,
+                                minimum: 0,
+                                maximum: Some(1),
+                                selected: Counters::default(),
+                            }),
+                        );
                         return Ok(());
                     }
                 }
@@ -14122,12 +14118,34 @@ impl Game {
                         }
                         match bound.target {
                             Target::Card(id) if self.on_battlefield(id) => {
-                                Some(self.object_ref(id))
+                                Some(CounterRecipient::Permanent(self.object_ref(id)))
+                            }
+                            Target::Player(player)
+                                if matches!(
+                                    instruction,
+                                    Instruction::RemoveUpToTargetCounters(_)
+                                ) =>
+                            {
+                                Some(CounterRecipient::Player(player))
                             }
                             _ => None,
                         }
                     });
-                    if let Some(target) = target
+                    if let Some(CounterRecipient::Player(player)) = target
+                        && let Some(maximum) = maximum.filter(|&limit| limit != 0)
+                        && self.state.players[player.index()].player_counters().total() != 0
+                    {
+                        self.start_target_counter_removal(
+                            item.controller,
+                            TargetCounterRemoval::Player(TargetPlayerCounterRemovalView {
+                                target: player,
+                                maximum,
+                                selected: crate::cards::PlayerCounters::default(),
+                            }),
+                        );
+                        return Ok(());
+                    }
+                    if let Some(CounterRecipient::Permanent(target)) = target
                         && maximum != Some(0)
                         && (maximum.is_none() || self.counter_amounts(target.card).total() != 0)
                     {
@@ -14143,26 +14161,22 @@ impl Game {
                         } else {
                             0
                         };
-                        self.state
-                            .resolving
-                            .as_mut()
-                            .ok_or("active resolution")?
-                            .target_counter_removal = Some(Box::new(TargetCounterRemovalView {
-                            target,
-                            minimum,
-                            maximum: if matches!(
-                                instruction,
-                                Instruction::RemoveTargetCountersForCount(_)
-                            ) {
-                                Some(minimum)
-                            } else {
-                                maximum
-                            },
-                            selected: Counters::default(),
-                        }));
-                        self.state.pending = Pending::TargetCounterRemoval {
-                            player: item.controller,
-                        };
+                        self.start_target_counter_removal(
+                            item.controller,
+                            TargetCounterRemoval::Permanent(TargetCounterRemovalView {
+                                target,
+                                minimum,
+                                maximum: if matches!(
+                                    instruction,
+                                    Instruction::RemoveTargetCountersForCount(_)
+                                ) {
+                                    Some(minimum)
+                                } else {
+                                    maximum
+                                },
+                                selected: Counters::default(),
+                            }),
+                        );
                         return Ok(());
                     }
                 }

@@ -400,7 +400,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             Action::ChooseCastBehold { pay: true } | Action::ChooseBeholdCost { .. } => 70,
             Action::ChooseCastBehold { pay: false } => 0,
             Action::FinishMilledSelection => 0,
-            Action::SelectTargetCounter { .. } => 1,
+            Action::SelectTargetCounter { .. } | Action::SelectTargetPlayerCounter { .. } => 1,
             Action::FinishTargetCounterRemoval => 0,
             Action::RecoverMilled { object } => {
                 if object.is_some() {
@@ -910,7 +910,8 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::ChooseSharedCreature { .. }
             | Action::ChooseEntryBatchCopy { .. }
             | Action::ChooseTransformCopy { .. }
-            | Action::ChooseCounterRemoval { .. } => 60,
+            | Action::ChooseCounterRemoval { .. }
+            | Action::ChoosePlayerCounterRemoval { .. } => 60,
             Action::FinishLibrarySelection | Action::OrderLibraryBottom { .. } => 50,
             Action::ArrangeLibrary { destination, .. } => {
                 if *destination == crate::LibraryDestination::Top {

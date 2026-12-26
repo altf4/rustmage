@@ -11045,7 +11045,7 @@ pub struct SelfPlayerCounterTemplate {
 
 /// Player counters currently represented by the game state.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum PlayerCounterKind {
     Poison,
     Energy,
@@ -11065,6 +11065,52 @@ impl PlayerCounterKind {
     #[doc(hidden)]
     pub fn index(self) -> usize {
         self as usize
+    }
+}
+
+/// An exact multiset of player counters, independently of permanent counters.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct PlayerCounters {
+    #[serde(skip_serializing_if = "is_zero_counter")]
+    pub poison: u64,
+    #[serde(skip_serializing_if = "is_zero_counter")]
+    pub energy: u64,
+    #[serde(skip_serializing_if = "is_zero_counter")]
+    pub experience: u64,
+    #[serde(skip_serializing_if = "is_zero_counter")]
+    pub rad: u64,
+    #[serde(skip_serializing_if = "is_zero_counter")]
+    pub ticket: u64,
+}
+
+impl PlayerCounters {
+    pub fn get(self, kind: PlayerCounterKind) -> u64 {
+        match kind {
+            PlayerCounterKind::Poison => self.poison,
+            PlayerCounterKind::Energy => self.energy,
+            PlayerCounterKind::Experience => self.experience,
+            PlayerCounterKind::Rad => self.rad,
+            PlayerCounterKind::Ticket => self.ticket,
+        }
+    }
+
+    pub fn set(&mut self, kind: PlayerCounterKind, amount: u64) {
+        *match kind {
+            PlayerCounterKind::Poison => &mut self.poison,
+            PlayerCounterKind::Energy => &mut self.energy,
+            PlayerCounterKind::Experience => &mut self.experience,
+            PlayerCounterKind::Rad => &mut self.rad,
+            PlayerCounterKind::Ticket => &mut self.ticket,
+        } = amount;
+    }
+
+    pub fn total(self) -> u128 {
+        PlayerCounterKind::ALL
+            .into_iter()
+            .map(|kind| u128::from(self.get(kind)))
+            .sum()
     }
 }
 

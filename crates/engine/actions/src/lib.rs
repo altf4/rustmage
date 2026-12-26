@@ -1,8 +1,8 @@
 //! Value types and JSON representation of player actions.
 //! Legal action generation and state-dependent validation live in rustmage-core.
 use rustmage_card_types::cards::{
-    ChoiceColor, CounterKind, Counters, EntryChoiceValue, Mana, ManaCost, RoomDoor,
-    SearchDestination,
+    ChoiceColor, CounterKind, Counters, EntryChoiceValue, Mana, ManaCost, PlayerCounterKind,
+    PlayerCounters, RoomDoor, SearchDestination,
 };
 use rustmage_card_types::engine::{CardId, ManaValueParity, ObjectRef, Player, RoomChange};
 use rustmage_card_types::{Card, CardName, PermanentType, cards};
@@ -754,10 +754,12 @@ define_actions! {
     ChooseHandCard { object: Option<ObjectRef> },
     ChooseRevealedDiscard { object: ObjectRef },
     SelectTargetCounter { counter: CounterKind },
+    SelectTargetPlayerCounter { counter: PlayerCounterKind },
     FinishTargetCounterRemoval,
     ChooseSharedCreature { object: ObjectRef },
     ChooseEntryBatchCopy { object: ObjectRef },
     ChooseCounterRemoval { counters: Counters },
+    ChoosePlayerCounterRemoval { counters: PlayerCounters },
     RecoverMilled {
         object: Option<ObjectRef>,
     },

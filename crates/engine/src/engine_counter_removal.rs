@@ -1,5 +1,50 @@
 //! Complete exact-counter allocation domains with bounded indexed representatives.
 use super::*;
+use crate::cards::{PlayerCounterKind, PlayerCounters};
+
+/// Every exact legal allocation of the bounded player-counter removal choice.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct PlayerCounterRemovalDomain {
+    pub recipient: Player,
+    pub available: PlayerCounters,
+    pub maximum: u64,
+}
+
+impl PlayerCounterRemovalDomain {
+    pub fn contains(&self, counters: &PlayerCounters) -> bool {
+        counters.total() <= u128::from(self.maximum)
+            && PlayerCounterKind::ALL
+                .into_iter()
+                .all(|kind| counters.get(kind) <= self.available.get(kind))
+    }
+}
+
+/// Only the chooser sees selections before committing the simultaneous removal.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct TargetPlayerCounterRemovalView {
+    pub target: Player,
+    pub maximum: u64,
+    pub selected: PlayerCounters,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(super) enum TargetCounterRemoval {
+    Permanent(TargetCounterRemovalView),
+    Player(TargetPlayerCounterRemovalView),
+}
+
+impl TargetCounterRemoval {
+    pub(super) fn owned_bytes(&self) -> usize {
+        std::mem::size_of::<Self>()
+            + match self {
+                Self::Permanent(choice) => choice.selected.owned_bytes(),
+                Self::Player(_) => 0,
+            }
+    }
+}
 
 /// Every allocation contained here removes those counters simultaneously from
 /// the exact recipient. Named kinds are included, and totals use u128.
@@ -86,12 +131,15 @@ impl Game {
         {
             return None;
         }
-        let choice = self
+        let TargetCounterRemoval::Permanent(choice) = self
             .state
             .resolving
             .as_ref()?
             .target_counter_removal
-            .as_ref()?;
+            .as_deref()?
+        else {
+            return None;
+        };
         (self.on_battlefield(choice.target.card)
             && self.object_ref(choice.target.card) == choice.target)
             .then(|| CounterRemovalDomain {
@@ -101,6 +149,79 @@ impl Game {
                 maximum: choice.maximum,
             })
     }
+    pub fn player_counter_removal_domain(&self) -> Option<PlayerCounterRemovalDomain> {
+        if self.state.outcome.is_some()
+            || !matches!(self.state.pending, Pending::TargetCounterRemoval { .. })
+        {
+            return None;
+        }
+        let TargetCounterRemoval::Player(choice) = self
+            .state
+            .resolving
+            .as_ref()?
+            .target_counter_removal
+            .as_deref()?
+        else {
+            return None;
+        };
+        Some(PlayerCounterRemovalDomain {
+            recipient: choice.target,
+            available: self.state.players[choice.target.index()].player_counters(),
+            maximum: choice.maximum,
+        })
+    }
+
+    pub(super) fn visit_player_counter_removal(
+        &self,
+        choice: &TargetPlayerCounterRemovalView,
+        emit: &mut dyn FnMut(Action) -> bool,
+    ) -> bool {
+        if emit(Action::FinishTargetCounterRemoval) {
+            return true;
+        }
+        choice.selected.total() < u128::from(choice.maximum)
+            && PlayerCounterKind::ALL.into_iter().any(|counter| {
+                choice.selected.get(counter)
+                    < self.state.players[choice.target.index()].player_counter(counter)
+                    && emit(Action::SelectTargetPlayerCounter { counter })
+            })
+    }
+
+    pub(super) fn start_target_counter_removal(
+        &mut self,
+        player: Player,
+        choice: TargetCounterRemoval,
+    ) {
+        self.state.active_resolution_mut().target_counter_removal = Some(Box::new(choice));
+        self.state.pending = Pending::TargetCounterRemoval { player };
+    }
+
+    pub(super) fn target_counter_removal_mut(
+        &mut self,
+    ) -> Result<&mut TargetCounterRemoval, Error> {
+        self.state
+            .resolving
+            .as_mut()
+            .ok_or(Error::InvalidState("active resolution"))?
+            .target_counter_removal
+            .as_deref_mut()
+            .ok_or(Error::InvalidState("target counter removal"))
+    }
+
+    pub(super) fn visible_target_counter_removal(
+        &self,
+        owns_choice: bool,
+    ) -> Option<&TargetCounterRemoval> {
+        if !owns_choice || !matches!(self.state.pending, Pending::TargetCounterRemoval { .. }) {
+            return None;
+        }
+        self.state
+            .resolving
+            .as_ref()?
+            .target_counter_removal
+            .as_deref()
+    }
+
     pub(super) fn finish_target_counter_removal(&mut self) {
         let choice = self
             .state
@@ -110,18 +231,25 @@ impl Game {
             .target_counter_removal
             .take()
             .or_rollback("target counter removal");
-        if self.on_battlefield(choice.target.card)
-            && self.object_ref(choice.target.card) == choice.target
-        {
-            self.pay_counters(choice.target.card, &choice.selected);
-            if !choice.selected.is_empty() {
-                let resolution = self.state.active_resolution();
-                if let Some(Instruction::MayRemoveAnySourceCounterReflexive(ability)) =
-                    resolution.program.get(resolution.pc - 1)
+        match *choice {
+            TargetCounterRemoval::Player(choice) => {
+                self.state.players[choice.target.index()].remove_player_counters(choice.selected)
+            }
+            TargetCounterRemoval::Permanent(choice) => {
+                if self.on_battlefield(choice.target.card)
+                    && self.object_ref(choice.target.card) == choice.target
                 {
-                    let ability = *ability;
-                    let item = resolution.item.clone();
-                    self.queue_reflexive(&item, ability, None);
+                    self.pay_counters(choice.target.card, &choice.selected);
+                    if !choice.selected.is_empty() {
+                        let resolution = self.state.active_resolution();
+                        if let Some(Instruction::MayRemoveAnySourceCounterReflexive(ability)) =
+                            resolution.program.get(resolution.pc - 1)
+                        {
+                            let ability = *ability;
+                            let item = resolution.item.clone();
+                            self.queue_reflexive(&item, ability, None);
+                        }
+                    }
                 }
             }
         }
