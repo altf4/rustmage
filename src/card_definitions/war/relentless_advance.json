@@ -1,0 +1,49 @@
+{
+  "name": "Relentless Advance",
+  "catalogue_id": 11092,
+  "oracle_id": "f54573d1-9950-46c3-b8f1-cd6f081d62ad",
+  "facts_sha256": "0101b41fcba93ca795374bfae8349d8ad85920edb6459d5f56dc68bfa087efa3",
+  "physical_metadata_sha256": "077f6ab0312e46cee0651856f0000d406fdabe3c0b65cccce1d65030e49d462d",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/r/RelentlessAdvance.java",
+  "java_sha256": "537e1ac8bd63b27dd83eb6b26462f80bca6af5c346d1b94d4cdc5c1e8a494f24",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/keyword/AmassEffect.java",
+      "sha256": "a233d04025329bb65a90d9f729d776535b6ad4156f616f210e4a2545a37524ff"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/war-spark-release-notes-2019-04-19",
+  "scryfall_reference": {
+    "scryfall_id": "4258e242-91c6-4b30-86ec-7759705aa97c",
+    "set": "war",
+    "collector_number": "64",
+    "uri": "https://scryfall.com/card/war/64/relentless-advance?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/4258e242-91c6-4b30-86ec-7759705aa97c",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "85384204df2955a5f549e3cd9e3c2f2a9348de76723b61c84ae9ffeef4a2e77f",
+    "response_sha256": "40597d1097bff78b08ab061a51e1c0fa44ff12161b79cd528928263a7ce45cbf"
+  },
+  "complete": false
+}

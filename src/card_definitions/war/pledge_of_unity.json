@@ -1,0 +1,64 @@
+{
+  "name": "Pledge of Unity",
+  "catalogue_id": 11081,
+  "oracle_id": "ad501bcb-b838-4716-9759-98c484772285",
+  "facts_sha256": "c582e6d4f7d0631307ad464c156e1fdff1a088ab5131b525cd80b101ae21f2a2",
+  "physical_metadata_sha256": "60002b00a4ad777a79ae39d290e40e375f6d291e1dc5c10e4b97d34b77bb9cb4",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/p/PledgeOfUnity.java",
+  "java_sha256": "2fc30a2daddb4cd69602609f2114fa2732f6c4ae86d2b727b5b6a5bddaf384e5",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/dynamicvalue/common/PermanentsOnBattlefieldCount.java",
+      "sha256": "5379ebfc3d684f5e1b4209f1423d842a38604fff48bf0805da46842d6bb54f5d"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/counter/AddCountersAllEffect.java",
+      "sha256": "064c925d60c97db41aa0444db30fd482c857b12e3bf8c0635f990dfd4a7094d5"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/counters/CounterType.java",
+      "sha256": "4fbb9e86cbb05606d932a4e961c1bd25ef4b1e92fb7ba9271d2ce53c3311bcd4"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/war-spark-release-notes-2019-04-19",
+  "scryfall_reference": {
+    "scryfall_id": "ca9b3518-7fcd-49e2-a4c4-e5daa8be6c21",
+    "set": "war",
+    "collector_number": "210",
+    "uri": "https://scryfall.com/card/war/210/pledge-of-unity?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/ca9b3518-7fcd-49e2-a4c4-e5daa8be6c21",
+    "type_line": "Instant",
+    "oracle_text_sha256": "beabc642ed1ba6fe0e9a8c76ab2571f7419ce0ea243ac69c2e0088167ee3db1f",
+    "response_sha256": "421467113aff7a9e155a8587e36a0dad119e93eb07d1a400d588c15a7a4fdff1"
+  },
+  "complete": false
+}

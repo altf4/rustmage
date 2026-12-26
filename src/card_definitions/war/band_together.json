@@ -1,0 +1,74 @@
+{
+  "name": "Band Together",
+  "catalogue_id": 10931,
+  "oracle_id": "a8631e87-bfc3-463b-bdd1-974ea1d79ae4",
+  "facts_sha256": "744ca4dce1e33be1de7211b66b340119e0cf55f186f123832f022b06bdfe1697",
+  "physical_metadata_sha256": "f1f876de64a70fdd531b8c97e97a43e8a40d0a488897fdf223ad5b3524f5e695",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/b/BandTogether.java",
+  "java_sha256": "bcb6f1646257ccd06902b2ae7bd5ce3d004e8cf582c7f758057befd10b3f10b4",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/TargetsDamageTargetsEffect.java",
+      "sha256": "9ef40a905c680d20d0f46e9d7d5e1e6e3176e7684bddd45d0d63fe0a5d3d3f4f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/FilterPermanent.java",
+      "sha256": "2f563fb05047e624418a2d5b36005d654a4019e1c38f052eaa818c2bca40f397"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/common/FilterControlledCreaturePermanent.java",
+      "sha256": "a7080c3d66028863773c7646519f418f7003235cfe1b86cd64fd27f0d6f87ede"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/common/FilterCreaturePermanent.java",
+      "sha256": "ebef79caab4f0b7d08462e2b0d78b942871d82dfe547d22ba9851b4a744c6952"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/predicate/other/AnotherTargetPredicate.java",
+      "sha256": "0bd31702560d09b13d609b0d6b4ca2a84fe7a880970798a8e1b3fd6b76f3e47c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/Target.java",
+      "sha256": "bfa4bcb195f5bc43a53e61baf312f392c782fd177d36c4b232e4146156a6b916"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/TargetPermanent.java",
+      "sha256": "1287b2516023fe0a65202c59b9c8cfde8144239d0fbaf8b2a8da636b55a4d2fb"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/war-spark-release-notes-2019-04-19",
+  "scryfall_reference": {
+    "scryfall_id": "4d1d8aa1-d742-477c-819a-0113912d5011",
+    "set": "war",
+    "collector_number": "153",
+    "uri": "https://scryfall.com/card/war/153/band-together?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/4d1d8aa1-d742-477c-819a-0113912d5011",
+    "type_line": "Instant",
+    "oracle_text_sha256": "efc78a9d8fe7d76db526e973944bf2e485c1042f17cd71ae5bdc70f4074597ed",
+    "response_sha256": "40597d1097bff78b08ab061a51e1c0fa44ff12161b79cd528928263a7ce45cbf"
+  },
+  "complete": false
+}

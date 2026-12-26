@@ -1,0 +1,64 @@
+{
+  "name": "Grateful Apparition",
+  "catalogue_id": 11012,
+  "oracle_id": "f1b3e0fc-1dc3-4eba-bd54-557f036f5ea9",
+  "facts_sha256": "fe6c30d8811b21441b3efcbabafaedc44fe399eb6480079881ac0465467840ac",
+  "physical_metadata_sha256": "d6db79c5c46c03e8dfb09cdf2f7d705fbd98c083c5092deac9fd017cfa33fbd0",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/g/GratefulApparition.java",
+  "java_sha256": "b8d15f373bf567d4d706b2c55bcc51aab24f03c5f9f3113c0f8335633edc9b66",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/DealsCombatDamageToAPlayerOrPlaneswalkerTriggeredAbility.java",
+      "sha256": "54f0c0f052283f3cbe6fd4290777388ae21460c03b332fe7d8f84dc257e0d992"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/counter/ProliferateEffect.java",
+      "sha256": "b6f4e1da90b6a0ed7ff2a0bcb76f05eac05bd3f87c62bda4b543740c48469b9f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/war-spark-release-notes-2019-04-19",
+  "scryfall_reference": {
+    "scryfall_id": "7dcb1f9d-105d-48c6-bd66-d7e8839de9e1",
+    "set": "war",
+    "collector_number": "17",
+    "uri": "https://scryfall.com/card/war/17/grateful-apparition?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/7dcb1f9d-105d-48c6-bd66-d7e8839de9e1",
+    "type_line": "Creature — Spirit",
+    "oracle_text_sha256": "218240294e2949cc57cee69ac94773ec61040d1f07827a404f1eb4f2c7353328",
+    "response_sha256": "40597d1097bff78b08ab061a51e1c0fa44ff12161b79cd528928263a7ce45cbf"
+  },
+  "complete": false
+}

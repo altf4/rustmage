@@ -1,0 +1,44 @@
+{
+  "name": "@token/war-vigilant-soldier",
+  "catalogue_id": 11155,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "dab4ff19a2ea8e8e4fdbbb767062eb1503a05005be839ced412e63ad5d96a50c",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/SoldierVigilanceToken.java",
+  "java_sha256": "22479ff960288931aa19b8907ad301d92736efddceedcae54102ec71ce1e47a8",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/VigilanceAbility.java",
+      "sha256": "b13667e57e722e4e7d363513465e99b399fd04b268ec6ec4039edc1142420a7a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/war-spark-release-notes-2019-04-19",
+  "scryfall_reference": {
+    "scryfall_id": "ca11c711-93fe-45ca-b393-3851148defc4",
+    "set": "twar",
+    "collector_number": "3",
+    "uri": "https://scryfall.com/card/twar/3/soldier?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/ca11c711-93fe-45ca-b393-3851148defc4",
+    "type_line": "Token Creature — Soldier",
+    "oracle_text_sha256": "7b186aaf815451ab3e721bb76dd8520e11c31a6f4b35688c8ffdf1a560625a06",
+    "response_sha256": "bc3de2905198271ef82f24e1b3b83b8f16dcb44df168fb854c06848606c6f3a4"
+  },
+  "complete": false
+}

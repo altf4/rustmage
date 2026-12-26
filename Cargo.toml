@@ -229,6 +229,10 @@ name = "khm_rules_scenarios"
 path = "tests/khm_rules_scenarios/main.rs"
 
 [[test]]
+name = "war_complete_games"
+path = "tests/war_complete_games.rs"
+
+[[test]]
 name = "war_scenarios"
 path = "tests/suite_war_scenarios.rs"
 

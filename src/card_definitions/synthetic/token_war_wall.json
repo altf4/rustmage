@@ -1,0 +1,44 @@
+{
+  "name": "@token/war-wall",
+  "catalogue_id": 11156,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "e30b4da92a8259477597833f31bce77d8639c7d658d528666ad0994931f39d7a",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/TeyoToken.java",
+  "java_sha256": "d545da98a5d83f66d3e024af9d9d653f28b2850f8f79551ca6a23359fd0bffd5",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/DefenderAbility.java",
+      "sha256": "ad5269c8613d7ef2e18e64fb3ea53099a4649870fae2cc0a54ad80a50ca0755e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/war-spark-release-notes-2019-04-19",
+  "scryfall_reference": {
+    "scryfall_id": "e8ae8c31-70cb-44e1-a105-f4d29f1f9356",
+    "set": "twar",
+    "collector_number": "4",
+    "uri": "https://scryfall.com/card/twar/4/wall?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/e8ae8c31-70cb-44e1-a105-f4d29f1f9356",
+    "type_line": "Token Creature — Wall",
+    "oracle_text_sha256": "157ddc59b5e4e7ca9a05ffa09e4fa7cdefe073d8a3ebdf56b70a8446b64ae83f",
+    "response_sha256": "bc3de2905198271ef82f24e1b3b83b8f16dcb44df168fb854c06848606c6f3a4"
+  },
+  "complete": false
+}

@@ -1,0 +1,49 @@
+{
+  "name": "Primordial Wurm",
+  "catalogue_id": 11085,
+  "oracle_id": "ab9778da-f5e3-4c17-a3da-ffef6ed7a7a1",
+  "facts_sha256": "73b57ae084dc46ef477f60a952a87f30ee8dc3c7ddef7a5ed9732b7bf7601e4e",
+  "physical_metadata_sha256": "532a139f9938b3b8647c38ad3e7926823760034468e7ef77bba8d5978262f6c7",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/p/PrimordialWurm.java",
+  "java_sha256": "dbd524d239e724cbec99ccd4c20d0b907c706b7ece0229d705810fced97ac39e",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/war-spark-release-notes-2019-04-19",
+  "scryfall_reference": {
+    "scryfall_id": "fc0e8298-adac-4922-8824-a1fafa089f72",
+    "set": "war",
+    "collector_number": "174",
+    "uri": "https://scryfall.com/card/war/174/primordial-wurm?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/fc0e8298-adac-4922-8824-a1fafa089f72",
+    "type_line": "Creature — Wurm",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "40597d1097bff78b08ab061a51e1c0fa44ff12161b79cd528928263a7ce45cbf"
+  },
+  "complete": false
+}

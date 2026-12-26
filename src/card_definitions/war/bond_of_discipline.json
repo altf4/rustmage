@@ -1,0 +1,64 @@
+{
+  "name": "Bond of Discipline",
+  "catalogue_id": 10939,
+  "oracle_id": "00e9957a-5684-4a07-954e-8161925fefe4",
+  "facts_sha256": "06fe0dc8d2f675510bf51e8ee67150a498cdd10b48f2f2dfc2e292b680aef0c6",
+  "physical_metadata_sha256": "49c2934080e9d97bc4bef0101e417d03e3b308fc5957dbf3a4fb19ba0ca360f8",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/b/BondOfDiscipline.java",
+  "java_sha256": "603ddf96a2566dd17c0fdb805daa209b18158d755805d328770a84c9251f7078",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/TapAllEffect.java",
+      "sha256": "49b1b1bee9bd9c7ab3caec7952fdb64cb3f37ab7ebaad2a5968d207b4bcb08d0"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/GainAbilityControlledEffect.java",
+      "sha256": "4d0179305bf4650cd782fa4f3c2df12c5966416ecebe5a9fd239a9e32e649e59"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/LifelinkAbility.java",
+      "sha256": "69092b45fa1ae21ecaadabdb5bc28e6ae306ed510a894839155a5ec9dc9ada81"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/war-spark-release-notes-2019-04-19",
+  "scryfall_reference": {
+    "scryfall_id": "bb7c78bb-9f2a-47a4-adc4-b497bb38f46f",
+    "set": "war",
+    "collector_number": "6",
+    "uri": "https://scryfall.com/card/war/6/bond-of-discipline?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/bb7c78bb-9f2a-47a4-adc4-b497bb38f46f",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "d886a3d16b3688d3591b14062d99d02ed4ba788bdeeeea2f41ec9c38caf769d7",
+    "response_sha256": "40597d1097bff78b08ab061a51e1c0fa44ff12161b79cd528928263a7ce45cbf"
+  },
+  "complete": false
+}

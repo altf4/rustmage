@@ -1,0 +1,64 @@
+{
+  "name": "Firemind Vessel",
+  "catalogue_id": 10995,
+  "oracle_id": "d8afd7b0-7cd0-4caf-ac43-a0e24a93ca09",
+  "facts_sha256": "f9a6911ce13228181646f41141f6e4180b3a749446d212eb41466f9bf96dda23",
+  "physical_metadata_sha256": "471b393c0412b2c68dca38a14dd4fc8b3909f68046501379eddd467491a30c94",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/f/FiremindVessel.java",
+  "java_sha256": "c2e33e177f9e19ab87e0364cb5d03ad8a13a3bd43a3529c0872c7613c0c80d4f",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTappedAbility.java",
+      "sha256": "147582b81a6ea9f26c8835600282fe7311c08dcb1ff983b26587e455c2c4514a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/common/TapSourceCost.java",
+      "sha256": "41b33f6e584b5116680537101b6fb839541ff884bab7d029e570f076ba77d93b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/mana/AddManaOfTwoDifferentColorsEffect.java",
+      "sha256": "23a9f27c0ff08a8ca581c18e88b0dd8d990e91fc2a7c7512074c6a6f97cdd20a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/mana/SimpleManaAbility.java",
+      "sha256": "ffbd6c3be6ec8684aa67a8fc907e8ac29726751ae3f37cda50a024843e650bba"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Zone.java",
+      "sha256": "4d8040e25af69a6e12c441a029b7cb44f1115d1016148738eafa4d2096f5610e"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/war-spark-release-notes-2019-04-19",
+  "scryfall_reference": {
+    "scryfall_id": "ec0ebb6b-d35a-47db-8071-7fef2a46c17b",
+    "set": "war",
+    "collector_number": "237",
+    "uri": "https://scryfall.com/card/war/237/firemind-vessel?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/ec0ebb6b-d35a-47db-8071-7fef2a46c17b",
+    "type_line": "Artifact",
+    "oracle_text_sha256": "6cfced6dd3d3f85b96879b1bef6b2bd127029fb131fea1c0d401d5fdbb184c6e",
+    "response_sha256": "421467113aff7a9e155a8587e36a0dad119e93eb07d1a400d588c15a7a4fdff1"
+  },
+  "complete": false
+}

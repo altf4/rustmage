@@ -1,0 +1,59 @@
+{
+  "name": "Ignite the Beacon",
+  "catalogue_id": 11022,
+  "oracle_id": "1f74d046-e695-4ad9-a27c-8ff1f30d4c23",
+  "facts_sha256": "d1206bd7879742f79024955c12ed6cde53c137502a3a1a0713dc9a9216014ede",
+  "physical_metadata_sha256": "64bc00894ae6fdf06f9124358eebfd70de3fc06328ec3f8166b5a38cf8c0c556",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/i/IgniteTheBeacon.java",
+  "java_sha256": "bb49b95bbcd2f059a81c36710036137ae6d1ac061bc36fc4de46a591e22969a0",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/search/SearchLibraryPutInHandEffect.java",
+      "sha256": "d627ed22804c7861e4c4eba4a79711c429ab9a5ca2a975c26a0e174eca75a97a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/FilterCard.java",
+      "sha256": "84b94ddf1a688a21cc9967d198dcd0745547bc91c072dd75c604d8d744e382d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/common/FilterPlaneswalkerCard.java",
+      "sha256": "3cddbb9d0f7651b81d586f462ca10bf4a4cdb229013c7aa73fc71df06f1c0d24"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCardInLibrary.java",
+      "sha256": "aa232149829b5411c2a88ce033c7317b0043920accd12409aea42a1e3d5d71c4"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/war-spark-release-notes-2019-04-19",
+  "scryfall_reference": {
+    "scryfall_id": "4e11d6f9-0b80-4b19-ab96-23f80b66b409",
+    "set": "war",
+    "collector_number": "18",
+    "uri": "https://scryfall.com/card/war/18/ignite-the-beacon?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/4e11d6f9-0b80-4b19-ab96-23f80b66b409",
+    "type_line": "Instant",
+    "oracle_text_sha256": "884297f56c9d71105a110f62a8d8c8be0d5cbe2f9a6c7953ab84d1bb64b3146a",
+    "response_sha256": "40597d1097bff78b08ab061a51e1c0fa44ff12161b79cd528928263a7ce45cbf"
+  },
+  "complete": false
+}

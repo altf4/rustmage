@@ -1,0 +1,54 @@
+{
+  "name": "Davriel's Shadowfugue",
+  "catalogue_id": 10963,
+  "oracle_id": "cb490f3f-74ed-4d38-8eda-9948c095f3bc",
+  "facts_sha256": "f30923a7d14f6f6d19bb4d6b73234f1f9f11be654cc21bae20b4e47535f16c6d",
+  "physical_metadata_sha256": "81da07ee6065243f31fbe8c715d0bb563b4e735345a5c63adbdbb99c83242981",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/d/DavrielsShadowfugue.java",
+  "java_sha256": "ebe523bcf4070e5d53fc2d2ef3a16daf37bbbf98f3592ff68d11c503998cdbc5",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LoseLifeTargetEffect.java",
+      "sha256": "cb540577a835c69b5b4bd5182c58715215e03ee165d349a7d19d388c03224e37"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/discard/DiscardTargetEffect.java",
+      "sha256": "1011f870b5768153b7d9d7d194431db724bfc61844195b66efc06e759dae57a3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/TargetPlayer.java",
+      "sha256": "36179d4a02c9e6216c0844db52d312bde0be07181238041064691b98d92a6eba"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/war-spark-release-notes-2019-04-19",
+  "scryfall_reference": {
+    "scryfall_id": "09c8fe63-37a7-478d-b9ba-33a0f6519cf1",
+    "set": "war",
+    "collector_number": "84",
+    "uri": "https://scryfall.com/card/war/84/davriels-shadowfugue?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/09c8fe63-37a7-478d-b9ba-33a0f6519cf1",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "95d63525a88b693509573a082cd14cd62e33aed55e65d45d274e18167fdd5be5",
+    "response_sha256": "40597d1097bff78b08ab061a51e1c0fa44ff12161b79cd528928263a7ce45cbf"
+  },
+  "complete": false
+}

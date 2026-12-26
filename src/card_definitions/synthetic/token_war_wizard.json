@@ -1,0 +1,39 @@
+{
+  "name": "@token/war-wizard",
+  "catalogue_id": 11157,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "dc8ade4140f63cb5846e73ecfeb6cfc24d7024a78aaf8f5d48a9f3d80ac3ea16",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/WizardToken.java",
+  "java_sha256": "f70ceb61eb78286cf30abc0834f5747a0c3b2358625b9ceda414b32e0adfb68c",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/war-spark-release-notes-2019-04-19",
+  "scryfall_reference": {
+    "scryfall_id": "7b0b95ce-4821-4955-a27c-93471240f54b",
+    "set": "twar",
+    "collector_number": "5",
+    "uri": "https://scryfall.com/card/twar/5/wizard?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/7b0b95ce-4821-4955-a27c-93471240f54b",
+    "type_line": "Token Creature — Wizard",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "bc3de2905198271ef82f24e1b3b83b8f16dcb44df168fb854c06848606c6f3a4"
+  },
+  "complete": false
+}

@@ -463,6 +463,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "rustmage-cards-war"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
 name = "rustmage-cards-woe"
 version = "0.1.0"
 dependencies = [
@@ -538,6 +545,7 @@ dependencies = [
  "rustmage-cards-trk",
  "rustmage-cards-vow",
  "rustmage-cards-w17",
+ "rustmage-cards-war",
  "rustmage-cards-woe",
  "rustmage-cards-znr",
 ]
