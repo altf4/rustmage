@@ -115,5 +115,6 @@
     "oracle_text_sha256": "51f1c4ef0cc1993d99a0acd0f8d5baadc984c8492fe8348d4266806a30189fcd",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_green_multicolor.rs::kykar_creates_a_spirit_before_a_noncreature_spell_resolves_and_pays_red_for_a_spirit"
 }

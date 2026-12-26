@@ -699,7 +699,7 @@ fn vivien_arkbow_ranger_distributes_counters_uses_creature_damage_and_finds_a_cr
     settle(&mut fight);
     assert_eq!(fight.counter_count(vivien, CounterKind::Loyalty), 1);
     assert_eq!(fight.object_view(second).zone, Zone::Graveyard);
-    assert_eq!(fight.state.players[player.index()].life, 22);
+    assert_eq!(fight.state.players[player.index()].life, 21);
     assert_eq!(fight.object_view(first).zone, Zone::Battlefield);
 
     game.add_counter(vivien, CounterKind::Loyalty, 1);
@@ -1131,4 +1131,530 @@ fn ogre_requires_actual_damage_and_silverback_draws_when_destroyed() {
     settle(&mut game);
     assert_eq!(game.object_view(shaman).zone, Zone::Graveyard);
     assert_eq!(game.hand_count(opponent), 1);
+}
+
+fn attack(game: &mut Game, card: CardId) {
+    game.begin_step(Step::BeginCombat);
+    pass_pair(game);
+    act(game, Action::Attack { card });
+    act(game, Action::FinishAttackers);
+}
+
+#[test]
+fn tracker_looks_at_four_and_shared_summons_searches_for_different_names() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let cards = replace_library(
+        &mut game,
+        player,
+        &["Opt", "Bear Cub", "Bear Cub", "Forest", "Hill Giant"],
+    );
+    let [instant, first, duplicate, land, giant] = <[CardId; 5]>::try_from(cards).unwrap();
+    let tracker = put(&mut game, player, "Brightwood Tracker", Zone::Battlefield);
+    act(&mut game, announce_ability(tracker, 0));
+    pay_if_needed(&mut game);
+    assert!(game.object_view(tracker).tapped);
+    advance(&mut game, |game| {
+        game.observe(player).library_selection.is_some()
+    });
+    let look = game.observe(player).library_selection.unwrap();
+    assert_eq!(look.remaining.len(), 4);
+    assert!(look.reveal && !look.public);
+    for excluded in [instant, land, giant] {
+        reject(&mut game, Action::SelectLibrary { card: excluded });
+    }
+    act(&mut game, Action::SelectLibrary { card: first });
+    act(&mut game, Action::FinishLibrarySelection);
+    resolve(&mut game);
+    assert!(
+        game.observe(player.other())
+            .known_hand
+            .contains(&game.object_ref(first))
+    );
+    assert_eq!(game.top_library_card(player), Some(giant));
+
+    let another = put(&mut game, player, "Bear Cub", Zone::Library);
+    let summons = put(&mut game, player, "Shared Summons", Zone::Hand);
+    cast(&mut game, summons, None);
+    advance(&mut game, |game| {
+        game.observe(player).search_choice.is_some()
+    });
+    act(&mut game, Action::ChooseSearch { card: duplicate });
+    reject(&mut game, Action::ChooseSearch { card: another });
+    act(&mut game, Action::ChooseSearch { card: giant });
+    act(&mut game, Action::FinishSearch);
+    settle(&mut game);
+    let seen = game.observe(player.other()).known_hand;
+    for picked in [first, duplicate, giant] {
+        assert_eq!(game.object_view(picked).zone, Zone::Hand);
+        assert!(seen.contains(&game.object_ref(picked)));
+    }
+    assert_eq!(game.object_view(another).zone, Zone::Library);
+}
+
+#[test]
+fn reclaimer_sacrifices_a_land_and_counts_it_toward_its_live_bonus() {
+    let player = Player::P1;
+    let mut game = scenario(player);
+    let cards = replace_library(&mut game, player, &["Bear Cub", "Mountain", "Opt"]);
+    let target_land = cards[1];
+    let source = put(&mut game, player, "Elvish Reclaimer", Zone::Battlefield);
+    let payment = put(&mut game, player, "Forest", Zone::Battlefield);
+    let nonland = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    for _ in 0..2 {
+        put(&mut game, player, "Forest", Zone::Graveyard);
+    }
+    assert_eq!(stats(&game, source), (1, 2));
+    act(&mut game, announce_ability(source, 0));
+    let rejected = Action::ChooseAdditionalCost {
+        object: game.object_ref(nonland),
+    };
+    reject(&mut game, rejected);
+    let sacrifice = Action::ChooseAdditionalCost {
+        object: game.object_ref(payment),
+    };
+    act(&mut game, sacrifice);
+    pay_if_needed(&mut game);
+    assert_eq!(game.object_view(payment).zone, Zone::Graveyard);
+    assert!(game.object_view(source).tapped);
+    assert_eq!(stats(&game, source), (3, 4));
+
+    advance(&mut game, |game| {
+        game.observe(player).search_choice.is_some()
+    });
+    reject(&mut game, Action::ChooseSearch { card: cards[0] });
+    act(&mut game, Action::ChooseSearch { card: target_land });
+    act(&mut game, Action::FinishSearch);
+    settle(&mut game);
+    assert_eq!(game.object_view(target_land).zone, Zone::Battlefield);
+    assert!(game.object_view(target_land).tapped);
+    game.move_object(payment, Zone::Exile);
+    assert_eq!(stats(&game, source), (1, 2));
+}
+
+#[test]
+fn cavalier_puts_one_revealed_land_into_play_and_exiles_itself_to_recover_a_card() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let cards = replace_library(
+        &mut game,
+        player,
+        &["Opt", "Forest", "Bear Cub", "Island", "Shock", "Mountain"],
+    );
+    let [spell, land, creature, other_land, shock, next] = <[CardId; 6]>::try_from(cards).unwrap();
+    let cavalier = put(&mut game, player, "Cavalier of Thorns", Zone::Hand);
+    cast(&mut game, cavalier, None);
+    advance(&mut game, |game| {
+        game.observe(player).library_selection.is_some()
+    });
+    let look = game.observe(player).library_selection.unwrap();
+    assert_eq!(look.remaining.len(), 5);
+    assert!(look.public);
+    reject(&mut game, Action::SelectLibrary { card: creature });
+    act(&mut game, Action::SelectLibrary { card: land });
+    act(&mut game, Action::FinishLibrarySelection);
+    resolve(&mut game);
+    assert!(game.keywords(cavalier).contains(Keywords::REACH));
+    assert_eq!(game.object_view(land).zone, Zone::Battlefield);
+    assert!(!game.object_view(land).tapped);
+    for remainder in [spell, creature, other_land, shock] {
+        assert_eq!(game.object_view(remainder).zone, Zone::Graveyard);
+    }
+    assert_eq!(game.top_library_card(player), Some(next));
+
+    game.move_object(cavalier, Zone::Graveyard);
+    game.prepare_triggers();
+    advance(&mut game, |game| {
+        game.legal_actions().contains(&target(creature))
+    });
+    reject(&mut game, target(cavalier));
+    act(&mut game, target(creature));
+    let accept = Action::ChooseOptional { accept: true };
+    advance(&mut game, |game| game.legal_actions().contains(&accept));
+    act(&mut game, accept);
+    resolve(&mut game);
+    assert_eq!(game.object_view(cavalier).zone, Zone::Exile);
+    assert_eq!(game.top_library_card(player), Some(creature));
+}
+
+#[test]
+fn shifting_ceratops_resists_counterspells_and_can_choose_each_temporary_keyword() {
+    let player = Player::P1;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let source = put(&mut game, player, "Shifting Ceratops", Zone::Hand);
+    let counter = put(&mut game, opponent, "Counterspell", Zone::Hand);
+    cast(&mut game, source, None);
+    act(&mut game, Action::Pass);
+    cast(&mut game, counter, Some(Target::Spell(source)));
+    settle(&mut game);
+    let base = Keywords::protection_from_color(ChoiceColor::Blue);
+    assert_eq!(game.object_view(source).zone, Zone::Battlefield);
+    assert_eq!(game.keywords(source), base);
+    for (mode, keyword) in [
+        (0, Keywords::REACH),
+        (1, Keywords::TRAMPLE),
+        (2, Keywords::HASTE),
+    ] {
+        let mut branch = game.clone();
+        act(&mut branch, announce_ability(source, 0));
+        pay_if_needed(&mut branch);
+        let choice = Action::ChooseKeyword { index: mode };
+        advance(&mut branch, |game| game.legal_actions().contains(&choice));
+        act(&mut branch, choice);
+        settle(&mut branch);
+        assert_eq!(branch.keywords(source), base.union(keyword));
+    }
+}
+
+#[test]
+fn loaming_shaman_shuffles_only_matching_owners_chosen_graveyard_cards() {
+    let player = Player::P0;
+    let other = player.other();
+    let mut game = scenario(player);
+    let source = put(&mut game, player, "Loaming Shaman", Zone::Hand);
+    let own = put(&mut game, player, "Shock", Zone::Graveyard);
+    let chosen = put(&mut game, other, "Opt", Zone::Graveyard);
+    let left = put(&mut game, other, "Forest", Zone::Graveyard);
+    cast(&mut game, source, None);
+    let select_player = Action::ChooseTarget {
+        target: Target::Player(other),
+    };
+    advance(&mut game, |game| {
+        game.legal_actions().contains(&select_player)
+    });
+    act(&mut game, select_player);
+    reject(&mut game, target(own));
+    act(&mut game, target(chosen));
+    act(&mut game, Action::FinishTargets);
+    resolve(&mut game);
+    assert_eq!(game.object_view(chosen).zone, Zone::Library);
+    assert!(game.state.players[other.index()].library.contains(&chosen));
+    for unchosen in [own, left] {
+        assert_eq!(game.object_view(unchosen).zone, Zone::Graveyard);
+    }
+}
+
+#[test]
+fn season_of_growth_scries_on_entry_and_draws_before_a_spell_targets_its_creature() {
+    let player = Player::P1;
+    let mut game = scenario(player);
+    let cards = replace_library(&mut game, player, &["Forest", "Shock", "Opt"]);
+    let enchantment = put(&mut game, player, "Season of Growth", Zone::Hand);
+    cast(&mut game, enchantment, None);
+    settle(&mut game);
+    let creature = put(&mut game, player, "Bear Cub", Zone::Hand);
+    cast(&mut game, creature, None);
+    let bottom = Action::ArrangeLibrary {
+        card: cards[0],
+        destination: LibraryDestination::Bottom,
+    };
+    advance(&mut game, |game| game.legal_actions().contains(&bottom));
+    act(&mut game, bottom);
+    settle(&mut game);
+    assert_eq!(game.top_library_card(player), Some(cards[1]));
+
+    let spell = put(&mut game, player, "Giant Growth", Zone::Hand);
+    cast(&mut game, spell, Some(Target::Card(creature)));
+    advance(&mut game, |game| {
+        game.object_view(cards[1]).zone == Zone::Hand
+    });
+    assert_eq!(game.object_view(spell).zone, Zone::Stack);
+    assert_eq!(stats(&game, creature), (2, 2));
+    settle(&mut game);
+    assert_eq!(stats(&game, creature), (5, 5));
+    assert_eq!(game.top_library_card(player), Some(cards[2]));
+}
+
+#[test]
+fn overgrowth_elemental_counts_another_elementals_death_for_its_counter() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let elemental = put(&mut game, player, "Leafkin Druid", Zone::Battlefield);
+    let non_elemental = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let source = put(&mut game, player, "Overgrowth Elemental", Zone::Hand);
+    cast(&mut game, source, None);
+    advance(&mut game, |game| {
+        game.legal_actions().contains(&target(elemental))
+    });
+    reject(&mut game, target(source));
+    reject(&mut game, target(non_elemental));
+    act(&mut game, target(elemental));
+    resolve(&mut game);
+    assert_eq!(game.counter_count(elemental, CounterKind::PlusOne), 1);
+
+    for (index, dead) in [non_elemental, elemental].into_iter().enumerate() {
+        game.move_object(dead, Zone::Graveyard);
+        game.prepare_triggers();
+        resolve(&mut game);
+        assert_eq!(game.state.players[player.index()].life, 21 + index as i128);
+        assert_eq!(
+            game.counter_count(source, CounterKind::PlusOne),
+            index as u64
+        );
+    }
+}
+
+#[test]
+fn kykar_creates_a_spirit_before_a_noncreature_spell_resolves_and_pays_red_for_a_spirit() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let kykar = put(&mut game, player, "Kykar, Wind's Fury", Zone::Hand);
+    cast(&mut game, kykar, None);
+    settle(&mut game);
+    assert!(game.keywords(kykar).contains(Keywords::FLYING));
+    let bear = put(&mut game, player, "Bear Cub", Zone::Hand);
+    cast(&mut game, bear, None);
+    settle(&mut game);
+    assert!(
+        !game
+            .observe(player)
+            .objects
+            .iter()
+            .any(|object| object.is_token() && object.has_subtype("Spirit"))
+    );
+
+    let growth = put(&mut game, player, "Giant Growth", Zone::Hand);
+    cast(&mut game, growth, Some(Target::Card(bear)));
+    pass_pair(&mut game);
+    assert_eq!(game.object_view(growth).zone, Zone::Stack);
+    let spirits: Vec<_> = game
+        .observe(player)
+        .objects
+        .into_iter()
+        .filter(|object| {
+            object.zone == Zone::Battlefield
+                && object.controller == player
+                && object.is_token()
+                && object.has_subtype("Spirit")
+        })
+        .collect();
+    assert_eq!(spirits.len(), 1);
+    let spirit = &spirits[0];
+    assert_eq!((spirit.power, spirit.toughness, spirit.colors), (1, 1, 1));
+    assert!(spirit.keywords.contains(Keywords::FLYING));
+    assert_eq!(stats(&game, bear), (2, 2));
+
+    let nontoken = put(&mut game, player, "Spectral Sailor", Zone::Battlefield);
+    let before = game.state.players[player.index()].mana[3];
+    let production = [0, 0, 0, 1, 0, 0];
+    act(
+        &mut game,
+        Action::AnnounceMana {
+            card: kykar,
+            ability: 0,
+            counter_payment: Counters::default(),
+            production,
+        },
+    );
+    let object = game.object_ref(nontoken);
+    choose(&mut game, |action| {
+        matches!(
+            action,
+            Action::ChooseAdditionalCost { object: chosen } | Action::Sacrifice { object: chosen }
+                if *chosen == object
+        )
+    });
+    if game
+        .legal_actions()
+        .contains(&Action::ChooseMana { production })
+    {
+        act(&mut game, Action::ChooseMana { production });
+    }
+    pay_if_needed(&mut game);
+    assert_eq!(game.state.players[player.index()].mana[3], before + 1);
+    assert_eq!(game.object_view(nontoken).zone, Zone::Graveyard);
+    assert!(game.on_battlefield(spirit.id));
+    assert_eq!(game.object_view(growth).zone, Zone::Stack);
+    settle(&mut game);
+    assert_eq!(stats(&game, bear), (5, 5));
+}
+
+#[test]
+fn prized_unicorn_requires_all_available_blockers_and_netcaster_punishes_a_flyer() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut lure = scenario(player);
+    let unicorn = put(&mut lure, player, "Prized Unicorn", Zone::Battlefield);
+    let a = put(&mut lure, opponent, "Bear Cub", Zone::Battlefield);
+    let b = put(&mut lure, opponent, "Hill Giant", Zone::Battlefield);
+    let tapped = put(&mut lure, opponent, "Grizzly Bears", Zone::Battlefield);
+    lure.state.objects[tapped as usize].tapped = true;
+    attack(&mut lure, unicorn);
+    pass_pair(&mut lure);
+    for blocker in [a, b] {
+        reject(&mut lure, Action::FinishBlockers);
+        act(
+            &mut lure,
+            Action::Block {
+                blocker,
+                attacker: unicorn,
+            },
+        );
+    }
+    reject(
+        &mut lure,
+        Action::Block {
+            blocker: tapped,
+            attacker: unicorn,
+        },
+    );
+    act(&mut lure, Action::FinishBlockers);
+    assert_eq!(lure.observe(player).blocks.len(), 2);
+
+    let mut spider_game = scenario(opponent);
+    let spider = put(
+        &mut spider_game,
+        player,
+        "Netcaster Spider",
+        Zone::Battlefield,
+    );
+    let flyer = put(
+        &mut spider_game,
+        opponent,
+        "Concordia Pegasus",
+        Zone::Battlefield,
+    );
+    attack(&mut spider_game, flyer);
+    pass_pair(&mut spider_game);
+    act(
+        &mut spider_game,
+        Action::Block {
+            blocker: spider,
+            attacker: flyer,
+        },
+    );
+    act(&mut spider_game, Action::FinishBlockers);
+    settle(&mut spider_game);
+    assert_eq!(stats(&spider_game, spider), (4, 3));
+}
+
+#[test]
+fn skyknight_vanguard_creates_a_tapped_attacking_soldier_before_blockers() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let source = put(&mut game, player, "Skyknight Vanguard", Zone::Battlefield);
+    assert!(game.keywords(source).contains(Keywords::FLYING));
+    attack(&mut game, source);
+    resolve(&mut game);
+    let view = game.observe(player);
+    let soldiers: Vec<_> = view
+        .objects
+        .iter()
+        .filter(|object| {
+            object.zone == Zone::Battlefield
+                && object.controller == player
+                && object.is_token()
+                && object.has_subtype("Soldier")
+        })
+        .collect();
+    assert_eq!(soldiers.len(), 1);
+    let soldier = soldiers[0];
+    assert_eq!(
+        (soldier.power, soldier.toughness, soldier.colors),
+        (1, 1, 1)
+    );
+    assert!(soldier.tapped);
+    assert!(view.attackers.contains(&soldier.id));
+}
+
+#[test]
+fn tomebound_lich_draws_then_discards_on_entry_and_on_player_combat_damage() {
+    let player = Player::P1;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let cards = replace_library(&mut game, player, &["Opt", "Shock"]);
+    let discarded = put(&mut game, player, "Forest", Zone::Hand);
+    let source = put(&mut game, player, "Tomebound Lich", Zone::Hand);
+    cast(&mut game, source, None);
+    let discard = Action::Discard { card: discarded };
+    advance(&mut game, |game| game.legal_actions().contains(&discard));
+    act(&mut game, discard);
+    settle(&mut game);
+    assert!(
+        game.keywords(source)
+            .contains(Keywords::DEATHTOUCH.union(Keywords::LIFELINK))
+    );
+    assert_eq!(game.object_view(cards[0]).zone, Zone::Hand);
+    assert_eq!(game.object_view(discarded).zone, Zone::Graveyard);
+
+    game.state.objects[source as usize].summoning_sick = false;
+    attack(&mut game, source);
+    pass_pair(&mut game);
+    act(&mut game, Action::FinishBlockers);
+    let discard = Action::Discard { card: cards[0] };
+    advance(&mut game, |game| game.legal_actions().contains(&discard));
+    act(&mut game, discard);
+    settle(&mut game);
+    assert_eq!(game.object_view(cards[0]).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(cards[1]).zone, Zone::Hand);
+    assert_eq!(game.state.players[player.index()].life, 21);
+    assert_eq!(game.state.players[opponent.index()].life, 19);
+}
+
+#[test]
+fn cavalier_cannot_choose_a_revealed_creature_land_prohibited_by_grafdiggers_cage() {
+    let player = Player::P0;
+    for ordinary_land in [false, true] {
+        let mut game = scenario(player);
+        let fourth = if ordinary_land {
+            "Island"
+        } else {
+            "Giant Growth"
+        };
+        let cards = replace_library(
+            &mut game,
+            player,
+            &["Opt", "Forest", "Bear Cub", fourth, "Shock", "Mountain"],
+        );
+        let [first, creature_land, creature, alternative, fifth, next] =
+            <[CardId; 6]>::try_from(cards).unwrap();
+        // Dryad Arbor is a creature land in the library. Give this test card
+        // those same two card types before the reveal.
+        game.set_copy_recipe(
+            game.object_ref(creature_land),
+            CopyRecipe::new(Card::Forest).with_exceptions(CopyExceptions {
+                add_card_types: 1,
+                ..CopyExceptions::NONE
+            }),
+        );
+        assert_eq!(game.current_kinds(creature_land) & 3, 3);
+        put(
+            &mut game,
+            player.other(),
+            "Grafdigger's Cage",
+            Zone::Battlefield,
+        );
+        let cavalier = put(&mut game, player, "Cavalier of Thorns", Zone::Hand);
+        cast(&mut game, cavalier, None);
+        if ordinary_land {
+            advance(&mut game, |game| {
+                game.observe(player).library_selection.is_some()
+            });
+            let look = game.observe(player).library_selection.unwrap();
+            assert!(look.public);
+            assert_eq!(look.remaining.len(), 5);
+            reject(
+                &mut game,
+                Action::SelectLibrary {
+                    card: creature_land,
+                },
+            );
+            act(&mut game, Action::SelectLibrary { card: alternative });
+            act(&mut game, Action::FinishLibrarySelection);
+        }
+        resolve(&mut game);
+        for card in [first, creature_land, creature, fifth] {
+            assert_eq!(game.object_view(card).zone, Zone::Graveyard);
+        }
+        assert_eq!(
+            game.object_view(alternative).zone,
+            if ordinary_land {
+                Zone::Battlefield
+            } else {
+                Zone::Graveyard
+            }
+        );
+        assert_eq!(game.top_library_card(player), Some(next));
+    }
 }

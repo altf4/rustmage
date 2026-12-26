@@ -125,5 +125,6 @@
     "oracle_text_sha256": "2c80976bd373f3391f76914768b4ce664c4ca18e7f3ab42e95840c4548cd499d",
     "response_sha256": "100790203737efeeee48d37030fe1a3cf2df10e02a7b663dd97f1ad64f40f224"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_green_multicolor.rs::overgrowth_elemental_counts_another_elementals_death_for_its_counter"
 }

@@ -90,5 +90,6 @@
     "oracle_text_sha256": "f296d5e3d7667b74f291a824a6a366c7c3b8935d1d8e615c4d112bebce35b2c0",
     "response_sha256": "100790203737efeeee48d37030fe1a3cf2df10e02a7b663dd97f1ad64f40f224"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_green_multicolor.rs::shifting_ceratops_resists_counterspells_and_can_choose_each_temporary_keyword"
 }

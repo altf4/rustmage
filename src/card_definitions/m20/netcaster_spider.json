@@ -70,5 +70,6 @@
     "oracle_text_sha256": "d23991d99918e6e469680b3e2537cde2269a78dda8ce778c7e9450819339e137",
     "response_sha256": "100790203737efeeee48d37030fe1a3cf2df10e02a7b663dd97f1ad64f40f224"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_green_multicolor.rs::prized_unicorn_requires_all_available_blockers_and_netcaster_punishes_a_flyer"
 }

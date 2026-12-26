@@ -70,5 +70,6 @@
     "oracle_text_sha256": "079acb416e0eef0241e02aa36ec2b3ac3718d20b03094051304d69cb10af33f9",
     "response_sha256": "100790203737efeeee48d37030fe1a3cf2df10e02a7b663dd97f1ad64f40f224"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_green_multicolor.rs::loaming_shaman_shuffles_only_matching_owners_chosen_graveyard_cards"
 }

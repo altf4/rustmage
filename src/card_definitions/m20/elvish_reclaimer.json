@@ -120,5 +120,6 @@
     "oracle_text_sha256": "3d29541ab1f7a3983347f43d73d0ba2751a9c57659737aaf83d54736895a630e",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_green_multicolor.rs::reclaimer_sacrifices_a_land_and_counts_it_toward_its_live_bonus"
 }

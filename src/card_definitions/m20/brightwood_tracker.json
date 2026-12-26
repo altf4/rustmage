@@ -80,5 +80,6 @@
     "oracle_text_sha256": "775c9bb9372b541520ca9d9309a27cbb4303d0292c3dfcd2dd3a6780108b1198",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_green_multicolor.rs::tracker_looks_at_four_and_shared_summons_searches_for_different_names"
 }

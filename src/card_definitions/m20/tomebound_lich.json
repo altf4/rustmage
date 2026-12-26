@@ -85,5 +85,6 @@
     "oracle_text_sha256": "f0e1a46c51525d6aa2e6748e5ff2680a106b7b0e10396f2a5e1a7810cd5ab582",
     "response_sha256": "100790203737efeeee48d37030fe1a3cf2df10e02a7b663dd97f1ad64f40f224"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_green_multicolor.rs::tomebound_lich_draws_then_discards_on_entry_and_on_player_combat_damage"
 }
