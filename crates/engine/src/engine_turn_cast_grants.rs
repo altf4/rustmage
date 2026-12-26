@@ -25,6 +25,9 @@ pub struct PlayerCastGrantsView {
     /// Spells currently controlled by this player cannot be countered.
     #[serde(skip_serializing_if = "is_false")]
     pub controlled_spells_uncounterable: bool,
+    /// This turn's spells cast by the player cannot be countered if they match these kinds.
+    #[serde(skip_serializing_if = "is_zero_u16")]
+    pub cast_spell_uncounterable_kinds: u16,
     #[serde(skip_serializing_if = "is_false")]
     pub sorcery_flash: bool,
     /// Spell kind mask permitted at instant timing until cleanup. All bits permit any spell.
@@ -171,6 +174,11 @@ impl Game {
         self.player_turn_cast_grants_mut(player)
             .ordinary
             .controlled_spells_uncounterable = true;
+    }
+    pub(super) fn grant_spells_cast_uncounterable(&mut self, player: Player, kinds: u16) {
+        self.player_turn_cast_grants_mut(player)
+            .ordinary
+            .cast_spell_uncounterable_kinds |= kinds;
     }
     pub(super) fn grant_sorcery_flash_this_turn(&mut self, player: Player) {
         self.player_turn_cast_grants_mut(player)

@@ -625,6 +625,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::OpponentSpellsTargetingSourceGenericCost(_)
                             | crate::cards::StaticAbilityFragment::OpposingSpellTaxPerControlledKeywordCreature { .. }
                             | crate::cards::StaticAbilityFragment::ControlledPermanentTargetTax { .. }
+                            | crate::cards::StaticAbilityFragment::OpponentSpellTargetBundleTax { .. }
                             | crate::cards::StaticAbilityFragment::SpellCostPerTarget { .. }
                             | crate::cards::StaticAbilityFragment::ControlledSpellsTargetingCreatureReduction(_)
                             | crate::cards::StaticAbilityFragment::ChosenCardTypeSpellTax(_)
@@ -928,6 +929,7 @@ impl Game {
                     crate::cards::StaticAbilityFragment::ControlledAttackWithoutDefender
                     | crate::cards::StaticAbilityFragment::ControlledModifiedAttackWithoutDefender
                     | crate::cards::StaticAbilityFragment::ControlledCombatDamageByGreaterToughness
+                    | crate::cards::StaticAbilityFragment::ControlledCombatDamageByToughness
                     | crate::cards::StaticAbilityFragment::ControlledCombatDamageAsUnblocked { .. }
                     | crate::cards::StaticAbilityFragment::ControlledStationWithGreaterToughness
                     | crate::cards::StaticAbilityFragment::GrantLinkedExileCreatureActivationsWithCounter(_))))

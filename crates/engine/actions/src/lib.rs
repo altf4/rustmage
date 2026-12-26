@@ -266,6 +266,7 @@ pub enum DamagePreventionKind {
     ThisTurn,
     ControlledCreaturesThisTurn(u64),
     CreatureSourcesThisTurn(u64),
+    PermanentUntilNextTurn(u64),
     ProtectionColorless,
     ProtectionMulticolored,
     ProtectionPlaneswalkers,

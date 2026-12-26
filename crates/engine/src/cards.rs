@@ -4843,6 +4843,8 @@ pub enum Instruction {
     /// Replace damage to the controller's current creatures until their next turn,
     /// using the exact permanent selected by a preceding resolution choice.
     RedirectControlledCreatureDamageToRememberedUntilNextTurn,
+    RedirectPlayerAndControlledPermanentDamageToRememberedThisTurn,
+    PreventDamageFromAndToTargetsUntilNextTurn,
     DoubleControlledTokenCreationThisTurn,
     /// Until cleanup, increase the controller's noncombat damage by the paid X.
     IncreaseControlledNoncombatDamageThisTurn,
@@ -6829,6 +6831,9 @@ pub enum Instruction {
     GrantNextSpellUncounterable,
     /// Spells currently controlled by this player cannot be countered until cleanup.
     GrantControlledSpellsUncounterableThisTurn,
+    GrantSpellsCastUncounterableThisTurn {
+        kinds: u16,
+    },
     /// The resolving controller may cast their sorcery spells as though they had flash until cleanup.
     GrantSorceryFlashThisTurn,
     /// Cast matching spell kinds as though they had flash. A zero mask permits all spells.
@@ -10872,12 +10877,18 @@ pub enum ReplacementSpec {
         condition: StatValue,
     },
     NoncombatDamagePlusSourcePower,
+    /// Add to each positive damage event from another controlled source of this color.
+    OtherControlledColorDamagePlus {
+        color: ChoiceColor,
+        amount: u16,
+    },
     /// Add a fixed amount to controlled-source noncombat damage to opponents or their permanents.
     NoncombatDamageToOpponentPlus(u16),
     /// Damage from any spell to an opponent or a permanent they control.
     SpellDamageToOpponentPlus(u16),
     /// Damage from any spell to the provider’s controller or another permanent they control.
     PreventSpellDamageToYouOrOtherPermanent,
+    PreventNoncombatDamageToYouOrOtherPermanent,
     /// Prevent this much damage from each opposing source to the controller or their permanents.
     PreventOpposingDamageToControllerOrPermanent(u32),
     ConditionalNoncombatDamageToOpponentPlus {
@@ -10913,6 +10924,7 @@ pub enum ReplacementSpec {
         amount: u16,
     },
     PreventAllDamageToSelf,
+    PreventAllDamageToSelfDuringOwnTurn,
     /// Prevent damage to this exact source and create the reflexive trigger if successful.
     PreventSelfDamageWithReflexive {
         ability: u16,

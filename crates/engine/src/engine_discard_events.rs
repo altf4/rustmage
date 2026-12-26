@@ -118,8 +118,10 @@ pub(super) fn discard_or_sacrifice_prohibited<W: ability_world::CharacteristicWo
 ) -> bool {
     cause.is_some_and(|controller| controller != player)
         && cast_origins::has_fragment(world, player, |fragment| {
-            *fragment
-                == crate::cards::StaticAbilityFragment::OpponentCausedDiscardAndSacrificeProhibited
+            matches!(
+                fragment,
+                crate::cards::StaticAbilityFragment::OpponentCausedDiscardAndSacrificeProhibited
+            )
         })
 }
 

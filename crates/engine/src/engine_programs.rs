@@ -9206,8 +9206,25 @@ impl Game {
                 Instruction::DoubleControlledTokenCreationThisTurn => {
                     self.double_controlled_token_creation_this_turn(&item)
                 }
-                Instruction::RedirectControlledCreatureDamageToRememberedUntilNextTurn => {
-                    self.redirect_damage_to_remembered_permanent(&item);
+                Instruction::PreventDamageFromAndToTargetsUntilNextTurn => {
+                    for &bound in &item.targets {
+                        if self.same_target_object(bound)
+                            && let Some(object) = bound.object
+                            && self.on_battlefield(object.card)
+                        {
+                            self.prevent_creature_damage_this_turn(
+                                &item,
+                                CreatureDamageShieldScope::FromOrToPermanentUntilNextTurn(object),
+                            );
+                        }
+                    }
+                }
+                Instruction::RedirectControlledCreatureDamageToRememberedUntilNextTurn
+                | Instruction::RedirectPlayerAndControlledPermanentDamageToRememberedThisTurn => {
+                    self.redirect_damage_to_remembered_permanent(
+                        &item,
+                        instruction == Instruction::RedirectPlayerAndControlledPermanentDamageToRememberedThisTurn,
+                    );
                 }
                 Instruction::DoubleDamageToDamagedPlayerUntilNextTurn => {
                     self.double_damage_to_damaged_player_until_next_turn(&item)
@@ -18345,6 +18362,9 @@ impl Game {
                 }
                 Instruction::GrantNextSpellUncounterable => {
                     self.grant_next_spell_uncounterable(item.controller)
+                }
+                Instruction::GrantSpellsCastUncounterableThisTurn { kinds } => {
+                    self.grant_spells_cast_uncounterable(item.controller, kinds);
                 }
                 Instruction::GrantControlledSpellsUncounterableThisTurn => {
                     self.grant_controlled_spells_uncounterable(item.controller);

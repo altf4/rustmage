@@ -14956,6 +14956,9 @@ impl Game {
             roles
                 .damage_doublers
                 .retain(|effect| effect.controller != self.state.active);
+            roles.creature_damage_shields.retain(|shield| {
+                !shield.scope.lasts_until_next_turn() || shield.controller != self.state.active
+            });
             if let Some(rows) = &mut roles.creature_damage_redirections {
                 rows.retain(|effect| effect.controller != self.state.active);
                 if rows.is_empty() {
@@ -15362,7 +15365,15 @@ impl Game {
             roles.land_entry_tap_sources = None;
             roles.next_enchantment_creature_entry_counters = [0; 2];
             roles.next_entry_copies = None;
-            roles.creature_damage_shields.clear();
+            roles
+                .creature_damage_shields
+                .retain(|shield| shield.scope.lasts_until_next_turn());
+            if let Some(rows) = &mut roles.creature_damage_redirections {
+                rows.retain(|effect| !effect.player_and_permanents_this_turn);
+                if rows.is_empty() {
+                    roles.creature_damage_redirections = None;
+                }
+            }
         }
         self.state.death_exile_replacements = None;
         for player in &mut self.state.players {
@@ -15989,7 +16000,15 @@ impl Game {
         let stats = self.stats(id);
         if keywords.contains(Keywords::COMBAT_DAMAGE_BY_TOUGHNESS)
             || self.state.static_sources.iter().copied().any(|source| {
-                self.state.objects[source as usize].attached_to == Some(self.object_ref(id))
+                let provider = &self.state.objects[source as usize];
+                if provider.controller == self.state.objects[id as usize].controller
+                    && self.active_rule_fragment(source, |fragment| matches!(fragment,
+                        crate::cards::StaticAbilityFragment::ControlledCombatDamageByToughness))
+                    && self.is_creature(id)
+                {
+                    return true;
+                }
+                provider.attached_to == Some(self.object_ref(id))
                     && !self.is_creature(source)
                     && self.active_rule_fragment(source, |fragment| matches!(*fragment,
                         crate::cards::StaticAbilityFragment::AttachmentCombatToughnessWithKeyword(required)

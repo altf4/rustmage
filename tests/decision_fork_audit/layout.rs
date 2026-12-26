@@ -173,7 +173,7 @@ check_record!(
         artifact_generic_reduction, generic_cost_increase, next_spell_generic_reduction,
         next_instant_sorcery_generic_reduction, face_down_generic_reduction,
         next_red_or_green_creature_free, free_hand_cast, next_spell_uncounterable,
-        controlled_spells_uncounterable, sorcery_flash, flash_until_cleanup, flash_until_next_turn,
+        controlled_spells_uncounterable, cast_spell_uncounterable_kinds, sorcery_flash, flash_until_cleanup, flash_until_next_turn,
         next_noncreature_artifact_affinity,
         graveyard_spells_and_exile_cards, controlled_planeswalker_loyalty_twice
     ]
@@ -400,4 +400,17 @@ check_record!(
     DamageSource,
     switch [],
     replay [exile_damaged_if_dies_this_turn, facts, object, reference, controller, keywords]
+);
+
+check_record!(
+    replacements::DamageBatch,
+    switch [],
+    replay [events, remembering, heals, damage_counters, damage_mills, prevention_triggers,
+        prevented_for_tokens, used_preventions, chosen_player_redirection, order, next, used]
+);
+
+check_record!(
+    CreatureDamageRedirectionView,
+    switch [],
+    replay [id, source, source_card, controller, recipient, player_and_permanents_this_turn]
 );

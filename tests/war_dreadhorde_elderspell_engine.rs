@@ -17,7 +17,7 @@ const fn targets(zone: TargetZone, kinds: u8) -> TargetPlan {
     TargetPlan::Single(TargetSpec {
         rule: TargetRule::Object {
             zone,
-            relation: 0,
+            relation: -1,
             kinds,
             nonland: false,
             other: false,
@@ -219,7 +219,8 @@ fn elderspell_counts_redirected_destruction_but_excludes_shields_and_indestructi
     let _rules = fixture_rules::activate(&[(Card::Shock, &ELDER)]);
     let mut game = scenario(P);
     let chosen = walker(&mut game, P, "Chandra, Awakened Inferno");
-    game.state.objects[chosen as usize].gained_keywords = Keywords::SHROUD;
+    game.state.objects[chosen as usize].gained_keywords =
+        Keywords::protection_from_color(ChoiceColor::Red);
     let another = walker(&mut game, P, "Chandra, Flame's Fury");
     let own_victim = walker(&mut game, P, "Vivien, Arkbow Ranger");
     let foreign_victim = walker(&mut game, Q, "Ajani, Strength of the Pride");

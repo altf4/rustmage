@@ -1996,7 +1996,7 @@ impl Game {
             .retarget = Some(Retarget {
             item,
             template,
-            remaining,
+            remaining: u64::from(remaining),
             victim: None,
             keywords: Keywords::NONE,
         });

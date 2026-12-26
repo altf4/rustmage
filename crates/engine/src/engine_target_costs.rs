@@ -70,8 +70,8 @@ impl Game {
     ) -> (i64, u64, u64) {
         use crate::cards::StaticAbilityFragment::{
             ControlledPermanentTargetTax, ControlledSpellsTargetingCreatureReduction,
-            OpponentSpellsTargetingSourceGenericCost, OpposingSpellTaxPerControlledKeywordCreature,
-            SpellCostPerTarget,
+            OpponentSpellTargetBundleTax, OpponentSpellsTargetingSourceGenericCost,
+            OpposingSpellTaxPerControlledKeywordCreature, SpellCostPerTarget,
         };
         let mut per_target = 0i64;
         let mut creature_discount = 0u64;
@@ -80,6 +80,7 @@ impl Game {
         // A provider contributes a rate, not a new traversal of all
         // recipients. Aggregate duplicate keyword conditions first.
         let mut taxes: Vec<(Keywords, u64)> = Vec::new();
+        let mut bundle_taxes: Vec<(u16, u64)> = Vec::new();
         let mut query = None;
         for &id in &self.state.static_sources {
             let object = &self.state.objects[id as usize];
@@ -124,6 +125,23 @@ impl Game {
                             }
                             continue;
                         }
+                        OpponentSpellTargetBundleTax { kinds, generic }
+                            if object.controller != actor
+                                && object.zone == Zone::Battlefield
+                                && generic != 0 =>
+                        {
+                            let query = query.get_or_insert_with(|| self.characteristic_query());
+                            if query.continuous_group_available(self.object_ref(id), index, group) {
+                                if let Some((_, total)) =
+                                    bundle_taxes.iter_mut().find(|(mask, _)| *mask == kinds)
+                                {
+                                    *total = total.saturating_add(u64::from(generic));
+                                } else {
+                                    bundle_taxes.push((kinds, u64::from(generic)));
+                                }
+                            }
+                            continue;
+                        }
                         OpposingSpellTaxPerControlledKeywordCreature { keyword, generic }
                             if object.controller != actor && object.zone == Zone::Battlefield =>
                         {
@@ -159,6 +177,29 @@ impl Game {
                             charge(id, increase);
                         }
                     }
+                }
+            }
+        }
+        if !bundle_taxes.is_empty() {
+            let mut targeted_kinds = 0;
+            for (index, object) in self.state.objects.iter().enumerate() {
+                let id = index as CardId;
+                if object.zone == Zone::Battlefield
+                    && object.controller != actor
+                    && targets_source(self.object_ref(id))
+                {
+                    let kinds = self.current_kinds(id);
+                    targeted_kinds |= kinds;
+                    for &(mask, fee) in &bundle_taxes {
+                        if kinds & mask != 0 {
+                            charge(id, fee);
+                        }
+                    }
+                }
+            }
+            for (mask, fee) in bundle_taxes {
+                if targeted_kinds & mask != 0 {
+                    source_increase = source_increase.saturating_add(fee);
                 }
             }
         }

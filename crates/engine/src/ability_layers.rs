@@ -364,6 +364,8 @@ pub enum StaticAbilityFragment {
     AttachedCreatureAttacksEachCombat,
     /// Controlled creatures with greater toughness assign combat damage using toughness.
     ControlledCombatDamageByGreaterToughness,
+    /// Controlled creatures assign combat damage using toughness even if lower than power.
+    ControlledCombatDamageByToughness,
     /// Controlled attackers may assign their combat damage as though unblocked.
     ControlledCombatDamageAsUnblocked {
         excluded_subtype: Option<&'static str>,
@@ -441,6 +443,11 @@ pub enum StaticAbilityFragment {
     /// Grant each controlled permanent of any indicated type an opposing
     /// spell cost increase for targeting that individual permanent.
     ControlledPermanentTargetTax {
+        kinds: u16,
+        generic: u32,
+    },
+    /// Tax an opponent's spell once if it targets any controlled permanent of these kinds.
+    OpponentSpellTargetBundleTax {
         kinds: u16,
         generic: u32,
     },

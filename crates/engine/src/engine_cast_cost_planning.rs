@@ -889,6 +889,7 @@ impl FundingState<'_> {
                                 | OpponentSpellsTargetingSourceGenericCost(_)
                                 | OpposingSpellTaxPerControlledKeywordCreature { .. }
                                 | ControlledPermanentTargetTax { .. }
+                                | OpponentSpellTargetBundleTax { .. }
                                 | OpponentNonhandCastProhibited
                                 | ControlledKeywordSpellsUncounterable(_)
                                 | ControlledSpellsTargetingCreatureReduction(_)
