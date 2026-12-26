@@ -60,5 +60,6 @@
     "oracle_text_sha256": "beabc642ed1ba6fe0e9a8c76ab2571f7419ce0ea243ac69c2e0088167ee3db1f",
     "response_sha256": "421467113aff7a9e155a8587e36a0dad119e93eb07d1a400d588c15a7a4fdff1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_green_gold_battles.rs::pledge_of_unity_counts_only_current_controlled_creatures_for_counters_and_life"
 }

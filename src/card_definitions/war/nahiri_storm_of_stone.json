@@ -140,5 +140,6 @@
     "oracle_text_sha256": "f341215613fbd917e2df96431c734dc16b9f353201309356fa4553cadff1ead7",
     "response_sha256": "421467113aff7a9e155a8587e36a0dad119e93eb07d1a400d588c15a7a4fdff1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_green_gold_battles.rs::nahiri_grants_first_strike_reduces_equip_and_spends_chosen_loyalty_on_damage"
 }

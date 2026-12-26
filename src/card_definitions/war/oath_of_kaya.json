@@ -100,5 +100,6 @@
     "oracle_text_sha256": "d6bd6e8cacf4123f733a841b03096ac43160dbf4a577c4279599283c8b5f6a00",
     "response_sha256": "421467113aff7a9e155a8587e36a0dad119e93eb07d1a400d588c15a7a4fdff1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_green_gold_battles.rs::oath_of_kaya_gains_life_on_entry_and_drains_once_for_the_attacked_walker"
 }

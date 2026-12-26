@@ -90,5 +90,6 @@
     "oracle_text_sha256": "3be8c99d27b5ebf25e96c24bca08185e65e2c950e6a2908fb2cb563fa68846e8",
     "response_sha256": "421467113aff7a9e155a8587e36a0dad119e93eb07d1a400d588c15a7a4fdff1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_green_gold_battles.rs::dreadhorde_butcher_grows_on_combat_damage_and_uses_that_power_when_it_dies"
 }

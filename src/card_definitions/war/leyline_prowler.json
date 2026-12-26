@@ -60,5 +60,6 @@
     "oracle_text_sha256": "c389437504d9775f4345ae588606cccb95bddd72f41a9a136ab536d77005686d",
     "response_sha256": "421467113aff7a9e155a8587e36a0dad119e93eb07d1a400d588c15a7a4fdff1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_green_gold_battles.rs::leyline_prowler_can_tap_for_any_color_and_has_both_damage_keywords"
 }

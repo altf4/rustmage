@@ -90,5 +90,6 @@
     "oracle_text_sha256": "87a1410d6fd6154d62bedcbe2d6112eff38924e64888bcee3f0eb8d64c8bfd7b",
     "response_sha256": "421467113aff7a9e155a8587e36a0dad119e93eb07d1a400d588c15a7a4fdff1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_green_gold_battles.rs::enter_the_god_eternals_deals_four_gains_life_mills_and_amasses"
 }

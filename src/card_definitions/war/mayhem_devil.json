@@ -60,5 +60,6 @@
     "oracle_text_sha256": "8bb06d127f2d2c25c63a40f1157405b00fda57833ce50f6dfcac6565a0f683b6",
     "response_sha256": "421467113aff7a9e155a8587e36a0dad119e93eb07d1a400d588c15a7a4fdff1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_green_gold_battles.rs::mayhem_devil_triggers_when_an_opponent_sacrifices_a_land_to_pay_a_cost"
 }

@@ -95,5 +95,6 @@
     "oracle_text_sha256": "e374d4499a73756c348d6dab5b75a74144db18f868674c7e6a3f4cc5c5b0e359",
     "response_sha256": "421467113aff7a9e155a8587e36a0dad119e93eb07d1a400d588c15a7a4fdff1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_green_gold_battles.rs::kiora_draws_for_an_actual_large_entry_and_untaps_any_permanent"
 }

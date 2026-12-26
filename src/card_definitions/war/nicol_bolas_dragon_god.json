@@ -130,5 +130,6 @@
     "oracle_text_sha256": "07218eb747e32718fc80e22ff0c3097cf4917950717836af03142632e384c2ff",
     "response_sha256": "421467113aff7a9e155a8587e36a0dad119e93eb07d1a400d588c15a7a4fdff1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_green_gold_battles.rs::nicol_bolas_draws_exiles_and_checks_live_legendary_protection_at_last_loyalty"
 }

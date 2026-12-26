@@ -60,5 +60,6 @@
     "oracle_text_sha256": "08a570851169da26b5a89efd2d3b6233a64ee3911ab56f76092e537ce35d424e",
     "response_sha256": "421467113aff7a9e155a8587e36a0dad119e93eb07d1a400d588c15a7a4fdff1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_green_gold_battles.rs::heartwarming_redemption_draws_one_more_than_discarded_and_gains_for_the_new_hand"
 }

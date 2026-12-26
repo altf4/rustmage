@@ -55,5 +55,6 @@
     "oracle_text_sha256": "e625e74b154d75848eac24271810048041b1e8319e95489fee310cef749371a8",
     "response_sha256": "421467113aff7a9e155a8587e36a0dad119e93eb07d1a400d588c15a7a4fdff1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_green_gold_battles.rs::rals_outburst_deals_damage_then_privately_puts_one_card_in_hand_and_one_in_graveyard"
 }
