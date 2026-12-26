@@ -7655,6 +7655,8 @@ pub enum Instruction {
     },
     /// Permanently add creature and set its base stats to its live mana value.
     AnimateTargetsWithManaValueBase,
+    /// Set base stats from live mana value while animated through the controller's next turn boundary.
+    AnimateTargetsWithManaValueBaseUntilNextTurn,
     /// Sample the source's signed power and toughness (or LKI) as the animation's base.
     AnimateTargetsWithSourceStats(AnimationSpec),
     AnimateTargetsWithAbility {
@@ -10242,6 +10244,8 @@ pub enum StatValue {
     DistinctControlledCreaturePowers,
     ControlledCreaturesOrVehicles,
     LegendaryCreaturesYouControl,
+    /// Number of distinct controlled legendary creatures or planeswalkers.
+    LegendaryCreaturesOrPlaneswalkersYouControl,
     MulticoloredPermanentsYouControl,
     /// Live battlefield permanents owned by this player and controlled by the opponent.
     OwnedPermanentsOpponentsControl,

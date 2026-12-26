@@ -14621,17 +14621,13 @@ impl Game {
                             subtype,
                         ),
                     ),
-                Instruction::AnimateTargetsWithManaValueBase => self.change_targets_form(
-                    &item,
-                    crate::cards::AnimationSpec {
-                        artifact: false,
-                        creature_types: crate::cards::AnimationCreatureTypes::Unchanged,
-                        base: None,
-                        keywords: Keywords::NONE,
-                        duration: crate::cards::AnimationDuration::Permanent,
-                    },
-                    characteristic_layers::AnimationTypeMode::AddCreatureWithManaValueBase,
-                ),
+                Instruction::AnimateTargetsWithManaValueBase
+                | Instruction::AnimateTargetsWithManaValueBaseUntilNextTurn => {
+                    self.animate_targets_with_mana_value_base(
+                        &item,
+                        instruction == Instruction::AnimateTargetsWithManaValueBaseUntilNextTurn,
+                    );
+                }
                 Instruction::AnimateTargetsWhileSourceRemains { artifact, base } => {
                     self.animate_targets_while_source_remains(&item, artifact, base)
                 }

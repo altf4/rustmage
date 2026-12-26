@@ -1752,6 +1752,31 @@ impl Game {
             }
         }
     }
+    pub(super) fn animate_targets_with_mana_value_base(
+        &mut self,
+        item: &SpellView,
+        until_next_turn: bool,
+    ) {
+        let spec = AnimationSpec {
+            artifact: false,
+            creature_types: AnimationCreatureTypes::Unchanged,
+            base: None,
+            keywords: Keywords::NONE,
+            duration: AnimationDuration::Permanent,
+        };
+        let limit = if until_next_turn {
+            AnimationLimit::NextTurn(item.controller)
+        } else {
+            AnimationLimit::AsSpecified
+        };
+        self.change_targets_form_with_limit(
+            item,
+            spec,
+            AnimationTypeMode::AddCreatureWithManaValueBase,
+            limit,
+        );
+    }
+
     pub(super) fn animate_targets_until_next_turn(
         &mut self,
         item: &SpellView,

@@ -1,5 +1,6 @@
 //! Earlier-layer count expressions; deliberately no derived-stat recursion.
 use super::*;
+use crate::cards::PLANESWALKER_KIND;
 use ability_world::CharacteristicWorld;
 
 /// CR 700.5a. Read the layer-one definitions and controller, before changes to
@@ -578,19 +579,26 @@ impl Game {
                 })
                 .count() as i128,
             StatValue::LegendaryCreaturesYouControl
-            | StatValue::OtherLegendaryCreaturesYouControl => objects()
-                .filter(|(id, object)| {
-                    object.zone == Zone::Battlefield
-                        && object.controller == owner
-                        && (value == StatValue::LegendaryCreaturesYouControl
-                            || ObjectRef {
-                                card: *id,
-                                generation: object.generation,
-                            } != source)
-                        && kinds(*id, object) & 1 != 0
-                        && legendary(*id)
-                })
-                .count() as i128,
+            | StatValue::LegendaryCreaturesOrPlaneswalkersYouControl
+            | StatValue::OtherLegendaryCreaturesYouControl => {
+                let matching_kinds = match value {
+                    StatValue::LegendaryCreaturesOrPlaneswalkersYouControl => 1 | PLANESWALKER_KIND,
+                    _ => 1,
+                };
+                objects()
+                    .filter(|(id, object)| {
+                        object.zone == Zone::Battlefield
+                            && object.controller == owner
+                            && (value != StatValue::OtherLegendaryCreaturesYouControl
+                                || ObjectRef {
+                                    card: *id,
+                                    generation: object.generation,
+                                } != source)
+                            && kinds(*id, object) & matching_kinds != 0
+                            && legendary(*id)
+                    })
+                    .count() as i128
+            }
             StatValue::OwnedPermanentsOpponentsControl => objects()
                 .filter(|(_, object)| {
                     object.zone == Zone::Battlefield

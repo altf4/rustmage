@@ -229,6 +229,10 @@ name = "khm_rules_scenarios"
 path = "tests/khm_rules_scenarios/main.rs"
 
 [[test]]
+name = "war_scenarios"
+path = "tests/suite_war_scenarios.rs"
+
+[[test]]
 name = "m20_scenarios"
 path = "tests/suite_m20_scenarios.rs"
 
