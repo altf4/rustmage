@@ -20156,22 +20156,37 @@ impl Game {
                         );
                     }
                 }
-                Instruction::SnapshotDoubleCreatures(filter) => {
-                    // Snapshot every operand before changing any derived characteristic.
+                Instruction::SnapshotDoubleCreatures(filter)
+                | Instruction::SnapshotDoubleCreaturePowerAndGrantKeywords { filter, .. } => {
+                    let source = item
+                        .source
+                        .ok_or("instruction requires an object source")?
+                        .object;
+                    let power_only = matches!(
+                        instruction,
+                        Instruction::SnapshotDoubleCreaturePowerAndGrantKeywords { .. }
+                    );
+                    let query = self.characteristic_query();
+                    // Freeze every operand before modifying stats or abilities.
                     let affected: Vec<_> = (0..self.state.objects.len())
                         .map(|id| id as CardId)
-                        .filter(|&id| {
-                            self.creature_matches(
-                                filter,
-                                item.controller,
-                                item.source
-                                    .or_rollback("instruction requires an object source")
-                                    .object,
-                                id,
-                            )
+                        .filter(|&id| query.creature_matches(filter, item.controller, source, id))
+                        .map(|id| {
+                            let mut delta = query.stats(id);
+                            if power_only {
+                                delta.toughness = 0;
+                            }
+                            (id, delta)
                         })
-                        .map(|id| (id, self.stats(id)))
                         .collect();
+                    if let Instruction::SnapshotDoubleCreaturePowerAndGrantKeywords {
+                        keywords, ..
+                    } = instruction
+                        && keywords != Keywords::NONE
+                    {
+                        let recipients: Vec<_> = affected.iter().map(|&(id, _)| id).collect();
+                        self.grant_keyword_effects(&recipients, source, keywords);
+                    }
                     for (id, delta) in affected {
                         self.state.objects[id as usize].growth += delta;
                     }

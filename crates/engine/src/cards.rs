@@ -9281,6 +9281,11 @@ pub enum Instruction {
         amount: AmountValue,
     },
     SnapshotDoubleCreatures(CreatureFilter),
+    /// Double the signed current power of the frozen recipients and grant them keywords.
+    SnapshotDoubleCreaturePowerAndGrantKeywords {
+        filter: CreatureFilter,
+        keywords: Keywords,
+    },
     PutCounters {
         subject: Subject,
         kind: CounterKind,
