@@ -3,8 +3,8 @@ use super::ability_world::CharacteristicWorld as _;
 use super::*;
 use crate::cards::CapturedSpellModification;
 use crate::cards::{
-    CastFilter, CastTarget, CreatureCastQualifier, ExileCastColor, SearchFilter,
-    StaticAbilityFragment, TriggerLimit, TurnCallbackEvent,
+    CastFilter, CastTarget, CreatureCastQualifier, ExileCastColor, LibraryPickDestination,
+    SearchFilter, StaticAbilityFragment, TriggerLimit, TurnCallbackEvent,
 };
 
 /// Effective characteristics of the committed spell face at the cast event.
@@ -469,10 +469,7 @@ impl Game {
         for player in order {
             plans[player.index()] = self.plan_life_loss(player, amounts[player.index()], 0);
         }
-        for player in order {
-            self.commit_loss_plan(player, &plans[player.index()]);
-        }
-        self.observe_loss_plans(&plans);
+        self.commit_and_observe_loss_plans(&plans, order);
     }
 
     /// Pay a life cost, as distinct from an instruction that causes life loss.
@@ -568,7 +565,7 @@ impl Game {
             .capacity("life lost this turn representation exhausted");
     }
 
-    pub(super) fn life_lost_event(&mut self, player: Player, amount: i128) {
+    pub(super) fn life_lost_event(&mut self, player: Player, amount: i128, first: bool) {
         if amount <= 0 {
             return;
         }
@@ -592,6 +589,7 @@ impl Game {
                         a.condition.event(),
                         TriggerCondition::LifeLost { .. }
                             | TriggerCondition::LifeLostExactly { .. }
+                            | TriggerCondition::FirstLifeLostThisTurn
                             | TriggerCondition::LifeGainedOrLostOwnTurn
                     )
                 })
@@ -604,6 +602,7 @@ impl Game {
                     TriggerCondition::LifeLost { relation } => {
                         relation.matches(source.controller, player)
                     }
+                    TriggerCondition::FirstLifeLostThisTurn => first && source.controller == player,
                     TriggerCondition::LifeLostExactly {
                         relation,
                         amount: expected,
@@ -1639,6 +1638,7 @@ impl Game {
                     | TriggerCondition::LifeGained { .. }
                     | TriggerCondition::LifeLost { .. }
                     | TriggerCondition::LifeLostExactly { .. }
+                    | TriggerCondition::FirstLifeLostThisTurn
                     | TriggerCondition::LifeGainedOrLostOwnTurn
                     | TriggerCondition::SelfCountersAdded { .. }
                     | TriggerCondition::FirstSelfCountersAddedThisTurn { .. }
@@ -10297,6 +10297,9 @@ impl Game {
                 Instruction::GrantExiledResultPlayWithFreeSubtype(subtype) => {
                     self.grant_exiled_result_play(item.controller, false, Some(subtype));
                 }
+                Instruction::GrantExiledResultFreePlayThisTurn => {
+                    self.grant_remembered_exile_free_play_this_turn(item.controller);
+                }
                 Instruction::GrantExiledResultSpellColorCount(count) => {
                     self.grant_remembered_exile_cast_color(
                         item.controller,
@@ -11029,16 +11032,20 @@ impl Game {
                         return Ok(());
                     }
                 }
-                Instruction::LookTopLandThenMayGraveyard => {
-                    if self.start_top_land_selection(&item, library_selection::TopLandStage::Hand) {
-                        return Ok(());
-                    }
-                }
-                Instruction::LookTopMayPutLandOntoBattlefieldElseHand => {
-                    if self.start_top_land_selection(
-                        &item,
-                        library_selection::TopLandStage::BattlefieldOrHand,
-                    ) {
+                Instruction::LookTopLandThenMayGraveyard
+                | Instruction::LookTopMayPutLandOntoBattlefieldElseHand
+                | Instruction::LookTopMayPutLandOntoBattlefieldTappedElseHand => {
+                    let destination = match instruction {
+                        Instruction::LookTopLandThenMayGraveyard => LibraryPickDestination::Hand,
+                        Instruction::LookTopMayPutLandOntoBattlefieldElseHand => {
+                            LibraryPickDestination::Battlefield
+                        }
+                        Instruction::LookTopMayPutLandOntoBattlefieldTappedElseHand => {
+                            LibraryPickDestination::BattlefieldTapped
+                        }
+                        _ => unreachable!(),
+                    };
+                    if self.start_top_land_selection(&item, destination) {
                         return Ok(());
                     }
                 }

@@ -15531,10 +15531,7 @@ impl Game {
                 lifelink_events: results.gains.len(),
             });
         }
-        for player in [Player::P0, Player::P1] {
-            self.commit_loss_plan(player, &plans[player.index()]);
-        }
-        self.observe_loss_plans(&plans);
+        self.commit_and_observe_loss_plans(&plans, [Player::P0, Player::P1]);
         for gain in &results.gains {
             self.commit_life_gain(gain.player, gain.amount);
         }

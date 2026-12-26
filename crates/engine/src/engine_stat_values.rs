@@ -1555,6 +1555,7 @@ impl Game {
             | AmountValue::KickerCount
             | AmountValue::ResolutionManaPaid
             | AmountValue::ReflexiveSubjectCount
+            | AmountValue::EventObjectCount
             | AmountValue::ReflexiveTargetLimit
             | AmountValue::ManaSpentOfColor(_)
             | AmountValue::ManaSpent

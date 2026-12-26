@@ -414,6 +414,7 @@ impl Game {
                 TriggerCondition::LifeGained { .. }
                     | TriggerCondition::LifeLost { .. }
                     | TriggerCondition::LifeLostExactly { .. }
+                    | TriggerCondition::FirstLifeLostThisTurn
                     | TriggerCondition::LifeGainedOrLostOwnTurn
             )
         }) {
@@ -605,6 +606,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::GraveyardCreatureEntryProhibited
                             | crate::cards::StaticAbilityFragment::CastFromGraveyardProhibited
                             | crate::cards::StaticAbilityFragment::NonlandEntryFromGraveyardOrLibraryProhibited
+                            | crate::cards::StaticAbilityFragment::CreatureEntryFromGraveyardOrLibraryProhibited
                             | crate::cards::StaticAbilityFragment::ExileUncastCreatureEntries
                             | crate::cards::StaticAbilityFragment::CastFromGraveyardOrLibraryProhibited
                             | crate::cards::StaticAbilityFragment::OpponentNonhandCastProhibited

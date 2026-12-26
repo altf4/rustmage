@@ -558,8 +558,12 @@ pub enum TargetRule {
     YourAbilityFromSourceKinds {
         kinds: u16,
     },
+    /// A legendary spell, using its chosen face and copiable supertypes.
+    LegendarySpell,
     /// A spell that is a creature or legendary.
     CreatureOrLegendarySpell,
+    /// A spell with at least one player target equal to the choosing player.
+    SpellTargetsYou,
     SpellTargetsControlledArtifactOrCreature,
     /// A spell with a live target binding to any permanent you control.
     SpellTargetsControlledPermanent,
@@ -745,6 +749,8 @@ pub enum TargetPredicate {
     /// physical cards in its current controller's graveyard.
     ManaValueAtMostControllerGraveyardCards,
     EnteredGraveyardThisTurn,
+    /// The current graveyard incarnation came from the battlefield this turn.
+    EnteredGraveyardFromBattlefieldThisTurn,
     /// This exact battlefield incarnation entered during the current turn.
     EnteredBattlefieldThisTurn,
     Basic,
@@ -4393,6 +4399,8 @@ pub enum Instruction {
     /// Allow paid plays of the remembered exiles through cleanup, with a free
     /// alternative for spell faces of the given subtype.
     GrantExiledResultPlayWithFreeSubtype(&'static str),
+    /// Play the remembered exact exile results this turn without paying spell mana costs.
+    GrantExiledResultFreePlayThisTurn,
     /// Only cast matching spell faces of the exact remembered exiles this turn.
     GrantExiledResultSpellColorCount(ColorCount),
     GrantExiledResultCastColor(ExileCastColor),
@@ -6911,6 +6919,8 @@ pub enum Instruction {
     /// optionally put that same exact card into the graveyard.
     LookTopLandThenMayGraveyard,
     LookTopMayPutLandOntoBattlefieldElseHand,
+    /// The optional land enters tapped. The looked card otherwise goes to hand.
+    LookTopMayPutLandOntoBattlefieldTappedElseHand,
     /// Privately look, optionally take a card, then put any remaining lands in tapped and put the rest in the graveyard.
     LookTopOneToHandThenLandsTapped(AmountValue),
     /// Privately look at this many top cards and offer one spell from among them without paying its mana cost.
@@ -9818,6 +9828,8 @@ pub enum AmountValue {
     DiscardedCardManaValue,
     /// Count the exact objects retained by this reflexive trigger, even if they moved again.
     ReflexiveSubjectCount,
+    /// Count the event's exact objects, including those that have since moved.
+    EventObjectCount,
     /// Actual result of the preceding remembered zone-move instruction.
     MovedCount,
     /// Count cards of the given kinds still in exile with the resolving ability's exact source.
@@ -11920,6 +11932,8 @@ pub enum StepGuard {
     /// The exact battlefield source has the solved designation.
     SourceSolved,
     AnyPlayerCombatDamageAtLeast(u128),
+    /// At least one player has lost this much life in total during this turn.
+    AnyPlayerLifeLostAtLeast(u128),
     /// A creature or planeswalker an opponent controlled took excess damage this turn.
     OpponentPermanentDealtExcessDamageThisTurn,
     /// Trigger-time attachment relation; wrap the step event in When.
@@ -12649,6 +12663,8 @@ pub enum TriggerCondition {
     LifeLost {
         relation: CastRelation,
     },
+    /// This controller’s first actual life loss event this turn, including payments.
+    FirstLifeLostThisTurn,
     /// Match the actual life loss after replacements and simultaneous damage.
     LifeLostExactly {
         relation: CastRelation,

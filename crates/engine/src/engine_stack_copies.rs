@@ -243,6 +243,20 @@ impl Game {
                                 || self.current_kinds(id) & 17 != 0))
                     })
             }
+            TargetRule::LegendarySpell => {
+                item.kind == StackKind::Spell
+                    && item
+                        .source
+                        .is_some_and(|source| self.spell_face_legendary(source.object, source.card))
+            }
+            TargetRule::SpellTargetsYou => {
+                // The candidate visitor already holds this stack item. Each
+                // target row is visited only for the spell it belongs to.
+                item.kind == StackKind::Spell
+                    && legality_work::rows(&item.targets)
+                        .iter()
+                        .any(|bound| bound.target == Target::Player(controller))
+            }
             TargetRule::CreatureOrLegendarySpell => {
                 item.kind == StackKind::Spell
                     && (match item.source {

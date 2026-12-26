@@ -13,6 +13,13 @@ const TOP_LAND: CardRules = CardRules {
     ),
     ..CardRules::EMPTY
 };
+const TOP_LAND_TAPPED: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::LookTopMayPutLandOntoBattlefieldTappedElseHand],
+    ),
+    ..CardRules::EMPTY
+};
 const SWEEP: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
@@ -29,7 +36,17 @@ fn pass_pair(game: &mut Game) {
 #[test]
 fn exact_top_land_can_enter_or_go_to_hand_and_the_look_stays_private() {
     let definition = Card::from_name("Opt").unwrap();
-    let _rules = fixture_rules::activate(&[(definition, &TOP_LAND)]);
+    exact_top_land_outcomes(definition, &TOP_LAND, false);
+}
+
+#[test]
+fn exact_top_land_can_enter_tapped_or_go_to_hand_and_the_look_stays_private() {
+    let definition = Card::from_name("Opt").unwrap();
+    exact_top_land_outcomes(definition, &TOP_LAND_TAPPED, true);
+}
+
+fn exact_top_land_outcomes(definition: Card, rules: &'static CardRules, tapped: bool) {
+    let _rules = fixture_rules::activate(&[(definition, rules)]);
     for (name, land) in [("Island", true), ("Grizzly Bears", false)] {
         let mut game = scenario(P);
         let under = put(&mut game, P, "Forest", Zone::Library);
@@ -78,7 +95,7 @@ fn exact_top_land_can_enter_or_go_to_hand_and_the_look_stays_private() {
             assert_eq!(game.snapshot(), indexed.snapshot());
             act(&mut game, Action::FinishLibrarySelection);
             assert_eq!(game.object_view(top).zone, Zone::Battlefield);
-            assert!(!game.object_view(top).tapped);
+            assert_eq!(game.object_view(top).tapped, tapped);
             assert_eq!(game.object_view(under).zone, Zone::Library);
             assert_eq!(game.state.players[P.index()].lands_entered_this_turn, 1);
             game.restore(&checkpoint).unwrap();
@@ -86,6 +103,66 @@ fn exact_top_land_can_enter_or_go_to_hand_and_the_look_stays_private() {
             assert_eq!(game.snapshot(), indexed.snapshot());
         } else {
             reject(&mut game, select);
+        }
+    }
+}
+
+#[test]
+fn top_land_entry_prohibition_keeps_the_look_private_and_puts_the_card_in_hand() {
+    const ENTRY_BAN: CardRules = CardRules {
+        effect: Effect::Permanent,
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::CreatureEntryFromGraveyardOrLibraryProhibited],
+        }],
+        ..CardRules::EMPTY
+    };
+    let opt = Card::from_name("Opt").unwrap();
+    let cage = Card::from_name("Soul-Guide Lantern").unwrap();
+    let _rules = fixture_rules::activate(&[(opt, &TOP_LAND_TAPPED), (cage, &ENTRY_BAN)]);
+    for creature_land in [true, false] {
+        let mut game = scenario(P);
+        let top = put(&mut game, P, "Forest", Zone::Library);
+        let top_ref = game.object_ref(top);
+        if creature_land {
+            game.set_copy_recipe(
+                top_ref,
+                CopyRecipe::new(Card::Forest).with_exceptions(CopyExceptions {
+                    add_card_types: 1,
+                    ..CopyExceptions::NONE
+                }),
+            );
+        }
+        assert_eq!(game.current_kinds(top) & 3, 2 | u16::from(creature_land));
+        spawn(&mut game, P.other(), cage, Zone::Battlefield);
+        let spell = spawn(&mut game, P, opt, Zone::Hand);
+        cast(&mut game, spell, None);
+        pass_pair(&mut game);
+
+        let choice = game.library_selection_view(P).unwrap();
+        assert_eq!(choice.remaining[0].reference, top_ref);
+        assert_eq!(choice.candidates.len(), usize::from(!creature_land));
+        assert!(game.library_selection_view(P.other()).is_none());
+        assert!(game.observe(P.other()).known_library_top[P.index()].is_none());
+
+        let enter = Action::SelectLibrary { card: top };
+        if creature_land {
+            reject(&mut game, enter);
+            act(&mut game, Action::FinishLibrarySelection);
+            assert_eq!(game.object_view(top).zone, Zone::Hand);
+            assert_eq!(game.state.players[P.index()].cards_drawn_this_turn, 0);
+            assert!(
+                !game
+                    .observe(P.other())
+                    .known_hand
+                    .contains(&game.object_ref(top))
+            );
+        } else {
+            act(&mut game, enter);
+            act(&mut game, Action::FinishLibrarySelection);
+            assert_eq!(game.object_view(top).zone, Zone::Battlefield);
+            assert!(game.object_view(top).tapped);
         }
     }
 }

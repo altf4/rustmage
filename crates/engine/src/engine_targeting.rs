@@ -4111,6 +4111,14 @@ impl Game {
                             && object.is_card()
                             && self.graveyard_entry_this_turn(self.object_ref(id))
                     }
+                    TargetPredicate::EnteredGraveyardFromBattlefieldThisTurn => {
+                        object.zone == Zone::Graveyard
+                            && object.is_card()
+                            && ability_evaluation::entered_graveyard_from_battlefield(
+                                self,
+                                world.reference(id),
+                            )
+                    }
                     TargetPredicate::EnteredBattlefieldThisTurn => {
                         object.zone == Zone::Battlefield
                             && self.entered_this_turn(self.object_ref(id))

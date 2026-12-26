@@ -1780,6 +1780,19 @@ impl Game {
             false,
         );
     }
+    pub(super) fn grant_remembered_exile_free_play_this_turn(&mut self, player: Player) {
+        let objects = std::mem::take(&mut self.state.active_resolution_mut().milled);
+        for object in objects {
+            self.grant_exile_free_permission_with_expiry(
+                player,
+                object,
+                ExilePlayExpiry::Turn(self.state.turn),
+                false,
+                false,
+            );
+        }
+    }
+
     pub(super) fn grant_exile_free_permission_until_end(
         &mut self,
         player: Player,

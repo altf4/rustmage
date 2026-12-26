@@ -390,3 +390,84 @@ fn flashback_target_uses_public_exact_exile_and_the_graveyard_alternative() {
     settle(&mut from_graveyard);
     assert_eq!(from_graveyard.object_view(grave).zone, Zone::Hand);
 }
+
+#[test]
+fn a_free_exile_play_batch_allows_ordinary_land_plays_and_exact_free_casts() {
+    const EXILE_AND_PLAY: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[
+                Instruction::ExileTopLibraryRemember {
+                    players: PlayerSet::Controller,
+                    amount: AmountValue::Fixed(3),
+                },
+                Instruction::GrantExiledResultFreePlayThisTurn,
+            ],
+        ),
+        ..CardRules::EMPTY
+    };
+
+    let enabler = Card::Divination;
+    let _rules = fixture_rules::activate(&[(enabler, &EXILE_AND_PLAY)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let buried = put(&mut game, player, "Mountain", Zone::Library);
+    let land = put(&mut game, player, "Island", Zone::Library);
+    let giant = put(&mut game, player, "Hill Giant", Zone::Library);
+    let shock = put(&mut game, player, "Shock", Zone::Library);
+    let unrelated = put(&mut game, player, "Hill Giant", Zone::Exile);
+    let spell = spawn(&mut game, player, enabler, Zone::Hand);
+    cast(&mut game, spell, None);
+    settle(&mut game);
+
+    assert_eq!(game.object_view(buried).zone, Zone::Library);
+    for card in [land, giant, shock] {
+        assert_eq!(game.object_view(card).zone, Zone::Exile);
+    }
+    assert_eq!(game.observe(player).exile_permissions.len(), 3);
+
+    let play_land = Action::PlayLand { card: land };
+    let free_cast = |card| Action::AnnounceExileFree {
+        card,
+        face: CastFace::Normal,
+        flash_surcharge: false,
+    };
+    reject(&mut game, free_cast(unrelated));
+
+    let mut stale = game.clone();
+    assert!(stale.move_object(giant, Zone::Graveyard).moved);
+    assert!(stale.move_object(giant, Zone::Exile).moved);
+    reject(&mut stale, free_cast(giant));
+
+    let mut land_used = game.clone();
+    land_used.state.land_played = true;
+    reject(&mut land_used, play_land.clone());
+
+    let mut combat = game.clone();
+    combat.state.step = Step::BeginCombat;
+    combat.give_priority();
+    reject(&mut combat, play_land.clone());
+    reject(&mut combat, free_cast(giant));
+    assert!(combat.legal_actions().contains(&free_cast(shock)));
+
+    let mut expired = game.clone();
+    expired.state.step = Step::End;
+    expired.give_priority();
+    pass_pair(&mut expired);
+    assert_ne!(expired.state.turn, game.state.turn);
+    assert!(expired.observe(player).exile_permissions.is_empty());
+    assert_eq!(expired.object_view(giant).zone, Zone::Exile);
+
+    act(&mut game, play_land);
+    game.state.players[player.index()].mana = [0; 6];
+    act(&mut game, free_cast(giant));
+    pay(&mut game);
+    let receipt = game.state.stack.last().unwrap().cast.unwrap();
+    assert_eq!(
+        (receipt.origin, receipt.method),
+        (Zone::Exile, CastMethod::Free)
+    );
+    settle(&mut game);
+    assert!(game.on_battlefield(giant));
+    assert!(game.on_battlefield(land));
+}

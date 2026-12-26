@@ -218,3 +218,90 @@ fn both_graveyards_are_targetable_and_the_copy_stays_in_the_actual_origin() {
     assert_eq!(prevented.object_ref(recent), old_ref);
     assert_eq!(prevented.object_view(recent).zone, Zone::Graveyard);
 }
+
+const RETURN_RECENT: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
+            base: &TargetRule::Filtered {
+                base: &TargetRule::Object {
+                    zone: TargetZone::Graveyard,
+                    kinds: 0,
+                    relation: 0,
+                    other: false,
+                    nonland: false,
+                    tapped: false,
+                    min_mana: 0,
+                    max_mana: u32::MAX,
+                },
+                predicate: &TargetPredicate::Permanent,
+            },
+            predicate: &TargetPredicate::EnteredGraveyardFromBattlefieldThisTurn,
+        })),
+        &[Instruction::ReturnToBattlefieldTapped],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn battlefield_graveyard_targets_require_this_turns_exact_arrival() {
+    let spell = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(spell, &RETURN_RECENT)]);
+    for group_size in [8, 192] {
+        let p = Player::P1;
+        let mut game = scenario(p);
+        let old = put(&mut game, p, "Bear Cub", Zone::Battlefield);
+        game.move_object(old, Zone::Graveyard);
+        game.begin_turn();
+        game.state.step = Step::Main1;
+        game.state.pending = Pending::Priority;
+        game.state.priority = p;
+        game.state.players[p.index()].mana = [8; 6];
+
+        let mut valid = Vec::new();
+        for _ in 0..group_size {
+            let card = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+            game.move_object(card, Zone::Graveyard);
+            valid.push(card);
+        }
+        let battle = put(&mut game, p, "Invasion of Zendikar", Zone::Battlefield);
+        game.move_object(battle, Zone::Graveyard);
+        let discarded = put(&mut game, p, "Bear Cub", Zone::Hand);
+        game.move_object(discarded, Zone::Graveyard);
+        let other_owner = put(&mut game, p.other(), "Bear Cub", Zone::Battlefield);
+        game.move_object(other_owner, Zone::Graveyard);
+        let stale = put(&mut game, p, "Bear Cub", Zone::Battlefield);
+        game.move_object(stale, Zone::Graveyard);
+        game.move_object(stale, Zone::Exile);
+        game.move_object(stale, Zone::Graveyard);
+
+        let return_spell = spawn(&mut game, p, spell, Zone::Hand);
+        act(&mut game, Action::AnnounceCast { card: return_spell });
+        for prohibited in [old, discarded, other_owner, stale] {
+            reject(&mut game, target(prohibited));
+        }
+        // A visit may scan objects and index arrivals once. An inner scan
+        // of the arrival history for each candidate exceeds this allowance.
+        Game::limit_next_legality_check(128 * game.state.objects.len());
+        let menu = game.legal_action_space();
+        assert!(!menu.manual_actions);
+        assert_eq!(
+            menu.choices
+                .iter()
+                .filter(|a| matches!(a, Action::ChooseTarget { .. }))
+                .count(),
+            group_size + 1,
+        );
+        assert!(menu.choices.contains(&target(battle)));
+        let chosen = valid[group_size - 1];
+        act(&mut game, target(chosen));
+        pay(&mut game);
+        let mut departed = game.clone();
+        departed.move_object(chosen, Zone::Exile);
+        departed.move_object(chosen, Zone::Graveyard);
+        settle(&mut departed);
+        assert_eq!(departed.object_view(chosen).zone, Zone::Graveyard);
+        settle(&mut game);
+        assert_eq!(game.object_view(chosen).zone, Zone::Battlefield);
+        assert!(game.object_view(chosen).tapped);
+    }
+}

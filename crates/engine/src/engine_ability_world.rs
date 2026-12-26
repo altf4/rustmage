@@ -1320,8 +1320,13 @@ pub(super) trait CharacteristicWorld {
 
     /// CR 304.4 and 307.4 use the face and characteristics that would enter.
     /// A manifest or a modal land can therefore enter with a different face.
-    fn battlefield_entry_prohibited(&self, id: CardId, entering_kinds: u16) -> bool {
-        entering_kinds & (4 | 8) != 0 || self.direct_entry_prohibited(id)
+    fn battlefield_entry_prohibited(
+        &self,
+        id: CardId,
+        entering_kinds: u16,
+        face_down: bool,
+    ) -> bool {
+        entering_kinds & (4 | 8) != 0 || self.direct_entry_prohibited_with_face(id, face_down)
     }
     fn exiles_uncast_creature_entries(&self) -> bool {
         self.uncast_creature_entry_exile_source().is_some()
@@ -1347,11 +1352,17 @@ pub(super) trait CharacteristicWorld {
             .map(|source| self.reference(source))
     }
     fn direct_entry_prohibited(&self, id: CardId) -> bool {
+        self.direct_entry_prohibited_with_face(id, false)
+    }
+
+    fn direct_entry_prohibited_with_face(&self, id: CardId, face_down: bool) -> bool {
         let card = self.object(id);
         if !matches!(card.zone, Zone::Graveyard | Zone::Library) || !card.is_card() {
             return false;
         }
-        let kinds = self.kinds(id);
+        // Manifest and cloak apply their face-down creature characteristics
+        // before the move, even though the original zone stays unmodified.
+        let kinds = if face_down { 1 } else { self.kinds(id) };
         if kinds & crate::cards::PERMANENT_KINDS == 0 {
             return false;
         }
@@ -1363,6 +1374,7 @@ pub(super) trait CharacteristicWorld {
                 card.zone == Zone::Graveyard
             }
             StaticAbilityFragment::NonlandEntryFromGraveyardOrLibraryProhibited => kinds & 2 == 0,
+            StaticAbilityFragment::CreatureEntryFromGraveyardOrLibraryProhibited => kinds & 1 != 0,
             _ => false,
         };
         let query = characteristic_query::CharacteristicQuery::in_world(self);

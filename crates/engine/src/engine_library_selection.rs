@@ -261,15 +261,28 @@ impl Game {
     pub(super) fn start_top_land_selection(
         &mut self,
         item: &SpellView,
-        stage: TopLandStage,
+        destination: LibraryPickDestination,
     ) -> bool {
+        let stage = match destination {
+            LibraryPickDestination::Hand => TopLandStage::Hand,
+            LibraryPickDestination::Battlefield | LibraryPickDestination::BattlefieldTapped => {
+                TopLandStage::BattlefieldOrHand
+            }
+            _ => unreachable!("top land selection destination"),
+        };
         let owner = item.controller;
         let Some(id) = self.top_library_card(owner) else {
             return false;
         };
         let object = self.object_ref(id);
-        let land = self.current_kinds(id) & 2 != 0;
+        let kinds = self.current_kinds(id);
+        let land = kinds & 2 != 0;
         let battlefield = stage == TopLandStage::BattlefieldOrHand;
+        let eligible = land
+            && (!battlefield
+                || !ability_world::CharacteristicWorld::battlefield_entry_prohibited(
+                    self, id, kinds, false,
+                ));
         self.remember_private_library_top(owner, owner, object);
         self.state.active_resolution_mut().selection = Some(Box::new(LibrarySelection {
             // Ineligible hidden cards still take the same first decision. The
@@ -289,16 +302,12 @@ impl Game {
             completion: LibrarySelectionCompletion::None,
             entered: Default::default(),
             transform_pending: false,
-            destination: if battlefield {
-                LibraryPickDestination::Battlefield
-            } else {
-                LibraryPickDestination::Hand
-            },
+            destination,
             exclude_selected_from_remainder: true,
             public: false,
             entering: false,
             remaining: vec![object].into(),
-            eligible: if land {
+            eligible: if eligible {
                 vec![object].into()
             } else {
                 Default::default()

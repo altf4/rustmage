@@ -1,4 +1,4 @@
-//! A single life-change ability observes committed gains and losses.
+//! Life-change abilities observe committed events and turn history.
 
 use crate::support::*;
 use rustmage as _;
@@ -28,6 +28,38 @@ const ONE_CHANGE: CardRules = CardRules {
             subject: Subject::Source,
             kind: CounterKind::PlusOne,
             amount: AmountValue::LifeEventAmount,
+        }],
+    }],
+    ..CardRules::EMPTY
+};
+
+const FIRST_LOSS: CardRules = CardRules {
+    effect: Effect::Creature(3, 3),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::FirstLifeLostThisTurn,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::PutCounters {
+            subject: Subject::Source,
+            kind: CounterKind::PlusOne,
+            amount: 1,
+        }],
+    }],
+    ..CardRules::EMPTY
+};
+
+const LIFE_LOSS_THRESHOLD: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::AtStep {
+            step: TriggerStep::End,
+            relation: CastRelation::You,
+            guard: StepGuard::AnyPlayerLifeLostAtLeast(4),
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::PutCounters {
+            subject: Subject::Source,
+            kind: CounterKind::PlusOne,
+            amount: 1,
         }],
     }],
     ..CardRules::EMPTY
@@ -84,6 +116,13 @@ const DAMAGE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[Instruction::DamagePlayers(PlayerSet::Controller, 2)],
+    ),
+    ..CardRules::EMPTY
+};
+const DAMAGE_EACH: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::DamagePlayers(PlayerSet::Each, 2)],
     ),
     ..CardRules::EMPTY
 };
@@ -258,9 +297,85 @@ fn end_step_guard_uses_gross_life_history_and_excludes_prevented_changes() {
 }
 
 #[test]
-fn paid_life_queues_one_owned_trigger_across_raw_index_and_restore() {
+fn first_life_loss_uses_player_history_before_each_observable_event() {
     let _rules = fixture_rules::activate(&[
-        (Card::HillGiant, &ONE_CHANGE),
+        (Card::HillGiant, &FIRST_LOSS),
+        (named("Shock"), &LOSS),
+        (named("Lightning Strike"), &DAMAGE_EACH),
+        (named("Disenchant"), &PREVENT_DAMAGE),
+    ]);
+    for player in [Player::P0, Player::P1] {
+        let opponent = player.other();
+        let mut game = scenario(player);
+        let early = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+        let opposing = put(&mut game, opponent, "Hill Giant", Zone::Battlefield);
+
+        resolve_spell(&mut game, player, "Disenchant");
+        // Simultaneous damage backs distinct loss events for the two players.
+        // Prevention protects the active player, so only the opponent has lost life.
+        resolve_spell(&mut game, player, "Lightning Strike");
+        assert_eq!(counters(&game, early), 0);
+        assert_eq!(counters(&game, opposing), 1);
+        resolve_spell(&mut game, player, "Shock");
+        assert_eq!(counters(&game, early), 1);
+
+        let late = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+        resolve_spell(&mut game, player, "Shock");
+        assert_eq!(counters(&game, early), 1);
+        assert_eq!(counters(&game, late), 0);
+
+        end_step(&mut game);
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        assert_eq!(game.state.active, opponent);
+        for state in &mut game.state.players {
+            state.mana = [8; 6];
+        }
+        resolve_spell(&mut game, opponent, "Lightning Strike");
+        assert_eq!(counters(&game, opposing), 2);
+        resolve_spell(&mut game, player, "Shock");
+        assert_eq!(counters(&game, early), 2);
+        assert_eq!(counters(&game, late), 1);
+    }
+}
+
+#[test]
+fn any_player_life_loss_threshold_is_individual_and_gross() {
+    let _rules = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &LIFE_LOSS_THRESHOLD),
+        (named("Opt"), &GAIN),
+        (named("Shock"), &LOSS),
+    ]);
+    for active in [Player::P0, Player::P1] {
+        for (losses, expected) in [([0, 0], 0), ([1, 1], 0), ([2, 0], 1), ([0, 2], 1)] {
+            let mut game = scenario(active);
+            for (player, repeats) in [active, active.other()].into_iter().zip(losses) {
+                for _ in 0..repeats {
+                    resolve_spell(&mut game, player, "Shock");
+                    resolve_spell(&mut game, player, "Opt");
+                }
+                assert_eq!(game.state.players[player.index()].life, 20);
+            }
+            let observer = put(&mut game, active, "Grizzly Bears", Zone::Battlefield);
+            end_step(&mut game);
+            assert_eq!(counters(&game, observer), expected, "{active:?} {losses:?}");
+        }
+    }
+}
+
+#[test]
+fn paid_life_queues_one_owned_trigger_across_raw_index_and_restore() {
+    check_paid_life_queues_one_owned_trigger(&ONE_CHANGE, 2);
+}
+
+#[test]
+fn paid_life_is_a_first_loss_across_raw_index_and_restore() {
+    check_paid_life_queues_one_owned_trigger(&FIRST_LOSS, 1);
+}
+
+fn check_paid_life_queues_one_owned_trigger(observer_rules: &'static CardRules, expected: u64) {
+    let _rules = fixture_rules::activate(&[
+        (Card::HillGiant, observer_rules),
         (named("Nutrient Block"), &PAY_LIFE),
     ]);
     for player in [Player::P0, Player::P1] {
@@ -297,7 +412,7 @@ fn paid_life_queues_one_owned_trigger_across_raw_index_and_restore() {
         );
         settle(&mut raw);
         assert_eq!(raw.state.players[player.index()].life, 20);
-        assert_eq!(counters(&raw, observer), 2);
+        assert_eq!(counters(&raw, observer), expected);
 
         indexed.restore(&saved).unwrap();
         assert_eq!(

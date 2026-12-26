@@ -178,14 +178,15 @@ impl Game {
         }
         let plan = self.plan_life_loss(loser, loss, 0);
         let actual_loss = plan.lost;
-        self.commit_loss_plan(loser, &plan);
+        let mut first = [false; 2];
+        first[loser.index()] = self.commit_loss_plan(loser, &plan);
         self.commit_life_gain(gainer, gain);
         let mut plans = [
             life_loss::LossPlan::default(),
             life_loss::LossPlan::default(),
         ];
         plans[loser.index()] = plan;
-        self.observe_loss_plans(&plans);
+        self.observe_loss_plans(&plans, first);
 
         if loser == controller && draw_controller_loss {
             self.draw_many(controller, actual_loss as u128);

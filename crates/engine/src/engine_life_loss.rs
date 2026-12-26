@@ -278,7 +278,8 @@ impl Game {
         })
     }
 
-    pub(super) fn commit_loss_plan(&mut self, player: Player, plan: &LossPlan) {
+    pub(super) fn commit_loss_plan(&mut self, player: Player, plan: &LossPlan) -> bool {
+        let first = self.state.players[player.index()].life_lost_this_turn == 0;
         self.lose_life_unobserved(player, plan.lost);
         for &(source, transformed) in &plan.transforms {
             if transformed.is_some() {
@@ -288,13 +289,26 @@ impl Game {
         if plan.gained > 0 {
             self.commit_life_gain(player, plan.gained);
         }
+        first
     }
 
-    pub(super) fn observe_loss_plans(&mut self, plans: &[LossPlan; 2]) {
+    pub(super) fn commit_and_observe_loss_plans(
+        &mut self,
+        plans: &[LossPlan; 2],
+        order: [Player; 2],
+    ) {
+        let mut first = [false; 2];
+        for player in order {
+            first[player.index()] = self.commit_loss_plan(player, &plans[player.index()]);
+        }
+        self.observe_loss_plans(plans, first);
+    }
+
+    pub(super) fn observe_loss_plans(&mut self, plans: &[LossPlan; 2], first: [bool; 2]) {
         let mut failed = [false; 2];
         for player in [self.state.active, self.state.active.other()] {
             let plan = &plans[player.index()];
-            self.life_lost_event(player, plan.lost);
+            self.life_lost_event(player, plan.lost, first[player.index()]);
             failed[player.index()] = plan.transforms.iter().any(|(_, face)| face.is_none());
         }
         if failed != [false; 2] {
@@ -305,9 +319,8 @@ impl Game {
     }
 
     pub(super) fn apply_single_loss_plan(&mut self, player: Player, plan: LossPlan) {
-        self.commit_loss_plan(player, &plan);
         let mut plans = [LossPlan::default(), LossPlan::default()];
         plans[player.index()] = plan;
-        self.observe_loss_plans(&plans);
+        self.commit_and_observe_loss_plans(&plans, [player, player.other()]);
     }
 }

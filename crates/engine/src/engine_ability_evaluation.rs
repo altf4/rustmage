@@ -53,6 +53,7 @@ struct Layers {
     crewed: Option<linear::IdSet>,
     resolution_offers: Option<linear::IdSet>,
     graveyard_entries: Option<linear::IdSet>,
+    battlefield_graveyard_entries: Option<linear::IdSet>,
     ignores_defender: Option<linear::IdSet>,
     cannot_block: Option<linear::IdSet>,
     attacked: Option<linear::IdSet>,
@@ -120,6 +121,7 @@ pub(super) fn during_visit<T>(world: &impl CharacteristicWorld, visit: impl FnOn
             crewed: None,
             resolution_offers: None,
             graveyard_entries: None,
+            battlefield_graveyard_entries: None,
             ignores_defender: None,
             cannot_block: None,
             attacked: None,
@@ -625,6 +627,23 @@ pub(super) fn entered_graveyard(game: &Game, object: ObjectRef) -> bool {
             },
         )
     })
+}
+pub(super) fn entered_graveyard_from_battlefield(game: &Game, object: ObjectRef) -> bool {
+    game.state
+        .battlefield_graveyard_entries
+        .as_ref()
+        .is_some_and(|rows| {
+            exact_member(
+                game,
+                || rows,
+                object,
+                |l| &mut l.battlefield_graveyard_entries,
+                |rows| {
+                    rows.binary_search_by_key(&object.card, |r| r.card)
+                        .is_ok_and(|i| rows[i] == object)
+                },
+            )
+        })
 }
 pub(super) fn ignores_defender(game: &Game, id: CardId) -> bool {
     game.state.combat_rules.as_ref().is_some_and(|rules| {

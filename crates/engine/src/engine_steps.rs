@@ -794,6 +794,11 @@ impl Game {
             StepGuard::AnyPlayerCombatDamageAtLeast(minimum) => {
                 return self.any_player_combat_damage_at_least(minimum);
             }
+            StepGuard::AnyPlayerLifeLostAtLeast(minimum) => {
+                return [Player::P0, Player::P1]
+                    .into_iter()
+                    .any(|player| world.life_lost_amount(player) >= minimum);
+            }
             StepGuard::OpponentPermanentDealtExcessDamageThisTurn => {
                 return self.opponent_permanent_dealt_excess_damage(player);
             }
