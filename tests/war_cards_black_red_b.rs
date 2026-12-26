@@ -365,13 +365,13 @@ fn spark_harvest_can_pay_its_additional_mana_when_no_creature_can_be_sacrificed(
     let spell = put(&mut game, P, "Spark Harvest", Zone::Hand);
     game.state.players[0].mana = [0, 0, 2, 0, 0, 3];
     act(&mut game, Action::AnnounceCast { card: spell });
-    let routes: Vec<_> = game
+    let mut routes: Vec<_> = game
         .legal_actions()
         .into_iter()
         .filter(|action| matches!(action, Action::ChooseSpellCost { .. }))
         .collect();
     assert_eq!(routes.len(), 1);
-    act(&mut game, routes[0]);
+    act(&mut game, routes.pop().unwrap());
     target(&mut game, victim);
     pay_open_costs(&mut game);
     settle(&mut game);
