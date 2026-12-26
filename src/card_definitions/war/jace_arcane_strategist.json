@@ -95,5 +95,6 @@
     "oracle_text_sha256": "08a678157f88fb9dd9142a0caedba2812e32cd3ffec36d1d453b92942db3643b",
     "response_sha256": "421467113aff7a9e155a8587e36a0dad119e93eb07d1a400d588c15a7a4fdff1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_white_blue_legends.rs::arcane_strategist_rewards_the_second_draw_and_enables_unblocked_attacks"
 }

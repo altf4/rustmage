@@ -95,5 +95,6 @@
     "oracle_text_sha256": "5e60e911e8be89fe82b2ebb241f14d67c9c23d60db9265fd08771101d45777e4",
     "response_sha256": "421467113aff7a9e155a8587e36a0dad119e93eb07d1a400d588c15a7a4fdff1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_white_blue_legends.rs::matching_walkers_unlock_company_projection_and_jaces_triumph"
 }

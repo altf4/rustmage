@@ -100,5 +100,6 @@
     "oracle_text_sha256": "42ce7bcf54101dfb0b4215b01cefacf0fa476946b861287e10805aaf02325c9a",
     "response_sha256": "40597d1097bff78b08ab061a51e1c0fa44ff12161b79cd528928263a7ce45cbf"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_white_blue_legends.rs::wanderer_prevents_only_other_noncombat_damage_and_exiles_at_four_power"
 }

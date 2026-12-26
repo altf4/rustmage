@@ -110,5 +110,6 @@
     "oracle_text_sha256": "ca737855ffe27476a140da5be205d8450854fd8d4744d8a0989ba6b7163af94b",
     "response_sha256": "40597d1097bff78b08ab061a51e1c0fa44ff12161b79cd528928263a7ce45cbf"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_white_blue_legends.rs::spark_double_copies_both_live_gideon_types_and_enters_with_both_counters"
 }

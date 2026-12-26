@@ -125,5 +125,6 @@
     "oracle_text_sha256": "aaf6fcb75a61935f57052580142c3d34bd9b35e5daf4dc2a48f6e1f51f722918",
     "response_sha256": "40597d1097bff78b08ab061a51e1c0fa44ff12161b79cd528928263a7ce45cbf"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_white_blue_legends.rs::sphinx_returns_an_owned_or_borrowed_nonland_before_its_countered_entry"
 }

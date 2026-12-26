@@ -105,5 +105,6 @@
     "oracle_text_sha256": "653563941066bb7f0f5c695f6de2ca4fdd2647630120bc59f8d1ade68cabc900",
     "response_sha256": "421467113aff7a9e155a8587e36a0dad119e93eb07d1a400d588c15a7a4fdff1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_white_blue_legends.rs::oathsworn_animates_leads_the_declared_cohort_and_exiles_its_enemies"
 }

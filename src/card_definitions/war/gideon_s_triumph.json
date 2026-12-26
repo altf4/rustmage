@@ -110,5 +110,6 @@
     "oracle_text_sha256": "f8171f007a5b50692439fb61d9b6111742052e6f4c74cb9daf51d6ce96ecc46f",
     "response_sha256": "40597d1097bff78b08ab061a51e1c0fa44ff12161b79cd528928263a7ce45cbf"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_white_blue_legends.rs::triumph_sacrifices_two_declared_combatants_with_gideon"
 }
