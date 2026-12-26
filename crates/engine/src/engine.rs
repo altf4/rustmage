@@ -1835,11 +1835,19 @@ pub struct SpellView {
 impl SpellView {
     /// The original exile identity is needed to dispatch linked triggers when a cast commits.
     /// Neither player receives that receipt in an observation of the proposed spell.
-    pub(super) fn observation_copy(&self) -> Self {
+    pub(super) fn observation_copy(&self, game: &Game, viewer: Player) -> Self {
         let mut view = self.clone();
         view.proposed_play_links = None;
-        if view.return_link.as_ref().is_some_and(|link| link.private) {
-            view.return_link = None;
+        if let Some(link) = &mut view.return_link
+            && link.private
+        {
+            if game.can_observe_private_return(viewer, link) {
+                // The serializer suppresses private links on all raw packets.
+                // This copy belongs only to the authorized viewer.
+                link.private = false;
+            } else {
+                view.return_link = None;
+            }
         }
         view
     }
@@ -16598,7 +16606,7 @@ impl Game {
                 .map(|rows| rows.to_vec()),
             delayed_target_events: self.state.delayed_target_events.as_deref().map(|rows| {
                 rows.iter()
-                    .map(DelayedTargetTriggerView::observation_copy)
+                    .map(|row| row.observation_copy(self, viewer))
                     .collect()
             }),
             delayed_attack_this_turn: self
@@ -17515,7 +17523,7 @@ impl Game {
                 .stack
                 .iter()
                 .map(|item| {
-                    let mut view = self.spell_with_current_abilities(item);
+                    let mut view = self.spell_with_current_abilities(item, viewer);
                     if s.activation_payment.as_ref().is_some_and(|payment| {
                         payment.item.id == item.id
                             && !self.shares_information(viewer, payment.item.controller)
@@ -17535,7 +17543,7 @@ impl Game {
                             )
                         })
                         .map(|payment| {
-                            let mut view = self.spell_with_current_abilities(&payment.item);
+                            let mut view = self.spell_with_current_abilities(&payment.item, viewer);
                             if !self.shares_information(viewer, payment.item.controller) {
                                 view.redact_uncommitted_targets();
                             }
@@ -17552,7 +17560,7 @@ impl Game {
             resolving: s
                 .resolving
                 .as_ref()
-                .map(|resolution| self.spell_with_current_abilities(&resolution.item)),
+                .map(|resolution| self.spell_with_current_abilities(&resolution.item, viewer)),
             power_difference: s
                 .resolving
                 .as_ref()
@@ -17595,7 +17603,7 @@ impl Game {
                 .as_deref()
                 .map_or_else(Vec::new, |rows| rows.clone()),
             announcing: s.announcing.as_ref().map(|announcement| {
-                let mut item = self.spell_with_current_abilities(&announcement.item);
+                let mut item = self.spell_with_current_abilities(&announcement.item, viewer);
                 if !self.shares_information(viewer, announcement.item.controller) {
                     item.redact_uncommitted_targets();
                 }

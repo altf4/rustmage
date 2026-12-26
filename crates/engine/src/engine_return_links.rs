@@ -1035,6 +1035,15 @@ impl Game {
         self.stage_entries(moves, None);
     }
 
+    pub(super) fn can_observe_private_return(&self, viewer: Player, link: &ReturnLinkView) -> bool {
+        link.cards().all(|card| {
+            card.zone == Zone::Exile
+                && self.can_follow_return(card)
+                && self.exiled_face_down(card.object)
+                && self.can_view_hideaway(viewer, card.object)
+        })
+    }
+
     fn can_follow_return(&self, card: ReturnCardView) -> bool {
         self.state
             .objects

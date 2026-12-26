@@ -13,12 +13,12 @@ pub struct DelayedTargetTriggerView {
     pub packet: SpellView,
 }
 impl DelayedTargetTriggerView {
-    pub(super) fn observation_copy(&self) -> Self {
+    pub(super) fn observation_copy(&self, game: &Game, viewer: Player) -> Self {
         Self {
             subject: self.subject,
             event: self.event,
             expires_turn: self.expires_turn,
-            packet: self.packet.observation_copy(),
+            packet: self.packet.observation_copy(game, viewer),
         }
     }
 

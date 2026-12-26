@@ -21,8 +21,12 @@ impl Game {
             && self.keywords(source.id).contains(Keywords::SPLIT_SECOND)
     }
 
-    pub(super) fn spell_with_current_abilities(&self, item: &SpellView) -> SpellView {
-        let mut view = item.observation_copy();
+    pub(super) fn spell_with_current_abilities(
+        &self,
+        item: &SpellView,
+        viewer: Player,
+    ) -> SpellView {
+        let mut view = item.observation_copy(self, viewer);
         view.split_second = self.spell_has_split_second(item);
         if self.spell_has_rebound(item) {
             view.source_keywords = view.source_keywords.union(Keywords::REBOUND);

@@ -4,6 +4,7 @@ use Instruction::*;
 const BODY: CardRules = opener(3, 3);
 
 pub(super) fn exercise(audit: &mut Audit) {
+    private_library_return_association(audit);
     order_deaths_after_a_registered_sweep(audit);
     {
         // Venture Deeper puts the full-size creature into our graveyard. The
@@ -437,4 +438,37 @@ fn order_deaths_after_a_registered_sweep(audit: &mut Audit) {
     t.pass();
     assert_eq!(t.game().object_view(t.id("Grizzly Bears")).toughness, 4);
     assert_eq!(t.game().object_view(t.id("Hill Giant")).toughness, 2);
+}
+
+fn private_library_return_association(audit: &mut Audit) {
+    const WATCH: CardRules = CardRules {
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::DelayedTargetEvent,
+            targets: TargetPlan::NONE,
+            program: &[ReturnEventCardToHand],
+        }],
+        ..spell(&[ExileTopFaceDownCreateToken {
+            token: Card::from_catalogue_id(5618),
+            departure: 0,
+        }])
+    };
+    let mut t = Deal::new(&["Divination", "Murder"])
+        .top(&["Hill Giant"])
+        .rules("Divination", &WATCH)
+        .start(audit);
+    t.resolve("Divination");
+    let object = t.game().object_ref(t.id("Hill Giant"));
+    let own = t.game().observe(P0).delayed_target_events.unwrap();
+    let opposing = t.game().observe(P1).delayed_target_events.unwrap();
+    assert_eq!(own[0].packet.return_link.as_ref().unwrap().object, object);
+    assert!(opposing[0].packet.return_link.is_none());
+
+    t.cast("Murder", Some(Target::Card(own[0].subject.card)));
+    t.pass();
+    let own = t.game().observe(P0);
+    let opposing = t.game().observe(P1);
+    assert_eq!(own.stack[0].return_link.as_ref().unwrap().object, object);
+    assert!(opposing.stack[0].return_link.is_none());
+    t.pass();
+    assert_eq!(t.game().object_view(object.card).zone, Zone::Hand);
 }
