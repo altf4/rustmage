@@ -14807,6 +14807,10 @@ impl Game {
                     spec,
                     characteristic_layers::AnimationTypeMode::AddCreature,
                 ),
+                Instruction::AnimateTargetsAsNamedLegendary { name, spec } => {
+                    self.animate_targets_as_named_legendary(&item, name, spec);
+                }
+
                 Instruction::AnimateTargetsWithBaseExceptSubtype { spec, subtype } => self
                     .change_targets_form(
                         &item,

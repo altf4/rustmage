@@ -1585,10 +1585,6 @@ impl Game {
         let Some(source) = item.source.map(|source| source.object) else {
             return;
         };
-        if !self.on_battlefield(source.card) || self.object_ref(source.card) != source {
-            return;
-        }
-        let timestamp = self.next_role_timestamp();
         let spec = AnimationSpec {
             artifact: false,
             creature_types: AnimationCreatureTypes::Unchanged,
@@ -1596,6 +1592,51 @@ impl Game {
             keywords: Keywords::NONE,
             duration: AnimationDuration::Permanent,
         };
+        if let Some(timestamp) = self.add_named_legendary_animation(
+            source,
+            name,
+            spec,
+            AnimationTypeMode::ReplaceWithCreature,
+        ) {
+            self.grant_recipient_ability(
+                source,
+                item.trigger_definition(),
+                ability,
+                timestamp,
+                None,
+            );
+        }
+    }
+
+    pub(super) fn animate_targets_as_named_legendary(
+        &mut self,
+        item: &SpellView,
+        name: &'static str,
+        spec: AnimationSpec,
+    ) {
+        for target in &item.targets {
+            if let Some(object) = target.object {
+                self.add_named_legendary_animation(
+                    object,
+                    name,
+                    spec,
+                    AnimationTypeMode::AddCreature,
+                );
+            }
+        }
+    }
+
+    fn add_named_legendary_animation(
+        &mut self,
+        object: ObjectRef,
+        name: &'static str,
+        spec: AnimationSpec,
+        mode: AnimationTypeMode,
+    ) -> Option<u64> {
+        if !self.on_battlefield(object.card) || self.object_ref(object.card) != object {
+            return None;
+        }
+        let timestamp = self.next_role_timestamp();
         self.state
             .roles
             .as_mut()
@@ -1604,16 +1645,9 @@ impl Game {
             .push(AnimationView {
                 name: Some(name),
                 legendary: true,
-                ..animation_view(
-                    source,
-                    timestamp,
-                    spec,
-                    AnimationTypeMode::ReplaceWithCreature,
-                    None,
-                    self.state.turn,
-                )
+                ..animation_view(object, timestamp, spec, mode, None, self.state.turn)
             });
-        self.grant_recipient_ability(source, item.trigger_definition(), ability, timestamp, None);
+        Some(timestamp)
     }
     pub(super) fn add_artifact_to_targets(&mut self, item: &SpellView) {
         let spec = AnimationSpec {

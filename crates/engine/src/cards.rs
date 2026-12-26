@@ -7742,6 +7742,12 @@ pub enum Instruction {
         kind: crate::engine::SelfGrantedAbilityKind,
     },
     AnimateTargets(AnimationSpec),
+    /// Add the creature type and legendary supertype, and set the name of the
+    /// exact targets for the same duration as their animation.
+    AnimateTargetsAsNamedLegendary {
+        name: &'static str,
+        spec: AnimationSpec,
+    },
     /// The type change always applies. The base-setting effect checks this subtype in layer 7b.
     AnimateTargetsWithBaseExceptSubtype {
         spec: AnimationSpec,
