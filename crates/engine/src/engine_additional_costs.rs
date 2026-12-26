@@ -1732,7 +1732,7 @@ impl Game {
                     "legal group sacrifice cost"
                 );
             } else {
-                self.sacrifice_batch(&sacrifices);
+                self.sacrifice_payment_batch(&sacrifices);
             }
             a.additional_paid = true;
             return;
@@ -2304,7 +2304,7 @@ impl Game {
                     paid.sacrificed_creature_types = creature_types.filter(|_| paid.count == 1);
                     a.item.paid_additional_cost = Some(Box::new(paid));
                 } else {
-                    self.sacrifice_batch(&[(a.item.controller, object.card)]);
+                    self.sacrifice_payment_batch(&[(a.item.controller, object.card)]);
                 }
             }
         }

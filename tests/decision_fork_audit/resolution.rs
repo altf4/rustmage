@@ -7,6 +7,7 @@ pub(super) fn exercise(audit: &mut Audit) {
     types(audit);
     color_set(audit);
     connive(audit);
+    controlled_players_own_discard(audit);
     let name = "Transmutation Font";
     let mut t = Deal::new(&[name]).start(audit);
     t.resolve(name);
@@ -155,4 +156,40 @@ fn color_set(audit: &mut Audit) {
     assert_eq!(t.kind(), K::ResolutionColors);
     t.act(Action::ChooseResolutionColors { colors: 0b11000 });
     assert_eq!(t.game().object_view(t.id("Grizzly Bears")).colors, 0b11000);
+}
+
+fn controlled_players_own_discard(audit: &mut Audit) {
+    const CONTROL: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::Player {
+                opponent_only: true,
+            })),
+            &[ControlTargetPlayerNextTurn],
+        ),
+        ..CardRules::EMPTY
+    };
+    const PROTECTED_LOOTER: CardRules = CardRules {
+        activated: &[ability(&[Discard(PlayerSet::Controller, 1)])],
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::OpponentCausedDiscardAndSacrificeProhibited],
+        }],
+        ..opener(2, 2)
+    };
+    let mut t = Deal::new(&["Opt"])
+        .other(&["Hill Giant"])
+        .rules("Opt", &CONTROL)
+        .rules("Hill Giant", &PROTECTED_LOOTER)
+        .start(audit);
+    t.cast("Opt", Some(Target::Player(P1)));
+    t.pass();
+    t.main_phase(2);
+    t.activate("Hill Giant", 0);
+    t.pass();
+    assert_eq!(t.kind(), K::EffectDiscard);
+    assert_eq!(t.game().actor(), Some(P0));
+    assert_eq!(t.game().semantic_actor(), Some(P1));
+    t.pick(|a| matches!(a, Action::Discard { .. }));
+    assert_eq!(t.kind(), K::Priority);
 }

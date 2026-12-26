@@ -10339,7 +10339,7 @@ impl Game {
                 self.tap_objects_as(actor, &[card]);
                 let creature = self.is_creature(card);
                 if grant.sacrifice {
-                    self.sacrifice_batch(&[(actor, card)]);
+                    self.sacrifice_payment_batch(&[(actor, card)]);
                 }
                 let bonus = bonus.with_event_effects(self, actor, Some(activated_object));
                 self.add_mana_tap_event(actor, activated_object, bonus, production, quality);
@@ -12803,9 +12803,26 @@ impl Game {
         self.sacrifice_effect_batch_outcome(sacrifices);
     }
 
+    fn sacrifice_payment_batch(&mut self, sacrifices: &[(Player, CardId)]) {
+        self.sacrifice_batch_caused(sacrifices, None);
+    }
+
     fn sacrifice_effect_batch_outcome(
         &mut self,
         sacrifices: &[(Player, CardId)],
+    ) -> Vec<ZoneChange> {
+        let cause = self
+            .state
+            .resolving
+            .as_ref()
+            .map(|resolution| resolution.item.controller);
+        self.sacrifice_batch_caused(sacrifices, cause)
+    }
+
+    fn sacrifice_batch_caused(
+        &mut self,
+        sacrifices: &[(Player, CardId)],
+        cause: Option<Player>,
     ) -> Vec<ZoneChange> {
         // Effects do as much as possible; prohibited permanents remain put.
         // All permitted sacrifices still share one frozen replacement boundary.
@@ -12821,6 +12838,7 @@ impl Game {
                 );
                 assert_eq!(object.controller, actor, "sacrifice requires control");
                 !ability_world::CharacteristicWorld::sacrifice_prohibited(self, id)
+                    && !discard_events::discard_or_sacrifice_prohibited(self, actor, cause)
             })
             .collect();
         if permitted.is_empty() {

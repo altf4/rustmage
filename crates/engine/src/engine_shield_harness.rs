@@ -65,13 +65,13 @@ impl Game {
             ZoneReplacementKind::DestructionShield => self.remove_shield(id),
             ZoneReplacementKind::DestructionHeal => self.replace_destruction_with_healing(id),
             ZoneReplacementKind::SacrificeAttachment { source: aura } => {
-                let sacrifice =
-                    (!CharacteristicWorld::sacrifice_prohibited(self, aura.card)).then(|| {
-                        (
-                            self.state.objects[aura.card as usize].controller,
-                            self.object_mana_value(aura.card),
-                        )
-                    });
+                // The replacement modifies the original destruction event.
+                // Lethal-damage SBAs have no spell or ability as their cause.
+                let controller = self.state.objects[aura.card as usize].controller;
+                let sacrifice = (!CharacteristicWorld::sacrifice_prohibited(self, aura.card)
+                    && (!by_effect
+                        || !self.resolution_discard_or_sacrifice_prohibited(controller)))
+                .then(|| (controller, self.object_mana_value(aura.card)));
                 protections.push(DestructionProtection {
                     aura,
                     host,

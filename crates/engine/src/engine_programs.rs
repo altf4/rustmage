@@ -6195,14 +6195,15 @@ impl Game {
                     .ok_or("active resolution")?
                     .discards[player.index()];
                 if remaining > 0 {
-                    if self.hand_count(player)
-                        > self
-                            .state
-                            .resolving
-                            .as_ref()
-                            .ok_or("active resolution")?
-                            .selected_discards[player.index()]
-                        .len()
+                    if !self.resolution_discard_or_sacrifice_prohibited(player)
+                        && self.hand_count(player)
+                            > self
+                                .state
+                                .resolving
+                                .as_ref()
+                                .ok_or("active resolution")?
+                                .selected_discards[player.index()]
+                            .len()
                     {
                         self.state.pending = Pending::EffectDiscard { player, remaining };
                         return Ok(());
@@ -8800,8 +8801,15 @@ impl Game {
                     };
                     let skip_to = resolution.pc.checked_add(skip).ok_or("program offset")?;
                     assert!(skip_to <= resolution.program.len());
-                    self.state.pending = Pending::EffectOptional { player, skip_to };
-                    return Ok(());
+                    if !wheel.shuffle
+                        && self.hand_count(player) != 0
+                        && self.resolution_discard_or_sacrifice_prohibited(player)
+                    {
+                        self.state.active_resolution_mut().pc = skip_to;
+                    } else {
+                        self.state.pending = Pending::EffectOptional { player, skip_to };
+                        return Ok(());
+                    }
                 }
                 Instruction::RecordOptionalWheel { first, accept } => {
                     let wheel = self
@@ -11773,14 +11781,16 @@ impl Game {
                     for reference in &hand {
                         self.remember_public_hand(*reference);
                     }
-                    if hand.iter().any(|reference| {
-                        self.revealed_discard_eligible(
-                            reference.card,
-                            excluded_kinds,
-                            minimum,
-                            maximum,
-                        )
-                    }) {
+                    if !self.resolution_discard_or_sacrifice_prohibited(victim)
+                        && hand.iter().any(|reference| {
+                            self.revealed_discard_eligible(
+                                reference.card,
+                                excluded_kinds,
+                                minimum,
+                                maximum,
+                            )
+                        })
+                    {
                         self.state.pending = Pending::RevealedDiscard {
                             player: item.controller,
                             victim,
@@ -18002,7 +18012,9 @@ impl Game {
                     let players: Vec<_> = self.program_players(set, &item).collect();
                     let mut selected = Vec::new();
                     for player in players {
-                        self.select_random_hand_cards(player, amount, &mut selected);
+                        if !self.resolution_discard_or_sacrifice_prohibited(player) {
+                            self.select_random_hand_cards(player, amount, &mut selected);
+                        }
                     }
                     let remember = match instruction {
                         Instruction::DiscardRandomRememberCount(..) => {

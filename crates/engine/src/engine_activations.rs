@@ -1694,7 +1694,7 @@ impl Game {
                 self.discard_batch(&[source.id], None);
             }
         } else if cost.sacrifice {
-            self.sacrifice_batch(&[(item.controller, source.id)]);
+            self.sacrifice_payment_batch(&[(item.controller, source.id)]);
         }
         self.pay_attachment_departure_cost(item, definition);
     }

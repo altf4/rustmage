@@ -95,8 +95,47 @@ impl DiscardContext {
     }
 }
 
+pub(super) fn is_discard_or_sacrifice(kind: EffectChoiceKind) -> bool {
+    matches!(
+        kind.payment_kind(),
+        EffectChoiceKind::Discard
+            | EffectChoiceKind::DiscardNamed(_)
+            | EffectChoiceKind::DiscardMatchingLegendary
+            | EffectChoiceKind::DiscardLegendary
+            | EffectChoiceKind::Sacrifice
+            | EffectChoiceKind::SacrificeGreatestManaValue
+            | EffectChoiceKind::SacrificeDifferentNames(_)
+            | EffectChoiceKind::SacrificeOrDiscard { .. }
+            | EffectChoiceKind::SacrificePermanents(_)
+            | EffectChoiceKind::SacrificeRange { .. }
+    )
+}
+
+pub(super) fn discard_or_sacrifice_prohibited<W: ability_world::CharacteristicWorld + ?Sized>(
+    world: &W,
+    player: Player,
+    cause: Option<Player>,
+) -> bool {
+    cause.is_some_and(|controller| controller != player)
+        && cast_origins::has_fragment(world, player, |fragment| {
+            *fragment
+                == crate::cards::StaticAbilityFragment::OpponentCausedDiscardAndSacrificeProhibited
+        })
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    pub(super) fn resolution_discard_or_sacrifice_prohibited(&self, player: Player) -> bool {
+        discard_or_sacrifice_prohibited(
+            self,
+            player,
+            self.state
+                .resolving
+                .as_ref()
+                .map(|resolution| resolution.item.controller),
+        )
+    }
+
     pub(super) fn select_random_hand_cards(
         &mut self,
         player: Player,
@@ -297,7 +336,10 @@ impl Game {
         let cards: Vec<_> = cards
             .iter()
             .copied()
-            .filter(|&id| self.state.objects[id as usize].is_card())
+            .filter(|&id| {
+                let card = &self.state.objects[id as usize];
+                card.is_card() && !discard_or_sacrifice_prohibited(self, card.owner, cause)
+            })
             .collect();
         if cards.is_empty() {
             self.finish_discard_after(after, [0; 2], &[]);

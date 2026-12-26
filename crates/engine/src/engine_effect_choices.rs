@@ -472,6 +472,11 @@ impl Game {
         enforce_sacrifice_prohibition: bool,
         picks: &EffectPicks,
     ) -> bool {
+        if discard_events::is_discard_or_sacrifice(choice.kind)
+            && self.resolution_discard_or_sacrifice_prohibited(player)
+        {
+            return false;
+        }
         if matches!(
             choice.kind,
             EffectChoiceKind::ExcludeExiledCardFromCast { .. }
@@ -1707,32 +1712,38 @@ impl Game {
         }
     }
     pub(super) fn advance_repeated_life_choice(&mut self) -> bool {
-        let resolution = self.state.active_resolution_mut();
-        let Some(sequence) = &mut resolution.repeated_life_choice else {
-            return false;
-        };
-        if sequence.remaining == 0 {
-            resolution.repeated_life_choice = None;
-            return false;
+        loop {
+            let resolution = self.state.active_resolution_mut();
+            let Some(sequence) = &mut resolution.repeated_life_choice else {
+                return false;
+            };
+            if sequence.remaining == 0 {
+                resolution.repeated_life_choice = None;
+                return false;
+            }
+            sequence.remaining -= 1;
+            let RepeatedLifeChoice { payer, life, .. } = **sequence;
+            if self.resolution_discard_or_sacrifice_prohibited(payer) {
+                self.lose_life(payer, i128::from(life));
+                continue;
+            }
+            let item = self.state.active_resolution().item.clone();
+            return self.start_effect_choice(
+                &item,
+                EffectChoiceKind::SacrificeOrDiscard { nonland: false },
+                if payer == item.controller {
+                    PlayerSet::Controller
+                } else {
+                    PlayerSet::Opponent
+                },
+                SacrificeFilter {
+                    nonland: true,
+                    ..evidence::cost(0).filter
+                },
+                1,
+                Some(0),
+            );
         }
-        sequence.remaining -= 1;
-        let payer = sequence.payer;
-        let item = resolution.item.clone();
-        self.start_effect_choice(
-            &item,
-            EffectChoiceKind::SacrificeOrDiscard { nonland: false },
-            if payer == item.controller {
-                PlayerSet::Controller
-            } else {
-                PlayerSet::Opponent
-            },
-            SacrificeFilter {
-                nonland: true,
-                ..evidence::cost(0).filter
-            },
-            1,
-            Some(0),
-        )
     }
 
     pub(super) fn start_each_player_creature_sacrifice(
@@ -3106,7 +3117,14 @@ impl Game {
         let private_optional_discard = kind == EffectChoiceKind::Discard
             && optional_skip.is_some()
             && filter != evidence::cost(0).filter;
+        let mut prohibited = false;
         for player in self.program_players(players, item) {
+            if discard_events::is_discard_or_sacrifice(kind)
+                && self.resolution_discard_or_sacrifice_prohibited(player)
+            {
+                prohibited = true;
+                continue;
+            }
             if greatest
                 || matches!(
                     kind,
@@ -3315,6 +3333,13 @@ impl Game {
         }
         if matches!(kind, EffectChoiceKind::OrderTransformations(_)) {
             choice.amount = choice.required.iter().sum();
+        }
+        if prohibited
+            && choice.required == [0; 2]
+            && let Some(skip_to) = choice.skip_to
+        {
+            self.state.active_resolution_mut().pc = skip_to;
+            return false;
         }
         self.state.active_resolution_mut().choice = Some(Box::new(choice));
         self.advance_effect_choice()
@@ -3569,6 +3594,7 @@ impl Game {
             for player in [self.state.active, self.state.active.other()] {
                 if draw.players[player.index()]
                     && !draw.finished[player.index()]
+                    && !self.resolution_discard_or_sacrifice_prohibited(player)
                     && draw
                         .limit
                         .is_none_or(|limit| choice.selected[player.index()].len() < limit)

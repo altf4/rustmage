@@ -614,7 +614,9 @@ impl Game {
             );
         }
         match selection.route.or_rollback("route") {
-            ForageRoute::Food => self.sacrifice_batch(&[(player, selection.selected[0].card)]),
+            ForageRoute::Food => {
+                self.sacrifice_payment_batch(&[(player, selection.selected[0].card)])
+            }
             ForageRoute::ExileThree => {
                 let ids: Vec<_> = selection.selected.iter().map(|r| r.card).collect();
                 let events = self.move_objects_raw(&ids, Zone::Exile);

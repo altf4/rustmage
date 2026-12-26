@@ -741,7 +741,7 @@ impl Game {
                 self.discard_batch(&[object.card], None);
             }
             CastCostClause::OriginSacrificeCreature(_) => {
-                self.sacrifice_batch(&[(actor, object.card)]);
+                self.sacrifice_payment_batch(&[(actor, object.card)]);
             }
             CastCostClause::OriginGraveyardExile { .. } => {
                 self.move_object_as_exile_cost(object.card, actor);
@@ -781,7 +781,7 @@ impl Game {
         let active = costs.active.take().or_rollback("active");
         costs.clauses[usize::from(active)].paid = true;
         let player = a.item.controller;
-        self.sacrifice_batch(&[(player, object.card)]);
+        self.sacrifice_payment_batch(&[(player, object.card)]);
         if self.state.entry_batch.is_none() {
             self.finish_announcement();
         }

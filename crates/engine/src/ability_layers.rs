@@ -282,6 +282,7 @@ pub enum StaticAbilityFragment {
     /// Opposing spells and abilities cannot target battlefield lands or graveyard land cards.
     OpponentLandTargetingProhibited,
     OpponentOwnLibrarySearchProhibited,
+    OpponentCausedDiscardAndSacrificeProhibited,
     /// No opposing player can play a land from any graveyard.
     OpponentGraveyardLandPlaysProhibited,
     /// Permanent cards cannot move directly from any graveyard to the battlefield.
