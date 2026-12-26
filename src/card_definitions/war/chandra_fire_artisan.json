@@ -90,5 +90,6 @@
     "oracle_text_sha256": "a4ce6579f687da295492c04c7cea0e9ee0205f189e4353d9f80f6293b172b6f4",
     "response_sha256": "40597d1097bff78b08ab061a51e1c0fa44ff12161b79cd528928263a7ce45cbf"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_black_red_b.rs::fire_artisan_deals_the_loyalty_paid_even_when_the_cost_kills_her"
 }

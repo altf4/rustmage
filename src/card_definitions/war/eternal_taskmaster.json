@@ -85,5 +85,6 @@
     "oracle_text_sha256": "221419204654eb95d2ebeefb423b00d3b94785134ac298a8e7de1ca4b88875b3",
     "response_sha256": "40597d1097bff78b08ab061a51e1c0fa44ff12161b79cd528928263a7ce45cbf"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_black_red_b.rs::eternal_taskmaster_enters_tapped_and_its_attack_payment_is_optional"
 }

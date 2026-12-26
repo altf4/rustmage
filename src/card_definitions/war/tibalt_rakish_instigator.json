@@ -55,5 +55,6 @@
     "oracle_text_sha256": "62367b20a2e9767383d2dc47ff2ed802e001e17b003edb57218c5005c6b7afdc",
     "response_sha256": "40597d1097bff78b08ab061a51e1c0fa44ff12161b79cd528928263a7ce45cbf"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_black_red_b.rs::tibalt_blocks_enemy_life_gain_and_creates_a_death_damage_devil"
 }

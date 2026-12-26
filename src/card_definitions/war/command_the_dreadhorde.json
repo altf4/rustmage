@@ -70,5 +70,6 @@
     "oracle_text_sha256": "2b2b846d22154d9133abb1b001ea88dc13f7444f73ca42de4e7138bb101f2436",
     "response_sha256": "40597d1097bff78b08ab061a51e1c0fa44ff12161b79cd528928263a7ce45cbf"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_black_red_b.rs::command_the_dreadhorde_sums_legal_mana_values_before_simultaneous_entry"
 }

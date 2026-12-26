@@ -120,5 +120,6 @@
     "oracle_text_sha256": "46e0c4d8c4fddf5beb15266d7bb361785e1380cc938f7c7cb888c5969aaf5e41",
     "response_sha256": "40597d1097bff78b08ab061a51e1c0fa44ff12161b79cd528928263a7ce45cbf"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_black_red_b.rs::ilharg_puts_a_creature_in_attacking_and_returns_that_incarnation_at_end_step"
 }

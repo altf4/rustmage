@@ -70,5 +70,6 @@
     "oracle_text_sha256": "d403fdd056125fb3e78c5f99b4453385875776ada4a06c6dba2e0b8e6a4b65ad",
     "response_sha256": "40597d1097bff78b08ab061a51e1c0fa44ff12161b79cd528928263a7ce45cbf"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_black_red_b.rs::spark_harvest_can_pay_its_additional_mana_when_no_creature_can_be_sacrificed"
 }
