@@ -1623,6 +1623,15 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             }
             keywords
         }
+        StaticAbilityFragment::ControlledPermanentKeywordsOnYourTurn { kinds, keywords } => {
+            if !own
+                || provider.controller != world.game().state.active
+                || world.kinds(id) & kinds == 0
+            {
+                return None;
+            }
+            keywords
+        }
         StaticAbilityFragment::ControlledPermanentAllKindsKeywords { kinds, keywords } => {
             if !own || world.kinds(id) & kinds != kinds {
                 return None;
@@ -2307,6 +2316,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         | StaticAbilityFragment::EntryChosenPermanentKeywords(_)
                         | StaticAbilityFragment::ProtectionFromChosenManaValueParity
                         | StaticAbilityFragment::ControlledPermanentKeywords { .. }
+                        | StaticAbilityFragment::ControlledPermanentKeywordsOnYourTurn { .. }
                         | StaticAbilityFragment::ControlledPermanentAllKindsKeywords { .. }
                         | StaticAbilityFragment::ControlledPermanentAllKindsKeywordsAtSourceCounters { .. }
                         | StaticAbilityFragment::ControlledOtherCounteredCreatureKeywords(..)

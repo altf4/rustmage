@@ -151,6 +151,7 @@ impl CardLayers for Card {
                             | StaticAbilityFragment::AttachedLegendary
                             | StaticAbilityFragment::KeywordGrant(..)
                             | StaticAbilityFragment::ControlledPermanentKeywords { .. }
+                            | StaticAbilityFragment::ControlledPermanentKeywordsOnYourTurn { .. }
                             | StaticAbilityFragment::ControlledPermanentAllKindsKeywords { .. }
                             | StaticAbilityFragment::ControlledPermanentAllKindsKeywordsAtSourceCounters { .. }
                             | StaticAbilityFragment::ControlledOtherCounteredCreatureKeywords(..)

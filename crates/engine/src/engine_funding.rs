@@ -1818,6 +1818,15 @@ impl<'g> FundingState<'g> {
                             {
                                 keywords = keywords.union(grant)
                             }
+                            StaticAbilityFragment::ControlledPermanentKeywordsOnYourTurn {
+                                kinds,
+                                keywords: grant,
+                            } if source.object.controller == self.game.state.active
+                                && target.object.controller == source.object.controller
+                                && self.kinds(target) & kinds != 0 =>
+                            {
+                                keywords = keywords.union(grant)
+                            }
                             StaticAbilityFragment::ControlledPermanentAllKindsKeywords {
                                 kinds,
                                 keywords: grant,
@@ -3993,6 +4002,7 @@ impl<'g> FundingState<'g> {
                             false
                         }
                         StaticAbilityFragment::ControlledPermanentKeywords { keywords, .. }
+                        | StaticAbilityFragment::ControlledPermanentKeywordsOnYourTurn { keywords, .. }
                             if *keywords == Keywords::HEXPROOF =>
                         {
                             false

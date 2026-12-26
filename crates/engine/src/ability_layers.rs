@@ -741,6 +741,11 @@ pub enum StaticAbilityFragment {
         other: bool,
         keywords: Keywords,
     },
+    /// Grant keywords on the provider controller's turn to their permanents with any listed type.
+    ControlledPermanentKeywordsOnYourTurn {
+        kinds: u16,
+        keywords: Keywords,
+    },
     /// Grant keywords to controlled battlefield permanents that have every listed card type.
     ControlledPermanentAllKindsKeywords {
         kinds: u16,

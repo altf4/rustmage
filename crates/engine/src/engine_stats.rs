@@ -831,6 +831,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::DevotionIncrease(_)
                             | crate::cards::StaticAbilityFragment::DeathBaronLord
                             | crate::cards::StaticAbilityFragment::ControlledPermanentKeywords { .. }
+                            | crate::cards::StaticAbilityFragment::ControlledPermanentKeywordsOnYourTurn { .. }
                             | crate::cards::StaticAbilityFragment::ControlledPermanentAllKindsKeywords { .. }
                             | crate::cards::StaticAbilityFragment::ControlledPermanentAllKindsKeywordsAtSourceCounters { .. }
                             | crate::cards::StaticAbilityFragment::ControlledOtherCounteredCreatureKeywords(..)
