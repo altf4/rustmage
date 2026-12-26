@@ -115,6 +115,44 @@ pub(super) fn nonland_permanents<W: CharacteristicWorld + ?Sized>(
         })
 }
 
+pub(super) fn needs_entry_return(movement: &entries::EntryMove) -> bool {
+    !movement.skipped
+        && movement.destination == Zone::Battlefield
+        && movement.before.zone != Zone::Battlefield
+        && matches!(
+            movement.intrinsic_entry_choice(),
+            Some(EntryChoiceKind::ReturnControlledNonlandForCounter(_))
+        )
+}
+
+pub(super) fn add_entry_return_counter(movement: &mut entries::EntryMove) {
+    if movement.destination == Zone::Battlefield
+        && let Some(entry_tap::EarlyEntryChoice::ReturnFinished(Some(kind))) =
+            movement.early_entry_choice
+    {
+        movement.counters.add(kind, 1);
+    }
+}
+
+pub(super) fn controlled_nonland_return_choices<'a, W: CharacteristicWorld + ?Sized>(
+    world: &'a W,
+    movement: &entries::EntryMove,
+    moves: &[entries::EntryMove],
+) -> impl Iterator<Item = ObjectRef> + 'a {
+    let reserved = entry_devour::reserved_objects(moves);
+    let controller = movement.controller;
+    (0..world.game().state.objects.len())
+        .map(move |id| world.reference(id as CardId))
+        .filter(move |&object| {
+            let permanent = world.object(object.card);
+            permanent.zone == Zone::Battlefield
+                && permanent.controller == controller
+                && !reserved.contains(linear::identity(Some(object)))
+                && world.kinds(object.card) & 2 == 0
+                && !world.zone_move_prevented(object, Zone::Hand)
+        })
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     #[cfg(feature = "test-support")]
@@ -231,6 +269,11 @@ impl Game {
                 other_controlled_creatures(self, movement.before.reference, movement.controller)
                     .any(|creature| emit(EntryChoiceValue::Object(creature)))
             }
+            EntryChoiceKind::ReturnControlledNonlandForCounter(_) => {
+                emit(EntryChoiceValue::Declined)
+                    || controlled_nonland_return_choices(self, movement, &batch.moves)
+                        .any(|object| emit(EntryChoiceValue::Object(object)))
+            }
             EntryChoiceKind::OptionalNonlandPermanent => {
                 emit(EntryChoiceValue::Declined)
                     || nonland_permanents(self, movement.before.reference)
@@ -289,6 +332,10 @@ impl Game {
             .entry_choice()
             .or_rollback("entry choice");
         assert!(kind.matches(value));
+        if let EntryChoiceKind::ReturnControlledNonlandForCounter(counter) = kind {
+            self.choose_entry_return(index, value, counter);
+            return;
+        }
         if let EntryChoiceValue::Object(chosen) = value {
             assert!(match kind {
                 EntryChoiceKind::OtherControlledCreature =>
@@ -333,6 +380,25 @@ impl Game {
             batch.counter_order.insert(position, index);
         }
     }
+    fn choose_entry_return(&mut self, index: usize, value: EntryChoiceValue, kind: CounterKind) {
+        let mut batch = self
+            .state
+            .entry_batch
+            .take()
+            .or_rollback("entry return batch");
+        let counter = if let EntryChoiceValue::Object(object) = value {
+            // Rule 118.11 preserves payment if a replacement redirects the move.
+            let event = self.move_object(object.card, Zone::Hand);
+            assert_eq!(event.before.reference, object, "exact entry return");
+            Some(kind)
+        } else {
+            None
+        };
+        batch.moves[index].early_entry_choice =
+            Some(entry_tap::EarlyEntryChoice::ReturnFinished(counter));
+        self.resume_entry_after_nested(batch);
+    }
+
     pub(super) fn entry_choice_view(&self, viewer: Player) -> Option<EntryChoiceView> {
         if let Pending::CardName { kind, .. } = self.state.pending {
             let source = self.state.resolving.as_ref()?.item.source?;

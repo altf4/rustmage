@@ -1393,6 +1393,8 @@ pub enum EntryChoiceKind {
     PlaneswalkerType,
     OtherControlledCreature,
     OptionalNonlandPermanent,
+    /// As the source enters, optionally return a controlled nonland permanent for one counter.
+    ReturnControlledNonlandForCounter(CounterKind),
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl EntryChoiceKind {
@@ -1460,7 +1462,7 @@ impl EntryChoiceKind {
                 | (Self::CreatureType, EntryChoiceValue::CreatureType(_))
                 | (Self::OtherControlledCreature, EntryChoiceValue::Object(_))
                 | (
-                    Self::OptionalNonlandPermanent,
+                    Self::OptionalNonlandPermanent | Self::ReturnControlledNonlandForCounter(_),
                     EntryChoiceValue::Object(_) | EntryChoiceValue::Declined
                 )
                 | (
@@ -3904,6 +3906,8 @@ pub enum EntryCopySource {
     /// Copy a battlefield blueprint and add one noncopiable entry counter if
     /// the entrant and the chosen permanent have the same controller.
     BattlefieldWithControlledCounter(CounterKind),
+    /// Extra noncopiable counters from independent tests of the prospective entrant.
+    BattlefieldWithTypeCounters(&'static [TypeEntryCounter]),
     /// Filter the live battlefield blueprint by the entrant's actual cast
     /// payment. An uncast entrant or spell copy has zero mana spent.
     BattlefieldAtMostManaSpent,

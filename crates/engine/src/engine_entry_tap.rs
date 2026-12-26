@@ -55,6 +55,7 @@ pub(super) enum EarlyEntryChoice {
     Selected,
     Finished(bool),
     ValueFinished,
+    ReturnFinished(Option<CounterKind>),
 }
 
 #[derive(Clone, Copy)]
@@ -108,6 +109,16 @@ impl ObservableEntryEffect {
         movement: &entries::EntryMove,
     ) -> bool {
         match self {
+            Self::Value(EntryChoiceKind::ReturnControlledNonlandForCounter(_)) => world
+                .game()
+                .state
+                .entry_batch
+                .as_ref()
+                .is_some_and(|batch| {
+                    entry_choices::controlled_nonland_return_choices(world, movement, &batch.moves)
+                        .next()
+                        .is_some()
+                }),
             Self::Value(EntryChoiceKind::OtherControlledCreature) => {
                 entry_choices::other_controlled_creatures(
                     world,

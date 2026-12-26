@@ -547,7 +547,12 @@ impl EntryMove {
             .map_or(EntryTapped::Never, Card::entry_tapped)
     }
     pub(super) fn intrinsic_entry_choice(&self) -> Option<EntryChoiceKind> {
-        self.intrinsic_entry_card().and_then(Card::entry_choice)
+        let choice = self.intrinsic_entry_card()?.entry_choice()?;
+        (!matches!(
+            self.early_entry_choice,
+            Some(entry_tap::EarlyEntryChoice::ReturnFinished(_))
+        ))
+        .then_some(choice)
     }
     pub(super) fn qualify_effect_counter<W: ability_world::CharacteristicWorld + ?Sized>(
         &mut self,
@@ -1241,6 +1246,7 @@ impl Game {
                 entry_copies::needs_copy(m)
                     || entry_exiles::needs_exile(m)
                     || entry_devour::needs_devour(m)
+                    || entry_choices::needs_entry_return(m)
             })
         {
             self.state.entry_batch = Some(Box::new(batch));
@@ -1618,6 +1624,7 @@ impl Game {
         if movement.intrinsic_entry_card().is_none() {
             movement.counters = movement.abilityless_entry_counters();
             Self::add_entry_copy_counters(movement);
+            entry_choices::add_entry_return_counter(movement);
             return;
         }
         movement.counters = self.pre_entry_counters_with_payment(
@@ -1644,6 +1651,7 @@ impl Game {
         movement
             .counters
             .add(CounterKind::PlusOne, entry_devour::entry_counters(movement));
+        entry_choices::add_entry_return_counter(movement);
         self.apply_cast_entry_counters(movement);
         if movement.destination == Zone::Battlefield && movement.cast_origin.is_some() {
             for &(kind, amount) in movement.before.card.cast_entry_counters() {

@@ -134,7 +134,7 @@ pub(super) fn replacement_entrant_group(
 
 // Each old incarnation can be reserved by just one entrant.
 // Index the batch once, including previous selections on skipped moves.
-fn reserved_objects(moves: &[entries::EntryMove]) -> linear::IdSet {
+pub(super) fn reserved_objects(moves: &[entries::EntryMove]) -> linear::IdSet {
     let mut ids = linear::IdSet::default();
     for other in moves {
         if !other.skipped {
@@ -516,40 +516,74 @@ impl Game {
         if self.advance_entry_tap_effects() {
             return true;
         }
-        while let Some(index) = self.early_entry_value_index() {
-            if self.apply_random_entry_value(index) {
-                continue;
+        loop {
+            if let Some(index) = self.early_entry_value_index() {
+                if self.apply_random_entry_value(index) {
+                    continue;
+                }
+                let player = self
+                    .state
+                    .entry_batch
+                    .as_ref()
+                    .or_rollback("entry batch")
+                    .moves[index]
+                    .controller;
+                self.state.pending = Pending::EntryValue { player };
+                return true;
             }
-            let player = self
-                .state
+            let batch = self.state.entry_batch.as_ref().or_rollback("entry batch");
+            let selected = batch.moves.iter().any(|m| m.entry_replacement_selected);
+            let entry_return = batch
+                .moves
+                .iter()
+                .enumerate()
+                .filter(|(_, movement)| {
+                    (!selected || movement.entry_replacement_selected)
+                        && movement.early_entry_choice.is_none()
+                        && entry_choices::needs_entry_return(movement)
+                })
+                .min_by_key(|(index, movement)| (movement.controller != self.state.active, *index))
+                .map(|(index, _)| index);
+            if let Some((index, order)) = self.competing_observable_entry_replacements()
+                && entry_return.is_none_or(|other| !self.entry_replacement_precedes(other, index))
+            {
+                if before.is_some_and(|later| !self.entry_replacement_precedes(index, later)) {
+                    return false;
+                }
+                let player = batch.moves[index].controller;
+                self.state
+                    .entry_batch
+                    .as_mut()
+                    .or_rollback("entry batch")
+                    .offer = Some(entries::EntryOffer::Order { index, order });
+                self.state.pending = Pending::EntryReplacement { player };
+                return true;
+            }
+
+            let Some(index) = entry_return else {
+                return false;
+            };
+            if before.is_some_and(|later| !self.entry_replacement_precedes(index, later)) {
+                return false;
+            }
+            let movement = &batch.moves[index];
+            let available = ObservableEntryEffect::for_move(movement)
+                .is_some_and(|effect| effect.is_available(self, movement))
+                && self
+                    .ghost_entry_preview(&movement.replacement_preview())
+                    .is_some_and(|view| view.printed_abilities_available());
+            let choice = if available {
+                EarlyEntryChoice::Selected
+            } else {
+                EarlyEntryChoice::ReturnFinished(None)
+            };
+            self.state
                 .entry_batch
-                .as_ref()
+                .as_mut()
                 .or_rollback("entry batch")
                 .moves[index]
-                .controller;
-            self.state.pending = Pending::EntryValue { player };
-            return true;
+                .early_entry_choice = Some(choice);
         }
-        let Some((index, order)) = self.competing_observable_entry_replacements() else {
-            return false;
-        };
-        if before.is_some_and(|later| !self.entry_replacement_precedes(index, later)) {
-            return false;
-        }
-        let player = self
-            .state
-            .entry_batch
-            .as_ref()
-            .or_rollback("entry batch")
-            .moves[index]
-            .controller;
-        self.state
-            .entry_batch
-            .as_mut()
-            .or_rollback("entry batch")
-            .offer = Some(entries::EntryOffer::Order { index, order });
-        self.state.pending = Pending::EntryReplacement { player };
-        true
     }
 
     pub(super) fn choose_intrinsic_entry_first(

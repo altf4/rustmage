@@ -1,6 +1,7 @@
 use super::*;
 
 pub(super) fn exercise(audit: &mut Audit) {
+    return_for_entry_counter(audit);
     for (land, kind) in [
         ("Mirage Mesa", K::EntryValue),
         ("Watery Grave", K::EntryLife),
@@ -57,4 +58,33 @@ pub(super) fn exercise(audit: &mut Audit) {
         t.act(Action::ChooseEntryCopy { object: None });
         t.pass();
     }
+}
+
+fn return_for_entry_counter(audit: &mut Audit) {
+    const RETURN: CardRules = CardRules {
+        effect: Effect::Creature(3, 2),
+        extras: &CardExtras {
+            entry_choice: Some(EntryChoiceKind::ReturnControlledNonlandForCounter(
+                CounterKind::PlusOne,
+            )),
+            ..CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
+    let mut t = Deal::new(&["Hill Giant", "Bear Cub"])
+        .rules("Hill Giant", &RETURN)
+        .start(audit);
+    t.resolve("Bear Cub");
+    t.resolve("Hill Giant");
+    assert_eq!(t.kind(), K::EntryValue);
+    t.pick(|a| {
+        matches!(
+            a,
+            Action::ChooseEntryValue {
+                value: EntryChoiceValue::Object(_)
+            }
+        )
+    });
+    let cube = t.id("Bear Cub");
+    assert_eq!(t.game().object_view(cube).zone, Zone::Hand);
 }

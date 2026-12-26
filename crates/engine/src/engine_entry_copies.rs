@@ -158,6 +158,7 @@ pub(super) fn candidate<W: ability_world::CharacteristicWorld + ?Sized>(
         EntryCopySource::Battlefield
         | EntryCopySource::BattlefieldWithCounters
         | EntryCopySource::BattlefieldWithCreatureCopyBonus { .. }
+        | EntryCopySource::BattlefieldWithTypeCounters(_)
         | EntryCopySource::BattlefieldWithControlledCounter(_)
         | EntryCopySource::BattlefieldAtMostManaSpent => {
             !entering.contains(id)
@@ -195,6 +196,7 @@ pub(super) fn candidate<W: ability_world::CharacteristicWorld + ?Sized>(
                     EntryCopySource::Battlefield
                     | EntryCopySource::BattlefieldWithCounters
                     | EntryCopySource::BattlefieldWithCreatureCopyBonus { .. }
+                    | EntryCopySource::BattlefieldWithTypeCounters(_)
                     | EntryCopySource::BattlefieldWithControlledCounter(_)
                     | EntryCopySource::BattlefieldAtMostManaSpent => {
                         unreachable!()
@@ -202,6 +204,16 @@ pub(super) fn candidate<W: ability_world::CharacteristicWorld + ?Sized>(
                 }
         }
     }
+}
+
+fn prospective_copy_kinds(
+    movement: &entries::EntryMove,
+    recipe: CopyRecipe,
+    preview: impl FnOnce(&entries::EntryMove) -> Option<ObjectView>,
+) -> u16 {
+    let mut entrant = movement.clone();
+    apply_blueprint(&mut entrant, recipe);
+    preview(&entrant.replacement_preview()).map_or_else(|| entrant.entry_kinds(), |view| view.kinds)
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -222,12 +234,7 @@ pub(super) fn chosen_blueprint<W: ability_world::CharacteristicWorld + ?Sized>(
             plus_one_counters,
         } => {
             let mut recipe = battlefield_recipe();
-            let mut entrant = movement.clone();
-            apply_blueprint(&mut entrant, recipe);
-            let creature = preview(&entrant.replacement_preview())
-                .map_or_else(|| entrant.entry_kinds(), |view| view.kinds)
-                & 1
-                != 0;
+            let creature = prospective_copy_kinds(movement, recipe, preview) & 1 != 0;
             if creature {
                 recipe = recipe.with_exceptions(CopyExceptions {
                     add_keywords: keywords,
@@ -239,6 +246,17 @@ pub(super) fn chosen_blueprint<W: ability_world::CharacteristicWorld + ?Sized>(
                 None,
                 creature.then(|| Counters::of(CounterKind::PlusOne, u64::from(plus_one_counters))),
             )
+        }
+        EntryCopySource::BattlefieldWithTypeCounters(rules) => {
+            let recipe = battlefield_recipe();
+            let kinds = prospective_copy_kinds(movement, recipe, preview);
+            let mut counters = Counters::default();
+            for rule in rules {
+                if kinds & rule.kinds != 0 {
+                    counters.add(rule.kind, rule.amount);
+                }
+            }
+            (recipe, None, Some(counters))
         }
         EntryCopySource::BattlefieldWithCounters => (
             battlefield_recipe(),
@@ -305,6 +323,7 @@ pub(super) fn apply_choice(
                     | EntryCopySource::GraveyardCreatureUnlinked
                     | EntryCopySource::BattlefieldWithControlledCounter(_)
                     | EntryCopySource::BattlefieldWithCreatureCopyBonus { .. }
+                    | EntryCopySource::BattlefieldWithTypeCounters(_)
             )
         };
         if tracks_replacement(definition) {
