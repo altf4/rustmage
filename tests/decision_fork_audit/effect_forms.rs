@@ -17,6 +17,7 @@ pub(super) fn exercise(audit: &mut Audit) {
     choose_amassed_army(audit);
     choose_a_walker_after_destruction(audit);
     choose_announced_graveyard_targets_to_keep(audit);
+    choose_a_hand_card_or_permanent_to_exile(audit);
 }
 
 fn choose_amassed_army(audit: &mut Audit) {
@@ -653,4 +654,81 @@ fn choose_announced_graveyard_targets_to_keep(audit: &mut Audit) {
     assert_eq!(t.game().object_view(second.card).zone, Zone::Graveyard);
     assert_eq!(t.game().object_view(returned.card).zone, Zone::Hand);
     assert_eq!(t.game().object_view(t.id("Shock")).zone, Zone::Exile);
+}
+
+fn choose_a_hand_card_or_permanent_to_exile(audit: &mut Audit) {
+    const WALKER: CardRules = CardRules {
+        effect: Effect::Permanent,
+        activated: &[ActivatedAbility {
+            cost: ActivationCost {
+                loyalty: Some(1),
+                ..ActivationCost::ZERO
+            },
+            sorcery: true,
+            ..ability(&[
+                Draw(PlayerSet::Controller, 1),
+                ChooseObjects {
+                    kind: EffectChoiceKind::ExileFromHandOrControlledPermanent,
+                    players: PlayerSet::Opponent,
+                    filter: SacrificeFilter {
+                        keywords: Keywords::NONE,
+                        source_only: false,
+                        kinds: 0,
+                        nonland: false,
+                        other: false,
+                        tokens: None,
+                        artifact_enchantment_or_token: false,
+                        subtype: None,
+                    },
+                    amount: 1,
+                    optional_skip: None,
+                },
+            ])
+        }],
+        extras: &CardExtras {
+            starting_loyalty: 4,
+            ..CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
+    const PERMANENT: CardRules = CardRules {
+        effect: Effect::Permanent,
+        extras: &CardExtras {
+            opening_hand_battlefield: true,
+            ..CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
+    let name = "Chandra, Awakened Inferno";
+    for chosen in ["Bear Cub", "Short Bow"] {
+        let mut t = Deal::new(&[name])
+            .other(&["Bear Cub", "Short Bow"])
+            .rules(name, &WALKER)
+            .rules("Short Bow", &PERMANENT)
+            .start(audit);
+        t.resolve(name);
+        t.announce_ability(name, 0);
+        t.finish_payment();
+        t.pass();
+        assert_eq!(t.kind(), K::EffectChoice);
+        assert_eq!(t.game().actor(), Some(P1));
+        let private = t.game().object_ref(t.id("Bear Cub"));
+        let public = t.game().object_ref(t.id("Short Bow"));
+        let chooser = t.game().observe(P1).effect_choice.unwrap();
+        assert!(chooser.candidates.contains(&private));
+        assert!(chooser.candidates.contains(&public));
+        assert_eq!(
+            t.game().observe(P0).effect_choice.unwrap().candidates,
+            [public]
+        );
+        let object = t.game().object_ref(t.id(chosen));
+        t.act(Action::ChooseEffectObject { object });
+        assert!(
+            t.game()
+                .observe(P0)
+                .objects
+                .iter()
+                .any(|card| card.id == object.card && card.zone == Zone::Exile)
+        );
+    }
 }

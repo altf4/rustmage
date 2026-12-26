@@ -1971,6 +1971,7 @@ impl Game {
             | EffectChoiceKind::CounterDistributionForPlayer { .. }
             | EffectChoiceKind::CountersOnChosenPermanent { .. }
             | EffectChoiceKind::ReturnUnchosenGraveyardTargetsToHand { .. }
+            | EffectChoiceKind::ExileFromHandOrControlledPermanent
             | EffectChoiceKind::CountersOnTarget { .. }
             | EffectChoiceKind::RememberedEntrantCounter(_)
             | EffectChoiceKind::DeployRevealedSearchResult { .. }

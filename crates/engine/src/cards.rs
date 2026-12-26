@@ -2826,6 +2826,8 @@ pub enum EffectChoiceKind {
         maximum_total_stats: u64,
     },
     ExileFromHand,
+    /// Exile one card from the chooser's hand or one permanent they control.
+    ExileFromHandOrControlledPermanent,
     /// Exile a chosen card from hand and link the actual exile object to the
     /// resolving source for a later ability of that same permanent.
     ExileFromHandLinked,

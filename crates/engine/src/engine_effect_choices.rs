@@ -1325,6 +1325,10 @@ impl Game {
                 && self.counter_count(object.card, counter) > 0
                 && choice.selected[player.index()].is_empty();
         }
+        if choice.kind == EffectChoiceKind::ExileFromHandOrControlledPermanent {
+            return self.can_exile_from_hand_or_controlled_permanent(player, object)
+                && !picks.contains(object);
+        }
         if matches!(
             choice.kind,
             EffectChoiceKind::ReturnUnchosenGraveyardTargetsToHand { .. }
@@ -1551,6 +1555,20 @@ impl Game {
                 EffectChoiceKind::RemoveLoreForSourceCounters(_)
             ) || (self.counter_count(object.card, CounterKind::Lore) > 0
                 && self.has_subtype(object.card, "Saga")))
+    }
+
+    fn can_exile_from_hand_or_controlled_permanent(
+        &self,
+        player: Player,
+        object: ObjectRef,
+    ) -> bool {
+        let card = &self.state.objects[object.card as usize];
+        card.generation == object.generation
+            && match card.zone {
+                Zone::Hand => card.owner == player && card.is_card(),
+                Zone::Battlefield => card.controller == player,
+                _ => false,
+            }
     }
 
     pub(super) fn start_half_choice(
@@ -4682,6 +4700,23 @@ impl Game {
             self.meld_chosen_pair(player, choice.source, partner, pair, condition);
             return false;
         }
+        if choice.kind == EffectChoiceKind::ExileFromHandOrControlledPermanent {
+            let ids: Vec<_> = [Player::P0, Player::P1]
+                .into_iter()
+                .flat_map(|player| {
+                    choice.selected[player.index()]
+                        .iter()
+                        .map(move |&object| (player, object))
+                })
+                .filter_map(|(player, object)| {
+                    self.can_exile_from_hand_or_controlled_permanent(player, object)
+                        .then_some(object.card)
+                })
+                .collect();
+            let events = self.move_objects_raw(&ids, Zone::Exile);
+            self.finish_zone_events(&events, &[]);
+            return false;
+        }
         if let EffectChoiceKind::ReturnUnchosenGraveyardTargetsToHand { group } = choice.kind {
             let item = &self.state.active_resolution().item;
             let mut kept = linear::IdSet::default();
@@ -5795,7 +5830,10 @@ impl Game {
             }
             _ => None,
         };
-        let public_only = !self.shares_information(viewer, actor)
+        let mixed_exile = choice.kind == EffectChoiceKind::ExileFromHandOrControlledPermanent;
+        let shares_choice = self.shares_information(viewer, actor);
+        let hide_exile_hand = mixed_exile && !shares_choice;
+        let public_only = !shares_choice
             && matches!(
                 choice.kind.payment_kind(),
                 EffectChoiceKind::LandCards { .. }
@@ -5809,8 +5847,9 @@ impl Game {
             } else {
                 self.effect_candidates(choice, actor)
                     .filter(|object| {
-                        !public_only
-                            || self.state.objects[object.card as usize].zone == Zone::Graveyard
+                        let zone = self.state.objects[object.card as usize].zone;
+                        (!public_only || zone == Zone::Graveyard)
+                            && (!hide_exile_hand || zone == Zone::Battlefield)
                     })
                     .collect()
             }
@@ -5842,14 +5881,17 @@ impl Game {
             selected: std::array::from_fn(|index| {
                 choice.selected[index]
                     .iter()
-                    .filter(|_| {
-                        !matches!(
+                    .filter(|&&object| {
+                        let private = matches!(
                             choice.kind.payment_kind(),
                             EffectChoiceKind::Discard | EffectChoiceKind::ExileFromHand
-                        ) || self.shares_information(
-                            viewer,
-                            if index == 0 { Player::P0 } else { Player::P1 },
-                        )
+                        ) || mixed_exile
+                            && self.state.objects[object.card as usize].zone != Zone::Battlefield;
+                        !private
+                            || self.shares_information(
+                                viewer,
+                                if index == 0 { Player::P0 } else { Player::P1 },
+                            )
                     })
                     .copied()
                     .filter(|object| {
