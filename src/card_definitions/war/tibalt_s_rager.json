@@ -85,5 +85,6 @@
     "oracle_text_sha256": "31fe117d87b68b785506d5abdbc88c88c53d24ad811ac259e5b708c6c29d8d29",
     "response_sha256": "40597d1097bff78b08ab061a51e1c0fa44ff12161b79cd528928263a7ce45cbf"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_black_red_c.rs::tibalts_rager_can_pump_then_deals_one_when_it_dies"
 }

@@ -45,5 +45,6 @@
     "oracle_text_sha256": "664db7b6d2f67d508e4c7abb082f95a7ecb51c8cc4b9d82355a8206e46371de1",
     "response_sha256": "40597d1097bff78b08ab061a51e1c0fa44ff12161b79cd528928263a7ce45cbf"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_black_red_c.rs::sarkhans_catharsis_accepts_planeswalkers_but_not_creatures"
 }

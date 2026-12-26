@@ -90,5 +90,6 @@
     "oracle_text_sha256": "353f2e2e3d6c4f6075b48dbd5a4409d67ed06a641561c7018231a4123bce7345",
     "response_sha256": "40597d1097bff78b08ab061a51e1c0fa44ff12161b79cd528928263a7ce45cbf"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_black_red_c.rs::chandras_triumph_samples_its_controllers_chandra_only_when_resolving"
 }

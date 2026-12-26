@@ -65,5 +65,6 @@
     "oracle_text_sha256": "0908cf5730d6441a177e3355651beeaf34f802cdf8009869430472d6dbcadd42",
     "response_sha256": "40597d1097bff78b08ab061a51e1c0fa44ff12161b79cd528928263a7ce45cbf"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_black_red_c.rs::heartfire_can_sacrifice_its_announced_creature_target_and_then_fizzles"
 }

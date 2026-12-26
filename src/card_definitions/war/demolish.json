@@ -55,5 +55,6 @@
     "oracle_text_sha256": "201a63119d5504eecbbfebdb7854bb188c6f109536c85a7776e65243fada6764",
     "response_sha256": "40597d1097bff78b08ab061a51e1c0fa44ff12161b79cd528928263a7ce45cbf"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_black_red_c.rs::demolish_destroys_an_artifact_or_land_but_not_an_ordinary_creature"
 }

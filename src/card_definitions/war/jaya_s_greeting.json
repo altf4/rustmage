@@ -50,5 +50,6 @@
     "oracle_text_sha256": "41afa965c52a9c89032b2cc11bdbdb998d2cf6d62526b8a4550e1493ac40c0d0",
     "response_sha256": "40597d1097bff78b08ab061a51e1c0fa44ff12161b79cd528928263a7ce45cbf"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_black_red_c.rs::jayas_greeting_scries_even_through_a_shield_counter"
 }
