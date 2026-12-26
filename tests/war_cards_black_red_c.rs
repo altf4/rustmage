@@ -50,8 +50,15 @@ fn activate(game: &mut Game, card: CardId) {
 }
 
 fn finish_scry(game: &mut Game) {
-    assert!(game.legal_actions().contains(&Action::FinishScry));
-    act(game, Action::FinishScry);
+    choose(game, |action| {
+        matches!(
+            action,
+            Action::ArrangeLibrary {
+                destination: LibraryDestination::Top,
+                ..
+            }
+        )
+    });
     settle(game);
 }
 

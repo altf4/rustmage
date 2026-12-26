@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "b488bb4a5dd22df244880f4adc44f5c56fe27720496cac308ca6a5ebc840afb8",
+  "catalogue_version": "c50e3c9b76e785b9640e5fe7c0efa0594b9b09ac2161adecce6f43fa1a7cc14a",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 10063,
+  "implemented_total": 10124,
   "token_definitions": 382,
   "emblem_definitions": 41,
   "adventure_definitions": 105,
@@ -79650,8 +79650,8 @@
     {
       "name": "Bond of Passion",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/bond_of_passion.rs",
       "set": "war"
     },
@@ -79674,8 +79674,8 @@
     {
       "name": "Burning Prophet",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/burning_prophet.rs",
       "set": "war"
     },
@@ -79706,8 +79706,8 @@
     {
       "name": "Chainwhip Cyclops",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/chainwhip_cyclops.rs",
       "set": "war"
     },
@@ -79722,16 +79722,16 @@
     {
       "name": "Chandra's Pyrohelix",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/chandra_s_pyrohelix.rs",
       "set": "war"
     },
     {
       "name": "Chandra's Triumph",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/chandra_s_triumph.rs",
       "set": "war"
     },
@@ -79810,8 +79810,8 @@
     {
       "name": "Cyclops Electromancer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/cyclops_electromancer.rs",
       "set": "war"
     },
@@ -79850,8 +79850,8 @@
     {
       "name": "Demolish",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/demolish.rs",
       "set": "war"
     },
@@ -79890,8 +79890,8 @@
     {
       "name": "Domri, Anarch of Bolas",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/domri_anarch_of_bolas.rs",
       "set": "war"
     },
@@ -79906,8 +79906,8 @@
     {
       "name": "Dovin, Hand of Control",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/dovin_hand_of_control.rs",
       "set": "war"
     },
@@ -79922,8 +79922,8 @@
     {
       "name": "Dreadhorde Butcher",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/dreadhorde_butcher.rs",
       "set": "war"
     },
@@ -79938,8 +79938,8 @@
     {
       "name": "Dreadhorde Twins",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/dreadhorde_twins.rs",
       "set": "war"
     },
@@ -79986,8 +79986,8 @@
     {
       "name": "Enter the God-Eternals",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/enter_the_god_eternals.rs",
       "set": "war"
     },
@@ -80026,16 +80026,16 @@
     {
       "name": "Fblthp, the Lost",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/fblthp_the_lost.rs",
       "set": "war"
     },
     {
       "name": "Feather, the Redeemed",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/feather_the_redeemed.rs",
       "set": "war"
     },
@@ -80106,56 +80106,56 @@
     {
       "name": "Gideon Blackblade",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/gideon_blackblade.rs",
       "set": "war"
     },
     {
       "name": "Gideon's Battle Cry",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/gideon_s_battle_cry.rs",
       "set": "war"
     },
     {
       "name": "Gideon's Company",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/gideon_s_company.rs",
       "set": "war"
     },
     {
       "name": "Gideon's Sacrifice",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/gideon_s_sacrifice.rs",
       "set": "war"
     },
     {
       "name": "Gideon's Triumph",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/gideon_s_triumph.rs",
       "set": "war"
     },
     {
       "name": "Gideon, the Oathsworn",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/gideon_the_oathsworn.rs",
       "set": "war"
     },
     {
       "name": "Gleaming Overseer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/gleaming_overseer.rs",
       "set": "war"
     },
@@ -80178,16 +80178,16 @@
     {
       "name": "God-Eternal Kefnet",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/god_eternal_kefnet.rs",
       "set": "war"
     },
     {
       "name": "God-Eternal Oketra",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/god_eternal_oketra.rs",
       "set": "war"
     },
@@ -80242,16 +80242,16 @@
     {
       "name": "Heartfire",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/heartfire.rs",
       "set": "war"
     },
     {
       "name": "Heartwarming Redemption",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/heartwarming_redemption.rs",
       "set": "war"
     },
@@ -80266,8 +80266,8 @@
     {
       "name": "Honor the God-Pharaoh",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/honor_the_god_pharaoh.rs",
       "set": "war"
     },
@@ -80282,8 +80282,8 @@
     {
       "name": "Huatli, the Sun's Heart",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/huatli_the_sun_s_heart.rs",
       "set": "war"
     },
@@ -80314,8 +80314,8 @@
     {
       "name": "Invade the City",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/invade_the_city.rs",
       "set": "war"
     },
@@ -80338,48 +80338,48 @@
     {
       "name": "Jace's Projection",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/jace_s_projection.rs",
       "set": "war"
     },
     {
       "name": "Jace's Ruse",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/jace_s_ruse.rs",
       "set": "war"
     },
     {
       "name": "Jace's Triumph",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/jace_s_triumph.rs",
       "set": "war"
     },
     {
       "name": "Jace, Arcane Strategist",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/jace_arcane_strategist.rs",
       "set": "war"
     },
     {
       "name": "Jace, Wielder of Mysteries",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/jace_wielder_of_mysteries.rs",
       "set": "war"
     },
     {
       "name": "Jaya's Greeting",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/jaya_s_greeting.rs",
       "set": "war"
     },
@@ -80426,8 +80426,8 @@
     {
       "name": "Kasmina, Enigmatic Mentor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/kasmina_enigmatic_mentor.rs",
       "set": "war"
     },
@@ -80442,8 +80442,8 @@
     {
       "name": "Kaya, Bane of the Dead",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/kaya_bane_of_the_dead.rs",
       "set": "war"
     },
@@ -80458,8 +80458,8 @@
     {
       "name": "Kiora, Behemoth Beckoner",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/kiora_behemoth_beckoner.rs",
       "set": "war"
     },
@@ -80522,8 +80522,8 @@
     {
       "name": "Leyline Prowler",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/leyline_prowler.rs",
       "set": "war"
     },
@@ -80578,16 +80578,16 @@
     {
       "name": "Mayhem Devil",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/mayhem_devil.rs",
       "set": "war"
     },
     {
       "name": "Merfolk Skydiver",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/merfolk_skydiver.rs",
       "set": "war"
     },
@@ -80626,32 +80626,32 @@
     {
       "name": "Nahiri's Stoneblades",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/nahiri_s_stoneblades.rs",
       "set": "war"
     },
     {
       "name": "Nahiri, Storm of Stone",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/nahiri_storm_of_stone.rs",
       "set": "war"
     },
     {
       "name": "Narset's Reversal",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/narset_s_reversal.rs",
       "set": "war"
     },
     {
       "name": "Narset, Parter of Veils",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/narset_parter_of_veils.rs",
       "set": "war"
     },
@@ -80666,16 +80666,16 @@
     {
       "name": "Neoform",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/neoform.rs",
       "set": "war"
     },
     {
       "name": "Nicol Bolas, Dragon-God",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/nicol_bolas_dragon_god.rs",
       "set": "war"
     },
@@ -80698,8 +80698,8 @@
     {
       "name": "Niv-Mizzet Reborn",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/niv_mizzet_reborn.rs",
       "set": "war"
     },
@@ -80714,8 +80714,8 @@
     {
       "name": "Oath of Kaya",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/oath_of_kaya.rs",
       "set": "war"
     },
@@ -80746,8 +80746,8 @@
     {
       "name": "Parhelion II",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/parhelion_ii.rs",
       "set": "war"
     },
@@ -80762,8 +80762,8 @@
     {
       "name": "Pledge of Unity",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/pledge_of_unity.rs",
       "set": "war"
     },
@@ -80810,16 +80810,16 @@
     {
       "name": "Raging Kronch",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/raging_kronch.rs",
       "set": "war"
     },
     {
       "name": "Ral's Outburst",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/ral_s_outburst.rs",
       "set": "war"
     },
@@ -80858,8 +80858,8 @@
     {
       "name": "Rescuer Sphinx",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/rescuer_sphinx.rs",
       "set": "war"
     },
@@ -80914,8 +80914,8 @@
     {
       "name": "Samut's Sprint",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/samut_s_sprint.rs",
       "set": "war"
     },
@@ -80938,8 +80938,8 @@
     {
       "name": "Sarkhan's Catharsis",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/sarkhan_s_catharsis.rs",
       "set": "war"
     },
@@ -80962,8 +80962,8 @@
     {
       "name": "Single Combat",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/single_combat.rs",
       "set": "war"
     },
@@ -81002,8 +81002,8 @@
     {
       "name": "Spark Double",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/spark_double.rs",
       "set": "war"
     },
@@ -81090,8 +81090,8 @@
     {
       "name": "Teferi's Time Twist",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/teferi_s_time_twist.rs",
       "set": "war"
     },
@@ -81146,8 +81146,8 @@
     {
       "name": "The Wanderer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/the_wanderer.rs",
       "set": "war"
     },
@@ -81170,8 +81170,8 @@
     {
       "name": "Tibalt's Rager",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/tibalt_s_rager.rs",
       "set": "war"
     },
@@ -81218,8 +81218,8 @@
     {
       "name": "Tomik, Distinguished Advokist",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/tomik_distinguished_advokist.rs",
       "set": "war"
     },
