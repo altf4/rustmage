@@ -141,6 +141,7 @@ fn dreadhorde_butcher_grows_on_combat_damage_and_uses_that_power_when_it_dies() 
         g.counter_count(butcher, CounterKind::PlusOne) == 1
     });
     let removal = put(&mut game, P, "Murder", Zone::Hand);
+    game.state.players[P.index()].mana = [0, 0, 2, 0, 0, 1];
     cast(&mut game, removal, Some(Target::Card(butcher)));
     progress(&mut game, |g| {
         matches!(g.state.pending, Pending::Targets { .. })
@@ -364,7 +365,7 @@ fn nahiri_grants_first_strike_reduces_equip_and_spends_chosen_loyalty_on_damage(
             counter_payment: Counters::default(),
         },
     );
-    act(&mut game, Action::ChooseX { value: 3 });
+    act(&mut game, Action::ChooseSourceCounterAmount { amount: 3 });
     act(
         &mut game,
         Action::ChooseTarget {

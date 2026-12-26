@@ -42,12 +42,11 @@ fn bolt_bend_uses_ferocious_to_redirect_an_exact_single_target_spell() {
     act(&mut game, Action::Pass);
     cast(&mut game, shock, Some(Target::Player(P)));
     act(&mut game, Action::Pass);
-    let original = game.state.stack.last().unwrap().id;
     let action = Action::AnnounceCast { card: bend };
     let mut weaker = game.clone();
     weaker.move_object(creature, Zone::Exile);
     reject(&mut weaker, action);
-    cast(&mut game, bend, Some(Target::Stack(original)));
+    cast(&mut game, bend, Some(Target::Spell(shock)));
     pass_pair(&mut game);
     act(
         &mut game,

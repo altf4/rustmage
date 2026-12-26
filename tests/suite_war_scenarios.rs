@@ -18,6 +18,7 @@ mod war_cards_green_gold_walkers;
 mod war_cards_white_blue_basics;
 mod war_cards_white_blue_blue;
 mod war_cards_white_blue_legends;
+mod war_cards_white_blue_reprints;
 mod war_citadel_engine;
 mod war_colorless_engine;
 mod war_combat_cohorts_engine;
