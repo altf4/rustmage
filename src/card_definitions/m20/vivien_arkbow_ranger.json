@@ -110,5 +110,6 @@
     "oracle_text_sha256": "9e7c0f72b61522238a6256c0dd8e17465f915df073d035f2537c8a1dfe041b46",
     "response_sha256": "100790203737efeeee48d37030fe1a3cf2df10e02a7b663dd97f1ad64f40f224"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_green_multicolor.rs::vivien_arkbow_ranger_distributes_counters_uses_creature_damage_and_finds_a_creature"
 }

@@ -80,5 +80,6 @@
     "oracle_text_sha256": "b75e5df1e3a791bb759496753184c85863a89f9079140703ccd21e750fa5d26b",
     "response_sha256": "100790203737efeeee48d37030fe1a3cf2df10e02a7b663dd97f1ad64f40f224"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_green_multicolor.rs::vivien_natures_avenger_reveals_the_first_creature_and_buffs_chosen_recipients"
 }

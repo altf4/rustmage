@@ -80,5 +80,6 @@
     "oracle_text_sha256": "b5f9cd4fa860e14c41fb8754e2f5090bcb5b07984ff82133beb004a73e63538c",
     "response_sha256": "100790203737efeeee48d37030fe1a3cf2df10e02a7b663dd97f1ad64f40f224"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_green_multicolor.rs::ethereal_elk_can_find_its_vivien_in_the_graveyard_and_crocodile_needs_her_in_play"
 }

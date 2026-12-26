@@ -90,5 +90,6 @@
     "oracle_text_sha256": "4a59ddb11dfc03d1aa860990e7af8cc457cfef9c47fdf086b249dec0052b36b8",
     "response_sha256": "100790203737efeeee48d37030fe1a3cf2df10e02a7b663dd97f1ad64f40f224"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_green_multicolor.rs::yarok_doubles_reefs_private_look_without_turning_the_fallback_into_a_draw"
 }

@@ -125,5 +125,6 @@
     "oracle_text_sha256": "dfc84fd927efe4676722069b1b002726f8697e37837c8f24c91aac708c3ba247",
     "response_sha256": "100790203737efeeee48d37030fe1a3cf2df10e02a7b663dd97f1ad64f40f224"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_green_multicolor.rs::veil_draws_for_blue_or_black_and_leaves_a_later_spell_uncounterable"
 }

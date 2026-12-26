@@ -1,5 +1,6 @@
 //! Actual Core Set 2020 card wiring and cross-card interactions.
 use crate::support::*;
+use rustmage::Card;
 use rustmage_core::{cards::*, engine::*};
 
 fn pass_pair(game: &mut Game) {
@@ -236,4 +237,564 @@ fn barkhide_troll_spends_its_counter_and_sandwalla_observes_its_turn_limit() {
     act(&mut game, Action::Pass);
     game.state.players[player.index()].mana = [0, 0, 0, 0, 1, 1];
     assert!(game.legal_actions().contains(&pump));
+}
+
+fn named(name: &str) -> Card {
+    Card::from_name(name).unwrap_or_else(|| panic!("unknown card {name}"))
+}
+
+fn replace_library(game: &mut Game, player: Player, names: &[&str]) -> Vec<CardId> {
+    for card in game.state.players[player.index()].library.clone() {
+        game.move_object(card, Zone::Exile);
+    }
+    let mut cards: Vec<_> = names
+        .iter()
+        .rev()
+        .map(|name| put(game, player, name, Zone::Library))
+        .collect();
+    cards.reverse();
+    cards
+}
+
+fn graveyard_play(game: &Game, id: CardId) -> Option<Action> {
+    let exact = game.object_ref(id);
+    game.legal_actions().into_iter().find(|action| {
+        matches!(
+            action,
+            Action::AnnounceGraveyardPaid { object, .. }
+                | Action::PlayGrantedGraveyardLand { object, .. }
+                if *object == exact
+        )
+    })
+}
+
+#[test]
+fn corpse_knight_and_moldervine_reclamation_count_their_own_batches() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let enchantment = put(&mut game, player, "Moldervine Reclamation", Zone::Hand);
+    let knight = put(&mut game, player, "Corpse Knight", Zone::Hand);
+    let giant = put(&mut game, player, "Howling Giant", Zone::Hand);
+    for card in [enchantment, knight] {
+        cast(&mut game, card, None);
+        resolve(&mut game);
+    }
+    assert_eq!(game.state.players[opponent.index()].life, 20);
+    cast(&mut game, giant, None);
+    resolve(&mut game);
+    assert_eq!(game.state.players[opponent.index()].life, 17);
+
+    let sweep = put(&mut game, player, "Day of Judgment", Zone::Hand);
+    cast(&mut game, sweep, None);
+    resolve(&mut game);
+    assert_eq!(game.state.players[player.index()].life, 24);
+    assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 4);
+    assert_eq!(game.hand_count(player), 4);
+    assert!(game.on_battlefield(enchantment));
+}
+
+#[test]
+fn ethereal_elk_can_find_its_vivien_in_the_graveyard_and_crocodile_needs_her_in_play() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let elk = put(&mut game, player, "Ethereal Elk", Zone::Hand);
+    let crocodile = put(&mut game, player, "Vivien's Crocodile", Zone::Battlefield);
+    let vivien = put(
+        &mut game,
+        player,
+        "Vivien, Nature's Avenger",
+        Zone::Graveyard,
+    );
+    let wrong = put(&mut game, player, "Vivien, Arkbow Ranger", Zone::Graveyard);
+    let forest = put(&mut game, player, "Forest", Zone::Library);
+    let before = game.state.players[player.index()].library.clone();
+    cast(&mut game, elk, None);
+    let zones = Action::ChooseSearchZones {
+        library: false,
+        graveyard: true,
+    };
+    advance(&mut game, |game| game.legal_actions().contains(&zones));
+    act(&mut game, zones);
+    reject(&mut game, Action::ChooseSearch { card: wrong });
+    act(&mut game, Action::ChooseSearch { card: vivien });
+    act(&mut game, Action::FinishSearch);
+    resolve(&mut game);
+    assert!(game.keywords(elk).contains(Keywords::TRAMPLE));
+    assert!(
+        game.observe(opponent)
+            .known_hand
+            .contains(&game.object_ref(vivien))
+    );
+    assert_eq!(game.top_library_card(player), Some(forest));
+    assert_eq!(game.state.players[player.index()].library, before);
+    assert_eq!(stats(&game, crocodile), (3, 3));
+    game.state.players[player.index()].mana = [0, 0, 0, 0, 2, 4];
+    cast(&mut game, vivien, None);
+    settle(&mut game);
+    assert_eq!(stats(&game, crocodile), (4, 4));
+    game.change_controller(game.object_ref(vivien), opponent);
+    assert_eq!(stats(&game, crocodile), (3, 3));
+}
+
+#[test]
+fn kethis_pays_with_two_legendary_cards_and_grants_ordinary_legendary_plays() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let source = put(&mut game, player, "Kethis, the Hidden Hand", Zone::Hand);
+    cast(&mut game, source, None);
+    settle(&mut game);
+    assert_eq!(stats(&game, source), (3, 4));
+
+    let first = put(&mut game, player, "Skrelv, Defector Mite", Zone::Graveyard);
+    let second = put(
+        &mut game,
+        player,
+        "Thalia, Guardian of Thraben",
+        Zone::Graveyard,
+    );
+    let ordinary = put(&mut game, player, "Hill Giant", Zone::Graveyard);
+    let artifact = put(&mut game, player, "The Irencrag", Zone::Graveyard);
+    let land = put(&mut game, player, "Boseiju, Who Endures", Zone::Hand);
+    let late = put(&mut game, player, "Eiganjo, Seat of the Empire", Zone::Hand);
+
+    assert!(graveyard_play(&game, artifact).is_none());
+    act(&mut game, announce_ability(source, 0));
+    let cost = |game: &Game, card| Action::ChooseAdditionalCost {
+        object: game.object_ref(card),
+    };
+    let illegal = cost(&game, ordinary);
+    reject(&mut game, illegal);
+    let choose_first = cost(&game, first);
+    act(&mut game, choose_first.clone());
+    reject(&mut game, choose_first);
+    let choose_second = cost(&game, second);
+    act(&mut game, choose_second);
+    pay_if_needed(&mut game);
+    for paid in [first, second] {
+        assert_eq!(game.object_view(paid).zone, Zone::Exile);
+    }
+
+    game.move_object(land, Zone::Graveyard);
+    settle(&mut game);
+    game.move_object(late, Zone::Graveyard);
+    for excluded in [ordinary, late] {
+        assert!(graveyard_play(&game, excluded).is_none());
+    }
+
+    let play = graveyard_play(&game, land).expect("Kethis allowed its captured legendary land");
+    act(&mut game, play);
+    assert_eq!(game.object_view(land).zone, Zone::Battlefield);
+    assert!(!game.object_view(land).tapped);
+
+    game.state.players[player.index()].mana = [0, 0, 0, 0, 0, 1];
+    let cast = graveyard_play(&game, artifact).expect("Kethis reduces The Irencrag to one mana");
+    act(&mut game, cast);
+    let payment = [0, 0, 0, 0, 0, 1];
+    act(&mut game, Action::PayCosts { payment });
+    assert_eq!(
+        game.state.stack.last().unwrap().cast.unwrap().payment,
+        payment
+    );
+    settle(&mut game);
+    assert_eq!(game.object_view(artifact).zone, Zone::Battlefield);
+}
+
+#[test]
+fn kaalia_privately_assigns_three_distinct_subtype_slots_and_reveals_the_picks() {
+    let player = Player::P1;
+    let mut game = scenario(player);
+    let cards = replace_library(
+        &mut game,
+        player,
+        &[
+            "Crib Swap",
+            "Serra Angel",
+            "Serra Angel",
+            "Abyssal Harvester",
+            "Shivan Dragon",
+            "Island",
+            "Demon of Loathing",
+        ],
+    );
+    let [changeling, angel, duplicate, demon, dragon, land, outside] =
+        <[CardId; 7]>::try_from(cards).unwrap();
+    let source = put(&mut game, player, "Kaalia, Zenith Seeker", Zone::Hand);
+    cast(&mut game, source, None);
+    advance(&mut game, |game| {
+        game.observe(player).library_selection.is_some()
+    });
+    assert_eq!(stats(&game, source), (3, 3));
+    assert!(
+        game.keywords(source)
+            .contains(Keywords::FLYING.union(Keywords::VIGILANCE))
+    );
+    let view = game.observe(player).library_selection.unwrap();
+    assert_eq!(
+        (view.remaining.len(), view.minimum, view.maximum),
+        (6, 0, 3)
+    );
+    assert!(view.reveal && !view.public);
+    assert!(game.observe(player.other()).library_selection.is_none());
+    let select = |card| Action::SelectLibrary { card };
+    for excluded in [land, outside] {
+        reject(&mut game, select(excluded));
+    }
+    let mut decline = game.clone();
+    act(&mut decline, Action::FinishLibrarySelection);
+    resolve(&mut decline);
+    assert_eq!(decline.hand_count(player), 0);
+
+    act(&mut game, select(changeling));
+    act(&mut game, select(angel));
+    reject(&mut game, select(duplicate));
+    assert!(game.legal_actions().contains(&select(dragon)));
+    act(&mut game, select(demon));
+    reject(&mut game, select(dragon));
+    act(&mut game, Action::FinishLibrarySelection);
+    resolve(&mut game);
+
+    let public = game.observe(player.other());
+    for selected in [changeling, angel, demon] {
+        assert_eq!(game.object_view(selected).zone, Zone::Hand);
+        assert!(public.known_hand.contains(&game.object_ref(selected)));
+    }
+    for remaining in [duplicate, dragon, land, outside] {
+        assert_eq!(game.object_view(remaining).zone, Zone::Library);
+        assert!(!public.objects.iter().any(|object| object.id == remaining));
+    }
+    assert_eq!(game.top_library_card(player), Some(outside));
+}
+
+#[test]
+fn rienne_boosts_other_multicolor_creatures_and_returns_owned_cards_at_the_end_step() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let source = put(&mut game, player, "Rienne, Angel of Rebirth", Zone::Hand);
+    cast(&mut game, source, None);
+    settle(&mut game);
+    assert_eq!(stats(&game, source), (5, 4));
+    assert!(game.keywords(source).contains(Keywords::FLYING));
+
+    let friendly = put(&mut game, player, "Fleshtaker", Zone::Battlefield);
+    let borrowed = put(&mut game, opponent, "Fleshtaker", Zone::Battlefield);
+    let foreign = put(&mut game, opponent, "Fleshtaker", Zone::Battlefield);
+    let mono = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    game.change_controller(game.object_ref(borrowed), player);
+    for card in [friendly, borrowed] {
+        assert_eq!(stats(&game, card), (3, 2));
+    }
+    for card in [foreign, mono] {
+        assert_eq!(stats(&game, card), (2, 2));
+    }
+
+    let wipe = put(&mut game, player, "Day of Judgment", Zone::Hand);
+    cast(&mut game, wipe, None);
+    resolve(&mut game);
+    for card in [source, friendly, borrowed, foreign, mono] {
+        assert_eq!(game.object_view(card).zone, Zone::Graveyard);
+    }
+    game.begin_step(Step::End);
+    game.give_priority();
+    game.prepare_triggers();
+    resolve(&mut game);
+    assert_eq!(game.object_view(friendly).zone, Zone::Hand);
+    assert_eq!(game.object_view(borrowed).zone, Zone::Hand);
+    assert_eq!(game.object_view(borrowed).owner, opponent);
+    for excluded in [source, foreign, mono] {
+        assert_eq!(game.object_view(excluded).zone, Zone::Graveyard);
+    }
+}
+
+#[test]
+fn scheming_symmetry_gives_both_players_an_independent_private_top_choice() {
+    let player = Player::P1;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let own = replace_library(&mut game, player, &["Island", "Opt", "Forest"])[1];
+    let theirs = replace_library(&mut game, opponent, &["Swamp", "Shock", "Mountain"])[1];
+    let spell = put(&mut game, player, "Scheming Symmetry", Zone::Hand);
+    announce(
+        &mut game,
+        spell,
+        &[Target::Player(opponent), Target::Player(player)],
+    );
+    pass_pair(&mut game);
+    for (chooser, card, other_card) in [(player, own, theirs), (opponent, theirs, own)] {
+        assert_eq!(game.actor(), Some(chooser));
+        let search = game.observe(chooser).search_choice.unwrap();
+        assert_eq!((search.minimum, search.maximum), (1, 1));
+        assert_eq!(search.destination, SearchDestination::Top);
+        assert!(!search.reveal);
+        assert!(game.observe(chooser.other()).search_choice.is_none());
+        reject(&mut game, Action::ChooseSearch { card: other_card });
+        act(&mut game, Action::ChooseSearch { card });
+        act(&mut game, Action::FinishSearch);
+    }
+    assert!(game.state.resolving.is_none());
+    for (owner, card) in [(player, own), (opponent, theirs)] {
+        assert_eq!(game.top_library_card(owner), Some(card));
+        assert_eq!(
+            game.observe(owner).known_library_top[owner.index()]
+                .unwrap()
+                .object,
+            game.object_ref(card)
+        );
+        assert!(game.observe(owner.other()).known_library_top[owner.index()].is_none());
+    }
+}
+
+#[test]
+fn veil_draws_for_blue_or_black_and_leaves_a_later_spell_uncounterable() {
+    let player = Player::P0;
+    let opponent = player.other();
+    for (name, protected) in [("Unsummon", true), ("Murder", true), ("Shock", false)] {
+        let mut game = scenario(player);
+        let creature = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+        let incoming = put(&mut game, opponent, name, Zone::Hand);
+        let veil = put(&mut game, player, "Veil of Summer", Zone::Hand);
+        act(&mut game, Action::Pass);
+        cast(&mut game, incoming, Some(Target::Card(creature)));
+        act(&mut game, Action::Pass);
+        cast(&mut game, veil, None);
+        settle(&mut game);
+        assert_eq!(game.on_battlefield(creature), protected);
+        assert_eq!(game.hand_count(player), usize::from(protected));
+        let shield = game.observe(player);
+        let player_view = &shield.players[player.index()];
+        let colors = (1 << ChoiceColor::Blue.index()) | (1 << ChoiceColor::Black.index());
+        assert_eq!(player_view.hexproof_colors_until_end_turn, colors);
+
+        let creature = put(&mut game, player, "Grizzly Bears", Zone::Hand);
+        let counter = put(&mut game, opponent, "Counterspell", Zone::Hand);
+        cast(&mut game, creature, None);
+        act(&mut game, Action::Pass);
+        cast(&mut game, counter, Some(Target::Spell(creature)));
+        settle(&mut game);
+        assert_eq!(game.object_view(counter).zone, Zone::Graveyard);
+        assert_eq!(game.object_view(creature).zone, Zone::Battlefield);
+        assert!(
+            !game.keywords(creature).intersects(
+                Keywords::hexproof_from_color(ChoiceColor::Blue)
+                    .union(Keywords::hexproof_from_color(ChoiceColor::Black))
+            )
+        );
+    }
+}
+
+#[test]
+fn yarok_doubles_reefs_private_look_without_turning_the_fallback_into_a_draw() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let cards = replace_library(&mut game, player, &["Island", "Opt", "Forest"]);
+    let (land, spell, untouched) = (cards[0], cards[1], cards[2]);
+    put(
+        &mut game,
+        player,
+        "Yarok, the Desecrated",
+        Zone::Battlefield,
+    );
+    let reef = put(&mut game, player, "Risen Reef", Zone::Hand);
+    let looks = |game: &Game| game.observe(player).library_selection.is_some();
+    cast(&mut game, reef, None);
+    advance(&mut game, looks);
+    assert_eq!(
+        game.observe(player).library_selection.unwrap().remaining[0].id,
+        land
+    );
+    assert!(game.observe(player.other()).library_selection.is_none());
+    act(&mut game, Action::SelectLibrary { card: land });
+    act(&mut game, Action::FinishLibrarySelection);
+    assert_eq!(game.object_view(land).zone, Zone::Battlefield);
+    assert!(game.object_view(land).tapped);
+    advance(&mut game, looks);
+    let second = game.observe(player).library_selection.unwrap();
+    assert_eq!(second.remaining[0].id, spell);
+    assert!(second.candidates.is_empty());
+    reject(&mut game, Action::SelectLibrary { card: spell });
+    act(&mut game, Action::FinishLibrarySelection);
+    resolve(&mut game);
+    assert_eq!(game.object_view(spell).zone, Zone::Hand);
+    assert_eq!(game.top_library_card(player), Some(untouched));
+    assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 0);
+}
+
+#[test]
+fn vivien_arkbow_ranger_distributes_counters_uses_creature_damage_and_finds_a_creature() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let bear = named("Bear Cub");
+    let opt = named("Opt");
+    let outside = Game::new_with_outside(
+        Config {
+            decks: [vec![Card::Forest; 7], vec![Card::Island; 7]],
+            seed: 44791,
+            starting_player: player,
+            deck_rules: DeckRules::Freeform,
+        },
+        OutsideGameConfig {
+            mode: OutsideGameMode::CasualCollection,
+            pools: [vec![opt, bear, Card::Island], vec![]],
+        },
+    )
+    .unwrap();
+    let mut game = scenario(player);
+    game.state.outside_game = outside.state.outside_game;
+    let first = put(
+        &mut game,
+        player,
+        "Vampire of the Dire Moon",
+        Zone::Battlefield,
+    );
+    let second = put(&mut game, opponent, "Hill Giant", Zone::Battlefield);
+    let vivien = put(&mut game, player, "Vivien, Arkbow Ranger", Zone::Hand);
+    cast(&mut game, vivien, None);
+    settle(&mut game);
+    assert_eq!(game.counter_count(vivien, CounterKind::Loyalty), 4);
+
+    let mut no_targets = game.clone();
+    act(&mut no_targets, announce_ability(vivien, 0));
+    act(&mut no_targets, Action::FinishTargets);
+    pay_if_needed(&mut no_targets);
+    settle(&mut no_targets);
+    assert_eq!(no_targets.counter_count(vivien, CounterKind::Loyalty), 5);
+    assert_eq!(no_targets.counter_count(first, CounterKind::PlusOne), 0);
+    assert!(!no_targets.keywords(first).contains(Keywords::TRAMPLE));
+
+    let mut divided = game.clone();
+    act(&mut divided, announce_ability(vivien, 0));
+    act(&mut divided, target(first));
+    act(&mut divided, target(second));
+    if divided.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut divided, Action::FinishTargets);
+    }
+    for _ in 0..2 {
+        if matches!(divided.state.pending, Pending::TargetAmount { .. }) {
+            act(&mut divided, Action::AllocateTargetAmount { amount: 1 });
+        }
+    }
+    pay_if_needed(&mut divided);
+    settle(&mut divided);
+    for creature in [first, second] {
+        assert_eq!(divided.counter_count(creature, CounterKind::PlusOne), 1);
+        assert!(divided.keywords(creature).contains(Keywords::TRAMPLE));
+    }
+
+    let mut fight = game.clone();
+    act(&mut fight, announce_ability(vivien, 1));
+    reject(&mut fight, target(second));
+    act(&mut fight, target(first));
+    act(&mut fight, target(second));
+    if fight.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut fight, Action::FinishTargets);
+    }
+    pay_if_needed(&mut fight);
+    let mut absent = fight.clone();
+    absent.move_object(first, Zone::Hand);
+    settle(&mut absent);
+    assert_eq!(absent.object_view(second).zone, Zone::Battlefield);
+    settle(&mut fight);
+    assert_eq!(fight.counter_count(vivien, CounterKind::Loyalty), 1);
+    assert_eq!(fight.object_view(second).zone, Zone::Graveyard);
+    assert_eq!(fight.state.players[player.index()].life, 22);
+    assert_eq!(fight.object_view(first).zone, Zone::Battlefield);
+
+    game.add_counter(vivien, CounterKind::Loyalty, 1);
+    act(&mut game, announce_ability(vivien, 2));
+    pay_if_needed(&mut game);
+    advance(&mut game, |game| {
+        game.observe(player).outside_choice.is_some()
+    });
+    assert_eq!(game.object_view(vivien).zone, Zone::Graveyard);
+    assert!(
+        game.observe(opponent)
+            .outside_choice
+            .unwrap()
+            .pool
+            .is_none()
+    );
+    reject(&mut game, Action::ChooseOutsideCard { index: 0 });
+    reject(&mut game, Action::ChooseOutsideCard { index: 2 });
+    let mut declined = game.clone();
+    act(&mut declined, Action::DeclineOutsideCards);
+    settle(&mut declined);
+    assert_eq!(declined.hand_count(player), 0);
+    act(&mut game, Action::ChooseOutsideCard { index: 1 });
+    settle(&mut game);
+    let revealed = game.observe(opponent).known_hand;
+    assert_eq!(revealed.len(), 1);
+    assert_eq!(game.object_view(revealed[0].card).card, bear);
+    assert_eq!(game.object_view(revealed[0].card).zone, Zone::Hand);
+}
+
+#[test]
+fn vivien_natures_avenger_reveals_the_first_creature_and_buffs_chosen_recipients() {
+    let player = Player::P1;
+    let mut game = scenario(player);
+    let cards = replace_library(
+        &mut game,
+        player,
+        &["Opt", "Island", "Hill Giant", "Grizzly Bears"],
+    );
+    let [instant, land, giant, next] = <[CardId; 4]>::try_from(cards).unwrap();
+    let ally = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let vivien = put(&mut game, player, "Vivien, Nature's Avenger", Zone::Hand);
+    cast(&mut game, vivien, None);
+    settle(&mut game);
+    assert_eq!(game.counter_count(vivien, CounterKind::Loyalty), 3);
+
+    let mut counters = game.clone();
+    act(&mut counters, announce_ability(vivien, 0));
+    act(&mut counters, target(ally));
+    if counters.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut counters, Action::FinishTargets);
+    }
+    pay_if_needed(&mut counters);
+    settle(&mut counters);
+    assert_eq!(counters.counter_count(vivien, CounterKind::Loyalty), 4);
+    assert_eq!(counters.counter_count(ally, CounterKind::PlusOne), 3);
+
+    let mut ultimate = game.clone();
+    ultimate.add_counter(vivien, CounterKind::Loyalty, 3);
+    act(&mut ultimate, announce_ability(vivien, 2));
+    act(&mut ultimate, target(ally));
+    if ultimate.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut ultimate, Action::FinishTargets);
+    }
+    pay_if_needed(&mut ultimate);
+    settle(&mut ultimate);
+    assert_eq!(ultimate.object_view(vivien).zone, Zone::Graveyard);
+    assert_eq!(stats(&ultimate, ally), (12, 12));
+    assert!(ultimate.keywords(ally).contains(Keywords::TRAMPLE));
+
+    act(&mut game, announce_ability(vivien, 1));
+    pay_if_needed(&mut game);
+    for _ in 0..12 {
+        if game.state.resolving.is_none()
+            && game.state.stack.is_empty()
+            && matches!(game.state.pending, Pending::Priority)
+        {
+            break;
+        }
+        choose(&mut game, |action| {
+            matches!(
+                action,
+                Action::Pass | Action::SelectLibrary { .. } | Action::FinishLibrarySelection
+            )
+        });
+    }
+    assert!(game.state.resolving.is_none());
+    assert_eq!(game.counter_count(vivien, CounterKind::Loyalty), 2);
+    assert_eq!(game.object_view(giant).zone, Zone::Hand);
+    assert!(
+        game.observe(player.other())
+            .known_hand
+            .contains(&game.object_ref(giant))
+    );
+    assert_eq!(game.top_library_card(player), Some(next));
+    for missed in [instant, land] {
+        assert_eq!(game.object_view(missed).zone, Zone::Library);
+    }
 }

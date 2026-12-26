@@ -125,5 +125,6 @@
     "oracle_text_sha256": "57b1ef11b5c9282b6b9c2949136d36891e0d350a449d1965482602ecba7c7661",
     "response_sha256": "100790203737efeeee48d37030fe1a3cf2df10e02a7b663dd97f1ad64f40f224"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_green_multicolor.rs::rienne_boosts_other_multicolor_creatures_and_returns_owned_cards_at_the_end_step"
 }

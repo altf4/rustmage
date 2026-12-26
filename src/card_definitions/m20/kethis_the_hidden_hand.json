@@ -95,5 +95,6 @@
     "oracle_text_sha256": "62755ddddd731ebbd9837ea166edf32f8b42789a09c915242f6a60d3d9daa618",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_green_multicolor.rs::kethis_pays_with_two_legendary_cards_and_grants_ordinary_legendary_plays"
 }

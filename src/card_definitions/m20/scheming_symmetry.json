@@ -75,5 +75,6 @@
     "oracle_text_sha256": "54e49663a590e6a829ce9077a5b564a18a3c87837f093dfd474a456e0cb865d4",
     "response_sha256": "100790203737efeeee48d37030fe1a3cf2df10e02a7b663dd97f1ad64f40f224"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_green_multicolor.rs::scheming_symmetry_gives_both_players_an_independent_private_top_choice"
 }

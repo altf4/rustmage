@@ -95,5 +95,6 @@
     "oracle_text_sha256": "56bc766fcced6cde58d001f4001ac30c71f83074d87a84529dfbd50817d28f5b",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_green_multicolor.rs::kaalia_privately_assigns_three_distinct_subtype_slots_and_reveals_the_picks"
 }
