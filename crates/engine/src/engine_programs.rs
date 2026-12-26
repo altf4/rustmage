@@ -5859,6 +5859,60 @@ impl Game {
         self.run_program();
     }
 
+    fn library_search_player(&self, instruction: Instruction, item: &SpellView) -> Option<Player> {
+        match instruction {
+            Instruction::SearchFor { player, .. } => self.program_players(player, item).next(),
+            Instruction::SearchTargetController(_)
+            | Instruction::SearchTargetControllerWithEntryCounters { .. } => {
+                self.resolution_target_controller()
+            }
+            Instruction::SearchTargetPlayer(_) | Instruction::SearchTargetPlayerMovedCount(_) => {
+                self.program_players(PlayerSet::Targeted, item).next()
+            }
+            _ => Some(item.controller),
+        }
+    }
+
+    /// An optional draw or search is unavailable when the exact proposed
+    /// event is prohibited. The player offering the action may differ
+    /// from the drawer or searcher. Earlier non-bookkeeping instructions
+    /// can offer a different choice whose consequences include a draw.
+    fn optional_instruction_prohibited(&self, item: &SpellView, block: &[Instruction]) -> bool {
+        let Some(&first) = block
+            .iter()
+            .find(|op| !matches!(op, Instruction::RecordOncePerTurn))
+        else {
+            return false;
+        };
+        let (players, amount) = match first {
+            Instruction::Draw(players, amount) => (players, u128::from(amount)),
+            Instruction::DrawScaled(players, amount) => (players, self.item_amount(amount, item)),
+            Instruction::DrawThenDiscardIfDrew { amount, .. }
+            | Instruction::DrawRemembered(amount) => {
+                (PlayerSet::Controller, self.item_amount(amount, item))
+            }
+            Instruction::DrawRememberedObjects(amount) => {
+                (PlayerSet::Controller, u128::from(amount))
+            }
+            Instruction::DrawDamageAmount => (
+                PlayerSet::Controller,
+                item.damage_event
+                    .or_rollback("damage-sized effect requires event")
+                    .amount,
+            ),
+            _ => {
+                return search::is_library_only_search(first)
+                    && self
+                        .library_search_player(first, item)
+                        .is_some_and(|player| {
+                            self.library_search_prohibited(item.controller, player, player)
+                        });
+            }
+        };
+        self.program_players(players, item)
+            .any(|player| self.draw_amount_prohibited(player, amount))
+    }
+
     pub(super) fn program_players(
         &self,
         set: PlayerSet,
@@ -8952,7 +9006,12 @@ impl Game {
                     let skip_to = resolution.pc.checked_add(skip).ok_or("program offset")?;
                     assert!(skip_to <= resolution.program.len());
                     let mut players = self.program_players(player, &item);
-                    if let Some(player) = players.next() {
+                    if let Some(player) = players.next()
+                        && !self.optional_instruction_prohibited(
+                            &item,
+                            &resolution.program[resolution.pc..skip_to],
+                        )
+                    {
                         assert!(players.next().is_none(), "single-player optional effect");
                         self.state.pending = Pending::EffectOptional { player, skip_to };
                         return Ok(());
@@ -8962,7 +9021,12 @@ impl Game {
                 Instruction::MayTargetController { skip } => {
                     let skip_to = resolution.pc.checked_add(skip).ok_or("program offset")?;
                     assert!(skip_to <= resolution.program.len());
-                    if let Some(player) = self.resolution_target_controller() {
+                    if let Some(player) = self.resolution_target_controller()
+                        && !self.optional_instruction_prohibited(
+                            &item,
+                            &resolution.program[resolution.pc..skip_to],
+                        )
+                    {
                         self.state.pending = Pending::EffectOptional { player, skip_to };
                         return Ok(());
                     }
@@ -15523,32 +15587,8 @@ impl Game {
                             .moved_count
                             .unwrap_or(0);
                     }
-                    let player = if let Instruction::SearchFor { player, .. } = instruction {
-                        let Some(player) = self.program_players(player, &item).next() else {
-                            continue;
-                        };
-                        player
-                    } else if matches!(
-                        instruction,
-                        Instruction::SearchTargetController(_)
-                            | Instruction::SearchTargetControllerWithEntryCounters { .. }
-                    ) {
-                        let Some(player) = self.resolution_target_controller() else {
-                            continue;
-                        };
-                        player
-                    } else if matches!(
-                        instruction,
-                        Instruction::SearchTargetPlayer(_)
-                            | Instruction::SearchTargetPlayerMovedCount(_)
-                    ) {
-                        let Some(player) = self.program_players(PlayerSet::Targeted, &item).next()
-                        else {
-                            continue;
-                        };
-                        player
-                    } else {
-                        item.controller
+                    let Some(player) = self.library_search_player(instruction, &item) else {
+                        continue;
                     };
                     let minimum = if matches!(
                         instruction,
@@ -17636,9 +17676,18 @@ impl Game {
                     assert!(skip_to <= resolution.program.len());
                     let unavailable = matches!(instruction, Instruction::MayCopyOncePerTurn { .. })
                         && self.captured_copy_template(&item).is_none();
-                    if unavailable || self.optional_ability_used(&item) {
+                    let offers_choice =
+                        !matches!(instruction, Instruction::IfOptionalAbilityUnused { .. });
+                    if unavailable
+                        || self.optional_ability_used(&item)
+                        || (offers_choice
+                            && self.optional_instruction_prohibited(
+                                &item,
+                                &resolution.program[resolution.pc..skip_to],
+                            ))
+                    {
                         self.state.resolving.as_mut().ok_or("active resolution")?.pc = skip_to;
-                    } else if !matches!(instruction, Instruction::IfOptionalAbilityUnused { .. }) {
+                    } else if offers_choice {
                         self.state.pending = Pending::EffectOptional {
                             player: item.controller,
                             skip_to,
@@ -17646,20 +17695,15 @@ impl Game {
                         return Ok(());
                     }
                 }
-                Instruction::MayForPlayer { player, skip } => {
-                    let skip_to = resolution.pc.checked_add(skip).ok_or("program offset")?;
-                    assert!(skip_to <= resolution.program.len());
-                    if let Some(player) = self.program_players(player, &item).next() {
-                        self.state.pending = Pending::EffectOptional { player, skip_to };
-                        return Ok(());
-                    }
-                    self.state.resolving.as_mut().ok_or("active resolution")?.pc = skip_to;
-                }
-                Instruction::MayDrawForPlayer { player, skip } => {
+                Instruction::MayForPlayer { player, skip }
+                | Instruction::MayDrawForPlayer { player, skip } => {
                     let skip_to = resolution.pc.checked_add(skip).ok_or("program offset")?;
                     assert!(skip_to <= resolution.program.len());
                     if let Some(player) = self.program_players(player, &item).next()
-                        && !self.draws_prohibited(player)
+                        && !self.optional_instruction_prohibited(
+                            &item,
+                            &resolution.program[resolution.pc..skip_to],
+                        )
                     {
                         self.state.pending = Pending::EffectOptional { player, skip_to };
                         return Ok(());
@@ -17699,18 +17743,11 @@ impl Game {
                                 )
                             })
                         }
-                        Instruction::May { .. }
-                            if resolution
-                                .program
-                                .get(resolution.pc)
-                                .is_some_and(|next| search::is_own_library_only_search(*next)) =>
-                        {
-                            !self.library_search_prohibited(
-                                item.controller,
-                                item.controller,
-                                item.controller,
-                            )
-                        }
+                        Instruction::May { .. } | Instruction::MayDraw { .. } => !self
+                            .optional_instruction_prohibited(
+                                &item,
+                                &resolution.program[resolution.pc..skip_to],
+                            ),
                         Instruction::MayIfLibraryNotEmpty { .. } => {
                             self.top_library_card(item.controller).is_some()
                         }
@@ -17751,7 +17788,6 @@ impl Game {
                         Instruction::MayIfRememberedExiledCreature { .. } => {
                             self.remembered_exiled_creature_copy(&item).is_some()
                         }
-                        Instruction::MayDraw { .. } => !self.draws_prohibited(item.controller),
                         Instruction::MayCopyRelatedTriggeredAbility { .. } => {
                             self.related_triggered_ability(&item).is_some()
                         }

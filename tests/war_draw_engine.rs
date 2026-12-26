@@ -262,3 +262,82 @@ fn empty_draw_win_competes_with_exiling_and_skipping_in_owned_branches() {
         );
     }
 }
+
+#[test]
+fn an_optional_draw_requires_the_whole_amount() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &LIMIT)]);
+    for caster in [Player::P0, Player::P1] {
+        let drawer = caster.other();
+        let mut game = scenario(caster);
+        let provider = put(&mut game, caster, "Hill Giant", Zone::Battlefield);
+        let warden = put(&mut game, drawer, "Warden of the Woods", Zone::Battlefield);
+        let spell = put(&mut game, caster, "Shock", Zone::Hand);
+        let mut open = game.clone();
+        open.move_object(provider, Zone::Graveyard);
+
+        cast(&mut game, spell, Some(Target::Card(warden)));
+        pass_pair(&mut game);
+        assert_eq!(game.state.pending, Pending::Priority);
+        assert_eq!(drawn(&game, drawer), 0);
+        settle(&mut game);
+        assert_eq!(drawn(&game, drawer), 0);
+
+        cast(&mut open, spell, Some(Target::Card(warden)));
+        pass_pair(&mut open);
+        assert!(
+            matches!(open.state.pending, Pending::EffectOptional { player, .. } if player == drawer)
+        );
+        act(&mut open, Action::ChooseOptional { accept: true });
+        settle(&mut open);
+        assert_eq!(drawn(&open, drawer), 2);
+    }
+}
+
+#[test]
+fn an_optional_draw_tests_the_recipient_instead_of_the_chooser() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &LIMIT)]);
+    for caster in [Player::P0, Player::P1] {
+        let drawer = caster.other();
+        for restricted in [caster, drawer] {
+            let mut game = scenario(caster);
+            put(
+                &mut game,
+                restricted.other(),
+                "Hill Giant",
+                Zone::Battlefield,
+            );
+            put(
+                &mut game,
+                caster,
+                "Alania, Divergent Storm",
+                Zone::Battlefield,
+            );
+            game.draw_many_interruptible(restricted, 1);
+            let spell = put(&mut game, caster, "Shock", Zone::Hand);
+            cast(&mut game, spell, Some(Target::Player(drawer)));
+            act(
+                &mut game,
+                Action::ChooseTarget {
+                    target: Target::Player(drawer),
+                },
+            );
+            pass_pair(&mut game);
+            if restricted == caster {
+                assert!(
+                    matches!(game.state.pending, Pending::EffectOptional { player, .. } if player == caster)
+                );
+                act(&mut game, Action::ChooseOptional { accept: true });
+                if game.legal_actions().contains(&Action::FinishStackTargets) {
+                    act(&mut game, Action::FinishStackTargets);
+                }
+                settle(&mut game);
+                assert_eq!(game.state.players[drawer.index()].life, 16);
+            } else {
+                assert_eq!(game.state.pending, Pending::Priority);
+                settle(&mut game);
+                assert_eq!(game.state.players[drawer.index()].life, 18);
+            }
+            assert_eq!(drawn(&game, drawer), 1);
+        }
+    }
+}

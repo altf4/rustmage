@@ -146,12 +146,21 @@ impl Game {
     }
 
     pub(super) fn draws_prohibited(&self, player: Player) -> bool {
+        self.draw_amount_prohibited(player, 1)
+    }
+
+    pub(super) fn draw_amount_prohibited(&self, player: Player, amount: u128) -> bool {
+        if amount == 0 {
+            return false;
+        }
         let completed = self.state.players[player.index()].cards_drawn_this_turn;
         self.draw_rule_sources().iter().copied().any(|id| {
             let opponent = self.state.objects[id as usize].controller != player;
             self.active_draw_rule(id, |fragment| match *fragment {
                 StaticAbilityFragment::CantDrawCards => true,
-                StaticAbilityFragment::OpponentDrawLimit(limit) => opponent && completed >= limit,
+                StaticAbilityFragment::OpponentDrawLimit(limit) => {
+                    opponent && amount > u128::from(limit.saturating_sub(completed))
+                }
                 _ => false,
             })
         })

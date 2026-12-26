@@ -3,14 +3,15 @@ use super::*;
 use crate::SearchDestination;
 use crate::cards::StaticAbilityFragment;
 
-pub(super) fn is_own_library_only_search(instruction: Instruction) -> bool {
+pub(super) fn is_library_only_search(instruction: Instruction) -> bool {
     matches!(
         instruction,
         Instruction::Search(_)
-            | Instruction::SearchFor {
-                player: PlayerSet::Controller,
-                ..
-            }
+            | Instruction::SearchFor { .. }
+            | Instruction::SearchTargetController(_)
+            | Instruction::SearchTargetControllerWithEntryCounters { .. }
+            | Instruction::SearchTargetPlayer(_)
+            | Instruction::SearchTargetPlayerMovedCount(_)
             | Instruction::SearchRequired(_)
             | Instruction::SearchWithoutShuffle(_)
             | Instruction::SearchScaled { .. }

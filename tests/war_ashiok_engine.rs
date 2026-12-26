@@ -209,3 +209,50 @@ fn blocked_library_facet_leaves_a_legal_graveyard_search_and_indexed_continuatio
     assert_eq!(game.object_view(graveyard).zone, Zone::Hand);
     assert_eq!(game.top_library_card(player), Some(library));
 }
+
+#[test]
+fn a_targeted_optional_search_checks_the_searcher_against_the_effect_controller() {
+    let provider = named("Hill Giant");
+    let _rules = fixture_rules::activate(&[(provider, &PROHIBITION)]);
+    for searcher in [Player::P0, Player::P1] {
+        for own_effect in [true, false] {
+            let defender = searcher.other();
+            let caster = if own_effect { searcher } else { defender };
+            let mut game = scenario(searcher);
+            spawn(&mut game, defender, provider, Zone::Battlefield);
+            let attacker = put(&mut game, searcher, "Bear Cub", Zone::Battlefield);
+
+            game.begin_step(Step::BeginCombat);
+            pass_pair(&mut game);
+            act(&mut game, Action::Attack { card: attacker });
+            act(&mut game, Action::FinishAttackers);
+            assert_eq!(game.actor(), Some(searcher));
+            if !own_effect {
+                act(&mut game, Action::Pass);
+            }
+            game.state.players[caster.index()].mana = [8; 6];
+            let settle_spell = put(&mut game, caster, "Settle the Wreckage", Zone::Hand);
+            let unchanged = game.state.players[searcher.index()].library.clone();
+            let rng = game.state.rng.0;
+            cast(&mut game, settle_spell, Some(Target::Player(searcher)));
+            pass_pair(&mut game);
+            assert_eq!(game.object_view(attacker).zone, Zone::Exile);
+            if own_effect {
+                assert_eq!(game.state.pending, Pending::Priority);
+                assert_eq!(game.state.rng.0, rng);
+                assert_eq!(game.state.players[searcher.index()].library, unchanged);
+            } else {
+                assert!(
+                    matches!(game.state.pending, Pending::EffectOptional { player, .. } if player == searcher)
+                );
+                act(&mut game, Action::ChooseOptional { accept: true });
+                let basic = game.observe(searcher).search_choice.unwrap().cards[0].id;
+                act(&mut game, Action::ChooseSearch { card: basic });
+                act(&mut game, Action::FinishSearch);
+                assert_eq!(game.object_view(basic).zone, Zone::Battlefield);
+                assert!(game.object_view(basic).tapped);
+                assert_ne!(game.state.rng.0, rng);
+            }
+        }
+    }
+}
