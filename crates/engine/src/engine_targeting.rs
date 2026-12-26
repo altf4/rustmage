@@ -1738,7 +1738,9 @@ impl Game {
         if let TargetPlan::Single(spec) = plan
             && matches!(
                 spec.rule,
-                TargetRule::ManaValueLessThanX { .. } | TargetRule::PowerAtMostX { .. }
+                TargetRule::ManaValueLessThanX { .. }
+                    | TargetRule::PowerAtMostX { .. }
+                    | TargetRule::ToughnessAtMostX { .. }
             )
         {
             return plan.bind_chosen_x_target_ceiling(item.x.unwrap_or(0));
@@ -2021,6 +2023,7 @@ impl Game {
                     ..
                 } | TargetRule::ManaValueLessThanX { x: None, .. }
                     | TargetRule::PowerAtMostX { x: None, .. }
+                    | TargetRule::ToughnessAtMostX { x: None, .. }
             )
         }) {
             plan.bind_chosen_x_target_ceiling(u32::MAX)
@@ -2109,6 +2112,13 @@ impl Game {
             TargetRule::PowerAtMostX { .. } => {
                 u64::try_from(world.power(id).max(0)).unwrap_or(u64::MAX)
             }
+            TargetRule::ToughnessAtMostX { .. } => u64::try_from(
+                characteristic_query::CharacteristicQuery::in_world(world)
+                    .stats(id)
+                    .toughness
+                    .max(0),
+            )
+            .unwrap_or(u64::MAX),
             TargetRule::ManaValueLessThanX { .. } => world.mana_value(id).saturating_add(1),
             TargetRule::ManaValueAtMost { .. } => world.mana_value(id),
             _ => unreachable!("an X-dependent target ceiling"),
@@ -3190,6 +3200,7 @@ impl Game {
                         | TargetRule::ManaValueExactly { value: None, .. }
                         | TargetRule::ManaValueLessThanX { x: None, .. }
                         | TargetRule::PowerAtMostX { x: None, .. }
+                        | TargetRule::ToughnessAtMostX { x: None, .. }
                 )
         });
         if !needs_bound_rule && Self::exact_x_group_in(mode.program).is_none() {
@@ -3875,6 +3886,7 @@ impl Game {
                 | TargetRule::OtherThanEventObject { base, .. }
                 | TargetRule::ManaValueExactly { base, .. }
                 | TargetRule::PowerAtMostX { base, .. }
+                | TargetRule::ToughnessAtMostX { base, .. }
                 | TargetRule::ManaValueLessThanX { base, .. }
                 | TargetRule::ManaValueAtMost { base, .. } => linear::Term::Refine(*base),
                 _ => linear::Term::Leaf,
@@ -3961,6 +3973,15 @@ impl Game {
             }
             TargetRule::PowerAtMostX { x, .. } => {
                 return x.is_some_and(|x| matches!(target, Target::Card(id) if lookup(id).is_some_and(|_| world.power(id) <= i128::from(x))));
+            }
+            TargetRule::ToughnessAtMostX { x, .. } => {
+                let x = x
+                    .map(u64::from)
+                    .or_else(|| qualification.map(|facts| facts.chosen_x_ceiling));
+                return x.is_some_and(|x| {
+                    matches!(target, Target::Card(id)
+                        if lookup(id).is_some_and(|_| characteristics().stats(id).toughness <= i128::from(x)))
+                });
             }
             TargetRule::ManaValueLessThanX { x, .. } => {
                 return x.is_some_and(|x| matches!(target, Target::Card(id) if lookup(id).is_some_and(|_| world.mana_value(id) < u64::from(x))));

@@ -6004,6 +6004,22 @@ impl Game {
     }
 
     /// Selected players own a resolution-time recipient set; creatures are not targets.
+    fn modify_player_creatures(
+        &mut self,
+        item: &SpellView,
+        players: PlayerSet,
+        delta: Stats,
+        keywords: Keywords,
+    ) {
+        let recipients = self.player_creature_recipients(players, item);
+        for &id in &recipients {
+            self.state.objects[id as usize].growth += delta;
+        }
+        if let Some(source) = item.source {
+            self.grant_keyword_effects(&recipients, source.object, keywords);
+        }
+    }
+
     pub(super) fn player_creature_recipients(
         &self,
         players: PlayerSet,
@@ -20181,17 +20197,31 @@ impl Game {
                     power,
                     toughness,
                     keywords,
+                } => self.modify_player_creatures(
+                    &item,
+                    players,
+                    Stats {
+                        power: i128::from(power),
+                        toughness: i128::from(toughness),
+                    },
+                    keywords,
+                ),
+                Instruction::BoostPlayerCreaturesByAmount {
+                    players,
+                    amount,
+                    keywords,
                 } => {
-                    let recipients = self.player_creature_recipients(players, &item);
-                    for &id in &recipients {
-                        self.state.objects[id as usize].growth += Stats {
-                            power: i128::from(power),
-                            toughness: i128::from(toughness),
-                        };
-                    }
-                    if let Some(source) = item.source {
-                        self.grant_keyword_effects(&recipients, source.object, keywords);
-                    }
+                    let amount = i128::try_from(self.item_amount(amount, &item))
+                        .capacity("growth amount representation exhausted");
+                    self.modify_player_creatures(
+                        &item,
+                        players,
+                        Stats {
+                            power: amount,
+                            toughness: amount,
+                        },
+                        keywords,
+                    );
                 }
                 Instruction::ModifyPlayerCreaturesScaled {
                     players,

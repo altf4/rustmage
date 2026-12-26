@@ -476,6 +476,11 @@ pub enum TargetRule {
         base: &'static TargetRule,
         x: Option<u32>,
     },
+    /// The target object's current signed toughness must not exceed the packet's X.
+    ToughnessAtMostX {
+        base: &'static TargetRule,
+        x: Option<u32>,
+    },
     Grouped {
         base: &'static TargetRule,
         constraint: TargetGroupConstraint,
@@ -611,6 +616,7 @@ impl TargetRule {
                 | Self::ManaValueExactly { base, .. }
                 | Self::ManaValueAtMost { base, .. }
                 | Self::PowerAtMostX { base, .. }
+                | Self::ToughnessAtMostX { base, .. }
                 | Self::ManaValueLessThanX { base, .. } => rule = *base,
                 _ => return None,
             }
@@ -965,6 +971,7 @@ impl TargetPlan {
                     | TargetRule::ManaValueExactly { base, .. }
                     | TargetRule::ManaValueAtMost { base, .. }
                     | TargetRule::PowerAtMostX { base, .. }
+                    | TargetRule::ToughnessAtMostX { base, .. }
                     | TargetRule::ManaValueLessThanX { base, .. } => *base,
                     TargetRule::Union([first, rest @ ..]) => {
                         others.extend(rest.iter().rev().copied());
@@ -1044,6 +1051,7 @@ impl TargetPlan {
                 ..
             }
             | TargetRule::PowerAtMostX { base, .. }
+            | TargetRule::ToughnessAtMostX { base, .. }
             | TargetRule::ManaValueLessThanX { base, .. } => Some((spec, base)),
             _ => None,
         }
@@ -1056,6 +1064,10 @@ impl TargetPlan {
         };
         spec.rule = match spec.rule {
             TargetRule::PowerAtMostX { .. } => TargetRule::PowerAtMostX {
+                base,
+                x: Some(value),
+            },
+            TargetRule::ToughnessAtMostX { .. } => TargetRule::ToughnessAtMostX {
                 base,
                 x: Some(value),
             },
@@ -4078,6 +4090,12 @@ pub enum Instruction {
         players: PlayerSet,
         power: i32,
         toughness: i32,
+        keywords: Keywords,
+    },
+    /// Freeze the current creatures and give them equal stat changes and keywords through cleanup.
+    BoostPlayerCreaturesByAmount {
+        players: PlayerSet,
+        amount: AmountValue,
         keywords: Keywords,
     },
     /// Evaluate one live count, apply its scaled temporary stat change, and use
