@@ -1956,7 +1956,8 @@ pub(super) fn has_other_ability_effects<W: CharacteristicWorld + ?Sized>(world: 
         })
         || world.static_sources().iter().any(|&id| {
             let source = world.object(id);
-            source.zone == Zone::Battlefield
+            (source.zone == Zone::Battlefield
+                || source.zone == Zone::Command && source.card.is_emblem())
                 && source.card.static_ability_groups().iter().any(|group| {
                     group.fragments.iter().any(|fragment| matches!(
                         fragment,
