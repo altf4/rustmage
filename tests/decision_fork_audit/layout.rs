@@ -255,6 +255,19 @@ check_record!(
 );
 
 check_record!(
+    zone_search::ZoneSearch,
+    switch [],
+    replay [player, source, filter, x, maximum_mana_value, counter, haste,
+        zones, exile, selected, to_hand, may_decline_zones, outside]
+);
+
+check_record!(
+    ReturnLinkView,
+    switch [],
+    replay [private, exile_after, additional_returning, object, zone, controller, counter, tapped]
+);
+
+check_record!(
     SourceQuantityView,
     switch [],
     replay [mutations, noted_life, power, colors, toughness, chosen_creature_type,

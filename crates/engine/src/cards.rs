@@ -4643,6 +4643,12 @@ pub enum Instruction {
     /// The same exact linked cohort, with no player granted look or play access.
     ExileControllerLibraryTopLinkedFaceDown(u16),
     ExileControllerLibraryTopLinkedFaceDownLook(u16),
+    /// Exile and look at one top card, then create a token cohort whose first
+    /// departure triggers the exact card's return to hand.
+    ExileTopFaceDownCreateToken {
+        token: Card,
+        departure: u16,
+    },
     /// Link the selected libraries' top cards face down; this ability's controller keeps access.
     ExileLibraryTopLinkedFaceDownLook {
         player: PlayerSet,
@@ -7844,6 +7850,8 @@ pub enum Instruction {
     SearchRequiredLibraryAndOrGraveyardToHand(SearchFilter),
     /// Search any of three independently opened sources for a single revealed card.
     SearchLibraryGraveyardOrOutsideToHand(SearchFilter),
+    /// Optionally take one owned face-up card from exile or one offered outside card.
+    ChooseOwnedExiledOrOutsideCardToHand(SearchFilter),
     /// Search for an exact mana value using a sacrifice paid during this resolution
     /// or when the resolving spell or ability was announced.
     SearchSacrificedManaValue {

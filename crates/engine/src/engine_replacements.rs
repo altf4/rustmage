@@ -567,6 +567,11 @@ pub(super) enum TokenCompletion {
         item: Box<SpellView>,
         ability: u16,
     },
+    WatchForPrivateExileReturn {
+        item: Box<SpellView>,
+        ability: u16,
+        returning: Option<Box<ReturnLinkView>>,
+    },
     JobAttach(ObjectRef),
     OptionalAttachSource(ObjectRef),
     /// Creation precedes attachment; an absent/illegal recipient leaves tokens intact.
@@ -586,7 +591,8 @@ impl TokenCompletion {
             Self::TemporaryCopy(item)
             | Self::Reflexive { item, .. }
             | Self::ReflexiveCreated { item, .. }
-            | Self::SourceDeparture { item, .. } => visit(item),
+            | Self::SourceDeparture { item, .. }
+            | Self::WatchForPrivateExileReturn { item, .. } => visit(item),
             Self::TemporaryTokens(context) => visit(&mut context.item),
             Self::RoleReflexive(context) => visit(&mut context.item),
             _ => (),
@@ -607,6 +613,15 @@ impl TokenCompletion {
             | TokenCompletion::ReflexiveCreated { item, .. }
             | TokenCompletion::SourceDeparture { item, .. } => {
                 std::mem::size_of::<SpellView>() + item.owned_bytes()
+            }
+            TokenCompletion::WatchForPrivateExileReturn {
+                item, returning, ..
+            } => {
+                std::mem::size_of::<SpellView>()
+                    + item.owned_bytes()
+                    + returning.as_ref().map_or(0, |link| {
+                        std::mem::size_of::<ReturnLinkView>() + link.companions_bytes()
+                    })
             }
             TokenCompletion::RoleReflexive(c) => {
                 std::mem::size_of::<RoleReflexiveCompletion>() + c.item.owned_bytes()
@@ -5382,6 +5397,7 @@ impl Game {
                                         | TokenCompletion::Reflexive { .. }
                                         | TokenCompletion::ReflexiveCreated { .. }
                                         | TokenCompletion::SourceDeparture { .. }
+                                        | TokenCompletion::WatchForPrivateExileReturn { .. }
                                 );
                                 let created = match &batch.completion {
                                     TokenCompletion::RoleAttach(recipient) => self
@@ -5512,6 +5528,25 @@ impl Game {
         }
         if let TokenCompletion::SourceDeparture { item, ability } = completion {
             self.register_created_token_departure(&item, ability, created);
+            return;
+        }
+        if let TokenCompletion::WatchForPrivateExileReturn {
+            item,
+            ability,
+            returning,
+        } = completion
+        {
+            if let (Some(subject), Some(link)) = (created.first().copied(), returning.as_deref())
+                && self.object_ref(link.object.card) == link.object
+                && self.exiled_face_down(link.object)
+            {
+                self.record_linked_face_down_pile(
+                    link.object,
+                    1 << item.controller.index(),
+                    Some(subject),
+                );
+            }
+            self.watch_first_entrant_departure(&item, ability, &created, returning);
             return;
         }
         if let TokenCompletion::CopiedSagaLore { maximum } = completion {

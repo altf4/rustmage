@@ -6620,6 +6620,9 @@ impl Game {
                     let ids = exile::top_library_cards(self, item.controller, u128::from(amount));
                     self.exile_objects_linked_with_visibility(&item, &ids, viewers);
                 }
+                Instruction::ExileTopFaceDownCreateToken { token, departure } => {
+                    self.exile_top_face_down_create_token(&item, token, departure);
+                }
                 Instruction::ExileLibraryTopLinkedFaceDownLook { player, amount } => {
                     let ids = self
                         .program_players(player, &item)
@@ -14954,6 +14957,10 @@ impl Game {
                 }
                 Instruction::SearchLibraryGraveyardOrOutsideToHand(filter) => {
                     self.start_combined_hand_search(&item, filter);
+                    return Ok(());
+                }
+                Instruction::ChooseOwnedExiledOrOutsideCardToHand(filter) => {
+                    self.start_combined_exile_hand_choice(&item, filter);
                     return Ok(());
                 }
                 Instruction::SearchHandAndOrLibrary(filter)

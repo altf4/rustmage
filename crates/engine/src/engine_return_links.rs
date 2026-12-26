@@ -61,6 +61,9 @@ pub struct ReturnCardView {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct ReturnLinkView {
+    /// A hidden exact exile result, omitted from public packet projections.
+    #[serde(skip)]
+    pub(super) private: bool,
     /// Exile this exact returned permanent at the next end step.
     #[serde(skip_serializing_if = "is_false")]
     pub exile_after: bool,
@@ -104,6 +107,7 @@ impl ReturnLinkView {
             )
         });
         Self {
+            private: false,
             exile_after,
             additional_returning,
             object: event.after,
@@ -113,6 +117,15 @@ impl ReturnLinkView {
             tapped,
         }
     }
+    pub(super) fn serialize_private_return<S: serde::Serializer>(
+        link: &Option<Box<Self>>,
+        serializer: S,
+    ) -> Result<S::Ok, S::Error> {
+        link.as_deref()
+            .filter(|link| !link.private)
+            .serialize(serializer)
+    }
+
     fn cards(&self) -> impl Iterator<Item = ReturnCardView> + '_ {
         std::iter::once(self.card()).chain(
             self.additional_returning
@@ -548,6 +561,7 @@ impl Game {
         self.register_delayed_return(
             item,
             ReturnLinkView {
+                private: false,
                 exile_after: true,
                 additional_returning: None,
                 object,
@@ -901,6 +915,7 @@ impl Game {
             self.register_delayed_return(
                 item,
                 ReturnLinkView {
+                    private: false,
                     exile_after: false,
                     object: first.object,
                     zone: first.zone,

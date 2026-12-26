@@ -3,6 +3,22 @@ use Instruction::*;
 
 pub(super) fn exercise(audit: &mut Audit) {
     controlled_search(audit);
+    {
+        const EXILE_OR_OUTSIDE: CardRules = spell(&[
+            ExileControllerLibraryTopLinked(1),
+            ChooseOwnedExiledOrOutsideCardToHand(SearchFilter::Artifact),
+        ]);
+        let mut t = Deal::new(&["Opt"])
+            .rules("Opt", &EXILE_OR_OUTSIDE)
+            .top(&["Candy Trail"])
+            .pool(&["Short Bow"])
+            .start(audit);
+        t.resolve("Opt");
+        let card = t.id("Candy Trail");
+        t.act(Action::ChooseSearch { card });
+        t.act(Action::FinishSearch);
+        assert_eq!(t.game().object_view(card).zone, Zone::Hand);
+    }
     paired_private_top(audit);
     const NAMES: CardRules = spell(&[SearchGraveyardHandLibraryForNames([
         "Short Bow",

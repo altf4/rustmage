@@ -165,7 +165,10 @@ pub(super) fn graveyard_land_plays_prohibited<W: ability_world::CharacteristicWo
     actor: Player,
 ) -> bool {
     has_fragment(world, actor.other(), |fragment| {
-        *fragment == StaticAbilityFragment::OpponentGraveyardLandPlaysProhibited
+        matches!(
+            fragment,
+            StaticAbilityFragment::OpponentGraveyardLandPlaysProhibited
+        )
     })
 }
 

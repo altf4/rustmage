@@ -3832,7 +3832,10 @@ impl Game {
             })
             && world.kinds(id) & 2 != 0
             && cast_origins::has_fragment(world, controller.other(), |fragment| {
-                *fragment == StaticAbilityFragment::OpponentLandTargetingProhibited
+                matches!(
+                    fragment,
+                    StaticAbilityFragment::OpponentLandTargetingProhibited
+                )
             })
         {
             return false;

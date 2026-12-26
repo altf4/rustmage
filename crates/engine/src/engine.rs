@@ -1711,6 +1711,7 @@ pub struct SpellView {
     pub ninjutsu_defender: Option<CombatDefender>,
     pub delayed_sacrifice: Option<Box<DelayedSacrificeView>>,
     pub delayed_warp_exile: Option<Box<DelayedWarpExileView>>,
+    #[serde(serialize_with = "ReturnLinkView::serialize_private_return")]
     pub return_link: Option<Box<ReturnLinkView>>,
     /// Chosen X, retained independently by a spell and its own entry-trigger packets.
     pub x: Option<u32>,
@@ -1806,6 +1807,9 @@ impl SpellView {
     pub(super) fn observation_copy(&self) -> Self {
         let mut view = self.clone();
         view.proposed_play_links = None;
+        if view.return_link.as_ref().is_some_and(|link| link.private) {
+            view.return_link = None;
+        }
         view
     }
 
@@ -16444,11 +16448,11 @@ impl Game {
                 .creature_entry_history
                 .as_ref()
                 .map(|rows| rows.to_vec()),
-            delayed_target_events: self
-                .state
-                .delayed_target_events
-                .as_deref()
-                .map(|rows| rows.to_vec()),
+            delayed_target_events: self.state.delayed_target_events.as_deref().map(|rows| {
+                rows.iter()
+                    .map(DelayedTargetTriggerView::observation_copy)
+                    .collect()
+            }),
             delayed_attack_this_turn: self
                 .state
                 .delayed_attack_this_turn
@@ -17753,7 +17757,11 @@ impl Game {
             known_library_top: std::array::from_fn(|i| {
                 self.observe_library_top(viewer, if i == 0 { Player::P0 } else { Player::P1 })
             }),
-            waiting_triggers: s.ordering_triggers.to_vec(),
+            waiting_triggers: s
+                .ordering_triggers
+                .iter()
+                .map(SpellView::observation_copy)
+                .collect(),
             optional_effect_discards: self.optional_effect_discards(),
             effect_discards: s
                 .resolving

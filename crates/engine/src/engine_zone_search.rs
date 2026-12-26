@@ -22,6 +22,7 @@ pub(super) struct ZoneSearch {
     counter: Option<CounterKind>,
     haste: bool,
     zones: Option<(bool, bool)>,
+    exile: bool,
     selected: Option<ObjectRef>,
     to_hand: bool,
     may_decline_zones: bool,
@@ -37,6 +38,8 @@ pub struct ZoneSearchView {
     pub to_hand: bool,
     pub library: bool,
     pub graveyard: bool,
+    #[serde(skip_serializing_if = "is_false")]
+    pub exile: bool,
     pub maximum_mana_value: u64,
     pub counter: CounterKind,
     pub counter_amount: u64,
@@ -79,6 +82,7 @@ impl Game {
             counter,
             haste: haste_at.is_some_and(|n| x >= n),
             zones: None,
+            exile: false,
             selected: None,
             to_hand: false,
             may_decline_zones: false,
@@ -118,12 +122,34 @@ impl Game {
             search.outside = Some(CombinedOutsideSearch::default());
         }
     }
+    pub(super) fn start_combined_exile_hand_choice(
+        &mut self,
+        item: &SpellView,
+        filter: SearchFilter,
+    ) {
+        self.start_combined_hand_search(item, filter);
+        if let Some(search) = self
+            .state
+            .linked_choices
+            .as_mut()
+            .and_then(|data| data.zone_search.as_mut())
+        {
+            search.exile = true;
+        }
+    }
     fn zone_search(&self) -> Option<&ZoneSearch> {
         self.state.linked_choices.as_ref()?.zone_search.as_deref()
     }
     fn zone_search_candidate(&self, s: &ZoneSearch, id: CardId) -> bool {
         #[cfg(feature = "test-support")]
         legality_work::choice_check();
+        self.zone_search_contains(s, id)
+            && self.object_search_filter_matches(s.filter, id)
+            && s.maximum_mana_value.is_none_or(|maximum| {
+                self.state.objects[id as usize].card.fixed_mana_value() <= u64::from(maximum)
+            })
+    }
+    fn zone_search_contains(&self, s: &ZoneSearch, id: CardId) -> bool {
         let Some(o) = self.state.objects.get(id as usize) else {
             return false;
         };
@@ -132,10 +158,12 @@ impl Game {
         };
         o.is_card()
             && o.owner == s.player
-            && ((library && o.zone == Zone::Library) || (graveyard && o.zone == Zone::Graveyard))
-            && self.object_search_filter_matches(s.filter, id)
-            && s.maximum_mana_value
-                .is_none_or(|maximum| o.card.fixed_mana_value() <= u64::from(maximum))
+            && match o.zone {
+                Zone::Library => library,
+                Zone::Graveyard => graveyard,
+                Zone::Exile => s.exile && !self.exiled_face_down(self.object_ref(id)),
+                _ => false,
+            }
     }
     fn zone_search_selected(&self, s: &ZoneSearch) -> Option<ObjectRef> {
         s.selected
@@ -204,8 +232,8 @@ impl Game {
         let outside_open = s.outside.as_ref().is_some_and(|outside| outside.open);
         if s.outside.is_some() {
             for (source, open, accessible) in [
-                (CombinedSearchSource::Library, library, true),
-                (CombinedSearchSource::Graveyard, graveyard, true),
+                (CombinedSearchSource::Library, library, !s.exile),
+                (CombinedSearchSource::Graveyard, graveyard, !s.exile),
                 (
                     CombinedSearchSource::Outside,
                     outside_open,
@@ -220,7 +248,12 @@ impl Game {
         let selected_outside = self.zone_search_outside_selection(s);
         // An externally controlled player can decline the inaccessible outside choice
         // without searching either in-game zone.
-        if (library || graveyard || outside_open || s.outside.is_none() || !may_access_outside)
+        if (s.exile
+            || library
+            || graveyard
+            || outside_open
+            || s.outside.is_none()
+            || !may_access_outside)
             && (self.zone_search_selected(s).is_some()
                 || selected_outside.is_some()
                 || self.zone_search_minimum(s) == 0)
@@ -366,6 +399,7 @@ impl Game {
             to_hand: s.to_hand,
             library,
             graveyard,
+            exile: s.exile,
             maximum_mana_value: s.maximum_mana_value.map_or(u64::MAX, u64::from),
             counter: s.counter.unwrap_or(CounterKind::PlusOne),
             counter_amount: s.counter.map_or(0, |_| u64::from(s.x)),
@@ -376,12 +410,7 @@ impl Game {
                     .objects
                     .iter()
                     .enumerate()
-                    .filter(|(_, o)| {
-                        o.is_card()
-                            && o.owner == s.player
-                            && ((library && o.zone == Zone::Library)
-                                || (graveyard && o.zone == Zone::Graveyard))
-                    })
+                    .filter(|(id, _)| self.zone_search_contains(s, *id as CardId))
                     .map(|(id, _)| self.object_view(id as CardId))
                     .collect()
             }),

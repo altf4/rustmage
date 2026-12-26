@@ -2034,6 +2034,40 @@ impl Game {
         self.finish_zone_events(&events, &[]);
     }
 
+    pub(super) fn exile_top_face_down_create_token(
+        &mut self,
+        item: &SpellView,
+        token: Card,
+        departure: u16,
+    ) {
+        let mut returning = None;
+        if let Some(top) = self.top_library_card(item.controller) {
+            let events = self.move_objects_raw(&[top], Zone::Exile);
+            if let Some(event) = events
+                .iter()
+                .find(|event| event.moved && event.destination == Zone::Exile)
+            {
+                self.remember_face_down_exile(event.after, 1 << item.controller.index(), None);
+                let mut link =
+                    ReturnLinkView::from_event(event, item.controller, None, false, false);
+                link.private = true;
+                returning = Some(Box::new(link));
+            }
+            self.finish_zone_events(&events, &[]);
+        }
+        self.stage_token_creation(
+            item.controller,
+            token,
+            1,
+            false,
+            replacements::TokenCompletion::WatchForPrivateExileReturn {
+                item: Box::new(item.clone()),
+                ability: departure,
+                returning,
+            },
+        );
+    }
+
     pub(super) fn exile_top_face_down_play(
         &mut self,
         item: &SpellView,

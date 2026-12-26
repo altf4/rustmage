@@ -3,4 +3,8 @@ mod support;
 mod war_amass_engine;
 mod war_colorless_engine;
 mod war_draw_engine;
+mod war_god_departure_engine;
+mod war_karn_engine;
 mod war_timing_engine;
+mod war_tomik_engine;
+mod war_ugin_engine;

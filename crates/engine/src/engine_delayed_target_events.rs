@@ -13,6 +13,15 @@ pub struct DelayedTargetTriggerView {
     pub packet: SpellView,
 }
 impl DelayedTargetTriggerView {
+    pub(super) fn observation_copy(&self) -> Self {
+        Self {
+            subject: self.subject,
+            event: self.event,
+            expires_turn: self.expires_turn,
+            packet: self.packet.observation_copy(),
+        }
+    }
+
     pub(super) fn reads_departure_mana_value(&self) -> bool {
         self.event == DelayedTargetEvent::DiesOnce
             && self.packet.program().is_some_and(|(_, program)| {
@@ -96,8 +105,6 @@ impl Game {
     }
 
     pub(super) fn delay_entrants_leaving(&mut self, item: &SpellView, ability: u16) {
-        let event = DelayedTargetEvent::FirstRememberedEntrantLeaves;
-        Self::check_delayed_target_template(item, event, ability);
         let Some(entrants) = self
             .state
             .resolving
@@ -108,10 +115,23 @@ impl Game {
         else {
             return;
         };
+        self.watch_first_entrant_departure(item, ability, &entrants, item.return_link.clone());
+    }
+
+    pub(super) fn watch_first_entrant_departure(
+        &mut self,
+        item: &SpellView,
+        ability: u16,
+        entrants: &[ObjectRef],
+        returning: Option<Box<ReturnLinkView>>,
+    ) {
+        let event = DelayedTargetEvent::FirstRememberedEntrantLeaves;
+        Self::check_delayed_target_template(item, event, ability);
         let Some(&subject) = entrants.first() else {
             return;
         };
         let mut packet = self.delayed_target_packet(item, ability);
+        packet.return_link = returning;
         packet.set_reflexive_action_objects(item.reflexive_action_objects());
         packet.refer_objects(entrants.iter().copied());
         self.state

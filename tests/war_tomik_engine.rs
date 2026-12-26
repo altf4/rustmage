@@ -1,6 +1,7 @@
 //! WAR's opponent-wide land restrictions, exercised on the shared rules paths.
 use crate::support::*;
 use rustmage as _;
+use rustmage_core::PermanentType;
 use rustmage_core::cards::authored::{CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
