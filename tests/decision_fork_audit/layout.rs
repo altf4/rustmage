@@ -167,6 +167,17 @@ check_record!(
 );
 
 check_record!(
+    ExilePlayPermission,
+    switch [],
+    replay [
+        object, player, source, expiry, spend_any_mana, spend_any_color, cast_only, land_only,
+        exile_on_graveyard, bottom_on_graveyard, life_instead_of_mana, without_paying_mana_cost,
+        free_cast_subtype, airbend, waterbend, requires_subtype, provider_kinds, spell_color_count,
+        spell_color, spell_kinds, play_surcharge
+    ]
+);
+
+check_record!(
     turn_cast_grants::PlayerTurnCastGrants,
     switch [],
     replay [

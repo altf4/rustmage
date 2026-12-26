@@ -7,6 +7,7 @@ pub(super) fn exercise(audit: &mut Audit) {
     reveal_first_draw_and_cast(audit);
     top_land_tapped_or_hand(audit);
     public_exact_color_pairs(audit);
+    private_exile_before_bottom_order(audit);
     {
         const EVENTS: CardRules = on_creature(&[
             Explore(Subject::Targets),
@@ -296,4 +297,42 @@ fn public_exact_color_pairs(audit: &mut Audit) {
     t.act(Action::FinishLibrarySelection);
     assert_eq!(t.kind(), K::Priority);
     assert!(t.game().observe(P1).known_library_top[P0.index()].is_none());
+}
+
+fn private_exile_before_bottom_order(audit: &mut Audit) {
+    const SELECT: CardRules = spell(&[SelectLibraryTo(LibrarySelectionEffect {
+        spec: LibrarySelectionSpec {
+            look: 3,
+            count: LibrarySelectionCount::Fixed(1),
+            filter: LibrarySelectionFilter::Any,
+            optional: false,
+            reveal: false,
+            remainder: LibraryRemainder::BottomAny,
+        },
+        look: LibraryLook::Fixed(3),
+        destination: LibraryPickDestination::ExileFaceDownCastByKind(1),
+        public: false,
+        maximum_mana_value: None,
+    })]);
+    let mut t = Deal::new(&["Opt"])
+        .rules("Opt", &SELECT)
+        .top(&["Bear Cub", "Forest", "Shock"])
+        .start(audit);
+    t.resolve("Opt");
+    let selection = t.game().library_selection_view(P0).unwrap();
+    let card = selection.remaining[0].id;
+    assert_eq!(selection.remaining[0].card, named("Bear Cub"));
+    assert!(t.game().library_selection_view(P1).is_none());
+    t.act(Action::SelectLibrary { card });
+    t.act(Action::FinishLibrarySelection);
+    assert_eq!(t.game().object_view(card).zone, Zone::Exile);
+    let object = t.game().object_ref(card);
+    assert!(t.game().can_view_hideaway(P0, object));
+    assert!(!t.game().can_view_hideaway(P1, object));
+    t.pick(|a| matches!(a, Action::OrderLibraryBottom { .. }));
+    if t.kind() == K::EffectLibrarySelection {
+        t.pick(|a| matches!(a, Action::OrderLibraryBottom { .. }));
+    }
+    t.act(Action::AnnounceExile { card });
+    t.pay();
 }

@@ -1994,6 +1994,9 @@ pub enum LibraryPickDestination {
     ExileFaceDownPlay {
         spend_any_mana: bool,
     },
+    /// Privately exile the selected card, then authorize paid spells of these
+    /// kinds for as long as that exact card remains exiled.
+    ExileFaceDownCastByKind(u16),
     /// A single forced candidate; evaluate the threshold before any entry choices.
     BattlefieldIfManaValueAtMostElseHand(AmountValue),
     /// Reveal one selected card, then offer battlefield entry on the chooser's turn.

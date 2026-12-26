@@ -1527,6 +1527,30 @@ impl Game {
             .selection
             .as_mut()
             .or_rollback("selection");
+        if let LibraryPickDestination::ExileFaceDownCastByKind(kinds) = f.destination
+            && !f.ordering
+        {
+            let selected = std::mem::take(&mut f.selected);
+            let owner = f.owner;
+            let cards = selected
+                .iter()
+                .filter(|&&card| exact_library_card(&self.state.objects, owner, card))
+                .map(|card| card.card)
+                .collect::<Vec<_>>();
+            let events = self.move_objects_raw(&cards, Zone::Exile);
+            for event in &events {
+                if event.moved && event.destination == Zone::Exile {
+                    self.grant_face_down_exile_cast_by_kind(chooser, event.after, kinds);
+                }
+            }
+            self.finish_zone_events(&events, &[]);
+        }
+        let f = self
+            .state
+            .active_resolution_mut()
+            .selection
+            .as_mut()
+            .or_rollback("selection");
         if matches!(
             f.spec.remainder,
             LibraryRemainder::OptionalGraveyard | LibraryRemainder::OptionalBottom
@@ -2577,6 +2601,7 @@ impl Game {
                 LibraryPickDestination::ExilePlayThisTurn => "exile_play_this_turn",
                 LibraryPickDestination::ExileCastFreeThisTurn => "exile_cast_free_this_turn",
                 LibraryPickDestination::ExileFaceDownPlay { .. } => "exile_face_down_play",
+                LibraryPickDestination::ExileFaceDownCastByKind(_) => "exile_face_down_play",
             },
             remainder: match f.spec.remainder {
                 LibraryRemainder::OneToGraveyardThenLastToBottom => {

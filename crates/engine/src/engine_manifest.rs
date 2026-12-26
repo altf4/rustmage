@@ -464,6 +464,9 @@ impl Game {
     /// Feasibility is evaluated with the public creature spell's characteristics,
     /// never with the private card's colors, types, or printed cost.
     pub(super) fn disguise_cast_fundable(&self, player: Player, id: CardId) -> bool {
+        let Some(definition) = self.disguise_cast_definition(id) else {
+            return false;
+        };
         let object = &self.state.objects[id as usize];
         let origin_permitted = match object.zone {
             Zone::Hand => object.owner == player,
@@ -471,23 +474,16 @@ impl Game {
                 player,
                 id,
                 GraveyardCastKind::Cast,
-                match Card::from_name("@face-down/disguise") {
-                    Some(value) => value,
-                    None => return false,
-                },
+                definition,
             ),
-            Zone::Exile => !object.is_spell_copy() && self.can_play_exiled(player, id),
-            Zone::Library => self.can_cast_library_face(
-                player,
-                id,
-                match Card::from_name("@face-down/disguise") {
-                    Some(value) => value,
-                    None => return false,
-                },
-            ),
+            Zone::Exile => {
+                !object.is_spell_copy()
+                    && self.can_cast_exiled_face(player, id, CastFace::Normal, definition)
+            }
+            Zone::Library => self.can_cast_library_face(player, id, definition),
             _ => false,
         };
-        origin_permitted && self.disguise_mana_fundable(player, id)
+        origin_permitted && self.face_down_spell_fundable(player, id, definition, 0)
     }
 
     pub(super) fn disguise_mana_fundable(&self, player: Player, id: CardId) -> bool {
@@ -528,7 +524,8 @@ impl Game {
         definition: Card,
         surcharge: u32,
     ) -> bool {
-        !legality_work::rows(self.prohibited_cast_values(player)).contains(&0)
+        !self.spell_origin_prohibited(player, id, definition)
+            && !legality_work::rows(self.prohibited_cast_values(player)).contains(&0)
             && self.spell_creature_type_limit_allows(player, definition, GrantedSubtypes::default)
             && 3u32.checked_add(surcharge).is_some_and(|generic| {
                 self.spell_can_fund_for_definition(

@@ -7997,7 +7997,7 @@ impl Game {
                             plotted = sorcery && self.has_plotted_permission(actor, card);
                             self.can_play_exiled(actor, card)
                                 || (obj.card.is_land() && self.can_play_exiled_land(actor, card))
-                                || self.has_color_filtered_exile_permission(actor, card, None)
+                                || self.has_filtered_exile_permission(actor, card, None)
                                 || self.has_exile_life_permission(actor, card)
                                 || self.has_exile_free_permission(actor, card)
                                 || self.has_airbend_permission(actor, card)

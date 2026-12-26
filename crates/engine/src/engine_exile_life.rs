@@ -125,6 +125,7 @@ impl Game {
                         provider_kinds: None,
                         spell_color_count: None,
                         spell_color: None,
+                        spell_kinds: None,
                         play_surcharge: None,
                     },
                 );
