@@ -391,23 +391,35 @@ fn bounty_tutors_whale_stations_and_extra_turn_requires_no_begun_extra_turn() {
         "H.M.S. Bounty, Unlikely Timeship",
         Zone::Hand,
     );
+    let library = game.state.players[player.index()].library.clone();
+    let rng = game.state.rng.0;
     cast(&mut game, bounty, None);
     for _ in 0..12 {
-        if game
-            .legal_actions()
-            .contains(&Action::ChooseSearch { card: whale_card })
-        {
+        if matches!(game.state.pending, Pending::EffectOptional { .. }) {
             break;
         }
         choose(&mut game, |a| {
             matches!(a, Action::Pass | Action::PutTrigger { .. })
         });
     }
+    assert!(game.observe(player).search_choice.is_none());
+
+    let mut declined = game.clone();
+    act(&mut declined, Action::ChooseOptional { accept: false });
+    settle(&mut declined);
+    assert_eq!(declined.state.players[player.index()].library, library);
+    assert_eq!(declined.state.rng.0, rng);
+    assert_eq!(declined.object_view(whale_card).zone, Zone::Library);
+
+    act(&mut game, Action::ChooseOptional { accept: true });
     assert!(game.observe(player).search_choice.is_some());
     assert!(game.observe(player.other()).search_choice.is_none());
     act(&mut game, Action::ChooseSearch { card: whale_card });
+    assert_eq!(game.state.players[player.index()].library, library);
+    assert_eq!(game.state.rng.0, rng);
     act(&mut game, Action::FinishSearch);
     settle(&mut game);
+    assert_ne!(game.state.rng.0, rng);
     assert_eq!(game.object_view(whale_card).zone, Zone::Hand);
     assert!(!game.is_creature(bounty));
 
