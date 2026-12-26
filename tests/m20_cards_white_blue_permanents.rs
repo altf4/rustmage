@@ -88,6 +88,25 @@ fn guardian_protects_the_declaration_and_pegasus_needs_company() {
     reject(&mut game, Action::FinishAttackers);
     act(&mut game, Action::Attack { card: companion });
     act(&mut game, Action::FinishAttackers);
+    let trigger = game.state.stack.last().unwrap();
+    assert_eq!(trigger.source.unwrap().id, angel);
+    assert!(trigger.targets.is_empty());
+
+    let mut reentered = game.clone();
+    reentered.move_object(companion, Zone::Exile);
+    reentered.move_object(companion, Zone::Battlefield);
+    settle(&mut reentered);
+    assert!(
+        reentered
+            .keywords(pegasus)
+            .contains(Keywords::INDESTRUCTIBLE)
+    );
+    assert!(
+        !reentered
+            .keywords(companion)
+            .contains(Keywords::INDESTRUCTIBLE)
+    );
+
     settle(&mut game);
     assert!(!game.keywords(angel).contains(Keywords::INDESTRUCTIBLE));
     for id in [pegasus, companion] {
