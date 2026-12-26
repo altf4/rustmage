@@ -1553,6 +1553,7 @@ struct TargetSourceCharacteristics<'a> {
     spell: Option<Card>,
     choosing_cast_targets: bool,
     spell_mana_value: Option<u64>,
+    chosen_x_ceiling: u64,
     source_quantities: Option<&'a SourceQuantityView>,
     source_counters: Option<&'a [SourceCounterQuantityView]>,
     event_object: Option<&'a EventObjectView>,
@@ -1575,6 +1576,8 @@ impl<'a> TargetSourceCharacteristics<'a> {
             spell: Some(definition),
             choosing_cast_targets: true,
             spell_mana_value: (definition.x_symbols() == 0).then(|| definition.fixed_mana_value()),
+            // Before announcing a concrete X, permit discovery of any potential target.
+            chosen_x_ceiling: u64::MAX,
             source_quantities: None,
             source_counters: None,
             event_object: None,
@@ -1609,6 +1612,7 @@ impl<'a> TargetSourceCharacteristics<'a> {
                 .map(|event| event.recipient),
             spell: (item.kind == StackKind::Spell).then_some(source.card),
             spell_mana_value: (item.kind == StackKind::Spell).then(|| item.mana_value()),
+            chosen_x_ceiling: u64::from(item.x.unwrap_or(0)),
             choosing_cast_targets: false,
             source_quantities: item.source_quantity_lki.as_deref(),
             source_counters: item.source_counter_lki.as_deref().map(Vec::as_slice),
@@ -2052,6 +2056,7 @@ impl Game {
     ) -> bool {
         let plan = plan.bind_chosen_x_target_value(x);
         let mut context = TargetSourceCharacteristics::for_spell(source, definition);
+        context.chosen_x_ceiling = u64::from(x);
         context.spell_mana_value =
             Some(definition.fixed_mana_value() + u64::from(definition.x_symbols()) * u64::from(x));
         if let Some(world) = self.cast_departure(source, actor) {
@@ -3960,7 +3965,18 @@ impl Game {
             TargetRule::ManaValueLessThanX { x, .. } => {
                 return x.is_some_and(|x| matches!(target, Target::Card(id) if lookup(id).is_some_and(|_| world.mana_value(id) < u64::from(x))));
             }
-            TargetRule::ManaValueAtMost { maximum, .. } => {
+            TargetRule::ManaValueAtMost {
+                amount, maximum, ..
+            } => {
+                // Grouped target plans retain borrowed specs. Resolve their
+                // numeric ceiling in the same item context as the bound target.
+                let maximum = maximum.or_else(|| {
+                    if amount == AmountValue::ChosenX {
+                        qualification.map(|facts| facts.chosen_x_ceiling)
+                    } else {
+                        None
+                    }
+                });
                 return maximum.is_some_and(|maximum| matches!(target, Target::Card(id) if lookup(id).is_some_and(|_o| world.mana_value(id) <= maximum)));
             }
             TargetRule::LinkedExileCreature { ability_origin }
