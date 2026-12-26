@@ -95,5 +95,6 @@
     "oracle_text_sha256": "71eccb2e6e5ff2ad0861983c705f90de7ee0d18d10c1e4f98b781467d5fb4ac4",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_black_red_resources.rs::embodiment_of_agonies_distinguishes_mana_symbols_and_counts_a_printed_zero"
 }

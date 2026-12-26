@@ -80,5 +80,6 @@
     "oracle_text_sha256": "d6275cecef841a4a42099ebe9b8f7049e1526a7de5b88361ac8d06e44a595f80",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_black_red_resources.rs::gruesome_scourger_counts_itself_and_may_damage_its_own_planeswalker"
 }

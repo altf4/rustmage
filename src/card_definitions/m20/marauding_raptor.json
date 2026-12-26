@@ -90,5 +90,6 @@
     "oracle_text_sha256": "010c82e7f09de4afac7b205731a609bb44bdf88a0fd8c7f52dd445240a2fdf5e",
     "response_sha256": "100790203737efeeee48d37030fe1a3cf2df10e02a7b663dd97f1ad64f40f224"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_black_red_resources.rs::marauding_raptor_reduces_creature_costs_and_only_grows_after_dinosaur_damage"
 }

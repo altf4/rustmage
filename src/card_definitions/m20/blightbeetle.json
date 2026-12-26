@@ -75,5 +75,6 @@
     "oracle_text_sha256": "92e385b43f913ca440c89cefcd92801c04f9c375f8564d1a965d952782074d0a",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_black_red_resources.rs::blightbeetle_protects_itself_from_green_and_blocks_only_opposing_growth_counters"
 }

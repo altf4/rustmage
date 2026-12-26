@@ -80,5 +80,6 @@
     "oracle_text_sha256": "a44ee2eb743429fe2b45c794cc57cabdf93101dd3aaa06d3b0801b86a233527b",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_black_red_resources.rs::boneclad_necromancer_makes_a_black_zombie_only_when_the_chosen_card_is_exiled"
 }

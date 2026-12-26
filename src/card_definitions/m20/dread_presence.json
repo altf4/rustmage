@@ -95,5 +95,6 @@
     "oracle_text_sha256": "ca50bc95b6e801b0bf65c4dd818e02cbfa93cb86f4d7e9ff3bda8a01f63f7c76",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_black_red_resources.rs::dread_presence_chooses_a_mode_for_a_nonbasic_swamp"
 }

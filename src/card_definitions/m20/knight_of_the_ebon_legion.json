@@ -120,5 +120,6 @@
     "oracle_text_sha256": "a395d736e153fcb1d226fb6164df68d5e9e871c0c5794d64b510c7cf90da623b",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_black_red_resources.rs::knight_of_the_ebon_legion_counts_four_loss_for_one_player_and_has_a_paid_temporary_buff"
 }

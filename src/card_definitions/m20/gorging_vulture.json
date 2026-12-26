@@ -85,5 +85,6 @@
     "oracle_text_sha256": "833f40726bcb783f6a6c866a1aca1538779158245ddb40966e1b7a907363a969",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_black_red_resources.rs::gorging_vulture_counts_two_creatures_milled_to_public_exile"
 }

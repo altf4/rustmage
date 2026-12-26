@@ -135,5 +135,6 @@
     "oracle_text_sha256": "b3637e0e39937ce17146934d75ee4cde801c9d74321a8b951c9d615962c4914e",
     "response_sha256": "100790203737efeeee48d37030fe1a3cf2df10e02a7b663dd97f1ad64f40f224"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_black_red_resources.rs::sorin_imperious_bloodlord_wires_vampire_growth_reflexive_damage_and_private_deployment"
 }

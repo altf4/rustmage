@@ -90,5 +90,6 @@
     "oracle_text_sha256": "0d8074de07a842c9d6dccd1cca94d58e5f6d26df1ab787a7a361859a44712be4",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_black_red_resources.rs::bloodsoaked_altar_pays_all_four_costs_before_creating_its_flying_demon"
 }

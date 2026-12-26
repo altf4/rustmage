@@ -70,5 +70,6 @@
     "oracle_text_sha256": "75f5a58ae9c90b4306965ab1517e06843822cbbcaa3f65566d1f648f392110be",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_black_red_resources.rs::fathom_fleet_cutthroat_can_destroy_only_a_damaged_opposing_creature"
 }

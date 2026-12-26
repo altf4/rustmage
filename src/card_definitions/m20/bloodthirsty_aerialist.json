@@ -65,5 +65,6 @@
     "oracle_text_sha256": "deb89b0ca3e60cb89f1898a6454d18fec2c7d029bb38cfe9f13d11c0f5bd2825",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_black_red_resources.rs::bloodthirsty_aerialist_and_epicure_of_blood_trigger_once_per_life_gain"
 }
