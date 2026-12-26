@@ -2808,7 +2808,7 @@ pub enum EffectChoiceKind {
     BottomHandRememberCount,
     RemoveCreatureCounters(u16),
     RemoveCreatureCounter(CounterKind),
-    /// A resolving effect can take one counter of any kind from this group.
+    /// Choose one counter of any kind from a permanent with a matching type.
     RemoveOnePermanentCounter {
         bearer_kinds: u16,
     },
@@ -3178,6 +3178,7 @@ impl EffectChoiceKind {
         let (amount, kind, bearer_kinds, excluded_source) = match self {
             Self::RemoveCreatureCounters(amount) => (u32::from(amount), None, 1, None),
             Self::RemoveCreatureCounter(kind) => (1, Some(kind), 1, None),
+            Self::RemoveOnePermanentCounter { bearer_kinds } => (1, None, bearer_kinds, None),
             Self::RemovePermanentCounters {
                 amount,
                 kind,

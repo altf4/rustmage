@@ -65,6 +65,23 @@ const MIXED_FILTERED_DRAW: CardRules = CardRules {
     }],
     ..DRAW
 };
+const SINGLE_PERMANENT_COUNTER_DRAW: CardRules = CardRules {
+    activated: &[ActivatedAbility {
+        cost: ActivationCost {
+            tap: true,
+            additional: Some(AdditionalCost {
+                kind: EffectChoiceKind::RemoveOnePermanentCounter {
+                    bearer_kinds: 1 | 2 | 16 | PLANESWALKER_KIND,
+                },
+                filter: DRAW.activated[0].cost.additional.unwrap().filter,
+            }),
+            ..ActivationCost::ZERO
+        },
+        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        ..BASE
+    }],
+    ..DRAW
+};
 const COLORLESS_TWO: Mana = [0, 0, 0, 0, 0, 2];
 const PRODUCE: CardRules = CardRules {
     effect: Effect::Permanent,
@@ -105,6 +122,73 @@ fn remove(object: ObjectRef) -> Action {
 
 fn remove_counter(object: ObjectRef, counter: CounterKind) -> Action {
     Action::ChooseCreatureCounterCost { object, counter }
+}
+
+#[test]
+fn one_counter_and_a_tap_cost_can_share_the_source_or_use_a_controlled_walker() {
+    let _rules = fixture_rules::activate(&[(
+        Card::from_name("Solemn Simulacrum").unwrap(),
+        &SINGLE_PERMANENT_COUNTER_DRAW,
+    )]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let source = put(&mut game, player, "Solemn Simulacrum", Zone::Battlefield);
+    let enchantment = put(&mut game, player, "Omen of the Sea", Zone::Battlefield);
+    let opponent = put(
+        &mut game,
+        player.other(),
+        "Swiftfoot Boots",
+        Zone::Battlefield,
+    );
+    let walker = put(
+        &mut game,
+        player,
+        "Ajani, Caller of the Pride",
+        Zone::Battlefield,
+    );
+    game.add_counter(enchantment, CounterKind::Shield, 1);
+    game.add_counter(opponent, CounterKind::Shield, 1);
+    reject(&mut game, draw_activation(source));
+
+    game.add_counter(source, CounterKind::PlusOne, 1);
+    game.add_counter(walker, CounterKind::Loyalty, 2);
+    act(&mut game, draw_activation(source));
+    for id in [enchantment, opponent] {
+        let action = remove_counter(game.object_ref(id), CounterKind::Shield);
+        reject(&mut game, action);
+    }
+
+    let checkpoint = game.snapshot();
+    let pay_from_source = remove(game.object_ref(source));
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|action| *action == pay_from_source)
+        .unwrap();
+    let mut raw = game.clone();
+    act(&mut raw, pay_from_source);
+    game.apply_index(player, game.revision(), index).unwrap();
+    assert_eq!(raw.snapshot(), game.snapshot());
+    if matches!(raw.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut raw);
+    }
+    assert!(raw.object_view(source).tapped);
+    assert_eq!(raw.counter_count(source, CounterKind::PlusOne), 0);
+    assert_eq!(raw.counter_count(walker, CounterKind::Loyalty), 2);
+    settle(&mut raw);
+    assert_eq!(raw.hand_count(player), 1);
+
+    game.restore(&checkpoint).unwrap();
+    let pay_from_walker = remove_counter(game.object_ref(walker), CounterKind::Loyalty);
+    act(&mut game, pay_from_walker);
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut game);
+    }
+    assert!(game.object_view(source).tapped);
+    assert_eq!(game.counter_count(source, CounterKind::PlusOne), 1);
+    assert_eq!(game.counter_count(walker, CounterKind::Loyalty), 1);
+    settle(&mut game);
+    assert_eq!(game.hand_count(player), 1);
 }
 
 #[test]
