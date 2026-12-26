@@ -128,6 +128,7 @@ fn wolf_producers_grow_woodland_champion_and_the_saddle_attaches_to_its_wolf() {
     assert_eq!(game.counter_count(champion, CounterKind::PlusOne), 4);
 
     let saddle = put(&mut game, player, "Wolfrider's Saddle", Zone::Hand);
+    game.state.players[player.index()].mana = [0, 0, 0, 0, 1, 6];
     cast(&mut game, saddle, None);
     resolve(&mut game);
     assert_eq!(wolf_count(&game), 5);
