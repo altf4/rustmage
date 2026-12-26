@@ -176,8 +176,8 @@ fn triumph_choices_keep_exact_declared_attackers_and_apply_normal_sacrifice_repl
         assert_eq!(choice.required[attacker.index()], amount);
         assert_eq!(choice.candidates, [first, second]);
         let blinked = branch.object_ref(blinked);
-        reject(&mut branch, Action::ChooseEffectObject { object: blinked });
-        let action = Action::ChooseEffectObject { object: first };
+        reject(&mut branch, Action::Sacrifice { object: blinked });
+        let action = Action::Sacrifice { object: first };
         let checkpoint = branch.snapshot();
         let index = branch
             .legal_actions()
@@ -195,7 +195,7 @@ fn triumph_choices_keep_exact_declared_attackers_and_apply_normal_sacrifice_repl
         assert_eq!(branch.snapshot(), replay.snapshot());
         if amount == 2 {
             assert_eq!(branch.object_view(first.card).zone, Zone::Battlefield);
-            act(&mut branch, Action::ChooseEffectObject { object: second });
+            act(&mut branch, Action::Sacrifice { object: second });
             assert_eq!(branch.object_view(second.card).zone, Zone::Exile);
         } else {
             assert_eq!(branch.object_view(second.card).zone, Zone::Battlefield);
@@ -230,13 +230,14 @@ fn triumph_choices_use_actual_blockers_and_reset_with_the_turn() {
     let blocker = game.object_ref(blocks);
     game.remove_from_combat(blocks, blocker);
     let mut next_turn = game.clone();
+    game.state.players[caster.index()].mana = [8; 6];
     cast(&mut game, spell, Some(Target::Player(defender)));
     pass_pair(&mut game);
     assert_eq!(
         game.observe(defender).effect_choice.unwrap().candidates,
         [blocker]
     );
-    act(&mut game, Action::ChooseEffectObject { object: blocker });
+    act(&mut game, Action::Sacrifice { object: blocker });
     assert_eq!(game.object_view(blocks).zone, Zone::Graveyard);
     assert_eq!(game.object_view(stays_out).zone, Zone::Battlefield);
 

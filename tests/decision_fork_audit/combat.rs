@@ -141,7 +141,7 @@ fn sacrifice_exact_declared_combatants(audit: &mut Audit) {
     t.cast("Opt", Some(Target::Player(P0)));
     t.pass();
     assert_eq!(t.kind(), K::EffectChoice);
-    let sacrifice = |name| Action::ChooseEffectObject {
+    let sacrifice = |name| Action::Sacrifice {
         object: t.game().object_ref(t.id(name)),
     };
     let good = sacrifice("Bear Cub");
