@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "b3fb1a46f4b86aa24cc6370a8872163fd83fd0fa92960cb3459e6d9f4570cfb5",
+  "catalogue_version": "2211d4f63f1ef76490f3b79bd8bd90c546b93558779985697c7a0dda053105f0",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 10133,
+  "implemented_total": 10145,
   "token_definitions": 382,
   "emblem_definitions": 41,
   "adventure_definitions": 105,
@@ -79690,8 +79690,8 @@
     {
       "name": "Casualties of War",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/casualties_of_war.rs",
       "set": "war"
     },
@@ -80826,8 +80826,8 @@
     {
       "name": "Ral, Storm Conduit",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/ral_storm_conduit.rs",
       "set": "war"
     },
@@ -80874,24 +80874,24 @@
     {
       "name": "Roalesk, Apex Hybrid",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/roalesk_apex_hybrid.rs",
       "set": "war"
     },
     {
       "name": "Role Reversal",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/role_reversal.rs",
       "set": "war"
     },
     {
       "name": "Rubblebelt Rioters",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/rubblebelt_rioters.rs",
       "set": "war"
     },
@@ -80922,8 +80922,8 @@
     {
       "name": "Samut, Tyrant Smasher",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/samut_tyrant_smasher.rs",
       "set": "war"
     },
@@ -80978,8 +80978,8 @@
     {
       "name": "Solar Blaze",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/solar_blaze.rs",
       "set": "war"
     },
@@ -80994,8 +80994,8 @@
     {
       "name": "Soul Diviner",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/soul_diviner.rs",
       "set": "war"
     },
@@ -81106,8 +81106,8 @@
     {
       "name": "Tenth District Legionnaire",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/tenth_district_legionnaire.rs",
       "set": "war"
     },
@@ -81242,8 +81242,8 @@
     {
       "name": "Tyrant's Scorn",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/tyrant_s_scorn.rs",
       "set": "war"
     },
@@ -81306,8 +81306,8 @@
     {
       "name": "Vraska, Swarm's Eminence",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/vraska_swarm_s_eminence.rs",
       "set": "war"
     },
@@ -81338,8 +81338,8 @@
     {
       "name": "Widespread Brutality",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/widespread_brutality.rs",
       "set": "war"
     }

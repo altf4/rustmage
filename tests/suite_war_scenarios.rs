@@ -16,6 +16,7 @@ mod war_cards_green_gold_battles;
 mod war_cards_green_gold_final;
 mod war_cards_green_gold_green;
 mod war_cards_green_gold_walkers;
+mod war_cards_multicolor_remainder;
 mod war_cards_white_blue_basics;
 mod war_cards_white_blue_blue;
 mod war_cards_white_blue_legends;

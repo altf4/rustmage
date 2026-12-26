@@ -28,7 +28,7 @@ fn advance_until(game: &mut Game, ready: impl Fn(&Game) -> bool) {
     panic!("WAR scenario did not reach its expected continuation");
 }
 
-fn activate(game: &mut Game, card: CardId, ability: u16, x: Option<u32>, targets: &[Target]) {
+fn activate(game: &mut Game, card: CardId, ability: u16, targets: &[Target]) {
     act(
         game,
         Action::AnnounceActivate {
@@ -37,9 +37,6 @@ fn activate(game: &mut Game, card: CardId, ability: u16, x: Option<u32>, targets
             counter_payment: Counters::default(),
         },
     );
-    if let Some(value) = x {
-        act(game, Action::ChooseX { value });
-    }
     for &target in targets {
         act(game, Action::ChooseTarget { target });
     }
@@ -146,7 +143,7 @@ fn sorin_gains_lifelink_damage_and_returns_an_exact_mana_value_vampire() {
     let wrong = put(&mut game, P, "Hill Giant", Zone::Graveyard);
     assert!(game.keywords(sorin).contains(Keywords::LIFELINK));
     let mut life = game.clone();
-    activate(&mut life, sorin, 0, None, &[Target::Player(Q)]);
+    activate(&mut life, sorin, 0, &[Target::Player(Q)]);
     settle(&mut life);
     assert_eq!(life.state.players[P.index()].life, 21);
     assert_eq!(life.state.players[Q.index()].life, 19);
@@ -158,7 +155,7 @@ fn sorin_gains_lifelink_damage_and_returns_an_exact_mana_value_vampire() {
             counter_payment: Counters::default(),
         },
     );
-    act(&mut game, Action::ChooseX { value: 2 });
+    act(&mut game, Action::ChooseSourceCounterAmount { amount: 2 });
     reject(
         &mut game,
         Action::ChooseTarget {
@@ -221,10 +218,10 @@ fn tamiyo_finds_all_public_named_matches_recovers_a_card_and_prevents_opposing_d
     let other = put(&mut game, P, "Mountain", Zone::Library);
     let two = put(&mut game, P, "Bear Cub", Zone::Library);
     let mut recovered = game.clone();
-    activate(&mut recovered, tamiyo, 1, None, &[Target::Card(saved)]);
+    activate(&mut recovered, tamiyo, 1, &[Target::Card(saved)]);
     settle(&mut recovered);
     assert_eq!(recovered.object_view(saved).zone, Zone::Hand);
-    activate(&mut game, tamiyo, 0, None, &[]);
+    activate(&mut game, tamiyo, 0, &[]);
     pair(&mut game);
     let value = EntryChoiceValue::CardName(CardName::from_name("Bear Cub").unwrap());
     act(&mut game, Action::ChooseEntryValue { value });
@@ -251,12 +248,12 @@ fn teferi_restricts_opposing_timing_grants_sorcery_flash_and_can_return_then_dra
     let sorcery = put(&mut game, P, "Divination", Zone::Hand);
     let theirs = put(&mut game, Q, "Grizzly Bears", Zone::Battlefield);
     let mut bounce = game.clone();
-    activate(&mut bounce, teferi, 1, None, &[Target::Card(theirs)]);
+    activate(&mut bounce, teferi, 1, &[Target::Card(theirs)]);
     settle(&mut bounce);
     assert_eq!(bounce.object_view(theirs).zone, Zone::Hand);
     assert_eq!(bounce.state.players[P.index()].cards_drawn_this_turn, 1);
 
-    activate(&mut game, teferi, 0, None, &[]);
+    activate(&mut game, teferi, 0, &[]);
     settle(&mut game);
     game.begin_step(Step::BeginCombat);
     game.give_priority();
@@ -278,13 +275,7 @@ fn tezzeret_reduces_creatures_and_uses_artifacts_for_damage_recovery_and_exact_e
     let creature = put(&mut game, P, "Bear Cub", Zone::Hand);
     let returnable = put(&mut game, P, "Steel Overseer", Zone::Graveyard);
     let mut recovered = game.clone();
-    activate(
-        &mut recovered,
-        tezzeret,
-        1,
-        None,
-        &[Target::Card(returnable)],
-    );
+    activate(&mut recovered, tezzeret, 1, &[Target::Card(returnable)]);
     settle(&mut recovered);
     assert_eq!(recovered.object_view(returnable).zone, Zone::Hand);
     let mut ultimate = game.clone();
@@ -292,7 +283,7 @@ fn tezzeret_reduces_creatures_and_uses_artifacts_for_damage_recovery_and_exact_e
     let artifact = put(&mut ultimate, P, "Treasure Vault", Zone::Library);
     let unrelated = put(&mut ultimate, P, "Gingerbrute", Zone::Exile);
     let ordinary = put(&mut ultimate, P, "Hill Giant", Zone::Library);
-    activate(&mut ultimate, tezzeret, 2, None, &[]);
+    activate(&mut ultimate, tezzeret, 2, &[]);
     settle(&mut ultimate);
     assert_eq!(ultimate.object_view(artifact).zone, Zone::Battlefield);
     assert_eq!(ultimate.object_view(unrelated).zone, Zone::Exile);
@@ -303,7 +294,7 @@ fn tezzeret_reduces_creatures_and_uses_artifacts_for_damage_recovery_and_exact_e
         game.legal_actions()
             .contains(&Action::AnnounceCast { card: creature })
     );
-    activate(&mut game, tezzeret, 0, None, &[]);
+    activate(&mut game, tezzeret, 0, &[]);
     settle(&mut game);
     assert_eq!(game.state.players[P.index()].life, 22);
     assert_eq!(game.state.players[Q.index()].life, 18);
