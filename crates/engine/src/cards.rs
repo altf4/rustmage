@@ -10946,6 +10946,13 @@ pub enum ReplacementSpec {
     Compleated,
     /// Draw one card before the original creature connive proceeds.
     ConniveDraw,
+    /// Change a positive placement of one counter kind on this exact permanent.
+    /// Includes counters on entry and placements made by another player.
+    SelfCounters {
+        kind: CounterKind,
+        factor: u32,
+        add: u32,
+    },
     /// Add one of each positive kind, only for the provider controller placing
     /// counters on their own permanent. General providers do not apply entering.
     CountersPlacedByController,
@@ -11142,6 +11149,7 @@ impl ReplacementSpec {
         matches!(
             self,
             Self::Counters { .. }
+                | Self::SelfCounters { .. }
                 | Self::CountersPlacedByController
                 | Self::ControlledArtifactCountersPlaced { .. }
                 | Self::ControlledCreatureCountersPlacedByController { .. }

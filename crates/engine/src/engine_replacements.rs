@@ -1378,6 +1378,9 @@ fn counter_applies(spec: ReplacementSpec, p: &CounterPlacement) -> bool {
             effects_only,
             ..
         } => (filter, kind, effects_only),
+        ReplacementSpec::SelfCounters { kind, .. } => {
+            (ReplacementFilter::Permanent, Some(kind), false)
+        }
         ReplacementSpec::CountersPlacedByController if p.placed_by == p.controller => {
             (ReplacementFilter::Permanent, None, false)
         }
@@ -1408,6 +1411,7 @@ fn modify_counter(spec: ReplacementSpec, p: &mut CounterPlacement) {
         ReplacementSpec::Counters {
             kind, factor, add, ..
         } => (kind, factor, add),
+        ReplacementSpec::SelfCounters { kind, factor, add } => (Some(kind), factor, add),
         ReplacementSpec::CountersPlacedByController => (None, 1, 1),
         ReplacementSpec::ControlledArtifactCountersPlaced { kind, factor } => {
             (Some(kind), factor, 0)
@@ -1485,6 +1489,7 @@ pub(super) fn counter_replacements<W: super::ability_world::CharacteristicWorld 
     world: &W,
     p: &CounterPlacement,
     used: &[CounterReplacementId],
+    entering_provider: Option<Card>,
 ) -> Vec<CounterReplacement> {
     let applied = applied(used, |effect| match effect {
         CounterReplacementId::Printed(source, slot) => printed_key((source, slot)),
@@ -1500,6 +1505,9 @@ pub(super) fn counter_replacements<W: super::ability_world::CharacteristicWorld 
         let definition = world.recipe(id).definition;
         for (index, &spec) in definition.replacement_effects().iter().enumerate() {
             let applies = match spec {
+                ReplacementSpec::SelfCounters { .. } => {
+                    p.entry_index.is_none() && reference == p.object && counter_applies(spec, p)
+                }
                 ReplacementSpec::DoubleCountersPlacedByController { condition } => {
                     provider.controller == p.placed_by
                         && p.amount.has_any()
@@ -1546,9 +1554,23 @@ pub(super) fn counter_replacements<W: super::ability_world::CharacteristicWorld 
             }
         }
     }
-    // The other printed counter replacement variants affect a general set of
-    // permanents. Under CR 614.12 they cannot apply from the incoming
-    // permanent itself; self-only entry effects are handled by the entry plan.
+    // CR 614.12 includes a prospective entrant's own exact replacement.
+    // The entry preview excludes general providers entering in the same event.
+    if let Some(definition) = entering_provider {
+        for (index, &spec) in definition.replacement_effects().iter().enumerate() {
+            let ability = u16::try_from(index).capacity("immutable replacement index");
+            if matches!(spec, ReplacementSpec::SelfCounters { .. })
+                && counter_applies(spec, p)
+                && !applied(CounterReplacementId::Printed(p.object, ability))
+            {
+                out.push(CounterReplacement::Printed(ReplacementEffectView {
+                    source: p.object,
+                    source_card: definition,
+                    ability,
+                }));
+            }
+        }
+    }
     if p.kind & 1 != 0
         && p.placed_by == p.controller
         && let Some(roles) = world.roles()
@@ -1876,7 +1898,7 @@ pub(super) fn counter_outcomes<W: super::ability_world::CharacteristicWorld + ?S
     loop {
         next = refresh(&next);
         remove_prohibited_counters(world, &mut next);
-        let choices = counter_replacements(world, &next, used);
+        let choices = counter_replacements(world, &next, used, None);
         match choices.as_slice() {
             [] => return emit(&next.amount),
             [only] if used.len() < MAX_FORCED => {
@@ -3127,9 +3149,23 @@ impl Game {
         {
             let mut prospective = self.clone();
             prospective.materialize_face_up(p.object);
-            return counter_replacements(&prospective, p, used);
+            return counter_replacements(&prospective, p, used, None);
         }
-        counter_replacements(self, p, used)
+        let entering_provider = p.entry_index.and_then(|index| {
+            let movement = self.state.entry_batch.as_ref()?.moves.get(index)?;
+            if movement.face_down.is_some()
+                || !movement.before.card.replacement_effects().iter().any(|spec| {
+                    matches!(*spec, ReplacementSpec::SelfCounters { kind, .. } if p.amount.get(kind) > 0)
+                })
+            {
+                return None;
+            }
+            let mut preview = movement.replacement_preview();
+            preview.counters = p.amount.clone();
+            let entrant = self.ghost_entry_preview(&preview)?;
+            entrant.printed_abilities_available().then_some(entrant.card)
+        });
+        counter_replacements(self, p, used, entering_provider)
     }
     fn commit_counter_placements(
         &mut self,

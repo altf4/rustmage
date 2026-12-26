@@ -1701,6 +1701,10 @@ impl Game {
     }
     pub(super) fn has_entry_counter_replacements(&self, card: Card) -> bool {
         card.entry_reveal_counter().is_some()
+            || card
+                .replacement_effects()
+                .iter()
+                .any(|spec| matches!(spec, ReplacementSpec::SelfCounters { .. }))
             || self.state.roles.as_ref().is_some_and(|r| {
                 r.next_enchantment_creature_entry_counters != [0; 2]
                     || r.creature_flash_and_entry_counters != [0; 2]

@@ -57,6 +57,7 @@ fn choose_second(t: &mut Trial<'_>, kind: &str) {
 
 pub(super) fn exercise(audit: &mut Audit) {
     counters(audit);
+    entrant_counters(audit);
     player_counters(audit);
     proliferate(audit);
     connive(audit);
@@ -79,6 +80,57 @@ fn counters(audit: &mut Audit) {
     t.pass();
     choose_second(&mut t, "Counters");
     assert_eq!(t.game().counter_count(id, CounterKind::PlusOne), 4);
+}
+
+fn entrant_counters(audit: &mut Audit) {
+    const ADD: ReplacementSpec = ReplacementSpec::SelfCounters {
+        kind: CounterKind::PlusOne,
+        factor: 1,
+        add: 1,
+    };
+    const ENTRANT: CardRules = CardRules {
+        enters: Counters {
+            plus_one: 2,
+            minus_one: 0,
+            stun: 0,
+            loyalty: 0,
+            lore: 0,
+        },
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::Replacement(0, ADD)],
+        }],
+        extras: &CardExtras {
+            replacement_effects: &[ADD],
+            ..CardExtras::EMPTY
+        },
+        effect: Effect::Creature(3, 3),
+        ..CardRules::EMPTY
+    };
+    let double =
+        provider!(ReplacementSpec::ControlledCreatureCountersPlacedByController { factor: 2 });
+    let mut t = Deal::new(&["Grizzly Bears", "Bear Cub"])
+        .rules("Grizzly Bears", &ENTRANT)
+        .rules("Bear Cub", double)
+        .start(audit);
+    let entrant = t.id("Grizzly Bears");
+    let reference = t.game().object_ref(entrant);
+    t.resolve("Grizzly Bears");
+    let choice = view(&t, "Counters");
+    assert_eq!(choice.object, Some(t.game().object_ref(entrant)));
+    assert_ne!(choice.object, Some(reference));
+    assert_eq!(choice.effects.len(), 2);
+    let self_effect = choice
+        .effects
+        .iter()
+        .find(|effect| effect.source == choice.object.unwrap())
+        .unwrap();
+    t.act(Action::ChooseReplacement {
+        source: self_effect.source,
+        ability: self_effect.ability,
+    });
+    assert_eq!(t.game().counter_count(entrant, CounterKind::PlusOne), 6);
 }
 
 fn player_counters(audit: &mut Audit) {
