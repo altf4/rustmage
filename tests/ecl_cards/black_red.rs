@@ -3202,6 +3202,7 @@ fn returning_without_abilities_preserves_the_entry_event_before_the_following_re
         let reference = g.object_ref(source);
         g.stage_linked_return(
             &ReturnLinkView {
+                private: false,
                 object: reference,
                 zone: Zone::Graveyard,
                 controller: p,
@@ -6936,7 +6937,7 @@ fn lavaleaper_mixed_event_choices_are_owned_and_keep_frozen_types_and_multiplici
         // this mixed vector, but all three types must remain valid choices.
         let production = [1, 1, 0, 0, 0, 1];
         let tapped_land = g.object_ref(forest);
-        let tap = g.mana_tap_bonuses(p, forest);
+        let tap = g.mana_tap_bonuses(p, forest, false);
         g.state.players[p.index()].mana = [0; 6];
         let bonus = tap.with_event_effects(&g, p, Some(tapped_land));
         g.finish_mana_tap_bonus(p, bonus, production);
@@ -6973,7 +6974,7 @@ fn lavaleaper_mixed_bonus_overflow_is_atomic_and_another_type_remains_payable() 
     let forest = named(&mut g, p, "Forest", Zone::Battlefield);
     let production = [0, 0, 0, 1, 0, 1];
     let tapped_land = g.object_ref(forest);
-    let tap = g.mana_tap_bonuses(p, forest);
+    let tap = g.mana_tap_bonuses(p, forest, false);
     g.state.players[p.index()].mana = [0, 0, 0, u32::MAX, 0, 0];
     let bonus = tap.with_event_effects(&g, p, Some(tapped_land));
     g.finish_mana_tap_bonus(p, bonus, production);
@@ -7000,7 +7001,7 @@ fn lavaleaper_pending_mana_bonus_waits_for_replacements_and_defers_sbas() {
     let forest = named(&mut g, p, "Forest", Zone::Battlefield);
     let production = [1, 1, 0, 0, 0, 0];
     let tapped_land = g.object_ref(forest);
-    let tap = g.mana_tap_bonuses(p, forest);
+    let tap = g.mana_tap_bonuses(p, forest, false);
     let victim = named(&mut g, p, "Grizzly Bears", Zone::Battlefield);
     named(&mut g, p, "Doubling Season", Zone::Battlefield);
     named(&mut g, p, "Doubling Season", Zone::Battlefield);
@@ -7049,7 +7050,7 @@ fn lavaleaper_mixed_mana_choice_resumes_an_existing_cast_payment_window() {
         checked(&mut g, Action::AnnounceCast { card: spell });
         let production = [1, 0, 0, 0, 0, 1];
         let tapped_land = g.object_ref(forests[0]);
-        let tap = g.mana_tap_bonuses(p, forests[0]);
+        let tap = g.mana_tap_bonuses(p, forests[0], false);
         let bonus = tap.with_event_effects(&g, p, Some(tapped_land));
         g.finish_mana_tap_bonus(p, bonus, production);
         assert!(g.advance_mana_tap_bonus());

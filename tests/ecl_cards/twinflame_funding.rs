@@ -75,7 +75,7 @@ fn ecl_twinflame_triggered_mana_bonus_at_production_and_funding_match_actual() {
         let provider = named(&mut g, p, "Twinflame Travelers", Zone::Battlefield);
         let world = FundingState::from_game(&g, &goal);
         let tapped_land = g.object_ref(land);
-        let tap = g.mana_tap_bonuses(p, land);
+        let tap = g.mana_tap_bonuses(p, land, false);
         let production = [0, 0, 0, 0, 1, 0];
         let produced_bonus = tap.with_event_effects(&g, p, Some(tapped_land));
         assert_eq!(
