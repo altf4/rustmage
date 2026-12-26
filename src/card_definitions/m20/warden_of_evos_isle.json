@@ -1,0 +1,79 @@
+{
+  "name": "Warden of Evos Isle",
+  "catalogue_id": 10900,
+  "oracle_id": "f424b5e9-8f02-4491-a7d8-c7e088611c6a",
+  "facts_sha256": "78e0a3fe23856bbdbfa89e181d7b8be03b25da9266a8fa9360bdf7a495cf901e",
+  "physical_metadata_sha256": "de5e3ba098d2e4f55f70c8bcb9c5f2e68a329f16fe85eafe9976942f9e0b00eb",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/w/WardenOfEvosIsle.java",
+  "java_sha256": "19c8359f04845d64b75946a3891418b14de5c115cc652c55bef26f65387f20f4",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/cost/SpellsCostReductionControllerEffect.java",
+      "sha256": "47783fefecfbb22810317538f30e9e92302add21ebff508bc21f43683a85ad06"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Zone.java",
+      "sha256": "4d8040e25af69a6e12c441a029b7cb44f1115d1016148738eafa4d2096f5610e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/FilterCard.java",
+      "sha256": "84b94ddf1a688a21cc9967d198dcd0745547bc91c072dd75c604d8d744e382d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/predicate/mageobject/AbilityPredicate.java",
+      "sha256": "6e8ecc0108fde867fbb47c3afbc24e5dd30a0e9de97efc5e06950498f0b32dda"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2020-release-notes-2019-06-25",
+  "scryfall_reference": {
+    "scryfall_id": "ba0ec2d2-c004-4f6b-ba1c-29d81ad77fd1",
+    "set": "m20",
+    "collector_number": "79",
+    "uri": "https://scryfall.com/card/m20/79/warden-of-evos-isle?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/ba0ec2d2-c004-4f6b-ba1c-29d81ad77fd1",
+    "type_line": "Creature — Bird Wizard",
+    "oracle_text_sha256": "21293879f92eaf158536eda6ffca3418c7b309a937d83badcb1a84e21914e5a6",
+    "response_sha256": "100790203737efeeee48d37030fe1a3cf2df10e02a7b663dd97f1ad64f40f224"
+  },
+  "complete": false
+}

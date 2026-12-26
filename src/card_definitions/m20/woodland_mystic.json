@@ -1,0 +1,54 @@
+{
+  "name": "Woodland Mystic",
+  "catalogue_id": 10907,
+  "oracle_id": "6996c354-d3fa-40c3-8534-27d2f5b74756",
+  "facts_sha256": "217743a2b5f09ed0a5962b7df48fc265165e5e55bbfd3bb66d8758854fffadc7",
+  "physical_metadata_sha256": "a18bccafa0583191e431472c6bb1386b14543ce537c8bf3cc237eddad4ae8d22",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/w/WoodlandMystic.java",
+  "java_sha256": "50b2b990e45065edab6ba850ff1cc874225cd3a5e54dca5855586c7574a548d6",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/mana/GreenManaAbility.java",
+      "sha256": "77cae7fc213823ee0bdb2f8447f60c1323776dae061b5062edacc26fd304808c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2020-release-notes-2019-06-25",
+  "scryfall_reference": {
+    "scryfall_id": "2d6117cf-5cb3-41f3-8756-c01b5e9c760e",
+    "set": "m20",
+    "collector_number": "344",
+    "uri": "https://scryfall.com/card/m20/344/woodland-mystic?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/2d6117cf-5cb3-41f3-8756-c01b5e9c760e",
+    "type_line": "Creature — Elf Druid",
+    "oracle_text_sha256": "9231ec8ed88e95d1df0ea928fdee13d6d3a0f8c2edfba8d1a59f03d364edfed3",
+    "response_sha256": "100790203737efeeee48d37030fe1a3cf2df10e02a7b663dd97f1ad64f40f224"
+  },
+  "complete": false
+}

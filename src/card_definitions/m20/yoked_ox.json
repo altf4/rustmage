@@ -1,0 +1,49 @@
+{
+  "name": "Yoked Ox",
+  "catalogue_id": 10912,
+  "oracle_id": "19b4cf0b-e1e4-4e50-80bc-673bc6ef8bb8",
+  "facts_sha256": "9034027e9a7421735b14d7b83a041985c39a3dfdc521e3084e1e1725fa32695d",
+  "physical_metadata_sha256": "81f05f115afc64dabe9415c430218c60b90c3d51396a64b9f6542fef020f4c96",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/y/YokedOx.java",
+  "java_sha256": "19dd8514c5feafb154b9e62d87eb57769df986419746792e1e7a4d2111e56fbf",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2020-release-notes-2019-06-25",
+  "scryfall_reference": {
+    "scryfall_id": "a73f186b-c897-4a98-bc25-8e4aa348d8c9",
+    "set": "m20",
+    "collector_number": "41",
+    "uri": "https://scryfall.com/card/m20/41/yoked-ox?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/a73f186b-c897-4a98-bc25-8e4aa348d8c9",
+    "type_line": "Creature — Ox",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "100790203737efeeee48d37030fe1a3cf2df10e02a7b663dd97f1ad64f40f224"
+  },
+  "complete": false
+}

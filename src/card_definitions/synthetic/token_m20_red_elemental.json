@@ -1,0 +1,39 @@
+{
+  "name": "@token/m20-red-elemental",
+  "catalogue_id": 10915,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "861455b7528b9103c411c23a8f9b4b5535d99ebf86595140499fd32ddf962e56",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/RedElementalToken.java",
+  "java_sha256": "03dd8a309a23a4c1bcc580d0d3b53582e950d7582c33d2ee2c5795b7e7a69c73",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2020-release-notes-2019-06-25",
+  "scryfall_reference": {
+    "scryfall_id": "0574973b-a0d1-4e17-9ed7-42a98d25bb8d",
+    "set": "tm20",
+    "collector_number": "7",
+    "uri": "https://scryfall.com/card/tm20/7/elemental?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/0574973b-a0d1-4e17-9ed7-42a98d25bb8d",
+    "type_line": "Token Creature — Elemental",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "3756f5819346a71ffb1e4c4e7eefda15689f02a14769a5db2cb5fce4d44b3443"
+  },
+  "complete": false
+}

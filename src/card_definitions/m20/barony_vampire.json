@@ -1,0 +1,49 @@
+{
+  "name": "Barony Vampire",
+  "catalogue_id": 10666,
+  "oracle_id": "e886756a-298d-4f79-8699-8bfc9345352e",
+  "facts_sha256": "9457a3fa125a85088e76f7f5d52e51a3625a699b194e9c3539cdf4b34a108eab",
+  "physical_metadata_sha256": "04e5c5dc40d6ec2ec1efb4f22ed29ff0e9c5943a27182e2e93490cdab36863d2",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/b/BaronyVampire.java",
+  "java_sha256": "70efd09cfc26de7beb830b1b08cba9c2ebea2141af04a0db7d889eeae47f5352",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2020-release-notes-2019-06-25",
+  "scryfall_reference": {
+    "scryfall_id": "b0130d04-05f2-44f5-bd6c-8b11f798b69e",
+    "set": "m20",
+    "collector_number": "85",
+    "uri": "https://scryfall.com/card/m20/85/barony-vampire?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/b0130d04-05f2-44f5-bd6c-8b11f798b69e",
+    "type_line": "Creature — Vampire",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
+  },
+  "complete": false
+}

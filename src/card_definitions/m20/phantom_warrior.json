@@ -1,0 +1,54 @@
+{
+  "name": "Phantom Warrior",
+  "catalogue_id": 10820,
+  "oracle_id": "23745133-e5e2-4ce3-b94a-73d0d3d8a013",
+  "facts_sha256": "78381a581aa798093414c2f5b1f56f0d70d90fdb2414bf15f1a7d8d032a02d79",
+  "physical_metadata_sha256": "98c1a9ad13e33a30585be1f0cb7b214fd39019570c968bfe6a886a86d5a09920",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/p/PhantomWarrior.java",
+  "java_sha256": "a91156135c61e939270b706536874c5e87c765238631d71aebf0cd4caee8354a",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/CantBeBlockedSourceAbility.java",
+      "sha256": "db5a7fc24b93fadd2bb8e9fd2e03c5ac39dc413d3e35d1a532fcc53aa08fadcb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2020-release-notes-2019-06-25",
+  "scryfall_reference": {
+    "scryfall_id": "11cbdf06-f6b5-4bd8-80bf-6d7e57649684",
+    "set": "m20",
+    "collector_number": "316",
+    "uri": "https://scryfall.com/card/m20/316/phantom-warrior?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/11cbdf06-f6b5-4bd8-80bf-6d7e57649684",
+    "type_line": "Creature — Illusion Warrior",
+    "oracle_text_sha256": "7540809bd7730a0a5bad46af0633452e5397286f07a579880cc8b31591e88883",
+    "response_sha256": "100790203737efeeee48d37030fe1a3cf2df10e02a7b663dd97f1ad64f40f224"
+  },
+  "complete": false
+}

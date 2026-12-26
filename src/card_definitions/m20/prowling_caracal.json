@@ -1,0 +1,49 @@
+{
+  "name": "Prowling Caracal",
+  "catalogue_id": 10824,
+  "oracle_id": "0eabe5e9-cb03-4481-9360-5e79eccd0631",
+  "facts_sha256": "4af50e5b9bd0a4737a10295da72c8ebbdc5154e8e1d5b45b989ceee61cb089d4",
+  "physical_metadata_sha256": "12af5605255172638946eb332effceb0a6ff451475ec2739a306a941386a084a",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/p/ProwlingCaracal.java",
+  "java_sha256": "e4d34679545ecf7156188350cc30b7e9f35d046f57c7dd9ae73e72ce4e4a4824",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2020-release-notes-2019-06-25",
+  "scryfall_reference": {
+    "scryfall_id": "1e689e4a-fc54-46f4-b0c5-c0e65d88340e",
+    "set": "m20",
+    "collector_number": "309",
+    "uri": "https://scryfall.com/card/m20/309/prowling-caracal?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/1e689e4a-fc54-46f4-b0c5-c0e65d88340e",
+    "type_line": "Creature — Cat",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "100790203737efeeee48d37030fe1a3cf2df10e02a7b663dd97f1ad64f40f224"
+  },
+  "complete": false
+}

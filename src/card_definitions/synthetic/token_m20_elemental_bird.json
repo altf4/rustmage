@@ -1,0 +1,44 @@
+{
+  "name": "@token/m20-elemental-bird",
+  "catalogue_id": 10914,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "283165467fc7106f152bbe05d20405542fba70f5890f106247e2e2f1df04beef",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/MuYanlingSkyDancerToken.java",
+  "java_sha256": "ae6b9beeb685376c4d8b09a437b50b35def9c560296b34bfa6f6c35cc96a8a1a",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2020-release-notes-2019-06-25",
+  "scryfall_reference": {
+    "scryfall_id": "a5582cd9-97e7-426f-a084-c05e2113ad13",
+    "set": "tm20",
+    "collector_number": "4",
+    "uri": "https://scryfall.com/card/tm20/4/elemental-bird?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/a5582cd9-97e7-426f-a084-c05e2113ad13",
+    "type_line": "Token Creature — Elemental Bird",
+    "oracle_text_sha256": "75a4c2fe3b9e4d3cd2bd3d7787c7c138adf405fad5c27011227787947baf9b14",
+    "response_sha256": "3756f5819346a71ffb1e4c4e7eefda15689f02a14769a5db2cb5fce4d44b3443"
+  },
+  "complete": false
+}

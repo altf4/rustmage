@@ -1,0 +1,64 @@
+{
+  "name": "Vengeful Warchief",
+  "catalogue_id": 10890,
+  "oracle_id": "be3dd4f6-794d-4bce-b71e-4b3477d5d388",
+  "facts_sha256": "5781dbc0f8a0e5b7c09b88990f0709956bb53e541e945bbda01f6fdcd90355a4",
+  "physical_metadata_sha256": "a464a4262fd387e5aa8712c106a1836878ab296806f2a051c00d56204b8b4171",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/v/VengefulWarchief.java",
+  "java_sha256": "ba9c4d0d10a50893fb102c2e7232a53bf27d1e9da0b15108830864a8b8418a5d",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/LoseLifeFirstTimeEachTurnTriggeredAbility.java",
+      "sha256": "42cd47ad8edc92037b561ed485da481d7dd9421f13c61170889abd0d9b3c6e0d"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/counter/AddCountersSourceEffect.java",
+      "sha256": "8424f9f855d38b7fa402b6c7ebd681ef7a95d867fc2d2126bfc7c450bd44dc53"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/counters/CounterType.java",
+      "sha256": "4fbb9e86cbb05606d932a4e961c1bd25ef4b1e92fb7ba9271d2ce53c3311bcd4"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2020-release-notes-2019-06-25",
+  "scryfall_reference": {
+    "scryfall_id": "d405e1bc-bf58-4cce-8abe-57fb40ef0996",
+    "set": "m20",
+    "collector_number": "121",
+    "uri": "https://scryfall.com/card/m20/121/vengeful-warchief?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/d405e1bc-bf58-4cce-8abe-57fb40ef0996",
+    "type_line": "Creature — Orc Warrior",
+    "oracle_text_sha256": "826ec95a3d0ba2c6e6c6c1c50fdd3a4900f491a86ad701c724fc424e73a2ddef",
+    "response_sha256": "100790203737efeeee48d37030fe1a3cf2df10e02a7b663dd97f1ad64f40f224"
+  },
+  "complete": false
+}

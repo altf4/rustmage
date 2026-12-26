@@ -1,0 +1,54 @@
+{
+  "name": "Show of Valor",
+  "catalogue_id": 10856,
+  "oracle_id": "9645c1cb-2305-4bc0-89d0-a50815e91573",
+  "facts_sha256": "fac307cb21741a38f1509dc5637d4ae6f5e28bb66c98200b92eacb5a794848cc",
+  "physical_metadata_sha256": "e00bdac039bc8787f5e98eb3722c74291e8e6834b5beffe3b84ccd91c06d7d25",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/ShowOfValor.java",
+  "java_sha256": "d9f4a9956c38e964926f886365077c50d389495b80f49e4a3b39f839f130fab1",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostTargetEffect.java",
+      "sha256": "a5c11133fd9545d40641b3a8dad43238f557c33d1371f210bc8bb351697fffe9"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2020-release-notes-2019-06-25",
+  "scryfall_reference": {
+    "scryfall_id": "1ab07387-a9f2-4325-804e-6383408644fd",
+    "set": "m20",
+    "collector_number": "311",
+    "uri": "https://scryfall.com/card/m20/311/show-of-valor?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/1ab07387-a9f2-4325-804e-6383408644fd",
+    "type_line": "Instant",
+    "oracle_text_sha256": "33c4b6f2fef32dd600a8f22981caa0bbae9e9883f58e4a4e002476d1c7a0e41f",
+    "response_sha256": "100790203737efeeee48d37030fe1a3cf2df10e02a7b663dd97f1ad64f40f224"
+  },
+  "complete": false
+}

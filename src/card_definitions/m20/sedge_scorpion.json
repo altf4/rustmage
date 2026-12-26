@@ -1,0 +1,54 @@
+{
+  "name": "Sedge Scorpion",
+  "catalogue_id": 10851,
+  "oracle_id": "fbadf7a3-0d54-40fe-a763-f641dd448e56",
+  "facts_sha256": "a4002bf094b1ceb904304603cf4f1bc834d124938bc51b57a175237cc7f2985a",
+  "physical_metadata_sha256": "e8c02f023a7112c8f480e0f01e90228811ab5836f8e117e38cbb2355f4800493",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SedgeScorpion.java",
+  "java_sha256": "4b647a7dd6485e19e8fb72933d099dd453dc27c19ac493b27d117e4dbf20a1b3",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/DeathtouchAbility.java",
+      "sha256": "91bcdfd332027572587c22810e00d6b86f80e5a336abb17687586c3ffedbe902"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2020-release-notes-2019-06-25",
+  "scryfall_reference": {
+    "scryfall_id": "9864f811-db2e-4d6d-ad59-a491a790bdd4",
+    "set": "m20",
+    "collector_number": "192",
+    "uri": "https://scryfall.com/card/m20/192/sedge-scorpion?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/9864f811-db2e-4d6d-ad59-a491a790bdd4",
+    "type_line": "Creature — Scorpion",
+    "oracle_text_sha256": "db709b249c4ccbfabb4653d27cbe88574bc4def2e61c68ae0d252845c23988ab",
+    "response_sha256": "100790203737efeeee48d37030fe1a3cf2df10e02a7b663dd97f1ad64f40f224"
+  },
+  "complete": false
+}

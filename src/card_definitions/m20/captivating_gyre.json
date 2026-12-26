@@ -1,0 +1,49 @@
+{
+  "name": "Captivating Gyre",
+  "catalogue_id": 10684,
+  "oracle_id": "41011f09-ad8a-4eea-aa52-d20a219bc94c",
+  "facts_sha256": "2a02c9f2d53a16c9c95fc431b85b2ca3bf544c101b0516265a9130fb0f5362fd",
+  "physical_metadata_sha256": "7a20ce953f187cbee929d53df8b3fdc7c86e83f6c3319634b0f8b52038ce081b",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/CaptivatingGyre.java",
+  "java_sha256": "30ebeee78fd97523cf3f2fa17e8d0650fe7e2bd2b5b9811276335e89ce8fa9e7",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnToHandTargetEffect.java",
+      "sha256": "188af7aa10129fa989431310176164a8309fdb40a104dc4f29970b99377879fd"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2020-release-notes-2019-06-25",
+  "scryfall_reference": {
+    "scryfall_id": "a2bd5c34-fa7e-4fa8-a5b1-c3aa928cc834",
+    "set": "m20",
+    "collector_number": "51",
+    "uri": "https://scryfall.com/card/m20/51/captivating-gyre?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/a2bd5c34-fa7e-4fa8-a5b1-c3aa928cc834",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "d2e112bc2d617fcbd6fea199334e01847600dcffffa91c52eb661c73a865150e",
+    "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
+  },
+  "complete": false
+}

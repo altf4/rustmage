@@ -40,6 +40,7 @@ rustmage-cards-lcc = { path = "../cards/lcc", version = "=0.1.0" }
 rustmage-cards-lci = { path = "../cards/lci", version = "=0.1.0" }
 rustmage-cards-legacy = { path = "../cards/legacy", version = "=0.1.0" }
 rustmage-cards-m19 = { path = "../cards/m19", version = "=0.1.0" }
+rustmage-cards-m20 = { path = "../cards/m20", version = "=0.1.0" }
 rustmage-cards-m21 = { path = "../cards/m21", version = "=0.1.0" }
 rustmage-cards-mat = { path = "../cards/mat", version = "=0.1.0" }
 rustmage-cards-mid = { path = "../cards/mid", version = "=0.1.0" }

@@ -1,0 +1,64 @@
+{
+  "name": "Prized Unicorn",
+  "catalogue_id": 10823,
+  "oracle_id": "766787ef-654a-4544-b5d7-d2f96949edf1",
+  "facts_sha256": "afb11ef3359807c516ea729faafba09fee56a2cc6b098f08bb0df1ccbdad36ea",
+  "physical_metadata_sha256": "986e1d24b4e8672e5e04f3f6691f77cd93c035bc32b5b723ea675c63703d7c18",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/p/PrizedUnicorn.java",
+  "java_sha256": "9a2f93be1860697b2d0c526421a67708ad7924a7c41fcb6dcdd2a491e83341fa",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/combat/MustBeBlockedByAllSourceEffect.java",
+      "sha256": "26cf4fd5803a202a70079526b47170d74fd6c59a1a2296b3f5b96663ecbca4a6"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Zone.java",
+      "sha256": "4d8040e25af69a6e12c441a029b7cb44f1115d1016148738eafa4d2096f5610e"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2020-release-notes-2019-06-25",
+  "scryfall_reference": {
+    "scryfall_id": "baac1604-379f-4f03-97ae-9ec10921167c",
+    "set": "m20",
+    "collector_number": "342",
+    "uri": "https://scryfall.com/card/m20/342/prized-unicorn?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/baac1604-379f-4f03-97ae-9ec10921167c",
+    "type_line": "Creature — Unicorn",
+    "oracle_text_sha256": "d086d94bff869ad621ee566034e4e5a7c051888bf96fe9b0d1577dc350cb0211",
+    "response_sha256": "100790203737efeeee48d37030fe1a3cf2df10e02a7b663dd97f1ad64f40f224"
+  },
+  "complete": false
+}

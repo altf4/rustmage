@@ -1,0 +1,49 @@
+{
+  "name": "Bastion Enforcer",
+  "catalogue_id": 10668,
+  "oracle_id": "87449f64-9500-4967-a073-cde19824e087",
+  "facts_sha256": "776ab9a6b37dab057ddc2f33b7a0d06ebffaafc1f0157944baafa75276eb5ad9",
+  "physical_metadata_sha256": "a3859dbdbea001124f216286c6faada80bef1278d735ee71f88b8c2aceee2eca",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/b/BastionEnforcer.java",
+  "java_sha256": "791f83379117e216a277662378058b2d322d96aef7f0b821c31c14eb4f146999",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2020-release-notes-2019-06-25",
+  "scryfall_reference": {
+    "scryfall_id": "7cbf17a0-2dbc-4e79-9cfa-ea49b1605105",
+    "set": "m20",
+    "collector_number": "303",
+    "uri": "https://scryfall.com/card/m20/303/bastion-enforcer?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/7cbf17a0-2dbc-4e79-9cfa-ea49b1605105",
+    "type_line": "Creature — Dwarf Soldier",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
+  },
+  "complete": false
+}

@@ -1,0 +1,49 @@
+{
+  "name": "Fortress Crab",
+  "catalogue_id": 10735,
+  "oracle_id": "075fd933-689c-4199-85bd-e7994d936145",
+  "facts_sha256": "85321d2cd0cc5428cd1fb3ee60b2498ebcc63bd5d0d479bd4d1bdf2ce4b0b46d",
+  "physical_metadata_sha256": "4ce2d079236d70b986d1bb9e5fc0a9e1500165234b1f59166c61638852fbdd4b",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/f/FortressCrab.java",
+  "java_sha256": "fb52c2330df1a1a6441d7cc09f0ae0dc5194cdc613cb558e3695efba8cb4c799",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2020-release-notes-2019-06-25",
+  "scryfall_reference": {
+    "scryfall_id": "324681da-a28e-47ec-9810-5678de53e494",
+    "set": "m20",
+    "collector_number": "60",
+    "uri": "https://scryfall.com/card/m20/60/fortress-crab?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/324681da-a28e-47ec-9810-5678de53e494",
+    "type_line": "Creature — Crab",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
+  },
+  "complete": false
+}

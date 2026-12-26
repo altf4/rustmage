@@ -1,0 +1,54 @@
+{
+  "name": "Soul Salvage",
+  "catalogue_id": 10867,
+  "oracle_id": "60b6bd93-3eb3-4b81-bc4d-1e3351ee2e64",
+  "facts_sha256": "76885a12785efbda6a6bbb6a26d853e4976da5e7997c602f8e178a96ba2973df",
+  "physical_metadata_sha256": "d0566379b5c0856672c091c21ce4ee06c30adfdba94503e2ed64fac3c846775e",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SoulSalvage.java",
+  "java_sha256": "5fe8f35e00f3c831575abfd5b5f4ae353e84cf613d999a354d6b46a722db6715",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnFromGraveyardToHandTargetEffect.java",
+      "sha256": "cf61cc4b2968d71da7451ff35e5f796d948ffa287bd8ef70dd35b00ff0858e63"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCardInYourGraveyard.java",
+      "sha256": "374eeaa08611b6b2db2fa3693325c8b50dad9b3b71dcbefd18e059c4403258f4"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2020-release-notes-2019-06-25",
+  "scryfall_reference": {
+    "scryfall_id": "5d9250f8-9085-4664-ada7-a2ef44deeac8",
+    "set": "m20",
+    "collector_number": "116",
+    "uri": "https://scryfall.com/card/m20/116/soul-salvage?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/5d9250f8-9085-4664-ada7-a2ef44deeac8",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "806bccd76949a46e358841c03c881427a23f9c46632ccdaffe61bc7eff5ad055",
+    "response_sha256": "100790203737efeeee48d37030fe1a3cf2df10e02a7b663dd97f1ad64f40f224"
+  },
+  "complete": false
+}

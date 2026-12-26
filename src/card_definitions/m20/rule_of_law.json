@@ -1,0 +1,59 @@
+{
+  "name": "Rule of Law",
+  "catalogue_id": 10839,
+  "oracle_id": "53e88e64-6f82-4154-a66e-6aeb0154b368",
+  "facts_sha256": "28dc4ed5ada8626b6041897ef561fff99a97f18bd99d6ef2b7cfbd23f664ae80",
+  "physical_metadata_sha256": "55edee730a46a5a62a43b52a6398595311f8e205e7ccd91366cdd76f7cbc9d2a",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/r/RuleOfLaw.java",
+  "java_sha256": "cf9b12ab52d3be9d88dfd56501584c612f8e137f6dd2ef010f1a490ea2b6db2a",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/CantCastMoreThanOneSpellEffect.java",
+      "sha256": "2ac92e5a2d55c46c1f237a34f815a9085cc823ffa311b1ec6dba9395a3202448"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/TargetController.java",
+      "sha256": "bd1591f2b4d3613a47bd6e509f92d688fea7c10d31a19ce7601ccba62cbba7f6"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Zone.java",
+      "sha256": "4d8040e25af69a6e12c441a029b7cb44f1115d1016148738eafa4d2096f5610e"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2020-release-notes-2019-06-25",
+  "scryfall_reference": {
+    "scryfall_id": "a1f4e79b-b103-4380-afa0-61a2b1773c9e",
+    "set": "m20",
+    "collector_number": "35",
+    "uri": "https://scryfall.com/card/m20/35/rule-of-law?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/a1f4e79b-b103-4380-afa0-61a2b1773c9e",
+    "type_line": "Enchantment",
+    "oracle_text_sha256": "5c1e9c617adbeb4f428a0c6f5ebd2276d0ed082f0b3e5244a3cca07a4e35d379",
+    "response_sha256": "100790203737efeeee48d37030fe1a3cf2df10e02a7b663dd97f1ad64f40f224"
+  },
+  "complete": false
+}

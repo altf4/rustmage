@@ -1,0 +1,633 @@
+{
+  "decks": [
+    {
+      "id": "temur_elementals",
+      "name": "Temur Elementals and token counters",
+      "cards": [
+        {
+          "name": "Risen Reef",
+          "oracle_id": "2ae71e86-4400-4a30-9077-4d57a43e7395",
+          "count": 4
+        },
+        {
+          "name": "Leafkin Druid",
+          "oracle_id": "55eb9310-f24b-410b-850b-a7d0d5117946",
+          "count": 4
+        },
+        {
+          "name": "Healer of the Glade",
+          "oracle_id": "2701b912-b672-4764-97f7-51c444f754f2",
+          "count": 4
+        },
+        {
+          "name": "Scampering Scorcher",
+          "oracle_id": "4899595e-e626-432c-9c9f-f9d5c243a64b",
+          "count": 4
+        },
+        {
+          "name": "Woodland Champion",
+          "oracle_id": "675321d7-2cf0-4e0b-9517-d711b22865ab",
+          "count": 4
+        },
+        {
+          "name": "Creeping Trailblazer",
+          "oracle_id": "94431642-cfcf-48f4-9e0b-fcddc5b051ef",
+          "count": 4
+        },
+        {
+          "name": "Lightning Stormkin",
+          "oracle_id": "126844f5-3a95-48cb-80f2-d7e4b0005350",
+          "count": 3
+        },
+        {
+          "name": "Cloudkin Seer",
+          "oracle_id": "09bd4e1c-9861-481f-80dc-4de955c8d3af",
+          "count": 3
+        },
+        {
+          "name": "Omnath, Locus of the Roil",
+          "oracle_id": "ffd34151-457a-4a93-82db-24b18319a06b",
+          "count": 2
+        },
+        {
+          "name": "Veil of Summer",
+          "oracle_id": "002965be-a36f-4a09-9ce0-c6535bca1703",
+          "count": 2
+        },
+        {
+          "name": "Shock",
+          "oracle_id": "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d",
+          "count": 2
+        },
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 9
+        },
+        {
+          "name": "Island",
+          "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+          "count": 5
+        },
+        {
+          "name": "Mountain",
+          "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+          "count": 5
+        },
+        {
+          "name": "Temple of Mystery",
+          "oracle_id": "7e26f0b7-20e6-46d5-8130-d98c14d6aa29",
+          "count": 2
+        },
+        {
+          "name": "Rugged Highlands",
+          "oracle_id": "6c922206-6e68-4dcd-9559-88da1074f2c4",
+          "count": 2
+        },
+        {
+          "name": "Swiftwater Cliffs",
+          "oracle_id": "2f4ad084-2062-44c0-9975-15f100204531",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "dimir_graveyard",
+      "name": "Dimir private tutors and creature recursion",
+      "cards": [
+        {
+          "name": "Scheming Symmetry",
+          "oracle_id": "6dfb50d7-359b-4644-90e3-7ecdacee7c12",
+          "count": 4
+        },
+        {
+          "name": "Gorging Vulture",
+          "oracle_id": "67330f45-d08c-4fe2-8ae3-8d18939c512a",
+          "count": 4
+        },
+        {
+          "name": "Tomebound Lich",
+          "oracle_id": "6d243164-e21d-46c5-943e-9a2eb759c742",
+          "count": 4
+        },
+        {
+          "name": "Blood for Bones",
+          "oracle_id": "fc7439ec-32e3-47db-9ff4-6eb84cb33d89",
+          "count": 4
+        },
+        {
+          "name": "Disfigure",
+          "oracle_id": "77eafe49-b9c5-461d-89c5-cec217dd2974",
+          "count": 4
+        },
+        {
+          "name": "Murder",
+          "oracle_id": "938b4e2c-88d9-4637-bc00-e228920c9a78",
+          "count": 3
+        },
+        {
+          "name": "Unsummon",
+          "oracle_id": "837182db-1bf3-4a2c-bd01-1af9d9873561",
+          "count": 3
+        },
+        {
+          "name": "Negate",
+          "oracle_id": "3407fe41-fdd3-4119-8f70-4bc4590a379f",
+          "count": 3
+        },
+        {
+          "name": "Embodiment of Agonies",
+          "oracle_id": "9d6686a0-1648-42f6-a606-16d2a84138a7",
+          "count": 3
+        },
+        {
+          "name": "Cavalier of Night",
+          "oracle_id": "27c2b8ce-17b9-4f6c-8444-3bdc636dd413",
+          "count": 2
+        },
+        {
+          "name": "Drawn from Dreams",
+          "oracle_id": "77acdc13-e1b5-4a6c-9be1-b987e8256f10",
+          "count": 2
+        },
+        {
+          "name": "Swamp",
+          "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+          "count": 12
+        },
+        {
+          "name": "Island",
+          "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+          "count": 8
+        },
+        {
+          "name": "Dismal Backwater",
+          "oracle_id": "865a2194-fca0-446e-aae3-ca475cd66e00",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "orzhov_life",
+      "name": "Orzhov life gain and Vampire counters",
+      "cards": [
+        {
+          "name": "Impassioned Orator",
+          "oracle_id": "c7107a2d-2dcf-42e9-9ea9-d0fc0d6d2ec6",
+          "count": 4
+        },
+        {
+          "name": "Corpse Knight",
+          "oracle_id": "0c77b805-728d-4ae4-88a9-223f4b7b52e0",
+          "count": 4
+        },
+        {
+          "name": "Raise the Alarm",
+          "oracle_id": "5b2364d7-a811-4595-a1b4-224c70555ffa",
+          "count": 4
+        },
+        {
+          "name": "Bloodthirsty Aerialist",
+          "oracle_id": "ae78b6f9-8334-479e-8111-8e3acb2b7ca7",
+          "count": 4
+        },
+        {
+          "name": "Vampire of the Dire Moon",
+          "oracle_id": "5a938371-8428-48e3-85ed-6a84a39b29c6",
+          "count": 4
+        },
+        {
+          "name": "Ajani, Strength of the Pride",
+          "oracle_id": "c3974ec7-7af0-4b65-baf6-4c1c4fe8a5c4",
+          "count": 3
+        },
+        {
+          "name": "Daybreak Chaplain",
+          "oracle_id": "ebd33f4c-2cc8-46e3-b367-ce5b37c2719b",
+          "count": 3
+        },
+        {
+          "name": "Pacifism",
+          "oracle_id": "5f5e0b10-c8cf-450c-bfd3-bcb0528ec330",
+          "count": 3
+        },
+        {
+          "name": "Sorin, Imperious Bloodlord",
+          "oracle_id": "fee680c6-afe2-4321-9d8a-8f81a612a53b",
+          "count": 3
+        },
+        {
+          "name": "Legion's End",
+          "oracle_id": "7df8a8aa-1856-4fe6-a543-5de65da4f49f",
+          "count": 2
+        },
+        {
+          "name": "Epicure of Blood",
+          "oracle_id": "bdb319a6-a1cd-44f5-999d-af1bb55b2fc4",
+          "count": 2
+        },
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 10
+        },
+        {
+          "name": "Swamp",
+          "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+          "count": 10
+        },
+        {
+          "name": "Scoured Barrens",
+          "oracle_id": "d37f858e-03c8-4594-9b92-cd03699a1591",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "boros_attack",
+      "name": "Boros attacking tokens and noncombat damage",
+      "cards": [
+        {
+          "name": "Skyknight Vanguard",
+          "oracle_id": "9180f77f-c288-4a24-a35d-a16270b3d737",
+          "count": 4
+        },
+        {
+          "name": "Scorch Spitter",
+          "oracle_id": "4cdc2120-7051-45b8-b877-87ffaf396ee7",
+          "count": 4
+        },
+        {
+          "name": "Raise the Alarm",
+          "oracle_id": "5b2364d7-a811-4595-a1b4-224c70555ffa",
+          "count": 4
+        },
+        {
+          "name": "Shock",
+          "oracle_id": "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d",
+          "count": 4
+        },
+        {
+          "name": "Mask of Immolation",
+          "oracle_id": "dd86d11f-0bd8-49a9-936d-e407ea2c1818",
+          "count": 4
+        },
+        {
+          "name": "Chandra's Spitfire",
+          "oracle_id": "5a0eb270-b142-45da-87a2-2f1c4e25db17",
+          "count": 4
+        },
+        {
+          "name": "Ancestral Blade",
+          "oracle_id": "ab28a801-6ab1-4db2-8ae2-c24bb4c10ebb",
+          "count": 3
+        },
+        {
+          "name": "Chandra, Acolyte of Flame",
+          "oracle_id": "626e8acc-20da-496c-9a79-bfbf7529c01d",
+          "count": 3
+        },
+        {
+          "name": "Goblin Smuggler",
+          "oracle_id": "eae15f7d-1f6e-4dfc-afea-7698b93cd145",
+          "count": 2
+        },
+        {
+          "name": "Gods Willing",
+          "oracle_id": "48e603a2-b965-4fbc-ad57-4388bce5ac8b",
+          "count": 2
+        },
+        {
+          "name": "Reckless Air Strike",
+          "oracle_id": "89247308-e16f-4f60-a2a2-0b5e297c1fc1",
+          "count": 2
+        },
+        {
+          "name": "Mountain",
+          "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+          "count": 10
+        },
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 10
+        },
+        {
+          "name": "Wind-Scarred Crag",
+          "oracle_id": "b0af0c54-2a59-4075-8543-d41ff20c4c87",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "green_abundance",
+      "name": "Green Leyline ramp, Wolf tokens and Hydra counters",
+      "cards": [
+        {
+          "name": "Leyline of Abundance",
+          "oracle_id": "1197a595-3afc-4f18-b868-bbb096771922",
+          "count": 4
+        },
+        {
+          "name": "Woodland Mystic",
+          "oracle_id": "6996c354-d3fa-40c3-8534-27d2f5b74756",
+          "count": 4
+        },
+        {
+          "name": "Leafkin Druid",
+          "oracle_id": "55eb9310-f24b-410b-850b-a7d0d5117946",
+          "count": 4
+        },
+        {
+          "name": "Voracious Hydra",
+          "oracle_id": "ff8f5a4b-112a-425e-b489-7ee26d1d9fb3",
+          "count": 4
+        },
+        {
+          "name": "Elvish Reclaimer",
+          "oracle_id": "94f01534-7bb3-4b1e-8f77-e84156408686",
+          "count": 4
+        },
+        {
+          "name": "Ferocious Pup",
+          "oracle_id": "a1112750-8d38-49e0-ab1c-77110b2bbc4d",
+          "count": 4
+        },
+        {
+          "name": "Wolfrider's Saddle",
+          "oracle_id": "d0eeb863-6c1b-4e84-9199-e77f15724626",
+          "count": 3
+        },
+        {
+          "name": "Nightpack Ambusher",
+          "oracle_id": "4d67357c-5939-45c8-a656-aaf76728a5a6",
+          "count": 3
+        },
+        {
+          "name": "Cavalier of Thorns",
+          "oracle_id": "96b909ab-55f1-4cde-a675-2504de3da772",
+          "count": 2
+        },
+        {
+          "name": "Overcome",
+          "oracle_id": "15353e27-96ca-48c7-83d7-efd57c094643",
+          "count": 2
+        },
+        {
+          "name": "Rabid Bite",
+          "oracle_id": "6d5dc34b-3eea-4b77-8db7-94bc30b14c4c",
+          "count": 2
+        },
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 20
+        },
+        {
+          "name": "Evolving Wilds",
+          "oracle_id": "a75445d3-1303-4bb5-89ad-26ea93fecd48",
+          "count": 2
+        },
+        {
+          "name": "Cryptic Caves",
+          "oracle_id": "b2eb7a64-a307-4a78-a25d-63fb3ae1e237",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "azorius_fliers",
+      "name": "Azorius flyers, cost reduction and countermagic",
+      "cards": [
+        {
+          "name": "Spectral Sailor",
+          "oracle_id": "a8fdbcdf-479d-4582-9ad5-9fbd4c740c29",
+          "count": 4
+        },
+        {
+          "name": "Faerie Miscreant",
+          "oracle_id": "dd2510cd-356c-4d5a-8e5d-e44872eba60b",
+          "count": 4
+        },
+        {
+          "name": "Warden of Evos Isle",
+          "oracle_id": "f424b5e9-8f02-4491-a7d8-c7e088611c6a",
+          "count": 4
+        },
+        {
+          "name": "Empyrean Eagle",
+          "oracle_id": "270d14b2-07bc-46bc-918f-658102265ccf",
+          "count": 4
+        },
+        {
+          "name": "Pacifism",
+          "oracle_id": "5f5e0b10-c8cf-450c-bfd3-bcb0528ec330",
+          "count": 4
+        },
+        {
+          "name": "Winged Words",
+          "oracle_id": "c623aeb1-e6d4-48fe-bd2a-a7a6729aa4df",
+          "count": 4
+        },
+        {
+          "name": "Sephara, Sky's Blade",
+          "oracle_id": "ac8952c9-bd30-48cd-b964-7e6271f9cbc8",
+          "count": 3
+        },
+        {
+          "name": "Convolute",
+          "oracle_id": "cd201ded-cfaf-4a51-9fcc-6a61b3c910b0",
+          "count": 3
+        },
+        {
+          "name": "Aether Gust",
+          "oracle_id": "ecf1e378-d6bc-4ee0-800e-eb8a955d781f",
+          "count": 2
+        },
+        {
+          "name": "Dungeon Geists",
+          "oracle_id": "ab5ebae2-cd77-4a7d-a93b-8042cd486429",
+          "count": 2
+        },
+        {
+          "name": "Cloudkin Seer",
+          "oracle_id": "09bd4e1c-9861-481f-80dc-4de955c8d3af",
+          "count": 2
+        },
+        {
+          "name": "Island",
+          "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+          "count": 12
+        },
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 8
+        },
+        {
+          "name": "Tranquil Cove",
+          "oracle_id": "5d641bf6-0f93-4189-8dc1-ec7ea446dade",
+          "count": 4
+        }
+      ]
+    }
+  ],
+  "pairings": [
+    {
+      "p0": "temur_elementals",
+      "p1": "dimir_graveyard",
+      "runs": [
+        {
+          "seed": 20101,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 20101,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 20102,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 20102,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "orzhov_life",
+      "p1": "boros_attack",
+      "runs": [
+        {
+          "seed": 20111,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 20111,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 20112,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 20112,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "green_abundance",
+      "p1": "azorius_fliers",
+      "runs": [
+        {
+          "seed": 20121,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 20121,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 20122,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 20122,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "temur_elementals",
+      "p1": "orzhov_life",
+      "runs": [
+        {
+          "seed": 20131,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 20131,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 20183,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 20183,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "dimir_graveyard",
+      "p1": "green_abundance",
+      "runs": [
+        {
+          "seed": 20165,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 20165,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 20169,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 20169,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "boros_attack",
+      "p1": "azorius_fliers",
+      "runs": [
+        {
+          "seed": 20151,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 20151,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 20152,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 20152,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    }
+  ]
+}

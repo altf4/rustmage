@@ -1,0 +1,49 @@
+{
+  "name": "Stone Golem",
+  "catalogue_id": 10873,
+  "oracle_id": "7cfb32af-ac59-4459-ac9e-2762488e9180",
+  "facts_sha256": "7f05018d4677e95105a0d03c5cff253f4ad077270d853d4bee1bab3e0bddfb58",
+  "physical_metadata_sha256": "80e9828ccd814aef38f359e8e574f16e0f2f0f58b9563b0193e001dfa17b8734",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/StoneGolem.java",
+  "java_sha256": "c8b6798ad7d27658e59931357fc15837d05f9dec5aa6ee087e395b67a40158a4",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2020-release-notes-2019-06-25",
+  "scryfall_reference": {
+    "scryfall_id": "1b4de70a-729b-4566-b6f3-c76f551405a5",
+    "set": "m20",
+    "collector_number": "240",
+    "uri": "https://scryfall.com/card/m20/240/stone-golem?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/1b4de70a-729b-4566-b6f3-c76f551405a5",
+    "type_line": "Artifact Creature — Golem",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "100790203737efeeee48d37030fe1a3cf2df10e02a7b663dd97f1ad64f40f224"
+  },
+  "complete": false
+}

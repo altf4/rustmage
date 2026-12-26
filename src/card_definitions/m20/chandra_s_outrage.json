@@ -1,0 +1,49 @@
+{
+  "name": "Chandra's Outrage",
+  "catalogue_id": 10695,
+  "oracle_id": "47437865-0032-4f47-b0ab-034cc841bb84",
+  "facts_sha256": "d7a8e519f2b931bdd980e861f604e9edcb4cf341e89ded78d869b34ec2030a94",
+  "physical_metadata_sha256": "e695a6e66e84d03b488997c49f699fdd24ede1ca8ef1b8481cd757d7502da4ba",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/ChandrasOutrage.java",
+  "java_sha256": "afb3b82f0005883c8b85215a7fb247a4c6af4bee278550616d4ac888d6dfeddd",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetAndTargetControllerEffect.java",
+      "sha256": "b8e94dae4ab3901d1ef3eabf4ac88909b03a90cbc0e46f6aa4122499e226bbf1"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2020-release-notes-2019-06-25",
+  "scryfall_reference": {
+    "scryfall_id": "edbfe793-6644-43ed-bbe1-e122c01c5e53",
+    "set": "m20",
+    "collector_number": "130",
+    "uri": "https://scryfall.com/card/m20/130/chandras-outrage?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/edbfe793-6644-43ed-bbe1-e122c01c5e53",
+    "type_line": "Instant",
+    "oracle_text_sha256": "d6b8570a2a4e9fcb3d7f5f780e0544413284cac8512cf067bb8384152b7b5a48",
+    "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
+  },
+  "complete": false
+}
