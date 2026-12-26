@@ -1,7 +1,7 @@
 //! Owned pre-entry attachment/life choices; no object moves until the batch is ready.
 use super::entry_tap::{EntryTapEffect, EntryTapEvent, EntryTapKind};
 use super::*;
-use crate::cards::{AnimationSpec, StaticAbilityFragment};
+use crate::cards::{AnimationSpec, ReplacementSpec, StaticAbilityFragment};
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

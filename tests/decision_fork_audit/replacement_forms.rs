@@ -89,7 +89,7 @@ fn entrant_counters(audit: &mut Audit) {
         add: 1,
     };
     const ENTRANT: CardRules = CardRules {
-        enters: Counters {
+        enters: InitialCounters {
             plus_one: 2,
             minus_one: 0,
             stun: 0,

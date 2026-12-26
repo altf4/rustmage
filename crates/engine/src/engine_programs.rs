@@ -5877,8 +5877,13 @@ impl Game {
     /// event is prohibited. The player offering the action may differ
     /// from the drawer or searcher. Earlier non-bookkeeping instructions
     /// can offer a different choice whose consequences include a draw.
-    fn optional_instruction_prohibited(&self, item: &SpellView, block: &[Instruction]) -> bool {
-        let Some(&first) = block
+    fn optional_instruction_prohibited(&self, item: &SpellView, skip_to: usize) -> bool {
+        let resolution = self
+            .state
+            .resolving
+            .as_ref()
+            .or_rollback("active resolution");
+        let Some(&first) = resolution.program[resolution.pc..skip_to]
             .iter()
             .find(|op| !matches!(op, Instruction::RecordOncePerTurn))
         else {
@@ -9007,10 +9012,7 @@ impl Game {
                     assert!(skip_to <= resolution.program.len());
                     let mut players = self.program_players(player, &item);
                     if let Some(player) = players.next()
-                        && !self.optional_instruction_prohibited(
-                            &item,
-                            &resolution.program[resolution.pc..skip_to],
-                        )
+                        && !self.optional_instruction_prohibited(&item, skip_to)
                     {
                         assert!(players.next().is_none(), "single-player optional effect");
                         self.state.pending = Pending::EffectOptional { player, skip_to };
@@ -9022,10 +9024,7 @@ impl Game {
                     let skip_to = resolution.pc.checked_add(skip).ok_or("program offset")?;
                     assert!(skip_to <= resolution.program.len());
                     if let Some(player) = self.resolution_target_controller()
-                        && !self.optional_instruction_prohibited(
-                            &item,
-                            &resolution.program[resolution.pc..skip_to],
-                        )
+                        && !self.optional_instruction_prohibited(&item, skip_to)
                     {
                         self.state.pending = Pending::EffectOptional { player, skip_to };
                         return Ok(());
@@ -17680,11 +17679,7 @@ impl Game {
                         !matches!(instruction, Instruction::IfOptionalAbilityUnused { .. });
                     if unavailable
                         || self.optional_ability_used(&item)
-                        || (offers_choice
-                            && self.optional_instruction_prohibited(
-                                &item,
-                                &resolution.program[resolution.pc..skip_to],
-                            ))
+                        || (offers_choice && self.optional_instruction_prohibited(&item, skip_to))
                     {
                         self.state.resolving.as_mut().ok_or("active resolution")?.pc = skip_to;
                     } else if offers_choice {
@@ -17700,10 +17695,7 @@ impl Game {
                     let skip_to = resolution.pc.checked_add(skip).ok_or("program offset")?;
                     assert!(skip_to <= resolution.program.len());
                     if let Some(player) = self.program_players(player, &item).next()
-                        && !self.optional_instruction_prohibited(
-                            &item,
-                            &resolution.program[resolution.pc..skip_to],
-                        )
+                        && !self.optional_instruction_prohibited(&item, skip_to)
                     {
                         self.state.pending = Pending::EffectOptional { player, skip_to };
                         return Ok(());
@@ -17743,11 +17735,9 @@ impl Game {
                                 )
                             })
                         }
-                        Instruction::May { .. } | Instruction::MayDraw { .. } => !self
-                            .optional_instruction_prohibited(
-                                &item,
-                                &resolution.program[resolution.pc..skip_to],
-                            ),
+                        Instruction::May { .. } | Instruction::MayDraw { .. } => {
+                            !self.optional_instruction_prohibited(&item, skip_to)
+                        }
                         Instruction::MayIfLibraryNotEmpty { .. } => {
                             self.top_library_card(item.controller).is_some()
                         }

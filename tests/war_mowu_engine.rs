@@ -32,7 +32,7 @@ const MOWU: CardRules = CardRules {
 };
 
 const ENTER_WITH_COUNTERS: CardRules = CardRules {
-    enters: Counters {
+    enters: InitialCounters {
         plus_one: 2,
         minus_one: 0,
         stun: 0,
