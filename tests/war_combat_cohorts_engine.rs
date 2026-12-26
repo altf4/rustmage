@@ -36,7 +36,7 @@ const TRIUMPH: CardRules = CardRules {
                     relation: 0,
                     kind: 64,
                     exclude: 0,
-                    subtype: Some("Gideon"),
+                    subtype: Some("Ajani"),
                     basic: false,
                     other: false,
                     cards_only: false,
@@ -51,16 +51,16 @@ const TRIUMPH: CardRules = CardRules {
     ),
     ..CardRules::EMPTY
 };
-const GIDEON_BASE: BaseStatSetter = BaseStatSetter {
+const WALKER_BASE: BaseStatSetter = BaseStatSetter {
     power: Some(4),
     toughness: Some(4),
     own_turn: true,
     condition: None,
 };
-const OTHER_GIDEON: CardRules = CardRules {
+const ANIMATED_WALKER: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
-        base_stat_setter: Some(GIDEON_BASE),
+        base_stat_setter: Some(WALKER_BASE),
         ..CardExtras::EMPTY
     },
     static_groups: &[StaticAbilityGroup {
@@ -75,7 +75,7 @@ const OTHER_GIDEON: CardRules = CardRules {
                 subtypes: &["Human", "Soldier"],
                 keywords: Keywords::NONE,
             },
-            StaticAbilityFragment::BaseStatSetter(0, GIDEON_BASE),
+            StaticAbilityFragment::BaseStatSetter(0, WALKER_BASE),
         ],
     }],
     ..CardRules::EMPTY
@@ -84,7 +84,7 @@ const LED_COHORT: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::ControlledAttackWithAtLeastExceptPlaneswalkerSubtype {
-            subtype: "Gideon",
+            subtype: "Ajani",
             minimum: 2,
         },
         targets: TargetPlan::NONE,
@@ -139,8 +139,9 @@ fn enter_attacking(game: &mut Game, id: CardId, defender: CombatDefender) {
 
 #[test]
 fn triumph_choices_keep_exact_declared_attackers_and_apply_normal_sacrifice_replacements() {
-    let gideon = named("Gideon Blackblade");
-    let _rules = fixture_rules::activate(&[(named("Opt"), &TRIUMPH), (gideon, &OTHER_GIDEON)]);
+    let walker_type = named("Ajani, Strength of the Pride");
+    let _rules =
+        fixture_rules::activate(&[(named("Opt"), &TRIUMPH), (walker_type, &ANIMATED_WALKER)]);
     let attacker = Player::P0;
     let caster = attacker.other();
     let mut game = scenario(attacker);
@@ -150,7 +151,7 @@ fn triumph_choices_keep_exact_declared_attackers_and_apply_normal_sacrifice_repl
     let blinked = put(&mut game, attacker, "Hill Giant", Zone::Battlefield);
     let late = put(&mut game, attacker, "Goblin Piker", Zone::Hand);
     put(&mut game, caster, "Rest in Peace", Zone::Battlefield);
-    let gideon = walker(&mut game, caster, gideon);
+    let qualifying_walker = walker(&mut game, caster, walker_type);
     start_attackers(&mut game);
     for card in [first, second, blinked] {
         act(&mut game, Action::Attack { card });
@@ -165,9 +166,10 @@ fn triumph_choices_keep_exact_declared_attackers_and_apply_normal_sacrifice_repl
 
     act(&mut game, Action::Pass);
     cast(&mut game, spell, Some(Target::Player(attacker)));
-    let mut no_gideon = game.clone();
-    no_gideon.change_controller(no_gideon.object_ref(gideon), attacker);
-    for (mut branch, amount) in [(game, 2), (no_gideon, 1)] {
+    let mut no_qualifying_walker = game.clone();
+    no_qualifying_walker
+        .change_controller(no_qualifying_walker.object_ref(qualifying_walker), attacker);
+    for (mut branch, amount) in [(game, 2), (no_qualifying_walker, 1)] {
         pass_pair(&mut branch);
         let choice = branch.observe(attacker).effect_choice.unwrap();
         assert_eq!(choice.kind, EffectChoiceKind::SacrificeDeclaredCombatants);
@@ -252,22 +254,28 @@ fn triumph_choices_use_actual_blockers_and_reset_with_the_turn() {
 }
 
 #[test]
-fn gideon_counts_and_counters_only_the_actual_non_gideon_declaration_cohort() {
-    let gideon = named("Gideon Blackblade");
-    let oathsworn = named("Gideon, the Oathsworn");
-    let _rules = fixture_rules::activate(&[(gideon, &OTHER_GIDEON), (oathsworn, &LED_COHORT)]);
+fn attack_cohort_excludes_creatures_that_are_also_walkers_of_the_specified_subtype() {
+    let walker_type = named("Ajani, Strength of the Pride");
+    let leader_type = named("Chandra, Awakened Inferno");
+    let _rules =
+        fixture_rules::activate(&[(walker_type, &ANIMATED_WALKER), (leader_type, &LED_COHORT)]);
     let controller = Player::P0;
     let opponent = controller.other();
     let mut root = scenario(controller);
-    let leader = walker(&mut root, controller, oathsworn);
-    let other_gideon = walker(&mut root, controller, gideon);
+    let leader = walker(&mut root, controller, leader_type);
+    let animated_walker = walker(&mut root, controller, walker_type);
     let first = put(&mut root, controller, "Grizzly Bears", Zone::Battlefield);
     let second = put(&mut root, controller, "Bear Cub", Zone::Battlefield);
     let reserve = put(&mut root, controller, "Hill Giant", Zone::Battlefield);
     let late = put(&mut root, controller, "Goblin Piker", Zone::Hand);
-    assert_eq!(root.object_view(other_gideon).kinds & 65, 65);
+    assert_eq!(root.object_view(animated_walker).kinds & 65, 65);
     start_attackers(&mut root);
-    act(&mut root, Action::Attack { card: other_gideon });
+    act(
+        &mut root,
+        Action::Attack {
+            card: animated_walker,
+        },
+    );
     act(&mut root, Action::Attack { card: first });
     let mut under = root.clone();
     act(&mut under, Action::FinishAttackers);
@@ -289,7 +297,7 @@ fn gideon_counts_and_counters_only_the_actual_non_gideon_declaration_cohort() {
         (first, 1),
         (second, 1),
         (reserve, 0),
-        (other_gideon, 0),
+        (animated_walker, 0),
         (late, 0),
     ] {
         assert_eq!(root.counter_count(card, CounterKind::PlusOne), counters);
