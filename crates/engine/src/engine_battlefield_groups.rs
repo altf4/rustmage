@@ -207,6 +207,7 @@ impl Game {
         filter: ControlledPermanentFilter,
         stats: Stats,
         keywords: Keywords,
+        trigger: Option<u16>,
     ) {
         let Some(source) = item.source else { return };
         let recipients: Vec<_> = (0..self.state.objects.len())
@@ -214,6 +215,11 @@ impl Game {
             .filter(|&id| self.controlled_permanent_matches(id, item.controller, filter))
             .collect();
         self.grant_keyword_effects(&recipients, source.object, keywords);
+        if let Some(trigger) = trigger
+            && !recipients.is_empty()
+        {
+            self.grant_temporary_ability_to(item, trigger, &recipients);
+        }
         for id in recipients {
             self.state.objects[id as usize].growth += stats;
         }

@@ -8787,6 +8787,12 @@ pub enum Instruction {
         stats: Stats,
         keywords: Keywords,
     },
+    /// Apply both growth and an immutable granted trigger to the same exact cohort through cleanup.
+    BoostControlledPermanentsAndGrantTrigger {
+        filter: ControlledPermanentFilter,
+        stats: Stats,
+        trigger: u16,
+    },
     /// Grow each current controlled creature with the given effective name through cleanup.
     GrowNamedControlledCreatures {
         name: &'static str,

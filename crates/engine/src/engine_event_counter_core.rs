@@ -369,10 +369,21 @@ impl Game {
                     grant.ability,
                     Some(grant.timestamp),
                 ) {
+                    let mut context = grant.context();
+                    // The defending player comes from the attack, even if a
+                    // replacement changed the actual recipient of its damage.
+                    let attack = self
+                        .state
+                        .attackers
+                        .iter()
+                        .find(|attack| attack.card == dealer.card);
+                    context.defender = Some(
+                        self.defending_player_for_attack(attack.and_then(|attack| attack.defender)),
+                    );
                     self.queue_combat_damage_recipient(
                         &source,
                         usize::from(grant.ability),
-                        Some(Box::new(grant.context())),
+                        Some(Box::new(context)),
                         recipient,
                         receipt,
                     );

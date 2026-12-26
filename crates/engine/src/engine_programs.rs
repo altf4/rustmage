@@ -20139,7 +20139,20 @@ impl Game {
                     stats,
                     keywords,
                 } => {
-                    self.boost_controlled_permanents(&item, filter, stats, keywords);
+                    self.boost_controlled_permanents(&item, filter, stats, keywords, None);
+                }
+                Instruction::BoostControlledPermanentsAndGrantTrigger {
+                    filter,
+                    stats,
+                    trigger,
+                } => {
+                    self.boost_controlled_permanents(
+                        &item,
+                        filter,
+                        stats,
+                        Keywords::NONE,
+                        Some(trigger),
+                    );
                 }
                 Instruction::GrowNamedControlledCreatures {
                     name,

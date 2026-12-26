@@ -1498,7 +1498,7 @@ pub struct AttachmentTriggerView {
     pub grantor: ObjectRef,
     pub granting_card: Card,
     pub recipient: ObjectRef,
-    /// Present only for an attack-declaration event.
+    /// The defending player captured for an attack or its combat damage.
     pub defender: Option<Player>,
     /// True when the actual creature owns an ability granted by the Equipment.
     pub granted: bool,
