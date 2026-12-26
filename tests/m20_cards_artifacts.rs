@@ -341,6 +341,12 @@ fn mystic_forge_privately_exposes_and_casts_only_eligible_library_tops() {
             may_cast,
             "{name}"
         );
+        if may_cast {
+            let mut casting = game.clone();
+            cast(&mut casting, top, None);
+            pass_pair(&mut casting);
+            assert_eq!(casting.object_view(top).zone, Zone::Battlefield);
+        }
         activate(&mut game, forge, 0, None);
         assert!(game.object_view(forge).tapped);
         assert_eq!(game.state.players[player.index()].life, 19);
@@ -418,6 +424,13 @@ fn pattern_matcher_can_find_a_second_creatures_name_but_not_its_own() {
     cast(&mut game, source, None);
     pass_pair(&mut game);
     pass_pair(&mut game);
+    let library_before = game.state.players[player.index()].library.clone();
+    let mut declined = game.clone();
+    act(&mut declined, Action::ChooseOptional { accept: false });
+    assert_eq!(
+        declined.state.players[player.index()].library,
+        library_before
+    );
     let decision = Action::ChooseSearch {
         card: match_in_library,
     };
@@ -461,8 +474,9 @@ fn planeswalker_deck_tutors_can_search_each_zone_and_reveal_only_the_named_card(
             act(&mut game, Action::ChooseSearchZones { library, graveyard });
             if let Some(card) = selected {
                 reject(&mut game, Action::ChooseSearch { card: other });
-                assert!(game.observe(player.other()).search_choice.is_none());
                 act(&mut game, Action::ChooseSearch { card });
+                let public_choice = game.observe(player.other()).zone_search.unwrap();
+                assert!(public_choice.cards.is_none() && public_choice.selected.is_none());
                 if game.legal_actions().contains(&Action::FinishSearch) {
                     act(&mut game, Action::FinishSearch);
                 }
@@ -474,6 +488,7 @@ fn planeswalker_deck_tutors_can_search_each_zone_and_reveal_only_the_named_card(
                         .contains(&game.object_ref(card))
                 );
             } else {
+                act(&mut game, Action::FinishSearch);
                 settle(&mut game);
                 assert_eq!(game.object_view(discard).zone, Zone::Graveyard);
                 assert_eq!(game.object_view(top).zone, Zone::Library);
@@ -875,6 +890,29 @@ fn tales_end_counters_a_legendary_spell_and_rejects_an_ordinary_creature_spell()
             reject(&mut game, announcement);
         }
     }
+
+    for triggered in [false, true] {
+        let mut game = scenario(player);
+        let end = put(&mut game, player.other(), "Tale's End", Zone::Hand);
+        if triggered {
+            let sage = put(&mut game, player, "Savannah Sage", Zone::Hand);
+            cast(&mut game, sage, None);
+            pass_pair(&mut game);
+        } else {
+            let mender = put(&mut game, player, "Soulmender", Zone::Battlefield);
+            activate(&mut game, mender, 0, None);
+        }
+        let packet = game.state.stack.last().unwrap();
+        assert_eq!(
+            matches!(packet.kind, StackKind::TriggeredAbility { .. }),
+            triggered
+        );
+        let ability = Target::Stack(packet.id);
+        act(&mut game, Action::Pass);
+        cast(&mut game, end, Some(ability));
+        settle(&mut game);
+        assert_eq!(game.state.players[player.index()].life, 20);
+    }
 }
 
 #[test]
@@ -1217,6 +1255,10 @@ fn golos_may_decline_its_entry_search_or_put_a_nonbasic_land_onto_the_battlefiel
     let mut decline = game.clone();
     act(&mut decline, Action::ChooseOptional { accept: false });
     assert_eq!(decline.object_view(cave).zone, Zone::Library);
+    assert_eq!(
+        decline.state.players[player.index()].library,
+        game.state.players[player.index()].library
+    );
     act(&mut game, Action::ChooseOptional { accept: true });
     reject(&mut game, Action::ChooseSearch { card: wrong });
     act(&mut game, Action::ChooseSearch { card: cave });

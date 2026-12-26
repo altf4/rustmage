@@ -36,7 +36,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             program: &[Instruction::SearchFor {
                 player: PlayerSet::Controller,
-                required: true,
+                required: false,
                 spec: SearchSpec {
                     filter: SearchFilter::AnyOf(&[
                         SearchFilter::Name("Heart-Piercer Bow"),

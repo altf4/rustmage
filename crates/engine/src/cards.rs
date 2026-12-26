@@ -8230,8 +8230,8 @@ pub enum Instruction {
         amount: i32,
         subtype: &'static str,
     },
-    /// Require the event object to appear in the preceding damage receipt.
-    IfDealtDamageToEventObject {
+    /// Require a qualifying permanent to appear in the preceding damage receipt.
+    IfDealtDamageToRememberedPermanent {
         skip: usize,
     },
     /// Deal a live amount of damage to the exact event object without targeting.

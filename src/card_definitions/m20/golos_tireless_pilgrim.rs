@@ -14,17 +14,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::SearchFor {
-            player: PlayerSet::Controller,
-            required: false,
-            spec: SearchSpec {
-                filter: SearchFilter::Land,
-                maximum: 1,
-                destination: SearchDestination::Battlefield,
-                tapped: true,
-                reveal: false,
+        program: &[
+            Instruction::May { skip: 1 },
+            Instruction::SearchFor {
+                player: PlayerSet::Controller,
+                required: false,
+                spec: SearchSpec {
+                    filter: SearchFilter::Land,
+                    maximum: 1,
+                    destination: SearchDestination::Battlefield,
+                    tapped: true,
+                    reveal: false,
+                },
             },
-        }],
+        ],
     }],
     activated: &[ActivatedAbility {
         cost: ActivationCost {

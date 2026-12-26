@@ -1011,9 +1011,10 @@ fn leafkin_and_gift_of_paradise_mana_receive_only_the_printed_leyline_bonus() {
     game.clear_step_mana(false, false);
     game.state.players[player.index()].mana = [0; 6];
     let blue = [0, 2, 0, 0, 0, 0];
+    let grant = game.object_ref(aura);
     choose(
         &mut game,
-        |action| matches!(action, Action::ActivateMana { card, production, .. } if *card == land && *production == blue),
+        |action| matches!(action, Action::TapGrantedMana { card, grantor, production } if *card == land && *grantor == grant && *production == blue),
     );
     assert_eq!(game.state.players[player.index()].mana, blue);
 

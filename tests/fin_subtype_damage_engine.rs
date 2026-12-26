@@ -344,7 +344,7 @@ fn entrant_subtype_damage_checks_the_exact_recipient_after_prevention_and_redire
                     amount: 2,
                     subtype: "Dinosaur",
                 },
-                Instruction::IfDealtDamageToEventObject { skip: 1 },
+                Instruction::IfDealtDamageToRememberedPermanent { skip: 1 },
                 Instruction::Grow {
                     subject: Subject::Source,
                     power: 2,
@@ -388,7 +388,7 @@ fn entrant_subtype_damage_checks_the_exact_recipient_after_prevention_and_redire
     for (entrant, type_change, prevent, redirect, expected_damage, expected_power) in [
         ("Pugnacious Hammerskull", None, false, false, 2, 4),
         ("Pugnacious Hammerskull", None, true, false, 0, 2),
-        ("Pugnacious Hammerskull", None, false, true, 0, 2),
+        ("Pugnacious Hammerskull", None, false, true, 0, 4),
         (
             "Pugnacious Hammerskull",
             Some(&["Giant"][..]),

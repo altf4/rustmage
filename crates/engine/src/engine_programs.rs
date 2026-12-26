@@ -6716,6 +6716,25 @@ impl Game {
                             std::iter::once(subject.object)
                                 .chain(subject.additional_objects.iter().copied())
                         })
+                        .chain(
+                            item.event_object
+                                .as_deref()
+                                .filter(|_| item.reflexive_subject.is_none())
+                                .into_iter()
+                                .flat_map(|event| {
+                                    std::iter::once(event.object).chain(
+                                        event
+                                            .semantic_objects
+                                            .as_deref()
+                                            .into_iter()
+                                            .flatten()
+                                            .filter_map(|source| match *source {
+                                                DamageSourceRef::Object(object) => Some(object),
+                                                DamageSourceRef::StackObject { .. } => None,
+                                            }),
+                                    )
+                                }),
+                        )
                         .filter(|reference| {
                             self.on_battlefield(reference.card)
                                 && self.object_ref(reference.card) == *reference
@@ -18746,7 +18765,7 @@ impl Game {
                     self.apply_damage_batch(&events);
                 }
                 Instruction::IfDealtDamageToPlayer { skip }
-                | Instruction::IfDealtDamageToEventObject { skip }
+                | Instruction::IfDealtDamageToRememberedPermanent { skip }
                 | Instruction::IfDealtDamageToPermanentWithoutColor { skip, .. } => {
                     let resolution = self.state.resolving.as_mut().ok_or("active resolution")?;
                     let batch = resolution
@@ -18758,12 +18777,8 @@ impl Game {
                         Instruction::IfDealtDamageToPermanentWithoutColor { color, .. } => {
                             batch.missing_colors & (1 << color.index()) != 0
                         }
-                        Instruction::IfDealtDamageToEventObject { .. } => {
-                            item.event_object.as_ref().is_some_and(|event| {
-                                batch
-                                    .permanents
-                                    .is_some_and(|rows| rows.contains(&event.object))
-                            })
+                        Instruction::IfDealtDamageToRememberedPermanent { .. } => {
+                            batch.permanents.is_some_and(|rows| !rows.is_empty())
                         }
                         _ => batch.players != 0,
                     };

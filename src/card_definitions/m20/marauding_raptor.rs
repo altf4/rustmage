@@ -22,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: 2,
                 subtype: "Dinosaur",
             },
-            Instruction::IfDealtDamageToEventObject { skip: 1 },
+            Instruction::IfDealtDamageToRememberedPermanent { skip: 1 },
             Instruction::Grow {
                 subject: Subject::Source,
                 power: 2,
