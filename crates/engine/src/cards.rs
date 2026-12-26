@@ -13449,6 +13449,11 @@ pub enum TriggerCondition {
     /// One event for each declared attacker with the live keyword.
     ControlledCreatureAttacksWithKeyword(Keywords),
     ControlledCreatureAttacksWithEqualPowerToughness,
+    /// One event per matching creature with at least this signed power at declaration.
+    ControlledCreatureAttacksMatching {
+        filter: CreatureFilter,
+        power_min: i32,
+    },
     /// Once per declaration with a qualifying attacker, retaining the cohort.
     ControlledCreatureWithKeywordAttackDeclaration(Keywords),
     /// Once per declaration with at least this many creatures with the effective keyword.

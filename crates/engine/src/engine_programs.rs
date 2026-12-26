@@ -1761,6 +1761,7 @@ impl Game {
                     | TriggerCondition::ControlledSubtypeAttackAtLeast { .. }
                     | TriggerCondition::ControlledCreatureAttacksWithKeyword(_)
                     | TriggerCondition::ControlledCreatureAttacksWithEqualPowerToughness
+                    | TriggerCondition::ControlledCreatureAttacksMatching { .. }
                     | TriggerCondition::ControlledCreatureWithKeywordAttackDeclaration(_)
                     | TriggerCondition::ControlledCreatureWithKeywordAttackDeclarationAtLeast {
                         ..
@@ -4104,6 +4105,10 @@ impl Game {
                         toxic: bool,
                     },
                     EqualPowerToughness,
+                    Matching {
+                        filter: crate::cards::CreatureFilter,
+                        power_min: i32,
+                    },
                     Keyword(Keywords),
                     Counter(CounterKind),
                     Subtype {
@@ -4127,6 +4132,9 @@ impl Game {
                     }
                     TriggerCondition::ControlledCreatureAttacksWithEqualPowerToughness => {
                         Some(AttackRequirement::EqualPowerToughness)
+                    }
+                    TriggerCondition::ControlledCreatureAttacksMatching { filter, power_min } => {
+                        Some(AttackRequirement::Matching { filter, power_min })
                     }
                     TriggerCondition::ControlledCreatureAttacksWithKeyword(keyword) => {
                         Some(AttackRequirement::Keyword(keyword))
@@ -4159,6 +4167,15 @@ impl Game {
                             AttackRequirement::EqualPowerToughness => {
                                 let stats = self.stats(attacker.card);
                                 stats.power == stats.toughness
+                            }
+                            AttackRequirement::Matching { filter, power_min } => {
+                                let query = self.characteristic_query();
+                                query.creature_matches(
+                                    filter,
+                                    source.controller,
+                                    source.reference,
+                                    attacker.card,
+                                ) && query.stats(attacker.card).power >= i128::from(power_min)
                             }
                             AttackRequirement::Keyword(keyword) => {
                                 keyword == Keywords::NONE
@@ -4194,6 +4211,7 @@ impl Game {
                                 TriggerCondition::ControlledSubtypeAttacksAny(_)
                                     | TriggerCondition::ControlledCreatureAttacksWithCounter(_)
                                     | TriggerCondition::ControlledCreatureAttacksWithEqualPowerToughness
+                    | TriggerCondition::ControlledCreatureAttacksMatching { .. }
                                     | TriggerCondition::OtherControlledToxicCreatureAttacks
                                     | TriggerCondition::OtherControlledCreatureAttacks
                             ) {
