@@ -304,7 +304,7 @@ fn lilianas_triumph_checks_the_live_liliana_and_does_not_target() {
     pass_pair(&mut without);
     if matches!(without.state.pending, Pending::EffectChoice { .. }) {
         let object = without.object_ref(victim);
-        act(&mut without, Action::ChooseEffectObject { object });
+        act(&mut without, Action::Sacrifice { object });
     }
     settle(&mut without);
     assert_eq!(without.state.players[1].cards_discarded_this_turn, 0);
@@ -312,7 +312,7 @@ fn lilianas_triumph_checks_the_live_liliana_and_does_not_target() {
     pass_pair(&mut game);
     if matches!(game.state.pending, Pending::EffectChoice { .. }) {
         let object = game.object_ref(victim);
-        act(&mut game, Action::ChooseEffectObject { object });
+        act(&mut game, Action::Sacrifice { object });
     }
     if matches!(game.state.pending, Pending::EffectDiscard { .. }) {
         choose(&mut game, |action| matches!(action, Action::Discard { .. }));

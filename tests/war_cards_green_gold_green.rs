@@ -315,6 +315,12 @@ fn kronch_wrangler_only_triggers_for_qualifying_controlled_creature_entries() {
     assert!(game.keywords(wrangler).contains(Keywords::TRAMPLE));
     let big = put(&mut game, player, "Thundering Ceratok", Zone::Hand);
     cast(&mut game, big, None);
+    pass_pair(&mut game);
+    while matches!(game.state.pending, Pending::OrderTriggers { .. }) {
+        choose(&mut game, |action| {
+            matches!(action, Action::PutTrigger { .. })
+        });
+    }
     settle(&mut game);
     assert_eq!(game.counter_count(wrangler, CounterKind::PlusOne), 1);
 }

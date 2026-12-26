@@ -453,7 +453,8 @@ fn silverwing_looks_privately_at_the_exact_opposing_top_card() {
         assert!(game.keywords(bird).contains(Keywords::FLYING));
         assert_eq!(stats(&game, bird), (2, 3));
         let entitled = game.observe(player).known_library_top[player.other().index()].unwrap();
-        assert_eq!(entitled.object, game.object_ref(top));
+        assert_eq!(entitled.card, Card::from_name("Shock").unwrap());
+        assert_eq!(entitled.object, RevealedLibraryCard::FACE_ONLY);
         assert!(game.observe(player.other()).known_library_top[player.other().index()].is_none());
         game.move_object(top, Zone::Graveyard);
         assert!(game.observe(player).known_library_top[player.other().index()].is_none());
@@ -541,7 +542,7 @@ fn ugin_discounts_its_controllers_colorless_spells_and_returns_the_spirits_exact
         assert_eq!(destroy.counter_count(ugin, CounterKind::Loyalty), 1);
 
         game.state.players[player.index()].mana = [0; 6];
-        let cheap = put(&mut game, player, "Candy Trail", Zone::Hand);
+        let cheap = put(&mut game, player, "Goldvein Pick", Zone::Hand);
         let ordinary = put(&mut game, player, "Bear Cub", Zone::Hand);
         reject(&mut game, Action::AnnounceCast { card: ordinary });
         cast(&mut game, cheap, None);
@@ -581,5 +582,145 @@ fn ugin_discounts_its_controllers_colorless_spells_and_returns_the_spirits_exact
         game.prepare_triggers();
         settle(&mut game);
         assert_eq!(game.object_view(top).zone, Zone::Hand);
+    }
+}
+
+#[test]
+fn war_land_and_artifact_reprints_keep_their_exact_mana_and_charge_behavior() {
+    for player in [Player::P0, Player::P1] {
+        for (name, color) in [
+            ("Plains", ChoiceColor::White),
+            ("Island", ChoiceColor::Blue),
+            ("Swamp", ChoiceColor::Black),
+            ("Mountain", ChoiceColor::Red),
+            ("Forest", ChoiceColor::Green),
+        ] {
+            let mut game = scenario(player);
+            let land = put(&mut game, player, name, Zone::Hand);
+            act(&mut game, Action::PlayLand { card: land });
+            act(&mut game, Action::TapMana { card: land });
+            assert!(game.object_view(land).tapped);
+            assert_eq!(game.state.players[player.index()].mana[color.index()], 9);
+        }
+        for (name, a, b) in [
+            ("Orzhov Guildgate", ChoiceColor::White, ChoiceColor::Black),
+            ("Simic Guildgate", ChoiceColor::Blue, ChoiceColor::Green),
+        ] {
+            let mut game = scenario(player);
+            let land = put(&mut game, player, name, Zone::Hand);
+            act(&mut game, Action::PlayLand { card: land });
+            assert!(game.object_view(land).tapped);
+            assert!(game.has_subtype(land, "Gate"));
+            game.state.objects[land as usize].tapped = false;
+            let wanted: Vec<_> = [a, b]
+                .into_iter()
+                .map(|color| {
+                    let mut mana = [0; 6];
+                    mana[color.index()] = 1;
+                    mana
+                })
+                .collect();
+            let offered = pair_productions(&game, land);
+            assert_eq!(offered.len(), 2);
+            assert!(wanted.iter().all(|mana| offered.contains(mana)));
+        }
+
+        let mut game = scenario(player);
+        let prismite = put(&mut game, player, "Prismite", Zone::Hand);
+        cast(&mut game, prismite, None);
+        settle(&mut game);
+        assert_eq!(stats(&game, prismite), (2, 1));
+        game.state.players[player.index()].mana = [0, 0, 0, 0, 0, 4];
+        for mana in [[1, 0, 0, 0, 0, 0], [0, 1, 0, 0, 0, 0]] {
+            choose(&mut game, |action| {
+                matches!(action, Action::ActivateMana { card, production, .. }
+                if *card == prismite && *production == mana)
+            });
+            assert!(!game.object_view(prismite).tapped);
+        }
+        assert_eq!(game.state.players[player.index()].mana, [1, 1, 0, 0, 0, 0]);
+
+        let mut game = scenario(player);
+        let blast_zone = put(&mut game, player, "Blast Zone", Zone::Hand);
+        act(&mut game, Action::PlayLand { card: blast_zone });
+        assert_eq!(game.counter_count(blast_zone, CounterKind::Charge), 1);
+        act(
+            &mut game,
+            Action::AnnounceActivate {
+                card: blast_zone,
+                ability: 1,
+                counter_payment: Counters::default(),
+            },
+        );
+        act(&mut game, Action::ChooseX { value: 1 });
+        pay(&mut game);
+        settle(&mut game);
+        assert_eq!(game.counter_count(blast_zone, CounterKind::Charge), 2);
+        game.state.objects[blast_zone as usize].tapped = false;
+        let swept = put(&mut game, player.other(), "Bear Cub", Zone::Battlefield);
+        let spared = put(&mut game, player, "Candy Trail", Zone::Battlefield);
+        activate(&mut game, blast_zone, 2, &[]);
+        assert_eq!(game.object_view(blast_zone).zone, Zone::Graveyard);
+        settle(&mut game);
+        assert_eq!(game.object_view(swept).zone, Zone::Graveyard);
+        assert!(game.on_battlefield(spared));
+    }
+}
+
+#[test]
+fn war_factories_preserve_their_printed_characteristics_and_exact_granted_effects() {
+    let factories = [
+        (11154, "Spirit", 0, 2, 2, Keywords::NONE),
+        (11155, "Soldier", 1, 2, 2, Keywords::VIGILANCE),
+        (11156, "Wall", 1, 0, 3, Keywords::DEFENDER),
+        (11157, "Wizard", 2, 2, 2, Keywords::NONE),
+        (11158, "Assassin", 4, 1, 1, Keywords::DEATHTOUCH),
+        (11159, "Zombie Army", 4, 0, 0, Keywords::NONE),
+        (11160, "Zombie Warrior", 4, 4, 4, Keywords::VIGILANCE),
+        (11161, "Citizen", 31, 2, 2, Keywords::NONE),
+        (11162, "Wolf", 17, 3, 3, Keywords::NONE),
+    ];
+    for (id, subtypes, colors, power, toughness, keywords) in factories {
+        let card = Card::from_catalogue_id(id);
+        assert_eq!(card.token_info().unwrap().subtypes, subtypes);
+        assert_eq!(card.colors(), colors);
+        assert!(matches!(card.effect(), Effect::Creature(p, t) if (p, t) == (power, toughness)));
+        assert!(card.keywords().contains(keywords));
+    }
+    assert!(Card::from_catalogue_id(11162).is_legendary());
+    assert!(Card::from_catalogue_id(11163).is_emblem());
+
+    for player in [Player::P0, Player::P1] {
+        let mut game = scenario(player);
+        let factory = Card::from_catalogue_id(11158);
+        game.create_tokens(player, factory, 1, false);
+        let assassin = game.controlled_token_ids(player).next().unwrap();
+        let victim = put(
+            &mut game,
+            player.other(),
+            "Karn, the Great Creator",
+            Zone::Battlefield,
+        );
+        game.add_counter(victim, CounterKind::Loyalty, 5);
+        game.apply_damage_batch(&[DamageEvent {
+            source: game.damage_source(assassin),
+            target: Target::Card(victim),
+            amount: 1,
+            combat: false,
+            preventable: true,
+        }]);
+        assert_eq!(game.counter_count(victim, CounterKind::Loyalty), 4);
+        game.prepare_triggers();
+        settle(&mut game);
+        assert_eq!(game.object_view(victim).zone, Zone::Graveyard);
+
+        let friendly = put(&mut game, player, "Forest", Zone::Battlefield);
+        let enemy = put(&mut game, player.other(), "Forest", Zone::Battlefield);
+        game.create_emblem(player, Card::from_catalogue_id(11163));
+        assert!(game.keywords(friendly).contains(Keywords::INDESTRUCTIBLE));
+        assert!(!game.keywords(enemy).contains(Keywords::INDESTRUCTIBLE));
+        game.destroy_objects_outcome([game.object_ref(friendly), game.object_ref(enemy)]);
+        assert!(game.on_battlefield(friendly));
+        assert_eq!(game.object_view(enemy).zone, Zone::Graveyard);
     }
 }

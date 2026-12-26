@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "4e37e6fba316813fd22d7a222f2b5c3bff4f0a4a1b48e687a2f2a951e3d69ada",
+  "catalogue_version": "ee2f6f2a1850534afd73eaaa475edfdf35b2dc0d22c3f3ea1e4effdafcedb12a",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 9909,
+  "implemented_total": 10017,
   "token_definitions": 382,
   "emblem_definitions": 41,
   "adventure_definitions": 105,
@@ -79458,8 +79458,8 @@
     {
       "name": "Ahn-Crop Invader",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/ahn_crop_invader.rs",
       "set": "war"
     },
@@ -79498,16 +79498,16 @@
     {
       "name": "Arboreal Grazer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/arboreal_grazer.rs",
       "set": "war"
     },
     {
       "name": "Arlinn's Wolf",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/arlinn_s_wolf.rs",
       "set": "war"
     },
@@ -79522,8 +79522,8 @@
     {
       "name": "Ashiok's Skulker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/ashiok_s_skulker.rs",
       "set": "war"
     },
@@ -79538,16 +79538,16 @@
     {
       "name": "Augur of Bolas",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/augur_of_bolas.rs",
       "set": "war"
     },
     {
       "name": "Aven Eternal",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/aven_eternal.rs",
       "set": "war"
     },
@@ -79570,16 +79570,16 @@
     {
       "name": "Banehound",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/banehound.rs",
       "set": "war"
     },
     {
       "name": "Battlefield Promotion",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/battlefield_promotion.rs",
       "set": "war"
     },
@@ -79594,24 +79594,24 @@
     {
       "name": "Bleeding Edge",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/bleeding_edge.rs",
       "set": "war"
     },
     {
       "name": "Blindblast",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/blindblast.rs",
       "set": "war"
     },
     {
       "name": "Bloom Hulk",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/bloom_hulk.rs",
       "set": "war"
     },
@@ -79626,24 +79626,24 @@
     {
       "name": "Bond of Discipline",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/bond_of_discipline.rs",
       "set": "war"
     },
     {
       "name": "Bond of Flourishing",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/bond_of_flourishing.rs",
       "set": "war"
     },
     {
       "name": "Bond of Insight",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/bond_of_insight.rs",
       "set": "war"
     },
@@ -79658,16 +79658,16 @@
     {
       "name": "Bond of Revival",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/bond_of_revival.rs",
       "set": "war"
     },
     {
       "name": "Bulwark Giant",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/bulwark_giant.rs",
       "set": "war"
     },
@@ -79682,8 +79682,8 @@
     {
       "name": "Callous Dismissal",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/callous_dismissal.rs",
       "set": "war"
     },
@@ -79698,8 +79698,8 @@
     {
       "name": "Centaur Nurturer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/centaur_nurturer.rs",
       "set": "war"
     },
@@ -79714,8 +79714,8 @@
     {
       "name": "Challenger Troll",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/challenger_troll.rs",
       "set": "war"
     },
@@ -79746,16 +79746,16 @@
     {
       "name": "Charity Extractor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/charity_extractor.rs",
       "set": "war"
     },
     {
       "name": "Charmed Stray",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/charmed_stray.rs",
       "set": "war"
     },
@@ -79770,24 +79770,24 @@
     {
       "name": "Commence the Endgame",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/commence_the_endgame.rs",
       "set": "war"
     },
     {
       "name": "Contentious Plan",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/contentious_plan.rs",
       "set": "war"
     },
     {
       "name": "Courage in Crisis",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/courage_in_crisis.rs",
       "set": "war"
     },
@@ -79802,8 +79802,8 @@
     {
       "name": "Crush Dissent",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/crush_dissent.rs",
       "set": "war"
     },
@@ -79818,16 +79818,16 @@
     {
       "name": "Davriel's Shadowfugue",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/davriel_s_shadowfugue.rs",
       "set": "war"
     },
     {
       "name": "Davriel, Rogue Shadowmage",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/davriel_rogue_shadowmage.rs",
       "set": "war"
     },
@@ -79866,8 +79866,8 @@
     {
       "name": "Desperate Lunge",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/desperate_lunge.rs",
       "set": "war"
     },
@@ -79930,8 +79930,8 @@
     {
       "name": "Dreadhorde Invasion",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/dreadhorde_invasion.rs",
       "set": "war"
     },
@@ -79946,16 +79946,16 @@
     {
       "name": "Dreadmalkin",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/dreadmalkin.rs",
       "set": "war"
     },
     {
       "name": "Duskmantle Operative",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/duskmantle_operative.rs",
       "set": "war"
     },
@@ -79970,16 +79970,16 @@
     {
       "name": "Emergence Zone",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/emergence_zone.rs",
       "set": "war"
     },
     {
       "name": "Enforcer Griffin",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/enforcer_griffin.rs",
       "set": "war"
     },
@@ -79994,16 +79994,16 @@
     {
       "name": "Erratic Visionary",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/erratic_visionary.rs",
       "set": "war"
     },
     {
       "name": "Eternal Skylord",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/eternal_skylord.rs",
       "set": "war"
     },
@@ -80018,8 +80018,8 @@
     {
       "name": "Evolution Sage",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/evolution_sage.rs",
       "set": "war"
     },
@@ -80058,8 +80058,8 @@
     {
       "name": "Finale of Glory",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/finale_of_glory.rs",
       "set": "war"
     },
@@ -80074,32 +80074,32 @@
     {
       "name": "Firemind Vessel",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/firemind_vessel.rs",
       "set": "war"
     },
     {
       "name": "Flux Channeler",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/flux_channeler.rs",
       "set": "war"
     },
     {
       "name": "Forced Landing",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/forced_landing.rs",
       "set": "war"
     },
     {
       "name": "Gateway Plaza",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/gateway_plaza.rs",
       "set": "war"
     },
@@ -80162,8 +80162,8 @@
     {
       "name": "Goblin Assault Team",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/goblin_assault_team.rs",
       "set": "war"
     },
@@ -80194,48 +80194,48 @@
     {
       "name": "God-Eternal Rhonas",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/god_eternal_rhonas.rs",
       "set": "war"
     },
     {
       "name": "God-Pharaoh's Statue",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/god_pharaoh_s_statue.rs",
       "set": "war"
     },
     {
       "name": "Grateful Apparition",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/grateful_apparition.rs",
       "set": "war"
     },
     {
       "name": "Grim Initiate",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/grim_initiate.rs",
       "set": "war"
     },
     {
       "name": "Guild Globe",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/guild_globe.rs",
       "set": "war"
     },
     {
       "name": "Guildpact Informant",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/guildpact_informant.rs",
       "set": "war"
     },
@@ -80258,8 +80258,8 @@
     {
       "name": "Herald of the Dreadhorde",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/herald_of_the_dreadhorde.rs",
       "set": "war"
     },
@@ -80290,8 +80290,8 @@
     {
       "name": "Ignite the Beacon",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/ignite_the_beacon.rs",
       "set": "war"
     },
@@ -80306,8 +80306,8 @@
     {
       "name": "Interplanar Beacon",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/interplanar_beacon.rs",
       "set": "war"
     },
@@ -80322,16 +80322,16 @@
     {
       "name": "Invading Manticore",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/invading_manticore.rs",
       "set": "war"
     },
     {
       "name": "Iron Bully",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/iron_bully.rs",
       "set": "war"
     },
@@ -80402,24 +80402,24 @@
     {
       "name": "Karn's Bastion",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/karn_s_bastion.rs",
       "set": "war"
     },
     {
       "name": "Karn, the Great Creator",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/karn_the_great_creator.rs",
       "set": "war"
     },
     {
       "name": "Kasmina's Transmutation",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/kasmina_s_transmutation.rs",
       "set": "war"
     },
@@ -80450,8 +80450,8 @@
     {
       "name": "Kiora's Dambreaker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/kiora_s_dambreaker.rs",
       "set": "war"
     },
@@ -80466,8 +80466,8 @@
     {
       "name": "Kraul Stinger",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/kraul_stinger.rs",
       "set": "war"
     },
@@ -80482,40 +80482,40 @@
     {
       "name": "Kronch Wrangler",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/kronch_wrangler.rs",
       "set": "war"
     },
     {
       "name": "Law-Rune Enforcer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/law_rune_enforcer.rs",
       "set": "war"
     },
     {
       "name": "Lazotep Behemoth",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/lazotep_behemoth.rs",
       "set": "war"
     },
     {
       "name": "Lazotep Plating",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/lazotep_plating.rs",
       "set": "war"
     },
     {
       "name": "Lazotep Reaver",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/lazotep_reaver.rs",
       "set": "war"
     },
@@ -80530,8 +80530,8 @@
     {
       "name": "Liliana's Triumph",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/liliana_s_triumph.rs",
       "set": "war"
     },
@@ -80546,32 +80546,32 @@
     {
       "name": "Loxodon Sergeant",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/loxodon_sergeant.rs",
       "set": "war"
     },
     {
       "name": "Mana Geode",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/mana_geode.rs",
       "set": "war"
     },
     {
       "name": "Martyr for the Cause",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/martyr_for_the_cause.rs",
       "set": "war"
     },
     {
       "name": "Massacre Girl",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/massacre_girl.rs",
       "set": "war"
     },
@@ -80602,24 +80602,24 @@
     {
       "name": "Mobilized District",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/mobilized_district.rs",
       "set": "war"
     },
     {
       "name": "Mowu, Loyal Companion",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/mowu_loyal_companion.rs",
       "set": "war"
     },
     {
       "name": "Naga Eternal",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/naga_eternal.rs",
       "set": "war"
     },
@@ -80706,8 +80706,8 @@
     {
       "name": "No Escape",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/no_escape.rs",
       "set": "war"
     },
@@ -80722,8 +80722,8 @@
     {
       "name": "Ob Nixilis's Cruelty",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/ob_nixilis_s_cruelty.rs",
       "set": "war"
     },
@@ -80738,8 +80738,8 @@
     {
       "name": "Paradise Druid",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/paradise_druid.rs",
       "set": "war"
     },
@@ -80770,16 +80770,16 @@
     {
       "name": "Pollenbright Druid",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/pollenbright_druid.rs",
       "set": "war"
     },
     {
       "name": "Pouncing Lynx",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/pouncing_lynx.rs",
       "set": "war"
     },
@@ -80794,16 +80794,16 @@
     {
       "name": "Primordial Wurm",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/primordial_wurm.rs",
       "set": "war"
     },
     {
       "name": "Prison Realm",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/prison_realm.rs",
       "set": "war"
     },
@@ -80834,24 +80834,24 @@
     {
       "name": "Rally of Wings",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/rally_of_wings.rs",
       "set": "war"
     },
     {
       "name": "Ravnica at War",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/ravnica_at_war.rs",
       "set": "war"
     },
     {
       "name": "Relentless Advance",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/relentless_advance.rs",
       "set": "war"
     },
@@ -80866,8 +80866,8 @@
     {
       "name": "Rising Populace",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/rising_populace.rs",
       "set": "war"
     },
@@ -80898,8 +80898,8 @@
     {
       "name": "Saheeli's Silverwing",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/saheeli_s_silverwing.rs",
       "set": "war"
     },
@@ -80946,16 +80946,16 @@
     {
       "name": "Shriekdiver",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/shriekdiver.rs",
       "set": "war"
     },
     {
       "name": "Silent Submersible",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/silent_submersible.rs",
       "set": "war"
     },
@@ -80970,8 +80970,8 @@
     {
       "name": "Sky Theater Strix",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/sky_theater_strix.rs",
       "set": "war"
     },
@@ -81026,32 +81026,32 @@
     {
       "name": "Spellkeeper Weird",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/spellkeeper_weird.rs",
       "set": "war"
     },
     {
       "name": "Steady Aim",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/steady_aim.rs",
       "set": "war"
     },
     {
       "name": "Stealth Mission",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/stealth_mission.rs",
       "set": "war"
     },
     {
       "name": "Storm the Citadel",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/storm_the_citadel.rs",
       "set": "war"
     },
@@ -81066,16 +81066,16 @@
     {
       "name": "Sunblade Angel",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/sunblade_angel.rs",
       "set": "war"
     },
     {
       "name": "Tamiyo's Epiphany",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/tamiyo_s_epiphany.rs",
       "set": "war"
     },
@@ -81114,16 +81114,16 @@
     {
       "name": "Teyo's Lightshield",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/teyo_s_lightshield.rs",
       "set": "war"
     },
     {
       "name": "Teyo, the Shieldmage",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/teyo_the_shieldmage.rs",
       "set": "war"
     },
@@ -81154,16 +81154,16 @@
     {
       "name": "Thunder Drake",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/thunder_drake.rs",
       "set": "war"
     },
     {
       "name": "Thundering Ceratok",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/thundering_ceratok.rs",
       "set": "war"
     },
@@ -81194,16 +81194,16 @@
     {
       "name": "Tithebearer Giant",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/tithebearer_giant.rs",
       "set": "war"
     },
     {
       "name": "Toll of the Invasion",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/toll_of_the_invasion.rs",
       "set": "war"
     },
@@ -81226,16 +81226,16 @@
     {
       "name": "Topple the Statue",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/topple_the_statue.rs",
       "set": "war"
     },
     {
       "name": "Totally Lost",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/totally_lost.rs",
       "set": "war"
     },
@@ -81250,16 +81250,16 @@
     {
       "name": "Ugin's Conjurant",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/ugin_s_conjurant.rs",
       "set": "war"
     },
     {
       "name": "Ugin, the Ineffable",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/ugin_the_ineffable.rs",
       "set": "war"
     },
@@ -81274,8 +81274,8 @@
     {
       "name": "Vivien's Grizzly",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/vivien_s_grizzly.rs",
       "set": "war"
     },
@@ -81290,16 +81290,16 @@
     {
       "name": "Vizier of the Scorpion",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/vizier_of_the_scorpion.rs",
       "set": "war"
     },
     {
       "name": "Vraska's Finisher",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/vraska_s_finisher.rs",
       "set": "war"
     },
@@ -81314,24 +81314,24 @@
     {
       "name": "Wanderer's Strike",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/wanderer_s_strike.rs",
       "set": "war"
     },
     {
       "name": "War Screecher",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/war_screecher.rs",
       "set": "war"
     },
     {
       "name": "Wardscale Crocodile",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/wardscale_crocodile.rs",
       "set": "war"
     },
