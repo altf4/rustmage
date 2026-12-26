@@ -1,5 +1,6 @@
 use rustmage as _;
 mod m20_cards_black_red_combat;
+mod m20_cards_black_red_resources;
 mod m20_cards_white_blue;
 mod m20_cards_white_blue_interactions;
 mod m20_cards_white_blue_first;

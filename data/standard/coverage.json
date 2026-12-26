@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "fff318bf4b15e7a0f3f1828e63d2624ecebca0ba6903e8a89b9be3ac8fafd250",
+  "catalogue_version": "bdc0ebbf30f2aaff1e8652a101f66e40b9358e84e3a307eccaa828017e53f11f",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 9761,
+  "implemented_total": 9774,
   "token_definitions": 373,
   "emblem_definitions": 40,
   "adventure_definitions": 105,
@@ -77522,8 +77522,8 @@
     {
       "name": "Blightbeetle",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/blightbeetle.rs",
       "set": "m20"
     },
@@ -77546,16 +77546,16 @@
     {
       "name": "Bloodsoaked Altar",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/bloodsoaked_altar.rs",
       "set": "m20"
     },
     {
       "name": "Bloodthirsty Aerialist",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/bloodthirsty_aerialist.rs",
       "set": "m20"
     },
@@ -77578,8 +77578,8 @@
     {
       "name": "Boneclad Necromancer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/boneclad_necromancer.rs",
       "set": "m20"
     },
@@ -77874,8 +77874,8 @@
     {
       "name": "Dread Presence",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/dread_presence.rs",
       "set": "m20"
     },
@@ -77906,8 +77906,8 @@
     {
       "name": "Embodiment of Agonies",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/embodiment_of_agonies.rs",
       "set": "m20"
     },
@@ -77922,8 +77922,8 @@
     {
       "name": "Epicure of Blood",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/epicure_of_blood.rs",
       "set": "m20"
     },
@@ -77954,8 +77954,8 @@
     {
       "name": "Fathom Fleet Cutthroat",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/fathom_fleet_cutthroat.rs",
       "set": "m20"
     },
@@ -78146,8 +78146,8 @@
     {
       "name": "Gorging Vulture",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/gorging_vulture.rs",
       "set": "m20"
     },
@@ -78202,8 +78202,8 @@
     {
       "name": "Gruesome Scourger",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/gruesome_scourger.rs",
       "set": "m20"
     },
@@ -78354,8 +78354,8 @@
     {
       "name": "Knight of the Ebon Legion",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/knight_of_the_ebon_legion.rs",
       "set": "m20"
     },
@@ -78498,8 +78498,8 @@
     {
       "name": "Marauding Raptor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/marauding_raptor.rs",
       "set": "m20"
     },
@@ -79066,8 +79066,8 @@
     {
       "name": "Sorin, Imperious Bloodlord",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/sorin_imperious_bloodlord.rs",
       "set": "m20"
     },
