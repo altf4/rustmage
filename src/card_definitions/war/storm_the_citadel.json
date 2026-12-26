@@ -90,5 +90,6 @@
     "oracle_text_sha256": "d20e322e1e22760d994dd9733eb2827b0091a15a0675cd2b52713d1ffa3f177c",
     "response_sha256": "421467113aff7a9e155a8587e36a0dad119e93eb07d1a400d588c15a7a4fdff1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_green_gold_green.rs::storm_the_citadel_grants_only_the_existing_cohort_a_defender_scoped_combat_trigger"
 }

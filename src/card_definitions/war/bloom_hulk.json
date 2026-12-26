@@ -55,5 +55,6 @@
     "oracle_text_sha256": "cb5ca7ba3fc3d5a97ebec1f74038553bf3d9c7a11a945594c41543c58538b8f8",
     "response_sha256": "40597d1097bff78b08ab061a51e1c0fa44ff12161b79cd528928263a7ce45cbf"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_green_gold_green.rs::green_proliferate_follows_creature_entry_landfall_and_earlier_target_counters"
 }

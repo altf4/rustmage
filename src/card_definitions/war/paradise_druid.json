@@ -80,5 +80,6 @@
     "oracle_text_sha256": "6c23971eee96708aacdc1df4a84f6e10d28fc871690591ba553f9381ee6cd01c",
     "response_sha256": "40597d1097bff78b08ab061a51e1c0fa44ff12161b79cd528928263a7ce45cbf"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_green_gold_green.rs::paradise_druid_loses_hexproof_when_tapped_and_wardscale_keeps_it"
 }

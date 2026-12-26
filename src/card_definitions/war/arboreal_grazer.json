@@ -65,5 +65,6 @@
     "oracle_text_sha256": "ca34bc287c6d39d2c03d5b7591c32c9bef302b228573000251d81aa5305fe6dd",
     "response_sha256": "40597d1097bff78b08ab061a51e1c0fa44ff12161b79cd528928263a7ce45cbf"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_green_gold_green.rs::arboreal_grazer_offers_one_private_tapped_land_entry_or_decline"
 }

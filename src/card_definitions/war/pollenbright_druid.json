@@ -80,5 +80,6 @@
     "oracle_text_sha256": "577ebd411527d52c02738b7b215b5eb9bb69a75c984431096daf456d30ff77dd",
     "response_sha256": "40597d1097bff78b08ab061a51e1c0fa44ff12161b79cd528928263a7ce45cbf"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_green_gold_green.rs::pollenbright_druid_selects_its_counter_target_only_for_the_first_mode"
 }

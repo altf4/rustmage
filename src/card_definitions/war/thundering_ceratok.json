@@ -70,5 +70,6 @@
     "oracle_text_sha256": "2f5b3453db5949ec051c1f4d267842e0b80f2bbf1f5b0fd7c915c7ce6cedda9b",
     "response_sha256": "421467113aff7a9e155a8587e36a0dad119e93eb07d1a400d588c15a7a4fdff1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_green_gold_green.rs::thundering_ceratok_grants_trample_to_other_current_creatures_only"
 }
