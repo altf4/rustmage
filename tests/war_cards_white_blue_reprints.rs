@@ -52,6 +52,7 @@ fn war_divine_arrow_deals_four_to_an_attacker_or_blocker() {
     pass_pair(&mut game);
     act(&mut game, Action::Block { attacker, blocker });
     act(&mut game, Action::FinishBlockers);
+    game.state.players[p.index()].mana = [1, 0, 0, 0, 0, 1];
     act(&mut game, Action::AnnounceCast { card: arrow });
     reject(&mut game, target(idle));
     for card in [attacker, blocker] {
@@ -81,8 +82,8 @@ fn war_revelation_draws_x_and_the_threshold_shuffles_untaps_and_removes_hand_lim
         pass_pair(&mut game);
         if x == 10 {
             let object = game.object_ref(land);
-            act(&mut game, Action::ChooseEffectObject { object });
-            act(&mut game, Action::FinishEffectChoice);
+            act(&mut game, Action::SelectLand { object });
+            act(&mut game, Action::FinishLandSelection);
             assert_ne!(game.object_view(grave).zone, Zone::Graveyard);
             assert!(!game.object_view(land).tapped);
         } else {
