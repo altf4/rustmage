@@ -12,14 +12,16 @@ fn pass_pair(game: &mut Game) {
 }
 
 fn pay_open_costs(game: &mut Game) {
-    while matches!(game.state.pending, Pending::CastCosts { .. }) {
-        choose(game, |action| {
-            matches!(action, Action::ChooseCastCost { .. })
-        });
+    for _ in 0..8 {
+        match game.state.pending {
+            Pending::CastCosts { .. } => choose(game, |action| {
+                matches!(action, Action::ChooseCastCost { .. })
+            }),
+            Pending::PayCosts { .. } => pay(game),
+            _ => return,
+        }
     }
-    if matches!(game.state.pending, Pending::PayCosts { .. }) {
-        pay(game);
-    }
+    panic!("announcement did not finish its costs");
 }
 
 fn cast_named(game: &mut Game, name: &str, target: Option<Target>) -> CardId {
@@ -361,13 +363,20 @@ fn spark_harvest_can_pay_its_additional_mana_when_no_creature_can_be_sacrificed(
     let mut game = scenario(P);
     let victim = walker(&mut game, Q, "Vivien, Arkbow Ranger", 5);
     let spell = put(&mut game, P, "Spark Harvest", Zone::Hand);
+    game.state.players[0].mana = [0, 0, 2, 0, 0, 3];
     act(&mut game, Action::AnnounceCast { card: spell });
+    let routes: Vec<_> = game
+        .legal_actions()
+        .into_iter()
+        .filter(|action| matches!(action, Action::ChooseSpellCost { .. }))
+        .collect();
+    assert_eq!(routes.len(), 1);
+    act(&mut game, routes[0]);
     target(&mut game, victim);
-    let life = game.state.players[0].life;
     pay_open_costs(&mut game);
     settle(&mut game);
     assert_eq!(game.object_view(victim).zone, Zone::Graveyard);
-    assert_eq!(game.state.players[0].life, life);
+    assert_eq!(game.state.players[0].mana, [0; 6]);
 }
 
 #[test]
