@@ -167,12 +167,24 @@ check_record!(
 );
 
 check_record!(
+    PlayerCastGrantsView,
+    switch [],
+    replay [
+        artifact_generic_reduction, generic_cost_increase, next_spell_generic_reduction,
+        next_instant_sorcery_generic_reduction, face_down_generic_reduction,
+        next_red_or_green_creature_free, free_hand_cast, next_spell_uncounterable,
+        controlled_spells_uncounterable, sorcery_flash, next_noncreature_artifact_affinity,
+        graveyard_spells_and_exile_cards, controlled_planeswalker_loyalty_twice
+    ]
+);
+
+check_record!(
     PlayerState,
     switch [],
     replay [
         commander, turns_started, has_begun_extra_turn_this_game, enduring_story,
         cannot_gain_life_for_game, cannot_gain_life_until_cleanup, speed,
-        speed_triggered_this_turn, turn_facts, hexproof_until_end_turn,
+        speed_triggered_this_turn, turn_facts, hexproof_until_end_turn, hexproof_colors_until_end_turn,
         token_creation_attempted_this_turn, mountain_mana_bonus, jace_loyalty_anytime,
         planeswalker_loyalty_prohibited, library_top_life_play, library_top_play,
         opposing_library_top_play, exile_opposing_creature_deaths, no_maximum_hand_size,
@@ -211,6 +223,12 @@ check_record!(
 );
 
 check_record!(
+    TriggerSourceMoveView,
+    switch [],
+    replay [before, owner, after, origin, destination, melded_after, merged_after]
+);
+
+check_record!(
     SpellView,
     switch [],
     replay [
@@ -246,7 +264,7 @@ check_record!(
 check_record!(
     programs::RememberedDamage,
     switch [],
-    replay [permanents, creatures_only, missing_colors, players, amount]
+    replay [permanents, creatures_only, permanent_subtype, missing_colors, players, amount]
 );
 
 check_record!(
@@ -265,6 +283,12 @@ check_record!(
         library, selection, return_attachment, search, deferred_search_shuffle, search_result,
         exile_name_search, optional_searches, choice
     ]
+);
+
+check_record!(
+    OptionalSearchSequence,
+    switch [],
+    replay [players, next, land_controller_only, simultaneous, maximum, tapped, required_top]
 );
 
 check_record!(
@@ -306,6 +330,7 @@ check_record!(
         hand, hand_library_search, zone_search, library_cast, deployment, piles, keep_types,
         sacrifice, links, card_names, entry_emblems, evidence_links, craft_links,
         free_cast_uses, free_cast_approvals, exile_zero_uses, graveyard_paid_permissions,
+        ordinary_graveyard_plays,
         paid_exile_allowances, collected_exiles, linked_exile_mode, linked_exile_selected,
         legendary_search, delayed_steps, play_grants, play_approvals, library_entry_counter,
         null_cast_links, secret_creature_types, hidden, last_public_exile_marker
@@ -313,7 +338,23 @@ check_record!(
 );
 
 check_record!(
+    PaidGraveyardCastPermission,
+    switch [],
+    replay [
+        id, source, player, turn, entry_counter, additional_types, repeat_with_forage,
+        instant_sorcery_any_graveyard, exact_card, play_tapped, ordinary_play,
+        own_creature_target_surcharge
+    ]
+);
+
+check_record!(
     search_game::SearchChance,
     switch [orders],
     replay [counts, opening, invalid]
+);
+
+check_record!(
+    DamageSource,
+    switch [],
+    replay [exile_damaged_if_dies_this_turn, facts, object, reference, controller, keywords]
 );

@@ -1,0 +1,55 @@
+{
+  "name": "Moat Piranhas",
+  "catalogue_id": 10800,
+  "oracle_id": "40057917-4a88-4316-bc5b-efc0ada1ddff",
+  "facts_sha256": "d9bcfe0e9f3d7a8c1e455a13381c7bd3e91ee9ecb55dd7a9f032de1877183181",
+  "physical_metadata_sha256": "8617ff7c3aaf650066868bfc96402d8d042d27af9ccfeff822ee100f95a1b3e5",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/m/MoatPiranhas.java",
+  "java_sha256": "71b4f4921426430002275427eecdbeb12bf900d859fa8631696d9725805949ba",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/DefenderAbility.java",
+      "sha256": "ad5269c8613d7ef2e18e64fb3ea53099a4649870fae2cc0a54ad80a50ca0755e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2020-release-notes-2019-06-25",
+  "scryfall_reference": {
+    "scryfall_id": "543b3f69-19be-494b-928f-e16b92560e35",
+    "set": "m20",
+    "collector_number": "67",
+    "uri": "https://scryfall.com/card/m20/67/moat-piranhas?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/543b3f69-19be-494b-928f-e16b92560e35",
+    "type_line": "Creature — Fish",
+    "oracle_text_sha256": "82fdab220543c360845cafccf126965515be4b0c831d0392f9aca2221b4c921d",
+    "response_sha256": "100790203737efeeee48d37030fe1a3cf2df10e02a7b663dd97f1ad64f40f224"
+  },
+  "complete": true,
+  "rules_tests": "tests/m20_cards_white_blue_basics.rs::printed_creature_sizes_and_keyword_combat_traits"
+}

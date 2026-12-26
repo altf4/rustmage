@@ -1,0 +1,65 @@
+{
+  "name": "Wildfire Elemental",
+  "catalogue_id": 10902,
+  "oracle_id": "76ff6653-f9b9-4bfe-92a9-52bda275b340",
+  "facts_sha256": "1771ce8a092a541f4a0a0593dc4ff0dd748f0ae69ce0a85c88fdb9490344f99a",
+  "physical_metadata_sha256": "a1fd826aca52d341164103ca0fd9f14c19d73d684f843d19b21f5f3ded531f71",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/w/WildfireElemental.java",
+  "java_sha256": "74e580e8fe405898b3c339c4bc336eab1a07f620d971083898bb6b69c7ee01dd",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/OpponentDealtNoncombatDamageTriggeredAbility.java",
+      "sha256": "ecd63c01d732d5aad48b08174565bf9c4a0850884cb3d7e7f38626c8c6726f89"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostControlledEffect.java",
+      "sha256": "1bd579640c3b4a9c35e2160c6ec2ebf4624a096ff2cbd9566785c5da14577fbc"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2020-release-notes-2019-06-25",
+  "scryfall_reference": {
+    "scryfall_id": "272e317c-55c4-43b2-91aa-3e0009cfd7d5",
+    "set": "m20",
+    "collector_number": "297",
+    "uri": "https://scryfall.com/card/m20/297/wildfire-elemental?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/272e317c-55c4-43b2-91aa-3e0009cfd7d5",
+    "type_line": "Creature — Elemental",
+    "oracle_text_sha256": "3d0fac41b61da1bcdee73d092d2bb9e21e16ff91f1b7faf75828feea9c2485f1",
+    "response_sha256": "100790203737efeeee48d37030fe1a3cf2df10e02a7b663dd97f1ad64f40f224"
+  },
+  "complete": true,
+  "rules_tests": "tests/m20_cards_root_black_red.rs::wildfire_elemental_boosts_the_team_once_per_opponent_damage_event"
+}

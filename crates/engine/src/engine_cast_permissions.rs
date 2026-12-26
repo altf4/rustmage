@@ -8,6 +8,7 @@ pub(super) struct OriginAlternative {
     pub granted_warp: Option<ManaCost>,
     pub exile_play_surcharge: u32,
     pub mana_base: Option<ManaCost>,
+    pub printed_mana_alternative: bool,
     pub treasure_mana_only: bool,
     pub evidence_threshold: Option<u64>,
     pub graveyard_exile: Option<u8>,
@@ -1015,6 +1016,7 @@ impl Game {
             granted_warp,
             exile_play_surcharge,
             mana_base,
+            printed_mana_alternative,
             treasure_mana_only,
             evidence_threshold,
             graveyard_exile,
@@ -1207,16 +1209,12 @@ impl Game {
         } else {
             self.set_cast_face(&mut item, face);
         }
-        match item.cast.as_mut() {
-            Some(value) => value,
-            None => return false,
-        }
-        .method = method;
-        match item.cast.as_mut() {
-            Some(value) => value,
-            None => return false,
-        }
-        .treasure_mana_only = treasure_mana_only;
+        let Some(cast) = item.cast.as_mut() else {
+            return false;
+        };
+        cast.method = method;
+        cast.treasure_mana_only = treasure_mana_only;
+        cast.printed_mana_alternative = mana_base.filter(|_| printed_mana_alternative);
         if method == CastMethod::Sneak {
             Self::configure_sneak(&mut item);
         }

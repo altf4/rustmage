@@ -1,0 +1,55 @@
+{
+  "name": "Air Elemental",
+  "catalogue_id": 10655,
+  "oracle_id": "7744bae4-a8b7-44a5-9b4c-0048ad4cc448",
+  "facts_sha256": "4f6c4f1d0ccc614bfbfd7fb78e758a6725d82cecd5c3473fc4e8450e1732d4b3",
+  "physical_metadata_sha256": "aa3bb78c6dabae32248d1fa6de8e3eb5fbc347c9232c072e4ac83d23857417e4",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/a/AirElemental.java",
+  "java_sha256": "7c16e7ef24620cf7c121203745b36990ce616b40a4f2da45b8d05613da0e521e",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2020-release-notes-2019-06-25",
+  "scryfall_reference": {
+    "scryfall_id": "a27efec0-40c4-48bc-a21a-3af28a6529b5",
+    "set": "m20",
+    "collector_number": "44",
+    "uri": "https://scryfall.com/card/m20/44/air-elemental?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/a27efec0-40c4-48bc-a21a-3af28a6529b5",
+    "type_line": "Creature — Elemental",
+    "oracle_text_sha256": "75a4c2fe3b9e4d3cd2bd3d7787c7c138adf405fad5c27011227787947baf9b14",
+    "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
+  },
+  "complete": true,
+  "rules_tests": "tests/m20_cards_artifacts.rs::printed_creature_stats_subtypes_and_keywords_survive_a_normal_cast"
+}

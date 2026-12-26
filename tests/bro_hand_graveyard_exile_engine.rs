@@ -93,3 +93,113 @@ fn consecutive_mandatory_choices_leave_both_cards_in_place_until_the_exile_event
         }
     }
 }
+
+#[test]
+fn bulk_hand_and_graveyard_exile_reveals_the_whole_hand() {
+    const EXILE: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::Player {
+                opponent_only: true,
+            })),
+            &[Instruction::RevealTargetHandExileHandAndGraveyardExceptKinds(1 | 2)],
+        ),
+        ..CardRules::EMPTY
+    };
+    let card = Card::from_name("Divination").unwrap();
+    let _rules = fixture_rules::activate(&[(card, &EXILE)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let zones = [Zone::Hand, Zone::Graveyard];
+    let mut exile = Vec::new();
+    let mut keep = Vec::new();
+    for zone in zones {
+        exile.push(put(&mut game, opponent, "Shock", zone));
+        exile.push(put(&mut game, opponent, "Short Bow", zone));
+        keep.push((put(&mut game, opponent, "Forest", zone), zone));
+        keep.push((put(&mut game, opponent, "Llanowar Elves", zone), zone));
+    }
+    let unrelated = put(&mut game, player, "Shock", Zone::Graveyard);
+    let spell = spawn(&mut game, player, card, Zone::Hand);
+    cast(&mut game, spell, Some(Target::Player(opponent)));
+    settle(&mut game);
+
+    for id in exile {
+        assert_eq!(game.object_view(id).zone, Zone::Exile);
+    }
+    for (id, zone) in keep {
+        assert_eq!(game.object_view(id).zone, zone);
+        if zone == Zone::Hand {
+            assert!(
+                game.observe(player)
+                    .known_hand
+                    .contains(&game.object_ref(id))
+            );
+        }
+    }
+    assert_eq!(game.object_view(unrelated).zone, Zone::Graveyard);
+}
+
+#[test]
+fn matching_creature_exile_uses_its_frozen_controller_across_zones() {
+    const EXILE: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::Object {
+                zone: TargetZone::Battlefield,
+                kinds: 1,
+                relation: 1,
+                other: false,
+                nonland: false,
+                tapped: false,
+                min_mana: 0,
+                max_mana: 2,
+            })),
+            &[Instruction::ExileTargetCreatureAndMatchingCardsFromController],
+        ),
+        ..CardRules::EMPTY
+    };
+    let spell_card = Card::Shock;
+    let _rules = fixture_rules::activate(&[(spell_card, &EXILE)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let target = spawn(&mut game, player, Card::GrizzlyBears, Zone::Battlefield);
+    game.change_controller(game.object_ref(target), opponent);
+    let peer = spawn(&mut game, opponent, Card::GrizzlyBears, Zone::Battlefield);
+    let copied = put(&mut game, opponent, "Hill Giant", Zone::Battlefield);
+    game.set_copy_recipe(game.object_ref(copied), CopyRecipe::new(Card::GrizzlyBears));
+    let enemy_hand = spawn(&mut game, opponent, Card::GrizzlyBears, Zone::Hand);
+    let enemy_grave = spawn(&mut game, opponent, Card::GrizzlyBears, Zone::Graveyard);
+    let enemy_other = put(&mut game, opponent, "Bear Cub", Zone::Hand);
+    let own_match = spawn(&mut game, player, Card::GrizzlyBears, Zone::Battlefield);
+    let own_hand = spawn(&mut game, player, Card::GrizzlyBears, Zone::Hand);
+    let library_match = spawn(&mut game, opponent, Card::GrizzlyBears, Zone::Library);
+
+    let spell = spawn(&mut game, player, spell_card, Zone::Hand);
+    cast(&mut game, spell, Some(Target::Card(target)));
+    let mut vanished = game.clone();
+    vanished.move_object(target, Zone::Exile);
+    settle(&mut vanished);
+    assert_eq!(vanished.object_view(peer).zone, Zone::Battlefield);
+    assert_eq!(vanished.object_view(enemy_hand).zone, Zone::Hand);
+    assert!(
+        !vanished
+            .observe(player)
+            .known_hand
+            .contains(&vanished.object_ref(enemy_other))
+    );
+
+    settle(&mut game);
+    for id in [target, peer, copied, enemy_hand, enemy_grave] {
+        assert_eq!(game.object_view(id).zone, Zone::Exile);
+    }
+    assert_eq!(game.object_view(own_match).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(own_hand).zone, Zone::Hand);
+    assert_eq!(game.object_view(library_match).zone, Zone::Library);
+    assert_eq!(game.object_view(enemy_other).zone, Zone::Hand);
+    assert!(
+        game.observe(player)
+            .known_hand
+            .contains(&game.object_ref(enemy_other))
+    );
+}

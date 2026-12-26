@@ -1,0 +1,70 @@
+{
+  "name": "Chandra's Spitfire",
+  "catalogue_id": 10697,
+  "oracle_id": "5a0eb270-b142-45da-87a2-2f1c4e25db17",
+  "facts_sha256": "1ee62e8823fb185a2758ceca270cff965327fb80a01216a0c9772952c1b6c582",
+  "physical_metadata_sha256": "c426765247ee118c6c6e3a34c5be68fe4c0136c015ab3b73ea91f2aa5ad9ca3b",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/ChandrasSpitfire.java",
+  "java_sha256": "17fffc95c1429e74e2bbf711f490ed62505e144751c549713de23fb68aa026a2",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/OpponentDealtNoncombatDamageTriggeredAbility.java",
+      "sha256": "ecd63c01d732d5aad48b08174565bf9c4a0850884cb3d7e7f38626c8c6726f89"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostSourceEffect.java",
+      "sha256": "f70c5d44d10fe7ecc2e640530cdbf486b741ea8f559b5d5aad2c0324776ea950"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2020-release-notes-2019-06-25",
+  "scryfall_reference": {
+    "scryfall_id": "8a857da7-5438-465b-821a-bd5bfd780c69",
+    "set": "m20",
+    "collector_number": "132",
+    "uri": "https://scryfall.com/card/m20/132/chandras-spitfire?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/8a857da7-5438-465b-821a-bd5bfd780c69",
+    "type_line": "Creature — Elemental",
+    "oracle_text_sha256": "981de13e0248bc79f4ad7ed2a0cb1d32c861b7eaec666da8437fc5044daaec1f",
+    "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
+  },
+  "complete": true,
+  "rules_tests": "tests/m20_cards_black_red.rs::chandras_spitfire_counts_noncombat_damage_events_to_the_opponent"
+}

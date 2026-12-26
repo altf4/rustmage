@@ -3,13 +3,39 @@ use super::*;
 use Instruction::*;
 
 pub(super) fn exercise(audit: &mut Audit) {
+    distinct_graveyard_returns(audit);
     private_discards(audit);
     inspect_opponent(audit);
     private_hand(audit);
+    optional_whole_hand_reveal(audit);
     mixed_zones(audit);
     divide_and_pay(audit);
     order_graveyard_targets(audit);
     move_adventure_and_damage_ally(audit);
+    sacrifice_before_reflexive_target(audit);
+}
+
+fn optional_whole_hand_reveal(audit: &mut Audit) {
+    const REVEAL: CardRules = spell(&[
+        May { skip: 2 },
+        RevealHandCheckDistinctManaValues {
+            minimum: 6,
+            skip: 1,
+        },
+        LoseGame(PlayerSet::Opponent),
+    ]);
+    for accept in [false, true] {
+        let mut t = Deal::new(&["Opt", "Murder"])
+            .rules("Opt", &REVEAL)
+            .start(audit);
+        t.resolve("Opt");
+        assert_eq!(t.kind(), K::EffectOptional);
+        let object = t.game().object_ref(t.id("Murder"));
+        assert!(!t.game().observe(P1).known_hand.contains(&object));
+        t.act(Action::ChooseOptional { accept });
+        assert_eq!(t.game().observe(P1).known_hand.contains(&object), accept);
+        assert_eq!(t.game().outcome(), None);
+    }
 }
 
 fn order_graveyard_targets(audit: &mut Audit) {
@@ -325,4 +351,95 @@ fn divide_and_pay(audit: &mut Audit) {
         assert_eq!(t.game().actor(), Some(P0));
         t.pick(|a| matches!(a, Action::ChooseSharedCreature { .. }));
     }
+}
+
+fn sacrifice_before_reflexive_target(audit: &mut Audit) {
+    const SOURCE: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        triggers: &[
+            TriggeredAbility {
+                condition: TriggerCondition::SelfEnters,
+                targets: TargetPlan::NONE,
+                program: &[MaySacrificeReflexive {
+                    filter: SacrificeFilter {
+                        keywords: Keywords::NONE,
+                        source_only: false,
+                        kinds: 1,
+                        nonland: false,
+                        other: true,
+                        tokens: None,
+                        artifact_enchantment_or_token: false,
+                        subtype: None,
+                    },
+                    ability: 1,
+                }],
+            },
+            TriggeredAbility {
+                condition: TriggerCondition::Reflexive,
+                targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
+                program: &[Damage(2)],
+            },
+        ],
+        ..CardRules::EMPTY
+    };
+    const ALLY: CardRules = opener(3, 3);
+
+    let mut t = Deal::new(&["Grizzly Bears", "Hill Giant"])
+        .rules("Grizzly Bears", &SOURCE)
+        .rules("Hill Giant", &ALLY)
+        .start(audit);
+    t.resolve("Grizzly Bears");
+    t.pass();
+    assert_eq!(t.kind(), K::EffectChoice);
+    let ally = t.id("Hill Giant");
+    let public = t.game().observe(P1).effect_choice.unwrap();
+    assert!(public.optional);
+    assert_eq!(public.candidates, [t.game().object_ref(ally)]);
+    t.act(Action::Sacrifice {
+        object: t.game().object_ref(ally),
+    });
+    assert_eq!(t.game().object_view(ally).zone, Zone::Graveyard);
+    assert_eq!(t.kind(), K::Targets);
+    t.act(Action::ChooseTarget {
+        target: Target::Player(P1),
+    });
+    t.pass();
+    assert_eq!(t.game().state.players[P1.index()].life, 18);
+}
+
+fn distinct_graveyard_returns(audit: &mut Audit) {
+    const MILL: CardRules = spell(&[Mill(PlayerSet::Controller, MillAmount::Fixed(2))]);
+    const RETURNS: CardRules = spell(&[
+        ChooseGraveyardCreatureReturnRememberChoice,
+        ReturnAnotherGraveyardCreatureToHand,
+    ]);
+    struct Prevent;
+    impl Drop for Prevent {
+        fn drop(&mut self) {
+            zone_replacements::TEST_PREVENT_ZONE_MOVE.with(|rule| rule.set(None));
+        }
+    }
+    let mut t = Deal::new(&["Opt", "Shock"])
+        .top(&["Grizzly Bears", "Bear Cub"])
+        .rules("Opt", &MILL)
+        .rules("Shock", &RETURNS)
+        .start(audit);
+    t.resolve("Opt");
+    let first = t.id("Grizzly Bears");
+    let second = t.id("Bear Cub");
+    let exact = t.game().object_ref(first);
+    let _prevent = Prevent;
+    zone_replacements::TEST_PREVENT_ZONE_MOVE.with(|rule| rule.set(Some(exact)));
+    t.resolve("Shock");
+    assert_eq!(t.kind(), K::EffectChoice);
+    let choose_first = Action::SelectGraveyardReturn { object: exact };
+    t.act(choose_first.clone());
+    assert_eq!(t.kind(), K::EffectChoice);
+    assert_eq!(t.game().object_ref(first), exact);
+    t.reject(choose_first);
+    t.act(Action::SelectGraveyardReturn {
+        object: t.game().object_ref(second),
+    });
+    assert_eq!(t.game().object_view(first).zone, Zone::Graveyard);
+    assert_eq!(t.game().object_view(second).zone, Zone::Hand);
 }

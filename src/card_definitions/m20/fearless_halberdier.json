@@ -1,0 +1,51 @@
+{
+  "name": "Fearless Halberdier",
+  "catalogue_id": 10727,
+  "oracle_id": "2ef2f417-2061-4796-974a-92f800ef05e4",
+  "facts_sha256": "c784c56b24efddcfde86120984c5db7a71848e7f2b7b56cf712ed9cb80eca172",
+  "physical_metadata_sha256": "0932234d55a05b88cc5838abb9d82f7d81d6ba1076c59ff8e892174ede45bb7b",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/f/FearlessHalberdier.java",
+  "java_sha256": "16e1fb829f0e2eae7e6261df89bb09d04c9fe4447bed35b14a3383aee9fef80b",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2020-release-notes-2019-06-25",
+  "scryfall_reference": {
+    "scryfall_id": "89f08297-f477-4330-a99e-3f0847c31364",
+    "set": "m20",
+    "collector_number": "329",
+    "uri": "https://scryfall.com/card/m20/329/fearless-halberdier?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/89f08297-f477-4330-a99e-3f0847c31364",
+    "type_line": "Creature — Human Warrior",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
+  },
+  "complete": true,
+  "rules_tests": "tests/m20_cards_black_red_combat.rs::halberdier_has_its_printed_body_and_minotaur_can_attack_the_turn_it_enters",
+  "has_rules_abilities": false
+}

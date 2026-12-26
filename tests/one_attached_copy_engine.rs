@@ -310,3 +310,56 @@ fn copying_an_animated_noncreature_makes_the_equipment_detach_and_ends_the_copy(
     assert!(game.is_creature(subject));
     assert!(game.temporary_copy_row(game.object_ref(subject)).is_none());
 }
+
+#[test]
+fn mandatory_created_token_choice_belongs_to_the_equipment_controller() {
+    let _rules = fixture_rules::activate(&[(card("Short Bow"), &BLADE)]);
+    let creator = Player::P0;
+    let chooser = creator.other();
+    let mut game = scenario(creator);
+    put(&mut game, creator, "Doubling Season", Zone::Battlefield);
+    let bystander = put(&mut game, creator, "Grizzly Bears", Zone::Battlefield);
+    let equipment = put(&mut game, creator, "Short Bow", Zone::Hand);
+    cast(&mut game, equipment, None);
+    pass_priority(&mut game);
+    let exact = game.object_ref(equipment);
+    game.change_controller(exact, chooser);
+    pass_priority(&mut game);
+
+    assert_eq!(
+        game.state.pending,
+        Pending::CreatedToken { player: chooser }
+    );
+    let choices = game
+        .legal_actions()
+        .into_iter()
+        .filter_map(|action| match action {
+            Action::ChooseCreatedToken { object } => Some(object),
+            _ => None,
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(choices.len(), 2);
+    for candidate in &choices {
+        let created = game.object_view(candidate.card);
+        assert_eq!(created.card, HERO);
+        assert_eq!(created.controller, creator);
+    }
+    let bystander = game.object_ref(bystander);
+    reject(&mut game, Action::ChooseCreatedToken { object: bystander });
+    reject(&mut game, Action::ChooseOptional { accept: false });
+
+    let action = Action::ChooseCreatedToken { object: choices[1] };
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|a| *a == action)
+        .unwrap();
+    let mut indexed = game.clone();
+    indexed
+        .apply_index(chooser, game.revision(), index)
+        .unwrap();
+    act(&mut game, action);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    assert_eq!(game.object_view(equipment).attached_to, Some(choices[1]));
+    assert_eq!(game.object_view(equipment).controller, chooser);
+}

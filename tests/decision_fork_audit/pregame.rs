@@ -147,6 +147,27 @@ fn other_outside_choices(audit: &mut Audit) {
         t.act(Action::Pass);
     }
     {
+        const WISH: CardRules = spell(&[Instruction::ChooseOutsideCreatureCard]);
+        let mut t = Deal::new(&["Opt"])
+            .pool(&["Bear Cub", "Island"])
+            .rules("Opt", &WISH)
+            .start(audit);
+        t.resolve("Opt");
+        assert!(
+            !t.game()
+                .legal_actions()
+                .contains(&Action::ChooseOutsideCard { index: 1 })
+        );
+        assert!(t.game().observe(P1).outside_choice.unwrap().pool.is_none());
+        t.act(Action::ChooseOutsideCard { index: 0 });
+        assert!(t.game().observe(P1).objects.iter().any(|object| {
+            object.owner == P0
+                && object.zone == Zone::Hand
+                && object.card == Card::from_name("Bear Cub").unwrap()
+        }));
+        t.act(Action::Pass);
+    }
+    {
         const TOP: CardRules = spell(&[Instruction::ChooseOutsideCardToLibraryTop]);
         let mut t = Deal::new(&["Opt"])
             .pool(&["Island"])

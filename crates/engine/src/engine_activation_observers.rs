@@ -210,6 +210,10 @@ impl Game {
                 .is_some_and(|r| r.replay.is_some())
         {
             self.state.players[item.controller.index()].loyalty_ability_activated_this_turn = true;
+            self.capture_delayed_activation_copies(
+                item,
+                TriggerCondition::DelayedInstantSorceryOrLoyalty,
+            );
         }
         if self.state.activation_observers.is_none() {
             return;
@@ -395,6 +399,18 @@ impl Game {
                     if triggered && self.queue_trigger(&source, index) {
                         let packet = self.state.pending_trigger_mut();
                         packet.refer_sources(item.semantic_stack_reference());
+                        if ability.program.iter().any(|instruction| {
+                            matches!(
+                                instruction,
+                                Instruction::CopyCapturedActivatedAbility
+                                    | Instruction::CopyCapturedSpellOrActivatedAbility { .. }
+                            )
+                        }) {
+                            packet.copy_event = Some(Box::new(CopyEvent {
+                                spell: item.clone(),
+                                amount: 1,
+                            }));
+                        }
                         if ability.condition.event()
                             == TriggerCondition::OpponentLoyaltyAbilityActivated
                         {

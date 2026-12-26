@@ -147,3 +147,106 @@ fn defender_remains_present_and_only_modified_controlled_creatures_can_attack() 
     g.set_counters(wall, Counters::default());
     assert!(!g.can_declare_attacker(p, wall));
 }
+
+const THEFT: CardRules = CardRules {
+    effect: Effect::Creature(2, 3),
+    triggers: &[
+        TriggeredAbility {
+            condition: TriggerCondition::SelfEnters,
+            targets: one(TargetRule::Object {
+                zone: TargetZone::Battlefield,
+                kinds: 0,
+                relation: -1,
+                other: false,
+                nonland: false,
+                tapped: false,
+                min_mana: 0,
+                max_mana: u32::MAX,
+            }),
+            program: &[Instruction::GainControl {
+                subject: Subject::Targets,
+                controller: PlayerSet::Controller,
+            }],
+        },
+        TriggeredAbility {
+            condition: TriggerCondition::AtStep {
+                step: TriggerStep::End,
+                relation: CastRelation::You,
+                guard: StepGuard::Expression {
+                    value: StatValue::ControlledPermanentsOpponentsOwn,
+                    minimum: Some(3),
+                    maximum: None,
+                },
+            },
+            targets: TargetPlan::NONE,
+            program: &[Instruction::Draw(PlayerSet::Controller, 3)],
+        },
+    ],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn end_step_counts_live_controlled_permanents_owned_by_the_opponent() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &THEFT)]);
+    for player in [Player::P0, Player::P1] {
+        let opponent = player.other();
+        let mut game = scenario(player);
+        let land = put(&mut game, opponent, "Forest", Zone::Battlefield);
+        let token = put(&mut game, opponent, "Bear Cub", Zone::Battlefield);
+        game.state.objects[token as usize].copy_kind = CopyKind::Token;
+        game.set_copy_recipe(
+            game.object_ref(token),
+            CopyRecipe::new(Card::from_name("Bear Cub").unwrap()),
+        );
+        let artifact = put(&mut game, opponent, "Short Bow", Zone::Battlefield);
+        let lent = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+        let phased = put(&mut game, opponent, "Forest", Zone::Battlefield);
+        game.record_fixed_control_batch([
+            (game.object_ref(land), player),
+            (game.object_ref(token), player),
+            (game.object_ref(lent), opponent),
+            (game.object_ref(phased), player),
+        ]);
+        game.phase_out_batch(&[phased]);
+        assert_eq!(game.object_view(phased).zone, Zone::PhasedOut);
+
+        let source = put(&mut game, player, "Hill Giant", Zone::Hand);
+        cast(&mut game, source, None);
+        let choose_artifact = Action::ChooseTarget {
+            target: Target::Card(artifact),
+        };
+        advance(&mut game, |game| {
+            game.legal_actions().contains(&choose_artifact)
+        });
+        act(&mut game, choose_artifact);
+        settle(&mut game);
+        assert_eq!(game.object_view(artifact).controller, player);
+        game.state.step = Step::Main2;
+
+        let land_ref = game.object_ref(land);
+        let mut below_at_start = game.clone();
+        below_at_start.record_control(land_ref, opponent, None);
+        act(&mut below_at_start, Action::Pass);
+        act(&mut below_at_start, Action::Pass);
+        assert_eq!(below_at_start.state.step, Step::End);
+        assert!(below_at_start.state.stack.is_empty());
+        assert!(below_at_start.state.pending_triggers.is_empty());
+        below_at_start.record_control(land_ref, player, None);
+        assert_eq!(below_at_start.hand_count(player), 0);
+
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        assert_eq!(game.state.step, Step::End);
+        assert_eq!(game.state.stack.len(), 1);
+        let mut below_at_resolution = game.clone();
+        below_at_resolution.record_control(land_ref, opponent, None);
+        settle(&mut below_at_resolution);
+        assert_eq!(below_at_resolution.hand_count(player), 0);
+
+        game.move_object(source, Zone::Exile);
+        settle(&mut game);
+        assert_eq!(game.object_view(artifact).controller, player);
+        assert_eq!(game.hand_count(player), 3);
+        assert_eq!(game.hand_count(opponent), 0);
+    }
+}

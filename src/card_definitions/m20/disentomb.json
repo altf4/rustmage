@@ -1,0 +1,55 @@
+{
+  "name": "Disentomb",
+  "catalogue_id": 10713,
+  "oracle_id": "e4ab986d-662c-4879-b6f1-6887a2ec4d7c",
+  "facts_sha256": "7aa4f25c6906b529c3a80dc37496ddc49f227cc2ffa351a76e4e14efb6135c87",
+  "physical_metadata_sha256": "37a51bcb5c086b685af7eb13f42d452bfae34c5640e79623d2bf084362eb5a24",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/d/Disentomb.java",
+  "java_sha256": "97de5f2ecdd3366979b2291f977b064b443eeabf60903b83bf8da0625ca46d2d",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnFromGraveyardToHandTargetEffect.java",
+      "sha256": "cf61cc4b2968d71da7451ff35e5f796d948ffa287bd8ef70dd35b00ff0858e63"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCardInYourGraveyard.java",
+      "sha256": "374eeaa08611b6b2db2fa3693325c8b50dad9b3b71dcbefd18e059c4403258f4"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2020-release-notes-2019-06-25",
+  "scryfall_reference": {
+    "scryfall_id": "7debd8f7-2f34-4fdd-8eb6-fa8f9d2a60e8",
+    "set": "m20",
+    "collector_number": "322",
+    "uri": "https://scryfall.com/card/m20/322/disentomb?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/7debd8f7-2f34-4fdd-8eb6-fa8f9d2a60e8",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "b852587da41bbcd0e1ac6d868a2110319303b1b1af2333b70f603cd6f0ac3812",
+    "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
+  },
+  "complete": true,
+  "rules_tests": "tests/m20_cards_black_red_spells.rs::disentomb_gravedigger_and_gravewaker_differ_in_targeting_and_destination"
+}

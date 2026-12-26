@@ -786,6 +786,21 @@ fn scan(root: &Path) -> BTreeSet<String> {
             "objects",
         ),
         ("engine_targeting.rs", "target_clause", "paid_contributor"),
+        (
+            "engine_targeting.rs",
+            "target_clause",
+            "entered_graveyard_from_battlefield",
+        ),
+        (
+            "engine_ability_evaluation.rs",
+            "entered_graveyard_from_battlefield",
+            "exact_member",
+        ),
+        (
+            "engine_stack_copies.rs",
+            "stack_target_rule_matches",
+            "rows",
+        ),
         ("engine_evidence.rs", "evidence_selection_total", "insert"),
         (
             "engine_graveyard_borrowing.rs",

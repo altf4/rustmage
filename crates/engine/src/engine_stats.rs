@@ -414,6 +414,7 @@ impl Game {
                 TriggerCondition::LifeGained { .. }
                     | TriggerCondition::LifeLost { .. }
                     | TriggerCondition::LifeLostExactly { .. }
+                    | TriggerCondition::FirstLifeLostThisTurn
                     | TriggerCondition::LifeGainedOrLostOwnTurn
             )
         }) {
@@ -467,6 +468,7 @@ impl Game {
                     | TriggerCondition::SelfOrOtherControlledNontokenSubtypeDies(_)
                     | TriggerCondition::ControlledLegendaryCreatureDies
                     | TriggerCondition::OtherControlledLegendaryCreatureDies
+                    | TriggerCondition::OtherControlledMulticoloredCreatureDies
                     | TriggerCondition::AttachedCreatureDies
                     | TriggerCondition::PermanentToGraveyard { .. }
                     | TriggerCondition::CreatureDiesWithPowerGreaterThanSource
@@ -605,6 +607,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::GraveyardCreatureEntryProhibited
                             | crate::cards::StaticAbilityFragment::CastFromGraveyardProhibited
                             | crate::cards::StaticAbilityFragment::NonlandEntryFromGraveyardOrLibraryProhibited
+                            | crate::cards::StaticAbilityFragment::CreatureEntryFromGraveyardOrLibraryProhibited
                             | crate::cards::StaticAbilityFragment::ExileUncastCreatureEntries
                             | crate::cards::StaticAbilityFragment::CastFromGraveyardOrLibraryProhibited
                             | crate::cards::StaticAbilityFragment::OpponentNonhandCastProhibited
@@ -652,6 +655,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::ControlledCreatureActivation(_)
                         | crate::cards::StaticAbilityFragment::ControlledCreatureKeywordActivation { .. }
                         | crate::cards::StaticAbilityFragment::ControlledCreatureKeywordGrant { .. }
+                        | crate::cards::StaticAbilityFragment::OtherControlledCreatureKeywordGrant { .. }
                             | crate::cards::StaticAbilityFragment::ControlledSubtypeActivation { .. }
                             | crate::cards::StaticAbilityFragment::ControlledNontokenCreatureActivation(_)
                             | crate::cards::StaticAbilityFragment::ControlledFaceDownCreatureActivation(_)
@@ -749,6 +753,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::UntapControlledPermanentsDuringOtherUntapSteps
                             | crate::cards::StaticAbilityFragment::DrawDuringOtherDrawSteps
                             | crate::cards::StaticAbilityFragment::CounterProhibition(_)
+                            | crate::cards::StaticAbilityFragment::PermanentCounterKindProhibition { .. }
                             | crate::cards::StaticAbilityFragment::PlayerCounterProhibition { .. }
                             | crate::cards::StaticAbilityFragment::LifeGainAdditional(_)
                             | crate::cards::StaticAbilityFragment::LifeGainDouble
@@ -799,6 +804,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::ControlledCreatureBonusPerSubtype { .. }
                             | crate::cards::StaticAbilityFragment::NontokenCreatureBonusPerSameName
                             | crate::cards::StaticAbilityFragment::ControlledLegendaryCreatureBonus(_)
+                            | crate::cards::StaticAbilityFragment::OtherControlledMulticoloredCreatureBonus(_)
                             | crate::cards::StaticAbilityFragment::ControlledLegendaryCreatureScaling { .. }
                             | crate::cards::StaticAbilityFragment::ControlledCreatureSubtype { .. } | crate::cards::StaticAbilityFragment::ControlledCreatureWithCounterSubtype { .. }
                             | crate::cards::StaticAbilityFragment::ChosenCreatureSubtypeAcrossZones

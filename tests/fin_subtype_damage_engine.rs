@@ -329,3 +329,137 @@ fn as_unblocked_assignment_checks_live_subtype_and_allows_a_departed_blocker() {
         assert!(game.state.attackers[0].blocked);
     }
 }
+
+#[test]
+fn entrant_subtype_damage_checks_the_exact_recipient_after_prevention_and_redirection() {
+    use rustmage_core::engine::characteristic_layers::AnimationTypeMode;
+
+    const DEALER: CardRules = CardRules {
+        effect: Effect::Creature(2, 3),
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::OtherCreatureEntersYou,
+            targets: TargetPlan::NONE,
+            program: &[
+                Instruction::DamageToEventObjectRememberSubtype {
+                    amount: 2,
+                    subtype: "Dinosaur",
+                },
+                Instruction::IfDealtDamageToRememberedPermanent { skip: 1 },
+                Instruction::Grow {
+                    subject: Subject::Source,
+                    power: 2,
+                    toughness: 0,
+                },
+            ],
+        }],
+        ..CardRules::EMPTY
+    };
+    const REDIRECT: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[
+                Instruction::ChooseObjects {
+                    kind: EffectChoiceKind::RememberPermanents {
+                        require_battlefield_source: false,
+                    },
+                    players: PlayerSet::Controller,
+                    filter: SacrificeFilter {
+                        source_only: false,
+                        kinds: 1,
+                        nonland: false,
+                        other: false,
+                        tokens: None,
+                        artifact_enchantment_or_token: false,
+                        subtype: None,
+                        keywords: Keywords::NONE,
+                    },
+                    amount: 1,
+                    optional_skip: None,
+                },
+                Instruction::RedirectControlledCreatureDamageToRememberedUntilNextTurn,
+            ],
+        ),
+        ..CardRules::EMPTY
+    };
+
+    let dealer = Card::from_name("Goblin Piker").unwrap();
+    let _rules = fixture_rules::activate(&[(dealer, &DEALER), (Card::Shock, &REDIRECT)]);
+    let player = Player::P0;
+    for (entrant, type_change, prevent, redirect, expected_damage, expected_power) in [
+        ("Pugnacious Hammerskull", None, false, false, 2, 4),
+        ("Pugnacious Hammerskull", None, true, false, 0, 2),
+        ("Pugnacious Hammerskull", None, false, true, 0, 4),
+        (
+            "Pugnacious Hammerskull",
+            Some(&["Giant"][..]),
+            false,
+            false,
+            2,
+            2,
+        ),
+        ("Hill Giant", Some(&["Dinosaur"][..]), false, false, 2, 4),
+        ("Hill Giant", None, false, false, 2, 2),
+    ] {
+        let mut game = scenario(player);
+        let source = spawn(&mut game, player, dealer, Zone::Battlefield);
+        let other_dinosaur = put(
+            &mut game,
+            player,
+            "Pugnacious Hammerskull",
+            Zone::Battlefield,
+        );
+        if redirect {
+            let spell = spawn(&mut game, player, Card::Shock, Zone::Hand);
+            cast(&mut game, spell, None);
+            pass_priority(&mut game);
+            let object = game.object_ref(other_dinosaur);
+            act(&mut game, Action::ChooseEffectObject { object });
+            settle(&mut game);
+        }
+        let entered = put(&mut game, player, entrant, Zone::Hand);
+        cast(&mut game, entered, None);
+        pass_priority(&mut game);
+        let exact = game.object_ref(entered);
+        let trigger = game.state.stack.last().unwrap();
+        assert_eq!(trigger.source.unwrap().id, source);
+        assert!(trigger.targets.is_empty());
+        assert_eq!(trigger.event_object.as_ref().unwrap().object, exact);
+        if let Some(creature_types) = type_change {
+            game.change_object_form(
+                exact,
+                AnimationSpec {
+                    artifact: false,
+                    creature_types: AnimationCreatureTypes::Named(creature_types),
+                    base: None,
+                    keywords: Keywords::NONE,
+                    duration: AnimationDuration::EndOfTurn,
+                },
+                AnimationTypeMode::PreserveCardTypes,
+            );
+        }
+        if prevent {
+            game.state.objects[entered as usize].gained_keywords = Keywords::PROTECTION_RED;
+        }
+
+        // Both action entry points resume the exact, replacement-modified receipt.
+        act(&mut game, Action::Pass);
+        let mut indexed = game.clone();
+        let pass = game
+            .legal_actions()
+            .iter()
+            .position(|a| *a == Action::Pass)
+            .unwrap();
+        indexed
+            .apply_index(indexed.actor().unwrap(), indexed.revision(), pass)
+            .unwrap();
+        act(&mut game, Action::Pass);
+        assert_eq!(game.snapshot(), indexed.snapshot());
+        settle(&mut game);
+        assert_eq!(game.object_view(entered).damage, expected_damage);
+        assert_eq!(
+            game.object_view(other_dinosaur).damage,
+            if redirect { 2 } else { 0 }
+        );
+        assert_eq!(stats(&game, source), (expected_power, 3));
+    }
+}

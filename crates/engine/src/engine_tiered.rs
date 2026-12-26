@@ -207,6 +207,14 @@ impl Game {
         self.shuffle_library_cards(owner);
     }
 
+    pub(super) fn shuffle_departed_source_into_owner_library(&mut self, item: &SpellView) {
+        let Some(movement) = item.source_move.as_ref() else {
+            return;
+        };
+        let cards: Vec<_> = self.departed_source_in_graveyard(item).collect();
+        self.shuffle_cards_into_library(movement.owner, &cards);
+    }
+
     pub(super) fn shuffle_discarded_source_into_library(&mut self, item: &SpellView) {
         let discarded = item.source_move.as_deref().and_then(|movement| {
             let object = movement.after;

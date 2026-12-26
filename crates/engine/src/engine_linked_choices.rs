@@ -190,6 +190,8 @@ pub(super) struct ChoiceState {
     pub free_cast_approvals: legality_work::Rows<LinkedFreeCastApprovalView>,
     pub exile_zero_uses: Option<Box<exile_zero::ExileZeroUses>>,
     pub graveyard_paid_permissions: legality_work::Rows<PaidGraveyardCastPermission>,
+    /// Exact permission rows sorted by CardId, shared across owned branches.
+    pub ordinary_graveyard_plays: Option<SharedVec<PaidGraveyardCastPermission>>,
     pub paid_exile_allowances: legality_work::Rows<exile_allowances::ExileAllowance>,
     pub collected_exiles: legality_work::Rows<CollectedExile>,
     pub linked_exile_mode: Option<linked_exile_effects::LinkedExileMode>,
@@ -394,6 +396,10 @@ impl ChoiceState {
             + self.exile_zero_uses.as_ref().map_or(0, |uses| uses.bytes())
             + self.graveyard_paid_permissions.len()
                 * std::mem::size_of::<PaidGraveyardCastPermission>()
+            + self.ordinary_graveyard_plays.as_ref().map_or(0, |plays| {
+                std::mem::size_of::<Vec<PaidGraveyardCastPermission>>()
+                    + plays.len() * std::mem::size_of::<PaidGraveyardCastPermission>()
+            })
             + std::mem::size_of_val(self.paid_exile_allowances.as_slice())
             + std::mem::size_of_val(self.collected_exiles.as_slice())
             + self

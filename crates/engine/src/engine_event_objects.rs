@@ -507,6 +507,7 @@ fn uses_event_subtype(program: &[Instruction]) -> bool {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 fn actor(view: &ObjectView) -> DamageSource {
     DamageSource {
+        exile_damaged_if_dies_this_turn: false,
         facts: DamageFacts::from_view(view),
         object: view.id,
         reference: view.reference,
@@ -1402,19 +1403,86 @@ impl Game {
             _ => None,
         }
     }
-    pub(super) fn damage_to_event_object(&mut self, item: &SpellView, amount: i128) {
+    /// A surviving source uses its current combat assignment; only an object
+    /// that left the battlefield uses its last attacking assignment.
+    pub(super) fn damage_attacked_player_or_planeswalker(
+        &mut self,
+        item: &SpellView,
+        amount: i128,
+    ) {
+        let source = item.source.or_rollback("attack damage source").object;
+        let defender = if self.has_not_left_battlefield(source) {
+            if !self.on_battlefield(source.card) || !self.is_creature(source.card) {
+                return;
+            }
+            self.state
+                .attackers
+                .iter()
+                .find(|attack| attack.card == source.card)
+                .and_then(|attack| attack.defender)
+        } else if let Some(event) = &item.event_object
+            && let EventObjectFacts::DefenderAttackDepartures(saved) = &event.facts
+        {
+            saved
+                .iter()
+                .find_map(|&(attacker, defender, _)| (attacker == source).then_some(defender))
+        } else {
+            None
+        };
+        let target = match defender {
+            Some(CombatDefender::Player(player)) => Target::Player(player),
+            Some(CombatDefender::Planeswalker(walker))
+                if self.on_battlefield(walker.card)
+                    && self.object_ref(walker.card) == walker
+                    && self.current_kinds(walker.card) & crate::cards::PLANESWALKER_KIND != 0 =>
+            {
+                Target::Card(walker.card)
+            }
+            _ => return,
+        };
+        self.apply_damage_batch(&[DamageEvent {
+            source: self.program_damage_source(item),
+            target,
+            amount,
+            combat: false,
+            preventable: true,
+        }]);
+    }
+
+    pub(super) fn damage_to_event_object(
+        &mut self,
+        item: &SpellView,
+        amount: i128,
+        remember_subtype: Option<&'static str>,
+    ) {
+        let remembering = remember_subtype.map(|subtype| {
+            let receipt = programs::RememberedDamage {
+                permanents: Some(Default::default()),
+                permanent_subtype: Some(subtype),
+                ..Default::default()
+            };
+            self.state
+                .active_resolution_mut()
+                .facts
+                .get_or_insert_with(Default::default)
+                .damage = Some(receipt);
+            item.id
+        });
         let Some(event) = item.event_object.as_ref() else {
             return;
         };
         let object = event.object;
         if self.object_ref(object.card) == object && self.can_receive_damage(object.card) {
-            self.apply_damage_batch(&[DamageEvent {
-                source: self.program_damage_source(item),
-                target: Target::Card(object.card),
-                amount,
-                combat: false,
-                preventable: true,
-            }]);
+            self.apply_damage_batch_recording(
+                &[DamageEvent {
+                    source: self.program_damage_source(item),
+                    target: Target::Card(object.card),
+                    amount,
+                    combat: false,
+                    preventable: true,
+                }],
+                remembering,
+            );
         }
     }
 

@@ -1,0 +1,50 @@
+{
+  "name": "@emblem/m20-chandra-awakened-inferno",
+  "catalogue_id": 10916,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "c6e9a85b2fe03a443590a62ec1db83c27f8ec4b3189b06246345495ac3527cd2",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/command/emblems/ChandraAwakenedInfernoEmblem.java",
+  "java_sha256": "6a5a222c5e11cc7c51841149b72f2222f553512cf096480566548184ba98168e",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageControllerEffect.java",
+      "sha256": "069383d3272a14cdd7359dc6071c52621fa1dd8dedfba385a1f3d6601c2c3ab9"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/triggers/BeginningOfUpkeepTriggeredAbility.java",
+      "sha256": "19d54f1b78cb52ba734fba0b70e19280b8b342d8bfa9a8e49aaeb96edccd8732"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/TargetController.java",
+      "sha256": "bd1591f2b4d3613a47bd6e509f92d688fea7c10d31a19ce7601ccba62cbba7f6"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Zone.java",
+      "sha256": "4d8040e25af69a6e12c441a029b7cb44f1115d1016148738eafa4d2096f5610e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/command/Emblem.java",
+      "sha256": "a3e808f23d208af21a3e3312599b2481555f49fe330a533878931e69dbc2189d"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2020-release-notes-2019-06-25",
+  "scryfall_reference": {
+    "scryfall_id": "775f2b3e-4e3b-4037-b7bb-117ababf8e51",
+    "set": "tm20",
+    "collector_number": "11",
+    "uri": "https://scryfall.com/card/tm20/11/chandra-awakened-inferno-emblem?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/775f2b3e-4e3b-4037-b7bb-117ababf8e51",
+    "type_line": "Emblem",
+    "oracle_text_sha256": "bb1cf35a12a1bc1794725a729fe68afd106e8d13b032ae2f22bae3bc6c39a5a2",
+    "response_sha256": "3756f5819346a71ffb1e4c4e7eefda15689f02a14769a5db2cb5fce4d44b3443"
+  },
+  "complete": true,
+  "rules_tests": "tests/m20_cards_black_red.rs::chandra_awakened_inferno_is_uncounterable_and_uses_the_emblems_own_upkeep"
+}

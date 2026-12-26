@@ -122,6 +122,12 @@ pub enum StaticAbilityFragment {
     },
     /// This spell may be cast for the specified fixed alternative mana cost.
     SelfAlternativeManaCost(ManaCost),
+    /// This fixed base also requires tapping the specified group of untapped permanents.
+    SelfAlternativeManaAndTapPermanents {
+        mana: ManaCost,
+        count: u16,
+        filter: SacrificeFilter,
+    },
     /// This fixed base also requires exiling one qualifying card from the caster's graveyard.
     SelfAlternativeManaAndGraveyardExile {
         mana: ManaCost,
@@ -277,6 +283,8 @@ pub enum StaticAbilityFragment {
     CastFromGraveyardProhibited,
     /// Nonland permanent cards from a graveyard or library cannot enter directly.
     NonlandEntryFromGraveyardOrLibraryProhibited,
+    /// Creature cards in a graveyard or library cannot enter directly.
+    CreatureEntryFromGraveyardOrLibraryProhibited,
     /// Exile an entering nontoken creature unless this exact object was cast.
     ExileUncastCreatureEntries,
     CastFromGraveyardOrLibraryProhibited,
@@ -935,6 +943,12 @@ pub enum StaticAbilityFragment {
     AttachedCounterProhibition,
     /// Prevent counters on all permanents matching these card-type bits.
     CounterProhibition(u16),
+    /// Matching permanents cannot receive this counter kind, regardless of the placer.
+    PermanentCounterKindProhibition {
+        kinds: u16,
+        kind: crate::cards::CounterKind,
+        relation: crate::cards::CastRelation,
+    },
     /// Players matching this relation cannot receive the specified counter kind.
     PlayerCounterProhibition {
         kind: crate::cards::PlayerCounterKind,
@@ -1216,6 +1230,11 @@ pub enum StaticAbilityFragment {
         keyword: Keywords,
         grant: Keywords,
     },
+    /// Grant an ability to other controlled creatures with the specified live keyword.
+    OtherControlledCreatureKeywordGrant {
+        keyword: Keywords,
+        grant: Keywords,
+    },
     /// One grant to each matching controlled permanent in the subtype union.
     ControlledSubtypeUnionKeywords {
         subtypes: &'static [&'static str],
@@ -1274,6 +1293,8 @@ pub enum StaticAbilityFragment {
     },
     /// A layer-7c bonus to the source controller's current legendary creatures.
     ControlledLegendaryCreatureBonus(Stats),
+    /// A layer-7c bonus to the source controller's other multicolored creatures.
+    OtherControlledMulticoloredCreatureBonus(Stats),
     /// Each controlled nontoken creature gets +1/+1 per other controlled creature sharing a name.
     NontokenCreatureBonusPerSameName,
     /// A layer-7c bonus to controlled legendary creatures, scaled by a live quantity.

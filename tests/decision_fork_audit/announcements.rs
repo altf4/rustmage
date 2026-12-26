@@ -3,6 +3,7 @@ use super::*;
 const BODY: CardRules = opener(3, 4);
 
 pub(super) fn exercise(audit: &mut Audit) {
+    loyalty_copy_retargets(audit);
     // These declarations all change either what can be targeted or the
     // remaining cost clauses. Carry each choice through actual payment.
     for (name, answer) in [
@@ -78,4 +79,46 @@ pub(super) fn exercise(audit: &mut Audit) {
         t.act(Action::ChooseConspire { pay: true });
         t.finish_payment();
     }
+}
+
+fn loyalty_copy_retargets(audit: &mut Audit) {
+    const NEXT_COPY: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[Instruction::CopyNextInstantSorceryOrLoyalty { ability: 0 }],
+        ),
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::DelayedInstantSorceryOrLoyalty,
+            targets: TargetPlan::NONE,
+            program: &[Instruction::CopyCapturedSpellOrActivatedAbility { amount: 2 }],
+        }],
+        ..CardRules::EMPTY
+    };
+    let walker = "Chandra, Dressed to Kill";
+    let mut t = Deal::new(&["Opt", walker])
+        .rules("Opt", &NEXT_COPY)
+        .start(audit);
+    t.resolve(walker);
+    t.resolve("Opt");
+    t.announce_ability(walker, 0);
+    t.act(Action::ChooseTarget {
+        target: Target::Player(P1),
+    });
+    if t.game().legal_actions().contains(&Action::FinishTargets) {
+        t.act(Action::FinishTargets);
+    }
+    t.finish_payment();
+    t.until(K::Retarget);
+    t.act(Action::SetStackTarget {
+        index: 0,
+        target: Target::Player(P0),
+    });
+    t.act(Action::FinishStackTargets);
+    assert_eq!(t.kind(), K::Retarget);
+    t.act(Action::FinishStackTargets);
+    for _ in 0..3 {
+        t.pass();
+    }
+    assert_eq!(t.game().state.players[P0.index()].life, 19);
+    assert_eq!(t.game().state.players[P1.index()].life, 18);
 }

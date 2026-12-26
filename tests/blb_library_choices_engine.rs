@@ -270,3 +270,113 @@ fn public_distinct_types_enable_one_optional_cast_from_actual_exiles() {
         );
     }
 }
+
+const ANGEL_DEMON_DRAGON: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
+            spec: LibrarySelectionSpec {
+                look: 6,
+                count: LibrarySelectionCount::DistinctCreatureTypes(&["Angel", "Demon", "Dragon"]),
+                filter: LibrarySelectionFilter::AnyOf(&[
+                    LibrarySelectionFilter::Subtype("Angel"),
+                    LibrarySelectionFilter::Subtype("Demon"),
+                    LibrarySelectionFilter::Subtype("Dragon"),
+                ]),
+                optional: true,
+                reveal: true,
+                remainder: LibraryRemainder::BottomRandom,
+            },
+            look: LibraryLook::Fixed(6),
+            destination: LibraryPickDestination::Hand,
+            public: false,
+            maximum_mana_value: None,
+        })],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn private_distinct_creature_types_reassign_changeling_without_filling_two_slots() {
+    let spell = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(spell, &ANGEL_DEMON_DRAGON)]);
+    for player in [Player::P0, Player::P1] {
+        let opponent = player.other();
+        let mut game = scenario(player);
+        let cards = replace_library(
+            &mut game,
+            player,
+            &[
+                "Crib Swap",
+                "Serra Angel",
+                "Serra Angel",
+                "Abyssal Harvester",
+                "Shivan Dragon",
+                "Island",
+                "Demon of Loathing",
+            ],
+        );
+        let [changeling, angel, duplicate, demon, dragon, other, outside] = cards.as_slice() else {
+            unreachable!()
+        };
+        let source = spawn(&mut game, player, spell, Zone::Hand);
+        cast(&mut game, source, None);
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        let view = game.library_selection_view(player).unwrap();
+        assert_eq!((view.minimum, view.maximum), (0, 3));
+        assert_eq!(view.remaining.len(), 6);
+        assert!(game.library_selection_view(opponent).is_none());
+        let pick = |card| Action::SelectLibrary { card };
+        reject(&mut game, pick(*other));
+        reject(&mut game, pick(*outside));
+        let mut declined = game.clone();
+        act(&mut declined, Action::FinishLibrarySelection);
+        assert!(
+            cards
+                .iter()
+                .all(|&card| declined.object_view(card).zone == Zone::Library)
+        );
+        assert!(declined.observe(opponent).known_hand.is_empty());
+
+        act(&mut game, pick(*changeling));
+        act(&mut game, pick(*angel));
+        reject(&mut game, pick(*duplicate));
+        assert!(game.legal_actions().contains(&pick(*dragon)));
+        let before = game.snapshot();
+        let revision = game.revision();
+        let index = game
+            .legal_actions()
+            .iter()
+            .position(|a| *a == pick(*demon))
+            .unwrap();
+        let mut sibling = game.clone();
+        sibling.apply_index(player, revision, index).unwrap();
+        act(&mut game, pick(*demon));
+        assert_eq!(game.snapshot(), sibling.snapshot());
+        reject(&mut game, pick(*dragon));
+        act(&mut game, Action::FinishLibrarySelection);
+        act(&mut sibling, Action::FinishLibrarySelection);
+        assert_eq!(game.snapshot(), sibling.snapshot());
+        for card in [changeling, angel, demon] {
+            assert_eq!(game.object_view(*card).zone, Zone::Hand);
+            assert!(
+                game.observe(opponent)
+                    .known_hand
+                    .contains(&game.object_ref(*card))
+            );
+        }
+        for card in [duplicate, dragon, other] {
+            assert_eq!(game.object_view(*card).zone, Zone::Library);
+            assert!(!game.observe(opponent).objects.iter().any(|o| o.id == *card));
+        }
+        assert_eq!(
+            game.state.players[player.index()].library.last(),
+            Some(outside)
+        );
+        sibling.restore(&before).unwrap();
+        act(&mut sibling, pick(*demon));
+        act(&mut sibling, Action::FinishLibrarySelection);
+        assert_eq!(game.snapshot(), sibling.snapshot());
+    }
+}

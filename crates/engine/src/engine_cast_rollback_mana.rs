@@ -554,10 +554,7 @@ impl Game {
                 if !losses.iter().all(|plan| self.retained_loss_possible(plan)) {
                     return false;
                 }
-                for player in [Player::P0, Player::P1] {
-                    self.commit_loss_plan(player, &losses[player.index()]);
-                }
-                self.observe_loss_plans(losses);
+                self.commit_and_observe_loss_plans(losses, [Player::P0, Player::P1]);
                 for _ in 0..*lifelink_events {
                     // The event's original plan_life_gain calls froze the ordered
                     // replacement results along with all other mana-event gains.

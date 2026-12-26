@@ -204,3 +204,59 @@ fn double_one_kind_uses_one_placement_batch_and_preserves_other_counters() {
     }
     assert_eq!(game.counter_count(zero, CounterKind::PlusOne), 0);
 }
+
+#[test]
+fn entry_counters_count_distinct_printed_nonland_mana_costs() {
+    const COST_COUNTERS: CardRules = CardRules {
+        effect: Effect::Creature(1, 1),
+        extras: &CardExtras {
+            entry_counter_rules: &[EntryCounterRule {
+                guard: StepGuard::Always,
+                amount: EntryCounterAmount::Stat(StatValue::DistinctOwnGraveyardNonlandManaCosts),
+            }],
+            ..CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
+    let fixture = Card::GrizzlyBears;
+    let _rules = fixture_rules::activate(&[(fixture, &COST_COUNTERS)]);
+    let player = Player::P0;
+    for reanimate in [false, true] {
+        let mut game = scenario(player);
+        for name in [
+            "Shock",
+            "Shock",
+            "Lightning Strike",
+            "Tormod's Crypt",
+            "Stonecoil Serpent",
+            "Bottomless Pool // Locker Room",
+            "Archive Dragon",
+            "Forest",
+        ] {
+            put(&mut game, player, name, Zone::Graveyard);
+        }
+        put(&mut game, player.other(), "Llanowar Elves", Zone::Graveyard);
+        let card = spawn(
+            &mut game,
+            player,
+            fixture,
+            if reanimate {
+                Zone::Graveyard
+            } else {
+                Zone::Hand
+            },
+        );
+        if reanimate {
+            let movement = game.entry_move(card, Zone::Battlefield, false);
+            game.stage_entries(vec![movement], None);
+        } else {
+            cast(&mut game, card, None);
+            settle(&mut game);
+        }
+        assert!(game.on_battlefield(card));
+        assert_eq!(
+            game.counter_count(card, CounterKind::PlusOne),
+            5 + u64::from(reanimate),
+        );
+    }
+}

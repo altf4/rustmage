@@ -47,6 +47,84 @@ fn pass_pair(game: &mut Game) {
 }
 
 #[test]
+fn consecutive_graveyard_returns_exclude_the_first_choice_even_when_its_move_fails() {
+    const RETURNS: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[
+                Instruction::ChooseGraveyardCreatureReturnRememberChoice,
+                Instruction::ReturnAnotherGraveyardCreatureToHand,
+            ],
+        ),
+        ..CardRules::EMPTY
+    };
+    struct Prevent;
+    impl Drop for Prevent {
+        fn drop(&mut self) {
+            zone_replacements::TEST_PREVENT_ZONE_MOVE.with(|rule| rule.set(None));
+        }
+    }
+
+    let _scope = fixture_rules::activate(&[(card("Opt"), &RETURNS)]);
+    let player = Player::P0;
+    for (first, other, prevent) in [
+        (false, false, false),
+        (true, false, false),
+        (true, true, false),
+        (true, false, true),
+        (true, true, true),
+    ] {
+        let mut game = scenario(player);
+        let first = first.then(|| put(&mut game, player, "Bear Cub", Zone::Graveyard));
+        let other = other.then(|| put(&mut game, player, "Bear Cub", Zone::Graveyard));
+        let opposing = put(&mut game, player.other(), "Bear Cub", Zone::Graveyard);
+        let land = put(&mut game, player, "Island", Zone::Graveyard);
+        let spell = put(&mut game, player, "Opt", Zone::Hand);
+        cast(&mut game, spell, None);
+        pass_pair(&mut game);
+
+        let Some(first) = first else {
+            assert_eq!(game.state.pending, Pending::Priority);
+            assert!(game.state.stack.is_empty());
+            continue;
+        };
+        assert_eq!(game.state.pending, Pending::EffectChoice { player });
+        reject(&mut game, Action::FinishGraveyardReturn);
+        let object = game.object_ref(first);
+        let _prevent = Prevent;
+        zone_replacements::TEST_PREVENT_ZONE_MOVE.with(|rule| rule.set(prevent.then_some(object)));
+        act(&mut game, Action::SelectGraveyardReturn { object });
+        if prevent {
+            assert_eq!(game.object_ref(first), object);
+            assert_eq!(game.object_view(first).zone, Zone::Graveyard);
+        } else {
+            assert_eq!(game.object_view(first).zone, Zone::Battlefield);
+        }
+        if let Some(other) = other {
+            assert_eq!(game.state.pending, Pending::EffectChoice { player });
+            for id in [first, opposing, land] {
+                let object = game.object_ref(id);
+                let wrong = Action::SelectGraveyardReturn { object };
+                assert!(!game.legal_actions().contains(&wrong));
+                reject(&mut game, wrong);
+            }
+            for decline in [
+                Action::FinishGraveyardReturn,
+                Action::DeclineEffectPayment,
+                Action::ChooseOptional { accept: false },
+            ] {
+                reject(&mut game, decline);
+            }
+            let exact = game.object_ref(other);
+            act(&mut game, Action::SelectGraveyardReturn { object: exact });
+            assert_eq!(game.object_view(other).zone, Zone::Hand);
+        }
+        assert_eq!(game.state.pending, Pending::Priority);
+        assert!(game.state.stack.is_empty());
+    }
+}
+
+#[test]
 fn a_counterless_death_returns_the_exact_card_tapped_to_its_owner() {
     const RETURNER: CardRules = CardRules {
         effect: Effect::Creature(2, 2),
@@ -396,5 +474,105 @@ fn a_cast_entry_owns_x_and_collects_both_players_sacrifices_before_moving_them()
     act(&mut game, actions[2].clone());
     for id in [yours, theirs, second] {
         assert_eq!(game.object_view(id).zone, Zone::Graveyard);
+    }
+}
+
+#[test]
+fn attached_death_returns_only_that_opposing_card_with_an_entry_counter() {
+    const AURA: CardRules = CardRules {
+        effect: Effect::Aura(CREATURE),
+        aura: Some(AuraSpec {
+            kinds: 1,
+            relation: -1,
+            bonus: EquipmentSpec {
+                stats: Stats {
+                    power: 0,
+                    toughness: 0,
+                },
+                keywords: Keywords::NONE,
+            },
+        }),
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::AttachedCreatureDies,
+            targets: TargetPlan::NONE,
+            program: &[Instruction::ReturnDeathCardWithCounters {
+                under_controller: true,
+                tapped: false,
+                counter: CounterKind::PlusOne,
+                amount: 1,
+            }],
+        }],
+        ..CardRules::EMPTY
+    };
+    const BARRIER: CardRules = CardRules {
+        effect: Effect::Permanent,
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::CounterProhibition(1)],
+        }],
+        ..CardRules::EMPTY
+    };
+
+    let aura_card = card("Minion's Return");
+    let barrier = card("Short Bow");
+    let _scope = fixture_rules::activate(&[(aura_card, &AURA), (barrier, &BARRIER)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut root = scenario(player);
+    let creature = put(&mut root, opponent, "Grizzly Bears", Zone::Battlefield);
+    let other = put(&mut root, opponent, "Grizzly Bears", Zone::Graveyard);
+    let aura = spawn(&mut root, player, aura_card, Zone::Hand);
+    let murder = put(&mut root, player, "Murder", Zone::Hand);
+    cast(&mut root, aura, Some(Target::Card(creature)));
+    settle(&mut root);
+    let aura_source = root.object_ref(aura);
+    assert_eq!(
+        root.object_view(aura).attached_to,
+        Some(root.object_ref(creature))
+    );
+    cast(&mut root, murder, Some(Target::Card(creature)));
+    pass_pair(&mut root);
+    let graveyard = root.object_ref(creature);
+    assert_eq!(root.object_view(creature).zone, Zone::Graveyard);
+    assert_eq!(root.object_view(aura).zone, Zone::Graveyard);
+    let trigger = root.state.stack.last().unwrap();
+    assert_eq!(trigger.source.unwrap().object, aura_source);
+    assert_eq!(trigger.controller, player);
+    assert!(trigger.targets.is_empty());
+
+    let mut stale = root.clone();
+    stale.move_object(creature, Zone::Battlefield);
+    stale.move_object(creature, Zone::Graveyard);
+    assert_ne!(stale.object_ref(creature), graveyard);
+    settle(&mut stale);
+    assert_eq!(stale.object_view(creature).zone, Zone::Graveyard);
+
+    let mut prohibited = root.clone();
+    spawn(&mut prohibited, opponent, barrier, Zone::Battlefield);
+    for (mut game, counters) in [(root, 1), (prohibited, 0)] {
+        let saved = game.snapshot();
+        let revision = game.revision();
+        let pass = game
+            .legal_actions()
+            .iter()
+            .position(|a| *a == Action::Pass)
+            .unwrap();
+        let mut indexed = game.clone();
+        indexed
+            .apply_index(indexed.actor().unwrap(), revision, pass)
+            .unwrap();
+        act(&mut game, Action::Pass);
+        settle(&mut indexed);
+        settle(&mut game);
+        assert_eq!(game.snapshot(), indexed.snapshot());
+        indexed.restore(&saved).unwrap();
+        assert_eq!(indexed.object_ref(creature), graveyard);
+        let returned = game.object_view(creature);
+        assert_eq!(returned.zone, Zone::Battlefield);
+        assert_eq!((returned.owner, returned.controller), (opponent, player));
+        assert!(!returned.tapped);
+        assert_eq!(game.counter_count(creature, CounterKind::PlusOne), counters);
+        assert_eq!(game.object_view(other).zone, Zone::Graveyard);
     }
 }

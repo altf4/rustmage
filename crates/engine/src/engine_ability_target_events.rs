@@ -91,6 +91,7 @@ impl Game {
                             | TriggerCondition::OpponentSpellTargetsControlledCreatureWithCounter(
                                 _
                             )
+                            | TriggerCondition::OpponentTargetsControllerOrPermanents
                             | TriggerCondition::OpponentTargetsControlledPermanent
                             | TriggerCondition::OpponentTargetsControllerOrOtherPermanent
                     )
@@ -285,8 +286,27 @@ impl Game {
         }
     }
 
+    fn controller_of_targeted_player_or_permanent(&self, bound: BoundTarget) -> Option<Player> {
+        match bound.target {
+            Target::Player(player) => Some(player),
+            Target::Card(id)
+                if bound.object.is_some_and(|object| {
+                    self.on_battlefield(id) && self.object_ref(id) == object
+                }) =>
+            {
+                Some(self.state.objects[id as usize].controller)
+            }
+            _ => None,
+        }
+    }
+
     /// Dispatch a newly targeted player, permanent or creature spell to its controller’s observers.
-    pub(super) fn controlled_target_acquired(&mut self, item: &SpellView, bound: BoundTarget) {
+    pub(super) fn controlled_target_acquired(
+        &mut self,
+        item: &SpellView,
+        bound: BoundTarget,
+        prior_acquisitions: &[BoundTarget],
+    ) {
         if self.state.ability_target_sources.is_none()
             || item
                 .targets
@@ -337,12 +357,16 @@ impl Game {
                     && self.state.objects[id as usize].controller == controller
                     && (!matches!(bound.target, Target::Player(_))
                         || self.has_trigger(id, |ability| {
-                            ability.condition.event()
-                                == TriggerCondition::OpponentTargetsControllerOrOtherPermanent
+                            matches!(
+                                ability.condition.event(),
+                                TriggerCondition::OpponentTargetsControllerOrOtherPermanent
+                                    | TriggerCondition::OpponentTargetsControllerOrPermanents
+                            )
                         }))
             })
             .map(|&id| self.object_view(id))
             .collect();
+        let grouped = std::cell::OnceCell::new();
         for source in sources {
             for (index, ability) in source.trigger_templates() {
                 let event = ability.condition.event();
@@ -363,6 +387,16 @@ impl Game {
                         opponent && creature
                     }
                     TriggerCondition::OpponentTargetsControlledPermanent => opponent && permanent,
+                    TriggerCondition::OpponentTargetsControllerOrPermanents => {
+                        opponent
+                            && *grouped.get_or_init(|| {
+                                (permanent || matches!(bound.target, Target::Player(_)))
+                                    && !prior_acquisitions.iter().any(|&previous| {
+                                        self.controller_of_targeted_player_or_permanent(previous)
+                                            == Some(controller)
+                                    })
+                            })
+                    }
                     TriggerCondition::OpponentTargetsControllerOrOtherPermanent => {
                         opponent
                             && (matches!(bound.target, Target::Player(_))
@@ -372,7 +406,14 @@ impl Game {
                 };
                 if matched && self.queue_trigger(&source, index) {
                     let packet = self.state.pending_trigger_mut();
-                    if event == TriggerCondition::OpponentTargetsControllerOrOtherPermanent {
+                    if event == TriggerCondition::OpponentTargetsControllerOrPermanents {
+                        packet.event_player = Some(item.controller);
+                    }
+                    if matches!(
+                        event,
+                        TriggerCondition::OpponentTargetsControllerOrOtherPermanent
+                            | TriggerCondition::OpponentTargetsControllerOrPermanents
+                    ) {
                         packet.related_stack = Some(StackLink {
                             id: item.id,
                             controller: item.controller,
@@ -405,7 +446,7 @@ impl Game {
                 .iter()
                 .any(|old| old.target == bound.target && old.object == bound.object)
             {
-                self.target_becomes_bound(&before, *bound);
+                self.target_acquisition_event(&before, *bound, &before.targets[previous.len()..]);
                 before.targets.push(*bound);
             }
         }

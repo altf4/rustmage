@@ -1,0 +1,55 @@
+{
+  "name": "Rubblebelt Recluse",
+  "catalogue_id": 10838,
+  "oracle_id": "3ef0fff2-6010-42de-a7ce-e4cac295a481",
+  "facts_sha256": "ba13106aaf4fda62da19ec8dcb37bbd320edc3fefaaf20e9de23a424e68d54c2",
+  "physical_metadata_sha256": "7d3132053206a893d3f5927aa1c9602a54828b42cd8cbfe55c39addcccf2c6f4",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/r/RubblebeltRecluse.java",
+  "java_sha256": "bb580c95680196eb520a4f1f7da8b8b4a7b1d6771ac83b7c1ae80953e53ae2ae",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/AttacksEachCombatStaticAbility.java",
+      "sha256": "85243fdf02d35648e569259e01a901a2b356807971b1db74bb8d27153c6ae40d"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2020-release-notes-2019-06-25",
+  "scryfall_reference": {
+    "scryfall_id": "b0d43107-713d-4ff2-8cbd-237c7393229f",
+    "set": "m20",
+    "collector_number": "334",
+    "uri": "https://scryfall.com/card/m20/334/rubblebelt-recluse?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/b0d43107-713d-4ff2-8cbd-237c7393229f",
+    "type_line": "Creature — Ogre Berserker",
+    "oracle_text_sha256": "74282207889eacf8b8ec8ad04f44b39ded6a5aab0f676352e0c7443f952d58c0",
+    "response_sha256": "100790203737efeeee48d37030fe1a3cf2df10e02a7b663dd97f1ad64f40f224"
+  },
+  "complete": true,
+  "rules_tests": "tests/m20_cards_black_red_combat.rs::rubblebelt_recluse_must_attack_if_able"
+}

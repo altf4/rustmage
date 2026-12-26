@@ -1,5 +1,6 @@
 use crate::support::*;
 use rustmage as _;
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const GNOME: Card = Card::from_catalogue_id(5267);
@@ -283,4 +284,129 @@ fn one_attacker_does_not_require_a_board_sized_table_for_each_idle_creature() {
         }
     })
     .expect("each standalone lookup should only index one attacker");
+}
+
+const OTHER_FLYERS: CardRules = CardRules {
+    effect: Effect::Creature(4, 4),
+    keywords: Keywords::FLYING,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Ability,
+        fragments: &[StaticAbilityFragment::OtherControlledCreatureKeywordGrant {
+            keyword: Keywords::FLYING,
+            grant: Keywords::INDESTRUCTIBLE,
+        }],
+    }],
+    ..CardRules::EMPTY
+};
+
+const GRANT_FLIGHT: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
+            zone: TargetZone::Battlefield,
+            kinds: 0,
+            relation: -1,
+            other: false,
+            nonland: false,
+            tapped: false,
+            min_mana: 0,
+            max_mana: u32::MAX,
+        })),
+        &[Instruction::GrantKeywords {
+            subject: Subject::Targets,
+            keywords: Keywords::FLYING,
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn a_live_keyword_grant_can_exclude_its_provider_on_a_large_board() {
+    let _rules = fixture_rules::activate(&[
+        (Card::HillGiant, &OTHER_FLYERS),
+        (Card::from_name("Opt").unwrap(), &GRANT_FLIGHT),
+    ]);
+    let player = Player::P0;
+    for size in [40, 171] {
+        let mut game = scenario(player);
+        let source = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+        let mut recipients = Vec::new();
+        for index in 0..size {
+            let printed_flying = index > 0 && index % 2 == 0;
+            let id = if printed_flying {
+                put(&mut game, player, "Healer's Hawk", Zone::Battlefield)
+            } else {
+                spawn(&mut game, player, GNOME, Zone::Battlefield)
+            };
+            recipients.push((id, printed_flying));
+        }
+        let enemy = put(
+            &mut game,
+            player.other(),
+            "Healer's Hawk",
+            Zone::Battlefield,
+        );
+        let noncreature = put(&mut game, player, "Swiftfoot Boots", Zone::Battlefield);
+        let recipient = recipients[0].0;
+        for id in [recipient, noncreature] {
+            let flight = put(&mut game, player, "Opt", Zone::Hand);
+            cast(&mut game, flight, Some(Target::Card(id)));
+            settle(&mut game);
+            assert!(game.keywords(id).contains(Keywords::FLYING));
+        }
+        let counterpart = put(&mut game, player, "Croaking Counterpart", Zone::Hand);
+        let copied = game.state.objects.len() as CardId;
+        cast(&mut game, counterpart, Some(Target::Card(recipient)));
+        settle(&mut game);
+        let copy = game.object_view(copied);
+        assert!(copy.is_token());
+        assert!(copy.has_subtype("Frog"));
+        assert!(!copy.keywords.contains(Keywords::FLYING));
+
+        let check = |game: &Game, provider_present, flight_active| {
+            Game::limit_next_legality_check(200 * game.state.objects.len());
+            let evaluation = game
+                .check_work(|| ability_evaluation::evaluate_abilities(game))
+                .expect("one conditional grant must scale with the number of permanents");
+            Game::limit_next_legality_check(200 * game.state.objects.len());
+            game.check_work(|| {
+                let query = game.characteristic_query();
+                for &(id, printed_flying) in &recipients {
+                    let flying = printed_flying || (id == recipient && flight_active);
+                    let granted = provider_present && flying;
+                    assert_eq!(query.keywords(id).contains(Keywords::FLYING), flying);
+                    assert_eq!(
+                        query.keywords(id).contains(Keywords::INDESTRUCTIBLE),
+                        granted
+                    );
+                    assert_eq!(
+                        evaluation.result.objects[id as usize]
+                            .keywords
+                            .contains(Keywords::INDESTRUCTIBLE),
+                        granted,
+                    );
+                }
+                for id in [source, enemy, noncreature, copied] {
+                    assert!(!query.keywords(id).contains(Keywords::INDESTRUCTIBLE));
+                    assert!(
+                        !evaluation.result.objects[id as usize]
+                            .keywords
+                            .contains(Keywords::INDESTRUCTIBLE)
+                    );
+                }
+            })
+            .expect("characteristic queries must share the conditional grant evaluation");
+        };
+
+        check(&game, true, true);
+        let mut expired = game.clone();
+        expired.state.step = Step::End;
+        act(&mut expired, Action::Pass);
+        act(&mut expired, Action::Pass);
+        assert_eq!(expired.state.active, player.other());
+        check(&expired, true, false);
+
+        game.move_object(source, Zone::Exile);
+        check(&game, false, true);
+    }
 }

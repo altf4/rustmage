@@ -836,6 +836,9 @@ impl Game {
             AmountValue::DiscardEventAmount => item
                 .discard_event
                 .map_or(0, |event| u128::from(event.amount)),
+            AmountValue::EventObjectCount => item.event_object.as_ref().map_or(0, |event| {
+                1 + event.semantic_objects.as_deref().map_or(0, Vec::len) as u128
+            }),
             AmountValue::ReflexiveSubjectCount => item
                 .reflexive_subject
                 .as_ref()

@@ -1,0 +1,60 @@
+{
+  "name": "Loyal Pegasus",
+  "catalogue_id": 10789,
+  "oracle_id": "3b7b862a-7edd-4e96-b4b9-f7113b4c93f9",
+  "facts_sha256": "252121a1ed283317f360c03ee910379f1ccf66bbfb1792d4269c6134c8231f8a",
+  "physical_metadata_sha256": "6280fd7d9a62477c73906990431e613db39f68d593e111c10042385dfe56f42e",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/l/LoyalPegasus.java",
+  "java_sha256": "8ec57722899a571170937da8f062132b7bdad9142c4a0337fdacd06d35a79095",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/CantAttackOrBlockAloneAbility.java",
+      "sha256": "9d73113c8c96eca700e357ac6f1ecb99e35ade652dc0ec07f57a8ccf7ffe5e64"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2020-release-notes-2019-06-25",
+  "scryfall_reference": {
+    "scryfall_id": "7cae7971-953b-454a-84dd-ae2974946da9",
+    "set": "m20",
+    "collector_number": "28",
+    "uri": "https://scryfall.com/card/m20/28/loyal-pegasus?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/7cae7971-953b-454a-84dd-ae2974946da9",
+    "type_line": "Creature — Pegasus",
+    "oracle_text_sha256": "1a27137dc47ea531690ef77acaf115e0f614c1aad9a71c99714086c89d80cfa6",
+    "response_sha256": "100790203737efeeee48d37030fe1a3cf2df10e02a7b663dd97f1ad64f40f224"
+  },
+  "complete": true,
+  "rules_tests": "tests/m20_cards_white_blue_permanents.rs::guardian_protects_the_declaration_and_pegasus_needs_company"
+}

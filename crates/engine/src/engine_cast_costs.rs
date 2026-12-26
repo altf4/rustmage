@@ -330,7 +330,10 @@ impl Announcement {
         }) {
             self.add_cast_cost_clause(CastCostClause::Mana);
         }
-        if self.nonmana_x() || self.cost_discount_count().is_some_and(|count| count != 0) {
+        if self.nonmana_x()
+            || self.cost_discount_count().is_some_and(|count| count != 0)
+            || self.printed_alternative_tap_cost().is_some()
+        {
             self.add_cast_cost_clause(CastCostClause::Mana);
         }
         if self.item.cast.is_some_and(|cast| cast.beheld == Some(true)) {

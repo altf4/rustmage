@@ -254,3 +254,75 @@ fn only_actual_exiled_targets_form_one_delayed_copy_cohort() {
         assert!(game.observe(player).delayed_sacrifices.is_empty());
     }
 }
+
+#[test]
+fn other_artifacts_copy_frozen_layer_one_values_until_cleanup() {
+    const COPY: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::Object {
+                zone: TargetZone::Battlefield,
+                kinds: 16,
+                relation: 0,
+                other: false,
+                nonland: false,
+                tapped: false,
+                min_mana: 0,
+                max_mana: u32::MAX,
+            })),
+            &[Instruction::CopyTargetToOtherControlledArtifactsUntilEndOfTurn],
+        ),
+        ..CardRules::EMPTY
+    };
+    let spell_card = Card::from_name("Quick Study").unwrap();
+    let _rules = fixture_rules::activate(&[(spell_card, &COPY)]);
+    for player in [Player::P0, Player::P1] {
+        let mut game = scenario(player);
+        let blueprint = put(&mut game, player, "Short Bow", Zone::Battlefield);
+        let peer = put(&mut game, player, "Treasure Vault", Zone::Battlefield);
+        let token = put(&mut game, player, "Short Bow", Zone::Battlefield);
+        let bear = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+        let enemy = put(&mut game, player.other(), "Short Bow", Zone::Battlefield);
+        let gingerbrute = Card::from_name("Gingerbrute").unwrap();
+        game.set_copy_recipe(game.object_ref(blueprint), CopyRecipe::new(gingerbrute));
+        game.state.objects[blueprint as usize].growth.power = 5;
+        game.state.objects[token as usize].copy_kind = CopyKind::Token;
+        game.set_copy_recipe(
+            game.object_ref(token),
+            CopyRecipe::new(Card::from_name("Short Bow").unwrap()),
+        );
+        game.state.objects[peer as usize].tapped = true;
+        game.add_counter(peer, CounterKind::PlusOne, 1);
+        let peer_ref = game.object_ref(peer);
+        let cast_spell = spawn(&mut game, player, spell_card, Zone::Hand);
+        cast(&mut game, cast_spell, Some(Target::Card(blueprint)));
+        let mut stale = game.clone();
+        stale.move_object(blueprint, Zone::Hand);
+        settle(&mut stale);
+        assert_eq!(
+            stale.object_view(peer).card,
+            Card::from_name("Treasure Vault").unwrap()
+        );
+        settle(&mut game);
+        assert_eq!(game.object_view(peer).card, gingerbrute);
+        assert_eq!(game.object_view(token).card, gingerbrute);
+        assert_eq!(game.object_ref(peer), peer_ref);
+        assert!(game.object_view(peer).tapped);
+        assert_eq!(game.object_view(peer).power, 2);
+        assert_eq!(game.object_view(token).power, 1);
+        assert!(game.object_view(token).is_token());
+        assert!(
+            game.temporary_copy_view(game.object_ref(blueprint))
+                .is_none()
+        );
+        assert!(game.temporary_copy_view(game.object_ref(bear)).is_none());
+        assert!(game.temporary_copy_view(game.object_ref(enemy)).is_none());
+        game.state.step = Step::End;
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        assert_eq!(
+            game.object_view(peer).card,
+            Card::from_name("Treasure Vault").unwrap()
+        );
+        assert_eq!(game.object_ref(peer), peer_ref);
+    }
+}

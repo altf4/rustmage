@@ -455,6 +455,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         }
         // Only the small live-source index is traversed. Central zone transitions
         // maintain it, and snapshots own it; no derived stat cache needs invalidation.
+        let mut multicolored = None;
         for &source in self.static_sources() {
             let object = self.object(source);
             if object.zone != Zone::Battlefield
@@ -541,6 +542,15 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                             maximum,
                             stats,
                         } if self.world.mana_value(id) <= maximum => Some(stats),
+                        StaticAbilityFragment::OtherControlledMulticoloredCreatureBonus(stats)
+                            if source != id
+                                && object.controller == self.object(id).controller
+                                && *multicolored.get_or_insert_with(|| {
+                                    self.world.colors(id).count_ones() >= 2
+                                }) =>
+                        {
+                            Some(stats)
+                        }
                         _ => None,
                     };
                     if let Some(bonus) = controlled_bonus

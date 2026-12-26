@@ -1,0 +1,60 @@
+{
+  "name": "Lightning Stormkin",
+  "catalogue_id": 10785,
+  "oracle_id": "126844f5-3a95-48cb-80f2-d7e4b0005350",
+  "facts_sha256": "c19dcdebb64eb8c15f45569b889c6212f596d6749f53a7d46edd4e37fd81d83f",
+  "physical_metadata_sha256": "e88b896a4313e7936eb3a26c5527f5a29885959191de25f406c56f1faa5a5509",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/l/LightningStormkin.java",
+  "java_sha256": "b87a1deb4cc0cb81387c9413f4de8492439580c3b9b050bfb1456552a1a4050f",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/HasteAbility.java",
+      "sha256": "259dc3ba82dbcd795628254f1b6460092901fb27bf66d4de1158b9e979994fc1"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2020-release-notes-2019-06-25",
+  "scryfall_reference": {
+    "scryfall_id": "43c6db4e-cc37-4473-b0f5-48d8a0b82f33",
+    "set": "m20",
+    "collector_number": "213",
+    "uri": "https://scryfall.com/card/m20/213/lightning-stormkin?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/43c6db4e-cc37-4473-b0f5-48d8a0b82f33",
+    "type_line": "Creature — Elemental Wizard",
+    "oracle_text_sha256": "afca8444ccb223e94cca49cff50e9a7770d445fbe1bec188746d199fed02e494",
+    "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
+  },
+  "complete": true,
+  "rules_tests": "tests/m20_cards_green_multicolor.rs::green_and_multicolor_creature_stats_and_intrinsic_keywords_enter_through_a_cast"
+}

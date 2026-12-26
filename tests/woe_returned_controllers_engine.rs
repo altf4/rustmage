@@ -1,4 +1,4 @@
-//! Simultaneous return-to-hand receipts count each actual opposing controller once.
+//! Simultaneous return-to-hand receipts use the frozen departure cohort.
 
 use crate::support::*;
 use rustmage as _;
@@ -198,16 +198,18 @@ fn a_token_return_counts_even_if_the_token_ceases_to_exist() {
     }
 }
 
+struct ResetMoveReplacements;
+
+impl Drop for ResetMoveReplacements {
+    fn drop(&mut self) {
+        zone_replacements::TEST_PREVENT_ZONE_MOVE.with(|slot| slot.set(None));
+        zone_replacements::TEST_EXILE_INSTEAD_OF_HAND.with(|slot| slot.set(None));
+    }
+}
+
 #[test]
 fn prevented_and_redirected_moves_and_friendly_control_do_not_count() {
-    struct Reset;
-    impl Drop for Reset {
-        fn drop(&mut self) {
-            zone_replacements::TEST_PREVENT_ZONE_MOVE.with(|slot| slot.set(None));
-            zone_replacements::TEST_EXILE_INSTEAD_OF_HAND.with(|slot| slot.set(None));
-        }
-    }
-    let _reset = Reset;
+    let _reset = ResetMoveReplacements;
     let _rules = fixture_rules::activate(&[(Card::Divination, &SWEEPER)]);
     for player in [Player::P0, Player::P1] {
         let opponent = player.other();
@@ -229,5 +231,105 @@ fn prevented_and_redirected_moves_and_friendly_control_do_not_count() {
         assert_eq!(game.object_view(friendly).zone, Zone::Hand);
         assert_eq!(game.object_view(friendly).controller, opponent);
         assert_eq!(tokens(&game, player), 0);
+    }
+}
+
+const NONLAND_RETURN: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[
+            Instruction::ReturnPermanentsWithoutKindsCountControlledNontokens(2),
+            Instruction::IfAmountAtLeast {
+                value: AmountValue::MovedCount,
+                minimum: 4,
+                skip: 1,
+            },
+            Instruction::DeployFilteredHandPermanents {
+                maximum: 1,
+                filter: SearchFilter::Any,
+            },
+        ],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn nonland_return_counts_controlled_nontokens_through_replacement_before_deployment() {
+    let _rules = fixture_rules::activate(&[(Card::Divination, &NONLAND_RETURN)]);
+    for player in [Player::P0, Player::P1] {
+        let opponent = player.other();
+        for destination in [Zone::Hand, Zone::Exile, Zone::Battlefield] {
+            let _reset = ResetMoveReplacements;
+            let mut game = scenario(player);
+            let friendly = [
+                put(&mut game, player, "Grizzly Bears", Zone::Battlefield),
+                put(&mut game, player, "Bear Cub", Zone::Battlefield),
+                put(&mut game, player, "Short Bow", Zone::Battlefield),
+            ];
+            let stolen = put(&mut game, opponent, "Hill Giant", Zone::Battlefield);
+            let stolen_ref = game.object_ref(stolen);
+            game.record_control(stolen_ref, player, None);
+            let opposing = put(&mut game, opponent, "Bear Cub", Zone::Battlefield);
+            game.create_tokens(player, TOKEN, 1, false);
+            let land = put(&mut game, player, "Forest", Zone::Battlefield);
+            let hand_land = put(&mut game, player, "Forest", Zone::Hand);
+            let instant = put(&mut game, player, "Opt", Zone::Hand);
+            match destination {
+                Zone::Exile => zone_replacements::TEST_EXILE_INSTEAD_OF_HAND
+                    .with(|slot| slot.set(Some(stolen_ref))),
+                Zone::Battlefield => zone_replacements::TEST_PREVENT_ZONE_MOVE
+                    .with(|slot| slot.set(Some(stolen_ref))),
+                _ => {}
+            }
+
+            sweep(&mut game, player);
+            act(&mut game, Action::Pass);
+            act(&mut game, Action::Pass);
+            for returned in friendly.into_iter().chain([opposing]) {
+                assert_eq!(game.object_view(returned).zone, Zone::Hand);
+            }
+            assert_eq!(game.object_view(stolen).zone, destination);
+            if destination == Zone::Hand {
+                assert_eq!(game.object_view(stolen).controller, opponent);
+            }
+            assert_eq!(game.object_view(land).zone, Zone::Battlefield);
+            assert_eq!(tokens(&game, player), 0);
+            assert!(game.observe(opponent).hand_choice.is_none());
+            if destination == Zone::Battlefield {
+                assert!(game.observe(player).hand_choice.is_none());
+                assert_eq!(game.state.pending, Pending::Priority);
+                continue;
+            }
+
+            let object = game.object_ref(friendly[2]);
+            let prompt = game.observe(player).hand_choice.unwrap();
+            assert!(prompt.candidates.contains(&object));
+            assert!(prompt.candidates.contains(&game.object_ref(hand_land)));
+            assert!(!prompt.candidates.contains(&game.object_ref(instant)));
+            assert!(!prompt.candidates.contains(&game.object_ref(stolen)));
+
+            let action = Action::ChooseHandCard {
+                object: Some(object),
+            };
+            let root = game.snapshot();
+            let index = game
+                .legal_actions()
+                .iter()
+                .position(|row| *row == action)
+                .unwrap();
+            let mut indexed = game.clone();
+            indexed
+                .apply_index(player, indexed.revision(), index)
+                .unwrap();
+            act(&mut game, action);
+            settle(&mut game);
+            assert_eq!(game.snapshot(), indexed.snapshot());
+            assert_eq!(game.object_view(friendly[2]).zone, Zone::Battlefield);
+
+            game.restore(&root).unwrap();
+            act(&mut game, Action::ChooseHandCard { object: None });
+            settle(&mut game);
+            assert_eq!(game.object_view(friendly[2]).zone, Zone::Hand);
+        }
     }
 }

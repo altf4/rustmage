@@ -1,0 +1,51 @@
+{
+  "name": "Vorstclaw",
+  "catalogue_id": 10898,
+  "oracle_id": "aa944cbe-fdba-4001-97d5-c722fe744dcc",
+  "facts_sha256": "27b3c4d7e23b871d47b4b2e2f819c609b9bada339d058e873c6aee7f6b5f39ea",
+  "physical_metadata_sha256": "cf841d967ab2345b4c702834e2eca09f513595b336d7c4d9bf7b9276901aa501",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/v/Vorstclaw.java",
+  "java_sha256": "62d8cb22f56da62f25525014994b0d837c2e825c92ae406e4f63027e994d4b2a",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2020-release-notes-2019-06-25",
+  "scryfall_reference": {
+    "scryfall_id": "79719ed0-468d-4946-8dfc-fb7e2b2e305e",
+    "set": "m20",
+    "collector_number": "201",
+    "uri": "https://scryfall.com/card/m20/201/vorstclaw?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/79719ed0-468d-4946-8dfc-fb7e2b2e305e",
+    "type_line": "Creature — Elemental Horror",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "100790203737efeeee48d37030fe1a3cf2df10e02a7b663dd97f1ad64f40f224"
+  },
+  "complete": true,
+  "rules_tests": "tests/m20_cards_artifacts.rs::printed_creature_stats_subtypes_and_keywords_survive_a_normal_cast",
+  "has_rules_abilities": false
+}

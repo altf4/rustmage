@@ -201,3 +201,87 @@ fn only_the_original_chapter_holds_a_completed_saga_on_the_battlefield() {
         assert_eq!(child.state.players[p.index()].life, STARTING_LIFE + 2);
     }
 }
+
+#[test]
+fn public_top_reveal_compares_the_chosen_name_before_the_payoff() {
+    const LOCK: CardRules = CardRules {
+        effect: Effect::Permanent,
+        activated: &[ActivatedAbility {
+            cost: ActivationCost {
+                tap: true,
+                ..ActivationCost::ZERO
+            },
+            guard: ActivationGuard::Always,
+            origin: ActivationOrigin::Battlefield,
+            targets: TargetPlan::NONE,
+            program: &[
+                Instruction::ChooseCardName { nonland: false },
+                Instruction::RevealTopIfChosenName { skip: 2 },
+                Instruction::SacrificeSource,
+                Instruction::Draw(PlayerSet::Controller, 3),
+            ],
+            sorcery: true,
+            cycling: false,
+            exhaust: false,
+            once_per_turn: false,
+        }],
+        ..CardRules::EMPTY
+    };
+
+    let lock = Card::from_name("Treasure Map").unwrap();
+    let _scope = fixture_rules::activate(&[(lock, &LOCK)]);
+    let player = Player::P0;
+    let mut original = scenario(player);
+    let source = spawn(&mut original, player, lock, Zone::Battlefield);
+    let second = put(&mut original, player, "Forest", Zone::Library);
+    let first = put(&mut original, player, "Island", Zone::Library);
+    let top = put(&mut original, player, "Shock", Zone::Library);
+    act(
+        &mut original,
+        Action::AnnounceActivate {
+            card: source,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    if matches!(original.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut original);
+    }
+
+    for (name, matching, destroys_source) in [
+        ("Lightning Strike", false, false),
+        ("Shock", true, false),
+        ("Shock", true, true),
+    ] {
+        let mut game = original.clone();
+        if destroys_source {
+            game.move_object(source, Zone::Exile);
+        }
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        assert!(matches!(game.state.pending, Pending::CardName { .. }));
+        assert!(game.observe(player.other()).last_library_reveal.is_none());
+        assert!(game.observe(player).last_library_reveal.is_none());
+
+        let value = EntryChoiceValue::CardName(CardName::from_name(name).unwrap());
+        branch(&mut game, Action::ChooseEntryValue { value });
+        let reveal = game.observe(player.other()).last_library_reveal.unwrap();
+        assert_eq!(reveal.revealed.card, Card::Shock);
+        assert_eq!(
+            game.state.players[player.index()].cards_drawn_this_turn,
+            if matching { 3 } else { 0 },
+        );
+        for card in [top, first, second] {
+            assert_eq!(
+                game.object_view(card).zone,
+                if matching { Zone::Hand } else { Zone::Library },
+            );
+        }
+        let expected_source = match (matching, destroys_source) {
+            (_, true) => Zone::Exile,
+            (true, false) => Zone::Graveyard,
+            (false, false) => Zone::Battlefield,
+        };
+        assert_eq!(game.object_view(source).zone, expected_source);
+    }
+}

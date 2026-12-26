@@ -2036,6 +2036,9 @@ impl<'g> FundingState<'g> {
                     )
                     .is_some()
             }
+            ActivationGuard::SourceCurrentlyAttacking => {
+                ability_world::CharacteristicWorld::attacking(self, source)
+            }
             ActivationGuard::SourceAttackedThisTurn | ActivationGuard::Boast => {
                 ability_evaluation::attacked(self.game, self.reference(source))
             }
@@ -4036,6 +4039,7 @@ impl<'g> FundingState<'g> {
                         | StaticAbilityFragment::ScalingModifier(..)
                         | StaticAbilityFragment::ControlledCreatureScaling { .. }
                         | StaticAbilityFragment::ControlledCreatureRecipientScaling { .. }
+                        | StaticAbilityFragment::OtherControlledMulticoloredCreatureBonus(_)
                         | StaticAbilityFragment::AttachedUntap(_)
                         | StaticAbilityFragment::CostReduction(..)
                         | StaticAbilityFragment::Replacement(
@@ -7029,6 +7033,7 @@ impl Game {
                 .additional_cost()
                 .is_some_and(|s| matches!(s.kind.payment_kind(), EffectChoiceKind::BlightCost(_)))
             || announcement.has_compound_sneak_cost()
+            || announcement.printed_alternative_tap_cost().is_some()
             || announcement.item.cast.is_some_and(|cast| {
                 matches!(
                     cast.method,
@@ -8015,6 +8020,7 @@ impl FundingState<'_> {
                         .map(|followup| {
                             let lki = matches!(followup, ManaFollowup::DamageController(_))
                                 .then_some(DamageSource {
+                                    exile_damaged_if_dies_this_turn: false,
                                     reference: source.object,
                                     object: source.id,
                                     controller: source.facts.controller,

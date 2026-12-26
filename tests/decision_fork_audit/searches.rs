@@ -3,6 +3,7 @@ use Instruction::*;
 
 pub(super) fn exercise(audit: &mut Audit) {
     controlled_search(audit);
+    paired_private_top(audit);
     const NAMES: CardRules = spell(&[SearchGraveyardHandLibraryForNames([
         "Short Bow",
         "Swiftfoot Boots",
@@ -152,4 +153,45 @@ fn controlled_search(audit: &mut Audit) {
     // The current view has lost access. Replay still has to explain the
     // private search and the card previously seen in the controlled hand.
     t.act(Action::Pass);
+}
+
+fn paired_private_top(audit: &mut Audit) {
+    const PAIRED: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec {
+                rule: TargetRule::Player {
+                    opponent_only: false,
+                },
+                min: 2,
+                max: 2,
+            }),
+            &[EachTargetedPlayerSearchesToTop],
+        ),
+        ..CardRules::EMPTY
+    };
+    let mut t = Deal::new(&["Opt"])
+        .top(&["Bear Cub", "Grizzly Bears"])
+        .rules("Opt", &PAIRED)
+        .start(audit);
+    t.announce("Opt");
+    for player in [P1, P0] {
+        t.act(Action::ChooseTarget {
+            target: Target::Player(player),
+        });
+    }
+    if t.game().legal_actions().contains(&Action::FinishTargets) {
+        t.act(Action::FinishTargets);
+    }
+    t.pay();
+    t.pass();
+    for player in [P0, P1] {
+        assert_eq!(t.kind(), K::EffectSearch);
+        assert_eq!(t.game().semantic_actor(), Some(player));
+        t.pick(|action| matches!(action, Action::ChooseSearch { .. }));
+        t.act(Action::FinishSearch);
+    }
+    assert!(t.game().observe(P0).known_library_top[P0.index()].is_some());
+    assert!(t.game().observe(P1).known_library_top[P1.index()].is_some());
+    assert!(t.game().observe(P0).known_library_top[P1.index()].is_none());
+    assert!(t.game().observe(P1).known_library_top[P0.index()].is_none());
 }

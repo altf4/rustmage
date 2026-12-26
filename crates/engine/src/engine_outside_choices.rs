@@ -40,6 +40,7 @@ enum ChoiceKind {
     PrivateTop,
     PublicOne,
     NamedPublic(crate::CardName),
+    CreaturePublic,
     NoncreaturePublic,
     Learn,
 }
@@ -49,6 +50,7 @@ impl ChoiceKind {
         match self {
             Self::Learn => card.has_subtype("Lesson"),
             Self::NamedPublic(name) => outside_names::matches(card, name),
+            Self::CreaturePublic => card.is_creature(),
             Self::NoncreaturePublic => !card.is_creature(),
             _ => true,
         }
@@ -307,6 +309,9 @@ impl Game {
     pub(super) fn start_single_outside_choice(&mut self, owner: Player, origin: u64) {
         self.start_outside_choice_inner(owner, ChoiceKind::PrivateOne, Some(origin), &[]);
     }
+    pub(super) fn start_creature_outside_choice(&mut self, owner: Player, origin: u64) {
+        self.start_outside_choice_inner(owner, ChoiceKind::CreaturePublic, Some(origin), &[]);
+    }
     pub(super) fn start_noncreature_outside_choice(&mut self, owner: Player, origin: u64) {
         self.start_outside_choice_inner(owner, ChoiceKind::NoncreaturePublic, Some(origin), &[]);
     }
@@ -516,7 +521,9 @@ impl Game {
                 .is_some_and(|choice| {
                     matches!(
                         choice.kind,
-                        ChoiceKind::Learn | ChoiceKind::NoncreaturePublic
+                        ChoiceKind::Learn
+                            | ChoiceKind::CreaturePublic
+                            | ChoiceKind::NoncreaturePublic
                     )
                 })
         {

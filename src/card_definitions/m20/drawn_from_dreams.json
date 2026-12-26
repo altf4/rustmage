@@ -1,0 +1,50 @@
+{
+  "name": "Drawn from Dreams",
+  "catalogue_id": 10715,
+  "oracle_id": "77acdc13-e1b5-4a6c-9be1-b987e8256f10",
+  "facts_sha256": "372486c2b42c20d69c06f1dcdb9b47b41d2a588b4a4912cd9b904faa4772378c",
+  "physical_metadata_sha256": "9d0b3a5d721b3d0c3ecbf3946ab52110320dcf46ac6a15d326eb2fb4485a9ab5",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/d/DrawnFromDreams.java",
+  "java_sha256": "9ef846db1fa0291a4ed14add773c6f4139c303483ae1dfbe95042813f89d0fef",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LookLibraryAndPickControllerEffect.java",
+      "sha256": "04b0d04b69bfadc479e5237de62f058d4350086f1bba5bf577a7efc39735421e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/PutCards.java",
+      "sha256": "6db1cb69eada87b2cc4db088d8b20fac65ced4dca5f50bdc85f1247138e45253"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2020-release-notes-2019-06-25",
+  "scryfall_reference": {
+    "scryfall_id": "5677cd48-de9f-4827-94d7-8a2301945742",
+    "set": "m20",
+    "collector_number": "56",
+    "uri": "https://scryfall.com/card/m20/56/drawn-from-dreams?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/5677cd48-de9f-4827-94d7-8a2301945742",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "e3f7de1403f2d4575c4c6c0c3231341fcaeede9372fcda031759f75868debcda",
+    "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
+  },
+  "complete": true,
+  "rules_tests": "tests/m20_cards_white_blue_choices.rs::drawn_from_dreams_takes_two_from_private_seven_and_octoprophet_scries_two"
+}

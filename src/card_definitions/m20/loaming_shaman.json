@@ -1,0 +1,75 @@
+{
+  "name": "Loaming Shaman",
+  "catalogue_id": 10786,
+  "oracle_id": "cf7352bf-3971-4bb7-88b9-65ab9a219289",
+  "facts_sha256": "146fe75542e6e3f300c0669e0d61075791d537f3646f8edffa0d9486d1b83d49",
+  "physical_metadata_sha256": "764ebd74d82ad17c40b3411f10147765697a2997a8f3bfc34ac9402979ee1109",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/l/LoamingShaman.java",
+  "java_sha256": "c27d18bee5b51f49606cb8d5f2364a5cbe6a28ad9af938e9c98cee42fb12d787",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/Ability.java",
+      "sha256": "013065404a9a86318329e698299b6fe0f9abc8aac86759382c56abf274cb3a6b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTriggeredAbility.java",
+      "sha256": "fe0f61e31ac694f619d2cc03ac5296abd75a7be102b7257f4a322ad5127b285f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/TargetPlayerShufflesTargetCardsEffect.java",
+      "sha256": "d10484210b65af0c396d0907271775eb9e7b31d3613782cfe357fc5df70cbbe8"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/TargetPlayer.java",
+      "sha256": "36179d4a02c9e6216c0844db52d312bde0be07181238041064691b98d92a6eba"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCardInTargetPlayersGraveyard.java",
+      "sha256": "ed938506ad826a62a30f8cb89a55ab25388fc774f304a882244f4a727ed85366"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2020-release-notes-2019-06-25",
+  "scryfall_reference": {
+    "scryfall_id": "e2638252-f329-4d83-a705-6e369462d83a",
+    "set": "m20",
+    "collector_number": "180",
+    "uri": "https://scryfall.com/card/m20/180/loaming-shaman?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/e2638252-f329-4d83-a705-6e369462d83a",
+    "type_line": "Creature — Centaur Shaman",
+    "oracle_text_sha256": "079acb416e0eef0241e02aa36ec2b3ac3718d20b03094051304d69cb10af33f9",
+    "response_sha256": "100790203737efeeee48d37030fe1a3cf2df10e02a7b663dd97f1ad64f40f224"
+  },
+  "complete": true,
+  "rules_tests": "tests/m20_cards_green_multicolor.rs::loaming_shaman_shuffles_only_matching_owners_chosen_graveyard_cards"
+}

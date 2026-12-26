@@ -104,7 +104,8 @@ impl Game {
             .copied()
             .filter(|&provider| {
                 let giver = &self.state.objects[provider as usize];
-                giver.zone == Zone::Battlefield
+                (giver.zone == Zone::Battlefield
+                    || giver.zone == Zone::Command && giver.card.is_emblem())
                     && giver.card.static_ability_groups().iter().any(|group| {
                         group.fragments.iter().any(|fragment| match fragment {
                             StaticAbilityFragment::OtherCreaturesFood(_) => true,

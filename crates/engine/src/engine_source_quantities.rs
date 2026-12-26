@@ -100,7 +100,8 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
             }
             Instruction::CreateSizedAttackingToken { size: value, .. }
             | Instruction::GrowResolved { value, .. }
-            | Instruction::IfResolvedStatAtLeast { value, .. } => {
+            | Instruction::IfResolvedStatAtLeast { value, .. }
+            | Instruction::SetControllerLife(value) => {
                 result.power |= value == ResolvedStatValue::SourcePower;
                 result.toughness |= value == ResolvedStatValue::SourceToughness;
             }
@@ -406,6 +407,7 @@ impl Game {
     ) -> Option<Box<SourceQuantityView>> {
         let mut quantities = selected(program);
         quantities.power |= targets.reads_source_power() || compare_cast_mana_to_power;
+        quantities.toughness |= targets.reads_source_toughness();
         let chosen_type = targets.reads_source_creature_type() || reads_chosen_type(program);
         (quantities != SelectedQuantities::default() || chosen_type).then(|| {
             Box::new(SourceQuantityView {
@@ -481,6 +483,7 @@ impl Game {
             || reads_chosen_type(program)
             || targets.reads_source_creature_type()
             || targets.reads_source_power()
+            || targets.reads_source_toughness()
         {
             let control_lost = item
                 .source_quantity_lki

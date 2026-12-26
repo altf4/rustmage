@@ -348,3 +348,70 @@ fn command_emblem_filters_the_selected_face_and_preserves_flash_timing() {
     assert_eq!(game.object_view(modal).card, back);
     assert_eq!(game.object_view(modal).zone, Zone::Battlefield);
 }
+
+const OPPONENT_EMBLEM: CardRules = CardRules {
+    effect: Effect::Emblem,
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::AtStep {
+            step: TriggerStep::Upkeep,
+            relation: CastRelation::You,
+            guard: StepGuard::Always,
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::DamagePlayers(PlayerSet::Controller, 1)],
+    }],
+    ..CardRules::EMPTY
+};
+const GIVE_EMBLEM: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::CreateEmblems {
+            players: PlayerSet::Opponent,
+            factory: EMBLEM,
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn opponent_owned_emblems_each_damage_their_controller_at_upkeep() {
+    let _rules = fixture_rules::activate(&[
+        (EMBLEM, &OPPONENT_EMBLEM),
+        (Card::from_name("Opt").unwrap(), &GIVE_EMBLEM),
+    ]);
+    for player in [Player::P0, Player::P1] {
+        let opponent = player.other();
+        let mut game = scenario(player);
+        for _ in 0..2 {
+            let spell = put(&mut game, player, "Opt", Zone::Hand);
+            cast(&mut game, spell, None);
+            settle(&mut game);
+        }
+        let emblems = game
+            .state
+            .objects
+            .iter()
+            .filter(|object| object.card == EMBLEM && object.zone == Zone::Command)
+            .collect::<Vec<_>>();
+        assert_eq!(emblems.len(), 2);
+        assert!(
+            emblems
+                .iter()
+                .all(|emblem| emblem.owner == opponent && emblem.controller == opponent)
+        );
+
+        game.state.step = Step::End;
+        for _ in 0..12 {
+            if game.state.players[opponent.index()].life == 18 {
+                break;
+            }
+            choose(&mut game, |action| {
+                matches!(action, Action::Pass | Action::PutTrigger { .. })
+            });
+        }
+        assert_eq!(game.state.active, opponent);
+        assert_eq!(game.state.step, Step::Upkeep);
+        assert_eq!(game.state.players[player.index()].life, 20);
+        assert_eq!(game.state.players[opponent.index()].life, 18);
+    }
+}

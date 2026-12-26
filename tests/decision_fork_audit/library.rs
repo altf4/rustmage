@@ -3,6 +3,7 @@ use Instruction::*;
 
 pub(super) fn exercise(audit: &mut Audit) {
     replace_draw(audit);
+    top_land_tapped_or_hand(audit);
     {
         const EVENTS: CardRules = on_creature(&[
             Explore(Subject::Targets),
@@ -61,6 +62,44 @@ pub(super) fn exercise(audit: &mut Audit) {
         t.first(K::EffectLibrarySelection);
     }
     {
+        const SUBTYPE_PICKS: CardRules = spell(&[SelectLibraryTo(LibrarySelectionEffect {
+            spec: LibrarySelectionSpec {
+                look: 5,
+                count: LibrarySelectionCount::DistinctCreatureTypes(&["Angel", "Demon", "Dragon"]),
+                filter: LibrarySelectionFilter::Any,
+                optional: true,
+                reveal: true,
+                remainder: LibraryRemainder::BottomRandom,
+            },
+            look: LibraryLook::Fixed(5),
+            destination: LibraryPickDestination::Hand,
+            public: false,
+            maximum_mana_value: None,
+        })]);
+        let mut t = Deal::new(&["Opt"])
+            .rules("Opt", &SUBTYPE_PICKS)
+            .top(&[
+                "Graveshifter",
+                "Serra Angel",
+                "Abyssal Harvester",
+                "Island",
+                "Forest",
+            ])
+            .start(audit);
+        t.resolve("Opt");
+        assert_eq!(t.kind(), K::EffectLibrarySelection);
+        let choice = t.game().library_selection_view(P0).unwrap();
+        assert!(t.game().library_selection_view(P1).is_none());
+        assert_eq!(choice.candidates.len(), 3);
+        let pick = |index: usize| Action::SelectLibrary {
+            card: choice.remaining[index].id,
+        };
+        t.act(pick(0));
+        t.act(pick(1));
+        t.act(pick(2));
+        t.act(Action::FinishLibrarySelection);
+    }
+    {
         const DISCARD: CardRules = CardRules {
             effect: Effect::Spell(
                 TargetPlan::Single(TargetSpec::one(TargetRule::Player {
@@ -94,6 +133,32 @@ pub(super) fn exercise(audit: &mut Audit) {
                 t.pass();
                 t.act(Action::FinishResolutionCasts);
             }
+        }
+    }
+}
+
+fn top_land_tapped_or_hand(audit: &mut Audit) {
+    const TOP_LAND: CardRules = spell(&[LookTopMayPutLandOntoBattlefieldTappedElseHand]);
+    for accept in [false, true] {
+        let mut t = Deal::new(&["Opt"])
+            .rules("Opt", &TOP_LAND)
+            .top(&["Forest"])
+            .start(audit);
+        t.resolve("Opt");
+        assert_eq!(t.kind(), K::EffectLibrarySelection);
+        let choice = t.game().library_selection_view(P0).unwrap();
+        let card = choice.candidates[0].card;
+        assert!(t.game().library_selection_view(P1).is_none());
+        if accept {
+            t.act(Action::SelectLibrary { card });
+        }
+        t.act(Action::FinishLibrarySelection);
+        let result = t.game().object_view(card);
+        if accept {
+            assert_eq!(result.zone, Zone::Battlefield);
+            assert!(result.tapped);
+        } else {
+            assert_eq!(result.zone, Zone::Hand);
         }
     }
 }

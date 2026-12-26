@@ -284,3 +284,186 @@ fn discard_accepts_an_artifact_land_but_only_aims_for_a_nonland() {
     settle(&mut g);
     assert_eq!(g.object_view(victim).damage, 2);
 }
+
+const LEGENDARY_COUNTER: CardRules = CardRules {
+    effect: Effect::Spell(
+        one(TargetRule::Union(&[
+            TargetRule::Ability,
+            TargetRule::LegendarySpell,
+        ])),
+        &[Instruction::Counter],
+    ),
+    ..CardRules::EMPTY
+};
+
+const COPY_SPELL: CardRules = CardRules {
+    effect: Effect::Spell(
+        one(TargetRule::Spell),
+        &[Instruction::CopyTargetSpell {
+            group: 0,
+            retarget: false,
+            exceptions: CopyExceptions::NONE,
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn legendary_stack_target_checks_the_actual_spell_or_ability() {
+    let negate = Card::from_name("Negate").unwrap();
+    let opt = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(negate, &LEGENDARY_COUNTER), (opt, &COPY_SPELL)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let legendary = put(&mut game, p, "The Irencrag", Zone::Hand);
+    let ordinary = put(&mut game, p, "Brineborn Cutthroat", Zone::Hand);
+    let source = put(&mut game, p, "Spectral Sailor", Zone::Battlefield);
+    let copy = spawn(&mut game, p, opt, Zone::Hand);
+    let counter = spawn(&mut game, p.other(), negate, Zone::Hand);
+    cast(&mut game, legendary, None);
+    cast(&mut game, ordinary, None);
+    cast(&mut game, copy, Some(Target::Spell(legendary)));
+    resolve(&mut game);
+    let copied = game.state.stack.last().unwrap().id;
+    assert!(game.state.stack.last().unwrap().is_copy);
+
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: source,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut game);
+    }
+    let ability = game.state.stack.last().unwrap().id;
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::AnnounceCast { card: counter });
+    let pick = |target| Action::ChooseTarget { target };
+    reject(&mut game, pick(Target::Spell(ordinary)));
+
+    for target in [
+        Target::Spell(legendary),
+        Target::Stack(copied),
+        Target::Stack(ability),
+    ] {
+        let mut child = game.clone();
+        branch(&mut child, pick(target));
+        pay(&mut child);
+        let draws_before = child.state.players[p.index()].cards_drawn_this_turn;
+        resolve(&mut child);
+        assert_eq!(child.state.stack.len(), 3);
+        let surviving = child
+            .state
+            .stack
+            .iter()
+            .map(|item| item.id)
+            .collect::<Vec<_>>();
+        match target {
+            Target::Spell(_) => assert_eq!(child.object_view(legendary).zone, Zone::Graveyard),
+            Target::Stack(id) => assert!(!surviving.contains(&id)),
+            _ => unreachable!(),
+        }
+        assert_eq!(
+            child.state.players[p.index()].cards_drawn_this_turn,
+            draws_before
+        );
+    }
+}
+
+const PLAYER_COUNTER: CardRules = CardRules {
+    effect: Effect::Creature(1, 1),
+    activated: &[ActivatedAbility {
+        exhaust: false,
+        guard: ActivationGuard::Always,
+        origin: ActivationOrigin::Battlefield,
+        cycling: false,
+        cost: ActivationCost {
+            sacrifice: true,
+            ..ActivationCost::ZERO
+        },
+        targets: one(TargetRule::SpellTargetsYou),
+        program: &[Instruction::Counter],
+        sorcery: false,
+        once_per_turn: false,
+    }],
+    ..CardRules::EMPTY
+};
+
+const TWO_TARGETS: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Groups(&[
+            TargetSpec::one(TargetRule::Creature),
+            TargetSpec::one(TargetRule::Player {
+                opponent_only: false,
+            }),
+        ]),
+        &[Instruction::Damage(2)],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn spell_targeting_you_rechecks_the_live_player_binding() {
+    let helix = Card::from_name("Lightning Helix").unwrap();
+    let bear_cub = Card::from_name("Bear Cub").unwrap();
+    let _rules = fixture_rules::activate(&[(bear_cub, &PLAYER_COUNTER), (helix, &TWO_TARGETS)]);
+    let p = Player::P0;
+    let opponent = p.other();
+    let mut game = scenario(opponent);
+    let source = spawn(&mut game, p, bear_cub, Zone::Battlefield);
+    let other_creature = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+    let miss = put(&mut game, opponent, "Shock", Zone::Hand);
+    let hit = put(&mut game, opponent, "Shock", Zone::Hand);
+    let two = spawn(&mut game, opponent, helix, Zone::Hand);
+    let retarget = put(&mut game, p, "Bolt Bend", Zone::Hand);
+    cast(&mut game, miss, Some(Target::Player(opponent)));
+    announce(
+        &mut game,
+        two,
+        &[Target::Card(other_creature), Target::Player(p)],
+    );
+    cast(&mut game, hit, Some(Target::Player(p)));
+    act(&mut game, Action::Pass);
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: source,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    let pick = |card| Action::ChooseTarget {
+        target: Target::Spell(card),
+    };
+    reject(&mut game, pick(miss));
+
+    let mut multiple_targets = game.clone();
+    branch(&mut multiple_targets, pick(two));
+    if matches!(multiple_targets.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut multiple_targets);
+    }
+    resolve(&mut multiple_targets);
+    assert_eq!(multiple_targets.object_view(two).zone, Zone::Graveyard);
+
+    branch(&mut game, pick(hit));
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut game);
+    }
+    assert_eq!(game.object_view(source).zone, Zone::Graveyard);
+    cast(&mut game, retarget, Some(Target::Spell(hit)));
+    resolve(&mut game);
+    act(
+        &mut game,
+        Action::SetStackTarget {
+            index: 0,
+            target: Target::Player(opponent),
+        },
+    );
+    act(&mut game, Action::FinishStackTargets);
+    resolve(&mut game);
+    assert_eq!(game.object_view(hit).zone, Zone::Stack);
+    assert_eq!(game.object_view(source).zone, Zone::Graveyard);
+}

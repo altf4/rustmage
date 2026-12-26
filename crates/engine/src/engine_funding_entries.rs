@@ -354,9 +354,11 @@ impl FundingState<'_> {
                 // Like other entry counters, use the entrant's projected kinds
                 // and the existing battlefield's global prohibitions.
                 can_add_counter: remaining != 0
-                    && !replacements::global_counters_prohibited(
+                    && !replacements::entry_counter_kind_prohibited(
                         self,
                         CharacteristicWorld::kinds(world, id),
+                        movement.controller,
+                        CounterKind::PlusOne,
                     ),
                 haste: false,
             }
@@ -1375,7 +1377,7 @@ impl<'g> FundingState<'g> {
         };
         if self.reference(object.card) != object
             || (effect && self.object(object.card).zone != Zone::Battlefield)
-            || replacements::counters_prohibited(self, object)
+            || replacements::counter_kind_prohibited(self, object, kind)
         {
             return effect && emit(self);
         }
@@ -1503,6 +1505,7 @@ impl<'g> FundingState<'g> {
                 let view = characteristic_query::CharacteristicQuery::in_world(self)
                     .object_view(source.card);
                 DamageSource {
+                    exile_damaged_if_dies_this_turn: false,
                     facts: DamageFacts::from_view(&view),
                     object: source.card,
                     reference: source,

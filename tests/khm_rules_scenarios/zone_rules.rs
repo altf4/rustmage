@@ -299,3 +299,101 @@ fn library_and_graveyard_restrictions_allow_direct_lands_and_hand_casts() {
     assert!(game.move_object(library_creature, Zone::Battlefield).moved);
     assert!(game.legal_actions().contains(&flashback));
 }
+
+const CREATURE_ENTRY_LOCK: CardRules = CardRules {
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::CreatureEntryFromGraveyardOrLibraryProhibited],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn creature_entry_restriction_uses_the_card_type_in_its_origin_zone() {
+    let lock_card = Card::from_name("Goldvein Pick").unwrap();
+    let _rules = fixture_rules::activate(&[(lock_card, &CREATURE_ENTRY_LOCK)]);
+    let actor = Player::P0;
+
+    for origin in [Zone::Graveyard, Zone::Library] {
+        let mut game = scenario(actor);
+        let lock = put(
+            &mut game,
+            actor.other(),
+            lock_card.name(),
+            Zone::Battlefield,
+        );
+        let creature = put(&mut game, actor, "Llanowar Elves", origin);
+        let artifact = put(&mut game, actor, "Treasure Map", origin);
+        let land = put(&mut game, actor, "Forest", origin);
+        let exiled_creature = put(&mut game, actor, "Llanowar Elves", Zone::Exile);
+        let hand_creature = put(&mut game, actor, "Llanowar Elves", Zone::Hand);
+
+        let original = game.object_ref(creature);
+        assert!(
+            !game.move_object(creature, Zone::Battlefield).moved,
+            "{origin:?}"
+        );
+        assert_eq!(game.object_ref(creature), original);
+        assert_eq!(game.object_view(creature).zone, origin);
+        assert!(game.move_object(artifact, Zone::Battlefield).moved);
+        assert!(game.move_object(land, Zone::Battlefield).moved);
+        assert!(game.move_object(exiled_creature, Zone::Battlefield).moved);
+        cast(&mut game, hand_creature, None);
+        settle(&mut game);
+        assert!(game.on_battlefield(hand_creature));
+
+        assert!(game.move_object(lock, Zone::Graveyard).moved);
+        assert!(game.move_object(creature, Zone::Battlefield).moved);
+        assert_ne!(game.object_ref(creature), original);
+    }
+}
+
+#[test]
+fn creature_entry_restriction_blocks_face_down_moves_from_library_and_graveyard() {
+    const MANIFEST_DREAD: CardRules = CardRules {
+        effect: Effect::Spell(TargetPlan::NONE, &[Instruction::ManifestDread]),
+        ..CardRules::EMPTY
+    };
+    let lock_card = Card::from_name("Goldvein Pick").unwrap();
+    let spell_card = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (lock_card, &CREATURE_ENTRY_LOCK),
+        (spell_card, &MANIFEST_DREAD),
+    ]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    put(
+        &mut game,
+        player.other(),
+        lock_card.name(),
+        Zone::Battlefield,
+    );
+    let under = put(&mut game, player, "Forest", Zone::Library);
+    let top = put(&mut game, player, "Shock", Zone::Library);
+    let grave = put(&mut game, player, "Treasure Map", Zone::Graveyard);
+    let top_ref = game.object_ref(top);
+    let grave_ref = game.object_ref(grave);
+
+    let mut ordinary = game.clone();
+    let entry = ordinary.manifest_entry(top_ref, player).unwrap();
+    ordinary.stage_entries(vec![entry], None);
+    assert_eq!(ordinary.object_ref(top), top_ref);
+    assert_eq!(ordinary.object_view(top).zone, Zone::Library);
+
+    let entry = game
+        .face_down_entry(grave_ref, player, FaceDownCause::OtherEffect, true)
+        .unwrap();
+    game.stage_entries(vec![entry], None);
+    assert_eq!(game.object_ref(grave), grave_ref);
+    assert_eq!(game.object_view(grave).zone, Zone::Graveyard);
+
+    let spell = spawn(&mut game, player, spell_card, Zone::Hand);
+    cast(&mut game, spell, None);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::ChooseManifest { object: top_ref });
+    assert_eq!(game.object_view(top).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(under).zone, Zone::Graveyard);
+    assert!(game.observe(player).face_down_permanents.is_empty());
+}

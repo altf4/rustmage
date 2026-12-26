@@ -192,3 +192,146 @@ fn attached_combat_damage_looks_privately_then_offers_only_the_exact_exile() {
     settle(&mut game);
     assert_eq!(game.object_view(selected).zone, Zone::Battlefield);
 }
+
+const REVEAL_AFTER_DAMAGE: CardRules = CardRules {
+    effect: Effect::Creature(4, 5),
+    activated: &[ActivatedAbility {
+        exhaust: false,
+        guard: ActivationGuard::Always,
+        origin: ActivationOrigin::Battlefield,
+        cycling: false,
+        cost: ActivationCost::ZERO,
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
+            opponent_only: false,
+        })),
+        program: &[Instruction::Damage(1)],
+        sorcery: false,
+        once_per_turn: false,
+    }],
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::PlayerDamaged {
+            subject: DamageSubject::Source,
+            combat_only: false,
+            opponent_only: true,
+            one_or_more: false,
+        },
+        targets: TargetPlan::NONE,
+        program: &[
+            Instruction::May { skip: 2 },
+            Instruction::RevealHandCheckDistinctManaValues {
+                minimum: 6,
+                skip: 1,
+            },
+            Instruction::LoseGame(PlayerSet::DamagedPlayer),
+        ],
+    }],
+    ..CardRules::EMPTY
+};
+const RESPONSE_DRAW: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::Draw(PlayerSet::Controller, 1)],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn optional_damage_reveal_uses_the_whole_live_hand_and_distinct_mana_values() {
+    let opt = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (Card::HillGiant, &REVEAL_AFTER_DAMAGE),
+        (opt, &RESPONSE_DRAW),
+    ]);
+    for p in [Player::P0, Player::P1] {
+        let opponent = p.other();
+        let mut game = scenario(p);
+        let source = put(&mut game, p, "Hill Giant", Zone::Battlefield);
+        let hand = [
+            "Forest",
+            "Shock",
+            "Mind Spring",
+            "Abrade",
+            "Murder",
+            "Serra Angel",
+        ]
+        .map(|name| put(&mut game, p, name, Zone::Hand));
+        let draw = spawn(&mut game, p, opt, Zone::Hand);
+        let room = put(
+            &mut game,
+            p,
+            "Bottomless Pool // Locker Room",
+            Zone::Library,
+        );
+        let activate = Action::AnnounceActivate {
+            card: source,
+            ability: 0,
+            counter_payment: Counters::default(),
+        };
+        let deal = |g: &mut Game, recipient| {
+            act(g, activate.clone());
+            act(
+                g,
+                Action::ChooseTarget {
+                    target: Target::Player(recipient),
+                },
+            );
+            if matches!(g.state.pending, Pending::PayCosts { .. }) {
+                pay(g);
+            }
+            pass_pair(g);
+        };
+
+        let mut own_damage = game.clone();
+        deal(&mut own_damage, p);
+        assert!(own_damage.state.stack.is_empty());
+        assert_eq!(own_damage.state.players[p.index()].life, 19);
+
+        deal(&mut game, opponent);
+        assert_eq!(game.state.players[opponent.index()].life, 19);
+        assert_eq!(game.state.stack.len(), 1);
+        let mut six_values = game.clone();
+        cast(&mut six_values, draw, None);
+        pass_pair(&mut six_values);
+        assert_eq!(six_values.object_view(room).zone, Zone::Hand);
+        pass_pair(&mut six_values);
+        assert_eq!(six_values.actor(), Some(p));
+        assert!(six_values.observe(opponent).known_hand.is_empty());
+        let checkpoint = six_values.snapshot();
+        let accept = Action::ChooseOptional { accept: true };
+        let choice = six_values
+            .legal_actions()
+            .iter()
+            .position(|a| a == &accept)
+            .unwrap();
+        let mut indexed = six_values.clone();
+        indexed.apply_index(p, indexed.revision(), choice).unwrap();
+        act(&mut six_values, accept.clone());
+        assert_eq!(six_values.snapshot(), indexed.snapshot());
+        indexed.restore(&checkpoint).unwrap();
+        act(&mut indexed, Action::ChooseOptional { accept: false });
+        assert!(indexed.observe(opponent).known_hand.is_empty());
+        assert_eq!(indexed.outcome(), None);
+        assert_eq!(six_values.outcome(), Some(Outcome::Winner(p)));
+        for card in hand.into_iter().chain([room]) {
+            assert!(
+                six_values
+                    .observe(opponent)
+                    .known_hand
+                    .contains(&six_values.object_ref(card))
+            );
+        }
+
+        // Mind Spring has value 2 in hand, like Abrade. Seven cards here
+        // supply only five mana values and are still all revealed.
+        pass_pair(&mut game);
+        act(&mut game, accept);
+        assert_eq!(game.outcome(), None);
+        for card in hand.into_iter().chain([draw]) {
+            assert!(
+                game.observe(opponent)
+                    .known_hand
+                    .contains(&game.object_ref(card))
+            );
+        }
+    }
+}

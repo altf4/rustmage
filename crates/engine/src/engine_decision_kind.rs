@@ -162,6 +162,7 @@ decision_kinds! {
     TokenChoice(player, tokens),
     ResolutionCardType(player),
     ResolutionColor(player),
+    ResolutionColors(player),
     ResolutionBasicLandType(player),
     ResolutionPermanentType(player),
     SacrificeNumber(player, minimum, maximum),

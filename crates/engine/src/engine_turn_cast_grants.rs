@@ -18,6 +18,9 @@ pub struct PlayerCastGrantsView {
     #[serde(skip_serializing_if = "is_false")]
     pub free_hand_cast: bool,
     pub next_spell_uncounterable: bool,
+    /// Spells currently controlled by this player cannot be countered.
+    #[serde(skip_serializing_if = "is_false")]
+    pub controlled_spells_uncounterable: bool,
     #[serde(skip_serializing_if = "is_false")]
     pub sorcery_flash: bool,
     #[serde(skip_serializing_if = "is_zero_u64")]
@@ -153,6 +156,11 @@ impl Game {
         self.player_turn_cast_grants_mut(player)
             .ordinary
             .next_spell_uncounterable = true;
+    }
+    pub(super) fn grant_controlled_spells_uncounterable(&mut self, player: Player) {
+        self.player_turn_cast_grants_mut(player)
+            .ordinary
+            .controlled_spells_uncounterable = true;
     }
     pub(super) fn grant_sorcery_flash_this_turn(&mut self, player: Player) {
         self.player_turn_cast_grants_mut(player)

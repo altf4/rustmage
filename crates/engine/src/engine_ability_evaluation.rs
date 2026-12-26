@@ -53,6 +53,8 @@ struct Layers {
     crewed: Option<linear::IdSet>,
     resolution_offers: Option<linear::IdSet>,
     graveyard_entries: Option<linear::IdSet>,
+    ordinary_graveyard_plays: Option<Vec<usize>>,
+    battlefield_graveyard_entries: Option<linear::IdSet>,
     ignores_defender: Option<linear::IdSet>,
     cannot_block: Option<linear::IdSet>,
     attacked: Option<linear::IdSet>,
@@ -120,6 +122,8 @@ pub(super) fn during_visit<T>(world: &impl CharacteristicWorld, visit: impl FnOn
             crewed: None,
             resolution_offers: None,
             graveyard_entries: None,
+            ordinary_graveyard_plays: None,
+            battlefield_graveyard_entries: None,
             ignores_defender: None,
             cannot_block: None,
             attacked: None,
@@ -412,6 +416,24 @@ pub(super) fn named_counter_row<'a, W: CharacteristicWorld + ?Sized>(
     .filter(|r| r.object() == object)
 }
 
+pub(super) fn ordinary_graveyard_play(
+    game: &Game,
+    object: ObjectRef,
+) -> Option<&PaidGraveyardCastPermission> {
+    ordered_card_row(
+        game,
+        game.state
+            .linked_choices
+            .as_ref()?
+            .ordinary_graveyard_plays
+            .as_ref()?,
+        object.card,
+        |layers| &mut layers.ordinary_graveyard_plays,
+        PaidGraveyardCastPermission::exact_card_id,
+    )
+    .filter(|row| row.exact_card == Some(object))
+}
+
 pub(super) fn attacker(game: &Game, id: CardId) -> Option<&Attacker> {
     by_card(
         game,
@@ -625,6 +647,23 @@ pub(super) fn entered_graveyard(game: &Game, object: ObjectRef) -> bool {
             },
         )
     })
+}
+pub(super) fn entered_graveyard_from_battlefield(game: &Game, object: ObjectRef) -> bool {
+    game.state
+        .battlefield_graveyard_entries
+        .as_ref()
+        .is_some_and(|rows| {
+            exact_member(
+                game,
+                || rows,
+                object,
+                |l| &mut l.battlefield_graveyard_entries,
+                |rows| {
+                    rows.binary_search_by_key(&object.card, |r| r.card)
+                        .is_ok_and(|i| rows[i] == object)
+                },
+            )
+        })
 }
 pub(super) fn ignores_defender(game: &Game, id: CardId) -> bool {
     game.state.combat_rules.as_ref().is_some_and(|rules| {
@@ -992,7 +1031,8 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
         });
     }
     if let StaticAbilityFragment::ControlledCreatureKeywordActivation { keyword, .. }
-    | StaticAbilityFragment::ControlledCreatureKeywordGrant { keyword, .. } = *fragment
+    | StaticAbilityFragment::ControlledCreatureKeywordGrant { keyword, .. }
+    | StaticAbilityFragment::OtherControlledCreatureKeywordGrant { keyword, .. } = *fragment
     {
         if !own || world.kinds(id) & 1 == 0 {
             return None;
@@ -1001,7 +1041,13 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             StaticAbilityFragment::ControlledCreatureKeywordActivation { ability, .. } => {
                 (Keywords::NONE, vec![activated(ability)])
             }
-            StaticAbilityFragment::ControlledCreatureKeywordGrant { grant, .. } => {
+            StaticAbilityFragment::OtherControlledCreatureKeywordGrant { .. }
+                if id == source.card =>
+            {
+                return None;
+            }
+            StaticAbilityFragment::ControlledCreatureKeywordGrant { grant, .. }
+            | StaticAbilityFragment::OtherControlledCreatureKeywordGrant { grant, .. } => {
                 (grant, Vec::new())
             }
             _ => unreachable!(),
@@ -1910,7 +1956,8 @@ pub(super) fn has_other_ability_effects<W: CharacteristicWorld + ?Sized>(world: 
         })
         || world.static_sources().iter().any(|&id| {
             let source = world.object(id);
-            source.zone == Zone::Battlefield
+            (source.zone == Zone::Battlefield
+                || source.zone == Zone::Command && source.card.is_emblem())
                 && source.card.static_ability_groups().iter().any(|group| {
                     group.fragments.iter().any(|fragment| matches!(
                         fragment,
@@ -1932,6 +1979,7 @@ pub(super) fn has_other_ability_effects<W: CharacteristicWorld + ?Sized>(world: 
                             | StaticAbilityFragment::ControlledCreatureActivation(_)
                         | StaticAbilityFragment::ControlledCreatureKeywordActivation { .. }
                         | StaticAbilityFragment::ControlledCreatureKeywordGrant { .. }
+                        | StaticAbilityFragment::OtherControlledCreatureKeywordGrant { .. }
                             | StaticAbilityFragment::ControlledSubtypeActivation { .. }
                             | StaticAbilityFragment::ControlledNontokenCreatureActivation(_)
                             | StaticAbilityFragment::ControlledFaceDownCreatureActivation(_)
@@ -2277,6 +2325,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         | StaticAbilityFragment::ControlledCreatureActivation(_)
                         | StaticAbilityFragment::ControlledCreatureKeywordActivation { .. }
                         | StaticAbilityFragment::ControlledCreatureKeywordGrant { .. }
+                        | StaticAbilityFragment::OtherControlledCreatureKeywordGrant { .. }
                         | StaticAbilityFragment::ControlledSubtypeActivation { .. }
                         | StaticAbilityFragment::ControlledNontokenCreatureActivation(_)
                         | StaticAbilityFragment::ControlledFaceDownCreatureActivation(_)

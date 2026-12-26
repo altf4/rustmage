@@ -449,6 +449,27 @@ impl Announcement {
             _ => self.printed_additional_cost(),
         }
     }
+    pub(super) fn printed_alternative_tap_cost(&self) -> Option<AdditionalCost> {
+        let cost = self.item.cast?.printed_mana_alternative?;
+        self.item
+            .source?
+            .card
+            .static_ability_groups()
+            .iter()
+            .flat_map(|group| group.fragments)
+            .find_map(|fragment| match *fragment {
+                StaticAbilityFragment::SelfAlternativeManaAndTapPermanents {
+                    mana,
+                    count,
+                    filter,
+                } if mana == cost => Some(AdditionalCost {
+                    kind: EffectChoiceKind::TapPermanents(u32::from(count)),
+                    filter,
+                }),
+                _ => None,
+            })
+    }
+
     pub(super) fn printed_additional_cost(&self) -> Option<AdditionalCost> {
         match self.activation_cost_route {
             ActivationCostRoute::FirstEquipZero => return None,
@@ -569,6 +590,7 @@ impl Announcement {
                     .cast
                     .filter(|cast| cast.kicker == Some(true))
                     .and_then(|_| card.kicker_additional_cost())
+                    .or_else(|| self.printed_alternative_tap_cost())
                     .or_else(|| {
                         (self.item.cast?.additional_cost_route != Some(AdditionalCostRoute::Mana))
                             .then(|| card.additional_cost())
@@ -3426,6 +3448,27 @@ impl Game {
         })
     }
 
+    fn player_hexproof_blocks<W: CharacteristicWorld + ?Sized>(
+        &self,
+        world: &W,
+        player: Player,
+        controller: Player,
+        source: ObjectRef,
+        qualification: Option<TargetSourceCharacteristics<'_>>,
+    ) -> bool {
+        if player == controller {
+            return false;
+        }
+        if self.player_has_hexproof(player) {
+            return true;
+        }
+        let protected_colors = self.state.players[player.index()].hexproof_colors_until_end_turn;
+        protected_colors != 0
+            && self
+                .target_source_qualities(world, controller, source, qualification)
+                .is_some_and(|(colors, _)| protected_colors & colors != 0)
+    }
+
     /// Only qualified recipients inspect source facts; ordinary targets keep their fast path.
     fn qualified_hexproof_blocks<W: CharacteristicWorld + ?Sized>(
         &self,
@@ -4111,6 +4154,14 @@ impl Game {
                             && object.is_card()
                             && self.graveyard_entry_this_turn(self.object_ref(id))
                     }
+                    TargetPredicate::EnteredGraveyardFromBattlefieldThisTurn => {
+                        object.zone == Zone::Graveyard
+                            && object.is_card()
+                            && ability_evaluation::entered_graveyard_from_battlefield(
+                                self,
+                                world.reference(id),
+                            )
+                    }
                     TargetPredicate::EnteredBattlefieldThisTurn => {
                         object.zone == Zone::Battlefield
                             && self.entered_this_turn(self.object_ref(id))
@@ -4301,6 +4352,21 @@ impl Game {
                     TargetPredicate::ToughnessAtMost(n) => {
                         characteristics().stats(id).toughness <= i128::from(n)
                     }
+                    TargetPredicate::ToughnessLessThanSourceToughness => {
+                        let characteristics = characteristics();
+                        let source_toughness = if lookup(source.card).is_some_and(|object| {
+                            object.zone == Zone::Battlefield
+                                && world.reference(source.card) == source
+                        }) {
+                            characteristics.stats(source.card).toughness
+                        } else {
+                            qualification
+                                .and_then(|facts| facts.source_quantities)
+                                .and_then(|facts| facts.toughness)
+                                .unwrap_or(0)
+                        };
+                        characteristics.stats(id).toughness < source_toughness
+                    }
                     TargetPredicate::ToughnessAtMostStat(value) => {
                         characteristics().stats(id).toughness
                             <= self.stat_value_in_world(world, value, source, controller)
@@ -4353,7 +4419,13 @@ impl Game {
                 // CR 702.16k uses the spell or ability controller when targeting.
                 allowed
                     && !self.player_protected_from_everything(player)
-                    && (player == controller || !self.player_has_hexproof(player))
+                    && !self.player_hexproof_blocks(
+                        world,
+                        player,
+                        controller,
+                        source,
+                        qualification,
+                    )
                     && !ability_world::player_protected_from_source(
                         world,
                         player,

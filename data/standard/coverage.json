@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "catalogue_version": "190c035ee3f753cb0092623fac98b866ceb7b9383d7524f58390386865a2a0ce",
+  "catalogue_version": "d6206ed460fd57500122a28055cdba004c75f77c92c03d107c659ec00b757305",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 9645,
-  "token_definitions": 371,
-  "emblem_definitions": 38,
+  "implemented_total": 9909,
+  "token_definitions": 373,
+  "emblem_definitions": 40,
   "adventure_definitions": 105,
   "omen_definitions": 13,
   "definition_ownership": {
@@ -77342,6 +77342,2118 @@
       "implementation": "typed_rust",
       "definition": "src/card_definitions/eld/command_tower.rs",
       "set": "eld"
+    },
+    {
+      "name": "Act of Treason",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/act_of_treason.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Aerial Assault",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/aerial_assault.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Aether Gust",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/aether_gust.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Agent of Treachery",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/agent_of_treachery.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Agonizing Syphon",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/agonizing_syphon.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Air Elemental",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/air_elemental.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Ajani, Inspiring Leader",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/ajani_inspiring_leader.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Ajani, Strength of the Pride",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/ajani_strength_of_the_pride.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Ancestral Blade",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/ancestral_blade.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Angelic Gift",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/angelic_gift.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Angelic Guardian",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/angelic_guardian.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Anvilwrought Raptor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/anvilwrought_raptor.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Apostle of Purifying Light",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/apostle_of_purifying_light.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Atemsis, All-Seeing",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/atemsis_all_seeing.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Audacious Thief",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/audacious_thief.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Barkhide Troll",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/barkhide_troll.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Barony Vampire",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/barony_vampire.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Bartizan Bats",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/bartizan_bats.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Bastion Enforcer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/bastion_enforcer.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Battalion Foot Soldier",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/battalion_foot_soldier.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Befuddle",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/befuddle.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Bishop of Wings",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/bishop_of_wings.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Blightbeetle",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/blightbeetle.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Blood Burglar",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/blood_burglar.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Blood for Bones",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/blood_for_bones.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Bloodsoaked Altar",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/bloodsoaked_altar.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Bloodthirsty Aerialist",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/bloodthirsty_aerialist.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Bogstomper",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/bogstomper.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Bone to Ash",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/bone_to_ash.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Boneclad Necromancer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/boneclad_necromancer.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Boreal Elemental",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/boreal_elemental.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Brightwood Tracker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/brightwood_tracker.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Brought Back",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/brought_back.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Canopy Spider",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/canopy_spider.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Captivating Gyre",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/captivating_gyre.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Cavalier of Dawn",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/cavalier_of_dawn.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Cavalier of Flame",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/cavalier_of_flame.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Cavalier of Gales",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/cavalier_of_gales.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Cavalier of Night",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/cavalier_of_night.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Cavalier of Thorns",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/cavalier_of_thorns.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Celestial Messenger",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/celestial_messenger.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Centaur Courser",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/centaur_courser.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Cerulean Drake",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/cerulean_drake.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Chandra's Embercat",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/chandra_s_embercat.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Chandra's Flame Wave",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/chandra_s_flame_wave.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Chandra's Outrage",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/chandra_s_outrage.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Chandra's Regulator",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/chandra_s_regulator.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Chandra's Spitfire",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/chandra_s_spitfire.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Chandra, Acolyte of Flame",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/chandra_acolyte_of_flame.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Chandra, Awakened Inferno",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/chandra_awakened_inferno.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Chandra, Flame's Fury",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/chandra_flame_s_fury.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Chandra, Novice Pyromancer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/chandra_novice_pyromancer.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Cloudkin Seer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/cloudkin_seer.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Colossus Hammer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/colossus_hammer.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Coral Merfolk",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/coral_merfolk.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Corpse Knight",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/corpse_knight.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Creeping Trailblazer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/creeping_trailblazer.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Daggersail Aeronaut",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/daggersail_aeronaut.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Dark Remedy",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/dark_remedy.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Dawning Angel",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/dawning_angel.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Daybreak Chaplain",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/daybreak_chaplain.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Destructive Digger",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/destructive_digger.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Diamond Knight",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/diamond_knight.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Disentomb",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/disentomb.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Diviner's Lockbox",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/diviner_s_lockbox.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Drawn from Dreams",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/drawn_from_dreams.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Dread Presence",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/dread_presence.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Dungeon Geists",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/dungeon_geists.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Elvish Reclaimer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/elvish_reclaimer.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Ember Hauler",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/ember_hauler.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Embodiment of Agonies",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/embodiment_of_agonies.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Engulfing Eruption",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/engulfing_eruption.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Epicure of Blood",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/epicure_of_blood.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Eternal Isolation",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/eternal_isolation.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Ethereal Elk",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/ethereal_elk.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Faerie Miscreant",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/faerie_miscreant.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Fathom Fleet Cutthroat",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/fathom_fleet_cutthroat.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Fearless Halberdier",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/fearless_halberdier.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Fencing Ace",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/fencing_ace.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Feral Abomination",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/feral_abomination.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Feral Invocation",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/feral_invocation.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Ferocious Pup",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/ferocious_pup.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Field of the Dead",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/field_of_the_dead.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Flame Sweep",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/flame_sweep.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Flood of Tears",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/flood_of_tears.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Fortress Crab",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/fortress_crab.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Frilled Sandwalla",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/frilled_sandwalla.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Frilled Sea Serpent",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/frilled_sea_serpent.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Fry",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/fry.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Gargos, Vicious Watcher",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/gargos_vicious_watcher.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Gauntlets of Light",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/gauntlets_of_light.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Gift of Paradise",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/gift_of_paradise.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Glaring Aegis",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/glaring_aegis.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Glint-Horn Buccaneer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/glint_horn_buccaneer.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Goblin Assailant",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/goblin_assailant.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Goblin Bird-Grabber",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/goblin_bird_grabber.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Goblin Ringleader",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/goblin_ringleader.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Gods Willing",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/gods_willing.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Goldmane Griffin",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/goldmane_griffin.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Golos, Tireless Pilgrim",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/golos_tireless_pilgrim.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Gorging Vulture",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/gorging_vulture.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Grafdigger's Cage",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/grafdigger_s_cage.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Gravedigger",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/gravedigger.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Gravewaker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/gravewaker.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Greenwood Sentinel",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/greenwood_sentinel.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Griffin Sentinel",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/griffin_sentinel.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Growth Cycle",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/growth_cycle.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Gruesome Scourger",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/gruesome_scourger.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Haazda Officer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/haazda_officer.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Hanged Executioner",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/hanged_executioner.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Hard Cover",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/hard_cover.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Healer of the Glade",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/healer_of_the_glade.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Heart-Piercer Bow",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/heart_piercer_bow.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Herald of the Sun",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/herald_of_the_sun.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Hostile Minotaur",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/hostile_minotaur.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Howling Giant",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/howling_giant.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Icon of Ancestry",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/icon_of_ancestry.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Immortal Phoenix",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/immortal_phoenix.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Impassioned Orator",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/impassioned_orator.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Imperial Outrider",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/imperial_outrider.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Inspiring Captain",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/inspiring_captain.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Ironclad Krovod",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/ironclad_krovod.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Ironroot Warlord",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/ironroot_warlord.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Kaalia, Zenith Seeker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/kaalia_zenith_seeker.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Keldon Raider",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/keldon_raider.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Kethis, the Hidden Hand",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/kethis_the_hidden_hand.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Knight of the Ebon Legion",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/knight_of_the_ebon_legion.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Kykar, Wind's Fury",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/kykar_wind_s_fury.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Lavakin Brawler",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/lavakin_brawler.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Leafkin Druid",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/leafkin_druid.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Legion's End",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/legion_s_end.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Leyline of Abundance",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/leyline_of_abundance.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Leyline of Anticipation",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/leyline_of_anticipation.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Leyline of Combustion",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/leyline_of_combustion.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Leyline of Sanctity",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/leyline_of_sanctity.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Lightning Stormkin",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/lightning_stormkin.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Loaming Shaman",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/loaming_shaman.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Lotus Field",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/lotus_field.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Loxodon Lifechanter",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/loxodon_lifechanter.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Loyal Pegasus",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/loyal_pegasus.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Mammoth Spider",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/mammoth_spider.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Maniacal Rage",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/maniacal_rage.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Manifold Key",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/manifold_key.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Marauder's Axe",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/marauder_s_axe.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Marauding Raptor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/marauding_raptor.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Mask of Immolation",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/mask_of_immolation.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Master Splicer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/master_splicer.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Masterful Replication",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/masterful_replication.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Metropolis Sprite",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/metropolis_sprite.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Might of the Masses",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/might_of_the_masses.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Moat Piranhas",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/moat_piranhas.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Moldervine Reclamation",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/moldervine_reclamation.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Moment of Heroism",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/moment_of_heroism.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Moorland Inquisitor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/moorland_inquisitor.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Mu Yanling, Celestial Wind",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/mu_yanling_celestial_wind.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Mu Yanling, Sky Dancer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/mu_yanling_sky_dancer.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Mystic Forge",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/mystic_forge.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Natural End",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/natural_end.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Netcaster Spider",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/netcaster_spider.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Nightpack Ambusher",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/nightpack_ambusher.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Nimble Birdsticker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/nimble_birdsticker.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Noxious Grasp",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/noxious_grasp.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Oakenform",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/oakenform.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Octoprophet",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/octoprophet.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Ogre Siegebreaker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/ogre_siegebreaker.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Omnath, Locus of the Roil",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/omnath_locus_of_the_roil.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Overcome",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/overcome.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Overgrowth Elemental",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/overgrowth_elemental.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Pack Mastiff",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/pack_mastiff.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Pattern Matcher",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/pattern_matcher.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Phantom Warrior",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/phantom_warrior.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Planar Cleansing",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/planar_cleansing.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Portal of Sanctuary",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/portal_of_sanctuary.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Prized Unicorn",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/prized_unicorn.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Prowling Caracal",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/prowling_caracal.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Pulse of Murasa",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/pulse_of_murasa.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Pyroclastic Elemental",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/pyroclastic_elemental.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Raise the Alarm",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/raise_the_alarm.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Reckless Air Strike",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/reckless_air_strike.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Reduce to Ashes",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/reduce_to_ashes.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Renowned Weaponsmith",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/renowned_weaponsmith.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Repeated Reverberation",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/repeated_reverberation.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Retributive Wand",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/retributive_wand.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Riddlemaster Sphinx",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/riddlemaster_sphinx.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Rienne, Angel of Rebirth",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/rienne_angel_of_rebirth.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Ripscale Predator",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/ripscale_predator.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Risen Reef",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/risen_reef.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Rotting Regisaur",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/rotting_regisaur.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Rubblebelt Recluse",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/rubblebelt_recluse.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Rule of Law",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/rule_of_law.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Sage's Row Denizen",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/sage_s_row_denizen.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Salvager of Ruin",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/salvager_of_ruin.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Sanitarium Skeleton",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/sanitarium_skeleton.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Savage Gorger",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/savage_gorger.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Savannah Sage",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/savannah_sage.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Scampering Scorcher",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/scampering_scorcher.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Scheming Symmetry",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/scheming_symmetry.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Scholar of the Ages",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/scholar_of_the_ages.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Scorch Spitter",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/scorch_spitter.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Scuttlemutt",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/scuttlemutt.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Season of Growth",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/season_of_growth.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Sedge Scorpion",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/sedge_scorpion.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Sephara, Sky's Blade",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/sephara_sky_s_blade.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Serra's Guardian",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/serra_s_guardian.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Shared Summons",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/shared_summons.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Shifting Ceratops",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/shifting_ceratops.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Show of Valor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/show_of_valor.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Siege Mastodon",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/siege_mastodon.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Silverback Shaman",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/silverback_shaman.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Skyknight Vanguard",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/skyknight_vanguard.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Sleep Paralysis",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/sleep_paralysis.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Snapping Drake",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/snapping_drake.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Sorcerer of the Fang",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/sorcerer_of_the_fang.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Sorin's Guide",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/sorin_s_guide.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Sorin's Thirst",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/sorin_s_thirst.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Sorin, Imperious Bloodlord",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/sorin_imperious_bloodlord.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Sorin, Vampire Lord",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/sorin_vampire_lord.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Soul Salvage",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/soul_salvage.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Soulmender",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/soulmender.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Squad Captain",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/squad_captain.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Starfield Mystic",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/starfield_mystic.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Steadfast Sentry",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/steadfast_sentry.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Steel Overseer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/steel_overseer.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Stone Golem",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/stone_golem.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Take Vengeance",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/take_vengeance.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Tale's End",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/tale_s_end.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Tectonic Rift",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/tectonic_rift.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Thicket Crasher",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/thicket_crasher.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Thirsting Bloodlord",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/thirsting_bloodlord.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Thought Distortion",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/thought_distortion.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Thunderkin Awakener",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/thunderkin_awakener.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Tomebound Lich",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/tomebound_lich.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Trusted Pegasus",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/trusted_pegasus.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Uncaged Fury",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/uncaged_fury.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Unchained Berserker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/unchained_berserker.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Undead Servant",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/undead_servant.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Unholy Indenture",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/unholy_indenture.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Vampire Opportunist",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/vampire_opportunist.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Vampire of the Dire Moon",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/vampire_of_the_dire_moon.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Veil of Summer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/veil_of_summer.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Vengeful Warchief",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/vengeful_warchief.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Vial of Dragonfire",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/vial_of_dragonfire.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Vilis, Broker of Blood",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/vilis_broker_of_blood.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Vivien's Crocodile",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/vivien_s_crocodile.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Vivien, Arkbow Ranger",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/vivien_arkbow_ranger.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Vivien, Nature's Avenger",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/vivien_nature_s_avenger.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Volcanic Dragon",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/volcanic_dragon.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Voracious Hydra",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/voracious_hydra.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Vorstclaw",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/vorstclaw.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Wakeroot Elemental",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/wakeroot_elemental.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Warden of Evos Isle",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/warden_of_evos_isle.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Waterkin Shaman",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/waterkin_shaman.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Wildfire Elemental",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/wildfire_elemental.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Winged Words",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/winged_words.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Wolfkin Bond",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/wolfkin_bond.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Wolfrider's Saddle",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/wolfrider_s_saddle.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Woodland Champion",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/woodland_champion.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Woodland Mystic",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/woodland_mystic.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Yanling's Harbinger",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/yanling_s_harbinger.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Yarok's Fenlurker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/yarok_s_fenlurker.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Yarok's Wavecrasher",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/yarok_s_wavecrasher.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Yarok, the Desecrated",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/yarok_the_desecrated.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Yoked Ox",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/yoked_ox.rs",
+      "set": "m20"
+    },
+    {
+      "name": "Zephyr Charge",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/m20/zephyr_charge.rs",
+      "set": "m20"
     }
   ]
 }

@@ -1181,6 +1181,7 @@ struct PlayerState {
     speed_triggered_this_turn: bool,
     turn_facts: TurnFactsView,
     hexproof_until_end_turn: bool,
+    hexproof_colors_until_end_turn: u8,
     token_creation_attempted_this_turn: bool,
     mountain_mana_bonus: u32,
     jace_loyalty_anytime: bool,
@@ -1484,6 +1485,9 @@ pub struct AttachmentTriggerView {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct TriggerSourceMoveView {
     pub before: ObjectRef,
+    /// Ownership at departure, including when a token's slot is later reused.
+    #[serde(skip)]
+    pub(crate) owner: Player,
     pub after: ObjectRef,
     pub origin: Zone,
     pub destination: Zone,
@@ -2717,6 +2721,9 @@ impl DamageFacts {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize)]
 pub struct DamageSource {
+    /// This exact damage-dealing packet installs a death replacement on actual recipients.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub exile_damaged_if_dies_this_turn: bool,
     pub facts: DamageFacts,
     pub object: CardId,
     pub reference: ObjectRef,
@@ -3183,6 +3190,9 @@ enum Pending {
         player: Player,
     },
     ResolutionColor {
+        player: Player,
+    },
+    ResolutionColors {
         player: Player,
     },
     ResolutionBasicLandType {
@@ -3793,6 +3803,7 @@ impl ZoneChange {
     pub(super) fn source_movement(&self) -> TriggerSourceMoveView {
         TriggerSourceMoveView {
             before: self.before.reference,
+            owner: self.before.owner,
             after: self.after,
             origin: self.before.zone,
             destination: self.destination,
@@ -3861,6 +3872,9 @@ pub struct PlayerView {
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub next_subtype_spell_reductions: Vec<NextSubtypeSpellReductionView>,
     pub hexproof_until_end_turn: bool,
+    /// Colors of opposing sources from which this player has temporary hexproof.
+    #[serde(skip_serializing_if = "is_zero_u8")]
+    pub hexproof_colors_until_end_turn: u8,
     /// Names protected by this player's active battlefield sources.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub protection_from_card_names: Vec<crate::CardName>,
@@ -5148,6 +5162,7 @@ impl Game {
             speed_triggered_this_turn: false,
             turn_facts: TurnFactsView::default(),
             hexproof_until_end_turn: false,
+            hexproof_colors_until_end_turn: 0,
             token_creation_attempted_this_turn: false,
             mountain_mana_bonus: 0,
             jace_loyalty_anytime: false,
@@ -5607,6 +5622,7 @@ impl Game {
             | Pending::AdjustTargetCounters { player, .. }
             | Pending::ResolutionCardType { player }
             | Pending::ResolutionColor { player }
+            | Pending::ResolutionColors { player }
             | Pending::ResolutionBasicLandType { player }
             | Pending::ResolutionPermanentType { player }
             | Pending::PowerThreshold { player, .. }
@@ -6940,6 +6956,14 @@ impl Game {
                     }
                 }
             }
+            Pending::ResolutionColors { .. } => {
+                // There are five colors and a fixed 31 nonempty subsets.
+                for colors in 1..32 {
+                    if emit(Action::ChooseResolutionColors { colors }) {
+                        return true;
+                    }
+                }
+            }
             Pending::ResolutionBasicLandType { .. } => {
                 for land_type in crate::cards::BasicLandType::ALL {
                     if emit(Action::ChooseBasicLandType { land_type }) {
@@ -7003,7 +7027,7 @@ impl Game {
                     }) {
                         return true;
                     }
-                    if !replacements::counters_prohibited(self, target)
+                    if !replacements::counter_kind_prohibited(self, target, counter)
                         && emit(Action::AdjustTargetCounter {
                             target,
                             counter,
@@ -10085,8 +10109,8 @@ impl Game {
                     Action::PlayGrantedGraveyardLand {
                         object, permission, ..
                     } => {
-                        self.consume_graveyard_land_grant(permission);
-                        (object.card, true)
+                        let tapped = self.consume_graveyard_land_grant(object, permission);
+                        (object.card, tapped)
                     }
                     Action::PlayLand { card } => (card, false),
                     Action::PlayGraveyardPermanent {
@@ -11904,6 +11928,20 @@ impl Game {
                     .facts
                     .get_or_insert_default()
                     .card_type = Some(card_type);
+                self.try_run_program().map_err(Error::InvalidState)?;
+            }
+            Action::ChooseResolutionColors { colors } => {
+                let resolution = self
+                    .state
+                    .resolving
+                    .as_ref()
+                    .ok_or(Error::InvalidState("color choice resolution"))?;
+                let targets = self.keyword_subjects(&resolution.item, Subject::Targets);
+                self.set_color_effects(
+                    &targets,
+                    colors,
+                    crate::cards::AnimationDuration::EndOfTurn,
+                );
                 self.try_run_program().map_err(Error::InvalidState)?;
             }
             Action::ChooseResolutionColor { color } => {
@@ -15131,6 +15169,7 @@ impl Game {
         }
         for player in &mut self.state.players {
             player.hexproof_until_end_turn = false;
+            player.hexproof_colors_until_end_turn = 0;
             player.poison_counters_prohibited_until_cleanup = false;
             player.cannot_gain_life_until_cleanup = false;
             player.mountain_mana_bonus = 0;
@@ -15250,6 +15289,7 @@ impl Game {
         let query = self.characteristic_query();
         facts.toxic = query.toxic_value(object);
         DamageSource {
+            exile_damaged_if_dies_this_turn: false,
             facts,
             object,
             reference: self.object_ref(object),
@@ -15483,6 +15523,16 @@ impl Game {
                     }
                     _ => 0,
                 };
+                let matches_subtype = self
+                    .state
+                    .active_resolution()
+                    .facts
+                    .as_ref()
+                    .and_then(|facts| facts.damage.as_ref())
+                    .and_then(|receipt| receipt.permanent_subtype)
+                    .is_none_or(|subtype| {
+                        matches!(event.target, Target::Card(card) if self.has_subtype(card, subtype))
+                    });
                 let resolution = self
                     .state
                     .resolving
@@ -15505,7 +15555,8 @@ impl Game {
                 match event.target {
                     Target::Player(p) => receipt.players |= 1 << p.index(),
                     Target::Card(id) => {
-                        if let Some(permanents) = &mut receipt.permanents
+                        if matches_subtype
+                            && let Some(permanents) = &mut receipt.permanents
                             && let Some(permanent) = permanent
                             && (!receipt.creatures_only || permanent.was_creature)
                             && self.state.objects[id as usize].zone == Zone::Battlefield
@@ -15531,10 +15582,7 @@ impl Game {
                 lifelink_events: results.gains.len(),
             });
         }
-        for player in [Player::P0, Player::P1] {
-            self.commit_loss_plan(player, &plans[player.index()]);
-        }
-        self.observe_loss_plans(&plans);
+        self.commit_and_observe_loss_plans(&plans, [Player::P0, Player::P1]);
         for gain in &results.gains {
             self.commit_life_gain(gain.player, gain.amount);
         }
@@ -16809,6 +16857,7 @@ impl Game {
                 }
                 Pending::ResolutionCardType { .. } => "resolution_card_type",
                 Pending::ResolutionColor { .. } => "resolution_color",
+                Pending::ResolutionColors { .. } => "resolution_colors",
                 Pending::ResolutionBasicLandType { .. } => "resolution_basic_land_type",
                 Pending::ResolutionPermanentType { .. } => "resolution_permanent_type",
                 Pending::SacrificeNumber { .. } => "sacrifice_number",
@@ -16869,6 +16918,7 @@ impl Game {
                 turns_started: s.players[i].turns_started,
                 has_begun_extra_turn_this_game: s.players[i].has_begun_extra_turn_this_game,
                 hexproof_until_end_turn: s.players[i].hexproof_until_end_turn,
+                hexproof_colors_until_end_turn: s.players[i].hexproof_colors_until_end_turn,
                 protection_from_card_names: ability_world::player_protections(
                     self,
                     [Player::P0, Player::P1][i],
@@ -17093,10 +17143,24 @@ impl Game {
                     .collect()
             }),
             embalm_abilities: self.embalm_views(),
-            paid_graveyard_cast_permissions: s
-                .linked_choices
-                .as_ref()
-                .map_or_else(Vec::new, |state| state.graveyard_paid_permissions.to_vec()),
+            paid_graveyard_cast_permissions: s.linked_choices.as_ref().map_or_else(
+                Vec::new,
+                |state| {
+                    state
+                        .graveyard_paid_permissions
+                        .iter()
+                        .chain(state.ordinary_graveyard_plays.iter().flat_map(|rows| {
+                            rows.iter().filter(|row| {
+                                row.exact_card.is_some_and(|object| {
+                                    self.object_ref(object.card) == object
+                                        && s.objects[object.card as usize].zone == Zone::Graveyard
+                                })
+                            })
+                        }))
+                        .copied()
+                        .collect()
+                },
+            ),
             graveyard_cast_permissions: s.graveyard_cast_permissions.as_ref().map_or_else(
                 Vec::new,
                 |rows| {

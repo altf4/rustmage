@@ -228,8 +228,8 @@ impl Game {
                     o.card.is_creature()
                 }
                 HandDeploymentMode::ControllerPermanents { filter, .. } => {
-                    o.card.kind_mask() & crate::cards::PERMANENT_KINDS != 0
-                        && self.card_search_filter_matches(filter, player, object.card)
+                    self.card_search_filter_matches(filter, player, object.card)
+                        && self.can_offer_permanent_entry(object.card, player)
                 }
             }
     }
@@ -380,7 +380,7 @@ impl Game {
         if item.source.is_some_and(|source| {
             self.on_battlefield(source.id)
                 && self.object_ref(source.id) == source.object
-                && !replacements::counters_prohibited(self, source.object)
+                && !replacements::counter_kind_prohibited(self, source.object, CounterKind::PlusOne)
         }) {
             let skip_to = self.state.active_resolution().pc;
             self.state.pending = Pending::EffectOptional {

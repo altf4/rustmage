@@ -1101,6 +1101,20 @@ impl Game {
         self.finish_zone_events(&events, &[]);
     }
 
+    pub(super) fn reveal_top_matches_name(
+        &mut self,
+        item: &SpellView,
+        name: Option<crate::CardName>,
+    ) -> bool {
+        let Some(event) = self.reveal_top_for(item) else {
+            return false;
+        };
+        let matched =
+            name.is_some_and(|name| name.matches(self.object_name(event.revealed.object.card)));
+        self.state.library_top.get_or_insert_default().reveal = Some(event);
+        matched
+    }
+
     pub(super) fn reveal_top_draw_if(
         &mut self,
         item: &SpellView,

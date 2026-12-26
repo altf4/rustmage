@@ -151,6 +151,26 @@ pub(super) fn projected_gain<W: CharacteristicWorld + ?Sized>(
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    /// CR 119.5: an effect that sets life produces an ordinary gain or loss.
+    pub(super) fn set_player_life(&mut self, player: Player, total: i128) {
+        let life = self.state.players[player.index()].life;
+        match life.cmp(&total) {
+            std::cmp::Ordering::Less => {
+                let gain = total
+                    .checked_sub(life)
+                    .capacity("life gain amount exhausted");
+                self.gain_life(player, gain);
+            }
+            std::cmp::Ordering::Greater => {
+                let loss = life
+                    .checked_sub(total)
+                    .capacity("life loss amount exhausted");
+                self.lose_life(player, loss);
+            }
+            std::cmp::Ordering::Equal => {}
+        }
+    }
+
     pub(super) fn can_pay_by_gaining_life(&self, player: Player) -> bool {
         replacements(self, player).is_some()
     }
@@ -178,14 +198,15 @@ impl Game {
         }
         let plan = self.plan_life_loss(loser, loss, 0);
         let actual_loss = plan.lost;
-        self.commit_loss_plan(loser, &plan);
+        let mut first = [false; 2];
+        first[loser.index()] = self.commit_loss_plan(loser, &plan);
         self.commit_life_gain(gainer, gain);
         let mut plans = [
             life_loss::LossPlan::default(),
             life_loss::LossPlan::default(),
         ];
         plans[loser.index()] = plan;
-        self.observe_loss_plans(&plans);
+        self.observe_loss_plans(&plans, first);
 
         if loser == controller && draw_controller_loss {
             self.draw_many(controller, actual_loss as u128);

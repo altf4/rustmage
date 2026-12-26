@@ -493,3 +493,154 @@ fn prohibited_counter_placement_skips_amount_replacements_but_wither_damage_is_d
         }
     }
 }
+
+const RELATIVE_COUNTER_BARRIER: CardRules = CardRules {
+    effect: Effect::Permanent,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::PermanentCounterKindProhibition {
+            kinds: 1,
+            kind: CounterKind::PlusOne,
+            relation: CastRelation::Opponent,
+        }],
+    }],
+    ..CardRules::EMPTY
+};
+
+const MIXED_ENTRY_COUNTERS: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    extras: &CardExtras {
+        entry_counter_rules: &[EntryCounterRule {
+            guard: StepGuard::Always,
+            amount: EntryCounterAmount::FixedCounters(&[
+                (CounterKind::PlusOne, 1),
+                (CounterKind::Charge, 1),
+            ]),
+        }],
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn opposing_creature_counter_ban_filters_mixed_and_entry_batches() {
+    let _scope = fixture_rules::activate(&[
+        (card("Ghost Vacuum"), &RELATIVE_COUNTER_BARRIER),
+        (card("Grizzly Bears"), &MIXED_ENTRY_COUNTERS),
+    ]);
+    for player in [Player::P0, Player::P1] {
+        let mut game = scenario(player);
+        let target = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+        game.add_counter(target, CounterKind::PlusOne, 1);
+        let opposing = put(&mut game, player.other(), "Hill Giant", Zone::Battlefield);
+        let artifact = put(&mut game, player, "Treasure Map", Zone::Battlefield);
+        let barrier = put(&mut game, player.other(), "Ghost Vacuum", Zone::Battlefield);
+        let amount = Counters::of(CounterKind::PlusOne, 2).with(CounterKind::Charge, 1);
+        let placements = [target, opposing, artifact]
+            .into_iter()
+            .map(|id| (game.object_ref(id), amount.clone()))
+            .collect();
+        game.effect_counters(placements, replacements::ResumeMode::Pending);
+        assert!(!game.advance_replacements(false));
+        assert_eq!(game.counter_count(target, CounterKind::PlusOne), 1);
+        assert_eq!(game.counter_count(target, CounterKind::Charge), 1);
+        for unaffected in [opposing, artifact] {
+            assert_eq!(game.counter_count(unaffected, CounterKind::PlusOne), 2);
+            assert_eq!(game.counter_count(unaffected, CounterKind::Charge), 1);
+        }
+
+        let entrant = put(&mut game, player, "Grizzly Bears", Zone::Hand);
+        cast(&mut game, entrant, None);
+        settle(&mut game);
+        assert!(game.on_battlefield(entrant));
+        assert_eq!(game.counter_count(entrant, CounterKind::PlusOne), 0);
+        assert_eq!(game.counter_count(entrant, CounterKind::Charge), 1);
+
+        game.record_control(game.object_ref(barrier), player, None);
+        game.effect_counter(
+            target,
+            CounterKind::PlusOne,
+            1,
+            replacements::ResumeMode::Pending,
+        );
+        game.effect_counter(
+            opposing,
+            CounterKind::PlusOne,
+            1,
+            replacements::ResumeMode::Pending,
+        );
+        assert!(!game.advance_replacements(false));
+        assert_eq!(game.counter_count(target, CounterKind::PlusOne), 2);
+        assert_eq!(game.counter_count(opposing, CounterKind::PlusOne), 2);
+    }
+}
+
+#[test]
+fn opposing_creature_counter_ban_keeps_damage_prevention() {
+    let _scope = fixture_rules::activate(&[(card("Ghost Vacuum"), &RELATIVE_COUNTER_BARRIER)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let goat = put(&mut game, player, "Stormwild Capridor", Zone::Battlefield);
+    put(&mut game, player.other(), "Ghost Vacuum", Zone::Battlefield);
+    let spell = put(&mut game, player, "Shock", Zone::Hand);
+    cast(&mut game, spell, Some(Target::Card(goat)));
+    settle(&mut game);
+    assert!(game.on_battlefield(goat));
+    assert_eq!(game.object_view(goat).damage, 0);
+    assert_eq!(game.counter_count(goat, CounterKind::PlusOne), 0);
+}
+
+#[test]
+fn opposing_creature_counter_ban_blocks_only_matching_activation_cost() {
+    const COUNTER_COST: ActivatedAbility = ActivatedAbility {
+        exhaust: false,
+        guard: ActivationGuard::Always,
+        cycling: false,
+        origin: ActivationOrigin::Battlefield,
+        cost: ActivationCost {
+            generic: 1,
+            mana_component: true,
+            ..ActivationCost::ZERO
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        sorcery: false,
+        once_per_turn: false,
+    };
+    const TWO_COSTS: CardRules = CardRules {
+        effect: Effect::Creature(3, 3),
+        activated: &[COUNTER_COST, COUNTER_COST],
+        extras: &CardExtras {
+            activation_put_counters: &[(0, CounterKind::PlusOne, 1), (1, CounterKind::Charge, 1)],
+            ..CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
+    let _scope = fixture_rules::activate(&[
+        (card("Ghost Vacuum"), &RELATIVE_COUNTER_BARRIER),
+        (card("Hill Giant"), &TWO_COSTS),
+    ]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let source = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    let barrier = put(&mut game, player.other(), "Ghost Vacuum", Zone::Battlefield);
+    let alternate = |action: &Action, slot| matches!(action, Action::Activate { card, ability, .. } | Action::AnnounceActivate { card, ability, .. } if *card == source && *ability == slot);
+    assert!(
+        !game
+            .legal_actions()
+            .iter()
+            .any(|action| alternate(action, 0))
+    );
+    assert!(
+        game.legal_actions()
+            .iter()
+            .any(|action| alternate(action, 1))
+    );
+    game.move_object(barrier, Zone::Graveyard);
+    assert!(
+        game.legal_actions()
+            .iter()
+            .any(|action| alternate(action, 0))
+    );
+}

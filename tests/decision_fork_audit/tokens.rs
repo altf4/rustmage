@@ -1,6 +1,7 @@
 use super::*;
 
 pub(super) fn exercise(audit: &mut Audit) {
+    mandatory_attachment_after_control_change(audit);
     {
         let mut t = Deal::new(&["Cori-Steel Cutter", "Kin-Tree Nurturer"]).start(audit);
         t.resolve("Cori-Steel Cutter");
@@ -67,4 +68,72 @@ pub(super) fn exercise(audit: &mut Audit) {
             }
         }
     }
+}
+
+fn mandatory_attachment_after_control_change(audit: &mut Audit) {
+    const BLADE: CardRules = CardRules {
+        effect: Effect::Permanent,
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::SelfEnters,
+            targets: TargetPlan::NONE,
+            program: &[Instruction::JobSelect { token: Card(5328) }],
+        }],
+        extras: &CardExtras {
+            equipment: Some(EquipmentSpec {
+                stats: Stats {
+                    power: 0,
+                    toughness: 0,
+                },
+                keywords: Keywords::NONE,
+            }),
+            ..CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
+    const STEAL: CardRules = CardRules {
+        effect: Effect::Permanent,
+        activated: &[ActivatedAbility {
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
+                zone: TargetZone::Battlefield,
+                kinds: 16,
+                relation: 1,
+                other: false,
+                nonland: false,
+                tapped: false,
+                min_mana: 0,
+                max_mana: u32::MAX,
+            })),
+            ..ability(&[Instruction::GainControl {
+                subject: Subject::Targets,
+                controller: PlayerSet::Controller,
+            }])
+        }],
+        extras: &CardExtras {
+            opening_hand_battlefield: true,
+            ..CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
+    let mut t = Deal::new(&["Doubling Season", "Short Bow"])
+        .other(&["Swiftfoot Boots"])
+        .rules("Short Bow", &BLADE)
+        .rules("Swiftfoot Boots", &STEAL)
+        .start(audit);
+    t.resolve("Doubling Season");
+    t.resolve("Short Bow");
+    let blade = t.id("Short Bow");
+    let p0_trigger = t.game().state.stack.last().unwrap();
+    assert_eq!(p0_trigger.controller, P0);
+    t.act(Action::Pass);
+    t.announce_ability("Swiftfoot Boots", 0);
+    t.target_card("Short Bow");
+    t.finish_payment();
+    t.pass();
+    assert_eq!(t.game().object_view(blade).controller, P1);
+    t.pass();
+    assert_eq!(t.kind(), K::CreatedToken);
+    assert_eq!(t.game().actor(), Some(P1));
+    t.pick(|a| matches!(a, Action::ChooseCreatedToken { .. }));
+    let recipient = t.game().object_view(blade).attached_to.unwrap();
+    assert_eq!(t.game().object_view(recipient.card).controller, P0);
 }

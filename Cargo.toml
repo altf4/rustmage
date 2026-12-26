@@ -229,6 +229,14 @@ name = "khm_rules_scenarios"
 path = "tests/khm_rules_scenarios/main.rs"
 
 [[test]]
+name = "m20_scenarios"
+path = "tests/suite_m20_scenarios.rs"
+
+[[test]]
+name = "m20_complete_games"
+path = "tests/m20_complete_games.rs"
+
+[[test]]
 name = "m21_cards_a"
 path = "tests/m21_cards_a/main.rs"
 

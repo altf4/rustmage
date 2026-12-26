@@ -309,6 +309,7 @@ impl Game {
                 Some(
                     Instruction::SacrificeSourceReflexive { .. }
                     | Instruction::MaySacrificeSourceReflexive { .. }
+                    | Instruction::MaySacrificeReflexive { .. }
                     | Instruction::MaySacrificeForGrantedReflexive { .. },
                 ),
             ) => true,

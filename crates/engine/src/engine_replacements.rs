@@ -1145,6 +1145,62 @@ pub(super) fn global_counters_prohibited<W: super::ability_world::Characteristic
             && world.fragment_available(id, |f| matches!(f, StaticAbilityFragment::CounterProhibition(mask) if *mask & kinds != 0))
     })
 }
+fn prohibited_permanent_counter_kinds<W: super::ability_world::CharacteristicWorld + ?Sized>(
+    world: &W,
+    kinds: u16,
+    controller: Player,
+) -> impl Iterator<Item = CounterKind> + '_ {
+    use crate::cards::StaticAbilityFragment;
+    legality_work::rows(world.static_sources())
+        .iter()
+        .copied()
+        .flat_map(move |id| {
+            let source = world.object(id);
+            source
+                .card
+                .static_ability_groups()
+                .iter()
+                .flat_map(|group| group.fragments)
+                .filter_map(move |fragment| {
+                    let StaticAbilityFragment::PermanentCounterKindProhibition {
+                        kinds: mask,
+                        kind,
+                        relation,
+                    } = *fragment
+                    else {
+                        return None;
+                    };
+                    (source.zone == Zone::Battlefield
+                        && mask & kinds != 0
+                        && relation.matches(source.controller, controller)
+                        && world.fragment_available(id, |candidate| {
+                            matches!(
+                                *candidate,
+                                StaticAbilityFragment::PermanentCounterKindProhibition {
+                                    kinds,
+                                    kind: blocked_kind,
+                                    relation: blocked_relation,
+                                } if kinds == mask && blocked_kind == kind && blocked_relation == relation
+                            )
+                        }))
+                    .then_some(kind)
+                })
+        })
+}
+
+pub(super) fn entry_counter_kind_prohibited<
+    W: super::ability_world::CharacteristicWorld + ?Sized,
+>(
+    world: &W,
+    kinds: u16,
+    controller: Player,
+    kind: CounterKind,
+) -> bool {
+    global_counters_prohibited(world, kinds)
+        || prohibited_permanent_counter_kinds(world, kinds, controller)
+            .any(|blocked| blocked == kind)
+}
+
 /// Evaluate effective entrant types for global prohibitions and resolved
 /// creature-counter replacements. Incoming general providers are absent.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -1152,6 +1208,11 @@ pub(super) fn entry_kind_sensitive<W: super::ability_world::CharacteristicWorld 
     world: &W,
 ) -> bool {
     global_counters_prohibited(world, u16::MAX)
+        || [Player::P0, Player::P1].into_iter().any(|player| {
+            prohibited_permanent_counter_kinds(world, u16::MAX, player)
+                .next()
+                .is_some()
+        })
         || world.roles().is_some_and(|roles| {
             !roles.creature_counter_increases.is_empty()
                 || !roles.permanent_counter_increases.is_empty()
@@ -1162,12 +1223,19 @@ pub(super) fn counters_prohibited<W: super::ability_world::CharacteristicWorld +
     world: &W,
     object: ObjectRef,
 ) -> bool {
-    use crate::cards::StaticAbilityFragment;
     let target = world.object(object.card);
     if target.zone != Zone::Battlefield || world.reference(object.card) != object {
         return false;
     }
-    let attached = world.attachment_sources().iter().any(|&id| {
+    attached_counters_prohibited(world, object)
+        || global_counters_prohibited(world, world.kinds(object.card))
+}
+fn attached_counters_prohibited<W: super::ability_world::CharacteristicWorld + ?Sized>(
+    world: &W,
+    object: ObjectRef,
+) -> bool {
+    use crate::cards::StaticAbilityFragment;
+    world.attachment_sources().iter().any(|&id| {
         let source = world.object(id);
         source.zone == Zone::Battlefield
             && source.attached_to == Some(object)
@@ -1179,18 +1247,44 @@ pub(super) fn counters_prohibited<W: super::ability_world::CharacteristicWorld +
             && world.fragment_available(id, |f| {
                 matches!(f, StaticAbilityFragment::AttachedCounterProhibition)
             })
-    });
-    attached || global_counters_prohibited(world, world.kinds(object.card))
+    })
 }
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-fn placement_prohibited<W: super::ability_world::CharacteristicWorld + ?Sized>(
+pub(super) fn counter_kind_prohibited<W: super::ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
-    p: &CounterPlacement,
+    object: ObjectRef,
+    kind: CounterKind,
 ) -> bool {
-    if p.entry_index.is_some() {
-        global_counters_prohibited(world, p.kind)
-    } else {
-        counters_prohibited(world, p.object)
+    let target = world.object(object.card);
+    target.zone == Zone::Battlefield
+        && world.reference(object.card) == object
+        && (attached_counters_prohibited(world, object)
+            || entry_counter_kind_prohibited(
+                world,
+                world.kinds(object.card),
+                target.controller,
+                kind,
+            ))
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+fn remove_prohibited_counters<W: super::ability_world::CharacteristicWorld + ?Sized>(
+    world: &W,
+    placement: &mut CounterPlacement,
+) {
+    if !placement.amount.has_any() {
+        return;
+    }
+    if global_counters_prohibited(world, placement.kind)
+        || (placement.entry_index.is_none()
+            && attached_counters_prohibited(world, placement.object))
+    {
+        placement.amount = Counters::default();
+        return;
+    }
+    for kind in prohibited_permanent_counter_kinds(world, placement.kind, placement.controller) {
+        placement.amount.set(kind, 0);
     }
 }
 
@@ -1755,9 +1849,7 @@ pub(super) fn counter_outcomes<W: super::ability_world::CharacteristicWorld + ?S
     let mut next = placement.clone();
     loop {
         next = refresh(&next);
-        if placement_prohibited(world, &next) {
-            return emit(&Counters::default());
-        }
+        remove_prohibited_counters(world, &mut next);
         let choices = counter_replacements(world, &next, used);
         match choices.as_slice() {
             [] => return emit(&next.amount),
@@ -1811,6 +1903,12 @@ impl Game {
         source: CardId,
     ) -> bool {
         use crate::cards::StaticAbilityFragment;
+        if self
+            .player_cast_grants_view(spell.controller.index())
+            .is_some_and(|grant| grant.controlled_spells_uncounterable)
+        {
+            return true;
+        }
         self.state.static_sources.iter().any(|&id| {
             let provider = self.state.objects[id as usize].controller;
             let controlled = provider == spell.controller;
@@ -2972,9 +3070,7 @@ impl Game {
         mode: ResumeMode,
     ) {
         for placement in &mut placements {
-            if placement_prohibited(self, placement) {
-                placement.amount = Counters::default();
-            }
+            remove_prohibited_counters(self, placement);
         }
         match mode {
             ResumeMode::ActivationCosts => self.record_cast_mana_counter_cost(&placements),
@@ -3242,9 +3338,7 @@ impl Game {
         self_effects: Vec<SelfPlayerCounterReplacement>,
     ) {
         for placement in &mut placements {
-            if placement_prohibited(self, placement) {
-                placement.amount = Counters::default();
-            }
+            remove_prohibited_counters(self, placement);
         }
         for player in [Player::P0, Player::P1] {
             for kind in crate::cards::PlayerCounterKind::ALL {
@@ -3258,9 +3352,16 @@ impl Game {
                 }
             }
         }
-        // A prohibited entry still has to commit the cleared result back to
-        // EntryMove.counters. Ordinary zero placements have no continuation.
-        placements.retain(|p| p.entry_index.is_some() || p.amount.has_any());
+        // Entry and face-up continuations still commit even if no counters
+        // can be placed. Ordinary zero placements have no continuation.
+        let turning_face_up = self
+            .state
+            .manifest
+            .as_ref()
+            .and_then(|state| state.face_up_completion.map(|(object, _, _)| object));
+        placements.retain(|p| {
+            p.entry_index.is_some() || p.amount.has_any() || turning_face_up == Some(p.object)
+        });
         if placements.is_empty() && player_counters == [[0; 5]; 2] && proliferated.is_none() {
             if mode == ResumeMode::ActivationCosts {
                 self.record_cast_mana_counter_cost(&[]);
@@ -3538,7 +3639,7 @@ impl Game {
                 }
                 let object = self.object_ref(id);
                 let o = &self.state.objects[id as usize];
-                let placement = CounterPlacement {
+                let mut placement = CounterPlacement {
                     placed_by: event.source.controller,
                     object,
                     card: o.card,
@@ -3559,7 +3660,8 @@ impl Game {
                     phyrexian_life: 0,
                     private: false,
                 };
-                (!placement_prohibited(self, &placement)).then_some(placement)
+                remove_prohibited_counters(self, &mut placement);
+                placement.amount.has_any().then_some(placement)
             })
             .collect()
     }
@@ -3963,7 +4065,7 @@ impl Game {
         placed_by: Player,
         mode: ResumeMode,
     ) {
-        if amount == 0 || counters_prohibited(self, self.object_ref(id)) {
+        if amount == 0 || counter_kind_prohibited(self, self.object_ref(id), kind) {
             return;
         }
         if mode != ResumeMode::ManaEffects
@@ -4753,7 +4855,10 @@ impl Game {
                                     Some(player),
                                 )
                             })
-                            .filter(|placement| !placement_prohibited(self, placement))
+                            .filter_map(|mut placement| {
+                                remove_prohibited_counters(self, &mut placement);
+                                placement.amount.has_any().then_some(placement)
+                            })
                             .collect();
                         if placements.is_empty() {
                             continue;
@@ -5139,6 +5244,7 @@ impl Game {
                             p.power = view.power;
                         }
                     }
+                    remove_prohibited_counters(self, p);
                     let choices = self.counter_replacements(p, &batch.used);
                     match choices.as_slice() {
                         [] => {
@@ -5546,6 +5652,13 @@ impl Game {
                 }
                 _ => {
                     state.attachment = Some((source, eligible.into(), optional));
+                    // CR 301.5c assigns a mandatory equipment-recipient choice
+                    // to the Equipment's current controller.
+                    let player = if optional {
+                        player
+                    } else {
+                        self.state.objects[source.card as usize].controller
+                    };
                     self.state.pending = Pending::CreatedToken { player };
                 }
             }
@@ -5601,7 +5714,7 @@ impl Game {
         };
         let player = *player;
         *next += 1;
-        if amount != 0 && !counters_prohibited(self, object) {
+        if amount != 0 && !counter_kind_prohibited(self, object, CounterKind::Lore) {
             self.queue_created_token_counters(
                 &mut state,
                 player,

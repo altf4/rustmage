@@ -1,0 +1,50 @@
+{
+  "name": "Planar Cleansing",
+  "catalogue_id": 10821,
+  "oracle_id": "a98c2d81-4add-4292-bbdd-e1b69ff936d4",
+  "facts_sha256": "cdea1c628383ee2653756c74eaa82d316f23cc424be925e7578c540c6a6d4ce9",
+  "physical_metadata_sha256": "ea5c0ba82281e5a0147074bd05c5eaba59eaf4bd1bd1bc45771e572f85123fdb",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/p/PlanarCleansing.java",
+  "java_sha256": "c986e9a84f139c0c3d1457845d521c9507fd05ec3208a175b051882eef8b2a85",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DestroyAllEffect.java",
+      "sha256": "ff52578966339bd976dc24cb1505f5862e3ee9b7b1abf41d2d8fac78cb43b48d"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/common/FilterNonlandPermanent.java",
+      "sha256": "451cffb8d2af71777225c79e09772339e74603483d0f32ad2cc65c88e3a73cb9"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2020-release-notes-2019-06-25",
+  "scryfall_reference": {
+    "scryfall_id": "5eddac86-947e-48c1-9f02-4634a7918c98",
+    "set": "m20",
+    "collector_number": "33",
+    "uri": "https://scryfall.com/card/m20/33/planar-cleansing?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/5eddac86-947e-48c1-9f02-4634a7918c98",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "0835524731357f05b43803891362d5da7c26042390e6132930b7a29639de7de6",
+    "response_sha256": "100790203737efeeee48d37030fe1a3cf2df10e02a7b663dd97f1ad64f40f224"
+  },
+  "complete": true,
+  "rules_tests": "tests/m20_cards_white_blue_first.rs::planar_cleansing_leaves_lands_and_indestructible_permanents"
+}
