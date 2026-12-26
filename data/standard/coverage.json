@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "e57ccc062e27658e77a1feb970befef72448fe214769b1a97e5773b8b65d8cb0",
+  "catalogue_version": "f3e56d675e8b98c57a6114439a6e6a6103f93edeb473e82e1147bd29e023d5c4",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 9666,
+  "implemented_total": 9701,
   "token_definitions": 373,
   "emblem_definitions": 40,
   "adventure_definitions": 105,
@@ -77346,8 +77346,8 @@
     {
       "name": "Act of Treason",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/act_of_treason.rs",
       "set": "m20"
     },
@@ -77378,8 +77378,8 @@
     {
       "name": "Agonizing Syphon",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/agonizing_syphon.rs",
       "set": "m20"
     },
@@ -77466,8 +77466,8 @@
     {
       "name": "Barkhide Troll",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/barkhide_troll.rs",
       "set": "m20"
     },
@@ -77610,8 +77610,8 @@
     {
       "name": "Canopy Spider",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/canopy_spider.rs",
       "set": "m20"
     },
@@ -77674,8 +77674,8 @@
     {
       "name": "Centaur Courser",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/centaur_courser.rs",
       "set": "m20"
     },
@@ -77810,8 +77810,8 @@
     {
       "name": "Dark Remedy",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/dark_remedy.rs",
       "set": "m20"
     },
@@ -77850,8 +77850,8 @@
     {
       "name": "Disentomb",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/disentomb.rs",
       "set": "m20"
     },
@@ -77914,8 +77914,8 @@
     {
       "name": "Engulfing Eruption",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/engulfing_eruption.rs",
       "set": "m20"
     },
@@ -77986,16 +77986,16 @@
     {
       "name": "Feral Invocation",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/feral_invocation.rs",
       "set": "m20"
     },
     {
       "name": "Ferocious Pup",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/ferocious_pup.rs",
       "set": "m20"
     },
@@ -78010,8 +78010,8 @@
     {
       "name": "Flame Sweep",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/flame_sweep.rs",
       "set": "m20"
     },
@@ -78034,8 +78034,8 @@
     {
       "name": "Frilled Sandwalla",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/frilled_sandwalla.rs",
       "set": "m20"
     },
@@ -78050,8 +78050,8 @@
     {
       "name": "Fry",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/fry.rs",
       "set": "m20"
     },
@@ -78162,24 +78162,24 @@
     {
       "name": "Gravedigger",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/gravedigger.rs",
       "set": "m20"
     },
     {
       "name": "Gravewaker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/gravewaker.rs",
       "set": "m20"
     },
     {
       "name": "Greenwood Sentinel",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/greenwood_sentinel.rs",
       "set": "m20"
     },
@@ -78234,8 +78234,8 @@
     {
       "name": "Healer of the Glade",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/healer_of_the_glade.rs",
       "set": "m20"
     },
@@ -78266,8 +78266,8 @@
     {
       "name": "Howling Giant",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/howling_giant.rs",
       "set": "m20"
     },
@@ -78386,8 +78386,8 @@
     {
       "name": "Legion's End",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/legion_s_end.rs",
       "set": "m20"
     },
@@ -78426,8 +78426,8 @@
     {
       "name": "Lightning Stormkin",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/lightning_stormkin.rs",
       "set": "m20"
     },
@@ -78466,16 +78466,16 @@
     {
       "name": "Mammoth Spider",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/mammoth_spider.rs",
       "set": "m20"
     },
     {
       "name": "Maniacal Rage",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/maniacal_rage.rs",
       "set": "m20"
     },
@@ -78602,8 +78602,8 @@
     {
       "name": "Natural End",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/natural_end.rs",
       "set": "m20"
     },
@@ -78634,16 +78634,16 @@
     {
       "name": "Noxious Grasp",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/noxious_grasp.rs",
       "set": "m20"
     },
     {
       "name": "Oakenform",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/oakenform.rs",
       "set": "m20"
     },
@@ -78746,8 +78746,8 @@
     {
       "name": "Pulse of Murasa",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/pulse_of_murasa.rs",
       "set": "m20"
     },
@@ -78770,16 +78770,16 @@
     {
       "name": "Reckless Air Strike",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/reckless_air_strike.rs",
       "set": "m20"
     },
     {
       "name": "Reduce to Ashes",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/reduce_to_ashes.rs",
       "set": "m20"
     },
@@ -78954,8 +78954,8 @@
     {
       "name": "Sedge Scorpion",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/sedge_scorpion.rs",
       "set": "m20"
     },
@@ -79178,8 +79178,8 @@
     {
       "name": "Thought Distortion",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/thought_distortion.rs",
       "set": "m20"
     },
@@ -79234,8 +79234,8 @@
     {
       "name": "Unholy Indenture",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/unholy_indenture.rs",
       "set": "m20"
     },
@@ -79378,32 +79378,32 @@
     {
       "name": "Wolfkin Bond",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/wolfkin_bond.rs",
       "set": "m20"
     },
     {
       "name": "Wolfrider's Saddle",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/wolfrider_s_saddle.rs",
       "set": "m20"
     },
     {
       "name": "Woodland Champion",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/woodland_champion.rs",
       "set": "m20"
     },
     {
       "name": "Woodland Mystic",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/woodland_mystic.rs",
       "set": "m20"
     },

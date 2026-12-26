@@ -60,7 +60,7 @@ fn green_and_multicolor_creature_stats_and_intrinsic_keywords_enter_through_a_ca
         (
             "Lightning Stormkin",
             (2, 2),
-            Keywords::FLYING | Keywords::HASTE,
+            Keywords::FLYING.union(Keywords::HASTE),
         ),
         ("Woodland Mystic", (1, 1), Keywords::NONE),
     ];
