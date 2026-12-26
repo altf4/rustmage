@@ -15559,6 +15559,7 @@ impl Game {
                     }
                 }
                 Instruction::SearchSacrificedManaValue { increment, .. }
+                | Instruction::SearchSacrificedManaValueWithEntryCounters { increment, .. }
                 | Instruction::SearchSacrificedCreatureTypeAndManaValue { increment } => {
                     let paid_mana_value = resolution
                         .sacrificed_mana_value
@@ -15569,16 +15570,26 @@ impl Game {
                     let value = value
                         .checked_add(u64::from(increment))
                         .ok_or("sacrifice search mana value")?;
-                    let filter =
-                        if let Instruction::SearchSacrificedManaValue { kinds, .. } = instruction {
-                            SearchFilter::KindsManaValue {
-                                kinds,
-                                minimum: value,
-                                maximum: value,
+                    let (kinds, entry_counters): (Option<u16>, &[(CounterKind, u64)]) =
+                        match instruction {
+                            Instruction::SearchSacrificedManaValue { kinds, .. } => {
+                                (Some(kinds), &[])
                             }
-                        } else {
-                            SearchFilter::SharesSacrificedCreatureTypeAtManaValue(value)
+                            Instruction::SearchSacrificedManaValueWithEntryCounters {
+                                kinds,
+                                counters,
+                                ..
+                            } => (Some(kinds), counters),
+                            _ => (None, &[]),
                         };
+                    let filter = kinds.map_or(
+                        SearchFilter::SharesSacrificedCreatureTypeAtManaValue(value),
+                        |kinds| SearchFilter::KindsManaValue {
+                            kinds,
+                            minimum: value,
+                            maximum: value,
+                        },
+                    );
                     let choice = search::SearchChoice {
                         defer_shuffle: false,
                         spec: SearchSpec {
@@ -15588,7 +15599,7 @@ impl Game {
                             tapped: false,
                             reveal: false,
                         },
-                        entry_counters: &[],
+                        entry_counters,
                         minimum: 0,
                         different_names: false,
                         include_graveyard: false,

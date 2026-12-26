@@ -7956,6 +7956,11 @@ pub enum Instruction {
         kinds: u16,
         increment: u16,
     },
+    SearchSacrificedManaValueWithEntryCounters {
+        kinds: u16,
+        increment: u16,
+        counters: &'static [(CounterKind, u64)],
+    },
     SearchSacrificedCreatureTypeAndManaValue {
         increment: u16,
     },

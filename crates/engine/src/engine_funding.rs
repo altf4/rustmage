@@ -1000,6 +1000,10 @@ impl<'g> FundingState<'g> {
                 | crate::cards::StaticAbilityFragment::ControlledTokenTapMana {
                     production, ..
                 }
+                | crate::cards::StaticAbilityFragment::ControlledCounteredCreatureTapMana {
+                    production,
+                    ..
+                }
                 | crate::cards::StaticAbilityFragment::ControlledSubtypeTapMana {
                     production,
                     ..
@@ -4056,6 +4060,7 @@ impl<'g> FundingState<'g> {
                         }
                         StaticAbilityFragment::LandMana { .. }
                         | StaticAbilityFragment::ControlledPermanentTapMana { .. }
+                        | StaticAbilityFragment::ControlledCounteredCreatureTapMana { .. }
                         | StaticAbilityFragment::ControlledTokenTapMana { .. }
                         | StaticAbilityFragment::ControlledSubtypeTapMana { .. }
                         | StaticAbilityFragment::ControlledKindOrSubtypeTapMana { .. }
@@ -4446,6 +4451,7 @@ impl<'g> FundingState<'g> {
                                         | StaticAbilityFragment::AttachmentSacrificeMana(_)
                                         | StaticAbilityFragment::LandMana { .. }
                                         | StaticAbilityFragment::ControlledPermanentTapMana { .. }
+                                        | StaticAbilityFragment::ControlledCounteredCreatureTapMana { .. }
                                         | StaticAbilityFragment::ConditionalControlledPermanentTapMana { .. }
                                         | StaticAbilityFragment::SourceConditionalTapMana { .. }
                                         | StaticAbilityFragment::ControlledTokenTapMana { .. }
@@ -4768,6 +4774,7 @@ impl<'g> FundingState<'g> {
                             matches!(
                                 fragment,
                                 StaticAbilityFragment::ConditionalControlledPermanentTapMana { .. }
+                                    | StaticAbilityFragment::ControlledCounteredCreatureTapMana { .. }
                                     | StaticAbilityFragment::SourceConditionalTapMana { .. }
                             )
                         })

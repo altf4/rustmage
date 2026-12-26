@@ -2590,6 +2590,7 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
                                 | crate::cards::StaticAbilityFragment::SpellImprovise(_)
                                 | crate::cards::StaticAbilityFragment::LandMana { .. }
                                 | crate::cards::StaticAbilityFragment::ControlledPermanentTapMana { .. }
+                                | crate::cards::StaticAbilityFragment::ControlledCounteredCreatureTapMana { .. }
                                 | crate::cards::StaticAbilityFragment::ControlledTokenTapMana { .. }
                                 | crate::cards::StaticAbilityFragment::ControlledSubtypeTapMana { .. }
                                 | StaticAbilityFragment::ControlledKindOrSubtypeTapMana { .. } | StaticAbilityFragment::ControlledKindAndSubtypeTapMana { .. }

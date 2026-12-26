@@ -746,7 +746,7 @@ fn exact_combat_graveyard_arrivals(audit: &mut Audit) {
             min_mana: 0,
             max_mana: u32::MAX,
         },
-        predicate: TargetPredicate::NotPutInGraveyardThisCombat,
+        predicate: &TargetPredicate::NotPutInGraveyardThisCombat,
     }));
     const DONOR: CardRules = CardRules {
         triggers: &[TriggeredAbility {

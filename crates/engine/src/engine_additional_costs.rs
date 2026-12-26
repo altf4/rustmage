@@ -1955,6 +1955,7 @@ impl Game {
             | EffectChoiceKind::KeepCreaturesByPowerForEachPlayer(_)
             | EffectChoiceKind::KeepOneCreatureForEachPlayerThenSacrifice
             | EffectChoiceKind::KeepOneOfKindsThenSacrificeOthers(_)
+            | EffectChoiceKind::SacrificeDeclaredCombatants
             | EffectChoiceKind::KeepNonlandTypesThenSacrifice { .. }
             | EffectChoiceKind::KeepNonlandThenReturnOthers
             | EffectChoiceKind::KeepCreaturesWithinTotalPower(_)
@@ -2245,6 +2246,7 @@ impl Game {
                     || a.item.program().is_some_and(|(_, program)| {
                         program.iter().any(|instruction| match instruction {
                             Instruction::SearchSacrificedManaValue { .. }
+                            | Instruction::SearchSacrificedManaValueWithEntryCounters { .. }
                             | Instruction::SearchSacrificedCreatureTypeAndManaValue { .. }
                             | Instruction::IfSearchedCardCheaperThanSacrificed { .. } => true,
                             Instruction::DamageScaled(amount)

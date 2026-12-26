@@ -1228,6 +1228,7 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
         }
         StaticAbilityFragment::LandMana { .. }
         | StaticAbilityFragment::ControlledPermanentTapMana { .. }
+        | StaticAbilityFragment::ControlledCounteredCreatureTapMana { .. }
         | StaticAbilityFragment::ConditionalControlledPermanentTapMana { .. }
         | StaticAbilityFragment::SourceConditionalTapMana { .. }
         | StaticAbilityFragment::ControlledTokenTapMana { .. }
@@ -2288,6 +2289,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         | StaticAbilityFragment::AttachmentSacrificeMana(..)
                         | StaticAbilityFragment::LandMana { .. }
                         | StaticAbilityFragment::ControlledPermanentTapMana { .. }
+                        | StaticAbilityFragment::ControlledCounteredCreatureTapMana { .. }
                         | StaticAbilityFragment::ConditionalControlledPermanentTapMana { .. }
                         | StaticAbilityFragment::SourceConditionalTapMana { .. }
                         | StaticAbilityFragment::ControlledTokenTapMana { .. }

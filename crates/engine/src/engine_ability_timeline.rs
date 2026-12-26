@@ -227,6 +227,7 @@ impl CardLayers for Card {
                             | StaticAbilityFragment::AttachmentSacrificeMana(..)
                             | StaticAbilityFragment::LandMana { .. }
                             | StaticAbilityFragment::ControlledPermanentTapMana { .. }
+                            | StaticAbilityFragment::ControlledCounteredCreatureTapMana { .. }
                             | StaticAbilityFragment::ConditionalControlledPermanentTapMana { .. }
                             | StaticAbilityFragment::SourceConditionalTapMana { .. }
                             | StaticAbilityFragment::ControlledTokenTapMana { .. }

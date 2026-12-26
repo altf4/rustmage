@@ -10,7 +10,7 @@ use rustmage_core::{
 const OLD_GRAVEYARD_CARD: TargetRule = TargetRule::Filtered {
     base: &TargetRule::Object {
         zone: TargetZone::Graveyard,
-        kinds: 1 | PLANESWALKER_KIND,
+        kinds: 1 | PLANESWALKER_KIND as u8,
         relation: 0,
         other: false,
         nonland: false,
@@ -18,7 +18,7 @@ const OLD_GRAVEYARD_CARD: TargetRule = TargetRule::Filtered {
         min_mana: 0,
         max_mana: u32::MAX,
     },
-    predicate: TargetPredicate::NotPutInGraveyardThisCombat,
+    predicate: &TargetPredicate::NotPutInGraveyardThisCombat,
 };
 const RETURN_ON_DAMAGE: CardRules = CardRules {
     effect: Effect::Creature(5, 4),

@@ -30,6 +30,7 @@ pub(super) fn is_own_library_only_search(instruction: Instruction) -> bool {
             | Instruction::SearchCreatureWithMoreColorsThanSacrificed(_)
             | Instruction::SearchCreatureWithTargetName(_)
             | Instruction::SearchSacrificedManaValue { .. }
+            | Instruction::SearchSacrificedManaValueWithEntryCounters { .. }
             | Instruction::SearchSacrificedCreatureTypeAndManaValue { .. }
             | Instruction::SearchUniquelyNamedAuraForSourceAtMostEventManaValue
             | Instruction::SearchWithEntryCounters { .. }
