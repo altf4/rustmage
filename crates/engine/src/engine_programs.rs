@@ -20127,19 +20127,15 @@ impl Game {
                     power,
                     toughness,
                 } => {
-                    // Lock the affected set at resolution; future entrants get no bonus.
+                    // All recipients use the same characteristics before this sweep.
+                    let source = item
+                        .source
+                        .or_rollback("instruction requires an object source")
+                        .object;
+                    let query = self.characteristic_query();
                     let affected: Vec<_> = (0..self.state.objects.len())
                         .map(|id| id as CardId)
-                        .filter(|&id| {
-                            self.creature_matches(
-                                filter,
-                                item.controller,
-                                item.source
-                                    .or_rollback("instruction requires an object source")
-                                    .object,
-                                id,
-                            )
-                        })
+                        .filter(|&id| query.creature_matches(filter, item.controller, source, id))
                         .collect();
                     for id in affected {
                         self.state.objects[id as usize].growth += Stats {

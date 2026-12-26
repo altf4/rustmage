@@ -3958,6 +3958,7 @@ pub enum TurnCallbackEvent {
     CreatureEntry,
     /// Each permanent of any listed kind entering under this delayed ability’s controller.
     ControlledPermanentEntry(u16),
+    /// One event for each actual creature death, including simultaneous deaths.
     AnyCreatureDeath,
     ControlledCreatureDeath,
     ControlledNontokenCreatureDeath,

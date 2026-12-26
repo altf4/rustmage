@@ -288,6 +288,12 @@ check_record!(
 );
 
 check_record!(
+    TurnCallbackView,
+    switch [],
+    replay [event, once, names, expiry, item]
+);
+
+check_record!(
     programs::Resolution,
     switch [],
     replay [
