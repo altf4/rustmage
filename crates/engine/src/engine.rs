@@ -15552,6 +15552,7 @@ impl Game {
             .cast_rollback
             .as_ref()
             .is_some_and(|r| r.capture.is_some());
+        let mut loyalty_removed = std::collections::BTreeMap::<ObjectRef, u64>::new();
         for event in events {
             if event.amount <= 0 {
                 continue;
@@ -15619,6 +15620,14 @@ impl Game {
                 });
             }
             self.apply_settled_damage(event, permanent);
+            if let Some(hit) = permanent
+                && hit.loyalty_removed != 0
+            {
+                let amount = loyalty_removed.entry(hit.recipient).or_default();
+                *amount = amount
+                    .checked_add(hit.loyalty_removed)
+                    .capacity("damage loyalty removed exhausted");
+            }
         }
         if capture_damage && (losses != [0; 2] || !results.gains.is_empty()) {
             self.record_mana_damage_step(cast_rollback_mana::ManaDamageStep::LifeTotals {
@@ -15640,6 +15649,9 @@ impl Game {
             ));
         }
         self.excess_damage_triggers(&results.excess_recipients);
+        for (object, amount) in loyalty_removed {
+            self.self_loyalty_counters_removed(object, amount);
+        }
         self.creature_damage_events(events);
         self.creature_received_damage_triggers(events);
         self.per_source_damage_received_triggers(events);

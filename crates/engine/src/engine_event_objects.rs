@@ -92,6 +92,13 @@ pub enum EventObjectFacts {
     CountersPlaced {
         amount: u64,
     },
+    /// Actual counters placed on all qualifying recipients in this event.
+    CounterPlacementGroup {
+        amount: u128,
+    },
+    CountersRemoved {
+        amount: u64,
+    },
     DepartureManaValue(u64),
     /// Frozen quantities from the same battlefield incarnation for a composed amount.
     DepartureQuantities(Box<DepartureQuantities>),
@@ -809,6 +816,8 @@ impl Game {
                     | EventObjectFacts::DiscardedManaValue(_)
                     | EventObjectFacts::DiscoverAmount(_)
                     | EventObjectFacts::CountersPlaced { .. }
+                    | EventObjectFacts::CounterPlacementGroup { .. }
+                    | EventObjectFacts::CountersRemoved { .. }
                     | EventObjectFacts::ChosenCostCreaturePower(_)
                     | EventObjectFacts::LinkedExileCost(_)
                     | EventObjectFacts::Controller(_)

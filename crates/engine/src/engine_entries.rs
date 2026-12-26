@@ -1777,6 +1777,9 @@ impl Game {
                         .max(0)
                         .try_into()
                         .capacity("entry power exhausted"),
+                    EntryCounterAmount::ControlledPlaneswalkerLoyalty => {
+                        self.controlled_planeswalker_loyalty(controller)
+                    }
                     EntryCounterAmount::ColorsSpent => {
                         payment.map_or(0, |p| (0..5).filter(|&i| p[i] > 0).count() as u64)
                     }

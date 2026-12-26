@@ -630,6 +630,7 @@ impl Game {
                 matches!(
                     a.condition.event(),
                     TriggerCondition::CounterBatchOnControlledSubtype { .. }
+                        | TriggerCondition::LoyaltyPlacedOnControlledPlaneswalkers
                         | TriggerCondition::CounterBatchPlacedByYou { .. }
                         | TriggerCondition::CounterPlacedByYouOnControlledSubtypes { .. }
                         | TriggerCondition::CountersPlacedOnRecipientByYou
@@ -657,6 +658,7 @@ impl Game {
                     matches!(
                         a.condition.event(),
                         TriggerCondition::CounterBatchOnControlledSubtype { .. }
+                            | TriggerCondition::LoyaltyPlacedOnControlledPlaneswalkers
                             | TriggerCondition::CounterBatchPlacedByYou { .. }
                             | TriggerCondition::CounterPlacedByYouOnControlledSubtypes { .. }
                             | TriggerCondition::CountersPlacedOnRecipientByYou
@@ -666,10 +668,28 @@ impl Game {
             })
             .map(|id| self.object_view(id))
             .collect();
+        let mut loyalty_totals = None;
         for source in sources {
             for (index, ability) in source.trigger_templates() {
                 let condition = ability.condition.event();
                 match condition {
+                    TriggerCondition::LoyaltyPlacedOnControlledPlaneswalkers => {
+                        let totals = loyalty_totals.get_or_insert_with(|| {
+                            self.placed_planeswalker_loyalty(placements.clone())
+                        });
+                        let amount = totals[source.controller.index()];
+                        if amount != 0 && self.queue_trigger(&source, index) {
+                            self.state
+                                .pending_trigger_mut()
+                                .set_event_object(EventObjectView {
+                                    object: source.reference,
+                                    facts: EventObjectFacts::CounterPlacementGroup { amount },
+                                    semantic_objects: None,
+                                    conniver_creature: None,
+                                    subtype_lki: None,
+                                });
+                        }
+                    }
                     TriggerCondition::CounterPlacedByYouOnControlledSubtypes { .. }
                     | TriggerCondition::CreatureCountersPutByYou => {
                         let positive = placements.clone().filter(|(_, amount, _)| amount.has_any());
@@ -1667,6 +1687,8 @@ impl Game {
                     | TriggerCondition::CounterPlacedByYou { .. }
                     | TriggerCondition::ControlledCreatureCountersPlaced { .. }
                     | TriggerCondition::ControlledCreatureCounterPlaced(_)
+                    | TriggerCondition::LoyaltyPlacedOnControlledPlaneswalkers
+                    | TriggerCondition::SelfLoyaltyCountersRemoved
                     | TriggerCondition::CounterBatchPlacedByYou { .. }
                     | TriggerCondition::CounterPlacedByYouOnControlledSubtypes { .. }
                     | TriggerCondition::CountersPlacedOnRecipientByYou

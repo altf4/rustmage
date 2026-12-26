@@ -1262,7 +1262,14 @@ impl Game {
                 }
                 match item.event_object.as_deref().map(|event| &event.facts) {
                     Some(EventObjectFacts::CountersPlaced { amount }) => u128::from(*amount),
+                    Some(EventObjectFacts::CounterPlacementGroup { amount }) => *amount,
                     _ => unreachable!("counter-placement amount requires its frozen event"),
+                }
+            }
+            AmountValue::CounterRemovalAmount => {
+                match item.event_object.as_deref().map(|event| &event.facts) {
+                    Some(EventObjectFacts::CountersRemoved { amount }) => u128::from(*amount),
+                    _ => unreachable!("counter-removal amount requires its frozen event"),
                 }
             }
             AmountValue::ManaAbilityOutput => {

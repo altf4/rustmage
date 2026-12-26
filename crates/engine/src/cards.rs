@@ -9909,6 +9909,8 @@ pub enum AmountValue {
     CraftMaterialManaValue,
     /// Quantity actually placed on the qualifying recipient by the triggering counter event.
     CounterPlacementAmount,
+    /// Quantity actually removed in the triggering counter event.
+    CounterRemovalAmount,
     /// Actual +1/+1 counters the controller put on their own creatures this turn.
     PlusOneCountersPutOnControlledCreaturesThisTurn,
     /// Mana actually produced by the exact resolved mana ability.
@@ -10730,6 +10732,8 @@ pub enum EntryCounterAmount {
     WebSlingingReturnedManaValue,
     ControlledCreatureDeaths,
     GreatestOtherCreaturePower,
+    /// The total loyalty on planeswalkers already controlled before this entry event.
+    ControlledPlaneswalkerLoyalty,
     ColorsSpent,
     /// Sunburst with a specified counter kind, such as charge counters.
     ColorsSpentKind(CounterKind),
@@ -12877,6 +12881,10 @@ pub enum TriggerCondition {
     },
     /// A positive placement of this kind on a controlled creature by any player.
     ControlledCreatureCounterPlaced(CounterKind),
+    /// One simultaneous placement of loyalty counters on planeswalkers you control.
+    LoyaltyPlacedOnControlledPlaneswalkers,
+    /// Actual loyalty removed from this exact battlefield permanent.
+    SelfLoyaltyCountersRemoved,
     /// One event per simultaneous positive placement of this kind on one or more
     /// controlled permanents with the given subtype, regardless of who placed it.
     CounterBatchOnControlledSubtype {
