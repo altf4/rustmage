@@ -16,6 +16,7 @@ pub(super) fn exercise(audit: &mut Audit) {
     simultaneous_survivors(audit);
     choose_amassed_army(audit);
     choose_a_walker_after_destruction(audit);
+    choose_announced_graveyard_targets_to_keep(audit);
 }
 
 fn choose_amassed_army(audit: &mut Audit) {
@@ -584,4 +585,72 @@ fn simultaneous_survivors(audit: &mut Audit) {
     assert_eq!(t.kind(), K::Priority);
     assert_eq!(t.game().prohibited_spell_kinds(), 1 | PLANESWALKER_KIND);
     t.act(Action::Pass);
+}
+
+fn choose_announced_graveyard_targets_to_keep(audit: &mut Audit) {
+    const SEED: CardRules = spell(&[Mill(PlayerSet::Controller, MillAmount::Fixed(3))]);
+    const RETURN: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec {
+                rule: TargetRule::Object {
+                    zone: TargetZone::Graveyard,
+                    kinds: 0,
+                    relation: 0,
+                    other: false,
+                    nonland: false,
+                    tapped: false,
+                    min_mana: 0,
+                    max_mana: u32::MAX,
+                },
+                min: 0,
+                max: 4,
+            }),
+            &[
+                ChooseObjects {
+                    kind: EffectChoiceKind::ReturnUnchosenGraveyardTargetsToHand { group: 0 },
+                    players: PlayerSet::Opponent,
+                    filter: SacrificeFilter {
+                        keywords: Keywords::NONE,
+                        source_only: false,
+                        kinds: 0,
+                        nonland: false,
+                        other: false,
+                        tokens: None,
+                        artifact_enchantment_or_token: false,
+                        subtype: None,
+                    },
+                    amount: 2,
+                    optional_skip: None,
+                },
+                ExileResolvingSpell,
+            ],
+        ),
+        ..CardRules::EMPTY
+    };
+    let names = ["Bear Cub", "Grizzly Bears", "Hill Giant"];
+    let mut t = Deal::new(&["Opt", "Shock"])
+        .top(&names)
+        .rules("Opt", &SEED)
+        .rules("Shock", &RETURN)
+        .start(audit);
+    t.resolve("Opt");
+    t.announce("Shock");
+    for name in names {
+        t.target_card(name);
+    }
+    t.finish_payment();
+    t.pass();
+    assert_eq!(t.kind(), K::EffectChoice);
+    assert_eq!(t.game().actor(), Some(P1));
+    let [first, second, returned] = names.map(|name| t.game().object_ref(t.id(name)));
+    assert_eq!(
+        t.game().observe(P0).effect_choice.unwrap().candidates.len(),
+        3
+    );
+    t.act(Action::ChooseEffectObject { object: second });
+    assert_eq!(t.game().object_view(first.card).zone, Zone::Graveyard);
+    t.act(Action::ChooseEffectObject { object: first });
+    assert_eq!(t.game().object_view(second.card).zone, Zone::Graveyard);
+    assert_eq!(t.game().object_view(returned.card).zone, Zone::Hand);
+    assert_eq!(t.game().object_view(t.id("Shock")).zone, Zone::Exile);
 }

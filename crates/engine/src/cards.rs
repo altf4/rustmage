@@ -2513,6 +2513,10 @@ pub enum EffectChoiceKind {
     },
     /// Choose the top card first. The order remains private to its owner.
     OrderOwnGraveyardTargetsOnTop,
+    /// Keep the chosen legal targets in the graveyard and return the others to hand.
+    ReturnUnchosenGraveyardTargetsToHand {
+        group: u16,
+    },
     /// Choose an owned exile with this public counter, independently of who exiled it.
     ReturnOwnedCounteredExileToHand(CounterKind),
     KeepSharedCreatureTypes,

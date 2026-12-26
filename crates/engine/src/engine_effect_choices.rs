@@ -319,6 +319,12 @@ impl Game {
                     }
                     None
                 }
+                K::ReturnUnchosenGraveyardTargetsToHand { group } => {
+                    for target in self.graveyard_return_targets_in_group(item, Some(group)) {
+                        picks.cohort.insert(linear::identity(Some(target)));
+                    }
+                    None
+                }
                 K::GraveyardTargetForHand | K::TargetGraveyardPermanentToBattlefield { .. } => {
                     for target in self.graveyard_return_targets(item) {
                         picks.cohort.insert(linear::identity(Some(target)));
@@ -1319,6 +1325,12 @@ impl Game {
                 && self.counter_count(object.card, counter) > 0
                 && choice.selected[player.index()].is_empty();
         }
+        if matches!(
+            choice.kind,
+            EffectChoiceKind::ReturnUnchosenGraveyardTargetsToHand { .. }
+        ) {
+            return !picks.contains(object) && picks.member(object);
+        }
         if choice.kind == EffectChoiceKind::OrderOwnGraveyardTargetsOnTop {
             return o.zone == Zone::Graveyard
                 && o.owner == player
@@ -2291,8 +2303,17 @@ impl Game {
         &'a self,
         item: &'a SpellView,
     ) -> impl Iterator<Item = ObjectRef> + 'a {
+        self.graveyard_return_targets_in_group(item, None)
+    }
+
+    fn graveyard_return_targets_in_group<'a>(
+        &'a self,
+        item: &'a SpellView,
+        group: Option<u16>,
+    ) -> impl Iterator<Item = ObjectRef> + 'a {
         legality_work::rows(&item.targets)
             .iter()
+            .filter(move |bound| group.is_none_or(|group| bound.group == group))
             .filter_map(|bound| bound.object)
             .filter(move |&object| {
                 let card = &self.state.objects[object.card as usize];
@@ -4659,6 +4680,24 @@ impl Game {
             let player = self.state.active_resolution().item.controller;
             let partner = choice.selected[player.index()].first().copied();
             self.meld_chosen_pair(player, choice.source, partner, pair, condition);
+            return false;
+        }
+        if let EffectChoiceKind::ReturnUnchosenGraveyardTargetsToHand { group } = choice.kind {
+            let item = &self.state.active_resolution().item;
+            let mut kept = linear::IdSet::default();
+            for &object in choice.selected.iter().flatten() {
+                kept.insert(linear::identity(Some(object)));
+            }
+            let mut returned = linear::IdSet::default();
+            let ids: Vec<_> = self
+                .graveyard_return_targets_in_group(item, Some(group))
+                .filter_map(|object| {
+                    let exact = linear::identity(Some(object));
+                    (!kept.contains(exact) && returned.insert(exact)).then_some(object.card)
+                })
+                .collect();
+            let events = self.move_objects_raw(&ids, Zone::Hand);
+            self.finish_zone_events(&events, &[]);
             return false;
         }
         if let EffectChoiceKind::CountersOnChosenPermanent { kind, amount } = choice.kind {
