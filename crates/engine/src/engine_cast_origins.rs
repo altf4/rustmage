@@ -58,6 +58,7 @@ impl CastOrigins for Card {
                         | StaticAbilityFragment::PlayFromLibraryTopAfterAttacking
                         | StaticAbilityFragment::CastSubtypesFromLibraryTopWithCounter(_)
                         | StaticAbilityFragment::PlayLandFromLibraryTop
+                        | StaticAbilityFragment::PlayFromLibraryTopForLife
                         | StaticAbilityFragment::PlayLandFromGraveyard
                         | StaticAbilityFragment::PlayFromGraveyardDuringOwnTurn
                         | StaticAbilityFragment::EmblemPlayPermanentFromGraveyard
@@ -220,6 +221,7 @@ pub(super) fn land_origin_available<W: ability_world::CharacteristicWorld + ?Siz
                 source_attacked(world, id)
             }
             (Zone::Library, StaticAbilityFragment::PlayLandFromLibraryTop)
+            | (Zone::Library, StaticAbilityFragment::PlayFromLibraryTopForLife)
             | (Zone::Graveyard, StaticAbilityFragment::PlayLandFromGraveyard) => true,
             _ => false,
         }
@@ -732,6 +734,12 @@ impl Game {
                     library_cast_guard(self, player, id, fragment)
                 }
                 _ => false,
+            })
+    }
+    pub(super) fn can_play_library_top_for_life(&self, player: Player) -> bool {
+        self.state.players[player.index()].library_top_life_play
+            || has_fragment(self, player, |fragment| {
+                matches!(fragment, StaticAbilityFragment::PlayFromLibraryTopForLife)
             })
     }
     pub(super) fn can_play_static_land(&self, player: Player, card: CardId) -> bool {

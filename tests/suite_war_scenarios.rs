@@ -1,10 +1,16 @@
 use rustmage as _;
 mod support;
 mod war_amass_engine;
+mod war_ashiok_engine;
+mod war_citadel_engine;
 mod war_colorless_engine;
 mod war_draw_engine;
+mod war_entry_engine;
 mod war_god_departure_engine;
 mod war_karn_engine;
+mod war_kefnet_engine;
+mod war_loyalty_engine;
+mod war_parhelion_engine;
 mod war_timing_engine;
 mod war_tomik_engine;
 mod war_ugin_engine;

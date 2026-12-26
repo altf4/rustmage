@@ -750,7 +750,10 @@ impl Game {
         effect_controller == searcher
             && searcher == owner
             && cast_origins::has_fragment(self, searcher.other(), |fragment| {
-                *fragment == StaticAbilityFragment::OpponentOwnLibrarySearchProhibited
+                matches!(
+                    fragment,
+                    StaticAbilityFragment::OpponentOwnLibrarySearchProhibited
+                )
             })
     }
 

@@ -5312,6 +5312,10 @@ pub enum Instruction {
         token: Card,
         amount: u16,
     },
+    CreateUntappedTokensAttacking {
+        token: Card,
+        amount: u16,
+    },
     CreateTokensAttackingScaled {
         token: Card,
         amount: AmountValue,

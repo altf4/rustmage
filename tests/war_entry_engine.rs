@@ -202,7 +202,7 @@ fn copy_type_bonuses_sample_the_entrant_and_the_nonlegendary_exception_copies_ag
         assert_eq!(result.kinds & 1 != 0, creature);
         assert_eq!(result.counters.plus_one, u64::from(creature));
         assert_eq!(result.counters.loyalty, loyalty);
-        assert!(!game.legendary(first));
+        assert!(!game.object_view(first).is_legendary());
 
         cast(&mut game, second, None);
         pass_pair(&mut game);
@@ -212,7 +212,7 @@ fn copy_type_bonuses_sample_the_entrant_and_the_nonlegendary_exception_copies_ag
         assert_eq!(again.kinds & 1 != 0, creature);
         assert_eq!(again.counters.plus_one, 0);
         assert_eq!(again.counters.loyalty, if loyalty == 0 { 0 } else { 4 });
-        assert!(!game.legendary(second));
+        assert!(!game.object_view(second).is_legendary());
         assert_eq!(game.object_view(model).zone, Zone::Battlefield);
     }
 }

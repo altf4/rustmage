@@ -530,6 +530,8 @@ pub enum StaticAbilityFragment {
     PlayFromLibraryTopWhileAttachedToCreature,
     CastSubtypesFromLibraryTopWithCounter(&'static [&'static str]),
     PlayLandFromLibraryTop,
+    /// Land plays and an alternative cost of the proposed face's mana value in life.
+    PlayFromLibraryTopForLife,
     PlayLandFromGraveyard,
     PlayFromGraveyardDuringOwnTurn,
     /// This command-zone emblem lets its controller play their graveyard lands

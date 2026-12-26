@@ -7735,7 +7735,7 @@ impl Game {
                     return true;
                 }
                 if matches!(proposed, None | Some(Action::AnnounceLibraryLife { .. }))
-                    && s.players[actor.index()].library_top_life_play
+                    && self.can_play_library_top_for_life(actor)
                     && !nonhand_casting_prohibited
                     && let Some(card) = self.top_library_card(actor)
                     && self.visit_mana_value_life_casts(

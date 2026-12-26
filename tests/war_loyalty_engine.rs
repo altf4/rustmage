@@ -19,7 +19,7 @@ const RESPONSE: Action = Action::ChooseTarget {
 };
 const WALKER_TARGET: TargetRule = TargetRule::Object {
     zone: TargetZone::Battlefield,
-    relation: 0,
+    relation: -1,
     kinds: PLANESWALKER_KIND as u8,
     nonland: false,
     other: false,

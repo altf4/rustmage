@@ -1567,6 +1567,7 @@ impl Game {
                     | TriggerCondition::FirstTargetedByController
                     | TriggerCondition::CardDrawn { .. }
                     | TriggerCondition::FirstCardDrawnInOwnDrawStep
+                    | TriggerCondition::RevealedFirstDraw
                     | TriggerCondition::CaseSolved(_)
                     | TriggerCondition::LibrarySearched { .. }
                     | TriggerCondition::SpellCastUsingSourceMana(_)
@@ -12807,9 +12808,13 @@ impl Game {
                     self.stage_token_creation(item.controller, token, 1, true, completion);
                 }
                 Instruction::CreateTokensAttacking { token, .. }
+                | Instruction::CreateUntappedTokensAttacking { token, .. }
                 | Instruction::CreateTokensAttackingScaled { token, .. } => {
                     let amount = match instruction {
-                        Instruction::CreateTokensAttacking { amount, .. } => u128::from(amount),
+                        Instruction::CreateTokensAttacking { amount, .. }
+                        | Instruction::CreateUntappedTokensAttacking { amount, .. } => {
+                            u128::from(amount)
+                        }
                         Instruction::CreateTokensAttackingScaled { amount, .. } => {
                             self.item_amount(amount, &item)
                         }
@@ -12820,7 +12825,10 @@ impl Game {
                         item.controller,
                         token,
                         amount,
-                        true,
+                        !matches!(
+                            instruction,
+                            Instruction::CreateUntappedTokensAttacking { .. }
+                        ),
                         if attacking {
                             replacements::TokenCompletion::Attacking
                         } else {
