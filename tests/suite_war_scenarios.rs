@@ -6,6 +6,7 @@ mod war_ashiok_engine;
 mod war_awakening_engine;
 mod war_bolas_exile_choice_engine;
 mod war_bolas_loyalty_engine;
+mod war_bolas_ultimate_engine;
 mod war_citadel_engine;
 mod war_colorless_engine;
 mod war_combat_cohorts_engine;
