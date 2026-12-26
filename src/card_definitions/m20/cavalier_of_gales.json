@@ -80,5 +80,6 @@
     "oracle_text_sha256": "b1aa152dc7cfee40b8c1243594bdc0d8a79efdc20bf94b47c714ebdb45bf0ab4",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_white_blue.rs::cavalier_of_gales_reorders_hand_then_uses_its_owner_library_and_controllers_scry"
 }

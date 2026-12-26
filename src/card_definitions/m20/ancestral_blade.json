@@ -70,5 +70,6 @@
     "oracle_text_sha256": "d4b3e0fa5dc775f796fcf1ccbb468093abf033e850a66b7e950a5c801b9c6b4a",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_white_blue.rs::ancestral_blade_must_attach_to_one_of_the_soldiers_it_actually_created"
 }

@@ -105,5 +105,6 @@
     "oracle_text_sha256": "7ba5e2493a72d0ca5432b2c2a1dfd9f621b6c3ac1ccab972b81e39c59834e65a",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_white_blue_first.rs::cavalier_of_dawn_creates_for_the_targets_controller_and_returns_an_own_artifact"
 }

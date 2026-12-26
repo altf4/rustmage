@@ -70,5 +70,6 @@
     "oracle_text_sha256": "ea3adc19b501c575ae8b20e7a7881a96793130c963afa70fcd5ce58c6d1f097e",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_white_blue_first.rs::leyline_of_sanctity_begins_on_the_battlefield_and_blocks_opposing_player_targets"
 }

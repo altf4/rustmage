@@ -110,5 +110,6 @@
     "oracle_text_sha256": "eb4cb9df51c22badf2525c434b3e021117997e5e8cc30e59862fc370205edfb7",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_white_blue_first.rs::cerulean_drake_sacrifices_to_counter_only_a_spell_targeting_its_controller"
 }

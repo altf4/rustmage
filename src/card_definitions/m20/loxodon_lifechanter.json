@@ -105,5 +105,6 @@
     "oracle_text_sha256": "8c9115065530a09b261d90d92ad743783099f38b98ca7d30ac5df400b2cb3f01",
     "response_sha256": "100790203737efeeee48d37030fe1a3cf2df10e02a7b663dd97f1ad64f40f224"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_white_blue_interactions.rs::loxodon_lifechanter_samples_toughness_at_entry_resolution_and_life_at_pump_resolution"
 }

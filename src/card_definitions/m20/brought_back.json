@@ -65,5 +65,6 @@
     "oracle_text_sha256": "f5fea7294bbd1e153dc5aa467bbfe2cd6df04b069b3b9a6f4d31807796dff09b",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_white_blue_interactions.rs::brought_back_returns_only_fresh_battlefield_arrivals_and_attaches_an_aura_without_targeting"
 }

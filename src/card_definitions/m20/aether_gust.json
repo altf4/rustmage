@@ -75,5 +75,6 @@
     "oracle_text_sha256": "574ea35bb5c5674c151c40f80731900ae71f9c540504aba57598d165a111d21f",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_white_blue_interactions.rs::aether_gust_moves_a_qualifying_uncounterable_spell_to_its_owners_chosen_position"
 }

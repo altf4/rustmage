@@ -110,5 +110,6 @@
     "oracle_text_sha256": "32e4bcd82098b6def0b769be8f4421ab077e3501f865353db6b09c36a8223fe6",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_white_blue_interactions.rs::atemsis_can_reveal_six_distinct_mana_values_after_noncombat_damage"
 }

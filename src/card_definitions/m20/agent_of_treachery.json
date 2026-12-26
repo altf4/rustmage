@@ -100,5 +100,6 @@
     "oracle_text_sha256": "e3f4eb5de971c67862af251003db72090c00471969663e45e851a9c9b146ee02",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_white_blue.rs::agent_of_treachery_retains_control_and_rechecks_its_owned_permanent_threshold"
 }

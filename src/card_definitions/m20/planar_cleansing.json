@@ -45,5 +45,6 @@
     "oracle_text_sha256": "0835524731357f05b43803891362d5da7c26042390e6132930b7a29639de7de6",
     "response_sha256": "100790203737efeeee48d37030fe1a3cf2df10e02a7b663dd97f1ad64f40f224"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_white_blue_first.rs::planar_cleansing_leaves_lands_and_indestructible_permanents"
 }

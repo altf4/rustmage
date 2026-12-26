@@ -75,5 +75,6 @@
     "oracle_text_sha256": "1fe8a3e6e270db11508b178e342253104612d09b3506b529a15a053f6c36d770",
     "response_sha256": "3756f5819346a71ffb1e4c4e7eefda15689f02a14769a5db2cb5fce4d44b3443"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_white_blue.rs::mu_yanling_emblem_gives_its_controllers_islands_a_stack_using_draw_ability"
 }

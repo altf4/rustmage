@@ -100,5 +100,6 @@
     "oracle_text_sha256": "9d09ad2c411a58ab6720d612155f96b2e2e9c39427f9082d1763b4d771faef40",
     "response_sha256": "100790203737efeeee48d37030fe1a3cf2df10e02a7b663dd97f1ad64f40f224"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_white_blue_first.rs::mu_yanling_sky_dancer_weakens_a_flyer_and_creates_a_blue_elemental_bird"
 }
