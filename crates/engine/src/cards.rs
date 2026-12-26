@@ -6868,6 +6868,8 @@ pub enum Instruction {
     ReturnEventPermanentToHand,
     /// Put the physical cards from this source's actual death on their owner's library bottom.
     PutDepartedSourceOnLibraryBottom,
+    /// Insert the source's exact surviving death or exile arrivals in their owner's library.
+    PutDepartedSourceNthFromTop(u16),
     /// Move the triggering creature's exact surviving graveyard card(s), in owner order.
     PutDeathEventOnLibraryBottom,
     /// Attempt to pay the exact death-card cost before returning linked exiles.
@@ -9495,6 +9497,10 @@ pub enum Instruction {
     /// Offer this block only while the ability's exact source remains in this zone.
     MayIfSourceInZone {
         zone: TargetZone,
+        skip: usize,
+    },
+    /// Offer this block only while a physical card from the source's exact departure remains.
+    MayIfDepartedSourceInGraveyardOrExile {
         skip: usize,
     },
     /// Offer this block only while the source and the event object are both creatures.

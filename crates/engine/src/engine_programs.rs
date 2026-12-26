@@ -9258,6 +9258,9 @@ impl Game {
                 Instruction::PutDepartedSourceOnLibraryBottom => {
                     self.put_departed_source_on_library_bottom(&item);
                 }
+                Instruction::PutDepartedSourceNthFromTop(position) => {
+                    self.put_departed_source_nth_from_top(&item, position);
+                }
                 Instruction::PutDeathEventOnLibraryBottom => {
                     self.put_death_event_on_library_bottom(&item);
                 }
@@ -17401,6 +17404,7 @@ impl Game {
                 | Instruction::MayIfSourceOnBattlefield { skip }
                 | Instruction::MayTransformSource { skip }
                 | Instruction::MayIfSourceInZone { skip, .. }
+                | Instruction::MayIfDepartedSourceInGraveyardOrExile { skip }
                 | Instruction::MayIfSourceCanFightEventCreature { skip }
                 | Instruction::MayIfEventPermanentOnBattlefield { skip }
                 | Instruction::MayIfEventCardCanReturnFromGraveyard { skip }
@@ -17441,6 +17445,9 @@ impl Game {
                         }
                         Instruction::MayIfSourceInZone { zone, .. } => {
                             self.exact_source_in_zone(&item, zone).is_some()
+                        }
+                        Instruction::MayIfDepartedSourceInGraveyardOrExile { .. } => {
+                            self.departed_source_public_cards(&item).next().is_some()
                         }
                         Instruction::MayIfSourceCanFightEventCreature { .. } => {
                             self.source_and_event_fighters(&item).is_some()

@@ -3746,7 +3746,10 @@ enum BatchMoveCause {
     Ordinary,
     PrivateLibraryHandPick,
     Discard(Option<Player>),
-    PutOnLibraryBottom { first_highest: bool },
+    PutOnLibrary {
+        insertion_from_bottom: usize,
+        first_highest: bool,
+    },
 }
 
 /// A single zone transition with the departing object's last-known characteristics.
@@ -13091,11 +13094,23 @@ impl Game {
         ids: &[CardId],
         first_highest: bool,
     ) -> Vec<ZoneChange> {
+        self.move_objects_to_library_position(ids, 0, first_highest)
+    }
+
+    fn move_objects_to_library_position(
+        &mut self,
+        ids: &[CardId],
+        insertion_from_bottom: usize,
+        first_highest: bool,
+    ) -> Vec<ZoneChange> {
         self.move_objects_raw_configured(
             ids,
             Zone::Library,
             None,
-            BatchMoveCause::PutOnLibraryBottom { first_highest },
+            BatchMoveCause::PutOnLibrary {
+                insertion_from_bottom,
+                first_highest,
+            },
         )
     }
 
@@ -13185,7 +13200,7 @@ impl Game {
                 let rules = match cause {
                     BatchMoveCause::Ordinary
                     | BatchMoveCause::PrivateLibraryHandPick
-                    | BatchMoveCause::PutOnLibraryBottom { .. } => {
+                    | BatchMoveCause::PutOnLibrary { .. } => {
                         self.freeze_zone_rules(&view, destination, None)
                     }
                     BatchMoveCause::Discard(cause) => self.freeze_discard_rules(&view, cause),
@@ -13228,14 +13243,20 @@ impl Game {
             })
             .flatten();
         let control_watch = self.freeze_control_watch();
-        let mut library_bottom = [0; 2];
+        let mut library_insertion = match cause {
+            BatchMoveCause::PutOnLibrary {
+                insertion_from_bottom,
+                ..
+            } => [Some(insertion_from_bottom); 2],
+            _ => [None; 2],
+        };
         let events = planned
             .into_iter()
             .map(
                 |(before, mut plan, (tapped, counters, establishes_day, entry_emblem))| {
-                    let bottom = &mut library_bottom[before.owner.index()];
-                    if matches!(cause, BatchMoveCause::PutOnLibraryBottom { .. }) {
-                        plan.library_index = Some(*bottom);
+                    let insertion = &mut library_insertion[before.owner.index()];
+                    if insertion.is_some() {
+                        plan.library_index = *insertion;
                     }
                     let witnesses = library_top_witnesses[before.owner.index()];
                     let event = self.commit_planned_zone_move(
@@ -13262,14 +13283,16 @@ impl Game {
                     );
                     if matches!(
                         cause,
-                        BatchMoveCause::PutOnLibraryBottom {
-                            first_highest: false
+                        BatchMoveCause::PutOnLibrary {
+                            first_highest: false,
+                            ..
                         }
                     ) && event.moved
                         && event.was_card
                         && event.destination == Zone::Library
                     {
-                        *bottom += event.objects_after().count();
+                        *insertion.as_mut().or_rollback("ordered library insertion") +=
+                            event.objects_after().count();
                     }
                     event
                 },

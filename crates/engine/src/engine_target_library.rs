@@ -52,7 +52,47 @@ impl Game {
             return false;
         };
         let cards = self.departed_source_in_graveyard(item).collect();
-        self.bottom_graveyard_components(movement.before, movement.merged_after.is_some(), cards)
+        self.put_departed_components_in_library(
+            movement.before,
+            movement.merged_after.is_some(),
+            cards,
+            LibraryDestination::Bottom,
+        )
+    }
+
+    pub(super) fn departed_source_public_cards<'a>(
+        &'a self,
+        item: &'a SpellView,
+    ) -> impl Iterator<Item = CardId> + 'a {
+        item.source_move
+            .iter()
+            .filter(|event| {
+                event.origin == Zone::Battlefield
+                    && matches!(event.destination, Zone::Graveyard | Zone::Exile)
+            })
+            .flat_map(|event| event.objects_after())
+            .filter_map(|reference| {
+                let card = &self.state.objects[reference.card as usize];
+                // A replacement can send physical components to exile while
+                // the merged permanent's token component dies (CR 731.3c).
+                (matches!(card.zone, Zone::Graveyard | Zone::Exile)
+                    && card.is_card()
+                    && card.generation == reference.generation)
+                    .then_some(reference.card)
+            })
+    }
+
+    pub(super) fn put_departed_source_nth_from_top(&mut self, item: &SpellView, position: u16) {
+        assert!(position > 0, "library positions are one-based");
+        if let Some(movement) = item.source_move.as_ref() {
+            let cards = self.departed_source_public_cards(item).collect();
+            self.put_departed_components_in_library(
+                movement.before,
+                movement.merged_after.is_some(),
+                cards,
+                LibraryDestination::NthFromTop(position),
+            );
+        }
     }
 
     pub(super) fn put_death_event_on_library_bottom(&mut self, item: &SpellView) {
@@ -72,14 +112,20 @@ impl Game {
                     .then_some(reference.card)
             })
             .collect();
-        self.bottom_graveyard_components(event.object, !facts.merged_arrivals.is_empty(), cards);
+        self.put_departed_components_in_library(
+            event.object,
+            !facts.merged_arrivals.is_empty(),
+            cards,
+            LibraryDestination::Bottom,
+        );
     }
 
-    fn bottom_graveyard_components(
+    fn put_departed_components_in_library(
         &mut self,
         permanent: ObjectRef,
         merged: bool,
         mut cards: Vec<CardId>,
+        destination: LibraryDestination,
     ) -> bool {
         let Some(&first) = cards.first() else {
             return false;
@@ -111,18 +157,22 @@ impl Game {
                 cards.swap(0, 1);
             }
         }
-        let prior_top = self.top_library_card(owner);
-        let events = self.move_objects_to_library_bottom(&cards, true);
+        let insertion = self
+            .library_insertion_index(owner, destination)
+            .unwrap_or(self.state.players[owner.index()].library.len());
+        let events = self.move_objects_to_library_position(&cards, insertion, true);
         let moved: Vec<_> = events
             .iter()
             .filter(|event| event.moved && event.destination == Zone::Library)
             .map(|event| event.after)
             .collect();
-        if prior_top.is_none() {
-            match moved.as_slice() {
-                [only] => self.remember_library_top(owner, *only),
-                [first, ..] => self.remember_private_library_top(owner, owner, *first),
-                [] => {}
+        if let Some(&first) = moved.first()
+            && self.top_library_card(owner) == Some(first.card)
+        {
+            if moved.len() == 1 {
+                self.remember_library_top(owner, first);
+            } else {
+                self.remember_private_library_top(owner, owner, first);
             }
         }
         self.finish_zone_events(&events, &[]);
@@ -217,29 +267,8 @@ impl Game {
         object: ObjectRef,
         destination: LibraryDestination,
     ) -> Option<ZoneChange> {
-        assert!(matches!(
-            destination,
-            LibraryDestination::Top
-                | LibraryDestination::Bottom
-                | LibraryDestination::SecondFromTop
-                | LibraryDestination::NthFromTop(_)
-        ));
         let owner = self.state.objects[object.card as usize].owner;
-        let index = match destination {
-            LibraryDestination::Top | LibraryDestination::NthFromTop(1) => None,
-            LibraryDestination::Bottom => Some(0),
-            LibraryDestination::SecondFromTop => {
-                Some(self.library_card_position(owner, 0).unwrap_or(0))
-            }
-            LibraryDestination::NthFromTop(n) => {
-                assert!(n > 0, "library positions are one-based");
-                Some(
-                    self.library_card_position(owner, usize::from(n - 2))
-                        .unwrap_or(0),
-                )
-            }
-            _ => unreachable!("a fixed library position"),
-        };
+        let index = self.library_insertion_index(owner, destination);
         let event = self.move_object_to_library_at(object.card, index);
         let placed = event.moved && event.destination == Zone::Library;
         if placed && event.was_card {
@@ -256,6 +285,28 @@ impl Game {
             }
         }
         placed.then_some(event)
+    }
+
+    fn library_insertion_index(
+        &self,
+        owner: Player,
+        destination: LibraryDestination,
+    ) -> Option<usize> {
+        match destination {
+            LibraryDestination::Top | LibraryDestination::NthFromTop(1) => None,
+            LibraryDestination::Bottom => Some(0),
+            LibraryDestination::SecondFromTop => {
+                Some(self.library_card_position(owner, 0).unwrap_or(0))
+            }
+            LibraryDestination::NthFromTop(n) => {
+                assert!(n > 0, "library positions are one-based");
+                Some(
+                    self.library_card_position(owner, usize::from(n - 2))
+                        .unwrap_or(0),
+                )
+            }
+            _ => unreachable!("a fixed library position"),
+        }
     }
 
     pub(super) fn put_source_on_library_bottom(&mut self, item: &SpellView) {
