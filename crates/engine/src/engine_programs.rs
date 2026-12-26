@@ -6326,6 +6326,7 @@ impl Game {
                     | Instruction::UntapOwnAndTapOtherTargets
                     | Instruction::DestroyAllTargets
                     | Instruction::DestroyTargetsRememberCopies { .. }
+                    | Instruction::CastTargetedGraveyardFreeRemembering
                     | Instruction::ReturnGraveyardTargetsToHandOrBattlefield { .. }
                     | Instruction::ReturnGraveyardTargetsAnimated { .. }
                     | Instruction::ExileAllTargetsLinkedToSource
