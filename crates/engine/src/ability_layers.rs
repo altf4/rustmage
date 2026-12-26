@@ -669,6 +669,11 @@ pub enum StaticAbilityFragment {
     ControlledNonlandAllColors,
     OtherSubtypeEntryCounters(&'static str),
     /// A fixed addition from a provider already present before the entry event.
+    ControlledCreatureSubtypeEntryCounters {
+        subtypes: &'static [&'static str],
+        kind: CounterKind,
+        amount: u64,
+    },
     ControlledSubtypeEntryCounters {
         subtype: &'static str,
         kind: CounterKind,

@@ -3578,7 +3578,7 @@ impl Game {
                             matches!(
                                 f,
                                 crate::cards::StaticAbilityFragment::OtherSubtypeEntryCounters(_)
-                                    | crate::cards::StaticAbilityFragment::ControlledSubtypeEntryCounters { .. } | crate::cards::StaticAbilityFragment::OtherSubtypeEntryCountersAfterOpponentLifeLoss { .. }
+                                    | crate::cards::StaticAbilityFragment::ControlledSubtypeEntryCounters { .. } | crate::cards::StaticAbilityFragment::ControlledCreatureSubtypeEntryCounters { .. } | crate::cards::StaticAbilityFragment::OtherSubtypeEntryCountersAfterOpponentLifeLoss { .. }
                                     | crate::cards::StaticAbilityFragment::OtherControlledEntryCountersByManaValue { .. }
                                     | crate::cards::StaticAbilityFragment::ControlledCreatureEntryCountersForLandsEntered
                                     | crate::cards::StaticAbilityFragment::OtherControlledCreatureEntryCountersByStat { .. }
@@ -3711,6 +3711,24 @@ impl Game {
                                 }
                             }
                         }
+                    }
+                    if let crate::cards::StaticAbilityFragment::ControlledCreatureSubtypeEntryCounters {
+                        subtypes, kind, amount,
+                    } = *fragment
+                        && self.continuous_fragment_available(id, |f| std::ptr::eq(f, fragment))
+                    {
+                        for movement in moves.iter_mut() {
+                            if !movement.skipped
+                                && movement.destination == Zone::Battlefield
+                                && movement.controller == source.controller
+                                && self.ghost_entry_preview(&movement.replacement_preview()).is_some_and(|view| {
+                                    view.is_creature() && subtypes.iter().any(|subtype| view.has_subtype(subtype))
+                                })
+                            {
+                                movement.counters.add(kind, amount);
+                            }
+                        }
+                        continue;
                     }
                     if let Some((subtype, kind, amount, other)) = fragment
                         .controlled_subtype_entry_counters(|| {

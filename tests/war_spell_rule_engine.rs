@@ -121,3 +121,41 @@ fn caster_owned_turn_grant_protects_only_its_matching_cast_spells() {
         assert_eq!(game.player_cast_grants_view(player.index()), None);
     }
 }
+
+#[test]
+fn target_bundle_cost_work_is_bounded_with_more_recipients_and_providers() {
+    let provider = Card::from_name("Candy Trail").unwrap();
+    let _rules = fixture_rules::activate(&[(provider, &KASMINA)]);
+    let actor = Player::P0;
+    for population in [40, 171] {
+        for providers in [1u64, 8] {
+            let mut game = scenario(actor);
+            let sources: Vec<_> = (0..providers)
+                .map(|_| spawn(&mut game, actor.other(), provider, Zone::Battlefield))
+                .collect();
+            let recipients: Vec<_> = (0..population)
+                .map(|_| {
+                    let id = put(&mut game, actor.other(), "Bear Cub", Zone::Battlefield);
+                    BoundTarget {
+                        group: 0,
+                        target: Target::Card(id),
+                        object: Some(game.object_ref(id)),
+                    }
+                })
+                .collect();
+            Game::limit_next_legality_check(100 * game.state.objects.len());
+            assert_eq!(
+                game.check_work(|| game.per_target_adjustments(actor, &recipients, None)),
+                Some((2 * providers, 0))
+            );
+            for source in sources {
+                game.move_object(source, Zone::Graveyard);
+            }
+            Game::limit_next_legality_check(100 * game.state.objects.len());
+            assert_eq!(
+                game.check_work(|| game.per_target_adjustments(actor, &recipients, None)),
+                Some((0, 0))
+            );
+        }
+    }
+}
