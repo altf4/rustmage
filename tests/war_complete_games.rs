@@ -60,6 +60,15 @@ fn feather_spell(card: Card) -> bool {
     matches!(card.name(), "Defiant Strike" | "Samut's Sprint")
 }
 
+fn announced_card(action: &Action) -> Option<CardId> {
+    match action {
+        Action::Cast { card, .. }
+        | Action::AnnounceCast { card }
+        | Action::BeginCast { card, .. } => Some(*card),
+        _ => None,
+    }
+}
+
 fn own_creature(view: &Observation, card: CardId) -> bool {
     object(view, card).is_some_and(|object| {
         object.zone == Zone::Battlefield && object.controller == view.viewer && object.is_creature()
@@ -130,6 +139,30 @@ impl Mechanics for WarMechanics {
             }
         }
 
+        if !self.observed.contains(FEATHER)
+            && before.delayed_steps.iter().flatten().any(|delayed| {
+                delayed.steps.contains(&Step::End)
+                    && delayed.item.controller == before.viewer
+                    && delayed
+                        .item
+                        .source_identity()
+                        .is_some_and(|(_, card)| card.name() == "Feather, the Redeemed")
+                    && delayed.item.event_object.as_ref().is_some_and(|event| {
+                        object(before, event.object.card).is_some_and(|exiled| {
+                            exiled.zone == Zone::Exile
+                                && exiled.reference == event.object
+                                && feather_spell(exiled.card)
+                        })
+                    })
+            })
+            && let Some(index) = actions
+                .iter()
+                .position(|action| matches!(action, Action::FinishAttackers))
+        {
+            // Reach the end step for the first exact return even when the current attack could win.
+            return Some(index);
+        }
+
         if !self.observed.contains(OATH)
             && controlled_named(before, before.viewer.other(), "Oath of Kaya")
             && let Some(index) = actions.iter().position(|action| {
@@ -167,6 +200,37 @@ impl Mechanics for WarMechanics {
                 _ => false,
             }) {
                 return Some(index);
+            }
+        }
+
+        if !self.observed.contains(FEATHER)
+            && !controlled_named(before, before.viewer, "Feather, the Redeemed")
+            && let Some(feather) = before.objects.iter().find(|object| {
+                object.zone == Zone::Hand
+                    && object.owner == before.viewer
+                    && object.card.name() == "Feather, the Redeemed"
+            })
+        {
+            if let Some(index) = actions
+                .iter()
+                .position(|action| announced_card(action) == Some(feather.id))
+            {
+                return Some(index);
+            }
+
+            // Keep a spell in hand for Feather when the deck can see her but cannot cast her yet.
+            let (indices, alternatives): (Vec<_>, Vec<_>) = actions
+                .iter()
+                .enumerate()
+                .filter(|(_, action)| {
+                    !announced_card(action)
+                        .and_then(|card| object(before, card))
+                        .is_some_and(|spell| feather_spell(spell.card))
+                })
+                .map(|(index, action)| (index, action.clone()))
+                .unzip();
+            if !alternatives.is_empty() && alternatives.len() != actions.len() {
+                return Some(indices[policy::smoke_index_from_observation(before, &alternatives)]);
             }
         }
 
