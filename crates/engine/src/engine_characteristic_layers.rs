@@ -1930,6 +1930,50 @@ impl Game {
             }
         }
     }
+    pub(super) fn replace_controlled_permanent_forms(
+        &mut self,
+        controller: Player,
+        kinds: u16,
+        color: crate::cards::ChoiceColor,
+        spec: AnimationSpec,
+    ) {
+        let query = self.characteristic_query();
+        let recipients = self
+            .state
+            .objects
+            .iter()
+            .enumerate()
+            .filter_map(|(id, object)| {
+                let id = id as CardId;
+                (object.zone == Zone::Battlefield
+                    && object.controller == controller
+                    && query.kinds(id) & kinds != 0)
+                    .then(|| self.object_ref(id))
+            })
+            .collect::<Vec<_>>();
+        if recipients.is_empty() {
+            return;
+        }
+        let timestamp = self.next_role_timestamp();
+        let turn = self.state.turn;
+        let colors = Some(1 << color.index());
+        self.state
+            .roles
+            .as_mut()
+            .or_rollback("active roles")
+            .animations
+            .extend(recipients.into_iter().map(|object| {
+                animation_view(
+                    object,
+                    timestamp,
+                    spec,
+                    AnimationTypeMode::ReplaceWithCreature,
+                    colors,
+                    turn,
+                )
+            }));
+    }
+
     pub(super) fn change_object_form(
         &mut self,
         object: ObjectRef,

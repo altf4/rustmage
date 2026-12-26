@@ -15724,6 +15724,9 @@ impl Game {
                 Instruction::ReturnGraveyardEquipmentAttachedToSource => {
                     self.return_equipment_targets_attached_to_source(&item);
                 }
+                Instruction::ReplaceControlledPermanentForms { kinds, color, spec } => {
+                    self.replace_controlled_permanent_forms(item.controller, kinds, color, spec);
+                }
                 Instruction::AnimatePermanentGroup { filters, spec } => {
                     self.animate_permanent_group(&item, filters, spec);
                 }
@@ -18921,6 +18924,34 @@ impl Game {
                                 untap_rules::UntapCause::Effect,
                             );
                         }
+                    }
+                }
+                Instruction::ControlledSubtypeDealsDamageToEventObject { subtype, amount } => {
+                    if let Some(event) = item.event_object.as_ref()
+                        && self.on_battlefield(event.object.card)
+                        && self.object_ref(event.object.card) == event.object
+                    {
+                        let query = self.characteristic_query();
+                        let events = self
+                            .state
+                            .objects
+                            .iter()
+                            .enumerate()
+                            .filter_map(|(id, object)| {
+                                let id = id as CardId;
+                                (object.zone == Zone::Battlefield
+                                    && object.controller == item.controller
+                                    && query.subtypes(id).has(query.definition(id), subtype))
+                                .then(|| DamageEvent {
+                                    source: self.damage_source(id),
+                                    target: Target::Card(event.object.card),
+                                    amount: i128::from(amount),
+                                    combat: false,
+                                    preventable: true,
+                                })
+                            })
+                            .collect::<Vec<_>>();
+                        self.apply_damage_batch(&events);
                     }
                 }
                 Instruction::DamageEachPlayerPerNonbasicLand => {

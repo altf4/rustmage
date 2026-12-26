@@ -4403,6 +4403,12 @@ pub enum Instruction {
     LoseLifeTargetCardManaValue(PlayerSet),
     LoseLifeTargetController(u16),
     DamageTargetController(u16),
+    /// Each permanent of the specified subtype controlled by the resolving player
+    /// deals the amount to the exact permanent captured by the event.
+    ControlledSubtypeDealsDamageToEventObject {
+        subtype: &'static str,
+        amount: u16,
+    },
     ExileUntilManaValueCastFree(u16),
     PrepareSource,
     PrepareControlledCreatures,
@@ -8006,6 +8012,13 @@ pub enum Instruction {
     ReturnGraveyardEquipmentAttachedToSource,
     AnimatePermanentGroup {
         filters: &'static [BattlefieldFilter],
+        spec: AnimationSpec,
+    },
+    /// Freeze the currently controlled permanents of these types. They become
+    /// creatures of the given color, retaining other abilities and supertypes.
+    ReplaceControlledPermanentForms {
+        kinds: u16,
+        color: ChoiceColor,
         spec: AnimationSpec,
     },
     /// Optionally behold a subtype, then untap the searched-for permanent.
