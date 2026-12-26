@@ -389,8 +389,12 @@ fn an_aura_cannot_attach_to_another_selected_entrant() {
     chapter(&mut game, player, 3);
     let aura_pick = hand_pick(&game, aura);
     let creature_pick = hand_pick(&game, creature);
-    act(&mut game, aura_pick);
+    reject(&mut game, aura_pick);
     act(&mut game, creature_pick);
+    let finish = Action::ChooseHandCard { object: None };
+    if game.legal_actions().contains(&finish) {
+        act(&mut game, finish);
+    }
     drain(&mut game);
     assert_eq!(game.object_view(aura).zone, Zone::Hand);
     assert_eq!(game.object_view(creature).zone, Zone::Battlefield);
