@@ -75,5 +75,6 @@
     "oracle_text_sha256": "c7ee23085239817be823a7526849c496d2c4e59784d6927e1580fb1abb49ee2d",
     "response_sha256": "40597d1097bff78b08ab061a51e1c0fa44ff12161b79cd528928263a7ce45cbf"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_black_red_a.rs::goblin_assault_team_leaves_a_counter_on_its_controllers_creature"
 }

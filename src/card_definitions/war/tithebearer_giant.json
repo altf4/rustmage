@@ -65,5 +65,6 @@
     "oracle_text_sha256": "bdf839b555c64392c0552feb2cb1c92219f01571e8537119cb928cf8dde6b977",
     "response_sha256": "40597d1097bff78b08ab061a51e1c0fa44ff12161b79cd528928263a7ce45cbf"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_black_red_a.rs::tithebearer_giant_draws_then_loses_a_life"
 }

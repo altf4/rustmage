@@ -100,5 +100,6 @@
     "oracle_text_sha256": "41d15e468dfb10a9554b1be5716760565827f7da7f1e3c925ae5e6ad9f7b0287",
     "response_sha256": "40597d1097bff78b08ab061a51e1c0fa44ff12161b79cd528928263a7ce45cbf"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_black_red_a.rs::dreadmalkin_sacrifices_another_creature_or_a_planeswalker"
 }

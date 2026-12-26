@@ -1,1 +1,6 @@
-pub(in crate::cards) const RULES: CardRules = CardRules::EMPTY;
+// Direct typed behavior from the pinned Oracle and XMage sources.
+pub(in crate::cards) const RULES: CardRules = CardRules {
+    effect: Effect::Creature(1, 5),
+    keywords: Keywords::LIFELINK,
+    ..CardRules::EMPTY
+};

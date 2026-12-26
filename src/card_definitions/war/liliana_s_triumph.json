@@ -85,5 +85,6 @@
     "oracle_text_sha256": "586cd4820c9d6f40f0110e2f71d87654f4b5c1213291af98d1f9ce857f1059cb",
     "response_sha256": "40597d1097bff78b08ab061a51e1c0fa44ff12161b79cd528928263a7ce45cbf"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_black_red_a.rs::lilianas_triumph_checks_the_live_liliana_and_does_not_target"
 }

@@ -55,5 +55,6 @@
     "oracle_text_sha256": "478ebde2a981c80ef36828fcf4806ef9b002c57ad8b9c5a9d033df3a93319302",
     "response_sha256": "40597d1097bff78b08ab061a51e1c0fa44ff12161b79cd528928263a7ce45cbf"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_black_red_a.rs::cruelty_exiles_an_indestructible_creature_reduced_to_zero_toughness"
 }

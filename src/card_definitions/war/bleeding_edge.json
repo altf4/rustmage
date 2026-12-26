@@ -60,5 +60,6 @@
     "oracle_text_sha256": "8b1a57e120d42a6304790fb49653ef0dc8941f3b9a71d705904e14e06b232186",
     "response_sha256": "40597d1097bff78b08ab061a51e1c0fa44ff12161b79cd528928263a7ce45cbf"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_black_red_a.rs::bleeding_edge_amasses_with_no_target_but_fizzles_with_a_lost_target"
 }

@@ -60,5 +60,6 @@
     "oracle_text_sha256": "387394f814e61136406cd7e09fbe67c8b3459c6912e92709a4368abea74a576d",
     "response_sha256": "40597d1097bff78b08ab061a51e1c0fa44ff12161b79cd528928263a7ce45cbf"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_black_red_a.rs::death_amass_only_triggers_for_actual_deaths"
 }

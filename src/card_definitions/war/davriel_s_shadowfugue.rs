@@ -1,1 +1,13 @@
-pub(in crate::cards) const RULES: CardRules = CardRules::EMPTY;
+// Direct typed behavior from the pinned Oracle and XMage sources.
+pub(in crate::cards) const RULES: CardRules = CardRules {
+    effect: Effect::Spell(
+        one(TargetRule::Player {
+            opponent_only: false,
+        }),
+        &[
+            Instruction::Discard(PlayerSet::Targeted, 2),
+            Instruction::LoseLife(PlayerSet::Targeted, 2),
+        ],
+    ),
+    ..CardRules::EMPTY
+};

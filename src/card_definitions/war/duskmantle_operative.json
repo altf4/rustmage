@@ -75,5 +75,6 @@
     "oracle_text_sha256": "03a98a05f631a8ed704067eb4252ee3b78f831eaec6d9339eecf868bebc08b44",
     "response_sha256": "40597d1097bff78b08ab061a51e1c0fa44ff12161b79cd528928263a7ce45cbf"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_black_red_a.rs::duskmantle_operative_accepts_a_three_power_blocker_only"
 }
