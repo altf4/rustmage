@@ -305,6 +305,17 @@ impl Game {
             self.creatures_deal_power_damage(source, other, true, 1);
         }
     }
+    pub(super) fn fight_event_creature_with_target(&mut self, item: &SpellView, group: u16) {
+        if let Some(event) = item.event_object.as_ref()
+            && self.on_battlefield(event.object.card)
+            && self.object_ref(event.object.card) == event.object
+            && self.is_creature(event.object.card)
+            && let Some(target) = self.damage_permanent_target(item, group, 1)
+        {
+            self.creatures_deal_power_damage(event.object.card, target, true, 1);
+        }
+    }
+
     pub(super) fn source_fight(&mut self, item: &SpellView) {
         let Some(source) = item.source else {
             return;

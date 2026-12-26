@@ -5704,6 +5704,8 @@ pub enum Instruction {
     FightSource,
     /// The exact source fights the exact creature referred to by its event, without targeting.
     FightEventCreature,
+    /// The exact event creature fights a surviving creature target of this group.
+    FightEventCreatureWithTarget(u16),
     /// The currently enchanted creature fights the targeted creature.
     FightAttached,
     DiscardScaled(PlayerSet, AmountValue),

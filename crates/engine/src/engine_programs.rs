@@ -7444,6 +7444,9 @@ impl Game {
                 }
                 Instruction::FightSource => self.source_fight(&item),
                 Instruction::FightEventCreature => self.fight_event_creature(&item),
+                Instruction::FightEventCreatureWithTarget(group) => {
+                    self.fight_event_creature_with_target(&item, group);
+                }
                 Instruction::FightAttached => self.attached_fight(&item),
                 Instruction::IfTargetPlayerLife { life, skip } => {
                     let holds = item.targets.iter().any(|bound| {
