@@ -2913,6 +2913,8 @@ pub enum EffectChoiceKind {
     SacrificeCombatDamageDealer,
     /// The defending player chooses among creatures still blocking the event attacker.
     SacrificeBlockingEventAttacker,
+    /// Sacrifice from the choosing player's permanents declared attacking or blocking this turn.
+    SacrificeDeclaredCombatants,
     /// An unbounded resolution selection followed by one sacrifice batch.
     SacrificeSelection,
     /// A mandatory sacrifice batch that remembers how many events actually succeeded.
@@ -3287,6 +3289,7 @@ impl EffectChoiceKind {
             | Self::SacrificeCreatureCost { .. }
             | Self::SacrificeCombatDamageDealer
             | Self::SacrificeBlockingEventAttacker
+            | Self::SacrificeDeclaredCombatants
             | Self::SacrificeMatchingCardTypes(_)
             | Self::SacrificeDistinctCardTypes(_)
             | Self::SacrificeUnlessLoseLife { .. }
@@ -4725,6 +4728,11 @@ pub enum Instruction {
         keywords: Keywords,
     },
     WeakenDeclaredAttacker(i32),
+    /// Put counters on the still-present exact attackers captured by the triggering declaration.
+    PutCountersOnDeclaredAttackers {
+        kind: CounterKind,
+        amount: u64,
+    },
     ExileOpponentLibrariesExceptBottom,
     /// Create a source-independent delayed ability for each exact legal target.
     DelayTargetEvent {
@@ -13324,6 +13332,8 @@ pub enum TriggerCondition {
     CreaturesAttackYouOrPlaneswalkersAtLeast(u16),
     /// Once for the entire opposing declaration against any of your planeswalkers.
     OpponentAttacksYourPlaneswalkers,
+    /// Once for each of this controller's planeswalkers in the opposing declaration.
+    OpponentAttacksControlledPlaneswalker,
     OpponentAttacked,
     /// Declaration-time condition; not a resolution-time intervening if.
     SelfAttacksAlone,
@@ -13342,6 +13352,11 @@ pub enum TriggerCondition {
     SelfAttacksWithOneCompanion,
     /// One event for the controller's entire declaration, with its exact attackers.
     ControlledAttackWithExactly(u16),
+    /// Once per declaration containing enough creatures other than planeswalkers of this type.
+    ControlledAttackWithAtLeastExceptPlaneswalkerSubtype {
+        subtype: &'static str,
+        minimum: u16,
+    },
     /// This creature and at least one distinct creature token were declared as attackers.
     SelfAttacksWithCreatureToken,
     /// A completed declaration with exactly one controlled creature, whether this source attacked or not.

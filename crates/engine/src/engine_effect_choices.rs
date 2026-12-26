@@ -359,6 +359,13 @@ impl Game {
                     }
                     None
                 }
+                K::SacrificeDeclaredCombatants => {
+                    picks.cohort = linear::IdSet::objects(&self.state.attacked_this_turn);
+                    for &object in self.declared_blockers_this_turn() {
+                        picks.cohort.insert(linear::identity(Some(object)));
+                    }
+                    None
+                }
                 K::SacrificeBlockingEventAttacker => {
                     if let Some(attacker) = item.entering_object
                         && self.object_ref(attacker.card) == attacker
@@ -668,7 +675,11 @@ impl Game {
         ) {
             return false;
         }
-        if choice.kind == EffectChoiceKind::SacrificeBlockingEventAttacker && !picks.member(object)
+        if matches!(
+            choice.kind,
+            EffectChoiceKind::SacrificeBlockingEventAttacker
+                | EffectChoiceKind::SacrificeDeclaredCombatants
+        ) && !picks.member(object)
         {
             return false;
         }

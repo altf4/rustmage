@@ -1681,6 +1681,7 @@ impl Game {
                     | TriggerCondition::CreaturesAttackYou
                     | TriggerCondition::CreatureAttacksYouOrPlaneswalker
                     | TriggerCondition::OpponentAttacksYourPlaneswalkers
+                    | TriggerCondition::OpponentAttacksControlledPlaneswalker
                     | TriggerCondition::CreaturesAttackYouOrPlaneswalkersAtLeast(_)
                     | TriggerCondition::PlayerAttacksWithAtLeast(_)
                     | TriggerCondition::OpponentAttacked
@@ -1726,6 +1727,9 @@ impl Game {
                     | TriggerCondition::SelfAttacksWithCreatureToken
                     | TriggerCondition::ControlledCreatureAttacksAlone
                     | TriggerCondition::ControlledAttackWithExactly(_)
+                    | TriggerCondition::ControlledAttackWithAtLeastExceptPlaneswalkerSubtype {
+                        ..
+                    }
                     | TriggerCondition::SelfAttacksWithOneCompanion
                     | TriggerCondition::ControlledSubtypeAttacksAlone(_)
                     | TriggerCondition::ControlledCreatureAttacksOrBlocks
@@ -4003,6 +4007,26 @@ impl Game {
                         .collect();
                     self.state.pending_trigger_mut().refer_objects(attackers);
                 }
+                if let TriggerCondition::ControlledAttackWithAtLeastExceptPlaneswalkerSubtype {
+                    subtype,
+                    minimum,
+                } = condition
+                {
+                    let attackers: Vec<_> = declared
+                        .iter()
+                        .filter(|attack| {
+                            self.current_kinds(attack.card) & 64 == 0
+                                || !self.has_subtype(attack.card, subtype)
+                        })
+                        .map(|attack| self.object_ref(attack.card))
+                        .collect();
+                    if attackers.len() >= usize::from(minimum)
+                        && !attackers.is_empty()
+                        && self.queue_attack_trigger(&source, index)
+                    {
+                        self.state.pending_trigger_mut().refer_objects(attackers);
+                    }
+                }
                 let event_subject = match condition {
                     TriggerCondition::SelfAttacksWithOneCompanion => match declared {
                         [a, b] if a.card == source.id => Some(self.object_ref(b.card)),
@@ -4425,6 +4449,7 @@ impl Game {
                             TriggerCondition::CreaturesAttackYou
                                 | TriggerCondition::CreatureAttacksYouOrPlaneswalker
                                 | TriggerCondition::OpponentAttacksYourPlaneswalkers
+                                | TriggerCondition::OpponentAttacksControlledPlaneswalker
                                 | TriggerCondition::CreaturesAttackYouOrPlaneswalkersAtLeast(_)
                                 | TriggerCondition::PlayerAttacksWithAtLeast(_)
                                 | TriggerCondition::OwnedCommanderEntersOrAttacks
@@ -4434,6 +4459,7 @@ impl Game {
             })
             .map(|id| self.object_view(id))
             .collect();
+        let mut distinct_attacked_walkers = None;
         for source in sources {
             let attackers: Vec<_> = declared
                 .iter()
@@ -4471,6 +4497,35 @@ impl Game {
                         let packet = self.state.pending_trigger_mut();
                         packet.event_player = Some(actor);
                         packet.refer_objects(cohort);
+                    }
+                    TriggerCondition::OpponentAttacksControlledPlaneswalker
+                        if source.controller != actor =>
+                    {
+                        let walkers = distinct_attacked_walkers.get_or_insert_with(|| {
+                            let mut seen = linear::IdSet::default();
+                            declared
+                                .iter()
+                                .filter_map(|attack| {
+                                    let Some(CombatDefender::Planeswalker(walker)) =
+                                        attack.defender
+                                    else {
+                                        return None;
+                                    };
+                                    (self.attack_threatens_player_or_planeswalker(
+                                        attack,
+                                        actor.other(),
+                                    ) && seen.insert(linear::identity(Some(walker))))
+                                    .then_some(walker)
+                                })
+                                .collect::<Vec<_>>()
+                        });
+                        for &walker in walkers.iter() {
+                            if self.queue_attack_trigger(&source, index) {
+                                let packet = self.state.pending_trigger_mut();
+                                packet.event_player = Some(actor);
+                                packet.refer_objects([walker]);
+                            }
+                        }
                     }
                     TriggerCondition::OpponentAttacksYourPlaneswalkers
                         if source.controller != actor =>
@@ -6753,37 +6808,8 @@ impl Game {
                     toughness,
                     keywords,
                 } => {
-                    let ids: Vec<_> = item
-                        .reflexive_subject
-                        .as_ref()
-                        .into_iter()
-                        .flat_map(|subject| {
-                            std::iter::once(subject.object)
-                                .chain(subject.additional_objects.iter().copied())
-                        })
-                        .chain(
-                            item.event_object
-                                .as_deref()
-                                .filter(|_| item.reflexive_subject.is_none())
-                                .into_iter()
-                                .flat_map(|event| {
-                                    std::iter::once(event.object).chain(
-                                        event
-                                            .semantic_objects
-                                            .as_deref()
-                                            .into_iter()
-                                            .flatten()
-                                            .filter_map(|source| match *source {
-                                                DamageSourceRef::Object(object) => Some(object),
-                                                DamageSourceRef::StackObject { .. } => None,
-                                            }),
-                                    )
-                                }),
-                        )
-                        .filter(|reference| {
-                            self.on_battlefield(reference.card)
-                                && self.object_ref(reference.card) == *reference
-                        })
+                    let ids: Vec<_> = self
+                        .live_declared_attackers(&item)
                         .map(|reference| reference.card)
                         .collect();
                     for &id in &ids {
@@ -6797,6 +6823,13 @@ impl Game {
                         item.source.ok_or("object-backed packet")?.object,
                         keywords,
                     );
+                }
+                Instruction::PutCountersOnDeclaredAttackers { kind, amount } => {
+                    let changes = self
+                        .live_declared_attackers(&item)
+                        .map(|object| (object, Counters::of(kind, amount)))
+                        .collect();
+                    self.effect_counters(changes, replacements::ResumeMode::Program);
                 }
                 Instruction::WeakenDeclaredAttacker(power) => {
                     if let Some(subject) = &item.reflexive_subject
