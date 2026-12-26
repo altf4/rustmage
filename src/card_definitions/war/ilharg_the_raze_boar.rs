@@ -1,3 +1,5 @@
+use crate::engine::Zone;
+
 // Direct typed behavior from the pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(6, 6),
@@ -9,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[
                 Instruction::CaptureEntryResult,
                 Instruction::PutHandCreatureAttacking {
-                    maximum: AmountValue::Fixed(u128::MAX),
+                    maximum: AmountValue::Fixed(u16::MAX),
                 },
                 Instruction::ScheduleStepWithEntryResult {
                     step: TriggerStep::End,
