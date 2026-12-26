@@ -50,5 +50,6 @@
     "oracle_text_sha256": "0eeb291d4d093ec7ed57cf6c7345e4e1692a6c2387f9ab4f941f60aefbe56b16",
     "response_sha256": "100790203737efeeee48d37030fe1a3cf2df10e02a7b663dd97f1ad64f40f224"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_green_multicolor.rs::green_and_multicolor_creature_stats_and_intrinsic_keywords_enter_through_a_cast"
 }

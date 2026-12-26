@@ -65,5 +65,6 @@
     "oracle_text_sha256": "e717864bdf4f144001a11d08d8f0216373583d114e69c063f67aa7317972b387",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_green_multicolor.rs::wolf_producers_grow_woodland_champion_and_the_saddle_attaches_to_its_wolf"
 }

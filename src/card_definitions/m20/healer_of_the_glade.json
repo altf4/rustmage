@@ -55,5 +55,6 @@
     "oracle_text_sha256": "69c1363a134867cbac189bbd2af4adb0724d290d164488dc6de8723a7ff84b4b",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_green_multicolor.rs::healer_natural_end_and_pulse_apply_their_life_gain_and_zone_changes"
 }

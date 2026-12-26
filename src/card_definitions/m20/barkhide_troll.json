@@ -90,5 +90,6 @@
     "oracle_text_sha256": "60864a670551bed279c0e231f5ab5f8dd62df44741b49b2d34baf6ab5a28650d",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_green_multicolor.rs::barkhide_troll_spends_its_counter_and_sandwalla_observes_its_turn_limit"
 }

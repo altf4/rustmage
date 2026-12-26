@@ -95,5 +95,6 @@
     "oracle_text_sha256": "f2596958caa37f6d898338eb7e1282b4507a3ed748c5acfd90bb6b33fdc0828c",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_green_multicolor.rs::feral_invocation_casts_at_instant_speed_while_oakenform_waits_for_main_phase"
 }
