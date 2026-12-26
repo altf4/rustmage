@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "c50e3c9b76e785b9640e5fe7c0efa0594b9b09ac2161adecce6f43fa1a7cc14a",
+  "catalogue_version": "b3fb1a46f4b86aa24cc6370a8872163fd83fd0fa92960cb3459e6d9f4570cfb5",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 10124,
+  "implemented_total": 10133,
   "token_definitions": 382,
   "emblem_definitions": 41,
   "adventure_definitions": 105,
@@ -80754,8 +80754,8 @@
     {
       "name": "Planewide Celebration",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/planewide_celebration.rs",
       "set": "war"
     },
@@ -80906,8 +80906,8 @@
     {
       "name": "Saheeli, Sublime Artificer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/saheeli_sublime_artificer.rs",
       "set": "war"
     },
@@ -80986,8 +80986,8 @@
     {
       "name": "Sorin, Vengeful Bloodlord",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/sorin_vengeful_bloodlord.rs",
       "set": "war"
     },
@@ -81058,8 +81058,8 @@
     {
       "name": "Storrev, Devkarin Lich",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/storrev_devkarin_lich.rs",
       "set": "war"
     },
@@ -81082,8 +81082,8 @@
     {
       "name": "Tamiyo, Collector of Tales",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/tamiyo_collector_of_tales.rs",
       "set": "war"
     },
@@ -81098,8 +81098,8 @@
     {
       "name": "Teferi, Time Raveler",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/teferi_time_raveler.rs",
       "set": "war"
     },
@@ -81130,8 +81130,8 @@
     {
       "name": "Tezzeret, Master of the Bridge",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/tezzeret_master_of_the_bridge.rs",
       "set": "war"
     },
@@ -81186,8 +81186,8 @@
     {
       "name": "Time Wipe",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/time_wipe.rs",
       "set": "war"
     },
@@ -81210,8 +81210,8 @@
     {
       "name": "Tolsimir, Friend to Wolves",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/tolsimir_friend_to_wolves.rs",
       "set": "war"
     },

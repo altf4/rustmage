@@ -13,6 +13,7 @@ mod war_cards_black_red_c;
 mod war_cards_black_red_reprints;
 mod war_cards_colorless;
 mod war_cards_green_gold_battles;
+mod war_cards_green_gold_final;
 mod war_cards_green_gold_green;
 mod war_cards_green_gold_walkers;
 mod war_cards_white_blue_basics;
