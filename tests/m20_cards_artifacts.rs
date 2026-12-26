@@ -514,3 +514,399 @@ fn vilis_draws_for_each_paid_life_event_while_warchief_grows_only_on_the_first()
         assert_eq!(game.object_view(victim).toughness, 3 - activation);
     }
 }
+
+#[test]
+fn hammer_and_axe_move_their_bonuses_with_the_equipment() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let first = put(&mut game, player, "Snapping Drake", Zone::Battlefield);
+    let second = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let hammer = put(&mut game, player, "Colossus Hammer", Zone::Battlefield);
+    let axe = put(&mut game, player, "Marauder's Axe", Zone::Battlefield);
+    activate(&mut game, hammer, 0, Some(Target::Card(first)));
+    settle(&mut game);
+    assert_eq!(stats(&game, first), (13, 12));
+    assert!(!game.keywords(first).contains(Keywords::FLYING));
+    activate(&mut game, hammer, 0, Some(Target::Card(second)));
+    settle(&mut game);
+    assert_eq!(stats(&game, second), (12, 12));
+    assert!(game.keywords(first).contains(Keywords::FLYING));
+    activate(&mut game, axe, 0, Some(Target::Card(first)));
+    settle(&mut game);
+    assert_eq!(stats(&game, first), (5, 2));
+}
+
+#[test]
+fn heart_piercer_bow_targets_a_creature_controlled_by_the_defender() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let bow = put(&mut game, player, "Heart-Piercer Bow", Zone::Battlefield);
+    let attacker = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let defender = put(&mut game, player.other(), "Soulmender", Zone::Battlefield);
+    activate(&mut game, bow, 0, Some(Target::Card(attacker)));
+    settle(&mut game);
+    game.state.step = Step::Attackers;
+    game.state.pending = Pending::Attackers;
+    act(&mut game, Action::Attack { card: attacker });
+    act(&mut game, Action::FinishAttackers);
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(attacker),
+        },
+    );
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(defender),
+        },
+    );
+    settle(&mut game);
+    assert_eq!(game.object_view(defender).zone, Zone::Graveyard);
+}
+
+#[test]
+fn diamond_knight_grows_only_from_its_controllers_chosen_color_spells() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let knight = put(&mut game, player, "Diamond Knight", Zone::Hand);
+    cast(&mut game, knight, None);
+    pass_pair(&mut game);
+    act(
+        &mut game,
+        Action::ChooseEntryValue {
+            value: EntryChoiceValue::Color(ChoiceColor::Blue),
+        },
+    );
+    assert!(game.keywords(knight).contains(Keywords::VIGILANCE));
+    let red = put(&mut game, player, "Shock", Zone::Hand);
+    cast(&mut game, red, Some(Target::Player(player.other())));
+    settle(&mut game);
+    assert_eq!(game.counter_count(knight, CounterKind::PlusOne), 0);
+    let blue = put(&mut game, player, "Opt", Zone::Hand);
+    cast(&mut game, blue, None);
+    pass_pair(&mut game);
+    assert_eq!(game.counter_count(knight, CounterKind::PlusOne), 1);
+}
+
+#[test]
+fn lotus_field_sacrifices_two_distinct_lands_and_makes_three_of_one_color() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let lotus = put(&mut game, player, "Lotus Field", Zone::Hand);
+    let forest = put(&mut game, player, "Forest", Zone::Battlefield);
+    let island = put(&mut game, player, "Island", Zone::Battlefield);
+    act(&mut game, Action::PlayLand { card: lotus });
+    assert!(game.object_view(lotus).tapped);
+    assert!(game.keywords(lotus).contains(Keywords::HEXPROOF));
+    pass_pair(&mut game);
+    for chosen in [forest, island] {
+        let object = game.object_ref(chosen);
+        act(&mut game, Action::ChooseEffectObject { object });
+    }
+    if game.legal_actions().contains(&Action::FinishEffectChoice) {
+        act(&mut game, Action::FinishEffectChoice);
+    }
+    settle(&mut game);
+    for id in [forest, island] {
+        assert_eq!(game.object_view(id).zone, Zone::Graveyard);
+    }
+    game.state.objects[lotus as usize].tapped = false;
+    game.state.players[player.index()].mana = [0; 6];
+    act(
+        &mut game,
+        Action::ActivateMana {
+            card: lotus,
+            ability: 0,
+            payment: [0; 6],
+            counter_payment: Counters::default(),
+            production: [0, 0, 0, 3, 0, 0],
+        },
+    );
+    assert_eq!(game.state.players[player.index()].mana, [0, 0, 0, 3, 0, 0]);
+}
+
+#[test]
+fn manifold_key_untaps_another_artifact_or_makes_a_creature_unblockable() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let key = put(&mut game, player, "Manifold Key", Zone::Battlefield);
+    let artifact = put(
+        &mut game,
+        player.other(),
+        "Steel Overseer",
+        Zone::Battlefield,
+    );
+    let bear = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    game.state.objects[artifact as usize].tapped = true;
+    let announce = Action::AnnounceActivate {
+        card: key,
+        ability: 0,
+        counter_payment: Counters::default(),
+    };
+    act(&mut game, announce);
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(key),
+        },
+    );
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(artifact),
+        },
+    );
+    pay(&mut game);
+    settle(&mut game);
+    assert!(!game.object_view(artifact).tapped);
+    game.state.objects[key as usize].tapped = false;
+    activate(&mut game, key, 1, Some(Target::Card(bear)));
+    settle(&mut game);
+    assert!(game.keywords(bear).contains(Keywords::CANT_BE_BLOCKED));
+}
+
+#[test]
+fn salvager_and_vial_sacrifice_themselves_as_costs_for_distinct_effects() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let salvager = put(&mut game, player, "Salvager of Ruin", Zone::Battlefield);
+    let vial = put(&mut game, player, "Vial of Dragonfire", Zone::Battlefield);
+    let target = put(&mut game, player.other(), "Bear Cub", Zone::Battlefield);
+    let milled = put(&mut game, player, "Candy Trail", Zone::Graveyard);
+    activate(&mut game, vial, 0, Some(Target::Card(target)));
+    assert_eq!(game.object_view(vial).zone, Zone::Graveyard);
+    settle(&mut game);
+    assert_eq!(game.object_view(target).zone, Zone::Graveyard);
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: salvager,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(milled),
+        },
+    );
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(vial),
+        },
+    );
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut game);
+    }
+    assert_eq!(game.object_view(salvager).zone, Zone::Graveyard);
+    settle(&mut game);
+    assert_eq!(game.object_view(vial).zone, Zone::Hand);
+}
+
+#[test]
+fn rule_of_law_counts_each_players_casts_from_before_it_entered() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let law = put(&mut game, player, "Rule of Law", Zone::Hand);
+    let second = put(&mut game, player, "Shock", Zone::Hand);
+    let other_first = put(&mut game, player.other(), "Shock", Zone::Hand);
+    let other_second = put(&mut game, player.other(), "Opt", Zone::Hand);
+    cast(&mut game, law, None);
+    settle(&mut game);
+    reject(&mut game, Action::AnnounceCast { card: second });
+    act(&mut game, Action::Pass);
+    cast(&mut game, other_first, Some(Target::Player(player)));
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    assert_eq!(game.state.players[player.index()].life, 18);
+    game.state.priority = player.other();
+    reject(&mut game, Action::AnnounceCast { card: other_second });
+}
+
+#[test]
+fn sage_and_soulmender_gain_life_and_row_denizen_mills_only_for_another_blue_entrant() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let denizen = put(&mut game, player, "Sage's Row Denizen", Zone::Hand);
+    let sage = put(&mut game, player, "Savannah Sage", Zone::Hand);
+    let mender = put(&mut game, player, "Soulmender", Zone::Battlefield);
+    let drake = put(&mut game, player, "Snapping Drake", Zone::Hand);
+    cast(&mut game, denizen, None);
+    settle(&mut game);
+    cast(&mut game, sage, None);
+    settle(&mut game);
+    activate(&mut game, mender, 0, None);
+    settle(&mut game);
+    assert_eq!(game.state.players[player.index()].life, 23);
+    assert!(game.object_view(mender).tapped);
+    assert_eq!(game.state.players[player.other().index()].library.len(), 8);
+    cast(&mut game, drake, None);
+    pass_pair(&mut game);
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(player.other()),
+        },
+    );
+    settle(&mut game);
+    assert_eq!(game.state.players[player.other().index()].library.len(), 6);
+}
+
+#[test]
+fn guardian_and_captain_have_vigilance_and_sentry_leaves_a_counter() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let guardian = put(&mut game, player, "Serra's Guardian", Zone::Battlefield);
+    let captain = put(&mut game, player, "Squad Captain", Zone::Hand);
+    let sentry = put(&mut game, player, "Steadfast Sentry", Zone::Battlefield);
+    let bear = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let enemy = put(&mut game, player.other(), "Bear Cub", Zone::Battlefield);
+    assert!(
+        game.keywords(guardian)
+            .contains(Keywords::FLYING.union(Keywords::VIGILANCE))
+    );
+    assert!(game.keywords(bear).contains(Keywords::VIGILANCE));
+    assert!(!game.keywords(enemy).contains(Keywords::VIGILANCE));
+    cast(&mut game, captain, None);
+    settle(&mut game);
+    assert_eq!(game.counter_count(captain, CounterKind::PlusOne), 3);
+    game.move_object(guardian, Zone::Graveyard);
+    assert!(!game.keywords(bear).contains(Keywords::VIGILANCE));
+    assert!(game.keywords(captain).contains(Keywords::VIGILANCE));
+    let shock = put(&mut game, player, "Shock", Zone::Hand);
+    cast(&mut game, shock, Some(Target::Card(sentry)));
+    pass_pair(&mut game);
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(enemy),
+        },
+    );
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(bear),
+        },
+    );
+    settle(&mut game);
+    assert_eq!(game.counter_count(bear, CounterKind::PlusOne), 1);
+}
+
+#[test]
+fn sleep_paralysis_taps_its_recipient_and_vengeance_requires_it_to_stay_tapped() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let bear = put(&mut game, player.other(), "Bear Cub", Zone::Battlefield);
+    let aura = put(&mut game, player, "Sleep Paralysis", Zone::Hand);
+    let vengeance = put(&mut game, player, "Take Vengeance", Zone::Hand);
+    reject(&mut game, Action::AnnounceCast { card: vengeance });
+    cast(&mut game, aura, Some(Target::Card(bear)));
+    settle(&mut game);
+    assert!(game.object_view(bear).tapped);
+    cast(&mut game, vengeance, Some(Target::Card(bear)));
+    let mut untapped = game.clone();
+    untapped.state.objects[bear as usize].tapped = false;
+    settle(&mut untapped);
+    assert_eq!(untapped.object_view(bear).zone, Zone::Battlefield);
+    settle(&mut game);
+    assert_eq!(game.object_view(bear).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(aura).zone, Zone::Graveyard);
+}
+
+#[test]
+fn sorins_thirst_and_opportunist_gain_life_from_their_own_distinct_effects() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let vampire = put(&mut game, player, "Vampire Opportunist", Zone::Battlefield);
+    let bear = put(&mut game, player.other(), "Bear Cub", Zone::Battlefield);
+    let thirst = put(&mut game, player, "Sorin's Thirst", Zone::Hand);
+    cast(&mut game, thirst, Some(Target::Card(bear)));
+    settle(&mut game);
+    assert_eq!(game.object_view(bear).zone, Zone::Graveyard);
+    assert_eq!(game.state.players[player.index()].life, 22);
+    activate(&mut game, vampire, 0, None);
+    settle(&mut game);
+    assert_eq!(game.state.players[player.index()].life, 24);
+    assert_eq!(game.state.players[player.other().index()].life, 18);
+}
+
+#[test]
+fn winged_words_costs_less_with_flying_granted_by_zephyr_charge() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let bear = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let charge = put(&mut game, player, "Zephyr Charge", Zone::Battlefield);
+    let words = put(&mut game, player, "Winged Words", Zone::Hand);
+    game.state.players[player.index()].mana = [0, 1, 0, 0, 0, 1];
+    reject(&mut game, Action::AnnounceCast { card: words });
+    game.state.players[player.index()].mana = [0, 2, 0, 0, 0, 2];
+    activate(&mut game, charge, 0, Some(Target::Card(bear)));
+    settle(&mut game);
+    assert!(game.keywords(bear).contains(Keywords::FLYING));
+    cast(&mut game, words, None);
+    settle(&mut game);
+    assert_eq!(game.hand_count(player), 2);
+    assert_eq!(game.state.players[player.index()].mana, [0; 6]);
+}
+
+#[test]
+fn tales_end_counters_a_legendary_spell_and_rejects_an_ordinary_creature_spell() {
+    let player = Player::P0;
+    for (spell, valid) in [("Golos, Tireless Pilgrim", true), ("Bear Cub", false)] {
+        let mut game = scenario(player);
+        let source = put(&mut game, player, spell, Zone::Hand);
+        let end = put(&mut game, player.other(), "Tale's End", Zone::Hand);
+        cast(&mut game, source, None);
+        act(&mut game, Action::Pass);
+        let announcement = Action::AnnounceCast { card: end };
+        if valid {
+            let target = Target::Stack(game.state.stack.last().unwrap().id);
+            cast(&mut game, end, Some(target));
+            settle(&mut game);
+            assert_eq!(game.object_view(source).zone, Zone::Graveyard);
+        } else {
+            reject(&mut game, announcement);
+        }
+    }
+}
+
+#[test]
+fn tectonic_rift_destroys_a_land_and_stops_ground_creatures_from_blocking() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let land = put(&mut game, player.other(), "Forest", Zone::Battlefield);
+    let ground = put(&mut game, player.other(), "Bear Cub", Zone::Battlefield);
+    let flyer = put(
+        &mut game,
+        player.other(),
+        "Snapping Drake",
+        Zone::Battlefield,
+    );
+    let attacker = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    let rift = put(&mut game, player, "Tectonic Rift", Zone::Hand);
+    cast(&mut game, rift, Some(Target::Card(land)));
+    settle(&mut game);
+    assert_eq!(game.object_view(land).zone, Zone::Graveyard);
+    game.state.step = Step::Attackers;
+    game.state.pending = Pending::Attackers;
+    act(&mut game, Action::Attack { card: attacker });
+    act(&mut game, Action::FinishAttackers);
+    pass_pair(&mut game);
+    reject(
+        &mut game,
+        Action::Block {
+            attacker,
+            blocker: ground,
+        },
+    );
+    act(
+        &mut game,
+        Action::Block {
+            attacker,
+            blocker: flyer,
+        },
+    );
+}

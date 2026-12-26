@@ -80,5 +80,6 @@
     "oracle_text_sha256": "78226fbf204c799c71915a1f8cf2d998dd34f2f82d1c7248a5b98a00bc89379f",
     "response_sha256": "100790203737efeeee48d37030fe1a3cf2df10e02a7b663dd97f1ad64f40f224"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_artifacts.rs::guardian_and_captain_have_vigilance_and_sentry_leaves_a_counter"
 }

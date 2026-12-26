@@ -75,5 +75,6 @@
     "oracle_text_sha256": "1f9ed4e12f9adc62a6f3188dc1e52737aac6ccf0c3e02e3e347a12959f2b0bfe",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_artifacts.rs::hammer_and_axe_move_their_bonuses_with_the_equipment"
 }

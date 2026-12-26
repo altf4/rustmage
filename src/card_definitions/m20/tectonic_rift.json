@@ -75,5 +75,6 @@
     "oracle_text_sha256": "f50168f495f079b487ffb6aef9415fcf7fbb77fe8d74c5021cbed2905835cdd0",
     "response_sha256": "100790203737efeeee48d37030fe1a3cf2df10e02a7b663dd97f1ad64f40f224"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_artifacts.rs::tectonic_rift_destroys_a_land_and_stops_ground_creatures_from_blocking"
 }

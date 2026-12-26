@@ -55,5 +55,6 @@
     "oracle_text_sha256": "5c1e9c617adbeb4f428a0c6f5ebd2276d0ed082f0b3e5244a3cca07a4e35d379",
     "response_sha256": "100790203737efeeee48d37030fe1a3cf2df10e02a7b663dd97f1ad64f40f224"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_artifacts.rs::rule_of_law_counts_each_players_casts_from_before_it_entered"
 }

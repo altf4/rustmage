@@ -90,5 +90,6 @@
     "oracle_text_sha256": "d8a0924b130ff62b8db38e74c3b5ef90649355025eefe772bac8416a55a2227d",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_artifacts.rs::heart_piercer_bow_targets_a_creature_controlled_by_the_defender"
 }

@@ -60,5 +60,6 @@
     "oracle_text_sha256": "920ec903f1db0308b6641b24afd514bef2ecf149364f543a9ff9356b4d3a84e2",
     "response_sha256": "100790203737efeeee48d37030fe1a3cf2df10e02a7b663dd97f1ad64f40f224"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_artifacts.rs::sleep_paralysis_taps_its_recipient_and_vengeance_requires_it_to_stay_tapped"
 }

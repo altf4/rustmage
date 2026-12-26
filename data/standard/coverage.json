@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "bdc0ebbf30f2aaff1e8652a101f66e40b9358e84e3a307eccaa828017e53f11f",
+  "catalogue_version": "7934d93c059d78bf66f6505a0969652b6c6e360ff54fee40db05606e58d26690",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 9774,
+  "implemented_total": 9857,
   "token_definitions": 373,
   "emblem_definitions": 40,
   "adventure_definitions": 105,
@@ -77418,8 +77418,8 @@
     {
       "name": "Angelic Gift",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/angelic_gift.rs",
       "set": "m20"
     },
@@ -77442,8 +77442,8 @@
     {
       "name": "Apostle of Purifying Light",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/apostle_of_purifying_light.rs",
       "set": "m20"
     },
@@ -77490,8 +77490,8 @@
     {
       "name": "Bastion Enforcer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/bastion_enforcer.rs",
       "set": "m20"
     },
@@ -77506,8 +77506,8 @@
     {
       "name": "Befuddle",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/befuddle.rs",
       "set": "m20"
     },
@@ -77538,8 +77538,8 @@
     {
       "name": "Blood for Bones",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/blood_for_bones.rs",
       "set": "m20"
     },
@@ -77570,8 +77570,8 @@
     {
       "name": "Bone to Ash",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/bone_to_ash.rs",
       "set": "m20"
     },
@@ -77618,8 +77618,8 @@
     {
       "name": "Captivating Gyre",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/captivating_gyre.rs",
       "set": "m20"
     },
@@ -77650,8 +77650,8 @@
     {
       "name": "Cavalier of Night",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/cavalier_of_night.rs",
       "set": "m20"
     },
@@ -77690,96 +77690,96 @@
     {
       "name": "Chandra's Embercat",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/chandra_s_embercat.rs",
       "set": "m20"
     },
     {
       "name": "Chandra's Flame Wave",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/chandra_s_flame_wave.rs",
       "set": "m20"
     },
     {
       "name": "Chandra's Outrage",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/chandra_s_outrage.rs",
       "set": "m20"
     },
     {
       "name": "Chandra's Regulator",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/chandra_s_regulator.rs",
       "set": "m20"
     },
     {
       "name": "Chandra's Spitfire",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/chandra_s_spitfire.rs",
       "set": "m20"
     },
     {
       "name": "Chandra, Acolyte of Flame",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/chandra_acolyte_of_flame.rs",
       "set": "m20"
     },
     {
       "name": "Chandra, Awakened Inferno",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/chandra_awakened_inferno.rs",
       "set": "m20"
     },
     {
       "name": "Chandra, Flame's Fury",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/chandra_flame_s_fury.rs",
       "set": "m20"
     },
     {
       "name": "Chandra, Novice Pyromancer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/chandra_novice_pyromancer.rs",
       "set": "m20"
     },
     {
       "name": "Cloudkin Seer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/cloudkin_seer.rs",
       "set": "m20"
     },
     {
       "name": "Colossus Hammer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/colossus_hammer.rs",
       "set": "m20"
     },
     {
       "name": "Coral Merfolk",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/coral_merfolk.rs",
       "set": "m20"
     },
@@ -77794,8 +77794,8 @@
     {
       "name": "Creeping Trailblazer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/creeping_trailblazer.rs",
       "set": "m20"
     },
@@ -77818,16 +77818,16 @@
     {
       "name": "Dawning Angel",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/dawning_angel.rs",
       "set": "m20"
     },
     {
       "name": "Daybreak Chaplain",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/daybreak_chaplain.rs",
       "set": "m20"
     },
@@ -77842,8 +77842,8 @@
     {
       "name": "Diamond Knight",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/diamond_knight.rs",
       "set": "m20"
     },
@@ -77930,8 +77930,8 @@
     {
       "name": "Eternal Isolation",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/eternal_isolation.rs",
       "set": "m20"
     },
@@ -77946,8 +77946,8 @@
     {
       "name": "Faerie Miscreant",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/faerie_miscreant.rs",
       "set": "m20"
     },
@@ -77970,8 +77970,8 @@
     {
       "name": "Fencing Ace",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/fencing_ace.rs",
       "set": "m20"
     },
@@ -78026,8 +78026,8 @@
     {
       "name": "Fortress Crab",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/fortress_crab.rs",
       "set": "m20"
     },
@@ -78042,8 +78042,8 @@
     {
       "name": "Frilled Sea Serpent",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/frilled_sea_serpent.rs",
       "set": "m20"
     },
@@ -78058,8 +78058,8 @@
     {
       "name": "Gargos, Vicious Watcher",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/gargos_vicious_watcher.rs",
       "set": "m20"
     },
@@ -78074,16 +78074,16 @@
     {
       "name": "Gift of Paradise",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/gift_of_paradise.rs",
       "set": "m20"
     },
     {
       "name": "Glaring Aegis",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/glaring_aegis.rs",
       "set": "m20"
     },
@@ -78186,16 +78186,16 @@
     {
       "name": "Griffin Sentinel",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/griffin_sentinel.rs",
       "set": "m20"
     },
     {
       "name": "Growth Cycle",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/growth_cycle.rs",
       "set": "m20"
     },
@@ -78210,8 +78210,8 @@
     {
       "name": "Haazda Officer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/haazda_officer.rs",
       "set": "m20"
     },
@@ -78242,8 +78242,8 @@
     {
       "name": "Heart-Piercer Bow",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/heart_piercer_bow.rs",
       "set": "m20"
     },
@@ -78290,40 +78290,40 @@
     {
       "name": "Impassioned Orator",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/impassioned_orator.rs",
       "set": "m20"
     },
     {
       "name": "Imperial Outrider",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/imperial_outrider.rs",
       "set": "m20"
     },
     {
       "name": "Inspiring Captain",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/inspiring_captain.rs",
       "set": "m20"
     },
     {
       "name": "Ironclad Krovod",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/ironclad_krovod.rs",
       "set": "m20"
     },
     {
       "name": "Ironroot Warlord",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/ironroot_warlord.rs",
       "set": "m20"
     },
@@ -78378,8 +78378,8 @@
     {
       "name": "Leafkin Druid",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/leafkin_druid.rs",
       "set": "m20"
     },
@@ -78394,8 +78394,8 @@
     {
       "name": "Leyline of Abundance",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/leyline_of_abundance.rs",
       "set": "m20"
     },
@@ -78410,8 +78410,8 @@
     {
       "name": "Leyline of Combustion",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/leyline_of_combustion.rs",
       "set": "m20"
     },
@@ -78442,8 +78442,8 @@
     {
       "name": "Lotus Field",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/lotus_field.rs",
       "set": "m20"
     },
@@ -78482,16 +78482,16 @@
     {
       "name": "Manifold Key",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/manifold_key.rs",
       "set": "m20"
     },
     {
       "name": "Marauder's Axe",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/marauder_s_axe.rs",
       "set": "m20"
     },
@@ -78506,8 +78506,8 @@
     {
       "name": "Mask of Immolation",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/mask_of_immolation.rs",
       "set": "m20"
     },
@@ -78530,24 +78530,24 @@
     {
       "name": "Metropolis Sprite",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/metropolis_sprite.rs",
       "set": "m20"
     },
     {
       "name": "Might of the Masses",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/might_of_the_masses.rs",
       "set": "m20"
     },
     {
       "name": "Moat Piranhas",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/moat_piranhas.rs",
       "set": "m20"
     },
@@ -78562,16 +78562,16 @@
     {
       "name": "Moment of Heroism",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/moment_of_heroism.rs",
       "set": "m20"
     },
     {
       "name": "Moorland Inquisitor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/moorland_inquisitor.rs",
       "set": "m20"
     },
@@ -78618,8 +78618,8 @@
     {
       "name": "Nightpack Ambusher",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/nightpack_ambusher.rs",
       "set": "m20"
     },
@@ -78658,24 +78658,24 @@
     {
       "name": "Ogre Siegebreaker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/ogre_siegebreaker.rs",
       "set": "m20"
     },
     {
       "name": "Omnath, Locus of the Roil",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/omnath_locus_of_the_roil.rs",
       "set": "m20"
     },
     {
       "name": "Overcome",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/overcome.rs",
       "set": "m20"
     },
@@ -78706,8 +78706,8 @@
     {
       "name": "Phantom Warrior",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/phantom_warrior.rs",
       "set": "m20"
     },
@@ -78738,8 +78738,8 @@
     {
       "name": "Prowling Caracal",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/prowling_caracal.rs",
       "set": "m20"
     },
@@ -78762,8 +78762,8 @@
     {
       "name": "Raise the Alarm",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/raise_the_alarm.rs",
       "set": "m20"
     },
@@ -78794,8 +78794,8 @@
     {
       "name": "Repeated Reverberation",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/repeated_reverberation.rs",
       "set": "m20"
     },
@@ -78858,24 +78858,24 @@
     {
       "name": "Rule of Law",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/rule_of_law.rs",
       "set": "m20"
     },
     {
       "name": "Sage's Row Denizen",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/sage_s_row_denizen.rs",
       "set": "m20"
     },
     {
       "name": "Salvager of Ruin",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/salvager_of_ruin.rs",
       "set": "m20"
     },
@@ -78898,8 +78898,8 @@
     {
       "name": "Savannah Sage",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/savannah_sage.rs",
       "set": "m20"
     },
@@ -78970,8 +78970,8 @@
     {
       "name": "Serra's Guardian",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/serra_s_guardian.rs",
       "set": "m20"
     },
@@ -79010,8 +79010,8 @@
     {
       "name": "Silverback Shaman",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/silverback_shaman.rs",
       "set": "m20"
     },
@@ -79026,8 +79026,8 @@
     {
       "name": "Sleep Paralysis",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/sleep_paralysis.rs",
       "set": "m20"
     },
@@ -79058,8 +79058,8 @@
     {
       "name": "Sorin's Thirst",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/sorin_s_thirst.rs",
       "set": "m20"
     },
@@ -79090,16 +79090,16 @@
     {
       "name": "Soulmender",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/soulmender.rs",
       "set": "m20"
     },
     {
       "name": "Squad Captain",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/squad_captain.rs",
       "set": "m20"
     },
@@ -79114,8 +79114,8 @@
     {
       "name": "Steadfast Sentry",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/steadfast_sentry.rs",
       "set": "m20"
     },
@@ -79138,32 +79138,32 @@
     {
       "name": "Take Vengeance",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/take_vengeance.rs",
       "set": "m20"
     },
     {
       "name": "Tale's End",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/tale_s_end.rs",
       "set": "m20"
     },
     {
       "name": "Tectonic Rift",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/tectonic_rift.rs",
       "set": "m20"
     },
     {
       "name": "Thicket Crasher",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/thicket_crasher.rs",
       "set": "m20"
     },
@@ -79186,8 +79186,8 @@
     {
       "name": "Thunderkin Awakener",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/thunderkin_awakener.rs",
       "set": "m20"
     },
@@ -79242,8 +79242,8 @@
     {
       "name": "Vampire Opportunist",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/vampire_opportunist.rs",
       "set": "m20"
     },
@@ -79274,8 +79274,8 @@
     {
       "name": "Vial of Dragonfire",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/vial_of_dragonfire.rs",
       "set": "m20"
     },
@@ -79322,8 +79322,8 @@
     {
       "name": "Voracious Hydra",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/voracious_hydra.rs",
       "set": "m20"
     },
@@ -79338,8 +79338,8 @@
     {
       "name": "Wakeroot Elemental",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/wakeroot_elemental.rs",
       "set": "m20"
     },
@@ -79370,8 +79370,8 @@
     {
       "name": "Winged Words",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/winged_words.rs",
       "set": "m20"
     },
@@ -79450,8 +79450,8 @@
     {
       "name": "Zephyr Charge",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/zephyr_charge.rs",
       "set": "m20"
     }

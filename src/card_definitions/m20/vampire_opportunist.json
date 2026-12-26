@@ -70,5 +70,6 @@
     "oracle_text_sha256": "e070d08e5378fe260d7c2b0bd703148f0d43ef72461ce93d9dd08d7eec29f5fe",
     "response_sha256": "100790203737efeeee48d37030fe1a3cf2df10e02a7b663dd97f1ad64f40f224"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_artifacts.rs::sorins_thirst_and_opportunist_gain_life_from_their_own_distinct_effects"
 }

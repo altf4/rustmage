@@ -90,5 +90,6 @@
     "oracle_text_sha256": "fd16411dcb641e5f25fbd91564dbdea9cdcc9ed54123f787ab83a4090e8041c5",
     "response_sha256": "100790203737efeeee48d37030fe1a3cf2df10e02a7b663dd97f1ad64f40f224"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_artifacts.rs::sage_and_soulmender_gain_life_and_row_denizen_mills_only_for_another_blue_entrant"
 }

@@ -4,6 +4,8 @@ mod m20_cards_black_red_resources;
 mod m20_cards_white_blue;
 mod m20_cards_white_blue_interactions;
 mod m20_cards_white_blue_first;
+mod m20_cards_black_red;
+mod m20_cards_white_blue_basics;
 mod m20_cards_artifacts;
 mod m20_cards_black_red_spells;
 mod m20_cards_green_multicolor;

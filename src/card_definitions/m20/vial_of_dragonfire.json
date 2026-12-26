@@ -75,5 +75,6 @@
     "oracle_text_sha256": "3dde9c9702397d4552c3c3b85689272cf1c7a9b39dce339bf760a5f15ee24dfe",
     "response_sha256": "100790203737efeeee48d37030fe1a3cf2df10e02a7b663dd97f1ad64f40f224"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_artifacts.rs::salvager_and_vial_sacrifice_themselves_as_costs_for_distinct_effects"
 }
