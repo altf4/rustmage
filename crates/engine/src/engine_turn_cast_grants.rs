@@ -36,6 +36,14 @@ pub struct PlayerCastGrantsView {
     /// Spell kind mask permitted at instant timing until this player next starts a turn.
     #[serde(skip_serializing_if = "is_zero_u16")]
     pub flash_until_next_turn: u16,
+    /// Neither player may cast these spell kinds through the end of this player's next turn.
+    /// When the establishing player next begins an actual turn, the mask moves to
+    /// `spell_kinds_prohibited_this_turn`.
+    #[serde(skip_serializing_if = "is_zero_u16")]
+    pub spell_kinds_prohibited_until_end_of_next_turn: u16,
+    /// Neither player may cast these spell kinds until cleanup on the establishing player's turn.
+    #[serde(skip_serializing_if = "is_zero_u16")]
+    pub spell_kinds_prohibited_this_turn: u16,
     #[serde(skip_serializing_if = "is_zero_u64")]
     pub next_noncreature_artifact_affinity: u64,
     #[serde(skip_serializing_if = "is_false")]
@@ -73,9 +81,6 @@ pub(super) struct PlayerTurnCastGrants {
     colored: legality_work::Rows<ColoredSpellReductionView>,
     kinds: legality_work::Rows<KindSpellReductionView>,
     next_subtypes: legality_work::Rows<NextSubtypeSpellReductionView>,
-    /// Applies to both seats. This row belongs to the controller who set the rule.
-    spell_kinds_prohibited_until_end_of_next_turn: u16,
-    spell_kinds_prohibited_this_turn: u16,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -229,6 +234,7 @@ impl Game {
     ) {
         if kinds != 0 {
             self.player_turn_cast_grants_mut(controller)
+                .ordinary
                 .spell_kinds_prohibited_until_end_of_next_turn |= kinds;
         }
     }
@@ -237,8 +243,8 @@ impl Game {
         self.state.turn_cast_grants.as_ref().map_or(0, |rows| {
             rows.iter().fold(0, |kinds, row| {
                 kinds
-                    | row.spell_kinds_prohibited_until_end_of_next_turn
-                    | row.spell_kinds_prohibited_this_turn
+                    | row.ordinary.spell_kinds_prohibited_until_end_of_next_turn
+                    | row.ordinary.spell_kinds_prohibited_this_turn
             })
         })
     }
@@ -246,9 +252,10 @@ impl Game {
     pub(super) fn begin_turn_cast_rules(&mut self, player: Player) {
         if let Some(rows) = &mut self.state.turn_cast_grants {
             let row = &mut rows[player.index()];
-            row.ordinary.flash_until_next_turn = 0;
-            row.spell_kinds_prohibited_this_turn |=
-                std::mem::take(&mut row.spell_kinds_prohibited_until_end_of_next_turn);
+            let grants = &mut row.ordinary;
+            grants.flash_until_next_turn = 0;
+            grants.spell_kinds_prohibited_this_turn |=
+                std::mem::take(&mut grants.spell_kinds_prohibited_until_end_of_next_turn);
             if rows
                 .iter()
                 .all(|row| *row == PlayerTurnCastGrants::default())
@@ -261,14 +268,14 @@ impl Game {
     pub(super) fn expire_cleanup_cast_grants(&mut self) {
         if let Some(rows) = &mut self.state.turn_cast_grants {
             for row in rows.iter_mut() {
-                let flash_until_next_turn = row.ordinary.flash_until_next_turn;
                 *row = PlayerTurnCastGrants {
                     ordinary: PlayerCastGrantsView {
-                        flash_until_next_turn,
+                        flash_until_next_turn: row.ordinary.flash_until_next_turn,
+                        spell_kinds_prohibited_until_end_of_next_turn: row
+                            .ordinary
+                            .spell_kinds_prohibited_until_end_of_next_turn,
                         ..PlayerCastGrantsView::default()
                     },
-                    spell_kinds_prohibited_until_end_of_next_turn: row
-                        .spell_kinds_prohibited_until_end_of_next_turn,
                     ..PlayerTurnCastGrants::default()
                 };
             }

@@ -186,6 +186,32 @@ fn a_protected_player_still_chooses_and_sacrifices_no_permanents_to_the_opposing
     assert_eq!(game.prohibited_spell_kinds(), KINDS);
 }
 
+fn observe_ban(game: &Game, caster: Player, before_next_turn: u16, this_turn: u16) {
+    for viewer in [Player::P0, Player::P1] {
+        let view = serde_json::to_value(game.observe(viewer)).unwrap();
+        for player in [caster, caster.other()] {
+            let grants = &view["players"][player.index()]["turn_cast_grants"];
+            let (expected_pending, expected_current) = if player == caster {
+                (before_next_turn, this_turn)
+            } else {
+                (0, 0)
+            };
+            assert_eq!(
+                grants["spell_kinds_prohibited_until_end_of_next_turn"]
+                    .as_u64()
+                    .unwrap_or_default(),
+                u64::from(expected_pending)
+            );
+            assert_eq!(
+                grants["spell_kinds_prohibited_this_turn"]
+                    .as_u64()
+                    .unwrap_or_default(),
+                u64::from(expected_current)
+            );
+        }
+    }
+}
+
 #[test]
 fn spell_ban_uses_the_chosen_face_and_lasts_through_the_next_actual_turn_cleanup() {
     let _rules = fixture_rules::activate(&[(named("Opt"), &SWEEP)]);
@@ -200,6 +226,7 @@ fn spell_ban_uses_the_chosen_face_and_lasts_through_the_next_actual_turn_cleanup
     resolve_sweep(&mut game, caster);
     assert_eq!(game.state.pending, Pending::Priority);
     assert_eq!(game.semantic_actor(), Some(active));
+    observe_ban(&game, caster, KINDS, 0);
     for card in [creature, planeswalker, adventure] {
         reject(&mut game, Action::AnnounceCast { card });
     }
@@ -219,11 +246,13 @@ fn spell_ban_uses_the_chosen_face_and_lasts_through_the_next_actual_turn_cleanup
         game.state.active, active,
         "the origin controller’s next scheduled turn was skipped"
     );
+    observe_ban(&game, caster, KINDS, 0);
     game.state.players[active.index()].mana = [8; 6];
     reject(&mut game, Action::AnnounceCast { card: creature });
 
     main_at(&mut game, starting_turn + 2);
     assert_eq!(game.state.active, caster);
+    observe_ban(&game, caster, 0, KINDS);
     game.state.players[caster.index()].mana = [8; 6];
     assert_eq!(game.prohibited_spell_kinds(), KINDS);
     for card in [opposing_creature, opposing_walker] {
@@ -234,6 +263,7 @@ fn spell_ban_uses_the_chosen_face_and_lasts_through_the_next_actual_turn_cleanup
     assert_eq!(game.state.active, active);
     game.state.players[active.index()].mana = [8; 6];
     assert_eq!(game.prohibited_spell_kinds(), 0);
+    observe_ban(&game, caster, 0, 0);
     for card in [creature, planeswalker, adventure] {
         assert!(
             game.legal_actions()
@@ -241,6 +271,7 @@ fn spell_ban_uses_the_chosen_face_and_lasts_through_the_next_actual_turn_cleanup
         );
     }
     game.restore(&during).unwrap();
+    observe_ban(&game, caster, 0, KINDS);
     reject(
         &mut game,
         Action::AnnounceCast {

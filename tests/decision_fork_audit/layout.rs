@@ -180,10 +180,7 @@ check_record!(
 check_record!(
     turn_cast_grants::PlayerTurnCastGrants,
     switch [],
-    replay [
-        ordinary, colored, kinds, next_subtypes, spell_kinds_prohibited_until_end_of_next_turn,
-        spell_kinds_prohibited_this_turn
-    ]
+    replay [ordinary, colored, kinds, next_subtypes]
 );
 
 check_record!(
@@ -193,7 +190,9 @@ check_record!(
         artifact_generic_reduction, generic_cost_increase, next_spell_generic_reduction,
         next_instant_sorcery_generic_reduction, face_down_generic_reduction,
         next_red_or_green_creature_free, free_hand_cast, next_spell_uncounterable,
-        controlled_spells_uncounterable, cast_spell_uncounterable_kinds, sorcery_flash, flash_until_cleanup, flash_until_next_turn,
+        controlled_spells_uncounterable, cast_spell_uncounterable_kinds, sorcery_flash,
+        flash_until_cleanup, flash_until_next_turn, spell_kinds_prohibited_until_end_of_next_turn,
+        spell_kinds_prohibited_this_turn,
         next_noncreature_artifact_affinity,
         graveyard_spells_and_exile_cards, controlled_planeswalker_loyalty_twice
     ]
