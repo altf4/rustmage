@@ -830,7 +830,7 @@ impl Game {
             self.remember_library_top(owner, remaining[0]);
         }
         let query = self.characteristic_query();
-        let eligible: Vec<_> = remaining
+        let mut eligible: Vec<_> = remaining
             .iter()
             .copied()
             .filter(|r| {
@@ -890,6 +890,13 @@ impl Game {
             }
             destination => destination,
         };
+        if matches!(
+            destination,
+            LibraryPickDestination::Battlefield | LibraryPickDestination::BattlefieldTapped
+        ) && spec.remainder == LibraryRemainder::Graveyard
+        {
+            eligible.retain(|object| self.can_offer_permanent_entry(object.card, owner));
+        }
         let grave = || {
             self.state
                 .objects
