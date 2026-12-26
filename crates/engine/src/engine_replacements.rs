@@ -1877,13 +1877,6 @@ impl Game {
                 .any(|g| g.fragments.iter().any(&predicate))
             && self.continuous_fragment_available(id, predicate)
     }
-    pub(super) fn draws_prohibited(&self) -> bool {
-        self.state.static_sources.iter().any(|&id| {
-            self.active_rule_fragment(id, |f| {
-                matches!(f, crate::cards::StaticAbilityFragment::CantDrawCards)
-            })
-        })
-    }
     pub(super) fn player_has_hexproof(&self, player: Player) -> bool {
         self.state.players[player.index()].hexproof_until_end_turn
             || self.state.static_sources.iter().any(|&id| {

@@ -7598,6 +7598,11 @@ impl Game {
                             return true;
                         }
                     }
+                    for source in order.win_empty_sources {
+                        if emit(Action::ChooseWinEmptyDrawReplacement { source }) {
+                            return true;
+                        }
+                    }
                     return false;
                 }
                 if self
@@ -9577,6 +9582,9 @@ impl Game {
             }
             Action::ChooseSkipEmptyDrawReplacement { .. } => {
                 self.choose_skip_empty_draw_replacement();
+            }
+            Action::ChooseWinEmptyDrawReplacement { source } => {
+                self.choose_win_empty_draw_replacement(source);
             }
             Action::ChooseReplacement { source, ability } => {
                 if matches!(
@@ -12628,12 +12636,9 @@ impl Game {
     }
     #[cfg(feature = "test-support")]
     pub(super) fn draw_one_unreplaced(&mut self, player: Player) -> bool {
-        self.draw_one_unreplaced_object(player).is_some()
+        !self.draws_prohibited(player) && self.draw_one_unreplaced_object(player).is_some()
     }
     pub(super) fn draw_one_unreplaced_object(&mut self, p: Player) -> Option<ObjectRef> {
-        if self.draws_prohibited() {
-            return None;
-        }
         match self.top_library_card(p) {
             Some(id) => {
                 let event = self.move_object(id, Zone::Hand);
@@ -15017,7 +15022,9 @@ impl Game {
                     self.begin_step(Step::Draw);
                     self.draw_for_turn();
                 }
-                self.give_priority();
+                if self.state.outcome.is_none() {
+                    self.give_priority();
+                }
             }
             Step::Draw => {
                 self.begin_step(Step::Main1);

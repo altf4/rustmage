@@ -32,6 +32,8 @@ pub struct DrawReplacementView {
     pub cycling_exile_sources: Vec<(ObjectRef, u16)>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub skip_empty_sources: Vec<ObjectRef>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub win_empty_sources: Vec<ObjectRef>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -41,6 +43,7 @@ struct DrawOrder {
     doublers: legality_work::Rows<ObjectRef>,
     exilers: legality_work::Rows<DrawExileOffer>,
     skip_empty: legality_work::Rows<ObjectRef>,
+    win_empty: legality_work::Rows<ObjectRef>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -122,6 +125,7 @@ pub(super) fn owned_bytes(data: &Option<Box<MiracleState>>) -> usize {
                 (r.additional.len()
                     + r.doublers.len()
                     + r.skip_empty.len()
+                    + r.win_empty.len()
                     + r.request.excluded_doublers.len())
                     * std::mem::size_of::<ObjectRef>()
                     + std::mem::size_of_val(r.exilers.as_slice())
@@ -431,7 +435,30 @@ impl Game {
             excluded_doublers: Default::default(),
         });
     }
+    fn defer_remaining_draws(&mut self, request: &DrawRequest, remaining: u128, children: u128) {
+        if remaining == 0 && children == 0 {
+            return;
+        }
+        let draws = &mut self.state.miracle.get_or_insert_default().draws;
+        if remaining != 0 {
+            draws.push_front(DrawRequest {
+                amount: remaining,
+                ..request.clone()
+            });
+        }
+        if children != 0 {
+            draws.push_front(DrawRequest {
+                amount: children,
+                replaced: true,
+                ..request.clone()
+            });
+        }
+    }
+
     fn perform_draw_request(&mut self, mut request: DrawRequest) {
+        if request.amount == 0 || self.state.outcome.is_some() {
+            return;
+        }
         if self.miracle_choice_pending() {
             self.state
                 .miracle
@@ -442,7 +469,7 @@ impl Game {
             return;
         }
         let player = request.player;
-        if self.draws_prohibited() {
+        if self.draws_prohibited(player) {
             return;
         }
         let exile_count = self.draw_exile_replacements(player).count() as u128;
@@ -450,11 +477,12 @@ impl Game {
         if exile_count == 0
             && self.top_library_card(player).is_none()
             && self.skips_empty_library_draws(player)
+            && self.empty_draw_win_sources(player).is_empty()
             && self.draw_exile_sources(player, request.cycled).is_empty()
         {
             return;
         }
-        if !request.replaced && !request.batch_checked && request.amount > 0 {
+        if !request.replaced && !request.batch_checked {
             let additional = self.quantum_draw_sources(player);
             // CR121.2a/616.1g: a multi-draw instruction is modified before its
             // individual draws. For a single draw, the affected player can
@@ -462,18 +490,24 @@ impl Game {
             if request.amount == 1 && !additional.is_empty() {
                 let doublers = self.doubled_draw_sources(player).collect::<Vec<_>>();
                 let exilers = self.draw_exile_sources(player, request.cycled);
-                let skip_empty = if !exilers.is_empty() && self.top_library_card(player).is_none() {
+                let win_empty = self.empty_draw_win_sources(player);
+                let skip_empty = if self.top_library_card(player).is_none() {
                     self.skip_empty_draw_sources(player).collect()
                 } else {
                     Vec::new()
                 };
-                if !doublers.is_empty() || !exilers.is_empty() {
+                if !doublers.is_empty()
+                    || !exilers.is_empty()
+                    || !win_empty.is_empty()
+                    || !skip_empty.is_empty()
+                {
                     self.offer_draw_order(DrawOrder {
                         request,
                         additional: additional.into(),
                         doublers: doublers.into(),
                         exilers: exilers.into(),
                         skip_empty: skip_empty.into(),
+                        win_empty: win_empty.into(),
                     });
                     return;
                 }
@@ -491,8 +525,14 @@ impl Game {
             .amount
             .min(self.library_card_count(player) as u128 + exile_count + 1);
         for index in 0..attempts {
+            // CR 121.2 and 614.17: an impossible individual draw never
+            // reaches replacement selection, even inside a multi-card draw.
+            if index != 0 && self.draws_prohibited(player) {
+                return;
+            }
             let exilers = self.draw_exile_sources(player, request.cycled);
-            if let Some(&source) = exilers.first() {
+            let win_empty = self.empty_draw_win_sources(player);
+            if !exilers.is_empty() || !win_empty.is_empty() {
                 let doublers = if request.replaced {
                     Vec::new()
                 } else {
@@ -505,49 +545,35 @@ impl Game {
                 } else {
                     Vec::new()
                 };
-                if exilers.len() == 1 && doublers.is_empty() && skip_empty.is_empty() {
+                let remaining = request.amount - index - 1;
+                if doublers.len() + exilers.len() + skip_empty.len() + win_empty.len() > 1 {
+                    self.defer_remaining_draws(&request, remaining, 0);
+                    self.offer_draw_order(DrawOrder {
+                        request: DrawRequest {
+                            amount: 1,
+                            ..request
+                        },
+                        additional: Default::default(),
+                        doublers: doublers.into(),
+                        exilers: exilers.into(),
+                        skip_empty: skip_empty.into(),
+                        win_empty: win_empty.into(),
+                    });
+                    return;
+                }
+                if let Some(&source) = exilers.first() {
                     self.replace_draw_by_exiling(player, source);
                     if self.cycling_cast_pending() {
-                        let remaining = request.amount - index - 1;
-                        if remaining > 0 {
-                            self.state
-                                .miracle
-                                .as_mut()
-                                .or_rollback("miracle choice")
-                                .draws
-                                .push_front(DrawRequest {
-                                    amount: remaining,
-                                    ..request
-                                });
-                        }
+                        self.defer_remaining_draws(&request, remaining, 0);
                         return;
                     }
-                    continue;
+                } else {
+                    self.try_win_game(player);
+                    if self.state.outcome.is_some() {
+                        return;
+                    }
                 }
-                // Competing persistent replacements require a new choice for each draw,
-                // including when neither can exile a card from an empty library.
-                let remaining = request.amount - index - 1;
-                if remaining > 0 {
-                    self.state
-                        .miracle
-                        .get_or_insert_default()
-                        .draws
-                        .push_front(DrawRequest {
-                            amount: remaining,
-                            ..request.clone()
-                        });
-                }
-                self.offer_draw_order(DrawOrder {
-                    request: DrawRequest {
-                        amount: 1,
-                        ..request
-                    },
-                    additional: Default::default(),
-                    doublers: doublers.into(),
-                    exilers: exilers.into(),
-                    skip_empty: skip_empty.into(),
-                });
-                return;
+                continue;
             }
             let count = if request.replaced {
                 1
@@ -559,6 +585,43 @@ impl Game {
             }
             let count = count.min(self.library_card_count(player) as u128 + 1);
             for child in 0..count {
+                if child != 0 {
+                    if self.draws_prohibited(player) {
+                        return;
+                    }
+                    // A doubler can reach the empty library after a preceding
+                    // child draws its last card. The doubler has already
+                    // applied, but empty-library replacements can apply now.
+                    let win_empty = self.empty_draw_win_sources(player);
+                    if !win_empty.is_empty() {
+                        let skip_empty: Vec<_> = self.skip_empty_draw_sources(player).collect();
+                        if win_empty.len() + skip_empty.len() > 1 {
+                            self.defer_remaining_draws(
+                                &request,
+                                attempts - index - 1,
+                                count - child - 1,
+                            );
+                            self.offer_draw_order(DrawOrder {
+                                request: DrawRequest {
+                                    amount: 1,
+                                    replaced: true,
+                                    ..request
+                                },
+                                additional: Default::default(),
+                                doublers: Default::default(),
+                                exilers: Default::default(),
+                                skip_empty: skip_empty.into(),
+                                win_empty: win_empty.into(),
+                            });
+                            return;
+                        }
+                        self.try_win_game(player);
+                        if self.state.outcome.is_some() {
+                            return;
+                        }
+                        continue;
+                    }
+                }
                 if let Some(object) = self.draw_one_unreplaced_object(player)
                     && let Some((id, followup)) = request.followup
                 {
@@ -613,31 +676,7 @@ impl Game {
                     }
                 }
                 if self.miracle_choice_pending() {
-                    let remaining = attempts - index - 1;
-                    if remaining > 0 {
-                        self.state
-                            .miracle
-                            .as_mut()
-                            .or_rollback("miracle choice")
-                            .draws
-                            .push_front(DrawRequest {
-                                amount: remaining,
-                                ..request.clone()
-                            });
-                    }
-                    let children = count - child - 1;
-                    if children > 0 {
-                        self.state
-                            .miracle
-                            .as_mut()
-                            .or_rollback("miracle choice")
-                            .draws
-                            .push_front(DrawRequest {
-                                amount: children,
-                                replaced: true,
-                                ..request.clone()
-                            });
-                    }
+                    self.defer_remaining_draws(&request, attempts - index - 1, count - child - 1);
                     return;
                 }
             }
@@ -682,6 +721,7 @@ impl Game {
                 })
                 .collect(),
             skip_empty_sources: order.skip_empty.to_vec(),
+            win_empty_sources: order.win_empty.to_vec(),
         })
     }
     pub(super) fn choose_draw_exile_replacement(&mut self, source: DrawExileOffer) {
@@ -706,6 +746,23 @@ impl Game {
             .or_rollback("draw order");
         self.finish_pending_draws();
     }
+    pub(super) fn choose_win_empty_draw_replacement(&mut self, source: ObjectRef) {
+        let order = self
+            .state
+            .miracle
+            .as_mut()
+            .or_rollback("draw order")
+            .draw_order
+            .take()
+            .or_rollback("draw order");
+        assert!(
+            order.win_empty.contains(&source),
+            "offered empty-library replacement"
+        );
+        self.try_win_game(order.request.player);
+        self.finish_pending_draws();
+    }
+
     pub(super) fn choose_draw_replacement(&mut self, source: ObjectRef) {
         let order = self
             .state
@@ -806,6 +863,11 @@ impl Game {
             return;
         }
         loop {
+            if self.state.outcome.is_some() {
+                self.state.miracle = None;
+                self.state.resolving = None;
+                return;
+            }
             let next = self
                 .state
                 .miracle

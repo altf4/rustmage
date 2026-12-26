@@ -1,5 +1,8 @@
 //! Individual successful draw events and globally tracked per-turn ordinals.
 use super::*;
+use crate::cards::StaticAbilityFragment;
+use ability_world::CharacteristicWorld;
+use std::borrow::Cow;
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub struct DrawTriggerView {
@@ -117,6 +120,61 @@ impl Game {
                     .checked_mul(2)
                     .capacity("draw replacement quantity exhausted")
             })
+    }
+
+    fn draw_rule_sources(&self) -> Cow<'_, [CardId]> {
+        if self.state.copy_recipes.is_some() {
+            Cow::Owned(self.static_source_candidates())
+        } else {
+            Cow::Borrowed(self.state.static_sources.as_slice())
+        }
+    }
+
+    fn active_draw_rule(
+        &self,
+        id: CardId,
+        matches: impl Fn(&StaticAbilityFragment) -> bool,
+    ) -> bool {
+        self.on_battlefield(id)
+            && self
+                .recipe(id)
+                .definition
+                .static_ability_groups()
+                .iter()
+                .any(|group| group.fragments.iter().any(&matches))
+            && self.continuous_fragment_available(id, matches)
+    }
+
+    pub(super) fn draws_prohibited(&self, player: Player) -> bool {
+        let completed = self.state.players[player.index()].cards_drawn_this_turn;
+        self.draw_rule_sources().iter().copied().any(|id| {
+            let opponent = self.state.objects[id as usize].controller != player;
+            self.active_draw_rule(id, |fragment| match *fragment {
+                StaticAbilityFragment::CantDrawCards => true,
+                StaticAbilityFragment::OpponentDrawLimit(limit) => opponent && completed >= limit,
+                _ => false,
+            })
+        })
+    }
+
+    pub(super) fn empty_draw_win_sources(&self, player: Player) -> Vec<ObjectRef> {
+        if self.top_library_card(player).is_some() {
+            return Vec::new();
+        }
+        self.draw_rule_sources()
+            .iter()
+            .copied()
+            .filter(|&id| {
+                self.state.objects[id as usize].controller == player
+                    && self.active_draw_rule(id, |fragment| {
+                        matches!(
+                            fragment,
+                            StaticAbilityFragment::WinInsteadOfEmptyLibraryDraw
+                        )
+                    })
+            })
+            .map(|id| self.object_ref(id))
+            .collect()
     }
 
     pub(super) fn skips_empty_library_draws(&self, player: Player) -> bool {

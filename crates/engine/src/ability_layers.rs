@@ -150,12 +150,16 @@ pub enum StaticAbilityFragment {
     StartYourEngines,
     /// No player can draw cards while this rule ability is active.
     CantDrawCards,
+    /// Each opponent may complete at most this many draws each turn.
+    OpponentDrawLimit(u64),
     /// Add one die to each numerical roll by the controller and ignore one lowest result.
     RollExtraDieIgnoreLowest,
     /// Phased-out permanents cannot return while this permanent's rule is active.
     PermanentsCantPhaseIn,
     /// Skip a draw for this source's controller if their library is empty.
     SkipEmptyLibraryDraws,
+    /// Replace a draw from this controller's empty library with a win attempt.
+    WinInsteadOfEmptyLibraryDraw,
     /// Each individual draw becomes a public batch exile with ordinary play rights this turn.
     ReplaceDrawWithTopExilePlay(u16),
     /// Replace each individual draw by exiling the library top face down, linked to this exact source.

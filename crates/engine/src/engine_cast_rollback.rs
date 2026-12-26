@@ -326,6 +326,7 @@ impl Game {
                         | Action::ChooseFaceDownDrawExile { .. }
                         | Action::ChooseCyclingDrawExile { .. }
                         | Action::ChooseSkipEmptyDrawReplacement { .. }
+                        | Action::ChooseWinEmptyDrawReplacement { .. }
                         | Action::ChooseSelfCounterReplacement { .. }
                         | Action::ChooseZoneReplacement { .. }
                         | Action::ChooseMeldOrder { .. }

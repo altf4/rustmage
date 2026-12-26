@@ -17387,8 +17387,8 @@ impl Game {
                 Instruction::MayDrawForPlayer { player, skip } => {
                     let skip_to = resolution.pc.checked_add(skip).ok_or("program offset")?;
                     assert!(skip_to <= resolution.program.len());
-                    if !self.draws_prohibited()
-                        && let Some(player) = self.program_players(player, &item).next()
+                    if let Some(player) = self.program_players(player, &item).next()
+                        && !self.draws_prohibited(player)
                     {
                         self.state.pending = Pending::EffectOptional { player, skip_to };
                         return Ok(());
@@ -17464,7 +17464,7 @@ impl Game {
                         Instruction::MayIfRememberedExiledCreature { .. } => {
                             self.remembered_exiled_creature_copy(&item).is_some()
                         }
-                        Instruction::MayDraw { .. } => !self.draws_prohibited(),
+                        Instruction::MayDraw { .. } => !self.draws_prohibited(item.controller),
                         Instruction::MayCopyRelatedTriggeredAbility { .. } => {
                             self.related_triggered_ability(&item).is_some()
                         }

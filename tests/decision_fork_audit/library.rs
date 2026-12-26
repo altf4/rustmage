@@ -3,6 +3,7 @@ use Instruction::*;
 
 pub(super) fn exercise(audit: &mut Audit) {
     replace_draw(audit);
+    replace_empty_draw(audit);
     top_land_tapped_or_hand(audit);
     {
         const EVENTS: CardRules = on_creature(&[
@@ -188,4 +189,33 @@ fn replace_draw(audit: &mut Audit) {
     assert_eq!(t.game().observe(P0).decision, "draw_replacement");
     t.pick(|a| matches!(a, Action::ChoosePersistentDrawExile { .. }));
     t.pick(|a| matches!(a, Action::ChooseDrawReplacement { .. }));
+}
+
+fn replace_empty_draw(audit: &mut Audit) {
+    const WIN: CardRules = CardRules {
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::WinInsteadOfEmptyLibraryDraw],
+        }],
+        ..opener(2, 2)
+    };
+    const SKIP: CardRules = CardRules {
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::SkipEmptyLibraryDraws],
+        }],
+        ..opener(2, 2)
+    };
+    const DRAW_SIX: CardRules = spell(&[Draw(PlayerSet::Controller, 6)]);
+    let mut t = Deal::new(&["Divination", "Hill Giant", "Bear Cub"])
+        .rules("Hill Giant", &WIN)
+        .rules("Bear Cub", &SKIP)
+        .rules("Divination", &DRAW_SIX)
+        .start(audit);
+    t.resolve("Divination");
+    assert_eq!(t.game().observe(P0).decision, "draw_replacement");
+    t.pick(|a| matches!(a, Action::ChooseWinEmptyDrawReplacement { .. }));
+    assert_eq!(t.game().outcome(), Some(Outcome::Winner(P0)));
 }

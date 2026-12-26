@@ -561,6 +561,7 @@ define_actions! {
     ChooseFaceDownDrawExile { source: ObjectRef },
     ChooseCyclingDrawExile { source: ObjectRef, kinds: u16 },
     ChooseSkipEmptyDrawReplacement { source: ObjectRef },
+    ChooseWinEmptyDrawReplacement { source: ObjectRef },
     ChooseSelfCounterReplacement { effect: u16 },
     ChooseDamagePrevention { source: ObjectRef, prevention: DamagePreventionKind },
     ChooseDamageEvent { index: u32 },
