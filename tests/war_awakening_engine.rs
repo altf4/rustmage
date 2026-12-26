@@ -164,9 +164,11 @@ fn the_counters_are_placed_on_the_land_before_the_creature_form_and_do_not_gate_
             assert_eq!(game.object_ref(land), exact);
             assert_eq!(game.object_view(land).name(), "Vitu-Ghazi");
             assert_eq!(game.counter_count(land, CounterKind::PlusOne), 9);
-            assert!(placements.iter().any(|entry| {
-                entry.object == exact && entry.plus_one && !entry.on_creature
-            }));
+            assert!(
+                placements
+                    .iter()
+                    .any(|entry| { entry.object == exact && entry.plus_one && !entry.on_creature })
+            );
         } else {
             assert!(!placements.iter().any(|entry| { entry.object == exact }));
             assert_eq!(game.object_view(land).name(), "Forest");
