@@ -257,8 +257,8 @@ fn empty_draw_win_competes_with_exiling_and_skipping_in_owned_branches() {
         assert_eq!(branch.object_view(next).zone, destination);
         branch.restore(&before).unwrap();
         assert_eq!(
-            branch.observe(player).draw_replacement,
-            Some(choice.clone())
+            serde_json::to_value(branch.observe(player).draw_replacement.unwrap()).unwrap(),
+            serde_json::to_value(&choice).unwrap()
         );
     }
 }
