@@ -13,6 +13,51 @@ pub(super) fn exercise(audit: &mut Audit) {
     order_graveyard_targets(audit);
     move_adventure_and_damage_ally(audit);
     sacrifice_before_reflexive_target(audit);
+    choose_amassed_army(audit);
+}
+
+fn choose_amassed_army(audit: &mut Audit) {
+    const AMASS: CardRules = spell(&[
+        EnsureArmy {
+            player: PlayerSet::Controller,
+            token: Card::GoblinArmyToken,
+        },
+        Amass {
+            player: PlayerSet::Controller,
+            amount: AmountValue::Fixed(2),
+            subtype: &["Zombie"],
+            remember: true,
+        },
+        DamageNonArmiesFromAmassedArmy,
+    ]);
+    let mut t = Deal::new(&["Doubling Season", "Hill Giant", "Opt"])
+        .rules("Opt", &AMASS)
+        .start(audit);
+    t.resolve("Doubling Season");
+    t.resolve("Hill Giant");
+    t.resolve("Opt");
+    assert_eq!(t.kind(), K::EffectChoice);
+    assert_eq!(t.game().actor(), Some(P0));
+    let [first, second]: [ObjectRef; 2] = t
+        .game()
+        .legal_actions()
+        .into_iter()
+        .filter_map(|action| match action {
+            Action::ChooseArmy { object } => Some(object),
+            _ => None,
+        })
+        .collect::<Vec<_>>()
+        .try_into()
+        .unwrap();
+    t.act(Action::ChooseArmy { object: second });
+    assert_ne!(t.game().object_view(first.card).zone, Zone::Battlefield);
+    let chosen = t.game().object_view(second.card);
+    assert_eq!(chosen.counters.plus_one, 4);
+    assert!(chosen.has_subtype("Goblin") && chosen.has_subtype("Zombie"));
+    assert_eq!(
+        t.game().object_view(t.id("Hill Giant")).zone,
+        Zone::Graveyard
+    );
 }
 
 fn optional_whole_hand_reveal(audit: &mut Audit) {

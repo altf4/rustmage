@@ -4754,7 +4754,9 @@ impl Game {
                 matches!(choice.kind, EffectChoiceKind::Blight(_)),
                 replacements::ResumeMode::Program,
             );
-        } else if let EffectChoiceKind::AmassGoblins(amount) = choice.kind.payment_kind() {
+        } else if let kind @ (EffectChoiceKind::AmassGoblins(_)
+        | EffectChoiceKind::AmassArmy { .. }) = choice.kind.payment_kind()
+        {
             let item = self.state.active_resolution().item.clone();
             // The owned selection seat is the amassing player. The resolving
             // ability retains its original controller, which can be another player.
@@ -4766,7 +4768,7 @@ impl Game {
                         .map(|recipient| (player, recipient))
                 })
             {
-                self.finish_amass_goblins(&item, player, recipient, amount);
+                self.finish_amass_choice(&item, player, recipient, kind);
             }
         } else if let EffectChoiceKind::EmpowerJace(amount) = choice.kind.payment_kind() {
             if let Some(recipient) = choice.selected[self

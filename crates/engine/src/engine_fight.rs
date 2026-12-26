@@ -1,6 +1,7 @@
 //! Noncombat damage using current source characteristics and distinct operands.
 use super::*;
 use crate::cards::{BattlefieldFilter, CreaturePowerDamageRecipients};
+use ability_world::CharacteristicWorld as _;
 
 fn power_damage_event(source: DamageSource, target: Target) -> DamageEvent {
     DamageEvent {
@@ -14,6 +15,31 @@ fn power_damage_event(source: DamageSource, target: Target) -> DamageEvent {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    pub(super) fn amassed_army_damage(&mut self, army: ObjectRef) {
+        if !self.on_battlefield(army.card) || self.object_ref(army.card) != army {
+            return;
+        }
+        let source = self.damage_source(army.card);
+        if source.facts.power <= 0 {
+            return;
+        }
+        let query = self.characteristic_query();
+        let events: Vec<_> = self
+            .state
+            .objects
+            .iter()
+            .enumerate()
+            .filter_map(|(id, object)| {
+                let id = id as CardId;
+                (object.zone == Zone::Battlefield
+                    && query.kinds(id) & 1 != 0
+                    && !query.subtypes(id).has(query.definition(id), "Army"))
+                .then(|| power_damage_event(source, Target::Card(id)))
+            })
+            .collect();
+        self.apply_damage_batch(&events);
+    }
+
     pub(super) fn reflexive_fight(&mut self, item: &SpellView) {
         let Some(context) = &item.reflexive_subject else {
             return;

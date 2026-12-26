@@ -7307,7 +7307,9 @@ impl Game {
                         EffectChoiceKind::Blight(_) | EffectChoiceKind::BlightCost(_) => {
                             Action::Blight { object }
                         }
-                        EffectChoiceKind::AmassGoblins(_) => Action::ChooseArmy { object },
+                        EffectChoiceKind::AmassGoblins(_) | EffectChoiceKind::AmassArmy { .. } => {
+                            Action::ChooseArmy { object }
+                        }
                         EffectChoiceKind::EmpowerJace(_) => Action::ChooseJace { object },
                         EffectChoiceKind::PowerDifferenceBoost => {
                             Action::ChoosePowerDifferenceCreature { object }

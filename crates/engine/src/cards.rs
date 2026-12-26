@@ -2596,6 +2596,11 @@ pub enum EffectChoiceKind {
     RevealCreatureCard,
     /// Non-targeted Army selection during amass.
     AmassGoblins(u64),
+    AmassArmy {
+        amount: u64,
+        subtype: &'static [&'static str; 1],
+        remember: bool,
+    },
     EmpowerJace(u64),
     ExileGreatestManaValue,
     /// Sacrifice one controlled permanent sharing any of these live card types.
@@ -4166,7 +4171,6 @@ pub enum Instruction {
     ResolveEnlistBonus,
     /// Increase the exact source permanent to this Class level.
     GainClassLevel(u8),
-    /// First half of amass: create an Army only if none is controlled.
     /// Create a Jace token if none is controlled; replacements finish before empower.
     EnsureJaceToken,
     /// Put loyalty counters on a chosen controlled Jace planeswalker token.
@@ -4176,6 +4180,21 @@ pub enum Instruction {
         reason = "Dynamic consumers remain gated until their interactions are tested"
     )]
     EmpowerJaceScaled(AmountValue),
+    /// First half of amass: create an Army only if none is controlled.
+    EnsureArmy {
+        player: PlayerSet,
+        token: Card,
+    },
+    /// Choose the Army after token creation, put counters on it, and add the subtype.
+    /// `remember` saves the exact Army even if it receives no counters.
+    Amass {
+        player: PlayerSet,
+        amount: AmountValue,
+        subtype: &'static [&'static str; 1],
+        remember: bool,
+    },
+    /// The Army remembered by amass deals its power as damage to each non-Army creature.
+    DamageNonArmiesFromAmassedArmy,
     EnsureGoblinArmy,
     /// Complete amass after token creation and its replacements.
     AmassGoblins(u16),

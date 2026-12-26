@@ -2034,11 +2034,16 @@ impl Game {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
-    pub(super) fn grant_amass_goblin_type(&mut self, source: ObjectRef, recipient: ObjectRef) {
+    pub(super) fn grant_amass_subtype(
+        &mut self,
+        source: ObjectRef,
+        recipient: ObjectRef,
+        subtype: &'static [&'static str; 1],
+    ) {
         if self.object_ref(recipient.card) != recipient || !self.on_battlefield(recipient.card) {
             return;
         }
-        if !self.has_subtype(recipient.card, "Goblin") {
+        if !self.has_subtype(recipient.card, subtype[0]) {
             let timestamp = self.next_role_timestamp();
             self.state
                 .roles
@@ -2047,7 +2052,7 @@ impl Game {
                 .push(CreatureTypesEffectView {
                     recipient,
                     source,
-                    types: &["Goblin"],
+                    types: subtype,
                     additional: true,
                     until_cleanup: false,
                     timestamp,

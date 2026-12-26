@@ -898,6 +898,7 @@ enum Work {
     AmassSubtype {
         source: ObjectRef,
         recipient: ObjectRef,
+        subtype: &'static [&'static str; 1],
         attach: bool,
     },
     CreatedGraveyardCounters {
@@ -4826,9 +4827,10 @@ impl Game {
                     Some(Work::AmassSubtype {
                         source,
                         recipient,
+                        subtype,
                         attach,
                     }) => {
-                        self.grant_amass_goblin_type(source, recipient);
+                        self.grant_amass_subtype(source, recipient, subtype);
                         if attach {
                             self.attach_equipment(source, recipient);
                         }
@@ -6524,29 +6526,26 @@ impl Game {
         }
         false
     }
-    fn army_recipients(&self, player: Player) -> Vec<ObjectRef> {
+    fn army_recipients(&self, player: Player) -> impl Iterator<Item = ObjectRef> + '_ {
+        use ability_world::CharacteristicWorld as _;
+
+        let query = self.characteristic_query();
         self.state
             .objects
             .iter()
             .enumerate()
-            .filter(|(id, o)| {
-                o.zone == Zone::Battlefield
-                    && o.controller == player
-                    && self.is_creature(*id as CardId)
-                    && self.has_subtype(*id as CardId, "Army")
+            .filter_map(move |(id, object)| {
+                let id = id as CardId;
+                (object.zone == Zone::Battlefield
+                    && object.controller == player
+                    && query.kinds(id) & 1 != 0
+                    && query.subtypes(id).has(query.definition(id), "Army"))
+                .then(|| query.object_ref(id))
             })
-            .map(|(id, _)| self.object_ref(id as CardId))
-            .collect()
     }
-    pub(super) fn ensure_goblin_army(&mut self, player: Player) {
-        // Preserve the allocation-free existence check of the fixed-amount path.
-        if !self.state.objects.iter().enumerate().any(|(id, object)| {
-            object.zone == Zone::Battlefield
-                && object.controller == player
-                && self.is_creature(id as CardId)
-                && self.has_subtype(id as CardId, "Army")
-        }) {
-            self.create_tokens(player, Card::GoblinArmyToken, 1, false);
+    pub(super) fn ensure_army(&mut self, player: Player, token: Card) {
+        if self.army_recipients(player).next().is_none() {
+            self.create_tokens(player, token, 1, false);
         }
     }
     pub(super) fn amass_goblins_for(
@@ -6555,10 +6554,19 @@ impl Game {
         player: Player,
         amount: u64,
     ) -> bool {
-        let armies = self.army_recipients(player);
-        if armies.len() == 1 {
-            self.finish_amass_goblins(item, player, armies[0], amount);
-        } else if armies.len() > 1 {
+        self.amass_army(item, player, EffectChoiceKind::AmassGoblins(amount))
+    }
+    pub(super) fn amass_army(
+        &mut self,
+        item: &SpellView,
+        player: Player,
+        choice: EffectChoiceKind,
+    ) -> bool {
+        let (first, multiple) = {
+            let mut armies = self.army_recipients(player);
+            (armies.next(), armies.next().is_some())
+        };
+        if multiple {
             let mut filter = evidence::cost(0).filter;
             filter.subtype = Some("Army");
             filter.kinds = 1;
@@ -6566,25 +6574,40 @@ impl Game {
             chooser.controller = player;
             return self.start_effect_choice(
                 &chooser,
-                EffectChoiceKind::AmassGoblins(amount),
+                choice,
                 PlayerSet::Controller,
                 filter,
                 1,
                 None,
             );
         }
+        if let Some(first) = first {
+            self.finish_amass_choice(item, player, first, choice);
+        }
         false
     }
-    pub(super) fn finish_amass_goblins(
+    pub(super) fn finish_amass_choice(
         &mut self,
         item: &SpellView,
         player: Player,
         recipient: ObjectRef,
-        amount: u64,
+        choice: EffectChoiceKind,
     ) {
+        let (amount, subtype, remember) = match choice {
+            EffectChoiceKind::AmassGoblins(amount) => (amount, &["Goblin"], false),
+            EffectChoiceKind::AmassArmy {
+                amount,
+                subtype,
+                remember,
+            } => (amount, subtype, remember),
+            _ => unreachable!("army choice"),
+        };
         let Some(source) = item.source else {
             return;
         };
+        if remember {
+            self.state.active_resolution_mut().remembered_objects = Some(vec![recipient].into());
+        }
         // The paused program owns this immutable continuation. Army selection
         // reuses the ordinary public amass choice without a global last result.
         let attach = self.state.resolving.as_ref().is_some_and(|resolution| {
@@ -6608,10 +6631,11 @@ impl Game {
             state.work.push_back(Work::AmassSubtype {
                 source: source.object,
                 recipient,
+                subtype,
                 attach,
             });
         } else {
-            self.grant_amass_goblin_type(source.object, recipient);
+            self.grant_amass_subtype(source.object, recipient, subtype);
             if attach {
                 self.attach_equipment(source.object, recipient);
             }

@@ -5545,6 +5545,7 @@ impl Game {
             match instruction {
                 Instruction::DamageByTargetPower { .. } => true,
                 Instruction::AmassGoblinsScaled { amount, .. }
+                | Instruction::Amass { amount, .. }
                 | Instruction::DamageScaled(amount)
                 | Instruction::DamageAllTargetsScaled(amount)
                 | Instruction::DamageToEventObjectScaled(amount)
@@ -5571,6 +5572,14 @@ impl Game {
             matches!(
                 instruction,
                 Instruction::EnsureGoblinArmyFor(PlayerSet::TargetController)
+                    | Instruction::EnsureArmy {
+                        player: PlayerSet::TargetController,
+                        ..
+                    }
+                    | Instruction::Amass {
+                        player: PlayerSet::TargetController,
+                        ..
+                    }
                     | Instruction::AmassGoblinsScaled {
                         player: PlayerSet::TargetController,
                         ..
@@ -12100,15 +12109,18 @@ impl Game {
                         return Ok(());
                     }
                 }
-                Instruction::EnsureGoblinArmy | Instruction::EnsureGoblinArmyFor(_) => {
-                    let players = match instruction {
-                        Instruction::EnsureGoblinArmyFor(players) => players,
-                        _ => PlayerSet::Controller,
+                Instruction::EnsureGoblinArmy
+                | Instruction::EnsureGoblinArmyFor(_)
+                | Instruction::EnsureArmy { .. } => {
+                    let (players, token) = match instruction {
+                        Instruction::EnsureArmy { player, token } => (player, token),
+                        Instruction::EnsureGoblinArmyFor(player) => (player, Card::GoblinArmyToken),
+                        _ => (PlayerSet::Controller, Card::GoblinArmyToken),
                     };
                     let recipients: Vec<_> = self.program_players(players, &item).collect();
                     assert!(recipients.len() <= 1, "one amassing player per instruction");
                     if let Some(player) = recipients.first().copied() {
-                        self.ensure_goblin_army(player);
+                        self.ensure_army(player, token);
                     }
                 }
                 Instruction::AmassGoblins(amount) | Instruction::AmassGoblinsThenAttach(amount) => {
@@ -12125,6 +12137,44 @@ impl Game {
                         && self.amass_goblins_for(&item, player, amount)
                     {
                         return Ok(());
+                    }
+                }
+                Instruction::Amass {
+                    player,
+                    amount,
+                    subtype,
+                    remember,
+                } => {
+                    if remember {
+                        self.state.active_resolution_mut().remembered_objects = None;
+                    }
+                    let amount = u64::try_from(self.item_amount(amount, &item))
+                        .capacity("amass counter amount exhausted");
+                    let recipients: Vec<_> = self.program_players(player, &item).collect();
+                    assert!(recipients.len() <= 1, "one amassing player per instruction");
+                    if let Some(player) = recipients.first().copied()
+                        && self.amass_army(
+                            &item,
+                            player,
+                            EffectChoiceKind::AmassArmy {
+                                amount,
+                                subtype,
+                                remember,
+                            },
+                        )
+                    {
+                        return Ok(());
+                    }
+                }
+                Instruction::DamageNonArmiesFromAmassedArmy => {
+                    let army = self
+                        .state
+                        .active_resolution_mut()
+                        .remembered_objects
+                        .take()
+                        .and_then(|objects| objects.first().copied());
+                    if let Some(army) = army {
+                        self.amassed_army_damage(army);
                     }
                 }
                 Instruction::DrawIfTargetLegendaryKind(kinds) => {
