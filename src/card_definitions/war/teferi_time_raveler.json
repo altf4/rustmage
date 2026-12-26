@@ -105,5 +105,6 @@
     "oracle_text_sha256": "cfe7077bff19b307dbb9a7ff2a2faede1f2a01e94515ccfb6b80ff87818eee3b",
     "response_sha256": "421467113aff7a9e155a8587e36a0dad119e93eb07d1a400d588c15a7a4fdff1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_green_gold_final.rs::teferi_restricts_opposing_timing_grants_sorcery_flash_and_can_return_then_draw"
 }

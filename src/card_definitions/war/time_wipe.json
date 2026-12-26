@@ -90,5 +90,6 @@
     "oracle_text_sha256": "46a61010600000a157f7ba341e6e255dde97756dd2a56f04e02a7990d4a0d982",
     "response_sha256": "421467113aff7a9e155a8587e36a0dad119e93eb07d1a400d588c15a7a4fdff1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_green_gold_final.rs::time_wipe_returns_the_exact_untargeted_choice_and_destroys_the_remaining_creatures"
 }

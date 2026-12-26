@@ -115,5 +115,6 @@
     "oracle_text_sha256": "3fc99a433e048efdc0fbbd3d20645cd6dfa6ad117eb2fbbf71021bb34cfe1177",
     "response_sha256": "421467113aff7a9e155a8587e36a0dad119e93eb07d1a400d588c15a7a4fdff1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_green_gold_final.rs::sorin_gains_lifelink_damage_and_returns_an_exact_mana_value_vampire"
 }

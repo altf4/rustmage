@@ -100,5 +100,6 @@
     "oracle_text_sha256": "0aa9055f14517769455a93c9e55bbecbdb7ef700585f25de8db25d224155ebd8",
     "response_sha256": "421467113aff7a9e155a8587e36a0dad119e93eb07d1a400d588c15a7a4fdff1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_green_gold_final.rs::tezzeret_reduces_creatures_and_uses_artifacts_for_damage_recovery_and_exact_entries"
 }

@@ -130,5 +130,6 @@
     "oracle_text_sha256": "beb5b31316f1711fd6a64534c735e58d58f2e9feab74c103ecfb1bd9f7759ff5",
     "response_sha256": "421467113aff7a9e155a8587e36a0dad119e93eb07d1a400d588c15a7a4fdff1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_green_gold_final.rs::saheeli_makes_a_servo_then_copies_a_distinct_creature_as_an_additional_artifact"
 }

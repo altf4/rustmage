@@ -95,5 +95,6 @@
     "oracle_text_sha256": "d2658ba495cb4e0a52a1edd0a8263045bcb1f715e62b2b783d3a87ab87e17449",
     "response_sha256": "421467113aff7a9e155a8587e36a0dad119e93eb07d1a400d588c15a7a4fdff1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_green_gold_final.rs::tolsimir_creates_voja_and_uses_the_new_wolf_as_the_fight_participant"
 }
