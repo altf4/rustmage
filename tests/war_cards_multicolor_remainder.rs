@@ -195,7 +195,15 @@ fn samuts_granted_haste_and_targeted_haste_have_different_durations() {
     pick(&mut game, Target::Card(target));
     complete_payment(&mut game);
     pass_pair(&mut game);
-    act(&mut game, Action::FinishScry);
+    choose(&mut game, |action| {
+        matches!(
+            action,
+            Action::ArrangeLibrary {
+                destination: LibraryDestination::Top,
+                ..
+            }
+        )
+    });
     settle(&mut game);
     assert_eq!(game.object_view(samut).zone, Zone::Graveyard);
     assert!(game.keywords(target).contains(Keywords::HASTE));
@@ -271,11 +279,19 @@ fn legionnaire_observes_its_own_controllers_spell_before_it_resolves() {
         if game.state.stack.is_empty() && game.state.resolving.is_none() {
             break;
         }
-        if game.legal_actions().contains(&Action::FinishScry) {
+        if let Some(keep) = game.legal_actions().into_iter().find(|action| {
+            matches!(
+                action,
+                Action::ArrangeLibrary {
+                    destination: LibraryDestination::Top,
+                    ..
+                }
+            )
+        }) {
             scry_count += 1;
             assert_eq!(game.counter_count(legionnaire, CounterKind::PlusOne), 1);
             assert_eq!(game.object_view(legionnaire).damage, 0);
-            act(&mut game, Action::FinishScry);
+            act(&mut game, keep);
         } else {
             choose(&mut game, |action| {
                 matches!(

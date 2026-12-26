@@ -60,6 +60,7 @@ fn planewide_celebration_supports_all_four_occurrences_and_independent_repeated_
     let mut game = scenario(P);
     let permanent = put(&mut game, P, "Forest", Zone::Graveyard);
     let card = put(&mut game, P, "Planewide Celebration", Zone::Hand);
+    let mut growing = game.clone();
     let Effect::Modal(modes) = Card::from_name("Planewide Celebration").unwrap().effect() else {
         panic!("Planewide Celebration needs its finite set of legal mode combinations");
     };
@@ -89,6 +90,28 @@ fn planewide_celebration_supports_all_four_occurrences_and_independent_repeated_
     assert_eq!(stats(&game, token), (2, 2));
     assert_eq!(game.object_view(permanent).zone, Zone::Hand);
     assert_eq!(game.state.players[P.index()].life, 24);
+
+    let creature = put(&mut growing, P, "Bear Cub", Zone::Battlefield);
+    growing.add_counter(creature, CounterKind::PlusOne, 1);
+    let object = growing.object_ref(creature);
+    let mode = modes
+        .iter()
+        .position(|mode| mode.text == "Create a Citizen, Proliferate, Proliferate, Gain 4 life")
+        .unwrap() as u16;
+    act(&mut growing, Action::AnnounceCast { card });
+    act(&mut growing, Action::ChooseMode { mode });
+    pay(&mut growing);
+    pair(&mut growing);
+    for expected in [2, 3] {
+        act(&mut growing, Action::ProliferatePermanent { object });
+        act(&mut growing, Action::FinishProliferate);
+        assert_eq!(
+            growing.counter_count(creature, CounterKind::PlusOne),
+            expected
+        );
+    }
+    settle(&mut growing);
+    assert_eq!(growing.state.players[P.index()].life, 24);
 }
 
 #[test]
