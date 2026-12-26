@@ -90,5 +90,6 @@
     "oracle_text_sha256": "7fcd75d00f1a30344a5951fee77174324db8c2233c033fec7c97691b58a5adfe",
     "response_sha256": "40597d1097bff78b08ab061a51e1c0fa44ff12161b79cd528928263a7ce45cbf"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_white_blue_blue.rs::blue_activated_creatures_exercise_evasion_loot_and_graveyard_recovery"
 }

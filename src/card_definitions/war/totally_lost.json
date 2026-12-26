@@ -45,5 +45,6 @@
     "oracle_text_sha256": "75848e5b8437d66b2b47718afa3a8a57418e1fae6a4e6482bdcd1977e53c1683",
     "response_sha256": "40597d1097bff78b08ab061a51e1c0fa44ff12161b79cd528928263a7ce45cbf"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_white_blue_blue.rs::stealth_twice_grows_only_own_creature_and_totally_lost_puts_on_top"
 }

@@ -65,5 +65,6 @@
     "oracle_text_sha256": "0cea17eacda4d3c11c3194e6ba2e6e608c977af63d779d3bfdd2cf303d9c43a2",
     "response_sha256": "40597d1097bff78b08ab061a51e1c0fa44ff12161b79cd528928263a7ce45cbf"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_white_blue_blue.rs::counterspells_handle_payment_exile_scry_and_amass"
 }

@@ -45,5 +45,6 @@
     "oracle_text_sha256": "8da6acaf82ad15e0c45b0d03f79a82d0ac94c66afc7a1d9dad7315b525e47f7b",
     "response_sha256": "40597d1097bff78b08ab061a51e1c0fa44ff12161b79cd528928263a7ce45cbf"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_white_blue_blue.rs::tamiyo_scries_four_before_drawing_the_chosen_two"
 }

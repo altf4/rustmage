@@ -65,5 +65,6 @@
     "oracle_text_sha256": "9e9973cb92dfad8fe1e2b9a1e5fbee912f7a364171bc0579b12322e4c004aea1",
     "response_sha256": "40597d1097bff78b08ab061a51e1c0fa44ff12161b79cd528928263a7ce45cbf"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_white_blue_blue.rs::blue_cast_triggers_count_type_and_actual_spell_ordinal"
 }

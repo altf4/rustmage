@@ -1,1 +1,24 @@
-pub(in crate::cards) const RULES: CardRules = CardRules::EMPTY;
+const CREATE_ARMY: Instruction = Instruction::EnsureArmy {
+    player: PlayerSet::Controller,
+    token: Card::from_catalogue_id(11159),
+};
+
+const fn amass(amount: AmountValue) -> Instruction {
+    Instruction::Amass {
+        player: PlayerSet::Controller,
+        amount,
+        subtype: &["Zombie"],
+        remember: false,
+    }
+}
+
+pub(in crate::cards) const RULES: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    keywords: Keywords::FLYING,
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfEnters,
+        targets: TargetPlan::NONE,
+        program: &[CREATE_ARMY, amass(AmountValue::Fixed(1))],
+    }],
+    ..CardRules::EMPTY
+};
