@@ -125,6 +125,7 @@ pub(super) struct Resolution {
     exiled_library_nonland: bool,
     pub remembered_draws: Option<u64>,
     pub remembered_objects: Option<SharedVec<ObjectRef>>,
+    pub remembered_resolution_casts: Option<SharedVec<u64>>,
     pub remembered_copy_recipes: Option<SharedVec<CopyRecipe>>,
     pub sacrificed_power: Option<Box<i128>>,
     pub sacrificed_mana_value: Option<u64>,
@@ -5740,6 +5741,7 @@ impl Game {
             exiled_library_nonland: false,
             remembered_draws: None,
             remembered_objects: None,
+            remembered_resolution_casts: None,
             remembered_copy_recipes: None,
             discard_after: None,
             optional_wheel: None,
@@ -10686,9 +10688,29 @@ impl Game {
                     }
                 }
                 Instruction::CastTargetedGraveyardFree
+                | Instruction::CastTargetedGraveyardFreeRemembering
                 | Instruction::CastTargetedGraveyardFreeWithoutExile => {
-                    let exile = instruction == Instruction::CastTargetedGraveyardFree;
-                    if self.offer_targeted_graveyard_cast(&item, None, exile) {
+                    let remember = instruction == Instruction::CastTargetedGraveyardFreeRemembering;
+                    let exile = instruction != Instruction::CastTargetedGraveyardFreeWithoutExile;
+                    if remember {
+                        self.state
+                            .active_resolution_mut()
+                            .remembered_resolution_casts = None;
+                    }
+                    if self.offer_targeted_graveyard_cast(&item, None, exile, remember) {
+                        return Ok(());
+                    }
+                }
+                Instruction::CopyRememberedResolutionSpells { minimum_x, copies } => {
+                    let casts = self
+                        .state
+                        .active_resolution_mut()
+                        .remembered_resolution_casts
+                        .take();
+                    if item.x.unwrap_or(0) >= minimum_x
+                        && let Some(casts) = casts
+                        && self.begin_resolution_spell_copies(&casts, copies)
+                    {
                         return Ok(());
                     }
                 }
@@ -10703,7 +10725,12 @@ impl Game {
                         bottom_on_graveyard: false,
                         spend_any_mana,
                     };
-                    if self.offer_targeted_graveyard_cast(&item, Some(paid), exile_on_graveyard) {
+                    if self.offer_targeted_graveyard_cast(
+                        &item,
+                        Some(paid),
+                        exile_on_graveyard,
+                        false,
+                    ) {
                         return Ok(());
                     }
                 }

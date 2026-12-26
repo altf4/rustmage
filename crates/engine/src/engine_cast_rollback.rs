@@ -320,6 +320,7 @@ impl Game {
                         | Action::ChooseResolvedDamageReplacement { .. }
                         | Action::ChooseResolvedCounterReplacement { .. }
                         | Action::ChooseResolvedTokenReplacement { .. }
+                        | Action::ChooseSpellCopyOrder { .. }
                         | Action::ChooseDrawReplacement { .. }
                         | Action::ChooseDrawExileReplacement { .. }
                         | Action::ChoosePersistentDrawExile { .. }

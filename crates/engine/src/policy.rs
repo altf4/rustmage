@@ -774,7 +774,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             Action::BeginCast { .. } => 80,
             // Once a complete target set is legal, commit it instead of
             // revisiting optional edits (which may otherwise oscillate).
-            Action::FinishStackTargets => 100,
+            Action::FinishStackTargets | Action::ChooseSpellCopyOrder { .. } => 100,
             Action::AllocateTargetAmount { amount } => 100 + i128::from(*amount),
             Action::RestoreStackTarget { .. } => -1,
             Action::SetStackTarget { index, target } => observation

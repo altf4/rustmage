@@ -2918,6 +2918,9 @@ enum Pending {
     Retarget {
         player: Player,
     },
+    SpellCopyOrder {
+        player: Player,
+    },
     ManaLotSpend {
         player: Player,
     },
@@ -4797,6 +4800,8 @@ pub struct Observation {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub power_difference: Option<effect_choices::PowerDifferenceView>,
     pub retarget: Option<RetargetView>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub spell_copy_order: Option<Vec<stack_copies::SpellCopyOrderView>>,
     pub target_amount: Option<TargetAmountChoiceView>,
     pub delayed_spell_copies: Vec<SpellView>,
     pub group_move_count: Option<u64>,
@@ -5691,6 +5696,7 @@ impl Game {
             | Pending::PayCosts { player }
             | Pending::Modes { player }
             | Pending::Retarget { player }
+            | Pending::SpellCopyOrder { player }
             | Pending::TargetAmount { player }
             | Pending::Targets { player }
             | Pending::OrderTriggers { player }
@@ -9195,6 +9201,15 @@ impl Game {
                 }
             }
             Pending::Retarget { .. } => return self.visit_retarget_actions(proposed, &mut emit),
+            Pending::SpellCopyOrder { .. } => {
+                for copy in self.spell_copy_order() {
+                    if emit(Action::ChooseSpellCopyOrder {
+                        original: copy.original,
+                    }) {
+                        return true;
+                    }
+                }
+            }
             Pending::Targets { .. } => {
                 let announcement = s.active_announcement();
                 let requested = match proposed {
@@ -11851,6 +11866,9 @@ impl Game {
             }
             Action::ChooseMode { mode } => self.choose_mode(mode),
             Action::FinishStackTargets => self.finish_stack_targets(),
+            Action::ChooseSpellCopyOrder { original } => {
+                self.choose_resolution_spell_copy(original);
+            }
             Action::AllocateTargetAmount { amount } => self.choose_target_amount(amount),
             Action::SetStackTarget { index, target } => self.set_stack_target(index, target),
             Action::RestoreStackTarget { index } => self.restore_stack_target(index),
@@ -16888,6 +16906,7 @@ impl Game {
                 Pending::Role { .. } => "role_rule",
                 Pending::Legend { .. } => "legend_rule",
                 Pending::Retarget { .. } => "retarget",
+                Pending::SpellCopyOrder { .. } => "spell_copy_order",
                 Pending::TargetAmount { .. } => "target_amount",
                 Pending::Targets { .. } => "targets",
                 Pending::Offspring { .. } => "offspring",
@@ -17486,6 +17505,8 @@ impl Game {
                 .collect(),
             uncounterable_spell_ids: self.uncounterable_spell_ids_view(),
             retarget: self.retarget_view(),
+            spell_copy_order: matches!(s.pending, Pending::SpellCopyOrder { .. })
+                .then(|| self.spell_copy_order().to_vec()),
             target_amount: owns_choice.then(|| self.target_amount_choice()).flatten(),
             delayed_spell_copies: self.delayed_spell_copy_view(),
             resolving: s
@@ -18329,6 +18350,13 @@ impl Game {
                         + resolution.proliferate.as_ref().map_or(0, |p| p.bytes())
                         + resolution.mana_payment.as_ref().map_or(0, |p| p.bytes())
                         + resolution.milled.len() * std::mem::size_of::<ObjectRef>()
+                        + resolution
+                            .remembered_resolution_casts
+                            .as_ref()
+                            .map_or(0, |rows| {
+                                std::mem::size_of::<Vec<u64>>()
+                                    + rows.len() * std::mem::size_of::<u64>()
+                            })
                         + resolution.remembered_objects.as_ref().map_or(0, |rows| {
                             std::mem::size_of::<Vec<ObjectRef>>()
                                 + rows.len() * std::mem::size_of::<ObjectRef>()

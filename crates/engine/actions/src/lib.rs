@@ -542,6 +542,7 @@ define_actions! {
     ChooseMergeOrder { first: ObjectRef },
     ChooseMutationPlacement { on_top: bool },
     FinishStackTargets,
+    ChooseSpellCopyOrder { original: u64 },
     FinishCraftMaterials,
     FinishAdditionalCostGroup,
     AllocateTargetAmount { amount: u64 },

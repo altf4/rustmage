@@ -2208,7 +2208,9 @@ impl Game {
         item: &SpellView,
         paid: Option<ResolutionPaidCast>,
         exile_on_graveyard: bool,
+        remember: bool,
     ) -> bool {
+        let mut seen = linear::IdSet::default();
         let remaining: Vec<_> = item
             .targets
             .iter()
@@ -2217,6 +2219,7 @@ impl Game {
                     self.same_target_object(*bound)
                         && self.state.objects[object.card as usize].zone == Zone::Graveyard
                         && self.state.objects[object.card as usize].is_card()
+                        && seen.insert(linear::identity(Some(*object)))
                 })
             })
             .collect();
@@ -2233,7 +2236,11 @@ impl Game {
             siege_transformed: false,
             spell_kinds: 0,
             paid,
-            casts_remaining: paid.map(|_| 1),
+            casts_remaining: if remember {
+                Some(u16::try_from(remaining.len()).capacity("resolution cast quota"))
+            } else {
+                paid.map(|_| 1)
+            },
             pending_cast: None,
             remaining_mana_value: None,
             alternative_cost: None,
@@ -2910,11 +2917,19 @@ impl Game {
                 *left = left.checked_sub(value).or_rollback("a legal budget cast");
             }
             free.pending_cast = None;
-            if self.resolution_cast_instruction()
-                == Some(Instruction::LookLibraryTopMayCastFreeOncePerTurn)
-            {
-                let item = self.state.active_resolution().item.clone();
-                self.record_optional_ability_use(&item);
+            match self.resolution_cast_instruction() {
+                Some(Instruction::LookLibraryTopMayCastFreeOncePerTurn) => {
+                    let item = self.state.active_resolution().item.clone();
+                    self.record_optional_ability_use(&item);
+                }
+                Some(Instruction::CastTargetedGraveyardFreeRemembering) => {
+                    self.state
+                        .active_resolution_mut()
+                        .remembered_resolution_casts
+                        .get_or_insert_default()
+                        .push(id);
+                }
+                _ => {}
             }
         }
     }

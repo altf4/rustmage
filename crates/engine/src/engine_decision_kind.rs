@@ -63,6 +63,7 @@ decision_kinds! {
     MergeOrdering(player),
     MutationPlacement(choice),
     Retarget(player),
+    SpellCopyOrder(player),
     ManaLotSpend(player),
     Replacement(player),
     CreatedToken(player),

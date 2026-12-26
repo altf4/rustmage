@@ -276,6 +276,12 @@ check_record!(
 );
 
 check_record!(
+    stack_copies::CopyState,
+    switch [],
+    replay [delayed, retarget, cohort]
+);
+
+check_record!(
     programs::RememberedDamage,
     switch [],
     replay [permanents, creatures_only, permanent_subtype, missing_colors, players, amount]
@@ -303,7 +309,8 @@ check_record!(
         proliferate, explore, manifest_sequence, evidence, item, mana_payment, forage,
         repeated_life_choice, target_library, program, pc, target_group,
         original_single_spell_card_target, moved_count, exiled_library_land,
-        exiled_library_nonland, remembered_draws, remembered_objects, remembered_copy_recipes,
+        exiled_library_nonland, remembered_draws, remembered_objects, remembered_resolution_casts,
+        remembered_copy_recipes,
         sacrificed_power, sacrificed_mana_value, discard_after, optional_wheel, color_sequence,
         discards, selected_discards, milled, discarded_card, discarded_kinds, milled_selection,
         library, selection, return_attachment, search, deferred_search_shuffle, search_result,

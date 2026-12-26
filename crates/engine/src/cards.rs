@@ -5183,6 +5183,13 @@ pub enum Instruction {
     },
     /// Cast the targeted cards for free and exile them if they would go to a graveyard.
     CastTargetedGraveyardFree,
+    /// Also retain the spell identities of the actual committed casts.
+    CastTargetedGraveyardFreeRemembering,
+    /// Copy the still-live remembered spells, after all the cast choices have finished.
+    CopyRememberedResolutionSpells {
+        minimum_x: u32,
+        copies: u16,
+    },
     /// Cast the targeted cards for free with no change to their normal destination.
     CastTargetedGraveyardFreeWithoutExile,
     CastOpponentGraveyardFreeThenExile,
