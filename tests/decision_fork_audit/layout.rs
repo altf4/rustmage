@@ -324,9 +324,20 @@ check_record!(
         hand, hand_library_search, zone_search, library_cast, deployment, piles, keep_types,
         sacrifice, links, card_names, entry_emblems, evidence_links, craft_links,
         free_cast_uses, free_cast_approvals, exile_zero_uses, graveyard_paid_permissions,
+        ordinary_graveyard_plays,
         paid_exile_allowances, collected_exiles, linked_exile_mode, linked_exile_selected,
         legendary_search, delayed_steps, play_grants, play_approvals, library_entry_counter,
         null_cast_links, secret_creature_types, hidden, last_public_exile_marker
+    ]
+);
+
+check_record!(
+    PaidGraveyardCastPermission,
+    switch [],
+    replay [
+        id, source, player, turn, entry_counter, additional_types, repeat_with_forage,
+        instant_sorcery_any_graveyard, exact_card, play_tapped, ordinary_play,
+        own_creature_target_surcharge
     ]
 );
 

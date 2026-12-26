@@ -1,4 +1,4 @@
-//! An attack grant can sacrifice relative to its grantor and trigger from its bearer.
+//! Exact optional sacrifices and independent reflexive triggers.
 
 use crate::support::*;
 use rustmage as _;
@@ -105,6 +105,76 @@ const LIFELINK_ARTIFACT: CardRules = CardRules {
 };
 const LARGE_BLOCKER: CardRules = CardRules {
     effect: Effect::Creature(3, 12),
+    ..CardRules::EMPTY
+};
+
+const SACRIFICE_ANOTHER_CREATURE: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    triggers: &[
+        TriggeredAbility {
+            condition: TriggerCondition::SelfEnters,
+            targets: TargetPlan::NONE,
+            program: &[Instruction::MaySacrificeReflexive {
+                filter: SacrificeFilter {
+                    kinds: 1,
+                    other: true,
+                    ..ANY_PERMANENT
+                },
+                ability: 1,
+            }],
+        },
+        TriggeredAbility {
+            condition: TriggerCondition::Reflexive,
+            targets: TargetPlan::Single(TargetSpec::one(CREATURE)),
+            program: &[Instruction::Destroy],
+        },
+    ],
+    ..CardRules::EMPTY
+};
+const SACRIFICE_VAMPIRE: CardRules = CardRules {
+    effect: Effect::Permanent,
+    activated: &[ActivatedAbility {
+        origin: ActivationOrigin::Battlefield,
+        cost: ActivationCost {
+            loyalty: Some(1),
+            ..ActivationCost::ZERO
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::MaySacrificeReflexive {
+            filter: SacrificeFilter {
+                subtype: Some("Vampire"),
+                ..ANY_PERMANENT
+            },
+            ability: 0,
+        }],
+        sorcery: true,
+        once_per_turn: false,
+        exhaust: false,
+        cycling: false,
+        guard: ActivationGuard::Always,
+    }],
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::Reflexive,
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
+        program: &[
+            Instruction::Damage(3),
+            Instruction::GainLife(PlayerSet::Controller, 3),
+        ],
+    }],
+    extras: &CardExtras {
+        starting_loyalty: 4,
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+const KINDRED_CHANGELING: CardRules = CardRules {
+    effect: Effect::Permanent,
+    keywords: Keywords::CHANGELING,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Type,
+        fragments: &[StaticAbilityFragment::Changeling],
+    }],
     ..CardRules::EMPTY
 };
 
@@ -277,4 +347,140 @@ fn another_artifact_can_be_the_bearer_or_a_new_incarnation_of_the_grantor() {
         assert_eq!(game.object_view(target).damage, 7);
         assert_eq!(game.state.players[player.index()].life, 27);
     }
+}
+
+#[test]
+fn optional_other_creature_sacrifice_precedes_the_reflexive_target() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &SACRIFICE_ANOTHER_CREATURE)]);
+    let player = Player::P0;
+    for has_target in [false, true] {
+        let mut game = scenario(player);
+        put(
+            &mut game,
+            player.other(),
+            "Rest in Peace",
+            Zone::Battlefield,
+        );
+        let land = put(&mut game, player, "Forest", Zone::Battlefield);
+        let ally = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+        let enemy =
+            has_target.then(|| put(&mut game, player.other(), "Bear Cub", Zone::Battlefield));
+        let source = put(&mut game, player, "Grizzly Bears", Zone::Hand);
+        cast(&mut game, source, None);
+        pass_pair(&mut game);
+        assert!(game.state.stack.last().unwrap().targets.is_empty());
+        pass_pair(&mut game);
+
+        assert_eq!(game.state.pending, Pending::EffectChoice { player });
+        let public = game.observe(player.other()).effect_choice.unwrap();
+        assert!(public.optional);
+        assert_eq!(public.candidates, [game.object_ref(ally)]);
+        let source = game.object_ref(source);
+        for illegal in [source.card, land].into_iter().chain(enemy) {
+            let object = game.object_ref(illegal);
+            assert!(!game.legal_actions().contains(&Action::Sacrifice { object }));
+            reject(&mut game, Action::Sacrifice { object });
+        }
+
+        let mut declined = game.clone();
+        act(&mut declined, Action::DeclineEffectPayment);
+        assert_eq!(declined.state.pending, Pending::Priority);
+        assert!(declined.state.stack.is_empty());
+        assert_eq!(declined.object_view(ally).zone, Zone::Battlefield);
+
+        let sacrificed = game.object_ref(ally);
+        act(&mut game, Action::Sacrifice { object: sacrificed });
+        assert_eq!(game.object_view(ally).zone, Zone::Exile);
+        assert_eq!(game.object_view(source.card).zone, Zone::Battlefield);
+        if let Some(enemy) = enemy {
+            choose_reflexive_target(&mut game, source, Target::Card(enemy));
+            let trigger = game.state.stack.last().unwrap();
+            let subject = trigger.reflexive_subject.as_ref().unwrap();
+            assert_eq!(subject.object, sacrificed);
+            assert_eq!(subject.additional_objects, [game.object_ref(ally)]);
+            settle(&mut game);
+            assert_eq!(game.object_view(enemy).zone, Zone::Exile);
+        } else {
+            assert_eq!(game.state.pending, Pending::Priority);
+            assert!(game.state.stack.is_empty());
+        }
+    }
+}
+
+#[test]
+fn loyalty_reflexive_accepts_kindred_vampire_and_requires_actual_sacrifice() {
+    struct Prevent;
+    impl Drop for Prevent {
+        fn drop(&mut self) {
+            zone_replacements::TEST_PREVENT_ZONE_MOVE.with(|rule| rule.set(None));
+        }
+    }
+
+    let walker = named("Sorin the Mirthless");
+    let kindred = named("Boggart Mischief");
+    let _rules =
+        fixture_rules::activate(&[(walker, &SACRIFICE_VAMPIRE), (kindred, &KINDRED_CHANGELING)]);
+    let player = Player::P1;
+    let mut game = scenario(player);
+    let source = spawn(&mut game, player, walker, Zone::Hand);
+    let vampire = spawn(&mut game, player, kindred, Zone::Battlefield);
+    let opposing = spawn(&mut game, player.other(), kindred, Zone::Battlefield);
+    let ordinary = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    assert!(game.has_subtype(vampire, "Vampire"));
+    assert!(!game.is_creature(vampire));
+    cast(&mut game, source, None);
+    pass_pair(&mut game);
+    assert_eq!(game.counter_count(source, CounterKind::Loyalty), 4);
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: source,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    if game
+        .legal_actions()
+        .iter()
+        .any(|action| matches!(action, Action::PayCosts { .. }))
+    {
+        pay(&mut game);
+    }
+    assert_eq!(game.counter_count(source, CounterKind::Loyalty), 5);
+    assert!(game.state.stack.last().unwrap().targets.is_empty());
+    pass_pair(&mut game);
+    assert_eq!(game.state.pending, Pending::EffectChoice { player });
+    let exact = game.object_ref(vampire);
+    let sacrifice = Action::Sacrifice { object: exact };
+    for illegal in [source, opposing, ordinary] {
+        let object = game.object_ref(illegal);
+        assert!(!game.legal_actions().contains(&Action::Sacrifice { object }));
+        reject(&mut game, Action::Sacrifice { object });
+    }
+    assert!(game.legal_actions().contains(&sacrifice));
+
+    let mut prevented = game.clone();
+    {
+        let _prevent = Prevent;
+        zone_replacements::TEST_PREVENT_ZONE_MOVE.with(|rule| rule.set(Some(exact)));
+        act(&mut prevented, sacrifice.clone());
+    }
+    assert_eq!(prevented.object_ref(vampire), exact);
+    assert_eq!(prevented.object_view(vampire).zone, Zone::Battlefield);
+    assert_eq!(prevented.state.pending, Pending::Priority);
+    assert!(prevented.state.stack.is_empty());
+    assert_eq!(prevented.state.players[player.index()].life, 20);
+    assert_eq!(prevented.counter_count(source, CounterKind::Loyalty), 5);
+
+    act(&mut game, sacrifice);
+    assert_eq!(game.object_view(vampire).zone, Zone::Graveyard);
+    let target = Target::Player(player.other());
+    act(&mut game, Action::ChooseTarget { target });
+    let trigger = game.state.stack.last().unwrap();
+    assert_eq!(trigger.kind, StackKind::TriggeredAbility { ability: 0 });
+    assert_eq!(trigger.source.unwrap().object, game.object_ref(source));
+    assert_eq!(trigger.targets[0].target, target);
+    settle(&mut game);
+    assert_eq!(game.state.players[player.index()].life, 23);
+    assert_eq!(game.state.players[player.other().index()].life, 17);
 }

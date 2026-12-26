@@ -1915,6 +1915,8 @@ pub enum LibrarySelectionCount {
     ControlledColors,
     /// At most one distinct card per enabled type. One card can fill only one slot.
     DistinctCardTypes(u16),
+    /// Up to one distinct card per listed creature type. One card can fill only one slot.
+    DistinctCreatureTypes(&'static [&'static str]),
     /// One card for each of two groups. Multiple types within a group share its slot.
     OnePerKindGroup([u16; 2]),
     DistinctNoncreatureSpellTypesThisTurn,
@@ -2367,6 +2369,7 @@ pub enum CostAction {
     TapPermanents(u16),
     SacrificeRange { minimum: u16 },
     ExileGraveyardRange { minimum: u16 },
+    ExileGraveyardCards(u16),
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -3292,6 +3295,10 @@ impl EffectChoiceKind {
                 action: CostAction::ExileGraveyardRange { minimum },
                 ..
             } => Self::ExileGraveyardRange { minimum },
+            Self::FilteredCost {
+                action: CostAction::ExileGraveyardCards(count),
+                ..
+            } => Self::ExileGraveyardCards(u32::from(count)),
             other => other,
         }
     }
@@ -5008,6 +5015,8 @@ pub enum Instruction {
     GrantTargetedGraveyardCastWithExileReplacement,
     /// This turn the targeted graveyard card may be played; a permanent played by this route enters tapped.
     GrantTargetedGraveyardPlayTapped,
+    /// Allow ordinary plays of the exact legendary cards now in the controller's graveyard.
+    GrantLegendaryGraveyardPlayThisTurn,
     /// The granted cast costs more unless it targets a creature its caster controls.
     GrantTargetedGraveyardCastUnlessOwnCreature {
         increase: u32,
@@ -5763,6 +5772,11 @@ pub enum Instruction {
     MaySacrificeSourceReflexive {
         ability: u16,
     },
+    /// Offer one filtered permanent sacrifice and queue a separate trigger if it happens.
+    MaySacrificeReflexive {
+        filter: SacrificeFilter,
+        ability: u16,
+    },
     /// Filter a sacrifice relative to the exact ability grantor; the bearer owns the reflexive trigger.
     MaySacrificeForGrantedReflexive {
         filter: SacrificeFilter,
@@ -6426,6 +6440,8 @@ pub enum Instruction {
         filters: &'static [BattlefieldFilter],
         exile: bool,
     },
+    /// Exile the exact surviving source and the filtered battlefield group simultaneously.
+    ExileSourceAndBattlefieldGroup(&'static [BattlefieldFilter]),
     /// Simultaneously destroy other permanents with none of these live kinds or subtype.
     DestroyOtherPermanentsExcept {
         kinds: u16,
@@ -6631,6 +6647,9 @@ pub enum Instruction {
     ExileTargetAndItsControllersSameNameTokens,
     /// Return all permanents with none of these live card types simultaneously.
     ReturnPermanentsWithoutKinds(u16),
+    /// Save the number of controlled nontokens moved by the return as MovedCount,
+    /// including moves redirected to another zone.
+    ReturnPermanentsWithoutKindsCountControlledNontokens(u16),
     ReturnBattlefield {
         filters: &'static [BattlefieldFilter],
         attacking: bool,
@@ -8552,6 +8571,12 @@ pub enum Instruction {
         stats: Stats,
         keywords: Keywords,
     },
+    /// Grow each current controlled creature with the given effective name through cleanup.
+    GrowNamedControlledCreatures {
+        name: &'static str,
+        power: i32,
+        toughness: i32,
+    },
     /// Freeze a non-targeted permanent set and one scalar at resolution.
     GrowPermanentGroup {
         filters: &'static [BattlefieldFilter],
@@ -10160,6 +10185,8 @@ pub enum StatValue {
     MulticoloredPermanentsYouControl,
     /// Live battlefield permanents owned by this player and controlled by the opponent.
     OwnedPermanentsOpponentsControl,
+    /// Live battlefield permanents controlled by this player and owned by another player.
+    ControlledPermanentsOpponentsOwn,
     /// Exclude the exact source incarnation from the current controlled creatures.
     OtherLegendaryCreaturesYouControl,
     HasEnduringStory,
@@ -10257,6 +10284,8 @@ pub enum StatValue {
         subtype: &'static str,
     },
     DistinctManaValues(CountFilter),
+    /// Distinct printed mana costs of nonland cards in the controller's graveyard.
+    DistinctOwnGraveyardNonlandManaCosts,
     DistinctManaValuesWithCounter {
         filter: CountFilter,
         counter: CounterKind,
@@ -13498,6 +13527,8 @@ pub enum ActivationGuard {
     OpponentNoncombatDamageThisTurn,
     OpponentWasDealtLegendaryCombatDamageThisTurn,
     SourceAttackedThisTurn,
+    /// The source is currently an attacking creature.
+    SourceCurrentlyAttacking,
     /// The bearer's declared attack and this ability's activation quota.
     Boast,
     /// A missing ability cannot be activated, even with a zero cost.
@@ -13574,6 +13605,7 @@ impl ActivationGuard {
             | Self::SourceSolved
             | Self::RevealChosenSecretCreatureType
             | Self::SourceAttackedThisTurn
+            | Self::SourceCurrentlyAttacking
             | Self::Boast
             | Self::CastInstantSorceryThisTurn
             | Self::ScriedOrSurveilledThisTurn

@@ -1,9 +1,22 @@
 //! Owned library selections, including public sequential picks.
+use super::ability_world::CharacteristicWorld;
 use super::*;
 use crate::cards::{
     LibraryLook, LibraryPickDestination, LibraryRemainder, LibrarySelectionCount,
     LibrarySelectionEffect, LibrarySelectionFilter, LibrarySelectionSpec,
 };
+fn creature_type_slot_mask(
+    query: &characteristic_query::CharacteristicQuery<'_>,
+    card: CardId,
+    types: &[&str],
+) -> u16 {
+    let definition = query.definition(card);
+    let subtypes = query.subtypes(card);
+    types.iter().enumerate().fold(0, |mask, (slot, subtype)| {
+        mask | ((subtypes.has(definition, subtype) as u16) << slot)
+    })
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum TopLandStage {
@@ -665,6 +678,22 @@ impl Game {
             _ => item.controller,
         };
         let mut spec = effect.spec;
+        if let LibrarySelectionCount::DistinctCreatureTypes(types) = spec.count {
+            assert!(
+                spec.optional,
+                "distinct creature types are an up-to selection"
+            );
+            assert!(
+                types.len() <= u16::BITS as usize,
+                "creature type slot capacity"
+            );
+            assert!(
+                types
+                    .iter()
+                    .enumerate()
+                    .all(|(index, ty)| !types[..index].contains(ty))
+            );
+        }
         if spec.count == LibrarySelectionCount::DistinctNoncreatureSpellTypesThisTurn {
             spec.count = LibrarySelectionCount::DistinctCardTypes(
                 self.state.players[chooser.index()]
@@ -800,6 +829,7 @@ impl Game {
         } else if remembers_hand && spec.reveal {
             self.remember_library_top(owner, remaining[0]);
         }
+        let query = self.characteristic_query();
         let eligible: Vec<_> = remaining
             .iter()
             .copied()
@@ -816,6 +846,9 @@ impl Game {
                     && match spec.count {
                         LibrarySelectionCount::DistinctCardTypes(kinds) => {
                             self.current_kinds(r.card) & kinds != 0
+                        }
+                        LibrarySelectionCount::DistinctCreatureTypes(types) => {
+                            creature_type_slot_mask(&query, r.card, types) != 0
                         }
                         _ => true,
                     }
@@ -881,6 +914,13 @@ impl Game {
                 .or_rollback("available colors")
                 .count_ones() as usize,
             LibrarySelectionCount::DistinctCardTypes(kinds) => kinds.count_ones() as usize,
+            LibrarySelectionCount::DistinctCreatureTypes(types) => {
+                let masks: Vec<_> = eligible
+                    .iter()
+                    .map(|object| creature_type_slot_mask(&query, object.card, types))
+                    .collect();
+                card_type_assignment::maximum_distinct_type_count(&masks) as usize
+            }
             LibrarySelectionCount::OnePerKindGroup(_) => 2,
             LibrarySelectionCount::DistinctNoncreatureSpellTypesThisTurn => {
                 unreachable!("type mask was sampled when selection began")
@@ -1185,8 +1225,14 @@ impl Game {
         let eligible = linear::IdSet::objects(&frame.eligible);
         let mut spent = 0u128;
         let mut powers = linear::IdSet::default();
+        let mut subtype_slots = [0; u16::BITS as usize];
         let query = self.characteristic_query();
         match frame.spec.count {
+            LibrarySelectionCount::DistinctCreatureTypes(types) => {
+                for (mask, object) in subtype_slots.iter_mut().zip(&frame.selected) {
+                    *mask = creature_type_slot_mask(&query, object.card, types);
+                }
+            }
             LibrarySelectionCount::DistinctPower => {
                 for r in &frame.selected {
                     powers.insert(query.stats(r.card).power.cast_unsigned());
@@ -1254,6 +1300,15 @@ impl Game {
                         .map(|reference| self.current_kinds(reference.card) & kinds)
                         .collect();
                     card_type_assignment::distinct_type_assignment(&masks)
+                }
+                LibrarySelectionCount::DistinctCreatureTypes(types) => {
+                    let selected = frame.selected.len();
+                    if selected >= types.len() {
+                        return false;
+                    }
+                    let mut masks = subtype_slots;
+                    masks[selected] = creature_type_slot_mask(&query, object.card, types);
+                    card_type_assignment::distinct_type_assignment(&masks[..=selected])
                 }
                 LibrarySelectionCount::DistinctPower => {
                     !powers.contains(query.stats(object.card).power.cast_unsigned())

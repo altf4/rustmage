@@ -2036,6 +2036,9 @@ impl<'g> FundingState<'g> {
                     )
                     .is_some()
             }
+            ActivationGuard::SourceCurrentlyAttacking => {
+                ability_world::CharacteristicWorld::attacking(self, source)
+            }
             ActivationGuard::SourceAttackedThisTurn | ActivationGuard::Boast => {
                 ability_evaluation::attacked(self.game, self.reference(source))
             }

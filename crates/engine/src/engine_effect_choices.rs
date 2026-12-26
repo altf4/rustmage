@@ -4431,8 +4431,10 @@ impl Game {
             }
             return false;
         }
-        if let Some(Instruction::MaySacrificeForGrantedReflexive { ability, .. }) =
-            instruction.copied()
+        if let Some(
+            Instruction::MaySacrificeReflexive { ability, .. }
+            | Instruction::MaySacrificeForGrantedReflexive { ability, .. },
+        ) = instruction.copied()
         {
             let controller = resolution.item.controller;
             if let Some(&object) = choice.selected[controller.index()].first()
@@ -4441,8 +4443,8 @@ impl Game {
                     .sacrifice_cost_batch_outcome(&[(controller, object.card)])
                     .is_some_and(|receipt| receipt.count != 0)
             {
-                // The bearer might have been the sacrifice. Use the packet with
-                // its updated departure facts to create the independent trigger.
+                // Sacrificing the source can update its last known information
+                // before the separate reflexive trigger takes its own targets.
                 let item = self.state.active_resolution().item.clone();
                 self.queue_reflexive_objects(&item, ability, item.reflexive_action_objects());
             }

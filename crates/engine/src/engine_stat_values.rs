@@ -598,6 +598,13 @@ impl Game {
                         && object.controller != owner
                 })
                 .count() as i128,
+            StatValue::ControlledPermanentsOpponentsOwn => objects()
+                .filter(|(_, object)| {
+                    object.zone == Zone::Battlefield
+                        && object.controller == owner
+                        && object.owner != owner
+                })
+                .count() as i128,
             StatValue::TappedCount(filter) | StatValue::UntappedCount(filter) => {
                 let tapped = matches!(value, StatValue::TappedCount(_));
                 objects()
@@ -1229,6 +1236,38 @@ impl Game {
                             && subtypes(id).has(object.card, typ.name())
                     })
                     .count() as i128
+            }
+            StatValue::DistinctOwnGraveyardNonlandManaCosts => {
+                // The catalogue bounds both the set of distinct costs and the
+                // number of symbols in each cost, independently of board size.
+                let costs: std::collections::BTreeSet<_> = objects()
+                    .filter(|&(id, object)| {
+                        object.owner == owner
+                            && object.zone == Zone::Graveyard
+                            && object.is_card()
+                            && kinds(id, object) & 2 == 0
+                    })
+                    .filter_map(|(_, object)| {
+                        let cost = object.card.front_face().info().mana_cost;
+                        if cost.is_empty() {
+                            return None;
+                        }
+                        // Split cards combine their generic totals. Other symbols
+                        // stay separate, including hybrid and Phyrexian symbols.
+                        let mut generic = 0u64;
+                        let mut symbols = std::collections::BTreeMap::new();
+                        for (symbol, _) in cost.split('{').skip(1).filter_map(|s| s.split_once('}'))
+                        {
+                            if let Ok(amount) = symbol.parse::<u32>() {
+                                generic += u64::from(amount);
+                            } else {
+                                *symbols.entry(symbol).or_insert(0u32) += 1;
+                            }
+                        }
+                        Some((generic, symbols))
+                    })
+                    .collect();
+                costs.len() as i128
             }
             StatValue::DistinctManaValues(filter)
             | StatValue::DistinctManaValuesWithCounter { filter, .. } => {

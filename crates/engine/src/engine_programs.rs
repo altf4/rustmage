@@ -9655,6 +9655,9 @@ impl Game {
                 Instruction::MoveBattlefield { filters, exile } => {
                     self.move_battlefield_group(&item, filters, exile);
                 }
+                Instruction::ExileSourceAndBattlefieldGroup(filters) => {
+                    self.exile_source_and_battlefield_group(&item, filters);
+                }
                 Instruction::DestroyOtherPermanentsExcept { kinds, subtype } => {
                     self.destroy_other_permanents_except(&item, kinds, subtype);
                 }
@@ -10114,8 +10117,14 @@ impl Game {
                     self.exile_target_and_matching_tokens(&item)
                 }
                 Instruction::DestroyTargetNameGroup => self.destroy_target_name_group(&item),
-                Instruction::ReturnPermanentsWithoutKinds(excluded) => {
-                    self.return_permanents_without_kinds(excluded);
+                Instruction::ReturnPermanentsWithoutKinds(excluded)
+                | Instruction::ReturnPermanentsWithoutKindsCountControlledNontokens(excluded) => {
+                    let count_for = matches!(
+                        instruction,
+                        Instruction::ReturnPermanentsWithoutKindsCountControlledNontokens(_)
+                    )
+                    .then_some(item.controller);
+                    self.return_permanents_without_kinds(excluded, count_for);
                 }
                 Instruction::ReturnBattlefield {
                     filters,
@@ -12376,7 +12385,8 @@ impl Game {
                         return Ok(());
                     }
                 }
-                Instruction::MaySacrificeForGrantedReflexive { filter, .. } => {
+                Instruction::MaySacrificeReflexive { filter, .. }
+                | Instruction::MaySacrificeForGrantedReflexive { filter, .. } => {
                     if self.start_effect_choice(
                         &item,
                         EffectChoiceKind::Sacrifice,
@@ -19129,6 +19139,9 @@ impl Game {
                         graveyard_paid_casts::PaidGraveyardGrant::InstantSorceryAnyGraveyard,
                     );
                 }
+                Instruction::GrantLegendaryGraveyardPlayThisTurn => {
+                    self.grant_legendary_graveyard_play_this_turn(&item);
+                }
                 Instruction::GrantTargetedGraveyardCastWithExileReplacement
                 | Instruction::GrantTargetedGraveyardPlayTapped
                 | Instruction::GrantTargetedGraveyardCastUnlessOwnCreature { .. } => {
@@ -19650,6 +19663,13 @@ impl Game {
                     keywords,
                 } => {
                     self.boost_controlled_permanents(&item, filter, stats, keywords);
+                }
+                Instruction::GrowNamedControlledCreatures {
+                    name,
+                    power,
+                    toughness,
+                } => {
+                    self.grow_named_controlled_creatures(item.controller, name, power, toughness);
                 }
                 Instruction::GrowPermanentGroup {
                     filters,

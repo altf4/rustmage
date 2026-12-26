@@ -493,3 +493,37 @@ fn entering_attacking_or_returning_after_a_blink_does_not_supply_a_boast_declara
     assert_eq!(game.object_view(declared).zone, Zone::Battlefield);
     reject(&mut game, activation(declared, 0));
 }
+
+#[test]
+fn an_attacking_only_activation_ends_with_combat() {
+    const ONLY_ATTACKING: ActivatedAbility = ActivatedAbility {
+        guard: ActivationGuard::SourceCurrentlyAttacking,
+        ..BOAST
+    };
+    const CARD_RULES: CardRules = CardRules {
+        activated: &[ONLY_ATTACKING],
+        ..FIGHTER
+    };
+    let card = Card::GrizzlyBears;
+    let _rules = fixture_rules::activate(&[(card, &CARD_RULES)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let source = spawn(&mut game, player, card, Zone::Battlefield);
+    let action = activation(source, 0);
+    reject(&mut game, action.clone());
+    declare(&mut game, source);
+
+    assert!(game.legal_actions().contains(&action));
+    start(&mut game, action.clone());
+    settle(&mut game);
+    assert_eq!(game.state.players[player.index()].life, 23);
+    for _ in 0..32 {
+        if game.state.step == Step::Main2 && game.state.pending == Pending::Priority {
+            break;
+        }
+        advance(&mut game);
+    }
+    assert_eq!(game.state.step, Step::Main2);
+    assert!(!game.legal_actions().contains(&action));
+    reject(&mut game, action);
+}

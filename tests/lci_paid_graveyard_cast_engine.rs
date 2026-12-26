@@ -631,3 +631,212 @@ fn a_printed_graveyard_warp_keeps_its_separate_permission_and_payment() {
     assert!(!g.has_subtype(spell, "Vampire"));
     assert_eq!(g.observe(p).paid_graveyard_cast_permissions, permissions);
 }
+
+const LEGENDARY_GRAVEYARD_PLAY: CardRules = CardRules {
+    effect: Effect::Permanent,
+    activated: &[ActivatedAbility {
+        exhaust: false,
+        guard: ActivationGuard::Always,
+        origin: ActivationOrigin::Battlefield,
+        cycling: false,
+        cost: ActivationCost {
+            additional: Some(AdditionalCost {
+                kind: EffectChoiceKind::FilteredCost {
+                    action: CostAction::ExileGraveyardCards(2),
+                    any: &[CostMatch::Legendary],
+                },
+                filter: SacrificeFilter {
+                    keywords: Keywords::NONE,
+                    source_only: false,
+                    kinds: 0,
+                    nonland: false,
+                    other: false,
+                    tokens: None,
+                    artifact_enchantment_or_token: false,
+                    subtype: None,
+                },
+            }),
+            ..ActivationCost::ZERO
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::GrantLegendaryGraveyardPlayThisTurn],
+        sorcery: false,
+        once_per_turn: false,
+    }],
+    ..CardRules::EMPTY
+};
+
+fn select_payment(game: &Game, card: CardId) -> Action {
+    Action::ChooseAdditionalCost {
+        object: game.object_ref(card),
+    }
+}
+
+fn play_legend_from_graveyard(game: &Game, card: CardId) -> Option<Action> {
+    let exact = game.object_ref(card);
+    game.legal_actions().into_iter().find(|action| {
+        matches!(
+            *action,
+            Action::AnnounceGraveyardPaid {
+                object,
+                face: CastFace::Normal,
+                method: CastMethod::Normal,
+                flash_surcharge: false,
+                ..
+            } | Action::PlayGrantedGraveyardLand { object, face: CastFace::Normal, .. }
+                if object == exact
+        )
+    })
+}
+
+#[test]
+fn legendary_graveyard_play_snapshots_at_resolution_and_respects_incarnation() {
+    let grantor = card("Nutrient Block");
+    let _rules = fixture_rules::activate(&[(grantor, &LEGENDARY_GRAVEYARD_PLAY)]);
+    for player in [Player::P0, Player::P1] {
+        let opponent = player.other();
+        let mut game = scenario(player);
+        let source = spawn(&mut game, player, grantor, Zone::Battlefield);
+        let first_cost = put(&mut game, player, "Skrelv, Defector Mite", Zone::Graveyard);
+        let second_cost = put(
+            &mut game,
+            player,
+            "Thalia, Guardian of Thraben",
+            Zone::Graveyard,
+        );
+        let ordinary = put(&mut game, player, "Hill Giant", Zone::Graveyard);
+        let foreign = put(&mut game, opponent, "The Irencrag", Zone::Graveyard);
+        let spell = put(&mut game, player, "The Irencrag", Zone::Graveyard);
+        let land = put(&mut game, player, "Boseiju, Who Endures", Zone::Hand);
+        let later = put(&mut game, player, "Eiganjo, Seat of the Empire", Zone::Hand);
+        let alternative = put(
+            &mut game,
+            player,
+            "Spider-Man, Web-Slinger",
+            Zone::Graveyard,
+        );
+        let counter = put(&mut game, opponent, "Counterspell", Zone::Hand);
+        let to_return = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+        game.state.objects[to_return as usize].tapped = true;
+
+        let activate = Action::AnnounceActivate {
+            card: source,
+            ability: 0,
+            counter_payment: Counters::default(),
+        };
+        let mut short = game.clone();
+        for unavailable in [second_cost, spell, alternative] {
+            short.move_object(unavailable, Zone::Hand);
+        }
+        reject(&mut short, activate.clone());
+        act(&mut game, activate);
+        for unacceptable in [ordinary, foreign, land] {
+            let choice = select_payment(&game, unacceptable);
+            reject(&mut game, choice);
+        }
+        let first = select_payment(&game, first_cost);
+        act(&mut game, first.clone());
+        reject(&mut game, first);
+        let second = select_payment(&game, second_cost);
+        act(&mut game, second);
+        if matches!(game.state.pending, Pending::PayCosts { .. }) {
+            pay(&mut game);
+        }
+        assert_eq!(game.object_view(first_cost).zone, Zone::Exile);
+        assert_eq!(game.object_view(second_cost).zone, Zone::Exile);
+        assert_eq!(game.object_view(spell).zone, Zone::Graveyard);
+        assert_eq!(game.state.stack.len(), 1);
+
+        game.move_object(source, Zone::Graveyard);
+        game.move_object(land, Zone::Graveyard);
+        settle(&mut game);
+        game.move_object(later, Zone::Graveyard);
+        for excluded in [ordinary, foreign, first_cost, second_cost, later] {
+            assert!(play_legend_from_graveyard(&game, excluded).is_none());
+        }
+        let play_land = play_legend_from_graveyard(&game, land).unwrap();
+        let cast_spell = play_legend_from_graveyard(&game, spell).unwrap();
+        let after_grant = game.snapshot();
+        let mut outside_main = game.clone();
+        outside_main.state.step = Step::Upkeep;
+        reject(&mut outside_main, play_land.clone());
+        reject(&mut outside_main, cast_spell.clone());
+
+        let mut spent_land_play = game.clone();
+        let landscape = put(&mut spent_land_play, player, "Forest", Zone::Hand);
+        act(&mut spent_land_play, Action::PlayLand { card: landscape });
+        reject(&mut spent_land_play, play_land.clone());
+        let mut replay = game.clone();
+        let index = replay
+            .legal_actions()
+            .iter()
+            .position(|a| *a == play_land)
+            .unwrap();
+        replay
+            .apply_index(player, replay.revision(), index)
+            .unwrap();
+        act(&mut game, play_land.clone());
+        assert_eq!(game.snapshot(), replay.snapshot());
+        assert_eq!(game.object_view(land).zone, Zone::Battlefield);
+        assert!(!game.object_view(land).tapped);
+        replay.restore(&after_grant).unwrap();
+        act(&mut replay, play_land);
+        assert_eq!(game.snapshot(), replay.snapshot());
+
+        let mut stale = game.clone();
+        stale.move_object(spell, Zone::Exile);
+        stale.move_object(spell, Zone::Graveyard);
+        reject(&mut stale, cast_spell.clone());
+        assert!(play_legend_from_graveyard(&stale, spell).is_none());
+        let mut countered = game.clone();
+        act(&mut countered, cast_spell);
+        pay(&mut countered);
+        let cast_info = countered.state.stack.last().unwrap().cast.unwrap();
+        assert_eq!(cast_info.origin, Zone::Graveyard);
+        assert!(!cast_info.permission_enters_tapped);
+        assert!(!cast_info.exile_on_graveyard);
+        act(&mut countered, Action::Pass);
+        cast(&mut countered, counter, Some(Target::Spell(spell)));
+        settle(&mut countered);
+        assert_eq!(countered.object_view(spell).zone, Zone::Graveyard);
+        assert!(play_legend_from_graveyard(&countered, spell).is_none());
+
+        let mut discounted = game.clone();
+        discounted.state.players[player.index()].mana = [1, 0, 0, 0, 0, 0];
+        choose(&mut discounted, |action| {
+            matches!(
+                action,
+                Action::AnnounceWebSlinging {
+                    card,
+                    origin: PaidCastOrigin::GraveyardPaid { .. },
+                    ..
+                } if *card == alternative
+            )
+        });
+        let return_creature = Action::PayWebSlingingReturn {
+            object: discounted.object_ref(to_return),
+        };
+        ready(&mut discounted, |g| {
+            g.legal_actions().contains(&return_creature)
+        });
+        act(&mut discounted, return_creature);
+        ready(&mut discounted, |g| g.state.announcing.is_none());
+        let cast_info = discounted.state.stack.last().unwrap().cast.unwrap();
+        assert_eq!(cast_info.method, CastMethod::WebSlinging);
+        assert_eq!(cast_info.payment, [1, 0, 0, 0, 0, 0]);
+        settle(&mut discounted);
+        assert_eq!(discounted.object_view(to_return).zone, Zone::Hand);
+        assert_eq!(discounted.object_view(alternative).zone, Zone::Battlefield);
+        assert!(!discounted.object_view(alternative).tapped);
+
+        game.begin_step(Step::End);
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        assert_eq!(game.state.active, opponent);
+        assert!(
+            game.observe(player)
+                .paid_graveyard_cast_permissions
+                .is_empty()
+        );
+    }
+}

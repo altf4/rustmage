@@ -785,3 +785,60 @@ fn a_nonempty_resolution_color_set_overwrites_and_expires() {
     pass_priority(&mut game);
     assert_eq!(game.object_view(creature).colors, GREEN);
 }
+
+#[test]
+fn a_named_creature_pump_uses_current_control_and_copiable_names() {
+    const PACK: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        activated: &[ActivatedAbility {
+            cost: ActivationCost::ZERO,
+            guard: ActivationGuard::Always,
+            origin: ActivationOrigin::Battlefield,
+            targets: TargetPlan::NONE,
+            program: &[Instruction::GrowNamedControlledCreatures {
+                name: "Grizzly Bears",
+                power: 1,
+                toughness: 0,
+            }],
+            sorcery: false,
+            cycling: false,
+            exhaust: false,
+            once_per_turn: false,
+        }],
+        ..CardRules::EMPTY
+    };
+
+    let card = Card::GrizzlyBears;
+    let _rules = fixture_rules::activate(&[(card, &PACK)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let source = spawn(&mut game, player, card, Zone::Battlefield);
+    let copy = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    game.set_copy_recipe(game.object_ref(copy), CopyRecipe::new(card));
+    let other = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let enemy = spawn(&mut game, player.other(), card, Zone::Battlefield);
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: source,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut game);
+    }
+    settle(&mut game);
+    assert_eq!(game.stats(source).power, 3);
+    assert_eq!(game.stats(copy).power, 3);
+    assert_eq!(game.stats(other).power, 2);
+    assert_eq!(game.stats(enemy).power, 2);
+    let late = spawn(&mut game, player, card, Zone::Battlefield);
+    assert_eq!(game.stats(late).power, 2);
+    game.begin_step(Step::End);
+    game.give_priority();
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    assert_eq!(game.stats(source).power, 2);
+    assert_eq!(game.stats(copy).power, 2);
+}

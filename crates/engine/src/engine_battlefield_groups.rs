@@ -2,6 +2,12 @@
 use super::*;
 use crate::cards::{AnimationSpec, ControlledPermanentFilter, PermanentGroupCounters};
 use ability_world::CharacteristicWorld;
+
+enum HandReturnCount {
+    OpposingControllers(Player),
+    ControlledNontokens(Player),
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn remove_abilities_exact(
@@ -238,6 +244,38 @@ impl Game {
             };
         }
     }
+    pub(super) fn grow_named_controlled_creatures(
+        &mut self,
+        player: Player,
+        name: &'static str,
+        power: i32,
+        toughness: i32,
+    ) {
+        use ability_world::CharacteristicWorld;
+        let query = self.characteristic_query();
+        let recipients: Vec<_> = self
+            .state
+            .objects
+            .iter()
+            .enumerate()
+            .filter_map(|(index, object)| {
+                let id = index as CardId;
+                (object.zone == Zone::Battlefield
+                    && object.controller == player
+                    && query.kinds(id) & 1 != 0
+                    && crate::card_names::same_name(query.name(id), name))
+                .then_some(id)
+            })
+            .collect();
+        let growth = Stats {
+            power: i128::from(power),
+            toughness: i128::from(toughness),
+        };
+        for id in recipients {
+            self.state.objects[id as usize].growth += growth;
+        }
+    }
+
     pub(super) fn grow_permanent_group_scaled(
         &mut self,
         item: &SpellView,
@@ -467,6 +505,22 @@ impl Game {
         self.move_battlefield_ids(ids, exile);
     }
 
+    pub(super) fn exile_source_and_battlefield_group(
+        &mut self,
+        item: &SpellView,
+        filters: &[BattlefieldFilter],
+    ) {
+        let mut ids = self.battlefield_group(item, filters);
+        if let Some(source) = item.source
+            && self.on_battlefield(source.id)
+            && self.object_ref(source.id) == source.object
+            && let Err(index) = ids.binary_search(&source.id)
+        {
+            ids.insert(index, source.id);
+        }
+        self.move_battlefield_ids(ids, true);
+    }
+
     pub(super) fn destroy_other_permanents_except(
         &mut self,
         item: &SpellView,
@@ -560,7 +614,11 @@ impl Game {
         // choices. The result count survives that pause before later instructions.
         self.finish_zone_events(&events, &sources);
     }
-    pub(super) fn return_permanents_without_kinds(&mut self, excluded: u16) {
+    pub(super) fn return_permanents_without_kinds(
+        &mut self,
+        excluded: u16,
+        count_for: Option<Player>,
+    ) {
         let cards = self
             .state
             .objects
@@ -572,7 +630,7 @@ impl Game {
                     .then_some(id)
             })
             .collect::<Vec<_>>();
-        self.return_battlefield_ids(&cards, None);
+        self.return_battlefield_ids(&cards, count_for.map(HandReturnCount::ControlledNontokens));
     }
 
     pub(super) fn return_battlefield_group(
@@ -604,24 +662,43 @@ impl Game {
             .collect();
         // One frozen group preserves simultaneous departure/LKI. The existing
         // zone mover returns stolen objects to their owners and handles tokens.
-        self.return_battlefield_ids(&ids, count_opposing_controllers.then_some(item.controller));
+        self.return_battlefield_ids(
+            &ids,
+            count_opposing_controllers
+                .then_some(HandReturnCount::OpposingControllers(item.controller)),
+        );
     }
 
-    fn return_battlefield_ids(&mut self, ids: &[CardId], count_against: Option<Player>) {
+    fn return_battlefield_ids(&mut self, ids: &[CardId], count: Option<HandReturnCount>) {
         let events = self.move_objects_raw(ids, Zone::Hand);
-        if let Some(controller) = count_against {
-            let controllers = events
-                .iter()
-                .filter(|event| {
-                    event.moved
-                        && event.destination == Zone::Hand
-                        && event.before.controller != controller
-                })
-                .fold(0u8, |mask, event| {
-                    mask | (1 << event.before.controller.index())
-                });
-            self.state.active_resolution_mut().moved_count =
-                Some(u64::from(controllers.count_ones()));
+        if let Some(count) = count {
+            let moved = match count {
+                HandReturnCount::OpposingControllers(controller) => {
+                    let controllers = events
+                        .iter()
+                        .filter(|event| {
+                            event.moved
+                                && event.destination == Zone::Hand
+                                && event.before.controller != controller
+                        })
+                        .fold(0u8, |mask, event| {
+                            mask | (1 << event.before.controller.index())
+                        });
+                    u64::from(controllers.count_ones())
+                }
+                HandReturnCount::ControlledNontokens(controller) => u64::try_from(
+                    events
+                        .iter()
+                        .filter(|event| {
+                            event.moved
+                                && event.before.controller == controller
+                                && !event.before.is_token()
+                        })
+                        .count(),
+                )
+                .capacity("return result count exhausted"),
+            };
+            self.state.active_resolution_mut().moved_count = Some(moved);
         }
         self.finish_zone_events(&events, &[]);
     }

@@ -10106,8 +10106,8 @@ impl Game {
                     Action::PlayGrantedGraveyardLand {
                         object, permission, ..
                     } => {
-                        self.consume_graveyard_land_grant(permission);
-                        (object.card, true)
+                        let tapped = self.consume_graveyard_land_grant(object, permission);
+                        (object.card, tapped)
                     }
                     Action::PlayLand { card } => (card, false),
                     Action::PlayGraveyardPermanent {
@@ -17128,10 +17128,24 @@ impl Game {
                     .collect()
             }),
             embalm_abilities: self.embalm_views(),
-            paid_graveyard_cast_permissions: s
-                .linked_choices
-                .as_ref()
-                .map_or_else(Vec::new, |state| state.graveyard_paid_permissions.to_vec()),
+            paid_graveyard_cast_permissions: s.linked_choices.as_ref().map_or_else(
+                Vec::new,
+                |state| {
+                    state
+                        .graveyard_paid_permissions
+                        .iter()
+                        .chain(state.ordinary_graveyard_plays.iter().flat_map(|rows| {
+                            rows.values().filter(|row| {
+                                row.exact_card.is_some_and(|object| {
+                                    self.object_ref(object.card) == object
+                                        && s.objects[object.card as usize].zone == Zone::Graveyard
+                                })
+                            })
+                        }))
+                        .copied()
+                        .collect()
+                },
+            ),
             graveyard_cast_permissions: s.graveyard_cast_permissions.as_ref().map_or_else(
                 Vec::new,
                 |rows| {

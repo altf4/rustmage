@@ -409,6 +409,9 @@ impl Game {
             }
             ActivationGuard::Never => false,
             ActivationGuard::Always => true,
+            ActivationGuard::SourceCurrentlyAttacking => {
+                ability_world::CharacteristicWorld::attacking(self, source)
+            }
             ActivationGuard::SourceAttackedThisTurn | ActivationGuard::Boast => {
                 ability_evaluation::attacked(self, self.object_ref(source))
             }
