@@ -509,8 +509,9 @@ fn chandras_flame_wave_damages_the_target_player_and_their_creatures_before_the_
     cast(&mut game, spell, Some(Target::Player(Q)));
     pass_pair(&mut game);
     assert_eq!(game.state.players[Q.index()].life, 18);
-    assert_eq!(game.object_view(theirs).zone, Zone::Graveyard);
-    assert!(game.on_battlefield(ours));
+    assert_eq!(game.object_view(theirs).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(theirs).damage, 2);
+    assert_eq!(game.object_view(ours).damage, 0);
     reject(
         &mut game,
         Action::ChooseSearchZones {
@@ -529,6 +530,8 @@ fn chandras_flame_wave_damages_the_target_player_and_their_creatures_before_the_
     act(&mut game, Action::ChooseSearch { card: walker });
     act(&mut game, Action::FinishSearch);
     settle(&mut game);
+    assert_eq!(game.object_view(theirs).zone, Zone::Graveyard);
+    assert!(game.on_battlefield(ours));
     assert_eq!(game.object_view(walker).zone, Zone::Hand);
     assert_eq!(game.state.players[P.index()].library, library);
     assert!(
@@ -545,11 +548,18 @@ fn chandras_outrage_damages_the_live_controller_and_loses_both_effects_with_the_
     let spell = put(&mut game, P, "Chandra's Outrage", Zone::Hand);
     cast(&mut game, spell, Some(Target::Card(victim)));
 
+    let mut opposing = game.clone();
+    settle(&mut opposing);
+    assert_eq!(opposing.object_view(victim).damage, 4);
+    assert_eq!(opposing.state.players[P.index()].life, 20);
+    assert_eq!(opposing.state.players[Q.index()].life, 18);
+
     let mut stale = game.clone();
     stale.move_object(victim, Zone::Exile);
     stale.move_object(victim, Zone::Battlefield);
     settle(&mut stale);
     assert_eq!(stale.object_view(victim).damage, 0);
+    assert_eq!(stale.state.players[P.index()].life, 20);
     assert_eq!(stale.state.players[Q.index()].life, 20);
 
     game.change_controller(game.object_ref(victim), P);
@@ -621,6 +631,7 @@ fn chandra_flames_fury_loyalty_abilities_separate_targets_from_damage_recipients
     settle(&mut split);
     assert_eq!(split.counter_count(chandra, CounterKind::Loyalty), 2);
     assert_eq!(split.object_view(foe).damage, 4);
+    assert_eq!(split.state.players[P.index()].life, 20);
     assert_eq!(split.state.players[Q.index()].life, 18);
 
     game.add_counter(chandra, CounterKind::Loyalty, 4);

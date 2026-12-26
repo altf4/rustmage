@@ -26,7 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         loyalty(
             -2,
             one(TargetRule::Creature),
-            &[Instruction::DamageTargetAndController {
+            &[Instruction::DamageWithController {
                 damage: 4,
                 controller_damage: 2,
             }],
