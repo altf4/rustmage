@@ -32,7 +32,7 @@ check_record!(
         first_counter_kind_events, cast_entry_counters, entry_values, noted_life,
         entered_this_turn, entered_creature_types, creature_entry_history, power_up_uses,
         copy_recipes, temporary_copies, copy_grant_origins, graveyard_entries, mayhem_discards,
-        battlefield_graveyard_entries, nightmare_cull, stack_copy_data, delayed_artifact_copies,
+        battlefield_graveyard_entries, combat_graveyard_entries, nightmare_cull, stack_copy_data, delayed_artifact_copies,
         delayed_attack_this_turn, declared_attack_history, delayed_target_events,
         delayed_opponent_attack_until_next_turn, delayed_main_mana, delayed_upkeep_tokens,
         modal_history, cycling_history, face_changes, room_state, ability_resolutions,

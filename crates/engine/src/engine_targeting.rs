@@ -4206,6 +4206,21 @@ impl Game {
                             && object.is_card()
                             && self.graveyard_entry_this_turn(self.object_ref(id))
                     }
+                    TargetPredicate::NotPutInGraveyardThisCombat => {
+                        // A combat damage trigger and its copies cannot remain on the
+                        // stack across a phase transition. Recheck exact arrivals in
+                        // the current combat, including those after damage was dealt.
+                        object.zone == Zone::Graveyard
+                            && object.is_card()
+                            && !self
+                                .state
+                                .combat_graveyard_entries
+                                .as_ref()
+                                .is_some_and(|rows| {
+                                    rows.binary_search_by_key(&id, |row| row.card)
+                                        .is_ok_and(|index| rows[index] == world.reference(id))
+                                })
+                    }
                     TargetPredicate::EnteredGraveyardFromBattlefieldThisTurn => {
                         object.zone == Zone::Graveyard
                             && object.is_card()

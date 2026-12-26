@@ -3,6 +3,7 @@ use super::*;
 use Instruction::*;
 
 pub(super) fn exercise(audit: &mut Audit) {
+    exact_combat_graveyard_arrivals(audit);
     distinct_graveyard_returns(audit);
     private_discards(audit);
     inspect_opponent(audit);
@@ -731,4 +732,56 @@ fn choose_a_hand_card_or_permanent_to_exile(audit: &mut Audit) {
                 .any(|card| card.id == object.card && card.zone == Zone::Exile)
         );
     }
+}
+
+fn exact_combat_graveyard_arrivals(audit: &mut Audit) {
+    const TARGETS: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
+        base: &TargetRule::Object {
+            zone: TargetZone::Graveyard,
+            kinds: 1 | PLANESWALKER_KIND,
+            relation: 0,
+            other: false,
+            nonland: false,
+            tapped: false,
+            min_mana: 0,
+            max_mana: u32::MAX,
+        },
+        predicate: TargetPredicate::NotPutInGraveyardThisCombat,
+    }));
+    const DONOR: CardRules = CardRules {
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::SourceCombatDamagePlayerOrPlaneswalker,
+            targets: TARGETS,
+            program: &[Instruction::ReturnToHand],
+        }],
+        ..opener(5, 4)
+    };
+    const MILL_ONE: CardRules = spell(&[Instruction::Mill(
+        PlayerSet::Controller,
+        MillAmount::Fixed(1),
+    )]);
+    let mut t = Deal::new(&["Opt", "Shock", "Hill Giant"])
+        .rules("Opt", &MILL_ONE)
+        .rules("Shock", &MILL_ONE)
+        .rules("Hill Giant", &DONOR)
+        .top(&["Bear Cub", "Grizzly Bears", "Forest"])
+        .start(audit);
+    t.resolve("Opt");
+    t.pass();
+    assert_eq!(t.game().state.step, Step::BeginCombat);
+    t.resolve("Shock");
+    t.until(K::Attackers);
+    t.act(Action::Attack {
+        card: t.id("Hill Giant"),
+    });
+    t.act(Action::FinishAttackers);
+    t.until(K::Targets);
+    let earlier = Action::ChooseTarget {
+        target: t.target("Bear Cub"),
+    };
+    let fresh = Action::ChooseTarget {
+        target: t.target("Grizzly Bears"),
+    };
+    assert!(!t.game().legal_actions().contains(&fresh));
+    t.act(earlier);
 }

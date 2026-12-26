@@ -3414,6 +3414,7 @@ struct State {
     temporary_copies: temporary_copy::Rows,
     copy_grant_origins: copy_grant_origins::Rows,
     graveyard_entries: Option<SharedVec<ObjectRef>>,
+    combat_graveyard_entries: Option<SharedVec<ObjectRef>>,
     mayhem_discards: Option<SharedVec<ObjectRef>>,
     battlefield_graveyard_entries: Option<SharedVec<ObjectRef>>,
     nightmare_cull: Option<Box<copy_characteristics::NightmareCull>>,
@@ -5385,6 +5386,7 @@ impl Game {
                 temporary_copies: None,
                 copy_grant_origins: None,
                 graveyard_entries: None,
+                combat_graveyard_entries: None,
                 mayhem_discards: None,
                 battlefield_graveyard_entries: None,
                 nightmare_cull: None,
@@ -15064,6 +15066,7 @@ impl Game {
         self.state.nontoken_creatures_died_this_turn = 0;
         self.state.non_zombie_creature_died_this_turn = false;
         self.state.graveyard_entries = None;
+        self.state.combat_graveyard_entries = None;
         self.state.mayhem_discards = None;
         self.state.battlefield_graveyard_entries = None;
         for (player, took_noncombat_damage) in self
@@ -18113,6 +18116,10 @@ impl Game {
             })
             + s.graveyard_entries.as_ref().map_or(0, |r| {
                 std::mem::size_of::<Vec<ObjectRef>>() + r.len() * std::mem::size_of::<ObjectRef>()
+            })
+            + s.combat_graveyard_entries.as_ref().map_or(0, |rows| {
+                std::mem::size_of::<Vec<ObjectRef>>()
+                    + rows.len() * std::mem::size_of::<ObjectRef>()
             })
             + s.battlefield_graveyard_entries.as_ref().map_or(0, |r| {
                 std::mem::size_of::<Vec<ObjectRef>>() + r.len() * std::mem::size_of::<ObjectRef>()

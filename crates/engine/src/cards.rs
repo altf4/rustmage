@@ -755,6 +755,8 @@ pub enum TargetPredicate {
     /// physical cards in its current controller's graveyard.
     ManaValueAtMostControllerGraveyardCards,
     EnteredGraveyardThisTurn,
+    /// Match a graveyard card whose current incarnation predates this combat.
+    NotPutInGraveyardThisCombat,
     /// The current graveyard incarnation came from the battlefield this turn.
     EnteredGraveyardFromBattlefieldThisTurn,
     /// This exact battlefield incarnation entered during the current turn.
