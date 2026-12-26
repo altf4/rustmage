@@ -150,5 +150,6 @@
     "oracle_text_sha256": "987e59e158b32d2b9b57019d6f133233d172d950e73ec5b80e632aefee80e919",
     "response_sha256": "100790203737efeeee48d37030fe1a3cf2df10e02a7b663dd97f1ad64f40f224"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_black_red.rs::thunderkin_awakener_reanimates_an_elemental_below_its_toughness_attacking_another_defender"
 }

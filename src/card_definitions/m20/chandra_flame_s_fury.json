@@ -85,5 +85,6 @@
     "oracle_text_sha256": "a65fc73c4399feb44dda982f73495feb64fc5f192c9b0a52d019bc3a36c24042",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_black_red.rs::chandra_flames_fury_loyalty_abilities_separate_targets_from_damage_recipients"
 }

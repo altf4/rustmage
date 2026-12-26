@@ -130,5 +130,6 @@
     "oracle_text_sha256": "7a1677d19d9410305ccb4abaa741d6a3f0ec4734c6376ed01e4465b3bb667e4a",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_black_red.rs::cavalier_of_night_targets_on_sacrifice_then_reanimates_an_eligible_card_when_it_dies"
 }

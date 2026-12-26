@@ -100,5 +100,6 @@
     "oracle_text_sha256": "278db5699ce8fc2b2509a83de0290105472dc7edd2709c3c6492866feed767cc",
     "response_sha256": "100790203737efeeee48d37030fe1a3cf2df10e02a7b663dd97f1ad64f40f224"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_black_red.rs::mask_creates_a_red_elemental_then_the_equipped_creature_pays_and_deals_damage"
 }

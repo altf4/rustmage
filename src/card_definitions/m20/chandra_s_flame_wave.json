@@ -70,5 +70,6 @@
     "oracle_text_sha256": "fe5b45ad2842f462f4be6fa49685b232f6fd8aa68d33544592510cd0187fc11f",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_black_red.rs::chandras_flame_wave_damages_the_target_player_and_their_creatures_before_the_required_search"
 }

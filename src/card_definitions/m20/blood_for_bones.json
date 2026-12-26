@@ -100,5 +100,6 @@
     "oracle_text_sha256": "d0d91aa8409fa6d1b9ea0d12323983cd45fc0abfa90c24d7a8369084466f58f6",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_black_red.rs::blood_for_bones_can_return_its_paid_sacrifice_and_requires_a_distinct_second_card"
 }

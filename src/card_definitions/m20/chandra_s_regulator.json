@@ -125,5 +125,6 @@
     "oracle_text_sha256": "78dbcd73befaafb1fdb71335fcdc3680b8f4fcf9ab70d7a51e6e937856df73bb",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_black_red.rs::regulator_pays_for_a_chandra_activation_copy_and_filters_its_discard_cost"
 }

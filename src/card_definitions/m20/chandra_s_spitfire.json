@@ -65,5 +65,6 @@
     "oracle_text_sha256": "981de13e0248bc79f4ad7ed2a0cb1d32c861b7eaec666da8437fc5044daaec1f",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_black_red.rs::chandras_spitfire_counts_noncombat_damage_events_to_the_opponent"
 }

@@ -100,5 +100,6 @@
     "oracle_text_sha256": "355cc49dc8c079dccc5456d6ff443d281348e2adce5c57199e00dc607c7f8f4c",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_black_red.rs::chandras_embercat_mana_pays_for_an_elemental_or_chandra_spell"
 }

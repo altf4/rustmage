@@ -160,5 +160,6 @@
     "oracle_text_sha256": "c53406448b9fd6c445d0bb2dae946dff9fc6e766bd7bba97c9c2c282838af2c2",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_black_red.rs::chandra_acolytes_three_loyalty_abilities_use_red_walkers_exact_tokens_and_paid_recasts"
 }

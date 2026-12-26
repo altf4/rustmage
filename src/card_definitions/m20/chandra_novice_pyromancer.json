@@ -90,5 +90,6 @@
     "oracle_text_sha256": "bd2ae4a8c56f51422f251322a7df4504f2de88e20128b51ea05a09107a3a541b",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_black_red.rs::chandra_novice_pyromancer_boosts_only_own_elementals_and_adds_mana_via_the_stack"
 }

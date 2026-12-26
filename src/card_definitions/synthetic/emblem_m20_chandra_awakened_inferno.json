@@ -45,5 +45,6 @@
     "oracle_text_sha256": "bb1cf35a12a1bc1794725a729fe68afd106e8d13b032ae2f22bae3bc6c39a5a2",
     "response_sha256": "3756f5819346a71ffb1e4c4e7eefda15689f02a14769a5db2cb5fce4d44b3443"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_black_red.rs::chandra_awakened_inferno_is_uncounterable_and_uses_the_emblems_own_upkeep"
 }
