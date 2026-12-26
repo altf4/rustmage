@@ -14011,6 +14011,11 @@ impl Game {
                         return Ok(());
                     }
                 }
+                Instruction::DiscardAnyRememberCount(players) => {
+                    if self.start_discard_any_remember_count(&item, players) {
+                        return Ok(());
+                    }
+                }
                 Instruction::DiscardAnyDraw {
                     players,
                     bonus,

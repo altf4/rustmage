@@ -6112,6 +6112,8 @@ pub enum Instruction {
         required_all: bool,
     },
     DiscardUpToOneDraw,
+    /// Choose any number of cards to discard, saving the actual total as MovedCount.
+    DiscardAnyRememberCount(PlayerSet),
     /// Choose zero through `maximum` cards; draw only the actual discard count.
     DiscardUpToDraw {
         maximum: u16,

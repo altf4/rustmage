@@ -25,10 +25,11 @@ pub struct PowerDifferenceView {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub(super) struct DiscardDrawChoice {
+pub(super) struct VariableDiscardChoice {
     players: [bool; 2],
     finished: [bool; 2],
-    bonus: u16,
+    /// A draw bonus requests per-player draws. Otherwise save the combined count.
+    draw_bonus: Option<u16>,
     limit: Option<usize>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -41,7 +42,7 @@ pub(super) struct RepeatedLifeChoice {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct EffectChoice {
-    discard_draw: Option<DiscardDrawChoice>,
+    variable_discard: Option<VariableDiscardChoice>,
     pub discarded: Option<Box<[ObjectRef]>>,
     pub kind: EffectChoiceKind,
     pub filter: SacrificeFilter,
@@ -146,7 +147,7 @@ impl Game {
             .or_rollback("object-backed color choice")
             .object;
         self.state.active_resolution_mut().choice = Some(Box::new(EffectChoice {
-            discard_draw: None,
+            variable_discard: None,
             discarded: None,
             kind: EffectChoiceKind::ColorCounter { color, subtype },
             filter: evidence::cost(0).filter,
@@ -170,7 +171,7 @@ impl Game {
         let mut required = [0; 2];
         required[payer.index()] = 1;
         self.state.active_resolution_mut().choice = Some(Box::new(EffectChoice {
-            discard_draw: None,
+            variable_discard: None,
             discarded: None,
             kind: EffectChoiceKind::Discard,
             filter: evidence::cost(0).filter,
@@ -219,7 +220,7 @@ impl Game {
         let mut required = [0; 2];
         required[item.controller.index()] = 1;
         self.state.active_resolution_mut().choice = Some(Box::new(EffectChoice {
-            discard_draw: None,
+            variable_discard: None,
             discarded: None,
             kind,
             filter: Self::creature_counter_spec(1).filter,
@@ -1598,7 +1599,7 @@ impl Game {
                 | EffectChoiceKind::ReturnToHand
         ));
         let mut choice = EffectChoice {
-            discard_draw: None,
+            variable_discard: None,
             discarded: None,
             kind,
             filter,
@@ -1663,10 +1664,7 @@ impl Game {
         required_all: bool,
         limit: Option<usize>,
     ) -> bool {
-        let mut participants = [false; 2];
-        for player in self.program_players(players, item) {
-            participants[player.index()] = true;
-        }
+        let participants = self.discard_participants(players, item);
         if required_all {
             let ids: Vec<_> = self
                 .state
@@ -1689,13 +1687,39 @@ impl Game {
             );
             return false;
         }
+        self.start_variable_discard(item, participants, Some(bonus), limit)
+    }
+
+    pub(super) fn start_discard_any_remember_count(
+        &mut self,
+        item: &SpellView,
+        players: PlayerSet,
+    ) -> bool {
+        self.start_variable_discard(item, self.discard_participants(players, item), None, None)
+    }
+
+    fn discard_participants(&self, players: PlayerSet, item: &SpellView) -> [bool; 2] {
+        let mut participants = [false; 2];
+        for player in self.program_players(players, item) {
+            participants[player.index()] = true;
+        }
+        participants
+    }
+
+    fn start_variable_discard(
+        &mut self,
+        item: &SpellView,
+        participants: [bool; 2],
+        draw_bonus: Option<u16>,
+        limit: Option<usize>,
+    ) -> bool {
         let pc = self.state.active_resolution().pc;
         self.state.active_resolution_mut().choice = Some(Box::new(EffectChoice {
             discarded: None,
-            discard_draw: Some(DiscardDrawChoice {
+            variable_discard: Some(VariableDiscardChoice {
                 players: participants,
                 finished: [false; 2],
-                bonus,
+                draw_bonus,
                 limit,
             }),
             kind: EffectChoiceKind::Discard,
@@ -2675,7 +2699,7 @@ impl Game {
             .object;
         let pc = self.state.active_resolution().pc;
         self.state.active_resolution_mut().choice = Some(Box::new(EffectChoice {
-            discard_draw: None,
+            variable_discard: None,
             discarded: Some(objects.into_boxed_slice()),
             kind: EffectChoiceKind::DiscardedLand { tapped },
             filter: evidence::cost(0).filter,
@@ -2809,7 +2833,7 @@ impl Game {
         let reference = self.object_ref(id);
         let player = item.controller;
         self.state.active_resolution_mut().choice = Some(Box::new(EffectChoice {
-            discard_draw: None,
+            variable_discard: None,
             discarded: None,
             kind: EffectChoiceKind::TargetAttackingReturn { counter },
             filter: evidence::cost(0).filter,
@@ -3112,7 +3136,7 @@ impl Game {
                 .object
         };
         let mut choice = EffectChoice {
-            discard_draw: None,
+            variable_discard: None,
             discarded: None,
             kind,
             filter,
@@ -3647,12 +3671,12 @@ impl Game {
         if matches!(choice.kind, EffectChoiceKind::OrderTransformations(_)) {
             return self.advance_transform_order();
         }
-        if let Some(draw) = &choice.discard_draw {
+        if let Some(selection) = &choice.variable_discard {
             for player in [self.state.active, self.state.active.other()] {
-                if draw.players[player.index()]
-                    && !draw.finished[player.index()]
+                if selection.players[player.index()]
+                    && !selection.finished[player.index()]
                     && !self.resolution_discard_or_sacrifice_prohibited(player)
-                    && draw
+                    && selection
                         .limit
                         .is_none_or(|limit| choice.selected[player.index()].len() < limit)
                 {
@@ -5081,10 +5105,13 @@ impl Game {
                 .sum();
             let cause = self.state.active_resolution().item.controller;
             let after = choice
-                .discard_draw
-                .map(|draw| discard_events::DiscardAfter::DrawActual {
-                    players: draw.players,
-                    bonus: draw.bonus,
+                .variable_discard
+                .map(|selection| match selection.draw_bonus {
+                    Some(bonus) => discard_events::DiscardAfter::DrawActual {
+                        players: selection.players,
+                        bonus,
+                    },
+                    None => discard_events::DiscardAfter::RememberActual,
                 });
             self.discard_batch_with_after(&ids, None, Some(cause), after);
             if let Some(player) = choice.discard_mana_value_life {
@@ -5529,7 +5556,7 @@ impl Game {
             }
             return;
         }
-        if let Some(draw) = self
+        if let Some(selection) = self
             .state
             .resolving
             .as_mut()
@@ -5537,10 +5564,10 @@ impl Game {
             .choice
             .as_mut()
             .or_rollback("pending choice")
-            .discard_draw
+            .variable_discard
             .as_mut()
         {
-            draw.finished[player.index()] = true;
+            selection.finished[player.index()] = true;
             if !self.advance_effect_choice() {
                 self.run_program();
             }
@@ -5970,7 +5997,7 @@ impl Game {
             hand_entry_filter: None,
             equipment_recipient: None,
             blight_copy_attacking: false,
-            discard_draw: None,
+            variable_discard: None,
             discarded: None,
         }));
         self.advance_keep_shared_types()

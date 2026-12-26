@@ -6,6 +6,7 @@ pub(super) fn exercise(audit: &mut Audit) {
     exact_combat_graveyard_arrivals(audit);
     distinct_graveyard_returns(audit);
     private_discards(audit);
+    count_private_discards(audit);
     inspect_opponent(audit);
     private_hand(audit);
     optional_whole_hand_reveal(audit);
@@ -245,6 +246,37 @@ fn private_discards(audit: &mut Audit) {
             .any(|a| matches!(a, Action::Discard { .. }))
     );
     t.pick(|a| matches!(a, Action::Sacrifice { .. }));
+}
+
+fn count_private_discards(audit: &mut Audit) {
+    const COUNT: CardRules = spell(&[
+        DiscardAnyRememberCount(PlayerSet::Controller),
+        AddRetainedManaScaled {
+            color: ChoiceColor::Red as u8,
+            amount: AmountValue::MovedCount,
+            retention: ManaRetention::Turn,
+        },
+    ]);
+    let mut t = Deal::new(&["Opt", "Bear Cub", "Shock"])
+        .rules("Opt", &COUNT)
+        .start(audit);
+    t.resolve("Opt");
+    let card = t.id("Bear Cub");
+    let object = t.game().object_ref(card);
+    t.act(Action::Discard { card });
+    assert!(t.game().observe(P1).effect_choice.is_none());
+    assert_eq!(
+        t.game().observe(P0).effect_choice.unwrap().selected[0],
+        [object]
+    );
+    assert_eq!(t.game().object_view(card).zone, Zone::Hand);
+    t.act(Action::DeclineEffectPayment);
+    assert_eq!(t.game().object_view(card).zone, Zone::Graveyard);
+    assert!(
+        t.game().observe(P0).mana_lots.iter().any(|lot| {
+            lot.retention == ManaRetention::Turn && lot.amounts == [0, 0, 0, 1, 0, 0]
+        })
+    );
 }
 
 fn inspect_opponent(audit: &mut Audit) {
