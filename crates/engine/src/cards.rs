@@ -2520,6 +2520,8 @@ pub enum EffectChoiceKind {
     KeepCreaturesByPowerForEachPlayer(i128),
     /// The ability controller saves one creature per player, then the rest are sacrificed.
     KeepOneCreatureForEachPlayerThenSacrifice,
+    /// Each player keeps one permanent with any of these types before sacrificing the rest.
+    KeepOneOfKindsThenSacrificeOthers(u16),
     /// Eligible types for each seat, in artifact, creature, enchantment, planeswalker order.
     KeepNonlandTypesThenSacrifice {
         by_controller: bool,
@@ -5493,6 +5495,9 @@ pub enum Instruction {
     GiveGift,
     ReturnSpellToHand,
     ProhibitCastingThisTurn,
+    /// All players are barred from casting these spell kinds through the end of the
+    /// resolving controller's next actual turn.
+    ProhibitSpellKindsUntilEndOfNextTurn(u16),
     ProhibitPlayersCastingThisTurn(PlayerSet),
     ProhibitPlaneswalkerLoyaltyThisTurn(PlayerSet),
     /// All players are barred from casting noncreature spells through cleanup.
@@ -6646,6 +6651,9 @@ pub enum Instruction {
     /// The ability's controller chooses one creature for each player who controls any.
     /// Each player then sacrifices all other creatures they control in one batch.
     SacrificeCreaturesExceptOneChosenForEachPlayer,
+    /// Each player chooses one permanent they control with any of these types in APNAP order.
+    /// All other permanents of those types are then sacrificed simultaneously.
+    SacrificePermanentsExceptEachPlayersChoice(u16),
     /// Each player keeps a nonland of each available type. Optionally let the
     /// spell's controller choose for both players. Sacrifice the rest together.
     SacrificeNonlandsExceptTypeChoices {

@@ -73,6 +73,9 @@ pub(super) struct PlayerTurnCastGrants {
     colored: legality_work::Rows<ColoredSpellReductionView>,
     kinds: legality_work::Rows<KindSpellReductionView>,
     next_subtypes: legality_work::Rows<NextSubtypeSpellReductionView>,
+    /// Applies to both seats. This row belongs to the controller who set the rule.
+    spell_kinds_prohibited_until_end_of_next_turn: u16,
+    spell_kinds_prohibited_this_turn: u16,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -219,9 +222,33 @@ impl Game {
                     != 0
     }
 
-    pub(super) fn expire_next_turn_cast_flash(&mut self, player: Player) {
+    pub(super) fn prohibit_spell_kinds_until_end_of_next_turn(
+        &mut self,
+        controller: Player,
+        kinds: u16,
+    ) {
+        if kinds != 0 {
+            self.player_turn_cast_grants_mut(controller)
+                .spell_kinds_prohibited_until_end_of_next_turn |= kinds;
+        }
+    }
+
+    pub(super) fn prohibited_spell_kinds(&self) -> u16 {
+        self.state.turn_cast_grants.as_ref().map_or(0, |rows| {
+            rows.iter().fold(0, |kinds, row| {
+                kinds
+                    | row.spell_kinds_prohibited_until_end_of_next_turn
+                    | row.spell_kinds_prohibited_this_turn
+            })
+        })
+    }
+
+    pub(super) fn begin_turn_cast_rules(&mut self, player: Player) {
         if let Some(rows) = &mut self.state.turn_cast_grants {
-            rows[player.index()].ordinary.flash_until_next_turn = 0;
+            let row = &mut rows[player.index()];
+            row.ordinary.flash_until_next_turn = 0;
+            row.spell_kinds_prohibited_this_turn |=
+                std::mem::take(&mut row.spell_kinds_prohibited_until_end_of_next_turn);
             if rows
                 .iter()
                 .all(|row| *row == PlayerTurnCastGrants::default())
@@ -240,12 +267,14 @@ impl Game {
                         flash_until_next_turn,
                         ..PlayerCastGrantsView::default()
                     },
+                    spell_kinds_prohibited_until_end_of_next_turn: row
+                        .spell_kinds_prohibited_until_end_of_next_turn,
                     ..PlayerTurnCastGrants::default()
                 };
             }
             if rows
                 .iter()
-                .all(|row| row.ordinary.flash_until_next_turn == 0)
+                .all(|row| *row == PlayerTurnCastGrants::default())
             {
                 self.state.turn_cast_grants = None;
             }
@@ -475,12 +504,10 @@ impl Game {
             if !card.is_creature() {
                 row.next_noncreature_artifact_affinity = 0;
             }
-            if rows.iter().all(|row| {
-                row.ordinary == PlayerCastGrantsView::default()
-                    && row.colored.is_empty()
-                    && row.kinds.is_empty()
-                    && row.next_subtypes.is_empty()
-            }) {
+            if rows
+                .iter()
+                .all(|row| *row == PlayerTurnCastGrants::default())
+            {
                 self.state.turn_cast_grants = None;
             }
         }

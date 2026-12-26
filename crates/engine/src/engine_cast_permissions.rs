@@ -106,6 +106,14 @@ impl Game {
         card: CardId,
         definition: Card,
     ) -> bool {
+        let prohibited_kinds = self.prohibited_spell_kinds();
+        if prohibited_kinds != 0
+            && self.spell_face_kinds_for(actor, self.object_ref(card), definition)
+                & prohibited_kinds
+                != 0
+        {
+            return true;
+        }
         let proposed_name = || {
             self.copy_recipe(self.object_ref(card))
                 .and_then(|recipe| recipe.overrides?.name)

@@ -7310,6 +7310,7 @@ impl Game {
                         | EffectChoiceKind::DeployRevealedSearchResult { .. }
                         | EffectChoiceKind::KeepCreaturesByPowerForEachPlayer(_)
                         | EffectChoiceKind::KeepOneCreatureForEachPlayerThenSacrifice
+                        | EffectChoiceKind::KeepOneOfKindsThenSacrificeOthers(_)
                         | EffectChoiceKind::KeepNonlandTypesThenSacrifice { .. }
                         | EffectChoiceKind::KeepNonlandThenReturnOthers
                         | EffectChoiceKind::KeepCreaturesWithinTotalPower(_)
@@ -14966,7 +14967,7 @@ impl Game {
                 }
             }
         }
-        self.expire_next_turn_cast_flash(self.state.active);
+        self.begin_turn_cast_rules(self.state.active);
         self.expire_next_turn_source_effects(self.state.active);
         self.expire_next_turn_stats(self.state.active);
         self.expire_next_turn_keywords(self.state.active);

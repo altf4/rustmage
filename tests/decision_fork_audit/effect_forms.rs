@@ -13,6 +13,7 @@ pub(super) fn exercise(audit: &mut Audit) {
     order_graveyard_targets(audit);
     move_adventure_and_damage_ally(audit);
     sacrifice_before_reflexive_target(audit);
+    simultaneous_survivors(audit);
     choose_amassed_army(audit);
     choose_a_walker_after_destruction(audit);
 }
@@ -554,4 +555,33 @@ fn choose_a_walker_after_destruction(audit: &mut Audit) {
     });
     assert_eq!(t.game().object_view(chosen).counters.loyalty, before + 2);
     assert_eq!(t.game().object_view(other).counters.loyalty, other_before);
+}
+
+fn simultaneous_survivors(audit: &mut Audit) {
+    const SWEEP: CardRules = spell(&[
+        SacrificePermanentsExceptEachPlayersChoice(1 | PLANESWALKER_KIND),
+        ProhibitSpellKindsUntilEndOfNextTurn(1 | PLANESWALKER_KIND),
+    ]);
+    const OPEN_CREATURE: CardRules = opener(2, 2);
+    let mut t = Deal::new(&["Opt", "Bear Cub"])
+        .other(&["Grizzly Bears"])
+        .rules("Opt", &SWEEP)
+        .rules("Grizzly Bears", &OPEN_CREATURE)
+        .start(audit);
+    t.resolve("Bear Cub");
+    t.resolve("Opt");
+    let first = t.game().object_ref(t.id("Bear Cub"));
+    let second = t.game().object_ref(t.id("Grizzly Bears"));
+    assert_eq!(t.kind(), K::EffectChoice);
+    assert_eq!(t.game().semantic_actor(), Some(P0));
+    t.act(Action::ChooseEffectObject { object: first });
+    assert_eq!(t.game().semantic_actor(), Some(P1));
+    assert_eq!(
+        t.game().observe(P1).effect_choice.unwrap().selected[P0.index()],
+        vec![first]
+    );
+    t.act(Action::ChooseEffectObject { object: second });
+    assert_eq!(t.kind(), K::Priority);
+    assert_eq!(t.game().prohibited_spell_kinds(), 1 | PLANESWALKER_KIND);
+    t.act(Action::Pass);
 }

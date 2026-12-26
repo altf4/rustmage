@@ -742,6 +742,13 @@ impl Game {
                 o.controller == owner && kinds & 2 == 0 && kinds & kind != 0
             });
         }
+        if let EffectChoiceKind::KeepOneOfKindsThenSacrificeOthers(kinds) = choice.kind {
+            return self.on_battlefield(object.card)
+                && o.controller == player
+                && self.object_ref(object.card) == object
+                && self.current_kinds(object.card) & kinds != 0
+                && choice.selected[player.index()].is_empty();
+        }
         if choice.kind == EffectChoiceKind::KeepNonlandThenReturnOthers {
             return self.on_battlefield(object.card)
                 && o.controller == player
@@ -4186,6 +4193,25 @@ impl Game {
                             .iter()
                             .any(|kept| kept.contains(&self.object_ref(card))))
                     .then_some((o.controller, card))
+                })
+                .collect::<Vec<_>>();
+            self.sacrifice_batch(&sacrifices);
+            return false;
+        }
+        if let EffectChoiceKind::KeepOneOfKindsThenSacrificeOthers(kinds) = choice.kind {
+            let query = self.characteristic_query();
+            let sacrifices = self
+                .state
+                .objects
+                .iter()
+                .enumerate()
+                .filter_map(|(index, object)| {
+                    let id = index as CardId;
+                    (object.zone == Zone::Battlefield
+                        && query.kinds(id) & kinds != 0
+                        && !choice.selected[object.controller.index()]
+                            .contains(&self.object_ref(id)))
+                    .then_some((object.controller, id))
                 })
                 .collect::<Vec<_>>();
             self.sacrifice_batch(&sacrifices);

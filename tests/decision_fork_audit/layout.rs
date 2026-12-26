@@ -167,6 +167,15 @@ check_record!(
 );
 
 check_record!(
+    turn_cast_grants::PlayerTurnCastGrants,
+    switch [],
+    replay [
+        ordinary, colored, kinds, next_subtypes, spell_kinds_prohibited_until_end_of_next_turn,
+        spell_kinds_prohibited_this_turn
+    ]
+);
+
+check_record!(
     PlayerCastGrantsView,
     switch [],
     replay [

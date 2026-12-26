@@ -7162,6 +7162,9 @@ impl Game {
                     }
                 }
                 Instruction::ProhibitCastingThisTurn => self.state.casting_prohibited = true,
+                Instruction::ProhibitSpellKindsUntilEndOfNextTurn(kinds) => {
+                    self.prohibit_spell_kinds_until_end_of_next_turn(item.controller, kinds);
+                }
                 Instruction::ProhibitPlayersCastingThisTurn(players)
                 | Instruction::ProhibitPlaneswalkerLoyaltyThisTurn(players) => {
                     for player in self.program_players(players, &item).collect::<Vec<_>>() {
@@ -10084,10 +10087,17 @@ impl Game {
                         return Ok(());
                     }
                 }
-                Instruction::ReturnNonlandsExceptEachPlayersChoice => {
+                Instruction::SacrificePermanentsExceptEachPlayersChoice(_)
+                | Instruction::ReturnNonlandsExceptEachPlayersChoice => {
+                    let kind = match instruction {
+                        Instruction::SacrificePermanentsExceptEachPlayersChoice(kinds) => {
+                            EffectChoiceKind::KeepOneOfKindsThenSacrificeOthers(kinds)
+                        }
+                        _ => EffectChoiceKind::KeepNonlandThenReturnOthers,
+                    };
                     if self.start_effect_choice(
                         &item,
-                        EffectChoiceKind::KeepNonlandThenReturnOthers,
+                        kind,
                         PlayerSet::Each,
                         evidence::cost(0).filter,
                         1,
