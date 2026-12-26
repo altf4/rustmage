@@ -120,11 +120,10 @@ fn bond_mills_before_selecting_two_own_spells_and_exiles_itself() {
         foreign_size - 3
     );
     for card in [foreign, creature] {
+        let creature = game.object_ref(card);
         reject(
             &mut game,
-            Action::SelectGraveyardReturn {
-                object: game.object_ref(card),
-            },
+            Action::SelectGraveyardReturn { object: creature },
         );
     }
     for card in [instant, sorcery] {

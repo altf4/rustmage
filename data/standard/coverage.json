@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "e0a0da17208e89862279d9d765d39fc164e583f3ba545fe0b9c12c5d4ce881be",
+  "catalogue_version": "b488bb4a5dd22df244880f4adc44f5c56fe27720496cac308ca6a5ebc840afb8",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 10017,
+  "implemented_total": 10063,
   "token_definitions": 382,
   "emblem_definitions": 41,
   "adventure_definitions": 105,
@@ -79466,32 +79466,32 @@
     {
       "name": "Aid the Fallen",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/aid_the_fallen.rs",
       "set": "war"
     },
     {
       "name": "Ajani, the Greathearted",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/ajani_the_greathearted.rs",
       "set": "war"
     },
     {
       "name": "Angrath's Rampage",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/angrath_s_rampage.rs",
       "set": "war"
     },
     {
       "name": "Angrath, Captain of Chaos",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/angrath_captain_of_chaos.rs",
       "set": "war"
     },
@@ -79514,8 +79514,8 @@
     {
       "name": "Arlinn, Voice of the Pack",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/arlinn_voice_of_the_pack.rs",
       "set": "war"
     },
@@ -79530,8 +79530,8 @@
     {
       "name": "Ashiok, Dream Render",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/ashiok_dream_render.rs",
       "set": "war"
     },
@@ -79554,16 +79554,16 @@
     {
       "name": "Awakening of Vitu-Ghazi",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/awakening_of_vitu_ghazi.rs",
       "set": "war"
     },
     {
       "name": "Band Together",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/band_together.rs",
       "set": "war"
     },
@@ -79586,8 +79586,8 @@
     {
       "name": "Bioessence Hydra",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/bioessence_hydra.rs",
       "set": "war"
     },
@@ -79618,8 +79618,8 @@
     {
       "name": "Bolas's Citadel",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/bolas_s_citadel.rs",
       "set": "war"
     },
@@ -79738,8 +79738,8 @@
     {
       "name": "Chandra, Fire Artisan",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/chandra_fire_artisan.rs",
       "set": "war"
     },
@@ -79762,8 +79762,8 @@
     {
       "name": "Command the Dreadhorde",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/command_the_dreadhorde.rs",
       "set": "war"
     },
@@ -79794,8 +79794,8 @@
     {
       "name": "Cruel Celebrant",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/cruel_celebrant.rs",
       "set": "war"
     },
@@ -79834,16 +79834,16 @@
     {
       "name": "Deathsprout",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/deathsprout.rs",
       "set": "war"
     },
     {
       "name": "Deliver Unto Evil",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/deliver_unto_evil.rs",
       "set": "war"
     },
@@ -79858,8 +79858,8 @@
     {
       "name": "Despark",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/despark.rs",
       "set": "war"
     },
@@ -79874,16 +79874,16 @@
     {
       "name": "Devouring Hellion",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/devouring_hellion.rs",
       "set": "war"
     },
     {
       "name": "Domri's Ambush",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/domri_s_ambush.rs",
       "set": "war"
     },
@@ -79898,8 +79898,8 @@
     {
       "name": "Dovin's Veto",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/dovin_s_veto.rs",
       "set": "war"
     },
@@ -79914,8 +79914,8 @@
     {
       "name": "Dreadhorde Arcanist",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/dreadhorde_arcanist.rs",
       "set": "war"
     },
@@ -79962,8 +79962,8 @@
     {
       "name": "Elite Guardmage",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/elite_guardmage.rs",
       "set": "war"
     },
@@ -80010,8 +80010,8 @@
     {
       "name": "Eternal Taskmaster",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/eternal_taskmaster.rs",
       "set": "war"
     },
@@ -80042,16 +80042,16 @@
     {
       "name": "Finale of Devastation",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/finale_of_devastation.rs",
       "set": "war"
     },
     {
       "name": "Finale of Eternity",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/finale_of_eternity.rs",
       "set": "war"
     },
@@ -80066,8 +80066,8 @@
     {
       "name": "Finale of Promise",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/finale_of_promise.rs",
       "set": "war"
     },
@@ -80170,8 +80170,8 @@
     {
       "name": "God-Eternal Bontu",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/god_eternal_bontu.rs",
       "set": "war"
     },
@@ -80274,8 +80274,8 @@
     {
       "name": "Huatli's Raptor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/huatli_s_raptor.rs",
       "set": "war"
     },
@@ -80298,8 +80298,8 @@
     {
       "name": "Ilharg, the Raze-Boar",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/ilharg_the_raze_boar.rs",
       "set": "war"
     },
@@ -80386,16 +80386,16 @@
     {
       "name": "Jaya, Venerated Firemage",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/jaya_venerated_firemage.rs",
       "set": "war"
     },
     {
       "name": "Jiang Yanggu, Wildcrafter",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/jiang_yanggu_wildcrafter.rs",
       "set": "war"
     },
@@ -80434,8 +80434,8 @@
     {
       "name": "Kaya's Ghostform",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/kaya_s_ghostform.rs",
       "set": "war"
     },
@@ -80474,8 +80474,8 @@
     {
       "name": "Krenko, Tin Street Kingpin",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/krenko_tin_street_kingpin.rs",
       "set": "war"
     },
@@ -80538,8 +80538,8 @@
     {
       "name": "Living Twister",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/living_twister.rs",
       "set": "war"
     },
@@ -80594,8 +80594,8 @@
     {
       "name": "Mizzium Tank",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/mizzium_tank.rs",
       "set": "war"
     },
@@ -80658,8 +80658,8 @@
     {
       "name": "Neheb, Dreadhorde Champion",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/neheb_dreadhorde_champion.rs",
       "set": "war"
     },
@@ -80682,16 +80682,16 @@
     {
       "name": "Nissa's Triumph",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/nissa_s_triumph.rs",
       "set": "war"
     },
     {
       "name": "Nissa, Who Shakes the World",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/nissa_who_shakes_the_world.rs",
       "set": "war"
     },
@@ -80730,8 +80730,8 @@
     {
       "name": "Ob Nixilis, the Hate-Twisted",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/ob_nixilis_the_hate_twisted.rs",
       "set": "war"
     },
@@ -80786,8 +80786,8 @@
     {
       "name": "Price of Betrayal",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/price_of_betrayal.rs",
       "set": "war"
     },
@@ -80930,8 +80930,8 @@
     {
       "name": "Sarkhan the Masterless",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/sarkhan_the_masterless.rs",
       "set": "war"
     },
@@ -81010,16 +81010,16 @@
     {
       "name": "Spark Harvest",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/spark_harvest.rs",
       "set": "war"
     },
     {
       "name": "Spark Reaper",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/spark_reaper.rs",
       "set": "war"
     },
@@ -81138,8 +81138,8 @@
     {
       "name": "The Elderspell",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/the_elderspell.rs",
       "set": "war"
     },
@@ -81178,8 +81178,8 @@
     {
       "name": "Tibalt, Rakish Instigator",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/tibalt_rakish_instigator.rs",
       "set": "war"
     },
@@ -81266,8 +81266,8 @@
     {
       "name": "Vivien's Arkbow",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/vivien_s_arkbow.rs",
       "set": "war"
     },
@@ -81282,8 +81282,8 @@
     {
       "name": "Vivien, Champion of the Wilds",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/war/vivien_champion_of_the_wilds.rs",
       "set": "war"
     },
