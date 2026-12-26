@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::ManaValueAtMost {
                 base: &TargetRule::Creature,
                 amount: AmountValue::Fixed(3),
-                maximum: None,
+                maximum: Some(3),
             }),
             program: &[Instruction::Destroy],
         },

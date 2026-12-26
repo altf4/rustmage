@@ -269,11 +269,15 @@ fn legionnaire_observes_its_own_controllers_spell_before_it_resolves() {
     settle(&mut game);
     assert_eq!(game.object_view(teach).zone, Zone::Graveyard);
     cast_named(&mut game, "Shock", Some(Target::Card(legionnaire)));
-    while matches!(game.state.pending, Pending::OrderTriggers { .. }) {
-        choose(&mut game, |action| {
-            matches!(action, Action::PutTrigger { .. })
-        });
-    }
+    assert!(matches!(game.state.pending, Pending::OrderTriggers { .. }));
+    let copy = game
+        .state
+        .ordering_triggers
+        .iter()
+        .find(|item| item.source.is_none_or(|source| source.id != legionnaire))
+        .expect("Teach by Example's delayed trigger")
+        .id;
+    act(&mut game, Action::PutTrigger { id: copy });
     let mut scry_count = 0;
     for _ in 0..24 {
         if game.state.stack.is_empty() && game.state.resolving.is_none() {
