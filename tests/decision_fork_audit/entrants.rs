@@ -77,14 +77,9 @@ fn return_for_entry_counter(audit: &mut Audit) {
     t.resolve("Bear Cub");
     t.resolve("Hill Giant");
     assert_eq!(t.kind(), K::EntryValue);
-    t.pick(|a| {
-        matches!(
-            a,
-            Action::ChooseEntryValue {
-                value: EntryChoiceValue::Object(_)
-            }
-        )
-    });
     let cube = t.id("Bear Cub");
+    t.act(Action::ChooseEntryValue {
+        value: EntryChoiceValue::Object(t.game().object_ref(cube)),
+    });
     assert_eq!(t.game().object_view(cube).zone, Zone::Hand);
 }

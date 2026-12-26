@@ -23,13 +23,14 @@ const LAND: CardRules = CardRules {
 };
 
 // An added variant or field requires a played row. The automatically rolled
-// number is the only form that never gives a player a menu.
+// number never gives a player a menu. The entry-payment scenario lives in entrants.
 macro_rules! entry_cases {
     ($($kind:ident($($field:tt),*) => $name:literal $(with $rules:ident)?),+ $(,)?) => {
         fn label(kind: E) -> &'static str {
             match kind {
                 $(E::$kind { $($field: _,)* } => stringify!($kind),)+
                 E::RandomNumberRange { minimum: _, maximum: _ } => panic!("automatic roll"),
+                E::ReturnControlledNonlandForCounter(_) => "ReturnControlledNonlandForCounter",
             }
         }
         pub(super) fn exercise(audit: &mut Audit) {
