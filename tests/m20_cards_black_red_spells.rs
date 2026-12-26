@@ -206,7 +206,7 @@ fn legion_s_end_follows_an_animated_artifacts_name_to_noncreature_cards() {
             keywords: Keywords::NONE,
             duration: AnimationDuration::EndOfTurn,
         },
-        AnimationTypeMode::PreserveCardTypes,
+        AnimationTypeMode::AddCreature,
     );
     assert!(game.is_creature(targeted));
     cast_named(&mut game, "Legion's End", Some(Target::Card(targeted)));
