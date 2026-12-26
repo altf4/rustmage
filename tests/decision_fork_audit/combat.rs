@@ -145,7 +145,7 @@ fn sacrifice_exact_declared_combatants(audit: &mut Audit) {
         object: t.game().object_ref(t.id(name)),
     };
     let good = sacrifice("Bear Cub");
-    t.raw(good.clone(), sacrifice("Hill Giant"));
+    t.reject(sacrifice("Hill Giant"));
     t.act(good);
     assert_eq!(t.game().object_view(t.id("Bear Cub")).zone, Zone::Graveyard);
     assert_eq!(

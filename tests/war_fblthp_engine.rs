@@ -104,11 +104,9 @@ fn fblthp_counts_a_real_library_cast_but_not_a_stack_copy_or_a_cast_after_exile(
         1
     );
 
-    choose(
-        &mut game,
-        |action| matches!(action, Action::AnnounceLibraryTop { object, .. } if object.card == subject),
-    );
+    act(&mut game, Action::AnnounceCast { card: subject });
     pay(&mut game);
+    assert_eq!(game.state.stack[0].cast.unwrap().origin, Zone::Library);
     cast(&mut game, copier, Some(Target::Spell(subject)));
     pass_pair(&mut game);
     assert!(game.state.stack.last().unwrap().is_copy);
