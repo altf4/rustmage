@@ -90,6 +90,10 @@ fn the_exact_spell_returns_on_the_opponents_end_step_after_control_changes_and_s
         cast(&mut game, spell, Some(Target::Card(target)));
         assert_eq!(game.state.stack.len(), 2);
         assert_eq!(game.state.stack[1].controller, caster);
+        assert_eq!(
+            game.state.stack[1].cast_event.as_ref().unwrap().object,
+            game.object_ref(spell)
+        );
         game.record_control(source, caster.other(), None);
         game.move_object(provider, Zone::Graveyard);
         let target_incarnation = game.object_ref(target);

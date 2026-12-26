@@ -43,6 +43,7 @@ fn selected_for(program: &[Instruction], cave_only: bool) -> bool {
         }
         Instruction::AddCastEntryCountersForControlledSubtypes { .. }
         | Instruction::GrantCastRebound
+        | Instruction::ExileResolvingCastThenReturnAtEndStep { .. }
         | Instruction::GrantCastSpellHaste
         | Instruction::GrantCastSpellKeywords(_)
         | Instruction::GrantCastSpellTrigger(_)
