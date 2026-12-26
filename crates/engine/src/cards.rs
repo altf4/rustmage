@@ -2956,6 +2956,8 @@ pub enum EffectChoiceKind {
     ReturnUnblockedAttacker,
     /// Return a tapped creature you control to its owner's hand.
     ReturnTappedCreature,
+    /// Choose a tapped permanent matching the resolution filter to return to its owner's hand.
+    ReturnTappedPermanentToHand,
     /// The caster chooses among creatures controlled by the surviving player target.
     ReturnTargetPlayersCreatures,
     /// The resolving ability's controller chooses among the targeted player's strongest creatures.
@@ -3321,6 +3323,7 @@ impl EffectChoiceKind {
             | Self::SacrificeExceptAttackingAttachment
             | Self::SacrificeExceptSourceAttachment => Self::Sacrifice,
             Self::ReturnTappedCreature
+            | Self::ReturnTappedPermanentToHand
             | Self::ReturnTargetPlayersCreatures
             | Self::ReturnUpToPermanentsToHand { .. } => Self::ReturnToHand,
             Self::ReturnGraveyardToHandOrSubtype { kinds, .. }

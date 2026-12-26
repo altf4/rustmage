@@ -20,6 +20,7 @@ pub(super) fn exercise(audit: &mut Audit) {
     choose_a_walker_after_destruction(audit);
     choose_announced_graveyard_targets_to_keep(audit);
     choose_a_hand_card_or_permanent_to_exile(audit);
+    return_tapped_permanent(audit);
 }
 
 fn choose_amassed_army(audit: &mut Audit) {
@@ -64,6 +65,42 @@ fn choose_amassed_army(audit: &mut Audit) {
         t.game().object_view(t.id("Hill Giant")).zone,
         Zone::Graveyard
     );
+}
+
+fn return_tapped_permanent(audit: &mut Audit) {
+    const RETURN: CardRules = spell(&[ChooseObjects {
+        kind: EffectChoiceKind::ReturnTappedPermanentToHand,
+        players: PlayerSet::Controller,
+        filter: SacrificeFilter {
+            keywords: Keywords::NONE,
+            source_only: false,
+            kinds: 2,
+            nonland: false,
+            other: false,
+            tokens: None,
+            artifact_enchantment_or_token: false,
+            subtype: None,
+        },
+        amount: 1,
+        optional_skip: None,
+    }]);
+    let mut t = Deal::new(&["Opt", "Zagoth Triome"])
+        .rules("Opt", &RETURN)
+        .start(audit);
+    let land = t.id("Zagoth Triome");
+    t.act(Action::PlayLand { card: land });
+    assert!(t.game().object_view(land).tapped);
+    t.resolve("Opt");
+    assert_eq!(t.kind(), K::EffectChoice);
+    let object = t.game().object_ref(land);
+    for viewer in [P0, P1] {
+        let choice = t.game().observe(viewer).effect_choice.unwrap();
+        assert_eq!(choice.kind, EffectChoiceKind::ReturnToHand);
+        assert_eq!(choice.candidates, vec![object]);
+        assert!(!choice.optional);
+    }
+    t.act(Action::ChooseEffectObject { object });
+    assert_eq!(t.game().object_view(land).zone, Zone::Hand);
 }
 
 fn optional_whole_hand_reveal(audit: &mut Audit) {

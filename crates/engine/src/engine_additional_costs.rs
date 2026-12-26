@@ -682,6 +682,9 @@ impl Game {
         {
             return false;
         }
+        if spec.kind == EffectChoiceKind::ReturnTappedPermanentToHand && !o.tapped {
+            return false;
+        }
         if matches!(spec.kind.payment_kind(), EffectChoiceKind::TapPermanents(_)) && o.tapped {
             return false;
         }

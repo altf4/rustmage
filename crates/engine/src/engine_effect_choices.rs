@@ -721,6 +721,9 @@ impl Game {
             return false;
         }
         let o = &self.state.objects[object.card as usize];
+        if choice.kind == EffectChoiceKind::ReturnTappedPermanentToHand && !o.tapped {
+            return false;
+        }
         if let EffectChoiceKind::PhaseOutControlledPermanents { kinds, maximum } = choice.kind {
             let selected = &choice.selected[player.index()];
             return self.on_battlefield(object.card)
@@ -5896,6 +5899,7 @@ impl Game {
             kind: match choice.kind {
                 // Existing public candidates show the available sacrifices.
                 EffectChoiceKind::SacrificeMatchingCardTypes(_) => EffectChoiceKind::Sacrifice,
+                EffectChoiceKind::ReturnTappedPermanentToHand => EffectChoiceKind::ReturnToHand,
                 EffectChoiceKind::ReturnGraveyardToHandExcept { kinds, .. } => {
                     EffectChoiceKind::ReturnGraveyardToHand { kinds }
                 }
