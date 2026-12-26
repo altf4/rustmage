@@ -1,5 +1,6 @@
 {
   "name": "Naga Eternal",
+  "has_rules_abilities": false,
   "catalogue_id": 11063,
   "oracle_id": "9d6a10c6-5d39-49c6-b50d-8fc5b8ddcd77",
   "facts_sha256": "4ab5d9c0489664deffb423d55f829a1721f374a927d126db73027126c01cd7f0",
