@@ -419,7 +419,8 @@ impl Game {
             && object.owner == player
             && object.is_card()
             && (kind != GraveyardCastKind::Play
-                || !ability_world::CharacteristicWorld::direct_entry_prohibited(self, card))
+                || !cast_origins::graveyard_land_plays_prohibited(self, player)
+                    && !ability_world::CharacteristicWorld::direct_entry_prohibited(self, card))
             && ((kind == GraveyardCastKind::Play
                 && object.card.is_land()
                 && object.card.has_mayhem_land()

@@ -605,6 +605,8 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::NoncreatureSpellCastLimit(_)
                             | crate::cards::StaticAbilityFragment::ControllerOwnTurnSpellCastLimit(_)
                             | crate::cards::StaticAbilityFragment::GraveyardCardsCannotBeTargeted
+                            | crate::cards::StaticAbilityFragment::OpponentLandTargetingProhibited
+                            | crate::cards::StaticAbilityFragment::OpponentGraveyardLandPlaysProhibited
                             | crate::cards::StaticAbilityFragment::GraveyardPermanentEntryProhibited
                             | crate::cards::StaticAbilityFragment::GraveyardCreatureEntryProhibited
                             | crate::cards::StaticAbilityFragment::CastFromGraveyardProhibited

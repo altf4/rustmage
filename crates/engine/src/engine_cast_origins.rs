@@ -160,6 +160,15 @@ fn source_attacked<W: ability_world::CharacteristicWorld + ?Sized>(world: &W, id
         .attacked_this_turn
         .contains(&world.reference(id))
 }
+pub(super) fn graveyard_land_plays_prohibited<W: ability_world::CharacteristicWorld + ?Sized>(
+    world: &W,
+    actor: Player,
+) -> bool {
+    has_fragment(world, actor.other(), |fragment| {
+        *fragment == StaticAbilityFragment::OpponentGraveyardLandPlaysProhibited
+    })
+}
+
 /// The land route changes only its origin. Timing and the land allowance are
 /// checked by the ordinary play action.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -171,6 +180,9 @@ pub(super) fn land_origin_available<W: ability_world::CharacteristicWorld + ?Siz
     let state = &world.game().state.players[player.index()];
     if origin == Zone::Library && (state.library_top_life_play || state.library_top_play) {
         return true;
+    }
+    if origin == Zone::Graveyard && graveyard_land_plays_prohibited(world, player) {
+        return false;
     }
     if origin == Zone::Graveyard && emblem_permanent_graveyard_origin_available(world, player) {
         return true;
@@ -857,6 +869,7 @@ impl Game {
         };
         let graveyard = std::cell::OnceCell::new();
         let spent = std::cell::OnceCell::new();
+        let land_plays_prohibited = std::cell::OnceCell::new();
         for &id in &self.state.static_sources {
             if requested.is_some_and(|source| source != self.object_ref(id)) {
                 continue;
@@ -926,6 +939,8 @@ impl Game {
                     }
                     let available = if permanent_type == PermanentType::Land {
                         sorcery
+                            && !*land_plays_prohibited
+                                .get_or_init(|| graveyard_land_plays_prohibited(self, actor))
                             && (!self.state.land_played
                                 || self
                                     .continuous_land_plays(actor)
@@ -1022,6 +1037,8 @@ impl Game {
                 if spent_types & PermanentType::Land.mask() == 0
                     && sorcery
                     && self.can_play_modal_land_back(actor, object.card)
+                    && !*land_plays_prohibited
+                        .get_or_init(|| graveyard_land_plays_prohibited(self, actor))
                     && !ability_world::CharacteristicWorld::direct_entry_prohibited(self, card)
                     && emit(Self::permitted_land_play(
                         self.object_ref(card),
@@ -2417,6 +2434,7 @@ impl Game {
             }
             let physical = self.state.objects[object.card as usize].card;
             if free.allow_lands
+                && (origin != Zone::Graveyard || !graveyard_land_plays_prohibited(self, player))
                 && !ability_world::CharacteristicWorld::direct_entry_prohibited(self, object.card)
                 && self.state.active == player
                 && (!self.state.land_played

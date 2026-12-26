@@ -3825,6 +3825,18 @@ impl Game {
                 .get(id as usize)
                 .map(|_| world.object(id))
         };
+        if let Target::Card(id) = target
+            && lookup(id).is_some_and(|object| {
+                object.zone == Zone::Battlefield
+                    || object.zone == Zone::Graveyard && object.is_card()
+            })
+            && world.kinds(id) & 2 != 0
+            && cast_origins::has_fragment(world, controller.other(), |fragment| {
+                *fragment == StaticAbilityFragment::OpponentLandTargetingProhibited
+            })
+        {
+            return false;
+        }
         if matches!(target, Target::Card(id) if lookup(id).is_some_and(|object| object.zone == Zone::Graveyard && object.is_card()))
             && world.static_sources().iter().any(|&provider| {
                 let is_prohibition = |fragment: &StaticAbilityFragment| {

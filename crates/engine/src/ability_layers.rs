@@ -279,6 +279,10 @@ pub enum StaticAbilityFragment {
     GraveyardCardsCannotBeExiled,
     /// Cards in all graveyards cannot be targets of spells or abilities.
     GraveyardCardsCannotBeTargeted,
+    /// Opposing spells and abilities cannot target battlefield lands or graveyard land cards.
+    OpponentLandTargetingProhibited,
+    /// No opposing player can play a land from any graveyard.
+    OpponentGraveyardLandPlaysProhibited,
     /// Permanent cards cannot move directly from any graveyard to the battlefield.
     GraveyardPermanentEntryProhibited,
     /// Creature cards cannot move directly from graveyards to the battlefield.
