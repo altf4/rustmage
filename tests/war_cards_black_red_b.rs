@@ -612,9 +612,15 @@ fn mizzium_tank_animates_without_resetting_already_modified_power() {
         assert!(game.is_creature(tank));
         assert_eq!(stats(&game, tank).0, power);
         pass_pair(&mut game);
-        if game.legal_actions().contains(&Action::FinishScry) {
-            act(&mut game, Action::FinishScry);
-        }
+        choose(&mut game, |action| {
+            matches!(
+                action,
+                Action::ArrangeLibrary {
+                    destination: LibraryDestination::Top,
+                    ..
+                }
+            )
+        });
         settle(&mut game);
     }
     game.begin_step(Step::End);
