@@ -85,5 +85,6 @@
     "oracle_text_sha256": "face1b14c48b07052a5eafe99de1e774a9de3852b047d21a285555f6bfb2c9f6",
     "response_sha256": "40597d1097bff78b08ab061a51e1c0fa44ff12161b79cd528928263a7ce45cbf"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_green_gold_walkers.rs::awakening_keeps_a_tapped_forest_and_makes_it_a_named_legendary_elemental"
 }

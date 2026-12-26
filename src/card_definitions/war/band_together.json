@@ -70,5 +70,6 @@
     "oracle_text_sha256": "efc78a9d8fe7d76db526e973944bf2e485c1042f17cd71ae5bdc70f4074597ed",
     "response_sha256": "40597d1097bff78b08ab061a51e1c0fa44ff12161b79cd528928263a7ce45cbf"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_green_gold_walkers.rs::band_together_uses_two_distinct_real_creature_damage_sources"
 }

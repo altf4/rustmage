@@ -90,5 +90,6 @@
     "oracle_text_sha256": "f4ef52299566fb626edf89fb9ba475438c7627bac1656331e2a7a2d3e7851086",
     "response_sha256": "421467113aff7a9e155a8587e36a0dad119e93eb07d1a400d588c15a7a4fdff1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_green_gold_walkers.rs::ashiok_exiles_the_opponents_graveyard_after_milling_either_player"
 }

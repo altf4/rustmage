@@ -90,5 +90,6 @@
     "oracle_text_sha256": "3a95bbe7a43a3de47c1d6f88650147a146c84823cb8ef4dfcbc4e39893537d50",
     "response_sha256": "40597d1097bff78b08ab061a51e1c0fa44ff12161b79cd528928263a7ce45cbf"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_green_gold_walkers.rs::nissas_triumph_expands_its_land_search_only_with_a_controlled_nissa_walker"
 }

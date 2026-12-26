@@ -60,5 +60,6 @@
     "oracle_text_sha256": "b1db53229dacc62169a5e4292b966a0c0dd22d3a5b0f352c2b562fb29a58aad5",
     "response_sha256": "421467113aff7a9e155a8587e36a0dad119e93eb07d1a400d588c15a7a4fdff1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_green_gold_walkers.rs::deathsprout_destroys_and_deploys_a_basic_tapped_and_despark_exiles_by_live_mana_value"
 }

@@ -110,5 +110,6 @@
     "oracle_text_sha256": "c2f961f431abdcbde78258bb4323feaec8d2cf862e3f520994a805da86ad5421",
     "response_sha256": "421467113aff7a9e155a8587e36a0dad119e93eb07d1a400d588c15a7a4fdff1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_green_gold_walkers.rs::vivien_grants_flash_and_reach_vigilance_and_keeps_a_private_creature_cast_permission"
 }

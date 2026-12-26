@@ -80,5 +80,6 @@
     "oracle_text_sha256": "30eca7a9cf43ab9cb51c3aaa655c6edd4467f6e90725466df60f7e6a8c2f7d96",
     "response_sha256": "421467113aff7a9e155a8587e36a0dad119e93eb07d1a400d588c15a7a4fdff1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_green_gold_walkers.rs::angrath_gives_his_creatures_menace_and_amasses_a_zombie_army"
 }

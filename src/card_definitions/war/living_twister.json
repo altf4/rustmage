@@ -105,5 +105,6 @@
     "oracle_text_sha256": "808c9e69a93d1c7d0d13f7f68ffd7f53dfd4329f4df6468158436f0efd956544",
     "response_sha256": "421467113aff7a9e155a8587e36a0dad119e93eb07d1a400d588c15a7a4fdff1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_green_gold_walkers.rs::living_twister_damages_after_discarding_a_land_and_returns_only_a_tapped_land"
 }

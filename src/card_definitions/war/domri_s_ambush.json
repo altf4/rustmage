@@ -75,5 +75,6 @@
     "oracle_text_sha256": "4df14ad4b67c198d17bdd60e866b8cbab0c215496fcf425f424a520295c4bab2",
     "response_sha256": "421467113aff7a9e155a8587e36a0dad119e93eb07d1a400d588c15a7a4fdff1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_green_gold_walkers.rs::domris_ambush_puts_a_counter_on_the_dealer_before_it_damages_the_other_creature"
 }
