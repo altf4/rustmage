@@ -25,6 +25,7 @@ mod war_god_departure_engine;
 mod war_karn_engine;
 mod war_kaya_engine;
 mod war_kefnet_engine;
+mod war_living_twister_engine;
 mod war_loyalty_engine;
 mod war_mana_engine;
 mod war_massacre_engine;
