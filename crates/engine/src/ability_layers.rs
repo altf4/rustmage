@@ -894,7 +894,8 @@ pub enum StaticAbilityFragment {
     CannotBeBlockedByArtifactCreatures,
     /// Opponents' creatures can be targeted through hexproof and their ward doesn't trigger.
     OpposingCreatureHexproofAndWardDisabled,
-    IgnoreOpposingCreatureHexproof,
+    /// Opponents and permanents they control can be targeted through hexproof.
+    IgnoreOpposingHexproof,
     ControlledSpellsUncounterable(u16),
     /// Check the original caster and declared X. Copying a stack spell is not casting it.
     SpellsCastByControllerUncounterableAtLeast(u64),

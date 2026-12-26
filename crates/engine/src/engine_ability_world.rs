@@ -1175,7 +1175,12 @@ pub(super) trait CharacteristicWorld {
         }
         usage
     }
-    fn ignores_opposing_creature_protection(&self, id: CardId, actor: Player, ward: bool) -> bool {
+    fn ignores_opposing_hexproof(&self, actor: Player) -> bool {
+        cast_origins::has_fragment(self, actor, |fragment| {
+            matches!(fragment, StaticAbilityFragment::IgnoreOpposingHexproof)
+        })
+    }
+    fn opposing_creature_hexproof_and_ward_disabled(&self, id: CardId, actor: Player) -> bool {
         let recipient = self.object(id);
         if recipient.zone != Zone::Battlefield || recipient.controller == actor {
             return false;
@@ -1184,11 +1189,7 @@ pub(super) trait CharacteristicWorld {
             matches!(
                 fragment,
                 StaticAbilityFragment::OpposingCreatureHexproofAndWardDisabled
-            ) || !ward
-                && matches!(
-                    fragment,
-                    StaticAbilityFragment::IgnoreOpposingCreatureHexproof
-                )
+            )
         };
         self.static_sources().iter().any(|&source| {
             let provider = self.object(source);

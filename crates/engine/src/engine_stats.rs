@@ -750,7 +750,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::CantLoseGameAndOpponentsCantWin
                             | crate::cards::StaticAbilityFragment::CantLoseFromNonpositiveLife
                             | crate::cards::StaticAbilityFragment::OpposingCreatureHexproofAndWardDisabled
-                            | crate::cards::StaticAbilityFragment::IgnoreOpposingCreatureHexproof
+                            | crate::cards::StaticAbilityFragment::IgnoreOpposingHexproof
                             | crate::cards::StaticAbilityFragment::ControlledSpellsUncounterable(_)
                             | crate::cards::StaticAbilityFragment::SpellsCastByControllerUncounterableAtLeast(_)
                             | crate::cards::StaticAbilityFragment::ControlledKeywordSpellsUncounterable(_)

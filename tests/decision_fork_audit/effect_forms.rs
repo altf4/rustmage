@@ -770,7 +770,7 @@ fn exact_combat_graveyard_arrivals(audit: &mut Audit) {
     const TARGETS: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
         base: &TargetRule::Object {
             zone: TargetZone::Graveyard,
-            kinds: 1 | PLANESWALKER_KIND,
+            kinds: 1 | PLANESWALKER_KIND as u8,
             relation: 0,
             other: false,
             nonland: false,
@@ -792,16 +792,19 @@ fn exact_combat_graveyard_arrivals(audit: &mut Audit) {
         PlayerSet::Controller,
         MillAmount::Fixed(1),
     )]);
-    let mut t = Deal::new(&["Opt", "Shock", "Hill Giant"])
+    let mut t = Deal::new(&["Opt", "Giant Growth", "Hill Giant"])
         .rules("Opt", &MILL_ONE)
-        .rules("Shock", &MILL_ONE)
+        .rules("Giant Growth", &MILL_ONE)
         .rules("Hill Giant", &DONOR)
         .top(&["Bear Cub", "Grizzly Bears", "Forest"])
         .start(audit);
+    let forest = t.id("Forest");
+    t.act(Action::PlayLand { card: forest });
     t.resolve("Opt");
     t.pass();
     assert_eq!(t.game().state.step, Step::BeginCombat);
-    t.resolve("Shock");
+    t.act(Action::TapMana { card: forest });
+    t.resolve("Giant Growth");
     t.until(K::Attackers);
     t.act(Action::Attack {
         card: t.id("Hill Giant"),

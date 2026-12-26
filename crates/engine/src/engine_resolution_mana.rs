@@ -506,7 +506,7 @@ impl Game {
         let ward_triggers = |game: &Game| {
             source.controller != item.controller
                 && !*ward_suppressed.get_or_init(|| {
-                    game.ignores_opposing_creature_protection(id, item.controller, true)
+                    game.opposing_creature_hexproof_and_ward_disabled(id, item.controller)
                 })
         };
         for (index, ability) in source.trigger_templates() {

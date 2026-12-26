@@ -77,7 +77,7 @@ fn tezzeret_ultimate_enters_only_artifact_cards_from_the_exact_top_ten_exiles() 
     }
     assert_eq!(game.snapshot(), indexed.snapshot());
     indexed.restore(&checkpoint).unwrap();
-    act(&mut indexed, action);
+    act(&mut indexed, action.clone());
     if indexed.state.announcing.is_some() {
         pay(&mut indexed);
     }
