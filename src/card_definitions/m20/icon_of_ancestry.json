@@ -100,5 +100,6 @@
     "oracle_text_sha256": "5b1dc2d3cd4d7df4b7a42ac3e9032b72bc8385549c5baa922a95a1bc067ce6ab",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_artifacts.rs::icon_of_ancestry_boosts_and_privately_selects_the_chosen_creature_type"
 }

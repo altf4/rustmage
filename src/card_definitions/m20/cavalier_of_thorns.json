@@ -110,5 +110,6 @@
     "oracle_text_sha256": "3f7f0850d51029c83785a6311fdaf9bc4cd3fc957067d473bdb931dd04318d46",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_green_multicolor.rs::cavalier_puts_one_revealed_land_into_play_and_exiles_itself_to_recover_a_card"
 }

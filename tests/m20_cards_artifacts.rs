@@ -602,7 +602,7 @@ fn lotus_field_sacrifices_two_distinct_lands_and_makes_three_of_one_color() {
     pass_pair(&mut game);
     for chosen in [forest, island] {
         let object = game.object_ref(chosen);
-        act(&mut game, Action::ChooseEffectObject { object });
+        act(&mut game, Action::Sacrifice { object });
     }
     if game.legal_actions().contains(&Action::FinishEffectChoice) {
         act(&mut game, Action::FinishEffectChoice);
@@ -806,6 +806,10 @@ fn sleep_paralysis_taps_its_recipient_and_vengeance_requires_it_to_stay_tapped()
     cast(&mut game, aura, Some(Target::Card(bear)));
     settle(&mut game);
     assert!(game.object_view(bear).tapped);
+    let mut untap_step = game.clone();
+    untap_step.state.active = player.other();
+    untap_step.untap_active_player();
+    assert!(untap_step.object_view(bear).tapped);
     cast(&mut game, vengeance, Some(Target::Card(bear)));
     let mut untapped = game.clone();
     untapped.state.objects[bear as usize].tapped = false;
@@ -863,7 +867,7 @@ fn tales_end_counters_a_legendary_spell_and_rejects_an_ordinary_creature_spell()
         act(&mut game, Action::Pass);
         let announcement = Action::AnnounceCast { card: end };
         if valid {
-            let target = Target::Stack(game.state.stack.last().unwrap().id);
+            let target = Target::Spell(source);
             cast(&mut game, end, Some(target));
             settle(&mut game);
             assert_eq!(game.object_view(source).zone, Zone::Graveyard);
@@ -909,4 +913,318 @@ fn tectonic_rift_destroys_a_land_and_stops_ground_creatures_from_blocking() {
             blocker: flyer,
         },
     );
+}
+
+#[test]
+fn icon_of_ancestry_boosts_and_privately_selects_the_chosen_creature_type() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let icon = put(&mut game, player, "Icon of Ancestry", Zone::Hand);
+    let bear = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let enemy_bear = put(&mut game, player.other(), "Bear Cub", Zone::Battlefield);
+    let wrong = put(&mut game, player, "Gingerbrute", Zone::Library);
+    let found = put(&mut game, player, "Bear Cub", Zone::Library);
+    cast(&mut game, icon, None);
+    pass_pair(&mut game);
+    act(
+        &mut game,
+        Action::ChooseEntryValue {
+            value: EntryChoiceValue::CreatureType(CreatureType::from_name("Bear").unwrap()),
+        },
+    );
+    assert_eq!(stats(&game, bear), (3, 3));
+    assert_eq!(stats(&game, enemy_bear), (2, 2));
+    activate(&mut game, icon, 0, None);
+    pass_pair(&mut game);
+    reject(&mut game, Action::SelectLibrary { card: wrong });
+    act(&mut game, Action::SelectLibrary { card: found });
+    if game
+        .legal_actions()
+        .contains(&Action::FinishLibrarySelection)
+    {
+        act(&mut game, Action::FinishLibrarySelection);
+    }
+    settle(&mut game);
+    assert_eq!(game.object_view(found).zone, Zone::Hand);
+    assert!(
+        game.observe(player.other())
+            .known_hand
+            .contains(&game.object_ref(found))
+    );
+    assert_eq!(game.object_view(wrong).zone, Zone::Library);
+}
+
+#[test]
+fn weaponsmith_reserves_its_mana_for_artifacts_and_finds_either_named_card() {
+    let player = Player::P0;
+    for name in ["Heart-Piercer Bow", "Vial of Dragonfire"] {
+        let mut game = scenario(player);
+        let smith = put(&mut game, player, "Renowned Weaponsmith", Zone::Battlefield);
+        let named = put(&mut game, player, name, Zone::Library);
+        let wrong = put(&mut game, player, "Gingerbrute", Zone::Library);
+        let bear = put(&mut game, player, "Bear Cub", Zone::Hand);
+        let artifact = put(&mut game, player, "Heart-Piercer Bow", Zone::Hand);
+        let mut mana = game.clone();
+        mana.state.players[player.index()].mana = [0, 0, 0, 0, 1, 0];
+        act(
+            &mut mana,
+            Action::ActivateMana {
+                card: smith,
+                ability: 0,
+                payment: [0; 6],
+                counter_payment: Counters::default(),
+                production: [0, 0, 0, 0, 0, 2],
+            },
+        );
+        reject(&mut mana, Action::AnnounceCast { card: bear });
+        cast(&mut mana, artifact, None);
+        settle(&mut mana);
+        assert_eq!(mana.object_view(artifact).zone, Zone::Battlefield);
+        activate(&mut game, smith, 1, None);
+        pass_pair(&mut game);
+        reject(&mut game, Action::ChooseSearch { card: wrong });
+        act(&mut game, Action::ChooseSearch { card: named });
+        if game.legal_actions().contains(&Action::FinishSearch) {
+            act(&mut game, Action::FinishSearch);
+        }
+        settle(&mut game);
+        assert_eq!(game.object_view(named).zone, Zone::Hand);
+        assert!(
+            game.observe(player.other())
+                .known_hand
+                .contains(&game.object_ref(named))
+        );
+    }
+}
+
+#[test]
+fn sphinx_targets_an_enemy_and_wavecrasher_returns_another_own_creature_without_targeting() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let sphinx = put(&mut game, player, "Riddlemaster Sphinx", Zone::Hand);
+    let wave = put(&mut game, player, "Yarok's Wavecrasher", Zone::Hand);
+    let enemy = put(&mut game, player.other(), "Bear Cub", Zone::Battlefield);
+    let ally = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    cast(&mut game, sphinx, None);
+    pass_pair(&mut game);
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(ally),
+        },
+    );
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(enemy),
+        },
+    );
+    pass_pair(&mut game);
+    let mut decline = game.clone();
+    act(&mut decline, Action::ChooseOptional { accept: false });
+    assert_eq!(decline.object_view(enemy).zone, Zone::Battlefield);
+    act(&mut game, Action::ChooseOptional { accept: true });
+    settle(&mut game);
+    assert_eq!(game.object_view(enemy).zone, Zone::Hand);
+    cast(&mut game, wave, None);
+    pass_pair(&mut game);
+    pass_pair(&mut game);
+    let choice = game.object_ref(ally);
+    let cannot_choose_source = game.object_ref(wave);
+    reject(
+        &mut game,
+        Action::ChooseEffectObject {
+            object: cannot_choose_source,
+        },
+    );
+    act(&mut game, Action::ChooseEffectObject { object: choice });
+    settle(&mut game);
+    assert_eq!(game.object_view(ally).zone, Zone::Hand);
+}
+
+#[test]
+fn scholar_of_the_ages_recovers_two_distinct_own_instants_or_sorceries() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let scholar = put(&mut game, player, "Scholar of the Ages", Zone::Hand);
+    let instant = put(&mut game, player, "Shock", Zone::Graveyard);
+    let sorcery = put(&mut game, player, "Winged Words", Zone::Graveyard);
+    let creature = put(&mut game, player, "Bear Cub", Zone::Graveyard);
+    let enemy = put(&mut game, player.other(), "Shock", Zone::Graveyard);
+    cast(&mut game, scholar, None);
+    pass_pair(&mut game);
+    for card in [creature, enemy] {
+        reject(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(card),
+            },
+        );
+    }
+    for card in [instant, sorcery] {
+        act(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(card),
+            },
+        );
+    }
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut game, Action::FinishTargets);
+    }
+    settle(&mut game);
+    assert_eq!(game.hand_count(player), 2);
+    for card in [instant, sorcery] {
+        assert_eq!(game.object_view(card).zone, Zone::Hand);
+    }
+}
+
+#[test]
+fn sorin_vampire_lord_offers_optional_growth_damage_and_permanent_vampire_theft() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let sorin = put(&mut game, player, "Sorin, Vampire Lord", Zone::Hand);
+    let vampire = put(
+        &mut game,
+        player,
+        "Vampire of the Dire Moon",
+        Zone::Battlefield,
+    );
+    let bear = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let prize = put(&mut game, player.other(), "Hill Giant", Zone::Battlefield);
+    cast(&mut game, sorin, None);
+    settle(&mut game);
+    assert_eq!(game.counter_count(sorin, CounterKind::Loyalty), 4);
+    game.add_counter(sorin, CounterKind::Loyalty, 4);
+    for (ability, target, loyalty) in [
+        (0, Some(Target::Card(vampire)), 9),
+        (1, Some(Target::Player(player.other())), 6),
+        (2, None, 0),
+    ] {
+        let mut branch = game.clone();
+        activate(&mut branch, sorin, ability, target);
+        settle(&mut branch);
+        assert_eq!(branch.counter_count(sorin, CounterKind::Loyalty), loyalty);
+        match ability {
+            0 => assert_eq!(stats(&branch, vampire), (3, 1)),
+            1 => {
+                assert_eq!(branch.state.players[player.index()].life, 24);
+                assert_eq!(branch.state.players[player.other().index()].life, 16);
+            }
+            2 => {
+                assert_eq!(branch.object_view(sorin).zone, Zone::Graveyard);
+                assert!(!branch.legal_actions().iter().any(|a| matches!(
+                    a, Action::AnnounceSelfGrantedAbility { source, .. } if source.card == bear
+                )));
+                choose(&mut branch, |a| {
+                    matches!(
+                        a, Action::AnnounceSelfGrantedAbility { source, .. } if source.card == vampire
+                    )
+                });
+                act(
+                    &mut branch,
+                    Action::ChooseTarget {
+                        target: Target::Card(prize),
+                    },
+                );
+                if matches!(branch.state.pending, Pending::PayCosts { .. }) {
+                    pay(&mut branch);
+                }
+                settle(&mut branch);
+                assert!(branch.object_view(vampire).tapped);
+                branch.state.step = Step::End;
+                pass_pair(&mut branch);
+                assert_eq!(branch.object_view(prize).controller, player);
+            }
+            _ => unreachable!(),
+        }
+    }
+}
+
+#[test]
+fn mystic_and_warden_discount_only_their_own_matching_spells_and_shaman_grows_for_fliers() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let mystic = put(&mut game, player, "Starfield Mystic", Zone::Battlefield);
+    let warden = put(&mut game, player, "Warden of Evos Isle", Zone::Battlefield);
+    let shaman = put(&mut game, player, "Waterkin Shaman", Zone::Battlefield);
+    let aura = put(&mut game, player, "Sleep Paralysis", Zone::Hand);
+    let drake = put(&mut game, player, "Snapping Drake", Zone::Hand);
+    let wrong = put(&mut game, player, "Pattern Matcher", Zone::Hand);
+    let opponent_body = put(&mut game, player.other(), "Bear Cub", Zone::Battlefield);
+    let enemy_aura = put(&mut game, player.other(), "Rule of Law", Zone::Battlefield);
+    game.state.players[player.index()].mana = [0, 2, 0, 0, 0, 4];
+    let mut isolated = game.clone();
+    isolated.state.players[player.index()].mana = [0, 1, 0, 0, 0, 2];
+    reject(&mut isolated, Action::AnnounceCast { card: wrong });
+    game.move_object(enemy_aura, Zone::Graveyard);
+    cast(&mut game, aura, Some(Target::Card(opponent_body)));
+    settle(&mut game);
+    assert_eq!(stats(&game, shaman), (2, 1));
+    cast(&mut game, drake, None);
+    settle(&mut game);
+    assert_eq!(stats(&game, shaman), (3, 2));
+    assert_eq!(game.state.players[player.index()].mana, [0; 6]);
+    game.move_object(warden, Zone::Graveyard);
+    let disenchant = put(&mut game, player, "Disenchant", Zone::Hand);
+    game.state.players[player.index()].mana = [1, 0, 0, 0, 0, 1];
+    cast(&mut game, disenchant, Some(Target::Card(aura)));
+    settle(&mut game);
+    assert_eq!(game.counter_count(mystic, CounterKind::PlusOne), 1);
+}
+
+#[test]
+fn trusted_pegasus_targets_only_a_ground_creature_that_also_attacked() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let pegasus = put(&mut game, player, "Trusted Pegasus", Zone::Battlefield);
+    let bear = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let sidelined = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    game.state.step = Step::Attackers;
+    game.state.pending = Pending::Attackers;
+    for card in [pegasus, bear] {
+        act(&mut game, Action::Attack { card });
+    }
+    act(&mut game, Action::FinishAttackers);
+    for card in [pegasus, sidelined] {
+        reject(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(card),
+            },
+        );
+    }
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(bear),
+        },
+    );
+    settle(&mut game);
+    assert!(game.keywords(bear).contains(Keywords::FLYING));
+}
+
+#[test]
+fn golos_may_decline_its_entry_search_or_put_a_nonbasic_land_onto_the_battlefield_tapped() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let golos = put(&mut game, player, "Golos, Tireless Pilgrim", Zone::Hand);
+    let cave = put(&mut game, player, "Cryptic Caves", Zone::Library);
+    let wrong = put(&mut game, player, "Bear Cub", Zone::Library);
+    cast(&mut game, golos, None);
+    pass_pair(&mut game);
+    pass_pair(&mut game);
+    let mut decline = game.clone();
+    act(&mut decline, Action::ChooseOptional { accept: false });
+    assert_eq!(decline.object_view(cave).zone, Zone::Library);
+    act(&mut game, Action::ChooseOptional { accept: true });
+    reject(&mut game, Action::ChooseSearch { card: wrong });
+    act(&mut game, Action::ChooseSearch { card: cave });
+    if game.legal_actions().contains(&Action::FinishSearch) {
+        act(&mut game, Action::FinishSearch);
+    }
+    settle(&mut game);
+    assert_eq!(game.object_view(cave).zone, Zone::Battlefield);
+    assert!(game.object_view(cave).tapped);
+    assert_eq!(game.object_view(wrong).zone, Zone::Library);
 }

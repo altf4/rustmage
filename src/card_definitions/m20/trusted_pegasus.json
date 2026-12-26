@@ -95,5 +95,6 @@
     "oracle_text_sha256": "4b4c21c1ceec915ad5f68a97f0459f9a54a8a76491c19b26c36cf373050e4a35",
     "response_sha256": "100790203737efeeee48d37030fe1a3cf2df10e02a7b663dd97f1ad64f40f224"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_artifacts.rs::trusted_pegasus_targets_only_a_ground_creature_that_also_attacked"
 }

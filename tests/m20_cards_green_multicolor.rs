@@ -981,6 +981,7 @@ fn leafkin_and_gift_of_paradise_mana_receive_only_the_printed_leyline_bonus() {
     let leyline = put(&mut game, player, "Leyline of Abundance", Zone::Battlefield);
     let untap = |game: &mut Game| {
         game.state.objects[leafkin as usize].tapped = false;
+        game.clear_step_mana(false, false);
         game.state.players[player.index()].mana = [0; 6];
     };
     for (additional, printed) in [(2, 1), (1, 2)] {
@@ -998,6 +999,7 @@ fn leafkin_and_gift_of_paradise_mana_receive_only_the_printed_leyline_bonus() {
 
     let land = put(&mut game, player, "Forest", Zone::Battlefield);
     let aura = put(&mut game, player, "Gift of Paradise", Zone::Hand);
+    game.clear_step_mana(false, false);
     game.state.players[player.index()].mana = [0, 0, 0, 0, 1, 2];
     cast(&mut game, aura, Some(Target::Card(land)));
     settle(&mut game);
@@ -1006,6 +1008,7 @@ fn leafkin_and_gift_of_paradise_mana_receive_only_the_printed_leyline_bonus() {
         game.state.objects[aura as usize].attached_to,
         Some(game.object_ref(land))
     );
+    game.clear_step_mana(false, false);
     game.state.players[player.index()].mana = [0; 6];
     let blue = [0, 2, 0, 0, 0, 0];
     choose(
@@ -1014,6 +1017,7 @@ fn leafkin_and_gift_of_paradise_mana_receive_only_the_printed_leyline_bonus() {
     );
     assert_eq!(game.state.players[player.index()].mana, blue);
 
+    game.clear_step_mana(false, false);
     game.state.players[player.index()].mana = [0, 0, 0, 0, 2, 6];
     act(&mut game, announce_ability(leyline, 0));
     pay_if_needed(&mut game);

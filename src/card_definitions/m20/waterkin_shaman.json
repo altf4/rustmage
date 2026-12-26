@@ -80,5 +80,6 @@
     "oracle_text_sha256": "8490647d1fcf93460c3bb6d5d558b5ecc7575b2ee4b8f56a2e0e33faf28b3da5",
     "response_sha256": "100790203737efeeee48d37030fe1a3cf2df10e02a7b663dd97f1ad64f40f224"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_artifacts.rs::mystic_and_warden_discount_only_their_own_matching_spells_and_shaman_grows_for_fliers"
 }

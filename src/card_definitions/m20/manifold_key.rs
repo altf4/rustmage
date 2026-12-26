@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: one(TargetRule::Filtered {
                 base: &object(16),
-                predicate: &TargetPredicate::OtherThanPhysicalSource,
+                predicate: &TargetPredicate::OtherThanSource,
             }),
             program: &[Instruction::Untap],
             ..ACTIVATION

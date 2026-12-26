@@ -75,5 +75,6 @@
     "oracle_text_sha256": "aef32a3b369ca5580c127e9b46c290009e52086ca5373dbb4ac85918d0676c5a",
     "response_sha256": "100790203737efeeee48d37030fe1a3cf2df10e02a7b663dd97f1ad64f40f224"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_artifacts.rs::scholar_of_the_ages_recovers_two_distinct_own_instants_or_sorceries"
 }

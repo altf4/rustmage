@@ -130,5 +130,6 @@
     "oracle_text_sha256": "79620500d1de5a9b8b999f208974e13c83bdad9ad0d7b5408e7c0d0e74f52d0d",
     "response_sha256": "100790203737efeeee48d37030fe1a3cf2df10e02a7b663dd97f1ad64f40f224"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_artifacts.rs::weaponsmith_reserves_its_mana_for_artifacts_and_finds_either_named_card"
 }
