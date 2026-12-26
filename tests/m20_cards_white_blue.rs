@@ -291,10 +291,10 @@ fn masterful_replication_preserves_its_frozen_copy_through_source_removal_and_cl
         .objects
         .iter()
         .enumerate()
-        .filter_map(|(id, object)| {
-            (object.card == Card::from_catalogue_id(5273) && object.zone == Zone::Battlefield)
-                .then(|| token_mode.object_view(id as CardId))
+        .filter(|(_, object)| {
+            object.card == Card::from_catalogue_id(5273) && object.zone == Zone::Battlefield
         })
+        .map(|(id, _)| token_mode.object_view(id as CardId))
         .collect();
     assert_eq!(golems.len(), 2);
     for golem in golems {
@@ -441,21 +441,29 @@ fn mu_yanling_emblem_gives_its_controllers_islands_a_stack_using_draw_ability() 
         .state
         .objects
         .iter()
-        .find(|object| {
+        .enumerate()
+        .find(|(_, object)| {
             object.card == Card::from_catalogue_id(10917) && object.zone == Zone::Command
         })
+        .map(|(id, object)| {
+            assert_eq!((object.owner, object.controller), (player, player));
+            game.object_ref(id as CardId)
+        })
         .unwrap();
-    assert_eq!((emblem.owner, emblem.controller), (player, player));
 
     let illegal = [game.object_ref(plains), game.object_ref(opposing_island)];
     assert!(!game.legal_actions().iter().any(|action| {
-        matches!(action, Action::AnnounceInheritedAbility { source, .. } if illegal.contains(source))
+        matches!(action, Action::AnnounceSubtypeGrant { source, .. } if illegal.contains(source))
     }));
     for (count, id) in [island, dual].into_iter().enumerate() {
         let land = game.object_ref(id);
-        choose(
+        act(
             &mut game,
-            |action| matches!(action, Action::AnnounceInheritedAbility { source, .. } if *source == land),
+            Action::AnnounceSubtypeGrant {
+                source: land,
+                grantor: emblem,
+                ability: 0,
+            },
         );
         pay_if_pending(&mut game);
         assert!(game.object_view(id).tapped);

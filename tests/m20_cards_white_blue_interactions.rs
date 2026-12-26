@@ -211,10 +211,10 @@ fn bishop_of_wings_observes_itself_and_other_angels_that_die_in_one_batch() {
         .objects
         .iter()
         .enumerate()
-        .filter_map(|(id, object)| {
-            (object.card == Card::from_catalogue_id(5342) && object.zone == Zone::Battlefield)
-                .then(|| game.object_view(id as CardId))
+        .filter(|(_, object)| {
+            object.card == Card::from_catalogue_id(5342) && object.zone == Zone::Battlefield
         })
+        .map(|(id, _)| game.object_view(id as CardId))
         .collect();
     assert_eq!(spirits.len(), 2);
     assert!(spirits.iter().all(|spirit| {
