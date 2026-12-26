@@ -160,7 +160,10 @@ impl Game {
         self.stage_entries(moves, None);
     }
 
-    pub(super) fn put_remembered_exiled_permanents_onto_battlefield(&mut self) {
+    pub(super) fn put_remembered_exiled_permanents_onto_battlefield(
+        &mut self,
+        filter: Option<crate::cards::RecoveryFilter>,
+    ) {
         let objects = std::mem::take(&mut self.state.active_resolution_mut().milled);
         let moves = objects
             .into_iter()
@@ -169,6 +172,9 @@ impl Game {
                     && self.state.objects[r.card as usize].zone == Zone::Exile
                     && self.state.objects[r.card as usize].is_card()
                     && self.matches_recovery_filter(crate::cards::RecoveryFilter::Permanent, r.card)
+                    && filter.is_none_or(|filter| {
+                        !self.exiled_face_down(*r) && self.matches_recovery_filter(filter, r.card)
+                    })
             })
             .map(|r| self.entry_move(r.card, Zone::Battlefield, false))
             .collect();

@@ -7237,6 +7237,8 @@ pub enum Instruction {
     /// Put every still-exiled permanent card from the preceding exact library
     /// exile batch onto the battlefield, leaving nonpermanents in exile.
     PutRememberedExiledPermanentsOntoBattlefield,
+    /// Put the face-up, still-exiled permanent cards matching this filter onto the battlefield.
+    PutFilteredRememberedExiledPermanentsOntoBattlefield(RecoveryFilter),
     ExileDamagedLibraryUntilNonland,
     MayCounterSourceOtherwiseCast,
     /// Private look, optional exact card choice, then discard and a draw for that player.

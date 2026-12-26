@@ -11575,7 +11575,10 @@ impl Game {
                 }
                 Instruction::ReturnExiledResultToHands => self.return_exiled_result_to_hands(),
                 Instruction::PutRememberedExiledPermanentsOntoBattlefield => {
-                    self.put_remembered_exiled_permanents_onto_battlefield()
+                    self.put_remembered_exiled_permanents_onto_battlefield(None);
+                }
+                Instruction::PutFilteredRememberedExiledPermanentsOntoBattlefield(filter) => {
+                    self.put_remembered_exiled_permanents_onto_battlefield(Some(filter));
                 }
                 Instruction::ExileDamagedLibraryUntilNonland => {
                     self.exile_damaged_library_until_nonland(&item)
