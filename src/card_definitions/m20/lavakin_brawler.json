@@ -85,5 +85,6 @@
     "oracle_text_sha256": "a4ebc92c68191b70124a092e8183e0a4a9b1ac2c3660af8d0731c75ebefb05b8",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_black_red_combat.rs::lavakin_brawler_counts_elementals_controlled_when_its_attack_trigger_resolves"
 }

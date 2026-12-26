@@ -65,5 +65,6 @@
     "oracle_text_sha256": "5e51deb150f0070bd6744b6fc373341d5c0f0492c931931d21cccbd46189aa9c",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_black_red_combat.rs::audacious_thief_draws_and_loses_life_on_the_attack_declaration"
 }

@@ -50,5 +50,6 @@
     "oracle_text_sha256": "a2349ad3837831e995bb1ad53273fe8fbf51ff7fd9fee2175ba90cefecd6c4e9",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_black_red_combat.rs::halberdier_has_its_printed_body_and_minotaur_can_attack_the_turn_it_enters"
 }

@@ -80,5 +80,6 @@
     "oracle_text_sha256": "ad6485e1d979fbb2869c320b073b0e98f865be9b2fec500ff956fcd3926c3c80",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_black_red_combat.rs::burglar_and_aeronaut_gain_their_keyword_only_during_their_controllers_turn"
 }

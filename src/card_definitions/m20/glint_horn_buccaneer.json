@@ -110,5 +110,6 @@
     "oracle_text_sha256": "255145090de81153848a943f99fadf8e4308e78e81863c4b6d2b15986301d8e2",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_black_red_combat.rs::glint_horn_buccaneer_activates_while_attacking_and_its_cost_discard_triggers_damage"
 }

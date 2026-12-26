@@ -65,5 +65,6 @@
     "oracle_text_sha256": "34e7899237e53ad04a7a760e9a36b7a6909325417ace3c30fb14e797e6b69f18",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_black_red_combat.rs::immortal_phoenix_returns_to_its_owner_even_if_it_dies_under_other_control"
 }

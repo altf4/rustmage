@@ -65,5 +65,6 @@
     "oracle_text_sha256": "535c5beae32336a4eb882f1331731e64c1440ac0b5099769465fbd098ce6febd",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_black_red_combat.rs::keldon_raider_draws_only_if_its_controller_discards"
 }

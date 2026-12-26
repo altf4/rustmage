@@ -95,5 +95,6 @@
     "oracle_text_sha256": "a33dc6aadae98ac198fef87e7999913ef457c104a16521429a38d259574b95dd",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_black_red_combat.rs::goblin_bird_grabber_needs_a_flying_creature_of_its_own_controller"
 }

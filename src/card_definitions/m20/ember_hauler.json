@@ -75,5 +75,6 @@
     "oracle_text_sha256": "be5d9299e409dd5c893c60394538f0f2c204f73efa06056c7f14252340abac49",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_black_red_combat.rs::ember_hauler_is_sacrificed_as_a_cost_before_it_deals_two_damage"
 }

@@ -70,5 +70,6 @@
     "oracle_text_sha256": "a5daa3b3811d7e85faf2b9738ec13c0fcd1fb20d3fed33bbad21f08b670fb150",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_black_red_combat.rs::goblin_ringleader_puts_all_goblins_into_hand_and_manually_orders_the_rest"
 }

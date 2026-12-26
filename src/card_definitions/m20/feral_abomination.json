@@ -50,5 +50,6 @@
     "oracle_text_sha256": "db709b249c4ccbfabb4653d27cbe88574bc4def2e61c68ae0d252845c23988ab",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_black_red_combat.rs::feral_abomination_destroys_a_blocker_whose_toughness_exceeds_its_power"
 }
