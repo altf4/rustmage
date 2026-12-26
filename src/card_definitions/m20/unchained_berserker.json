@@ -80,5 +80,6 @@
     "oracle_text_sha256": "0f1b89518d07f8ee82f27b02a74dac3f43dd13a2621d35fcc88d1fbfdc728cc0",
     "response_sha256": "100790203737efeeee48d37030fe1a3cf2df10e02a7b663dd97f1ad64f40f224"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_root_black_red.rs::unchained_berserker_gets_power_while_attacking_and_cannot_be_blocked_by_white"
 }

@@ -60,5 +60,6 @@
     "oracle_text_sha256": "3d0fac41b61da1bcdee73d092d2bb9e21e16ff91f1b7faf75828feea9c2485f1",
     "response_sha256": "100790203737efeeee48d37030fe1a3cf2df10e02a7b663dd97f1ad64f40f224"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_root_black_red.rs::wildfire_elemental_boosts_the_team_once_per_opponent_damage_event"
 }

@@ -75,5 +75,6 @@
     "oracle_text_sha256": "fe5b335f20c04eb446d87a27ee516bc6bf55885f568748bce66a675547bfdccc",
     "response_sha256": "100790203737efeeee48d37030fe1a3cf2df10e02a7b663dd97f1ad64f40f224"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_root_black_red.rs::savage_gorger_needs_opponent_life_loss_at_its_controllers_end_step"
 }

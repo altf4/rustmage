@@ -100,5 +100,6 @@
     "oracle_text_sha256": "db398054d83eb7cf67e10031795ca1ff635004f9247b2c094270e68e6f10b62d",
     "response_sha256": "100790203737efeeee48d37030fe1a3cf2df10e02a7b663dd97f1ad64f40f224"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_root_black_red.rs::yaroks_fenlurker_makes_the_opponent_choose_their_exiled_card_in_private"
 }

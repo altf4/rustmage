@@ -75,5 +75,6 @@
     "oracle_text_sha256": "e2c215edd0b7713078f582b3f18035d5201d42ef020abfff5ca2c57d6674e567",
     "response_sha256": "100790203737efeeee48d37030fe1a3cf2df10e02a7b663dd97f1ad64f40f224"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_root_black_red.rs::undead_servant_includes_itself_if_it_dies_before_its_entry_trigger_resolves"
 }
