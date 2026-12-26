@@ -341,3 +341,70 @@ fn an_optional_draw_tests_the_recipient_instead_of_the_chooser() {
         }
     }
 }
+
+#[test]
+fn a_single_optional_discard_and_draw_cannot_be_accepted_for_a_partial_draw() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &LIMIT)]);
+    for player in [Player::P0, Player::P1] {
+        let mut game = scenario(player);
+        let limit = put(&mut game, player.other(), "Hill Giant", Zone::Battlefield);
+        let spell = put(
+            &mut game,
+            player,
+            "Clive, Ifrit's Dominant // Ifrit, Warden of Inferno",
+            Zone::Hand,
+        );
+        let kept = put(&mut game, player, "Shock", Zone::Hand);
+        let mut unrestricted = game.clone();
+        unrestricted.move_object(limit, Zone::Graveyard);
+
+        cast(&mut game, spell, None);
+        pass_pair(&mut game);
+        pass_pair(&mut game);
+        assert_eq!(game.state.pending, Pending::Priority);
+        assert_eq!(drawn(&game, player), 0);
+        assert_eq!(game.object_view(kept).zone, Zone::Hand);
+
+        cast(&mut unrestricted, spell, None);
+        pass_pair(&mut unrestricted);
+        pass_pair(&mut unrestricted);
+        assert!(
+            matches!(unrestricted.state.pending, Pending::EffectOptional { player: chooser, .. } if chooser == player)
+        );
+        act(&mut unrestricted, Action::ChooseOptional { accept: true });
+        settle(&mut unrestricted);
+        assert_eq!(unrestricted.object_view(kept).zone, Zone::Graveyard);
+        assert_eq!(drawn(&unrestricted, player), 2);
+    }
+}
+
+#[test]
+fn an_optional_wheel_checks_compound_draws_but_leaves_a_separate_shuffle_available() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &LIMIT)]);
+    for player in [Player::P0, Player::P1] {
+        let opponent = player.other();
+        for name in ["Raphael's Technique", "Step Between Worlds"] {
+            let mut game = scenario(player);
+            put(&mut game, player, "Hill Giant", Zone::Battlefield);
+            game.draw_many_interruptible(opponent, 1);
+            let hidden = put(&mut game, opponent, "Shock", Zone::Hand);
+            let spell = put(&mut game, player, name, Zone::Hand);
+            cast(&mut game, spell, None);
+            pass_pair(&mut game);
+            assert_eq!(game.actor(), Some(player));
+            act(&mut game, Action::ChooseOptional { accept: false });
+            if name == "Raphael's Technique" {
+                assert_eq!(game.state.pending, Pending::Priority);
+                assert_eq!(game.object_view(hidden).zone, Zone::Hand);
+            } else {
+                assert!(
+                    matches!(game.state.pending, Pending::EffectOptional { player, .. } if player == opponent)
+                );
+                act(&mut game, Action::ChooseOptional { accept: true });
+                settle(&mut game);
+                assert_eq!(game.object_view(hidden).zone, Zone::Library);
+            }
+            assert_eq!(drawn(&game, opponent), 1);
+        }
+    }
+}

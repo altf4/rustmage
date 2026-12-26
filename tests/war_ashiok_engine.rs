@@ -256,3 +256,35 @@ fn a_targeted_optional_search_checks_the_searcher_against_the_effect_controller(
         }
     }
 }
+
+#[test]
+fn a_prohibited_optional_search_preserves_the_library_and_executes_its_fallback() {
+    let provider = named("Hill Giant");
+    let _rules = fixture_rules::activate(&[(provider, &PROHIBITION)]);
+    for searcher in [Player::P0, Player::P1] {
+        let mut game = scenario(searcher);
+        spawn(&mut game, searcher.other(), provider, Zone::Battlefield);
+        let courier = put(&mut game, searcher, "Courier of Comestibles", Zone::Hand);
+        let library = game.state.players[searcher.index()].library.clone();
+        let rng = game.state.rng.0;
+        cast(&mut game, courier, None);
+        pass_pair(&mut game);
+        pass_pair(&mut game);
+        assert_eq!(game.state.pending, Pending::Priority);
+        assert_eq!(game.state.rng.0, rng);
+        assert_eq!(game.state.players[searcher.index()].library, library);
+        assert_eq!(
+            game.observe(searcher)
+                .objects
+                .iter()
+                .filter(|object| {
+                    object.zone == Zone::Battlefield
+                        && object.controller == searcher
+                        && object.is_token()
+                        && object.has_subtype("Food")
+                })
+                .count(),
+            1,
+        );
+    }
+}

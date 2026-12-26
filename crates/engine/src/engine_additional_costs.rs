@@ -2142,6 +2142,7 @@ impl Game {
             | EffectChoiceKind::SacrificeAttachedEquipment
             | EffectChoiceKind::SacrificeAttachedPermanent
             | EffectChoiceKind::ReturnTappedCreature
+            | EffectChoiceKind::ReturnTappedPermanentToHand
             | EffectChoiceKind::UntapCreatures(_) => unreachable!(),
             EffectChoiceKind::ExileGraveyard
             | EffectChoiceKind::ExileControlled
