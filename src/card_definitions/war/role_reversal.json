@@ -75,5 +75,6 @@
     "oracle_text_sha256": "18f4ddf6d552ec53a336233e2b811fb50f45303937bf6b60310991df553a8016",
     "response_sha256": "421467113aff7a9e155a8587e36a0dad119e93eb07d1a400d588c15a7a4fdff1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_multicolor_remainder.rs::role_reversal_requires_a_live_shared_type_and_exchanges_both_controls"
 }

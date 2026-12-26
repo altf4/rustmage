@@ -75,5 +75,6 @@
     "oracle_text_sha256": "cee122b466890c11ef2bb2c1beb46420a306f173bceccddb8b8806bb17e2f005",
     "response_sha256": "421467113aff7a9e155a8587e36a0dad119e93eb07d1a400d588c15a7a4fdff1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_multicolor_remainder.rs::rioters_resample_greatest_power_when_the_attack_trigger_resolves"
 }

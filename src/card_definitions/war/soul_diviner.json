@@ -90,5 +90,6 @@
     "oracle_text_sha256": "65088ff652c68e85b6c7956f7caa0536e17a1a1b79126da9e25cbb22cecf1b24",
     "response_sha256": "421467113aff7a9e155a8587e36a0dad119e93eb07d1a400d588c15a7a4fdff1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_multicolor_remainder.rs::soul_diviner_removes_a_loyalty_counter_as_a_cost"
 }

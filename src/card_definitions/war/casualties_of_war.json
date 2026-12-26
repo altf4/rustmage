@@ -75,5 +75,6 @@
     "oracle_text_sha256": "c5a333b229256174472a19c8c966f2f2d8f39bdf3351a5944180f543e644af7c",
     "response_sha256": "421467113aff7a9e155a8587e36a0dad119e93eb07d1a400d588c15a7a4fdff1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_multicolor_remainder.rs::casualties_of_war_resolves_the_other_modes_when_one_target_leaves"
 }

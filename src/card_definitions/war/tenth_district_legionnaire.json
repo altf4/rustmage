@@ -75,5 +75,6 @@
     "oracle_text_sha256": "ec2c5e84a8b5b438cca0f5127f3ea352932bfc8362195c16b4747019cdd4421f",
     "response_sha256": "421467113aff7a9e155a8587e36a0dad119e93eb07d1a400d588c15a7a4fdff1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_multicolor_remainder.rs::legionnaire_observes_its_own_controllers_spell_before_it_resolves"
 }

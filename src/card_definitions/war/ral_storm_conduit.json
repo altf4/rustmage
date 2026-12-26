@@ -100,5 +100,6 @@
     "oracle_text_sha256": "7a62fbf590b98ca6fa22520f44b513f1fccd6c3308d25f495e5090ea375716f4",
     "response_sha256": "421467113aff7a9e155a8587e36a0dad119e93eb07d1a400d588c15a7a4fdff1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_multicolor_remainder.rs::ral_pings_for_the_cast_and_the_next_committed_spell_copy"
 }

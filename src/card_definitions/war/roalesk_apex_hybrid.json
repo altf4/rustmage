@@ -100,5 +100,6 @@
     "oracle_text_sha256": "24188b0f51a865699f30db6e64fc0d22930afd49223fd4c0b7fafbcbc8f7016e",
     "response_sha256": "421467113aff7a9e155a8587e36a0dad119e93eb07d1a400d588c15a7a4fdff1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_multicolor_remainder.rs::roalesk_grows_another_creature_then_creates_two_independent_proliferations"
 }
