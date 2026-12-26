@@ -6,6 +6,7 @@ pub(super) fn exercise(audit: &mut Audit) {
     replace_empty_draw(audit);
     reveal_first_draw_and_cast(audit);
     top_land_tapped_or_hand(audit);
+    public_exact_color_pairs(audit);
     {
         const EVENTS: CardRules = on_creature(&[
             Explore(Subject::Targets),
@@ -254,4 +255,45 @@ fn reveal_first_draw_and_cast(audit: &mut Audit) {
     t.pick(|a| matches!(a, Action::CastRevealedDuringResolution { .. }));
     t.pay();
     t.pass();
+}
+
+fn public_exact_color_pairs(audit: &mut Audit) {
+    const SELECT: CardRules = spell(&[SelectLibraryTo(LibrarySelectionEffect {
+        spec: LibrarySelectionSpec {
+            look: 5,
+            count: LibrarySelectionCount::DistinctTwoColorPairs,
+            filter: LibrarySelectionFilter::Any,
+            optional: false,
+            reveal: true,
+            remainder: LibraryRemainder::BottomRandom,
+        },
+        look: LibraryLook::Fixed(5),
+        destination: LibraryPickDestination::Hand,
+        public: true,
+        maximum_mana_value: None,
+    })]);
+    let mut t = Deal::new(&["Opt"])
+        .rules("Opt", &SELECT)
+        .top(&[
+            "Corpse Knight",
+            "Corpse Knight",
+            "Empyrean Eagle",
+            "Shock",
+            "Island",
+        ])
+        .start(audit);
+    t.resolve("Opt");
+    assert_eq!(t.kind(), K::EffectLibrarySelection);
+    let choice = t.game().library_selection_view(P1).unwrap();
+    assert_eq!((choice.minimum, choice.maximum), (2, 2));
+    assert_eq!(choice.remaining.len(), 5);
+    assert_eq!(choice.candidates.len(), 3);
+    for index in [1, 2] {
+        t.act(Action::SelectLibrary {
+            card: choice.remaining[index].id,
+        });
+    }
+    t.act(Action::FinishLibrarySelection);
+    assert_eq!(t.kind(), K::Priority);
+    assert!(t.game().observe(P1).known_library_top[P0.index()].is_none());
 }

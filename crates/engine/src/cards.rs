@@ -1932,6 +1932,8 @@ pub enum LibrarySelectionCount {
     DistinctNoncreatureSpellTypesThisTurn,
     /// Choose up to one card of each effective power in the looked group.
     DistinctPower,
+    /// One card for each represented pair of exactly two colors.
+    DistinctTwoColorPairs,
     /// Choose at most this many cards within their combined mana-value budget.
     ManaValueBudget {
         maximum_cards: u16,
