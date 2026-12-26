@@ -294,6 +294,7 @@ fn announcement_retains_its_exact_ability_when_its_donor_is_sacrificed_for_mana(
     let source = walker(&mut game, PLAYER, INHERITOR, 7);
     let donor = walker(&mut game, PLAYER, DONOR, 5);
     let other = walker(&mut game, PLAYER.other(), OTHER, 3);
+    game.state.players[PLAYER.index()].mana = [0; 6];
     let row = find_row(&game, source, donor, 0);
     let keep = find_row(&game, source, other, 0);
     fork_action(&mut game, announce(row));
