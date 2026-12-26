@@ -65,5 +65,6 @@
     "oracle_text_sha256": "17e01db4a6347384900b96db7acc0ce81a50d3057a9495b840ca145b2ec4218b",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_white_blue_basics.rs::officer_and_captain_boost_the_correct_creatures_until_cleanup"
 }

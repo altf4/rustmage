@@ -55,5 +55,6 @@
     "oracle_text_sha256": "4e0ba55d9b68384259050a117717b6786d7c314df43baf619b8bd709cf7465c3",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_white_blue_basics.rs::targeted_combat_spells_set_live_stats_and_use_only_surviving_targets"
 }

@@ -55,5 +55,6 @@
     "oracle_text_sha256": "f684a39aa1028505b2c4f766baee12539be12dcfc76f788e60b9ffc02e07e202",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_white_blue_basics.rs::printed_creature_sizes_and_keyword_combat_traits"
 }

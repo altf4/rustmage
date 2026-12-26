@@ -55,5 +55,6 @@
     "oracle_text_sha256": "adc99d32b6dbc7cefd3010315e5b96d6744060b6b676e803e9fc8d277915ba66",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_white_blue_basics.rs::bone_to_ash_counters_a_creature_spell_and_draws"
 }

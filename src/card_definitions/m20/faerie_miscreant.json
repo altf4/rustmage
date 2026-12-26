@@ -90,5 +90,6 @@
     "oracle_text_sha256": "69c43077a718bc6512784c6c30cf109800646cef24411a52396da5d40c933a12",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_white_blue_basics.rs::the_miscreant_counts_another_live_named_creature"
 }

@@ -45,5 +45,6 @@
     "oracle_text_sha256": "d2e112bc2d617fcbd6fea199334e01847600dcffffa91c52eb661c73a865150e",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_white_blue_basics.rs::captivating_gyre_returns_surviving_creatures_to_their_owners"
 }

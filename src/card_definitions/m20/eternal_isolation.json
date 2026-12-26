@@ -65,5 +65,6 @@
     "oracle_text_sha256": "62e2c4c1ed56276842c343bc67271cdac7049142eb886ff6b814b3cceb217986",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_white_blue_basics.rs::graveyard_exile_protects_the_apostle_and_isolating_bounce_uses_live_power"
 }

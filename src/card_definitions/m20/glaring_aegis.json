@@ -80,5 +80,6 @@
     "oracle_text_sha256": "2260fdd639dea845f430287a99f46a04cff48c2f0c178b8f45c9ed012fc728a0",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_white_blue_basics.rs::aura_entry_and_attachment_can_apply_to_different_creatures"
 }
