@@ -99,6 +99,7 @@ impl CardLayers for Card {
                             | StaticAbilityFragment::InheritControlledCreatureActivations
                             | StaticAbilityFragment::InheritLibraryTopActivations(_)
                             | StaticAbilityFragment::GrantOtherPlaneswalkersSourceLoyaltyAbilities
+                            | StaticAbilityFragment::InheritOtherPlaneswalkerLoyaltyAbilities
                             | StaticAbilityFragment::InheritOpposingCreatureActivationsWithAnyColor
                             | StaticAbilityFragment::InheritChosenPermanentNonloyaltyActivationsWithAnyColor
                             | StaticAbilityFragment::GrantLinkedExileCreatureActivationsWithCounter(_)

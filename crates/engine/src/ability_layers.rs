@@ -345,6 +345,8 @@ pub enum StaticAbilityFragment {
     InheritLibraryTopActivations(&'static str),
     /// Other controlled planeswalkers gain each currently effective loyalty ability of this source.
     GrantOtherPlaneswalkersSourceLoyaltyAbilities,
+    /// Gain the current loyalty abilities of each other battlefield planeswalker.
+    InheritOtherPlaneswalkerLoyaltyAbilities,
     /// Gain opposing creatures' activations and spend mana as any color on those instances.
     InheritOpposingCreatureActivationsWithAnyColor,
     /// Gain the chosen exact permanent's nonloyalty activations, with flexible colors.

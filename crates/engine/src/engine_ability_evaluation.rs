@@ -2365,6 +2365,14 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                             (world.object(donor.card).zone == Zone::Battlefield && world.reference(donor.card) == donor)
                                 .then(|| (vec![donor.card], vec![id], true, inherited_activations::AbilityFilter::Nonloyalty))
                         }
+                        StaticAbilityFragment::InheritOtherPlaneswalkerLoyaltyAbilities => {
+                            let donors = (0..game.state.objects.len()).map(|i| i as CardId).filter(|&other| {
+                                other != id
+                                    && world.object(other).zone == Zone::Battlefield
+                                    && world.kinds(other) & crate::cards::PLANESWALKER_KIND != 0
+                            }).collect();
+                            Some((donors, vec![id], false, inherited_activations::AbilityFilter::Loyalty))
+                        }
                         StaticAbilityFragment::GrantOtherPlaneswalkersSourceLoyaltyAbilities => {
                             let recipients = (0..game.state.objects.len()).map(|i|i as CardId).filter(|&other| {
                                 other != id && world.object(other).zone == Zone::Battlefield

@@ -15490,6 +15490,7 @@ impl Card {
                     fragment,
                     StaticAbilityFragment::InheritControlledCreatureActivations
                         | StaticAbilityFragment::InheritLibraryTopActivations(_)
+                        | StaticAbilityFragment::InheritOtherPlaneswalkerLoyaltyAbilities
                         | StaticAbilityFragment::InheritOpposingCreatureActivationsWithAnyColor
                         | StaticAbilityFragment::InheritChosenPermanentNonloyaltyActivationsWithAnyColor
                 )
