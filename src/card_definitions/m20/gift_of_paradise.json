@@ -120,5 +120,6 @@
     "oracle_text_sha256": "0fca80e88aacc7a9d08b11f25efbdf1007d564e63963807cf1c10f0f379ee702",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_green_multicolor.rs::leafkin_and_gift_of_paradise_mana_receive_only_the_printed_leyline_bonus"
 }

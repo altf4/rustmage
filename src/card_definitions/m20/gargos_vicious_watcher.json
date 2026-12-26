@@ -100,5 +100,6 @@
     "oracle_text_sha256": "5c9668904c260d1478e76717e8a689601f3d97f8be9fa0213fee333d43d83662",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_green_multicolor.rs::gargos_reduces_a_hydras_x_and_fights_when_an_opposing_spell_acquires_a_target"
 }

@@ -75,5 +75,6 @@
     "oracle_text_sha256": "cdfdaa2af4c30a6f3d2a2a2841ccedb387528308d5a378545e893c32962af8c8",
     "response_sha256": "100790203737efeeee48d37030fe1a3cf2df10e02a7b663dd97f1ad64f40f224"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_green_multicolor.rs::ogre_requires_actual_damage_and_silverback_draws_when_destroyed"
 }

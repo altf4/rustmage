@@ -799,3 +799,336 @@ fn vivien_natures_avenger_reveals_the_first_creature_and_buffs_chosen_recipients
         assert_eq!(game.object_view(missed).zone, Zone::Library);
     }
 }
+
+#[test]
+fn wakeroot_animation_thicket_crasher_and_trailblazer_follow_live_elementals() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let trail = put(&mut game, player, "Creeping Trailblazer", Zone::Battlefield);
+    let crasher = put(&mut game, player, "Thicket Crasher", Zone::Battlefield);
+    let root = put(&mut game, player, "Wakeroot Elemental", Zone::Battlefield);
+    let land = put(&mut game, player, "Forest", Zone::Battlefield);
+    let foreign = put(&mut game, opponent, "Forest", Zone::Battlefield);
+    game.state.objects[land as usize].tapped = true;
+    act(&mut game, announce_ability(root, 0));
+    reject(&mut game, target(foreign));
+    act(&mut game, target(land));
+    pay_if_needed(&mut game);
+    settle(&mut game);
+
+    let animate = game.object_view(land);
+    assert!(animate.is_creature() && animate.kinds & 2 != 0);
+    assert!(animate.has_subtype("Elemental") && !animate.tapped);
+    assert_eq!(stats(&game, land), (6, 5));
+    assert!(
+        game.keywords(land)
+            .contains(Keywords::HASTE.union(Keywords::TRAMPLE))
+    );
+    assert!(game.keywords(crasher).contains(Keywords::TRAMPLE));
+    assert_eq!(stats(&game, trail), (2, 2));
+
+    game.state.players[player.index()].mana = [0, 0, 0, 1, 1, 2];
+    act(&mut game, announce_ability(trail, 0));
+    pay_if_needed(&mut game);
+    settle(&mut game);
+    assert_eq!(stats(&game, trail), (6, 6));
+    game.move_object(root, Zone::Graveyard);
+    assert!(game.has_subtype(land, "Elemental"));
+    assert_eq!(stats(&game, trail), (6, 6));
+    game.move_object(crasher, Zone::Graveyard);
+    assert!(!game.keywords(land).contains(Keywords::TRAMPLE));
+}
+
+#[test]
+fn ironroot_warlord_counts_creatures_in_hand_and_on_the_board_then_creates_one_soldier() {
+    let player = Player::P1;
+    let mut game = scenario(player);
+    let source = put(&mut game, player, "Ironroot Warlord", Zone::Hand);
+    put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    put(&mut game, player.other(), "Hill Giant", Zone::Battlefield);
+    put(&mut game, player, "Short Bow", Zone::Battlefield);
+    assert_eq!(stats(&game, source), (1, 5));
+    cast(&mut game, source, None);
+    settle(&mut game);
+    assert_eq!(stats(&game, source), (2, 5));
+    act(&mut game, announce_ability(source, 0));
+    pay_if_needed(&mut game);
+    settle(&mut game);
+    let soldiers: Vec<_> = game
+        .observe(player)
+        .objects
+        .into_iter()
+        .filter(|object| {
+            object.zone == Zone::Battlefield
+                && object.controller == player
+                && object.is_token()
+                && object.has_subtype("Soldier")
+        })
+        .collect();
+    assert_eq!(soldiers.len(), 1);
+    assert_eq!(
+        (soldiers[0].power, soldiers[0].toughness, soldiers[0].colors),
+        (1, 1, 1)
+    );
+    assert_eq!(stats(&game, source), (3, 5));
+}
+
+#[test]
+fn omnath_counts_elementals_for_entry_damage_and_landfall_draws_at_eight() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let elemental = put(&mut game, player, "Healer of the Glade", Zone::Battlefield);
+    let enemy = put(
+        &mut game,
+        opponent,
+        "Healer of the Glade",
+        Zone::Battlefield,
+    );
+    let non_elemental = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let source = put(&mut game, player, "Omnath, Locus of the Roil", Zone::Hand);
+    cast(&mut game, source, None);
+    let damage = Action::ChooseTarget {
+        target: Target::Player(opponent),
+    };
+    advance(&mut game, |game| game.legal_actions().contains(&damage));
+    act(&mut game, damage);
+    resolve(&mut game);
+    assert_eq!(game.state.players[opponent.index()].life, 18);
+
+    for _ in 0..6 {
+        put(&mut game, player, "Forest", Zone::Battlefield);
+    }
+    let land = put(&mut game, player, "Forest", Zone::Hand);
+    act(&mut game, Action::PlayLand { card: land });
+    advance(&mut game, |game| {
+        game.legal_actions().contains(&target(elemental))
+    });
+    reject(&mut game, target(enemy));
+    reject(&mut game, target(non_elemental));
+    act(&mut game, target(elemental));
+    resolve(&mut game);
+    assert_eq!(game.counter_count(elemental, CounterKind::PlusOne), 1);
+    assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 0);
+
+    let eighth = put(&mut game, player, "Forest", Zone::Hand);
+    game.move_object(eighth, Zone::Battlefield);
+    game.prepare_triggers();
+    advance(&mut game, |game| {
+        game.legal_actions().contains(&target(elemental))
+    });
+    act(&mut game, target(elemental));
+    resolve(&mut game);
+    assert_eq!(game.counter_count(elemental, CounterKind::PlusOne), 2);
+    assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 1);
+}
+
+#[test]
+fn gargos_reduces_a_hydras_x_and_fights_when_an_opposing_spell_acquires_a_target() {
+    let player = Player::P1;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let gargos = put(
+        &mut game,
+        player,
+        "Gargos, Vicious Watcher",
+        Zone::Battlefield,
+    );
+    let hydra = put(&mut game, player, "Voracious Hydra", Zone::Hand);
+    let victim = put(&mut game, opponent, "Bear Cub", Zone::Battlefield);
+    assert!(game.keywords(gargos).contains(Keywords::VIGILANCE));
+    game.state.players[player.index()].mana = [0, 0, 0, 0, 2, 0];
+    act(&mut game, Action::AnnounceCast { card: hydra });
+    act(&mut game, Action::ChooseX { value: 4 });
+    let payment = [0, 0, 0, 0, 2, 0];
+    act(&mut game, Action::PayCosts { payment });
+    let double = Action::ChooseMode { mode: 0 };
+    advance(&mut game, |game| game.legal_actions().contains(&double));
+    let mut fight = game.clone();
+    act(&mut fight, Action::ChooseMode { mode: 1 });
+    act(&mut fight, target(victim));
+    resolve(&mut fight);
+    assert_eq!(fight.object_view(victim).zone, Zone::Graveyard);
+    assert_eq!(fight.counter_count(hydra, CounterKind::PlusOne), 4);
+
+    act(&mut game, double);
+    resolve(&mut game);
+    assert_eq!(game.counter_count(hydra, CounterKind::PlusOne), 8);
+    assert!(game.keywords(hydra).contains(Keywords::TRAMPLE));
+
+    act(&mut game, Action::Pass);
+    let shock = put(&mut game, opponent, "Shock", Zone::Hand);
+    cast(&mut game, shock, Some(Target::Card(hydra)));
+    advance(&mut game, |game| {
+        game.legal_actions().contains(&target(victim))
+    });
+    reject(&mut game, target(hydra));
+    act(&mut game, target(victim));
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut game, Action::FinishTargets);
+    }
+    resolve(&mut game);
+    assert_eq!(game.object_view(victim).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(hydra).damage, 2);
+}
+
+#[test]
+fn leafkin_and_gift_of_paradise_mana_receive_only_the_printed_leyline_bonus() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let leafkin = put(&mut game, player, "Leafkin Druid", Zone::Battlefield);
+    let leyline = put(&mut game, player, "Leyline of Abundance", Zone::Battlefield);
+    let untap = |game: &mut Game| {
+        game.state.objects[leafkin as usize].tapped = false;
+        game.state.players[player.index()].mana = [0; 6];
+    };
+    for (additional, printed) in [(2, 1), (1, 2)] {
+        for _ in 0..additional {
+            put(&mut game, player, "Bear Cub", Zone::Battlefield);
+        }
+        untap(&mut game);
+        choose(&mut game, |action| {
+            matches!(action, Action::ActivateMana { card, production, .. }
+                if *card == leafkin && (production[4] == printed || production[4] == printed + 1))
+        });
+        let expected = [0, 0, 0, 0, printed + 1, 0];
+        assert_eq!(game.state.players[player.index()].mana, expected);
+    }
+
+    let land = put(&mut game, player, "Forest", Zone::Battlefield);
+    let aura = put(&mut game, player, "Gift of Paradise", Zone::Hand);
+    game.state.players[player.index()].mana = [0, 0, 0, 0, 1, 2];
+    cast(&mut game, aura, Some(Target::Card(land)));
+    settle(&mut game);
+    assert_eq!(game.state.players[player.index()].life, 23);
+    assert_eq!(
+        game.state.objects[aura as usize].attached_to,
+        Some(game.object_ref(land))
+    );
+    game.state.players[player.index()].mana = [0; 6];
+    let blue = [0, 2, 0, 0, 0, 0];
+    choose(
+        &mut game,
+        |action| matches!(action, Action::ActivateMana { card, production, .. } if *card == land && *production == blue),
+    );
+    assert_eq!(game.state.players[player.index()].mana, blue);
+
+    game.state.players[player.index()].mana = [0, 0, 0, 0, 2, 6];
+    act(&mut game, announce_ability(leyline, 0));
+    pay_if_needed(&mut game);
+    settle(&mut game);
+    assert_eq!(game.counter_count(leafkin, CounterKind::PlusOne), 1);
+    assert_eq!(game.counter_count(land, CounterKind::PlusOne), 0);
+    assert_eq!(game.counter_count(leyline, CounterKind::PlusOne), 0);
+}
+
+#[test]
+fn might_growth_cycle_and_overcome_sample_their_printed_counts_and_recipients() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let recipient = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let friend = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let enemy = put(&mut game, opponent, "Bear Cub", Zone::Battlefield);
+    let might = put(&mut game, player, "Might of the Masses", Zone::Hand);
+    cast(&mut game, might, Some(Target::Card(recipient)));
+    settle(&mut game);
+    assert_eq!(stats(&game, recipient), (4, 4));
+
+    for _ in 0..2 {
+        put(&mut game, player, "Growth Cycle", Zone::Graveyard);
+    }
+    put(&mut game, opponent, "Growth Cycle", Zone::Graveyard);
+    let growth = put(&mut game, player, "Growth Cycle", Zone::Hand);
+    cast(&mut game, growth, Some(Target::Card(recipient)));
+    settle(&mut game);
+    assert_eq!(stats(&game, recipient), (11, 11));
+
+    let boost = put(&mut game, player, "Overcome", Zone::Hand);
+    cast(&mut game, boost, None);
+    settle(&mut game);
+    let entrant = put(&mut game, player, "Bear Cub", Zone::Hand);
+    cast(&mut game, entrant, None);
+    settle(&mut game);
+    assert_eq!(stats(&game, recipient), (13, 13));
+    assert_eq!(stats(&game, friend), (4, 4));
+    for boosted in [recipient, friend] {
+        assert!(game.keywords(boosted).contains(Keywords::TRAMPLE));
+    }
+    for excluded in [enemy, entrant] {
+        assert_eq!(stats(&game, excluded), (2, 2));
+        assert!(!game.keywords(excluded).contains(Keywords::TRAMPLE));
+    }
+}
+
+#[test]
+fn nightpack_ambusher_boosts_other_wolves_and_checks_its_controllers_spell_history() {
+    let player = Player::P1;
+    let mut game = scenario(player);
+    let ambusher = put(&mut game, player, "Nightpack Ambusher", Zone::Hand);
+    let lonely = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let pup = put(&mut game, player, "Ferocious Pup", Zone::Hand);
+    cast(&mut game, pup, None);
+    settle(&mut game);
+    cast(&mut game, ambusher, None);
+    settle(&mut game);
+    let wolves = |game: &Game| {
+        game.observe(player)
+            .objects
+            .into_iter()
+            .filter(|object| {
+                object.zone == Zone::Battlefield
+                    && object.controller == player
+                    && object.is_token()
+                    && object.has_subtype("Wolf")
+            })
+            .collect::<Vec<_>>()
+    };
+    let existing = wolves(&game);
+    assert_eq!(existing.len(), 1);
+    assert_eq!((existing[0].power, existing[0].toughness), (3, 3));
+    assert_eq!(stats(&game, ambusher), (4, 4));
+    assert_eq!(stats(&game, lonely), (2, 2));
+
+    game.state.step = Step::Main2;
+    let mut with_casts = game.clone();
+    pass_pair(&mut with_casts);
+    assert_eq!(with_casts.state.step, Step::End);
+    assert_eq!(wolves(&with_casts).len(), 1);
+    assert!(with_casts.state.stack.is_empty());
+
+    game.state.players[player.index()].spells_cast_this_turn = 0;
+    pass_pair(&mut game);
+    settle(&mut game);
+    assert_eq!(wolves(&game).len(), 2);
+    assert!(
+        wolves(&game)
+            .iter()
+            .all(|wolf| (wolf.power, wolf.toughness) == (3, 3))
+    );
+}
+
+#[test]
+fn ogre_requires_actual_damage_and_silverback_draws_when_destroyed() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let ogre = put(&mut game, player, "Ogre Siegebreaker", Zone::Battlefield);
+    let shaman = put(&mut game, opponent, "Silverback Shaman", Zone::Battlefield);
+    let other = put(&mut game, opponent, "Hill Giant", Zone::Battlefield);
+    game.add_counter(other, CounterKind::PlusOne, 1);
+    reject(&mut game, announce_ability(ogre, 0));
+    let shock = put(&mut game, player, "Shock", Zone::Hand);
+    cast(&mut game, shock, Some(Target::Card(shaman)));
+    settle(&mut game);
+    assert!(game.keywords(shaman).contains(Keywords::TRAMPLE));
+    assert_eq!(game.object_view(shaman).damage, 2);
+    act(&mut game, announce_ability(ogre, 0));
+    reject(&mut game, target(other));
+    act(&mut game, target(shaman));
+    pay_if_needed(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(shaman).zone, Zone::Graveyard);
+    assert_eq!(game.hand_count(opponent), 1);
+}

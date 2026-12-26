@@ -95,5 +95,6 @@
     "oracle_text_sha256": "d9b562c8c284752fe101a0d14fbda7cd134ba34845e6c7644fcfaac85f5acc48",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_green_multicolor.rs::ironroot_warlord_counts_creatures_in_hand_and_on_the_board_then_creates_one_soldier"
 }

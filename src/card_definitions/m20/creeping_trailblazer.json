@@ -100,5 +100,6 @@
     "oracle_text_sha256": "dd591645984b2be19526c1ca50bbae0d7a860c44dcded0a4811c5962a1fb70ff",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_green_multicolor.rs::wakeroot_animation_thicket_crasher_and_trailblazer_follow_live_elementals"
 }

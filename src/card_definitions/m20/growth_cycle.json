@@ -80,5 +80,6 @@
     "oracle_text_sha256": "fc02beb5b1d7eed8ca24c283edf7ce262d419e15b8bb7e12f10ead6b6ee844d0",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_green_multicolor.rs::might_growth_cycle_and_overcome_sample_their_printed_counts_and_recipients"
 }

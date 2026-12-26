@@ -110,5 +110,6 @@
     "oracle_text_sha256": "f7a754f7c5aef9a482602dde238c4e393f8349516faf3096692331f62bb0f693",
     "response_sha256": "100790203737efeeee48d37030fe1a3cf2df10e02a7b663dd97f1ad64f40f224"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_green_multicolor.rs::nightpack_ambusher_boosts_other_wolves_and_checks_its_controllers_spell_history"
 }
