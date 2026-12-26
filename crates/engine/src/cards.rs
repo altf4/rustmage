@@ -6775,6 +6775,11 @@ pub enum Instruction {
     GrantControlledSpellsUncounterableThisTurn,
     /// The resolving controller may cast their sorcery spells as though they had flash until cleanup.
     GrantSorceryFlashThisTurn,
+    /// Cast matching spell kinds as though they had flash. A zero mask permits all spells.
+    GrantCastAsThoughFlash {
+        kinds: u16,
+        duration: CastFlashDuration,
+    },
     /// Until the controller’s next turn, permit creature spells as though they had flash and add one counter to each creature entering under that player’s control.
     CreatureFlashAndEntryCounterUntilNextTurn,
     /// This turn, the controller may cast from their graveyard and their
@@ -11960,6 +11965,14 @@ pub enum SpellReductionAmount {
     TotalControlledCreatureToughness,
     EquippedPower,
 }
+/// Duration of an independent spell timing permission.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CastFlashDuration {
+    UntilCleanup,
+    UntilControllerNextTurn,
+}
+
 /// Permission belonging to the chosen spell, checked before costs (CR601.6a).
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

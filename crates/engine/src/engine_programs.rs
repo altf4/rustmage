@@ -18167,6 +18167,9 @@ impl Game {
                 Instruction::GrantSorceryFlashThisTurn => {
                     self.grant_sorcery_flash_this_turn(item.controller);
                 }
+                Instruction::GrantCastAsThoughFlash { kinds, duration } => {
+                    self.grant_cast_as_though_flash(item.controller, kinds, duration);
+                }
                 Instruction::GrantNextSpellUncounterable => {
                     self.grant_next_spell_uncounterable(item.controller)
                 }

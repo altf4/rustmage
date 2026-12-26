@@ -1,6 +1,10 @@
-//! Source-independent rules created for the captured player until cleanup.
+//! Source-independent casting rules with cleanup or next-turn expiry.
 use super::*;
-use crate::cards::StaticAbilityFragment;
+use crate::cards::{CastFilter, CastFlashDuration, StaticAbilityFragment};
+
+fn is_zero_u16(value: &u16) -> bool {
+    *value == 0
+}
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize)]
@@ -23,6 +27,12 @@ pub struct PlayerCastGrantsView {
     pub controlled_spells_uncounterable: bool,
     #[serde(skip_serializing_if = "is_false")]
     pub sorcery_flash: bool,
+    /// Spell kind mask permitted at instant timing until cleanup. All bits permit any spell.
+    #[serde(skip_serializing_if = "is_zero_u16")]
+    pub flash_until_cleanup: u16,
+    /// Spell kind mask permitted at instant timing until this player next starts a turn.
+    #[serde(skip_serializing_if = "is_zero_u16")]
+    pub flash_until_next_turn: u16,
     #[serde(skip_serializing_if = "is_zero_u64")]
     pub next_noncreature_artifact_affinity: u64,
     #[serde(skip_serializing_if = "is_false")]
@@ -167,6 +177,73 @@ impl Game {
             .ordinary
             .sorcery_flash = true;
     }
+    pub(super) fn grant_cast_as_though_flash(
+        &mut self,
+        player: Player,
+        kinds: u16,
+        duration: CastFlashDuration,
+    ) {
+        let grants = &mut self.player_turn_cast_grants_mut(player).ordinary;
+        let mask = match duration {
+            CastFlashDuration::UntilCleanup => &mut grants.flash_until_cleanup,
+            CastFlashDuration::UntilControllerNextTurn => &mut grants.flash_until_next_turn,
+        };
+        *mask |= if kinds == 0 { u16::MAX } else { kinds };
+    }
+
+    pub(super) fn temporary_flash_allows(&self, actor: Player, chosen: Card) -> bool {
+        if chosen.is_land() {
+            return false;
+        }
+        let Some(grants) = self.player_cast_grants_view(actor.index()) else {
+            return false;
+        };
+        let kinds = grants.flash_until_cleanup | grants.flash_until_next_turn;
+        grants.sorcery_flash && CastFilter::Sorcery.matches(chosen)
+            || kinds == u16::MAX
+            || kinds != 0
+                && kinds
+                    & characteristic_layers::add_nonland_permanent_artifact(
+                        self,
+                        actor,
+                        chosen.kind_mask(),
+                    )
+                    != 0
+    }
+
+    pub(super) fn expire_next_turn_cast_flash(&mut self, player: Player) {
+        if let Some(rows) = &mut self.state.turn_cast_grants {
+            rows[player.index()].ordinary.flash_until_next_turn = 0;
+            if rows
+                .iter()
+                .all(|row| *row == PlayerTurnCastGrants::default())
+            {
+                self.state.turn_cast_grants = None;
+            }
+        }
+    }
+
+    pub(super) fn expire_cleanup_cast_grants(&mut self) {
+        if let Some(rows) = &mut self.state.turn_cast_grants {
+            for row in rows.iter_mut() {
+                let flash_until_next_turn = row.ordinary.flash_until_next_turn;
+                *row = PlayerTurnCastGrants {
+                    ordinary: PlayerCastGrantsView {
+                        flash_until_next_turn,
+                        ..PlayerCastGrantsView::default()
+                    },
+                    ..PlayerTurnCastGrants::default()
+                };
+            }
+            if rows
+                .iter()
+                .all(|row| row.ordinary.flash_until_next_turn == 0)
+            {
+                self.state.turn_cast_grants = None;
+            }
+        }
+    }
+
     pub(super) fn grant_graveyard_spells_and_exile_cards(&mut self, player: Player) {
         self.player_turn_cast_grants_mut(player)
             .ordinary

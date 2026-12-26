@@ -173,7 +173,8 @@ check_record!(
         artifact_generic_reduction, generic_cost_increase, next_spell_generic_reduction,
         next_instant_sorcery_generic_reduction, face_down_generic_reduction,
         next_red_or_green_creature_free, free_hand_cast, next_spell_uncounterable,
-        controlled_spells_uncounterable, sorcery_flash, next_noncreature_artifact_affinity,
+        controlled_spells_uncounterable, sorcery_flash, flash_until_cleanup, flash_until_next_turn,
+        next_noncreature_artifact_affinity,
         graveyard_spells_and_exile_cards, controlled_planeswalker_loyalty_twice
     ]
 );

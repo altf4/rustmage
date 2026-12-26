@@ -14817,6 +14817,7 @@ impl Game {
                 }
             }
         }
+        self.expire_next_turn_cast_flash(self.state.active);
         self.expire_next_turn_source_effects(self.state.active);
         self.expire_next_turn_stats(self.state.active);
         self.expire_next_turn_keywords(self.state.active);
@@ -15203,7 +15204,7 @@ impl Game {
         self.expire_graveyard_cast_permissions();
         self.expire_paid_graveyard_permissions();
         self.expire_embalm();
-        self.state.turn_cast_grants = None;
+        self.expire_cleanup_cast_grants();
         self.expire_linked_exile_plays();
         self.expire_exile_allowances();
         self.prune_uncounterable_spell_ids();

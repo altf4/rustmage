@@ -300,6 +300,8 @@ pub enum StaticAbilityFragment {
     NoSpellsOrNonmanaDuringCombat,
     /// Opponents who declared an attack on this controller or their planeswalker this turn can't cast.
     OpponentsWhoAttackedControllerOrPlaneswalkerCannotCast,
+    /// Opposing spells can only be cast with priority in their own main phase and no stack.
+    OpponentSorceryTimingOnly,
 
     /// Cast this exact owned graveyard card normally while the live predicate holds.
     /// This grants neither land plays nor flashback's alternative cost/destination.

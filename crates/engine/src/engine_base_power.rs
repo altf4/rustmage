@@ -74,7 +74,7 @@ impl Game {
     }
     pub(super) fn casting_prohibited_for(&self, actor: Player) -> bool {
         use crate::cards::StaticAbilityFragment::{
-            ControllerOwnTurnSpellCastLimit,
+            ControllerOwnTurnSpellCastLimit, OpponentSorceryTimingOnly,
             OpponentsWhoAttackedControllerOrPlaneswalkerCannotCast, SpellCastLimit,
         };
 
@@ -96,6 +96,9 @@ impl Game {
                     ControllerOwnTurnSpellCastLimit(maximum) => {
                         actor == object.controller
                             && (actor != self.state.active || cast_count >= maximum)
+                    }
+                    OpponentSorceryTimingOnly => {
+                        actor != object.controller && !self.has_true_sorcery_timing(actor)
                     }
                     OpponentsWhoAttackedControllerOrPlaneswalkerCannotCast => {
                         actor != object.controller
