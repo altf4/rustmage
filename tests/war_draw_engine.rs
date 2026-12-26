@@ -372,6 +372,7 @@ fn a_single_optional_discard_and_draw_cannot_be_accepted_for_a_partial_draw() {
             matches!(unrestricted.state.pending, Pending::EffectOptional { player: chooser, .. } if chooser == player)
         );
         act(&mut unrestricted, Action::ChooseOptional { accept: true });
+        act(&mut unrestricted, Action::Discard { card: kept });
         settle(&mut unrestricted);
         assert_eq!(unrestricted.object_view(kept).zone, Zone::Graveyard);
         assert_eq!(drawn(&unrestricted, player), 2);
