@@ -65,5 +65,6 @@
     "oracle_text_sha256": "43d4acc43f5f345b9b943d258c185d7fe1825f21a9282d22dd83b8ee0b1fb366",
     "response_sha256": "100790203737efeeee48d37030fe1a3cf2df10e02a7b663dd97f1ad64f40f224"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_artifacts.rs::planeswalker_deck_tutors_can_search_each_zone_and_reveal_only_the_named_card"
 }

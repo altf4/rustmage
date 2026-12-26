@@ -317,8 +317,8 @@ fn sorcerer_of_the_fang_targets_an_opponent_or_planeswalker_and_taps_as_a_cost()
 fn mystic_forge_privately_exposes_and_casts_only_eligible_library_tops() {
     let player = Player::P0;
     for (name, may_cast) in [
-        ("Witching Well", true), // A colored artifact still qualifies.
-        ("Farfinder", true),     // A colorless nonartifact also qualifies.
+        ("Witching Well", true),           // A colored artifact still qualifies.
+        ("Ugin, the Spirit Dragon", true), // A colorless nonartifact also qualifies.
         ("Opt", false),
         ("Forest", false),
     ] {
@@ -336,7 +336,7 @@ fn mystic_forge_privately_exposes_and_casts_only_eligible_library_tops() {
         assert!(game.observe(player.other()).known_library_top[player.index()].is_none());
         assert_eq!(
             game.legal_actions().iter().any(|action| matches!(
-                action, Action::AnnounceLibraryTop { object: selected, .. } if *selected == object
+                action, Action::AnnounceCast { card } if *card == top
             )),
             may_cast,
             "{name}"

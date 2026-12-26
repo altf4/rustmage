@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "f3e56d675e8b98c57a6114439a6e6a6103f93edeb473e82e1147bd29e023d5c4",
+  "catalogue_version": "fff318bf4b15e7a0f3f1828e63d2624ecebca0ba6903e8a89b9be3ac8fafd250",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 9701,
+  "implemented_total": 9761,
   "token_definitions": 373,
   "emblem_definitions": 40,
   "adventure_definitions": 105,
@@ -77354,24 +77354,24 @@
     {
       "name": "Aerial Assault",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/aerial_assault.rs",
       "set": "m20"
     },
     {
       "name": "Aether Gust",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/aether_gust.rs",
       "set": "m20"
     },
     {
       "name": "Agent of Treachery",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/agent_of_treachery.rs",
       "set": "m20"
     },
@@ -77410,8 +77410,8 @@
     {
       "name": "Ancestral Blade",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/ancestral_blade.rs",
       "set": "m20"
     },
@@ -77450,16 +77450,16 @@
     {
       "name": "Atemsis, All-Seeing",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/atemsis_all_seeing.rs",
       "set": "m20"
     },
     {
       "name": "Audacious Thief",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/audacious_thief.rs",
       "set": "m20"
     },
@@ -77514,8 +77514,8 @@
     {
       "name": "Bishop of Wings",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/bishop_of_wings.rs",
       "set": "m20"
     },
@@ -77530,8 +77530,8 @@
     {
       "name": "Blood Burglar",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/blood_burglar.rs",
       "set": "m20"
     },
@@ -77602,8 +77602,8 @@
     {
       "name": "Brought Back",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/brought_back.rs",
       "set": "m20"
     },
@@ -77626,24 +77626,24 @@
     {
       "name": "Cavalier of Dawn",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/cavalier_of_dawn.rs",
       "set": "m20"
     },
     {
       "name": "Cavalier of Flame",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/cavalier_of_flame.rs",
       "set": "m20"
     },
     {
       "name": "Cavalier of Gales",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/cavalier_of_gales.rs",
       "set": "m20"
     },
@@ -77682,8 +77682,8 @@
     {
       "name": "Cerulean Drake",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/cerulean_drake.rs",
       "set": "m20"
     },
@@ -77786,8 +77786,8 @@
     {
       "name": "Corpse Knight",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/corpse_knight.rs",
       "set": "m20"
     },
@@ -77802,8 +77802,8 @@
     {
       "name": "Daggersail Aeronaut",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/daggersail_aeronaut.rs",
       "set": "m20"
     },
@@ -77834,8 +77834,8 @@
     {
       "name": "Destructive Digger",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/destructive_digger.rs",
       "set": "m20"
     },
@@ -77898,8 +77898,8 @@
     {
       "name": "Ember Hauler",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/ember_hauler.rs",
       "set": "m20"
     },
@@ -77938,8 +77938,8 @@
     {
       "name": "Ethereal Elk",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/ethereal_elk.rs",
       "set": "m20"
     },
@@ -77962,8 +77962,8 @@
     {
       "name": "Fearless Halberdier",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/fearless_halberdier.rs",
       "set": "m20"
     },
@@ -77978,8 +77978,8 @@
     {
       "name": "Feral Abomination",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/feral_abomination.rs",
       "set": "m20"
     },
@@ -78002,8 +78002,8 @@
     {
       "name": "Field of the Dead",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/field_of_the_dead.rs",
       "set": "m20"
     },
@@ -78018,8 +78018,8 @@
     {
       "name": "Flood of Tears",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/flood_of_tears.rs",
       "set": "m20"
     },
@@ -78090,8 +78090,8 @@
     {
       "name": "Glint-Horn Buccaneer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/glint_horn_buccaneer.rs",
       "set": "m20"
     },
@@ -78106,16 +78106,16 @@
     {
       "name": "Goblin Bird-Grabber",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/goblin_bird_grabber.rs",
       "set": "m20"
     },
     {
       "name": "Goblin Ringleader",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/goblin_ringleader.rs",
       "set": "m20"
     },
@@ -78138,8 +78138,8 @@
     {
       "name": "Golos, Tireless Pilgrim",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/golos_tireless_pilgrim.rs",
       "set": "m20"
     },
@@ -78258,8 +78258,8 @@
     {
       "name": "Hostile Minotaur",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/hostile_minotaur.rs",
       "set": "m20"
     },
@@ -78282,8 +78282,8 @@
     {
       "name": "Immortal Phoenix",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/immortal_phoenix.rs",
       "set": "m20"
     },
@@ -78330,24 +78330,24 @@
     {
       "name": "Kaalia, Zenith Seeker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/kaalia_zenith_seeker.rs",
       "set": "m20"
     },
     {
       "name": "Keldon Raider",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/keldon_raider.rs",
       "set": "m20"
     },
     {
       "name": "Kethis, the Hidden Hand",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/kethis_the_hidden_hand.rs",
       "set": "m20"
     },
@@ -78370,8 +78370,8 @@
     {
       "name": "Lavakin Brawler",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/lavakin_brawler.rs",
       "set": "m20"
     },
@@ -78418,8 +78418,8 @@
     {
       "name": "Leyline of Sanctity",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/leyline_of_sanctity.rs",
       "set": "m20"
     },
@@ -78450,8 +78450,8 @@
     {
       "name": "Loxodon Lifechanter",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/loxodon_lifechanter.rs",
       "set": "m20"
     },
@@ -78522,8 +78522,8 @@
     {
       "name": "Masterful Replication",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/masterful_replication.rs",
       "set": "m20"
     },
@@ -78554,8 +78554,8 @@
     {
       "name": "Moldervine Reclamation",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/moldervine_reclamation.rs",
       "set": "m20"
     },
@@ -78586,16 +78586,16 @@
     {
       "name": "Mu Yanling, Sky Dancer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/mu_yanling_sky_dancer.rs",
       "set": "m20"
     },
     {
       "name": "Mystic Forge",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/mystic_forge.rs",
       "set": "m20"
     },
@@ -78690,16 +78690,16 @@
     {
       "name": "Pack Mastiff",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/pack_mastiff.rs",
       "set": "m20"
     },
     {
       "name": "Pattern Matcher",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/pattern_matcher.rs",
       "set": "m20"
     },
@@ -78714,16 +78714,16 @@
     {
       "name": "Planar Cleansing",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/planar_cleansing.rs",
       "set": "m20"
     },
     {
       "name": "Portal of Sanctuary",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/portal_of_sanctuary.rs",
       "set": "m20"
     },
@@ -78754,8 +78754,8 @@
     {
       "name": "Pyroclastic Elemental",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/pyroclastic_elemental.rs",
       "set": "m20"
     },
@@ -78802,8 +78802,8 @@
     {
       "name": "Retributive Wand",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/retributive_wand.rs",
       "set": "m20"
     },
@@ -78818,40 +78818,40 @@
     {
       "name": "Rienne, Angel of Rebirth",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/rienne_angel_of_rebirth.rs",
       "set": "m20"
     },
     {
       "name": "Ripscale Predator",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/ripscale_predator.rs",
       "set": "m20"
     },
     {
       "name": "Risen Reef",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/risen_reef.rs",
       "set": "m20"
     },
     {
       "name": "Rotting Regisaur",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/rotting_regisaur.rs",
       "set": "m20"
     },
     {
       "name": "Rubblebelt Recluse",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/rubblebelt_recluse.rs",
       "set": "m20"
     },
@@ -78882,8 +78882,8 @@
     {
       "name": "Sanitarium Skeleton",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/sanitarium_skeleton.rs",
       "set": "m20"
     },
@@ -78914,8 +78914,8 @@
     {
       "name": "Scheming Symmetry",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/scheming_symmetry.rs",
       "set": "m20"
     },
@@ -78930,8 +78930,8 @@
     {
       "name": "Scorch Spitter",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/scorch_spitter.rs",
       "set": "m20"
     },
@@ -78962,8 +78962,8 @@
     {
       "name": "Sephara, Sky's Blade",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/sephara_sky_s_blade.rs",
       "set": "m20"
     },
@@ -79050,8 +79050,8 @@
     {
       "name": "Sorin's Guide",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/sorin_s_guide.rs",
       "set": "m20"
     },
@@ -79258,8 +79258,8 @@
     {
       "name": "Veil of Summer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/veil_of_summer.rs",
       "set": "m20"
     },
@@ -79290,24 +79290,24 @@
     {
       "name": "Vivien's Crocodile",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/vivien_s_crocodile.rs",
       "set": "m20"
     },
     {
       "name": "Vivien, Arkbow Ranger",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/vivien_arkbow_ranger.rs",
       "set": "m20"
     },
     {
       "name": "Vivien, Nature's Avenger",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/vivien_nature_s_avenger.rs",
       "set": "m20"
     },
@@ -79410,8 +79410,8 @@
     {
       "name": "Yanling's Harbinger",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/yanling_s_harbinger.rs",
       "set": "m20"
     },
@@ -79434,8 +79434,8 @@
     {
       "name": "Yarok, the Desecrated",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m20/yarok_the_desecrated.rs",
       "set": "m20"
     },

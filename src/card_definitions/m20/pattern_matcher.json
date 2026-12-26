@@ -110,5 +110,6 @@
     "oracle_text_sha256": "8a21ebeb9b80469d05625cdee4ffff9e1780181fbffdc449fbced825d603d23f",
     "response_sha256": "100790203737efeeee48d37030fe1a3cf2df10e02a7b663dd97f1ad64f40f224"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_artifacts.rs::pattern_matcher_can_find_a_second_creatures_name_but_not_its_own"
 }

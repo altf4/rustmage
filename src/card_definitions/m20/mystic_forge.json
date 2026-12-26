@@ -100,5 +100,6 @@
     "oracle_text_sha256": "76c7a44b13edf4bc9582e6149430d04b6e337505bebcb9842ec44b0e6c7c32c4",
     "response_sha256": "100790203737efeeee48d37030fe1a3cf2df10e02a7b663dd97f1ad64f40f224"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_artifacts.rs::mystic_forge_privately_exposes_and_casts_only_eligible_library_tops"
 }

@@ -90,5 +90,6 @@
     "oracle_text_sha256": "f2944c340979a9d7c4d1e98190b4099d3e9b5953a2d537d4329583fca5beddfc",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_artifacts.rs::field_of_the_dead_counts_seven_different_lands_and_rechecks_on_resolution"
 }
