@@ -60,5 +60,6 @@
     "oracle_text_sha256": "d886a3d16b3688d3591b14062d99d02ed4ba788bdeeeea2f41ec9c38caf769d7",
     "response_sha256": "40597d1097bff78b08ab061a51e1c0fa44ff12161b79cd528928263a7ce45cbf"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_white_blue_basics.rs::white_sweepers_use_controller_live_types_and_colors"
 }

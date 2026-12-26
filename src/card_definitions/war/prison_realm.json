@@ -75,5 +75,6 @@
     "oracle_text_sha256": "fed719fd800bd9284cd041e7e57e24c8205b6898fb515bc71c688b3c2468f16d",
     "response_sha256": "40597d1097bff78b08ab061a51e1c0fa44ff12161b79cd528928263a7ce45cbf"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_white_blue_basics.rs::prison_realm_scry_survives_no_target_and_exiled_creature_returns"
 }

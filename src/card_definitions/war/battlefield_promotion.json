@@ -70,5 +70,6 @@
     "oracle_text_sha256": "790cdac8f90bf23ca96ec15c303c9fc64960b0b1d9f300e2c050f7f5e8401010",
     "response_sha256": "40597d1097bff78b08ab061a51e1c0fa44ff12161b79cd528928263a7ce45cbf"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_white_blue_basics.rs::combat_tricks_change_the_target_and_gain_life"
 }

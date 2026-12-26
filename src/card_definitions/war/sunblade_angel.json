@@ -65,5 +65,6 @@
     "oracle_text_sha256": "1242a1f8693f04df07aee4315150fe1c7bf9fe335ec7a9ae37fe1a45302bafc3",
     "response_sha256": "40597d1097bff78b08ab061a51e1c0fa44ff12161b79cd528928263a7ce45cbf"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_white_blue_basics.rs::printed_creatures_resolve_and_white_entry_triggers_apply"
 }

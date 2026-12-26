@@ -80,5 +80,6 @@
     "oracle_text_sha256": "ad076b978486ac42a80e064c6e87508bfde7469f2dda74aae027655a0ae3379e",
     "response_sha256": "40597d1097bff78b08ab061a51e1c0fa44ff12161b79cd528928263a7ce45cbf"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_white_blue_basics.rs::rising_populace_counts_other_friendly_creatures_and_planeswalkers_dying"
 }

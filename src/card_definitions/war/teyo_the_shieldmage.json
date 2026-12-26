@@ -75,5 +75,6 @@
     "oracle_text_sha256": "a43310f8efc348aac5eb91747a17a3c918164482b176b53f0069fccd9886dae3",
     "response_sha256": "40597d1097bff78b08ab061a51e1c0fa44ff12161b79cd528928263a7ce45cbf"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/war_cards_white_blue_basics.rs::teyo_creates_a_defender_and_protects_only_its_controller"
 }
