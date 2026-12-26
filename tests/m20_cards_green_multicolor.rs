@@ -607,6 +607,7 @@ fn yarok_doubles_reefs_private_look_without_turning_the_fallback_into_a_draw() {
     );
     assert!(game.observe(player.other()).library_selection.is_none());
     act(&mut game, Action::SelectLibrary { card: land });
+    assert!(game.observe(player.other()).library_selection.is_none());
     act(&mut game, Action::FinishLibrarySelection);
     assert_eq!(game.object_view(land).zone, Zone::Battlefield);
     assert!(game.object_view(land).tapped);
