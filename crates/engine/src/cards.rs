@@ -711,6 +711,8 @@ pub enum LiveTargetPredicate {
     EnchantedOrEnchantment,
     Blocking,
     ToughnessAtLeast(i32),
+    /// The permanent has at least one of these live card types.
+    Kinds(u16),
     /// The permanent is legendary or has at least one of these card types.
     KindsOrLegendary(u16),
     /// At least one color in the given mask is present.
@@ -3853,6 +3855,9 @@ pub enum CreaturePowerDamageRecipients {
     TargetGroupAndSelf(u16),
 }
 
+/// A predicate and one counter quantity in a simultaneous controlled permanent batch.
+pub type ControlledPermanentCounterClause = (ControlledPermanentFilter, CounterKind, u32);
+
 /// Immutable rule bytecode. Only the program counter and choices live in state.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -4424,6 +4429,13 @@ pub enum Instruction {
     },
     /// A simultaneous placement on the live group with this effective name.
     PutNamedPermanentCountersScaled {
+        filters: &'static [BattlefieldFilter],
+        name: &'static str,
+        kind: CounterKind,
+        amount: AmountValue,
+    },
+    /// Place counters on the named live group except for the exact source.
+    PutOtherNamedPermanentCountersScaled {
         filters: &'static [BattlefieldFilter],
         name: &'static str,
         kind: CounterKind,
@@ -7194,6 +7206,8 @@ pub enum Instruction {
     ExileAllCreaturesCount,
     /// Exile every current colored permanent within the sampled mana-value ceiling.
     ExileColoredPermanentsAtMost(AmountValue),
+    /// Exile the current permanents of two or more colors simultaneously.
+    ExileMulticoloredPermanents,
     DeployHandCreaturesEach,
     /// The controller privately chooses any number of creature cards in hand.
     DeployControllerHandCreatures,
@@ -9195,7 +9209,12 @@ pub enum Instruction {
         amount: u32,
     },
     /// Place all matching clauses' counters in one simultaneous event.
-    PutControlledPermanentCounterBatch(&'static [(ControlledPermanentFilter, CounterKind, u32)]),
+    PutControlledPermanentCounterBatch(&'static [ControlledPermanentCounterClause]),
+    /// Place both sets of counters simultaneously, excluding the exact source only for `other`.
+    PutControlledPermanentCounterBatchWithOthers {
+        all: &'static [ControlledPermanentCounterClause],
+        other: &'static [ControlledPermanentCounterClause],
+    },
     /// Apply one simultaneous counter event to the union of live creature clauses.
     PutCreatureGroupCounters {
         filters: &'static [CreatureFilter],

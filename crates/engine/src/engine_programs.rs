@@ -8570,6 +8570,9 @@ impl Game {
                             crate::cards::LiveTargetPredicate::EnchantedOrEnchantment => {
                                 self.is_enchanted_or_enchantment(id)
                             }
+                            crate::cards::LiveTargetPredicate::Kinds(kinds) => {
+                                self.current_kinds(id) & kinds != 0
+                            }
                             crate::cards::LiveTargetPredicate::KindsOrLegendary(kinds) => {
                                 self.current_kinds(id) & kinds != 0
                                     || ability_world::CharacteristicWorld::legendary(self, id)
@@ -11498,6 +11501,7 @@ impl Game {
                     }
                 }
                 Instruction::ExileAllCreaturesCount => self.exile_all_creatures_count(),
+                Instruction::ExileMulticoloredPermanents => self.exile_multicolored_permanents(),
                 Instruction::ExileColoredPermanentsAtMost(maximum) => {
                     let maximum = self.item_amount(maximum, &item);
                     let moves = self
@@ -13526,6 +13530,12 @@ impl Game {
                     kind,
                     amount,
                     ..
+                }
+                | Instruction::PutOtherNamedPermanentCountersScaled {
+                    filters,
+                    kind,
+                    amount,
+                    ..
                 } => {
                     self.put_permanent_counters_scaled(&item, filters, kind, amount, |game, id| {
                         match instruction {
@@ -13538,8 +13548,17 @@ impl Game {
                             Instruction::PutLegendaryPermanentCountersScaled { .. } => {
                                 ability_world::CharacteristicWorld::legendary(game, id)
                             }
-                            Instruction::PutNamedPermanentCountersScaled { name, .. } => {
-                                crate::card_names::same_name(game.object_name(id), name)
+                            Instruction::PutNamedPermanentCountersScaled { name, .. }
+                            | Instruction::PutOtherNamedPermanentCountersScaled { name, .. } => {
+                                let other_only = matches!(
+                                    instruction,
+                                    Instruction::PutOtherNamedPermanentCountersScaled { .. }
+                                );
+                                (!other_only
+                                    || item
+                                        .source
+                                        .is_none_or(|source| source.object != game.object_ref(id)))
+                                    && crate::card_names::same_name(game.object_name(id), name)
                             }
                             _ => true,
                         }
@@ -20589,7 +20608,20 @@ impl Game {
                     }
                 }
                 Instruction::PutControlledPermanentCounterBatch(clauses) => {
-                    self.put_controlled_permanent_counter_batch(item.controller, clauses);
+                    self.put_controlled_permanent_counter_batch(
+                        item.controller,
+                        clauses,
+                        &[],
+                        None,
+                    );
+                }
+                Instruction::PutControlledPermanentCounterBatchWithOthers { all, other } => {
+                    self.put_controlled_permanent_counter_batch(
+                        item.controller,
+                        all,
+                        other,
+                        item.source.map(|source| source.object),
+                    );
                 }
                 Instruction::PutCreatureGroupCounters {
                     filters,

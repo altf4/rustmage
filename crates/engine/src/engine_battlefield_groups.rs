@@ -1,6 +1,9 @@
 //! Non-targeted battlefield sets, frozen before simultaneous movement or damage.
 use super::*;
-use crate::cards::{AnimationSpec, ControlledPermanentFilter, PermanentGroupCounters};
+use crate::cards::{
+    AnimationSpec, ControlledPermanentCounterClause, ControlledPermanentFilter,
+    PermanentGroupCounters,
+};
 use ability_world::CharacteristicWorld;
 
 enum HandReturnCount {
@@ -414,7 +417,9 @@ impl Game {
     pub(super) fn put_controlled_permanent_counter_batch(
         &mut self,
         controller: Player,
-        clauses: &[(ControlledPermanentFilter, CounterKind, u32)],
+        clauses: &[ControlledPermanentCounterClause],
+        other_clauses: &[ControlledPermanentCounterClause],
+        excluded: Option<ObjectRef>,
     ) {
         let changes = self
             .state
@@ -426,13 +431,19 @@ impl Game {
             })
             .filter_map(|(id, _)| {
                 let id = id as CardId;
+                let object = self.object_ref(id);
+                let other = if excluded == Some(object) {
+                    &[]
+                } else {
+                    other_clauses
+                };
                 let mut counters = Counters::default();
-                for &(filter, kind, amount) in clauses {
+                for &(filter, kind, amount) in clauses.iter().chain(other) {
                     if amount != 0 && self.controlled_permanent_matches(id, controller, filter) {
                         counters.add(kind, u64::from(amount));
                     }
                 }
-                counters.has_any().then(|| (self.object_ref(id), counters))
+                counters.has_any().then_some((object, counters))
             })
             .collect();
         self.effect_counters(changes, replacements::ResumeMode::Program);
@@ -509,6 +520,17 @@ impl Game {
     ) {
         let ids = self.battlefield_group(item, filters);
         self.move_battlefield_ids(ids, exile);
+    }
+
+    pub(super) fn exile_multicolored_permanents(&mut self) {
+        let query = self.characteristic_query();
+        let ids = (0..self.state.objects.len())
+            .map(|id| id as CardId)
+            .filter(|&id| {
+                self.on_battlefield(id) && CharacteristicWorld::colors(&query, id).count_ones() >= 2
+            })
+            .collect();
+        self.move_battlefield_ids(ids, true);
     }
 
     pub(super) fn exile_source_and_battlefield_group(
