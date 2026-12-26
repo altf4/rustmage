@@ -920,6 +920,8 @@ impl Game {
             }) && o.owner == owner
                 && o.is_card()
                 && matches!(o.zone, Zone::Graveyard | Zone::Hand | Zone::Library)
+                && (o.zone != Zone::Library
+                    || !self.resolution_library_search_prohibited(player, owner))
                 && self.object_ref(object.card) == object
                 && outside_names::matches(o.card, name)
                 && !picks.contains(object);
@@ -928,6 +930,8 @@ impl Game {
             return o.owner == owner
                 && o.is_card()
                 && matches!(o.zone, Zone::Graveyard | Zone::Hand | Zone::Library)
+                && (o.zone != Zone::Library
+                    || !self.resolution_library_search_prohibited(player, owner))
                 && self.object_ref(object.card) == object
                 && crate::card_names::same_name(o.card.name(), name)
                 && !picks.contains(object);
@@ -5586,7 +5590,7 @@ impl Game {
             _ => unreachable!(),
         };
         let player = self.state.active_resolution().item.controller;
-        if owner == player {
+        if owner == player && !self.resolution_library_search_prohibited(player, owner) {
             self.library_searched(player);
         }
         let ids: Vec<_> = choice.selected[player.index()]
@@ -5666,6 +5670,7 @@ impl Game {
             | EffectChoiceKind::NamedSearch { owner, .. }
                 if self.shares_information(viewer, actor) =>
             {
+                let library_prohibited = self.resolution_library_search_prohibited(actor, owner);
                 Some(
                     self.state
                         .objects
@@ -5674,7 +5679,8 @@ impl Game {
                         .filter(|(_, object)| {
                             object.owner == owner
                                 && object.is_card()
-                                && matches!(object.zone, Zone::Hand | Zone::Library)
+                                && (object.zone == Zone::Hand
+                                    || (!library_prohibited && object.zone == Zone::Library))
                         })
                         .map(|(id, _)| self.object_view(id as CardId))
                         .collect(),

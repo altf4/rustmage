@@ -15111,11 +15111,7 @@ impl Game {
                             )
                         }
                     };
-                    self.state
-                        .resolving
-                        .as_mut()
-                        .ok_or("active resolution")?
-                        .search = Some(Box::new(search::SearchChoice {
+                    let choice = search::SearchChoice {
                         defer_shuffle,
                         spec: SearchSpec {
                             filter,
@@ -15129,6 +15125,7 @@ impl Game {
                         minimum: 0,
                         different_names: false,
                         include_graveyard: false,
+                        library_prohibited: false,
                         distinct_colors: 0,
                         distinct_powers: false,
                         paired_qualities: None,
@@ -15136,18 +15133,13 @@ impl Game {
                         distributed: None,
                         revealed_cohort: None,
                         destination_pending: false,
-                    }));
-                    self.state.pending = Pending::EffectSearch {
-                        player: item.controller,
                     };
-                    return Ok(());
+                    if self.start_library_search(item.controller, choice) {
+                        return Ok(());
+                    }
                 }
                 Instruction::SearchTwoQualitiesToHand(roles) => {
-                    self.state
-                        .resolving
-                        .as_mut()
-                        .ok_or("active resolution")?
-                        .search = Some(Box::new(search::SearchChoice {
+                    let choice = search::SearchChoice {
                         spec: SearchSpec {
                             filter: crate::SearchFilter::AnyOf(roles),
                             maximum: 2,
@@ -15160,6 +15152,7 @@ impl Game {
                         minimum: 0,
                         different_names: false,
                         include_graveyard: false,
+                        library_prohibited: false,
                         distinct_colors: 0,
                         distinct_powers: false,
                         paired_qualities: Some(roles),
@@ -15167,18 +15160,13 @@ impl Game {
                         distributed: None,
                         revealed_cohort: None,
                         destination_pending: false,
-                    }));
-                    self.state.pending = Pending::EffectSearch {
-                        player: item.controller,
                     };
-                    return Ok(());
+                    if self.start_library_search(item.controller, choice) {
+                        return Ok(());
+                    }
                 }
                 Instruction::SearchLibraryAndGraveyardToExile(filter) => {
-                    self.state
-                        .resolving
-                        .as_mut()
-                        .ok_or("active resolution")?
-                        .search = Some(Box::new(search::SearchChoice {
+                    let choice = search::SearchChoice {
                         spec: SearchSpec {
                             filter,
                             maximum: u64::MAX,
@@ -15191,6 +15179,7 @@ impl Game {
                         minimum: 0,
                         different_names: false,
                         include_graveyard: true,
+                        library_prohibited: false,
                         distinct_colors: 0,
                         distinct_powers: false,
                         paired_qualities: None,
@@ -15198,11 +15187,10 @@ impl Game {
                         distributed: None,
                         revealed_cohort: None,
                         destination_pending: false,
-                    }));
-                    self.state.pending = Pending::EffectSearch {
-                        player: item.controller,
                     };
-                    return Ok(());
+                    if self.start_library_search(item.controller, choice) {
+                        return Ok(());
+                    }
                 }
                 Instruction::EachTargetedPlayerSearchesToTop => {
                     self.start_targeted_top_searches(&item);
@@ -15350,11 +15338,7 @@ impl Game {
                     } else {
                         0
                     };
-                    self.state
-                        .resolving
-                        .as_mut()
-                        .ok_or("active resolution")?
-                        .search = Some(Box::new(search::SearchChoice {
+                    let choice = search::SearchChoice {
                         defer_shuffle: matches!(
                             instruction,
                             Instruction::SearchWithoutShuffle(_)
@@ -15371,6 +15355,7 @@ impl Game {
                         },
                         minimum,
                         include_graveyard,
+                        library_prohibited: false,
                         different_names: include_graveyard
                             || matches!(
                                 instruction,
@@ -15388,9 +15373,10 @@ impl Game {
                         distributed: None,
                         revealed_cohort: None,
                         destination_pending: false,
-                    }));
-                    self.state.pending = Pending::EffectSearch { player };
-                    return Ok(());
+                    };
+                    if self.start_library_search(player, choice) {
+                        return Ok(());
+                    }
                 }
                 Instruction::PutRemainingRevealedSearchInHand => {
                     self.put_remaining_revealed_search_in_hand()
@@ -15428,11 +15414,7 @@ impl Game {
                         } else {
                             SearchFilter::SharesSacrificedCreatureTypeAtManaValue(value)
                         };
-                    self.state
-                        .resolving
-                        .as_mut()
-                        .ok_or("active resolution")?
-                        .search = Some(Box::new(search::SearchChoice {
+                    let choice = search::SearchChoice {
                         defer_shuffle: false,
                         spec: SearchSpec {
                             filter,
@@ -15445,6 +15427,7 @@ impl Game {
                         minimum: 0,
                         different_names: false,
                         include_graveyard: false,
+                        library_prohibited: false,
                         distinct_colors: 0,
                         distinct_powers: false,
                         paired_qualities: None,
@@ -15452,11 +15435,10 @@ impl Game {
                         distributed: None,
                         revealed_cohort: None,
                         destination_pending: false,
-                    }));
-                    self.state.pending = Pending::EffectSearch {
-                        player: item.controller,
                     };
-                    return Ok(());
+                    if self.start_library_search(item.controller, choice) {
+                        return Ok(());
+                    }
                 }
                 Instruction::CaptureEntryResult => {
                     self.state
@@ -17465,6 +17447,18 @@ impl Game {
                                 )
                             })
                         }
+                        Instruction::May { .. }
+                            if resolution
+                                .program
+                                .get(resolution.pc)
+                                .is_some_and(|next| search::is_own_library_only_search(*next)) =>
+                        {
+                            !self.library_search_prohibited(
+                                item.controller,
+                                item.controller,
+                                item.controller,
+                            )
+                        }
                         Instruction::MayIfLibraryNotEmpty { .. } => {
                             self.top_library_card(item.controller).is_some()
                         }
@@ -18078,8 +18072,10 @@ impl Game {
                     maximum,
                     opponent_choices,
                 } => {
-                    self.start_legendary_split_search(item.controller, maximum, opponent_choices);
-                    return Ok(());
+                    if self.start_legendary_split_search(item.controller, maximum, opponent_choices)
+                    {
+                        return Ok(());
+                    }
                 }
                 Instruction::Learn => {
                     self.start_learn(item.controller, item.id);

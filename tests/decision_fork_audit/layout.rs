@@ -300,6 +300,16 @@ check_record!(
 );
 
 check_record!(
+    search::SearchChoice,
+    switch [],
+    replay [
+        spec, defer_shuffle, entry_counters, minimum, different_names, include_graveyard,
+        library_prohibited, distinct_colors, distinct_powers, paired_qualities, selected,
+        distributed, revealed_cohort, destination_pending
+    ]
+);
+
+check_record!(
     OptionalSearchSequence,
     switch [],
     replay [players, next, land_controller_only, simultaneous, maximum, tapped, required_top]

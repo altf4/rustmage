@@ -1,6 +1,40 @@
 //! Private qualified searches, owned selections, and exact successful entry results.
 use super::*;
 use crate::SearchDestination;
+use crate::cards::StaticAbilityFragment;
+
+pub(super) fn is_own_library_only_search(instruction: Instruction) -> bool {
+    matches!(
+        instruction,
+        Instruction::Search(_)
+            | Instruction::SearchFor {
+                player: PlayerSet::Controller,
+                ..
+            }
+            | Instruction::SearchRequired(_)
+            | Instruction::SearchWithoutShuffle(_)
+            | Instruction::SearchScaled { .. }
+            | Instruction::SearchTwoQualitiesToHand(_)
+            | Instruction::SearchDamageReceived(_)
+            | Instruction::SearchDifferentNames(_)
+            | Instruction::SearchDifferentNamesWithoutShuffle(_)
+            | Instruction::SearchDifferentNamesChosenX(_)
+            | Instruction::SearchDistinctColors { .. }
+            | Instruction::SearchDistinctPowers(_)
+            | Instruction::SearchCreaturesUpToChosenX(_)
+            | Instruction::SearchCreatureBelowDepartureManaValueTapped
+            | Instruction::SearchCreatureBelowCastManaValue
+            | Instruction::SearchSharingSourceColor { .. }
+            | Instruction::SearchCreatureExactManaValueWithoutShuffle(_)
+            | Instruction::SearchCreatureManaValue { .. }
+            | Instruction::SearchCreatureWithMoreColorsThanSacrificed(_)
+            | Instruction::SearchCreatureWithTargetName(_)
+            | Instruction::SearchSacrificedManaValue { .. }
+            | Instruction::SearchSacrificedCreatureTypeAndManaValue { .. }
+            | Instruction::SearchUniquelyNamedAuraForSourceAtMostEventManaValue
+            | Instruction::SearchWithEntryCounters { .. }
+    )
+}
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -40,6 +74,7 @@ pub(super) struct SearchChoice {
     pub minimum: u64,
     pub different_names: bool,
     pub include_graveyard: bool,
+    pub library_prohibited: bool,
     pub distinct_colors: u8,
     pub distinct_powers: bool,
     pub paired_qualities: Option<&'static [crate::SearchFilter; 2]>,
@@ -116,8 +151,12 @@ impl SearchChoice {
                         .then_some(i as CardId)
                 })
         });
-        game.state.players[player.index()]
-            .library
+        let library: &[CardId] = if self.library_prohibited {
+            &[]
+        } else {
+            &game.state.players[player.index()].library
+        };
+        library
             .iter()
             .copied()
             .chain(graveyard.into_iter().flatten())
@@ -128,7 +167,7 @@ impl SearchChoice {
         player: Player,
         object: ObjectRef,
     ) -> bool {
-        game.exact_search_shuffle_card(player, object)
+        (!self.library_prohibited && game.exact_search_shuffle_card(player, object))
             || (self.include_graveyard
                 && game
                     .state
@@ -702,6 +741,54 @@ impl Game {
         choice.spec.destination = destination;
         self.commit_search(player);
     }
+    pub(super) fn library_search_prohibited(
+        &self,
+        effect_controller: Player,
+        searcher: Player,
+        owner: Player,
+    ) -> bool {
+        effect_controller == searcher
+            && searcher == owner
+            && cast_origins::has_fragment(self, searcher.other(), |fragment| {
+                *fragment == StaticAbilityFragment::OpponentOwnLibrarySearchProhibited
+            })
+    }
+
+    pub(super) fn resolution_library_search_prohibited(
+        &self,
+        searcher: Player,
+        owner: Player,
+    ) -> bool {
+        self.state.resolving.as_ref().is_some_and(|resolution| {
+            self.library_search_prohibited(resolution.item.controller, searcher, owner)
+        })
+    }
+
+    pub(super) fn start_library_search(
+        &mut self,
+        player: Player,
+        mut choice: SearchChoice,
+    ) -> bool {
+        choice.library_prohibited = self.resolution_library_search_prohibited(player, player);
+        if choice.library_prohibited && !choice.include_graveyard {
+            self.remember_search_receipt(None);
+            if choice.spec.destination == SearchDestination::RememberRevealed
+                && let Some(frame) = self.state.active_resolution_mut().search_result.as_mut()
+            {
+                frame.revealed = Box::default();
+            }
+            if choice.defer_shuffle {
+                self.state.active_resolution_mut().deferred_search_shuffle = true;
+            } else {
+                self.shuffle_library_cards(player);
+            }
+            return false;
+        }
+        self.state.active_resolution_mut().search = Some(Box::new(choice));
+        self.state.pending = Pending::EffectSearch { player };
+        true
+    }
+
     pub(super) fn library_searched(&mut self, player: Player) {
         // Freeze observers before the found cards move, so a creature fetched
         // by this search does not see the search that found it.
@@ -745,18 +832,25 @@ impl Game {
         }
     }
 
-    fn commit_search(&mut self, player: Player) {
-        // Both targeted players search as one event. Receipt collection does
-        // not shuffle, move cards or queue observers between their choices.
-        if !self
+    fn remember_search_receipt(&mut self, found: Option<(ObjectRef, u64, bool, u16)>) {
+        if let Some(frame) = self
             .state
-            .active_resolution()
-            .optional_searches
-            .as_ref()
-            .is_some_and(|sequence| sequence.required_top)
+            .resolving
+            .as_mut()
+            .or_rollback("active resolution")
+            .search_result
+            .as_mut()
         {
-            self.library_searched(player);
+            frame.origin = found.map(|(object, ..)| object);
+            frame.found_mana_value = found.map(|(_, value, ..)| value);
+            frame.found_legendary = found.is_some_and(|(_, _, legendary, _)| legendary);
+            frame.found_kinds = found.map_or(0, |(_, _, _, kinds)| kinds);
+            frame.exiled = None;
+            frame.closed = false;
         }
+    }
+
+    fn commit_search(&mut self, player: Player) {
         let mut choice = self
             .state
             .resolving
@@ -765,6 +859,18 @@ impl Game {
             .search
             .take()
             .or_rollback("search");
+        // Both targeted players search as one event. Receipt collection does
+        // not shuffle, move cards or queue observers between their choices.
+        if !choice.library_prohibited
+            && !self
+                .state
+                .active_resolution()
+                .optional_searches
+                .as_ref()
+                .is_some_and(|sequence| sequence.required_top)
+        {
+            self.library_searched(player);
+        }
         if self
             .state
             .resolving
@@ -785,17 +891,8 @@ impl Game {
                 .or_rollback("optional searches");
             let selected = sequence.simultaneous.as_mut().or_rollback("simultaneous");
             selected[player.index()] = found;
-            if !sequence.required_top && sequence.next == sequence.players.len() {
-                let ordered = sequence.players.map(|p| (p, selected[p.index()]));
-                let moves = ordered
-                    .into_iter()
-                    .filter_map(|(p, object)| {
-                        let object =
-                            object.filter(|&object| self.exact_search_shuffle_card(p, object))?;
-                        Some(self.entry_move(object.card, Zone::Battlefield, false))
-                    })
-                    .collect();
-                self.stage_entries(moves, None);
+            if sequence.next == sequence.participants().len() {
+                self.stage_completed_basic_library_searches();
             }
             self.run_program();
             return;
@@ -819,21 +916,7 @@ impl Game {
         if choice.defer_shuffle {
             self.state.active_resolution_mut().deferred_search_shuffle = true;
         }
-        if let Some(frame) = self
-            .state
-            .resolving
-            .as_mut()
-            .or_rollback("active resolution")
-            .search_result
-            .as_mut()
-        {
-            frame.origin = found.map(|(object, ..)| object);
-            frame.found_mana_value = found.map(|(_, value, ..)| value);
-            frame.found_legendary = found.is_some_and(|(_, _, legendary, _)| legendary);
-            frame.found_kinds = found.map_or(0, |(_, _, _, kinds)| kinds);
-            frame.exiled = None;
-            frame.closed = false;
-        }
+        self.remember_search_receipt(found);
         if matches!(
             choice.spec.destination,
             SearchDestination::OpponentChosenShuffleRestHand { .. }
@@ -1230,45 +1313,97 @@ impl Game {
         }
     }
 
-    pub(super) fn advance_optional_searches(&mut self) -> bool {
-        let resolution = self.state.active_resolution_mut();
-        let Some(sequence) = resolution.optional_searches.as_ref() else {
-            return false;
-        };
-        if resolution.search.is_some() {
-            return false;
+    fn stage_completed_basic_library_searches(&mut self) {
+        let sequence = self
+            .state
+            .active_resolution()
+            .optional_searches
+            .as_ref()
+            .or_rollback("optional searches");
+        if sequence.required_top {
+            return;
         }
-        if let Some(&player) = sequence.participants().get(sequence.next) {
-            if sequence.simultaneous.is_some() {
-                self.choose_optional_search(player, true);
-            } else {
-                self.state.pending = Pending::OptionalSearch(player);
+        let selected = sequence.simultaneous.as_ref().or_rollback("simultaneous");
+        let moves = sequence
+            .players
+            .into_iter()
+            .filter_map(|player| {
+                let object = selected[player.index()]
+                    .filter(|&object| self.exact_search_shuffle_card(player, object))?;
+                Some(self.entry_move(object.card, Zone::Battlefield, false))
+            })
+            .collect();
+        self.stage_entries(moves, None);
+    }
+
+    pub(super) fn advance_optional_searches(&mut self) -> bool {
+        let mut skipped = false;
+        loop {
+            let resolution = self.state.active_resolution();
+            let Some(sequence) = resolution.optional_searches.as_ref() else {
+                return false;
+            };
+            if resolution.search.is_some() {
+                return false;
             }
-            true
-        } else {
-            let sequence = resolution
-                .optional_searches
-                .take()
-                .or_rollback("optional searches");
-            if let Some(selected) = sequence.simultaneous {
-                if sequence.required_top {
-                    for &player in sequence.participants() {
+            let Some(&player) = sequence.participants().get(sequence.next) else {
+                break;
+            };
+            if self.library_search_prohibited(resolution.item.controller, player, player) {
+                self.state
+                    .active_resolution_mut()
+                    .optional_searches
+                    .as_mut()
+                    .or_rollback("optional searches")
+                    .next += 1;
+                skipped = true;
+            } else {
+                if sequence.simultaneous.is_some() {
+                    self.choose_optional_search(player, true);
+                } else {
+                    self.state.pending = Pending::OptionalSearch(player);
+                }
+                return true;
+            }
+        }
+        let sequence = self
+            .state
+            .active_resolution()
+            .optional_searches
+            .as_ref()
+            .or_rollback("optional searches");
+        if skipped && sequence.simultaneous.is_some() && !sequence.required_top {
+            self.stage_completed_basic_library_searches();
+            if self.advance_entries_with_resume(false) || self.state.replacements.is_some() {
+                return true;
+            }
+        }
+        let sequence = self
+            .state
+            .active_resolution_mut()
+            .optional_searches
+            .take()
+            .or_rollback("optional searches");
+        if let Some(selected) = sequence.simultaneous {
+            if sequence.required_top {
+                for &player in sequence.participants() {
+                    if !self.resolution_library_search_prohibited(player, player) {
                         self.library_searched(player);
                     }
-                    for &player in sequence.participants() {
-                        let held = selected[player.index()]
-                            .filter(|&object| self.exact_search_shuffle_card(player, object))
-                            .map(|object| object.card);
-                        self.place_searched_cards_on_top(player, held.as_slice(), false);
-                    }
-                } else {
-                    for player in sequence.players {
-                        self.shuffle_library_cards(player);
-                    }
+                }
+                for &player in sequence.participants() {
+                    let held = selected[player.index()]
+                        .filter(|&object| self.exact_search_shuffle_card(player, object))
+                        .map(|object| object.card);
+                    self.place_searched_cards_on_top(player, held.as_slice(), false);
+                }
+            } else {
+                for player in sequence.players {
+                    self.shuffle_library_cards(player);
                 }
             }
-            false
         }
+        false
     }
     pub(super) fn choose_optional_search(&mut self, player: Player, accept: bool) {
         let resolution = self.state.active_resolution_mut();
@@ -1302,6 +1437,7 @@ impl Game {
                 minimum,
                 different_names: false,
                 include_graveyard: false,
+                library_prohibited: false,
                 distinct_colors: 0,
                 distinct_powers: false,
                 paired_qualities: None,

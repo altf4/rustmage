@@ -90,7 +90,13 @@ impl Game {
         controller: Player,
         maximum: u16,
         opponent_choices: u16,
-    ) {
+    ) -> bool {
+        if self.decision_controller(controller) != controller
+            && self.resolution_library_search_prohibited(controller, controller)
+        {
+            self.shuffle_library_cards(controller);
+            return false;
+        }
         self.state
             .linked_choices
             .get_or_insert_default()
@@ -103,6 +109,7 @@ impl Game {
             chosen: Default::default(),
         }));
         self.state.pending = Pending::LegendarySplitSearch { player: controller };
+        true
     }
 
     fn legendary_search(&self) -> &LegendarySplitSearch {
@@ -177,17 +184,22 @@ impl Game {
         let search = self.legendary_search();
         match search.phase {
             Phase::Zones => {
-                emit(Action::ChooseLegendarySearchZones {
-                    library: true,
-                    outside: false,
-                }) || (self.decision_controller(search.controller) == search.controller
-                    && (emit(Action::ChooseLegendarySearchZones {
-                        library: false,
-                        outside: true,
-                    }) || emit(Action::ChooseLegendarySearchZones {
+                let library = !self
+                    .resolution_library_search_prohibited(search.controller, search.controller);
+                (library
+                    && emit(Action::ChooseLegendarySearchZones {
                         library: true,
-                        outside: true,
-                    })))
+                        outside: false,
+                    }))
+                    || (self.decision_controller(search.controller) == search.controller
+                        && (emit(Action::ChooseLegendarySearchZones {
+                            library: false,
+                            outside: true,
+                        }) || (library
+                            && emit(Action::ChooseLegendarySearchZones {
+                                library: true,
+                                outside: true,
+                            }))))
             }
             Phase::Searching { .. } => {
                 emit(Action::FinishSearch)

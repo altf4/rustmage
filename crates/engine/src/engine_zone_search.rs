@@ -203,6 +203,7 @@ impl Game {
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
         let s = self.zone_search().or_rollback("zone search");
+        let library_prohibited = self.resolution_library_search_prohibited(s.player, s.player);
         if s.zones.is_none() {
             if s.may_decline_zones
                 && emit(Action::ChooseSearchZones {
@@ -213,7 +214,9 @@ impl Game {
                 return true;
             }
             for (library, graveyard) in [(true, false), (false, true), (true, true)] {
-                if emit(Action::ChooseSearchZones { library, graveyard }) {
+                if (!library || !library_prohibited)
+                    && emit(Action::ChooseSearchZones { library, graveyard })
+                {
                     return true;
                 }
             }
@@ -232,7 +235,11 @@ impl Game {
         let outside_open = s.outside.as_ref().is_some_and(|outside| outside.open);
         if s.outside.is_some() {
             for (source, open, accessible) in [
-                (CombinedSearchSource::Library, library, !s.exile),
+                (
+                    CombinedSearchSource::Library,
+                    library,
+                    !s.exile && !library_prohibited,
+                ),
                 (CombinedSearchSource::Graveyard, graveyard, !s.exile),
                 (
                     CombinedSearchSource::Outside,

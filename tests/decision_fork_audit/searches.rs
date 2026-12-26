@@ -19,7 +19,8 @@ pub(super) fn exercise(audit: &mut Audit) {
         t.act(Action::FinishSearch);
         assert_eq!(t.game().object_view(card).zone, Zone::Hand);
     }
-    paired_private_top(audit);
+    paired_private_top(audit, false);
+    paired_private_top(audit, true);
     const NAMES: CardRules = spell(&[SearchGraveyardHandLibraryForNames([
         "Short Bow",
         "Swiftfoot Boots",
@@ -171,7 +172,7 @@ fn controlled_search(audit: &mut Audit) {
     t.act(Action::Pass);
 }
 
-fn paired_private_top(audit: &mut Audit) {
+fn paired_private_top(audit: &mut Audit, blocked: bool) {
     const PAIRED: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::Single(TargetSpec {
@@ -185,10 +186,28 @@ fn paired_private_top(audit: &mut Audit) {
         ),
         ..CardRules::EMPTY
     };
-    let mut t = Deal::new(&["Opt"])
+    const PROHIBITION: CardRules = CardRules {
+        effect: Effect::Permanent,
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::OpponentOwnLibrarySearchProhibited],
+        }],
+        extras: &CardExtras {
+            opening_hand_battlefield: true,
+            ..CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
+    let mut deal = Deal::new(&["Opt"])
         .top(&["Bear Cub", "Grizzly Bears"])
-        .rules("Opt", &PAIRED)
-        .start(audit);
+        .rules("Opt", &PAIRED);
+    if blocked {
+        deal = deal
+            .other(&["Leyline of Resonance"])
+            .rules("Leyline of Resonance", &PROHIBITION);
+    }
+    let mut t = deal.start(audit);
     t.announce("Opt");
     for player in [P1, P0] {
         t.act(Action::ChooseTarget {
@@ -200,13 +219,16 @@ fn paired_private_top(audit: &mut Audit) {
     }
     t.pay();
     t.pass();
-    for player in [P0, P1] {
+    for player in [P0, P1].into_iter().skip(usize::from(blocked)) {
         assert_eq!(t.kind(), K::EffectSearch);
         assert_eq!(t.game().semantic_actor(), Some(player));
         t.pick(|action| matches!(action, Action::ChooseSearch { .. }));
         t.act(Action::FinishSearch);
     }
-    assert!(t.game().observe(P0).known_library_top[P0.index()].is_some());
+    assert_eq!(
+        t.game().observe(P0).known_library_top[P0.index()].is_none(),
+        blocked
+    );
     assert!(t.game().observe(P1).known_library_top[P1.index()].is_some());
     assert!(t.game().observe(P0).known_library_top[P1.index()].is_none());
     assert!(t.game().observe(P1).known_library_top[P0.index()].is_none());
