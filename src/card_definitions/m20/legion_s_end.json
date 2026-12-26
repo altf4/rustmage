@@ -110,5 +110,6 @@
     "oracle_text_sha256": "9882860d6e361746733f44af722669010d187c4d60f25602016023a95c9f527d",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_black_red_spells.rs::legion_s_end_follows_an_animated_artifacts_name_to_noncreature_cards"
 }

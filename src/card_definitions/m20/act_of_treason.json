@@ -65,5 +65,6 @@
     "oracle_text_sha256": "0ade38d4cd197e84a4331daaeb1044d2b69911e116669c63be1d22e4b3606617",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_black_red_spells.rs::act_of_treason_untaps_and_grants_haste_until_control_expires"
 }

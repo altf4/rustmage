@@ -100,5 +100,6 @@
     "oracle_text_sha256": "308768777488ae442bcc379ce680c0b6923a0a56bc9bb8bcbecafc1a24999ff1",
     "response_sha256": "100790203737efeeee48d37030fe1a3cf2df10e02a7b663dd97f1ad64f40f224"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_black_red_spells.rs::thought_distortion_reveals_the_whole_hand_even_with_no_eligible_cards"
 }

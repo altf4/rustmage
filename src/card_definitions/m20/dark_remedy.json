@@ -50,5 +50,6 @@
     "oracle_text_sha256": "10169c4ef941f5a40360a7100da671537e5b168290f00d04761b69fda782f855",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_black_red_spells.rs::dark_remedy_expires_and_engulfing_eruption_deals_exactly_five"
 }

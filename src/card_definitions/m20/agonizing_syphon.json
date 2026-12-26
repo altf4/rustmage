@@ -50,5 +50,6 @@
     "oracle_text_sha256": "9d66ac4014ea604a9e6809638efdccf4ff836224bb5c93cdfedfbc3a3672e578",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_black_red_spells.rs::agonizing_syphon_still_gains_life_if_damage_is_prevented"
 }

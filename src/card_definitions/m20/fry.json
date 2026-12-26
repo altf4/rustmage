@@ -75,5 +75,6 @@
     "oracle_text_sha256": "ff642b234fab3596761756d9e81301885f2406f4ae1ea699860528bdeeead53f",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_black_red_spells.rs::fry_and_noxious_grasp_use_different_color_filters"
 }

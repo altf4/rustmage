@@ -85,5 +85,6 @@
     "oracle_text_sha256": "f8dbf9a74398819caf7711c1c4c5bff5ab7f0ce57f2d34daafd0689f50fd6d05",
     "response_sha256": "bcbe86928ea686c9b83d2acdcf92ce516496a90c9f3fdda7781b1456bcd36615"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m20_cards_black_red_spells.rs::disentomb_gravedigger_and_gravewaker_differ_in_targeting_and_destination"
 }
