@@ -1606,7 +1606,11 @@ impl Game {
         // changes the source incarnation. All other paid source costs are set.
         if cost.tap {
             if definition.mana_production().is_some() {
-                let bonus = self.mana_tap_bonuses(item.controller, source.id);
+                let bonus = self.mana_tap_bonuses(
+                    item.controller,
+                    source.id,
+                    cost.sacrifice || cost.exile_self || cost.discard || cost.additional.is_some(),
+                );
                 item.mana_tap_bonus = bonus.has_any().then(|| Box::new(bonus));
             }
             self.tap_objects_as(item.controller, &[source.id]);

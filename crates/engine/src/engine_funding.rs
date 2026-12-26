@@ -2966,7 +2966,7 @@ impl<'g> FundingState<'g> {
         let pays_tap = cost.is_none_or(|c| c.tap);
         let tap_source = pays_tap.then(|| self.reference(id));
         let tap_bonus = if pays_tap {
-            let bonus = mana_tap_bonus::capture(self, self.actor, id);
+            let bonus = mana_tap_bonus::capture(self, self.actor, id, departure.is_some());
             self.resources[step.resource].object.tapped = true;
             bonus
         } else {
@@ -3290,7 +3290,9 @@ impl<'g> FundingState<'g> {
                     {
                         multiplier = multiplier.saturating_mul(u128::from(factor.max(1)));
                     }
-                    ControlledLandTapManaBonus(mana) | ControlledCreatureTapManaBonus(mana) => {
+                    ControlledLandTapManaBonus(mana)
+                    | ControlledLandSubtypeTapManaBonus { mana, .. }
+                    | ControlledCreatureTapManaBonus(mana) => {
                         for (total, amount) in bonus.iter_mut().zip(mana) {
                             *total = total.saturating_add(u128::from(amount));
                         }

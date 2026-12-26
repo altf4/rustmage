@@ -225,6 +225,10 @@ pub enum StaticAbilityFragment {
         leave_one_mana: bool,
     },
     ControlledLandTapManaBonus(Mana),
+    ControlledLandSubtypeTapManaBonus {
+        land_type: BasicLandType,
+        mana: Mana,
+    },
     /// Triggered mana when the controller taps a creature for mana.
     ControlledCreatureTapManaBonus(Mana),
     /// Add one {C} when a controlled land's tap ability produces {C}.
@@ -883,6 +887,7 @@ pub enum StaticAbilityFragment {
     CannotBeBlockedByArtifactCreatures,
     /// Opponents' creatures can be targeted through hexproof and their ward doesn't trigger.
     OpposingCreatureHexproofAndWardDisabled,
+    IgnoreOpposingCreatureHexproof,
     ControlledSpellsUncounterable(u16),
     /// Check the original caster and declared X. Copying a stack spell is not casting it.
     SpellsCastByControllerUncounterableAtLeast(u64),

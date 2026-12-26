@@ -4545,7 +4545,7 @@ impl Game {
                             qualification,
                             keywords,
                         ))
-                    && !world.opposing_creature_hexproof_and_ward_disabled(id, controller)
+                    && !world.ignores_opposing_creature_protection(id, controller, false)
                 {
                     return false;
                 }

@@ -1954,6 +1954,7 @@ impl Game {
             | EffectChoiceKind::ShuffleFromEachGraveyard
             | EffectChoiceKind::KeepCreaturesByPowerForEachPlayer(_)
             | EffectChoiceKind::KeepOneCreatureForEachPlayerThenSacrifice
+            | EffectChoiceKind::KeepOneOfKindsThenSacrificeOthers(_)
             | EffectChoiceKind::KeepNonlandTypesThenSacrifice { .. }
             | EffectChoiceKind::KeepNonlandThenReturnOthers
             | EffectChoiceKind::KeepCreaturesWithinTotalPower(_)

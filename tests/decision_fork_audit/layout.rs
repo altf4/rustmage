@@ -423,3 +423,9 @@ check_record!(
     switch [],
     replay [id, source, source_card, controller, recipient, player_and_permanents_this_turn]
 );
+
+check_record!(
+    ManaTapBonus,
+    switch [],
+    replay [fixed, amount, colorless, land_at_tap, basic_land_types, artifact_token_at_tap, creature_at_tap, multiplier]
+);

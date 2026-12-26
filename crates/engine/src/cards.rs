@@ -4273,6 +4273,8 @@ pub enum Instruction {
         amount: u16,
     },
     RevealTopDrawIfArtifact,
+    /// Reveal exactly these top cards, putting matches for the chosen name into hand.
+    RevealNamedTopToHandOthersToGraveyard(u16),
     RevealTopDrawIf(LibrarySelectionFilter),
     /// Reveal the top card to everyone, then skip on an empty library or a name mismatch.
     RevealTopIfChosenName {
@@ -15747,6 +15749,7 @@ impl Card {
                     matches!(
                         fragment,
                         F::ControlledLandTapManaBonus(_)
+                            | F::ControlledLandSubtypeTapManaBonus { .. }
                             | F::ControlledCreatureTapManaBonus(_)
                             | F::ControlledLandColorlessTapManaBonus
                             | F::ControlledPermanentColorlessTapManaBonus

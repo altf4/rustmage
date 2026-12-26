@@ -900,6 +900,7 @@ impl FundingState<'_> {
                                 | ControlledBasicLandManaMultiplier(_)
                                 | ControlledTapManaMultiplier(_)
                                 | ControlledLandTapManaBonus(_)
+                                | ControlledLandSubtypeTapManaBonus { .. }
                                 | ControlledCreatureTapManaBonus(_)
                                 | ControlledLandColorlessTapManaBonus
                                 | ControlledPermanentColorlessTapManaBonus

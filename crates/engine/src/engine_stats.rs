@@ -560,6 +560,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::ChosenPlaneswalkerDamageLoyaltyFloor
                             | crate::cards::StaticAbilityFragment::LoyaltyPlaneswalkerCreature
                             | crate::cards::StaticAbilityFragment::ControlledLandTapManaBonus(_)
+                            | crate::cards::StaticAbilityFragment::ControlledLandSubtypeTapManaBonus { .. }
                             | crate::cards::StaticAbilityFragment::ControlledCreatureTapManaBonus(_)
                             | crate::cards::StaticAbilityFragment::ControlledCreatureEntryTappedAttacking
                             | crate::cards::StaticAbilityFragment::GrantChosenLinkedCreatureAbilities
@@ -743,6 +744,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::CantLoseGameAndOpponentsCantWin
                             | crate::cards::StaticAbilityFragment::CantLoseFromNonpositiveLife
                             | crate::cards::StaticAbilityFragment::OpposingCreatureHexproofAndWardDisabled
+                            | crate::cards::StaticAbilityFragment::IgnoreOpposingCreatureHexproof
                             | crate::cards::StaticAbilityFragment::ControlledSpellsUncounterable(_)
                             | crate::cards::StaticAbilityFragment::SpellsCastByControllerUncounterableAtLeast(_)
                             | crate::cards::StaticAbilityFragment::ControlledKeywordSpellsUncounterable(_)

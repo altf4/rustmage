@@ -15873,6 +15873,15 @@ impl Game {
                         self.state.active_resolution_mut().pc += skip;
                     }
                 }
+                Instruction::RevealNamedTopToHandOthersToGraveyard(amount) => {
+                    if let Some(name) = resolution.chosen_card_name {
+                        self.reveal_named_top_to_hand_others_to_graveyard(
+                            item.controller,
+                            name,
+                            amount,
+                        );
+                    }
+                }
                 Instruction::RevealTopDrawIfArtifact => {
                     self.reveal_top_draw_if(&item, |game, id, _| game.current_kinds(id) & 16 != 0);
                 }

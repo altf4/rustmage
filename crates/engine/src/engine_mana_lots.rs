@@ -1300,8 +1300,13 @@ impl Game {
                 .announcement_quality = Some(quality);
         }
     }
-    pub(super) fn mana_tap_bonuses(&self, actor: Player, card: CardId) -> ManaTapBonus {
-        mana_tap_bonus::capture(self, actor, card)
+    pub(super) fn mana_tap_bonuses(
+        &self,
+        actor: Player,
+        card: CardId,
+        source_may_depart: bool,
+    ) -> ManaTapBonus {
+        mana_tap_bonus::capture(self, actor, card, source_may_depart)
     }
     pub(super) fn produce_tap_mana_bonus(
         &mut self,

@@ -10353,7 +10353,7 @@ impl Game {
                     }
                 }
                 let quality = self.mana_quality(grant.production, card);
-                let bonus = self.mana_tap_bonuses(actor, card);
+                let bonus = self.mana_tap_bonuses(actor, card, grant.sacrifice);
                 let activated_object = self.object_ref(card);
                 let was_artifact = self.current_kinds(card) & 16 != 0;
                 self.tap_objects_as(actor, &[card]);
@@ -10373,7 +10373,7 @@ impl Game {
                 let mut production = [0; 6];
                 production[color] = 1;
                 let quality = self.mana_quality(ManaProduction::Fixed(production), card);
-                let bonus = self.mana_tap_bonuses(actor, card);
+                let bonus = self.mana_tap_bonuses(actor, card, false);
                 let source = self.object_ref(card);
                 let was_artifact = self.current_kinds(card) & 16 != 0;
                 self.tap_objects_as(actor, &[card]);
