@@ -2,6 +2,7 @@
 use super::ability_world::CharacteristicWorld;
 use super::*;
 use crate::cards::ZoneReplacementRule;
+use std::{collections::BTreeMap, sync::Arc};
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn affected_player(before: &ObjectView) -> Player {
@@ -186,7 +187,17 @@ pub(super) struct ZoneState {
     graveyard_exile_spells: SharedVec<ObjectRef>,
     graveyard_bottom_spells: SharedVec<ObjectRef>,
     pub(super) plot_spells: SharedVec<ObjectRef>,
+    spell_resolution_returns: Option<Arc<SpellResolutionReturns>>,
 }
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(super) struct SpellResolutionReturn {
+    pub trigger: Arc<SpellView>,
+    pub ability: u16,
+}
+
+type SpellResolutionReturns = BTreeMap<ObjectRef, SharedVec<SpellResolutionReturn>>;
+
 /// A checkpoint fixture for conservative schema projection tests.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[cfg(feature = "test-support")]
@@ -228,6 +239,7 @@ pub(super) struct FrozenRules {
     pub meld_exiler: Option<Player>,
     pub dream: Option<DreamExileView>,
     pub rebound: Option<Player>,
+    pub resolution_returns: Vec<u64>,
     pub plot: bool,
     pub resolution_face: Option<(Player, CastFace)>,
     pub prevent: bool,
@@ -264,6 +276,7 @@ pub(super) enum ZoneMoveCompletion {
     ExileCardComponents(Option<LinkedGraveyardExile>),
     Dream,
     Rebound(Player),
+    SpellResolutionReturn(u64),
     Plot,
     Adventure(Player),
     LibraryBottom,
@@ -391,6 +404,17 @@ impl ZoneState {
                 + self.exile_on_exit.len())
                 * std::mem::size_of::<ObjectRef>()
             + self.plot_spells.len() * std::mem::size_of::<ObjectRef>()
+            + self.spell_resolution_returns.as_ref().map_or(0, |groups| {
+                groups
+                    .values()
+                    .flatten()
+                    .map(|entry| {
+                        std::mem::size_of::<SpellResolutionReturn>()
+                            + std::mem::size_of::<SpellView>()
+                            + entry.trigger.owned_bytes()
+                    })
+                    .sum()
+            })
             + self.dream_exiles.len() * std::mem::size_of::<DreamExileView>()
             + self.choice.as_ref().map_or(0, |c| {
                 std::mem::size_of::<Choice>()
@@ -498,7 +522,48 @@ impl Game {
         }
     }
 
-    pub(super) fn forget_object_zone_replacements(&mut self, object: ObjectRef) {
+    pub(super) fn mark_spell_resolution_return(&mut self, item: &SpellView, ability: u16) {
+        let Some(spell) = self.live_cast_spell(item) else {
+            return;
+        };
+        let card = &self.state.objects[spell.card as usize];
+        if card.zone != Zone::Stack
+            || self.object_ref(spell.card) != spell
+            || !card.is_card()
+            || card.owner != item.controller
+        {
+            return;
+        }
+        let groups = self
+            .state
+            .zone_rules
+            .get_or_insert_default()
+            .spell_resolution_returns
+            .get_or_insert_default();
+        Arc::make_mut(groups)
+            .entry(spell)
+            .or_default()
+            .push(SpellResolutionReturn {
+                trigger: Arc::new(item.clone()),
+                ability,
+            });
+    }
+
+    pub(super) fn spell_resolution_return_ids(&self, spell: ObjectRef) -> Vec<u64> {
+        self.state
+            .zone_rules
+            .as_ref()
+            .and_then(|rules| rules.spell_resolution_returns.as_ref()?.get(&spell))
+            .map_or_else(Vec::new, |entries| {
+                entries.iter().map(|entry| entry.trigger.id).collect()
+            })
+    }
+
+    pub(super) fn forget_object_zone_replacements(
+        &mut self,
+        object: ObjectRef,
+        completion: Option<ZoneMoveCompletion>,
+    ) -> Option<SpellResolutionReturn> {
         self.forget_dream_exile(object);
         if let Some(rules) = &mut self.state.zone_rules {
             if rules.exile_on_exit.contains(&object) {
@@ -517,7 +582,26 @@ impl Game {
             if rules.plot_spells.contains(&object) {
                 rules.plot_spells.retain(|reference| *reference != object);
             }
+            if let Some(groups) = &mut rules.spell_resolution_returns
+                && groups.contains_key(&object)
+            {
+                let entries = Arc::make_mut(groups)
+                    .remove(&object)
+                    .or_rollback("spell return group");
+                if groups.is_empty() {
+                    rules.spell_resolution_returns = None;
+                }
+                if let Some(ZoneMoveCompletion::SpellResolutionReturn(trigger)) = completion {
+                    return Some(
+                        entries
+                            .into_iter()
+                            .find(|entry| entry.trigger.id == trigger)
+                            .or_rollback("selected spell resolution return"),
+                    );
+                }
+            }
         }
+        None
     }
     pub(super) fn stack_graveyard_exile(&self, object: ObjectRef) -> bool {
         self.state
@@ -941,6 +1025,7 @@ impl Game {
             meld_exiler: None,
             dream: self.dream_resolution_mark(before.reference),
             rebound: None,
+            resolution_returns: Vec::new(),
             plot: false,
             resolution_face: None,
             prevent,
@@ -1000,6 +1085,7 @@ impl Game {
                 // All other effects collapse to a single exile option.
                 rules.dream.is_some()
                     || rules.rebound.is_some()
+                    || !rules.resolution_returns.is_empty()
                     || rules.plot
                     || rules.resolution_face.is_some()
                     || rules.prevent
@@ -1262,6 +1348,12 @@ impl Game {
         if rules.rebound.is_some() {
             choices.push(ZoneReplacementKind::Rebound);
         }
+        choices.extend(
+            rules
+                .resolution_returns
+                .iter()
+                .map(|&trigger| ZoneReplacementKind::ExileOnResolutionReturn { trigger }),
+        );
         if rules.plot {
             choices.push(ZoneReplacementKind::Plot);
         }
@@ -1398,6 +1490,9 @@ impl Game {
                 ZoneReplacementKind::Rebound => Some(ZoneMoveCompletion::Rebound(
                     rules.rebound.or_rollback("marked rebound"),
                 )),
+                ZoneReplacementKind::ExileOnResolutionReturn { trigger } => {
+                    Some(ZoneMoveCompletion::SpellResolutionReturn(trigger))
+                }
                 ZoneReplacementKind::Plot => Some(ZoneMoveCompletion::Plot),
                 ZoneReplacementKind::Madness => Some(ZoneMoveCompletion::Madness),
                 ZoneReplacementKind::AdventureExile => Some(ZoneMoveCompletion::Adventure(
@@ -1436,6 +1531,7 @@ impl Game {
                 }
                 ZoneReplacementKind::DreamExile
                 | ZoneReplacementKind::Rebound
+                | ZoneReplacementKind::ExileOnResolutionReturn { .. }
                 | ZoneReplacementKind::Plot
                 | ZoneReplacementKind::AdventureExile
                 | ZoneReplacementKind::Exile

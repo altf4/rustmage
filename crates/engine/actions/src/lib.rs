@@ -437,6 +437,9 @@ pub enum ZoneReplacementKind {
     RevealShuffle,
     DreamExile,
     Rebound,
+    ExileOnResolutionReturn {
+        trigger: u64,
+    },
     Plot,
     AdventureExile,
     OmenShuffle,

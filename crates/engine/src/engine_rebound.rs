@@ -54,6 +54,7 @@ impl Game {
             && self.spell_has_rebound(item))
         .then_some(item.controller);
         let dream = self.mark_dream_spell_resolving(item);
+        let resolution_returns = self.spell_resolution_return_ids(source.object);
         let face = item.cast.map_or(CastFace::Normal, |cast| cast.face);
         let competing_face = face == CastFace::Adventure
             && self.state.objects[source.id as usize].flashback
@@ -61,6 +62,7 @@ impl Game {
                 && self.stack_graveyard_exile(source.object);
         if rebound.is_none()
             && !dream
+            && resolution_returns.is_empty()
             && !plot
             && !competing_face
             && !self.stack_graveyard_bottom(source.object)
@@ -77,6 +79,7 @@ impl Game {
             None,
             |rules| {
                 rules.rebound = rebound;
+                rules.resolution_returns = resolution_returns;
                 rules.plot = plot;
                 rules.resolution_face = Some((item.controller, face));
             },

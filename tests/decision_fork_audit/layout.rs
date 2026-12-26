@@ -134,7 +134,7 @@ check_record!(
     switch [choice],
     replay [
         dream_exiles, replay, reveals, exile_on_exit, graveyard_exile_spells,
-        graveyard_bottom_spells, plot_spells
+        graveyard_bottom_spells, plot_spells, spell_resolution_returns
     ]
 );
 

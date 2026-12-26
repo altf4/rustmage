@@ -14130,7 +14130,7 @@ impl Game {
                             && matches!(row.origin, KeywordEffectOrigin::Resolution { .. })))
             });
         }
-        self.forget_object_zone_replacements(before.reference);
+        let spell_return = self.forget_object_zone_replacements(before.reference, plan.completion);
         self.forget_cast_entry_counters(before.reference);
         self.capture_turn_callback_source_departure(&before);
         self.capture_source_prevention_departure(&before);
@@ -14711,6 +14711,19 @@ impl Game {
                     .flatten()
             })
             .unwrap_or(after);
+        if let Some(entry) = spell_return
+            && was_card
+            && destination == Zone::Exile
+        {
+            self.schedule_delayed_step(
+                &entry.trigger,
+                TriggerStep::End,
+                CastRelation::Any,
+                entry.ability,
+                [after],
+                None,
+            );
+        }
         let linked_exile_life = plan.completion.and_then(|completion| {
             if let Some(cards) = &merged_after {
                 let mut life = None;

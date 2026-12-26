@@ -4888,6 +4888,7 @@ pub enum Instruction {
     },
     /// Move the exact surviving delayed graveyard objects into their owners’ hands.
     ReturnDelayedGraveyardObjectsToHand,
+    ReturnDelayedExiledObjectsToHand,
     /// Return the delayed packet's exact, still-exiled permanent cards under their owners' control.
     ReturnDelayedExiledPermanentsToOwners,
     /// Each returned card enters with the counters for all its matching prospective types.
@@ -5024,6 +5025,10 @@ pub enum Instruction {
     ResolveSuspendTick,
     ResolveSuspendCast,
     GrantCastRebound,
+    /// Register an exile replacement on the exact cast's successful graveyard exit.
+    ExileResolvingCastThenReturnAtEndStep {
+        ability: u16,
+    },
     /// Exile and plot only when the exact triggering spell would finish resolving into its graveyard.
     GrantCastPlotOnResolution,
     /// Exile the exact target spell, even if it cannot be countered. Plot the physical arrival.

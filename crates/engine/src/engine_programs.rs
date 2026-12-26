@@ -7028,6 +7028,9 @@ impl Game {
                 }
                 Instruction::ResolveSuspendTick => self.resolve_suspend_tick(&item),
                 Instruction::GrantCastRebound => self.grant_cast_rebound(&item),
+                Instruction::ExileResolvingCastThenReturnAtEndStep { ability } => {
+                    self.mark_spell_resolution_return(&item, ability);
+                }
                 Instruction::GrantCastPlotOnResolution => self.grant_cast_plot_on_resolution(&item),
                 Instruction::ExileTargetSpellPlotted => self.exile_target_spell_plotted(&item),
                 Instruction::MayTargetSpellControllerExile => {
@@ -9352,6 +9355,9 @@ impl Game {
                         objects,
                         None,
                     );
+                }
+                Instruction::ReturnDelayedExiledObjectsToHand => {
+                    self.return_delayed_objects_to_hand(&item, Zone::Exile);
                 }
                 Instruction::ReturnDelayedGraveyardObjectsToHand => {
                     self.return_delayed_objects_to_hand(&item, Zone::Graveyard);
