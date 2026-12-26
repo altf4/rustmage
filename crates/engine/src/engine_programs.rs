@@ -1483,6 +1483,7 @@ impl Game {
                     | TriggerCondition::OpponentCastsChosenName
                     | TriggerCondition::ExhaustAbilityActivated
                     | TriggerCondition::DelayedExhaustAbilityActivated
+                    | TriggerCondition::DelayedInstantSorceryOrLoyalty
                     | TriggerCondition::DelayedTargetEvent
                     | TriggerCondition::DelayedTargetControlLostWhileAttached
                     | TriggerCondition::OpponentTakesPermanent
@@ -6884,6 +6885,7 @@ impl Game {
                 }
                 Instruction::CopyNextSpell { ability }
                 | Instruction::CopyNextInstantSorcery { ability }
+                | Instruction::CopyNextInstantSorceryOrLoyalty { ability }
                 | Instruction::CopyNextExhaustAbility { ability }
                 | Instruction::CopySpellsThisTurn { ability }
                 | Instruction::DelayNextCreatureSpell { ability } => {
@@ -7130,6 +7132,13 @@ impl Game {
                 }
                 Instruction::PlayerHexproofThisTurn => {
                     self.state.players[item.controller.index()].hexproof_until_end_turn = true;
+                }
+                Instruction::PlayerHexproofFromColorsThisTurn(colors) => {
+                    let mask = colors
+                        .iter()
+                        .fold(0, |mask, color| mask | (1 << color.index()));
+                    self.state.players[item.controller.index()].hexproof_colors_until_end_turn |=
+                        mask;
                 }
                 Instruction::GrantPermanentsThisTurn(keywords)
                 | Instruction::GrantControlledTransformedPermanentsThisTurn(keywords) => {
@@ -8895,6 +8904,9 @@ impl Game {
                 }
                 Instruction::ShuffleCycledSourceOrEnter { name, minimum } => {
                     self.shuffle_cycled_source_or_enter(&item, name, minimum);
+                }
+                Instruction::ShuffleDepartedSourceIntoOwnerLibrary => {
+                    self.shuffle_departed_source_into_owner_library(&item);
                 }
                 Instruction::ShuffleDiscardedSourceIntoLibrary => {
                     self.shuffle_discarded_source_into_library(&item);
@@ -12126,6 +12138,12 @@ impl Game {
                     };
                     return Ok(());
                 }
+                Instruction::ChooseTargetColorsUntilEndTurn => {
+                    self.state.pending = Pending::ResolutionColors {
+                        player: item.controller,
+                    };
+                    return Ok(());
+                }
                 Instruction::ChooseSourceColorAndHexproof => {
                     if item.source.is_some_and(|source| {
                         self.on_battlefield(source.id)
@@ -13503,7 +13521,12 @@ impl Game {
                     }
                 }
                 Instruction::CopyCapturedActivatedAbility => {
-                    if self.copy_captured_activated_ability(&item) {
+                    if self.copy_captured_activated_ability(&item, 1) {
+                        return Ok(());
+                    }
+                }
+                Instruction::CopyCapturedSpellOrActivatedAbility { amount } => {
+                    if self.copy_captured_stack_object(&item, amount) {
                         return Ok(());
                     }
                 }
@@ -14633,9 +14656,34 @@ impl Game {
                         Instruction::IfSubjectCanReceiveCounters { subject, .. } => subject,
                         _ => Subject::Source,
                     };
-                    let payable = self
-                        .resolution_counter_subject(&item, subject)
-                        .is_some_and(|object| !replacements::counters_prohibited(self, object));
+                    let payable =
+                        self.resolution_counter_subject(&item, subject)
+                            .is_some_and(|object| {
+                                let resolution = self.state.active_resolution();
+                                let kind =
+                                    resolution
+                                        .program
+                                        .iter()
+                                        .skip(resolution.pc)
+                                        .take(skip)
+                                        .find_map(|instruction| match *instruction {
+                                            Instruction::PaySourceCounterPlacement {
+                                                kind, ..
+                                            } if subject == Subject::Source => Some(kind),
+                                            Instruction::PaySubjectCounterPlacement {
+                                                subject: recipient,
+                                                kind,
+                                                ..
+                                            } if recipient == subject => Some(kind),
+                                            _ => None,
+                                        });
+                                kind.map_or_else(
+                                    || !replacements::counters_prohibited(self, object),
+                                    |kind| {
+                                        !replacements::counter_kind_prohibited(self, object, kind)
+                                    },
+                                )
+                            });
                     if !payable {
                         self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
@@ -15504,6 +15552,12 @@ impl Game {
                         .ok_or("active resolution")?
                         .search_result = None;
                 }
+                Instruction::RevealTopIfChosenName { skip } => {
+                    let name = resolution.chosen_card_name;
+                    if !self.reveal_top_matches_name(&item, name) {
+                        self.state.active_resolution_mut().pc += skip;
+                    }
+                }
                 Instruction::RevealTopDrawIfArtifact => {
                     self.reveal_top_draw_if(&item, |game, id, _| game.current_kinds(id) & 16 != 0);
                 }
@@ -15609,6 +15663,16 @@ impl Game {
                 Instruction::RevealHandForControlledCast(amount) => {
                     if self.start_hand_subset_controlled_cast(&item, amount) {
                         return Ok(());
+                    }
+                }
+                Instruction::RevealHandCheckDistinctManaValues { minimum, skip } => {
+                    if self.reveal_hand_distinct_mana_values(item.controller) < usize::from(minimum)
+                    {
+                        let resolution =
+                            self.state.resolving.as_mut().ok_or("active resolution")?;
+                        let skip_to = resolution.pc.checked_add(skip).ok_or("program offset")?;
+                        assert!(skip_to <= resolution.program.len());
+                        resolution.pc = skip_to;
                     }
                 }
                 Instruction::MarkCastDreamExile => self.mark_cast_dream_exile(&item),
@@ -17969,6 +18033,9 @@ impl Game {
                 Instruction::GrantNextSpellUncounterable => {
                     self.grant_next_spell_uncounterable(item.controller)
                 }
+                Instruction::GrantControlledSpellsUncounterableThisTurn => {
+                    self.grant_controlled_spells_uncounterable(item.controller);
+                }
                 Instruction::GrantGraveyardSpellsAndExileCardsThisTurn => {
                     self.grant_graveyard_spells_and_exile_cards(item.controller)
                 }
@@ -18037,25 +18104,15 @@ impl Game {
                         self.exchange_life_totals(item.controller, target, draw_controller_loss);
                     }
                 }
-                Instruction::SetControllerLifeToHalfStarting
-                | Instruction::SetControllerLifeToStarting => {
-                    let target = if instruction == Instruction::SetControllerLifeToStarting {
-                        STARTING_LIFE
-                    } else {
-                        STARTING_LIFE / 2 + STARTING_LIFE % 2
-                    };
-                    let life = self.state.players[item.controller.index()].life;
-                    match life.cmp(&target) {
-                        std::cmp::Ordering::Less => {
-                            let amount = target
-                                .checked_sub(life)
-                                .capacity("life gain amount exhausted");
-                            self.gain_life(item.controller, amount);
-                        }
-                        std::cmp::Ordering::Greater => {
-                            self.lose_life(item.controller, life - target)
-                        }
-                        std::cmp::Ordering::Equal => {}
+                Instruction::SetControllerLifeToHalfStarting => {
+                    self.set_player_life(item.controller, STARTING_LIFE / 2 + STARTING_LIFE % 2);
+                }
+                Instruction::SetControllerLifeToStarting => {
+                    self.set_player_life(item.controller, STARTING_LIFE);
+                }
+                Instruction::SetControllerLife(value) => {
+                    if let Some(total) = self.resolved_stat_value(&item, value) {
+                        self.set_player_life(item.controller, total);
                     }
                 }
                 Instruction::GainLifeIfControlsAny { filters, amount } => {
@@ -20946,6 +21003,9 @@ impl Game {
                         .collect::<Vec<_>>();
                     let events = self.move_objects_raw(&ids, Zone::Hand);
                     self.finish_zone_events(&events, &[]);
+                }
+                Instruction::ReturnTargetAndAttachedAurasToHand => {
+                    self.return_target_and_attached_auras_to_hand(&item);
                 }
                 Instruction::ReturnToHandCounted => {
                     let mut ids = Vec::new();

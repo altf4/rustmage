@@ -269,6 +269,26 @@ impl Game {
                 + v.len() * std::mem::size_of::<TemporaryControlView>()
         })
     }
+    pub(super) fn return_target_and_attached_auras_to_hand(&mut self, item: &SpellView) {
+        let Some(target) = self
+            .target_batch_cards(&item.targets)
+            .find(|&id| self.on_battlefield(id))
+        else {
+            return;
+        };
+        let recipient = self.object_ref(target);
+        let query = self.characteristic_query();
+        let auras = self.state.attachment_sources.iter().copied().filter(|&id| {
+            let attachment = &self.state.objects[id as usize];
+            attachment.zone == Zone::Battlefield
+                && attachment.attached_to == Some(recipient)
+                && ability_world::CharacteristicWorld::is_aura(&query, id)
+        });
+        let cards: Vec<_> = std::iter::once(target).chain(auras).collect();
+        let events = self.move_objects_raw(&cards, Zone::Hand);
+        self.finish_zone_events(&events, &[]);
+    }
+
     pub(super) fn return_graveyard_mana_value(
         &mut self,
         item: &SpellView,

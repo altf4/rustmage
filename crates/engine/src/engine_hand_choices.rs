@@ -265,6 +265,21 @@ impl Game {
             self.remember_public_hand(reference);
         }
     }
+    pub(super) fn reveal_hand_distinct_mana_values(&mut self, player: Player) -> usize {
+        let cards = self.exact_hand(player);
+        self.reveal_hand_refs(&cards);
+        let query = self.characteristic_query();
+        let mut values = linear::IdSet::default();
+        cards
+            .iter()
+            .filter(|card| {
+                values.insert(ability_world::CharacteristicWorld::mana_value(
+                    &query, card.card,
+                ))
+            })
+            .count()
+    }
+
     fn set_hand_interaction(&mut self, interaction: HandInteraction) {
         let actor = interaction.actor;
         assert!(

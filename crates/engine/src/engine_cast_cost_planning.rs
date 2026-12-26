@@ -1156,7 +1156,7 @@ impl FundingState<'_> {
         }
         let spec = spec.in_zone(o.zone);
         if matches!(spec.kind.payment_kind(), EffectChoiceKind::BlightCost(amount) if amount > 0)
-            && replacements::counters_prohibited(self, r)
+            && replacements::counter_kind_prohibited(self, r, CounterKind::MinusOne)
         {
             return false;
         }
@@ -4544,7 +4544,7 @@ impl FundingState<'_> {
         if amount == 0 {
             return emit(self);
         }
-        if replacements::counters_prohibited(self, subject) {
+        if replacements::counter_kind_prohibited(self, subject, CounterKind::MinusOne) {
             return false;
         }
         let placement = replacements::CounterPlacement {

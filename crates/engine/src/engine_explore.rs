@@ -393,7 +393,7 @@ impl Game {
         // The old source may still explore under LKI; a new incarnation is not it.
         let counter_added = self.on_battlefield(explorer.object.card)
             && self.object_ref(explorer.object.card) == explorer.object
-            && !replacements::counters_prohibited(self, explorer.object);
+            && !replacements::counter_kind_prohibited(self, explorer.object, CounterKind::PlusOne);
         if counter_added {
             self.effect_counter_by(
                 explorer.object.card,

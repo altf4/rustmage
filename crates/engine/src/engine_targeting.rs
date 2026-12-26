@@ -3426,6 +3426,27 @@ impl Game {
         })
     }
 
+    fn player_hexproof_blocks<W: CharacteristicWorld + ?Sized>(
+        &self,
+        world: &W,
+        player: Player,
+        controller: Player,
+        source: ObjectRef,
+        qualification: Option<TargetSourceCharacteristics<'_>>,
+    ) -> bool {
+        if player == controller {
+            return false;
+        }
+        if self.player_has_hexproof(player) {
+            return true;
+        }
+        let protected_colors = self.state.players[player.index()].hexproof_colors_until_end_turn;
+        protected_colors != 0
+            && self
+                .target_source_qualities(world, controller, source, qualification)
+                .is_some_and(|(colors, _)| protected_colors & colors != 0)
+    }
+
     /// Only qualified recipients inspect source facts; ordinary targets keep their fast path.
     fn qualified_hexproof_blocks<W: CharacteristicWorld + ?Sized>(
         &self,
@@ -4361,7 +4382,13 @@ impl Game {
                 // CR 702.16k uses the spell or ability controller when targeting.
                 allowed
                     && !self.player_protected_from_everything(player)
-                    && (player == controller || !self.player_has_hexproof(player))
+                    && !self.player_hexproof_blocks(
+                        world,
+                        player,
+                        controller,
+                        source,
+                        qualification,
+                    )
                     && !ability_world::player_protected_from_source(
                         world,
                         player,

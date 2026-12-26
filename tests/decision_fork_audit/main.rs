@@ -213,6 +213,7 @@ families! {
     ],
     resolution: [
         ResolutionColor,
+        ResolutionColors,
         ResolutionCardType,
         ResolutionPermanentType,
         ResolutionBasicLandType,

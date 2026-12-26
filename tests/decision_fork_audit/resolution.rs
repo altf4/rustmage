@@ -5,6 +5,7 @@ use rustmage_core::PermanentType;
 pub(super) fn exercise(audit: &mut Audit) {
     costs(audit);
     types(audit);
+    color_set(audit);
     connive(audit);
     let name = "Transmutation Font";
     let mut t = Deal::new(&[name]).start(audit);
@@ -134,4 +135,24 @@ fn connive(audit: &mut Audit) {
     t.first(K::ConniveOrder);
     t.first(K::EffectDiscard);
     t.first(K::EffectDiscard);
+}
+
+fn color_set(audit: &mut Audit) {
+    const COLORS: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            &[ChooseTargetColorsUntilEndTurn],
+        ),
+        ..CardRules::EMPTY
+    };
+    let mut t = Deal::new(&["Opt", "Grizzly Bears"])
+        .rules("Opt", &COLORS)
+        .start(audit);
+    t.resolve("Grizzly Bears");
+    let target = t.target("Grizzly Bears");
+    t.cast("Opt", Some(target));
+    t.pass();
+    assert_eq!(t.kind(), K::ResolutionColors);
+    t.act(Action::ChooseResolutionColors { colors: 0b11000 });
+    assert_eq!(t.game().object_view(t.id("Grizzly Bears")).colors, 0b11000);
 }

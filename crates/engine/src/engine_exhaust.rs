@@ -295,7 +295,10 @@ impl Game {
             }
         }
         if source.card.activation(ability).mana_production().is_none() {
-            self.capture_exhaust_copies(item);
+            self.capture_delayed_activation_copies(
+                item,
+                TriggerCondition::DelayedExhaustAbilityActivated,
+            );
         }
     }
 }

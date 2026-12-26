@@ -104,8 +104,9 @@ pub(super) fn printed_counter_placement_prohibited<
 ) -> bool {
     definition
         .activation_put_counter(ability)
-        .is_some_and(|(_, amount)| amount != 0)
-        && replacements::counters_prohibited(world, source)
+        .is_some_and(|(kind, amount)| {
+            amount != 0 && replacements::counter_kind_prohibited(world, source, kind)
+        })
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -123,7 +124,7 @@ fn simple_loyalty_placement_prohibited<W: ability_world::CharacteristicWorld + ?
         && ability.cost.life == 0
         && ability.cost.remove.is_none()
         && ability.all_source_counter_cost().is_none()
-        && replacements::counters_prohibited(world, source)
+        && replacements::counter_kind_prohibited(world, source, CounterKind::Loyalty)
 }
 
 /// Starting restriction reads the same object overlay in actual and funding worlds.

@@ -594,6 +594,7 @@ define_actions! {
     ChooseTargetExistingCounterKindToPut { counter: CounterKind },
     AdjustTargetCounter { target: ObjectRef, counter: CounterKind, add: bool },
     ChooseResolutionColor { color: crate::cards::ChoiceColor },
+    ChooseResolutionColors { colors: u8 },
     ChooseResolutionCardType { card_type: crate::cards::CardTypeChoice },
     ChooseBasicLandType { land_type: crate::cards::BasicLandType },
     ChoosePermanentType { permanent_type: PermanentType },

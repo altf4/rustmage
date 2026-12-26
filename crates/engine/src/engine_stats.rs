@@ -751,6 +751,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::UntapControlledPermanentsDuringOtherUntapSteps
                             | crate::cards::StaticAbilityFragment::DrawDuringOtherDrawSteps
                             | crate::cards::StaticAbilityFragment::CounterProhibition(_)
+                            | crate::cards::StaticAbilityFragment::PermanentCounterKindProhibition { .. }
                             | crate::cards::StaticAbilityFragment::PlayerCounterProhibition { .. }
                             | crate::cards::StaticAbilityFragment::LifeGainAdditional(_)
                             | crate::cards::StaticAbilityFragment::LifeGainDouble

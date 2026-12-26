@@ -2084,6 +2084,8 @@ pub enum SearchFilter {
     HasManaAbility,
     Colorless,
     InstantOrSorceryNameInOwnGraveyard,
+    /// A card sharing a rules name with another creature the searcher controls.
+    NameOfOtherControlledCreature,
     /// Compare the number of colors without restricting the card type.
     ColorCount(ColorCount),
     /// Cards containing at least one requested WUBRG color.
@@ -2213,7 +2215,9 @@ impl SearchFilter {
                 Self::NoAbilities => !card.has_rules_abilities(),
                 Self::HasManaAbility => card.has_printed_mana_ability(),
                 Self::Colorless => card.colors() == 0,
-                Self::InstantOrSorceryNameInOwnGraveyard => false,
+                Self::InstantOrSorceryNameInOwnGraveyard | Self::NameOfOtherControlledCreature => {
+                    false
+                }
                 Self::ColorCount(count) => count.matches(card.colors()),
                 Self::KindsSharingColors {
                     kinds: allowed,
@@ -4210,6 +4214,10 @@ pub enum Instruction {
     },
     RevealTopDrawIfArtifact,
     RevealTopDrawIf(LibrarySelectionFilter),
+    /// Reveal the top card to everyone, then skip on an empty library or a name mismatch.
+    RevealTopIfChosenName {
+        skip: usize,
+    },
     /// Reveal the top card in place and transform the exact source when it qualifies.
     RevealTopTransformSourceIf(LibrarySelectionFilter),
     RevealTopMoveIfPermanent,
@@ -4386,6 +4394,8 @@ pub enum Instruction {
     AdjustEachTargetCounterKind,
     /// Set the source's color and grant it hexproof from the chosen color this turn.
     ChooseSourceColorAndHexproof,
+    /// Choose one or more colors. The surviving targets become those colors through cleanup.
+    ChooseTargetColorsUntilEndTurn,
     PlayHideawayIfCoven,
     /// Play an exact linked Hideaway card while this instruction is resolving.
     PlayHideaway,
@@ -4872,6 +4882,10 @@ pub enum Instruction {
         ability: u16,
     },
     CopyNextInstantSorcery {
+        ability: u16,
+    },
+    /// Register one callback shared by the next instant, sorcery or loyalty activation this turn.
+    CopyNextInstantSorceryOrLoyalty {
         ability: u16,
     },
     /// Register a source-independent next nonmana exhaust-activation callback.
@@ -5390,6 +5404,8 @@ pub enum Instruction {
     /// Count only spells actually cast after this instruction resolves.
     LimitFurtherControllerSpellsThisTurn(u8),
     PlayerHexproofThisTurn,
+    /// The controller gains hexproof from each specified color until cleanup.
+    PlayerHexproofFromColorsThisTurn(&'static [ChoiceColor]),
     HarnessSource,
     GrantPermanentsThisTurn(Keywords),
     /// Grant keywords through cleanup to the permanents that are transformed now.
@@ -5884,6 +5900,8 @@ pub enum Instruction {
     LoseHalfLifeRoundedUp(PlayerSet),
     SetControllerLifeToHalfStarting,
     SetControllerLifeToStarting,
+    /// Set the controller's life by gaining or losing the difference from a signed total.
+    SetControllerLife(ResolvedStatValue),
     /// Exchange with the targeted player, optionally drawing the controller's actual loss.
     ExchangeLifeTotalsWithTarget {
         draw_controller_loss: bool,
@@ -5907,6 +5925,10 @@ pub enum Instruction {
     /// Copy the nonmana activated ability captured by this trigger, if it
     /// remains on the stack, with optional new targets.
     CopyCapturedActivatedAbility,
+    /// Copy the captured spell or activation this many times with independent choices of new targets.
+    CopyCapturedSpellOrActivatedAbility {
+        amount: u16,
+    },
     /// Flip once, advancing past the winning branch on a loss.
     IfCoinFlipWon {
         skip: usize,
@@ -6688,6 +6710,8 @@ pub enum Instruction {
     NextEnchantmentCreatureEntryCounters(u16),
     /// The controller’s next committed spell cast this turn cannot be countered.
     GrantNextSpellUncounterable,
+    /// Spells currently controlled by this player cannot be countered until cleanup.
+    GrantControlledSpellsUncounterableThisTurn,
     /// The resolving controller may cast their sorcery spells as though they had flash until cleanup.
     GrantSorceryFlashThisTurn,
     /// Until the controller’s next turn, permit creature spells as though they had flash and add one counter to each creature entering under that player’s control.
@@ -8058,6 +8082,11 @@ pub enum Instruction {
         minimum: u16,
     },
     RevealHandForControlledCast(AmountValue),
+    /// Reveal the controller's hand, then skip unless it contains enough distinct mana values.
+    RevealHandCheckDistinctManaValues {
+        minimum: u16,
+        skip: usize,
+    },
     ExileTopChoosePlayScaled {
         amount: AmountValue,
         next_turn: bool,
@@ -8639,6 +8668,8 @@ pub enum Instruction {
     /// Allow the emblem created by this incarnation and ability set to play the saved exiles.
     GrantRememberedExilesToEntryEmblem,
     ReturnToHand,
+    /// Return the surviving target and every currently attached Aura simultaneously.
+    ReturnTargetAndAttachedAurasToHand,
     /// Optionally return one surviving exact contributor from this combat damage cohort.
     MayReturnCombatDamageContributor,
     /// Following a contributor return choice, raise the exact source's limit to two.
@@ -8722,6 +8753,9 @@ pub enum Instruction {
     TakeCreaturesUntilEndTurn,
     /// Shuffle even when the exact source permanent has left (CR701.24c).
     ShuffleSourceIntoOwnerLibrary,
+    /// Shuffle the exact source death's surviving cards into their owner's library.
+    /// The owner still shuffles when no card arrives.
+    ShuffleDepartedSourceIntoOwnerLibrary,
     /// Shuffle the source's exact discard-cost result into your library from
     /// your graveyard. Shuffle the library even when that result is absent.
     ShuffleDiscardedSourceIntoLibrary,
@@ -9883,6 +9917,9 @@ impl AmountValue {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ResolvedStatValue {
+    Fixed(i128),
+    /// The signed sum of current toughness of creatures the resolving player controls.
+    TotalControlledCreatureToughness,
     /// The X chosen for this exact spell or activation.
     ChosenX,
     /// Capture a signed scalar once, when the instruction resolves.
@@ -12350,6 +12387,8 @@ pub enum TriggerCondition {
     ExhaustAbilityActivated,
     /// Source-independent next nonmana exhaust activation until cleanup.
     DelayedExhaustAbilityActivated,
+    /// One registration consumed by a committed instant, sorcery or loyalty activation.
+    DelayedInstantSorceryOrLoyalty,
     /// Template dispatched only by an owned delayed target-event registration.
     DelayedTargetEvent,
     /// Recheck attachment and the recipient's controller on resolution.

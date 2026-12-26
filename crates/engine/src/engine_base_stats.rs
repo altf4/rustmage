@@ -151,7 +151,8 @@ impl Game {
                 } | Instruction::IfResolvedStatAtLeast {
                     value: ResolvedStatValue::EnteringPower,
                     ..
-                } | Instruction::IfEnteringPowerGreaterThanSource { .. }
+                } | Instruction::SetControllerLife(ResolvedStatValue::EnteringPower)
+                    | Instruction::IfEnteringPowerGreaterThanSource { .. }
                     | Instruction::DamageByEnteringPower
             )
         });
@@ -190,6 +191,25 @@ impl Game {
         value: ResolvedStatValue,
     ) -> Option<i128> {
         match value {
+            ResolvedStatValue::Fixed(value) => Some(value),
+            ResolvedStatValue::TotalControlledCreatureToughness => {
+                let query = self.characteristic_query();
+                Some(
+                    self.state
+                        .objects
+                        .iter()
+                        .enumerate()
+                        .filter_map(|(id, object)| {
+                            let id = id as CardId;
+                            (object.zone == Zone::Battlefield
+                                && object.controller == item.controller
+                                && query.kinds(id) & 1 != 0)
+                                .then(|| query.stats(id).toughness)
+                        })
+                        .try_fold(0i128, i128::checked_add)
+                        .capacity("total creature toughness exhausted"),
+                )
+            }
             ResolvedStatValue::ChosenX => item.x.map(i128::from),
             ResolvedStatValue::Stat(value) => {
                 Some(self.stat_value(value, item.source?.object, item.controller))

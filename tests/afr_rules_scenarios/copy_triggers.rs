@@ -742,3 +742,226 @@ fn named_exile_cost_requires_both_roles_and_the_token_inherits_all_actual_exiled
         }
     }
 }
+
+const REGULATOR: CardRules = CardRules {
+    effect: Effect::Permanent,
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::LoyaltyAbilityActivatedOfPlaneswalkerSubtype("Chandra"),
+        targets: TargetPlan::NONE,
+        program: &[
+            Instruction::MayPayMana {
+                cost: ManaCost {
+                    generic: 1,
+                    colored: [0; 6],
+                },
+                skip: 1,
+            },
+            Instruction::CopyCapturedActivatedAbility,
+        ],
+    }],
+    ..CardRules::EMPTY
+};
+const NEXT_COPY: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::CopyNextInstantSorceryOrLoyalty { ability: 0 }],
+    ),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::DelayedInstantSorceryOrLoyalty,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::CopyCapturedSpellOrActivatedAbility { amount: 2 }],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn paid_loyalty_copy_keeps_final_targets_and_x_after_countering_the_original() {
+    const COUNTER_ABILITY: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::Ability)),
+            &[Instruction::Counter],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[
+        (named("Short Bow"), &REGULATOR),
+        (named("Negate"), &COUNTER_ABILITY),
+    ]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let walker = put(
+        &mut game,
+        player,
+        "Chandra, Hope's Beacon",
+        Zone::Battlefield,
+    );
+    game.set_counters(walker, Counters::of(CounterKind::Loyalty, 5));
+    put(&mut game, player, "Short Bow", Zone::Battlefield);
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: walker,
+            ability: 2,
+            counter_payment: Counters::default(),
+        },
+    );
+    act(&mut game, Action::ChooseSourceCounterAmount { amount: 2 });
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(opponent),
+        },
+    );
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut game, Action::FinishTargets);
+    }
+    pay(&mut game);
+    assert_eq!(game.counter_count(walker, CounterKind::Loyalty), 3);
+    let original = game.state.stack[0].id;
+    assert_eq!(game.state.stack.len(), 2);
+
+    if game.actor() != Some(opponent) {
+        act(&mut game, Action::Pass);
+    }
+    let redirect = put(&mut game, opponent, "Bolt Bend", Zone::Hand);
+    cast(&mut game, redirect, Some(Target::Stack(original)));
+    pass_pair(&mut game);
+    act(
+        &mut game,
+        Action::SetStackTarget {
+            index: 0,
+            target: Target::Player(player),
+        },
+    );
+    act(&mut game, Action::FinishStackTargets);
+
+    if game.actor() != Some(opponent) {
+        act(&mut game, Action::Pass);
+    }
+    let counter = put(&mut game, opponent, "Negate", Zone::Hand);
+    cast(&mut game, counter, Some(Target::Stack(original)));
+    pass_pair(&mut game);
+    assert_eq!(game.state.stack.len(), 1);
+    pass_pair(&mut game);
+    let mut declined = game.clone();
+    act(&mut declined, Action::DeclineResolutionMana);
+    drain(&mut declined);
+    assert_eq!(declined.state.players[player.index()].life, 20);
+    assert_eq!(declined.state.players[opponent.index()].life, 20);
+
+    choose(&mut game, |action| {
+        matches!(action, Action::PayResolutionMana { .. })
+    });
+    let copy = game.retarget_view().unwrap();
+    assert_eq!(copy.original[0].target, Target::Player(player));
+    assert_eq!(copy.item.loyalty_x, Some(2));
+    assert!(copy.item.is_copy);
+    act(
+        &mut game,
+        Action::SetStackTarget {
+            index: 0,
+            target: Target::Player(opponent),
+        },
+    );
+    act(&mut game, Action::FinishStackTargets);
+    drain(&mut game);
+    assert_eq!(game.counter_count(walker, CounterKind::Loyalty), 3);
+    assert_eq!(game.state.players[player.index()].life, 20);
+    assert_eq!(game.state.players[opponent.index()].life, 18);
+}
+
+fn targeted_loyalty(game: &mut Game, walker: CardId, player: Player) {
+    act(
+        game,
+        Action::AnnounceActivate {
+            card: walker,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    act(
+        game,
+        Action::ChooseTarget {
+            target: Target::Player(player),
+        },
+    );
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(game, Action::FinishTargets);
+    }
+    pay(game);
+}
+
+#[test]
+fn next_spell_or_loyalty_callback_consumes_one_registration_for_two_independent_copies() {
+    let _rules = fixture_rules::activate(&[(named("Opt"), &NEXT_COPY)]);
+    for (player, spell_first) in [(Player::P0, true), (Player::P1, false)] {
+        let opponent = player.other();
+        let mut game = scenario(player);
+        let walker = put(
+            &mut game,
+            player,
+            "Chandra, Dressed to Kill",
+            Zone::Battlefield,
+        );
+        game.set_counters(walker, Counters::of(CounterKind::Loyalty, 3));
+        let next_copy = put(&mut game, player, "Opt", Zone::Hand);
+        cast(&mut game, next_copy, None);
+        drain(&mut game);
+        let creature = put(&mut game, player, "Hill Giant", Zone::Hand);
+        cast(&mut game, creature, None);
+        drain(&mut game);
+        assert_eq!(game.delayed_spell_copy_view().len(), 1);
+
+        let shock = put(&mut game, player, "Shock", Zone::Hand);
+        if spell_first {
+            cast(&mut game, shock, Some(Target::Player(opponent)));
+        } else {
+            targeted_loyalty(&mut game, walker, opponent);
+        }
+        pass_pair(&mut game);
+        let first = game.retarget_view().unwrap();
+        assert_eq!(first.remaining_copies, 1);
+        assert_eq!(first.original[0].target, Target::Player(opponent));
+        act(
+            &mut game,
+            Action::SetStackTarget {
+                index: 0,
+                target: Target::Player(player),
+            },
+        );
+        act(&mut game, Action::FinishStackTargets);
+        let second = game.retarget_view().unwrap();
+        assert_eq!(second.remaining_copies, 0);
+        assert_eq!(second.original[0].target, Target::Player(opponent));
+        assert_eq!(second.item.targets[0].target, Target::Player(opponent));
+        act(&mut game, Action::FinishStackTargets);
+        drain(&mut game);
+
+        let amount = if spell_first { 2 } else { 1 };
+        assert_eq!(game.state.players[player.index()].life, 20 - amount);
+        assert_eq!(game.state.players[opponent.index()].life, 20 - 2 * amount);
+        assert!(game.delayed_spell_copy_view().is_empty());
+        if spell_first {
+            targeted_loyalty(&mut game, walker, opponent);
+        } else {
+            cast(&mut game, shock, Some(Target::Player(opponent)));
+        }
+        drain(&mut game);
+        assert_eq!(game.state.players[opponent.index()].life, 17 - amount);
+        assert_eq!(game.counter_count(walker, CounterKind::Loyalty), 4);
+    }
+}
+
+#[test]
+fn next_spell_or_loyalty_callback_expires_at_cleanup() {
+    let _rules = fixture_rules::activate(&[(named("Opt"), &NEXT_COPY)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let next_copy = put(&mut game, player, "Opt", Zone::Hand);
+    cast(&mut game, next_copy, None);
+    drain(&mut game);
+    assert_eq!(game.delayed_spell_copy_view().len(), 1);
+    game.finish_cleanup();
+    assert!(game.delayed_spell_copy_view().is_empty());
+}

@@ -2,6 +2,7 @@
 
 use crate::support::*;
 use rustmage as _;
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const PLAYER: Player = Player::P0;
@@ -242,4 +243,115 @@ fn piranha_fly_is_a_flying_creature_that_enters_tapped() {
     assert!(game.object_view(fly).tapped);
     assert!(game.keywords(fly).contains(Keywords::FLYING));
     assert_eq!(stats(&game, fly), (2, 1));
+}
+
+const DEATH_SHUFFLE: CardRules = CardRules {
+    effect: Effect::Creature(3, 3),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfDies,
+        targets: TargetPlan::NONE,
+        program: &[
+            Instruction::ShuffleDepartedSourceIntoOwnerLibrary,
+            Instruction::Scry(2),
+        ],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn death_shuffle_uses_frozen_owner_and_exact_receipt_before_private_scry() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &DEATH_SHUFFLE)]);
+    let controller = PLAYER;
+    let owner = OTHER;
+    for (token, stale) in [(false, false), (false, true), (true, true)] {
+        let mut game = scenario(controller);
+        let creature = put(&mut game, owner, "Hill Giant", Zone::Battlefield);
+        if token {
+            game.state.objects[creature as usize].copy_kind = CopyKind::Token;
+            game.set_copy_recipe(game.object_ref(creature), CopyRecipe::new(Card::HillGiant));
+        }
+        game.change_controller(game.object_ref(creature), controller);
+        let murder = put(&mut game, controller, "Murder", Zone::Hand);
+        cast(&mut game, murder, Some(Target::Card(creature)));
+        pass_pair(&mut game);
+        assert_eq!(game.state.stack.len(), 1);
+        assert_eq!(game.state.stack.last().unwrap().controller, controller);
+
+        if token {
+            // A later token can take the ceased token's slot with a different owner.
+            let maker = put(&mut game, controller, "Resolute Reinforcements", Zone::Hand);
+            cast(&mut game, maker, None);
+            pass_pair(&mut game);
+            pass_pair(&mut game);
+            assert!(game.on_battlefield(creature));
+            assert_eq!(game.object_view(creature).owner, controller);
+        } else if stale {
+            game.move_object(creature, Zone::Exile);
+            game.move_object(creature, Zone::Graveyard);
+        }
+        let controller_library = game.state.players[controller.index()].library.clone();
+        let mut expected = game.clone();
+        if !stale {
+            expected.move_object(creature, Zone::Library);
+        }
+        expected.shuffle_library_cards(owner);
+        assert_ne!(expected.state.rng, game.state.rng);
+
+        act(&mut game, Action::Pass);
+        let checkpoint = game.snapshot();
+        let index = game
+            .legal_actions()
+            .iter()
+            .position(|a| *a == Action::Pass)
+            .unwrap();
+        let mut indexed = game.clone();
+        indexed
+            .apply_index(indexed.actor().unwrap(), indexed.revision(), index)
+            .unwrap();
+        act(&mut game, Action::Pass);
+        assert_eq!(game.snapshot(), indexed.snapshot());
+        indexed.restore(&checkpoint).unwrap();
+        assert_eq!(indexed.snapshot(), checkpoint);
+
+        assert_eq!(
+            game.state.players[owner.index()].library,
+            expected.state.players[owner.index()].library
+        );
+        assert_eq!(game.state.rng, expected.state.rng);
+        assert_eq!(
+            game.state.players[controller.index()].library,
+            controller_library
+        );
+        assert_eq!(
+            game.object_view(creature).zone,
+            if token {
+                Zone::Battlefield
+            } else if stale {
+                Zone::Graveyard
+            } else {
+                Zone::Library
+            },
+        );
+        let view = game.observe(controller).library_choice.unwrap();
+        assert_eq!(
+            view.remaining
+                .iter()
+                .map(|card| card.id)
+                .collect::<Vec<_>>(),
+            controller_library
+                .iter()
+                .rev()
+                .take(2)
+                .copied()
+                .collect::<Vec<_>>(),
+        );
+        assert!(game.observe(owner).library_choice.is_none());
+        choose(&mut game, |action| {
+            matches!(action, Action::ArrangeLibrary { .. })
+        });
+        choose(&mut game, |action| {
+            matches!(action, Action::ArrangeLibrary { .. })
+        });
+        settle(&mut game);
+    }
 }

@@ -409,3 +409,379 @@ fn chosen_hexproof_toxic_and_blocking_are_independent_until_cleanup() {
         act(&mut game, Action::FinishBlockers);
     }
 }
+
+const BLUE: u8 = 1 << ChoiceColor::Blue.index();
+const BLACK: u8 = 1 << ChoiceColor::Black.index();
+const VEIL: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[
+            Instruction::GrantControlledSpellsUncounterableThisTurn,
+            Instruction::PlayerHexproofFromColorsThisTurn(&[ChoiceColor::Blue, ChoiceColor::Black]),
+            Instruction::GrantPermanentGroupKeywords {
+                filters: &[BattlefieldFilter {
+                    kinds: 0,
+                    relation: 0,
+                    nonland: false,
+                    tapped: None,
+                    without: Keywords::NONE,
+                    subtype: None,
+                    max_mana: u32::MAX,
+                }],
+                keywords: Keywords::hexproof_from_color(ChoiceColor::Blue)
+                    .union(Keywords::hexproof_from_color(ChoiceColor::Black)),
+            },
+        ],
+    ),
+    ..CardRules::EMPTY
+};
+const PLAYER_OR_PERMANENT: TargetRule = TargetRule::Union(&[
+    TargetRule::Player {
+        opponent_only: false,
+    },
+    TargetRule::Object {
+        zone: TargetZone::Battlefield,
+        kinds: 0,
+        relation: -1,
+        other: false,
+        nonland: false,
+        tapped: false,
+        min_mana: 0,
+        max_mana: u32::MAX,
+    },
+]);
+const AIMED_SPELL: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(PLAYER_OR_PERMANENT)),
+        &[Instruction::Damage(1)],
+    ),
+    ..CardRules::EMPTY
+};
+const DEATH_TRIGGER: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfDies,
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
+            opponent_only: true,
+        })),
+        program: &[Instruction::Damage(1)],
+    }],
+    ..CardRules::EMPTY
+};
+const COUNTER_AND_DRAW: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+        &[
+            Instruction::Counter,
+            Instruction::Draw(PlayerSet::Controller, 1),
+        ],
+    ),
+    ..CardRules::EMPTY
+};
+
+fn aimed_spell_can_target(game: &Game, owner: Player, definition: Card, target: Target) -> bool {
+    let mut proposal = game.clone();
+    let spell = spawn(&mut proposal, owner, definition, Zone::Hand);
+    let item = proposal.cast_preview(
+        owner,
+        spell,
+        Zone::Hand,
+        proposal.object_ref(spell),
+        u64::MAX,
+        [0; 6],
+    );
+    proposal.item_target_matches(&item, PLAYER_OR_PERMANENT, target)
+}
+
+#[test]
+fn color_protection_uses_opposing_spell_colors_and_exact_permanent_cohort() {
+    let veil = named("Giant Growth");
+    let opt = named("Opt");
+    let _rules = fixture_rules::activate(&[(veil, &VEIL), (opt, &AIMED_SPELL)]);
+    for player in [Player::P0, Player::P1] {
+        let opponent = player.other();
+        let mut game = scenario(player);
+        let creature = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+        let land = put(&mut game, player, "Forest", Zone::Battlefield);
+        let enemy = put(&mut game, opponent, "Bear Cub", Zone::Battlefield);
+        let shield = spawn(&mut game, player, veil, Zone::Hand);
+        cast(&mut game, shield, None);
+        act(&mut game, Action::Pass);
+        let before = game.snapshot();
+        let mut indexed = game.clone();
+        let index = indexed
+            .legal_actions()
+            .iter()
+            .position(|action| *action == Action::Pass)
+            .unwrap();
+        indexed
+            .apply_index(opponent, indexed.revision(), index)
+            .unwrap();
+        act(&mut game, Action::Pass);
+        assert_eq!(game.snapshot(), indexed.snapshot());
+        indexed.restore(&before).unwrap();
+        act(&mut indexed, Action::Pass);
+        assert_eq!(game.snapshot(), indexed.snapshot());
+
+        for viewer in [player, opponent] {
+            let observation = game.observe(viewer);
+            let protected = &observation.players[player.index()];
+            assert_eq!(protected.hexproof_colors_until_end_turn, BLUE | BLACK);
+            assert!(
+                protected
+                    .turn_cast_grants
+                    .is_some_and(|grant| grant.controlled_spells_uncounterable)
+            );
+        }
+        let late = put(&mut game, player, "Grizzly Bears", Zone::Hand);
+        cast(&mut game, late, None);
+        settle(&mut game);
+
+        for (name, blocked) in [
+            ("Opt", true),
+            ("Cut Down", true),
+            ("Drown in the Loch", true),
+            ("Shock", false),
+            ("Nutrient Block", false),
+        ] {
+            let spell = named(name);
+            for target in [
+                Target::Player(player),
+                Target::Card(creature),
+                Target::Card(land),
+            ] {
+                assert_eq!(
+                    aimed_spell_can_target(&game, opponent, spell, target),
+                    !blocked,
+                    "{player:?} {name} {target:?}"
+                );
+                assert!(aimed_spell_can_target(&game, player, spell, target));
+            }
+            assert!(aimed_spell_can_target(
+                &game,
+                opponent,
+                spell,
+                Target::Card(late)
+            ));
+            assert!(aimed_spell_can_target(
+                &game,
+                opponent,
+                spell,
+                Target::Card(enemy)
+            ));
+        }
+
+        let blue = spawn(&mut game, opponent, opt, Zone::Hand);
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::AnnounceCast { card: blue });
+        reject(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Player(player),
+            },
+        );
+        reject(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(land),
+            },
+        );
+        act(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Player(opponent),
+            },
+        );
+        pay(&mut game);
+        settle(&mut game);
+        assert_eq!(game.state.players[opponent.index()].life, 19);
+
+        game.change_controller(game.object_ref(creature), opponent);
+        assert!(!aimed_spell_can_target(
+            &game,
+            player,
+            opt,
+            Target::Card(creature)
+        ));
+        assert!(aimed_spell_can_target(
+            &game,
+            opponent,
+            opt,
+            Target::Card(creature)
+        ));
+        game.state.step = Step::End;
+        pass_priority(&mut game);
+        assert_eq!(game.state.active, opponent);
+        let observation = game.observe(opponent);
+        let expired = &observation.players[player.index()];
+        assert_eq!(expired.hexproof_colors_until_end_turn, 0);
+        assert!(expired.turn_cast_grants.is_none());
+        assert!(aimed_spell_can_target(
+            &game,
+            opponent,
+            opt,
+            Target::Player(player)
+        ));
+        assert!(aimed_spell_can_target(
+            &game,
+            player,
+            opt,
+            Target::Card(creature)
+        ));
+    }
+}
+
+#[test]
+fn color_protection_rechecks_trigger_targets_using_source_departure_color() {
+    let veil = named("Giant Growth");
+    let source = named("Goblin Piker");
+    let _rules = fixture_rules::activate(&[(veil, &VEIL), (source, &DEATH_TRIGGER)]);
+    let player = Player::P0;
+    for (colors, expected_life) in [(BLUE, 20), (BLACK, 20), (RED, 19), (0, 19)] {
+        let opponent = player.other();
+        let mut game = scenario(player);
+        let trigger_source = spawn(&mut game, opponent, source, Zone::Battlefield);
+        paint(&mut game, trigger_source, colors);
+        let shock = put(&mut game, player, "Shock", Zone::Hand);
+        let shield = spawn(&mut game, player, veil, Zone::Hand);
+        cast(&mut game, shock, Some(Target::Card(trigger_source)));
+        pass_priority(&mut game);
+        assert_eq!(game.object_view(trigger_source).zone, Zone::Graveyard);
+        assert_eq!(game.object_view(trigger_source).colors, RED);
+        if matches!(game.state.pending, Pending::OrderTriggers { .. }) {
+            choose(&mut game, |action| {
+                matches!(action, Action::PutTrigger { .. })
+            });
+        }
+        if matches!(game.state.pending, Pending::Targets { .. }) {
+            act(
+                &mut game,
+                Action::ChooseTarget {
+                    target: Target::Player(player),
+                },
+            );
+        }
+        let trigger = game.state.stack.last().unwrap();
+        assert_eq!(trigger.controller, opponent);
+        assert!(matches!(trigger.kind, StackKind::TriggeredAbility { .. }));
+        assert_eq!(game.actor(), Some(player));
+        cast(&mut game, shield, None);
+        settle(&mut game);
+        assert_eq!(
+            game.state.players[player.index()].life,
+            expected_life,
+            "{colors}"
+        );
+    }
+}
+
+#[test]
+fn color_protection_cant_counter_follows_spell_control_until_cleanup() {
+    let veil = named("Giant Growth");
+    let counter = named("Negate");
+    let _rules = fixture_rules::activate(&[(veil, &VEIL), (counter, &COUNTER_AND_DRAW)]);
+    for player in [Player::P0, Player::P1] {
+        let opponent = player.other();
+        let mut game = scenario(player);
+        let older = put(&mut game, player, "Grizzly Bears", Zone::Hand);
+        let shield = spawn(&mut game, player, veil, Zone::Hand);
+        let counterspell = spawn(&mut game, opponent, counter, Zone::Hand);
+        cast(&mut game, older, None);
+        cast(&mut game, shield, None);
+        assert!(game.stack_item_is_counterable(game.state.stack.last().unwrap()));
+        pass_priority(&mut game);
+        assert_eq!(game.state.stack.len(), 1);
+
+        act(&mut game, Action::Pass);
+        cast(&mut game, counterspell, Some(Target::Spell(older)));
+        pass_priority(&mut game);
+        assert_eq!(game.object_view(older).zone, Zone::Stack);
+        assert_eq!(
+            game.state.players[opponent.index()].cards_drawn_this_turn,
+            1
+        );
+
+        let later = put(&mut game, player, "Shock", Zone::Hand);
+        cast(&mut game, later, Some(Target::Player(opponent)));
+        let original = game.state.stack.last().unwrap().clone();
+        assert!(!game.stack_item_is_counterable(&original));
+        let copy = game.allocate_spell_copy(&original, player);
+        assert!(!game.stack_item_is_counterable(&copy));
+        game.state.stack.push(copy);
+
+        let mut stolen = game.clone();
+        stolen.change_controller(stolen.object_ref(later), opponent);
+        assert!(stolen.counter_stack_item(original.id, false));
+        settle(&mut game);
+        assert_eq!(game.object_view(older).zone, Zone::Battlefield);
+
+        game.state.step = Step::End;
+        pass_priority(&mut game);
+        assert_eq!(game.state.active, opponent);
+        game.state.players[player.index()].mana = [8; 6];
+        act(&mut game, Action::Pass);
+        let after = put(&mut game, player, "Shock", Zone::Hand);
+        cast(&mut game, after, Some(Target::Player(opponent)));
+        assert!(game.stack_item_is_counterable(game.state.stack.last().unwrap()));
+    }
+}
+
+#[test]
+fn a_nonempty_resolution_color_set_overwrites_and_expires() {
+    const CHANGE: CardRules = CardRules {
+        effect: Effect::Spell(CREATURE, &[Instruction::ChooseTargetColorsUntilEndTurn]),
+        ..CardRules::EMPTY
+    };
+    let fixture = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(fixture, &CHANGE)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let creature = put(
+        &mut game,
+        player.other(),
+        "Grizzly Bears",
+        Zone::Battlefield,
+    );
+    let spell = spawn(&mut game, player, fixture, Zone::Hand);
+    cast(&mut game, spell, Some(Target::Card(creature)));
+    pass_priority(&mut game);
+
+    assert!(matches!(
+        game.state.pending,
+        Pending::ResolutionColors { .. }
+    ));
+    let action = |colors| Action::ChooseResolutionColors { colors };
+    reject(&mut game, action(0));
+    reject(&mut game, action(32));
+    let menu = game.legal_actions();
+    assert_eq!(
+        menu.iter()
+            .filter(|option| matches!(option, Action::ChooseResolutionColors { .. }))
+            .count(),
+        31,
+    );
+
+    let mask = (1 << ChoiceColor::White.index()) | RED;
+    let selected = action(mask);
+    let revision = game.revision();
+    let index = menu.iter().position(|option| *option == selected).unwrap();
+    let checkpoint = game.snapshot();
+    let mut indexed = game.clone();
+    indexed.apply_index(player, revision, index).unwrap();
+    act(&mut game, selected);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    assert_eq!(game.object_view(creature).colors, mask);
+    indexed.restore(&checkpoint).unwrap();
+    act(&mut indexed, action(31));
+    assert_eq!(indexed.object_view(creature).colors, 31);
+    assert_eq!(game.object_view(creature).colors, mask);
+
+    let mut new_incarnation = game.clone();
+    new_incarnation.move_object(creature, Zone::Exile);
+    new_incarnation.move_object(creature, Zone::Battlefield);
+    assert_eq!(new_incarnation.object_view(creature).colors, GREEN);
+    game.begin_step(Step::End);
+    game.give_priority();
+    pass_priority(&mut game);
+    assert_eq!(game.object_view(creature).colors, GREEN);
+}

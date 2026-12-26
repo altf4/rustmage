@@ -424,3 +424,78 @@ fn check_paid_life_queues_one_owned_trigger(observer_rules: &'static CardRules, 
         assert_eq!(raw.snapshot(), indexed.snapshot());
     }
 }
+
+const SET_LIFE_FROM_CREATURES: CardRules = CardRules {
+    effect: Effect::Creature(4, 6),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfEnters,
+        targets: TargetPlan::NONE,
+        program: &[
+            Instruction::May { skip: 1 },
+            Instruction::SetControllerLife(ResolvedStatValue::TotalControlledCreatureToughness),
+        ],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn set_life_samples_current_creature_toughness_and_fires_only_the_actual_delta() {
+    let _rules = fixture_rules::activate(&[
+        (named("Bear Cub"), &EVERY_CHANGE),
+        (Card::HillGiant, &SET_LIFE_FROM_CREATURES),
+    ]);
+    for (initial, grow, after) in [(6, true, 16), (20, false, 12), (12, false, 12)] {
+        let p = Player::P1;
+        let mut game = scenario(p);
+        game.state.players[p.index()].life = initial;
+        let observer = put(&mut game, p, "Bear Cub", Zone::Battlefield);
+        let target = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+        put(&mut game, p, "Angel of Vitality", Zone::Battlefield);
+        put(&mut game, p.other(), "Grizzly Bears", Zone::Battlefield);
+        let source = put(&mut game, p, "Hill Giant", Zone::Hand);
+        cast(&mut game, source, None);
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        if grow {
+            let growth = put(&mut game, p, "Giant Growth", Zone::Hand);
+            cast(&mut game, growth, Some(Target::Card(target)));
+            act(&mut game, Action::Pass);
+            act(&mut game, Action::Pass);
+        }
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+
+        let mut declined = game.clone();
+        act(&mut declined, Action::ChooseOptional { accept: false });
+        assert_eq!(declined.state.players[p.index()].life, initial);
+        assert_eq!(counters(&declined, observer), 0);
+
+        act(&mut game, Action::ChooseOptional { accept: true });
+        settle_life_triggers(&mut game);
+        let state = &game.state.players[p.index()];
+        let delta = after - initial;
+        assert_eq!(state.life, after);
+        assert_eq!(state.life_gained_this_turn, delta.max(0) as u128);
+        assert_eq!(state.life_lost_this_turn, (-delta).max(0) as u128);
+        assert_eq!(state.life_gain_events_this_turn, u64::from(delta > 0));
+        assert_eq!(counters(&game, observer), delta.unsigned_abs() as u64);
+    }
+}
+
+#[test]
+fn set_life_to_a_signed_fixed_total_can_set_negative_life() {
+    const FIXED: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[Instruction::SetControllerLife(ResolvedStatValue::Fixed(-3))],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(named("Opt"), &FIXED)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    resolve_spell(&mut game, p, "Opt");
+    assert_eq!(game.state.players[p.index()].life, -3);
+    assert_eq!(game.state.players[p.index()].life_lost_this_turn, 23);
+    assert_eq!(game.outcome(), Some(Outcome::Winner(p.other())));
+}

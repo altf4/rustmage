@@ -818,7 +818,11 @@ impl Game {
                 && (matches!(
                     choice.kind,
                     EffectChoiceKind::Blight(_) | EffectChoiceKind::BlightCost(0)
-                ) || !replacements::counters_prohibited(self, object));
+                ) || !replacements::counter_kind_prohibited(
+                    self,
+                    object,
+                    CounterKind::MinusOne,
+                ));
         }
         if let EffectChoiceKind::ColorCounter { color, subtype } = choice.kind {
             return self.color_counter_candidate(player, color, subtype, object);

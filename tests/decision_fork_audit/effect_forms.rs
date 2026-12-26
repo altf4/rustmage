@@ -6,10 +6,34 @@ pub(super) fn exercise(audit: &mut Audit) {
     private_discards(audit);
     inspect_opponent(audit);
     private_hand(audit);
+    optional_whole_hand_reveal(audit);
     mixed_zones(audit);
     divide_and_pay(audit);
     order_graveyard_targets(audit);
     move_adventure_and_damage_ally(audit);
+}
+
+fn optional_whole_hand_reveal(audit: &mut Audit) {
+    const REVEAL: CardRules = spell(&[
+        May { skip: 2 },
+        RevealHandCheckDistinctManaValues {
+            minimum: 6,
+            skip: 1,
+        },
+        LoseGame(PlayerSet::Opponent),
+    ]);
+    for accept in [false, true] {
+        let mut t = Deal::new(&["Opt", "Murder"])
+            .rules("Opt", &REVEAL)
+            .start(audit);
+        t.resolve("Opt");
+        assert_eq!(t.kind(), K::EffectOptional);
+        let object = t.game().object_ref(t.id("Murder"));
+        assert!(!t.game().observe(P1).known_hand.contains(&object));
+        t.act(Action::ChooseOptional { accept });
+        assert_eq!(t.game().observe(P1).known_hand.contains(&object), accept);
+        assert_eq!(t.game().outcome(), None);
+    }
 }
 
 fn order_graveyard_targets(audit: &mut Audit) {

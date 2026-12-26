@@ -455,7 +455,7 @@ impl Game {
         }
         if purpose != CandidatePurpose::FundingPreview
             && matches!(spec.kind.payment_kind(), EffectChoiceKind::BlightCost(n) if n > 0)
-            && replacements::counters_prohibited(world, object)
+            && replacements::counter_kind_prohibited(world, object, CounterKind::MinusOne)
         {
             return false;
         }

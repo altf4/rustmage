@@ -133,3 +133,86 @@ fn choosing_to_search_the_library_shuffles_even_if_nothing_is_found() {
     act(&mut game, Action::FinishSearch);
     assert_ne!(game.state.rng, rng);
 }
+
+#[test]
+fn private_name_search_uses_other_controlled_creatures_live_names() {
+    const NAMED_CREATURE_SEARCH: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::SelfEnters,
+            targets: TargetPlan::NONE,
+            program: &[
+                Instruction::May { skip: 1 },
+                Instruction::Search(SearchSpec {
+                    filter: SearchFilter::NameOfOtherControlledCreature,
+                    maximum: 1,
+                    destination: SearchDestination::Hand,
+                    tapped: false,
+                    reveal: true,
+                }),
+            ],
+        }],
+        ..CardRules::EMPTY
+    };
+
+    let card = Card::GrizzlyBears;
+    let _rules = fixture_rules::activate(&[(card, &NAMED_CREATURE_SEARCH)]);
+    let player = Player::P1;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let decoy = put(&mut game, player, "Grizzly Bears", Zone::Library);
+    let opponent_only = put(&mut game, player, "Hill Giant", Zone::Library);
+    let match_card = put(&mut game, player, "Treasure Map", Zone::Library);
+    put(&mut game, opponent, "Hill Giant", Zone::Battlefield);
+    let changed = put(&mut game, player, "Llanowar Elves", Zone::Battlefield);
+    let source = spawn(&mut game, player, card, Zone::Hand);
+
+    let map = Card::from_name("Treasure Map").unwrap();
+    game.set_copy_recipe(
+        game.object_ref(changed),
+        CopyRecipe::new(map).with_exceptions(CopyExceptions {
+            add_card_types: 1,
+            base: Some((2, 2)),
+            ..CopyExceptions::NONE
+        }),
+    );
+    cast(&mut game, source, None);
+    for _ in 0..4 {
+        act(&mut game, Action::Pass);
+    }
+    assert!(matches!(game.state.pending, Pending::EffectOptional { .. }));
+    let rng = game.state.rng;
+    let mut declined = game.clone();
+    act(&mut declined, Action::ChooseOptional { accept: false });
+    assert_eq!(declined.state.rng, rng);
+
+    let mut no_matching_creature = game.clone();
+    no_matching_creature.move_object(changed, Zone::Graveyard);
+    act(
+        &mut no_matching_creature,
+        Action::ChooseOptional { accept: true },
+    );
+    reject(
+        &mut no_matching_creature,
+        Action::ChooseSearch { card: match_card },
+    );
+    act(&mut no_matching_creature, Action::FinishSearch);
+    assert_ne!(no_matching_creature.state.rng, rng);
+
+    act(&mut game, Action::ChooseOptional { accept: true });
+    assert!(game.observe(opponent).search_choice.is_none());
+    assert!(game.observe(player).search_choice.is_some());
+    reject(&mut game, Action::ChooseSearch { card: decoy });
+    reject(
+        &mut game,
+        Action::ChooseSearch {
+            card: opponent_only,
+        },
+    );
+    act(&mut game, Action::ChooseSearch { card: match_card });
+    assert!(game.observe(opponent).zone_reveals.is_empty());
+    act(&mut game, Action::FinishSearch);
+    assert_ne!(game.state.rng, rng);
+    assert_eq!(game.object_view(match_card).zone, Zone::Hand);
+    assert_eq!(game.observe(opponent).zone_reveals[0].card, map);
+}

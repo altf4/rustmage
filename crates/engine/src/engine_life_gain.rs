@@ -151,6 +151,26 @@ pub(super) fn projected_gain<W: CharacteristicWorld + ?Sized>(
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    /// CR 119.5: an effect that sets life produces an ordinary gain or loss.
+    pub(super) fn set_player_life(&mut self, player: Player, total: i128) {
+        let life = self.state.players[player.index()].life;
+        match life.cmp(&total) {
+            std::cmp::Ordering::Less => {
+                let gain = total
+                    .checked_sub(life)
+                    .capacity("life gain amount exhausted");
+                self.gain_life(player, gain);
+            }
+            std::cmp::Ordering::Greater => {
+                let loss = life
+                    .checked_sub(total)
+                    .capacity("life loss amount exhausted");
+                self.lose_life(player, loss);
+            }
+            std::cmp::Ordering::Equal => {}
+        }
+    }
+
     pub(super) fn can_pay_by_gaining_life(&self, player: Player) -> bool {
         replacements(self, player).is_some()
     }

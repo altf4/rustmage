@@ -89,10 +89,15 @@ fn delayed_copy_reads_source_power(item: &SpellView) -> bool {
     )
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-pub(super) fn delayed_copy_exhaust(item: &SpellView) -> bool {
-    matches!(item.kind, StackKind::TriggeredAbility { ability }
-        if item.trigger_definition().triggers()[usize::from(ability)].condition.event()
-            == TriggerCondition::DelayedExhaustAbilityActivated)
+fn delayed_stack_event(item: &SpellView) -> Option<TriggerCondition> {
+    let StackKind::TriggeredAbility { ability } = item.kind else {
+        return None;
+    };
+    Some(
+        item.trigger_definition().triggers()[usize::from(ability)]
+            .condition
+            .event(),
+    )
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 fn delayed_copy_all_spells(item: &SpellView) -> bool {
@@ -491,14 +496,20 @@ impl Game {
             self.state.stack_copy_data = None;
         }
     }
-    pub(super) fn capture_exhaust_copies(&mut self, activation: &SpellView) {
+    pub(super) fn capture_delayed_activation_copies(
+        &mut self,
+        activation: &SpellView,
+        condition: TriggerCondition,
+    ) {
         let Some(state) = &mut self.state.stack_copy_data else {
             return;
         };
         let mut delayed = std::mem::take(&mut state.delayed);
         let mut retained = Vec::new();
         for mut trigger in delayed.drain(..) {
-            if trigger.controller == activation.controller && delayed_copy_exhaust(&trigger) {
+            if trigger.controller == activation.controller
+                && delayed_stack_event(&trigger) == Some(condition)
+            {
                 trigger.id = self.next_stack_id();
                 trigger.copy_event = Some(Box::new(CopyEvent {
                     spell: activation.clone(),
@@ -724,13 +735,16 @@ impl Game {
                         && cast_event.is_some_and(|event| event.mana_value <= maximum)
                 }
                 TriggerCondition::DelayedSpellCastAny => true,
+                TriggerCondition::DelayedExhaustAbilityActivated => false,
+                TriggerCondition::DelayedInstantSorceryOrLoyalty => {
+                    instant_or_sorcery && !spell.is_copy
+                }
                 TriggerCondition::DelayedSpellCastSubtype(subtype) => {
                     cast_event.is_some_and(|event| spell_subtypes.has(event.card, subtype))
                 }
                 _ => instant_or_sorcery,
             };
-            if delayed_copy_all_spells(&trigger) || delayed_copy_exhaust(&trigger) || !matching_type
-            {
+            if delayed_copy_all_spells(&trigger) || !matching_type {
                 retained.push(trigger);
                 continue;
             }
@@ -1055,7 +1069,11 @@ impl Game {
         self.begin_ability_copies(template, item.controller, amount)
     }
 
-    pub(super) fn copy_captured_activated_ability(&mut self, item: &SpellView) -> bool {
+    pub(super) fn copy_captured_activated_ability(
+        &mut self,
+        item: &SpellView,
+        amount: u64,
+    ) -> bool {
         let Some(event) = item.copy_event.as_ref() else {
             return false;
         };
@@ -1072,7 +1090,27 @@ impl Game {
         if !matches!(template.kind, StackKind::ActivatedAbility { .. }) {
             return false;
         }
-        self.begin_ability_copies(template, item.controller, 1)
+        self.begin_ability_copies(template, item.controller, amount)
+    }
+
+    pub(super) fn copy_captured_stack_object(&mut self, item: &SpellView, amount: u16) -> bool {
+        let Some(event) = item.copy_event.as_deref() else {
+            return false;
+        };
+        let amount = u64::from(amount);
+        match event.spell.kind {
+            StackKind::Spell => self.copy_event_amount(
+                event,
+                amount,
+                item.controller,
+                true,
+                CapturedSpellModification::None,
+            ),
+            StackKind::ActivatedAbility { .. } => {
+                self.copy_captured_activated_ability(item, amount)
+            }
+            _ => false,
+        }
     }
 
     pub(super) fn capture_observed_trigger(&self, item: &mut SpellView) {

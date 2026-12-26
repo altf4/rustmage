@@ -22,7 +22,8 @@ impl Game {
         } else {
             source.facts.controller
         };
-        if live && !replacements::counters_prohibited(self, source.object) {
+        if live && !replacements::counter_kind_prohibited(self, source.object, CounterKind::PlusOne)
+        {
             self.state.pending = Pending::Endure {
                 player,
                 source: source.object,
@@ -85,7 +86,7 @@ impl Game {
         } else {
             previous_controller
         };
-        if live && !replacements::counters_prohibited(self, source) {
+        if live && !replacements::counter_kind_prohibited(self, source, CounterKind::PlusOne) {
             self.state.pending = Pending::Endure {
                 player,
                 source,

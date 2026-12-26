@@ -69,6 +69,7 @@ pub(super) struct SearchFacts {
     lands: std::cell::OnceCell<[bool; subtypes::LAND_TYPES.len()]>,
     auras: std::cell::OnceCell<std::collections::BTreeSet<&'static str>>,
     rooms: std::cell::OnceCell<std::collections::BTreeSet<&'static str>>,
+    other_creatures: std::cell::OnceCell<std::collections::BTreeSet<&'static str>>,
 }
 
 impl SelectedNames {
@@ -284,6 +285,30 @@ impl Game {
                     self.object_search_filter_matches(filter, id)
                 }
                 SearchFilter::Snow => ability_world::CharacteristicWorld::snow(self, id),
+                SearchFilter::NameOfOtherControlledCreature => {
+                    let present = facts.other_creatures.get_or_init(|| {
+                        let source = self.state.resolving.as_ref().and_then(|resolution| {
+                            resolution.item.source.map(|source| source.object)
+                        });
+                        let query = self.characteristic_query();
+                        let mut names = std::collections::BTreeSet::new();
+                        for (index, object) in self.state.objects.iter().enumerate() {
+                            let creature = index as CardId;
+                            if object.zone == Zone::Battlefield
+                                && object.controller == player
+                                && source != Some(self.object_ref(creature))
+                                && ability_world::CharacteristicWorld::kinds(&query, creature) & 1
+                                    != 0
+                            {
+                                names.extend(linear::name_keys(
+                                    ability_world::CharacteristicWorld::name(&query, creature),
+                                ));
+                            }
+                        }
+                        names
+                    });
+                    linear::name_keys(self.object_name(id)).any(|name| present.contains(name))
+                }
                 SearchFilter::InstantOrSorceryNameInOwnGraveyard => {
                     if self.current_kinds(id) & (4 | 8) == 0 {
                         return false;

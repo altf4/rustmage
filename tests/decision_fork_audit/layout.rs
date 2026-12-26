@@ -167,12 +167,24 @@ check_record!(
 );
 
 check_record!(
+    PlayerCastGrantsView,
+    switch [],
+    replay [
+        artifact_generic_reduction, generic_cost_increase, next_spell_generic_reduction,
+        next_instant_sorcery_generic_reduction, face_down_generic_reduction,
+        next_red_or_green_creature_free, free_hand_cast, next_spell_uncounterable,
+        controlled_spells_uncounterable, sorcery_flash, next_noncreature_artifact_affinity,
+        graveyard_spells_and_exile_cards, controlled_planeswalker_loyalty_twice
+    ]
+);
+
+check_record!(
     PlayerState,
     switch [],
     replay [
         commander, turns_started, has_begun_extra_turn_this_game, enduring_story,
         cannot_gain_life_for_game, cannot_gain_life_until_cleanup, speed,
-        speed_triggered_this_turn, turn_facts, hexproof_until_end_turn,
+        speed_triggered_this_turn, turn_facts, hexproof_until_end_turn, hexproof_colors_until_end_turn,
         token_creation_attempted_this_turn, mountain_mana_bonus, jace_loyalty_anytime,
         planeswalker_loyalty_prohibited, library_top_life_play, library_top_play,
         opposing_library_top_play, exile_opposing_creature_deaths, no_maximum_hand_size,
@@ -208,6 +220,12 @@ check_record!(
         deathtouch_since_sba, growth, gained_keywords, counters, used_abilities, loyalty_usage,
         class_level, attached_to, attached_to_player
     ]
+);
+
+check_record!(
+    TriggerSourceMoveView,
+    switch [],
+    replay [before, owner, after, origin, destination, melded_after, merged_after]
 );
 
 check_record!(

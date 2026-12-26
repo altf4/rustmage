@@ -100,7 +100,8 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
             }
             Instruction::CreateSizedAttackingToken { size: value, .. }
             | Instruction::GrowResolved { value, .. }
-            | Instruction::IfResolvedStatAtLeast { value, .. } => {
+            | Instruction::IfResolvedStatAtLeast { value, .. }
+            | Instruction::SetControllerLife(value) => {
                 result.power |= value == ResolvedStatValue::SourcePower;
                 result.toughness |= value == ResolvedStatValue::SourceToughness;
             }

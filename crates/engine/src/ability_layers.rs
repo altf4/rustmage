@@ -937,6 +937,12 @@ pub enum StaticAbilityFragment {
     AttachedCounterProhibition,
     /// Prevent counters on all permanents matching these card-type bits.
     CounterProhibition(u16),
+    /// Matching permanents cannot receive this counter kind, regardless of the placer.
+    PermanentCounterKindProhibition {
+        kinds: u16,
+        kind: crate::cards::CounterKind,
+        relation: crate::cards::CastRelation,
+    },
     /// Players matching this relation cannot receive the specified counter kind.
     PlayerCounterProhibition {
         kind: crate::cards::PlayerCounterKind,
