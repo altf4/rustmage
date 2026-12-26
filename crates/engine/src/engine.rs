@@ -17924,7 +17924,7 @@ impl Game {
             waiting_triggers: s
                 .ordering_triggers
                 .iter()
-                .map(SpellView::observation_copy)
+                .map(|item| item.observation_copy(self, viewer))
                 .collect(),
             optional_effect_discards: self.optional_effect_discards(),
             effect_discards: s
