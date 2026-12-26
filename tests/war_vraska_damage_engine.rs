@@ -190,6 +190,7 @@ fn assassin_observes_combat_and_noncombat_damage_before_loyalty_results_with_exa
         hit(dealer, Target::Card(protected), 1, false),
         hit(dealer, Target::Player(Q), 1, false),
     ]);
+    assert!(!game.advance_replacements(false));
     assert_eq!(game.state.pending_triggers.len(), 2);
     let hits: BTreeMap<_, _> = game
         .state
@@ -243,6 +244,7 @@ fn planeswalker_only_deathtouch_keeps_last_known_dealers_and_ignores_player_and_
         hit(source, Target::Card(recipient), 1, false),
         hit(source, Target::Card(protected), 1, false),
     ]);
+    assert!(!game.advance_replacements(false));
     let legacy = game
         .state
         .pending_triggers
