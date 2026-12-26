@@ -1,5 +1,20 @@
 //! Damage observers and frozen amounts; no source graph is cloned.
-use super::*;
+use super::{event_counter_core::DamageRecipient, *};
+use crate::cards::PLANESWALKER_KIND;
+use std::collections::{BTreeMap, BTreeSet};
+
+#[derive(Default)]
+struct SourceDamageHits {
+    total: u128,
+    creatures: BTreeSet<ObjectRef>,
+    planeswalkers: BTreeMap<ObjectRef, u128>,
+}
+
+#[derive(Default)]
+struct ControlledCreatureDamageHit {
+    combat_amount: u128,
+    deathtouch: Option<(DamageSource, u128, bool)>,
+}
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn add_noncombat_color_totals(totals: &mut [u128; 5], colors: u8, amount: u128) {
@@ -189,15 +204,13 @@ impl Game {
                 || matches!(
                     condition,
                     TriggerCondition::SourceDealtDamageToCreatureSubtype(_)
+                        | TriggerCondition::SourceDealtDamageToPlaneswalker
                 )
         });
         if self.state.damage_sources.is_empty() && granted.is_empty() {
             return;
         }
-        let mut hits = std::collections::BTreeMap::<
-            ObjectRef,
-            (u128, std::collections::BTreeSet<ObjectRef>),
-        >::new();
+        let mut hits = BTreeMap::<ObjectRef, SourceDamageHits>::new();
         for event in events {
             let reference = event.source.reference;
             if event.amount <= 0
@@ -206,7 +219,7 @@ impl Game {
             {
                 continue;
             }
-            let mut grants = granted
+            let grants = granted
                 .iter()
                 .filter(|(recipient, _, _)| recipient.reference == reference)
                 .map(|(_, grant, slot)| grant.granting_card.triggers()[*slot].condition.event());
@@ -216,7 +229,7 @@ impl Game {
                 || self.has_trigger(reference.card, |ability| {
                     ability.condition.minimum_dealt_damage().is_some()
                 });
-            let wants_recipients = grants.any(|condition| {
+            let wants_creatures = grants.clone().any(|condition| {
                 matches!(
                     condition,
                     TriggerCondition::SourceDealtDamageToCreatureSubtype(_)
@@ -227,24 +240,38 @@ impl Game {
                     TriggerCondition::SourceDealtDamageToCreatureSubtype(_)
                 )
             });
-            if !wants_total && !wants_recipients {
+            let walker = TriggerCondition::SourceDealtDamageToPlaneswalker;
+            let wants_planeswalkers = grants.into_iter().any(|condition| condition == walker)
+                || self.has_trigger(reference.card, |ability| {
+                    ability.condition.event() == walker
+                });
+            if !wants_total && !wants_creatures && !wants_planeswalkers {
                 continue;
             }
-            let (total, recipients) = hits.entry(reference).or_default();
+            let hit = hits.entry(reference).or_default();
             if wants_total {
-                *total = total
+                hit.total = hit
+                    .total
                     .checked_add(event.amount as u128)
                     .capacity("damage dealt amount exhausted");
             }
-            if wants_recipients
+            if (wants_creatures || wants_planeswalkers)
                 && let Target::Card(id) = event.target
                 && self.on_battlefield(id)
-                && self.is_creature(id)
             {
-                recipients.insert(self.object_ref(id));
+                let kinds = self.current_kinds(id);
+                if wants_creatures && kinds & 1 != 0 {
+                    hit.creatures.insert(self.object_ref(id));
+                }
+                if wants_planeswalkers && kinds & PLANESWALKER_KIND != 0 {
+                    let amount = hit.planeswalkers.entry(self.object_ref(id)).or_default();
+                    *amount = amount
+                        .checked_add(event.amount as u128)
+                        .capacity("damage dealt to planeswalker exhausted");
+                }
             }
         }
-        for (reference, (amount, recipients)) in hits {
+        for (reference, hit) in hits {
             let source = self.object_view(reference.card);
             let templates = source
                 .trigger_templates()
@@ -262,28 +289,40 @@ impl Game {
                         }),
                 );
             for (index, ability, grant) in templates {
-                if let TriggerCondition::SourceDealtDamageToCreatureSubtype(subtype) =
-                    ability.condition.event()
-                {
-                    for &recipient in &recipients {
-                        if self.has_subtype(recipient.card, subtype)
-                            && self.queue_trigger_from(&source, index, grant.map(Box::new))
-                        {
-                            self.state.pending_trigger_mut().refer_objects([recipient]);
+                match ability.condition.event() {
+                    TriggerCondition::SourceDealtDamageToCreatureSubtype(subtype) => {
+                        for &recipient in &hit.creatures {
+                            if self.has_subtype(recipient.card, subtype)
+                                && self.queue_trigger_from(&source, index, grant.map(Box::new))
+                            {
+                                self.state.pending_trigger_mut().refer_objects([recipient]);
+                            }
                         }
                     }
+                    TriggerCondition::SourceDealtDamageToPlaneswalker => {
+                        for (&recipient, &amount) in &hit.planeswalkers {
+                            if self.queue_trigger_from(&source, index, grant.map(Box::new)) {
+                                self.capture_damage_received_trigger(
+                                    ability.program,
+                                    recipient,
+                                    amount,
+                                );
+                            }
+                        }
+                    }
+                    _ => {}
                 }
                 if ability
                     .condition
                     .minimum_dealt_damage()
-                    .is_some_and(|minimum| amount >= minimum)
+                    .is_some_and(|minimum| hit.total >= minimum)
                     && self.queue_trigger_from(&source, index, grant.map(Box::new))
                 {
                     self.state
                         .pending_trigger_mut()
                         .set_event_object(EventObjectView {
                             object: reference,
-                            facts: EventObjectFacts::DamageDealt { amount },
+                            facts: EventObjectFacts::DamageDealt { amount: hit.total },
                             semantic_objects: None,
                             conniver_creature: None,
                             subtype_lki: None,
@@ -690,80 +729,117 @@ impl Game {
     }
 
     /// Observe actual damage before loyalty loss or state-based departures.
-    pub(super) fn controlled_creature_damage_to_planeswalker_triggers(
+    pub(super) fn controlled_creature_damage_to_player_or_planeswalker_triggers(
         &mut self,
         events: &[DamageEvent],
     ) {
-        let combat = TriggerCondition::ControlledCreatureCombatDamagesPlaneswalker;
-        let deathtouch = TriggerCondition::ControlledDeathtouchCreatureDamagesPlaneswalker;
+        use TriggerCondition::{
+            ControlledCreatureCombatDamagesPlaneswalker as CombatPlaneswalker,
+            ControlledDeathtouchCreatureDamagesPlaneswalker as DeathtouchPlaneswalker,
+            ControlledDeathtouchCreatureDamagesPlayerOrPlaneswalker as DeathtouchPlayerOrPlaneswalker,
+        };
         if self.state.damage_sources.is_empty()
             || !events.iter().any(|event| {
-                matches!(event.target, Target::Card(_))
+                matches!(event.target, Target::Card(_) | Target::Player(_))
                     && (event.combat || event.source.keywords.contains(Keywords::DEATHTOUCH))
             })
             || !self.state.damage_sources.iter().any(|&id| {
                 self.has_trigger(id, |ability| {
-                    let event = ability.condition.event();
-                    event == combat || event == deathtouch
+                    matches!(
+                        ability.condition.event(),
+                        CombatPlaneswalker
+                            | DeathtouchPlaneswalker
+                            | DeathtouchPlayerOrPlaneswalker
+                    )
                 })
             })
         {
             return;
         }
-        // Simultaneous assignment fragments from the same creature to the same
-        // planeswalker are one hit. Distinct creatures each trigger.
-        let mut combat_hits = std::collections::BTreeMap::<_, u128>::new();
-        let mut deathtouch_hits = std::collections::BTreeMap::<_, u128>::new();
+        // Several assignment fragments from the same creature to one recipient
+        // are one hit. Keep combat and deathtouch qualifications independent.
+        let mut hits = BTreeMap::<_, ControlledCreatureDamageHit>::new();
         for event in events {
-            let Target::Card(id) = event.target else {
-                continue;
-            };
-            let has_deathtouch = event.source.keywords.contains(Keywords::DEATHTOUCH);
+            let dealer = event.source;
+            let has_deathtouch = dealer.keywords.contains(Keywords::DEATHTOUCH);
             if !(event.combat || has_deathtouch)
                 || event.amount <= 0
-                || !event.source.facts.battlefield
-                || !event.source.facts.is_creature()
-                || !self.on_battlefield(id)
-                || self.current_kinds(id) & 64 == 0
+                || !dealer.facts.battlefield
+                || !dealer.facts.is_creature()
             {
                 continue;
             }
-            let key = (
-                event.source.controller,
-                event.source.reference,
-                self.object_ref(id),
-            );
-            for (qualifies, hits) in [
-                (event.combat, &mut combat_hits),
-                (has_deathtouch, &mut deathtouch_hits),
-            ] {
-                if qualifies {
-                    let amount = hits.entry(key).or_default();
-                    *amount = amount
-                        .checked_add(event.amount as u128)
-                        .capacity("creature damage to planeswalker exhausted");
-                }
+            let Some(recipient) = self.damage_recipient(event.target, PLANESWALKER_KIND) else {
+                continue;
+            };
+            let hit = hits
+                .entry((dealer.controller, dealer.reference, recipient))
+                .or_default();
+            if event.combat && matches!(recipient, DamageRecipient::Permanent(_)) {
+                hit.combat_amount = hit
+                    .combat_amount
+                    .checked_add(event.amount as u128)
+                    .capacity("creature combat damage to planeswalker exhausted");
+            }
+            if has_deathtouch {
+                let (_, amount, combat) = hit.deathtouch.get_or_insert((dealer, 0, false));
+                *amount = amount
+                    .checked_add(event.amount as u128)
+                    .capacity("deathtouch creature damage amount exhausted");
+                *combat |= event.combat;
             }
         }
-        if combat_hits.is_empty() && deathtouch_hits.is_empty() {
+        if hits.is_empty() {
             return;
         }
         for (source, grant) in self.indexed_trigger_sources(&self.state.damage_sources) {
             for (index, ability) in source.trigger_templates_from(grant.as_ref()) {
                 let condition = ability.condition.event();
-                let hits = if condition == combat {
-                    &combat_hits
-                } else if condition == deathtouch {
-                    &deathtouch_hits
-                } else {
+                if !matches!(
+                    condition,
+                    CombatPlaneswalker | DeathtouchPlaneswalker | DeathtouchPlayerOrPlaneswalker
+                ) {
                     continue;
-                };
-                for (&(controller, dealer, recipient), &amount) in hits {
-                    if controller == source.controller
-                        && self.queue_trigger_from(&source, index, grant.map(Box::new))
-                    {
+                }
+                for (&(controller, dealer, recipient), hit) in &hits {
+                    if controller != source.controller {
+                        continue;
+                    }
+                    if condition == DeathtouchPlayerOrPlaneswalker {
+                        if let Some((actor, amount, combat)) = hit.deathtouch
+                            && self.queue_trigger_from(&source, index, grant.map(Box::new))
+                        {
+                            let packet = self.state.pending_trigger_mut();
+                            Self::bind_damage_dealer(packet, actor);
+                            match recipient {
+                                DamageRecipient::Player(player) => {
+                                    packet.event_player = Some(player);
+                                    packet.damage_event = Some(DamageTriggerView {
+                                        dealer: Some(dealer),
+                                        player,
+                                        amount,
+                                        combat,
+                                    });
+                                }
+                                DamageRecipient::Permanent(recipient) => {
+                                    packet.damage_received =
+                                        Some(Box::new(DamageReceivedView { recipient, amount }));
+                                }
+                            }
+                        }
+                    } else if let DamageRecipient::Permanent(recipient) = recipient {
+                        let amount = if condition == CombatPlaneswalker {
+                            hit.combat_amount
+                        } else {
+                            hit.deathtouch.map_or(0, |(_, amount, _)| amount)
+                        };
+                        if amount == 0
+                            || !self.queue_trigger_from(&source, index, grant.map(Box::new))
+                        {
+                            continue;
+                        }
                         self.capture_damage_received_trigger(ability.program, recipient, amount);
-                        if condition == combat {
+                        if condition == CombatPlaneswalker {
                             self.state.pending_trigger_mut().creature_combat_event =
                                 Some(Box::new(CreatureCombatEventView { dealer, amount }));
                         }

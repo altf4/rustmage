@@ -396,10 +396,12 @@ impl Game {
                     | TriggerCondition::ControlledSubtypeCombatDamagePlayerPerSource(_)
                     | TriggerCondition::ControlledCreatureCombatDamagesPlaneswalker
                     | TriggerCondition::ControlledDeathtouchCreatureDamagesPlaneswalker
+                    | TriggerCondition::ControlledDeathtouchCreatureDamagesPlayerOrPlaneswalker
                     | TriggerCondition::ControlledNoncombatDamageMatchesCreatureToughness
                     | TriggerCondition::SourceDealtDamage
                     | TriggerCondition::SourceDealtDamageAtLeast(_)
                     | TriggerCondition::SourceDealtDamageToCreatureSubtype(_)
+                    | TriggerCondition::SourceDealtDamageToPlaneswalker
                     | TriggerCondition::SourceDealtCombatDamage
                     | TriggerCondition::SourceDealtCombatDamageToCreature
                     | TriggerCondition::AttachedDealtCombatDamage

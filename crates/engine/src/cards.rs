@@ -12944,6 +12944,8 @@ pub enum TriggerCondition {
     ControlledSpellDealsDamage,
     /// One occurrence per matching creature recipient in this source's damage batch.
     SourceDealtDamageToCreatureSubtype(&'static str),
+    /// One event per exact planeswalker this source deals actual damage to.
+    SourceDealtDamageToPlaneswalker,
     SourceDealtCombatDamage,
     /// One event per creature this source dealt positive combat damage to.
     SourceDealtCombatDamageToCreature,
@@ -12971,6 +12973,8 @@ pub enum TriggerCondition {
     ControlledCreatureCombatDamagesPlaneswalker,
     /// One event per controlled creature with deathtouch and exact planeswalker it damages.
     ControlledDeathtouchCreatureDamagesPlaneswalker,
+    /// One event per controlled deathtouch creature and damaged player or planeswalker.
+    ControlledDeathtouchCreatureDamagesPlayerOrPlaneswalker,
     DamagedCreatureDies,
     /// Historical placement event: before < threshold <= after. Never a live recheck.
     CounterThresholdCrossed {

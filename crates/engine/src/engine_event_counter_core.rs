@@ -110,7 +110,7 @@ pub(super) struct PermanentDamageRecord {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-enum CombatDamageRecipient {
+pub(super) enum DamageRecipient {
     Player(Player),
     Permanent(ObjectRef),
 }
@@ -192,10 +192,10 @@ impl Game {
         for event in events.iter().filter(|event| {
             !event.combat && event.amount > 0 && event.source.reference == source.object
         }) {
-            let Some(recipient) = self.combat_damage_recipient(event.target, BATTLE_KIND) else {
+            let Some(recipient) = self.damage_recipient(event.target, BATTLE_KIND) else {
                 continue;
             };
-            if recipient == CombatDamageRecipient::Player(controller) {
+            if recipient == DamageRecipient::Player(controller) {
                 continue;
             }
             let amount = hits.entry(recipient).or_default();
@@ -224,7 +224,7 @@ impl Game {
                         stack_object: spell_id,
                     }]);
                     match recipient {
-                        CombatDamageRecipient::Player(player) => {
+                        DamageRecipient::Player(player) => {
                             packet.event_player = Some(player);
                             packet.damage_event = Some(DamageTriggerView {
                                 dealer: Some(source.object),
@@ -233,7 +233,7 @@ impl Game {
                                 combat: false,
                             });
                         }
-                        CombatDamageRecipient::Permanent(object) => {
+                        DamageRecipient::Permanent(object) => {
                             packet.set_event_object(EventObjectView {
                                 object,
                                 facts: EventObjectFacts::DamageDealt { amount },
@@ -248,17 +248,17 @@ impl Game {
         }
     }
 
-    fn combat_damage_recipient(
+    pub(super) fn damage_recipient(
         &self,
         target: Target,
         permanent_kinds: u16,
-    ) -> Option<CombatDamageRecipient> {
+    ) -> Option<DamageRecipient> {
         match target {
-            Target::Player(player) => Some(CombatDamageRecipient::Player(player)),
+            Target::Player(player) => Some(DamageRecipient::Player(player)),
             Target::Card(id)
                 if self.on_battlefield(id) && self.current_kinds(id) & permanent_kinds != 0 =>
             {
-                Some(CombatDamageRecipient::Permanent(self.object_ref(id)))
+                Some(DamageRecipient::Permanent(self.object_ref(id)))
             }
             _ => None,
         }
@@ -333,7 +333,7 @@ impl Game {
             // CR120.4b: the actual recipient is observed after prevention and
             // before removing defense or loyalty counters or applying other results.
             let Some(recipient) =
-                self.combat_damage_recipient(event.target, 1 | BATTLE_KIND | PLANESWALKER_KIND)
+                self.damage_recipient(event.target, 1 | BATTLE_KIND | PLANESWALKER_KIND)
             else {
                 continue;
             };
@@ -346,8 +346,8 @@ impl Game {
             let source = self.object_view(dealer.card);
             let receipt = CreatureCombatEventView { dealer, amount };
             let recipient_kinds = match recipient {
-                CombatDamageRecipient::Player(_) => None,
-                CombatDamageRecipient::Permanent(object) => Some(self.current_kinds(object.card)),
+                DamageRecipient::Player(_) => None,
+                DamageRecipient::Permanent(object) => Some(self.current_kinds(object.card)),
             };
             let accepts = |condition| {
                 observed_kinds(condition).is_some_and(|(players, observed)| {
@@ -427,8 +427,7 @@ impl Game {
                     && event.source.facts.battlefield
                     && event.source.facts.is_creature()
             }) {
-                let Some(recipient) = self.combat_damage_recipient(event.target, 1 | BATTLE_KIND)
-                else {
+                let Some(recipient) = self.damage_recipient(event.target, 1 | BATTLE_KIND) else {
                     continue;
                 };
                 let amount = hits.entry(recipient).or_default();
@@ -446,8 +445,8 @@ impl Game {
                         == TriggerCondition::AttachedDealtCombatDamageToCreature;
                     for (&recipient, &amount) in &hits {
                         let matches = match recipient {
-                            CombatDamageRecipient::Player(_) => !creatures,
-                            CombatDamageRecipient::Permanent(object) => {
+                            DamageRecipient::Player(_) => !creatures,
+                            DamageRecipient::Permanent(object) => {
                                 let mask = if creatures { 1 } else { BATTLE_KIND };
                                 self.current_kinds(object.card) & mask != 0
                             }
@@ -502,7 +501,7 @@ impl Game {
                     && event.source.facts.is_creature()
             })
             .filter_map(|event| {
-                self.combat_damage_recipient(event.target, BATTLE_KIND)
+                self.damage_recipient(event.target, BATTLE_KIND)
                     .map(|recipient| (recipient, event))
             })
             .collect();
@@ -525,10 +524,10 @@ impl Game {
                 }
                 let mut cohorts = std::collections::BTreeMap::<_, (u128, Vec<_>)>::new();
                 for &(recipient, event) in &hits {
-                    let player_hit = matches!(recipient, CombatDamageRecipient::Player(_));
+                    let player_hit = matches!(recipient, DamageRecipient::Player(_));
                     let qualifies = match condition {
                         TriggerCondition::ControlledCreatureCombatDamageOpponentCohort => {
-                            recipient == CombatDamageRecipient::Player(source.controller.other())
+                            recipient == DamageRecipient::Player(source.controller.other())
                         }
                         TriggerCondition::ControlledCombatDamageCohort(subtype) => {
                             event.source.facts.has_subtype(subtype)
@@ -565,7 +564,7 @@ impl Game {
                     let packet = self.state.pending_trigger_mut();
                     packet.refer_objects(contributors);
                     let battle = match recipient {
-                        CombatDamageRecipient::Player(player) => {
+                        DamageRecipient::Player(player) => {
                             packet.event_player = Some(player);
                             packet.damage_event = Some(DamageTriggerView {
                                 dealer,
@@ -575,7 +574,7 @@ impl Game {
                             });
                             None
                         }
-                        CombatDamageRecipient::Permanent(battle) => Some(battle),
+                        DamageRecipient::Permanent(battle) => Some(battle),
                     };
                     packet
                         .event_object
@@ -592,7 +591,7 @@ impl Game {
         source: &ObjectView,
         index: usize,
         grant: Option<Box<AttachmentTriggerView>>,
-        recipient: CombatDamageRecipient,
+        recipient: DamageRecipient,
         receipt: CreatureCombatEventView,
     ) {
         if !self.queue_trigger_from(source, index, grant) {
@@ -605,7 +604,7 @@ impl Game {
             .or_rollback("pending trigger");
         trigger.creature_combat_event = Some(Box::new(receipt));
         match recipient {
-            CombatDamageRecipient::Player(player) => {
+            DamageRecipient::Player(player) => {
                 trigger.event_player = Some(player);
                 trigger.damage_event = Some(DamageTriggerView {
                     dealer: Some(receipt.dealer),
@@ -614,7 +613,7 @@ impl Game {
                     combat: true,
                 });
             }
-            CombatDamageRecipient::Permanent(object) => {
+            DamageRecipient::Permanent(object) => {
                 trigger.set_event_object(EventObjectView {
                     object,
                     facts: EventObjectFacts::Controller(
