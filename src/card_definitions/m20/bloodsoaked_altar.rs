@@ -6,9 +6,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         cost: ActivationCost {
             tap: true,
             life: 2,
-            discard: true,
             additional: Some(AdditionalCost {
-                kind: EffectChoiceKind::Sacrifice,
+                kind: EffectChoiceKind::SacrificeAndDiscardCard,
                 filter: SacrificeFilter {
                     keywords: Keywords::NONE,
                     source_only: false,
