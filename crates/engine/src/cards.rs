@@ -7059,6 +7059,11 @@ pub enum Instruction {
         skip: usize,
     },
     DrawDamageAmount,
+    /// Draw the alternate quantity if this entry came directly or by cast from its owner's library.
+    DrawForOwnLibraryEntry {
+        normal: u16,
+        library: u16,
+    },
     PutDiscardCounters(CounterKind),
     DamageDiscardAmount(PlayerSet),
     DiscardThenPutLand {

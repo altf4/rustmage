@@ -57,6 +57,8 @@ pub enum EventObjectFacts {
     DiscardGraveyardArrivals(Vec<ObjectRef>),
     /// The exact permanent selected by the source's as-entry ability.
     EntryChosenPermanent,
+    /// Owner of the library that supplied this exact permanent or its actual cast.
+    LibraryEntryOwner(Player),
     /// The other physical card from one melded permanent's actual death.
     GraveyardCompanion(ObjectRef),
     MergedGraveyardArrivals(Vec<ObjectRef>),
@@ -813,6 +815,7 @@ impl Game {
                     | EventObjectFacts::DepartureArrival(_)
                     | EventObjectFacts::RevealedCreatureType(_)
                     | EventObjectFacts::RevealedDraw(_)
+                    | EventObjectFacts::LibraryEntryOwner(_)
                     | EventObjectFacts::DiscardedManaValue(_)
                     | EventObjectFacts::DiscoverAmount(_)
                     | EventObjectFacts::CountersPlaced { .. }

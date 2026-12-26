@@ -1978,6 +1978,20 @@ impl Game {
                     }
                     let packet = self.state.pending_trigger_mut();
                     packet.entering_object = Some(event.after);
+                    if (event.before.zone == Zone::Library
+                        || event.was_cast && event.cast_origin == Some(Zone::Library))
+                        && linear::instructions(ability.program).any(|instruction| {
+                            matches!(instruction, Instruction::DrawForOwnLibraryEntry { .. })
+                        })
+                    {
+                        packet.set_event_object(EventObjectView {
+                            object: entered.reference,
+                            facts: EventObjectFacts::LibraryEntryOwner(event.before.owner),
+                            semantic_objects: None,
+                            conniver_creature: None,
+                            subtype_lki: None,
+                        });
+                    }
                     if packet.event_object.as_ref().is_none_or(|event| event.facts == EventObjectFacts::Identity)
                         && ability.program.iter().any(|instruction| matches!(instruction,
                             Instruction::GainLifeScaled(_, amount)
@@ -17986,6 +18000,19 @@ impl Game {
                         if self.state.resolution_free_casts.is_some() {
                             return Ok(());
                         }
+                    }
+                }
+                Instruction::DrawForOwnLibraryEntry { normal, library } => {
+                    let count = if item.event_object.as_ref().is_some_and(|event| {
+                        matches!(event.facts, EventObjectFacts::LibraryEntryOwner(owner) if owner == item.controller)
+                    }) {
+                        library
+                    } else {
+                        normal
+                    };
+                    self.draw_from_program(item.controller, u128::from(count), &item);
+                    if self.state.resolution_free_casts.is_some() {
+                        return Ok(());
                     }
                 }
                 Instruction::LookAtLibraryTops(set) => {
