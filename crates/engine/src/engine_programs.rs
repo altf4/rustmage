@@ -6006,6 +6006,17 @@ impl Game {
             PlayerSet::Active => [Some(self.state.active), None],
             PlayerSet::Controller => [Some(controller), None],
             PlayerSet::Opponent => [Some(controller.other()), None],
+            PlayerSet::OpponentsWithoutControlledPermanents(filters) => {
+                let opponent = controller.other();
+                let world = self.characteristic_query();
+                [
+                    (!ability_world::CharacteristicWorld::controls_any_permanent_matching(
+                        &world, opponent, filters,
+                    ))
+                    .then_some(opponent),
+                    None,
+                ]
+            }
             PlayerSet::OpponentPoisonAtLeast(minimum) => {
                 let opponent = controller.other();
                 [

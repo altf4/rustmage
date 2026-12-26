@@ -1113,6 +1113,8 @@ pub enum PlayerSet {
     DamagedPlayer,
     Controller,
     Opponent,
+    /// Opponents who control no battlefield permanent matching any clause.
+    OpponentsWithoutControlledPermanents(&'static [ControlledPermanentFilter]),
     /// The opponent, only while their poison counter count meets the threshold.
     OpponentPoisonAtLeast(u64),
     Each,
