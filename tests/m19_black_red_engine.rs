@@ -227,3 +227,130 @@ fn rounded_up_life_losses_commit_for_both_players_before_loss_observers() {
         );
     }
 }
+
+#[test]
+fn attack_or_block_end_step_guard_uses_the_exact_incarnation_on_both_turns() {
+    const HELLION_GUARD: CardRules = CardRules {
+        effect: Effect::Creature(7, 3),
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::AtStep {
+                step: TriggerStep::End,
+                relation: CastRelation::Any,
+                guard: StepGuard::SourceAttackedOrBlockedThisTurn,
+            },
+            targets: TargetPlan::NONE,
+            program: &[Instruction::ShuffleSourceIntoOwnerLibrary],
+        }],
+        ..CardRules::EMPTY
+    };
+    let source = Card::from_name("Bear Cub").unwrap();
+    let _rules = fixture_rules::activate(&[(source, &HELLION_GUARD)]);
+    let active = Player::P0;
+    for is_attacker in [false, true] {
+        let mut game = scenario(active);
+        let owner = if is_attacker { active } else { active.other() };
+        let guarded = spawn(&mut game, owner, source, Zone::Battlefield);
+        let attacker = if is_attacker {
+            guarded
+        } else {
+            put(&mut game, active, "Hill Giant", Zone::Battlefield)
+        };
+        game.state.step = Step::Attackers;
+        game.state.pending = Pending::Attackers;
+        act(&mut game, Action::Attack { card: attacker });
+        act(&mut game, Action::FinishAttackers);
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        if !is_attacker {
+            act(
+                &mut game,
+                Action::Block {
+                    attacker,
+                    blocker: guarded,
+                },
+            );
+        }
+        act(&mut game, Action::FinishBlockers);
+
+        let mut new_incarnation = game.clone();
+        new_incarnation.move_object(guarded, Zone::Exile);
+        new_incarnation.move_object(guarded, Zone::Battlefield);
+        for branch in [&mut game, &mut new_incarnation] {
+            branch.begin_step(Step::End);
+            branch.prepare_triggers();
+            settle(branch);
+        }
+        assert_eq!(game.object_view(guarded).zone, Zone::Library);
+        assert!(game.state.players[owner.index()].library.contains(&guarded));
+        assert_eq!(new_incarnation.object_view(guarded).zone, Zone::Battlefield);
+    }
+}
+
+#[test]
+fn own_hand_cast_guard_uses_the_resolving_controller_and_actual_cast_receipt() {
+    const OWN_HAND: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[
+                Instruction::IfCastFromOwnHand { skip: 1 },
+                Instruction::AddMana(ManaProduction::Fixed([0, 0, 0, 10, 0, 0])),
+            ],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::Shock, &OWN_HAND)]);
+    let caster = Player::P0;
+    let mut game = scenario(caster);
+    let spell = put(&mut game, caster, "Shock", Zone::Hand);
+    cast(&mut game, spell, None);
+
+    let mut changed = game.clone();
+    changed.state.stack.last_mut().unwrap().controller = caster.other();
+    let before = changed.state.players[caster.other().index()].mana;
+    settle(&mut changed);
+    assert_eq!(changed.state.players[caster.other().index()].mana, before);
+
+    let mut copied = game.clone();
+    let copier = put(&mut copied, caster, "Narset's Reversal", Zone::Hand);
+    cast(&mut copied, copier, Some(Target::Spell(spell)));
+    let before = copied.state.players[caster.index()].mana;
+    act(&mut copied, Action::Pass);
+    act(&mut copied, Action::Pass);
+    if copied.legal_actions().contains(&Action::FinishStackTargets) {
+        act(&mut copied, Action::FinishStackTargets);
+    }
+    settle(&mut copied);
+    assert_eq!(copied.object_view(spell).zone, Zone::Hand);
+    assert_eq!(copied.state.players[caster.index()].mana, before);
+
+    let before = game.state.players[caster.index()].mana[3];
+    settle(&mut game);
+    assert_eq!(game.state.players[caster.index()].mana[3], before + 10);
+}
+
+#[test]
+fn death_baron_grants_deathtouch_to_a_controlled_noncreature_kindred_zombie() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let lord = put(&mut game, player, "Death Baron", Zone::Battlefield);
+    let owned = put(&mut game, player, "Boggart Mischief", Zone::Battlefield);
+    let foreign = put(
+        &mut game,
+        player.other(),
+        "Boggart Mischief",
+        Zone::Battlefield,
+    );
+    for card in [owned, foreign] {
+        let mut recipe = CopyRecipe::new(game.object_view(card).card);
+        recipe.replacement_subtype = Some(CreatureType::from_name("Zombie").unwrap());
+        let object = game.object_ref(card);
+        game.set_copy_recipe(object, recipe);
+        assert!(game.has_subtype(card, "Zombie"));
+        assert!(!game.is_creature(card));
+    }
+    assert!(game.keywords(owned).contains(Keywords::DEATHTOUCH));
+    assert!(!game.keywords(foreign).contains(Keywords::DEATHTOUCH));
+    assert!(!game.keywords(lord).contains(Keywords::DEATHTOUCH));
+    game.move_object(lord, Zone::Exile);
+    assert!(!game.keywords(owned).contains(Keywords::DEATHTOUCH));
+}

@@ -9716,6 +9716,15 @@ impl Game {
                         self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
+                Instruction::IfCastFromOwnHand { skip } => {
+                    if item.is_copy
+                        || !item.cast.is_some_and(|cast| {
+                            cast.caster == item.controller && cast.cast_from_own_hand
+                        })
+                    {
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
+                    }
+                }
                 Instruction::IfCastDuringYourMainPhase { skip } => {
                     if item.is_copy
                         || !item.cast.is_some_and(|cast| {

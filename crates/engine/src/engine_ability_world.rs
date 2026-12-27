@@ -1738,11 +1738,15 @@ pub(super) trait CharacteristicWorld {
     }
     fn death_baron_applies(&self, source: ObjectRef, id: CardId) -> bool {
         let target = self.object(id);
-        target.zone == Zone::Battlefield
-            && self.kinds(id) & 1 != 0
-            && target.controller == self.object(source.card).controller
-            && ((self.subtypes(id).has(target.card, "Skeleton"))
-                || (self.reference(id) != source && (self.subtypes(id).has(target.card, "Zombie"))))
+        if target.zone != Zone::Battlefield
+            || target.controller != self.object(source.card).controller
+        {
+            return false;
+        }
+        let subtypes = self.subtypes(id);
+        let definition = self.definition(id);
+        subtypes.has(definition, "Skeleton")
+            || self.reference(id) != source && subtypes.has(definition, "Zombie")
     }
     fn chosen_controlled_planeswalker(&self, source: ObjectRef, id: CardId) -> bool {
         let provider = self.object(source.card);

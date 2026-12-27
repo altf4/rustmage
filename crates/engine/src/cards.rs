@@ -4947,6 +4947,10 @@ pub enum Instruction {
     IfNotCastFromHand {
         skip: usize,
     },
+    /// Require the resolving controller to have actually cast this spell from their own hand.
+    IfCastFromOwnHand {
+        skip: usize,
+    },
     /// Test whether the resolving spell was actually cast in its caster's own main phase.
     IfCastDuringYourMainPhase {
         skip: usize,
@@ -12711,6 +12715,8 @@ pub enum StepGuard {
     SourceDeclaredAttackThisCombat,
     /// The exact source incarnation was declared an attacker this turn.
     SourceAttackedThisTurn,
+    /// The exact source incarnation was declared as an attacker or blocker this turn.
+    SourceAttackedOrBlockedThisTurn,
     CreatureDied,
     OpponentControlledCreatureDied,
     /// Either player actually discarded a card this turn.
