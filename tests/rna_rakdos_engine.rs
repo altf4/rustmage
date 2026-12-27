@@ -354,3 +354,117 @@ fn graveyard_return_requires_own_turn_and_gross_opposing_life_loss_at_announceme
         assert_eq!(game.object_view(card).zone, Zone::Hand);
     }
 }
+
+const LINKED_PLAY: CardRules = CardRules {
+    effect: Effect::Permanent,
+    static_groups: &[StaticAbilityGroup {
+        line: 1,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::PlayLinkedExileOnOwnTurnAfterOpponentLifeLoss],
+    }],
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::AtStep {
+            step: TriggerStep::Upkeep,
+            relation: CastRelation::You,
+            guard: StepGuard::Always,
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::ExileTopLibraryRememberLinked {
+            players: PlayerSet::Controller,
+            amount: AmountValue::Fixed(1),
+        }],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn linked_life_loss_play_uses_live_controller_and_exact_face_up_incarnations() {
+    let _fixture =
+        fixture_rules::activate(&[(Card::from_name("Short Bow").unwrap(), &LINKED_PLAY)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let source = put(&mut game, player, "Short Bow", Zone::Battlefield);
+    let land = put(&mut game, player, "Forest", Zone::Library);
+    let sorcery = put(&mut game, player, "Divination", Zone::Library);
+    let spell = put(&mut game, player, "Shock", Zone::Library);
+    for card in [spell, sorcery, land] {
+        game.begin_step(Step::Upkeep);
+        settle(&mut game);
+        assert_eq!(game.object_view(card).zone, Zone::Exile);
+        assert!(game.observe(opponent).objects.iter().any(|view| {
+            view.reference == game.object_ref(card) && view.card == game.object_view(card).card
+        }));
+    }
+    let exact_source = game.object_ref(source);
+    let cast = Action::AnnounceExile { card: spell };
+    let cast_sorcery = Action::AnnounceExile { card: sorcery };
+    let land_play = Action::PlayLand { card: land };
+    reject(&mut game, cast.clone());
+    game.lose_life(player, 1);
+    reject(&mut game, cast.clone());
+    game.pay_life(opponent, 1);
+    game.gain_life(opponent, 1);
+    assert!(game.legal_actions().contains(&cast));
+    reject(&mut game, cast_sorcery.clone());
+    reject(&mut game, land_play.clone());
+
+    game.begin_step(Step::Main1);
+    assert!(game.legal_actions().contains(&cast_sorcery));
+    assert!(game.legal_actions().contains(&land_play));
+    let mut face_down = game.clone();
+    face_down.remember_face_down_exile(game.object_ref(spell), 1 << player.index(), None);
+    reject(&mut face_down, cast.clone());
+    let mut off_turn = game.clone();
+    off_turn.state.active = opponent;
+    reject(&mut off_turn, cast.clone());
+    let mut spent_land = game.clone();
+    spent_land.state.land_played = true;
+    reject(&mut spent_land, land_play.clone());
+    let mut later = game.clone();
+    later.begin_turn();
+    later.begin_step(Step::Main1);
+    reject(&mut later, cast.clone());
+    reject(&mut later, land_play.clone());
+
+    let mut source_reentered = game.clone();
+    source_reentered.move_object(source, Zone::Exile);
+    source_reentered.move_object(source, Zone::Battlefield);
+    assert_ne!(source_reentered.object_ref(source), exact_source);
+    reject(&mut source_reentered, cast.clone());
+    reject(&mut source_reentered, land_play.clone());
+    let mut card_reentered = game.clone();
+    card_reentered.move_object(spell, Zone::Graveyard);
+    card_reentered.move_object(spell, Zone::Exile);
+    reject(&mut card_reentered, cast.clone());
+
+    game.change_controller(exact_source, opponent);
+    reject(&mut game, cast.clone());
+    game.state.active = opponent;
+    game.state.priority = opponent;
+    assert_eq!(game.object_view(land).owner, player);
+    assert!(game.legal_actions().contains(&cast));
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|action| *action == land_play)
+        .unwrap();
+    let mut indexed = game.clone();
+    act(&mut game, land_play);
+    indexed
+        .apply_index(opponent, indexed.revision(), index)
+        .unwrap();
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    assert_eq!(game.object_view(land).controller, opponent);
+    act(&mut game, cast);
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(player),
+        },
+    );
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.state.players[player.index()].life, 17);
+    assert_eq!(game.object_view(spell).zone, Zone::Graveyard);
+}

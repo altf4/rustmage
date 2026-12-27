@@ -87,7 +87,7 @@ impl Game {
         .then_some(definition)
     }
     pub(super) fn has_linked_life_play_permission(&self, player: Player, card: CardId) -> bool {
-        self.has_own_turn_linked_permission(player, card, |fragment| {
+        self.has_own_turn_linked_permission(player, card, &|fragment| {
             matches!(
                 fragment,
                 StaticAbilityFragment::PlayLinkedExileOnOwnTurnForLife
@@ -96,8 +96,13 @@ impl Game {
     }
 
     pub(super) fn has_linked_play_permission(&self, player: Player, card: CardId) -> bool {
-        self.has_own_turn_linked_permission(player, card, |fragment| {
-            matches!(fragment, StaticAbilityFragment::PlayLinkedExileOnOwnTurn)
+        let opponent_lost_life = self.state.players[player.other().index()].life_lost_this_turn > 0;
+        self.has_own_turn_linked_permission(player, card, &|fragment| match fragment {
+            StaticAbilityFragment::PlayLinkedExileOnOwnTurn => true,
+            StaticAbilityFragment::PlayLinkedExileOnOwnTurnAfterOpponentLifeLoss => {
+                opponent_lost_life && !self.exiled_face_down(self.object_ref(card))
+            }
+            _ => false,
         })
     }
 
@@ -105,7 +110,7 @@ impl Game {
         &self,
         player: Player,
         card: CardId,
-        permission: fn(&StaticAbilityFragment) -> bool,
+        permission: &dyn Fn(&StaticAbilityFragment) -> bool,
     ) -> bool {
         if self.state.active != player
             || !self

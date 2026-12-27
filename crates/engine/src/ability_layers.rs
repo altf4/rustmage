@@ -99,6 +99,8 @@ pub enum StaticAbilityFragment {
     PlayLinkedExileOnOwnTurnForLife,
     /// Play cards exiled with this source during its controller's turn.
     PlayLinkedExileOnOwnTurn,
+    /// Play the face-up cards linked to this source on your turn after an opponent lost life.
+    PlayLinkedExileOnOwnTurnAfterOpponentLifeLoss,
     /// One play among all cards exiled with this source on each of its controller’s turns.
     PlayLinkedExileFreeOnceOnOwnTurn,
     /// While this Class has the required level, its controller may play linked cards using any color.
