@@ -239,7 +239,7 @@ fn the_tenth_permanents_blessed_power_and_intervening_trigger_are_observed() {
     cast(&mut fragile, entrant, None);
     settle(&mut fragile);
     assert_eq!(fragile.object_view(entrant).zone, Zone::Graveyard);
-    assert_eq!(life(&fragile, player), 23);
+    assert_eq!(fragile.state.players[player.index()].life, 23);
     assert!(controlled_blessing(&fragile, player));
 }
 

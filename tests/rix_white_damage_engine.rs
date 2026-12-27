@@ -1,7 +1,11 @@
 //! Shared Rivals prevention and post-assignment damage rules.
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::{cards::authored::CardRules, cards::*, engine::*};
+use rustmage_core::{
+    cards::authored::{CardExtras, CardRules},
+    cards::*,
+    engine::*,
+};
 
 const COMBAT_PROTECTION: ReplacementSpec = ReplacementSpec::PreventCombatDamageToSelf;
 const ALTISAUR: ReplacementSpec = ReplacementSpec::CapDamageToOtherControlledSubtype {
