@@ -1097,7 +1097,8 @@ impl Game {
                 u64::try_from(stats(source).power.max(0)).unwrap_or(u64::MAX)
             }
             crate::cards::SpellReductionAmount::CreaturePower { filter, greatest } => {
-                let query = characteristic_query::CharacteristicQuery::in_world(world);
+                let query = characteristic_query::CharacteristicQuery::in_world(world)
+                    .with_stat_provider_index();
                 let mut powers = self
                     .state
                     .objects
