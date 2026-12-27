@@ -287,7 +287,8 @@ impl Game {
                 }
             }
             if self.is_creature(id) {
-                let query = characteristics.get_or_init(|| self.characteristic_query());
+                let query = characteristics
+                    .get_or_init(|| self.characteristic_query().with_stat_provider_index());
                 let stats = query.stats(id);
                 if stats.toughness <= 0 {
                     batch.deaths.push(id);

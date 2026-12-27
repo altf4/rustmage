@@ -4124,7 +4124,8 @@ impl Game {
     ) -> IdSet {
         #[cfg(feature = "test-support")]
         GREATEST_POWER_TARGET_WALKS.set(GREATEST_POWER_TARGET_WALKS.get() + 1);
-        let query = characteristic_query::CharacteristicQuery::in_world(world);
+        let query =
+            characteristic_query::CharacteristicQuery::in_world(world).with_stat_provider_index();
         let mut greatest = None;
         let mut tied = Vec::new();
         legality_work::charge(self.state.objects.len());

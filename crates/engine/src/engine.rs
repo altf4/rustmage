@@ -6030,9 +6030,10 @@ impl Game {
                                     != (old.life_gained_this_turn > 0)
                         }))
             {
+                let query = self.characteristic_query().with_stat_provider_index();
                 for (id, object) in self.state.objects.iter().enumerate() {
                     if object.zone == Zone::Battlefield {
-                        let _ = self.stats(id as CardId);
+                        let _ = query.stats(id as CardId);
                     }
                 }
             }
@@ -16624,7 +16625,7 @@ impl Game {
             Pending::EffectSearch { player } => Some(player),
             _ => None,
         };
-        let query = self.characteristic_query();
+        let query = self.characteristic_query().with_stat_provider_index();
         // Keep observation indexes separate from the menu. The amount of work
         // available to a candidate must not depend on the viewer's knowledge.
         // Borrow the table once. Count physical cards in both hands as we

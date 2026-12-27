@@ -26,6 +26,12 @@ pub(super) fn record_legendary_creature_stat_walk() {
     LAYERED_STAT_WORK.set((sources, counts + 1));
 }
 
+#[derive(Default)]
+struct StatProviderIndex {
+    shared: Vec<CardId>,
+    local_positions: linear::IdMap<usize>,
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) struct CharacteristicQuery<'a, W: CharacteristicWorld + ?Sized = Game> {
     world: &'a W,
@@ -33,6 +39,8 @@ pub(super) struct CharacteristicQuery<'a, W: CharacteristicWorld + ?Sized = Game
     evaluation: Option<std::rc::Rc<AbilityEvaluation>>,
     attackers: OnceCell<linear::IdIndex>,
     source_terms: RefCell<linear::IdMap<Vec<(StatValue, i128)>>>,
+    stat_providers: Option<StatProviderIndex>,
+    legendary_creature_counts: [OnceCell<i128>; 2],
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl<W: CharacteristicWorld + ?Sized> std::ops::Deref for CharacteristicQuery<'_, W> {
@@ -60,7 +68,66 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             evaluation: ability_evaluation::evaluate_if_needed(world),
             attackers: OnceCell::new(),
             source_terms: Default::default(),
+            stat_providers: None,
+            legendary_creature_counts: Default::default(),
         }
+    }
+
+    /// For a whole-board stat query, retain only each exact source's own
+    /// source-only modifiers in its recipient traversal. Preserve the
+    /// original provider order for signed stats and capacity checks.
+    pub(super) fn with_stat_provider_index(mut self) -> Self {
+        let sources = self.world.static_sources();
+        if sources.len() < 2 {
+            return self;
+        }
+        let mut index: Option<StatProviderIndex> = None;
+        for (slot, &source) in legality_work::rows(sources).iter().enumerate() {
+            let card = self.world.object(source).card;
+            let scaling = card.scaling_modifiers();
+            let source_only = !scaling.is_empty()
+                && scaling
+                    .iter()
+                    .all(|modifier| modifier.subject == Subject::Source)
+                && card.static_modifiers().is_empty()
+                && card.enchanted_modifiers().is_empty()
+                && card
+                    .static_ability_groups()
+                    .iter()
+                    .flat_map(|group| group.fragments)
+                    .all(|fragment| matches!(fragment, StaticAbilityFragment::ScalingModifier(..)));
+            if source_only {
+                let index = index.get_or_insert_with(|| StatProviderIndex {
+                    shared: sources[..slot].to_vec(),
+                    ..StatProviderIndex::default()
+                });
+                let key = linear::identity(Some(self.world.reference(source)));
+                *index.local_positions.entry(key) = index.shared.len();
+            } else if let Some(index) = &mut index {
+                index.shared.push(source);
+            }
+        }
+        self.stat_providers = index;
+        self
+    }
+
+    fn stat_providers_for(&self, id: CardId) -> impl Iterator<Item = CardId> + '_ {
+        let (sources, local) = self.stat_providers.as_ref().map_or_else(
+            || (self.world.static_sources(), None),
+            |index| {
+                let key = linear::identity(Some(self.world.reference(id)));
+                (
+                    index.shared.as_slice(),
+                    index.local_positions.get(key).copied(),
+                )
+            },
+        );
+        let (before, after) = sources.split_at(local.unwrap_or(sources.len()));
+        before
+            .iter()
+            .copied()
+            .chain(local.map(|_| id))
+            .chain(after.iter().copied())
     }
 
     /// The same borrowed world owns both the grants and the intrinsic
@@ -178,7 +245,12 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             })
     }
     fn stat_value(&self, value: StatValue, source: ObjectRef, owner: Player) -> i128 {
-        self.game.stat_value_in_world(self, value, source, owner)
+        let evaluate = || self.game.stat_value_in_world(self, value, source, owner);
+        if self.stat_providers.is_some() && value == StatValue::LegendaryCreaturesYouControl {
+            *self.legendary_creature_counts[owner.index()].get_or_init(evaluate)
+        } else {
+            evaluate()
+        }
     }
     /// Only for static grants evaluated from the source and its controller.
     /// Cache leaves so different thresholds can share one count. Each exact
@@ -485,7 +557,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         // Only the small live-source index is traversed. Central zone transitions
         // maintain it, and snapshots own it; no derived stat cache needs invalidation.
         let mut multicolored = None;
-        for &source in self.static_sources() {
+        for source in self.stat_providers_for(id) {
             #[cfg(feature = "test-support")]
             {
                 let (sources, counts) = LAYERED_STAT_WORK.get();
