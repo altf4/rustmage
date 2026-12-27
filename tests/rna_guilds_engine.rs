@@ -1254,12 +1254,13 @@ fn greatest_power_sacrifice_compares_signed_power_and_gains_zero_when_impossible
     let lesser = spawn(&mut game, target, lower, Zone::Battlefield);
     let spell = spawn(&mut game, caster, spell, Zone::Hand);
     let mut protected = game.clone();
-    put(
+    let tamiyo = put(
         &mut protected,
         target,
         "Tamiyo, Collector of Tales",
         Zone::Battlefield,
     );
+    protected.add_counter(tamiyo, CounterKind::Loyalty, 5);
     cast(&mut protected, spell, Some(Target::Player(target)));
     resolve_next(&mut protected);
     assert_eq!(protected.object_view(spell).zone, Zone::Graveyard);
@@ -1329,6 +1330,7 @@ fn controlled_creature_counter_trigger_remembers_actual_entry_and_batch_amounts(
             "Ajani, the Greathearted",
             Zone::Battlefield,
         );
+        game.add_counter(ajani, CounterKind::Loyalty, 5);
         cast(&mut game, own, None);
         resolve_next(&mut game);
         assert_eq!(game.counter_count(own, CounterKind::PlusOne), 3);
