@@ -1352,6 +1352,7 @@ fn required_blocker_keyword_follows_effective_abilities_and_exact_attacker() {
     let opponent = player.other();
     let mut game = scenario(player);
     let attacker = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let mountain = put(&mut game, player, "Mountain", Zone::Battlefield);
     let wall = put(&mut game, opponent, "Wall of Runes", Zone::Battlefield);
     let ordinary = put(&mut game, opponent, "Bear Cub", Zone::Battlefield);
     let second = put(&mut game, opponent, "Bear Cub", Zone::Battlefield);
@@ -1368,6 +1369,7 @@ fn required_blocker_keyword_follows_effective_abilities_and_exact_attacker() {
         },
     );
     act(&mut already_blocked, Action::FinishBlockers);
+    act(&mut already_blocked, Action::TapMana { card: mountain });
     commit_fixture_activation(&mut already_blocked, attacker, 0);
     settle(&mut already_blocked);
     assert_eq!(already_blocked.state.blocks, [(ordinary, attacker)]);
