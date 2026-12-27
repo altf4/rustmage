@@ -18975,7 +18975,10 @@ impl Game {
                         &item,
                         SourceLinkedEffectKind::GrantManaChoiceUntilSourceCast { colors },
                     ),
-                Instruction::TapNonlandsAndSkipNextUntap(players) => {
+                Instruction::TapPlayerPermanents(players)
+                | Instruction::TapNonlandsAndSkipNextUntap(players) => {
+                    let lock_nonlands =
+                        matches!(instruction, Instruction::TapNonlandsAndSkipNextUntap(_));
                     let selected = self.program_players(players, &item).collect::<Vec<_>>();
                     let recipients = self
                         .state
@@ -18986,12 +18989,19 @@ impl Game {
                             let id = id as CardId;
                             (o.zone == Zone::Battlefield
                                 && selected.contains(&o.controller)
-                                && self.current_kinds(id) & 2 == 0)
+                                && (!lock_nonlands || self.current_kinds(id) & 2 == 0))
                                 .then_some(id)
                         })
                         .collect::<Vec<_>>();
                     self.tap_objects_as(item.controller, &recipients);
-                    self.prevent_next_controller_untaps(recipients);
+                    if lock_nonlands {
+                        self.prevent_next_controller_untaps(recipients);
+                    }
+                }
+                Instruction::SkipNextUntapStep(players) => {
+                    for player in self.program_players(players, &item) {
+                        self.skip_next_untap_step(player);
+                    }
                 }
                 Instruction::TapPermanentGroup(filters) => {
                     let recipients = self.battlefield_group(&item, filters);

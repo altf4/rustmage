@@ -3359,6 +3359,7 @@ struct State {
     attack_enlist: Option<Box<enlist::AttackEnlist>>,
     ending_turn: bool,
     turn_skips: Option<Box<[u64; 2]>>,
+    untap_skips: Option<Box<[u64; 2]>>,
     player_control: Option<Box<player_control::PlayerControlState>>,
     turn_schedule: Option<Box<TurnScheduleView>>,
     day_night: Option<crate::cards::DayNight>,
@@ -3944,6 +3945,8 @@ pub struct PlayerView {
     #[serde(skip_serializing_if = "is_false")]
     pub planeswalker_loyalty_prohibited: bool,
     pub turns_to_skip: u64,
+    #[serde(skip_serializing_if = "is_zero_u64")]
+    pub untap_steps_to_skip: u64,
     /// Actual turns begun, capped at four (four means four or more).
     pub turns_started: u8,
     /// True after this player actually begins an extra turn, including a later skipped turn.
@@ -5366,6 +5369,7 @@ impl Game {
                 paradigm: None,
                 ending_turn: false,
                 turn_skips: None,
+                untap_skips: None,
                 player_control: None,
                 turn_schedule: None,
                 day_night: None,
@@ -15173,9 +15177,14 @@ impl Game {
                 obj.summoning_sick = false;
             }
         }
-        self.state.step = Step::Untap;
-        self.phase_in_for_untap(self.state.active);
-        self.update_day_night_at_untap(previous_active_casts);
+        if self.consume_untap_skip(self.state.active) {
+            self.begin_step(Step::Upkeep);
+            self.give_priority();
+        } else {
+            self.state.step = Step::Untap;
+            self.phase_in_for_untap(self.state.active);
+            self.update_day_night_at_untap(previous_active_casts);
+        }
     }
 
     fn finish_untap_after_transforms(&mut self) {
@@ -17146,6 +17155,7 @@ impl Game {
                 kind_spell_reductions: self.kind_spell_reductions_view(i),
                 next_subtype_spell_reductions: self.next_subtype_spell_reductions_view(i),
                 turns_to_skip: s.turn_skips.as_ref().map_or(0, |v| v[i]),
+                untap_steps_to_skip: s.untap_skips.as_ref().map_or(0, |v| v[i]),
                 turns_started: s.players[i].turns_started,
                 has_begun_extra_turn_this_game: s.players[i].has_begun_extra_turn_this_game,
                 hexproof_until_end_turn: s.players[i].hexproof_until_end_turn,
@@ -18072,6 +18082,9 @@ impl Game {
             })
             + turn_schedule::owned_bytes(&s.turn_schedule)
             + s.turn_skips
+                .as_ref()
+                .map_or(0, |_| std::mem::size_of::<[u64; 2]>())
+            + s.untap_skips
                 .as_ref()
                 .map_or(0, |_| std::mem::size_of::<[u64; 2]>())
             + s.combat_defender_types.as_ref().map_or(0, |rows| {

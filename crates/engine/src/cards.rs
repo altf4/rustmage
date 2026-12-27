@@ -8476,6 +8476,10 @@ pub enum Instruction {
     UntapControlledLands,
     /// Tap the current deduplicated non-targeted battlefield recipient union.
     TapPermanentGroup(&'static [BattlefieldFilter]),
+    /// Tap the chosen players' current permanents as one event.
+    TapPlayerPermanents(PlayerSet),
+    /// Skip the next actual untap step for each chosen player.
+    SkipNextUntapStep(PlayerSet),
     /// Tap these players' current nonlands and prevent those exact objects' next step untap.
     TapNonlandsAndSkipNextUntap(PlayerSet),
     /// Untap the current deduplicated non-targeted battlefield recipient union.

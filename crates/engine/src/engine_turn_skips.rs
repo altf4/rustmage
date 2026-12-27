@@ -39,6 +39,32 @@ impl Game {
                 .capacity("turn skip count exhausted");
         }
     }
+
+    pub(super) fn skip_next_untap_step(&mut self, player: Player) {
+        let skips = self
+            .state
+            .untap_skips
+            .get_or_insert_with(|| Box::new([0; 2]));
+        skips[player.index()] = skips[player.index()]
+            .checked_add(1)
+            .capacity("untap step skip count exhausted");
+    }
+
+    pub(super) fn consume_untap_skip(&mut self, player: Player) -> bool {
+        let Some(skips) = &mut self.state.untap_skips else {
+            return false;
+        };
+        if skips[player.index()] == 0 {
+            return false;
+        }
+        // CR 614.10a: only one effect can skip this occurrence.
+        skips[player.index()] -= 1;
+        if **skips == [0; 2] {
+            self.state.untap_skips = None;
+        }
+        true
+    }
+
     pub(super) fn advance_to_actual_turn(&mut self) {
         let extra = self
             .state

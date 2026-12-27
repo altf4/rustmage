@@ -301,3 +301,205 @@ fn scry_and_keep(game: &mut Game, player: Player, top: CardId) {
     }
     assert_eq!(game.top_library_card(player), Some(top));
 }
+
+const TAP_AND_SKIP: CardRules = CardRules {
+    effect: Effect::Permanent,
+    extras: &CardExtras {
+        starting_loyalty: 5,
+        ..CardExtras::EMPTY
+    },
+    activated: &[ActivatedAbility {
+        guard: ActivationGuard::Always,
+        origin: ActivationOrigin::Battlefield,
+        cost: ActivationCost {
+            loyalty: Some(-9),
+            ..ActivationCost::ZERO
+        },
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
+            opponent_only: true,
+        })),
+        program: &[
+            Instruction::TapPlayerPermanents(PlayerSet::Targeted),
+            Instruction::SkipNextUntapStep(PlayerSet::Targeted),
+        ],
+        sorcery: true,
+        once_per_turn: false,
+        cycling: false,
+        exhaust: false,
+    }],
+    ..CardRules::EMPTY
+};
+const UNTAP_DURING_OPPONENTS_STEP: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::UntapDuringOtherUntapSteps],
+    }],
+    ..CardRules::EMPTY
+};
+const COPY_ABILITY: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::Ability)),
+        &[Instruction::CopyTargetAbility { group: 0 }],
+    ),
+    ..CardRules::EMPTY
+};
+
+fn announce_tap_and_skip(game: &mut Game, caster: Player, definition: Card) {
+    let walker = spawn(game, caster, definition, Zone::Battlefield);
+    game.add_counter(walker, CounterKind::Loyalty, 10);
+    act(
+        game,
+        Action::AnnounceActivate {
+            card: walker,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    reject(
+        game,
+        Action::ChooseTarget {
+            target: Target::Player(caster),
+        },
+    );
+    act(
+        game,
+        Action::ChooseTarget {
+            target: Target::Player(caster.other()),
+        },
+    );
+    pay(game);
+}
+
+fn approach_next_turn(game: &mut Game) {
+    game.state.step = Step::End;
+    game.give_priority();
+    act(game, Action::Pass);
+}
+
+#[test]
+fn a_skipped_untap_step_omits_phasing_and_untaps_and_keeps_exact_untap_locks() {
+    let walker = named("The Wanderer");
+    let foreign_untapper = Card::GrizzlyBears;
+    let _rules = fixture_rules::activate(&[
+        (walker, &TAP_AND_SKIP),
+        (foreign_untapper, &UNTAP_DURING_OPPONENTS_STEP),
+    ]);
+    for caster in [Player::P0, Player::P1] {
+        let victim = caster.other();
+        let mut game = scenario(caster);
+        let forest = put(&mut game, victim, "Forest", Zone::Battlefield);
+        let locked = put(&mut game, victim, "Bear Cub", Zone::Battlefield);
+        let artifact = put(&mut game, victim, "Candy Trail", Zone::Battlefield);
+        let phased = put(&mut game, victim, "Hill Giant", Zone::Battlefield);
+        let own_land = put(&mut game, caster, "Forest", Zone::Battlefield);
+        let untapper = spawn(&mut game, caster, foreign_untapper, Zone::Battlefield);
+        game.state.objects[untapper as usize].tapped = true;
+        game.phase_out_batch(&[phased]);
+        game.become_day_night(DayNight::Day);
+        announce_tap_and_skip(&mut game, caster, walker);
+        settle(&mut game);
+        for id in [forest, locked, artifact] {
+            assert!(game.object_view(id).tapped);
+        }
+        assert!(!game.object_view(own_land).tapped);
+        assert_eq!(
+            game.observe(caster).players[victim.index()].untap_steps_to_skip,
+            1
+        );
+        // A permanent that enters after the tap instruction still misses the whole step.
+        let late = put(&mut game, victim, "Island", Zone::Battlefield);
+        game.state.objects[late as usize].tapped = true;
+        game.prevent_next_controller_untaps(vec![locked]);
+        game.add_counter(artifact, CounterKind::Stun, 1);
+
+        approach_next_turn(&mut game);
+        act(&mut game, Action::Pass);
+        assert_eq!(game.state.active, victim);
+        assert_eq!(game.state.step, Step::Upkeep);
+        assert_eq!(
+            game.observe(caster).players[victim.index()].untap_steps_to_skip,
+            0
+        );
+        assert_eq!(game.observe(caster).day_night, Some(DayNight::Day));
+        assert!(game.object_view(phased).phased_out);
+        for id in [forest, locked, artifact, late, untapper] {
+            assert!(game.object_view(id).tapped);
+        }
+        assert_eq!(
+            game.observe(caster).next_controller_untap_locks,
+            [game.object_ref(locked)]
+        );
+        assert_eq!(game.counter_count(artifact, CounterKind::Stun), 1);
+
+        for _ in 0..2 {
+            approach_next_turn(&mut game);
+            act(&mut game, Action::Pass);
+        }
+        assert_eq!(game.state.active, victim);
+        assert_eq!(game.state.step, Step::Upkeep);
+        assert!(!game.object_view(phased).phased_out);
+        assert!(game.object_view(locked).tapped);
+        assert!(game.object_view(artifact).tapped);
+        assert_eq!(game.counter_count(artifact, CounterKind::Stun), 0);
+        assert!(!game.object_view(forest).tapped);
+        assert!(!game.object_view(late).tapped);
+        assert!(game.observe(caster).next_controller_untap_locks.is_empty());
+    }
+}
+
+#[test]
+fn copied_untap_skip_effects_consume_one_per_turn_and_survive_branch_and_restore() {
+    let walker = named("The Wanderer");
+    let copier = named("Giant Growth");
+    let _rules = fixture_rules::activate(&[(walker, &TAP_AND_SKIP), (copier, &COPY_ABILITY)]);
+    let caster = Player::P0;
+    let victim = caster.other();
+    let mut game = scenario(caster);
+    let land = put(&mut game, victim, "Island", Zone::Battlefield);
+    let copied = spawn(&mut game, caster, copier, Zone::Hand);
+    announce_tap_and_skip(&mut game, caster, walker);
+    let ability = game.state.stack.last().unwrap().id;
+    cast(&mut game, copied, Some(Target::Stack(ability)));
+    settle(&mut game);
+    assert_eq!(
+        game.observe(victim).players[victim.index()].untap_steps_to_skip,
+        2
+    );
+
+    approach_next_turn(&mut game);
+    let saved = game.snapshot();
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|action| *action == Action::Pass)
+        .unwrap();
+    let mut indexed = game.clone();
+    indexed.apply_index(victim, game.revision(), index).unwrap();
+    act(&mut game, Action::Pass);
+    assert!(indexed.snapshot() == game.snapshot());
+    indexed.restore(&saved).unwrap();
+    act(&mut indexed, Action::Pass);
+    assert!(indexed.snapshot() == game.snapshot());
+    assert_eq!(
+        game.observe(victim).players[victim.index()].untap_steps_to_skip,
+        1
+    );
+    assert!(game.object_view(land).tapped);
+
+    for turn in 0..4 {
+        approach_next_turn(&mut game);
+        act(&mut game, Action::Pass);
+        let (skips, tapped) = match turn {
+            0 => (1, true),
+            1 | 2 => (0, true),
+            _ => (0, false),
+        };
+        assert_eq!(
+            game.observe(victim).players[victim.index()].untap_steps_to_skip,
+            skips
+        );
+        assert_eq!(game.object_view(land).tapped, tapped);
+    }
+}
