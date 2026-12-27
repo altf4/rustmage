@@ -187,15 +187,11 @@ fn animations<W: CharacteristicWorld + ?Sized>(
     world: &W,
     id: CardId,
 ) -> impl Iterator<Item = &AnimationView> {
-    let recipient = (world.object(id).zone == Zone::Battlefield).then(|| world.reference(id));
-    world
-        .roles()
+    (world.object(id).zone == Zone::Battlefield)
+        .then(|| world.reference(id))
         .into_iter()
-        .flat_map(|r| {
-            animation_reads(r.animations.len());
-            &r.animations
-        })
-        .filter(move |row| Some(row.object) == recipient && animation_conditions_hold(world, row))
+        .flat_map(move |recipient| ability_evaluation::animation_rows(world, recipient))
+        .filter(move |row| animation_conditions_hold(world, row))
 }
 
 fn animation_conditions_hold<W: CharacteristicWorld + ?Sized>(
@@ -1062,9 +1058,7 @@ fn battlefield_name_change<W: CharacteristicWorld + ?Sized>(
 ) -> Option<&'static str> {
     if world.roles().is_none_or(|r| {
         r.characteristic_sources.is_empty()
-            && r.animations
-                .iter()
-                .all(|row| row.name.is_none() && row.equipment_name.is_none())
+            && !animations(world, id).any(|row| row.name.is_some() || row.equipment_name.is_some())
     }) {
         return None;
     }
@@ -1126,9 +1120,8 @@ pub(super) fn colors<W: CharacteristicWorld + ?Sized>(world: &W, id: CardId) -> 
     if object.zone != Zone::Battlefield
         || world.roles().is_none_or(|r| {
             r.characteristic_sources.is_empty()
-                && r.animations
-                    .iter()
-                    .all(|a| a.colors.is_none() && a.additional_colors == 0)
+                && !animations(world, id)
+                    .any(|row| row.colors.is_some() || row.additional_colors != 0)
         })
     {
         return rooms::battlefield_colors(world, id)
@@ -1142,12 +1135,7 @@ pub(super) fn stack_colors<W: CharacteristicWorld + ?Sized>(
     id: CardId,
     face: Card,
 ) -> u8 {
-    let recipient = world.reference(id);
-    world
-        .roles()
-        .into_iter()
-        .flat_map(|r| &r.animations)
-        .filter(|row| row.object == recipient)
+    ability_evaluation::animation_rows(world, world.reference(id))
         .fold(face.colors(), |colors, row| {
             row.colors.unwrap_or(colors) | row.additional_colors
         })

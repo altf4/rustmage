@@ -120,6 +120,10 @@ pub(super) trait CharacteristicWorld {
     fn layer_owner(&self) -> Option<ability_evaluation::LayerOwner> {
         None
     }
+    // Exact animation rows can be shared by a wrapper over the same borrow.
+    fn animation_row_owner(&self) -> Option<ability_evaluation::LayerOwner> {
+        self.layer_owner()
+    }
     fn day_night(&self) -> Option<crate::cards::DayNight> {
         self.game().state.day_night
     }

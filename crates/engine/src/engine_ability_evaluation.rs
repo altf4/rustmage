@@ -66,6 +66,7 @@ struct Layers {
     recipes: Option<Vec<usize>>,
     named_counters: Option<Vec<usize>>,
     attachments: Option<Rc<linear::IdMap<Vec<CardId>>>>,
+    animations_by_recipient: Option<Rc<linear::IdMap<Vec<usize>>>>,
     face_down: Option<linear::IdIndex>,
     provider_times: Option<linear::IdIndex>,
     temporary_copies: Option<linear::IdIndex>,
@@ -150,6 +151,7 @@ pub(super) fn during_visit<T>(
             recipes: None,
             named_counters: None,
             attachments: None,
+            animations_by_recipient: None,
             face_down: None,
             provider_times: None,
             temporary_copies: None,
@@ -182,7 +184,10 @@ fn current<W: CharacteristicWorld + ?Sized, T>(
     world: &W,
     use_layers: impl FnOnce(&mut Layers) -> T,
 ) -> Option<T> {
-    let owner = world.layer_owner()?;
+    current_owner(world.layer_owner()?, use_layers)
+}
+
+fn current_owner<T>(owner: LayerOwner, use_layers: impl FnOnce(&mut Layers) -> T) -> Option<T> {
     owner.scope().with_borrow_mut(|active| {
         active
             .as_mut()
@@ -225,6 +230,45 @@ pub(super) fn attached_objects<W: CharacteristicWorld + ?Sized>(
         legality_work::charge(1);
         Some(id)
     })
+}
+
+/// Keep the world's row order, including effects with equal timestamps.
+pub(super) fn animation_rows<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    recipient: ObjectRef,
+) -> impl Iterator<Item = &AnimationView> {
+    let rows = world.roles().map(|roles| &roles.animations);
+    let index = rows.filter(|rows| !rows.is_empty()).and_then(|rows| {
+        current_owner(world.animation_row_owner()?, |layers| {
+            Rc::clone(layers.animations_by_recipient.get_or_insert_with(|| {
+                let mut index = linear::IdMap::<Vec<usize>>::default();
+                characteristic_layers::animation_reads(rows.len());
+                for (position, row) in rows.iter().enumerate() {
+                    index
+                        .entry(linear::identity(Some(row.object)))
+                        .push(position);
+                }
+                Rc::new(index)
+            }))
+        })
+    });
+    let fallback = rows
+        .filter(|_| index.is_none())
+        .into_iter()
+        .flat_map(|rows| {
+            characteristic_layers::animation_reads(rows.len());
+            rows.iter()
+        })
+        .filter(move |row| row.object == recipient);
+    let key = linear::identity(Some(recipient));
+    let mut next = 0;
+    let indexed = std::iter::from_fn(move || {
+        let &position = index.as_ref()?.get(key)?.get(next)?;
+        next += 1;
+        characteristic_layers::animation_reads(1);
+        rows?.get(position)
+    });
+    indexed.chain(fallback)
 }
 
 pub(super) fn named_land_effects<W: CharacteristicWorld + ?Sized>(

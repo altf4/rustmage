@@ -2287,6 +2287,9 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for CharacteristicQuer
     fn roles(&self) -> Option<&roles::RoleState> {
         self.world.roles()
     }
+    fn animation_row_owner(&self) -> Option<ability_evaluation::LayerOwner> {
+        self.world.animation_row_owner()
+    }
     fn entry_rows(&self) -> &entry_choices::Rows {
         self.world.entry_rows()
     }

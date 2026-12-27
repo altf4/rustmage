@@ -1309,14 +1309,8 @@ pub(super) fn in_world<W: super::ability_world::CharacteristicWorld + ?Sized>(
     if characteristic_layers::loyalty_creature_applications(world, id)
         .next()
         .is_some()
-        || world.roles().is_some_and(|roles| {
-            roles.animations.iter().any(|row| {
-                row.object == reference
-                    && (row.creature_only
-                        || row.artifact_noncreature
-                        || row.enchantment_noncreature)
-            })
-        })
+        || ability_evaluation::animation_rows(world, reference)
+            .any(|row| row.creature_only || row.artifact_noncreature || row.enchantment_noncreature)
     {
         mask.card_types = Some(target_kinds);
     }
