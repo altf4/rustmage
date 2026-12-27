@@ -1025,56 +1025,82 @@ fn an_opponent_can_pay_for_an_any_player_ability_granted_by_soul_cauldron() {
 
 #[test]
 fn a_mutation_component_keeps_its_any_player_activation_below_the_top_card() {
+    const MUTATING_DONOR: CardRules = CardRules {
+        extras: &rustmage_core::cards::authored::CardExtras {
+            mutate: Some(&MutateSpec {
+                costs: &[ManaCost {
+                    generic: 1,
+                    colored: [0; 6],
+                }],
+                from_graveyard: false,
+            }),
+            ..rustmage_core::cards::authored::CardExtras::EMPTY
+        },
+        ..UNRESTRICTED_ABILITY_SOURCE
+    };
     let giant = Card::from_name("Hill Giant").unwrap();
-    let _rules = fixture_rules::activate(&[(giant, &UNRESTRICTED_ABILITY_SOURCE)]);
+    let parcelbeast = Card::from_name("Parcelbeast").unwrap();
+    let _rules = fixture_rules::activate(&[(giant, &MUTATING_DONOR)]);
     let controller = Player::P0;
     let actor = controller.other();
-    let mut game = scenario(controller);
-    let source = spawn(&mut game, controller, giant, Zone::Battlefield);
-    let parcelbeast = put(&mut game, controller, "Parcelbeast", Zone::Hand);
-    let mutation = game
-        .legal_actions()
-        .into_iter()
-        .find(
-            |action| matches!(action, Action::AnnounceMutate { card, .. } if *card == parcelbeast),
-        )
-        .unwrap();
-    act(&mut game, mutation);
-    act(
-        &mut game,
-        Action::ChooseTarget {
-            target: Target::Card(source),
-        },
-    );
-    pay(&mut game);
-    act(&mut game, Action::Pass);
-    act(&mut game, Action::Pass);
-    act(&mut game, Action::ChooseMutationPlacement { on_top: true });
-    settle(&mut game);
-    assert_eq!(game.object_view(source).name, "Parcelbeast");
-    assert!(
-        game.object_view(source)
-            .keywords
-            .contains(Keywords::HEXPROOF)
-    );
+    for (anchor, donor, on_top) in [(giant, parcelbeast, true), (parcelbeast, giant, false)] {
+        let mut game = scenario(controller);
+        let source = spawn(&mut game, controller, anchor, Zone::Battlefield);
+        let mutating = spawn(&mut game, controller, donor, Zone::Hand);
+        let mutation = game
+            .legal_actions()
+            .into_iter()
+            .find(
+                |action| matches!(action, Action::AnnounceMutate { card, .. } if *card == mutating),
+            )
+            .unwrap();
+        act(&mut game, mutation);
+        act(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(source),
+            },
+        );
+        pay(&mut game);
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::ChooseMutationPlacement { on_top });
+        settle(&mut game);
+        assert_eq!(game.object_view(source).name, "Parcelbeast");
+        assert!(
+            game.object_view(source)
+                .keywords
+                .contains(Keywords::HEXPROOF)
+        );
 
-    game.state.priority = actor;
-    let exact = game.object_ref(source);
-    let inherited = game.legal_actions().into_iter().find(|action| {
-        matches!(action, Action::AnnounceInheritedAbility { source, .. } if *source == exact)
-    }).unwrap();
-    act(&mut game, inherited);
-    pay(&mut game);
-    assert_eq!(game.state.stack.last().unwrap().controller, actor);
-    assert_eq!(
-        game.state.stack.last().unwrap().source_identity(),
-        Some((exact, giant))
-    );
-    settle(&mut game);
-    assert!(
-        !game
-            .object_view(source)
-            .keywords
-            .contains(Keywords::HEXPROOF)
-    );
+        game.state.priority = actor;
+        let exact = game.object_ref(source);
+        let actions = game.legal_actions();
+        let activation = actions
+            .iter()
+            .find(|action| match action {
+                Action::AnnounceActivate {
+                    card, ability: 0, ..
+                } => anchor == giant && *card == source,
+                Action::AnnounceInheritedAbility { source, .. } => {
+                    donor == giant && *source == exact
+                }
+                _ => false,
+            })
+            .unwrap_or_else(|| panic!("missing activation for {anchor:?}, {donor:?}: {actions:?}"));
+        act(&mut game, activation.clone());
+        pay(&mut game);
+        assert_eq!(game.state.stack.last().unwrap().controller, actor);
+        assert_eq!(
+            game.state.stack.last().unwrap().source_identity(),
+            Some((exact, giant))
+        );
+        settle(&mut game);
+        assert!(
+            !game
+                .object_view(source)
+                .keywords
+                .contains(Keywords::HEXPROOF)
+        );
+    }
 }
