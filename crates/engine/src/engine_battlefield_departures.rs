@@ -485,6 +485,7 @@ impl Game {
             .equipped_creatures
             .iter()
             .find_map(|(subject, equipment)| (*subject == before.reference).then_some(equipment));
+        legality_work::departure_observer_rows(sources.sources.len());
         for observer in &sources.sources {
             let source = &observer.source;
             if source.attached_to == Some(before.reference)

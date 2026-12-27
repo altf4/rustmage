@@ -231,6 +231,102 @@ fn reequipping_and_departure_destroy_only_the_former_exact_permanent() {
     );
 }
 
+#[test]
+fn mass_exile_dispatches_only_exact_attachment_departure_observers_in_order() {
+    let equipment = Card::from_name("Colossus Hammer").unwrap();
+    let _rules = fixture_rules::activate(&[(equipment, &HOOK)]);
+    let player = Player::P0;
+    for (providers, width) in [(12, 48), (4, 48), (12, 96)] {
+        let mut game = scenario(player);
+        let host = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+        let former = game.object_ref(host);
+        let hooks: Vec<_> = (0..providers)
+            .map(|_| {
+                let card = spawn(&mut game, player, equipment, Zone::Battlefield);
+                let hook = game.object_ref(card);
+                assert!(game.attach_equipment(hook, former));
+                hook
+            })
+            .collect();
+        let unrelated: Vec<_> = (0..width)
+            .map(|_| {
+                put(
+                    &mut game,
+                    player.other(),
+                    "Grizzly Bears",
+                    Zone::Battlefield,
+                )
+            })
+            .collect();
+        let sunfall = put(&mut game, player, "Sunfall", Zone::Hand);
+        cast(&mut game, sunfall, None);
+        Game::take_departure_observer_rows();
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        let work = Game::take_departure_observer_rows();
+
+        assert_eq!(game.state.pending, Pending::OrderTriggers { player });
+        let receipts: Vec<_> = game
+            .state
+            .ordering_triggers
+            .iter()
+            .map(|item| {
+                (
+                    item.source().unwrap().object,
+                    item.event_object.as_ref().unwrap().object,
+                )
+            })
+            .collect();
+        assert_eq!(
+            receipts,
+            hooks.iter().map(|&hook| (hook, former)).collect::<Vec<_>>()
+        );
+        assert!(
+            hooks
+                .iter()
+                .all(|hook| game.object_view(hook.card).attached_to.is_none())
+        );
+        assert_eq!(game.object_view(host).zone, Zone::Exile);
+        assert!(
+            unrelated
+                .iter()
+                .all(|&id| game.object_view(id).zone == Zone::Exile)
+        );
+
+        let bound = providers * 3 + width * 2;
+        assert!(
+            (1..bound).contains(&work),
+            "{providers} attachments and {width} unrelated departures visited {work} observers, expected fewer than {bound}"
+        );
+    }
+}
+
+#[test]
+fn a_simultaneous_source_and_host_departure_queues_one_exact_detachment() {
+    let equipment = Card::from_name("Colossus Hammer").unwrap();
+    let _rules = fixture_rules::activate(&[(equipment, &HOOK)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let host = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let hook = spawn(&mut game, player, equipment, Zone::Battlefield);
+    let source = game.object_ref(hook);
+    let former = game.object_ref(host);
+    assert!(game.attach_equipment(source, former));
+    let spell = put(&mut game, player, "Planar Cleansing", Zone::Hand);
+    cast(&mut game, spell, None);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+
+    assert_eq!(game.object_view(host).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(hook).zone, Zone::Graveyard);
+    assert_eq!(game.state.stack.len(), 1);
+    let trigger = game.state.stack.last().unwrap();
+    assert_eq!(trigger.source().unwrap().object, source);
+    assert_eq!(trigger.event_object.as_ref().unwrap().object, former);
+    finish_detachment(&mut game);
+    assert!(game.state.stack.is_empty());
+}
+
 const LIBRARY_EXTRA_TURN: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     activated: &[ActivatedAbility {

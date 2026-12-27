@@ -236,8 +236,15 @@ thread_local! {
     // Separate menu construction, display and a single raw proposal.
     static CHOICE_CHECKS: Cell<usize> = const { Cell::new(0) };
     static CONTROL_ATTACHMENT_VISITS: Cell<usize> = const { Cell::new(0) };
+    static DEPARTURE_OBSERVER_ROWS: Cell<usize> = const { Cell::new(0) };
     static LIBRARY_BOTTOM_SLOT_MOVES: Cell<usize> = const { Cell::new(0) };
 }
+#[inline]
+pub(super) fn departure_observer_rows(_rows: usize) {
+    #[cfg(feature = "test-support")]
+    DEPARTURE_OBSERVER_ROWS.set(DEPARTURE_OBSERVER_ROWS.get().saturating_add(_rows));
+}
+
 #[inline]
 pub(super) fn relation_reads(_rows: usize) {
     #[cfg(feature = "test-support")]
@@ -259,6 +266,10 @@ pub(super) fn library_bottom_slot_moves(slots: usize) {
 
 #[cfg(feature = "test-support")]
 impl Game {
+    pub fn take_departure_observer_rows() -> usize {
+        DEPARTURE_OBSERVER_ROWS.replace(0)
+    }
+
     pub fn take_control_attachment_visits() -> usize {
         CONTROL_ATTACHMENT_VISITS.replace(0)
     }

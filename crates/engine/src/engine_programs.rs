@@ -1259,6 +1259,7 @@ impl Game {
         if event.before.zone == Zone::Battlefield {
             // Departure triggers look back at the entire pre-event battlefield;
             // simultaneous departures still see each other exactly once.
+            legality_work::departure_observer_rows(death_sources.len());
             for source in death_sources {
                 for (index, ability) in source.trigger_templates() {
                     if (event.destination != Zone::Graveyard || suppressed)
