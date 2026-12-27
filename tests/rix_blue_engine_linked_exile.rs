@@ -143,11 +143,10 @@ fn actual_exile_offers_only_the_owners_free_cast_of_that_incarnation() {
     cast(&mut game, spell, Some(Target::Card(permanent)));
     settle(&mut game);
 
-    let exact = game.object_ref(permanent);
     assert_eq!(game.object_view(permanent).zone, Zone::Exile);
     assert!(!game.has_exile_free_permission(caster, permanent));
     assert!(game.has_exile_free_permission(owner, permanent));
-    let free_cast = |action: &Action| matches!(action, Action::AnnounceFreeWithOrigin { object, .. } if *object == exact);
+    let free_cast = |action: &Action| matches!(action, Action::AnnounceExileFree { card, .. } if *card == permanent);
 
     let mut off_turn = game.clone();
     off_turn.state.active = caster;
