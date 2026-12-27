@@ -56,6 +56,18 @@ impl Game {
             ability.condition.origin() == Some(TargetZone::Graveyard)
                 && matches!(
                     ability.condition.event(),
+                    TriggerCondition::ScryOrSurveil
+                        | TriggerCondition::Surveilled
+                        | TriggerCondition::FirstSurveilThisTurn
+                        | TriggerCondition::ScryToBottom
+                )
+        }) {
+            self.state.scry_sources.push(id);
+        }
+        if triggers.iter().any(|ability| {
+            ability.condition.origin() == Some(TargetZone::Graveyard)
+                && matches!(
+                    ability.condition.event(),
                     TriggerCondition::CardDrawn { .. }
                         | TriggerCondition::FirstCardDrawnInOwnDrawStep
                 )
@@ -131,6 +143,9 @@ impl Game {
         }
         if self.state.step_sources.contains(&id) {
             self.state.step_sources.retain(|&source| source != id);
+        }
+        if self.state.scry_sources.contains(&id) {
+            self.state.scry_sources.retain(|&source| source != id);
         }
         if self.state.draw_sources.contains(&id) {
             self.state.draw_sources.retain(|&source| source != id);
@@ -338,10 +353,14 @@ impl Game {
             );
         }
         if triggers().any(|ability| {
-            matches!(
-                ability.condition.event(),
-                TriggerCondition::ScryOrSurveil | TriggerCondition::ScryToBottom
-            )
+            ability.condition.origin() != Some(TargetZone::Graveyard)
+                && matches!(
+                    ability.condition.event(),
+                    TriggerCondition::ScryOrSurveil
+                        | TriggerCondition::Surveilled
+                        | TriggerCondition::FirstSurveilThisTurn
+                        | TriggerCondition::ScryToBottom
+                )
         }) {
             register(&mut self.state.scry_sources);
         }

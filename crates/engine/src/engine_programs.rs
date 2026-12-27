@@ -306,7 +306,7 @@ impl Game {
             .collect();
         if remaining.is_empty() {
             if amount != 0 {
-                self.scry_or_surveil_event(player, 0);
+                self.library_arrangement_completed(player, surveil, 0);
             }
             return false;
         }
@@ -435,7 +435,7 @@ impl Game {
         } else {
             choice.bottom.len()
         };
-        self.scry_or_surveil_event(player, bottom);
+        self.library_arrangement_completed(player, choice.surveil, bottom);
         for reference in return_cards {
             if self.object_ref(reference.card) == reference
                 && self.state.objects[reference.card as usize].zone == Zone::Graveyard
@@ -446,16 +446,25 @@ impl Game {
         self.run_program();
     }
 
-    fn scry_or_surveil_event(&mut self, player: Player, bottom: usize) {
+    fn library_arrangement_completed(&mut self, player: Player, surveil: bool, bottom: usize) {
         let bottom =
             std::num::NonZeroU32::new(u32::try_from(bottom).capacity("scry count exhausted"));
-        self.state.players[player.index()].scried_or_surveilled_this_turn = true;
+        let facts = &mut self.state.players[player.index()];
+        facts.scried_or_surveilled_this_turn = true;
+        let first_surveil = surveil && !std::mem::replace(&mut facts.surveilled_this_turn, true);
         let sources = self.indexed_trigger_sources(&self.state.scry_sources);
         for (source, grant) in sources {
             for (index, ability) in source.trigger_templates_from(grant.as_ref()) {
                 let event = ability.condition.event();
                 let records_bottom = event == TriggerCondition::ScryToBottom && bottom.is_some();
-                if (records_bottom || event == TriggerCondition::ScryOrSurveil)
+                let matches = match event {
+                    TriggerCondition::ScryOrSurveil => true,
+                    TriggerCondition::ScryToBottom => records_bottom,
+                    TriggerCondition::Surveilled => surveil,
+                    TriggerCondition::FirstSurveilThisTurn => first_surveil,
+                    _ => false,
+                };
+                if matches
                     && source.controller == player
                     && self.queue_trigger_from(&source, index, grant.map(Box::new))
                     && records_bottom
@@ -1522,6 +1531,8 @@ impl Game {
                     | TriggerCondition::YouRolledDice
                     | TriggerCondition::YouRolledNatural(_)
                     | TriggerCondition::ScryOrSurveil
+                    | TriggerCondition::Surveilled
+                    | TriggerCondition::FirstSurveilThisTurn
                     | TriggerCondition::ScryToBottom
                     | TriggerCondition::DiscoveredYou
                     | TriggerCondition::Proliferated(_)
@@ -1656,6 +1667,7 @@ impl Game {
                     | TriggerCondition::SourceDealtDamageToPlaneswalker
                     | TriggerCondition::SourceDealtCombatDamage
                     | TriggerCondition::SourceDealtCombatDamageToCreature
+                    | TriggerCondition::SourceCombatDamageToPlayer
                     | TriggerCondition::SourceCombatDamagePlayerOrPlaneswalker
                     | TriggerCondition::SourceCombatDamagePlayerOrBattle
                     | TriggerCondition::ControlledCombatDamageCohort(_)
@@ -17153,7 +17165,7 @@ impl Game {
                         };
                         return Ok(());
                     }
-                    self.scry_or_surveil_event(item.controller, 0);
+                    self.library_arrangement_completed(item.controller, true, 0);
                 }
                 Instruction::CounterRelatedUnlessSacrifice(_)
                 | Instruction::CounterRelatedUnlessSacrificeSubtype(_) => {

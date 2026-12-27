@@ -295,3 +295,262 @@ fn optional_self_exile_funds_damage_and_life_gain_only_on_acceptance() {
     assert_eq!(game.state.players[player.index()].life, 23);
     assert_eq!(game.state.players[opponent.index()].life, 17);
 }
+
+const SCRY: CardRules = CardRules {
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::Scry(1)]),
+    ..CardRules::EMPTY
+};
+const SURVEIL: CardRules = CardRules {
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::Surveil(1)]),
+    ..CardRules::EMPTY
+};
+const FIRST_SURVEIL: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::FirstSurveilThisTurn,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::LoseLife(PlayerSet::Opponent, 1)],
+    }],
+    ..CardRules::EMPTY
+};
+const GRAVEYARD_SURVEIL: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::InZone {
+            zone: TargetZone::Graveyard,
+            event: &TriggerCondition::InterveningIf {
+                guard: StepGuard::SourceInYourGraveyard,
+                event: &TriggerCondition::Surveilled,
+            },
+        },
+        targets: TargetPlan::NONE,
+        program: &[
+            Instruction::MayPayControllerLifeScaled {
+                amount: AmountValue::Fixed(3),
+                skip: 1,
+            },
+            Instruction::ReturnSourceToHand(TargetZone::Graveyard),
+        ],
+    }],
+    ..CardRules::EMPTY
+};
+const SURVEIL_DEATHTOUCH: KeywordGrant = KeywordGrant {
+    condition: Some(StatValue::SurveilledThisTurn),
+    requires_life_gain: false,
+    filter: CreatureFilter {
+        relation: 0,
+        other: false,
+        subtype: None,
+        keyword: Keywords::NONE,
+        attacking: false,
+        tokens: None,
+        artifact: false,
+    },
+    source_only: true,
+    own_turn: false,
+    keywords: Keywords::DEATHTOUCH,
+};
+const SURVEIL_COMBAT: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::When {
+            guard: StepGuard::Expression {
+                value: StatValue::SurveilledThisTurn,
+                minimum: Some(1),
+                maximum: None,
+            },
+            event: &TriggerCondition::SourceCombatDamageToPlayer,
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+    }],
+    static_groups: &[StaticAbilityGroup {
+        line: 1,
+        first_layer: AbilityLayer::Ability,
+        fragments: &[StaticAbilityFragment::KeywordGrant(0, SURVEIL_DEATHTOUCH)],
+    }],
+    extras: &CardExtras {
+        keyword_grants: &[SURVEIL_DEATHTOUCH],
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+
+fn arrange(game: &mut Game, card: CardId, destination: LibraryDestination) {
+    act(game, Action::ArrangeLibrary { card, destination });
+}
+
+#[test]
+fn first_surveil_is_global_for_this_player_and_ignores_scry_and_reentry() {
+    let _rules = fixture_rules::activate(&[
+        (Card::Shock, &SCRY),
+        (Card::Opt, &SURVEIL),
+        (Card::GrizzlyBears, &FIRST_SURVEIL),
+    ]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let top = put(&mut game, player, "Mountain", Zone::Library);
+    let scry = spawn(&mut game, player, Card::Shock, Zone::Hand);
+    let watcher = spawn(&mut game, opponent, Card::GrizzlyBears, Zone::Battlefield);
+    cast(&mut game, scry, None);
+    pass_pair(&mut game);
+    arrange(&mut game, top, LibraryDestination::Top);
+    let after_scry = game.observe(opponent);
+    assert!(after_scry.players[player.index()].scried_or_surveilled_this_turn);
+    assert!(!after_scry.players[player.index()].surveilled_this_turn);
+
+    let first = spawn(&mut game, player, Card::Opt, Zone::Hand);
+    cast(&mut game, first, None);
+    pass_pair(&mut game);
+    arrange(&mut game, top, LibraryDestination::Top);
+    settle(&mut game);
+    assert!(game.observe(opponent).players[player.index()].surveilled_this_turn);
+    assert!(!game.observe(opponent).players[opponent.index()].surveilled_this_turn);
+    assert_eq!(game.state.players[player.index()].life, 20);
+
+    game.change_controller(game.object_ref(watcher), player);
+    game.move_object(watcher, Zone::Exile);
+    game.move_object(watcher, Zone::Battlefield);
+    game.change_controller(game.object_ref(watcher), player);
+    let second = spawn(&mut game, player, Card::Opt, Zone::Hand);
+    cast(&mut game, second, None);
+    pass_pair(&mut game);
+    arrange(&mut game, top, LibraryDestination::Top);
+    settle(&mut game);
+    assert_eq!(game.state.players[opponent.index()].life, 20);
+
+    game.begin_turn();
+    assert!(!game.observe(opponent).players[player.index()].surveilled_this_turn);
+    game.state.pending = Pending::Priority;
+    game.state.step = Step::Main1;
+    game.state.active = player;
+    game.state.priority = player;
+    while let Some(library_card) = game.top_library_card(player) {
+        game.move_object(library_card, Zone::Exile);
+    }
+    let empty_look = spawn(&mut game, player, Card::Opt, Zone::Hand);
+    game.state.players[player.index()].mana = [8; 6];
+    cast(&mut game, empty_look, None);
+    settle(&mut game);
+    assert_eq!(game.state.players[opponent.index()].life, 19);
+    assert!(game.observe(opponent).players[player.index()].surveilled_this_turn);
+}
+
+#[test]
+fn surveil_from_graveyard_observes_its_own_arrival_and_checks_its_incarnation() {
+    let _rules = fixture_rules::activate(&[
+        (Card::Opt, &SURVEIL),
+        (Card::GrizzlyBears, &GRAVEYARD_SURVEIL),
+    ]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let watcher = spawn(&mut game, player, Card::GrizzlyBears, Zone::Library);
+    let spell = spawn(&mut game, player, Card::Opt, Zone::Hand);
+    cast(&mut game, spell, None);
+    pass_pair(&mut game);
+    arrange(&mut game, watcher, LibraryDestination::Graveyard);
+    assert_eq!(game.state.stack.len(), 1);
+    assert_eq!(
+        game.state.stack[0].source().unwrap().object,
+        game.object_ref(watcher)
+    );
+
+    let mut stale = game.clone();
+    stale.move_object(watcher, Zone::Exile);
+    stale.move_object(watcher, Zone::Graveyard);
+    settle(&mut stale);
+    assert_eq!(stale.state.players[player.index()].life, 20);
+    assert_eq!(stale.object_view(watcher).zone, Zone::Graveyard);
+
+    let mut decline = game.clone();
+    pass_pair(&mut decline);
+    act(&mut decline, Action::DeclineResolutionLife);
+    assert_eq!(decline.state.players[player.index()].life, 20);
+    assert_eq!(decline.object_view(watcher).zone, Zone::Graveyard);
+    let spell = spawn(&mut decline, player, Card::Opt, Zone::Hand);
+    let top = decline.top_library_card(player).unwrap();
+    cast(&mut decline, spell, None);
+    pass_pair(&mut decline);
+    arrange(&mut decline, top, LibraryDestination::Top);
+    pass_pair(&mut decline);
+    act(&mut decline, Action::PayResolutionLife);
+    assert_eq!(decline.state.players[player.index()].life, 17);
+    assert_eq!(decline.object_view(watcher).zone, Zone::Hand);
+}
+
+#[test]
+fn a_live_surveil_condition_tracks_control_and_only_player_combat_damage() {
+    let _rules =
+        fixture_rules::activate(&[(Card::Opt, &SURVEIL), (Card::GrizzlyBears, &SURVEIL_COMBAT)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let source = spawn(&mut game, player, Card::GrizzlyBears, Zone::Battlefield);
+    let unrelated = put(
+        &mut game,
+        opponent,
+        "Liliana of the Veil",
+        Zone::Battlefield,
+    );
+    let spell = spawn(&mut game, player, Card::Opt, Zone::Hand);
+    assert!(
+        !game
+            .object_view(source)
+            .keywords
+            .contains(Keywords::DEATHTOUCH)
+    );
+    cast(&mut game, spell, None);
+    pass_pair(&mut game);
+    let top = game.top_library_card(player).unwrap();
+    arrange(&mut game, top, LibraryDestination::Top);
+    assert!(
+        game.object_view(source)
+            .keywords
+            .contains(Keywords::DEATHTOUCH)
+    );
+    let damage = DamageEvent {
+        preventable: true,
+        source: game.damage_source(source),
+        target: Target::Player(opponent),
+        amount: 1,
+        combat: true,
+    };
+    let mut stolen = game.clone();
+    stolen.change_controller(stolen.object_ref(source), opponent);
+    assert!(
+        !stolen
+            .object_view(source)
+            .keywords
+            .contains(Keywords::DEATHTOUCH)
+    );
+    for event in [
+        DamageEvent {
+            combat: false,
+            ..damage
+        },
+        DamageEvent {
+            target: Target::Card(unrelated),
+            ..damage
+        },
+    ] {
+        let mut other = game.clone();
+        other.apply_damage_batch(&[event]);
+        other.advance_replacements(false);
+        assert!(other.state.stack.is_empty() && other.state.pending_triggers.is_empty());
+    }
+
+    game.apply_damage_batch(&[damage]);
+    game.advance_replacements(false);
+    game.change_controller(game.object_ref(source), opponent);
+    assert!(
+        !game
+            .object_view(source)
+            .keywords
+            .contains(Keywords::DEATHTOUCH)
+    );
+    game.prepare_triggers();
+    settle(&mut game);
+    assert_eq!(game.object_view(top).zone, Zone::Hand);
+    assert_eq!(game.object_view(top).owner, player);
+}

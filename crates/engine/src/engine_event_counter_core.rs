@@ -299,6 +299,7 @@ impl Game {
             return;
         }
         let observed_kinds = |condition: TriggerCondition| match condition.event() {
+            TriggerCondition::SourceCombatDamageToPlayer => Some((true, 0)),
             TriggerCondition::SourceCombatDamagePlayerOrBattle => Some((true, BATTLE_KIND)),
             TriggerCondition::SourceCombatDamagePlayerOrPlaneswalker => {
                 Some((true, PLANESWALKER_KIND))

@@ -1216,6 +1216,7 @@ struct PlayerState {
     equip_activated_this_turn: bool,
     cards_drawn_this_turn: u64,
     scried_or_surveilled_this_turn: bool,
+    surveilled_this_turn: bool,
     committed_crime_this_turn: bool,
     loyalty_ability_activated_this_turn: bool,
     legend_rule_ignored_this_turn: bool,
@@ -3990,6 +3991,9 @@ pub struct PlayerView {
     pub cards_drawn_this_turn: u64,
     /// Whether this player completed a positive scry or surveil this turn.
     pub scried_or_surveilled_this_turn: bool,
+    /// Whether this player completed a positive surveil this turn.
+    #[serde(skip_serializing_if = "is_false")]
+    pub surveilled_this_turn: bool,
     #[serde(skip_serializing_if = "is_false")]
     pub committed_crime_this_turn: bool,
     pub loyalty_ability_activated_this_turn: bool,
@@ -5294,6 +5298,7 @@ impl Game {
             equip_activated_this_turn: false,
             cards_drawn_this_turn: 0,
             scried_or_surveilled_this_turn: false,
+            surveilled_this_turn: false,
             committed_crime_this_turn: false,
             loyalty_ability_activated_this_turn: false,
             legend_rule_ignored_this_turn: false,
@@ -15166,6 +15171,7 @@ impl Game {
             player.equip_activated_this_turn = false;
             player.cards_drawn_this_turn = 0;
             player.scried_or_surveilled_this_turn = false;
+            player.surveilled_this_turn = false;
             player.committed_crime_this_turn = false;
             player.loyalty_ability_activated_this_turn = false;
             player.noncombat_damage_last_turn = took_noncombat_damage;
@@ -17331,6 +17337,7 @@ impl Game {
                 dilemmas_faced_this_turn: s.players[i].dilemmas_faced_this_turn,
                 cards_drawn_this_turn: s.players[i].cards_drawn_this_turn,
                 scried_or_surveilled_this_turn: s.players[i].scried_or_surveilled_this_turn,
+                surveilled_this_turn: s.players[i].surveilled_this_turn,
                 committed_crime_this_turn: s.players[i].committed_crime_this_turn,
                 loyalty_ability_activated_this_turn: s.players[i]
                     .loyalty_ability_activated_this_turn,

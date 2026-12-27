@@ -10653,6 +10653,8 @@ pub enum StatValue {
     OpponentSpellsCastThisTurn,
     /// Actual nonempty modal choices made by this player during the current turn.
     DilemmasFacedThisTurn,
+    /// One if this controller completed a positive surveil this turn.
+    SurveilledThisTurn,
     /// Committed casts this turn excluding the first, independent of the resolving packet.
     SpellsCastAfterFirstThisTurn,
     CreatureSpellsCastThisTurn,
@@ -12876,6 +12878,10 @@ pub enum TriggerCondition {
     ControlledCreatureAttacksOrBlocks,
     /// The controller completed a positive scry or surveil instruction.
     ScryOrSurveil,
+    /// The controller completed one positive surveil.
+    Surveilled,
+    /// The controller completed their first positive surveil of this turn.
+    FirstSurveilThisTurn,
     ScryToBottom,
     /// The controller completed a qualifying bending action.
     BendsYou,
@@ -13194,6 +13200,8 @@ pub enum TriggerCondition {
     SourceDealtCombatDamage,
     /// One event per creature this source dealt positive combat damage to.
     SourceDealtCombatDamageToCreature,
+    /// One occurrence per player this exact source damages in combat.
+    SourceCombatDamageToPlayer,
     SourceCombatDamagePlayerOrPlaneswalker,
     /// One occurrence per player or Battle this creature damages in a combat damage event.
     SourceCombatDamagePlayerOrBattle,
