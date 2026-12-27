@@ -1471,7 +1471,7 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
         }
         n.refresh_control_projection();
         n.prune_source_linked_projection();
-        n.refresh_enduring_projection();
+        n.refresh_designation_projection();
         n.visit_projected_life_gains(&gains, &mut |next| next.visit_linked_returns(emit))
     }
     pub(super) fn project_nonbattlefield_move(
