@@ -225,8 +225,34 @@ impl Game {
         true
     }
 
+    pub(super) fn is_attachment_copy_donor(&self, object: ObjectRef) -> bool {
+        self.state
+            .objects
+            .get(object.card as usize)
+            .is_some_and(|row| {
+                row.zone == Zone::Battlefield
+                    && row.generation == object.generation
+                    && self.current_kinds(object.card) & 1 != 0
+            })
+    }
+
+    pub(super) fn attachment_copy_donors(&self) -> impl Iterator<Item = ObjectRef> + '_ {
+        self.state
+            .objects
+            .iter()
+            .enumerate()
+            .filter_map(|(id, row)| {
+                if row.zone != Zone::Battlefield {
+                    return None;
+                }
+                let object = self.object_ref(id as CardId);
+                self.is_attachment_copy_donor(object).then_some(object)
+            })
+    }
+
     pub(super) fn visit_entry_values(
         &self,
+        proposed: Option<&Action>,
         mut emit: impl FnMut(EntryChoiceValue) -> bool,
     ) -> bool {
         if let Pending::CardName { kind, .. } = self.state.pending {
@@ -291,6 +317,18 @@ impl Game {
                 other_controlled_creatures(self, movement.before.reference, movement.controller)
                     .any(|creature| emit(EntryChoiceValue::Object(creature)))
             }
+            EntryChoiceKind::CopyCreatureForAttachment => match proposed {
+                Some(Action::ChooseEntryValue {
+                    value: EntryChoiceValue::Object(object),
+                }) => {
+                    self.is_attachment_copy_donor(*object)
+                        && emit(EntryChoiceValue::Object(*object))
+                }
+                Some(_) => false,
+                None => self
+                    .attachment_copy_donors()
+                    .any(|object| emit(EntryChoiceValue::Object(object))),
+            },
             EntryChoiceKind::ReturnControlledNonlandForCounter(_) => {
                 emit(EntryChoiceValue::Declined)
                     || controlled_nonland_return_choices(self, movement, &batch.moves)
@@ -380,8 +418,10 @@ impl Game {
             self.place_entry_replacement_counter(recipient, counter, player);
             return;
         }
+        let mut attachment_copy = None;
         if let EntryChoiceValue::Object(chosen) = value {
             assert!(match kind {
+                EntryChoiceKind::CopyCreatureForAttachment => self.is_attachment_copy_donor(chosen),
                 EntryChoiceKind::OtherControlledCreature =>
                     other_controlled_creatures(self, movement.before.reference, movement.controller)
                         .any(|candidate| candidate == chosen),
@@ -390,6 +430,9 @@ impl Game {
                         .any(|object| object == chosen),
                 _ => unreachable!("object entry choice"),
             });
+            if kind == EntryChoiceKind::CopyCreatureForAttachment {
+                attachment_copy = Some(Box::new(self.copiable_recipe(chosen)));
+            }
         }
         let counter = movement.before.card.chosen_entry_counters();
         let count = if let EntryChoiceValue::CreatureType(typ) = value {
@@ -409,6 +452,7 @@ impl Game {
         };
         let batch = self.state.entry_batch.as_mut().or_rollback("entry batch");
         batch.moves[index].set_entry_choice(value);
+        batch.moves[index].attachment_copy = attachment_copy;
         if batch.copying {
             batch.moves[index].early_entry_choice =
                 Some(entry_tap::EarlyEntryChoice::ValueFinished);

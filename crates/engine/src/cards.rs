@@ -1427,6 +1427,8 @@ pub enum EntryChoiceKind {
     CreatureTypes(&'static [&'static str]),
     PlaneswalkerType,
     OtherControlledCreature,
+    /// Choose a creature whose copiable values apply to this Aura’s recipient.
+    CopyCreatureForAttachment,
     OptionalNonlandPermanent,
     /// As the source enters, optionally return a controlled nonland permanent for one counter.
     ReturnControlledNonlandForCounter(CounterKind),
@@ -1500,7 +1502,10 @@ impl EntryChoiceKind {
                 | (Self::Color, EntryChoiceValue::Color(_))
                 | (Self::BasicLandType, EntryChoiceValue::BasicLandType(_))
                 | (Self::CreatureType, EntryChoiceValue::CreatureType(_))
-                | (Self::OtherControlledCreature, EntryChoiceValue::Object(_))
+                | (
+                    Self::OtherControlledCreature | Self::CopyCreatureForAttachment,
+                    EntryChoiceValue::Object(_)
+                )
                 | (
                     Self::PutCounterOnControlledPermanent { .. },
                     EntryChoiceValue::Object(_)

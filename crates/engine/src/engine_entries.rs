@@ -43,6 +43,7 @@ pub(super) struct EntryMove {
     /// Only a successful entry consumes the controller’s one-shot entry bonus.
     pub uses_next_enchantment_creature_counters: bool,
     pub choice: Option<EntryChoiceValue>,
+    pub attachment_copy: Option<Box<CopyRecipe>>,
     pub gift: Option<Box<GiftContext>>,
     pub before: ObjectView,
     /// Previously chosen zone replacement for an atomic cost transaction.
@@ -732,6 +733,7 @@ impl EntryMove {
             attach_to_controlled_creature: false,
             uses_next_enchantment_creature_counters: false,
             choice: None,
+            attachment_copy: None,
             gift: None,
             face_down: None,
             controller: before.controller,
@@ -855,6 +857,9 @@ impl EntryBatch {
                         + m.exile_preparation.as_ref().map_or(0, |p| p.bytes())
                         + m.devour_preparation.as_ref().map_or(0, |p| p.bytes())
                         + m.copy_preparation.as_ref().map_or(0, |copy| copy.bytes())
+                        + m.attachment_copy
+                            .as_deref()
+                            .map_or(0, std::mem::size_of_val)
                         + m.type_entry_counters
                             .as_deref()
                             .map_or(0, std::mem::size_of_val)
@@ -2431,6 +2436,9 @@ impl Game {
                     && let Some(target) = movement.attachment
                 {
                     attachments.push((event.after, target));
+                    if let Some(recipe) = movement.attachment_copy {
+                        self.record_chosen_attachment_copy(event.after, *recipe);
+                    }
                 }
                 if movement.reveal_hand && event.destination == Zone::Hand {
                     self.state.known_hand.push(event.after);
@@ -2493,6 +2501,7 @@ impl Game {
                     .find(|e| e.before.id == id && e.moved && e.destination == Zone::Battlefield)
                 {
                     self.assign_static_source_timestamp(event.after);
+                    self.apply_chosen_attachment_copy(event.after);
                 }
             }
         }
@@ -3014,6 +3023,9 @@ impl Game {
                             )
                             .next()
                             .is_some()
+                        }
+                        EntryChoiceKind::CopyCreatureForAttachment => {
+                            self.attachment_copy_donors().next().is_some()
                         }
                         EntryChoiceKind::OptionalNonlandPermanent => {
                             entry_choices::nonland_permanents(self, movement.before.reference)
@@ -3545,6 +3557,7 @@ impl Game {
                 .copy_preparation
                 .as_ref()
                 .is_some_and(|copy| copy.recipe.is_some())
+                || m.attachment_copy.is_some()
                 || m.artifact_return
                 || m.enchantment_return
                 || m.animation.is_some()

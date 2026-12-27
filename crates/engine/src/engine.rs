@@ -6998,7 +6998,9 @@ impl Game {
             Pending::EntryValue { .. }
             | Pending::LandCardName { .. }
             | Pending::CardName { .. } => {
-                if self.visit_entry_values(|value| emit(Action::ChooseEntryValue { value })) {
+                if self
+                    .visit_entry_values(proposed, |value| emit(Action::ChooseEntryValue { value }))
+                {
                     return true;
                 }
             }
@@ -14311,6 +14313,9 @@ impl Game {
         self.capture_source_counter_departure(&before);
         self.capture_target_types_departure(&before);
         self.clear_entry_value(before.reference);
+        if before.zone == Zone::Battlefield {
+            self.forget_chosen_attachment_copy(before.reference);
+        }
         if let Some(notes) = &mut self.state.noted_life {
             notes.retain(|(object, _)| *object != before.reference);
             if notes.is_empty() {

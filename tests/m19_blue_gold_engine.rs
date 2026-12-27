@@ -1,7 +1,7 @@
 //! Shared engine behavior used by blue and multicolor Core Set 2019 cards.
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::CardRules;
+use rustmage_core::cards::authored::{CardExtras, CardRules, object, one};
 use rustmage_core::{cards::*, engine::*};
 
 fn pass_pair(game: &mut Game) {
@@ -595,4 +595,133 @@ fn hand_artifacts_enter_face_down_together_and_preserve_private_identities() {
     assert_eq!(revealed.zone, Zone::Graveyard);
     assert_eq!(revealed.card.name(), "Cancel");
     assert!(!game.is_face_down(revealed.reference));
+}
+
+const COPY_AURA: CardRules = CardRules {
+    effect: Effect::Aura(one(TargetRule::Creature)),
+    aura: Some(AuraSpec {
+        kinds: 1,
+        relation: 0,
+        bonus: EquipmentSpec {
+            stats: Stats {
+                power: 0,
+                toughness: 0,
+            },
+            keywords: Keywords::NONE,
+        },
+    }),
+    extras: &CardExtras {
+        entry_choice: Some(EntryChoiceKind::CopyCreatureForAttachment),
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+
+const COPY_DONOR: CardRules = CardRules {
+    effect: Effect::Creature(3, 4),
+    keywords: Keywords::HEXPROOF,
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfDies,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+    }],
+    ..CardRules::EMPTY
+};
+
+const MOVE_COPY_AURA: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Groups(&[
+            TargetSpec::one(object(32)),
+            TargetSpec::one(TargetRule::Creature),
+        ]),
+        &[Instruction::MayMoveAttachmentByGroups {
+            attachment: 0,
+            recipient: 1,
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn attachment_copy_freezes_untargeted_creature_values_and_follows_the_aura() {
+    let aura_card = Card::from_name("Combat Research").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (aura_card, &COPY_AURA),
+        (Card::HillGiant, &COPY_DONOR),
+        (Card::Shock, &MOVE_COPY_AURA),
+    ]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let first = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let second = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let donor = put(&mut game, player.other(), "Hill Giant", Zone::Battlefield);
+    let forest = put(&mut game, player, "Forest", Zone::Battlefield);
+    let aura = spawn(&mut game, player, aura_card, Zone::Hand);
+    game.state.objects[donor as usize].growth = Stats {
+        power: 5,
+        toughness: 5,
+    };
+    cast(&mut game, aura, Some(Target::Card(first)));
+    pass_pair(&mut game);
+
+    let select = |object| Action::ChooseEntryValue {
+        value: EntryChoiceValue::Object(object),
+    };
+    let first_ref = game.object_ref(first);
+    let donor_ref = game.object_ref(donor);
+    let forest_ref = game.object_ref(forest);
+    reject(&mut game, select(forest_ref));
+    reject(
+        &mut game,
+        select(ObjectRef {
+            generation: donor_ref.generation + 1,
+            ..donor_ref
+        }),
+    );
+    let mut choose_self = game.clone();
+    act(&mut choose_self, select(first_ref));
+    assert_eq!(stats(&choose_self, first), (2, 2));
+
+    let choose_donor = select(donor_ref);
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|action| *action == choose_donor)
+        .unwrap();
+    let mut indexed = game.clone();
+    indexed.apply_index(player, game.revision(), index).unwrap();
+    act(&mut game, choose_donor);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    assert_eq!(game.object_ref(first), first_ref);
+    assert_eq!(game.object_view(aura).attached_to, Some(first_ref));
+    assert!(game.keywords(first).contains(Keywords::HEXPROOF));
+    assert_eq!(stats(&game, donor), (8, 9));
+    assert_eq!(stats(&game, first), (3, 4));
+
+    game.move_object(donor, Zone::Exile);
+    assert_eq!(stats(&game, first), (3, 4));
+    let movement = spawn(&mut game, player, Card::Shock, Zone::Hand);
+    announce(
+        &mut game,
+        movement,
+        &[Target::Card(aura), Target::Card(second)],
+    );
+    pass_pair(&mut game);
+    act(&mut game, Action::ChooseOptional { accept: true });
+    assert_eq!(
+        game.object_view(aura).attached_to,
+        Some(game.object_ref(second))
+    );
+    assert_eq!(stats(&game, first), (2, 2));
+    assert_eq!(stats(&game, second), (3, 4));
+
+    let mut death = game.clone();
+    let murder = put(&mut death, player, "Murder", Zone::Hand);
+    cast(&mut death, murder, Some(Target::Card(second)));
+    settle(&mut death);
+    assert_eq!(death.state.players[player.index()].life, 23);
+
+    game.move_object(aura, Zone::Graveyard);
+    assert_eq!(stats(&game, second), (2, 2));
+    assert!(!game.keywords(second).contains(Keywords::HEXPROOF));
 }

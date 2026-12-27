@@ -4,6 +4,7 @@ pub(super) fn exercise(audit: &mut Audit) {
     revealed_exact_library_play(audit);
     resolved_entry_replacement_source(audit);
     private_hand_artifact_deployment(audit);
+    creature_blueprint_chosen_as_aura_enters(audit);
 }
 
 fn revealed_exact_library_play(audit: &mut Audit) {
@@ -100,4 +101,47 @@ fn private_hand_artifact_deployment(audit: &mut Audit) {
     let public = t.game().observe(P1).face_down_permanents;
     assert_eq!(public.len(), 2);
     assert!(public.iter().all(|row| row.underlying.is_none()));
+}
+
+fn creature_blueprint_chosen_as_aura_enters(audit: &mut Audit) {
+    const COPY_AURA: CardRules = CardRules {
+        effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
+        aura: Some(AuraSpec {
+            kinds: 1,
+            relation: 0,
+            bonus: EquipmentSpec {
+                stats: Stats {
+                    power: 0,
+                    toughness: 0,
+                },
+                keywords: Keywords::NONE,
+            },
+        }),
+        extras: &CardExtras {
+            entry_choice: Some(EntryChoiceKind::CopyCreatureForAttachment),
+            ..CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
+    const DONOR: CardRules = opener(3, 4);
+    let mut t = Deal::new(&["Combat Research", "Bear Cub", "Hill Giant"])
+        .rules("Combat Research", &COPY_AURA)
+        .rules("Hill Giant", &DONOR)
+        .start(audit);
+    t.resolve("Bear Cub");
+    t.resolve("Hill Giant");
+    let host = t.id("Bear Cub");
+    let donor = t.game().object_ref(t.id("Hill Giant"));
+    let aura = t.id("Combat Research");
+    t.cast("Combat Research", Some(Target::Card(host)));
+    t.pass();
+    assert_eq!(t.kind(), K::EntryValue);
+    t.act(Action::ChooseEntryValue {
+        value: EntryChoiceValue::Object(donor),
+    });
+    assert_eq!(t.game().object_view(host).card, Card::HillGiant);
+    assert_eq!(
+        t.game().object_view(aura).attached_to,
+        Some(t.game().object_ref(host))
+    );
 }

@@ -674,6 +674,69 @@ impl Game {
         }
     }
 
+    pub(super) fn record_chosen_attachment_copy(&mut self, source: ObjectRef, recipe: CopyRecipe) {
+        let rows = self
+            .state
+            .roles
+            .get_or_insert_default()
+            .attachment_copy_recipes
+            .get_or_insert_with(Default::default);
+        let position = rows.partition_point(|(aura, _)| aura.card < source.card);
+        rows.insert(position, (source, recipe));
+    }
+
+    pub(super) fn forget_chosen_attachment_copy(&mut self, source: ObjectRef) {
+        let Some(roles) = &mut self.state.roles else {
+            return;
+        };
+        let Some(rows) = &mut roles.attachment_copy_recipes else {
+            return;
+        };
+        if let Ok(index) = rows.binary_search_by_key(&source.card, |(aura, _)| aura.card)
+            && rows[index].0 == source
+        {
+            rows.remove(index);
+            if rows.is_empty() {
+                roles.attachment_copy_recipes = None;
+            }
+        }
+    }
+
+    pub(super) fn apply_chosen_attachment_copy(&mut self, source: ObjectRef) {
+        let Some(rows) = self
+            .state
+            .roles
+            .as_ref()
+            .and_then(|roles| roles.attachment_copy_recipes.as_ref())
+        else {
+            return;
+        };
+        let Ok(index) = rows.binary_search_by_key(&source.card, |(aura, _)| aura.card) else {
+            return;
+        };
+        let (aura, recipe) = rows[index];
+        let provider = &self.state.objects[source.card as usize];
+        if aura != source
+            || provider.card.entry_choice() != Some(EntryChoiceKind::CopyCreatureForAttachment)
+        {
+            return;
+        }
+        if let Some(recipient) = provider.attached_to {
+            let origin = self.ensure_attachment_origin(source);
+            self.apply_temporary_copy_timestamped(
+                recipient,
+                recipe,
+                CopyDeadline::WhileAttached { source, origin },
+                None,
+                false,
+            );
+            if !self.is_face_down(recipient) {
+                self.renew_copy_grant_origin(recipient, true);
+            }
+            self.refresh_combat_battle_types();
+        }
+    }
+
     pub(super) fn apply_temporary_copy(
         &mut self,
         object: ObjectRef,
