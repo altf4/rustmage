@@ -695,3 +695,74 @@ fn up_to_two_untargeted_creature_returns_can_choose_both_from_the_same_graveyard
         assert_eq!(returned.owner, player.other());
     }
 }
+
+#[test]
+fn live_graveyard_subtype_casts_include_later_cards_and_kindred_spells_with_normal_costs() {
+    const PERMISSION: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[Instruction::GrantOwnGraveyardSpellSubtypeCastThisTurn(
+                "Zombie",
+            )],
+        ),
+        ..CardRules::EMPTY
+    };
+    let provider = Card::from_name("Divination").unwrap();
+    let _rules = fixture_rules::activate(&[(provider, &PERMISSION)]);
+    for player in [Player::P0, Player::P1] {
+        let mut game = scenario(player);
+        let first = put(&mut game, player, "Walking Corpse", Zone::Graveyard);
+        let foreign = put(&mut game, player.other(), "Walking Corpse", Zone::Graveyard);
+        let other = put(&mut game, player, "Bear Cub", Zone::Graveyard);
+        let changeling = put(&mut game, player, "Crib Swap", Zone::Library);
+        let grant = spawn(&mut game, player, provider, Zone::Hand);
+        cast(&mut game, grant, None);
+        settle(&mut game);
+        game.move_object(grant, Zone::Exile);
+        let permission = game.observe(player).paid_graveyard_cast_permissions[0];
+        let proposal = |game: &Game, card| Action::AnnounceGraveyardPaid {
+            object: game.object_ref(card),
+            permission: permission.id,
+            face: CastFace::Normal,
+            method: CastMethod::Normal,
+            flash_surcharge: false,
+        };
+        assert_eq!(permission.spell_subtype, Some("Zombie"));
+        for denied in [foreign, other, changeling] {
+            reject(&mut game, proposal(&game, denied));
+        }
+        let mut empty_pool = game.clone();
+        empty_pool.state.players[player.index()].mana = [0; 6];
+        reject(&mut empty_pool, proposal(&empty_pool, first));
+
+        let action = proposal(&game, first);
+        act(&mut game, action);
+        pay(&mut game);
+        settle(&mut game);
+        assert_eq!(game.object_view(first).zone, Zone::Battlefield);
+
+        game.move_object(changeling, Zone::Graveyard);
+        let action = proposal(&game, changeling);
+        act(&mut game, action);
+        act(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(first),
+            },
+        );
+        pay(&mut game);
+        settle(&mut game);
+        assert_eq!(game.object_view(first).zone, Zone::Exile);
+        assert_eq!(game.object_view(changeling).zone, Zone::Graveyard);
+        assert_eq!(
+            game.observe(player).paid_graveyard_cast_permissions.len(),
+            1
+        );
+        game.finish_cleanup();
+        assert!(
+            game.observe(player)
+                .paid_graveyard_cast_permissions
+                .is_empty()
+        );
+    }
+}

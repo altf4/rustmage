@@ -20531,6 +20531,12 @@ impl Game {
                         graveyard_paid_casts::PaidGraveyardGrant::InstantSorceryAnyGraveyard,
                     );
                 }
+                Instruction::GrantOwnGraveyardSpellSubtypeCastThisTurn(subtype) => {
+                    self.grant_paid_graveyard_cast_this_turn(
+                        &item,
+                        graveyard_paid_casts::PaidGraveyardGrant::OwnGraveyardSpellSubtype(subtype),
+                    );
+                }
                 Instruction::GrantLegendaryGraveyardPlayThisTurn => {
                     self.grant_legendary_graveyard_play_this_turn(&item);
                 }

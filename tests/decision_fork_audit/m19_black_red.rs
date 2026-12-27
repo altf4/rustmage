@@ -2,6 +2,7 @@ use super::*;
 
 pub(super) fn exercise(audit: &mut Audit) {
     optional_creatures_from_both_graveyards(audit);
+    subtype_milled_after_permission(audit);
 }
 
 fn optional_creatures_from_both_graveyards(audit: &mut Audit) {
@@ -33,4 +34,38 @@ fn optional_creatures_from_both_graveyards(audit: &mut Audit) {
         assert_eq!(card.zone, Zone::Battlefield);
         assert_eq!(card.controller, P0);
     }
+}
+
+fn subtype_milled_after_permission(audit: &mut Audit) {
+    const GRANT: CardRules = spell(&[Instruction::GrantOwnGraveyardSpellSubtypeCastThisTurn(
+        "Zombie",
+    )]);
+    const MILL: CardRules = spell(&[Instruction::Mill(
+        PlayerSet::Controller,
+        MillAmount::Fixed(1),
+    )]);
+    let mut t = Deal::new(&["Opt", "Consider"])
+        .top(&["Walking Corpse"])
+        .rules("Opt", &GRANT)
+        .rules("Consider", &MILL)
+        .start(audit);
+    t.resolve("Opt");
+    t.resolve("Consider");
+    let card = t.id("Walking Corpse");
+    let permission = t.game().observe(P0).paid_graveyard_cast_permissions[0];
+    assert_eq!(permission.spell_subtype, Some("Zombie"));
+    t.act(Action::AnnounceGraveyardPaid {
+        object: t.game().object_ref(card),
+        permission: permission.id,
+        face: CastFace::Normal,
+        method: CastMethod::Normal,
+        flash_surcharge: false,
+    });
+    t.finish_payment();
+    t.pass();
+    assert_eq!(t.game().object_view(card).zone, Zone::Battlefield);
+    assert_eq!(
+        t.game().observe(P0).paid_graveyard_cast_permissions[0].id,
+        permission.id
+    );
 }
