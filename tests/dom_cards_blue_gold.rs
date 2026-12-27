@@ -674,3 +674,63 @@ fn shanna_scales_and_allows_opposing_spells_but_not_abilities() {
     settle(&mut game);
     assert_eq!(game.object_view(shanna).zone, Zone::Graveyard);
 }
+
+#[test]
+fn canonical_befuddle_tempest_djinn_and_tetsuko_use_live_characteristics() {
+    let mut game = scenario(P);
+    let blocker = spawn(&mut game, O, Card::HillGiant, Zone::Battlefield);
+    let larger = spawn(&mut game, P, Card::GrizzlyBears, Zone::Battlefield);
+    let narrow = put(&mut game, P, "Llanowar Elves", Zone::Battlefield);
+    let tetsuko = put(&mut game, P, "Tetsuko Umezawa, Fugitive", Zone::Hand);
+    let djinn = put(&mut game, P, "Tempest Djinn", Zone::Hand);
+    spawn(&mut game, P, Card::Island, Zone::Battlefield);
+    spawn(&mut game, O, Card::Island, Zone::Battlefield);
+    put(&mut game, P, "Watery Grave", Zone::Battlefield);
+    for card in [tetsuko, djinn] {
+        cast(&mut game, card, None);
+        settle(&mut game);
+    }
+    assert_eq!(stats(&game, djinn), (1, 4));
+    assert!(game.keywords(djinn).contains(Keywords::FLYING));
+    assert!(game.can_block_pair(blocker, larger));
+    assert!(!game.can_block_pair(blocker, narrow));
+    let befuddle = put(&mut game, P, "Befuddle", Zone::Hand);
+    cast(&mut game, befuddle, Some(Target::Card(larger)));
+    settle(&mut game);
+    assert_eq!(stats(&game, larger), (-2, 2));
+    assert!(!game.can_block_pair(blocker, larger));
+    assert_eq!(game.state.players[P.index()].cards_drawn_this_turn, 1);
+}
+
+#[test]
+fn canonical_landfall_and_card_draw_spells_keep_separate_outcomes() {
+    let mut game = scenario(P);
+    let tatyova = put(&mut game, P, "Tatyova, Benthic Druid", Zone::Hand);
+    let land = spawn(&mut game, P, Card::Island, Zone::Hand);
+    let opt = put(&mut game, P, "Opt", Zone::Hand);
+    let divination = put(&mut game, P, "Divination", Zone::Hand);
+    cast(&mut game, tatyova, None);
+    settle(&mut game);
+    act(&mut game, Action::PlayLand { card: land });
+    settle(&mut game);
+    assert_eq!(game.state.players[P.index()].life, 21);
+    assert_eq!(game.state.players[P.index()].cards_drawn_this_turn, 1);
+    let second = put(&mut game, P, "Island", Zone::Library);
+    let top = put(&mut game, P, "Forest", Zone::Library);
+    cast(&mut game, opt, None);
+    reach(&mut game, |g| g.observe(P).library_choice.is_some());
+    assert!(game.observe(O).library_choice.is_none());
+    act(
+        &mut game,
+        Action::ArrangeLibrary {
+            card: top,
+            destination: LibraryDestination::Bottom,
+        },
+    );
+    settle(&mut game);
+    assert_eq!(game.object_view(second).zone, Zone::Hand);
+    cast(&mut game, divination, None);
+    settle(&mut game);
+    assert_eq!(game.state.players[P.index()].cards_drawn_this_turn, 4);
+    assert_eq!(game.object_view(top).zone, Zone::Library);
+}
