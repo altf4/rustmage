@@ -1192,12 +1192,23 @@ impl Game {
                 })
                 .count_ones()
                 as i128,
-            StatValue::NamedCount { filter, name } => objects()
-                .filter(|&(id, o)| {
-                    Self::count_object_matches(filter, source, owner, id, o, subtypes, kinds)
-                        && crate::card_names::same_name(names(id), name)
-                })
-                .count() as i128,
+            StatValue::NamedCount { filter, name } => {
+                let count = || {
+                    objects()
+                        .filter(|&(id, o)| {
+                            Self::count_object_matches(
+                                filter, source, owner, id, o, subtypes, kinds,
+                            ) && crate::card_names::same_name(names(id), name)
+                        })
+                        .count()
+                };
+                let count = if filter.zone == CountZone::Battlefield && !filter.other {
+                    ability_evaluation::named_battlefield_count(world, filter, owner, name, count)
+                } else {
+                    count()
+                };
+                count as i128
+            }
             StatValue::CountAllKinds(filter) => i128::try_from(
                 objects()
                     .filter(|&(id, o)| {

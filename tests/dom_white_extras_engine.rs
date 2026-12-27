@@ -44,6 +44,52 @@ const MASS_EXILE: CardRules = CardRules {
     effect: Effect::Spell(TargetPlan::NONE, &[Instruction::ExileNonlegendaryNonlands]),
     ..CardRules::EMPTY
 };
+const NAMED_ARTIFACTS: StatValue = StatValue::NamedCount {
+    filter: CountFilter {
+        zone: CountZone::Battlefield,
+        relation: 0,
+        kind: 16,
+        exclude: 0,
+        subtype: None,
+        basic: false,
+        other: false,
+        cards_only: false,
+    },
+    name: "Arcane Signet",
+};
+const NAMED_MANA: ActivatedAbility = ActivatedAbility {
+    origin: ActivationOrigin::Battlefield,
+    guard: ActivationGuard::Always,
+    cost: ActivationCost {
+        tap: true,
+        ..ActivationCost::ZERO
+    },
+    targets: TargetPlan::NONE,
+    program: &[Instruction::AddMana(ManaProduction::ChoiceStat {
+        colors: 1 << 5,
+        amount: &NAMED_ARTIFACTS,
+    })],
+    once_per_turn: false,
+    cycling: false,
+    sorcery: false,
+    exhaust: false,
+};
+const TAP_FOR_NAMED_MANA: CardRules = CardRules {
+    effect: Effect::Permanent,
+    activated: &[NAMED_MANA],
+    ..CardRules::EMPTY
+};
+const SACRIFICE_FOR_NAMED_MANA: CardRules = CardRules {
+    effect: Effect::Permanent,
+    activated: &[ActivatedAbility {
+        cost: ActivationCost {
+            sacrifice: true,
+            ..NAMED_MANA.cost
+        },
+        ..NAMED_MANA
+    }],
+    ..CardRules::EMPTY
+};
 
 fn pass_pair(game: &mut Game) {
     act(game, Action::Pass);
@@ -211,4 +257,104 @@ fn nonlegendary_nonland_exile_uses_live_types_and_one_simultaneous_batch() {
     settle(&mut game);
     assert_eq!(game.object_view(top).zone, Zone::Hand);
     assert_eq!(game.state.players[player.index()].life, 19);
+}
+
+fn named_mana(card: CardId, amount: u32) -> Action {
+    Action::ActivateMana {
+        card,
+        ability: 0,
+        counter_payment: Counters::default(),
+        payment: [0; 6],
+        production: [0, 0, 0, 0, 0, amount],
+    }
+}
+
+#[test]
+fn named_artifact_mana_reuses_one_live_count_for_all_providers_in_the_menu() {
+    let shard = Card::from_name("Arcane Signet").unwrap();
+    let _rules = fixture_rules::activate(&[(shard, &TAP_FOR_NAMED_MANA)]);
+    let player = Player::P0;
+    for count in [8, 64] {
+        let mut game = scenario(player);
+        game.state.players[player.index()].mana = [0; 6];
+        for _ in 0..192 {
+            put(&mut game, player, "Bear Cub", Zone::Battlefield);
+        }
+        put(&mut game, player, "Witching Well", Zone::Battlefield);
+        spawn(&mut game, player.other(), shard, Zone::Battlefield);
+        let sources: Vec<_> = (0..count)
+            .map(|_| spawn(&mut game, player, shard, Zone::Battlefield))
+            .collect();
+
+        Game::take_named_battlefield_count_rows();
+        let actions = game.legal_actions();
+        assert_eq!(
+            Game::take_named_battlefield_count_rows(),
+            game.state.objects.len(),
+            "{count} producers should share one walk"
+        );
+        let mut activated = actions.iter().filter(|action| {
+            matches!(action, Action::ActivateMana { production, .. } if production[5] != 0)
+        });
+        let action = named_mana(sources[0], count);
+        for source in sources {
+            assert_eq!(activated.next(), Some(&named_mana(source, count)));
+        }
+        assert_eq!(activated.next(), None);
+
+        let index = actions
+            .iter()
+            .position(|candidate| *candidate == action)
+            .unwrap();
+        game.apply_index(player, game.revision(), index).unwrap();
+        assert_eq!(game.state.players[player.index()].mana[5], count);
+    }
+}
+
+#[test]
+fn named_artifact_mana_counts_live_copies_and_uses_the_post_cost_payment_world() {
+    let shard = Card::from_name("Arcane Signet").unwrap();
+    let _rules = fixture_rules::activate(&[(shard, &SACRIFICE_FOR_NAMED_MANA)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let source = spawn(&mut game, player, shard, Zone::Battlefield);
+    let spare = spawn(&mut game, player, shard, Zone::Battlefield);
+    let opponent_shard = spawn(&mut game, player.other(), shard, Zone::Battlefield);
+    let copy = put(&mut game, player, "Witching Well", Zone::Battlefield);
+    let polymorph = put(&mut game, player, "True Polymorph", Zone::Hand);
+    announce(
+        &mut game,
+        polymorph,
+        &[Target::Card(copy), Target::Card(opponent_shard)],
+    );
+    settle(&mut game);
+    assert_eq!(game.object_view(copy).name, "Arcane Signet");
+    for id in [spare, copy, opponent_shard] {
+        game.state.objects[id as usize].tapped = true;
+    }
+    put(&mut game, player, "Witching Well", Zone::Battlefield);
+    game.state.players[player.index()].mana = [0; 6];
+    let expensive = put(&mut game, player, "Skyscanner", Zone::Hand);
+    let affordable = put(&mut game, player, "Steel Overseer", Zone::Hand);
+    let three = Action::AnnounceCast { card: expensive };
+    assert!(game.legal_actions().contains(&named_mana(source, 3)));
+    reject(&mut game, three.clone());
+
+    let mut control_changed = game.clone();
+    control_changed.change_controller(control_changed.object_ref(opponent_shard), player);
+    assert!(
+        control_changed
+            .legal_actions()
+            .contains(&named_mana(source, 4))
+    );
+    act(&mut control_changed, three);
+
+    act(&mut game, Action::AnnounceCast { card: affordable });
+    act(&mut game, named_mana(source, 3));
+    assert_eq!(game.object_view(source).zone, Zone::Graveyard);
+    assert_eq!(game.state.players[player.index()].mana[5], 2);
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(affordable).zone, Zone::Battlefield);
+    assert_eq!(game.state.players[player.index()].mana, [0; 6]);
 }
