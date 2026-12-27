@@ -4772,9 +4772,11 @@ impl Game {
                             if *kinds == 0 || token.kind_mask() & *kinds != 0)
                             || matches!(s, ReplacementSpec::ReplaceArtifactTokens(_))
                                 && token.is_artifact()
-                            || matches!(s, ReplacementSpec::AddCreatureToken(_)
-                                | ReplacementSpec::ReplaceCreatureTokens(_))
-                                && token.is_creature()
+                            || matches!(
+                                s,
+                                ReplacementSpec::AddCreatureToken(_)
+                                    | ReplacementSpec::ReplaceCreatureTokens(_)
+                            ) && token.is_creature()
                             || matches!(s, ReplacementSpec::AddTokenForSubtype { subtype, .. }
                                 if token.has_subtype(subtype))
                     })
