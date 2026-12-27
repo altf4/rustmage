@@ -75,5 +75,6 @@
     "oracle_text_sha256": "56b07af4f1713659403938d0d1f16d9f4053780b4e2da7c2845dadb8d2c7cfcd",
     "response_sha256": "eac2f6b4391b16cf8fb222546079e42f4c12bfc6541f78ca36c3bb5d851d1b08"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rix_cards_white_basics.rs::blazing_hope_checks_life_and_divine_verdict_checks_actual_combat"
 }

@@ -70,5 +70,6 @@
     "oracle_text_sha256": "f717edc4e21578f585c1c4d06769f23a06637fe49556444a773dfe191871e2ce",
     "response_sha256": "eac2f6b4391b16cf8fb222546079e42f4c12bfc6541f78ca36c3bb5d851d1b08"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rix_cards_white_basics.rs::famished_paladin_skips_its_untap_step_but_untaps_for_controller_life_gain"
 }

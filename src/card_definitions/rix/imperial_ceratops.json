@@ -55,5 +55,6 @@
     "oracle_text_sha256": "86d219335e300d492e6838444e3ec1f7822d60a0ff62801cd4e106a67a9551ac",
     "response_sha256": "eac2f6b4391b16cf8fb222546079e42f4c12bfc6541f78ca36c3bb5d851d1b08"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rix_cards_white_basics.rs::champion_prevents_combat_and_ceratops_gains_life_even_from_lethal_damage"
 }
