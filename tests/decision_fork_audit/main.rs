@@ -24,6 +24,8 @@ mod entrants;
 mod entry_forms;
 mod fixture;
 mod funding;
+mod grn_black;
+mod grn_guilds;
 mod hands;
 mod interruptions;
 mod layout;

@@ -59,6 +59,24 @@ check_record!(
     ]
 );
 
+// Draw replacements are rebuilt from the proposed library and ordered draw choices.
+check_record!(
+    miracle::MiracleState,
+    switch [],
+    replay [
+        look, choice, draw_order, remaining_choices, after_reveal, draws, cycling_cast,
+        life_loss_after_draw, protection, exile_replacements
+    ]
+);
+
+check_record!(
+    miracle::DrawOrder,
+    switch [],
+    replay [request, additional, doublers, substitutions, skip_empty, win_empty]
+);
+
+check_record!(miracle::DrawLook, switch [], replay [player, cards]);
+
 check_record!(
     DamageChoice,
     switch [],

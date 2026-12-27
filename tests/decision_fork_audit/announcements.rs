@@ -3,6 +3,7 @@ use super::*;
 const BODY: CardRules = opener(3, 4);
 
 pub(super) fn exercise(audit: &mut Audit) {
+    super::grn_black::exercise(audit);
     loyalty_copy_retargets(audit);
     order_copies_of_resolution_casts(audit);
     choose_one_permanent_counter(audit);
