@@ -105,5 +105,6 @@
     "oracle_text_sha256": "457444cbc6d5cd80b315d066467b7d7c0d2f614ebed871a9b39f1b5e0aab25bb",
     "response_sha256": "c32ba147cdc32606cf3dd8e4599222016f0139bc4171817f979cfe95d258689e"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_artifacts_orzhov.rs::locket_and_guildmage_use_exact_mana_options_and_target_categories"
 }

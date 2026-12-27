@@ -237,12 +237,7 @@ fn rna_factories_preserve_characteristics_and_domri_emblem_creates_a_beast_on_ei
     let other = player.other();
     for turn_player in [player, other] {
         let mut game = scenario(turn_player);
-        spawn(
-            &mut game,
-            player,
-            Card::from_catalogue_id(11426),
-            Zone::Command,
-        );
+        game.create_emblem(player, Card::from_catalogue_id(11426));
         game.begin_step(Step::End);
         game.prepare_triggers();
         settle(&mut game);
@@ -315,8 +310,535 @@ fn the_benthid_illusion_prevents_its_exact_attacker_from_untapping_once() {
     );
     act(&mut game, Action::FinishBlockers);
     settle(&mut game);
-    game.untap_objects(&[attacker], untap_rules::UntapCause::ControllerStep(other));
+    game.begin_step(Step::Untap);
     assert!(game.object_view(attacker).tapped);
-    game.untap_objects(&[attacker], untap_rules::UntapCause::ControllerStep(other));
+    game.state.active = player;
+    game.state.turn += 1;
+    game.begin_step(Step::Untap);
+    game.state.active = other;
+    game.state.turn += 1;
+    game.begin_step(Step::Untap);
     assert!(!game.object_view(attacker).tapped);
+}
+
+const P: Player = Player::P0;
+const Q: Player = Player::P1;
+const SPIRIT: Card = Card::from_catalogue_id(5477);
+
+fn spirit_count(game: &Game, controller: Player) -> usize {
+    game.state
+        .objects
+        .iter()
+        .filter(|object| {
+            object.zone == Zone::Battlefield
+                && object.controller == controller
+                && object.card == SPIRIT
+        })
+        .count()
+}
+
+fn pass_pair(game: &mut Game) {
+    act(game, Action::Pass);
+    act(game, Action::Pass);
+}
+
+fn resolve_triggers(game: &mut Game) {
+    for _ in 0..24 {
+        if game.state.stack.is_empty()
+            && game.state.resolving.is_none()
+            && game.state.pending == Pending::Priority
+        {
+            return;
+        }
+        choose(game, |action| {
+            matches!(action, Action::Pass | Action::PutTrigger { .. })
+        });
+    }
+    panic!("RNA trigger sequence did not settle");
+}
+
+#[test]
+fn bell_haunt_orders_the_discard_and_life_gain_and_thrull_drains_independently() {
+    for opposing_hand in [false, true] {
+        let mut game = scenario(P);
+        let bell = put(&mut game, P, "Basilica Bell-Haunt", Zone::Hand);
+        let thrull = put(&mut game, P, "Grasping Thrull", Zone::Hand);
+        let hand = opposing_hand.then(|| put(&mut game, Q, "Bear Cub", Zone::Hand));
+        cast(&mut game, bell, None);
+        pass_pair(&mut game);
+        if let Some(card) = hand {
+            pass_pair(&mut game);
+            assert_eq!(game.actor(), Some(Q));
+            assert_eq!(game.state.players[0].life, 20);
+            act(&mut game, Action::Discard { card });
+            assert_eq!(game.object_view(card).zone, Zone::Graveyard);
+        }
+        settle(&mut game);
+        assert_eq!(game.state.players[0].life, 23);
+        cast(&mut game, thrull, None);
+        settle(&mut game);
+        assert_eq!(
+            (game.state.players[0].life, game.state.players[1].life),
+            (25, 18)
+        );
+        assert!(game.keywords(thrull).contains(Keywords::FLYING));
+    }
+}
+
+#[test]
+fn vizkopa_vampire_casts_with_either_hybrid_color_and_gains_life_in_combat() {
+    for mana in [[1, 0, 0, 0, 0, 2], [0, 0, 1, 0, 0, 2]] {
+        let mut game = scenario(P);
+        game.state.players[0].mana = mana;
+        let vampire = put(&mut game, P, "Vizkopa Vampire", Zone::Hand);
+        act(&mut game, Action::AnnounceCast { card: vampire });
+        if game
+            .legal_actions()
+            .iter()
+            .any(|action| matches!(action, Action::ChooseSpellCost { .. }))
+        {
+            choose(&mut game, |action| {
+                matches!(action, Action::ChooseSpellCost { .. })
+            });
+        }
+        pay(&mut game);
+        settle(&mut game);
+        assert!(game.keywords(vampire).contains(Keywords::LIFELINK));
+        game.state.objects[vampire as usize].summoning_sick = false;
+        game.state.step = Step::Attackers;
+        game.state.pending = Pending::Attackers;
+        act(&mut game, Action::Attack { card: vampire });
+        act(&mut game, Action::FinishAttackers);
+        for _ in 0..12 {
+            if game.state.players[1].life < 20 {
+                break;
+            }
+            choose(&mut game, |action| {
+                matches!(action, Action::Pass | Action::FinishBlockers)
+            });
+        }
+        assert_eq!(
+            (game.state.players[0].life, game.state.players[1].life),
+            (23, 17)
+        );
+    }
+}
+
+#[test]
+fn teysa_doubles_afterlife_and_grants_keywords_only_to_her_controllers_tokens() {
+    let mut game = scenario(P);
+    put(&mut game, P, "Teysa Karlov", Zone::Battlefield);
+    let seraph = put(&mut game, P, "Seraph of the Scales", Zone::Battlefield);
+    let oligarch = put(&mut game, P, "Imperious Oligarch", Zone::Battlefield);
+    let murder = put(&mut game, P, "Murder", Zone::Hand);
+    let second = put(&mut game, P, "Murder", Zone::Hand);
+    let foreign_spirit = spawn(&mut game, Q, SPIRIT, Zone::Battlefield);
+
+    assert!(game.keywords(oligarch).contains(Keywords::VIGILANCE));
+    assert_eq!(game.keywords(foreign_spirit), Keywords::FLYING);
+    activate(&mut game, seraph, 0, None);
+    settle(&mut game);
+    assert!(game.keywords(seraph).contains(Keywords::VIGILANCE));
+    assert!(!game.keywords(seraph).contains(Keywords::DEATHTOUCH));
+    activate(&mut game, seraph, 1, None);
+    settle(&mut game);
+    assert!(game.keywords(seraph).contains(Keywords::DEATHTOUCH));
+
+    cast(&mut game, murder, Some(Target::Card(oligarch)));
+    resolve_triggers(&mut game);
+    assert_eq!(spirit_count(&game, P), 2);
+    cast(&mut game, second, Some(Target::Card(seraph)));
+    resolve_triggers(&mut game);
+    assert_eq!(spirit_count(&game, P), 6);
+    for owned in game.controlled_token_ids(P) {
+        assert_eq!(
+            game.keywords(owned),
+            Keywords::FLYING
+                .union(Keywords::VIGILANCE)
+                .union(Keywords::LIFELINK)
+        );
+        assert_eq!(game.object_view(owned).colors, 5);
+    }
+}
+
+#[test]
+fn knight_and_pontiff_charge_distinct_sacrifices_and_knight_supplies_afterlife_three() {
+    let mut game = scenario(P);
+    let knight = put(&mut game, P, "Knight of the Last Breath", Zone::Battlefield);
+    let pontiff = put(&mut game, P, "Pitiless Pontiff", Zone::Battlefield);
+    let nontoken = put(&mut game, P, "Bear Cub", Zone::Battlefield);
+    let token = spawn(&mut game, P, SPIRIT, Zone::Battlefield);
+    let announce = |game: &mut Game, card| {
+        act(
+            game,
+            Action::AnnounceActivate {
+                card,
+                ability: 0,
+                counter_payment: Counters::default(),
+            },
+        )
+    };
+    let sacrifice = |game: &Game, card| Action::ChooseAdditionalCost {
+        object: game.object_ref(card),
+    };
+    announce(&mut game, knight);
+    let itself = sacrifice(&game, knight);
+    let rejected_token = sacrifice(&game, token);
+    reject(&mut game, itself);
+    reject(&mut game, rejected_token);
+    let other = sacrifice(&game, nontoken);
+    act(&mut game, other);
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(spirit_count(&game, P), 2);
+
+    announce(&mut game, pontiff);
+    let itself = sacrifice(&game, pontiff);
+    reject(&mut game, itself);
+    let payable = sacrifice(&game, token);
+    act(&mut game, payable);
+    pay(&mut game);
+    settle(&mut game);
+    let granted = Keywords::DEATHTOUCH.union(Keywords::INDESTRUCTIBLE);
+    assert!(game.keywords(pontiff).contains(granted));
+
+    let murder = put(&mut game, P, "Murder", Zone::Hand);
+    cast(&mut game, murder, Some(Target::Card(knight)));
+    resolve_triggers(&mut game);
+    assert_eq!(spirit_count(&game, P), 4);
+    game.begin_step(Step::Cleanup);
+    assert!(!game.keywords(pontiff).intersects(granted));
+}
+
+#[test]
+fn ethereal_absolution_modifies_both_battlefields_and_checks_the_exact_exile_receipt() {
+    let mut game = scenario(P);
+    let curse = put(&mut game, P, "Ethereal Absolution", Zone::Battlefield);
+    let ally = put(&mut game, P, "Bear Cub", Zone::Battlefield);
+    let enemy = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
+    let friendly_grave = put(&mut game, P, "Bear Cub", Zone::Graveyard);
+    let spell = put(&mut game, Q, "Shock", Zone::Graveyard);
+    let enemy_grave = put(&mut game, Q, "Bear Cub", Zone::Graveyard);
+    assert_eq!(
+        game.stats(ally),
+        Stats {
+            power: 3,
+            toughness: 3
+        }
+    );
+    assert_eq!(
+        game.stats(enemy),
+        Stats {
+            power: 1,
+            toughness: 1
+        }
+    );
+    let illegal = Action::ChooseTarget {
+        target: Target::Card(friendly_grave),
+    };
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: curse,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    reject(&mut game, illegal);
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(spell),
+        },
+    );
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(spell).zone, Zone::Exile);
+    assert_eq!(spirit_count(&game, P), 0);
+
+    activate(&mut game, curse, 0, Some(Target::Card(enemy_grave)));
+    settle(&mut game);
+    assert_eq!(game.object_view(enemy_grave).zone, Zone::Exile);
+    assert_eq!(spirit_count(&game, P), 1);
+}
+
+fn select_clause(game: &mut Game, kind: CastCostClause) {
+    let clause = game
+        .observe(P)
+        .cast_costs
+        .unwrap()
+        .clauses
+        .iter()
+        .position(|cost| cost.clause == kind && !cost.paid)
+        .unwrap() as u16;
+    act(game, Action::ChooseCastCost { clause });
+}
+
+#[test]
+fn final_payment_accepts_either_cost_and_destroys_the_bound_target() {
+    let mut game = scenario(P);
+    let payment = put(&mut game, P, "Final Payment", Zone::Hand);
+    let enchantment = put(&mut game, P, "Glorious Anthem", Zone::Battlefield);
+    let enemy = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
+    act(&mut game, Action::AnnounceCast { card: payment });
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(enemy),
+        },
+    );
+    act(&mut game, Action::BeginOrderedCosts);
+    select_clause(&mut game, CastCostClause::Additional);
+    let sacrifice = Action::ChooseAdditionalCost {
+        object: game.object_ref(enchantment),
+    };
+    for pay_life in [false, true] {
+        let mut branch = game.clone();
+        act(
+            &mut branch,
+            if pay_life {
+                Action::ChooseAdditionalLife
+            } else {
+                sacrifice.clone()
+            },
+        );
+        select_clause(&mut branch, CastCostClause::Mana);
+        pay(&mut branch);
+        settle(&mut branch);
+        assert_eq!(branch.object_view(enemy).zone, Zone::Graveyard);
+        assert_eq!(branch.state.players[0].life, if pay_life { 15 } else { 20 });
+        assert_eq!(
+            branch.object_view(enchantment).zone,
+            if pay_life {
+                Zone::Battlefield
+            } else {
+                Zone::Graveyard
+            }
+        );
+    }
+}
+
+#[test]
+fn kaya_s_wrath_gains_life_only_for_actual_destructions_under_its_caster() {
+    let mut game = scenario(P);
+    let controlled = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
+    game.state.objects[controlled as usize].controller = P;
+    let foreign = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    game.state.objects[foreign as usize].controller = Q;
+    let survivor = put(&mut game, P, "Bear Cub", Zone::Battlefield);
+    game.state.objects[survivor as usize].gained_keywords = Keywords::INDESTRUCTIBLE;
+    let spell = put(&mut game, P, "Kaya's Wrath", Zone::Hand);
+    cast(&mut game, spell, None);
+    settle(&mut game);
+    assert_eq!(game.object_view(controlled).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(foreign).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(survivor).zone, Zone::Battlefield);
+    assert_eq!(game.state.players[0].life, 21);
+}
+
+fn announce_activation(game: &mut Game, card: CardId, ability: u16) {
+    act(
+        game,
+        Action::AnnounceActivate {
+            card,
+            ability,
+            counter_payment: Counters::default(),
+        },
+    );
+}
+
+#[test]
+fn kaya_orzhov_usurper_uses_same_graveyard_permanent_threshold_and_exiled_ownership() {
+    let mut game = scenario(P);
+    let kaya = put(&mut game, P, "Kaya, Orzhov Usurper", Zone::Hand);
+    let creature = put(&mut game, Q, "Bear Cub", Zone::Graveyard);
+    let spell = put(&mut game, Q, "Shock", Zone::Graveyard);
+    let friendly = put(&mut game, P, "Shock", Zone::Graveyard);
+    let land = put(&mut game, Q, "Forest", Zone::Battlefield);
+    let cheap = put(&mut game, Q, "Springleaf Drum", Zone::Battlefield);
+    cast(&mut game, kaya, None);
+    settle(&mut game);
+    assert_eq!(game.counter_count(kaya, CounterKind::Loyalty), 3);
+    let mut plus = game.clone();
+    announce_activation(&mut plus, kaya, 0);
+    act(
+        &mut plus,
+        Action::ChooseTarget {
+            target: Target::Card(creature),
+        },
+    );
+    reject(
+        &mut plus,
+        Action::ChooseTarget {
+            target: Target::Card(friendly),
+        },
+    );
+    act(
+        &mut plus,
+        Action::ChooseTarget {
+            target: Target::Card(spell),
+        },
+    );
+    if plus.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut plus, Action::FinishTargets);
+    }
+    settle(&mut plus);
+    assert_eq!(plus.object_view(creature).zone, Zone::Exile);
+    assert_eq!(plus.object_view(spell).zone, Zone::Exile);
+    assert_eq!(plus.state.players[0].life, 22);
+    assert_eq!(plus.counter_count(kaya, CounterKind::Loyalty), 4);
+
+    announce_activation(&mut game, kaya, 1);
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(land),
+        },
+    );
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(cheap),
+        },
+    );
+    settle(&mut game);
+    assert_eq!(game.object_view(cheap).zone, Zone::Exile);
+
+    game.move_object(creature, Zone::Exile);
+    game.move_object(friendly, Zone::Exile);
+    game.add_counter(kaya, CounterKind::Loyalty, 4);
+    game.state.turn += 1;
+    activate(&mut game, kaya, 2, Some(Target::Player(Q)));
+    settle(&mut game);
+    assert_eq!(
+        (game.state.players[0].life, game.state.players[1].life),
+        (22, 18)
+    );
+}
+
+fn split(game: &mut Game, source: CardId, half: SplitHalf, target: Target) {
+    act(
+        game,
+        Action::AnnounceSplit {
+            card: source,
+            half,
+            method: CastMethod::Normal,
+            flash_surcharge: false,
+        },
+    );
+    choose(game, |action| {
+        matches!(action, Action::ChooseSpellCost { .. })
+    });
+    act(game, Action::ChooseTarget { target });
+    pay(game);
+}
+
+#[test]
+fn consecrate_and_consume_choose_independent_draw_and_greatest_power_routes() {
+    let mut game = scenario(P);
+    let card = put(&mut game, P, "Consecrate // Consume", Zone::Hand);
+    let corpse = put(&mut game, Q, "Bear Cub", Zone::Graveyard);
+    let large = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    let small = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
+    let mut consecrate = game.clone();
+    split(&mut consecrate, card, SplitHalf::Left, Target::Card(corpse));
+    settle(&mut consecrate);
+    assert_eq!(consecrate.object_view(card).zone, Zone::Graveyard);
+    assert_eq!(consecrate.object_view(corpse).zone, Zone::Exile);
+    assert_eq!(consecrate.state.players[0].cards_drawn_this_turn, 1);
+
+    split(&mut game, card, SplitHalf::Right, Target::Player(Q));
+    pass_pair(&mut game);
+    let small = Action::Sacrifice {
+        object: game.object_ref(small),
+    };
+    reject(&mut game, small);
+    let large = Action::Sacrifice {
+        object: game.object_ref(large),
+    };
+    act(&mut game, large);
+    assert_eq!(game.state.players[0].life, 23);
+}
+
+#[test]
+fn revival_and_revenge_distinguish_owned_small_creatures_and_odd_life_totals() {
+    let mut game = scenario(P);
+    let card = put(&mut game, P, "Revival // Revenge", Zone::Hand);
+    let corpse = put(&mut game, P, "Bear Cub", Zone::Graveyard);
+    let mut revival = game.clone();
+    split(&mut revival, card, SplitHalf::Left, Target::Card(corpse));
+    settle(&mut revival);
+    assert_eq!(revival.object_view(corpse).zone, Zone::Battlefield);
+    game.state.players[0].life = 7;
+    game.state.players[1].life = 15;
+    split(&mut game, card, SplitHalf::Right, Target::Player(Q));
+    settle(&mut game);
+    assert_eq!(
+        (game.state.players[0].life, game.state.players[1].life),
+        (14, 7)
+    );
+}
+
+#[test]
+fn locket_and_guildmage_use_exact_mana_options_and_target_categories() {
+    let mut game = scenario(P);
+    let locket = put(&mut game, P, "Orzhov Locket", Zone::Battlefield);
+    for color in [0, 2] {
+        let mut production = [0; 6];
+        production[color] = 1;
+        assert!(game.legal_actions().iter().any(|action| matches!(action,
+            Action::ActivateMana { card, production: actual, .. }
+                if *card == locket && *actual == production
+        )));
+    }
+    game.state.players[0].mana = [2, 0, 2, 0, 0, 0];
+    announce_activation(&mut game, locket, 1);
+    choose(&mut game, |action| {
+        matches!(action, Action::ChooseActivationCost { .. })
+    });
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(locket).zone, Zone::Graveyard);
+    assert_eq!(game.state.players[0].cards_drawn_this_turn, 2);
+
+    game.state.players[0].mana = [8; 6];
+    let guildmage = put(&mut game, P, "Syndicate Guildmage", Zone::Battlefield);
+    let large = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    let small = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
+    game.add_counter(large, CounterKind::PlusOne, 1);
+    announce_activation(&mut game, guildmage, 0);
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(small),
+        },
+    );
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(large),
+        },
+    );
+    pay(&mut game);
+    settle(&mut game);
+    assert!(game.object_view(large).tapped);
+    assert!(game.object_view(guildmage).tapped);
+
+    game.untap_objects(&[guildmage], untap_rules::UntapCause::Effect);
+    announce_activation(&mut game, guildmage, 1);
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(P),
+        },
+    );
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(Q),
+        },
+    );
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.state.players[1].life, 18);
 }

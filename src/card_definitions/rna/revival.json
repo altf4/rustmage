@@ -105,5 +105,6 @@
     "index": 0,
     "sha256": "754bc1c07197bcd33a4bef015c9425284e92603d733448e1c5ee6a354846d480"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_artifacts_orzhov.rs::revival_and_revenge_distinguish_owned_small_creatures_and_odd_life_totals"
 }

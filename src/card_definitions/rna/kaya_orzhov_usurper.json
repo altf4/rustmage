@@ -90,5 +90,6 @@
     "oracle_text_sha256": "4d88dabccb3e3813c281400df0568c97207466a3d463aecb84aa47f5d7052251",
     "response_sha256": "c32ba147cdc32606cf3dd8e4599222016f0139bc4171817f979cfe95d258689e"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_artifacts_orzhov.rs::kaya_orzhov_usurper_uses_same_graveyard_permanent_threshold_and_exiled_ownership"
 }

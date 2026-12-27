@@ -75,5 +75,6 @@
     "oracle_text_sha256": "2f767fbee36b45326c1965993fea3757de295ea24d06328068b3b445a2ee1463",
     "response_sha256": "c32ba147cdc32606cf3dd8e4599222016f0139bc4171817f979cfe95d258689e"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_artifacts_orzhov.rs::bell_haunt_orders_the_discard_and_life_gain_and_thrull_drains_independently"
 }

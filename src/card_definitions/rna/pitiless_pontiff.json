@@ -95,5 +95,6 @@
     "oracle_text_sha256": "a0a847a6a9a44935dbbec4be2f68e33d7930ebae38ae2d949e686a807752c71f",
     "response_sha256": "c32ba147cdc32606cf3dd8e4599222016f0139bc4171817f979cfe95d258689e"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_artifacts_orzhov.rs::knight_and_pontiff_charge_distinct_sacrifices_and_knight_supplies_afterlife_three"
 }

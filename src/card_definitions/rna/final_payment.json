@@ -65,5 +65,6 @@
     "oracle_text_sha256": "59fca3e07cedd9784184c9fcc211b16b572ed430ff0b2a499dd1afb63ee9242a",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_artifacts_orzhov.rs::final_payment_accepts_either_cost_and_destroys_the_bound_target"
 }

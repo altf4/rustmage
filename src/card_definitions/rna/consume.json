@@ -120,5 +120,6 @@
     "index": 1,
     "sha256": "ffca7154a0c53cde6835d343066998851da160254b5e37d3dda7acfc154540eb"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_artifacts_orzhov.rs::consecrate_and_consume_choose_independent_draw_and_greatest_power_routes"
 }
