@@ -281,6 +281,16 @@ impl Game {
                         (1, None, true, None)
                     }
                     TriggerCondition::CreatureCardEntersYourGraveyard => (1, None, true, owner),
+                    TriggerCondition::CardEntersGraveyard(relation) => (
+                        u16::MAX,
+                        None,
+                        true,
+                        match relation {
+                            CastRelation::You => owner,
+                            CastRelation::Opponent => Some(source.controller.other()),
+                            CastRelation::Any => None,
+                        },
+                    ),
                     TriggerCondition::PermanentCardsEnterYourGraveyard => {
                         (crate::cards::PERMANENT_KINDS, None, false, owner)
                     }
@@ -357,7 +367,7 @@ impl Game {
             .filter(move |&object| {
                 self.object_ref(object.card) == object
                     && self.state.objects[object.card as usize].zone == Zone::Graveyard
-                    && self.current_kinds(object.card) & kinds != 0
+                    && (kinds == u16::MAX || self.current_kinds(object.card) & kinds != 0)
             })
     }
 

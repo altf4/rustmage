@@ -875,3 +875,110 @@ fn filtered_nonmana_observers_use_the_exact_departing_effective_source() {
     settle(&mut game);
     assert_eq!(game.state.players[0].life, 22);
 }
+
+const HAUNT: CardRules = CardRules {
+    effect: Effect::Creature(3, 3),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::CardEntersGraveyard(CastRelation::Opponent),
+        targets: TargetPlan::NONE,
+        program: &[Instruction::PutCounters {
+            subject: Subject::Source,
+            kind: CounterKind::PlusOne,
+            amount: 1,
+        }],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn related_graveyard_arrivals_count_each_physical_card_by_owner_after_a_batch() {
+    let _fixture = fixture_rules::activate(&[(Card::GrizzlyBears, &HAUNT)]);
+    for player in [Player::P0, Player::P1] {
+        let mut game = scenario(player);
+        let opponent = player.other();
+        let source = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+        let yours = put(&mut game, player, "Shock", Zone::Hand);
+        let creature = put(&mut game, opponent, "Bear Cub", Zone::Battlefield);
+        game.change_controller(game.object_ref(creature), player);
+        let land = put(&mut game, opponent, "Island", Zone::Library);
+        let instant = put(&mut game, opponent, "Shock", Zone::Hand);
+        let token = game.create_token_batch_capture(
+            opponent,
+            Card::from_catalogue_id(5290),
+            1,
+            false,
+            None,
+            true,
+        )[0];
+        let copy = put(&mut game, opponent, "Shock", Zone::Stack);
+        game.state.objects[copy as usize].copy_kind = CopyKind::Spell;
+        let already = put(&mut game, opponent, "Shock", Zone::Graveyard);
+        let events = game.move_objects_raw(
+            &[yours, creature, land, instant, token.card, copy, already],
+            Zone::Graveyard,
+        );
+        game.finish_zone_events(&events, &[]);
+        let mut receipts: Vec<_> = game
+            .state
+            .pending_triggers
+            .iter()
+            .map(|item| item.event_object.as_ref().unwrap().object)
+            .collect();
+        receipts.sort_unstable_by_key(|object| object.card);
+        assert_eq!(
+            receipts,
+            [creature, land, instant].map(|id| game.object_ref(id))
+        );
+        game.prepare_triggers();
+        while matches!(game.state.pending, Pending::OrderTriggers { .. }) {
+            choose(&mut game, |action| {
+                matches!(action, Action::PutTrigger { .. })
+            });
+        }
+        settle(&mut game);
+        assert_eq!(game.counter_count(source, CounterKind::PlusOne), 3);
+    }
+}
+
+#[test]
+fn related_graveyard_arrivals_use_post_move_observers_and_real_destinations() {
+    let _fixture = fixture_rules::activate(&[(Card::GrizzlyBears, &HAUNT)]);
+    let mut game = scenario(Player::P0);
+    let source = put(&mut game, Player::P0, "Grizzly Bears", Zone::Battlefield);
+    let creature = put(&mut game, Player::P1, "Bear Cub", Zone::Battlefield);
+    let replacement = put(
+        &mut game,
+        Player::P0,
+        "Leyline of the Void",
+        Zone::Battlefield,
+    );
+    game.move_object(creature, Zone::Graveyard);
+    assert_eq!(game.object_view(creature).zone, Zone::Exile);
+    assert!(game.state.pending_triggers.is_empty());
+    game.move_object(replacement, Zone::Exile);
+
+    let mut suppressed = game.clone();
+    put(
+        &mut suppressed,
+        Player::P1,
+        "Hushbringer",
+        Zone::Battlefield,
+    );
+    let dying = put(&mut suppressed, Player::P1, "Bear Cub", Zone::Battlefield);
+    suppressed.move_object(dying, Zone::Graveyard);
+    assert_eq!(suppressed.object_view(dying).zone, Zone::Graveyard);
+    assert!(suppressed.state.pending_triggers.is_empty());
+    let discarded = put(&mut suppressed, Player::P1, "Shock", Zone::Hand);
+    suppressed.move_object(discarded, Zone::Graveyard);
+    suppressed.prepare_triggers();
+    settle(&mut suppressed);
+    assert_eq!(suppressed.counter_count(source, CounterKind::PlusOne), 1);
+
+    let dying = put(&mut game, Player::P1, "Bear Cub", Zone::Battlefield);
+    let sources = game.death_trigger_sources();
+    let events = game.move_objects_raw(&[source, dying], Zone::Graveyard);
+    game.finish_zone_events(&events, &sources);
+    assert_eq!(game.object_view(source).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(dying).zone, Zone::Graveyard);
+    assert!(game.state.pending_triggers.is_empty());
+}

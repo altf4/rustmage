@@ -12855,6 +12855,8 @@ pub enum TriggerCondition {
     CreatureCardsEnterYourGraveyard,
     /// One trigger for each matching physical card, including simultaneous arrivals.
     CreatureCardEntersYourGraveyard,
+    /// One post-move trigger for each physical card entering a related player's graveyard.
+    CardEntersGraveyard(CastRelation),
     /// One simultaneous batch of physical creature cards arriving in any graveyards.
     CreatureCardsEnterAnyGraveyard,
     /// Each physical creature card, without counting an arrival from the battlefield.

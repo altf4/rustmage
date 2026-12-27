@@ -225,6 +225,7 @@ impl Game {
                             | TriggerCondition::CreatureCardsEnterYourGraveyard
                             | TriggerCondition::CreatureCardsEnterAnyGraveyard
                             | TriggerCondition::CreatureCardEntersAnyGraveyardExceptFromBattlefield
+                            | TriggerCondition::CardEntersGraveyard(_)
                             | TriggerCondition::LandCardEntersYourGraveyard
                             | TriggerCondition::CreatureCardEntersYourGraveyard
                             | TriggerCondition::LandCardsEnterYourGraveyard
