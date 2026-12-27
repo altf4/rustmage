@@ -11650,11 +11650,14 @@ pub enum CounterKind {
     Hour,
     Blood,
     Hit,
+    Gold,
+    Corpse,
+    Phylactery,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CounterKind {
     /// Stable allocation order for mixed counter costs; existing kinds stay first.
-    pub const ALL: [Self; 96] = [
+    pub const ALL: [Self; 99] = [
         Self::PlusOne,
         Self::MinusOne,
         Self::Stun,
@@ -11751,6 +11754,9 @@ impl CounterKind {
         Self::Hour,
         Self::Blood,
         Self::Hit,
+        Self::Gold,
+        Self::Corpse,
+        Self::Phylactery,
     ];
     #[doc(hidden)]
     pub const fn history_bit(self) -> u128 {
@@ -11852,6 +11858,9 @@ impl CounterKind {
                 | Self::Hour
                 | Self::Blood
                 | Self::Hit
+                | Self::Gold
+                | Self::Corpse
+                | Self::Phylactery
         )
     }
 }
