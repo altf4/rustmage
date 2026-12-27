@@ -287,13 +287,14 @@ fn a_control_wave_uses_current_controller_and_either_seat_can_keep_the_blessing(
 
 #[test]
 fn a_projected_mana_payment_can_unblank_ascend_and_read_the_new_blessing() {
+    let ascender = card("Hill Giant");
     let _rules = fixture_rules::activate(&[
-        (Card::LlanowarElves, &ASCENDING_CREATURE),
+        (ascender, &ASCENDING_CREATURE),
         (card("Sludge Monster"), &SACRIFICE_MANA),
     ]);
     let player = Player::P0;
     let mut game = scenario(player);
-    let source = put(&mut game, player, "Llanowar Elves", Zone::Battlefield);
+    let source = spawn(&mut game, player, ascender, Zone::Battlefield);
     let suppression = put(&mut game, player, "Sludge Monster", Zone::Battlefield);
     game.add_counter(source, CounterKind::Slime, 1);
     let required = put(&mut game, player, "Bear Cub", Zone::Battlefield);
