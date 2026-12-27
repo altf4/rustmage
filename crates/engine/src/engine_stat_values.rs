@@ -640,6 +640,7 @@ impl Game {
             }
             StatValue::SourceEquipmentCount | StatValue::SourceAuraOrEquipmentCount => {
                 let objects = || {
+                    legality_work::relation_reads(world.game().state.objects.len());
                     legality_work::rows(&world.game().state.objects)
                         .iter()
                         .enumerate()
