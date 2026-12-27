@@ -521,20 +521,24 @@ pub(super) fn inventory<W: CharacteristicWorld + ?Sized>(
     id: CardId,
     stage: InventoryStage,
 ) -> Vec<Descriptor> {
-    inventory_with_shared(world, id, stage, true)
+    let index = ability_evaluation::link_index(world);
+    inventory_with_shared(world, id, stage, index.as_deref(), true)
 }
 
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn local_abilities<W: CharacteristicWorld + ?Sized>(
     world: &W,
     id: CardId,
 ) -> Vec<Descriptor> {
-    inventory_with_shared(world, id, InventoryStage::Live, false)
+    let index = ability_evaluation::link_index(world);
+    inventory_with_shared(world, id, InventoryStage::Live, index.as_deref(), false)
 }
 
 fn inventory_with_shared<W: CharacteristicWorld + ?Sized>(
     world: &W,
     id: CardId,
     stage: InventoryStage,
+    index: Option<&LinkIndex>,
     include_shared: bool,
 ) -> Vec<Descriptor> {
     let source = world.object(id);
@@ -547,9 +551,8 @@ fn inventory_with_shared<W: CharacteristicWorld + ?Sized>(
     let check_available = stage == InventoryStage::Live;
     let mut result = Vec::new();
     let mut query = None;
-    let index = ability_evaluation::link_index(world);
     for link in relevant_links(
-        index.as_deref(),
+        index,
         world.game().state.borrowed_links.as_deref(),
         recipient,
         include_shared,

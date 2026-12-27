@@ -116,23 +116,22 @@ fn resolved_mana_grants<W: CharacteristicWorld + ?Sized>(
 }
 
 fn controller_statistic(root: StatValue) -> bool {
-    let mut pending = vec![root];
-    while let Some(value) = pending.pop() {
-        match value {
+    let independent = std::cell::Cell::new(true);
+    linear::stat(root, |value| {
+        let available = match value {
             StatValue::Fixed(_)
             | StatValue::LargestControlledCreatureTypeGroup
-            | StatValue::LifeGainedThisTurn => {}
+            | StatValue::LifeGainedThisTurn => true,
             StatValue::Count(filter)
             | StatValue::CountAllKinds(filter)
-            | StatValue::OwnTurnCountAtLeast { filter, .. }
-                if !filter.other => {}
-            StatValue::ControlledCreaturePowerAtLeast { other: false, .. } => {}
-            StatValue::AtLeast { value, .. } => pending.push(*value),
-            StatValue::Sum(values) => pending.extend_from_slice(values),
-            _ => return false,
-        }
-    }
-    true
+            | StatValue::OwnTurnCountAtLeast { filter, .. } => !filter.other,
+            StatValue::ControlledCreaturePowerAtLeast { other, .. } => !other,
+            _ => false,
+        };
+        independent.set(independent.get() && available);
+        0
+    });
+    independent.into_inner()
 }
 
 impl TypeFacts {
