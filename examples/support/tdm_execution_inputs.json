@@ -10525,7 +10525,7 @@
     "src/card_definitions/m19/spit_flame.json": "1b9d3a11553a17fe875a01471db92eabe6f170e0b5c4d18d1d621eee6907d2aa",
     "src/card_definitions/m19/spit_flame.rs": "7089e765d0d97c2ef6db15f2914ed82568f824c765b3422671f07f0e10a2a9e1",
     "src/card_definitions/m19/star_crowned_stag.json": "ce95ee229271c4ed52269e399c9ac930f536d833d28b9510275ae32416ca96b6",
-    "src/card_definitions/m19/star_crowned_stag.rs": "af3f992b0fd2b97ef29b82b58a1ac6f70570f81270b6496d34cd89fdb83d851e",
+    "src/card_definitions/m19/star_crowned_stag.rs": "56ca8fe4e6832a84ad3dede81ddb2a1e2970bd8d1153c70ab689627d0d37d01d",
     "src/card_definitions/m19/stitcher_s_supplier.json": "6e5f5c03c0b9cf060fa9910d872a5a7763698b0c6209b00c3282fcaca27d8e43",
     "src/card_definitions/m19/stitcher_s_supplier.rs": "dddde777ec7e81a5214538857af677d1f2f4cd03f25a648fd175c18a5757723b",
     "src/card_definitions/m19/stone_quarry.json": "cc988b80b7b134f89496fbab8cb4b11bb8be337c1bf4d37f53812b6b15e58edb",

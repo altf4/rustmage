@@ -1,7 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfAttacks,
+        condition: TriggerCondition::SelfAttacksDefendingPlayer,
         targets: one(TargetRule::DefendingCreature),
         program: &[Instruction::Tap],
     }],

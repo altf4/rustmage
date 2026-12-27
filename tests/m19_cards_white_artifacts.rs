@@ -589,17 +589,24 @@ fn attacking_white_creatures_and_sword_bind_the_declared_attack_and_token_entry(
         act(&mut game, Action::Attack { card: id });
     }
     act(&mut game, Action::FinishAttackers);
-    for _ in 0..30 {
-        if game.state.pending == Pending::Priority && game.state.stack.is_empty() {
-            break;
+    for _ in 0..24 {
+        match game.state.pending {
+            Pending::Priority if game.state.stack.is_empty() => break,
+            Pending::Priority => act(&mut game, Action::Pass),
+            Pending::OrderTriggers { .. } => {
+                choose(&mut game, |action| {
+                    matches!(action, Action::PutTrigger { .. })
+                });
+            }
+            Pending::Targets { .. } => {
+                choose(&mut game, |action| {
+                    matches!(action, Action::ChooseTarget {
+                    target: Target::Card(id),
+                } if *id == defender || *id == warleader)
+                });
+            }
+            _ => panic!("unexpected combat trigger choice {:?}", game.state.pending),
         }
-        choose(&mut game, |action| match action {
-            Action::ChooseTarget {
-                target: Target::Card(id),
-            } => *id == defender || *id == warleader,
-            Action::Concede => false,
-            _ => true,
-        });
     }
     assert!(game.object_view(defender).tapped);
     assert!(game.keywords(warleader).contains(Keywords::FLYING));
