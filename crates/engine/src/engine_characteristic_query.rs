@@ -30,6 +30,7 @@ pub(super) fn record_legendary_creature_stat_walk() {
 struct StatProviderIndex {
     shared: Vec<CardId>,
     local_positions: linear::IdMap<usize>,
+    battlefield_counts: [RefCell<Vec<(CountFilter, i128)>>; 2],
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -246,6 +247,25 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
     }
     fn stat_value(&self, value: StatValue, source: ObjectRef, owner: Player) -> i128 {
         let evaluate = || self.game.stat_value_in_world(self, value, source, owner);
+        if let Some(providers) = &self.stat_providers
+            && let StatValue::Count(filter) = value
+            && filter.zone == CountZone::Battlefield
+            && !filter.other
+        {
+            // These filters never consult the source incarnation. Reuse the
+            // result only among queries against this same borrowed world.
+            let counts = &providers.battlefield_counts[owner.index()];
+            {
+                let cached = counts.borrow();
+                legality_work::charge(cached.len());
+                if let Some(&(_, count)) = cached.iter().find(|(prior, _)| *prior == filter) {
+                    return count;
+                }
+            }
+            let count = evaluate();
+            counts.borrow_mut().push((filter, count));
+            return count;
+        }
         if self.stat_providers.is_some() && value == StatValue::LegendaryCreaturesYouControl {
             *self.legendary_creature_counts[owner.index()].get_or_init(evaluate)
         } else {
