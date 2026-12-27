@@ -64,7 +64,7 @@ const RESTRICTED_GATE: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[tap(
         &[Instruction::AddMana(ManaProduction::Choice {
-            mask: (1 << ChoiceColor::White.index()) | (1 << ChoiceColor::Colorless.index()),
+            mask: 0b10_0001,
             amount: 1,
         })],
         ActivationGuard::Never,
