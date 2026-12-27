@@ -6560,6 +6560,12 @@ pub enum Instruction {
     ModalOncePerTurn(&'static [SpellMode]),
     /// Immediately lose the game, independently of life total or state-based actions.
     LoseGame(PlayerSet),
+    /// Each affected player loses if they own enough exiled cards with the named counter.
+    LoseGameIfExiledCardsWithCounter {
+        players: PlayerSet,
+        kind: CounterKind,
+        minimum: u16,
+    },
     WinGame,
     /// Win if the resolving controller has no cards in their library.
     WinIfLibraryEmpty,
@@ -7351,6 +7357,8 @@ pub enum Instruction {
     ExileAllCreaturesRemember,
     /// Remember the exact physical cards actually exiled by this target group.
     ExileTargetsRemember,
+    /// Exile exact targets and put this counter on each physical card that arrives.
+    ExileTargetCardsWithCounter(CounterKind),
     ExileTargetsReplaceWithSharedTypes,
     IfTargetHasUnearth {
         skip: usize,
@@ -11637,11 +11645,12 @@ pub enum CounterKind {
     Knowledge,
     Hour,
     Blood,
+    Hit,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CounterKind {
     /// Stable allocation order for mixed counter costs; existing kinds stay first.
-    pub const ALL: [Self; 95] = [
+    pub const ALL: [Self; 96] = [
         Self::PlusOne,
         Self::MinusOne,
         Self::Stun,
@@ -11737,6 +11746,7 @@ impl CounterKind {
         Self::Knowledge,
         Self::Hour,
         Self::Blood,
+        Self::Hit,
     ];
     #[doc(hidden)]
     pub const fn history_bit(self) -> u128 {
@@ -11837,6 +11847,7 @@ impl CounterKind {
                 | Self::Knowledge
                 | Self::Hour
                 | Self::Blood
+                | Self::Hit
         )
     }
 }

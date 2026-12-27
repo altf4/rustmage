@@ -346,6 +346,7 @@ enum EntryCompletion {
     RememberMovedObjectsTo(Zone),
     GainReturnedToughness(Player),
     ExiledTypeReplacements,
+    CounterExiledCards(CounterKind),
     RememberRevealedLibrarySingleton(Box<[ObjectRef]>),
 }
 
@@ -1147,6 +1148,26 @@ impl Game {
             .then(|| EntryCompletion::LinkedExileReturns(Box::new(triggers.into())));
         self.stage_entries_inner(moves, None, None, None, None, completion);
     }
+    pub(super) fn exile_target_cards_with_counter(&mut self, item: &SpellView, kind: CounterKind) {
+        let moves = item
+            .targets
+            .iter()
+            .filter(|bound| self.same_target_object(**bound))
+            .filter_map(|bound| bound.object)
+            .map(|target| self.entry_move(target.card, Zone::Exile, false))
+            .collect::<Vec<_>>();
+        if !moves.is_empty() {
+            self.stage_entries_inner(
+                moves,
+                None,
+                None,
+                None,
+                None,
+                Some(EntryCompletion::CounterExiledCards(kind)),
+            );
+        }
+    }
+
     pub(super) fn stage_exile_for_type_replacements(&mut self, moves: Vec<EntryMove>) {
         self.stage_entries_inner(
             moves,
@@ -2618,6 +2639,21 @@ impl Game {
                     })
                     .collect(),
             );
+        }
+        if let Some(EntryCompletion::CounterExiledCards(kind)) = batch.completion {
+            let arrivals = events
+                .iter()
+                .filter(|event| event.moved && event.destination == Zone::Exile)
+                .flat_map(ZoneChange::objects_after);
+            for object in arrivals {
+                let card = &self.state.objects[object.card as usize];
+                if card.zone == Zone::Exile
+                    && card.is_card()
+                    && self.object_ref(object.card) == object
+                {
+                    self.add_counter(object.card, kind, 1);
+                }
+            }
         }
         if let Some(EntryCompletion::RememberMovesTo(destination)) = batch.completion {
             let count = events

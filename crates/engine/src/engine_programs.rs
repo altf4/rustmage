@@ -3728,7 +3728,9 @@ impl Game {
                         )
                     })
                     && wanted.is_none_or(|wanted| wanted == ordinal)
-                    && (!ability.program.contains(&Instruction::CopyCastSpellToOtherCreature)
+                    && (!ability
+                        .program
+                        .contains(&Instruction::CopyCastSpellToOtherCreature)
                         || stack.is_some_and(|position| {
                             self.visit_cast_copy_creature_destinations(
                                 &self.state.stack[position],
@@ -6254,10 +6256,13 @@ impl Game {
         let players = match set {
             PlayerSet::SourceOwner => [
                 item.source().and_then(|source| {
-                    self.state
-                        .objects
-                        .get(source.id as usize)
-                        .map(|object| object.owner)
+                    // A departed token's slot may already hold an object with a different owner.
+                    source.target_lki.map(|facts| facts.owner).or_else(|| {
+                        self.state
+                            .objects
+                            .get(source.id as usize)
+                            .map(|object| object.owner)
+                    })
                 }),
                 None,
             ],
@@ -12053,6 +12058,9 @@ impl Game {
                 Instruction::ExileAllCreaturesRemember => self.exile_all_creatures_remember(),
                 Instruction::ExileTargetsReplaceWithSharedTypes => {
                     self.start_exiled_type_replacements(&item);
+                }
+                Instruction::ExileTargetCardsWithCounter(kind) => {
+                    self.exile_target_cards_with_counter(&item, kind);
                 }
                 Instruction::ExileTargetsRemember => {
                     let ids = item
@@ -19210,10 +19218,30 @@ impl Game {
                         }
                     }
                 }
-                Instruction::LoseGame(set) => {
+                Instruction::LoseGame(set)
+                | Instruction::LoseGameIfExiledCardsWithCounter { players: set, .. } => {
                     let mut lost = [false; 2];
                     for player in self.program_players(set, &item) {
-                        lost[player.index()] = true;
+                        lost[player.index()] = match instruction {
+                            Instruction::LoseGameIfExiledCardsWithCounter {
+                                kind, minimum, ..
+                            } => {
+                                self.state
+                                    .objects
+                                    .iter()
+                                    .enumerate()
+                                    .filter(|&(id, object)| {
+                                        object.zone == Zone::Exile
+                                            && object.owner == player
+                                            && object.is_card()
+                                            && self.counter_count(id as CardId, kind) != 0
+                                    })
+                                    .take(usize::from(minimum))
+                                    .count()
+                                    >= usize::from(minimum)
+                            }
+                            _ => true,
+                        };
                     }
                     let lost = self.allowed_game_losses(lost);
                     self.chosen_player_loss_triggers(lost);

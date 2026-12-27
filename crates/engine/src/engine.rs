@@ -1634,6 +1634,7 @@ pub(crate) struct TargetingLki {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct SourceTargetLki {
+    owner: Player,
     controller: Player,
     kinds: u16,
     colors: u8,
@@ -1910,6 +1911,7 @@ impl SpellView {
             && self.kind != StackKind::Spell
         {
             source.target_lki = Some(SourceTargetLki {
+                owner: before.owner,
                 controller: before.controller,
                 kinds: before.kinds,
                 colors: before.colors,

@@ -354,3 +354,110 @@ fn power_toughness_switches_follow_the_current_stats_and_exact_incarnation() {
     assert_eq!(stats(&game, wall), (3, 2));
     assert!(game.observe(P).power_toughness_switches.is_empty());
 }
+
+const HIT_COUNTER_TRIGGER: CardRules = CardRules {
+    effect: Effect::Creature(3, 5),
+    keywords: Keywords::CANT_BE_BLOCKED,
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::PlayerDamaged {
+            subject: DamageSubject::Source,
+            combat_only: true,
+            opponent_only: false,
+            one_or_more: false,
+        },
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::DamagedPlayerPermanent {
+            kinds: 1,
+        })),
+        program: &[
+            Instruction::ExileTargetCardsWithCounter(CounterKind::Hit),
+            Instruction::LoseGameIfExiledCardsWithCounter {
+                players: PlayerSet::DamagedPlayer,
+                kind: CounterKind::Hit,
+                minimum: 3,
+            },
+            Instruction::ShuffleSourceIntoOwnerLibrary,
+        ],
+    }],
+    ..CardRules::EMPTY
+};
+
+fn hit_trigger(game: &mut Game, source: CardId, victim: CardId) {
+    game.apply_damage_batch(&[DamageEvent {
+        source: game.damage_source(source),
+        target: Target::Player(P.other()),
+        amount: 3,
+        combat: true,
+        preventable: true,
+    }]);
+    game.prepare_triggers();
+    act(
+        game,
+        Action::ChooseTarget {
+            target: Target::Card(victim),
+        },
+    );
+}
+
+#[test]
+fn exile_threshold_counts_distinct_owned_cards_instead_of_counters_or_control() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &HIT_COUNTER_TRIGGER)]);
+    for owns_target in [false, true] {
+        let mut game = scenario(P);
+        let source = put(&mut game, P.other(), "Grizzly Bears", Zone::Battlefield);
+        game.record_control(game.object_ref(source), P, None);
+        let owner = if owns_target { P.other() } else { P };
+        let victim = put(&mut game, owner, "Hill Giant", Zone::Battlefield);
+        game.record_control(game.object_ref(victim), P.other(), None);
+        for amount in [4, 1] {
+            let old = put(&mut game, P.other(), "Forest", Zone::Exile);
+            game.add_counter(old, CounterKind::Hit, amount);
+        }
+        let unrelated = put(&mut game, P, "Island", Zone::Exile);
+        game.add_counter(unrelated, CounterKind::Hit, 1);
+        hit_trigger(&mut game, source, victim);
+        settle(&mut game);
+        assert_eq!(game.object_view(victim).zone, Zone::Exile);
+        assert_eq!(game.object_view(victim).owner, owner);
+        assert_eq!(game.counter_count(victim, CounterKind::Hit), 1);
+        assert_eq!(game.outcome(), owns_target.then_some(Outcome::Winner(P)));
+        if !owns_target {
+            assert_eq!(game.object_view(source).zone, Zone::Library);
+            assert!(
+                game.state.players[P.other().index()]
+                    .library
+                    .contains(&source)
+            );
+        }
+    }
+}
+
+#[test]
+fn an_exiled_token_does_not_count_and_a_stale_sole_target_cancels_the_shuffle() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &HIT_COUNTER_TRIGGER)]);
+    let mut game = scenario(P);
+    let source = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    let token = Card::from_catalogue_id(5324);
+    game.create_tokens(P.other(), token, 1, false);
+    let victim = game
+        .observe(P)
+        .objects
+        .into_iter()
+        .find(|object| object.zone == Zone::Battlefield && object.card == token)
+        .unwrap()
+        .id;
+    for _ in 0..2 {
+        let old = put(&mut game, P.other(), "Forest", Zone::Exile);
+        game.add_counter(old, CounterKind::Hit, 1);
+    }
+    hit_trigger(&mut game, source, victim);
+
+    let mut stale = game.clone();
+    stale.move_object(victim, Zone::Graveyard);
+    settle(&mut stale);
+    assert_eq!(stale.object_view(source).zone, Zone::Battlefield);
+
+    settle(&mut game);
+    assert_eq!(game.outcome(), None);
+    assert_eq!(game.counter_count(victim, CounterKind::Hit), 0);
+    assert_eq!(game.object_view(source).zone, Zone::Library);
+}
