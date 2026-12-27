@@ -1,0 +1,59 @@
+{
+  "name": "Wrecking Beast",
+  "catalogue_id": 11410,
+  "oracle_id": "181a7b5a-3794-46ae-b6ff-48849ee1470f",
+  "facts_sha256": "3353c6d0684aa73e0e0bb7335694c669be056f10efd8ddeb9e73df4fd3bd7263",
+  "physical_metadata_sha256": "a8ed28f79c58b539ed2ee9452636a64adc72ccef05408c1d8fc873b2f833734d",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/w/WreckingBeast.java",
+  "java_sha256": "96fe80e98cd87a92638bf137b6caae5a6f41d08e7325cb7fcefb88a46bd00453",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/RiotAbility.java",
+      "sha256": "f5ac0166cc3802b50cf42ebffdef7d6bc9c409afdb69518f3f66d6b91924408e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/TrampleAbility.java",
+      "sha256": "a0e3aeaa0f5ede614d3fdaef33117e209fbcace32a90015732d65d6d5ef8133c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/ravnica-allegiance-release-notes-2019-01-16",
+  "scryfall_reference": {
+    "scryfall_id": "74e6f7be-4493-4081-ac67-d782ab2b3723",
+    "set": "rna",
+    "collector_number": "150",
+    "uri": "https://scryfall.com/card/rna/150/wrecking-beast?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/74e6f7be-4493-4081-ac67-d782ab2b3723",
+    "type_line": "Creature — Beast",
+    "oracle_text_sha256": "50c3d91a3992c63a7e7ed2f0c7a4eefa6d27b994c3dfc259f311f8a2da7d5380",
+    "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
+  },
+  "complete": false
+}

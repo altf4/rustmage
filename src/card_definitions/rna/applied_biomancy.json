@@ -1,0 +1,59 @@
+{
+  "name": "Applied Biomancy",
+  "catalogue_id": 11319,
+  "oracle_id": "93ee2ea1-4f9b-47dd-b7d4-b0ed5a26d719",
+  "facts_sha256": "77c25ce3b96e0377c22a2c5231a12e25017511aa1cd2ece479053399b90fcf76",
+  "physical_metadata_sha256": "f3d0e050734df1e8998d824b188e1d95a0c556854f3f1c1c3c1a2fef0b2c271f",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/a/AppliedBiomancy.java",
+  "java_sha256": "2a4b2af3346843228b5f088d4c41b5d1a3624ca3ae9cd3e83e85d1dba5e4deab",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/Mode.java",
+      "sha256": "cc76afebfd09b423d561e7d4b02efc38e7cd2f90ee24aee1d450075b961853cc"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnToHandTargetEffect.java",
+      "sha256": "188af7aa10129fa989431310176164a8309fdb40a104dc4f29970b99377879fd"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostTargetEffect.java",
+      "sha256": "a5c11133fd9545d40641b3a8dad43238f557c33d1371f210bc8bb351697fffe9"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/ravnica-allegiance-release-notes-2019-01-16",
+  "scryfall_reference": {
+    "scryfall_id": "f91ed618-7b0b-4a70-95ad-d9ed46e28692",
+    "set": "rna",
+    "collector_number": "153",
+    "uri": "https://scryfall.com/card/rna/153/applied-biomancy?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/f91ed618-7b0b-4a70-95ad-d9ed46e28692",
+    "type_line": "Instant",
+    "oracle_text_sha256": "1daa197ba12336ed41b738949c1d0203a92dbe2bec81f7afb55646946e357181",
+    "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
+  },
+  "complete": false
+}

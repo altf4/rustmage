@@ -1,0 +1,64 @@
+{
+  "name": "Angelic Exaltation",
+  "catalogue_id": 11166,
+  "oracle_id": "507d2f27-08a9-4938-b191-5734cda42ef2",
+  "facts_sha256": "924783317f38da22238369e6bfb15b697f1849bff15cdf8eae2b07519b9b475c",
+  "physical_metadata_sha256": "9fde8a64646e914bd4f4c3d18dd0a6f15d1e7e901fd363bff00cc967139e5199",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/a/AngelicExaltation.java",
+  "java_sha256": "949bfd8e21920953b3df943cb4e67fb83d33be5ce9098302ecb8b597427710ae",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/AttacksAloneControlledTriggeredAbility.java",
+      "sha256": "0e4f4629c0db74cd882e9f1774afb20468981ae2d2249669d00c5156753ac384"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/dynamicvalue/common/CreaturesYouControlCount.java",
+      "sha256": "17e5433bd06fd2d48cf22a5c5d105fb9081c3678b21ddad78dc78bac60281acd"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostTargetEffect.java",
+      "sha256": "a5c11133fd9545d40641b3a8dad43238f557c33d1371f210bc8bb351697fffe9"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/hint/common/CreaturesYouControlHint.java",
+      "sha256": "3587307af9d2076bedf7e11989233f7d41a70ea474e214cbc0bde8686745da24"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/ravnica-allegiance-release-notes-2019-01-16",
+  "scryfall_reference": {
+    "scryfall_id": "ee7b5ae5-0f6b-4f45-8597-4e6212d2ad0e",
+    "set": "rna",
+    "collector_number": "2",
+    "uri": "https://scryfall.com/card/rna/2/angelic-exaltation?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/ee7b5ae5-0f6b-4f45-8597-4e6212d2ad0e",
+    "type_line": "Enchantment",
+    "oracle_text_sha256": "ade260810af8f13db102bdfb254c02af43739bc233ebeca03c7f078867147bc1",
+    "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
+  },
+  "complete": false
+}

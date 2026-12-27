@@ -1,0 +1,64 @@
+{
+  "name": "Senate Griffin",
+  "catalogue_id": 11213,
+  "oracle_id": "7ddf9c12-8f75-481c-a218-d42f925c6503",
+  "facts_sha256": "3e88d3d6f363773d4652cdccccdf60c476f13283d3ffa318e45f356728fcbacc",
+  "physical_metadata_sha256": "7e49d7cf3ee95ad366769333e0f83fbc382b73b2fffa41f26ff486494d1799de",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SenateGriffin.java",
+  "java_sha256": "ea2a909fa98d948e31c5a226000bec85db4036fe4caed5f7b1425ca97099aa6c",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTriggeredAbility.java",
+      "sha256": "fe0f61e31ac694f619d2cc03ac5296abd75a7be102b7257f4a322ad5127b285f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/keyword/ScryEffect.java",
+      "sha256": "2b5d4d62bb612633238db872252ec41349e37180816e4a965002ee3b6f8d0b58"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/ravnica-allegiance-release-notes-2019-01-16",
+  "scryfall_reference": {
+    "scryfall_id": "465adbb4-4c64-44eb-8323-61d23282c6b8",
+    "set": "rna",
+    "collector_number": "219",
+    "uri": "https://scryfall.com/card/rna/219/senate-griffin?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/465adbb4-4c64-44eb-8323-61d23282c6b8",
+    "type_line": "Creature — Griffin",
+    "oracle_text_sha256": "da877542407877a738b79d4e469934ac003c82986447e7d76bfc8e93c0292b0c",
+    "response_sha256": "c32ba147cdc32606cf3dd8e4599222016f0139bc4171817f979cfe95d258689e"
+  },
+  "complete": false
+}

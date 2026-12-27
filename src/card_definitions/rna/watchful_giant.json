@@ -1,0 +1,64 @@
+{
+  "name": "Watchful Giant",
+  "catalogue_id": 11238,
+  "oracle_id": "8239c63d-097a-449a-953a-cd480e594aa8",
+  "facts_sha256": "a9ef1baf60c9838283df664f28c842ffc239c9a4a794adebd1548ca958829905",
+  "physical_metadata_sha256": "4b07ef90a45e599ec5ad8935840c21a22b2ee82c2c4424844ce7fe2e38e1e22c",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/w/WatchfulGiant.java",
+  "java_sha256": "ff3539476d34924d2f0d190fd2e1ec78f367f71b9c8a91089a24db8fa9d73e89",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTriggeredAbility.java",
+      "sha256": "fe0f61e31ac694f619d2cc03ac5296abd75a7be102b7257f4a322ad5127b285f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/HumanToken.java",
+      "sha256": "4ff29e9dd1a6f48978a2106131baac20f4c46790a17d78c77416dd11b379b63d"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/ravnica-allegiance-release-notes-2019-01-16",
+  "scryfall_reference": {
+    "scryfall_id": "61a38f24-1eb3-4914-be1f-0b5f6d4b09d5",
+    "set": "rna",
+    "collector_number": "30",
+    "uri": "https://scryfall.com/card/rna/30/watchful-giant?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/61a38f24-1eb3-4914-be1f-0b5f6d4b09d5",
+    "type_line": "Creature — Giant Soldier",
+    "oracle_text_sha256": "91fdc7914c9c18e8aafedf75356d6a1b8cd4ed43ef9358b093ff7e0548a2adc7",
+    "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
+  },
+  "complete": false
+}

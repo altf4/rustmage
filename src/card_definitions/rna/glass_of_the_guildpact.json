@@ -1,0 +1,64 @@
+{
+  "name": "Glass of the Guildpact",
+  "catalogue_id": 11414,
+  "oracle_id": "a967921c-cfd4-422c-a08b-42cdd80f89c0",
+  "facts_sha256": "3c6936af86b23de931eb62c54e1df076b3f76929e0ba11dcb099060c99aa0e68",
+  "physical_metadata_sha256": "43fe71c077e9890216a3f59588ec9195e2ffc5aaad407a36b30f40ecda101062",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/g/GlassOfTheGuildpact.java",
+  "java_sha256": "ebe3eade22aabc649e45ed878aa1e420f83e710acf1b1061abb94314a5df6efd",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostControlledEffect.java",
+      "sha256": "1bd579640c3b4a9c35e2160c6ec2ebf4624a096ff2cbd9566785c5da14577fbc"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/common/FilterCreaturePermanent.java",
+      "sha256": "ebef79caab4f0b7d08462e2b0d78b942871d82dfe547d22ba9851b4a744c6952"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/predicate/mageobject/MulticoloredPredicate.java",
+      "sha256": "ede92cce9b393cf72ebad797b96bfc682caee5678ee09db33673ed7e4cb0f167"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/ravnica-allegiance-release-notes-2019-01-16",
+  "scryfall_reference": {
+    "scryfall_id": "d1022d41-c1d0-42bf-b3e5-d6fb02d47119",
+    "set": "rna",
+    "collector_number": "233",
+    "uri": "https://scryfall.com/card/rna/233/glass-of-the-guildpact?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/d1022d41-c1d0-42bf-b3e5-d6fb02d47119",
+    "type_line": "Artifact",
+    "oracle_text_sha256": "3573aefe7818dbafc1fd40c51f2ddc97bab8dfc93645f3b8a95fa9846fcc683c",
+    "response_sha256": "c32ba147cdc32606cf3dd8e4599222016f0139bc4171817f979cfe95d258689e"
+  },
+  "complete": false
+}

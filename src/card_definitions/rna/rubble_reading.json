@@ -1,0 +1,54 @@
+{
+  "name": "Rubble Reading",
+  "catalogue_id": 11300,
+  "oracle_id": "894d96b1-c82a-4141-a2f3-76da505bd5e5",
+  "facts_sha256": "8de9c3f5afff41ca6dbfa684b8985b3871d8005864070641cea883abbfc1d0a6",
+  "physical_metadata_sha256": "4436f09baf1d17a6ebf2c7e9f662917e734ee23f0d7bb08be2f2a0f1de151d02",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/r/RubbleReading.java",
+  "java_sha256": "19ab8b8cc83ce37fd859d7edbe9a6dae546b88b6f5b6cd2dabc44b1a0c8d4d2e",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DestroyTargetEffect.java",
+      "sha256": "50e593333c49c56802fa00b28691f01008a2212154c08cc120560dc6a655fe00"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/keyword/ScryEffect.java",
+      "sha256": "2b5d4d62bb612633238db872252ec41349e37180816e4a965002ee3b6f8d0b58"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetLandPermanent.java",
+      "sha256": "c0beb7517ef08eb7d86e58f64cc0fa9faee438dc46405c3a48c61b2bb580f43b"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/ravnica-allegiance-release-notes-2019-01-16",
+  "scryfall_reference": {
+    "scryfall_id": "8ace095a-3ea9-4121-8ffb-5b3612b96985",
+    "set": "rna",
+    "collector_number": "110",
+    "uri": "https://scryfall.com/card/rna/110/rubble-reading?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/8ace095a-3ea9-4121-8ffb-5b3612b96985",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "390df0cd18c2fcdb6379bac1b4e7258d321d2b15259912086879d0637504cd07",
+    "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
+  },
+  "complete": false
+}

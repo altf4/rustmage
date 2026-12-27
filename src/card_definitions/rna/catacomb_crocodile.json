@@ -1,0 +1,50 @@
+{
+  "name": "Catacomb Crocodile",
+  "catalogue_id": 11255,
+  "oracle_id": "edc52483-19c7-4d3a-8915-6b1f41b2d6e5",
+  "facts_sha256": "5715d99fd3dc6fffd582846323eb0ecfe1f77b9a764cfc67b1cd6b1fea47962a",
+  "physical_metadata_sha256": "ce99f307276f8e48e7b1aef90656d08690de4e1daec1585214614c3b4c145b82",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/CatacombCrocodile.java",
+  "java_sha256": "dcb4fdb17c79270ee9e62ab5dfd0558e1ff69a53467b5ad8f4c9203c0452eeda",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/ravnica-allegiance-release-notes-2019-01-16",
+  "scryfall_reference": {
+    "scryfall_id": "440c53f0-7922-4e14-802d-d7a22f8fed85",
+    "set": "rna",
+    "collector_number": "67",
+    "uri": "https://scryfall.com/card/rna/67/catacomb-crocodile?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/440c53f0-7922-4e14-802d-d7a22f8fed85",
+    "type_line": "Creature — Crocodile",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
+  },
+  "has_rules_abilities": false,
+  "complete": false
+}

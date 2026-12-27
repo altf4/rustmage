@@ -1,0 +1,49 @@
+{
+  "name": "@token/rna-sphinx",
+  "catalogue_id": 11425,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "4c070a3abe777e7cce3fa21b772c5a836b12f6c22d69b624668c16ced0168a3a",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/WardenSphinxToken.java",
+  "java_sha256": "ee88507ed6ad7f263cd4807edc1089def172bd1bc87e09c39376eee4fde15a96",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/VigilanceAbility.java",
+      "sha256": "b13667e57e722e4e7d363513465e99b399fd04b268ec6ec4039edc1142420a7a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/ravnica-allegiance-release-notes-2019-01-16",
+  "scryfall_reference": {
+    "scryfall_id": "f82ba894-7b10-45ae-9322-60ef85a2869d",
+    "set": "trna",
+    "collector_number": "9",
+    "uri": "https://scryfall.com/card/trna/9/sphinx?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/f82ba894-7b10-45ae-9322-60ef85a2869d",
+    "type_line": "Token Creature — Sphinx",
+    "oracle_text_sha256": "771dc95bfdda131d16a82140c13461c4c334ac5742ce78e278c4943d23b5db37",
+    "response_sha256": "a51c195cc6cdc62d5b6f7089517183852fd671a9c87e600529a26c74d353a7a1"
+  },
+  "complete": false
+}

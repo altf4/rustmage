@@ -1,0 +1,59 @@
+{
+  "name": "Azorius Knight-Arbiter",
+  "catalogue_id": 11169,
+  "oracle_id": "9adc1435-3094-427d-88f8-91d55c5a924d",
+  "facts_sha256": "bfb51bcee617df7e8e459d4cfbd169450e9d0ce194263acb66dee3373e03daf2",
+  "physical_metadata_sha256": "c7e7a8ca94fedc80b506cc7727912c28231a08d8f5eaf50a4fade45a978e5b2e",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/a/AzoriusKnightArbiter.java",
+  "java_sha256": "8c02a1348dd0d65764401d56ea95a8bdfe51abd8f9a36066c68c354b56c52e38",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/CantBeBlockedSourceAbility.java",
+      "sha256": "db5a7fc24b93fadd2bb8e9fd2e03c5ac39dc413d3e35d1a532fcc53aa08fadcb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/VigilanceAbility.java",
+      "sha256": "b13667e57e722e4e7d363513465e99b399fd04b268ec6ec4039edc1142420a7a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/ravnica-allegiance-release-notes-2019-01-16",
+  "scryfall_reference": {
+    "scryfall_id": "60befc28-2ab8-4b59-a33f-0328c5d2f995",
+    "set": "rna",
+    "collector_number": "154",
+    "uri": "https://scryfall.com/card/rna/154/azorius-knight-arbiter?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/60befc28-2ab8-4b59-a33f-0328c5d2f995",
+    "type_line": "Creature — Human Knight",
+    "oracle_text_sha256": "c3226edd7af197ea3485bcb4f8803cbbf99f3aea4c9a13a4e652bbaa8410a308",
+    "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
+  },
+  "complete": false
+}

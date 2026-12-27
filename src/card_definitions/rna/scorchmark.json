@@ -1,0 +1,54 @@
+{
+  "name": "Scorchmark",
+  "catalogue_id": 11302,
+  "oracle_id": "8dc1148f-c6bc-469c-8d1a-7e3efd2de7e2",
+  "facts_sha256": "0bf99e8fe6ca55bd72e72801e5ed6a4a6a1c2a4dfc8bcfae26a0eef4e1bf015c",
+  "physical_metadata_sha256": "09820fc89289f71306331fa2da9f4b67d752979335dff450b169d99895c9d93d",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/Scorchmark.java",
+  "java_sha256": "f28225a8397cf369995b23a713662767d0fd8e1fe804777d6de45bfa6a00a665",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ExileTargetIfDiesEffect.java",
+      "sha256": "db2301f8fef9f5ce4777ebcc942f426194f6cd372156955efb846eeeed3b9c03"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/ravnica-allegiance-release-notes-2019-01-16",
+  "scryfall_reference": {
+    "scryfall_id": "2a14834f-78ae-4ca5-9ce0-5b928ad3d76c",
+    "set": "rna",
+    "collector_number": "113",
+    "uri": "https://scryfall.com/card/rna/113/scorchmark?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/2a14834f-78ae-4ca5-9ce0-5b928ad3d76c",
+    "type_line": "Instant",
+    "oracle_text_sha256": "ddafffd3fa0957e96fbf15a86619c54163269169e40aa664f31de3d73d83fb19",
+    "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
+  },
+  "complete": false
+}

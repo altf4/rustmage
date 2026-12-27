@@ -1,0 +1,50 @@
+{
+  "name": "Axebane Beast",
+  "catalogue_id": 11320,
+  "oracle_id": "8f1d5c8d-98e1-47b7-8347-38887253e34a",
+  "facts_sha256": "0f4c43974c0aaa614e802519de61cb588de30e381494609b3c7f250a98620413",
+  "physical_metadata_sha256": "378e149df26c0340ed2d8c73e84bae1f87d772340717fb77f5668f4710ecf902",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/a/AxebaneBeast.java",
+  "java_sha256": "08fe926b22ee914823ebc4eb1a8e2b2e888ffc5c967ff4fe005fe9bcf4d0956c",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/ravnica-allegiance-release-notes-2019-01-16",
+  "scryfall_reference": {
+    "scryfall_id": "2f420b35-1f73-41c8-a15f-1aee4af0999c",
+    "set": "rna",
+    "collector_number": "121",
+    "uri": "https://scryfall.com/card/rna/121/axebane-beast?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/2f420b35-1f73-41c8-a15f-1aee4af0999c",
+    "type_line": "Creature — Beast",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
+  },
+  "has_rules_abilities": false,
+  "complete": false
+}

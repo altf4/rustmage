@@ -1,0 +1,64 @@
+{
+  "name": "Knight of Sorrows",
+  "catalogue_id": 11197,
+  "oracle_id": "50f644d6-2597-4ad6-8ea8-6b09056f90c0",
+  "facts_sha256": "50667cfae4f43fe99132110e5f02c37e65ac2ba1ab295d40d5f19e006fc21bcd",
+  "physical_metadata_sha256": "6868f8dd222fd99f8157ebb1fe7593d901dcf9cddb8ae390e5f786ff489af6d9",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/k/KnightOfSorrows.java",
+  "java_sha256": "568ade881f846f35dd57c6b127be6459ce922de7a2cdec0ff5c45e00d3cb689d",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/combat/CanBlockAdditionalCreatureEffect.java",
+      "sha256": "9e2c04702e58c6b6d376c8392dde946efe3ea76f71ee407d8118b53c6e658bc0"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/AfterlifeAbility.java",
+      "sha256": "9f7c49e1f3c02f4b9f9c33e320b2e1fd9852d2491ff46a128c2a8c99ad375e6a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/ravnica-allegiance-release-notes-2019-01-16",
+  "scryfall_reference": {
+    "scryfall_id": "6ce239e9-9b35-4dde-8a44-6c7ce4eb2d1a",
+    "set": "rna",
+    "collector_number": "14",
+    "uri": "https://scryfall.com/card/rna/14/knight-of-sorrows?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/6ce239e9-9b35-4dde-8a44-6c7ce4eb2d1a",
+    "type_line": "Creature — Human Knight",
+    "oracle_text_sha256": "14d659c7370650a83fd476bb8b0d7f69c7512ffc587b04cf175c19f5ce96417a",
+    "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
+  },
+  "complete": false
+}

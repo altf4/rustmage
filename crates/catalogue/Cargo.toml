@@ -53,6 +53,7 @@ rustmage-cards-one = { path = "../cards/one", version = "=0.1.0" }
 rustmage-cards-otj = { path = "../cards/otj", version = "=0.1.0" }
 rustmage-cards-pspl = { path = "../cards/pspl", version = "=0.1.0" }
 rustmage-cards-rix = { path = "../cards/rix", version = "=0.1.0" }
+rustmage-cards-rna = { path = "../cards/rna", version = "=0.1.0" }
 rustmage-cards-snc = { path = "../cards/snc", version = "=0.1.0" }
 rustmage-cards-soc = { path = "../cards/soc", version = "=0.1.0" }
 rustmage-cards-sos = { path = "../cards/sos", version = "=0.1.0" }

@@ -1,0 +1,50 @@
+{
+  "name": "Coral Commando",
+  "catalogue_id": 11178,
+  "oracle_id": "03ce2235-50d9-4f67-b588-166b9b37c664",
+  "facts_sha256": "2968ae2dee8f5fad2971943ce3dbf5ff095d2700e1bf356be5fd66d7a1930574",
+  "physical_metadata_sha256": "b82a290a0ed6b4da5d580d80197b00660eb0f45446e949c58c77201d7ca8b655",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/CoralCommando.java",
+  "java_sha256": "a201c9ddfc55c15daf273217d883fb6ed4c8865b9b5385aa353fe4c8405b2fe9",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/ravnica-allegiance-release-notes-2019-01-16",
+  "scryfall_reference": {
+    "scryfall_id": "889cc2a0-d9a6-4368-92e0-055a7d7bf9d1",
+    "set": "rna",
+    "collector_number": "36",
+    "uri": "https://scryfall.com/card/rna/36/coral-commando?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/889cc2a0-d9a6-4368-92e0-055a7d7bf9d1",
+    "type_line": "Creature — Merfolk Warrior",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
+  },
+  "has_rules_abilities": false,
+  "complete": false
+}

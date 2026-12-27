@@ -1,0 +1,49 @@
+{
+  "name": "Root Snare",
+  "catalogue_id": 11380,
+  "oracle_id": "cbf743a5-123f-4747-826d-7f8bb929a52c",
+  "facts_sha256": "875cb523ef111406ae7e9a388628a5f65308ce94944a7f1eebeb71f9237adead",
+  "physical_metadata_sha256": "77ae8704ee07401d8cd02c843b2cd32e20541f630c1451e6969ed03685d950c2",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/r/RootSnare.java",
+  "java_sha256": "a470c6ed55368dd98240a694f018775441cdf5ae90c7817c0f4d4471396a3576",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/PreventAllDamageByAllPermanentsEffect.java",
+      "sha256": "4210d61ead7f3f8c90eeb6c5a80d6f10bb50cd1744f5a6a502c9a21c2d9bf040"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/ravnica-allegiance-release-notes-2019-01-16",
+  "scryfall_reference": {
+    "scryfall_id": "5f38b1a2-3f85-4dcd-b90d-bb049651b8b7",
+    "set": "rna",
+    "collector_number": "137",
+    "uri": "https://scryfall.com/card/rna/137/root-snare?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/5f38b1a2-3f85-4dcd-b90d-bb049651b8b7",
+    "type_line": "Instant",
+    "oracle_text_sha256": "0dcdee85ce7dc3d36f90c6a73819712bb38c10bcbe03dd5e56d0fcb459ef0ad5",
+    "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
+  },
+  "complete": false
+}

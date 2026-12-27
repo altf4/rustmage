@@ -1,0 +1,69 @@
+{
+  "name": "Warrant",
+  "catalogue_id": 11236,
+  "oracle_id": "19053c47-97ce-4a25-a92c-1f4061e85bf3",
+  "facts_sha256": "21547fa43f369ebe5f3c88b6abe087c6262162321a2af737d2702e7b43ca5214",
+  "physical_metadata_sha256": "93e0751026858e405ffd11d084fa436b1559f81f4f6413c5af6ebb2bb94fd109",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/w/WarrantWarden.java",
+  "java_sha256": "cf9a14cc2dcc4acc9ab947cd42765e4fd9180d222e014ad98077cfef001e2dc1",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/PutOnLibraryTargetEffect.java",
+      "sha256": "951bc60cfe514018c30547444de577c478547e2baba34025f149064a25c04a7f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/SplitCard.java",
+      "sha256": "c3ef91c49ed0a4c64334851d2a5f1ed3eb3e60b1d4aab43c17fe1b01a82bd3c1"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SpellAbilityType.java",
+      "sha256": "d1c1d311389b1c51a17edd80f893bb4e4ecf72b1c5ef6cd3b547d58d3679b8ef"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/WardenSphinxToken.java",
+      "sha256": "ee88507ed6ad7f263cd4807edc1089def172bd1bc87e09c39376eee4fde15a96"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetAttackingOrBlockingCreature.java",
+      "sha256": "9189ffcb3f50a8a262aa70b884d39333a1b1681897b0957724c77eb0bb163f09"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/ravnica-allegiance-release-notes-2019-01-16",
+  "scryfall_reference": {
+    "scryfall_id": "0070651d-79aa-4ea6-b703-6ecd3528b548",
+    "set": "rna",
+    "collector_number": "230",
+    "uri": "https://scryfall.com/card/rna/230/warrant-warden?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/0070651d-79aa-4ea6-b703-6ecd3528b548",
+    "type_line": "Instant",
+    "oracle_text_sha256": "672e98b89619c153d7b573a2e6b15505cbf0935a3f21d07c61ae7fe40022a72b",
+    "response_sha256": "c32ba147cdc32606cf3dd8e4599222016f0139bc4171817f979cfe95d258689e"
+  },
+  "oracle_face": {
+    "oracle_id": "19053c47-97ce-4a25-a92c-1f4061e85bf3",
+    "index": 0,
+    "sha256": "839c3c4f1194ee89eb10bb26159eec77d755743fa539901ce5d90c0c855ff984"
+  },
+  "complete": false
+}
