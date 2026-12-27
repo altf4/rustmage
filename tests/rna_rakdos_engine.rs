@@ -298,3 +298,59 @@ fn spectacle_creature_spell_copy_inherits_selection_and_reentry_starts_fresh() {
     settle(&mut game);
     assert_eq!(game.state.players[player.index()].life, 27);
 }
+
+#[test]
+fn graveyard_return_requires_own_turn_and_gross_opposing_life_loss_at_announcement() {
+    const RECURSION: CardRules = CardRules {
+        effect: Effect::Creature(2, 1),
+        entry: EntryTapped::Always,
+        activated: &[ActivatedAbility {
+            guard: ActivationGuard::OwnTurnAfterOpponentLifeLoss,
+            origin: ActivationOrigin::Graveyard,
+            cost: ActivationCost {
+                colored: BLACK,
+                generic: 1,
+                ..ActivationCost::ZERO
+            },
+            targets: TargetPlan::NONE,
+            program: &[Instruction::ReturnSourceToHand(TargetZone::Graveyard)],
+            cycling: false,
+            exhaust: false,
+            sorcery: false,
+            once_per_turn: false,
+        }],
+        ..CardRules::EMPTY
+    };
+    let _fixture = fixture_rules::activate(&[(Card::from_name(SOURCE).unwrap(), &RECURSION)]);
+    for player in [Player::P0, Player::P1] {
+        let mut game = scenario(player);
+        let card = put(&mut game, player, SOURCE, Zone::Graveyard);
+        let action = Action::AnnounceActivate {
+            card,
+            ability: 0,
+            counter_payment: Counters::default(),
+        };
+        reject(&mut game, action.clone());
+        game.lose_life(player, 1);
+        reject(&mut game, action.clone());
+        game.pay_life(player.other(), 1);
+        game.gain_life(player.other(), 1);
+        game.state.active = player.other();
+        reject(&mut game, action.clone());
+        game.state.active = player;
+        game.state.step = Step::Upkeep;
+        act(&mut game, action);
+        pay(&mut game);
+
+        let mut stale = game.clone();
+        let original = stale.object_ref(card);
+        stale.move_object(card, Zone::Exile);
+        stale.move_object(card, Zone::Graveyard);
+        settle(&mut stale);
+        assert_ne!(stale.object_ref(card), original);
+        assert_eq!(stale.object_view(card).zone, Zone::Graveyard);
+
+        settle(&mut game);
+        assert_eq!(game.object_view(card).zone, Zone::Hand);
+    }
+}

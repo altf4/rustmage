@@ -446,6 +446,10 @@ impl Game {
                 self.state.players[actor.index()].life >= STARTING_LIFE + i128::from(extra)
             }
             ActivationGuard::OwnTurn => self.state.active == actor,
+            ActivationGuard::OwnTurnAfterOpponentLifeLoss => {
+                self.state.active == actor
+                    && self.state.players[actor.other().index()].life_lost_this_turn > 0
+            }
             ActivationGuard::OwnTurnAfterGraveyardDeparture => {
                 self.state.active == actor
                     && ability_world::CharacteristicWorld::card_left_graveyard(self, actor)

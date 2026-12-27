@@ -2124,6 +2124,9 @@ impl<'g> FundingState<'g> {
                 }) >= STARTING_LIFE + i128::from(extra)
             }
             ActivationGuard::OwnTurn => self.active == actor,
+            ActivationGuard::OwnTurnAfterOpponentLifeLoss => {
+                self.active == actor && self.life_lost[actor.other().index()] > 0
+            }
             ActivationGuard::OwnTurnAfterGraveyardDeparture => {
                 self.active == actor
                     && ability_world::CharacteristicWorld::card_left_graveyard(self, actor)

@@ -13930,6 +13930,8 @@ pub enum ActivationGuard {
     OwnTurn,
     /// Both starting restrictions must already hold before announcement.
     OwnTurnAfterGraveyardDeparture,
+    /// Own turn with a positive gross loss by an opponent, including their payments.
+    OwnTurnAfterOpponentLifeLoss,
     ControlSubtypeAny(&'static [&'static str]),
     SubtypeEnteredUnderYourControl(&'static [&'static str]),
     ControlLandsAtLeast(u16),
@@ -14007,6 +14009,7 @@ impl ActivationGuard {
             | Self::OpponentWasDealtLegendaryCombatDamageThisTurn
             | Self::OwnTurn
             | Self::OwnTurnAfterGraveyardDeparture
+            | Self::OwnTurnAfterOpponentLifeLoss
             | Self::ControlLandsAtLeast(_)
             | Self::ControlledPlaneswalkerSubtypeLoyaltyAtLeast { .. }
             | Self::ControlCreatureToughnessAtLeast(_)
