@@ -413,13 +413,13 @@ fn chosen_source_shield_shares_a_cap_across_matching_damage_and_keeps_life_separ
     reject(
         &mut game,
         Action::ChooseDamageSource {
-            source: DamageSourceRef::Object(stale_branch.object_ref(source)),
+            source: stale_branch.object_ref(source),
         },
     );
     act(
         &mut game,
         Action::ChooseDamageSource {
-            source: DamageSourceRef::Object(source_ref),
+            source: source_ref,
         },
     );
     settle(&mut game);
