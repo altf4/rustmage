@@ -1193,6 +1193,8 @@ fn graveyard_dragon_entry_trigger_uses_exact_source_and_optional_red_payment() {
 
 #[test]
 fn named_land_queries_share_provider_and_recipient_indexes_across_wide_boards() {
+    use rustmage_core::engine::ability_world::TEST_ENTRY_READS;
+
     let definition = Card::from_name("Impact Tremors").unwrap();
     let _rules = fixture_rules::activate(&[(definition, &CHOSEN_LAND_BLANKER)]);
     let player = Player::P0;
@@ -1231,9 +1233,22 @@ fn named_land_queries_share_provider_and_recipient_indexes_across_wide_boards() 
             "{reads} name, recipient, and type-index reads exceeded {allowance} on {providers} providers and {unrelated_count} unrelated pairs",
         );
 
-        // Single standalone characteristic queries and raw apply must agree
-        // with the already-enumerated action menu on the granted mana.
-        assert!(!game.object_view(garden).has_subtype("Gate"));
+        // A standalone subtype query has no outer menu cache. It still
+        // reads each provider timestamp and entry value only once.
+        Game::take_type_reads();
+        TEST_ENTRY_READS.set(0);
+        assert!(!game.has_subtype(garden, "Gate"));
+        let types = Game::take_type_reads();
+        let choices = TEST_ENTRY_READS.replace(0);
+        let allowance = 6 * (providers + 1);
+        assert!(
+            types < allowance,
+            "standalone subtype query read {types} type rows"
+        );
+        assert!(
+            choices < allowance,
+            "standalone subtype query read {choices} entry values"
+        );
         let mut indexed = game.clone();
         let index = menu.iter().position(|action| action == &grant).unwrap();
         indexed
