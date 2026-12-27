@@ -718,7 +718,7 @@ fn opposing_land_limit_applies_to_free_and_paid_casts_during_resolution() {
     assert_eq!(free_item.mana_value(), 1);
     settle(&mut game);
     assert_eq!(game.object_view(free).zone, Zone::Graveyard);
-    assert_eq!(game.life(player), 20);
+    assert_eq!(game.state.players[player.index()].life, 20);
 
     activate_cast_route(&mut game, source, 1, None);
     pass_pair(&mut game);
@@ -742,7 +742,7 @@ fn opposing_land_limit_applies_to_free_and_paid_casts_during_resolution() {
     pay(&mut game);
     settle(&mut game);
     assert_eq!(game.object_view(paid).zone, Zone::Graveyard);
-    assert_eq!(game.life(player), 21);
+    assert_eq!(game.state.players[player.index()].life, 21);
 }
 
 #[test]
@@ -916,7 +916,7 @@ fn opposing_nonmana_activations_pay_each_own_turn_tax_and_mana_abilities_are_exe
         );
         pay(&mut game);
         settle(&mut game);
-        assert_eq!(game.life(actor), 21);
+        assert_eq!(game.state.players[actor.index()].life, 21);
         assert_eq!(game.state.players[actor.index()].mana, [0; 6]);
         act(&mut game, Action::Pass);
         assert!(game.legal_actions().contains(&activate));
