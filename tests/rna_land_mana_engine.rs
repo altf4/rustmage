@@ -329,7 +329,7 @@ fn reflected_land_queries_share_the_legendary_color_scan_among_land_copies() {
                             source,
                         ),
                         ManaProduction::Choice {
-                            mask: 32,
+                            mask: 63,
                             amount: 1
                         }
                     )
@@ -355,4 +355,69 @@ fn reflected_land_queries_share_the_legendary_color_scan_among_land_copies() {
         large <= 8 * small,
         "16 lands used {small}, 128 used {large}"
     );
+}
+
+#[test]
+fn reflected_mana_includes_a_resolved_land_activation_only_while_available() {
+    let card = Card::from_name("Paradise Druid").unwrap();
+    let _fixture = fixture_rules::activate(&[(card, &DRUID)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let source = spawn(&mut game, player, card, Zone::Battlefield);
+    let land = put(&mut game, player, "Island", Zone::Battlefield);
+    put(&mut game, player, "Glorious Sunrise", Zone::Battlefield);
+    let blue = [0, 1, 0, 0, 0, 0];
+    let green = [0, 0, 0, 0, 1, 0];
+    assert_eq!(outputs(&game, source), vec![blue]);
+    game.begin_step(Step::BeginCombat);
+    game.prepare_triggers();
+    for _ in 0..4 {
+        if matches!(game.state.pending, Pending::Modes { .. }) {
+            break;
+        }
+        act(&mut game, Action::Pass);
+    }
+    act(&mut game, Action::ChooseMode { mode: 1 });
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(land),
+        },
+    );
+    settle(&mut game);
+    assert_eq!(outputs(&game, source), vec![green, blue]);
+    game.finish_cleanup();
+    assert_eq!(outputs(&game, source), vec![blue]);
+}
+
+#[test]
+fn reflected_mana_never_uses_hidden_or_departed_linked_exile_cards() {
+    let card = Card::from_name("Paradise Druid").unwrap();
+    let _fixture = fixture_rules::activate(&[(card, &DRUID)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let source = spawn(&mut game, player, card, Zone::Battlefield);
+    let pit = put(&mut game, player, "Pit of Offerings", Zone::Battlefield);
+    let opposing_pit = put(
+        &mut game,
+        player.other(),
+        "Pit of Offerings",
+        Zone::Battlefield,
+    );
+    let visible = put(&mut game, player, "Negate", Zone::Exile);
+    let secret = put(&mut game, player, "Shock", Zone::Exile);
+    let opposing = put(&mut game, player.other(), "Murder", Zone::Exile);
+    let secret_ref = game.object_ref(secret);
+    game.remember_face_down_exile(secret_ref, 1 << player.index(), None);
+    for (from, exiled) in [(pit, visible), (pit, secret), (opposing_pit, opposing)] {
+        game.link_exile_to_ability(game.object_ref(from), None, game.object_ref(exiled));
+    }
+    let colorless = [0, 0, 0, 0, 0, 1];
+    let blue = [0, 1, 0, 0, 0, 0];
+    assert_eq!(outputs(&game, source), vec![colorless, blue]);
+    let mark = game.object_ref(visible);
+    game.move_object(visible, Zone::Graveyard);
+    game.move_object(visible, Zone::Exile);
+    assert_ne!(game.object_ref(visible), mark);
+    assert_eq!(outputs(&game, source), vec![colorless]);
 }

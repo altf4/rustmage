@@ -62,6 +62,8 @@ struct TypeFacts {
     subtype_presence: BTreeMap<&'static str, bool>,
     controller_statistics: BTreeMap<usize, bool>,
     valuable_artifact: OnceCell<bool>,
+    linked_colors: OnceCell<linear::IdMap<linear::IdMap<u8>>>,
+    craft_colors: OnceCell<linear::IdMap<u8>>,
 }
 
 fn controlled_permanents<W: CharacteristicWorld + ?Sized>(
@@ -75,19 +77,62 @@ fn controlled_permanents<W: CharacteristicWorld + ?Sized>(
     })
 }
 
-fn controller_statistic(value: StatValue) -> bool {
-    match value {
-        StatValue::Fixed(_)
-        | StatValue::LargestControlledCreatureTypeGroup
-        | StatValue::LifeGainedThisTurn => true,
-        StatValue::Count(filter)
-        | StatValue::CountAllKinds(filter)
-        | StatValue::OwnTurnCountAtLeast { filter, .. } => !filter.other,
-        StatValue::ControlledCreaturePowerAtLeast { other, .. } => !other,
-        StatValue::AtLeast { value, .. } => controller_statistic(*value),
-        StatValue::Sum(values) => values.iter().copied().all(controller_statistic),
-        _ => false,
+fn exiled_card_colors<W: CharacteristicWorld + ?Sized>(world: &W, object: ObjectRef) -> u8 {
+    let card = world.object(object.card);
+    if card.zone == Zone::Exile && card.is_card() && world.reference(object.card) == object {
+        world.colors(object.card) & 31
+    } else {
+        0
     }
+}
+
+fn origin_key(origin: Option<u64>) -> u128 {
+    origin.map_or(0, |origin| u128::from(origin) + 1)
+}
+
+fn resolved_mana_grants<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+) -> linear::IdMap<Vec<(u64, ManaProduction)>> {
+    let mut indexed = linear::IdMap::<Vec<_>>::default();
+    if let Some(rows) = &world.game().state.self_granted_abilities {
+        for row in rows.iter() {
+            legality_work::charge(1);
+            if row
+                .expires_turn
+                .is_some_and(|turn| turn != world.game().state.turn)
+            {
+                continue;
+            }
+            if let Some(ability) = row.kind.activation()
+                && let Some(recipe) = row.granting_card.activation(ability).mana_production()
+            {
+                indexed
+                    .entry(linear::identity(Some(row.recipient)))
+                    .push((row.timestamp, recipe));
+            }
+        }
+    }
+    indexed
+}
+
+fn controller_statistic(root: StatValue) -> bool {
+    let mut pending = vec![root];
+    while let Some(value) = pending.pop() {
+        match value {
+            StatValue::Fixed(_)
+            | StatValue::LargestControlledCreatureTypeGroup
+            | StatValue::LifeGainedThisTurn => {}
+            StatValue::Count(filter)
+            | StatValue::CountAllKinds(filter)
+            | StatValue::OwnTurnCountAtLeast { filter, .. }
+                if !filter.other => {}
+            StatValue::ControlledCreaturePowerAtLeast { other: false, .. } => {}
+            StatValue::AtLeast { value, .. } => pending.push(*value),
+            StatValue::Sum(values) => pending.extend_from_slice(values),
+            _ => return false,
+        }
+    }
+    true
 }
 
 impl TypeFacts {
@@ -148,6 +193,56 @@ impl TypeFacts {
         } else {
             evaluate()
         }
+    }
+
+    fn linked_mana_colors<W: CharacteristicWorld + ?Sized>(&self, world: &W, id: CardId) -> u8 {
+        let sources = self.linked_colors.get_or_init(|| {
+            let mut sources = linear::IdMap::<linear::IdMap<u8>>::default();
+            if let Some(choices) = &world.game().state.linked_choices {
+                let hidden = world.game().face_down_exile_identities();
+                for link in choices.links.iter() {
+                    legality_work::charge(1);
+                    if link.acquired_link_cohort.is_none()
+                        && !hidden.contains(linear::identity(Some(link.exiled)))
+                    {
+                        *sources
+                            .entry(linear::identity(Some(link.source)))
+                            .entry(origin_key(link.ability_origin)) |=
+                            exiled_card_colors(world, link.exiled);
+                    }
+                }
+            }
+            sources
+        });
+        sources
+            .get(linear::identity(Some(world.reference(id))))
+            .and_then(|origins| origins.get(origin_key(world.ability_origin(id))))
+            .copied()
+            .unwrap_or(0)
+    }
+
+    fn crafted_mana_colors<W: CharacteristicWorld + ?Sized>(&self, world: &W, id: CardId) -> u8 {
+        let sources = self.craft_colors.get_or_init(|| {
+            let mut sources = linear::IdMap::<u8>::default();
+            if let Some(choices) = &world.game().state.linked_choices {
+                for link in choices.craft_links.iter() {
+                    legality_work::charge(1);
+                    *sources.entry(linear::identity(Some(link.source))) |=
+                        exiled_card_colors(world, link.exiled);
+                }
+            }
+            sources
+        });
+        let source = world.reference(id);
+        let mut result = sources
+            .get(linear::identity(Some(source)))
+            .copied()
+            .unwrap_or(0);
+        for &material in world.projected_craft_materials(source) {
+            legality_work::charge(1);
+            result |= exiled_card_colors(world, material);
+        }
+        result
     }
 
     fn production_mask<W: CharacteristicWorld + ?Sized>(
@@ -213,6 +308,8 @@ impl TypeFacts {
                 self.controller_highest_power(world, controller).is_some(),
                 31,
             ),
+            ManaProduction::LinkedExileCardColor => self.linked_mana_colors(world, source),
+            ManaProduction::CraftMaterialColors => self.crafted_mana_colors(world, source),
             ManaProduction::ChoiceStat { colors, amount } => when(
                 self.positive_stat(world, controller, source, amount),
                 colors,
@@ -244,8 +341,9 @@ fn collect_types<W: CharacteristicWorld + ?Sized>(world: &W, controller: Player)
     let mut facts = TypeFacts::default();
     let mut gate_types = 0;
     let mut gate_can_reflect_all_lands = false;
-    let has_borrowing =
-        borrowed_activations::has_shared_links(world) || inherited_activations::has_provider(world);
+    let active_mana = resolved_mana_grants(world);
+    let layers = ability_evaluation::evaluate_abilities(world);
+    let has_inheritance = inherited_activations::has_provider(world);
     let objects = world.game().state.objects.len();
     legality_work::charge(objects);
     for id in 0..objects {
@@ -289,7 +387,16 @@ fn collect_types<W: CharacteristicWorld + ?Sized>(world: &W, controller: Player)
                 }
             }
         }
-        for grant in legality_work::rows(&query.mana_grants(id)) {
+        let recipient = world.reference(id);
+        if let Some(grants) = active_mana.get(linear::identity(Some(recipient))) {
+            for &(timestamp, recipe) in grants {
+                legality_work::charge(1);
+                if query.self_grant_available(recipient, timestamp) {
+                    include(recipe);
+                }
+            }
+        }
+        for grant in legality_work::rows(&layers.result.objects[id as usize].mana) {
             include(grant.production);
         }
         for (grant, ability) in query.mana_templates(id) {
@@ -298,8 +405,16 @@ fn collect_types<W: CharacteristicWorld + ?Sized>(world: &W, controller: Player)
                 include(recipe);
             }
         }
-        if has_borrowing || card.borrows_activations() {
-            for ability in legality_work::rows(&borrowed_activations::abilities(world, id)) {
+        query.visit_shared_mana_recipes(id, &mut include);
+        if card.borrows_activations() {
+            for ability in legality_work::rows(&borrowed_activations::local_abilities(world, id)) {
+                if let Some(recipe) = ability.mana_production() {
+                    include(recipe);
+                }
+            }
+        }
+        if has_inheritance {
+            for ability in legality_work::rows(&inherited_activations::abilities(world, id)) {
                 if let Some(recipe) = ability.mana_production() {
                     include(recipe);
                 }
