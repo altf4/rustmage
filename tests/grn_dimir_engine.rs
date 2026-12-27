@@ -970,3 +970,127 @@ fn combat_library_choice_handles_short_and_empty_damaged_libraries() {
             .contains(&Action::AnnounceExile { card: only })
     );
 }
+
+const RETAIN_NAMED_LEGENDARY_COPY: CardRules = CardRules {
+    effect: Effect::Creature(1, 3),
+    activated: &[ActivatedAbility {
+        cost: ActivationCost {
+            mana_component: true,
+            ..ActivationCost::ZERO
+        },
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::ManaValueExactly {
+            base: &TargetRule::Object {
+                zone: TargetZone::Graveyard,
+                kinds: 1,
+                relation: 0,
+                other: false,
+                nonland: false,
+                tapped: false,
+                min_mana: 0,
+                max_mana: u32::MAX,
+            },
+            amount: AmountValue::ChosenX,
+            value: None,
+        })),
+        program: &[
+            Instruction::ActivationX,
+            Instruction::CopySourceFromGraveyardKeepingNameLegendaryAndActivation {
+                blueprint_group: 0,
+            },
+        ],
+        guard: ActivationGuard::Always,
+        origin: ActivationOrigin::Battlefield,
+        cycling: false,
+        exhaust: false,
+        sorcery: false,
+        once_per_turn: false,
+    }],
+    ..CardRules::EMPTY
+};
+const COPY_CREATURE: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        &[Instruction::CreateCopyToken {
+            subject: Subject::Targets,
+            amount: 1,
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+
+fn choose_copy_blueprint(game: &mut Game, value: u32, blueprint: CardId) {
+    act(game, Action::ChooseX { value });
+    act(
+        game,
+        Action::ChooseTarget {
+            target: Target::Card(blueprint),
+        },
+    );
+    pay(game);
+    settle(game);
+}
+
+#[test]
+fn a_named_legendary_copy_persists_and_passes_its_activation_to_other_copies() {
+    let definition = Card::from_name("Dreadwing Scavenger").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (definition, &RETAIN_NAMED_LEGENDARY_COPY),
+        (Card::Shock, &COPY_CREATURE),
+    ]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let source = spawn(&mut game, player, definition, Zone::Battlefield);
+    let elf = put(&mut game, player, "Llanowar Elves", Zone::Graveyard);
+    let bear = put(&mut game, player, "Bear Cub", Zone::Graveyard);
+    let giant = put(&mut game, opponent, "Hill Giant", Zone::Graveyard);
+    let copy = spawn(&mut game, opponent, Card::Shock, Zone::Hand);
+    let source_ref = game.object_ref(source);
+    let activate = Action::AnnounceActivate {
+        card: source,
+        ability: 0,
+        counter_payment: Counters::default(),
+    };
+    act(&mut game, activate.clone());
+    choose_copy_blueprint(&mut game, 1, elf);
+    assert_eq!(game.object_ref(source), source_ref);
+    assert_eq!(game.object_view(source).name(), definition.name());
+    assert!(game.object_view(source).is_legendary());
+    assert_eq!(stats(&game, source), (1, 1));
+    game.state.step = Step::End;
+    game.give_priority();
+    let mut after_cleanup = game.clone();
+    pass_pair(&mut after_cleanup);
+    assert_eq!(stats(&after_cleanup, source), (1, 1));
+    assert!(after_cleanup.object_view(source).is_legendary());
+
+    act(&mut game, Action::Pass);
+    let token = game.state.objects.len() as CardId;
+    cast(&mut game, copy, Some(Target::Card(source)));
+    settle(&mut game);
+    assert!(game.object_view(token).is_token());
+    assert_eq!(game.object_view(token).name(), definition.name());
+    assert!(game.object_view(token).is_legendary());
+    let token_ref = game.object_ref(token);
+    act(&mut game, Action::Pass);
+    act(
+        &mut game,
+        Action::AnnounceRetainedCopyAbility { source: token_ref },
+    );
+    choose_copy_blueprint(&mut game, 4, giant);
+    assert_eq!(stats(&game, token), (3, 3));
+    assert_eq!(game.object_view(token).name(), definition.name());
+
+    act(
+        &mut game,
+        Action::AnnounceRetainedCopyAbility { source: source_ref },
+    );
+    choose_copy_blueprint(&mut game, 2, bear);
+    assert_eq!(stats(&game, source), (2, 2));
+    assert_eq!(game.object_ref(source), source_ref);
+    game.move_object(source, Zone::Exile);
+    game.move_object(source, Zone::Battlefield);
+    assert_eq!(stats(&game, source), (1, 3));
+    assert!(!game.object_view(source).is_legendary());
+    assert!(game.legal_actions().contains(&activate));
+}

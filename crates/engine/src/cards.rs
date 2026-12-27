@@ -5153,6 +5153,11 @@ pub enum Instruction {
         blueprint_group: u16,
         keywords: Keywords,
     },
+    /// Copy the selected graveyard creature while retaining the activating template's name,
+    /// legendary status, and the exact activated ability.
+    CopySourceFromGraveyardKeepingNameLegendaryAndActivation {
+        blueprint_group: u16,
+    },
     /// Copy the captured actual spell, optionally permitting new legal targets.
     CopyCapturedSpell {
         count: SpellCopyCount,

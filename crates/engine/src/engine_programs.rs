@@ -7445,8 +7445,26 @@ impl Game {
                 } => self.copy_source_from_graveyard_retaining_activation(
                     &item,
                     blueprint_group,
-                    keywords,
+                    CopyOverrides {
+                        keywords,
+                        ..CopyOverrides::NONE
+                    },
                 ),
+                Instruction::CopySourceFromGraveyardKeepingNameLegendaryAndActivation {
+                    blueprint_group,
+                } => {
+                    if let Some(source) = item.source {
+                        self.copy_source_from_graveyard_retaining_activation(
+                            &item,
+                            blueprint_group,
+                            CopyOverrides {
+                                name: Some(source.card.name()),
+                                legendary: Some(true),
+                                ..CopyOverrides::NONE
+                            },
+                        );
+                    }
+                }
                 Instruction::CopyEnteringOnSourceUntilEndKeepingName => {
                     self.copy_entering_on_source_until_end_keeping_name(&item);
                 }
