@@ -267,6 +267,12 @@ fn vraskas_scorn_loses_life_and_can_search_only_the_graveyard() {
 
 #[test]
 fn vraska_scheming_gorgon_grants_a_current_creature_cohort_a_lethal_nondamage_trigger() {
+    let resolve_activation = |game: &mut Game| {
+        if matches!(game.state.pending, Pending::PayCosts { .. }) {
+            pay(game);
+        }
+        settle(game);
+    };
     let mut game = scenario(P);
     let spewer = put(&mut game, P, "Spear Spewer", Zone::Battlefield);
     let enemy = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
@@ -278,7 +284,7 @@ fn vraska_scheming_gorgon_grants_a_current_creature_cohort_a_lethal_nondamage_tr
     );
     let mut grow = game.clone();
     activate(&mut grow, walker, 0);
-    settle(&mut grow);
+    resolve_activation(&mut grow);
     assert_eq!(stats(&grow, spewer), (1, 2));
     assert_eq!(stats(&grow, enemy), (2, 2));
     assert_eq!(
@@ -288,7 +294,7 @@ fn vraska_scheming_gorgon_grants_a_current_creature_cohort_a_lethal_nondamage_tr
     let mut destroy = game.clone();
     activate(&mut destroy, walker, 1);
     select_target(&mut destroy, Target::Card(enemy));
-    settle(&mut destroy);
+    resolve_activation(&mut destroy);
     assert_eq!(destroy.object_view(enemy).zone, Zone::Graveyard);
     assert_eq!(
         destroy
@@ -300,16 +306,16 @@ fn vraska_scheming_gorgon_grants_a_current_creature_cohort_a_lethal_nondamage_tr
 
     game.add_counter(walker, CounterKind::Loyalty, 5);
     activate(&mut game, walker, 2);
-    settle(&mut game);
+    resolve_activation(&mut game);
     assert_eq!(game.object_view(walker).zone, Zone::Graveyard);
     assert!(game.keywords(spewer).contains(Keywords::DEATHTOUCH));
     let late = put(&mut game, P, "Spear Spewer", Zone::Battlefield);
     assert!(!game.keywords(late).contains(Keywords::DEATHTOUCH));
     activate(&mut game, late, 0);
-    settle(&mut game);
+    resolve_activation(&mut game);
     assert_eq!(game.outcome(), None);
     activate(&mut game, spewer, 0);
-    settle(&mut game);
+    resolve_activation(&mut game);
     assert_eq!(game.state.players[Q.index()].life, 18);
     assert_eq!(game.outcome(), Some(Outcome::Winner(P)));
 }
