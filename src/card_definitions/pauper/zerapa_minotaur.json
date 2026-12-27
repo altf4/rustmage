@@ -1,0 +1,64 @@
+{
+  "name": "Zerapa Minotaur",
+  "catalogue_id": 15745,
+  "oracle_id": "4520c630-3650-462f-ab01-215eb2bdbbf5",
+  "facts_sha256": "d07b86fd77b29bbdbb3645783dc3f892564704f1d89b305f4a26c1470f151ec7",
+  "physical_metadata_sha256": "bcb2bdebebd3ac148de7529e945da2ea156fdae61b969e16ec1028c1fea7677e",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/z/ZerapaMinotaur.java",
+  "java_sha256": "5c865930c67f52fbf322120bc48be88efc286804d150a12471a8cc97cb769ae7",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleActivatedAbility.java",
+      "sha256": "db94fb83e343cb87799b0b9f07f487e017d17a8d0b4252abadf57d4cbefbff89"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "267057ca96704aa4a0fc9b6a8b563b1e08a58385633779fd5923292c8a159ff7"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/InfoEffect.java",
+      "sha256": "48bac57c3707da691071b0fb266461819de4fbfef0608a0e1767de405a2eca4b"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/LoseAbilitySourceEffect.java",
+      "sha256": "d904cb644c79412e12857371eff0ddf0c020785c4478547e3d24a977056cc1ff"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FirstStrikeAbility.java",
+      "sha256": "997831ae93b8f148ce96ac211e3e2a86e2df46403677fe1106d7c20554678235"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "55a8e1ce-e394-48d6-938a-aa76c0273abe",
+    "set": "pcy",
+    "collector_number": "108",
+    "uri": "https://scryfall.com/card/pcy/108/zerapa-minotaur?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/55a8e1ce-e394-48d6-938a-aa76c0273abe",
+    "type_line": "Creature — Minotaur",
+    "oracle_text_sha256": "c8d051e7da3b488efb79d3fc2fb65a16a1ba6964f50d639b95a8bd7770b92437",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/activated7.rs::both_players_can_activate_the_boost_or_ability_loss"
+}

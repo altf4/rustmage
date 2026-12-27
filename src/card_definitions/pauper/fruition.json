@@ -1,0 +1,59 @@
+{
+  "name": "Fruition",
+  "catalogue_id": 15564,
+  "oracle_id": "5f3ef680-90f4-487f-b44b-db25e29e57ce",
+  "facts_sha256": "25d0b1be8a6b8ddd482b6278d553c8bc33d3a643d4e393bedac98640df9b57bc",
+  "physical_metadata_sha256": "1a620a1af6c95a024b5adb3e6e0d3dfa7f616e6e4c15a384df99d1b3ec6b2154",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/f/Fruition.java",
+  "java_sha256": "55222469166dae638995c7a9c580b7947878e907ddf1a137bd2a3f3a8e681875",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/dynamicvalue/common/PermanentsOnBattlefieldCount.java",
+      "sha256": "5379ebfc3d684f5e1b4209f1423d842a38604fff48bf0805da46842d6bb54f5d"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/common/FilterLandPermanent.java",
+      "sha256": "efba60ffb8cf55463b746f675ff624e8fb59c2125ab9f9a3e96930b4e3573d98"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "147082a3-1408-44f9-ab39-f069cee5c710",
+    "set": "por",
+    "collector_number": "166",
+    "uri": "https://scryfall.com/card/por/166/fruition?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/147082a3-1408-44f9-ab39-f069cee5c710",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "b043e67bec447f0a395389ea2936fd20c7d383e6d3f7838db433a8348e1fe538",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/scaling.rs::counted_effects_look_at_live_objects_in_the_right_zone"
+}

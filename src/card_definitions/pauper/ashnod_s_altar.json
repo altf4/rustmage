@@ -1,0 +1,74 @@
+{
+  "name": "Ashnod's Altar",
+  "catalogue_id": 15277,
+  "oracle_id": "4d18bcba-a346-445e-a182-6cc30b7e066d",
+  "facts_sha256": "6fc9935e4da66b56b75d60ccdc186b2cf347b623667396eb09863ccfb0c395cc",
+  "physical_metadata_sha256": "1d6a6a9a3d4eb3f2815ac498efc6e1d32aef220d80548775ce8dae0e4c0bd90c",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/a/AshnodsAltar.java",
+  "java_sha256": "a037c7f588077916866d20fea44a2f3a0a0d7f01b6dfb3e24fa502e8e6d1ad75",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/Mana.java",
+      "sha256": "9f730490ab8fc4ff699235287db1ad8ffee0329950f283d6df7fa0224b00d8ef"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/costs/common/SacrificeTargetCost.java",
+      "sha256": "4fd1acbd8ec238f778f4d2863fd170e9bba51cf22364caff12efdcd2a7bc0f04"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/dynamicvalue/common/CreaturesYouControlCount.java",
+      "sha256": "17e5433bd06fd2d48cf22a5c5d105fb9081c3678b21ddad78dc78bac60281acd"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/mana/BasicManaEffect.java",
+      "sha256": "2056afcf1bd1b06dc7417604d0eb3f8b7b6fc31f4c467f6bd00b7bc706353f62"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/mana/SimpleManaAbility.java",
+      "sha256": "ffbd6c3be6ec8684aa67a8fc907e8ac29726751ae3f37cda50a024843e650bba"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Zone.java",
+      "sha256": "4d8040e25af69a6e12c441a029b7cb44f1115d1016148738eafa4d2096f5610e"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "2bb1c12daa0e1344e542f0516f2e0438755bae7c12018595939f4c8d64761155"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "3c0f7157-a375-499c-92c7-d47d2e95dbad",
+    "set": "cmm",
+    "collector_number": "368",
+    "uri": "https://scryfall.com/card/cmm/368/ashnods-altar?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/3c0f7157-a375-499c-92c7-d47d2e95dbad",
+    "type_line": "Artifact",
+    "oracle_text_sha256": "864a3c21c92c9b2e8f6a59568597e65aca64f837a1ca6076353f49ef81f8fe37",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/permanents2.rs::costs_use_the_chosen_permanent_and_filter_legal_sacrifices"
+}

@@ -1,0 +1,49 @@
+{
+  "name": "Breath of Malfegor",
+  "catalogue_id": 15591,
+  "oracle_id": "81e6ade9-a38f-4655-b09c-9ca41a11face",
+  "facts_sha256": "2eb9d06dd789da6285b19ff777e17861381389d985b262899e599e3f7027781d",
+  "physical_metadata_sha256": "2be780ddf7c88ac195f6b9765798076263d00b2add27d49424ba0f7c327cec06",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/b/BreathOfMalfegor.java",
+  "java_sha256": "f9fd7a067f7c6e088f0ca856ac67befd58284b17743b668d6c26fa0303080af3",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamagePlayersEffect.java",
+      "sha256": "ae765ca40d5968e18120a0ef35393677f0e96300ec0d174d3c070d0958410dfe"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/TargetController.java",
+      "sha256": "bd1591f2b4d3613a47bd6e509f92d688fea7c10d31a19ce7601ccba62cbba7f6"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "7a12e4d0-8471-46ac-85e4-a2ea5be8bf8f",
+    "set": "arb",
+    "collector_number": "35",
+    "uri": "https://scryfall.com/card/arb/35/breath-of-malfegor?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/7a12e4d0-8471-46ac-85e4-a2ea5be8bf8f",
+    "type_line": "Instant",
+    "oracle_text_sha256": "8db176d3088056b22466f77ea520950fb35f5f8343af3c79f872641c3c8c5768",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/damage.rs::direct_damage_reaches_only_the_intended_recipients"
+}

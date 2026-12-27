@@ -1,0 +1,59 @@
+{
+  "name": "Aradara Express",
+  "catalogue_id": 15273,
+  "oracle_id": "be96b9e1-10ef-4955-8d23-c39384def86d",
+  "facts_sha256": "55d6bab1d3c2020bbd5c88705aada1258a160a28a4d16817ea7387f50168f1be",
+  "physical_metadata_sha256": "206d02dcdbfd20299cb6c0f42381f5e524df032aad358d71b7e33cd78b5890b5",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/a/AradaraExpress.java",
+  "java_sha256": "e0b6edcdd4acd08863b9732ce7f47eca03771bc53b037a98f63ebb351fbd4a9e",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/CrewAbility.java",
+      "sha256": "7f139d85967db1b179aba8d009ea03d7bc072d466c35ad2c1dda3edc23017304"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/MenaceAbility.java",
+      "sha256": "e9d08dba8430a640c7cf3f2d13bdad8af1f1c877f4b866e9535b797783aaaae2"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "5fc0d1f7-c81c-4329-92b7-c4df227cc56c",
+    "set": "kld",
+    "collector_number": "195",
+    "uri": "https://scryfall.com/card/kld/195/aradara-express?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/5fc0d1f7-c81c-4329-92b7-c4df227cc56c",
+    "type_line": "Artifact — Vehicle",
+    "oracle_text_sha256": "ce43b9e5b29d99e39aaee48daceecb2649a6d54889b17c823216ac3d61c1c21e",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/permanents2.rs::vehicles_gain_a_body_for_one_turn_and_trigger_when_attacking"
+}

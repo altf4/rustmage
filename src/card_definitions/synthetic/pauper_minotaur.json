@@ -1,0 +1,13 @@
+{
+  "name": "@token/pauper-minotaur",
+  "catalogue_id": 15263,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "695c86b6ebfba4a0d573bbf05352e2f8b5af33ef879ebf142ca5c7c5240e7b03",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/MinotaurToken.java",
+  "java_sha256": "9f4ff2628487b2d4336739d6f4b2150b1d6fb7b49589f0c7581128aad454bfda",
+  "xmage_dependencies": [],
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/creation.rs::tokens_and_secondary_effects_resolve"
+}

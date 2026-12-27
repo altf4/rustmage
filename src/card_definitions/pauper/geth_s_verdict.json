@@ -1,0 +1,59 @@
+{
+  "name": "Geth's Verdict",
+  "catalogue_id": 15649,
+  "oracle_id": "0f575f18-4606-4b85-9a90-07f8d8d46d06",
+  "facts_sha256": "937b9f3ca370051090de2a500a4c401c66785a0afd49ee7cfc25583431464654",
+  "physical_metadata_sha256": "0a2ac848b7b83303bab004daece495d8b090ffb00f0cd6e82e5718e073cd8856",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/g/GethsVerdict.java",
+  "java_sha256": "e5745741d8efe65a570658ce3ab82c60492a7f56abf51a82a2109b37005eb9fd",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LoseLifeTargetEffect.java",
+      "sha256": "cb540577a835c69b5b4bd5182c58715215e03ee165d349a7d19d388c03224e37"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/SacrificeEffect.java",
+      "sha256": "c6d6af5f7c0f53c978e092e82dd8123b8da86ae9d5c3ec21321b28ecea0cd967"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "2bb1c12daa0e1344e542f0516f2e0438755bae7c12018595939f4c8d64761155"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetPlayer.java",
+      "sha256": "36179d4a02c9e6216c0844db52d312bde0be07181238041064691b98d92a6eba"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "7a20b5a2-8613-49ed-b5cc-7cae9d0e0850",
+    "set": "nph",
+    "collector_number": "61",
+    "uri": "https://scryfall.com/card/nph/61/geths-verdict?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/7a20b5a2-8613-49ed-b5cc-7cae9d0e0850",
+    "type_line": "Instant",
+    "oracle_text_sha256": "c05755e2da93c75f7bac4dc50c5ded35b6d5f1e53e816fa69f342d50b54bd29a",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/sacrifices.rs::sacrifice_effects_offer_the_correct_permanents_to_each_player"
+}

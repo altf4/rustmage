@@ -6446,6 +6446,21 @@ impl Game {
             else {
                 return false;
             };
+            if let EffectChoiceKind::PayLife(amount) = spec.kind {
+                let life = i128::from(amount);
+                if self.state.players[a.item.controller.index()].life < life
+                    || !life_loss::cost_payment_allowed(
+                        self,
+                        life_loss::CostKind::item(&a.item),
+                        life,
+                    )
+                {
+                    return false;
+                }
+                let mut proposal = a.clone();
+                proposal.total_cost = Some(cost);
+                return self.additional_life_route_fundable(&proposal);
+            }
             let goal = FundingGoal {
                 actor: a.item.controller,
                 required: cost.colored,
@@ -6457,6 +6472,7 @@ impl Game {
             if matches!(
                 spec.kind.payment_kind(),
                 EffectChoiceKind::TapPermanents(_)
+                    | EffectChoiceKind::SacrificePermanents(_)
                     | EffectChoiceKind::ReturnSnowLands(_)
                     | EffectChoiceKind::ReturnLands(_)
                     | EffectChoiceKind::ExileSourceAndOtherPermanents { .. }

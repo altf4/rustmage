@@ -1,0 +1,54 @@
+{
+  "name": "Taste of Blood",
+  "catalogue_id": 15635,
+  "oracle_id": "8e5026da-4859-4f30-824c-a49ac308e91a",
+  "facts_sha256": "e49d890c684eae67a4920f3d9d05bf1956ef7da0ebf2f7fe5777bd662fca6aa4",
+  "physical_metadata_sha256": "cd7beadf73b671acf881ef768a791990ea23d7a0fb3ced805f3392cf3730ec49",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/t/TasteOfBlood.java",
+  "java_sha256": "eef4eb6ce0efee65148eb3ac20eed21c17ff2ca6fc039a8dd0ccd3a67ad4b9b3",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetPlayerOrPlaneswalker.java",
+      "sha256": "e05224f8b5bbf03407c6c708400df618075841bc7c2123b25b941540abb820d8"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "29268cef-da18-4c1d-9066-e0d513a61bf9",
+    "set": "m12",
+    "collector_number": "113",
+    "uri": "https://scryfall.com/card/m12/113/taste-of-blood?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/29268cef-da18-4c1d-9066-e0d513a61bf9",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "414fa27226d0ef653844a1d55a363158ced22e888b8f1d985322b45b0a4e86a7",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/damage.rs::direct_damage_reaches_only_the_intended_recipients"
+}

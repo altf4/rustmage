@@ -1,0 +1,59 @@
+{
+  "name": "Sibsig Icebreakers",
+  "catalogue_id": 15499,
+  "oracle_id": "4880c976-b417-48e4-98a2-9e5a8da0d758",
+  "facts_sha256": "f9e7ede6f8e0f415259f1232c483d86803e06a3813b680bbb062d696a26fadda",
+  "physical_metadata_sha256": "cfa4ff380fffa3359fa6a771bc02583992819a98ac68388fe9b58278180fe54d",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/SibsigIcebreakers.java",
+  "java_sha256": "6bad5aee193ff6921d1555f297737b7224964f4876c7173439961fd99f974e2c",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTriggeredAbility.java",
+      "sha256": "fe0f61e31ac694f619d2cc03ac5296abd75a7be102b7257f4a322ad5127b285f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/discard/DiscardEachPlayerEffect.java",
+      "sha256": "f8ba858157ec21e41dbda51ea2176cba7c3e46cd51af4ff57e12af803f8fa24c"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "3835752e-11a6-406c-8bff-b7d4f2f31d85",
+    "set": "dtk",
+    "collector_number": "119",
+    "uri": "https://scryfall.com/card/dtk/119/sibsig-icebreakers?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/3835752e-11a6-406c-8bff-b7d4f2f31d85",
+    "type_line": "Creature — Zombie",
+    "oracle_text_sha256": "2fcb3049fe1ba6773ece08951c2b497be40b02849243fa71742cbe0e41203d0c",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered5.rs::discarding_affects_only_the_specified_hands"
+}

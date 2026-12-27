@@ -1,0 +1,59 @@
+{
+  "name": "Ultimate Alliance",
+  "catalogue_id": 15587,
+  "oracle_id": "e59c07ab-08fd-4d5b-978e-1594604ba410",
+  "facts_sha256": "bd0c104f221f1dfc0aa36169c9b72df22a8a81ec0695c7daf00b137cd6f8081c",
+  "physical_metadata_sha256": "790e522324c98cceb301d1295303ee3ee6831c42a0b0539d01f4dbbc101ec7d0",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/u/UltimateAlliance.java",
+  "java_sha256": "7ac0d92393a432a1cfcad80de8952c96526806d804cd3461b7b3521536bc2a2d",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/dynamicvalue/common/CreaturesYouControlCount.java",
+      "sha256": "17e5433bd06fd2d48cf22a5c5d105fb9081c3678b21ddad78dc78bac60281acd"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/hint/common/CreaturesYouControlHint.java",
+      "sha256": "3587307af9d2076bedf7e11989233f7d41a70ea474e214cbc0bde8686745da24"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "6b328224-fa09-41b0-aa55-8ebc841f8f7e",
+    "set": "msc",
+    "collector_number": "611",
+    "uri": "https://scryfall.com/card/msc/611/ultimate-alliance?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/6b328224-fa09-41b0-aa55-8ebc841f8f7e",
+    "type_line": "Instant",
+    "oracle_text_sha256": "8a5daea6239e848a66de68768fe18278a42abfd3d81e213388aa5d6f32e4c835",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/scaling.rs::counted_effects_look_at_live_objects_in_the_right_zone"
+}

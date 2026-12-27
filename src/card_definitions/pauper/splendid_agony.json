@@ -1,0 +1,54 @@
+{
+  "name": "Splendid Agony",
+  "catalogue_id": 15791,
+  "oracle_id": "e9958344-13d5-4f7b-acc8-904e5d99b90e",
+  "facts_sha256": "5a012f7785b2d39ad531fb70fbbd433dd288d6b69445f7bc46cc0b378227dbfb",
+  "physical_metadata_sha256": "a24dea63698efe603d9a30fe0dce8fd1a6d1cff411a677e293e1f0e58cd206df",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/SplendidAgony.java",
+  "java_sha256": "24e355f0bab95c5cb6823a2cefac0bad9849d2c676274254a386f2bb2738859c",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/counter/DistributeCountersEffect.java",
+      "sha256": "745e7d5d527b57c5dd4a8b5e477a62c2d856ae9731d1d575ec29891351978e62"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/counters/CounterType.java",
+      "sha256": "d64dd5cd9a6f3818e7f21ef2d09bc1917b61352ce8650b37e69c2a1a37456753"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanentAmount.java",
+      "sha256": "39059e7727fb6a2d73dd37bf6e148419181fa315f60da40642d94c49adff7fb0"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "58d38abd-116d-4015-91e4-3fc267ad099d",
+    "set": "akh",
+    "collector_number": "109",
+    "uri": "https://scryfall.com/card/akh/109/splendid-agony?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/58d38abd-116d-4015-91e4-3fc267ad099d",
+    "type_line": "Instant",
+    "oracle_text_sha256": "8998260b6c401f9aa9a8de452d821c670edbdf7a79271300bb0aa17220d26797",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/variable.rs::damage_and_counters_are_divided_before_resolution"
+}

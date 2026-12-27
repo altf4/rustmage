@@ -1,0 +1,59 @@
+{
+  "name": "Cyclopean Mummy",
+  "catalogue_id": 15822,
+  "oracle_id": "f5f2c98c-dd89-4b60-83e5-07f5fdc699ef",
+  "facts_sha256": "bfbf0a171b37a77d9d34cd8ff39d65839063eeb993ddc75b6921ed3fa869b222",
+  "physical_metadata_sha256": "3f5a2bf83e0bcb74a400eeb4d55b4e052b078f94aae2312847960c39245d2705",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/c/CyclopeanMummy.java",
+  "java_sha256": "050d95a6339d6d39d8c052595593c5e56de632009da84936ec721c133fd12820",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/DiesSourceTriggeredAbility.java",
+      "sha256": "39eaaa8297dfd231ee21184c008414483807b12756f6f2503b1a2a65b37b9e52"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ExileSourceEffect.java",
+      "sha256": "8a3f35805bee6f05c458c62e4e8cfa6892cc1ef97dbe23c1ff0e33c828cc028e"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "8de50323-7ce8-4ca6-a90b-b4be9d639752",
+    "set": "me4",
+    "collector_number": "72",
+    "uri": "https://scryfall.com/card/me4/72/cyclopean-mummy?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/8de50323-7ce8-4ca6-a90b-b4be9d639752",
+    "type_line": "Creature — Zombie",
+    "oracle_text_sha256": "095cdf1d684cdbe6bf65048875af9aa5b48fb2d02fcf6b0f818425e80dfffde0",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered6.rs::the_exact_departed_object_moves_only_once"
+}

@@ -1,0 +1,59 @@
+{
+  "name": "Swarming of Moria",
+  "catalogue_id": 15545,
+  "oracle_id": "c96402dc-1509-4136-bbfd-c86a85e3ee6f",
+  "facts_sha256": "7c16378706383a7f1c2a93320a6bdacea6d6cff50e2d78efe50ea40ca624a54c",
+  "physical_metadata_sha256": "2e4cce1ac64e174fc50a95c974625c300e3b6f2f145bd42f25ef1e93057c40e8",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/SwarmingOfMoria.java",
+  "java_sha256": "dc9199f822a7f6902895d167bfca169d821eda66cf4e41b146ce6653f1581fe5",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/keyword/AmassEffect.java",
+      "sha256": "a233d04025329bb65a90d9f729d776535b6ad4156f616f210e4a2545a37524ff"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/game/permanent/token/TreasureToken.java",
+      "sha256": "76bcec2847fbc47566c41b561b5bf8890073a94cc1da9cda19b369ff69782d2e"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "0a1bd073-4351-4c56-9b07-4430d0d83084",
+    "set": "ltr",
+    "collector_number": "150",
+    "uri": "https://scryfall.com/card/ltr/150/swarming-of-moria?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/0a1bd073-4351-4c56-9b07-4430d0d83084",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "c6000dde8a83fcb1115e951aca764e0258b436a2eebb347063085d61a8fc6510",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/creation.rs::amass_uses_the_existing_army_when_possible"
+}

@@ -2338,12 +2338,27 @@ impl Game {
                     if same {
                         packet.entry_kicker_count = std::num::NonZeroU8::new(event.kicker_count);
                     }
-                    if matches!(
-                        ability.condition.event(),
+                    let bind_controller = match ability.condition.event() {
+                        TriggerCondition::CreatureEnters { .. } => {
+                            // Entry bookkeeping may already have recorded the entrant's
+                            // identity. Keep its controller too, for live and last-known queries.
+                            packet.event_object.as_ref().is_none_or(|v| {
+                                v.object == event.after && v.facts == EventObjectFacts::Identity
+                            }) && ability.program.iter().any(|instruction| {
+                                matches!(
+                                    instruction,
+                                    Instruction::LoseLife(PlayerSet::EventObjectController, _)
+                                        | Instruction::Draw(PlayerSet::EventObjectController, _)
+                                )
+                            })
+                        }
                         TriggerCondition::FilteredEntersOrTurnsFaceUpYou { .. }
-                            | TriggerCondition::ControlledPermanentTransformsOrEntersTransformed
-                    ) && packet.event_object.is_none()
-                    {
+                        | TriggerCondition::ControlledPermanentTransformsOrEntersTransformed => {
+                            packet.event_object.is_none()
+                        }
+                        _ => false,
+                    };
+                    if bind_controller {
                         packet.set_event_object(EventObjectView {
                             object: event.after,
                             facts: EventObjectFacts::Controller(entered.controller),
@@ -2474,6 +2489,7 @@ impl Game {
                 matches!(
                     instruction,
                     Instruction::LoseLife(PlayerSet::EventPlayer, _)
+                        | Instruction::Draw(PlayerSet::EventPlayer, _)
                         | Instruction::DamagePlayers(PlayerSet::EventPlayer, _)
                         | Instruction::DamagePlayersScaled(PlayerSet::EventPlayer, _)
                 )

@@ -1,0 +1,59 @@
+{
+  "name": "Kuldotha Ringleader",
+  "catalogue_id": 15684,
+  "oracle_id": "dff72513-b67a-4732-a8fc-269cbf21ae99",
+  "facts_sha256": "1f14e6c3fdb292facd49682ba62947c692d67a9890b65af2d7625436bf4f544b",
+  "physical_metadata_sha256": "70427fbb416a14a9fd1cfd1cf8059ebc8fda838d00b9ae137f831c2566f7bbea",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/k/KuldothaRingleader.java",
+  "java_sha256": "844c9bea15219d1b350eea5913874e29ac8a5a8214b84b4b14e84285fd67ae31",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/AttacksEachCombatStaticAbility.java",
+      "sha256": "85243fdf02d35648e569259e01a901a2b356807971b1db74bb8d27153c6ae40d"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/BattleCryAbility.java",
+      "sha256": "38e126c75f0881bc260196c790afebdeabdb9402d038ffe08e89d5465b3d14ec"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "3cda5434-c0a5-4551-8e30-b1923f0001b8",
+    "set": "mbs",
+    "collector_number": "70",
+    "uri": "https://scryfall.com/card/mbs/70/kuldotha-ringleader?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/3cda5434-c0a5-4551-8e30-b1923f0001b8",
+    "type_line": "Creature — Giant Berserker",
+    "oracle_text_sha256": "8c453950b90b64ed7b099ba317224d98020f585d5c464e6171ec8c5a22659961",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/statics2.rs::battle_cry_bonuses_only_other_attackers"
+}

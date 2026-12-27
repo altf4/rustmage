@@ -1,0 +1,49 @@
+{
+  "name": "Call to the Feast",
+  "catalogue_id": 15524,
+  "oracle_id": "30536d1f-8b1a-474f-a508-d3426480a532",
+  "facts_sha256": "f9b4320e42f31b26ac2dd092c7fb90b84fa5bed68a805c15b1590cc81e11e0af",
+  "physical_metadata_sha256": "5416e2115eba41b06d5809e9c1affec0545a1c821128e44a0c0c6b5d7d4722bc",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/c/CallToTheFeast.java",
+  "java_sha256": "d11545edf63b0b682ae7eb1333d6fce614846664183e618ff1baed3ab25d3559",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/game/permanent/token/IxalanVampireToken.java",
+      "sha256": "a3c154ba470f1e394f0bc8f6ee38c458f9f20a34d21a6d07323f4d01794a9999"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "cf31f32f-bbca-4e70-93ca-f74c20202939",
+    "set": "2x2",
+    "collector_number": "190",
+    "uri": "https://scryfall.com/card/2x2/190/call-to-the-feast?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/cf31f32f-bbca-4e70-93ca-f74c20202939",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "2cad6c2c7417ea7f6ae01062a0f7cd37fddfefa47b8cbeb53fe79feefa8eb966",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/creation.rs::tokens_and_secondary_effects_resolve"
+}

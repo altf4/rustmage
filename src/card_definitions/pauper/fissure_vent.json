@@ -1,0 +1,59 @@
+{
+  "name": "Fissure Vent",
+  "catalogue_id": 15763,
+  "oracle_id": "f5bac25d-72e9-4655-8a04-3646fc10be27",
+  "facts_sha256": "80e712ea0288a9b49ccfe45902ce184892c71b7ba63fd000a1e8ac307495e694",
+  "physical_metadata_sha256": "cc6f46de93b1146c6c5d8e71a22674e6289beb5521b57e466a240d6b6462432a",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/f/FissureVent.java",
+  "java_sha256": "f4c9b8fb5d7c5a620e1c4242f9a565fc8853c47c91c9b7e4193f97987e086a2d",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/Mode.java",
+      "sha256": "cc76afebfd09b423d561e7d4b02efc38e7cd2f90ee24aee1d450075b961853cc"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DestroyTargetEffect.java",
+      "sha256": "50e593333c49c56802fa00b28691f01008a2212154c08cc120560dc6a655fe00"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetArtifactPermanent.java",
+      "sha256": "7cbfb4763fc203a4f36b4b779bad8102d058066579a47e323b1ba1dc02153d53"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetNonBasicLandPermanent.java",
+      "sha256": "ce17e8bafd4609503666be8cb4b707a224f118d95d583c0a0edb5791806eb17b"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "c16cbb92-8d1e-44ec-a66a-57549042de19",
+    "set": "c13",
+    "collector_number": "107",
+    "uri": "https://scryfall.com/card/c13/107/fissure-vent?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c16cbb92-8d1e-44ec-a66a-57549042de19",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "b98844f9a8cd63bd6930f2db02605cef89411cc09998fae4f0b66a2a3dc466be",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/modal.rs::each_mode_and_legal_combination_resolves_its_own_targets"
+}

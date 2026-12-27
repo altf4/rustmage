@@ -1,0 +1,64 @@
+{
+  "name": "Pentad Prism",
+  "catalogue_id": 15345,
+  "oracle_id": "72e8d67a-41e6-4074-bcbd-b54ead995237",
+  "facts_sha256": "665fafde51fe6f52299a8227b54c6d788bb530a39c20407614f04f0e9d54c663",
+  "physical_metadata_sha256": "3a40787222203293a4f829e4a0052e124f849f035a530115cb9d300c99cfe9dc",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/p/PentadPrism.java",
+  "java_sha256": "3eaa38659c3f0742f22766eb5ab72f3969b04c5cb76f57bf4684304d9e4b1e63",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/costs/common/RemoveCountersSourceCost.java",
+      "sha256": "6d8c1b5ff39cc2cd02e982807a027f4ff81fcce1cdeef232603904b26640a09c"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/dynamicvalue/common/CountersSourceCount.java",
+      "sha256": "00add2937bf1f70a9877114d432b9f87f6e65d18e106d7366319e2fcc80233d4"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/SunburstAbility.java",
+      "sha256": "7196a28bdebeb81aa46be76a67d44f629a1d0f991b3f4d67b31af0ceb787a43f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/mana/AnyColorManaAbility.java",
+      "sha256": "00c9d147d7ae5aea30cf0213451ea9b3e4e78819226fe14ed5569c25549a8a11"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/counters/CounterType.java",
+      "sha256": "d64dd5cd9a6f3818e7f21ef2d09bc1917b61352ce8650b37e69c2a1a37456753"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "e4beb84e-9eb9-48a2-932a-91fbbf218b5b",
+    "set": "eoc",
+    "collector_number": "56",
+    "uri": "https://scryfall.com/card/eoc/56/pentad-prism?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/e4beb84e-9eb9-48a2-932a-91fbbf218b5b",
+    "type_line": "Artifact",
+    "oracle_text_sha256": "f7ad4701d5a588f1bc8d9c6368e1bdcfc9b6d5d435ce78b71f336650717466ce",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/permanents2.rs::charge_counters_are_removed_as_costs_and_sunburst_counts_colors"
+}

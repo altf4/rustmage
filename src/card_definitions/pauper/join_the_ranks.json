@@ -1,0 +1,49 @@
+{
+  "name": "Join the Ranks",
+  "catalogue_id": 15532,
+  "oracle_id": "aa16307a-9c1f-4538-872c-95206e2b7a6e",
+  "facts_sha256": "6e88a2e436b3702c3524a8213c0b13db1c483ecf180e4c80613943b03cd7e17c",
+  "physical_metadata_sha256": "445e2480d87dae509c4be3e601643da73826a4df0848add6475cae2f4128e604",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/j/JoinTheRanks.java",
+  "java_sha256": "575d1971253b416048b74eee720a20a4d96445c8e2508451a97c2f795360768c",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/game/permanent/token/JoinTheRanksSoldierToken.java",
+      "sha256": "7668bf33d59e00b798f54be8175f071aa2f057663b8be7d8928cc5d498703a0f"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "e27e2eb4-d48b-43c3-bd19-e1748f310c54",
+    "set": "wwk",
+    "collector_number": "9",
+    "uri": "https://scryfall.com/card/wwk/9/join-the-ranks?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/e27e2eb4-d48b-43c3-bd19-e1748f310c54",
+    "type_line": "Instant",
+    "oracle_text_sha256": "be998ffea175a6c9efc68c0aeb2ee1b102d6256f974c913583b2c0238cc5ab6f",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/creation.rs::tokens_and_secondary_effects_resolve"
+}

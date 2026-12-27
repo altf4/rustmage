@@ -1,0 +1,64 @@
+{
+  "name": "Ruinous Minotaur",
+  "catalogue_id": 15862,
+  "oracle_id": "ece9d3e5-79e5-4c56-9e8d-8abcd819c041",
+  "facts_sha256": "40bc8857ec5d90f2cef4a6b6ff910edafda248ef1a8e0b752624295f29338f81",
+  "physical_metadata_sha256": "745b451ae96d667495ca3bcf67eece8e92b53a0165333b847a540a2a07ff5bc8",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/r/RuinousMinotaur.java",
+  "java_sha256": "67893baad7c74f7cbbb87f7eb821118b5ddb1c64f683e592b7166f6b6032bb23",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/DealsDamageToOpponentTriggeredAbility.java",
+      "sha256": "e67524334cee9f522e30fd08c89da9c13b107aacb68922cb8b47279a76eb1195"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/SacrificeControllerEffect.java",
+      "sha256": "b03022e9797a5ce31581f0dcfb692e5b13237e23b39d6079b38249e5deec1788"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "2bb1c12daa0e1344e542f0516f2e0438755bae7c12018595939f4c8d64761155"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "e800a3fe-bb1a-45f1-8c81-5ec88ff8647b",
+    "set": "zen",
+    "collector_number": "145",
+    "uri": "https://scryfall.com/card/zen/145/ruinous-minotaur?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/e800a3fe-bb1a-45f1-8c81-5ec88ff8647b",
+    "type_line": "Creature — Minotaur Warrior",
+    "oracle_text_sha256": "fee7af8f783bd798caccf787930c247b91a09db1972d40a7dd32c4b23f9885c3",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered6.rs::combat_can_force_a_land_sacrifice"
+}

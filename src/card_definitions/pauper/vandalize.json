@@ -1,0 +1,59 @@
+{
+  "name": "Vandalize",
+  "catalogue_id": 15782,
+  "oracle_id": "8c71cbb3-e900-4ea3-aced-8439b5803654",
+  "facts_sha256": "dd78951fc16abbdf6885522d8f12fbb5b82c6c9e293d118aaee6e9779f49d2f0",
+  "physical_metadata_sha256": "8b314b7c42863b1552f97e156cab53ad722d7b88dfa757be331188fe8cd8fb06",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/v/Vandalize.java",
+  "java_sha256": "3314b43276da780f9b0573ffc917c495e250275942809e8783ce40df3aaf1ca1",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/Mode.java",
+      "sha256": "cc76afebfd09b423d561e7d4b02efc38e7cd2f90ee24aee1d450075b961853cc"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DestroyTargetEffect.java",
+      "sha256": "50e593333c49c56802fa00b28691f01008a2212154c08cc120560dc6a655fe00"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetArtifactPermanent.java",
+      "sha256": "7cbfb4763fc203a4f36b4b779bad8102d058066579a47e323b1ba1dc02153d53"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetLandPermanent.java",
+      "sha256": "c0beb7517ef08eb7d86e58f64cc0fa9faee438dc46405c3a48c61b2bb580f43b"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "48b04f7a-4fd6-47d2-b378-99c7fb0c1809",
+    "set": "dtk",
+    "collector_number": "165",
+    "uri": "https://scryfall.com/card/dtk/165/vandalize?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/48b04f7a-4fd6-47d2-b378-99c7fb0c1809",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "0e015cf180d7af86f74fa080c7e0b0a2a76808de917b39c92d365e1c1328accd",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/modal.rs::each_mode_and_legal_combination_resolves_its_own_targets"
+}

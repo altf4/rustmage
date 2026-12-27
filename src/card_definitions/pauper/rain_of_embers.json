@@ -1,0 +1,44 @@
+{
+  "name": "Rain of Embers",
+  "catalogue_id": 15622,
+  "oracle_id": "041e2a01-3652-46c1-a9d1-d38ae7ee0551",
+  "facts_sha256": "de517d2326fb48b800966d6c2639728cd7ae41560480b1981007de3e877b9d96",
+  "physical_metadata_sha256": "728c7db6179cee6edde9276781aebadfe3ffd19c47c153ad7c7cd9d623dcc0fa",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/r/RainOfEmbers.java",
+  "java_sha256": "894c13869a0844054ff3b6d20d323d03d6652134166988ad9c7f45271d219ece",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageEverythingEffect.java",
+      "sha256": "07911f2bd6205cfc05311003d13f872c7851e8fa59ab3976ec1bfa1cd852107e"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "2d5391a9-6c30-4f9b-b746-a4427a3e63fc",
+    "set": "rav",
+    "collector_number": "138",
+    "uri": "https://scryfall.com/card/rav/138/rain-of-embers?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/2d5391a9-6c30-4f9b-b746-a4427a3e63fc",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "625c9e30fe556c4a85cbea2a141f0006a4f2db24339fb561d40b8f0e05c09dc6",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/damage.rs::direct_damage_reaches_only_the_intended_recipients"
+}

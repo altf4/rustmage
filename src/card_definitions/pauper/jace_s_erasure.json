@@ -1,0 +1,54 @@
+{
+  "name": "Jace's Erasure",
+  "catalogue_id": 15326,
+  "oracle_id": "bb7c069b-8d3f-4ba2-874b-8ec575fd6dd4",
+  "facts_sha256": "6e8fc5741f457ee3d2db3f7ffaa0fa1555915aa04a523f414acd319d049deed3",
+  "physical_metadata_sha256": "023d335fc5993d68e45071d1d951287466ac3cf81da7ce28d087b8aefea52969",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/j/JacesErasure.java",
+  "java_sha256": "2a69f7603d9bffa17ca2f99dabd11175b6f130c69634fa8cc2712898b344610d",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/DrawCardControllerTriggeredAbility.java",
+      "sha256": "b15abae35df8359492ddbe19cb2ef11a428fa2071a2b5187348cf2dbcab8c90d"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/MillCardsTargetEffect.java",
+      "sha256": "5a01d741ed0a7d1449d5d4591025205bc130e7e5eb5f861d2761b1fd64557365"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetPlayer.java",
+      "sha256": "36179d4a02c9e6216c0844db52d312bde0be07181238041064691b98d92a6eba"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "970f4f34-f834-41a7-aff1-7cef82cefc74",
+    "set": "m12",
+    "collector_number": "60",
+    "uri": "https://scryfall.com/card/m12/60/jaces-erasure?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/970f4f34-f834-41a7-aff1-7cef82cefc74",
+    "type_line": "Enchantment",
+    "oracle_text_sha256": "965a640a67fa79cfc81b339b4b2b9fd1793c13d96e5fd62059cce89aee58ae9e",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/permanents2.rs::mill_and_draw_effects_use_the_specified_players"
+}

@@ -1,0 +1,49 @@
+{
+  "name": "Desert Sandstorm",
+  "catalogue_id": 15595,
+  "oracle_id": "230bf3a4-68a8-4553-b8d7-ad340cbd7371",
+  "facts_sha256": "d201a23859eef3195967841aaa5a8249a1c3acfd238ded6aee753ff135ea5db9",
+  "physical_metadata_sha256": "d598312c5684aafaaec6d0905f13c85fae88d31506dd30308b169528e608a125",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/d/DesertSandstorm.java",
+  "java_sha256": "2ac30d50ac694a6681532ca865caeccc58769cdadd276f5d9d4bc89395be44f3",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageAllEffect.java",
+      "sha256": "0b4150468bb32f733a8cbc6485ae511b5141e87a1efc8b744911d62a7648c313"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/common/FilterCreaturePermanent.java",
+      "sha256": "ebef79caab4f0b7d08462e2b0d78b942871d82dfe547d22ba9851b4a744c6952"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "588ad2bf-405d-4c36-b485-e415c22f2703",
+    "set": "ptk",
+    "collector_number": "107",
+    "uri": "https://scryfall.com/card/ptk/107/desert-sandstorm?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/588ad2bf-405d-4c36-b485-e415c22f2703",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "66bdd1bdc1f7cc04c47de5266b75031b7375aaea9a3fbbb4b67e3cf4d4bc4a45",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/damage.rs::direct_damage_reaches_only_the_intended_recipients"
+}

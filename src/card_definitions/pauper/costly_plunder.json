@@ -1,0 +1,54 @@
+{
+  "name": "Costly Plunder",
+  "catalogue_id": 15640,
+  "oracle_id": "8cdfd9df-4783-4138-a286-828a97f516aa",
+  "facts_sha256": "aa56252b4f9c141e88bba1ba76f8be049ea8ac663e75500985fea62921af9521",
+  "physical_metadata_sha256": "37e7a5be53414c313bc88d193848f89bca40d49ad7913d0ade32f9b3bd09892e",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/c/CostlyPlunder.java",
+  "java_sha256": "70e08fce44dde57cff2ce25c5812990034b80dbdb6cafc39dd2a2d1a51a1f162",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/costs/common/SacrificeTargetCost.java",
+      "sha256": "4fd1acbd8ec238f778f4d2863fd170e9bba51cf22364caff12efdcd2a7bc0f04"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "2bb1c12daa0e1344e542f0516f2e0438755bae7c12018595939f4c8d64761155"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "598405fd-02d2-4bf8-b241-7a2ae6338913",
+    "set": "2xm",
+    "collector_number": "80",
+    "uri": "https://scryfall.com/card/2xm/80/costly-plunder?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/598405fd-02d2-4bf8-b241-7a2ae6338913",
+    "type_line": "Instant",
+    "oracle_text_sha256": "35a5b3f4961c92c1f84b3b620726a56cce711c8b7b9e852903ee9caa257ef123",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/sacrifices.rs::additional_costs_are_paid_before_the_spell_resolves"
+}

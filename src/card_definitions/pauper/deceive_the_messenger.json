@@ -1,0 +1,59 @@
+{
+  "name": "Deceive the Messenger",
+  "catalogue_id": 15526,
+  "oracle_id": "a9720545-37f4-42f1-932f-13ef88c9ea72",
+  "facts_sha256": "ccc6d2538e02cefa639e8ae6b7ebf910e4601ae4a50cb938c22406175a8eff59",
+  "physical_metadata_sha256": "18f73103bb570a0e1f423ee3fb84bdbc707bc41420da38e0d176c1eaf33dd972",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/d/DeceiveTheMessenger.java",
+  "java_sha256": "8343dbf00a50216f09aab6975c55c55765badf186dde339c49c18b1dd38eccad",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostTargetEffect.java",
+      "sha256": "a5c11133fd9545d40641b3a8dad43238f557c33d1371f210bc8bb351697fffe9"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/keyword/AmassEffect.java",
+      "sha256": "a233d04025329bb65a90d9f729d776535b6ad4156f616f210e4a2545a37524ff"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "b2984bc6-7c12-46e4-8dd3-b23e29a7a7ec",
+    "set": "ltr",
+    "collector_number": "47",
+    "uri": "https://scryfall.com/card/ltr/47/deceive-the-messenger?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/b2984bc6-7c12-46e4-8dd3-b23e29a7a7ec",
+    "type_line": "Instant",
+    "oracle_text_sha256": "d99880dedab1d7269797d4fd416353894ccbee396b8a067bac37e68f43a13fad",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/creation.rs::amass_uses_the_existing_army_when_possible"
+}

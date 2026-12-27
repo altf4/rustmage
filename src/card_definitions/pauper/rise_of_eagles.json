@@ -1,0 +1,54 @@
+{
+  "name": "Rise of Eagles",
+  "catalogue_id": 15540,
+  "oracle_id": "8fc154ff-f2a2-4089-a504-f483f545606e",
+  "facts_sha256": "65457777f6c4bc0896157c4e13dfcb59b68348331c8e3c68bff135d1732fb937",
+  "physical_metadata_sha256": "eec3cd3cb22e757f1ee90bee5a4a03803c7f8299d8b70d56d37180f1ed486569",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/r/RiseOfEagles.java",
+  "java_sha256": "d126295b4ed433bf4394804f079d19589af74abdb86c0e6c30ce8d0aeebbe53e",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/keyword/ScryEffect.java",
+      "sha256": "2b5d4d62bb612633238db872252ec41349e37180816e4a965002ee3b6f8d0b58"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/game/permanent/token/EnchantmentBirdToken.java",
+      "sha256": "08492a5e2e3590ab11a07b9c0b672d5792412174ccdb86796ba160f3c67d3a7b"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "c3b5b278-b883-4703-9bfa-bab5a6da4660",
+    "set": "jou",
+    "collector_number": "49",
+    "uri": "https://scryfall.com/card/jou/49/rise-of-eagles?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c3b5b278-b883-4703-9bfa-bab5a6da4660",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "270a34016a3515cbf5a79971e5f79aae9ae862d86461e87c0266cf75a2609d8e",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/creation.rs::tokens_and_secondary_effects_resolve"
+}

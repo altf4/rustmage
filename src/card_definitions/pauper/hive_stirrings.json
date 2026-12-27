@@ -1,0 +1,49 @@
+{
+  "name": "Hive Stirrings",
+  "catalogue_id": 15530,
+  "oracle_id": "c7dd0614-e11e-4b6b-a2cb-9904e457148f",
+  "facts_sha256": "235c7084facd9c521c2c1a9d79ec42d0adc5e957758864c0475eb7b4577993e9",
+  "physical_metadata_sha256": "752aaf30afbd7143160ddb6787a15c7cccc245d8e6ff2f7c239f8b729302d2a5",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/h/HiveStirrings.java",
+  "java_sha256": "be8b3da0ddbe04bba1b78dd1f24da7b014490939ab6651bc01d662d3f5f395b1",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/game/permanent/token/SliverToken.java",
+      "sha256": "d0e603b79830c9fe98c1123158c2b6eaa2acacd2c6f68f878db3be528ac468e3"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "e4399e19-d05d-4bb3-9aff-c4133ddd2850",
+    "set": "m14",
+    "collector_number": "21",
+    "uri": "https://scryfall.com/card/m14/21/hive-stirrings?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/e4399e19-d05d-4bb3-9aff-c4133ddd2850",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "671d9544e453eb524b7bf2550cea742243feb875dcd4dc616b1bd9f1b7f22f49",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/creation.rs::tokens_and_secondary_effects_resolve"
+}

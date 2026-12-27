@@ -1,0 +1,54 @@
+{
+  "name": "Diabolic Edict",
+  "catalogue_id": 15646,
+  "oracle_id": "058917c1-21ab-488a-9f9c-591c55f3c596",
+  "facts_sha256": "16b99544f92667b4c730ef0193338c21136d282c40f9116e749ea3387393f1d1",
+  "physical_metadata_sha256": "5b393311c2ce25c5e371e2754d69391d6d78cff4a18af79ca54465e10a01e477",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/d/DiabolicEdict.java",
+  "java_sha256": "1b88c4a510343863cdb31858ad15eb36991179fe6a336036c7f9f73f717f2a49",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/SacrificeEffect.java",
+      "sha256": "c6d6af5f7c0f53c978e092e82dd8123b8da86ae9d5c3ec21321b28ecea0cd967"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "2bb1c12daa0e1344e542f0516f2e0438755bae7c12018595939f4c8d64761155"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetPlayer.java",
+      "sha256": "36179d4a02c9e6216c0844db52d312bde0be07181238041064691b98d92a6eba"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "4eabbed2-1399-4cf1-9eba-b53c56caced4",
+    "set": "mh1",
+    "collector_number": "87",
+    "uri": "https://scryfall.com/card/mh1/87/diabolic-edict?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/4eabbed2-1399-4cf1-9eba-b53c56caced4",
+    "type_line": "Instant",
+    "oracle_text_sha256": "00a567ef84c001a04e785e03509e3c9f09a19413368d10a889afc235aa0da76b",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/sacrifices.rs::sacrifice_effects_offer_the_correct_permanents_to_each_player"
+}

@@ -1,0 +1,64 @@
+{
+  "name": "Scurrilous Sentry",
+  "catalogue_id": 15492,
+  "oracle_id": "52bfcb09-007c-47d8-8038-692e7dd8f922",
+  "facts_sha256": "0399ac1af77d7b082546aa3963338f3c3af794fa298d6ed1b4cd7641ff781f3c",
+  "physical_metadata_sha256": "4e92772536615e8f3a80b0af5d6d0816f9887eba18459165bfcc4fc8f0f9d0e4",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/ScurrilousSentry.java",
+  "java_sha256": "7fb7d627193c2d797c53b535cdd88d0137f2c9e23113040c93cc1e323ab13a2c",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldOrAttacksSourceTriggeredAbility.java",
+      "sha256": "b5c87d096aa0a689c9915ee2c8c8f8b6eb0fcd2acd4ad8c0c8696c6204f27224"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/keyword/ConniveSourceEffect.java",
+      "sha256": "2a71606aefa9629d51171a80e56f9b4b36adf378ff70bf5d0b8fcbb9ba0e2966"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/MenaceAbility.java",
+      "sha256": "e9d08dba8430a640c7cf3f2d13bdad8af1f1c877f4b866e9535b797783aaaae2"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "29e2805f-59fa-4a6d-97bc-266191b2aa8d",
+    "set": "mh3",
+    "collector_number": "108",
+    "uri": "https://scryfall.com/card/mh3/108/scurrilous-sentry?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/29e2805f-59fa-4a6d-97bc-266191b2aa8d",
+    "type_line": "Creature — Human Knight Rogue",
+    "oracle_text_sha256": "36ed573dc2a76edb026fd977906edde117d154fb1a3c742eb55fdc31304cbcdd",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered5.rs::connive_on_entry_and_attack"
+}

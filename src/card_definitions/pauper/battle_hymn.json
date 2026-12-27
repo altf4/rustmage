@@ -1,0 +1,54 @@
+{
+  "name": "Battle Hymn",
+  "catalogue_id": 15551,
+  "oracle_id": "4b977117-741c-4157-8fcf-719e475a8a4c",
+  "facts_sha256": "eb95912e253b4d813f4d37c3781a68883b476556d4816f7b855dc83b20475012",
+  "physical_metadata_sha256": "7dc7b48526490f36f0ad51d92f5f3e7d3c134a5a33600694e6aac6eacb39b7fe",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/b/BattleHymn.java",
+  "java_sha256": "54b2de37c5b0002583e1d6aac42aea472cdc47fe018cd5230fcea23f081a6c96",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/Mana.java",
+      "sha256": "9f730490ab8fc4ff699235287db1ad8ffee0329950f283d6df7fa0224b00d8ef"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/dynamicvalue/common/CreaturesYouControlCount.java",
+      "sha256": "17e5433bd06fd2d48cf22a5c5d105fb9081c3678b21ddad78dc78bac60281acd"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/mana/DynamicManaEffect.java",
+      "sha256": "e2767b7e03907de0266b757f49728816804d3a1376c423024119380c5797ce27"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "43b5d46e-7054-44f8-9a14-b412f2f0ab86",
+    "set": "avr",
+    "collector_number": "128",
+    "uri": "https://scryfall.com/card/avr/128/battle-hymn?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/43b5d46e-7054-44f8-9a14-b412f2f0ab86",
+    "type_line": "Instant",
+    "oracle_text_sha256": "7228fe3461024c401b0b1ef4b68c9b89aa2dd62a9dd870d08a69d3bb83b88833",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/scaling.rs::counted_effects_look_at_live_objects_in_the_right_zone"
+}

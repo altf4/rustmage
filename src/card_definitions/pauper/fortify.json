@@ -1,0 +1,54 @@
+{
+  "name": "Fortify",
+  "catalogue_id": 15765,
+  "oracle_id": "52ea24d4-d33d-40fc-8ffc-09ae625b908f",
+  "facts_sha256": "ccba5a91fbd0872fade47a64cb44ac92bf1870494d2e543191b6edf927e14be8",
+  "physical_metadata_sha256": "fc598f633acec1c784e03069dda6a5b95340f6f8b822132903a7fd16a08edc6c",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/f/Fortify.java",
+  "java_sha256": "c5b309dae69a87fa64ba7ab3aa7f50c35dd052acf13567d457301b653c941ebc",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/Mode.java",
+      "sha256": "cc76afebfd09b423d561e7d4b02efc38e7cd2f90ee24aee1d450075b961853cc"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostControlledEffect.java",
+      "sha256": "1bd579640c3b4a9c35e2160c6ec2ebf4624a096ff2cbd9566785c5da14577fbc"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "b47af529-6ba1-4900-a6f6-7647c9632e11",
+    "set": "tsr",
+    "collector_number": "18",
+    "uri": "https://scryfall.com/card/tsr/18/fortify?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/b47af529-6ba1-4900-a6f6-7647c9632e11",
+    "type_line": "Instant",
+    "oracle_text_sha256": "3d90b73f82468410b82c5e3c869d6bd73714f71fdcf89dc6e5f11ef791951e40",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/modal.rs::each_mode_and_legal_combination_resolves_its_own_targets"
+}

@@ -1,0 +1,64 @@
+{
+  "name": "Hideous End",
+  "catalogue_id": 15612,
+  "oracle_id": "f1eafb69-e7c0-4a22-9e73-6bc32168a7c5",
+  "facts_sha256": "6a4bb21bd669544d4695f0122a75de0b1d466de50b3cba580f3c9f632c52e53a",
+  "physical_metadata_sha256": "acbcce416b8b1159230b21ae5305c2cdbdaa7c95ef21c4d4dfa679912dba4f9f",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/h/HideousEnd.java",
+  "java_sha256": "dd6f12db1f397481c41b90fd9c299927fc0ae2c5e78eaedc9de9ea8bff2a176c",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DestroyTargetEffect.java",
+      "sha256": "50e593333c49c56802fa00b28691f01008a2212154c08cc120560dc6a655fe00"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LoseLifeTargetControllerEffect.java",
+      "sha256": "12bf0d00a38e53030af5341f700a3727cfe8dff85ad6a4e0f406b64fe9b1d745"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "2bb1c12daa0e1344e542f0516f2e0438755bae7c12018595939f4c8d64761155"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetPermanent.java",
+      "sha256": "1287b2516023fe0a65202c59b9c8cfde8144239d0fbaf8b2a8da636b55a4d2fb"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "69ece875-81eb-47fc-9ad9-080b654d49f5",
+    "set": "ddr",
+    "collector_number": "52",
+    "uri": "https://scryfall.com/card/ddr/52/hideous-end?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/69ece875-81eb-47fc-9ad9-080b654d49f5",
+    "type_line": "Instant",
+    "oracle_text_sha256": "a24060f5fd9b16c4b5a28a082c075e22dd268afd6aba1a0b265b53d0724d0ec5",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/damage.rs::target_legality_and_alternate_costs_depend_on_the_current_object"
+}

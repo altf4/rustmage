@@ -1,0 +1,54 @@
+{
+  "name": "Word of Binding",
+  "catalogue_id": 15795,
+  "oracle_id": "8bbc9f21-2b4d-4d03-aef1-f5bf0b79257c",
+  "facts_sha256": "4c872a8196ab5dc9421cb152c4ba88b626ea59a75cb6dc40e47ed46b23ddafb9",
+  "physical_metadata_sha256": "9e9958df7a77ed098cf549dccf72e8233af2618ccaf230a5837e44bce16438de",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/w/WordOfBinding.java",
+  "java_sha256": "fcc071c2c486eda7ce3704e2cf39b5c224618312d571c6543b6dfdc6be8f6957",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/TapTargetEffect.java",
+      "sha256": "b5034a8802be9867ee395d5222aa4d7574fd79e9a2746ae746eb94cbc77139bb"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/targetadjustment/XTargetsCountAdjuster.java",
+      "sha256": "0a0c03f91efb08ee51cbac58fc63d9f2c22d022e2fad1fcef7fd072a6143c217"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "715472e1-585b-4379-b335-8f3b5e572d83",
+    "set": "4ed",
+    "collector_number": "172",
+    "uri": "https://scryfall.com/card/4ed/172/word-of-binding?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/715472e1-585b-4379-b335-8f3b5e572d83",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "025abec253d6884cf5a20b9fa47198d8d41c1e4ef0ddc4a670a2e5440126877c",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/variable.rs::exact_x_targets_lock_in_the_selected_number"
+}

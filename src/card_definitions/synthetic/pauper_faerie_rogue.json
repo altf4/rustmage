@@ -1,0 +1,13 @@
+{
+  "name": "@token/pauper-faerie-rogue",
+  "catalogue_id": 15269,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "9c54a80fc2bce6ab56666eba8146f77ed19848d70044ffdbcc534c55a4002f9f",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/FaerieRogueToken.java",
+  "java_sha256": "43b75fdd008f58b4de93898158ed0368df24c16e105900a78796d46a5e1f9b39",
+  "xmage_dependencies": [],
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/creation.rs::tokens_and_secondary_effects_resolve"
+}

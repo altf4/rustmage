@@ -1,0 +1,54 @@
+{
+  "name": "Lens Flare",
+  "catalogue_id": 15616,
+  "oracle_id": "e39bcfb8-cc45-42ab-a4b6-003f44d6b578",
+  "facts_sha256": "728e18e0b497ec31a846df5c8e75e42714a80e30671f383dace1ab7ac5dbd9a9",
+  "physical_metadata_sha256": "9fbc612fb53ca59b867acc6386f98abd2452e2720c5aae15e02c47c9a3c1e63b",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/l/LensFlare.java",
+  "java_sha256": "2206d979c52ab8aca10d7513ea9f1a3cb9a49edffc4e613a45ac6d02dc866d26",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/AffinityForArtifactsAbility.java",
+      "sha256": "5a56fb3667271af8fb5c5ac996d502bf9f3aa7e870415ed1a232b4da05388aa6"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetAttackingOrBlockingCreature.java",
+      "sha256": "9189ffcb3f50a8a262aa70b884d39333a1b1681897b0957724c77eb0bb163f09"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "7d92f037-a121-428a-ac53-98437366ecfd",
+    "set": "mh2",
+    "collector_number": "20",
+    "uri": "https://scryfall.com/card/mh2/20/lens-flare?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/7d92f037-a121-428a-ac53-98437366ecfd",
+    "type_line": "Instant",
+    "oracle_text_sha256": "e37235783a2bf2b427143aa0d2fd8f976180d596410096810dbabdfd3b1ea169",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/damage.rs::instant_removal_and_combat_damage_require_a_live_attacker"
+}

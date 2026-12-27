@@ -938,10 +938,12 @@ impl Game {
                     | EventObjectFacts::CountersRemoved { .. }
                     | EventObjectFacts::ChosenCostCreaturePower(_)
                     | EventObjectFacts::LinkedExileCost(_)
-                    | EventObjectFacts::Controller(_)
                     | EventObjectFacts::BattlefieldName(_)
                     | EventObjectFacts::RevealedCostCreature { .. } => {
                         continue;
+                    }
+                    EventObjectFacts::Controller(_) => {
+                        EventObjectFacts::Controller(damage.controller)
                     }
                     EventObjectFacts::BattlefieldManaValue(old) => {
                         EventObjectFacts::BattlefieldManaValue(mana_value.unwrap_or(old))

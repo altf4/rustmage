@@ -1,0 +1,54 @@
+{
+  "name": "Staggershock",
+  "catalogue_id": 15633,
+  "oracle_id": "056c3b7d-b603-40b8-8404-18c2eb7e7129",
+  "facts_sha256": "5f4df02f3fe38a3a71b7f82f9f7fbbe19a391e254574c495f1dda34f2ab64251",
+  "physical_metadata_sha256": "6eec8903a61cbc2edcb8be97feb693c1f990130dfc4d1b0b88c41ce4d68ec0dc",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/Staggershock.java",
+  "java_sha256": "107f5a5c126557a43dc44e4c02b3cc08607c57cfe335c220ddf4694821a790e6",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ReboundAbility.java",
+      "sha256": "0e5f5b09d23a723572534e6d8a7ad06a505fed5f14692f5ecc7f542bc85cc386"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetAnyTarget.java",
+      "sha256": "94f28b8a4a9908ef9b7599805c0ac39faf0aae249231969cd51373db206ebf34"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "56976d52-053d-49e9-94c0-f21dc13029ac",
+    "set": "2x2",
+    "collector_number": "125",
+    "uri": "https://scryfall.com/card/2x2/125/staggershock?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/56976d52-053d-49e9-94c0-f21dc13029ac",
+    "type_line": "Instant",
+    "oracle_text_sha256": "f63afbe5a858b4c2730c59d2bb1f97d4ebdfd1d2bce0e4fead55949ca17bf4e7",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/damage.rs::direct_damage_reaches_only_the_intended_recipients"
+}

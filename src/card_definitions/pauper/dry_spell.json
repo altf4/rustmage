@@ -1,0 +1,44 @@
+{
+  "name": "Dry Spell",
+  "catalogue_id": 15600,
+  "oracle_id": "980a9957-6b52-45c6-b847-f84974d5a653",
+  "facts_sha256": "a29d2c4fccce13e8ddceea21a5d4e108dee07cd33738f45af8a3572510afb7ac",
+  "physical_metadata_sha256": "1b9d3310f95afb713a3f3c89c333c25f6dbfd5cbd3971ca726c4499f1f0fd9b6",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/d/DrySpell.java",
+  "java_sha256": "f9e3ef04c17963bd661317c36e4a6ea56a3896ece2add662b36a924c00aa1595",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageEverythingEffect.java",
+      "sha256": "07911f2bd6205cfc05311003d13f872c7851e8fa59ab3976ec1bfa1cd852107e"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "54558c35-89fd-4733-8419-81fd7a619319",
+    "set": "me2",
+    "collector_number": "87",
+    "uri": "https://scryfall.com/card/me2/87/dry-spell?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/54558c35-89fd-4733-8419-81fd7a619319",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "0b16366651659f3ec50597c84f907b3b313bb07a1a6e1a968f6bf6e20b555bcf",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/damage.rs::direct_damage_reaches_only_the_intended_recipients"
+}

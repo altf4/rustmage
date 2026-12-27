@@ -1152,7 +1152,11 @@ impl Game {
             .selection
             .as_mut()
             .or_rollback("selection");
-        if minimum == frame.remaining.len() && (!frame.public || public_hand_pick) {
+        // Even when every card must be picked, the player chooses their order on top.
+        if minimum == frame.remaining.len()
+            && (!frame.public || public_hand_pick)
+            && !(frame.destination == LibraryPickDestination::Top && minimum > 1)
+        {
             frame.selected = std::mem::take(&mut frame.remaining);
             return self.finish_library_selection_internal();
         }

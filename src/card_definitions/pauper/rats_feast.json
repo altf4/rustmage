@@ -1,0 +1,59 @@
+{
+  "name": "Rats' Feast",
+  "catalogue_id": 15788,
+  "oracle_id": "327c5ca2-4eeb-49cb-84fb-f6a4b06b24bc",
+  "facts_sha256": "cee099e7023b000d7d7d5a610b7f66c43b9cd51da5c0575e9c6bee8ffa0be723",
+  "physical_metadata_sha256": "e947353557e2099fbd1f5ad0e6ed59486b0827723d1e7afe86c8117efe215fde",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/r/RatsFeast.java",
+  "java_sha256": "0cbf69bab67c345c0ad14111dc2850c471af971c2916d206f890a7e49a6e0bf6",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ExileTargetEffect.java",
+      "sha256": "de16f6773a323217ce61b5af02b0d191ff4f68a53102c88b9297d6096ccfa756"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "2bb1c12daa0e1344e542f0516f2e0438755bae7c12018595939f4c8d64761155"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCardInASingleGraveyard.java",
+      "sha256": "949cc145a9909c27e84176fa97ef96c73a3e59f445abda54b117c3318d7f1db9"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/targetadjustment/XTargetsCountAdjuster.java",
+      "sha256": "0a0c03f91efb08ee51cbac58fc63d9f2c22d022e2fad1fcef7fd072a6143c217"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "b243ce02-4fff-444c-acc4-e1a199621a53",
+    "set": "jud",
+    "collector_number": "71",
+    "uri": "https://scryfall.com/card/jud/71/rats-feast?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/b243ce02-4fff-444c-acc4-e1a199621a53",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "3f41c1f7bb17de513a3abc1958899b17eb00056b35fcde1c48c7812901444625",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/variable.rs::exact_x_targets_lock_in_the_selected_number"
+}

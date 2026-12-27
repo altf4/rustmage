@@ -7,7 +7,7 @@ const P: Player = Player::P0;
 const Q: Player = Player::P1;
 
 #[track_caller]
-fn play(g: &mut Game, name: &str, target: Option<Target>) -> CardId {
+pub(super) fn play(g: &mut Game, name: &str, target: Option<Target>) -> CardId {
     let id = put(g, P, name, Zone::Hand);
     if Card::from_name(name)
         .unwrap()
@@ -29,7 +29,7 @@ fn play(g: &mut Game, name: &str, target: Option<Target>) -> CardId {
 }
 
 #[track_caller]
-fn activate(g: &mut Game, id: CardId, ability: u16, target: Option<Target>) {
+pub(super) fn activate(g: &mut Game, id: CardId, ability: u16, target: Option<Target>) {
     announce_activation(g, id, ability);
     if let Some(t) = target {
         choose_targets(g, &[t]);
@@ -291,7 +291,7 @@ fn equipment_requires_the_right_payment_and_moves_its_bonus() {
     }
 }
 
-fn pool(symbols: &str) -> Mana {
+pub(super) fn pool(symbols: &str) -> Mana {
     let mut output = [0; 6];
     for c in symbols.chars() {
         output["WUBRGC".find(c).unwrap()] += 1;
@@ -299,7 +299,7 @@ fn pool(symbols: &str) -> Mana {
     output
 }
 
-fn produce(g: &mut Game, id: CardId, production: Mana) {
+pub(super) fn produce(g: &mut Game, id: CardId, production: Mana) {
     let action = g
         .legal_actions()
         .into_iter()
@@ -491,7 +491,7 @@ fn can_generate_mana(g: &Game, source: CardId) -> bool {
     g.legal_actions().iter().any(|a|matches!(a,Action::ActivateMana{card,..}|Action::AnnounceMana{card,..} if *card==source))
 }
 
-fn resolve_on(g: &mut Game, spell: &str, id: CardId) {
+pub(super) fn resolve_on(g: &mut Game, spell: &str, id: CardId) {
     let card = put(g, P, spell, Zone::Hand);
     cast(g, card, Some(Target::Card(id)));
     settle(g);
@@ -583,7 +583,7 @@ fn unblockable_and_grounding_effects_change_legal_blocks() {
     }
 }
 
-fn granted(g: &mut Game, source: CardId, ability: u16, target: Option<Target>) {
+pub(super) fn granted(g: &mut Game, source: CardId, ability: u16, target: Option<Target>) {
     let grantor = g.object_ref(source);
     act(g, Action::AnnounceAttachedAbility { grantor, ability });
     if let Some(t) = target {

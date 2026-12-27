@@ -1,0 +1,49 @@
+{
+  "name": "Mobilize",
+  "catalogue_id": 15805,
+  "oracle_id": "7416c8db-ec33-4d92-866c-b7fdc69c8b41",
+  "facts_sha256": "2c7b6477759569d0b9bbce28e6d59a47d5412b0e05eda7efa9b832c672525ae7",
+  "physical_metadata_sha256": "dcc4decedf96fb36750f0dbacb5aec43361e1f1d69a363e21de771b0bb6c010e",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/m/Mobilize.java",
+  "java_sha256": "d9f362eb101b53f0b887cc0ec4a3a2fcb4c9df83d09f6f37a0b315f751fad9c6",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/UntapAllControllerEffect.java",
+      "sha256": "664d70dc64894ba9e46838bace1e88036662b3daee12d0914aa7d8e02c975cc4"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "2bb1c12daa0e1344e542f0516f2e0438755bae7c12018595939f4c8d64761155"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "9712ecaa-4059-44ba-98b7-07bfe7411b5b",
+    "set": "por",
+    "collector_number": "172",
+    "uri": "https://scryfall.com/card/por/172/mobilize?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/9712ecaa-4059-44ba-98b7-07bfe7411b5b",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "9ee3284679e9871bb7a0809d30b4f9d0673a2c17a084cb63e8dd963937989867",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/teams.rs::team_spells_apply_to_the_right_creatures_and_expire"
+}

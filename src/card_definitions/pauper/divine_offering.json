@@ -1,0 +1,64 @@
+{
+  "name": "Divine Offering",
+  "catalogue_id": 15597,
+  "oracle_id": "231f8edb-4ea1-44be-8794-b76a31462dfc",
+  "facts_sha256": "ce9a7fcf4a8b5ebf1909b7845eb7cf44b268450e678757e1d251876e9761b518",
+  "physical_metadata_sha256": "89df40d60e3782eddbfc64b5f27f5cc73a83e46477f7e233ad56c402df8e4b4a",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/d/DivineOffering.java",
+  "java_sha256": "d7a6713270976f47446fb9ead81e7fd9c0ef15fc1a023faee5c0471af4f83ceb",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/dynamicvalue/common/TargetManaValue.java",
+      "sha256": "03855cb447fcc0db95128ac69c0912a794c0c549713ed39f96ebddf5daeaed69"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/Effect.java",
+      "sha256": "92f49363848fa1b18215e3a0d516923e10d917638a38e5bbad73f274f6a1e917"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DestroyTargetEffect.java",
+      "sha256": "50e593333c49c56802fa00b28691f01008a2212154c08cc120560dc6a655fe00"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetArtifactPermanent.java",
+      "sha256": "7cbfb4763fc203a4f36b4b779bad8102d058066579a47e323b1ba1dc02153d53"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "fe7c7a65-5a96-4986-877b-b34583092bb6",
+    "set": "mbs",
+    "collector_number": "5",
+    "uri": "https://scryfall.com/card/mbs/5/divine-offering?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/fe7c7a65-5a96-4986-877b-b34583092bb6",
+    "type_line": "Instant",
+    "oracle_text_sha256": "d28e888f22bcb98f11ee5104e3850cadc04b89810e0d71673202f73c8f6277ab",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/damage.rs::target_legality_and_alternate_costs_depend_on_the_current_object"
+}

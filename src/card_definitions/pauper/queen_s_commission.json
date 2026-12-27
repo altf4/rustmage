@@ -1,0 +1,49 @@
+{
+  "name": "Queen's Commission",
+  "catalogue_id": 15538,
+  "oracle_id": "5e4c02c2-2e54-4e8d-8d94-6b2454027e7e",
+  "facts_sha256": "cb6273181b651934558744bd6e1c3cc2b9eb5c2380bf1dd9d168c65790f69e46",
+  "physical_metadata_sha256": "77e76609c41104d5a55bce18571aad3a17d675f38b9f8c8d021328e8502f21a6",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/q/QueensCommission.java",
+  "java_sha256": "e48d76f3b051d825c6fb6417fe31e8b2824983cddae419794e22246bbd5c5a03",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/game/permanent/token/IxalanVampireToken.java",
+      "sha256": "a3c154ba470f1e394f0bc8f6ee38c458f9f20a34d21a6d07323f4d01794a9999"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "f06c0007-299e-4d71-99c3-f905d942759d",
+    "set": "xln",
+    "collector_number": "29",
+    "uri": "https://scryfall.com/card/xln/29/queens-commission?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/f06c0007-299e-4d71-99c3-f905d942759d",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "7b55392a84b5ffd9a0dd53cfc4dd3a2a9cacd290296c23a78f97367754816427",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/creation.rs::tokens_and_secondary_effects_resolve"
+}

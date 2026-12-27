@@ -1,0 +1,49 @@
+{
+  "name": "Chronostutter",
+  "catalogue_id": 15593,
+  "oracle_id": "a7c46e5f-6e3a-405b-86fa-404d3b6971db",
+  "facts_sha256": "ae545994a254268a453d9f4f2c1b60361701c194b760681438bbc5ca8c8b02aa",
+  "physical_metadata_sha256": "66f182380c55612b0b1f841a4f466da2e84a728027b3efb0ac908a32b708445f",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/c/Chronostutter.java",
+  "java_sha256": "8d0b6be204b9c601e50e9ff108a65e67a41ce850004a732492ce907bfbafb33b",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/PutIntoLibraryNFromTopTargetEffect.java",
+      "sha256": "622d4e2fcbc1c4d63c008e52eb5c48419fa12e4eaf81c1a450d07f3493cdb8a6"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "bbef107d-c19f-4af3-9236-c66123075b41",
+    "set": "m15",
+    "collector_number": "48",
+    "uri": "https://scryfall.com/card/m15/48/chronostutter?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/bbef107d-c19f-4af3-9236-c66123075b41",
+    "type_line": "Instant",
+    "oracle_text_sha256": "55ff503fa1529b3f710ad1dbc6a9b2119ca1b963a6d35d34eb8d84713bce675b",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/damage.rs::target_legality_and_alternate_costs_depend_on_the_current_object"
+}

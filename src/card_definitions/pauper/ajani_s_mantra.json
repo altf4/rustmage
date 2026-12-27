@@ -1,0 +1,49 @@
+{
+  "name": "Ajani's Mantra",
+  "catalogue_id": 15922,
+  "oracle_id": "2f47661e-a107-4d98-8773-0a068a63df49",
+  "facts_sha256": "0b0578498b509592cf0a698030abaf6457140a08400638e1d1c01c748b36faf5",
+  "physical_metadata_sha256": "6553e65c4918ce59816319d42615a713648ba806d21d19fed2246d509633e7f7",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/a/AjanisMantra.java",
+  "java_sha256": "aa4161e36710beba63be69ccf5c781b918cc66ef43764667efa3ded87b6673d1",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/triggers/BeginningOfUpkeepTriggeredAbility.java",
+      "sha256": "19d54f1b78cb52ba734fba0b70e19280b8b342d8bfa9a8e49aaeb96edccd8732"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "de4da30d-5c72-4323-b305-7277038b4a05",
+    "set": "ddh",
+    "collector_number": "22",
+    "uri": "https://scryfall.com/card/ddh/22/ajanis-mantra?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/de4da30d-5c72-4323-b305-7277038b4a05",
+    "type_line": "Enchantment",
+    "oracle_text_sha256": "585e45e214992b525046b6e33d666cb0b0a9b5c26c10d826c09e626b508137c1",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/permanents3.rs::optional_life_and_end_step_return_follow_the_source"
+}

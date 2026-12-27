@@ -1,0 +1,14 @@
+{
+  "name": "@token/pauper-myr",
+  "catalogue_id": 15266,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "df1c17280154bc35666a0dc3a6d824eef10cb3d2424bcc08cf308e9eb9c475c2",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/MyrToken.java",
+  "java_sha256": "505c6d8d2a66f7650efc28e99444e92edb57d2ba3467130f558f6c1144374d26",
+  "xmage_dependencies": [],
+  "has_rules_abilities": false,
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/creation.rs::tokens_and_secondary_effects_resolve"
+}
