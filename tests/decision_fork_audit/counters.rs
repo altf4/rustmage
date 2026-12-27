@@ -164,14 +164,14 @@ fn distributed_removal(audit: &mut Audit) {
         counters: Counters::of(CounterKind::PlusOne, amount),
     };
     t.raw(remove(65), remove(131));
-    t.act(remove(65));
+    t.act(remove(130));
     t.act(Action::ChooseEffectObject { object: second });
-    t.act(remove(2));
+    t.act(remove(1));
     t.act(Action::FinishTargetCounterRemoval);
     assert_eq!(
         t.game()
             .counter_count(t.id("Hill Giant"), CounterKind::PlusOne),
-        134
+        262
     );
 }
 

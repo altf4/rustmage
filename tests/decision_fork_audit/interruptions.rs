@@ -156,16 +156,16 @@ fn damage_life_floor_replacement(audit: &mut Audit) {
         ..opener(5, 4)
     };
     const DAMAGE: CardRules = spell(&[DamagePlayers(PlayerSet::Controller, 22)]);
-    let mut t = Deal::new(&["Enduring Angel", "Angel of Vitality", "Opt"])
-        .rules("Angel of Vitality", &PROTECT)
+    let mut t = Deal::new(&["Enduring Angel", "Grizzly Bears", "Opt"])
+        .rules("Grizzly Bears", &PROTECT)
         .rules("Opt", &DAMAGE)
         .start(audit);
     t.resolve("Enduring Angel");
-    t.resolve("Angel of Vitality");
+    t.resolve("Grizzly Bears");
     t.pass();
     t.resolve("Opt");
     assert_eq!(t.kind(), K::LifeLossReplacement);
-    let source = t.game().object_ref(t.id("Angel of Vitality"));
+    let source = t.game().object_ref(t.id("Grizzly Bears"));
     t.pick(|action| matches!(action, Action::ChooseReplacement { source: exact, .. } if *exact == source));
     assert_eq!(t.game().state.players[P0.index()].life, 1);
 }
