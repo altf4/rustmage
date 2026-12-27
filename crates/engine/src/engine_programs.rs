@@ -74,7 +74,7 @@ pub(super) struct RememberedDamage {
 pub(super) struct CreatureDestructionPower {
     pub player: Player,
     /// Initial exact creatures in object order, with their power on any actual departure.
-    pub cohort: Vec<(ObjectRef, Option<i128>)>,
+    pub cohort: legality_work::Rows<(ObjectRef, Option<i128>)>,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]

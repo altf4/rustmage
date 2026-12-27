@@ -105,7 +105,7 @@ impl Game {
             return;
         };
         let query = self.characteristic_query();
-        let cohort: Vec<_> = self
+        let cohort: legality_work::Rows<_> = self
             .state
             .objects
             .iter()
@@ -141,14 +141,17 @@ impl Game {
         else {
             return;
         };
-        for event in events {
+        let cohort = capture.cohort.as_mut_slice();
+        for event in legality_work::rows(events) {
             if event.moved
                 && event.before.zone == Zone::Battlefield
-                && let Ok(index) = capture
-                    .cohort
-                    .binary_search_by_key(&event.before.reference, |(object, _)| *object)
+                && let Ok(index) =
+                    cohort.binary_search_by_key(&event.before.reference, |(object, _)| {
+                        legality_work::charge(1);
+                        *object
+                    })
             {
-                capture.cohort[index].1 = Some(event.before.power);
+                cohort[index].1 = Some(event.before.power);
             }
         }
     }
