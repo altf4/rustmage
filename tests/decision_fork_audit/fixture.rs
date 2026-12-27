@@ -78,6 +78,13 @@ impl Deal {
         }
         self
     }
+    pub fn other_top(mut self, top: &[&str]) -> Self {
+        assert!(top.len() <= 5);
+        for (slot, &card) in TOP[1].into_iter().zip(top) {
+            self.decks[1][slot] = named(card);
+        }
+        self
+    }
     pub fn pool(mut self, pool: &[&str]) -> Self {
         self.outside.pools[0] = pool.iter().map(|c| named(c)).collect();
         self

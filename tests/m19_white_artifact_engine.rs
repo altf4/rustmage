@@ -1,7 +1,7 @@
 //! Shared white and artifact rules exercised through owned games.
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::CardRules;
+use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
 
 const EXILE_PREFIX: CardRules = CardRules {
@@ -153,4 +153,256 @@ fn opponent_exile_prefix_without_an_instant_or_sorcery_returns_the_entire_librar
         assert_eq!(object.zone, Zone::Library);
         assert_eq!(object.owner, opponent);
     }
+}
+
+const PLAYER_TAX: TriggeredAbility = TriggeredAbility {
+    condition: TriggerCondition::OpponentTargetsController,
+    targets: TargetPlan::NONE,
+    program: &[Instruction::CounterUnlessPay {
+        cost: ManaCost {
+            colored: [0; 6],
+            generic: 1,
+        },
+        subject: CounterSubject::Related,
+        exile: false,
+        unpaid_skip: 0,
+    }],
+};
+const TOKEN_DEBUFF: LiveStaticEffect = LiveStaticEffect {
+    recipients: LiveStatRecipients::CreatureTokens,
+    condition: None,
+    power: None,
+    toughness: None,
+    bonus_power: -1,
+    bonus_toughness: 0,
+    keywords: Keywords::NONE,
+    cannot_block_subtype: None,
+};
+const TARGET_TAX: CardRules = CardRules {
+    effect: Effect::Permanent,
+    triggers: &[PLAYER_TAX],
+    static_groups: &[StaticAbilityGroup {
+        line: 1,
+        first_layer: AbilityLayer::Modify,
+        fragments: &[StaticAbilityFragment::LiveBonus(0, TOKEN_DEBUFF)],
+    }],
+    extras: &CardExtras {
+        live_static_effects: &[TOKEN_DEBUFF],
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn targeted_player_tax_tracks_the_exact_spell_and_ability_and_live_tokens() {
+    let artifact = Card::from_name("Mind Stone").unwrap();
+    let wand = Card::from_name("Goblin Piker").unwrap();
+    let _rules = fixture_rules::activate(&[(artifact, &TARGET_TAX), (wand, &EXILE_PREFIX)]);
+    for defender in [Player::P0, Player::P1] {
+        let opponent = defender.other();
+        let mut game = scenario(opponent);
+        let source = spawn(&mut game, defender, artifact, Zone::Battlefield);
+        let creature = put(&mut game, defender, "Grizzly Bears", Zone::Battlefield);
+        let shock = put(&mut game, opponent, "Shock", Zone::Hand);
+        let ability_source = spawn(&mut game, opponent, wand, Zone::Battlefield);
+
+        for controller in [defender, opponent] {
+            game.create_tokens(controller, Card::from_catalogue_id(5324), 1, false);
+            let token = game.controlled_token_ids(controller).next().unwrap();
+            assert_eq!(stats(&game, token), (0, 1));
+        }
+        assert_eq!(stats(&game, creature), (2, 2));
+
+        let mut object_target = game.clone();
+        cast(&mut object_target, shock, Some(Target::Card(creature)));
+        assert_eq!(object_target.state.stack.len(), 1);
+
+        let mut ability = game.clone();
+        activate_exile_prefix(&mut ability, opponent, ability_source);
+        let activated = ability.state.stack[0].id;
+        assert_eq!(ability.state.stack[1].related_stack.unwrap().id, activated);
+        resolve_top(&mut ability);
+        assert_eq!(ability.actor(), Some(opponent));
+        act(&mut ability, Action::DeclineResolutionMana);
+        assert!(ability.state.stack.is_empty());
+
+        cast(&mut game, shock, Some(Target::Player(defender)));
+        let spell = game.state.stack[0].id;
+        assert_eq!(game.state.stack[1].related_stack.unwrap().id, spell);
+        resolve_top(&mut game);
+        assert_eq!(game.actor(), Some(opponent));
+        let mut declined = game.clone();
+        act(&mut declined, Action::DeclineResolutionMana);
+        assert!(declined.state.stack.is_empty());
+        assert_eq!(declined.object_view(shock).zone, Zone::Graveyard);
+        choose(&mut game, |action| {
+            matches!(action, Action::PayResolutionMana { .. })
+        });
+        assert_eq!(game.state.stack.last().unwrap().id, spell);
+        resolve_top(&mut game);
+        assert_eq!(game.state.players[defender.index()].life, 18);
+        game.move_object(source, Zone::Graveyard);
+        for controller in [defender, opponent] {
+            let token = game.controlled_token_ids(controller).next().unwrap();
+            assert_eq!(stats(&game, token), (1, 1));
+        }
+    }
+}
+
+const CLEANSE_CREATURE: CardRules = CardRules {
+    effect: Effect::Creature(1, 4),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfEnters,
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
+            zone: TargetZone::Battlefield,
+            kinds: 1,
+            relation: -1,
+            other: false,
+            nonland: false,
+            tapped: false,
+            min_mana: 0,
+            max_mana: u32::MAX,
+        })),
+        program: &[
+            Instruction::RemoveAllCounters,
+            Instruction::PreventCountersOnTargetsWhileSourceRemains,
+        ],
+    }],
+    ..CardRules::EMPTY
+};
+const CLEANSE_PLAYER: CardRules = CardRules {
+    effect: Effect::Creature(1, 4),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfEnters,
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
+            opponent_only: true,
+        })),
+        program: &[
+            Instruction::RemoveAllPlayerCounters(PlayerSet::Targeted),
+            Instruction::PreventCountersOnTargetsWhileSourceRemains,
+        ],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn counter_prohibitions_follow_exact_recipients_and_end_permanently_with_the_source() {
+    let permanent_source = Card::from_name("Grizzly Bears").unwrap();
+    let player_source = Card::from_name("Bear Cub").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (permanent_source, &CLEANSE_CREATURE),
+        (player_source, &CLEANSE_PLAYER),
+    ]);
+    for player in [Player::P0, Player::P1] {
+        let opponent = player.other();
+        let mut game = scenario(player);
+        let target = put(&mut game, opponent, "Hill Giant", Zone::Battlefield);
+        let nearby = put(&mut game, opponent, "Goblin Piker", Zone::Battlefield);
+        let permanent_cleanser = spawn(&mut game, player, permanent_source, Zone::Hand);
+        let player_cleanser = spawn(&mut game, player, player_source, Zone::Hand);
+
+        let add_counters = |game: &mut Game| {
+            let changes = [target, nearby]
+                .into_iter()
+                .map(|id| (game.object_ref(id), Counters::of(CounterKind::PlusOne, 1)))
+                .collect();
+            game.effect_counters_with_players(
+                changes,
+                [[1; 5]; 2],
+                player,
+                replacements::ResumeMode::Pending,
+            );
+            if game.state.replacements.is_some() {
+                assert!(!game.advance_replacements(false));
+            }
+        };
+        add_counters(&mut game);
+        assert_eq!(game.counter_count(target, CounterKind::PlusOne), 1);
+        assert_eq!(
+            game.state.players[opponent.index()]
+                .player_counters()
+                .poison,
+            1
+        );
+
+        for (source, target) in [
+            (permanent_cleanser, Target::Card(target)),
+            (player_cleanser, Target::Player(opponent)),
+        ] {
+            cast(&mut game, source, None);
+            resolve_top(&mut game);
+            act(&mut game, Action::ChooseTarget { target });
+            resolve_top(&mut game);
+        }
+        assert_eq!(game.counter_count(target, CounterKind::PlusOne), 0);
+        assert_eq!(
+            game.state.players[opponent.index()].player_counters(),
+            PlayerCounters::default()
+        );
+        assert_eq!(
+            game.observe(opponent).source_linked_effects.unwrap().len(),
+            2
+        );
+        add_counters(&mut game);
+        assert_eq!(game.counter_count(target, CounterKind::PlusOne), 0);
+        assert_eq!(game.counter_count(nearby, CounterKind::PlusOne), 2);
+        assert_eq!(
+            game.state.players[opponent.index()].player_counters(),
+            PlayerCounters::default()
+        );
+        assert_eq!(
+            game.state.players[player.index()].player_counters().poison,
+            2
+        );
+
+        let mut target_reenters = game.clone();
+        target_reenters.move_object(target, Zone::Exile);
+        target_reenters.move_object(target, Zone::Battlefield);
+        add_counters(&mut target_reenters);
+        assert_eq!(
+            target_reenters.counter_count(target, CounterKind::PlusOne),
+            1
+        );
+        assert_eq!(
+            target_reenters.state.players[opponent.index()]
+                .player_counters()
+                .poison,
+            0
+        );
+
+        game.phase_out_batch(&[permanent_cleanser, player_cleanser]);
+        game.phase_in_for_untap(player);
+        add_counters(&mut game);
+        assert_eq!(game.counter_count(target, CounterKind::PlusOne), 1);
+        for kind in PlayerCounterKind::ALL {
+            assert_eq!(game.state.players[opponent.index()].player_counter(kind), 1);
+        }
+    }
+}
+
+#[test]
+fn counter_removal_resolves_even_if_its_source_leaves_before_it_can_prohibit() {
+    let source_card = Card::from_name("Bear Cub").unwrap();
+    let _rules = fixture_rules::activate(&[(source_card, &CLEANSE_PLAYER)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let source = spawn(&mut game, player, source_card, Zone::Hand);
+    game.state.players[opponent.index()].add_player_counter(PlayerCounterKind::Energy, 3);
+    cast(&mut game, source, None);
+    resolve_top(&mut game);
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(opponent),
+        },
+    );
+    game.move_object(source, Zone::Graveyard);
+    resolve_top(&mut game);
+    assert_eq!(
+        game.state.players[opponent.index()].player_counter(PlayerCounterKind::Energy),
+        0
+    );
+    assert!(!game.player_counters_prohibited(opponent, PlayerCounterKind::Energy));
+    assert!(game.observe(opponent).source_linked_effects.is_none());
 }

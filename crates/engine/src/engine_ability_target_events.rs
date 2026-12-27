@@ -390,7 +390,9 @@ impl Game {
                     }
                     TriggerCondition::OpponentTargetsControlledPermanent => opponent && permanent,
                     TriggerCondition::OpponentTargetsController => {
-                        opponent && matches!(bound.target, Target::Player(_))
+                        opponent
+                            && !matches!(item.kind, StackKind::InherentRule { .. })
+                            && matches!(bound.target, Target::Player(_))
                     }
                     TriggerCondition::OpponentTargetsControllerOrPermanents => {
                         opponent
