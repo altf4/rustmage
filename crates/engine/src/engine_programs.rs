@@ -1758,6 +1758,7 @@ impl Game {
                     | TriggerCondition::ControlledAuraAttachesToOpponentNonland
                     | TriggerCondition::ControlledAuraAttachesToControlledCreature
                     | TriggerCondition::SelfBecomesAttachedToCreature
+                    | TriggerCondition::SelfBecomesUnattachedFromPermanent
                     | TriggerCondition::LoyaltyAbilityActivated
                     | TriggerCondition::LoyaltyAbilityActivatedOfPlaneswalkerSubtype(_)
                     | TriggerCondition::AbilityActivatedOfPlaneswalkerSubtype(_)
