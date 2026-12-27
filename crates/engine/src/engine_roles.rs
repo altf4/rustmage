@@ -97,6 +97,7 @@ pub(super) struct RoleState {
     pub meld_departure_orders: legality_work::Rows<MeldDepartureOrder>,
     pub harnessed: legality_work::Rows<ObjectRef>,
     pub source_prevention: Option<Box<source_prevention::SourcePreventionState>>,
+    pub damage_life_floors: legality_work::Rows<life_loss::DamageLifeFloorView>,
     pub player_damage_shields: legality_work::Rows<return_links::PlayerDamageShieldView>,
     pub creature_damage_shields: legality_work::Rows<CreatureDamageShieldView>,
     pub damage_doublers: legality_work::Rows<DamageDoublerView>,
@@ -181,6 +182,7 @@ impl RoleState {
                 rows.iter().map(phasing::PhaseInHold::bytes).sum::<usize>()
             })
             + self.next_controller_untap_locks.len() * std::mem::size_of::<ObjectRef>()
+            + self.damage_life_floors.len() * std::mem::size_of::<life_loss::DamageLifeFloorView>()
             + self.player_damage_shields.len()
                 * std::mem::size_of::<return_links::PlayerDamageShieldView>()
             + self.creature_damage_shields.len() * std::mem::size_of::<CreatureDamageShieldView>()

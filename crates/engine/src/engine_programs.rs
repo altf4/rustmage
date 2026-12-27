@@ -9433,6 +9433,7 @@ impl Game {
                 Instruction::PlayerProtectionUntilNextTurn => {
                     self.prevent_player_damage_until_next_turn(&item, true)
                 }
+                Instruction::DamageLifeFloorThisTurn => self.damage_life_floor_this_turn(&item),
                 Instruction::PreventPlayerDamageThisTurn => {
                     self.prevent_player_damage_this_turn(&item)
                 }

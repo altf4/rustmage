@@ -102,6 +102,14 @@ pub(super) fn activation_payment_allowed<W: CharacteristicWorld + ?Sized>(
 pub enum LifeLossReplacement {
     Double,
     TransformToLife(u16),
+    DamageLifeFloor,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct DamageLifeFloorView {
+    pub player: Player,
+    pub source: ObjectRef,
+    pub source_card: Card,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -197,25 +205,79 @@ pub(super) fn replacement_amount<W: CharacteristicWorld + ?Sized>(
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    pub(super) fn damage_life_floor_this_turn(&mut self, item: &SpellView) {
+        let source = item.source.or_rollback("damage life floor source");
+        self.state
+            .roles
+            .get_or_insert_default()
+            .damage_life_floors
+            .push(DamageLifeFloorView {
+                player: item.controller,
+                source: source.object,
+                source_card: source.card,
+            });
+    }
+
     pub(super) fn plan_life_loss(
         &mut self,
         player: Player,
         amount: i128,
         simultaneous_gain: i128,
     ) -> LossPlan {
+        self.plan_life_loss_results(player, amount, simultaneous_gain, false)
+    }
+
+    pub(super) fn plan_damage_life_loss(
+        &mut self,
+        player: Player,
+        amount: i128,
+        simultaneous_gain: i128,
+    ) -> LossPlan {
+        self.plan_life_loss_results(player, amount, simultaneous_gain, true)
+    }
+
+    fn plan_life_loss_results(
+        &mut self,
+        player: Player,
+        amount: i128,
+        simultaneous_gain: i128,
+        damage_result: bool,
+    ) -> LossPlan {
         let mut plan = LossPlan {
             lost: amount.max(0),
             ..LossPlan::default()
         };
-        if plan.lost == 0 || self.state.static_sources.is_empty() {
+        if plan.lost == 0 {
+            return plan;
+        }
+        let current_life = self.state.players[player.index()].life;
+        let damage_floors = self.state.roles.as_ref().filter(|roles| {
+            damage_result && current_life > 0 && !roles.damage_life_floors.is_empty()
+        });
+        if self.state.static_sources.is_empty() && damage_floors.is_none() {
             return plan;
         }
         let mut remaining = effects(self, player);
+        if let Some(roles) = damage_floors {
+            remaining.extend(
+                roles
+                    .damage_life_floors
+                    .iter()
+                    .enumerate()
+                    .filter(|(_, floor)| floor.player == player)
+                    .map(|(index, floor)| LifeLossEffect {
+                        source: floor.source,
+                        source_card: floor.source_card,
+                        // Each resolved instance has an independent replacement key.
+                        ability: u16::MAX - u16::try_from(index).capacity("life floor index"),
+                        replacement: LifeLossReplacement::DamageLifeFloor,
+                    }),
+            );
+        }
         if remaining.is_empty() {
             return plan;
         }
-        let prior = self.state.players[player.index()]
-            .life
+        let prior = current_life
             .checked_add(simultaneous_gain)
             .capacity("simultaneous life total exhausted");
         while plan.lost > 0 {
@@ -228,10 +290,13 @@ impl Game {
                 break;
             };
             let selected = if applicable.len() == 1
-                || applicable
-                    .iter()
-                    .all(|e| e.replacement == LifeLossReplacement::Double)
-            {
+                || applicable.iter().all(|e| {
+                    e.replacement == first.replacement
+                        && matches!(
+                            e.replacement,
+                            LifeLossReplacement::Double | LifeLossReplacement::DamageLifeFloor
+                        )
+                }) {
                 *first
             } else {
                 applicable[self.select_life_loss_replacement(player, plan.lost, &applicable)]
@@ -243,6 +308,9 @@ impl Game {
                         .lost
                         .checked_mul(2)
                         .capacity("life loss replacement exhausted");
+                }
+                LifeLossReplacement::DamageLifeFloor => {
+                    plan.lost = prior - 1;
                 }
                 LifeLossReplacement::TransformToLife(goal) => {
                     plan.transforms

@@ -4912,6 +4912,7 @@ pub enum Instruction {
     PreventPlayerDamageUntilNextTurn,
     PlayerProtectionUntilNextTurn,
     /// Prevent damage to this packet's controller until the current turn's cleanup.
+    DamageLifeFloorThisTurn,
     PreventPlayerDamageThisTurn,
     /// Prevent damage to this exact source until cleanup, independent of control.
     PreventDamageToSourceThisTurn,

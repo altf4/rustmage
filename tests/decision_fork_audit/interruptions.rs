@@ -3,6 +3,7 @@ use Instruction::*;
 
 pub(super) fn exercise(audit: &mut Audit) {
     resolving_spell_exile_choice(audit);
+    damage_life_floor_replacement(audit);
     {
         // Returning from night to day during resolution requires a new
         // attachment, independent of the Aura's original target.
@@ -143,4 +144,28 @@ fn resolving_spell_exile_choice(audit: &mut Audit) {
     assert_eq!(t.game().state.step, Step::End);
     t.pass();
     assert_eq!(t.game().object_view(spell).zone, Zone::Hand);
+}
+
+fn damage_life_floor_replacement(audit: &mut Audit) {
+    const PROTECT: CardRules = CardRules {
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::SelfEnters,
+            targets: TargetPlan::NONE,
+            program: &[DamageLifeFloorThisTurn],
+        }],
+        ..opener(5, 4)
+    };
+    const DAMAGE: CardRules = spell(&[DamagePlayers(PlayerSet::Controller, 22)]);
+    let mut t = Deal::new(&["Enduring Angel", "Angel of Vitality", "Opt"])
+        .rules("Angel of Vitality", &PROTECT)
+        .rules("Opt", &DAMAGE)
+        .start(audit);
+    t.resolve("Enduring Angel");
+    t.resolve("Angel of Vitality");
+    t.pass();
+    t.resolve("Opt");
+    assert_eq!(t.kind(), K::LifeLossReplacement);
+    let source = t.game().object_ref(t.id("Angel of Vitality"));
+    t.pick(|action| matches!(action, Action::ChooseReplacement { source: exact, .. } if *exact == source));
+    assert_eq!(t.game().state.players[P0.index()].life, 1);
 }

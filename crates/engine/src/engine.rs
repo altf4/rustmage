@@ -168,7 +168,7 @@ pub mod linked_choices;
 #[path = "engine_linked_exile_effects.rs"]
 pub mod linked_exile_effects;
 pub use life_gain::{LifeGainReplacement, LifeGainReplacementChoice, LifeGainReplacementEffect};
-pub use life_loss::{LifeLossChoice, LifeLossEffect, LifeLossReplacement};
+pub use life_loss::{DamageLifeFloorView, LifeLossChoice, LifeLossEffect, LifeLossReplacement};
 #[doc(hidden)]
 #[path = "engine_zone_replacements.rs"]
 pub mod zone_replacements;
@@ -4810,6 +4810,8 @@ pub struct Observation {
     pub damage_source_choice: Option<DamageSourceChoiceView>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub chosen_source_shields: Option<Vec<ChosenSourceShieldView>>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub damage_life_floors: Vec<DamageLifeFloorView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub player_damage_shields: Vec<return_links::PlayerDamageShieldView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -15382,6 +15384,7 @@ impl Game {
         self.expire_next_turn_callbacks();
         self.expire_phase_in_holds_at_cleanup();
         if let Some(roles) = &mut self.state.roles {
+            roles.damage_life_floors.clear();
             roles.token_doublers.clear();
             roles.noncombat_damage_increases.clear();
             roles.player_or_battle_damage_increases.clear();
@@ -15735,7 +15738,8 @@ impl Game {
                 .filter(|e| e.player == player)
                 .try_fold(0i128, |n, e| n.checked_add(e.amount))
                 .capacity("simultaneous life gains exhausted");
-            plans[player.index()] = self.plan_life_loss(player, losses[player.index()], gain);
+            plans[player.index()] =
+                self.plan_damage_life_loss(player, losses[player.index()], gain);
         }
         let capture_damage = self
             .state
@@ -17544,6 +17548,10 @@ impl Game {
                 Vec::new()
             },
             chosen_source_shields: self.chosen_source_shields(),
+            damage_life_floors: s
+                .roles
+                .as_ref()
+                .map_or_else(Vec::new, |roles| roles.damage_life_floors.to_vec()),
             player_damage_shields: self
                 .state
                 .roles

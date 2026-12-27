@@ -170,3 +170,140 @@ fn kind_destruction_counts_redirected_moves_before_creating_by_controller() {
     assert_eq!(game.controlled_token_ids(player).count(), 2);
     assert_eq!(game.controlled_token_ids(player.other()).count(), 1);
 }
+
+const LIFE_FLOOR: CardRules = CardRules {
+    effect: Effect::Creature(5, 4),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfEnters,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::DamageLifeFloorThisTurn],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn a_damage_life_floor_keeps_full_damage_and_lifelink_and_expires_at_cleanup() {
+    let angel = Card::from_name("Angel of Vitality").unwrap();
+    let _scope = fixture_rules::activate(&[(angel, &LIFE_FLOOR)]);
+    for player in [Player::P0, Player::P1] {
+        let other = player.other();
+        let mut game = scenario(player);
+        let source = spawn(&mut game, player, angel, Zone::Hand);
+        cast(&mut game, source, None);
+        settle(&mut game);
+        let floor = game.observe(other).damage_life_floors[0];
+        assert_eq!(floor.player, player);
+        assert_eq!(floor.source, game.object_ref(source));
+        game.move_object(source, Zone::Graveyard);
+        game.state.players[player.index()].life = 2;
+        let attacker = put(&mut game, other, "Healer's Hawk", Zone::Battlefield);
+        let blocker = put(&mut game, player, "Healer's Hawk", Zone::Battlefield);
+        let events = [
+            DamageEvent {
+                source: game.damage_source(attacker),
+                target: Target::Player(player),
+                amount: 7,
+                combat: true,
+                preventable: false,
+            },
+            DamageEvent {
+                source: game.damage_source(blocker),
+                target: Target::Player(other),
+                amount: 3,
+                combat: true,
+                preventable: false,
+            },
+        ];
+        let mut expired = game.clone();
+        let mut direct_loss = game.clone();
+        game.apply_damage_batch(&events);
+        assert_eq!(game.state.players[player.index()].life, 1);
+        assert_eq!(game.state.players[player.index()].life_lost_this_turn, 4);
+        assert_eq!(game.state.players[player.index()].life_gained_this_turn, 3);
+        assert_eq!(game.state.players[other.index()].life, 24);
+        assert!(
+            game.observe(player)
+                .player_damage_history
+                .iter()
+                .any(|row| {
+                    row.source == game.object_ref(attacker)
+                        && row.recipient == player
+                        && row.amount == 7
+                })
+        );
+        direct_loss.lose_life(player, 3);
+        assert_eq!(direct_loss.state.players[player.index()].life, -1);
+        expired.finish_cleanup();
+        assert!(expired.observe(other).damage_life_floors.is_empty());
+        expired.apply_damage_batch(&events);
+        assert_eq!(expired.state.players[player.index()].life, -2);
+    }
+}
+
+#[test]
+fn a_damage_life_floor_can_be_ordered_with_an_opposing_life_loss_doubler() {
+    const DAMAGE: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[Instruction::DamagePlayers(PlayerSet::Controller, 8)],
+        ),
+        ..CardRules::EMPTY
+    };
+    let angel = Card::from_name("Angel of Vitality").unwrap();
+    let spell = Card::from_name("Opt").unwrap();
+    let _scope = fixture_rules::activate(&[(angel, &LIFE_FLOOR), (spell, &DAMAGE)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let source = spawn(&mut game, player, angel, Zone::Hand);
+    cast(&mut game, source, None);
+    settle(&mut game);
+    let doubler = put(
+        &mut game,
+        opponent,
+        "Bloodletter of Aclazotz",
+        Zone::Battlefield,
+    );
+    game.state.active = opponent;
+    game.state.players[player.index()].life = 6;
+    let spell = spawn(&mut game, player, spell, Zone::Hand);
+    cast(&mut game, spell, None);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    assert!(
+        game.observe(opponent)
+            .life_loss_replacement_choice
+            .is_none()
+    );
+    let choice = game.observe(player).life_loss_replacement_choice.unwrap();
+    let floor = choice
+        .effects
+        .iter()
+        .find(|effect| effect.replacement == LifeLossReplacement::DamageLifeFloor)
+        .unwrap();
+    assert_eq!(floor.source, game.object_ref(source));
+    let doubles_first = Action::ChooseReplacement {
+        source: game.object_ref(doubler),
+        ability: 0,
+    };
+    let floor_first = Action::ChooseReplacement {
+        source: floor.source,
+        ability: floor.ability,
+    };
+    let snapshot = game.snapshot();
+    let mut branch = game.clone();
+    act(&mut game, doubles_first.clone());
+    let index = branch
+        .legal_actions()
+        .iter()
+        .position(|action| *action == doubles_first)
+        .unwrap();
+    branch
+        .apply_index(player, branch.revision(), index)
+        .unwrap();
+    assert!(game.snapshot() == branch.snapshot());
+    assert_eq!(game.state.players[player.index()].life, 1);
+    game.restore(&snapshot).unwrap();
+    act(&mut game, floor_first);
+    assert_eq!(game.state.players[player.index()].life, -4);
+}
