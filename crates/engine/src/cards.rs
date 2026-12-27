@@ -10425,6 +10425,8 @@ pub enum StatValue {
     /// Controlled battlefield permanents with any counter kind.
     CounterBearingPermanents,
     ControlledCreaturesWithCounter(CounterKind),
+    /// Count creatures with the specified counter, excluding the exact source.
+    OtherControlledCreaturesWithCounter(CounterKind),
     ControlledLandsWithCounter(CounterKind),
     ControlledPermanentsWithCounter(CounterKind),
     /// Every requested type is present among controlled permanents, possibly on one object.

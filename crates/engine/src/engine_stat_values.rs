@@ -472,10 +472,12 @@ impl Game {
                     .count() as i128
             }
             StatValue::ControlledCreaturesWithCounter(kind)
+            | StatValue::OtherControlledCreaturesWithCounter(kind)
             | StatValue::ControlledLandsWithCounter(kind)
             | StatValue::ControlledPermanentsWithCounter(kind) => {
                 let required = match value {
-                    StatValue::ControlledCreaturesWithCounter(_) => 1,
+                    StatValue::ControlledCreaturesWithCounter(_)
+                    | StatValue::OtherControlledCreaturesWithCounter(_) => 1,
                     StatValue::ControlledLandsWithCounter(_) => 2,
                     _ => 0,
                 };
@@ -484,6 +486,8 @@ impl Game {
                         object.zone == Zone::Battlefield
                             && object.controller == owner
                             && (required == 0 || kinds(id, object) & required != 0)
+                            && (!matches!(value, StatValue::OtherControlledCreaturesWithCounter(_))
+                                || world.reference(id) != source)
                             && counter_count(id, kind) > 0
                     })
                     .count() as i128

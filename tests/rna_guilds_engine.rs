@@ -1525,3 +1525,72 @@ fn up_to_one_entry_mode_rechecks_printed_and_granted_nonmana_abilities_on_lands(
     settle(&mut game);
     assert_eq!(game.object_view(granted).zone, Zone::Battlefield);
 }
+
+const COUNTERED_COMPANY: CardRules = CardRules {
+    effect: Effect::Creature(4, 4),
+    enters: InitialCounters {
+        plus_one: 1,
+        ..CardRules::EMPTY.enters
+    },
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::InterveningIf {
+            guard: StepGuard::Expression {
+                value: StatValue::OtherControlledCreaturesWithCounter(CounterKind::PlusOne),
+                minimum: Some(1),
+                maximum: None,
+            },
+            event: &TriggerCondition::SelfEnters,
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+    }],
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Ability,
+        fragments: &[StaticAbilityFragment::ControlledCreatureCounterRule {
+            kind: Some(CounterKind::PlusOne),
+            keywords: Keywords::TRAMPLE,
+        }],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn countered_creature_entry_guard_excludes_self_and_rechecks_another_live_creature() {
+    let definition = Card::from_name("Hill Giant").unwrap();
+    let _rules = fixture_rules::activate(&[(definition, &COUNTERED_COMPANY)]);
+    for p in [Player::P0, Player::P1] {
+        let mut game = scenario(p);
+        let spell = spawn(&mut game, p, definition, Zone::Hand);
+        let other = put(&mut game, p, "Bear Cub", Zone::Battlefield);
+        let opposing = put(&mut game, p.other(), "Grizzly Bears", Zone::Battlefield);
+        game.add_counter(opposing, CounterKind::PlusOne, 1);
+        game.add_counter(other, CounterKind::Charge, 1);
+        let mut self_only = game.clone();
+        cast(&mut self_only, spell, None);
+        settle(&mut self_only);
+        assert_eq!(self_only.counter_count(spell, CounterKind::PlusOne), 1);
+        assert_eq!(self_only.state.players[p.index()].cards_drawn_this_turn, 0);
+        assert!(self_only.keywords(spell).contains(Keywords::TRAMPLE));
+        for id in [other, opposing] {
+            assert!(!self_only.keywords(id).contains(Keywords::TRAMPLE));
+        }
+
+        game.add_counter(other, CounterKind::PlusOne, 1);
+        cast(&mut game, spell, None);
+        resolve_next(&mut game);
+        assert!(game.keywords(other).contains(Keywords::TRAMPLE));
+        assert!(
+            game.state
+                .stack
+                .last()
+                .is_some_and(|item| { matches!(item.kind, StackKind::TriggeredAbility { .. }) })
+        );
+        let mut lost = game.clone();
+        lost.move_object(other, Zone::Exile);
+        settle(&mut lost);
+        assert_eq!(lost.state.players[p.index()].cards_drawn_this_turn, 0);
+        settle(&mut game);
+        assert_eq!(game.state.players[p.index()].cards_drawn_this_turn, 1);
+    }
+}
