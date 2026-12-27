@@ -724,7 +724,13 @@ impl Game {
                 .entry_batch
                 .as_ref()
                 .is_some_and(|batch| batch.replacement_resume.is_some())
-            || self.state.delayed_returns.is_some();
+            || self.state.delayed_returns.is_some()
+            || self.state.linked_choices.as_ref().is_some_and(|choices| {
+                choices
+                    .delayed_steps
+                    .iter()
+                    .any(delayed_steps::DelayedStep::tracks_departing_equipment)
+            });
         let next_entry = !next_entry_copies::rows(self).is_empty();
         if !ordinary && !cold && !next_entry {
             return;

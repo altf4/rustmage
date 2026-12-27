@@ -91,13 +91,18 @@ fn timed_grant_after_cleanup_funds_a_real_spell(audit: &mut Audit) {
         },
         ..CardRules::EMPTY
     };
-    let mut trial = Deal::new(&["Bear Cub", "Grizzly Bears", "The World Spell", "Unsummon"])
-        .rules("The World Spell", &GRANT)
-        .start(audit);
-    let recipient = trial.id("Bear Cub");
+    let mut trial = Deal::new(&[
+        "Fervent Champion",
+        "Grizzly Bears",
+        "The World Spell",
+        "Unsummon",
+    ])
+    .rules("The World Spell", &GRANT)
+    .start(audit);
+    let recipient = trial.id("Fervent Champion");
     let other_creature = trial.id("Grizzly Bears");
     let spell = trial.id("Unsummon");
-    trial.resolve("Bear Cub");
+    trial.resolve("Fervent Champion");
     trial.resolve("Grizzly Bears");
     trial.resolve("The World Spell");
     trial.pass();

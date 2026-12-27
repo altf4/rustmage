@@ -11,6 +11,15 @@ pub struct DelayedStep {
     pub item: SpellView,
 }
 
+impl DelayedStep {
+    pub(super) fn tracks_departing_equipment(&self) -> bool {
+        self.item
+            .event_object
+            .as_ref()
+            .is_some_and(|event| matches!(event.facts, EventObjectFacts::AttachedEquipment(_)))
+    }
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn reveal_opening_hand_card(&mut self, object: ObjectRef) {

@@ -407,9 +407,7 @@ impl Game {
         }
         if let Some(rows) = &mut self.state.linked_choices {
             for row in &mut rows.delayed_steps {
-                if row.item.event_object.as_ref().is_some_and(|event| {
-                    matches!(event.facts, EventObjectFacts::AttachedEquipment(_))
-                }) {
+                if row.tracks_departing_equipment() {
                     capture(&mut row.item);
                 }
             }
