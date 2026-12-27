@@ -34,6 +34,162 @@ fn begin_ability(game: &mut Game, card: CardId, ability: u16, targets: &[CardId]
 }
 
 #[test]
+fn aggressive_mammoth_grants_trample_to_current_and_later_creatures_until_it_leaves() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let ally = put(&mut game, player, "Centaur Courser", Zone::Battlefield);
+    let rival = put(&mut game, player.other(), "Bear Cub", Zone::Battlefield);
+    let mammoth = put(&mut game, player, "Aggressive Mammoth", Zone::Hand);
+    let late = put(&mut game, player, "Bear Cub", Zone::Hand);
+    let murder = put(&mut game, player, "Murder", Zone::Hand);
+    assert!(!game.keywords(ally).contains(Keywords::TRAMPLE));
+
+    cast(&mut game, mammoth, None);
+    settle(&mut game);
+    let body = game.object_view(mammoth);
+    assert_eq!(body.zone, Zone::Battlefield);
+    assert_eq!(stats(&game, mammoth), (8, 8));
+    assert!(body.has_subtype("Elephant"));
+    assert!(body.keywords.contains(Keywords::TRAMPLE));
+    assert!(game.keywords(ally).contains(Keywords::TRAMPLE));
+    assert!(!game.keywords(rival).contains(Keywords::TRAMPLE));
+
+    cast(&mut game, late, None);
+    settle(&mut game);
+    assert_eq!(game.object_view(late).zone, Zone::Battlefield);
+    assert!(game.keywords(late).contains(Keywords::TRAMPLE));
+
+    cast(&mut game, murder, Some(Target::Card(mammoth)));
+    settle(&mut game);
+    assert_eq!(game.object_view(mammoth).zone, Zone::Graveyard);
+    assert!(!game.keywords(ally).contains(Keywords::TRAMPLE));
+    assert!(!game.keywords(late).contains(Keywords::TRAMPLE));
+}
+
+#[test]
+fn gigantosaurus_resolves_as_an_abilityless_ten_ten_dinosaur() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let dinosaur = put(&mut game, player, "Gigantosaurus", Zone::Hand);
+    cast(&mut game, dinosaur, None);
+    assert_eq!(game.object_view(dinosaur).zone, Zone::Stack);
+    settle(&mut game);
+
+    let body = game.object_view(dinosaur);
+    assert_eq!(body.zone, Zone::Battlefield);
+    assert_eq!((body.power, body.toughness), (10, 10));
+    assert!(body.has_subtype("Dinosaur"));
+    assert_eq!(body.keywords, Keywords::NONE);
+    assert!(!game.object_has_rules_abilities(dinosaur));
+}
+
+#[test]
+fn pelakka_wurm_gains_seven_on_entry_and_draws_only_on_death() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let wurm = put(&mut game, player, "Pelakka Wurm", Zone::Hand);
+    let murder = put(&mut game, player, "Murder", Zone::Hand);
+    let disperse = put(&mut game, player, "Disperse", Zone::Hand);
+    let top = game.top_library_card(player).unwrap();
+    let opposing_top = game.top_library_card(player.other()).unwrap();
+
+    cast(&mut game, wurm, None);
+    pass_pair(&mut game);
+    let body = game.object_view(wurm);
+    assert_eq!(body.zone, Zone::Battlefield);
+    assert_eq!(stats(&game, wurm), (7, 7));
+    assert!(body.has_subtype("Wurm"));
+    assert!(body.keywords.contains(Keywords::TRAMPLE));
+    assert_eq!(game.state.players[player.index()].life, 20);
+    settle(&mut game);
+    assert_eq!(game.state.players[player.index()].life, 27);
+    assert_eq!(game.state.players[player.other().index()].life, 20);
+    assert_eq!(game.object_view(top).zone, Zone::Library);
+
+    let mut bounced = game.clone();
+    cast(&mut bounced, disperse, Some(Target::Card(wurm)));
+    settle(&mut bounced);
+    assert_eq!(bounced.object_view(wurm).zone, Zone::Hand);
+    assert_eq!(bounced.object_view(top).zone, Zone::Library);
+
+    cast(&mut game, murder, Some(Target::Card(wurm)));
+    pass_pair(&mut game);
+    assert_eq!(game.object_view(wurm).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(top).zone, Zone::Library);
+    settle(&mut game);
+    assert_eq!(game.object_view(top).zone, Zone::Hand);
+    assert_eq!(game.object_view(opposing_top).zone, Zone::Library);
+    assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 1);
+}
+
+#[test]
+fn reclamation_sage_targets_artifact_or_enchantment_before_optional_destruction() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let creature = put(&mut game, player.other(), "Bear Cub", Zone::Battlefield);
+    let sage = put(&mut game, player, "Reclamation Sage", Zone::Hand);
+
+    let mut no_target = game.clone();
+    cast(&mut no_target, sage, None);
+    pass_pair(&mut no_target);
+    assert_eq!(no_target.object_view(sage).zone, Zone::Battlefield);
+    assert!(no_target.state.stack.is_empty());
+    assert_eq!(no_target.state.pending, Pending::Priority);
+
+    let artifact = put(
+        &mut game,
+        player.other(),
+        "Witching Well",
+        Zone::Battlefield,
+    );
+    let enchantment = put(&mut game, player, "Colossal Majesty", Zone::Battlefield);
+    cast(&mut game, sage, None);
+    pass_pair(&mut game);
+    let body = game.object_view(sage);
+    assert_eq!(body.zone, Zone::Battlefield);
+    assert_eq!(stats(&game, sage), (2, 1));
+    assert!(body.has_subtype("Elf") && body.has_subtype("Shaman"));
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(creature),
+        },
+    );
+    reject(&mut game, Action::ChooseOptional { accept: false });
+
+    for (recipient, accept) in [(artifact, true), (enchantment, true), (artifact, false)] {
+        let mut branch = game.clone();
+        let target = Target::Card(recipient);
+        act(&mut branch, Action::ChooseTarget { target });
+        if branch.legal_actions().contains(&Action::FinishTargets) {
+            act(&mut branch, Action::FinishTargets);
+        }
+        let observation = branch.observe(player);
+        let bound = &observation.stack.last().unwrap().targets[0];
+        assert_eq!(bound.target, target);
+        assert_eq!(bound.object, Some(branch.object_ref(recipient)));
+        pass_pair(&mut branch);
+        assert_eq!(branch.object_view(recipient).zone, Zone::Battlefield);
+        act(&mut branch, Action::ChooseOptional { accept });
+        settle(&mut branch);
+        assert_eq!(
+            branch.object_view(recipient).zone,
+            if accept {
+                Zone::Graveyard
+            } else {
+                Zone::Battlefield
+            },
+        );
+        let other = if recipient == artifact {
+            enchantment
+        } else {
+            artifact
+        };
+        assert_eq!(branch.object_view(other).zone, Zone::Battlefield);
+    }
+}
+
+#[test]
 fn colossal_majesty_checks_power_at_its_own_upkeep_and_again_at_resolution() {
     let player = Player::P0;
     let opponent = player.other();

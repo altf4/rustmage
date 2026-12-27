@@ -12,5 +12,6 @@
   "has_rules_abilities": false,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/Gigantosaurus.java",
-  "java_sha256": "0f42d341d2a130968a754e66f567839f5f5364d6341f66be5a354fd07df82bfe"
+  "java_sha256": "0f42d341d2a130968a754e66f567839f5f5364d6341f66be5a354fd07df82bfe",
+  "rules_tests": "tests/m19_cards_green_lands.rs::gigantosaurus_resolves_as_an_abilityless_ten_ten_dinosaur"
 }
