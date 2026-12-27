@@ -19,12 +19,23 @@ fn play(game: &mut Game, name: &str) -> CardId {
 }
 
 fn activate(game: &mut Game, card: CardId, ability: u16, target: Option<Target>, costs: &[CardId]) {
+    activate_paying_counters(game, card, ability, target, costs, Counters::default());
+}
+
+fn activate_paying_counters(
+    game: &mut Game,
+    card: CardId,
+    ability: u16,
+    target: Option<Target>,
+    costs: &[CardId],
+    counter_payment: Counters,
+) {
     act(
         game,
         Action::AnnounceActivate {
             card,
             ability,
-            counter_payment: Counters::default(),
+            counter_payment,
         },
     );
     if let Some(target) = target {
@@ -137,9 +148,9 @@ fn chromium_pays_a_discard_to_change_form_without_losing_its_evasion() {
     let blocker = put(&mut game, O, "Grizzly Bears", Zone::Battlefield);
     act(&mut game, Action::Pass);
     cast(&mut game, dragon, None);
-    let spell = game.state.stack.last().unwrap().id;
+    let spell = game.state.stack.last().unwrap().source.unwrap().id;
     act(&mut game, Action::Pass);
-    cast(&mut game, counter, Some(Target::Stack(spell)));
+    cast(&mut game, counter, Some(Target::Card(spell)));
     settle(&mut game);
     assert_eq!(game.object_view(dragon).zone, Zone::Battlefield);
     assert_eq!(stats(&game, dragon), (7, 7));
@@ -188,7 +199,14 @@ fn djinn_uses_an_exact_wish_for_the_revealed_card_or_its_exile() {
     let land = put(&mut game, P, "Watery Grave", Zone::Library);
     assert_eq!(game.counter_count(djinn, CounterKind::Wish), 3);
     assert!(game.keywords(djinn).contains(Keywords::FLYING));
-    activate(&mut game, djinn, 0, None, &[]);
+    activate_paying_counters(
+        &mut game,
+        djinn,
+        0,
+        None,
+        &[],
+        Counters::of(CounterKind::Wish, 1),
+    );
     assert_eq!(game.counter_count(djinn, CounterKind::Wish), 2);
     passes(&mut game);
     assert!(game.observe(O).library_cast_look.unwrap().public);
@@ -404,8 +422,8 @@ fn patrol_pays_before_it_targets_another_creature() {
 #[test]
 fn supreme_phantom_buffs_other_controlled_spirits_only() {
     let mut game = scenario(P);
-    let opponent = put(&mut game, O, "Spirited Companion", Zone::Battlefield);
-    let yours = put(&mut game, P, "Spirited Companion", Zone::Battlefield);
+    let opponent = put(&mut game, O, "Spectral Sailor", Zone::Battlefield);
+    let yours = put(&mut game, P, "Spectral Sailor", Zone::Battlefield);
     let other = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
     let first = play(&mut game, "Supreme Phantom");
     assert_eq!(stats(&game, first), (1, 3));
@@ -724,9 +742,9 @@ fn reprinted_counters_check_stack_kinds_and_bone_to_ash_draws() {
         let creature = put(&mut game, O, "Grizzly Bears", Zone::Hand);
         let interrupt = put(&mut game, P, name, Zone::Hand);
         cast(&mut game, creature, None);
-        let stack = game.state.stack.last().unwrap().id;
+        let stack = game.state.stack.last().unwrap().source.unwrap().id;
         act(&mut game, Action::Pass);
-        cast(&mut game, interrupt, Some(Target::Stack(stack)));
+        cast(&mut game, interrupt, Some(Target::Card(stack)));
         settle(&mut game);
         assert_eq!(game.object_view(creature).zone, Zone::Graveyard);
         assert_eq!(game.state.players[P.index()].cards_drawn_this_turn, count);
