@@ -162,7 +162,7 @@ fn lava_axe_targets_a_player_or_planeswalker_and_deals_five() {
 #[test]
 fn lichs_caress_gains_life_after_a_legal_indestructible_target() {
     let mut game = scenario(P);
-    let target = put(&mut game, Q, "Darksteel Myr", Zone::Battlefield);
+    let target = put(&mut game, Q, "Brash Taunter", Zone::Battlefield);
     put_cast(&mut game, "Lich's Caress", Some(Target::Card(target)));
     settle(&mut game);
     assert_eq!(game.object_view(target).zone, Zone::Battlefield);
