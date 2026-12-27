@@ -274,12 +274,13 @@ fn self_library_graveyard_trigger_binds_the_exact_destination_card() {
 
 #[test]
 fn optional_self_exile_funds_damage_and_life_gain_only_on_acceptance() {
+    let duress = Card::from_name("Duress").unwrap();
     let _rules =
-        fixture_rules::activate(&[(Card::Shock, &MILL), (Card::Duress, &MAY_EXILE_IF_MILLED)]);
+        fixture_rules::activate(&[(Card::Shock, &MILL), (duress, &MAY_EXILE_IF_MILLED)]);
     let player = Player::P0;
     let opponent = player.other();
     let mut game = scenario(player);
-    let source = spawn(&mut game, player, Card::Duress, Zone::Library);
+    let source = spawn(&mut game, player, duress, Zone::Library);
     let spell = spawn(&mut game, player, Card::Shock, Zone::Hand);
     cast(&mut game, spell, None);
     pass_pair(&mut game);
