@@ -10649,6 +10649,16 @@ impl Game {
                         return Ok(());
                     }
                 }
+                Instruction::ChooseGraveyardReturnFromEitherUpTo(maximum) => {
+                    if self.start_graveyard_return_selection(
+                        &item,
+                        u32::from(maximum),
+                        u64::MAX,
+                        true,
+                    ) {
+                        return Ok(());
+                    }
+                }
                 Instruction::ChooseGraveyardCreatureReturnTapped
                 | Instruction::ChooseGraveyardReturnWithCounter(_)
                 | Instruction::ChooseGraveyardReturnFromEither

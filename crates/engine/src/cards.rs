@@ -6842,6 +6842,8 @@ pub enum Instruction {
     },
     /// Put one creature card from either graveyard onto the battlefield under your control.
     ChooseGraveyardReturnFromEither,
+    /// Choose up to this many creature cards from either graveyard and enter them together.
+    ChooseGraveyardReturnFromEitherUpTo(u16),
     /// Mandatory nontargeted return; its exact entrant creates an indefinite delayed death trigger.
     ChooseGraveyardReturnFromEitherWithDeathTrigger {
         ability: u16,

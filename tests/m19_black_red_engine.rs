@@ -634,3 +634,64 @@ fn graveyard_return_characteristics_are_additive_at_the_prospective_and_actual_e
     assert!(!game.has_subtype(card, "Zombie"));
     assert_eq!(game.object_view(card).colors, 1 << ChoiceColor::Red.index());
 }
+
+#[test]
+fn up_to_two_untargeted_creature_returns_can_choose_both_from_the_same_graveyard() {
+    const RETURN: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec {
+                rule: TargetRule::Creature,
+                min: 0,
+                max: 2,
+            }),
+            &[
+                Instruction::Destroy,
+                Instruction::ChooseGraveyardReturnFromEitherUpTo(2),
+            ],
+        ),
+        ..CardRules::EMPTY
+    };
+    let source = Card::from_name("Divination").unwrap();
+    let _rules = fixture_rules::activate(&[(source, &RETURN)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let spell = spawn(&mut game, player, source, Zone::Hand);
+    let killed = put(&mut game, player.other(), "Hill Giant", Zone::Battlefield);
+    let old = put(&mut game, player.other(), "Bear Cub", Zone::Graveyard);
+    let land = put(&mut game, player.other(), "Forest", Zone::Graveyard);
+    cast(&mut game, spell, Some(Target::Card(killed)));
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    assert_eq!(game.object_view(killed).zone, Zone::Graveyard);
+    let select = |game: &Game, card| Action::SelectGraveyardReturn {
+        object: game.object_ref(card),
+    };
+    reject(&mut game, select(&game, land));
+
+    let mut none = game.clone();
+    act(&mut none, Action::FinishGraveyardReturn);
+    settle(&mut none);
+    assert_eq!(none.object_view(killed).zone, Zone::Graveyard);
+    assert_eq!(none.object_view(old).zone, Zone::Graveyard);
+
+    let first = select(&game, killed);
+    act(&mut game, first.clone());
+    reject(&mut game, first);
+    assert_eq!(game.object_view(killed).zone, Zone::Graveyard);
+
+    let mut only_one = game.clone();
+    act(&mut only_one, Action::FinishGraveyardReturn);
+    settle(&mut only_one);
+    assert_eq!(only_one.object_view(killed).controller, player);
+    assert_eq!(only_one.object_view(old).zone, Zone::Graveyard);
+
+    let second = select(&game, old);
+    act(&mut game, second);
+    settle(&mut game);
+    for card in [killed, old] {
+        let returned = game.object_view(card);
+        assert_eq!(returned.zone, Zone::Battlefield);
+        assert_eq!(returned.controller, player);
+        assert_eq!(returned.owner, player.other());
+    }
+}
