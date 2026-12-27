@@ -963,6 +963,13 @@ pub(super) trait CharacteristicWorld {
                         })
                 })
     }
+    fn historic(&self, id: CardId) -> bool {
+        crate::cards::historic(
+            self.kinds(id),
+            || self.legendary(id),
+            |subtype| self.subtypes(id).has(self.definition(id), subtype),
+        )
+    }
     fn snow(&self, id: CardId) -> bool {
         let recipe = self.recipe(id);
         (recipe.top().is_snow() || recipe.exceptions.add_snow) && !self.face_down(id)

@@ -927,7 +927,6 @@ impl Game {
         let applies = |rule: &crate::cards::SpellReduction, source: CardId| {
             let object = world.object(source);
             (match rule.filter {
-                CastFilter::Legendary => self.spell_face_legendary(world.reference(id), definition),
                 CastFilter::SourceChosenCreatureType => {
                     matches!(world.entry_value(world.reference(source)), Some(EntryChoiceValue::CreatureType(typ)) if subtypes.has(definition, typ.name()))
                 }
@@ -971,7 +970,7 @@ impl Game {
                         value.toughness > value.power
                     }
                 }
-                _ => rule.filter.matches_characteristics(
+                _ => rule.filter.matches_characteristics_with_legendary(
                     definition,
                     mana_value,
                     kinds,
@@ -989,6 +988,7 @@ impl Game {
                             })
                             .intersects(wanted)
                     },
+                    || self.spell_face_legendary(world.reference(id), definition),
                 ),
             }) && match rule.turn {
                 CostTurn::Any => true,

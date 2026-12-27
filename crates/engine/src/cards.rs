@@ -816,6 +816,7 @@ pub enum TargetPredicate {
     BlockingSource,
     Nontoken,
     Permanent,
+    Historic,
     /// A live Equipment is attached to this exact battlefield object.
     Equipped,
     /// The target is Equipment attached to the exact source of the ability.
@@ -1961,6 +1962,7 @@ pub enum LibrarySelectionFilter {
     ResolutionChosenCardType,
     SourceChosenCreatureType,
     Legendary,
+    Historic,
     Snow,
     Nonlegendary,
     /// The physical card has a second full face, including a modal double-faced card.
@@ -2215,6 +2217,7 @@ pub enum SearchFilter {
     Creature,
     /// A creature card with precisely this many colors.
     CreatureColorCount(u8),
+    Historic,
     Legendary,
     Artifact,
     Enchantment,
@@ -2368,6 +2371,9 @@ impl SearchFilter {
                     kinds() & 1 != 0 && card.colors().count_ones() == u32::from(count)
                 }
                 Self::Legendary => card.is_legendary(),
+                Self::Historic => {
+                    historic(kinds(), || card.is_legendary(), |t| card.has_subtype(t))
+                }
                 Self::Artifact => kinds() & 16 != 0,
                 Self::Enchantment => kinds() & 32 != 0,
                 Self::Subtype(subtype) => card.has_subtype(subtype),
@@ -2455,6 +2461,7 @@ pub enum CostMatch {
     TokenWithSubtype(&'static str),
     Subtype(&'static str),
     Legendary,
+    Historic,
     Suspected,
     DealtDamageThisTurn,
 }
@@ -2726,6 +2733,9 @@ pub enum EffectChoiceKind {
     /// Sacrifice one controlled permanent of greatest mana value among matching kinds.
     SacrificeGreatestManaValue,
     ExileGraveyard,
+    /// Exile a qualifying card from the payer's graveyard as a resolution cost.
+    /// MovedCount records the number paid, including replaced moves.
+    ExileGraveyardAsCostMatching(SearchFilter),
     /// Exile one graveyard card as a cost and retain its mana value on the spell or ability.
     ExileGraveyardRememberManaValue,
     /// Optionally exile any positive number of your creature cards as one resolution cost.
@@ -3403,9 +3413,9 @@ impl EffectChoiceKind {
             }
             Self::ExileControlledForLinkedReturn => Self::ExileControlled,
             Self::ExileTargetPlayersGreatestPowerCreature => Self::ExileControlled,
-            Self::ExileGraveyardLinked | Self::ExileGraveyardRememberManaValue => {
-                Self::ExileGraveyard
-            }
+            Self::ExileGraveyardLinked
+            | Self::ExileGraveyardRememberManaValue
+            | Self::ExileGraveyardAsCostMatching(_) => Self::ExileGraveyard,
             Self::ExileCardFromAnyGraveyardRemember
             | Self::ExileOnePerGraveyardLinked { .. }
             | Self::ExileNoncreatureNonlandFromGraveyard { .. } => Self::ExileCardFromAnyGraveyard,
@@ -3514,6 +3524,7 @@ impl EffectChoiceKind {
                     CostMatch::TokenWithSubtype(name) => token && subtypes.has(card, name),
                     CostMatch::Subtype(name) => subtypes.has(card, name),
                     CostMatch::Legendary => legendary(),
+                    CostMatch::Historic => historic(kinds, &legendary, |t| subtypes.has(card, t)),
                     CostMatch::Suspected => suspected(),
                     CostMatch::DealtDamageThisTurn => dealt_damage_this_turn,
                 })
@@ -11691,6 +11702,16 @@ pub const PLANESWALKER_KIND: u16 = 64;
 
 pub const PERMANENT_KINDS: u16 = 1 | 2 | 16 | 32 | PLANESWALKER_KIND | BATTLE_KIND;
 
+/// CR 700.6: artifacts, legendary objects and Sagas are historic.
+#[doc(hidden)]
+pub fn historic(
+    kinds: u16,
+    legendary: impl FnOnce() -> bool,
+    has_subtype: impl FnOnce(&str) -> bool,
+) -> bool {
+    kinds & 16 != 0 || legendary() || has_subtype("Saga")
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub enum CounterKind {
@@ -12416,6 +12437,7 @@ pub enum CastFilter {
     Noncreature,
     Convoke,
     Legendary,
+    Historic,
     /// Historical qualifying cast ordinal, evaluated only with the actual caster.
     InstantSorceryOrdinal(u64),
     /// Actual per-caster ordinal, including casts before the observer entered.
@@ -12536,6 +12558,26 @@ impl CastFilter {
         has_subtype: impl Fn(&str) -> bool + Copy,
         has_any_keyword: impl Fn(Keywords) -> bool + Copy,
     ) -> bool {
+        self.matches_characteristics_with_legendary(
+            card,
+            mana_value,
+            kinds,
+            has_subtype,
+            has_any_keyword,
+            || card.is_legendary(),
+        )
+    }
+
+    #[doc(hidden)]
+    pub fn matches_characteristics_with_legendary(
+        self,
+        card: Card,
+        mana_value: u64,
+        kinds: u16,
+        has_subtype: impl Fn(&str) -> bool + Copy,
+        has_any_keyword: impl Fn(Keywords) -> bool + Copy,
+        legendary: impl Fn() -> bool,
+    ) -> bool {
         predicates::evaluate(
             self,
             |f| f.clause(card, mana_value),
@@ -12591,7 +12633,8 @@ impl CastFilter {
                 Self::Creature => kinds & 1 != 0,
                 Self::Noncreature => kinds & 1 == 0,
                 Self::Convoke => card.has_convoke(),
-                Self::Legendary => card.is_legendary(),
+                Self::Legendary => legendary(),
+                Self::Historic => historic(kinds, &legendary, has_subtype),
                 Self::InstantSorcery => kinds & (4 | 8) != 0,
                 Self::Instant => kinds & 8 != 0,
                 Self::Sorcery => kinds & 4 != 0,
@@ -13051,6 +13094,8 @@ pub enum DepartureSubject {
     },
     /// The exact permanent the observer was attached to immediately before the event.
     AttachedToSource,
+    /// The exact attached permanent was historic immediately before departing.
+    HistoricAttachedToSource,
     SelfOnly,
     /// The source itself with the required counters, or another object that meets every filter.
     SelfOrOtherMatching,

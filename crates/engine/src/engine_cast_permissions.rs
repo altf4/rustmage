@@ -1307,6 +1307,7 @@ impl Game {
         }
         let timing = self.spell_cast_timing(
             actor,
+            self.object_ref(card),
             definition,
             sorcery,
             method == CastMethod::Sneak

@@ -8300,6 +8300,7 @@ impl Game {
                         && (sorcery
                             || self.cast_timing_granted(
                                 actor,
+                                self.object_ref(card),
                                 Card::from_name("@face-down/disguise")
                                     .or_rollback("pinned catalogue identity"),
                             ))
@@ -8693,7 +8694,7 @@ impl Game {
                     if !sorcery
                         && !obj.card.is_instant()
                         && !self.keywords(card).contains(Keywords::FLASH)
-                        && !self.cast_timing_granted(actor, obj.card)
+                        && !self.cast_timing_granted(actor, self.object_ref(card), obj.card)
                     {
                         continue;
                     }

@@ -219,6 +219,7 @@ impl Game {
             && !source.card.info().keywords.contains(Keywords::FLASH)
             && !self.cast_timing_granted_with_types(
                 item.controller,
+                source.object,
                 source.card,
                 self.cast_added_creature_types(source.object),
             )

@@ -1497,6 +1497,7 @@ pub enum StaticAbilityFragment {
     ControlledSubtypeIgnoresLegendRule(&'static str),
     /// Rules restriction evaluated after all derived power modifications.
     CannotBeBlockedIfSourcePowerAtMost(i128),
+    CannotBeBlockedAfterHistoricCast,
     CannotBeBlockedByCreaturesWithLessPower,
     CannotBeBlockedByNamelessCreatures,
     CannotBeBlockedByEnchantedOrEnchantmentCreatures,

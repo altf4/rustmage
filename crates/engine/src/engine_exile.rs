@@ -1183,7 +1183,7 @@ impl Game {
         let disguised =
             || Card::from_name("@face-down/disguise").or_rollback("pinned catalogue identity");
         physical.disguise_spec().is_some()
-            && (sorcery || self.cast_timing_granted(actor, disguised()))
+            && (sorcery || self.cast_timing_granted(actor, object, disguised()))
             && self.disguise_mana_fundable_with_surcharge(actor, object.card, surcharge.get())
             && emit(Action::AnnounceTaxedExile {
                 object,

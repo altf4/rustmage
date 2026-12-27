@@ -4061,6 +4061,7 @@ impl<'g> FundingState<'g> {
                         // Reading power, keywords or subtypes in combat cannot
                         // change a mana source during payment.
                         StaticAbilityFragment::CannotBeBlockedIfSourcePowerAtMost(_)
+                        | StaticAbilityFragment::CannotBeBlockedAfterHistoricCast
                         | StaticAbilityFragment::CannotBeBlockedByCreaturesWithLessPower
                         | StaticAbilityFragment::CannotBeBlockedByCreaturesWithPowerAtLeast(_)
                         | StaticAbilityFragment::AttachedCannotBeBlockedByPowerAtLeast(_)

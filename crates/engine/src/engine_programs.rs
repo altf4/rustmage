@@ -14,6 +14,7 @@ pub(super) struct SpellCastTraits {
     source: Option<CardId>,
     kinds: u16,
     subtypes: GrantedSubtypes,
+    legendary: bool,
     keywords: Keywords,
     convoke: bool,
     kicked: bool,
@@ -3197,12 +3198,13 @@ impl Game {
                         }
                     })
                 }
-                _ => filter.matches_characteristics(
+                _ => filter.matches_characteristics_with_legendary(
                     card,
                     card.fixed_mana_value(),
                     spell_traits.kinds,
                     |subtype| spell_traits.subtypes.has(card, subtype),
                     |wanted| card.keywords().intersects(wanted),
+                    || spell_traits.legendary,
                 ),
             },
         )
@@ -3491,6 +3493,10 @@ impl Game {
             source: spell_source,
             kinds: cast_kinds,
             subtypes: spell_subtypes,
+            legendary: spell_source.map_or_else(
+                || card.is_legendary(),
+                |id| self.spell_face_legendary(self.object_ref(id), card),
+            ),
             kicked: payment.is_some_and(|cast| cast.kicker_count() > 0),
             no_mana_spent: payment.is_some_and(|cast| cast.payment == [0; 6]),
             cast_during_casters_main_phase: payment
@@ -3533,6 +3539,11 @@ impl Game {
         let player = &mut self.state.players[caster.index()];
         let first_kinds = cast_kinds & !player.turn_facts.cast_card_kinds;
         player.turn_facts.cast_card_kinds |= cast_kinds;
+        player.turn_facts.historic_spell_cast |= crate::cards::historic(
+            cast_kinds,
+            || spell_traits.legendary,
+            |subtype| spell_subtypes.has(card, subtype),
+        );
         if cast_kinds & 1 == 0 {
             player.turn_facts.noncreature_spell_kinds |= cast_kinds;
         }

@@ -2021,6 +2021,7 @@ impl Game {
             | EffectChoiceKind::PowerDifferenceBoost
             | EffectChoiceKind::OptionalBeholdType(_)
             | EffectChoiceKind::FilteredCost { .. }
+            | EffectChoiceKind::ExileGraveyardAsCostMatching(_)
             | EffectChoiceKind::SacrificeManaValue { .. }
             | EffectChoiceKind::DiscardHand
             | EffectChoiceKind::DiscardCards(_)

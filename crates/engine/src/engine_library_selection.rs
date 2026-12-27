@@ -222,6 +222,9 @@ impl Game {
                 LibrarySelectionFilter::SourceChosenCreatureType => {
                     chosen_type.is_some_and(|kind| self.has_subtype(id, kind.name()))
                 }
+                LibrarySelectionFilter::Historic => {
+                    ability_world::CharacteristicWorld::historic(self, id)
+                }
                 LibrarySelectionFilter::Legendary => {
                     ability_world::CharacteristicWorld::legendary(self, id)
                 }

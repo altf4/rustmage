@@ -4710,6 +4710,7 @@ impl Game {
                         world.kinds(id) & (1 | 2 | 16 | 32 | 64 | 256) != 0
                     }
                     TargetPredicate::Legendary => world.legendary(id),
+                    TargetPredicate::Historic => world.historic(id),
                     TargetPredicate::Snow => world.snow(id),
                     TargetPredicate::Nonlegendary => !world.legendary(id),
                     TargetPredicate::Nonbasic => !object.card.is_basic_land(),
@@ -6401,6 +6402,9 @@ impl Game {
                     stats.power.max(stats.toughness) >= i128::from(minimum)
                 }
                 crate::SearchFilter::NoAbilities => !self.object_has_rules_abilities(id),
+                crate::SearchFilter::Historic => {
+                    ability_world::CharacteristicWorld::historic(self, id)
+                }
                 crate::SearchFilter::Snow => ability_world::CharacteristicWorld::snow(self, id),
                 crate::SearchFilter::Subtype(subtype) => self.has_subtype(id, subtype),
                 crate::SearchFilter::NonSubtype(subtype) => !self.has_subtype(id, subtype),

@@ -756,6 +756,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::ControlledPermanentsIgnoreLegendRule
                             | crate::cards::StaticAbilityFragment::ControlledSubtypeIgnoresLegendRule(_)
                             | crate::cards::StaticAbilityFragment::CannotBeBlockedIfSourcePowerAtMost(_)
+                            | crate::cards::StaticAbilityFragment::CannotBeBlockedAfterHistoricCast
                             | crate::cards::StaticAbilityFragment::CannotBeBlockedByCreaturesWithLessPower
                             | crate::cards::StaticAbilityFragment::CannotBeBlockedByCreaturesWithPowerAtLeast(_)
                             | crate::cards::StaticAbilityFragment::CannotBeBlockedByCreaturesWithKeyword(_)

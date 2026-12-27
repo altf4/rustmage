@@ -473,6 +473,7 @@ impl Game {
                     });
                     !linear::name_keys(card.name()).any(|name| present.contains(name))
                 }
+                SearchFilter::Historic => ability_world::CharacteristicWorld::historic(self, id),
                 SearchFilter::AnyOf(_) | SearchFilter::AllOf(_) => unreachable!(),
                 SearchFilter::Subtype(subtype) => self.has_subtype(id, subtype),
                 SearchFilter::NonSubtype(subtype) => !self.has_subtype(id, subtype),

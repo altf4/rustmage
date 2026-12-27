@@ -249,6 +249,7 @@ impl Game {
         if !self
             .spell_cast_timing(
                 player,
+                object,
                 anonymous,
                 self.linked_play_sorcery_timing(player),
                 false,

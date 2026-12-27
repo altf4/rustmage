@@ -48,6 +48,7 @@ pub(super) fn filter_matches<W: ability_world::CharacteristicWorld + ?Sized>(
             _ => linear::Term::Leaf,
         },
         |filter| match filter {
+            SearchFilter::Historic => world.historic(id),
             SearchFilter::NonSubtype(subtype) => {
                 !world.subtypes(id).has(world.definition(id), subtype)
             }

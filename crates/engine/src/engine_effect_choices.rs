@@ -1200,6 +1200,19 @@ impl Game {
                     object.card,
                 );
         }
+        if let EffectChoiceKind::ExileGraveyardAsCostMatching(filter) = choice.kind {
+            return o.zone == Zone::Graveyard
+                && o.owner == player
+                && o.is_card()
+                && self.object_ref(object.card) == object
+                && !picks.contains(object)
+                && self.card_search_filter_matches(filter, player, object.card)
+                && !ability_world::CharacteristicWorld::graveyard_exile_prohibited(
+                    self,
+                    object.card,
+                )
+                && !self.zone_move_prevented(object, Zone::Exile);
+        }
         if choice.kind.payment_kind() == EffectChoiceKind::ExileGraveyard {
             if ability_world::CharacteristicWorld::graveyard_exile_prohibited(self, object.card) {
                 return false;
@@ -3213,6 +3226,7 @@ impl Game {
                 | EffectChoiceKind::ReturnToHandCountingOtherSubtype(_)
                 | EffectChoiceKind::ReturnGraveyardToHandMatching(_)
                 | EffectChoiceKind::ReturnGraveyardToHandAsCost(_)
+                | EffectChoiceKind::ExileGraveyardAsCostMatching(_)
                 | EffectChoiceKind::ReturnControllerGraveyardToHandRememberManaValue(_)
                 | EffectChoiceKind::TapAnyUntappedPermanents
                 | EffectChoiceKind::BottomHandRememberCount
@@ -3486,6 +3500,7 @@ impl Game {
                 EffectChoiceKind::SacrificeAsCost
                     | EffectChoiceKind::SacrificeCreatureCost { .. }
                     | EffectChoiceKind::ReturnGraveyardToHandAsCost(_)
+                    | EffectChoiceKind::ExileGraveyardAsCostMatching(_)
             ) && optional_skip.is_none()
                 && available < amount as usize
             {
@@ -5248,6 +5263,12 @@ impl Game {
                     .flat_map(|rows| rows.iter().map(|r| r.card))
                     .collect();
                 let events = self.move_objects_raw(&ids, Zone::Exile);
+                if matches!(
+                    choice.kind,
+                    EffectChoiceKind::ExileGraveyardAsCostMatching(_)
+                ) {
+                    self.state.active_resolution_mut().moved_count = Some(ids.len() as u64);
+                }
                 if matches!(
                     choice.kind,
                     EffectChoiceKind::ExileFromHand
