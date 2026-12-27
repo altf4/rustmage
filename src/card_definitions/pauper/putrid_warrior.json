@@ -1,0 +1,74 @@
+{
+  "name": "Putrid Warrior",
+  "catalogue_id": 16180,
+  "oracle_id": "6ec24c24-7e87-4c12-b94e-3cd5b184beb5",
+  "facts_sha256": "2cc63d3e1962d9cf27494326b27399f3ed8c838e3f24ed0c0f853f925709ea31",
+  "physical_metadata_sha256": "ebc4b784c454994ec6971b76e2f694c0594816b7969d930693d7d95c8e03afef",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/p/PutridWarrior.java",
+  "java_sha256": "ba96a2fc30ffa93b83b9c260be706d70f4ffd17b53349fe76ab9eb1840c293e7",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/Ability.java",
+      "sha256": "ea225063769f9f83c61c4240f4efc564449bf0db88a019cebfd3245a56de5e15"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/Mode.java",
+      "sha256": "cc76afebfd09b423d561e7d4b02efc38e7cd2f90ee24aee1d450075b961853cc"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/DealsDamageSourceTriggeredAbility.java",
+      "sha256": "ba04667ea4fdc38e7cf38bb39144db6f12d638a959d9e15c36241b7c547d4739"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeAllEffect.java",
+      "sha256": "d34760624981e75b8e578ff1c96a966b31165d4a5becf1cb27c2f0dce79b6648"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LoseLifeAllPlayersEffect.java",
+      "sha256": "8a6c60097cf05e798d15af38c93d29d53044b9aa7accfa79da31f82e3e12e4e4"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "17fce298-3338-4f41-8156-ab6322951a76",
+    "set": "apc",
+    "collector_number": "117",
+    "uri": "https://scryfall.com/card/apc/117/putrid-warrior?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/17fce298-3338-4f41-8156-ab6322951a76",
+    "type_line": "Creature — Zombie Soldier Warrior",
+    "oracle_text_sha256": "eaca2fc304a1b79e6656db187b4c80bc45b87bf40bfb0a00c027ce7026a53621",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered9.rs::putrid_warrior_chooses_a_life_change_for_both_players"
+}

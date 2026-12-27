@@ -1,0 +1,74 @@
+{
+  "name": "Groundswell",
+  "catalogue_id": 16331,
+  "oracle_id": "ddbacb74-1f98-4607-a92e-d14973b9d0ef",
+  "facts_sha256": "8f6f52f9808e0870fe00465efa98cd4e8cb0545d4678c5ae0802c2b4c0bd3a7f",
+  "physical_metadata_sha256": "2fe8b56a47c3b1f9bc2ffb088fd7147d3fa6eb7017d3b46dd5ddf57d4ce2ad82",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/g/Groundswell.java",
+  "java_sha256": "4df5be4bfb4265ccc6259799b7f950b1148da820ace879e5406b2b99edc49a4f",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/condition/common/LandfallCondition.java",
+      "sha256": "a499d6ae0cc3318908880a9441fd98a36585bdf561174f1470c664f4fca1f22a"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/decorator/ConditionalOneShotEffect.java",
+      "sha256": "f2c65781fd6b4afa9420ae66cad6d37dfa52e0bcfd6fb0ae6ad91ae6f3929c7c"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/AddContinuousEffectToGame.java",
+      "sha256": "3647d2fb3d84fed968d2b45c43d33d706a712ec4dc4f9ba7aa39d39cc3efa31e"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostTargetEffect.java",
+      "sha256": "a5c11133fd9545d40641b3a8dad43238f557c33d1371f210bc8bb351697fffe9"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/watchers/common/LandfallWatcher.java",
+      "sha256": "3aaafb0fb8b3f3b7517d893185ea0fd03656ee6e43a7f0b5258fe5deffb4dc5c"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "481825bb-8d01-48c5-86af-c62a5cd0e19f",
+    "set": "j25",
+    "collector_number": "667",
+    "uri": "https://scryfall.com/card/j25/667/groundswell?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/481825bb-8d01-48c5-86af-c62a5cd0e19f",
+    "type_line": "Instant",
+    "oracle_text_sha256": "08686ec334df976cfd9ffae58e0164fa9ef5bc3da43719ebd70d4df36ca3fc57",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/conditional.rs::conditional_spells_change_outcome_at_the_printed_threshold"
+}

@@ -1,0 +1,64 @@
+{
+  "name": "Tragic Fall",
+  "catalogue_id": 16351,
+  "oracle_id": "1b7e325d-24ee-42e3-b06f-6c91ec5280c3",
+  "facts_sha256": "5cd053305eed8c264d42ac637e883caf7efb91a999ef2b3856b5b1ff5108c383",
+  "physical_metadata_sha256": "408558cbc29b07eed95188681e90ba6a1db1424b8230c8b606bac6247e6d4222",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/t/TragicFall.java",
+  "java_sha256": "982be28daa7af52366a7c77a925eeec107bc5deca34cd09b0259fb9476eaf227",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/condition/LockedInCondition.java",
+      "sha256": "0ee9555fdc17f52e40cdad4e5a3745b9419a0f1f48186278fecdba7068e98a9d"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/condition/common/HellbentCondition.java",
+      "sha256": "3d45855754d8e51b32915d3cde6c4fb050b40b0b76cbd13a1abf5cb76a86b713"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/decorator/ConditionalContinuousEffect.java",
+      "sha256": "2de3c487481a015d0c657215a34d675e5c74d6acf25594afa66f92df53d4b578"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostTargetEffect.java",
+      "sha256": "a5c11133fd9545d40641b3a8dad43238f557c33d1371f210bc8bb351697fffe9"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "affc1d27-55f6-46e9-a67c-f15b6832813d",
+    "set": "mh2",
+    "collector_number": "104",
+    "uri": "https://scryfall.com/card/mh2/104/tragic-fall?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/affc1d27-55f6-46e9-a67c-f15b6832813d",
+    "type_line": "Instant",
+    "oracle_text_sha256": "4be036140b092dd99ad50f59c051e5470a8a4a060b9a10d49ec8fda79107e9ff",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/conditional.rs::conditional_spells_change_outcome_at_the_printed_threshold"
+}

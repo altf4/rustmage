@@ -1,0 +1,59 @@
+{
+  "name": "Easterling Vanguard",
+  "catalogue_id": 16079,
+  "oracle_id": "149887fa-6b2d-495e-b3e0-b2ac7d3dc838",
+  "facts_sha256": "b5860a2bbe6f2ca71b09f09401a357804847c7fbe432e4cba0905df6db2db726",
+  "physical_metadata_sha256": "b307962e0ededd6e8c89cb2bb8f9a0cba82299ddf0837de943ddc1b92560cec9",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/e/EasterlingVanguard.java",
+  "java_sha256": "c8effdafd04622cc866a38ce826e7400cf23c5d7fc5e41876cdc9e99d59bab1f",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/DiesSourceTriggeredAbility.java",
+      "sha256": "39eaaa8297dfd231ee21184c008414483807b12756f6f2503b1a2a65b37b9e52"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/keyword/AmassEffect.java",
+      "sha256": "a233d04025329bb65a90d9f729d776535b6ad4156f616f210e4a2545a37524ff"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "e860dd40-07c5-47c3-92a8-1ee95a953c2f",
+    "set": "ltr",
+    "collector_number": "83",
+    "uri": "https://scryfall.com/card/ltr/83/easterling-vanguard?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/e860dd40-07c5-47c3-92a8-1ee95a953c2f",
+    "type_line": "Creature — Human Warrior",
+    "oracle_text_sha256": "041b3075aef529a732edc1b72b69195f67fd81d75d2aaebf4a7b54fd4b523770",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered7.rs::amass_grows_a_single_army"
+}

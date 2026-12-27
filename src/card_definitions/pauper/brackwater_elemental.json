@@ -1,0 +1,79 @@
+{
+  "name": "Brackwater Elemental",
+  "catalogue_id": 16122,
+  "oracle_id": "a8af4d61-1aed-415d-8d8e-7384194ee3e2",
+  "facts_sha256": "7f1a087b076497d0ba484b694b22a898497e1e2a9294ca84e0fc1a7d090c0ccc",
+  "physical_metadata_sha256": "bbd9eb9a1249fcc42a44bfca1529fe3655edfb635d5bb11c5f23617e877f9ed8",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/b/BrackwaterElemental.java",
+  "java_sha256": "ba5ee2e5050e470e709de5f6b7d1d3be990962dd05cf58f82501e213e9929706",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/AttacksOrBlocksTriggeredAbility.java",
+      "sha256": "81f1a21b619af2d872302a4fbcd27051b2c7a5ee0fe38d7073f21ec4219ff918"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/delayed/AtTheBeginOfNextEndStepDelayedTriggeredAbility.java",
+      "sha256": "dd87ee66bf900dca4ee19836fb5dce93fcb498ad2d81188633df4dd1bd5ec7b5"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "267057ca96704aa4a0fc9b6a8b563b1e08a58385633779fd5923292c8a159ff7"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateDelayedTriggeredAbilityEffect.java",
+      "sha256": "537fdb546ad334c8e75d07346e68cf02ee4fa38bf830cbbd041ef491234f0661"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/SacrificeSourceEffect.java",
+      "sha256": "67db08baf9a6cc6c7fad953388bdd2adb74e4c9af4c5e2f5483c8cc546bbb098"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/UnearthAbility.java",
+      "sha256": "719fe0f77604348f3ec81d3d935bf78d83aa25f2deb3f85d5b4d1272f14dbac6"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "a96f2106-3524-4fc0-85df-8cf9d0901ea8",
+    "set": "ddh",
+    "collector_number": "46",
+    "uri": "https://scryfall.com/card/ddh/46/brackwater-elemental?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/a96f2106-3524-4fc0-85df-8cf9d0901ea8",
+    "type_line": "Creature — Elemental",
+    "oracle_text_sha256": "5e340f45b1d094b6c52a4b85f6f976309a02bb25e386f5fad13893227911e269",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered8.rs::brackwater_leaves_at_the_next_end_step"
+}

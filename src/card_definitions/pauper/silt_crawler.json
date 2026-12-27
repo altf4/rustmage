@@ -1,0 +1,64 @@
+{
+  "name": "Silt Crawler",
+  "catalogue_id": 16187,
+  "oracle_id": "5ba1595a-6578-459d-96fe-fdfb84ac34d5",
+  "facts_sha256": "7e6d5f81661de1127b45a1d67e93cd1c752b03ee1e3c6e6ca82a8ca5f89d70af",
+  "physical_metadata_sha256": "3fed1dc1068a4fffbd598b12c3bc2d1c50e1c7206d78f7b75c073c08aa05c05e",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/SiltCrawler.java",
+  "java_sha256": "c28334bccc15a94dd1c6b0085b73473b5ce525291d39e351c0ea6963f9a2c6c8",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTriggeredAbility.java",
+      "sha256": "fe0f61e31ac694f619d2cc03ac5296abd75a7be102b7257f4a322ad5127b285f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/TapAllEffect.java",
+      "sha256": "49b1b1bee9bd9c7ab3caec7952fdb64cb3f37ab7ebaad2a5968d207b4bcb08d0"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/common/FilterControlledLandPermanent.java",
+      "sha256": "849ad46e024ce53b361821cabf62476783a69b3295eb16ea66d165d18c243ac7"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "f334e864-4e62-4bc3-9470-661be3d879e2",
+    "set": "pcy",
+    "collector_number": "123",
+    "uri": "https://scryfall.com/card/pcy/123/silt-crawler?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/f334e864-4e62-4bc3-9470-661be3d879e2",
+    "type_line": "Creature — Beast",
+    "oracle_text_sha256": "a6270a3a9be69b664433f09cab5601dedb7b2c6f5a91e5c723eee20843879c77",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered9.rs::silt_crawler_taps_all_our_lands"
+}

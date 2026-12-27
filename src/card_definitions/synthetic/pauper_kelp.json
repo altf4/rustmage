@@ -1,0 +1,13 @@
+{
+  "name": "@token/pauper-kelp",
+  "catalogue_id": 16009,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "b14375c3243f2b6fcc3f204cceab64a2b6cc0e66ea8ddc6a578b0979dd9dec1e",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/KelpToken.java",
+  "java_sha256": "667b14843a16fed6a13ed32b2af47c41c3f7d02efcc5630bc8ef8046cd9b352a",
+  "xmage_dependencies": [],
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/activated11.rs::tokens_have_their_exact_names_colors_kinds_and_abilities"
+}

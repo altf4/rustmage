@@ -1,0 +1,59 @@
+{
+  "name": "Traumatic Visions",
+  "catalogue_id": 16318,
+  "oracle_id": "a30724f0-d174-408e-8baf-4bba3cbc45b5",
+  "facts_sha256": "5ae5e3710a34c6797c1f23bb51fe426ef8108baba86885d0138428fc1f8777df",
+  "physical_metadata_sha256": "eee6b945ccafb703da9fdff38254e7e0c03963c9f26f79b0038e15fc475a713e",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/t/TraumaticVisions.java",
+  "java_sha256": "6757114e8d11b192f43c172af267473f7b9d7c519ab4f3333120d32a694a8ebc",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "267057ca96704aa4a0fc9b6a8b563b1e08a58385633779fd5923292c8a159ff7"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CounterTargetEffect.java",
+      "sha256": "49282767e8f8d631bb38ae1d35bc91a29ab2ae8173030e3a89d3da495c1cf233"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/BasicLandcyclingAbility.java",
+      "sha256": "cdead6dec40f9d3f99eaaf7f84279bc1f8140885c5ec48dae0c092aa18f622aa"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetSpell.java",
+      "sha256": "349d67f29235bc2e3ad846c3b177f18dc1097e87e80327a77c852667289f94cc"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "0b062fbb-9eb2-4773-83aa-b2daca4fe80d",
+    "set": "c21",
+    "collector_number": "132",
+    "uri": "https://scryfall.com/card/c21/132/traumatic-visions?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/0b062fbb-9eb2-4773-83aa-b2daca4fe80d",
+    "type_line": "Instant",
+    "oracle_text_sha256": "1c0ddf0afcfdc761b104c51df5e1978ac312404a1bbb3a39dcc6f80d942dfac7",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/choices.rs::landcycling_is_an_alternative_to_countering_a_spell"
+}

@@ -1,0 +1,54 @@
+{
+  "name": "Horrifying Revelation",
+  "catalogue_id": 16297,
+  "oracle_id": "36ee4179-83a1-472a-a48c-394c4c0457bc",
+  "facts_sha256": "84a2365cadfc666aa1dee2e597c995e63aec5f5ed9bf09840c5582ddeef97883",
+  "physical_metadata_sha256": "280e73110fd23e73ce90a2bd9f21d1175b6b4ab3a2140915c6023e79d3e9f1cd",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/h/HorrifyingRevelation.java",
+  "java_sha256": "18de8a2aac9ebbb1da476e7fe3d2cd4a77ba779272e079183f6526f4614f3ab8",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/MillCardsTargetEffect.java",
+      "sha256": "5a01d741ed0a7d1449d5d4591025205bc130e7e5eb5f861d2761b1fd64557365"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/discard/DiscardTargetEffect.java",
+      "sha256": "1011f870b5768153b7d9d7d194431db724bfc61844195b66efc06e759dae57a3"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetPlayer.java",
+      "sha256": "36179d4a02c9e6216c0844db52d312bde0be07181238041064691b98d92a6eba"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "27ff5fbd-7ce8-4188-8228-0eab0d69a7a1",
+    "set": "mbs",
+    "collector_number": "45",
+    "uri": "https://scryfall.com/card/mbs/45/horrifying-revelation?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/27ff5fbd-7ce8-4188-8228-0eab0d69a7a1",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "44c54e590b807044c97a8f73e0dc9cdbb7b56779fcf7b68070d7f4b23ac02758",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/choices.rs::targeted_player_draws_or_discards_before_milling"
+}

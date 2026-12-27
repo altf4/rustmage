@@ -1,0 +1,13 @@
+{
+  "name": "@token/pauper-illusive-flyer",
+  "catalogue_id": 15995,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "9a3c7c198b04005a8aa1ff9b7d809320db7ee57a69934284911c518fdf931561",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/MelokuTheCloudedMirrorToken.java",
+  "java_sha256": "12a61f3997df6d25ee17d6b32ed2a043255baa538779fa82c15382d922133ed0",
+  "xmage_dependencies": [],
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered8.rs::ninjutsu_changes_the_attacker_before_damage"
+}

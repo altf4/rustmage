@@ -1,0 +1,64 @@
+{
+  "name": "Scarab Feast",
+  "catalogue_id": 16271,
+  "oracle_id": "8b9043d3-a1c6-4f49-9c49-ef78bbfbd4ac",
+  "facts_sha256": "24cfd095a5fdd63549a6ce4678cd8dae096b25c292d4ea00772ffcfb688287b1",
+  "physical_metadata_sha256": "6e8ced4f3b6e07918be110e5bb2e5d7638430a3b37ec314424352d9647a6f41a",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/ScarabFeast.java",
+  "java_sha256": "bc95ee058f45c28eda833f990d76edf39c2e2bdc499d27f7ab2b8be3fbcbfbe3",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "267057ca96704aa4a0fc9b6a8b563b1e08a58385633779fd5923292c8a159ff7"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ExileTargetEffect.java",
+      "sha256": "de16f6773a323217ce61b5af02b0d191ff4f68a53102c88b9297d6096ccfa756"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/CyclingAbility.java",
+      "sha256": "ef482a6a01ae60a29d658b669d218e5a0c73bc6ef618b2d0c93b287cf5fe753c"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "2bb1c12daa0e1344e542f0516f2e0438755bae7c12018595939f4c8d64761155"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCardInASingleGraveyard.java",
+      "sha256": "949cc145a9909c27e84176fa97ef96c73a3e59f445abda54b117c3318d7f1db9"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "7540895c-cbbc-46ac-ba96-882628358865",
+    "set": "akh",
+    "collector_number": "106",
+    "uri": "https://scryfall.com/card/akh/106/scarab-feast?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/7540895c-cbbc-46ac-ba96-882628358865",
+    "type_line": "Instant",
+    "oracle_text_sha256": "4351b2176e2b74ba7dfd0f693cd895100a21338a0accf8203435a85f0010658a",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/paired.rs::paired_targets_keep_their_own_zone_and_controller_restrictions"
+}

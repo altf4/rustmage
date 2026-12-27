@@ -1,0 +1,13 @@
+{
+  "name": "@token/pauper-rukh-bird",
+  "catalogue_id": 15999,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "11dd14beb1c6efdeab6b3f117d4ffd8f460f069223c2f727f0ed86ccfce8443d",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/RukhEggBirdToken.java",
+  "java_sha256": "b101eb3fe264a2c66a2f6aa27390be7ed05ed2ae2d50bee4c9322d299fe7a300",
+  "xmage_dependencies": [],
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered8.rs::rukh_egg_waits_until_the_end_step"
+}

@@ -1,0 +1,14 @@
+{
+  "name": "@token/pauper-homunculus",
+  "catalogue_id": 16008,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "d43eca40b7e29218e1bda671ea654d0a2f22c2d008242d30aa5eec0a4808981e",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/StitchersApprenticeHomunculusToken.java",
+  "java_sha256": "17b5c427a5b8546c27878cb7338c110acc1ee8088d052340ee4817ef885142b5",
+  "xmage_dependencies": [],
+  "has_rules_abilities": false,
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/activated11.rs::the_apprentice_can_sacrifice_the_new_homunculus"
+}

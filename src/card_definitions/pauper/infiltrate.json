@@ -1,0 +1,49 @@
+{
+  "name": "Infiltrate",
+  "catalogue_id": 16299,
+  "oracle_id": "081764b4-ef96-44aa-836c-05353efd215c",
+  "facts_sha256": "581b74a9d5f7864e67e10b9c45c8d9c74fa9538cd4c8ca22a7cb7ad611776391",
+  "physical_metadata_sha256": "e06a96d7e421acfa8f40bbedfbad11a699d056783f9cb5f6e531aa77cd32ffdd",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/i/Infiltrate.java",
+  "java_sha256": "abae7f8c7cc28c137f1ecf74024545e176e2fe9867e7ea3f1627f5d6ea974917",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/combat/CantBeBlockedTargetEffect.java",
+      "sha256": "da9a306340321c49e565ce8f33756a1a381653588f886780089b31ee236adcee"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "c549b817-8ad6-44d0-9761-5e4ff9e62c71",
+    "set": "nem",
+    "collector_number": "33",
+    "uri": "https://scryfall.com/card/nem/33/infiltrate?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c549b817-8ad6-44d0-9761-5e4ff9e62c71",
+    "type_line": "Instant",
+    "oracle_text_sha256": "f438deb8a737b9848a1211ea1c33830ef7bf37a23f98aa8cf18baa3178a59658",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/choices.rs::evasion_and_compulsory_blocking_change_the_legal_blocks"
+}

@@ -1,0 +1,59 @@
+{
+  "name": "Seeds of Strength",
+  "catalogue_id": 16272,
+  "oracle_id": "dd3d4d96-1e88-49e1-8276-7f62c22ad91a",
+  "facts_sha256": "4c7feee04cbd0bbc4810a8bf06b54877d3c12a5eff249f78a69562ccfe4e644a",
+  "physical_metadata_sha256": "3a6003fc897680c2dee71c4aa31d09fe6fc6bf9b27b34c5ab74ec2a33c087312",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/SeedsOfStrength.java",
+  "java_sha256": "a2e3903b9257a6a94b78510867c911ce159a29e17679afbe83b6e3dfa08307ab",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostTargetEffect.java",
+      "sha256": "a5c11133fd9545d40641b3a8dad43238f557c33d1371f210bc8bb351697fffe9"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/targetpointer/SecondTargetPointer.java",
+      "sha256": "135cc53e0202fad251c5902855c6001ba5de1d05fb4dd4341c7f8a17ecec4ef2"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/targetpointer/ThirdTargetPointer.java",
+      "sha256": "f22b0f0979f6266c72db9ffc011925cc0e672f12373712b3269887f9160dfa76"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "bfa1ac13-adbd-439a-90b2-9c506aec0836",
+    "set": "rav",
+    "collector_number": "227",
+    "uri": "https://scryfall.com/card/rav/227/seeds-of-strength?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/bfa1ac13-adbd-439a-90b2-9c506aec0836",
+    "type_line": "Instant",
+    "oracle_text_sha256": "b288ea68958eda2c37107e0f1b101563e520993be890045bf92ac50dae1a31a0",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/paired.rs::independent_target_groups_allow_or_require_different_objects"
+}

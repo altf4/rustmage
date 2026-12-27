@@ -1,0 +1,13 @@
+{
+  "name": "@token/pauper-warrior-vigilance",
+  "catalogue_id": 16002,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "c45d6304958ab2e57a8d7e913674c268198014cac64d65dc5141ce49b7e8f6d5",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/WarriorVigilantToken.java",
+  "java_sha256": "e41c5738e698cc30338627e80e661072427f17b7cab16273e7affb5f05ce97fc",
+  "xmage_dependencies": [],
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered8.rs::tapped_creature_raid_and_gate_checks_create_different_tokens"
+}

@@ -1,0 +1,54 @@
+{
+  "name": "Lunge",
+  "catalogue_id": 16265,
+  "oracle_id": "5e642112-9592-475f-ba03-d71544270cfa",
+  "facts_sha256": "1102118e22bb1fc7dd62a63e1e509e5a859b8d153c221bb516ffd05d2ac7f054",
+  "physical_metadata_sha256": "dca483dacab51f6960a56b670a16d38fc22420e24524782230f22330f93e554f",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/l/Lunge.java",
+  "java_sha256": "394477a1bedf00db7795da488570960f213adb8604118ab89befd6c6a36f1901",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetAndTargetEffect.java",
+      "sha256": "23bed77af2f847ef446bbb6c293ae9d3c1f8b38a50fb37eb828b628a34a6f27e"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetPlayerOrPlaneswalker.java",
+      "sha256": "e05224f8b5bbf03407c6c708400df618075841bc7c2123b25b941540abb820d8"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "e9e43349-429c-43f7-b808-c4bf37370a9f",
+    "set": "mmq",
+    "collector_number": "203",
+    "uri": "https://scryfall.com/card/mmq/203/lunge?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/e9e43349-429c-43f7-b808-c4bf37370a9f",
+    "type_line": "Instant",
+    "oracle_text_sha256": "f1c55a71cd8b38545d5f7c055679ed8174f6aafbf3a0ec0f282c588c6474be56",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/paired.rs::simultaneous_damage_separates_the_player_and_creature_amounts"
+}

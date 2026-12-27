@@ -1,0 +1,49 @@
+{
+  "name": "Inspiration",
+  "catalogue_id": 16301,
+  "oracle_id": "8f32ceb2-92c2-4dde-bf73-40bb79c3fcef",
+  "facts_sha256": "720104711e15f0d1e2add73a3b136546f8c88fd231fafcb653ab28f73411c63d",
+  "physical_metadata_sha256": "7043637c19de6d2d0ae1a262cb412972664fd162803d7ef6753df0a50ba7906e",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/i/Inspiration.java",
+  "java_sha256": "8d67caa255824f2dfe6d6ef2cdb0ff77504f4ac5c91e91a314493d82e7436c56",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardTargetEffect.java",
+      "sha256": "1d131bf3ff4ac75e46660190098938610581d961ad6d8f39e553c9c200f7a467"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetPlayer.java",
+      "sha256": "36179d4a02c9e6216c0844db52d312bde0be07181238041064691b98d92a6eba"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "95233b5e-9401-4d6d-8ec4-959ca22270ff",
+    "set": "w17",
+    "collector_number": "10",
+    "uri": "https://scryfall.com/card/w17/10/inspiration?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/95233b5e-9401-4d6d-8ec4-959ca22270ff",
+    "type_line": "Instant",
+    "oracle_text_sha256": "9f8861e78eb7aa8ca4fea409bf825d2bd36557244c91e0dbaf3d57283d0b3c98",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/choices.rs::targeted_player_draws_or_discards_before_milling"
+}

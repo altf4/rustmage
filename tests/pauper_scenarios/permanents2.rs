@@ -835,7 +835,7 @@ fn graveyard_recovery_can_choose_up_to_three_creature_cards() {
     }
 }
 
-fn finish_cost(g: &mut Game, id: CardId) {
+pub(super) fn finish_cost(g: &mut Game, id: CardId) {
     for _ in 0..12 {
         if g.state.announcing.is_none() {
             return;

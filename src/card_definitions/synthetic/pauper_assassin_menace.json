@@ -1,0 +1,13 @@
+{
+  "name": "@token/pauper-assassin-menace",
+  "catalogue_id": 16004,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "ecbf985e433d2eb3b8443463f3f973d453b115dff7ccfe2ee3ef6186a192c1ca",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/AssassinMenaceToken.java",
+  "java_sha256": "bff118f8c6e643a137ed2c08e5cda21da7ad7694dd1ce37b8839afdc93182850",
+  "xmage_dependencies": [],
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/permanents4.rs::token_creators_assign_haste_vigilance_and_automatic_attachment"
+}

@@ -1,0 +1,54 @@
+{
+  "name": "Soul's Fire",
+  "catalogue_id": 16275,
+  "oracle_id": "62d7ed6e-c386-477e-b155-982c3790f842",
+  "facts_sha256": "26ef67ca43a11ae4c227f4e6b0b778a4c098fe978c39d1bcc243f7a5ebb94cc6",
+  "physical_metadata_sha256": "853b80d257e1df96e0cd2ad2737ffdd5abeba323846e591a756693e5957815f5",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/SoulsFire.java",
+  "java_sha256": "f505e28b42f154780b90316d12c5a243369315bf4438b0a77c3268e026d91307",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageWithPowerFromOneToAnotherTargetEffect.java",
+      "sha256": "cbe6b025fef2b13a46fcdddb02a0342eecd99af9db39d292c22b1f942d2729a3"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetAnyTarget.java",
+      "sha256": "94f28b8a4a9908ef9b7599805c0ac39faf0aae249231969cd51373db206ebf34"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetControlledCreaturePermanent.java",
+      "sha256": "7e4049282d7c129ce96024a1b6dc9a5b9eb0c79192307b3f53e791dc90fb719e"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "239a9f2e-145b-4f31-8128-4d376af1079d",
+    "set": "cmr",
+    "collector_number": "200",
+    "uri": "https://scryfall.com/card/cmr/200/souls-fire?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/239a9f2e-145b-4f31-8128-4d376af1079d",
+    "type_line": "Instant",
+    "oracle_text_sha256": "dcf35e6f47a555515e217097f184de4a6ca3d0839411271e915ed38bdd5b4539",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/paired.rs::fighting_and_one_sided_damage_use_the_first_creatures_current_power"
+}

@@ -1,0 +1,13 @@
+{
+  "name": "@token/pauper-squid",
+  "catalogue_id": 15991,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "8acae13a891c2691748e8d6c2e67f64e3a8b2732104f77eb953d35f7663d73a5",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/SquidToken.java",
+  "java_sha256": "cbdff1dbf28b2d133360a2f280de5d42b6b506f6faad76bfd45e3c2633fb174b",
+  "xmage_dependencies": [],
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered8.rs::squid_evades_only_defenders_with_an_island"
+}

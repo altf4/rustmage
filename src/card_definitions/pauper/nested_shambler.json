@@ -1,0 +1,69 @@
+{
+  "name": "Nested Shambler",
+  "catalogue_id": 16141,
+  "oracle_id": "bfa882ee-de18-4ef8-8957-3e04ed6e3c1e",
+  "facts_sha256": "3fcd89209727f75bcd60318372720b22f2dd514c3195a4c7c59b8fa2b4bad046",
+  "physical_metadata_sha256": "032f8e0044562583d726e4460f784c098b8449c4d49c0ec7f6e25254519535ac",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/n/NestedShambler.java",
+  "java_sha256": "48795220f76cdba90d59a3e50b7fd9c28ed1272257c0d8f83890fe0f350b54a0",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/DiesSourceTriggeredAbility.java",
+      "sha256": "39eaaa8297dfd231ee21184c008414483807b12756f6f2503b1a2a65b37b9e52"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/dynamicvalue/common/SourcePermanentPowerValue.java",
+      "sha256": "aabc6ce8b7bd68b08691830a2a45af0d886a2837c652bbca9e109b5813b0ca9a"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/game/permanent/token/SquirrelToken.java",
+      "sha256": "34d46fc673e10e27abe37fb524ebba351fa1c30e4d9b049f54b20840c08a1da6"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "9851f290-f502-49f8-9b48-67f7966d4e34",
+    "set": "mh2",
+    "collector_number": "95",
+    "uri": "https://scryfall.com/card/mh2/95/nested-shambler?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/9851f290-f502-49f8-9b48-67f7966d4e34",
+    "type_line": "Creature — Zombie",
+    "oracle_text_sha256": "83083dfc3fb2cfad1572c725c2e21d46f11d1c50c8fd9a4e5c33da9e60532689",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered8.rs::shambler_uses_last_known_power"
+}

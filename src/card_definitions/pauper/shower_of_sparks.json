@@ -1,0 +1,54 @@
+{
+  "name": "Shower of Sparks",
+  "catalogue_id": 16273,
+  "oracle_id": "a43500ed-4aa6-49de-8a6e-a1781301b108",
+  "facts_sha256": "dcc085421cba859e3ee503f5b77cb9a33f53f0ecb19daef2e6a0227945ef6f4b",
+  "physical_metadata_sha256": "1fa67a3d886202ac9214433cf1e1b92aea9c51cdb9f5a9ac0ae38055baf9c870",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/ShowerOfSparks.java",
+  "java_sha256": "e7a582ac5fbec0b495b71c9005a365aa416bf5f529cdc953e79ca249a48893af",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetAndTargetEffect.java",
+      "sha256": "23bed77af2f847ef446bbb6c293ae9d3c1f8b38a50fb37eb828b628a34a6f27e"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetPlayerOrPlaneswalker.java",
+      "sha256": "e05224f8b5bbf03407c6c708400df618075841bc7c2123b25b941540abb820d8"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "84875873-46c5-4cd2-bd76-c5a9e7bfdb76",
+    "set": "ddl",
+    "collector_number": "61",
+    "uri": "https://scryfall.com/card/ddl/61/shower-of-sparks?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/84875873-46c5-4cd2-bd76-c5a9e7bfdb76",
+    "type_line": "Instant",
+    "oracle_text_sha256": "3063ed0fc2ed6b56455ae972322b97e001098b6f861be86ba59b1e0cdc3e43bb",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/paired.rs::simultaneous_damage_separates_the_player_and_creature_amounts"
+}

@@ -1,0 +1,59 @@
+{
+  "name": "Venomous Vines",
+  "catalogue_id": 16321,
+  "oracle_id": "6a3052a1-7a0b-4364-883d-cd2abca39c06",
+  "facts_sha256": "6780282b27b13f138e7455ad151e0f0169c89d32cdff1647435264113c75e720",
+  "physical_metadata_sha256": "019140e034b8f902356f9b58c3f7a2b314b2b226cf3fb17f156da64874b17168",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/v/VenomousVines.java",
+  "java_sha256": "12a40047f8ef32a2aacb48afb0f9e17c6860c8c7eeb6bda042248e5d81c5b94b",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DestroyTargetEffect.java",
+      "sha256": "50e593333c49c56802fa00b28691f01008a2212154c08cc120560dc6a655fe00"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/FilterPermanent.java",
+      "sha256": "2f563fb05047e624418a2d5b36005d654a4019e1c38f052eaa818c2bca40f397"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/predicate/permanent/EnchantedPredicate.java",
+      "sha256": "a7b45550142e17e80f25dfcb21e0381076c50e8f131b988e97195914e021469c"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetPermanent.java",
+      "sha256": "1287b2516023fe0a65202c59b9c8cfde8144239d0fbaf8b2a8da636b55a4d2fb"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "db10359c-1ea8-4453-bc01-f638ad20a5ec",
+    "set": "jud",
+    "collector_number": "136",
+    "uri": "https://scryfall.com/card/jud/136/venomous-vines?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/db10359c-1ea8-4453-bc01-f638ad20a5ec",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "5264e201aea635df9d8ae0f3e6fe1003c06f70d748f966b9337899a1741e620a",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/choices.rs::zone_changes_keep_track_of_enchantment_and_library_position"
+}

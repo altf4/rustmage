@@ -1,0 +1,69 @@
+{
+  "name": "Irregular Cohort",
+  "catalogue_id": 16134,
+  "oracle_id": "c0636d16-671c-4e80-af8c-67d80d2cd979",
+  "facts_sha256": "915d753126839ef335402275a129b0a2a4d642a8c40921567a8f9e71c84eb87b",
+  "physical_metadata_sha256": "b5da5c7fb076cedaa683a1748b6767289a4181bdc6afc9b398b17b2ac0012ee6",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/i/IrregularCohort.java",
+  "java_sha256": "b721a046d306e05e0ebb8a99a5de7cdcf5ab85be314fc96456a410cfe14640d7",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTriggeredAbility.java",
+      "sha256": "fe0f61e31ac694f619d2cc03ac5296abd75a7be102b7257f4a322ad5127b285f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ChangelingAbility.java",
+      "sha256": "2a5c6f3233f1edbd054fad23cc7103334aa5bff6702da1f1e42ceb3a0cb8c177"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/game/permanent/token/ShapeshifterToken.java",
+      "sha256": "6b826065f91f3b61a4a79e934f5a3ac843253748aa6749a6ee08c1c0e9fb20d6"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "61775227-34ad-469a-a4d4-ee8ce69dd10f",
+    "set": "clb",
+    "collector_number": "696",
+    "uri": "https://scryfall.com/card/clb/696/irregular-cohort?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/61775227-34ad-469a-a4d4-ee8ce69dd10f",
+    "type_line": "Creature — Shapeshifter",
+    "oracle_text_sha256": "c209c6e96fd06f4e2260f7799fccd9897e7f10cce549d848ce3eda439945380b",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered8.rs::entry_and_death_leave_the_expected_permanent"
+}

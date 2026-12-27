@@ -1,0 +1,64 @@
+{
+  "name": "Penumbra Bobcat",
+  "catalogue_id": 16144,
+  "oracle_id": "f0787397-8edb-4794-8ee1-22f97a057be8",
+  "facts_sha256": "a3696f83e329c46f325a777354d1cf5d24041ec589da43a1ae2b4bb93e64e834",
+  "physical_metadata_sha256": "a6e30f263e2c2518e6ec09da63539b2ff1ec90cede60c495146cdf085edb370f",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/p/PenumbraBobcat.java",
+  "java_sha256": "793c0220168db97889b270945a3a5242d5b4b2167913cf4e461a03666e15837a",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/DiesSourceTriggeredAbility.java",
+      "sha256": "39eaaa8297dfd231ee21184c008414483807b12756f6f2503b1a2a65b37b9e52"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/game/permanent/token/PenumbraBobcatToken.java",
+      "sha256": "3d18ae070dd38a84daa731a81ff999fa5d9b1214d3485ed6140fa793687754be"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "359fbd40-0f61-4ec7-872c-228a476c7ad5",
+    "set": "dmr",
+    "collector_number": "172",
+    "uri": "https://scryfall.com/card/dmr/172/penumbra-bobcat?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/359fbd40-0f61-4ec7-872c-228a476c7ad5",
+    "type_line": "Creature — Cat",
+    "oracle_text_sha256": "3957f259d8f2ec35afb20041a4f60be2a65f63f10c0ae0a9b83aa0f16a8408b7",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered8.rs::entry_and_death_leave_the_expected_permanent"
+}
