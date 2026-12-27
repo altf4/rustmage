@@ -508,6 +508,9 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
     effects: &[LayerSixEffect],
 ) -> LayerSixResult {
     let donors = inherited_activations::DonorInventories::new(world, effects);
+    let donor_changes = |effect, donor, objects: &[LayerSixObject], filter| {
+        donors.effect_changes_abilities(world, effect, donor, objects, filter)
+    };
     let merged = inherited_activations::has_merged_activations(world);
     let mut inherited_slots = if donors.is_empty() && !merged {
         Vec::new()
@@ -666,9 +669,9 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
                                 donors: observed,
                                 filter,
                                 ..
-                            } => observed.iter().any(|&donor| {
-                                donors.effect_changes_abilities(other, donor, &objects, *filter)
-                            }),
+                            } => observed
+                                .iter()
+                                .any(|&donor| donor_changes(other, donor, &objects, *filter)),
                             _ => false,
                         };
                         let grant_dependency = effect.grants().iter().any(|row| {

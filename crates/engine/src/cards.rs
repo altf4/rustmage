@@ -15099,6 +15099,7 @@ impl ActivatedAbility {
                     instruction,
                     Instruction::PhyrexianActivationCost(_)
                         | Instruction::AllSourceCounterCost { .. }
+                        | Instruction::RevealHandSourceCost
                 )
             })
             .count();

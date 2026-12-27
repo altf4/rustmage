@@ -846,8 +846,9 @@ impl DonorInventories {
         self.0.is_empty()
     }
 
-    pub(super) fn effect_changes_abilities(
+    pub(super) fn effect_changes_abilities<W: CharacteristicWorld + ?Sized>(
         &self,
+        world: &W,
         effect: &LayerSixEffect,
         donor: CardId,
         objects: &[LayerSixObject],
@@ -884,7 +885,10 @@ impl DonorInventories {
             }
             LayerSixAction::Remove => recipient && inventory.has_activation(state, filter),
             LayerSixAction::RemoveLandNonmana(_) => {
-                recipient && inventory.has_activation(state, filter)
+                recipient
+                    && inventory.visit(world, state, |template| {
+                        !template.is_mana() && filter.permits(template)
+                    })
             }
             LayerSixAction::RemoveAndGrant(rows) => {
                 recipient && inventory.has_activation(state, filter) || grants_abilities(rows)
