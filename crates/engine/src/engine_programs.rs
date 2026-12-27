@@ -20867,14 +20867,30 @@ impl Game {
                 Instruction::GrantTargetActivationUntilEndOfTurn(ability) => {
                     self.grant_target_activation(&item, ability);
                 }
-                Instruction::GrantControlledCreatureActivationUntilEndOfTurn(ability) => {
-                    self.grant_controlled_permanent_activation(&item, ability, None, true);
+                Instruction::GrantControlledCreatureActivationUntilEndOfTurn(ability)
+                | Instruction::GrantControlledCreatureActivationUntilNextTurn(ability) => {
+                    self.grant_controlled_permanent_activation(
+                        &item,
+                        ability,
+                        None,
+                        true,
+                        matches!(
+                            instruction,
+                            Instruction::GrantControlledCreatureActivationUntilNextTurn(_)
+                        ),
+                    );
                 }
                 Instruction::GrantControlledSubtypeCreatureActivationUntilEndOfTurn {
                     subtype,
                     ability,
                 } => {
-                    self.grant_controlled_permanent_activation(&item, ability, Some(subtype), true);
+                    self.grant_controlled_permanent_activation(
+                        &item,
+                        ability,
+                        Some(subtype),
+                        true,
+                        false,
+                    );
                 }
                 Instruction::GrantControlledSubtypeActivationUntilEndOfTurn {
                     subtype,
@@ -20884,6 +20900,7 @@ impl Game {
                         &item,
                         ability,
                         Some(subtype),
+                        false,
                         false,
                     );
                 }

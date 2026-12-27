@@ -1,7 +1,11 @@
 //! Dominaria shared mechanics exercised through played typed fixtures.
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::{cards::authored::CardRules, cards::*, engine::*};
+use rustmage_core::{
+    cards::authored::{CardExtras, CardRules},
+    cards::*,
+    engine::*,
+};
 
 const LEGENDARY_FIGHT: CardRules = CardRules {
     effect: Effect::Spell(
@@ -479,4 +483,158 @@ fn two_land_return_cost_reserves_exact_objects_and_pays_with_the_same_lands() {
     assert_eq!(game.state.players[player.index()].mana, [0; 6]);
     settle(&mut game);
     assert_eq!(game.object_view(source).zone, Zone::Hand);
+}
+
+const TIMED_MANA_SAGA: CardRules = CardRules {
+    effect: Effect::Permanent,
+    triggers: &[
+        TriggeredAbility {
+            condition: TriggerCondition::Chapter { number: 1 },
+            targets: TargetPlan::NONE,
+            program: &[Instruction::GrantControlledCreatureActivationUntilNextTurn(
+                0,
+            )],
+        },
+        TriggeredAbility {
+            condition: TriggerCondition::Chapter { number: 2 },
+            targets: TargetPlan::NONE,
+            program: &[Instruction::GrantControlledCreatureActivationUntilNextTurn(
+                0,
+            )],
+        },
+        TriggeredAbility {
+            condition: TriggerCondition::Chapter { number: 3 },
+            targets: TargetPlan::NONE,
+            program: &[],
+        },
+    ],
+    activated: &[ActivatedAbility {
+        origin: ActivationOrigin::Battlefield,
+        guard: ActivationGuard::Always,
+        cost: ActivationCost {
+            tap: true,
+            ..ActivationCost::ZERO
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::AddMana(ManaProduction::any_color(1))],
+        sorcery: false,
+        once_per_turn: false,
+        cycling: false,
+        exhaust: false,
+    }],
+    extras: &CardExtras {
+        self_granted_activation_templates: &[0],
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+
+const EXTRA_TURN: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::ExtraTurn {
+            power_up_prohibited: false,
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn exact_mana_grants_survive_opposing_turn_and_expire_on_the_grantors_extra_turn() {
+    let saga = Card::from_name("The World Spell").unwrap();
+    let extra = Card::from_name("Root Snare").unwrap();
+    let _rules = fixture_rules::activate(&[(saga, &TIMED_MANA_SAGA), (extra, &EXTRA_TURN)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let ally = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let stolen = put(&mut game, player, "Centaur Courser", Zone::Battlefield);
+    let enemy = put(&mut game, opponent, "Bear Cub", Zone::Battlefield);
+    let late = put(&mut game, player, "Grizzly Bears", Zone::Hand);
+    let saga = spawn(&mut game, player, saga, Zone::Hand);
+    let extra = spawn(&mut game, player, extra, Zone::Hand);
+    let bounce_saga = put(&mut game, player, "Disperse", Zone::Hand);
+    let blue_spell = put(&mut game, player, "Unsummon", Zone::Hand);
+    cast(&mut game, saga, None);
+    pass_pair_dom(&mut game);
+    assert!(matches!(
+        game.state.stack.last().unwrap().kind,
+        StackKind::TriggeredAbility { ability: 0 }
+    ));
+    cast(&mut game, bounce_saga, Some(Target::Card(saga)));
+    settle(&mut game);
+    assert_eq!(game.object_view(saga).zone, Zone::Hand);
+    assert_eq!(
+        game.observe(player)
+            .self_granted_abilities
+            .as_ref()
+            .unwrap()
+            .len(),
+        2
+    );
+    cast(&mut game, late, None);
+    settle(&mut game);
+    let rows = game.observe(player).self_granted_abilities.unwrap();
+    let make_mana = |source, production| Action::AnnounceSelfGrantedMana {
+        source,
+        grant_timestamp: rows[0].timestamp,
+        counter_payment: Counters::default(),
+        production,
+    };
+    let ally_mana = make_mana(game.object_ref(ally), [0, 1, 0, 0, 0, 0]);
+    let stolen_ref = game.object_ref(stolen);
+    assert!(
+        rows.iter()
+            .all(|row| row.expires_at_next_turn_of == Some(player))
+    );
+    reject(
+        &mut game,
+        make_mana(game.object_ref(late), [0, 1, 0, 0, 0, 0]),
+    );
+    reject(
+        &mut game,
+        make_mana(game.object_ref(enemy), [0, 1, 0, 0, 0, 0]),
+    );
+
+    let turn = game.state.turn;
+    let mut extra_turn = game.clone();
+    cast(&mut extra_turn, extra, None);
+    settle(&mut extra_turn);
+    advance_to_turn(&mut extra_turn, player, turn);
+    assert_eq!(extra_turn.state.turn, turn + 1);
+    assert!(extra_turn.observe(player).self_granted_abilities.is_none());
+    reject(&mut extra_turn, ally_mana.clone());
+
+    game.change_controller(stolen_ref, opponent);
+    advance_to_turn(&mut game, opponent, turn);
+    assert_eq!(game.actor(), Some(opponent));
+    assert_eq!(game.observe(opponent).self_granted_abilities.unwrap(), rows);
+    act(&mut game, make_mana(stolen_ref, [0, 0, 1, 0, 0, 0]));
+    pay(&mut game);
+    assert!(game.object_view(stolen).tapped);
+    assert_eq!(game.state.players[opponent.index()].mana[2], 1);
+    act(&mut game, Action::Pass);
+    assert_eq!(game.actor(), Some(player));
+    act(&mut game, Action::AnnounceCast { card: blue_spell });
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(late),
+        },
+    );
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut game, Action::FinishTargets);
+    }
+    act(&mut game, ally_mana.clone());
+    pay(&mut game);
+    pay(&mut game);
+    assert!(game.object_view(ally).tapped);
+    assert_eq!(game.object_view(blue_spell).zone, Zone::Stack);
+    settle(&mut game);
+    assert_eq!(game.object_view(late).zone, Zone::Hand);
+
+    let intervening = game.state.turn;
+    advance_to_turn(&mut game, player, intervening);
+    assert!(game.observe(player).self_granted_abilities.is_none());
+    reject(&mut game, ally_mana);
 }

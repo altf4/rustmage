@@ -9027,6 +9027,8 @@ pub enum Instruction {
     GrantTargetActivationUntilEndOfTurn(u16),
     /// Give each creature currently controlled by the resolving player this hidden activation template until cleanup.
     GrantControlledCreatureActivationUntilEndOfTurn(u16),
+    /// Give exact current controlled creatures a template until the resolving player's next turn.
+    GrantControlledCreatureActivationUntilNextTurn(u16),
     /// Freeze only controlled creatures with the indicated effective subtype.
     GrantControlledSubtypeCreatureActivationUntilEndOfTurn {
         subtype: &'static str,
