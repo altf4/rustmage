@@ -8355,6 +8355,11 @@ pub enum Instruction {
         skip: usize,
     },
     RevealUntilLandToGraveyard(PlayerSet),
+    /// Reveal through the first creature, set the exact source's sampled base stats,
+    /// then put only the public prefix on the bottom in owned random order.
+    RevealUntilCreatureSetSourceBaseUntilNextTurn {
+        multiplier: i32,
+    },
     Damage(i32),
     DamageRandomOpposingCreature(i32),
     /// Grant to still-live targets in this group other than the preceding damage choice.

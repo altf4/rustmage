@@ -16769,6 +16769,9 @@ impl Game {
                         return Ok(());
                     }
                 }
+                Instruction::RevealUntilCreatureSetSourceBaseUntilNextTurn { multiplier } => {
+                    self.reveal_until_creature_set_source_base_until_next_turn(&item, multiplier);
+                }
                 Instruction::RevealUntilLandToGraveyard(players) => {
                     for player in self.program_players(players, &item).collect::<Vec<_>>() {
                         let library = &self.state.players[player.index()].library;

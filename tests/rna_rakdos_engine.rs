@@ -1777,3 +1777,191 @@ fn repeated_coin_wins_use_the_departing_entrant_blueprint_and_exile_exact_tokens
     }
     assert!(game.on_battlefield(entrant));
 }
+
+const LIBRARY_POWER: CardRules = CardRules {
+    effect: Effect::Creature(1, 1),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::AtStep {
+            step: TriggerStep::Upkeep,
+            relation: CastRelation::You,
+            guard: StepGuard::Always,
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::RevealUntilCreatureSetSourceBaseUntilNextTurn { multiplier: 2 }],
+    }],
+    ..CardRules::EMPTY
+};
+const GRAVEYARD_SIZE: StatValue = StatValue::Count(CountFilter {
+    zone: CountZone::Graveyard,
+    relation: -1,
+    kind: 1,
+    exclude: 0,
+    subtype: None,
+    basic: false,
+    other: false,
+    cards_only: true,
+});
+const SIGNED_LIBRARY_STATS: DynamicStats = DynamicStats {
+    power: Some(StatExpr {
+        value: GRAVEYARD_SIZE,
+        multiplier: 1,
+        offset: -3,
+    }),
+    toughness: Some(StatExpr {
+        value: GRAVEYARD_SIZE,
+        multiplier: 1,
+        offset: 2,
+    }),
+};
+const SIGNED_LIBRARY_CREATURE: CardRules = CardRules {
+    effect: Effect::Creature(0, 0),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Cda,
+        fragments: &[StaticAbilityFragment::DynamicStats(0, SIGNED_LIBRARY_STATS)],
+    }],
+    extras: &CardExtras {
+        dynamic_stats: Some(SIGNED_LIBRARY_STATS),
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn library_creature_prefix_samples_signed_stats_and_randomizes_only_revealed_cards() {
+    let _fixture = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &LIBRARY_POWER),
+        (
+            Card::from_name("Cruel Somnophage").unwrap(),
+            &SIGNED_LIBRARY_CREATURE,
+        ),
+    ]);
+    for player in [Player::P0, Player::P1] {
+        let mut game = scenario(player);
+        let opponent = player.other();
+        let source = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+        game.add_counter(source, CounterKind::PlusOne, 1);
+        put(&mut game, opponent, "Bear Cub", Zone::Graveyard);
+        let unseen = put(&mut game, player, "Hill Giant", Zone::Library);
+        let untouched = game.state.players[player.index()].library.clone();
+        let hit = put(&mut game, player, "Cruel Somnophage", Zone::Library);
+        let middle = put(&mut game, player, "Island", Zone::Library);
+        let top = put(&mut game, player, "Shock", Zone::Library);
+
+        game.begin_step(Step::Upkeep);
+        game.prepare_triggers();
+        act(&mut game, Action::Pass);
+        let checkpoint = game.snapshot();
+        let mut expected_rng = game.state.rng;
+        let mut shuffled_prefix = [top, middle, hit];
+        expected_rng.shuffle(&mut shuffled_prefix);
+        let index = game
+            .legal_actions()
+            .iter()
+            .position(|action| *action == Action::Pass)
+            .unwrap();
+        let mut indexed = game.clone();
+        act(&mut game, Action::Pass);
+        indexed
+            .apply_index(opponent, indexed.revision(), index)
+            .unwrap();
+        assert_eq!(game.snapshot(), indexed.snapshot());
+        indexed.restore(&checkpoint).unwrap();
+        act(&mut indexed, Action::Pass);
+        assert_eq!(game.snapshot(), indexed.snapshot());
+        assert_eq!(game.state.rng, expected_rng);
+        let library = &game.state.players[player.index()].library;
+        let expected_prefix: Vec<_> = shuffled_prefix.into_iter().rev().collect();
+        assert_eq!(&library[..3], expected_prefix.as_slice());
+        assert_eq!(&library[3..], untouched.as_slice());
+        assert_eq!(library.last(), Some(&unseen));
+        for viewer in [player, opponent] {
+            let view = game.observe(viewer);
+            let reveals: Vec<_> = view.zone_reveals.iter().map(|row| row.card).collect();
+            assert_eq!(
+                reveals,
+                [top, middle, hit].map(|id| game.object_view(id).card)
+            );
+            assert!(view.known_library_top[player.index()].is_none());
+        }
+
+        assert_eq!(
+            game.stats(source),
+            Stats {
+                power: -3,
+                toughness: 7
+            }
+        );
+        game.finish_cleanup();
+        game.change_controller(game.object_ref(source), opponent);
+        game.state.active = opponent;
+        game.begin_turn();
+        assert_eq!(
+            game.stats(source),
+            Stats {
+                power: -3,
+                toughness: 7
+            }
+        );
+        game.state.active = player;
+        game.begin_turn();
+        assert_eq!(
+            game.stats(source),
+            Stats {
+                power: 2,
+                toughness: 2
+            }
+        );
+    }
+}
+
+#[test]
+fn library_creature_prefix_handles_no_hit_empty_library_and_a_reentered_source() {
+    let _fixture = fixture_rules::activate(&[(Card::GrizzlyBears, &LIBRARY_POWER)]);
+    let player = Player::P0;
+    for empty in [false, true] {
+        let mut game = scenario(player);
+        let source = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+        if empty {
+            let library: Vec<_> = game.state.players[player.index()]
+                .library
+                .iter()
+                .copied()
+                .collect();
+            let events = game.move_objects_raw(&library, Zone::Exile);
+            game.finish_zone_events(&events, &[]);
+        }
+        let original_rng = game.state.rng;
+        game.begin_step(Step::Upkeep);
+        game.prepare_triggers();
+        settle(&mut game);
+        assert_eq!(game.object_view(source).zone, Zone::Graveyard);
+        assert_eq!(
+            game.observe(player.other()).zone_reveals.len(),
+            if empty { 0 } else { 8 }
+        );
+        assert_eq!(game.state.rng == original_rng, empty);
+    }
+
+    let mut game = scenario(player);
+    let source = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let hit = put(&mut game, player, "Bear Cub", Zone::Library);
+    game.begin_step(Step::Upkeep);
+    game.prepare_triggers();
+    let original = game.object_ref(source);
+    game.move_object(source, Zone::Exile);
+    game.move_object(source, Zone::Battlefield);
+    assert_ne!(game.object_ref(source), original);
+    settle(&mut game);
+    assert_eq!(
+        game.state.players[player.index()].library.first(),
+        Some(&hit)
+    );
+    assert_eq!(
+        game.stats(source),
+        Stats {
+            power: 1,
+            toughness: 1
+        }
+    );
+}

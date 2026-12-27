@@ -453,6 +453,22 @@ impl Game {
         self.set_target_creature_base_until_next_turn(item, power, toughness);
     }
 
+    pub(super) fn set_source_base_until_next_turn(&mut self, item: &SpellView, stats: Stats) {
+        if let Some(source) = item.source
+            && self.on_battlefield(source.id)
+            && self.object_ref(source.id) == source.object
+        {
+            self.set_base_stats_recipients(
+                item,
+                vec![source.object],
+                Some(stats.power),
+                Some(stats.toughness),
+                Some(item.controller),
+                false,
+            );
+        }
+    }
+
     pub(super) fn set_target_creature_base_until_next_turn(
         &mut self,
         item: &SpellView,
