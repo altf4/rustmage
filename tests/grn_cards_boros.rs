@@ -157,22 +157,21 @@ fn white_auras_apply_their_separate_attached_rules() {
     let enemy = put(&mut game, Q, "Llanowar Elves", Zone::Battlefield);
     let demotion = play(&mut game, P, "Demotion", Some(Target::Card(enemy)));
     assert!(!game.can_block_pair(enemy, elk));
-    assert!(
-        !game
-            .legal_actions()
-            .iter()
-            .any(|a| matches!(a, Action::ActivateMana { card, .. } if *card == enemy))
-    );
+    let tap_enemy = Action::TapMana { card: enemy };
+    let mut enemy_priority = game.clone();
+    act(&mut enemy_priority, Action::Pass);
+    assert_eq!(enemy_priority.actor(), Some(Q));
+    reject(&mut enemy_priority, tap_enemy.clone());
+    enemy_priority.move_object(demotion, Zone::Graveyard);
+    act(&mut enemy_priority, tap_enemy);
+
     game.move_object(demotion, Zone::Graveyard);
     assert!(game.can_block_pair(enemy, elk));
 
     play(&mut game, P, "Luminous Bonds", Some(Target::Card(elk)));
     assert!(!game.can_declare_attacker(P, elk));
-    assert!(
-        game.legal_actions()
-            .iter()
-            .any(|a| matches!(a, Action::ActivateMana { card, .. } if *card == elk))
-    );
+    act(&mut game, Action::TapMana { card: elk });
+    assert!(game.object_view(elk).tapped);
 
     let mut game = scenario(P);
     let attacker = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
@@ -427,4 +426,706 @@ fn white_combat_triggers_keep_their_cohorts_and_subjects() {
             assert_eq!(game.object_view(ally).zone, Zone::Graveyard);
         }
     }
+}
+
+#[test]
+fn citywide_bust_cast_uses_current_toughness_on_both_battlefields() {
+    let mut game = scenario(P);
+    let threshold = put(&mut game, P, "Wall of Runes", Zone::Battlefield);
+    let boosted = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    let smaller = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    let bust = put(&mut game, P, "Citywide Bust", Zone::Hand);
+    cast(&mut game, bust, None);
+    game.add_counter(boosted, CounterKind::PlusOne, 1);
+    settle(&mut game);
+    assert_eq!(game.object_view(threshold).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(boosted).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(smaller).zone, Zone::Battlefield);
+}
+
+#[test]
+fn arclight_phoenix_counts_actual_instants_and_sorceries_before_combat() {
+    for spells in [2, 3] {
+        let mut game = scenario(P);
+        let bird = put(&mut game, P, "Arclight Phoenix", Zone::Graveyard);
+        for _ in 0..spells {
+            play(&mut game, P, "Shock", Some(Target::Player(Q)));
+        }
+        game.begin_step(Step::BeginCombat);
+        game.give_priority();
+        act(&mut game, Action::Pass);
+        settle(&mut game);
+        assert_eq!(
+            game.object_view(bird).zone,
+            if spells == 3 {
+                Zone::Battlefield
+            } else {
+                Zone::Graveyard
+            }
+        );
+        if spells == 3 {
+            assert!(
+                game.keywords(bird)
+                    .contains(Keywords::FLYING.union(Keywords::HASTE))
+            );
+        }
+    }
+}
+
+#[test]
+fn red_mentor_pump_and_attack_requirements_use_declared_attackers() {
+    for (name, target_power) in [
+        ("Barging Sergeant", 2),
+        ("Goblin Banneret", 2),
+        ("Wojek Bodyguard", 2),
+    ] {
+        let mut game = scenario(P);
+        let source = play(&mut game, P, name, None);
+        let candidate = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+        assert_eq!(game.object_view(candidate).power, target_power);
+        match name {
+            "Barging Sergeant" => assert!(game.keywords(source).contains(Keywords::HASTE)),
+            "Goblin Banneret" => {
+                activate(&mut game, source, 0, None);
+                settle(&mut game);
+                assert_eq!(game.object_view(source).power, 3);
+                game.state.objects[source as usize].summoning_sick = false;
+            }
+            "Wojek Bodyguard" => game.state.objects[source as usize].summoning_sick = false,
+            _ => unreachable!(),
+        }
+        if name == "Wojek Bodyguard" {
+            game.begin_step(Step::BeginCombat);
+            game.give_priority();
+            pass_to(&mut game, Pending::Attackers);
+            act(&mut game, Action::Attack { card: source });
+            reject(&mut game, Action::FinishAttackers);
+            act(&mut game, Action::Attack { card: candidate });
+            act(&mut game, Action::FinishAttackers);
+        } else {
+            attack(&mut game, &[source, candidate]);
+        }
+        act(&mut game, select(candidate));
+        settle(&mut game);
+        assert_eq!(
+            game.counter_count(candidate, CounterKind::PlusOne),
+            1,
+            "{name}"
+        );
+    }
+    let mut game = scenario(P);
+    let courier = play(&mut game, P, "Torch Courier", None);
+    let ally = play(&mut game, P, "Grizzly Bears", None);
+    assert!(game.keywords(courier).contains(Keywords::HASTE));
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: courier,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    reject(&mut game, select(courier));
+    act(&mut game, select(ally));
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut game);
+    }
+    settle(&mut game);
+    assert_eq!(game.object_view(courier).zone, Zone::Graveyard);
+    assert!(game.can_declare_attacker(P, ally));
+}
+
+#[test]
+fn book_devourer_redraws_its_actual_discarded_hand() {
+    let mut game = scenario(P);
+    let book = put(&mut game, P, "Book Devourer", Zone::Battlefield);
+    let hand = ["Forest", "Mountain"].map(|name| put(&mut game, P, name, Zone::Hand));
+    assert!(game.keywords(book).contains(Keywords::TRAMPLE));
+    game.apply_damage_batch(&[DamageEvent {
+        source: game.damage_source(book),
+        target: Target::Player(Q),
+        amount: 4,
+        combat: true,
+        preventable: true,
+    }]);
+    game.prepare_triggers();
+    pass_pair(&mut game);
+    let mut declined = game.clone();
+    act(&mut declined, Action::ChooseOptional { accept: false });
+    settle(&mut declined);
+    assert!(
+        hand.iter()
+            .all(|&id| declined.object_view(id).zone == Zone::Hand)
+    );
+    act(&mut game, Action::ChooseOptional { accept: true });
+    settle(&mut game);
+    assert!(
+        hand.iter()
+            .all(|&id| game.object_view(id).zone == Zone::Graveyard)
+    );
+    assert_eq!(game.hand_count(P), 2);
+    assert_eq!(game.state.players[P.index()].cards_drawn_this_turn, 2);
+}
+
+#[test]
+fn red_damage_spells_respect_recipient_amount_and_uncounterability() {
+    let mut game = scenario(P);
+    let durable = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    game.add_counter(durable, CounterKind::PlusOne, 5);
+    let command = put(&mut game, P, "Command the Storm", Zone::Hand);
+    act(&mut game, Action::AnnounceCast { card: command });
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(Q),
+        },
+    );
+    act(&mut game, select(durable));
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(durable).damage, 5);
+    let wall = put(&mut game, Q, "Wall of Runes", Zone::Battlefield);
+    play(&mut game, P, "Lava Coil", Some(Target::Card(wall)));
+    assert_eq!(game.object_view(wall).zone, Zone::Exile);
+    let bolt_life = player_life(&game, Q);
+    play(&mut game, P, "Precision Bolt", Some(Target::Player(Q)));
+    assert_eq!(player_life(&game, Q), bolt_life - 3);
+
+    let blaze = put(&mut game, P, "Inescapable Blaze", Zone::Hand);
+    let cancel = put(&mut game, Q, "Cancel", Zone::Hand);
+    cast(&mut game, blaze, Some(Target::Player(Q)));
+    act(&mut game, Action::Pass);
+    cast(&mut game, cancel, Some(Target::Spell(blaze)));
+    pass_pair(&mut game);
+    assert_eq!(game.object_view(blaze).zone, Zone::Stack);
+    settle(&mut game);
+    assert_eq!(player_life(&game, Q), bolt_life - 9);
+}
+
+fn complete_jump_start(game: &mut Game, discard: CardId) {
+    let discard = game.object_ref(discard);
+    for _ in 0..16 {
+        if game.state.pending == Pending::Priority {
+            return;
+        }
+        choose(game, |action| {
+            matches!(
+                action,
+                Action::PayCosts { .. }
+                    | Action::FinishTargets
+                    | Action::BeginOrderedCosts
+                    | Action::ChooseCastCost { .. }
+                    | Action::ChooseSpellCost { .. }
+            ) || *action == Action::ChooseAdditionalCost { object: discard }
+        });
+    }
+    panic!("jump-start did not complete its additional cost");
+}
+
+#[test]
+fn printed_red_jump_start_discards_exactly_one_card_and_exiles_the_spell() {
+    for name in [
+        "Direct Current",
+        "Gravitic Punch",
+        "Maximize Velocity",
+        "Risk Factor",
+    ] {
+        let mut game = scenario(P);
+        let creature = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+        let spell = put(&mut game, P, name, Zone::Graveyard);
+        let announce = Action::AnnounceJumpStart {
+            object: game.object_ref(spell),
+            face: CastFace::Normal,
+            method: CastMethod::Normal,
+            flash_surcharge: false,
+        };
+        reject(&mut game, announce.clone());
+        let discard = put(&mut game, P, "Forest", Zone::Hand);
+        let keep = put(&mut game, P, "Island", Zone::Hand);
+        let life = player_life(&game, Q);
+        act(&mut game, announce);
+        if matches!(name, "Gravitic Punch" | "Maximize Velocity") {
+            act(&mut game, select(creature));
+        }
+        if name != "Maximize Velocity" {
+            act(
+                &mut game,
+                Action::ChooseTarget {
+                    target: Target::Player(Q),
+                },
+            );
+        }
+        complete_jump_start(&mut game, discard);
+        assert_eq!(game.object_view(discard).zone, Zone::Graveyard, "{name}");
+        assert_eq!(game.object_view(keep).zone, Zone::Hand, "{name}");
+        if name == "Risk Factor" {
+            pass_pair(&mut game);
+            assert_eq!(game.actor(), Some(Q));
+            let mut refused = game.clone();
+            act(&mut refused, Action::ChooseOptional { accept: false });
+            settle(&mut refused);
+            assert_eq!(refused.hand_count(P), 4);
+            assert_eq!(player_life(&refused, Q), life);
+            act(&mut game, Action::ChooseOptional { accept: true });
+        }
+        settle(&mut game);
+        assert_eq!(game.object_view(spell).zone, Zone::Exile, "{name}");
+        match name {
+            "Direct Current" | "Gravitic Punch" => assert_eq!(player_life(&game, Q), life - 2),
+            "Maximize Velocity" => {
+                assert_eq!(stats(&game, creature), (3, 3));
+                assert!(game.keywords(creature).contains(Keywords::HASTE));
+            }
+            "Risk Factor" => assert_eq!(player_life(&game, Q), life - 4),
+            _ => unreachable!(),
+        }
+    }
+}
+
+#[test]
+fn red_cast_observers_measure_the_real_spell_and_its_colors() {
+    for (name, power, life_loss, intrinsic) in [
+        ("Electrostatic Field", 0, 1, Keywords::DEFENDER),
+        ("Erratic Cyclops", 5, 0, Keywords::TRAMPLE),
+        ("Fire Urchin", 2, 0, Keywords::TRAMPLE),
+    ] {
+        let mut game = scenario(P);
+        let source = put(&mut game, P, name, Zone::Battlefield);
+        let creature = put(&mut game, Q, "Grizzly Bears", Zone::Battlefield);
+        let life = player_life(&game, Q);
+        play(
+            &mut game,
+            P,
+            "Command the Storm",
+            Some(Target::Card(creature)),
+        );
+        assert_eq!(game.object_view(source).power, power, "{name}");
+        assert_eq!(player_life(&game, Q), life - life_loss, "{name}");
+        assert!(game.keywords(source).contains(intrinsic));
+    }
+
+    let mut game = scenario(P);
+    let steam = put(&mut game, P, "Runaway Steam-Kin", Zone::Battlefield);
+    play(&mut game, P, "Grizzly Bears", None);
+    assert_eq!(game.counter_count(steam, CounterKind::PlusOne), 0);
+    for _ in 0..4 {
+        play(&mut game, P, "Shock", Some(Target::Player(Q)));
+    }
+    assert_eq!(game.counter_count(steam, CounterKind::PlusOne), 3);
+    let red = game.state.players[P.index()].mana[3];
+    choose(&mut game, |action| {
+        matches!(action,
+            Action::ActivateMana { card, .. } | Action::AnnounceMana { card, .. } if *card == steam
+        )
+    });
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut game);
+    }
+    assert_eq!(game.counter_count(steam, CounterKind::PlusOne), 0);
+    assert_eq!(game.state.players[P.index()].mana[3], red + 3);
+
+    let mut game = scenario(P);
+    let attacker = put(&mut game, P, "Smelt-Ward Minotaur", Zone::Battlefield);
+    let enemy = put(&mut game, Q, "Grizzly Bears", Zone::Battlefield);
+    let shock = put(&mut game, P, "Shock", Zone::Hand);
+    cast(&mut game, shock, Some(Target::Player(Q)));
+    act(&mut game, select(enemy));
+    settle(&mut game);
+    assert!(!game.can_block_pair(enemy, attacker));
+    let boar = put(&mut game, P, "Rubblebelt Boar", Zone::Hand);
+    cast(&mut game, boar, None);
+    pass_pair(&mut game);
+    act(&mut game, select(enemy));
+    settle(&mut game);
+    assert_eq!(stats(&game, enemy), (4, 2));
+}
+
+#[test]
+fn experimental_frenzy_exchanges_hand_access_for_private_top_library_play() {
+    let mut game = scenario(P);
+    let provider = play(&mut game, P, "Experimental Frenzy", None);
+    let spell = put(&mut game, P, "Shock", Zone::Hand);
+    let land = put(&mut game, P, "Mountain", Zone::Hand);
+    let top_spell = put(&mut game, P, "Shock", Zone::Library);
+    let top_land = put(&mut game, P, "Mountain", Zone::Library);
+    reject(&mut game, Action::AnnounceCast { card: spell });
+    reject(&mut game, Action::PlayLand { card: land });
+    assert_eq!(
+        game.observe(P).known_library_top[P.index()]
+            .unwrap()
+            .object
+            .card,
+        top_land
+    );
+    assert!(game.observe(Q).known_library_top[P.index()].is_none());
+    act(&mut game, Action::PlayLand { card: top_land });
+    let life = player_life(&game, Q);
+    announce(&mut game, top_spell, &[Target::Player(Q)]);
+    settle(&mut game);
+    assert_eq!(player_life(&game, Q), life - 2);
+    activate(&mut game, provider, 0, None);
+    settle(&mut game);
+    assert_eq!(game.object_view(provider).zone, Zone::Graveyard);
+    assert!(
+        game.legal_actions()
+            .contains(&Action::AnnounceCast { card: spell })
+    );
+}
+
+#[test]
+fn goblin_cratermaker_chooses_mode_before_legal_targets_and_pays_sacrifice() {
+    let mut game = scenario(P);
+    let source = put(&mut game, P, "Goblin Cratermaker", Zone::Battlefield);
+    let green = put(&mut game, Q, "Grizzly Bears", Zone::Battlefield);
+    let artifact = put(&mut game, Q, "Short Bow", Zone::Battlefield);
+    let land = put(&mut game, Q, "Forest", Zone::Battlefield);
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: source,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    let mut damage = game.clone();
+    act(&mut damage, Action::ChooseMode { mode: 0 });
+    reject(&mut damage, select(artifact));
+    act(&mut damage, select(green));
+    pay(&mut damage);
+    settle(&mut damage);
+    assert_eq!(damage.object_view(green).zone, Zone::Graveyard);
+    act(&mut game, Action::ChooseMode { mode: 1 });
+    reject(&mut game, select(green));
+    reject(&mut game, select(land));
+    act(&mut game, select(artifact));
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(source).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(artifact).zone, Zone::Graveyard);
+}
+
+#[test]
+fn red_combat_abilities_follow_the_actual_attacking_and_blocking_pair() {
+    let mut game = scenario(P);
+    let locksmith = put(&mut game, P, "Goblin Locksmith", Zone::Battlefield);
+    let wall = put(&mut game, Q, "Wall of Runes", Zone::Battlefield);
+    let ordinary = put(&mut game, Q, "Grizzly Bears", Zone::Battlefield);
+    attack(&mut game, &[locksmith]);
+    settle(&mut game);
+    assert!(!game.can_block_pair(wall, locksmith));
+    assert!(game.can_block_pair(ordinary, locksmith));
+
+    let mut game = scenario(P);
+    let whelp = put(&mut game, P, "Hellkite Whelp", Zone::Battlefield);
+    let enemy = put(&mut game, Q, "Grizzly Bears", Zone::Battlefield);
+    let friendly = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    attack(&mut game, &[whelp]);
+    reject(&mut game, select(friendly));
+    act(&mut game, select(enemy));
+    settle(&mut game);
+    assert_eq!(game.object_view(enemy).damage, 1);
+
+    let mut game = scenario(P);
+    let attacker = put(&mut game, P, "Ornery Goblin", Zone::Battlefield);
+    let blocker = put(&mut game, Q, "Grizzly Bears", Zone::Battlefield);
+    attack(&mut game, &[attacker]);
+    pass_to(&mut game, Pending::Blockers);
+    act(&mut game, Action::Block { blocker, attacker });
+    act(&mut game, Action::FinishBlockers);
+    settle(&mut game);
+    assert_eq!(game.object_view(blocker).damage, 1);
+
+    let mut game = scenario(P);
+    let attacker = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    let small = put(&mut game, Q, "Llanowar Elves", Zone::Battlefield);
+    play(&mut game, P, "Cosmotronic Wave", None);
+    assert_eq!(game.object_view(small).zone, Zone::Graveyard);
+    let later = put(&mut game, Q, "Grizzly Bears", Zone::Battlefield);
+    assert!(!game.can_block_pair(later, attacker));
+}
+
+#[test]
+fn legion_warboss_gives_replaced_entrants_haste_and_requires_their_attack() {
+    let mut game = scenario(P);
+    let source = put(&mut game, P, "Legion Warboss", Zone::Battlefield);
+    play(&mut game, P, "Divine Visitation", None);
+    game.begin_step(Step::BeginCombat);
+    game.give_priority();
+    act(&mut game, Action::Pass);
+    game.move_object(source, Zone::Graveyard);
+    settle(&mut game);
+    let [token]: [ObjectView; 1] = tokens(&game, ANGEL).try_into().unwrap();
+    assert!(token.keywords.contains(Keywords::HASTE));
+    pass_to(&mut game, Pending::Attackers);
+    reject(&mut game, Action::FinishAttackers);
+    act(&mut game, Action::Attack { card: token.id });
+    act(&mut game, Action::FinishAttackers);
+}
+
+#[test]
+fn street_riot_and_fresh_faced_recruit_follow_the_current_turn() {
+    let mut game = scenario(P);
+    game.state.players[P.index()].mana = [1, 0, 0, 0, 0, 6];
+    let recruit = play(&mut game, P, "Fresh-Faced Recruit", None);
+    game.state.players[P.index()].mana = [8; 6];
+    play(&mut game, P, "Street Riot", None);
+    assert_eq!(stats(&game, recruit), (3, 1));
+    assert!(
+        game.keywords(recruit)
+            .contains(Keywords::FIRST_STRIKE.union(Keywords::TRAMPLE))
+    );
+    let late = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    assert_eq!(stats(&game, late), (3, 2));
+    game.state.active = Q;
+    assert_eq!(stats(&game, recruit), (2, 1));
+    assert!(
+        !game
+            .keywords(recruit)
+            .intersects(Keywords::FIRST_STRIKE.union(Keywords::TRAMPLE))
+    );
+}
+
+#[test]
+fn boros_combat_rewards_own_attackers_and_the_defending_player() {
+    let mut game = scenario(P);
+    let aurelia = put(
+        &mut game,
+        P,
+        "Aurelia, Exemplar of Justice",
+        Zone::Battlefield,
+    );
+    let both = put(&mut game, P, "Boros Challenger", Zone::Battlefield);
+    let enemy = put(&mut game, Q, "Grizzly Bears", Zone::Battlefield);
+    game.begin_step(Step::BeginCombat);
+    game.give_priority();
+    act(&mut game, Action::Pass);
+    reject(&mut game, select(enemy));
+    act(&mut game, select(both));
+    finish_targets(&mut game);
+    settle(&mut game);
+    assert_eq!(stats(&game, both), (4, 3));
+    assert!(
+        game.keywords(both)
+            .contains(Keywords::TRAMPLE.union(Keywords::VIGILANCE))
+    );
+    assert!(game.keywords(aurelia).contains(Keywords::FLYING));
+
+    let mut game = scenario(P);
+    let sergeant = put(&mut game, P, "Garrison Sergeant", Zone::Battlefield);
+    put(&mut game, Q, "Orzhov Guildgate", Zone::Battlefield);
+    assert!(!game.keywords(sergeant).contains(Keywords::DOUBLE_STRIKE));
+    let gate = put(&mut game, P, "Orzhov Guildgate", Zone::Hand);
+    act(&mut game, Action::PlayLand { card: gate });
+    assert!(game.keywords(sergeant).contains(Keywords::DOUBLE_STRIKE));
+    let knight = play(&mut game, P, "Skyknight Legionnaire", None);
+    assert!(
+        game.keywords(knight)
+            .contains(Keywords::FLYING.union(Keywords::HASTE))
+    );
+
+    let mut game = scenario(P);
+    let dropper = put(&mut game, P, "Hammer Dropper", Zone::Battlefield);
+    let cutter = put(&mut game, P, "Swathcutter Giant", Zone::Battlefield);
+    let smaller = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    let defender = put(&mut game, Q, "Llanowar Elves", Zone::Battlefield);
+    attack(&mut game, &[dropper, cutter, smaller]);
+    for _ in 0..3 {
+        if !matches!(game.state.pending, Pending::OrderTriggers { .. }) {
+            break;
+        }
+        choose(&mut game, |a| matches!(a, Action::PutTrigger { .. }));
+    }
+    reject(&mut game, select(cutter));
+    act(&mut game, select(smaller));
+    settle(&mut game);
+    assert_eq!(game.counter_count(smaller, CounterKind::PlusOne), 1);
+    assert!(!game.object_view(cutter).tapped);
+    assert_eq!(game.object_view(defender).zone, Zone::Graveyard);
+}
+
+#[test]
+fn boros_activated_abilities_pay_their_own_mana_and_tap_costs() {
+    let mut game = scenario(P);
+    let guildmage = put(&mut game, P, "Legion Guildmage", Zone::Battlefield);
+    let enemy = put(&mut game, Q, "Grizzly Bears", Zone::Battlefield);
+    let old = player_life(&game, Q);
+    let mut damage = game.clone();
+    activate(&mut damage, guildmage, 0, None);
+    settle(&mut damage);
+    assert!(damage.object_view(guildmage).tapped);
+    assert_eq!(player_life(&damage, Q), old - 3);
+    reject(
+        &mut damage,
+        Action::AnnounceActivate {
+            card: guildmage,
+            ability: 1,
+            counter_payment: Counters::default(),
+        },
+    );
+    activate(&mut game, guildmage, 1, Some(Target::Card(enemy)));
+    settle(&mut game);
+    assert!(game.object_view(enemy).tapped && game.object_view(guildmage).tapped);
+    assert_eq!(player_life(&game, Q), old);
+
+    let challenger = put(&mut game, P, "Boros Challenger", Zone::Battlefield);
+    activate(&mut game, challenger, 0, None);
+    settle(&mut game);
+    assert_eq!(stats(&game, challenger), (3, 4));
+
+    let tajic = put(&mut game, P, "Tajic, Legion's Edge", Zone::Battlefield);
+    activate(&mut game, tajic, 0, None);
+    settle(&mut game);
+    assert!(
+        game.keywords(tajic)
+            .contains(Keywords::HASTE.union(Keywords::FIRST_STRIKE))
+    );
+    let hits = [tajic, challenger].map(|target| DamageEvent {
+        source: game.damage_source(enemy),
+        target: Target::Card(target),
+        amount: 1,
+        combat: false,
+        preventable: true,
+    });
+    game.apply_damage_batch(&hits);
+    assert_eq!(game.object_view(tajic).damage, 1);
+    assert_eq!(game.object_view(challenger).damage, 0);
+}
+
+#[test]
+fn chance_for_glory_shields_the_resolved_cohort_and_loses_at_its_extra_end_step() {
+    let mut game = scenario(P);
+    let recipient = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    play(&mut game, P, "Chance for Glory", None);
+    let late = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    assert!(game.keywords(recipient).contains(Keywords::INDESTRUCTIBLE));
+    assert!(!game.keywords(late).contains(Keywords::INDESTRUCTIBLE));
+    assert_eq!(game.observe(P).turn_schedule.unwrap().pending.len(), 1);
+
+    game.state.step = Step::End;
+    game.give_priority();
+    pass_pair(&mut game);
+    assert_eq!(game.state.active, P);
+    assert!(!game.observe(P).damage_prevention_prohibited);
+    assert!(game.keywords(recipient).contains(Keywords::INDESTRUCTIBLE));
+    assert_eq!(game.outcome(), None);
+
+    game.state.step = Step::Main2;
+    game.give_priority();
+    pass_pair(&mut game);
+    settle(&mut game);
+    assert_eq!(game.outcome(), Some(Outcome::Winner(Q)));
+}
+
+#[test]
+fn boros_damage_and_modal_effects_use_actual_recipients() {
+    let mut game = scenario(P);
+    let victim = put(&mut game, Q, "Grizzly Bears", Zone::Battlefield);
+    let tall = put(&mut game, P, "Wall of Runes", Zone::Battlefield);
+    let small = put(&mut game, P, "Llanowar Elves", Zone::Battlefield);
+    play(&mut game, P, "Justice Strike", Some(Target::Card(victim)));
+    assert_eq!(game.object_view(victim).zone, Zone::Graveyard);
+
+    let clarion = put(&mut game, P, "Deafening Clarion", Zone::Hand);
+    act(&mut game, Action::AnnounceCast { card: clarion });
+    act(&mut game, Action::ChooseMode { mode: 2 });
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(small).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(tall).damage, 3);
+    assert!(game.keywords(tall).contains(Keywords::LIFELINK));
+
+    let captain = put(&mut game, P, "Truefire Captain", Zone::Battlefield);
+    game.apply_damage_batch(&[DamageEvent {
+        source: game.damage_source(tall),
+        target: Target::Card(captain),
+        amount: 2,
+        combat: false,
+        preventable: true,
+    }]);
+    game.prepare_triggers();
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(Q),
+        },
+    );
+    settle(&mut game);
+    assert_eq!(player_life(&game, Q), 18);
+}
+
+fn play_split(game: &mut Game, card: CardId, half: SplitHalf, target: Option<Target>) {
+    act(
+        game,
+        Action::AnnounceSplit {
+            card,
+            half,
+            method: CastMethod::Normal,
+            flash_surcharge: false,
+        },
+    );
+    if matches!(game.state.pending, Pending::SpellCost { .. }) {
+        choose(game, |action| {
+            matches!(action, Action::ChooseSpellCost { .. })
+        });
+    }
+    if let Some(target) = target {
+        act(game, Action::ChooseTarget { target });
+    }
+    pay(game);
+    settle(game);
+}
+
+#[test]
+fn boros_split_faces_use_their_distinct_costs_targets_and_effects() {
+    for white in [true, false] {
+        let mut game = scenario(P);
+        let target = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+        let split = put(&mut game, P, "Integrity // Intervention", Zone::Hand);
+        game.state.players[P.index()].mana = if white {
+            [1, 0, 0, 0, 0, 0]
+        } else {
+            [0, 0, 0, 1, 0, 0]
+        };
+        play_split(
+            &mut game,
+            split,
+            SplitHalf::Left,
+            Some(Target::Card(target)),
+        );
+        assert_eq!(stats(&game, target), (4, 4));
+    }
+    let mut game = scenario(P);
+    let split = put(&mut game, P, "Integrity // Intervention", Zone::Hand);
+    play_split(&mut game, split, SplitHalf::Right, Some(Target::Player(Q)));
+    assert_eq!(player_life(&game, Q), 17);
+    assert_eq!(player_life(&game, P), 23);
+
+    let mut game = scenario(P);
+    let split = put(&mut game, P, "Response // Resurgence", Zone::Hand);
+    let ally = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    game.state.objects[ally as usize].tapped = true;
+    play_split(&mut game, split, SplitHalf::Right, None);
+    assert!(game.object_view(ally).tapped);
+    assert!(
+        game.keywords(ally)
+            .contains(Keywords::FIRST_STRIKE.union(Keywords::VIGILANCE))
+    );
+    assert_eq!(
+        game.observe(P).inserted_phases.unwrap(),
+        [Step::BeginCombat, Step::Main2, Step::BeginCombat]
+    );
+
+    let mut game = scenario(Q);
+    let attacker = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    let split = put(&mut game, P, "Response // Resurgence", Zone::Hand);
+    attack(&mut game, &[attacker]);
+    act(&mut game, Action::Pass);
+    game.state.players[P.index()].mana = [1, 0, 0, 1, 0, 0];
+    play_split(
+        &mut game,
+        split,
+        SplitHalf::Left,
+        Some(Target::Card(attacker)),
+    );
+    assert_eq!(game.object_view(attacker).zone, Zone::Graveyard);
 }

@@ -80,5 +80,6 @@
     "oracle_text_sha256": "132249a7786afe8f507f35b1cbf6c669607aa20d38d4760fbce911b4c22e7617",
     "response_sha256": "cf6ed10b2336ecd726b63acf56144e4fe072e5ed7a79829dd24e5e93be099c9c"
   },
-  "complete": false
+  "rules_tests": "tests/grn_cards_boros.rs::street_riot_and_fresh_faced_recruit_follow_the_current_turn",
+  "complete": true
 }

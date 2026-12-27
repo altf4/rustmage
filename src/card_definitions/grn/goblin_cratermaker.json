@@ -105,5 +105,6 @@
     "oracle_text_sha256": "b46264ba8aaa572ea554d818019b66d4961b38e5e892d3d4a592fafd102f8cb2",
     "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
   },
-  "complete": false
+  "rules_tests": "tests/grn_cards_boros.rs::goblin_cratermaker_chooses_mode_before_legal_targets_and_pays_sacrifice",
+  "complete": true
 }

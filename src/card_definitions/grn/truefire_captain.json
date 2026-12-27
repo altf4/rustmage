@@ -75,5 +75,6 @@
     "oracle_text_sha256": "36b09fe8b574d4ae72d6a62680bc831c16cb10b64f9054df720b19af5771e397",
     "response_sha256": "cf6ed10b2336ecd726b63acf56144e4fe072e5ed7a79829dd24e5e93be099c9c"
   },
-  "complete": false
+  "rules_tests": "tests/grn_cards_boros.rs::boros_damage_and_modal_effects_use_actual_recipients",
+  "complete": true
 }

@@ -55,5 +55,6 @@
     "oracle_text_sha256": "268baec8da588ce0711c2018d984c31a7a56c41a9b6fc09dddd4819ea7bcc05a",
     "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
   },
-  "complete": false
+  "rules_tests": "tests/grn_cards_boros.rs::red_combat_abilities_follow_the_actual_attacking_and_blocking_pair",
+  "complete": true
 }

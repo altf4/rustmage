@@ -85,5 +85,6 @@
     "index": 1,
     "sha256": "042d615c6f18b45c9f6dcb823dda5f2eca9e1c494a3f7cb1a298aaa202016661"
   },
-  "complete": false
+  "rules_tests": "tests/grn_cards_boros.rs::boros_split_faces_use_their_distinct_costs_targets_and_effects",
+  "complete": true
 }

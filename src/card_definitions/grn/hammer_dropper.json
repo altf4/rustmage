@@ -50,5 +50,6 @@
     "oracle_text_sha256": "83d6cbd4da36019f1104b7b54f6ffaa1d6a1bb08fc959b900ec857bf5d15d626",
     "response_sha256": "cf6ed10b2336ecd726b63acf56144e4fe072e5ed7a79829dd24e5e93be099c9c"
   },
-  "complete": false
+  "rules_tests": "tests/grn_cards_boros.rs::boros_combat_rewards_own_attackers_and_the_defending_player",
+  "complete": true
 }

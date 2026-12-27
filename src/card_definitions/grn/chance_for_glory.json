@@ -60,5 +60,6 @@
     "oracle_text_sha256": "2389ba7c532274e10565e9c8bf303e3c058d047dfe5fd754a587c9b86414447b",
     "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
   },
-  "complete": false
+  "rules_tests": "tests/grn_cards_boros.rs::chance_for_glory_shields_the_resolved_cohort_and_loses_at_its_extra_end_step",
+  "complete": true
 }

@@ -70,5 +70,6 @@
     "oracle_text_sha256": "9b5ff35e05d5128046081850c5455d8caa9935e8ac9828d4d9cedda9ed2490b2",
     "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
   },
-  "complete": false
+  "rules_tests": "tests/grn_cards_boros.rs::printed_red_jump_start_discards_exactly_one_card_and_exiles_the_spell",
+  "complete": true
 }

@@ -55,5 +55,6 @@
     "oracle_text_sha256": "09a2c4a050e09ff2e81f4dd0377039b5160b2da8a71e86e8d6c4ee3c64b9577e",
     "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
   },
-  "complete": false
+  "rules_tests": "tests/grn_cards_boros.rs::red_mentor_pump_and_attack_requirements_use_declared_attackers",
+  "complete": true
 }

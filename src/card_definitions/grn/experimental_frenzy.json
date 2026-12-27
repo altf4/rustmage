@@ -100,5 +100,6 @@
     "oracle_text_sha256": "58dcd43bcc4f0c09d381452c8a3e57346e73d6376e1d6c6ac0108c5d105467ba",
     "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
   },
-  "complete": false
+  "rules_tests": "tests/grn_cards_boros.rs::experimental_frenzy_exchanges_hand_access_for_private_top_library_play",
+  "complete": true
 }

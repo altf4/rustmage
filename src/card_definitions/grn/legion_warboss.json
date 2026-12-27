@@ -125,5 +125,6 @@
     "oracle_text_sha256": "04004ab5c3394131685a3cf7fcdae27de9a64976de79047d9c1a7c62a5fb8447",
     "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
   },
-  "complete": false
+  "rules_tests": "tests/grn_cards_boros.rs::legion_warboss_gives_replaced_entrants_haste_and_requires_their_attack",
+  "complete": true
 }

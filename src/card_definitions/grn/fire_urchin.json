@@ -70,5 +70,6 @@
     "oracle_text_sha256": "0291b68b487248e789771636b420c0068e6c336bfe7de10e1c0bd58aa89b9aba",
     "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
   },
-  "complete": false
+  "rules_tests": "tests/grn_cards_boros.rs::red_cast_observers_measure_the_real_spell_and_its_colors",
+  "complete": true
 }

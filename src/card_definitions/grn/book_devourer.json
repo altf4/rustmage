@@ -60,5 +60,6 @@
     "oracle_text_sha256": "3bebc2085602fddcd5cd3187625393c88dc0a727a328ef6ac3088fb0820faa8e",
     "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
   },
-  "complete": false
+  "rules_tests": "tests/grn_cards_boros.rs::book_devourer_redraws_its_actual_discarded_hand",
+  "complete": true
 }

@@ -75,5 +75,6 @@
     "oracle_text_sha256": "84edd2b7d53425fe041e23b468ee1e60032060b48cc39c48fbfb759ce7dcac3d",
     "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
   },
-  "complete": false
+  "rules_tests": "tests/grn_cards_boros.rs::boros_activated_abilities_pay_their_own_mana_and_tap_costs",
+  "complete": true
 }

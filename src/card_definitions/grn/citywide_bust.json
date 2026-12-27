@@ -60,5 +60,6 @@
     "oracle_text_sha256": "dddc6cb4dbdc852143e7de0bb1d8bfcdd458c45bfc752110fb79be085a12f37f",
     "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
   },
-  "complete": false
+  "rules_tests": "tests/grn_cards_boros.rs::citywide_bust_cast_uses_current_toughness_on_both_battlefields",
+  "complete": true
 }

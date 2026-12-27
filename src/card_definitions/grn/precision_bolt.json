@@ -45,5 +45,6 @@
     "oracle_text_sha256": "ddc27b59da80fa27483caa97ccc8f3660f3e49ed378eaefdddcd2a75cabda58d",
     "response_sha256": "cf6ed10b2336ecd726b63acf56144e4fe072e5ed7a79829dd24e5e93be099c9c"
   },
-  "complete": false
+  "rules_tests": "tests/grn_cards_boros.rs::red_damage_spells_respect_recipient_amount_and_uncounterability",
+  "complete": true
 }
