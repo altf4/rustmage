@@ -71,10 +71,10 @@ fn historic_graveyard_cost(audit: &mut Audit) {
         let choice = t.game().observe(P0).effect_choice.unwrap();
         assert_eq!(choice.candidates, vec![reference]);
         if pay {
-            t.act(Action::ChooseEffectObject { object: reference });
+            t.act(Action::Sacrifice { object: reference });
             assert_eq!(t.game().object_view(artifact).zone, Zone::Exile);
         } else {
-            t.act(Action::FinishEffectChoice);
+            t.act(Action::DeclineEffectPayment);
             assert_eq!(t.game().object_view(artifact).zone, Zone::Graveyard);
         }
     }
@@ -175,7 +175,7 @@ fn shared_graveyard_lands_enter_after_both_seats_choose(audit: &mut Audit) {
     let first = t.game().observe(P0).effect_choice.unwrap();
     assert_eq!(first.required, [2, 1]);
     for object in first.candidates.into_iter().take(2) {
-        t.act(Action::ChooseEffectObject { object });
+        t.act(Action::SelectLand { object });
         assert_eq!(t.game().object_view(object.card).zone, Zone::Graveyard);
     }
     assert_eq!(t.game().actor(), Some(P1));
@@ -183,7 +183,7 @@ fn shared_graveyard_lands_enter_after_both_seats_choose(audit: &mut Audit) {
     let [object] = second.candidates.as_slice() else {
         panic!("the other chooser must return their only eligible land");
     };
-    t.act(Action::ChooseEffectObject { object: *object });
+    t.act(Action::SelectLand { object: *object });
     for selected in second.selected.iter().flatten().chain([object]) {
         assert_eq!(t.game().object_view(selected.card).zone, Zone::Battlefield);
     }

@@ -226,9 +226,9 @@ fn historic_discard_proposal_and_private_hand_entry_share_eligibility() {
         pass_pair(&mut game);
         assert!(game.observe(player.other()).effect_choice.is_none());
         let ordinary = game.object_ref(ordinary);
-        reject(&mut game, Action::ChooseEffectObject { object: ordinary });
+        reject(&mut game, Action::PutHandPermanent { object: ordinary });
         let object = game.object_ref(artifact);
-        act(&mut game, Action::ChooseEffectObject { object });
+        act(&mut game, Action::PutHandPermanent { object });
         assert_eq!(
             game.state.objects[artifact as usize].zone,
             Zone::Battlefield
@@ -1042,14 +1042,14 @@ fn each_player_returns_as_many_lands_as_required_apnap_in_one_entry_batch() {
         act(&mut game, Action::Pass);
         cast(&mut game, spell, None);
         pass_pair(&mut game);
-        let choose_grave = |game: &Game, id| Action::ChooseEffectObject {
+        let choose_grave = |game: &Game, id| Action::SelectLand {
             object: game.object_ref(id),
         };
 
         assert_eq!(game.actor(), Some(active));
-        let quota = &game.observe(active).effect_choice.unwrap().required;
+        let quota = game.observe(active).effect_choice.unwrap().required;
         assert_eq!((quota[active.index()], quota[other.index()]), (2, 1));
-        reject(&mut game, Action::FinishEffectChoice);
+        reject(&mut game, Action::FinishLandSelection);
         let wrong_owner = choose_grave(&game, foreign);
         reject(&mut game, wrong_owner);
         let first_choice = choose_grave(&game, first);

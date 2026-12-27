@@ -7531,6 +7531,7 @@ impl Game {
                         }
                         EffectChoiceKind::HandLand { .. } => Action::PutHandLand { object },
                         EffectChoiceKind::LandCards { .. }
+                        | EffectChoiceKind::ReturnOwnGraveyardLands
                         | EffectChoiceKind::DiscardedLand { .. }
                         | EffectChoiceKind::UntapLands { .. } => Action::SelectLand { object },
                         EffectChoiceKind::Sacrifice
