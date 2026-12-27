@@ -393,6 +393,15 @@ pub(super) struct TapProductionReplacement {
     kind: TapProductionReplacementKind,
 }
 
+/// The public production event before its next mana replacement applies.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct ManaProductionReplacementView {
+    pub player: Player,
+    pub source: ObjectRef,
+    pub production: [u128; 6],
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct TapProductionChoice {
@@ -947,6 +956,21 @@ impl Game {
             choice.quality,
         );
         false
+    }
+
+    pub(super) fn mana_production_replacement_view(&self) -> Option<ManaProductionReplacementView> {
+        if !matches!(
+            self.state.pending,
+            Pending::ManaProductionReplacement { .. }
+        ) {
+            return None;
+        }
+        let choice = self.state.mana_lots.as_ref()?.tap_production.as_ref()?;
+        Some(ManaProductionReplacementView {
+            player: choice.actor,
+            source: choice.source,
+            production: choice.production,
+        })
     }
 
     pub(super) fn visit_tap_production_replacements(

@@ -96,7 +96,7 @@ pub mod mana_announcements;
 #[doc(hidden)]
 #[path = "engine_mana_tap_bonus.rs"]
 mod mana_tap_bonus;
-pub use mana_tap_bonus::ManaTapBonus;
+pub use mana_tap_bonus::{ManaProductionReplacementView, ManaTapBonus};
 #[cfg(feature = "test-support")]
 pub use mana_tap_bonus::{
     ManaTapReceipt, TapProductionChoice, TapProductionReplacement, TapProductionReplacementKind,
@@ -4683,6 +4683,8 @@ pub struct Observation {
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub solved_cases: Vec<ObjectRef>,
     pub replacement_choice: Option<ReplacementChoiceView>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub mana_production_replacement: Option<ManaProductionReplacementView>,
     pub zone_replacement_choice: Option<ZoneReplacementChoiceView>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub life_gain_replacement_choice: Option<LifeGainReplacementChoice>,
@@ -16882,6 +16884,7 @@ impl Game {
             damage_prevention_prohibited: self.damage_prevention_prohibited(None),
             life_gain_prohibited: s.life_gain_prohibited,
             replacement_choice: self.replacement_choice(viewer),
+            mana_production_replacement: self.mana_production_replacement_view(),
             zone_replacement_choice: self.zone_choice_view(viewer),
             life_loss_replacement_choice: self.life_loss_choice_view(viewer),
             life_gain_replacement_choice: self.life_gain_choice_view(viewer),
