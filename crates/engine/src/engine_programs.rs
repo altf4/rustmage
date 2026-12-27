@@ -12285,6 +12285,14 @@ impl Game {
                         return Ok(());
                     }
                 }
+                Instruction::ExileTargetLibraryUntilInstantSorceryCastAndBottom => {
+                    if let Some(library) = self.program_players(PlayerSet::Targeted, &item).next()
+                        && self
+                            .exile_opposing_library_until_instant_sorcery(item.controller, library)
+                    {
+                        return Ok(());
+                    }
+                }
                 Instruction::ExileUntilNonlandCastBelowOrHand(value) => {
                     if self.start_exile_until_nonland_cast_or_hand(&item, |game| {
                         u64::try_from(game.item_amount(value, &item)).ok()

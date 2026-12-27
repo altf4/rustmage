@@ -7463,6 +7463,9 @@ pub enum Instruction {
     /// Exile from the targeted player's library through a nonland card, then
     /// offer that exact card as a free cast only during this resolution.
     ExileTargetLibraryUntilNonlandCastFree,
+    /// Exile the target player's prefix through an instant or sorcery, offer
+    /// that card for a free cast now, then return the remaining exiles randomly.
+    ExileTargetLibraryUntilInstantSorceryCastAndBottom,
     /// Offer the exiled nonland only below the resolving ceiling for its chosen spell face.
     ExileUntilNonlandCastBelowOrHand(AmountValue),
     /// Optional one-card discard; actual nonland discard queues this template.
