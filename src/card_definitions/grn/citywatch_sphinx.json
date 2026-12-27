@@ -1,0 +1,64 @@
+{
+  "name": "Citywatch Sphinx",
+  "catalogue_id": 11507,
+  "oracle_id": "a63e0c27-cea8-408a-8e57-2f077826c50f",
+  "facts_sha256": "a97cffd91cec646b410cc1daadc74bfd21ba6b1c5fa22ed4c1a0422bb2f3a9e0",
+  "physical_metadata_sha256": "d054817f073f2e2643114f449528806391fd7ab30c13681ff6ea8ef66537f0fe",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/CitywatchSphinx.java",
+  "java_sha256": "55b52738028ea5dcdbef9efd155155103a47e1407b9fff15d847767641d0eca1",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/DiesSourceTriggeredAbility.java",
+      "sha256": "39eaaa8297dfd231ee21184c008414483807b12756f6f2503b1a2a65b37b9e52"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/keyword/SurveilEffect.java",
+      "sha256": "9c03dc52b3cdc9493a32c2ecf56f4ecf48e1a6299bac040305e5277d60cdd7d1"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/guilds-ravnica-release-notes-2018-09-20",
+  "scryfall_reference": {
+    "scryfall_id": "9b809f89-13c7-4236-86a5-60745defb271",
+    "set": "grn",
+    "collector_number": "33",
+    "uri": "https://scryfall.com/card/grn/33/citywatch-sphinx?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/9b809f89-13c7-4236-86a5-60745defb271",
+    "type_line": "Creature — Sphinx",
+    "oracle_text_sha256": "9eea42d884dfcf5c865d2479aca9fc2bcf0d2430068c19d4799e07419daa6765",
+    "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
+  },
+  "complete": false
+}

@@ -1,0 +1,50 @@
+{
+  "name": "Douser of Lights",
+  "catalogue_id": 11649,
+  "oracle_id": "1e53032e-fe14-4424-86ee-f69336f049fe",
+  "facts_sha256": "5f8badd8908b829c4225fca104a4ae81f4bcb9b67bf113a46fcd8404ad7e71e5",
+  "physical_metadata_sha256": "062feda66535a3bb7116537b1bf204b1f81830543bd5d41e94a9b22177d6b3db",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/d/DouserOfLights.java",
+  "java_sha256": "b95b564d50c3801c10084cce837e8eb453afc219191c7f2dcf7c905b8df1010f",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/guilds-ravnica-release-notes-2018-09-20",
+  "scryfall_reference": {
+    "scryfall_id": "7c554be7-6fd4-4642-aaa0-2781d9c388e4",
+    "set": "grn",
+    "collector_number": "70",
+    "uri": "https://scryfall.com/card/grn/70/douser-of-lights?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/7c554be7-6fd4-4642-aaa0-2781d9c388e4",
+    "type_line": "Creature — Horror",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
+  },
+  "has_rules_abilities": false,
+  "complete": false
+}

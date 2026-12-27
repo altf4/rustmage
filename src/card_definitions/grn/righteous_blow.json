@@ -1,0 +1,49 @@
+{
+  "name": "Righteous Blow",
+  "catalogue_id": 11484,
+  "oracle_id": "bc2bf46f-2c9b-4f85-b8d6-d13a3b64436d",
+  "facts_sha256": "76e43bdf963f96b4c1de8a2cfcc1e5034c65dbd69fe312be2a25f8a9b7d27afa",
+  "physical_metadata_sha256": "7c04c5e934a0de6a27e6e622204b1e3c22f9e28395fc08df7f4dd66d33725e1b",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/r/RighteousBlow.java",
+  "java_sha256": "998ed522212d04fe3613982a18e03abd323bc62e5bca7e76662afa4b8acbabf5",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetAttackingOrBlockingCreature.java",
+      "sha256": "9189ffcb3f50a8a262aa70b884d39333a1b1681897b0957724c77eb0bb163f09"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/guilds-ravnica-release-notes-2018-09-20",
+  "scryfall_reference": {
+    "scryfall_id": "b4501520-acf4-438f-9e96-4a649875ffdd",
+    "set": "grn",
+    "collector_number": "23",
+    "uri": "https://scryfall.com/card/grn/23/righteous-blow?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/b4501520-acf4-438f-9e96-4a649875ffdd",
+    "type_line": "Instant",
+    "oracle_text_sha256": "71713f228076d1ba01b8a78e9fafc1f65635faa50dafd78b1d66a7e8db17e6e0",
+    "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
+  },
+  "complete": false
+}

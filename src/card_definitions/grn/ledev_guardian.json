@@ -1,0 +1,54 @@
+{
+  "name": "Ledev Guardian",
+  "catalogue_id": 11471,
+  "oracle_id": "edcf36b4-dea4-4314-94da-e0ee5e30cd37",
+  "facts_sha256": "dfddabb2e1f469e19101d0c72e940c47b11cfa33a5277853a4cc113917d161df",
+  "physical_metadata_sha256": "cbf9ea469030f236655983bb542d7fdc787d8c565f6da9b3ec9c320dba67439b",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/l/LedevGuardian.java",
+  "java_sha256": "c9eb597c439dd802abf6456cefe4cf63e5fbc9c169ef189aecb461c6f6820a6b",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ConvokeAbility.java",
+      "sha256": "207ace9818509f0db681504b423fb592693ab197c0e52decbefac3550c73abdf"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/guilds-ravnica-release-notes-2018-09-20",
+  "scryfall_reference": {
+    "scryfall_id": "cbeb4ae3-2a7a-44e1-923b-20c772fd1b8b",
+    "set": "grn",
+    "collector_number": "18",
+    "uri": "https://scryfall.com/card/grn/18/ledev-guardian?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/cbeb4ae3-2a7a-44e1-923b-20c772fd1b8b",
+    "type_line": "Creature — Human Knight",
+    "oracle_text_sha256": "1709c8b31d9ba8e36bfe4067301346cab1c718dc738bde3f13b1c3748a4498b5",
+    "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
+  },
+  "complete": false
+}

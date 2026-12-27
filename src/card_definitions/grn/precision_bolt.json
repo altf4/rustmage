@@ -1,0 +1,49 @@
+{
+  "name": "Precision Bolt",
+  "catalogue_id": 11480,
+  "oracle_id": "5f9ea6e4-f5be-4ea2-95b4-fbdc69685ac5",
+  "facts_sha256": "2fe50c811cfbe76855630a6e990389b4963b36318976c689b7828e7b2779560e",
+  "physical_metadata_sha256": "4a312bc251787c20c85635fe5e4fc615e1c3bbc21713f896cc5f40b0394f969d",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/p/PrecisionBolt.java",
+  "java_sha256": "48831417eef887ec080ef4205e20ef471de13bb120e7ad3a557c916ef2181f35",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetAnyTarget.java",
+      "sha256": "94f28b8a4a9908ef9b7599805c0ac39faf0aae249231969cd51373db206ebf34"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/guilds-ravnica-release-notes-2018-09-20",
+  "scryfall_reference": {
+    "scryfall_id": "a59b4e5b-e9e0-4507-b9e7-8fba7e3a54f9",
+    "set": "grn",
+    "collector_number": "267",
+    "uri": "https://scryfall.com/card/grn/267/precision-bolt?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/a59b4e5b-e9e0-4507-b9e7-8fba7e3a54f9",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "ddc27b59da80fa27483caa97ccc8f3660f3e49ed378eaefdddcd2a75cabda58d",
+    "response_sha256": "cf6ed10b2336ecd726b63acf56144e4fe072e5ed7a79829dd24e5e93be099c9c"
+  },
+  "complete": false
+}

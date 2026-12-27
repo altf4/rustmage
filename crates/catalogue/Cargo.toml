@@ -30,6 +30,7 @@ rustmage-cards-fdn = { path = "../cards/fdn", version = "=0.1.0" }
 rustmage-cards-fin = { path = "../cards/fin", version = "=0.1.0" }
 rustmage-cards-fra = { path = "../cards/fra", version = "=0.1.0" }
 rustmage-cards-frc = { path = "../cards/frc", version = "=0.1.0" }
+rustmage-cards-grn = { path = "../cards/grn", version = "=0.1.0" }
 rustmage-cards-hob = { path = "../cards/hob", version = "=0.1.0" }
 rustmage-cards-hoc = { path = "../cards/hoc", version = "=0.1.0" }
 rustmage-cards-iko = { path = "../cards/iko", version = "=0.1.0" }

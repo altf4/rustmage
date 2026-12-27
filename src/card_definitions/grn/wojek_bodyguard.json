@@ -1,0 +1,59 @@
+{
+  "name": "Wojek Bodyguard",
+  "catalogue_id": 11502,
+  "oracle_id": "8de57b66-cb97-44e4-8c0d-8ecf3202c299",
+  "facts_sha256": "b388707b3ffdc11761aefa5dbeb419d5b6295434ef9deeccc7c5852ec2f1e5e6",
+  "physical_metadata_sha256": "80a16bb93ba620ef38e51ce6add7bc63e9dd85fae9777f2a247104a5d59a0f2f",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/w/WojekBodyguard.java",
+  "java_sha256": "6075088a8ea196e4e6783abedb756ce934ad17fb04e4e77ff6aa162578347e3b",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/CantAttackOrBlockAloneAbility.java",
+      "sha256": "9d73113c8c96eca700e357ac6f1ecb99e35ade652dc0ec07f57a8ccf7ffe5e64"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/MentorAbility.java",
+      "sha256": "cc828d903843dad3b0d4790586e64f0b2317ca05376dbb9ef493ff47e0a406d3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/guilds-ravnica-release-notes-2018-09-20",
+  "scryfall_reference": {
+    "scryfall_id": "ebff5313-e325-47c3-814b-38fdb4c6c8d2",
+    "set": "grn",
+    "collector_number": "120",
+    "uri": "https://scryfall.com/card/grn/120/wojek-bodyguard?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/ebff5313-e325-47c3-814b-38fdb4c6c8d2",
+    "type_line": "Creature — Human Soldier",
+    "oracle_text_sha256": "09a2c4a050e09ff2e81f4dd0377039b5160b2da8a71e86e8d6c4ee3c64b9577e",
+    "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
+  },
+  "complete": false
+}

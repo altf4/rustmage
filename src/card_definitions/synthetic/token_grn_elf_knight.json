@@ -1,0 +1,44 @@
+{
+  "name": "@token/grn-elf-knight",
+  "catalogue_id": 11680,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "afa737c0fc030f32f9547067ea5671f2170fe8e2b882afef25b9a2cea808dc05",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/ElfKnightToken.java",
+  "java_sha256": "489a2561c04c438ae08b0cf21920461932b5e9de25d3b1fd8bd38c34fa19f4d2",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/VigilanceAbility.java",
+      "sha256": "b13667e57e722e4e7d363513465e99b399fd04b268ec6ec4039edc1142420a7a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/guilds-ravnica-release-notes-2018-09-20",
+  "scryfall_reference": {
+    "scryfall_id": "74506297-41ad-40e5-bb05-175650ff4907",
+    "set": "tgrn",
+    "collector_number": "6",
+    "uri": "https://scryfall.com/card/tgrn/6/elf-knight?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/74506297-41ad-40e5-bb05-175650ff4907",
+    "type_line": "Token Creature — Elf Knight",
+    "oracle_text_sha256": "7b186aaf815451ab3e721bb76dd8520e11c31a6f4b35688c8ffdf1a560625a06",
+    "response_sha256": "00dfcc48b2f504caab25ce8bb3f4a6d88076b5dc14945b663698fb4e132438c9"
+  },
+  "complete": false
+}

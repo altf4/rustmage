@@ -1,0 +1,59 @@
+{
+  "name": "Centaur Peacemaker",
+  "catalogue_id": 11579,
+  "oracle_id": "495d95cf-dcce-4a15-a544-79aced7ef98d",
+  "facts_sha256": "9510e7cf0eb85208f02c7717e90902ae3905ac35574d87a72f1641fc2abad00f",
+  "physical_metadata_sha256": "d7a63266a099239845d8070c819b6e1f9f4fb2ab082cc96277c16b5f3a85c5db",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/CentaurPeacemaker.java",
+  "java_sha256": "3df0a33451e65e188c71c40661696324cedf73018dd8e6c9ab11a12713f03f19",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTriggeredAbility.java",
+      "sha256": "fe0f61e31ac694f619d2cc03ac5296abd75a7be102b7257f4a322ad5127b285f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeAllEffect.java",
+      "sha256": "d34760624981e75b8e578ff1c96a966b31165d4a5becf1cb27c2f0dce79b6648"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/guilds-ravnica-release-notes-2018-09-20",
+  "scryfall_reference": {
+    "scryfall_id": "0e630e9b-7817-4255-9de1-795b2a788d80",
+    "set": "grn",
+    "collector_number": "158",
+    "uri": "https://scryfall.com/card/grn/158/centaur-peacemaker?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/0e630e9b-7817-4255-9de1-795b2a788d80",
+    "type_line": "Creature — Centaur Cleric",
+    "oracle_text_sha256": "d00249a18c5ffccc1fc1e902e3f4663a33f322da169c425b4af63a09179e4656",
+    "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
+  },
+  "complete": false
+}

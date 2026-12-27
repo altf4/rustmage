@@ -1,0 +1,54 @@
+{
+  "name": "Mephitic Vapors",
+  "catalogue_id": 11661,
+  "oracle_id": "5731ecb5-6ddc-4452-990c-b69986367f25",
+  "facts_sha256": "3d7716a86953174f44ac5318c2cd78bc97b77746d4dbf456c01c032896c99c8a",
+  "physical_metadata_sha256": "b5135bf9958e3c5e5a426807ac50b66f39a88c2fa601a3d420387651ccd3c62d",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/m/MephiticVapors.java",
+  "java_sha256": "db45d49e542ee078edfed53713946857ec4a225ac9a9074e5f70afdd21114483",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostAllEffect.java",
+      "sha256": "207759bf847022c212e713d520d0899243c37ef89c90c19473082c0ddd03099e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/keyword/SurveilEffect.java",
+      "sha256": "9c03dc52b3cdc9493a32c2ecf56f4ecf48e1a6299bac040305e5277d60cdd7d1"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/guilds-ravnica-release-notes-2018-09-20",
+  "scryfall_reference": {
+    "scryfall_id": "675640ba-37e7-4231-8524-87e8b87ea46f",
+    "set": "grn",
+    "collector_number": "76",
+    "uri": "https://scryfall.com/card/grn/76/mephitic-vapors?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/675640ba-37e7-4231-8524-87e8b87ea46f",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "3e6306f39ff7be7d41166beeb60e45d8982271d4554585421bab3f8b59b04184",
+    "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
+  },
+  "complete": false
+}
