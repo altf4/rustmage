@@ -1988,6 +1988,16 @@ fn exact_mana_sacrifice_can_name_late_fodder_without_consuming_any_of_the_parent
             sacrifice: object,
         },
     );
+    let mut ordinary = game.clone();
+    announce_goblin_mana(&mut ordinary, source);
+    let choices = ordinary.legal_action_space();
+    assert!(choices.manual_actions);
+    assert!(
+        !choices
+            .choices
+            .contains(&Action::ChooseAdditionalCost { object })
+    );
+    pay_goblin_mana(&mut ordinary, late);
     assert!(!game.legal_actions().contains(&action));
     act(&mut game, action);
     assert_eq!(
@@ -1996,6 +2006,7 @@ fn exact_mana_sacrifice_can_name_late_fodder_without_consuming_any_of_the_parent
     );
     assert_eq!(game.object_view(late).zone, Zone::Battlefield);
     pay(&mut game);
+    assert_eq!(game.snapshot(), ordinary.snapshot());
     assert_eq!(game.object_view(late).zone, Zone::Graveyard);
     assert_eq!(game.state.announcing.as_ref().unwrap().item.x, Some(49));
     assert_eq!(game.state.players[actor.index()].mana[3], 1);
