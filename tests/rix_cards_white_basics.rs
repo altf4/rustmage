@@ -50,6 +50,7 @@ fn blazing_hope_checks_life_and_divine_verdict_checks_actual_combat() {
     game.state.active = player.other();
     attack(&mut game, small);
     act(&mut game, Action::Pass);
+    game.state.players[player.index()].mana = [8; 6];
     cast(&mut game, verdict, Some(Target::Card(small)));
     settle(&mut game);
     assert_eq!(game.object_view(small).zone, Zone::Graveyard);
@@ -75,6 +76,7 @@ fn champion_prevents_combat_and_ceratops_gains_life_even_from_lethal_damage() {
     assert_eq!(game.object_view(champion).damage, 0);
     assert_eq!(game.object_view(enemy).damage, 2);
     let shock = put(&mut game, player, "Shock", Zone::Hand);
+    game.state.players[player.index()].mana = [8; 6];
     cast(&mut game, shock, Some(Target::Card(champion)));
     settle(&mut game);
     assert_eq!(game.object_view(champion).zone, Zone::Graveyard);
@@ -146,6 +148,7 @@ fn famished_paladin_skips_its_untap_step_but_untaps_for_controller_life_gain() {
         game.state.objects[id as usize].tapped = true;
     }
     game.begin_step(Step::Untap);
+    assert!(!game.untap_active_player());
     assert!(game.object_view(paladin).tapped);
     assert!(!game.object_view(other).tapped);
     game.begin_step(Step::Main1);
@@ -166,6 +169,7 @@ fn legion_conquistador_reveals_only_the_chosen_cards_with_its_own_name() {
         .collect();
     let off_name = put(&mut game, player, "Sun Sentinel", Zone::Library);
     cast(&mut game, spell, None);
+    pass_pair(&mut game);
     pass_pair(&mut game);
     let mut decline = game.clone();
     act(&mut decline, Action::ChooseOptional { accept: false });
@@ -259,6 +263,7 @@ fn decrees_casting_lock_starts_on_the_affected_players_next_turn() {
     }
     assert_eq!(game.actor(), Some(opponent));
     assert_eq!(game.state.step, Step::Main1);
+    game.state.players[opponent.index()].mana = [8; 6];
     for card in [instant, sorcery] {
         reject(&mut game, Action::AnnounceCast { card });
     }
