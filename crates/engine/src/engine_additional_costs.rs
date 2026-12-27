@@ -983,6 +983,11 @@ impl Game {
         ) {
             return self.can_fund_symbol_cost_group(goal, purpose, spec, source, chosen);
         }
+        if matches!(spec.kind.payment_kind(), EffectChoiceKind::ReturnLands(_)) {
+            // A mana ability may spend an unselected land. Only the player's
+            // chosen prefix is reserved until the cost choices are complete.
+            return self.can_fund_cost_group(goal, purpose, spec, chosen);
+        }
         let amount = match spec.kind.payment_kind() {
             EffectChoiceKind::ExileGraveyardCards(n) => n as usize,
             EffectChoiceKind::BeholdMany(n)

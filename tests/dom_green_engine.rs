@@ -638,3 +638,88 @@ fn exact_mana_grants_survive_opposing_turn_and_expire_on_the_grantors_extra_turn
     assert!(game.observe(player).self_granted_abilities.is_none());
     reject(&mut game, ally_mana);
 }
+
+#[test]
+fn return_land_funding_preserves_the_selected_prefix_without_reserving_other_lands() {
+    const MANA: [u32; 6] = [0, 0, 0, 0, 1, 1];
+    const SACRIFICE_FOR_MANA: CardRules = CardRules {
+        effect: Effect::Creature(2, 1),
+        activated: &[ActivatedAbility {
+            origin: ActivationOrigin::Battlefield,
+            guard: ActivationGuard::Always,
+            cost: ActivationCost {
+                additional: Some(AdditionalCost {
+                    kind: EffectChoiceKind::Sacrifice,
+                    filter: SacrificeFilter {
+                        kinds: 2,
+                        other: false,
+                        keywords: Keywords::NONE,
+                        source_only: false,
+                        nonland: false,
+                        tokens: None,
+                        artifact_enchantment_or_token: false,
+                        subtype: Some("Forest"),
+                    },
+                }),
+                ..ActivationCost::ZERO
+            },
+            targets: TargetPlan::NONE,
+            program: &[Instruction::AddMana(ManaProduction::Fixed(MANA))],
+            sorcery: false,
+            once_per_turn: false,
+            cycling: false,
+            exhaust: false,
+        }],
+        ..CardRules::EMPTY
+    };
+    let creature = Card::from_name("Hill Giant").unwrap();
+    let producer = Card::from_name("Goblin Piker").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (creature, &RETURN_FOR_LANDS),
+        (producer, &SACRIFICE_FOR_MANA),
+    ]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let source = spawn(&mut game, player, creature, Zone::Graveyard);
+    let producer = spawn(&mut game, player, producer, Zone::Battlefield);
+    let first = put(&mut game, player, "Forest", Zone::Battlefield);
+    let second = put(&mut game, player, "Mountain", Zone::Battlefield);
+    let third = put(&mut game, player, "Swamp", Zone::Battlefield);
+    game.state.players[player.index()].mana = [0; 6];
+    game.state.objects[second as usize].tapped = true;
+    game.state.objects[third as usize].tapped = true;
+    let select = |game: &Game, id| Action::ChooseAdditionalCost {
+        object: game.object_ref(id),
+    };
+
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: source,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    let forbidden = select(&game, first);
+    reject(&mut game, forbidden);
+    let second = select(&game, second);
+    act(&mut game, second);
+    let third = select(&game, third);
+    act(&mut game, third);
+    act(
+        &mut game,
+        Action::AnnounceMana {
+            card: producer,
+            ability: 0,
+            counter_payment: Counters::default(),
+            production: MANA,
+        },
+    );
+    let fuel = select(&game, first);
+    act(&mut game, fuel);
+    pay(&mut game);
+    assert_eq!(game.object_view(first).zone, Zone::Graveyard);
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(source).zone, Zone::Hand);
+}

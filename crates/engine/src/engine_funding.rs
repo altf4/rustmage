@@ -1681,15 +1681,30 @@ impl<'g> FundingState<'g> {
                         })
                     });
                 }
-                if let Some((_, require_snow)) = spec.kind.return_land_group() {
-                    return group.iter().all(|&object| {
+                if let Some((amount, require_snow)) = spec.kind.return_land_group() {
+                    let eligible = |object| {
                         additional_costs::land_return_candidate(
                             self,
                             goal.actor,
                             object,
                             require_snow,
                         )
-                    });
+                    };
+                    if !group.iter().copied().all(eligible) {
+                        return false;
+                    }
+                    let amount = amount as usize;
+                    return require_snow
+                        || group.len() == amount
+                        || (group.len() < amount
+                            && self
+                                .resources
+                                .iter()
+                                .map(|row| self.reference(row.id))
+                                .filter(|object| eligible(*object))
+                                .take(amount)
+                                .count()
+                                == amount);
                 }
                 group.iter().all(|r| {
                     let o = ability_world::CharacteristicWorld::object(self, r.card);
