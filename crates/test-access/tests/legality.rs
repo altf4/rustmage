@@ -1091,6 +1091,16 @@ fn scan(root: &Path) -> BTreeSet<String> {
             "during_visit",
         ),
         ("engine_funding.rs", "mana_moves_for", "during_visit"),
+        (
+            "engine_funding_sacrifice.rs",
+            "visit_selected_sacrifice_mana",
+            "during_visit",
+        ),
+        (
+            "engine_funding_sacrifice.rs",
+            "visit_nested_sacrifice_cost",
+            "remaining_actions_manual",
+        ),
         ("engine.rs", "visit_actions_at", "during_visit"),
         (
             "engine_entry_devour.rs",

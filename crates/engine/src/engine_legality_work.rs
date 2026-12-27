@@ -306,6 +306,12 @@ fn exhausted(meter: &Cell<Option<usize>>) -> ! {
     std::panic::resume_unwind(Box::new(Manual));
 }
 
+/// Stop a listing after a fixed number of expensive witnesses. Raw proposals
+/// identify their own exact candidate and are checked separately.
+pub(super) fn remaining_actions_manual() -> ! {
+    LEFT.with(exhausted)
+}
+
 // Sparse scratch tables grow only when a key first occurs. Charge
 // the newly initialized rows, preserving amortized linear growth.
 #[inline]

@@ -6,6 +6,8 @@ use std::rc::Rc;
 #[doc(hidden)]
 #[path = "engine_funding_planner.rs"]
 pub mod planner;
+#[path = "engine_funding_sacrifice.rs"]
+mod selected_sacrifice;
 #[path = "engine_funding_sources.rs"]
 mod sources;
 #[path = "engine_funding_tap_trace.rs"]
@@ -7222,7 +7224,7 @@ impl Game {
                 )
             },
             emit,
-        )
+        ) || state.visit_selected_sacrifice_mana(&goal, announcement, proposed, emit)
     }
 }
 

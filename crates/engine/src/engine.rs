@@ -7633,6 +7633,9 @@ impl Game {
                         || self.optional_counter_cost_mana(s.active_announcement())
                             && emit(Action::BeginOrderedCosts);
                 }
+                if let Some(done) = self.visit_nested_sacrifice_cost(proposed, &mut emit) {
+                    return done;
+                }
                 for (id, _) in s.objects.iter().enumerate() {
                     let object = self.object_ref(id as CardId);
                     if proposed.is_some_and(|a| !matches!(a, Action::ChooseAdditionalCost {object:wanted} if *wanted == object)) {continue;}

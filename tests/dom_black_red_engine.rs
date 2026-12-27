@@ -1710,7 +1710,7 @@ const GOBLIN_MANA: CardRules = CardRules {
         sorcery: false,
         cost: ActivationCost {
             additional: Some(AdditionalCost {
-                kind: EffectChoiceKind::SacrificePermanents(1),
+                kind: EffectChoiceKind::Sacrifice,
                 filter: SacrificeFilter {
                     keywords: Keywords::NONE,
                     source_only: false,
@@ -1766,7 +1766,7 @@ fn filtered_mana_sacrifice_uses_exact_goblins_in_priority_and_nested_payment() {
     let fodder = put(&mut game, actor, "Goblin Instigator", Zone::Battlefield);
     let foreign = put(&mut game, opponent, "Goblin Instigator", Zone::Battlefield);
     let wrong_type = put(&mut game, actor, "Bear Cub", Zone::Battlefield);
-    let spell = spawn(&mut game, actor, Card::Shock, Zone::Hand);
+    let spell = put(&mut game, actor, "Lightning Strike", Zone::Hand);
 
     let mut priority = game.clone();
     announce_goblin_mana(&mut priority, source);
@@ -1788,6 +1788,10 @@ fn filtered_mana_sacrifice_uses_exact_goblins_in_priority_and_nested_payment() {
     assert_eq!(priority.state.players[actor.index()].mana[3], 2);
     assert_eq!(priority.object_view(source).zone, Zone::Graveyard);
 
+    reject(&mut game, Action::AnnounceCast { card: spell });
+    // The ordinary funding check does not spend the player's Goblins.
+    let a = put(&mut game, actor, "Mountain", Zone::Battlefield);
+    let b = put(&mut game, actor, "Mountain", Zone::Battlefield);
     act(&mut game, Action::AnnounceCast { card: spell });
     act(
         &mut game,
@@ -1799,13 +1803,80 @@ fn filtered_mana_sacrifice_uses_exact_goblins_in_priority_and_nested_payment() {
         act(&mut game, Action::FinishTargets);
     }
     announce_goblin_mana(&mut game, source);
+    let action = Action::ChooseAdditionalCost {
+        object: game.object_ref(fodder),
+    };
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|row| *row == action)
+        .unwrap();
+    let revision = game.revision();
+    let checkpoint = game.snapshot();
+    let mut indexed = game.clone();
+    act(&mut game, action.clone());
+    indexed.apply_index(actor, revision, index).unwrap();
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    game.restore(&checkpoint).unwrap();
+    assert_eq!(
+        game.apply_index(actor, revision, index),
+        Err(Error::StaleRevision)
+    );
+    pay_goblin_mana(&mut game, fodder);
+    assert!(matches!(game.state.pending, Pending::PayCosts { .. }));
+    assert!(game.state.stack.is_empty());
+    assert_eq!(game.object_view(fodder).zone, Zone::Graveyard);
+    assert_eq!(game.state.players[actor.index()].mana[3], 1);
+    announce_goblin_mana(&mut game, source);
+    reject(&mut game, Action::ChooseAdditionalCost { object: spent });
     pay_goblin_mana(&mut game, source);
     assert!(game.state.stack.is_empty());
     assert_eq!(game.object_view(source).zone, Zone::Graveyard);
-    assert_eq!(game.object_view(fodder).zone, Zone::Battlefield);
+    assert_eq!(game.state.players[actor.index()].mana[3], 2);
+    assert!(!game.object_view(a).tapped && !game.object_view(b).tapped);
     pay(&mut game);
     settle(&mut game);
-    assert_eq!(game.state.players[opponent.index()].life, 18);
+    assert_eq!(game.state.players[opponent.index()].life, 17);
+}
+
+#[test]
+fn nested_mana_sacrifice_keeps_raw_choices_available_beyond_the_bounded_menu_prefix() {
+    let goblin = Card::from_name("Goblin Motivator").unwrap();
+    let _rules = fixture_rules::activate(&[(goblin, &GOBLIN_MANA)]);
+    let actor = Player::P0;
+    let mut game = scenario(actor);
+    game.state.players[actor.index()].mana = [0; 6];
+    let source = spawn(&mut game, actor, goblin, Zone::Battlefield);
+    put(&mut game, actor, "Mountain", Zone::Battlefield);
+    let spell = spawn(&mut game, actor, Card::Shock, Zone::Hand);
+    for _ in 0..24 {
+        put(&mut game, actor, "Goblin Instigator", Zone::Battlefield);
+        put(&mut game, actor.other(), "Grizzly Bears", Zone::Battlefield);
+    }
+    let chosen = put(&mut game, actor, "Goblin Instigator", Zone::Battlefield);
+    act(&mut game, Action::AnnounceCast { card: spell });
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(actor.other()),
+        },
+    );
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut game, Action::FinishTargets);
+    }
+    announce_goblin_mana(&mut game, source);
+    let menu = game.legal_action_space();
+    assert!(menu.manual_actions);
+    let chosen_action = Action::ChooseAdditionalCost {
+        object: game.object_ref(chosen),
+    };
+    assert!(!menu.actions.contains(&chosen_action));
+    pay_goblin_mana(&mut game, chosen);
+    assert_eq!(game.object_view(chosen).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(source).zone, Zone::Battlefield);
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.state.players[actor.other().index()].life, 18);
 }
 
 const KICKED_DIVISION: CardRules = CardRules {
