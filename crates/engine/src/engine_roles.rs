@@ -53,6 +53,8 @@ pub(super) struct RoleState {
     pub toughness_combat_damage: [bool; 2],
     /// Exact sources of resolved replacement effects, indexed by affected controller.
     pub land_entry_tap_sources: Option<SharedVec<(Player, ObjectRef)>>,
+    /// One representative of identical resolved uncast-entry replacements this turn.
+    pub uncast_creature_entry_exile: Option<ObjectRef>,
     /// Additional +1/+1 counters on every qualifying member of the next entry batch.
     pub next_enchantment_creature_entry_counters: [u64; 2],
     pub next_entry_copies: Option<SharedVec<next_entry_copies::NextEntryCopyView>>,

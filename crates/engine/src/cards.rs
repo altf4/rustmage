@@ -9228,6 +9228,8 @@ pub enum Instruction {
     AdditionalLandPlaysScaled(AmountValue),
     /// Controlled lands enter tapped for the rest of the current turn.
     ControlledLandsEnterTappedUntilCleanup,
+    /// Exile nontoken creature entrants that were not cast, through cleanup.
+    ExileUncastCreatureEntriesUntilCleanup,
     /// Sacrifice as many as possible up to the required count, then retain the actual total.
     SacrificeAndCount {
         filter: SacrificeFilter,

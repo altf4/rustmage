@@ -4552,6 +4552,9 @@ pub struct Observation {
     pub cast_entry_counters: Vec<CastEntryCounterView>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub toughness_combat_damage: Option<[bool; 2]>,
+    /// Source of the public uncast creature entry replacement through cleanup.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub uncast_creature_entry_exile: Option<ObjectRef>,
     pub additional_combats: u64,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub after_main_combats: Option<MainPhaseCombatView>,
@@ -15529,6 +15532,7 @@ impl Game {
         if let Some(roles) = &mut self.state.roles {
             roles.toughness_combat_damage = [false; 2];
             roles.land_entry_tap_sources = None;
+            roles.uncast_creature_entry_exile = None;
             roles.next_enchantment_creature_entry_counters = [0; 2];
             roles.creature_entry_counters_this_turn = [0; 2];
             roles.next_entry_copies = None;
@@ -16943,6 +16947,10 @@ impl Game {
                     .any(|x| *x)
                     .then_some(r.toughness_combat_damage)
             }),
+            uncast_creature_entry_exile: s
+                .roles
+                .as_ref()
+                .and_then(|r| r.uncast_creature_entry_exile),
             additional_combats: s.combat_rules.as_ref().map_or(0, |r| {
                 r.after_combat
                     .iter()

@@ -2,6 +2,7 @@ use super::*;
 
 pub(super) fn exercise(audit: &mut Audit) {
     revealed_exact_library_play(audit);
+    resolved_entry_replacement_source(audit);
 }
 
 fn revealed_exact_library_play(audit: &mut Audit) {
@@ -25,4 +26,53 @@ fn revealed_exact_library_play(audit: &mut Audit) {
             assert_eq!(t.game().object_view(card).zone, Zone::Exile);
         }
     }
+}
+
+fn resolved_entry_replacement_source(audit: &mut Audit) {
+    const REPLACE: CardRules = CardRules {
+        activated: &[ActivatedAbility {
+            cost: ActivationCost {
+                sacrifice: true,
+                ..ActivationCost::ZERO
+            },
+            origin: ActivationOrigin::Battlefield,
+            targets: TargetPlan::NONE,
+            program: &[Instruction::ExileUncastCreatureEntriesUntilCleanup],
+            guard: ActivationGuard::Always,
+            exhaust: false,
+            cycling: false,
+            sorcery: false,
+            once_per_turn: false,
+        }],
+        ..opener(1, 1)
+    };
+    const RETURN: CardRules = spell(&[
+        Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(1)),
+        Instruction::ReturnOwnedGraveyardPermanentsOfKinds(1),
+    ]);
+    let mut t = Deal::new(&["Grizzly Bears", "Bear Cub", "Opt"])
+        .rules("Grizzly Bears", &REPLACE)
+        .rules("Opt", &RETURN)
+        .top(&["Famished Worldsire"])
+        .start(audit);
+    t.resolve("Bear Cub");
+    let source = t.game().object_ref(t.id("Grizzly Bears"));
+    t.activate("Grizzly Bears", 0);
+    t.pass();
+    assert_eq!(
+        t.game().observe(P1).uncast_creature_entry_exile,
+        Some(source)
+    );
+    t.resolve("Opt");
+    let devour = t.id("Famished Worldsire");
+    if t.kind() == K::EntryReplacementEntrant {
+        t.act(Action::ChooseEntryReplacementEntrant {
+            object: t.game().object_ref(devour),
+        });
+    }
+    t.pick(|action| {
+        matches!(action, Action::ChooseEntryReplacement { source: provider, intrinsic: false }
+            if *provider == source)
+    });
+    assert_eq!(t.game().object_view(devour).zone, Zone::Exile);
 }

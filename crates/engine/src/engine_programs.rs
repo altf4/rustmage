@@ -8156,6 +8156,14 @@ impl Game {
                         .get_or_insert_default()
                         .push((item.controller, source));
                 }
+                Instruction::ExileUncastCreatureEntriesUntilCleanup => {
+                    let source = item.source.ok_or("entry replacement source")?.object;
+                    self.state
+                        .roles
+                        .get_or_insert_default()
+                        .uncast_creature_entry_exile
+                        .get_or_insert(source);
+                }
                 Instruction::SacrificeAndCount { filter, amount } => {
                     if self.start_scaled_sacrifice(
                         &item,

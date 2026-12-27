@@ -295,3 +295,84 @@ fn revealed_library_spell_is_cast_from_library_and_pays_its_mandatory_cost() {
     assert_eq!(game.object_view(spell).zone, Zone::Graveyard);
     assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 2);
 }
+
+const TIMED_UNCAST_EXILE: CardRules = CardRules {
+    effect: Effect::Creature(1, 1),
+    activated: &[ActivatedAbility {
+        cost: ActivationCost {
+            sacrifice: true,
+            ..ActivationCost::ZERO
+        },
+        guard: ActivationGuard::Always,
+        origin: ActivationOrigin::Battlefield,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::ExileUncastCreatureEntriesUntilCleanup],
+        exhaust: false,
+        cycling: false,
+        sorcery: false,
+        once_per_turn: false,
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn resolved_entry_exile_outlives_its_sacrifice_but_expires_at_cleanup() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &TIMED_UNCAST_EXILE)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let caller = spawn(&mut game, player, Card::GrizzlyBears, Zone::Battlefield);
+    let source = game.object_ref(caller);
+    let counter = put(&mut game, opponent, "Tale's End", Zone::Hand);
+    choose(
+        &mut game,
+        |action| matches!(action, Action::Activate { card, ability: 0, .. } if *card == caller),
+    );
+    assert_eq!(game.object_view(caller).zone, Zone::Graveyard);
+    assert!(game.observe(player).uncast_creature_entry_exile.is_none());
+
+    let mut countered = game.clone();
+    let on_stack = Target::Stack(countered.state.stack.last().unwrap().id);
+    act(&mut countered, Action::Pass);
+    cast(&mut countered, counter, Some(on_stack));
+    settle(&mut countered);
+    assert!(
+        countered
+            .observe(player)
+            .uncast_creature_entry_exile
+            .is_none()
+    );
+    countered.move_object(caller, Zone::Battlefield);
+    assert_eq!(countered.object_view(caller).zone, Zone::Battlefield);
+
+    settle(&mut game);
+    assert_eq!(
+        game.observe(opponent).uncast_creature_entry_exile,
+        Some(source)
+    );
+    for seat in [player, opponent] {
+        let uncast = put(&mut game, seat, "Bear Cub", Zone::Graveyard);
+        let arrival = game.move_object(uncast, Zone::Battlefield);
+        assert_eq!(arrival.destination, Zone::Exile);
+    }
+    let cast_creature = put(&mut game, player, "Bear Cub", Zone::Hand);
+    cast(&mut game, cast_creature, None);
+    settle(&mut game);
+    assert_eq!(game.object_view(cast_creature).zone, Zone::Battlefield);
+    let token_spell = put(&mut game, player, "Raise the Alarm", Zone::Hand);
+    cast(&mut game, token_spell, None);
+    settle(&mut game);
+    assert_eq!(
+        game.observe(player)
+            .objects
+            .iter()
+            .filter(|object| object.is_token() && object.zone == Zone::Battlefield)
+            .count(),
+        2
+    );
+
+    game.finish_cleanup();
+    assert!(game.observe(player).uncast_creature_entry_exile.is_none());
+    game.move_object(caller, Zone::Battlefield);
+    assert_eq!(game.object_view(caller).zone, Zone::Battlefield);
+}
