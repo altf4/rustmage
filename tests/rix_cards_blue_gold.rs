@@ -296,6 +296,7 @@ fn augur_and_silvergill_make_real_private_choices() {
                 || matches!(
                     a,
                     Action::ChooseSpellCost { .. }
+                        | Action::ChooseCastBehold { pay: true }
                         | Action::ChooseCastCost { .. }
                         | Action::PayCosts { .. }
                 )
