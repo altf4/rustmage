@@ -1,7 +1,11 @@
 //! Live loyalty restrictions and exact simultaneous artifact exile.
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::{cards::authored::CardRules, cards::*, engine::*};
+use rustmage_core::{
+    cards::authored::{CardExtras, CardRules},
+    cards::*,
+    engine::*,
+};
 
 const SUN: CardRules = CardRules {
     effect: Effect::Permanent,
@@ -127,4 +131,102 @@ fn graveyard_exile_uses_exact_source_and_draws_if_that_incarnation_has_left() {
             count - 1
         );
     }
+}
+
+const HOOK: CardRules = CardRules {
+    effect: Effect::Permanent,
+    extras: &CardExtras {
+        equipment: Some(EquipmentSpec {
+            stats: Stats {
+                power: 0,
+                toughness: 0,
+            },
+            keywords: Keywords::NONE,
+        }),
+        ..CardExtras::EMPTY
+    },
+    activated: &[ActivatedAbility {
+        cost: ActivationCost {
+            generic: 1,
+            mana_component: true,
+            ..ActivationCost::ZERO
+        },
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
+        program: &[Instruction::AttachSource],
+        sorcery: true,
+        ..ACTIVATION
+    }],
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfBecomesUnattachedFromPermanent,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::DestroyEventPermanent],
+    }],
+    ..CardRules::EMPTY
+};
+
+fn begin_equip(game: &mut Game, equipment: CardId, recipient: CardId) {
+    act(game, activate(equipment, 0));
+    act(
+        game,
+        Action::ChooseTarget {
+            target: Target::Card(recipient),
+        },
+    );
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(game, Action::FinishTargets);
+    }
+    pay(game);
+}
+
+fn finish_detachment(game: &mut Game) {
+    for _ in 0..40 {
+        if game.state.pending == Pending::Priority
+            && game.state.pending_triggers.is_empty()
+            && game.state.stack.is_empty()
+            && game.state.resolving.is_none()
+        {
+            return;
+        }
+        choose(game, |action| {
+            matches!(action, Action::Pass | Action::PutTrigger { .. })
+        });
+    }
+    panic!("attachment trigger did not finish");
+}
+
+#[test]
+fn reequipping_and_departure_destroy_only_the_former_exact_permanent() {
+    let equipment = Card::from_name("Colossus Hammer").unwrap();
+    let _rules = fixture_rules::activate(&[(equipment, &HOOK)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let hook = spawn(&mut game, player, equipment, Zone::Battlefield);
+    let first = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let second = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    begin_equip(&mut game, hook, first);
+    finish_detachment(&mut game);
+
+    let mut leaving = game.clone();
+    leaving.move_object(hook, Zone::Graveyard);
+    assert_eq!(leaving.state.pending_triggers.len(), 1);
+    finish_detachment(&mut leaving);
+    assert_eq!(leaving.object_view(first).zone, Zone::Graveyard);
+    assert_eq!(leaving.object_view(second).zone, Zone::Battlefield);
+
+    let mut stale = game.clone();
+    stale.move_object(first, Zone::Exile);
+    stale.move_object(first, Zone::Battlefield);
+    assert_eq!(stale.state.pending_triggers.len(), 1);
+    finish_detachment(&mut stale);
+    assert_eq!(stale.object_view(first).zone, Zone::Battlefield);
+    assert_eq!(stale.object_view(hook).attached_to, None);
+
+    begin_equip(&mut game, hook, second);
+    finish_detachment(&mut game);
+    assert_eq!(game.object_view(first).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(second).zone, Zone::Battlefield);
+    assert_eq!(
+        game.object_view(hook).attached_to,
+        Some(game.object_ref(second))
+    );
 }
