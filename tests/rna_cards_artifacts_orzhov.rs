@@ -310,14 +310,14 @@ fn the_benthid_illusion_prevents_its_exact_attacker_from_untapping_once() {
     );
     act(&mut game, Action::FinishBlockers);
     settle(&mut game);
-    game.begin_step(Step::Untap);
+    assert!(!game.untap_active_player());
     assert!(game.object_view(attacker).tapped);
     game.state.active = player;
     game.state.turn += 1;
-    game.begin_step(Step::Untap);
+    assert!(!game.untap_active_player());
     game.state.active = other;
     game.state.turn += 1;
-    game.begin_step(Step::Untap);
+    assert!(!game.untap_active_player());
     assert!(!game.object_view(attacker).tapped);
 }
 
@@ -506,7 +506,7 @@ fn knight_and_pontiff_charge_distinct_sacrifices_and_knight_supplies_afterlife_t
     cast(&mut game, murder, Some(Target::Card(knight)));
     resolve_triggers(&mut game);
     assert_eq!(spirit_count(&game, P), 4);
-    game.begin_step(Step::Cleanup);
+    game.finish_cleanup();
     assert!(!game.keywords(pontiff).intersects(granted));
 }
 
