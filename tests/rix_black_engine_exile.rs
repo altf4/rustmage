@@ -154,8 +154,8 @@ fn paid_borrowed_exile_preserves_opponent_card_and_cast_route_after_restore() {
         matches!(
             choice,
             Action::ChooseTarget {
-                target: Target::Stack(_)
-            }
+                target: Target::Spell(card)
+            } if *card == opposing
         )
     });
     pay(&mut indexed);
