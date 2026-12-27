@@ -100,15 +100,26 @@ impl SpellView {
 }
 
 impl EventObjectView {
-    fn capture_controller_and_creature_kind(&mut self, before: &[&ObjectView]) {
-        if let EventObjectFacts::Controller(controller) = &mut self.facts
-            && let Some(view) = before.iter().find(|view| {
-                matches!(view.zone, Zone::Battlefield | Zone::Stack)
-                    && view.reference == self.object
-            })
-        {
-            *controller = view.controller;
-            self.conniver_creature = Some(view.is_creature());
+    fn capture_subject_characteristics(&mut self, before: &[&ObjectView]) {
+        match &mut self.facts {
+            EventObjectFacts::Controller(controller) => {
+                if let Some(view) = before.iter().find(|view| {
+                    matches!(view.zone, Zone::Battlefield | Zone::Stack)
+                        && view.reference == self.object
+                }) {
+                    *controller = view.controller;
+                    self.conniver_creature = Some(view.is_creature());
+                }
+            }
+            EventObjectFacts::BattlefieldName(name) => {
+                if let Some(view) = before
+                    .iter()
+                    .find(|view| view.zone == Zone::Battlefield && view.reference == self.object)
+                {
+                    *name = view.name();
+                }
+            }
+            _ => {}
         }
     }
 }
@@ -208,7 +219,7 @@ impl Game {
                 {
                     equipment_subjects.push(event.object);
                 }
-                event.capture_controller_and_creature_kind(before);
+                event.capture_subject_characteristics(before);
                 if let EventObjectFacts::DefenderAttackDepartures(saved) = &mut event.facts {
                     for (_, defender, controller) in saved {
                         if let CombatDefender::Planeswalker(object) = *defender
@@ -313,7 +324,7 @@ impl Game {
             item.capture_chosen_cost_creature_departure(before);
             item.visit_with_captured_copies_mut(|packet| {
                 if let Some(event) = &mut packet.event_object {
-                    event.capture_controller_and_creature_kind(before);
+                    event.capture_subject_characteristics(before);
                 }
             });
         });
@@ -428,6 +439,34 @@ impl Game {
             subtype_lki: None,
         });
         packet.refer_objects(entrants.iter().copied());
+    }
+
+    pub(super) fn no_other_creature_shares_entrant_name(
+        &self,
+        player: Player,
+        entrant: ObjectRef,
+        name: &str,
+    ) -> bool {
+        use crate::card_names::same_name;
+        name.is_empty()
+            || !self.state.objects.iter().enumerate().any(|(id, object)| {
+                let id = id as CardId;
+                match object.zone {
+                    Zone::Battlefield => {
+                        object.controller == player
+                            && self.object_ref(id) != entrant
+                            && same_name(name, self.object_name(id))
+                            && self.is_creature(id)
+                    }
+                    Zone::Graveyard => {
+                        object.owner == player
+                            && object.is_card()
+                            && object.card.is_creature()
+                            && same_name(name, self.object_name(id))
+                    }
+                    _ => false,
+                }
+            })
     }
 
     pub(super) fn entry_predicate_matches(

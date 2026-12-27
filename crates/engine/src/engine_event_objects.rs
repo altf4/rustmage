@@ -118,6 +118,8 @@ pub enum EventObjectFacts {
     RevealedCreatureType(crate::cards::CreatureType),
     /// The live entrant's value, refreshed immediately before it departs.
     BattlefieldManaValue(u64),
+    /// Current or last-known public battlefield name of an exact entrant.
+    BattlefieldName(&'static str),
     /// The event subject's exact Equipment at its last battlefield departure.
     AttachedEquipment(Vec<ObjectRef>),
     /// Copiable values of the hand card publicly revealed by this draw trigger.
@@ -825,6 +827,7 @@ impl Game {
                     | EventObjectFacts::ChosenCostCreaturePower(_)
                     | EventObjectFacts::LinkedExileCost(_)
                     | EventObjectFacts::Controller(_)
+                    | EventObjectFacts::BattlefieldName(_)
                     | EventObjectFacts::RevealedCostCreature { .. } => {
                         continue;
                     }
@@ -1068,11 +1071,26 @@ impl Game {
         let StackKind::TriggeredAbility { ability } = p.kind else {
             return true;
         };
-        if p.trigger_definition().triggers()[usize::from(ability)]
+        let condition = p.trigger_definition().triggers()[usize::from(ability)]
             .condition
-            .event()
-            != TriggerCondition::OtherCreatureEntersYouIfGreaterStats
-        {
+            .event();
+        if condition == TriggerCondition::NontokenCreatureEntersYouWithoutSameName {
+            let Some(event) = p.event_object.as_deref() else {
+                return false;
+            };
+            let EventObjectFacts::BattlefieldName(last_name) = event.facts else {
+                return false;
+            };
+            let subject = event.object;
+            let name =
+                if self.on_battlefield(subject.card) && self.object_ref(subject.card) == subject {
+                    self.object_name(subject.card)
+                } else {
+                    last_name
+                };
+            return self.no_other_creature_shares_entrant_name(p.controller, subject, name);
+        }
+        if condition != TriggerCondition::OtherCreatureEntersYouIfGreaterStats {
             return true;
         }
         let Some(e) = p.event_object.as_ref() else {

@@ -1315,6 +1315,7 @@ impl Game {
         }
         // All entries in a simultaneous batch see the same post-event sources.
         let entered = self.object_view(event.after.card);
+        let mut name_is_unique = None;
         if event.token_created {
             // A token's creator is its owner. An entry replacement can give a different
             // player control, and a permanent spell copy becoming a token wasn't created.
@@ -1892,6 +1893,18 @@ impl Game {
                             && (!other_on_entry || !same)
                             && self.entry_predicate_matches(entry, source, &entered)
                     }
+                    TriggerCondition::NontokenCreatureEntersYouWithoutSameName => {
+                        yours
+                            && entered.is_creature()
+                            && !entered.is_token()
+                            && *name_is_unique.get_or_insert_with(|| {
+                                self.no_other_creature_shares_entrant_name(
+                                    entered.controller,
+                                    entered.reference,
+                                    entered.name(),
+                                )
+                            })
+                    }
                     TriggerCondition::OtherCreatureEntersYouIfGreaterStats => {
                         yours
                             && !same
@@ -2025,6 +2038,17 @@ impl Game {
                     let packet = self.state.pending_trigger_mut();
                     packet.entering_object = Some(event.after);
                     packet.entry_spectacle = same && event.spectacle;
+                    if ability.condition.event()
+                        == TriggerCondition::NontokenCreatureEntersYouWithoutSameName
+                    {
+                        packet.set_event_object(EventObjectView {
+                            object: entered.reference,
+                            facts: EventObjectFacts::BattlefieldName(entered.name()),
+                            semantic_objects: None,
+                            conniver_creature: None,
+                            subtype_lki: None,
+                        });
+                    }
                     if (event.before.zone == Zone::Library
                         || event.was_cast && event.cast_origin == Some(Zone::Library))
                         && linear::instructions(ability.program).any(|instruction| {

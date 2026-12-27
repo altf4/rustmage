@@ -13640,6 +13640,9 @@ pub enum TriggerCondition {
     YouCreateTokenWithSubtype(&'static str),
     OtherFilteredEntersYou(EntryPredicate),
     FilteredEntersYou(EntryPredicate),
+    /// The nontoken entrant has no shared name with another controlled creature
+    /// or a creature card in the controller's graveyard, also checked at resolution.
+    NontokenCreatureEntersYouWithoutSameName,
     FilteredEntersOpponent(EntryPredicate),
     /// Each matching entrant, regardless of its controller.
     FilteredEntersAny(EntryPredicate),

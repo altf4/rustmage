@@ -651,3 +651,130 @@ fn moving_one_counter_requires_two_distinct_legal_targets_and_pays_before_the_aw
         assert_eq!(game.counter_count(recipient, CounterKind::PlusOne), 0);
     }
 }
+
+const UNIQUE_NAME_PROVIDER: CardRules = CardRules {
+    effect: Effect::Permanent,
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::NontokenCreatureEntersYouWithoutSameName,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+    }],
+    ..CardRules::EMPTY
+};
+
+fn resolve_next(game: &mut Game) {
+    act(game, Action::Pass);
+    act(game, Action::Pass);
+}
+
+#[test]
+fn entry_name_trigger_uses_live_controller_owned_graveyard_and_token_names() {
+    let def = Card::from_name("Glorious Anthem").unwrap();
+    let bears = Card::from_name("Grizzly Bears").unwrap();
+    let _rules = fixture_rules::activate(&[(def, &UNIQUE_NAME_PROVIDER)]);
+    for player in [Player::P0, Player::P1] {
+        let mut game = scenario(player);
+        spawn(&mut game, player, def, Zone::Battlefield);
+        put(
+            &mut game,
+            player.other(),
+            "Grizzly Bears",
+            Zone::Battlefield,
+        );
+        put(&mut game, player.other(), "Grizzly Bears", Zone::Graveyard);
+        let entrant = spawn(&mut game, player, bears, Zone::Hand);
+        let start = game.snapshot();
+
+        cast(&mut game, entrant, None);
+        resolve_next(&mut game);
+        assert_eq!(game.state.stack.len(), 1);
+        settle(&mut game);
+        assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 1);
+
+        game.restore(&start).unwrap();
+        put(&mut game, player, "Grizzly Bears", Zone::Graveyard);
+        cast(&mut game, entrant, None);
+        resolve_next(&mut game);
+        assert!(game.state.stack.is_empty());
+        assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 0);
+
+        game.restore(&start).unwrap();
+        game.stage_copy_creation(player, CopyRecipe::new(bears), 1);
+        game.advance_replacements(false);
+        game.prepare_triggers();
+        assert!(game.state.stack.is_empty());
+        assert_eq!(game.controlled_token_ids(player).count(), 1);
+        cast(&mut game, entrant, None);
+        resolve_next(&mut game);
+        assert!(game.state.stack.is_empty());
+        assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 0);
+
+        game.restore(&start).unwrap();
+        let other_entrant = spawn(&mut game, player.other(), bears, Zone::Exile);
+        let mut first = game.entry_move(entrant, Zone::Battlefield, false);
+        let mut second = game.entry_move(other_entrant, Zone::Battlefield, false);
+        first.controller = player;
+        second.controller = player;
+        game.stage_entries(vec![first, second], None);
+        game.advance_entries();
+        game.prepare_triggers();
+        assert!(game.state.stack.is_empty());
+        assert_eq!(game.object_view(other_entrant).controller, player);
+        assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 0);
+    }
+}
+
+#[test]
+fn entry_name_trigger_rechecks_the_exact_creature_and_its_last_battlefield_name() {
+    let def = Card::from_name("Glorious Anthem").unwrap();
+    let giant = Card::from_name("Hill Giant").unwrap();
+    let _rules = fixture_rules::activate(&[(def, &UNIQUE_NAME_PROVIDER)]);
+    for player in [Player::P0, Player::P1] {
+        let mut game = scenario(player);
+        let provider = spawn(&mut game, player, def, Zone::Battlefield);
+        let entrant = put(&mut game, player, "Grizzly Bears", Zone::Hand);
+        let owned_giant = spawn(&mut game, player, giant, Zone::Graveyard);
+        let foreign_copy = put(
+            &mut game,
+            player.other(),
+            "Grizzly Bears",
+            Zone::Battlefield,
+        );
+        cast(&mut game, entrant, None);
+        resolve_next(&mut game);
+        let exact = game.object_ref(entrant);
+        assert_eq!(game.state.stack.len(), 1);
+        let waiting = game.snapshot();
+
+        game.record_control(game.object_ref(foreign_copy), player, None);
+        settle(&mut game);
+        assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 0);
+
+        game.restore(&waiting).unwrap();
+        game.move_object(entrant, Zone::Graveyard);
+        assert_ne!(game.object_ref(entrant), exact);
+        settle(&mut game);
+        assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 0);
+
+        game.restore(&waiting).unwrap();
+        game.apply_temporary_copy(exact, CopyRecipe::new(giant), CopyDeadline::EndOfTurn);
+        assert_eq!(game.object_name(entrant), "Hill Giant");
+        game.move_object(entrant, Zone::Exile);
+        settle(&mut game);
+        assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 0);
+        assert_eq!(game.object_view(owned_giant).zone, Zone::Graveyard);
+
+        game.restore(&waiting).unwrap();
+        game.move_object(entrant, Zone::Exile);
+        game.move_object(provider, Zone::Exile);
+        settle(&mut game);
+        assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 1);
+
+        game.restore(&waiting).unwrap();
+        game.move_object(entrant, Zone::Exile);
+        game.move_object(entrant, Zone::Battlefield);
+        assert_ne!(game.object_ref(entrant), exact);
+        settle(&mut game);
+        assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 1);
+    }
+}
