@@ -6,6 +6,7 @@ mod dom_blue_gold_engine;
 mod dom_cards_black_red_advanced;
 mod dom_cards_black_red_basics;
 mod dom_cards_black_red_interactions;
+mod dom_cards_black_red_reprints;
 mod dom_cards_black_red_sagas;
 mod dom_cards_blue_gold;
 mod dom_cards_blue_gold_delayed;

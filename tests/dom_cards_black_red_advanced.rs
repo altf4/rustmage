@@ -410,7 +410,7 @@ fn urgoros_resolves_random_discard_or_draw_and_phoenix_attacks_only_after_a_decl
         assert_eq!(g.state.players[Q.index()].life, 16);
         assert_eq!(
             g.state.players[P.index()].cards_drawn_this_turn,
-            u32::from(!with_hand)
+            u64::from(!with_hand)
         );
         if let Some(card) = held {
             assert_eq!(g.object_view(card).zone, Zone::Graveyard);

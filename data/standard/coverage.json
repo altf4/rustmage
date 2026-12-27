@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "676b3f7840b8d5949d87e78ef08d737b10fa128c2395ed037e95be9434b6e812",
+  "catalogue_version": "a3572b835fdddbc0149900ba19090e91e409388273d14b009cd29b7ec8bbc8fa",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 11038,
+  "implemented_total": 11039,
   "token_definitions": 400,
   "emblem_definitions": 48,
   "adventure_definitions": 105,
@@ -87026,8 +87026,8 @@
     {
       "name": "Navigator's Compass",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dom/navigator_s_compass.rs",
       "set": "dom"
     },
