@@ -8287,6 +8287,11 @@ pub enum Instruction {
         subtype: &'static str,
         skip: usize,
     },
+    /// Test the exact source's current or last-known subtype, including Kindred sources.
+    IfSourceSubtype {
+        subtype: &'static str,
+        skip: usize,
+    },
     /// Skip unless the subject is one exact permanent that can receive counters.
     IfSubjectCanReceiveCounters {
         subject: Subject,

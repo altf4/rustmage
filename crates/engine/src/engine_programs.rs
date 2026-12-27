@@ -16131,18 +16131,19 @@ impl Game {
                 Instruction::MoveCountersFromSource { kind, amount } => {
                     self.move_counters_from_source(&item, kind, amount)
                 }
-                Instruction::IfSourceCreatureSubtype { subtype, skip } => {
+                Instruction::IfSourceCreatureSubtype { subtype, skip }
+                | Instruction::IfSourceSubtype { subtype, skip } => {
+                    let requires_creature =
+                        matches!(instruction, Instruction::IfSourceCreatureSubtype { .. });
                     let matches = item.source.is_some_and(|source| {
                         if self.on_battlefield(source.id)
                             && self.object_ref(source.id) == source.object
                         {
-                            self.is_creature(source.id) && self.has_subtype(source.id, subtype)
+                            (!requires_creature || self.is_creature(source.id))
+                                && self.has_subtype(source.id, subtype)
                         } else {
-                            source.facts.kinds & 1 != 0
-                                && source
-                                    .facts
-                                    .granted_subtypes
-                                    .has(source.facts.card, subtype)
+                            (!requires_creature || source.facts.is_creature())
+                                && source.facts.has_subtype(subtype)
                         }
                     });
                     if !matches {

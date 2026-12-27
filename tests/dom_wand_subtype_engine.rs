@@ -37,7 +37,7 @@ const WAND: CardRules = CardRules {
                 },
             ])),
             program: &[
-                Instruction::IfSourceCreatureSubtype {
+                Instruction::IfSourceSubtype {
                     subtype: "Wizard",
                     skip: 2,
                 },
