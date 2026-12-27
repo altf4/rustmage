@@ -29,6 +29,7 @@ const ORDINARY: CardRules = opener(2, 2);
 pub(super) fn exercise(audit: &mut Audit) {
     sacrifice_exact_declared_combatants(audit);
     defend_against_two_attackers(audit);
+    trample_over_a_shared_blocker(audit);
     let mut t = Deal::new(&["Grizzly Bears", "Bear Cub"])
         .other(&[STARTER, "Hill Giant", "Goblin Piker"])
         .rules("Grizzly Bears", &ENLIST)
@@ -193,4 +194,50 @@ fn defend_against_two_attackers(audit: &mut Audit) {
     };
     t.raw(assign(37), assign(range.maximum + 1));
     t.first(K::Damage);
+}
+
+fn trample_over_a_shared_blocker(audit: &mut Audit) {
+    const TRAMPLE: CardRules = CardRules {
+        keywords: Keywords::TRAMPLE,
+        ..opener(4, 6)
+    };
+    const TWO: CardRules = CardRules {
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::CanBlockTwoAttackers],
+        }],
+        ..opener(1, 3)
+    };
+    let mut t = Deal::new(&["Grizzly Bears", "Bear Cub"])
+        .other(&[STARTER, "Hill Giant"])
+        .rules("Grizzly Bears", &TRAMPLE)
+        .rules("Bear Cub", &TRAMPLE)
+        .rules("Hill Giant", &TWO)
+        .begin(audit);
+    t.open();
+    t.until(K::Attackers);
+    let attackers = [t.id("Grizzly Bears"), t.id("Bear Cub")];
+    for card in attackers {
+        t.act(Action::Attack { card });
+    }
+    t.act(Action::FinishAttackers);
+    t.until(K::Blockers);
+    let blocker = t.id("Hill Giant");
+    for attacker in attackers {
+        t.act(Action::Block { blocker, attacker });
+    }
+    t.act(Action::FinishBlockers);
+    t.until(K::Damage);
+    let target = Target::Card(blocker);
+    assert_eq!(t.game().damage_assignment_range().unwrap().minimum, 0);
+    t.act(Action::AssignDamage { target, amount: 0 });
+    assert_eq!(t.game().damage_assignment_range().unwrap().minimum, 3);
+    t.act(Action::AssignDamage { target, amount: 3 });
+    let defender = t.game().damage_assignment_range().unwrap();
+    t.act(Action::AssignDamage {
+        target: defender.target,
+        amount: 0,
+    });
+    assert_eq!(t.game().state.players[P1.index()].life, 15);
 }

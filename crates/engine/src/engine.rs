@@ -601,6 +601,8 @@ mod special_mana_payments;
 pub use payment_attempt::{AttemptOutcome, AttemptOutcomeView, AttemptStage, AttemptView};
 use special_mana_payments::special_mana_payments;
 pub use special_mana_payments::{ManaPaymentAction, ManaPaymentChoice};
+#[path = "engine_damage_assignment.rs"]
+mod damage_assignment;
 #[doc(hidden)]
 #[path = "engine_damage_triggers.rs"]
 pub mod damage_triggers;
@@ -2681,11 +2683,22 @@ type Attacker = AttackDeclaration;
 struct DamageChoice {
     source: DamageSource,
     defender: Option<CombatDefender>,
-    recipients: legality_work::Rows<CardId>,
+    recipients: legality_work::Rows<DamageRecipient>,
+    next_recipient: usize,
     remaining: i128,
+    reserved: i128,
     trample: bool,
+    shared_blocker: bool,
     prior_blockers_lethal: bool,
     as_unblocked_available: bool,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct DamageRecipient {
+    card: CardId,
+    lethal: i128,
+    minimum: i128,
 }
 
 /// Damage-relevant characteristics captured while a source exists in its zone.
@@ -5817,27 +5830,7 @@ impl Game {
         if self.state.pending != Pending::Damage {
             return None;
         }
-        let choice = self.state.damage_choices.last()?;
-        let &first = choice.recipients.first()?;
-        if choice.as_unblocked_available {
-            return None;
-        }
-        let minimum = if choice.recipients.len() == 1 && choice.trample {
-            if choice.prior_blockers_lethal {
-                self.lethal_assignment(choice.source, first)
-                    .min(choice.remaining)
-            } else {
-                choice.remaining
-            }
-        } else {
-            0
-        };
-        Some(DamageAssignmentRange {
-            source: choice.source.reference,
-            target: Target::Card(first),
-            minimum,
-            maximum: choice.remaining,
-        })
+        self.combat_damage_range()
     }
     /// Reuse the caller's buffer. See legal_action_space for partial
     /// menus and numeric domains.
@@ -9008,7 +9001,7 @@ impl Game {
                     }
                 } else {
                     let lethal = self
-                        .lethal_assignment(choice.source, choice.recipients[0])
+                        .combat_damage_lethal_hint(choice)
                         .clamp(range.minimum, range.maximum);
                     let mut prior = None;
                     for amount in [range.minimum, lethal, range.maximum] {
@@ -12018,35 +12011,10 @@ impl Game {
                 self.advance_damage_choices();
             }
             Action::AssignDamage { target, amount } => {
-                let Target::Card(blocker) = target else {
+                let Target::Card(recipient) = target else {
                     unreachable!()
                 };
-                let source = self
-                    .state
-                    .damage_choices
-                    .last()
-                    .ok_or(Error::InvalidState("damage choices"))?
-                    .source;
-                let lethal = amount >= self.lethal_assignment(source, blocker);
-                self.queue_hit(source, target, amount, true);
-                let choice = self
-                    .state
-                    .damage_choices
-                    .last_mut()
-                    .ok_or(Error::InvalidState("damage choices"))?;
-                choice.remaining -= amount;
-                choice.recipients.remove(0);
-                choice.prior_blockers_lethal &= lethal;
-                if choice.recipients.is_empty() {
-                    let choice = self
-                        .state
-                        .damage_choices
-                        .pop()
-                        .ok_or(Error::InvalidState("damage choices"))?;
-                    if let Some(target) = self.combat_defender_target(choice.defender) {
-                        self.queue_hit(source, target, choice.remaining, true);
-                    }
-                }
+                self.commit_combat_damage_assignment(recipient, amount);
                 self.advance_damage_choices();
             }
             Action::ChoosePermanentType {
@@ -15984,6 +15952,7 @@ impl Game {
         }
     }
 
+    #[cfg(feature = "test-support")]
     fn lethal_assignment(&self, source: DamageSource, blocker: CardId) -> i128 {
         self.lethal_damage_to_creature(blocker, source.keywords.contains(Keywords::DEATHTOUCH))
     }
@@ -16171,6 +16140,7 @@ impl Game {
                 }
             }
         }
+        let mut lethal = linear::IdMap::default();
         // Choices are consumed from the end. The turn player must finish
         // assigning before the other player makes any allocations (CR 510.1).
         for &blocker in self.state.blocking.iter().rev() {
@@ -16186,9 +16156,12 @@ impl Game {
                 self.state.damage_choices.push(DamageChoice {
                     source,
                     defender: None,
-                    recipients: opponents.clone().into(),
+                    recipients: self.combat_damage_recipients(opponents, &mut lethal),
+                    next_recipient: 0,
                     remaining: amount,
+                    reserved: 0,
                     trample: false,
+                    shared_blocker: false,
                     prior_blockers_lethal: true,
                     as_unblocked_available: false,
                 });
@@ -16226,13 +16199,24 @@ impl Game {
             } else if power > 0 {
                 let as_unblocked_available = (defender.is_some() || !blockers.is_empty())
                     && self.may_assign_combat_damage_as_unblocked(attacker.card);
-                if as_unblocked_available || !blockers.is_empty() {
+                let shared_blocker = blockers.iter().any(|&blocker| {
+                    attackers_by_blocker
+                        .get(u128::from(blocker))
+                        .is_some_and(|attackers| attackers.len() == 2)
+                });
+                if shared_blocker && !trample && !as_unblocked_available && blockers.len() == 1 {
+                    // This hit is compulsory and counts toward the other attacker's trample.
+                    self.queue_hit(source, Target::Card(blockers[0]), power, true);
+                } else if as_unblocked_available || !blockers.is_empty() {
                     self.state.damage_choices.push(DamageChoice {
                         source,
                         defender: attacker.defender,
-                        recipients: blockers.to_vec().into(),
+                        recipients: self.combat_damage_recipients(blockers, &mut lethal),
+                        next_recipient: 0,
                         remaining: power,
+                        reserved: 0,
                         trample,
+                        shared_blocker,
                         prior_blockers_lethal: true,
                         as_unblocked_available,
                     });
@@ -16243,38 +16227,29 @@ impl Game {
     }
 
     fn advance_damage_choices(&mut self) {
-        while let Some(choice) = self.state.damage_choices.last() {
-            if choice.as_unblocked_available {
+        while let Some(choice) = self.state.damage_choices.last_mut() {
+            if choice.as_unblocked_available && choice.reserved == 0 {
                 self.state.pending = Pending::Damage;
                 return;
             }
-            // A still-blocked attacker with no remaining blockers and no
-            // alternative assignment deals no damage (CR510.1c).
-            if choice.recipients.is_empty() {
+            choice.as_unblocked_available = false;
+            // The only way to assign when every blocker has left is an optional
+            // as-unblocked choice, or trample (already handled during preparation).
+            if choice.next_recipient == choice.recipients.len() {
                 self.state.damage_choices.pop();
                 continue;
             }
-            let forced = choice.remaining == 0
-                || (choice.recipients.len() == 1
-                    && (!choice.trample
-                        || !choice.prior_blockers_lethal
-                        || choice.remaining
-                            <= self.lethal_assignment(choice.source, choice.recipients[0])));
-            if !forced {
+            let range = self
+                .combat_damage_range()
+                .or_rollback("damage assignment range");
+            if range.minimum != range.maximum {
                 self.state.pending = Pending::Damage;
                 return;
             }
-            let choice = self
-                .state
-                .damage_choices
-                .pop()
-                .or_rollback("damage choices");
-            self.queue_hit(
-                choice.source,
-                Target::Card(choice.recipients[0]),
-                choice.remaining,
-                true,
-            );
+            let Target::Card(recipient) = range.target else {
+                unreachable!()
+            };
+            self.commit_combat_damage_assignment(recipient, range.minimum);
         }
         self.deal_combat_damage();
     }
@@ -18708,7 +18683,7 @@ impl Game {
             + s.damage_choices.len() * std::mem::size_of::<DamageChoice>()
             + s.damage_choices
                 .iter()
-                .map(|d| d.recipients.len() * std::mem::size_of::<CardId>())
+                .map(|d| d.recipients.len() * std::mem::size_of::<DamageRecipient>())
                 .sum::<usize>()
     }
 }

@@ -1840,3 +1840,232 @@ fn exiling_a_controlled_nontoken_subset_counts_only_live_return_linked_cards() {
     assert_eq!(game.object_view(borrowed).zone, Zone::Battlefield);
     assert_eq!(game.object_view(borrowed).controller, other);
 }
+
+const TRAMPLE_ATTACKER: CardRules = CardRules {
+    effect: Effect::Creature(4, 6),
+    keywords: Keywords::TRAMPLE,
+    ..CardRules::EMPTY
+};
+const ORDINARY_ATTACKER: CardRules = CardRules {
+    effect: Effect::Creature(3, 6),
+    ..CardRules::EMPTY
+};
+const DEATHTOUCH_ATTACKER: CardRules = CardRules {
+    effect: Effect::Creature(1, 6),
+    keywords: Keywords::DEATHTOUCH,
+    ..CardRules::EMPTY
+};
+const TWO_SMALL_BLOCKS: CardRules = CardRules {
+    effect: Effect::Creature(1, 3),
+    ..TWO_BLOCKS
+};
+
+fn double_blocks(game: &mut Game, attackers: [CardId; 2], blockers: &[CardId]) {
+    attack_all(game, &attackers);
+    for &blocker in blockers {
+        for attacker in attackers {
+            act(game, Action::Block { blocker, attacker });
+        }
+    }
+    act(game, Action::FinishBlockers);
+    pass_pair(game);
+}
+
+#[test]
+fn a_forced_shared_blocker_hit_covers_trample_in_either_attack_order() {
+    let knight = named("Grizzly Bears");
+    let trample = named("Hill Giant");
+    let ally = named("Goblin Piker");
+    for ally_rules in [&ORDINARY_ATTACKER, &DEATHTOUCH_ATTACKER] {
+        let _rules = fixture_rules::activate(&[
+            (knight, &TWO_SMALL_BLOCKS),
+            (trample, &TRAMPLE_ATTACKER),
+            (ally, ally_rules),
+        ]);
+        for attacker in [Player::P0, Player::P1] {
+            let defender = attacker.other();
+            for reverse in [false, true] {
+                let mut game = scenario(attacker);
+                let trampler = spawn(&mut game, attacker, trample, Zone::Battlefield);
+                let partner = spawn(&mut game, attacker, ally, Zone::Battlefield);
+                let blocker = spawn(&mut game, defender, knight, Zone::Battlefield);
+                let attackers = if reverse {
+                    [partner, trampler]
+                } else {
+                    [trampler, partner]
+                };
+                double_blocks(&mut game, attackers, &[blocker]);
+                let range = game.damage_assignment_range().unwrap();
+                assert_eq!(range.source, game.object_ref(trampler));
+                assert_eq!(range.target, Target::Card(blocker));
+                assert_eq!((range.minimum, range.maximum), (0, 4));
+                act(
+                    &mut game,
+                    Action::AssignDamage {
+                        target: range.target,
+                        amount: 0,
+                    },
+                );
+                let defend = game.damage_assignment_range().unwrap();
+                act(
+                    &mut game,
+                    Action::AssignDamage {
+                        target: defend.target,
+                        amount: 0,
+                    },
+                );
+                assert_eq!(game.state.players[defender.index()].life, 16);
+                assert_eq!(game.object_view(blocker).zone, Zone::Graveyard);
+            }
+        }
+    }
+}
+
+#[test]
+fn two_tramplers_reserve_exact_lethal_damage_and_restore_either_spill() {
+    let knight = named("Grizzly Bears");
+    let trample = named("Hill Giant");
+    let _rules =
+        fixture_rules::activate(&[(knight, &TWO_SMALL_BLOCKS), (trample, &TRAMPLE_ATTACKER)]);
+    let attacker = Player::P0;
+    let defender = attacker.other();
+    let mut game = scenario(attacker);
+    let first = spawn(&mut game, attacker, trample, Zone::Battlefield);
+    let second = spawn(&mut game, attacker, trample, Zone::Battlefield);
+    let blocker = spawn(&mut game, defender, knight, Zone::Battlefield);
+    double_blocks(&mut game, [second, first], &[blocker]);
+    let range = game.damage_assignment_range().unwrap();
+    assert_eq!(range.source, game.object_ref(first));
+    assert_eq!((range.minimum, range.maximum), (0, 4));
+    assert!(game.observe(defender).damage_assignment.is_none());
+    let zero = Action::AssignDamage {
+        target: range.target,
+        amount: 0,
+    };
+    let before = game.snapshot();
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|action| *action == zero)
+        .unwrap();
+    let mut indexed = game.clone();
+    indexed
+        .apply_index(attacker, game.revision(), index)
+        .unwrap();
+    act(&mut game, zero.clone());
+    assert!(game.snapshot() == indexed.snapshot());
+    let range = game.damage_assignment_range().unwrap();
+    assert_eq!(range.source, game.object_ref(second));
+    assert_eq!((range.minimum, range.maximum), (3, 4));
+    reject(&mut game, zero);
+    act(
+        &mut game,
+        Action::AssignDamage {
+            target: range.target,
+            amount: 3,
+        },
+    );
+    let defend = game.damage_assignment_range().unwrap();
+    act(
+        &mut game,
+        Action::AssignDamage {
+            target: defend.target,
+            amount: 0,
+        },
+    );
+    assert_eq!(game.state.players[defender.index()].life, 15);
+    assert_eq!(game.object_view(blocker).zone, Zone::Graveyard);
+
+    game.restore(&before).unwrap();
+    act(
+        &mut game,
+        Action::AssignDamage {
+            target: range.target,
+            amount: 3,
+        },
+    );
+    let range = game.damage_assignment_range().unwrap();
+    assert_eq!((range.minimum, range.maximum), (0, 4));
+    act(
+        &mut game,
+        Action::AssignDamage {
+            target: range.target,
+            amount: 0,
+        },
+    );
+    let defend = game.damage_assignment_range().unwrap();
+    act(
+        &mut game,
+        Action::AssignDamage {
+            target: defend.target,
+            amount: 0,
+        },
+    );
+    assert_eq!(game.state.players[defender.index()].life, 15);
+}
+
+#[test]
+fn multiple_shared_blockers_reserve_from_one_future_trampler_budget() {
+    const LARGE_TRAMPLER: CardRules = CardRules {
+        effect: Effect::Creature(7, 6),
+        ..TRAMPLE_ATTACKER
+    };
+    let knight = named("Grizzly Bears");
+    let large = named("Bear Cub");
+    let small = named("Hill Giant");
+    let _rules = fixture_rules::activate(&[
+        (knight, &TWO_SMALL_BLOCKS),
+        (large, &LARGE_TRAMPLER),
+        (small, &TRAMPLE_ATTACKER),
+    ]);
+    let attacker = Player::P0;
+    let defender = attacker.other();
+    let mut game = scenario(attacker);
+    let first = spawn(&mut game, attacker, large, Zone::Battlefield);
+    let future = spawn(&mut game, attacker, small, Zone::Battlefield);
+    let a = spawn(&mut game, defender, knight, Zone::Battlefield);
+    let b = spawn(&mut game, defender, knight, Zone::Battlefield);
+    double_blocks(&mut game, [future, first], &[a, b]);
+    let range = game.damage_assignment_range().unwrap();
+    assert_eq!(range.source, game.object_ref(first));
+    assert_eq!(range.target, Target::Card(a));
+    act(
+        &mut game,
+        Action::AssignDamage {
+            target: range.target,
+            amount: 0,
+        },
+    );
+    let range = game.damage_assignment_range().unwrap();
+    assert_eq!(range.target, Target::Card(b));
+    assert_eq!((range.minimum, range.maximum), (2, 7));
+    reject(
+        &mut game,
+        Action::AssignDamage {
+            target: range.target,
+            amount: 1,
+        },
+    );
+    act(
+        &mut game,
+        Action::AssignDamage {
+            target: range.target,
+            amount: 2,
+        },
+    );
+    // The next two assignments, 3 and 1, exhaust the future source.
+    assert_eq!(game.actor(), Some(defender));
+    for _ in 0..2 {
+        let defend = game.damage_assignment_range().unwrap();
+        act(
+            &mut game,
+            Action::AssignDamage {
+                target: defend.target,
+                amount: 0,
+            },
+        );
+    }
+    assert_eq!(game.state.players[defender.index()].life, 15);
+    assert_eq!(game.object_view(a).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(b).zone, Zone::Graveyard);
+}
