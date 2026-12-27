@@ -1,0 +1,214 @@
+//! Shared Dominaria white target and battlefield-batch effects.
+use crate::support::*;
+use rustmage as _;
+use rustmage_core::{cards::authored::CardRules, cards::*, engine::*};
+
+const GREATEST_CREATURE: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
+    base: &TargetRule::creature_you_control(),
+    predicate: &TargetPredicate::GreatestPowerYouControl,
+}));
+const GREATER_CHAPTERS: CardRules = CardRules {
+    effect: Effect::Permanent,
+    triggers: &[
+        TriggeredAbility {
+            condition: TriggerCondition::Chapter { number: 1 },
+            targets: GREATEST_CREATURE,
+            program: &[Instruction::PutCounters {
+                subject: Subject::Targets,
+                kind: CounterKind::PlusOne,
+                amount: 1,
+            }],
+        },
+        TriggeredAbility {
+            condition: TriggerCondition::Chapter { number: 3 },
+            targets: GREATEST_CREATURE,
+            program: &[Instruction::GrantKeywords {
+                subject: Subject::Targets,
+                keywords: Keywords::FLYING
+                    .union(Keywords::FIRST_STRIKE)
+                    .union(Keywords::LIFELINK),
+            }],
+        },
+    ],
+    ..CardRules::EMPTY
+};
+const NEGATIVE_TWO: CardRules = CardRules {
+    effect: Effect::Creature(-2, 5),
+    ..CardRules::EMPTY
+};
+const NEGATIVE_THREE: CardRules = CardRules {
+    effect: Effect::Creature(-3, 5),
+    ..CardRules::EMPTY
+};
+const MASS_EXILE: CardRules = CardRules {
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::ExileNonlegendaryNonlands]),
+    ..CardRules::EMPTY
+};
+
+fn pass_pair(game: &mut Game) {
+    act(game, Action::Pass);
+    act(game, Action::Pass);
+}
+
+fn target(card: CardId) -> Action {
+    Action::ChooseTarget {
+        target: Target::Card(card),
+    }
+}
+
+#[test]
+fn greatest_power_target_uses_signed_ties_and_rechecks_the_board_at_resolution() {
+    let saga = Card::from_name("The World Spell").unwrap();
+    let tied = Card::from_name("Bear Cub").unwrap();
+    let lower = Card::from_name("Centaur Courser").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (saga, &GREATER_CHAPTERS),
+        (tied, &NEGATIVE_TWO),
+        (lower, &NEGATIVE_THREE),
+    ]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let saga = spawn(&mut game, player, saga, Zone::Hand);
+    let first = spawn(&mut game, player, tied, Zone::Battlefield);
+    let second = spawn(&mut game, player, tied, Zone::Battlefield);
+    let lower_creature = spawn(&mut game, player, lower, Zone::Battlefield);
+    let opponent = put(&mut game, player.other(), "Hill Giant", Zone::Battlefield);
+    let growth = put(&mut game, player, "Titanic Growth", Zone::Hand);
+    for _ in 0..128 {
+        spawn(&mut game, player, lower, Zone::Battlefield);
+    }
+    assert_eq!(stats(&game, first).0, -2);
+    assert_eq!(stats(&game, lower_creature).0, -3);
+    cast(&mut game, saga, None);
+    pass_pair(&mut game);
+    Game::take_greatest_power_target_walks();
+    let offered = game.legal_actions();
+    assert_eq!(Game::take_greatest_power_target_walks(), 1);
+    assert_eq!(
+        offered
+            .into_iter()
+            .filter(|action| matches!(action, Action::ChooseTarget { .. }))
+            .collect::<Vec<_>>(),
+        vec![target(first), target(second)]
+    );
+    reject(&mut game, target(lower_creature));
+    reject(&mut game, target(opponent));
+
+    act(&mut game, target(first));
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut game, Action::FinishTargets);
+    }
+    let mut changed = game.clone();
+    cast(&mut changed, growth, Some(Target::Card(lower_creature)));
+    settle(&mut changed);
+    assert_eq!(stats(&changed, lower_creature).0, 1);
+    assert_eq!(changed.counter_count(first, CounterKind::PlusOne), 0);
+    assert_eq!(changed.counter_count(second, CounterKind::PlusOne), 0);
+    settle(&mut game);
+    assert_eq!(game.counter_count(first, CounterKind::PlusOne), 1);
+
+    game.add_counter(saga, CounterKind::Lore, 1);
+    game.begin_step(Step::Main1);
+    game.give_priority();
+    game.prepare_triggers();
+    assert!(game.legal_actions().contains(&target(first)));
+    reject(&mut game, target(second));
+    act(&mut game, target(first));
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut game, Action::FinishTargets);
+    }
+    settle(&mut game);
+    assert!(
+        game.keywords(first).contains(
+            Keywords::FLYING
+                .union(Keywords::FIRST_STRIKE)
+                .union(Keywords::LIFELINK)
+        )
+    );
+    assert!(!game.keywords(second).contains(Keywords::FLYING));
+    assert_eq!(game.object_view(saga).zone, Zone::Graveyard);
+}
+
+#[test]
+fn nonlegendary_nonland_exile_uses_live_types_and_one_simultaneous_batch() {
+    let spell = Card::from_name("Root Snare").unwrap();
+    let _rules = fixture_rules::activate(&[(spell, &MASS_EXILE)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    game.state.players[player.index()].mana = [20; 6];
+    let observer = put(
+        &mut game,
+        player,
+        "Ketramose, the New Dawn",
+        Zone::Battlefield,
+    );
+    let oath = put(&mut game, player, "Oath of Kaya", Zone::Battlefield);
+    let copy = put(&mut game, player.other(), "Bear Cub", Zone::Battlefield);
+    let hall = put(&mut game, player, "Hall of Storm Giants", Zone::Battlefield);
+    let plains = put(&mut game, player.other(), "Plains", Zone::Battlefield);
+    let artifact = put(&mut game, player, "Witching Well", Zone::Battlefield);
+    let enchantment = put(
+        &mut game,
+        player.other(),
+        "Colossal Majesty",
+        Zone::Battlefield,
+    );
+    let resistant = put(
+        &mut game,
+        player.other(),
+        "Nullhide Ferox",
+        Zone::Battlefield,
+    );
+    let polymorph = put(&mut game, player, "True Polymorph", Zone::Hand);
+    let tokens = put(&mut game, player, "Raise the Alarm", Zone::Hand);
+    let blast = spawn(&mut game, player, spell, Zone::Hand);
+    let top = game.top_library_card(player).unwrap();
+
+    announce(
+        &mut game,
+        polymorph,
+        &[Target::Card(copy), Target::Card(observer)],
+    );
+    settle(&mut game);
+    assert!(game.object_view(copy).is_legendary());
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: hall,
+            ability: 1,
+            counter_payment: Counters::default(),
+        },
+    );
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut game);
+    }
+    settle(&mut game);
+    assert_eq!(game.object_view(hall).kinds & 3, 3);
+    cast(&mut game, tokens, None);
+    settle(&mut game);
+    let token_ids: Vec<_> = game.controlled_token_ids(player).collect();
+    assert_eq!(token_ids.len(), 2);
+    let excluded = [observer, oath, copy, hall, plains].map(|id| (id, game.object_ref(id)));
+
+    cast(&mut game, blast, None);
+    pass_pair(&mut game);
+    for id in [artifact, enchantment, resistant] {
+        assert_eq!(game.object_view(id).zone, Zone::Exile);
+    }
+    for id in token_ids {
+        assert_eq!(game.object_view(id).zone, Zone::Outside);
+    }
+    for (id, reference) in excluded {
+        assert_eq!(game.object_ref(id), reference);
+        assert_eq!(game.object_view(id).zone, Zone::Battlefield);
+    }
+    let stack = game.observe(player).stack;
+    assert_eq!(stack.len(), 1, "one exile batch triggers Ketramose once");
+    assert_eq!(
+        stack[0].source_identity().unwrap().0,
+        game.object_ref(observer)
+    );
+    settle(&mut game);
+    assert_eq!(game.object_view(top).zone, Zone::Hand);
+    assert_eq!(game.state.players[player.index()].life, 19);
+}

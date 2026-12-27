@@ -12393,6 +12393,7 @@ impl Game {
                 }
                 Instruction::ExileAllCreaturesCount => self.exile_all_creatures_count(),
                 Instruction::ExileMulticoloredPermanents => self.exile_multicolored_permanents(),
+                Instruction::ExileNonlegendaryNonlands => self.exile_nonlegendary_nonlands(),
                 Instruction::ExileColoredPermanentsAtMost(maximum) => {
                     let maximum = self.item_amount(maximum, &item);
                     let moves = self

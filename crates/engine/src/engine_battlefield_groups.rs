@@ -548,6 +548,17 @@ impl Game {
         self.move_battlefield_ids(ids, true);
     }
 
+    pub(super) fn exile_nonlegendary_nonlands(&mut self) {
+        let query = self.characteristic_query();
+        let ids = (0..self.state.objects.len())
+            .map(|index| index as CardId)
+            .filter(|&id| {
+                self.on_battlefield(id) && query.kinds(id) & 2 == 0 && !query.legendary(id)
+            })
+            .collect();
+        self.move_battlefield_ids(ids, true);
+    }
+
     pub(super) fn exile_source_and_battlefield_group(
         &mut self,
         item: &SpellView,

@@ -858,6 +858,8 @@ pub enum TargetPredicate {
     PowerAtLeast(i32),
     PowerAtMost(i32),
     PowerAtMostStat(StatValue),
+    /// A creature you control tied for the greatest current signed power among your creatures.
+    GreatestPowerYouControl,
     ToughnessAtLeast(i32),
     ToughnessAtMost(i32),
     ToughnessAtMostStat(StatValue),
@@ -7508,6 +7510,8 @@ pub enum Instruction {
     ExileColoredPermanentsAtMost(AmountValue),
     /// Exile the current permanents of two or more colors simultaneously.
     ExileMulticoloredPermanents,
+    /// Exile every live nonland, nonlegendary permanent in one batch.
+    ExileNonlegendaryNonlands,
     DeployHandCreaturesEach,
     /// The controller privately chooses any number of creature cards in hand.
     DeployControllerHandCreatures,
