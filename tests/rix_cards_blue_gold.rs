@@ -254,12 +254,8 @@ fn augur_and_silvergill_make_real_private_choices() {
     reach(&mut game, |game| game.legal_actions().contains(&first));
     assert!(game.observe(O).effect_choice.is_none());
     act(&mut game, first);
-    act(
-        &mut game,
-        Action::ChooseEffectObject {
-            object: game.object_ref(b),
-        },
-    );
+    let second = game.object_ref(b);
+    act(&mut game, Action::ChooseEffectObject { object: second });
     settle(&mut game);
     assert_eq!(game.state.players[P.index()].library.last(), Some(&b));
     assert_eq!(
@@ -279,12 +275,8 @@ fn augur_and_silvergill_make_real_private_choices() {
         }
         if matches!(game.state.pending, Pending::BeholdCost { .. }) {
             assert!(game.observe(O).behold_cost.is_none());
-            reject(
-                &mut game,
-                Action::ChooseBeholdCost {
-                    object: game.object_ref(nonmerfolk),
-                },
-            );
+            let wrong = game.object_ref(nonmerfolk);
+            reject(&mut game, Action::ChooseBeholdCost { object: wrong });
         }
         choose(&mut game, |a| {
             matches!(a, Action::ChooseBeholdCost { object } if object.card == merfolk)
