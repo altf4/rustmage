@@ -165,6 +165,31 @@ pub(super) struct LayerSixGrant {
     pub abilities: Vec<GrantedAbilityKey>,
     pub mana: Vec<GrantedManaAbility>,
 }
+/// Effective battlefield lands in this immutable characteristic world.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Debug)]
+pub(super) struct LandAbilityRecipients {
+    rows: Vec<CardId>,
+    membership: Vec<bool>,
+}
+
+impl LandAbilityRecipients {
+    pub(super) fn new(object_count: usize, rows: Vec<CardId>) -> Self {
+        let mut membership = legality_work::table(false, object_count);
+        legality_work::charge(rows.len());
+        legality_work::land_nonmana_rows(rows.len());
+        for &id in &rows {
+            membership[id as usize] = true;
+        }
+        Self { rows, membership }
+    }
+
+    fn contains(&self, id: CardId) -> bool {
+        legality_work::land_nonmana_rows(1);
+        self.membership.get(id as usize).copied().unwrap_or(false)
+    }
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug)]
 pub(super) enum LayerSixAction {
@@ -175,7 +200,7 @@ pub(super) enum LayerSixAction {
         filter: inherited_activations::AbilityFilter,
     },
     Remove,
-    RemoveLandNonmana(std::rc::Rc<Vec<CardId>>),
+    RemoveLandNonmana(std::rc::Rc<LandAbilityRecipients>),
     RemoveKeywordsAndGrant {
         keywords: Keywords,
         grants: Vec<LayerSixGrant>,
@@ -234,16 +259,16 @@ impl LayerSixEffect {
 
     pub(super) fn recipients(&self) -> &[CardId] {
         match &self.action {
-            LayerSixAction::RemoveLandNonmana(lands) => lands.as_slice(),
+            LayerSixAction::RemoveLandNonmana(lands) => &lands.rows,
             _ => &self.recipients,
         }
     }
 
     pub(super) fn contains_recipient(&self, id: CardId) -> bool {
-        if let LayerSixAction::RemoveLandNonmana(lands) = &self.action {
-            legality_work::land_nonmana_rows(lands.len());
+        match &self.action {
+            LayerSixAction::RemoveLandNonmana(lands) => lands.contains(id),
+            _ => self.recipients.contains(&id),
         }
-        self.recipients().contains(&id)
     }
 
     fn grants(&self) -> &[LayerSixGrant] {
@@ -399,43 +424,79 @@ pub(super) fn next_effect(pending: &[bool], dependencies: &[Vec<usize>], times: 
         .or_rollback("nonempty dependency graph has a sink component")
 }
 
-// With only unconditional grants, nothing can remove a provider or
-// change a condition. Preserve timestamp order for the grants themselves.
-// An acquired keyword can wait until after its grant. No row can observe
-// another keyword, and the keyword mask and instance counts are additive.
+// No other effect can change a qualifying keyword or toxic ability of an
+// observed recipient. A row can still depend on an earlier row of its own
+// effect, whose order is unchanged.
+fn conditional_grants_are_disjoint(
+    effects: &[LayerSixEffect],
+    readers: &linear::IdMap<Option<usize>>,
+) -> bool {
+    effects.iter().enumerate().all(|(i, effect)| {
+        let independent = |id: CardId| {
+            readers
+                .get(u128::from(id))
+                .copied()
+                .flatten()
+                .is_none_or(|reader| reader == i)
+        };
+        match &effect.action {
+            LayerSixAction::Grant { keywords, .. } if *keywords != Keywords::NONE => {
+                legality_work::charge(effect.recipients.len());
+                effect.recipients.iter().copied().all(independent)
+            }
+            LayerSixAction::GrantEach(rows) => {
+                legality_work::charge(rows.len());
+                rows.iter().all(|row| {
+                    row.keywords == Keywords::NONE && row.toxic == 0 || independent(row.recipient)
+                })
+            }
+            _ => true,
+        }
+    })
+}
+
+// Preserve timestamp order when effects cannot remove a provider or change
+// another effect's qualifying abilities. An acquired keyword can wait until
+// after its grant when no removal or conditional grant can observe the change.
 fn independent_grants(
     effects: &[LayerSixEffect],
     objects: &[LayerSixObject],
 ) -> Option<std::vec::IntoIter<usize>> {
     let land_removal = effects.iter().find_map(|effect| match &effect.action {
-        LayerSixAction::RemoveLandNonmana(lands) => {
-            let mut members = linear::IdSet::default();
-            for &id in lands.iter() {
-                members.insert(u128::from(id));
-            }
-            Some(members)
-        }
+        LayerSixAction::RemoveLandNonmana(lands) => Some(lands),
         _ => None,
     });
     let mut order = Vec::new();
     let mut acquired = Vec::new();
+    let mut conditional_readers = linear::IdMap::<Option<usize>>::default();
     for (i, effect) in effects.iter().enumerate() {
         if !effect.active(objects)
             || !effect.started_earlier
-                && effect.provider.is_some_and(|id| {
-                    land_removal
-                        .as_ref()
-                        .is_some_and(|lands| lands.contains(u128::from(id)))
-                })
+                && effect
+                    .provider
+                    .is_some_and(|id| land_removal.is_some_and(|lands| lands.contains(id)))
         {
             return None;
         }
         match &effect.action {
-            LayerSixAction::Grant { .. }
-            | LayerSixAction::GrantSelf(_)
-            | LayerSixAction::RemoveLandNonmana(_) => {}
-            LayerSixAction::GrantEach(rows)
-                if rows.iter().all(|r| r.condition == GrantCondition::Always) => {}
+            LayerSixAction::Grant { .. } | LayerSixAction::GrantSelf(_) => {}
+            LayerSixAction::RemoveLandNonmana(lands)
+                if land_removal.is_some_and(|shared| std::rc::Rc::ptr_eq(shared, lands)) => {}
+            LayerSixAction::GrantEach(rows) => {
+                legality_work::charge(rows.len());
+                for row in rows
+                    .iter()
+                    .filter(|row| row.condition != GrantCondition::Always)
+                {
+                    if land_removal?.contains(row.recipient) {
+                        return None;
+                    }
+                    let reader = conditional_readers.entry(u128::from(row.recipient));
+                    if *reader.get_or_insert(i) != i {
+                        return None;
+                    }
+                }
+            }
             LayerSixAction::AcquiredStaticKeywords {
                 source,
                 acquisition,
@@ -450,6 +511,11 @@ fn independent_grants(
             _ => return None,
         }
         order.push(i);
+    }
+    if !conditional_readers.values().is_empty()
+        && !conditional_grants_are_disjoint(effects, &conditional_readers)
+    {
+        return None;
     }
     linear::order(&mut order, |&i| u128::from(effects[i].timestamp));
     if !acquired.is_empty() {
@@ -558,8 +624,7 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
     let mut previous_land_removal = None;
     for (effect, work) in effects.iter().zip(&mut dependency_work) {
         let grants = effect.grants();
-        let shared_lands =
-            independent.is_some() && matches!(effect.action, LayerSixAction::RemoveLandNonmana(_));
+        let shared_lands = matches!(effect.action, LayerSixAction::RemoveLandNonmana(_));
         let mut width = 1usize
             .saturating_add(if shared_lands {
                 0
@@ -709,19 +774,18 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
             };
         let effect = &effects[next];
         pending[next] = false;
-        if independent.is_some() {
-            if let LayerSixAction::RemoveLandNonmana(lands) = &effect.action {
-                // Adjacent independent instances remove the exact same abilities.
-                // A grant between them can add new abilities and breaks this shortcut.
-                let rows = std::rc::Rc::as_ptr(lands);
-                if previous_land_removal.replace(rows) == Some(rows) {
-                    started[next] = true;
-                    continue;
-                }
-                legality_work::charge(lands.len());
-            } else {
-                previous_land_removal = None;
+        if let LayerSixAction::RemoveLandNonmana(lands) = &effect.action {
+            // Dependency ordering has already selected this effect. Consecutive
+            // removals from the same exact set are idempotent, even if a
+            // different effect still waiting in the graph overlaps that set.
+            let rows = std::rc::Rc::as_ptr(lands);
+            if previous_land_removal.replace(rows) == Some(rows) {
+                started[next] = true;
+                continue;
             }
+            legality_work::charge(lands.rows.len());
+        } else {
+            previous_land_removal = None;
         }
         if let LayerSixAction::AcquiredStaticKeywords {
             source,

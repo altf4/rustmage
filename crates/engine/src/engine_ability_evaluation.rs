@@ -2,9 +2,9 @@
 //! Static candidates stay registered while blank, so leaving the removal source
 //! restores them without a zone change or mutable derived cache.
 use super::ability_order::{
-    GrantCondition, GrantedAbilityKey, GrantedAbilityKind, GrantedManaAbility, LayerSixAction,
-    LayerSixEffect, LayerSixGrant, LayerSixObject, LayerSixResult, ManaGrantOrigin,
-    apply_layer_six,
+    GrantCondition, GrantedAbilityKey, GrantedAbilityKind, GrantedManaAbility,
+    LandAbilityRecipients, LayerSixAction, LayerSixEffect, LayerSixGrant, LayerSixObject,
+    LayerSixResult, ManaGrantOrigin, apply_layer_six,
 };
 use super::ability_world::CharacteristicWorld;
 use super::*;
@@ -2671,14 +2671,15 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
     let effective_lands = std::cell::LazyCell::new(|| {
         legality_work::charge(game.state.objects.len());
         legality_work::land_nonmana_rows(game.state.objects.len());
-        Rc::new(
+        Rc::new(LandAbilityRecipients::new(
+            game.state.objects.len(),
             (0..game.state.objects.len())
                 .map(|id| id as CardId)
                 .filter(|&id| {
                     world.object(id).zone == Zone::Battlefield && world.kinds(id) & 2 != 0
                 })
                 .collect(),
-        )
+        ))
     });
     let mut objects: Vec<_> = game
         .state

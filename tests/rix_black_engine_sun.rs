@@ -185,6 +185,34 @@ fn mixed_layer_land_nonmana_removal_stays_bounded_with_kwende() {
 }
 
 #[test]
+fn a_shared_conditional_recipient_still_orders_its_keyword_provider_first() {
+    let definition = Card::from_name("Impact Tremors").unwrap();
+    let _rules = fixture_rules::activate(&[(definition, &SUN)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let kwende = put(
+        &mut game,
+        player,
+        "Kwende, Pride of Femeref",
+        Zone::Battlefield,
+    );
+    let bear = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let forest = put(&mut game, player, "Forest", Zone::Battlefield);
+    for _ in 0..2 {
+        spawn(&mut game, player, definition, Zone::Battlefield);
+    }
+    assert!(!game.keywords(bear).contains(Keywords::DOUBLE_STRIKE));
+
+    let source = game.object_ref(kwende);
+    game.grant_keyword_effects(&[bear], source, Keywords::FIRST_STRIKE);
+    assert!(game.keywords(bear).contains(Keywords::DOUBLE_STRIKE));
+    assert!(
+        game.legal_actions()
+            .contains(&Action::TapMana { card: forest })
+    );
+}
+
+#[test]
 fn simultaneous_sun_does_not_remove_the_entering_lands_own_replacement_but_prevents_its_trigger() {
     let definition = Card::from_name("Impact Tremors").unwrap();
     let _rules = fixture_rules::activate(&[(definition, &SUN)]);
