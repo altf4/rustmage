@@ -910,6 +910,8 @@ pub enum StaticAbilityFragment {
         condition: StatValue,
         ability: u16,
     },
+    /// The controller does not lose, without restricting other players from winning.
+    CantLoseGame,
     CantLoseGameAndOpponentsCantWin,
     /// The controller does not lose the state-based action for life at or below zero.
     CantLoseFromNonpositiveLife,

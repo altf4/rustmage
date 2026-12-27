@@ -783,6 +783,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::PlayerProtectionFromOpponents
                             | crate::cards::StaticAbilityFragment::PlayerProtectionFromChosenName
                             | crate::cards::StaticAbilityFragment::ActivateControlledCreaturesAsHaste
+                            | crate::cards::StaticAbilityFragment::CantLoseGame
                             | crate::cards::StaticAbilityFragment::CantLoseGameAndOpponentsCantWin
                             | crate::cards::StaticAbilityFragment::CantLoseFromNonpositiveLife
                             | crate::cards::StaticAbilityFragment::OpposingCreatureHexproofAndWardDisabled
