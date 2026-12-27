@@ -105,5 +105,6 @@
     "oracle_text_sha256": "c8e0b6d2d62c5d33cd3f2855627738dc1ce69fdff9b1e65ab18382e34aac41c1",
     "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_green_lands_combat.rs::corrosive_ooze_destroys_the_paired_creatures_equipment_after_combat"
 }

@@ -75,5 +75,6 @@
     "oracle_text_sha256": "b6d7af409af8839efc1540bf19963b6ed609de244d9237e6c83afda32de42a87",
     "response_sha256": "05750c98ccf14a1bb1f7f1343dbc7ddf38d6170ee416e1648e3d71bfb5e6a1fb"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_green_lands_combat.rs::sylvan_awakening_animates_exact_controlled_lands_until_the_next_turn"
 }

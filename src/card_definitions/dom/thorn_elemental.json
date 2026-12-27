@@ -50,5 +50,6 @@
     "oracle_text_sha256": "a8b85d1eabd97b1215d65f7feb7aabc1f9ae59214b2befb5879f6e1a267a9bd9",
     "response_sha256": "05750c98ccf14a1bb1f7f1343dbc7ddf38d6170ee416e1648e3d71bfb5e6a1fb"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_green_lands_combat.rs::thorn_elemental_chooses_normal_or_as_unblocked_combat_damage"
 }

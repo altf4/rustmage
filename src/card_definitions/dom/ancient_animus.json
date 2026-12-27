@@ -85,5 +85,6 @@
     "oracle_text_sha256": "de9bf293ece439e4402af0b2af0f4bced015557e3c339f42f02375c83c3f2203",
     "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_green_lands_combat.rs::ancient_animus_checks_the_live_legend_and_fights_with_the_added_counter"
 }

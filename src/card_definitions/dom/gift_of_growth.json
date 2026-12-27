@@ -75,5 +75,6 @@
     "oracle_text_sha256": "4a1d7d217e8e67ec3e6f9040dc0ad0ad3580688bc653d8408bccdbccb4abf175",
     "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_green_lands_combat.rs::gift_of_growth_untaps_and_uses_one_printed_kicker_branch"
 }

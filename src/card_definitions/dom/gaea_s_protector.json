@@ -65,5 +65,6 @@
     "oracle_text_sha256": "0010906322711a6d9260656c6cc4e00915d1a5c69d9a3b4b6d0cb9b8231fb605",
     "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_green_lands_combat.rs::gaeas_protector_requires_some_legal_block"
 }

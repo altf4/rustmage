@@ -105,5 +105,6 @@
     "oracle_text_sha256": "45beb5b6034c4f4cfe536f61e33ac7b2399cf90da6afc37eba7ec1b4cc0bee68",
     "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_green_lands_combat.rs::grunns_kicker_and_attacking_alone_use_live_power_and_toughness"
 }
