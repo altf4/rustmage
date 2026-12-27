@@ -105,5 +105,6 @@
     "oracle_text_sha256": "5457fe58689b94285f947047e45bec6f4894fdbdf4b5b40ebbdd515c2797e124",
     "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_green_lands_library.rs::scapeshift_sacrifices_lands_on_resolution_then_searches_up_to_that_number"
 }

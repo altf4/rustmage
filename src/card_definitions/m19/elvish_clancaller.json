@@ -110,5 +110,6 @@
     "oracle_text_sha256": "6b0980a50b0502230f7ce8592b68017e404295cf040168e8da1a07934bd8b4ab",
     "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_green_lands_library.rs::elvish_clancaller_finds_only_its_exact_name_and_buffs_other_owned_elves"
 }

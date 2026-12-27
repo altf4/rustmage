@@ -65,5 +65,6 @@
     "oracle_text_sha256": "ac0241a1eb7f9458f356061d7c2908c3e4f60851d700862f05134a265ac56fef",
     "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_green_lands_library.rs::elvish_rejuvenator_looks_privately_and_puts_the_selected_land_in_tapped"
 }

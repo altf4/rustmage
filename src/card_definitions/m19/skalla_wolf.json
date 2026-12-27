@@ -75,5 +75,6 @@
     "oracle_text_sha256": "51466a5f8153772d0c7aa1c437b6956754bb0cfe2c8b184efac1f7fb548d6ac3",
     "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_green_lands_library.rs::skalla_wolf_can_reveal_a_multicolored_green_card_but_cannot_take_a_forest"
 }

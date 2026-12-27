@@ -95,5 +95,6 @@
     "oracle_text_sha256": "8338380998cca64a46d9dae7e889104135b4906d60bd9826e152af57ab3103fa",
     "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_green_lands_library.rs::dryad_greenseeker_knows_its_top_card_and_reveals_only_a_land_it_takes"
 }

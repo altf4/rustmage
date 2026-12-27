@@ -95,5 +95,6 @@
     "oracle_text_sha256": "07cf4ab80e7a10dc668dcf5dccf2f84e7d4a64fd30a23799c6d2a01c75531882",
     "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_green_lands_library.rs::viviens_invocation_targets_only_after_the_entry_and_uses_departed_power"
 }
