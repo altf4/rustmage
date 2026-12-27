@@ -1381,7 +1381,9 @@ fn scalar_activation_keeps_every_funded_sparse_stack_mana_value() {
     let middle_x = Action::ChooseX { value: 70 };
     let mut raw = game.clone();
     act(&mut raw, middle_x.clone());
+    Game::take_target_walks();
     let domain = game.x_choice().unwrap();
+    assert_eq!(Game::take_target_walks(), 1);
     assert_eq!(domain.intervals.len(), 70);
     for value in 0..=143 {
         assert_eq!(
@@ -1411,4 +1413,105 @@ fn scalar_activation_keeps_every_funded_sparse_stack_mana_value() {
     let copy = game.state.stack.last().unwrap();
     assert!(copy.is_copy);
     assert_eq!(copy.mana_value(), 70);
+}
+
+const COPY_AS_ARTIFACT_SPELL: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+        &[Instruction::CopyTargetSpell {
+            group: 0,
+            retarget: false,
+            exceptions: CopyExceptions {
+                artifact: true,
+                ..CopyExceptions::NONE
+            },
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+const NONARTIFACT_CREATURE_SPELL: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::SpellKinds {
+            kinds: 1,
+            excluded: 16,
+        })),
+        &[Instruction::Counter],
+    ),
+    ..CardRules::EMPTY
+};
+const OPPOSING_ARTIFACT_SPELL: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::SpellKindsControlled {
+            kinds: 16,
+            excluded: 0,
+            relation: 1,
+        })),
+        &[Instruction::Counter],
+    ),
+    ..CardRules::EMPTY
+};
+const OWN_ARTIFACT_SPELL: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::YourSpellKinds { kinds: 16 })),
+        &[Instruction::Counter],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn stack_type_rules_follow_copy_exceptions_and_live_controller() {
+    let opt = Card::from_name("Opt").unwrap();
+    let cancel = Card::from_name("Cancel").unwrap();
+    let negate = Card::from_name("Negate").unwrap();
+    let murder = Card::from_name("Murder").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (opt, &STACK_MANA_COPY),
+        (Card::Shock, &COPY_AS_ARTIFACT_SPELL),
+        (cancel, &NONARTIFACT_CREATURE_SPELL),
+        (negate, &OPPOSING_ARTIFACT_SPELL),
+        (murder, &OWN_ARTIFACT_SPELL),
+    ]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(opponent);
+    put(
+        &mut game,
+        opponent,
+        "Encroaching Mycosynth",
+        Zone::Battlefield,
+    );
+    let original = spawn(&mut game, opponent, Card::GrizzlyBears, Zone::Hand);
+    let copy = spawn(&mut game, player, opt, Zone::Hand);
+    let copy_as_artifact = spawn(&mut game, player, Card::Shock, Zone::Hand);
+    let nonartifact = spawn(&mut game, player, cancel, Zone::Hand);
+    let opposing_artifact = spawn(&mut game, player, negate, Zone::Hand);
+    let own_artifact = spawn(&mut game, player, murder, Zone::Hand);
+
+    cast(&mut game, original, None);
+    let original = Target::Spell(original);
+    act(&mut game, Action::Pass);
+    cast(&mut game, copy, Some(original));
+    pass_pair(&mut game);
+    let plain_copy = Target::Stack(game.state.stack.last().unwrap().id);
+    act(&mut game, Action::Pass);
+    cast(&mut game, copy_as_artifact, Some(original));
+    pass_pair(&mut game);
+    let artifact_copy = Target::Stack(game.state.stack.last().unwrap().id);
+    act(&mut game, Action::Pass);
+
+    for (counter, allowed, rejected) in [
+        (nonartifact, plain_copy, [original, artifact_copy]),
+        (opposing_artifact, original, [plain_copy, artifact_copy]),
+        (own_artifact, artifact_copy, [original, plain_copy]),
+    ] {
+        let mut branch = game.clone();
+        act(&mut branch, Action::AnnounceCast { card: counter });
+        for target in rejected {
+            reject(&mut branch, Action::ChooseTarget { target });
+        }
+        act(&mut branch, Action::ChooseTarget { target: allowed });
+        pay(&mut branch);
+        pass_pair(&mut branch);
+        assert_eq!(branch.state.stack.len(), 2);
+    }
 }
