@@ -115,5 +115,8 @@
     "oracle_text_sha256": "ffbfa9adcc9ac934dceaedce0a2aee6546557db9d4b241d1c563f53ee857c5bf",
     "response_sha256": "eac2f6b4391b16cf8fb222546079e42f4c12bfc6541f78ca36c3bb5d851d1b08"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "tests/rix_cards_black_red_advanced.rs::vonas_hunger_lets_the_opponent_choose_one_or_half_rounded_up"
+  ]
 }

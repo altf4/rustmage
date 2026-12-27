@@ -80,5 +80,8 @@
     "oracle_text_sha256": "6116e0f60cd81f31190b3f5a8cdb220446dac2fbbdea25a5cca0d56817b19d83",
     "response_sha256": "eac2f6b4391b16cf8fb222546079e42f4c12bfc6541f78ca36c3bb5d851d1b08"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "tests/rix_cards_black_red_advanced.rs::surtland_style_costs_distinguish_revealed_pirates_and_vampires"
+  ]
 }

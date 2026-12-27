@@ -80,5 +80,8 @@
     "oracle_text_sha256": "9528ef374ee868ff211b9e30a7a8e9ef847d20c369f7f65b1c60506e928a3434",
     "response_sha256": "eac2f6b4391b16cf8fb222546079e42f4c12bfc6541f78ca36c3bb5d851d1b08"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "tests/rix_cards_black_red_advanced.rs::golden_demise_freezes_its_blessed_or_global_creature_cohort"
+  ]
 }

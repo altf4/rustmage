@@ -75,5 +75,8 @@
     "oracle_text_sha256": "a4f865dcd6d84886934b6a89ea2ea66a218f9f8e7c1d4039a5a3cb3bb3919c00",
     "response_sha256": "eac2f6b4391b16cf8fb222546079e42f4c12bfc6541f78ca36c3bb5d851d1b08"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "tests/rix_cards_black_red_advanced.rs::oathsworn_vampire_recasts_tapped_after_gross_life_gain"
+  ]
 }

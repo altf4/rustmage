@@ -60,5 +60,8 @@
     "oracle_text_sha256": "02827bd94950fb8a15b7d16004f639b28f1831b2ca0f2316f114e6bde64c5331",
     "response_sha256": "eac2f6b4391b16cf8fb222546079e42f4c12bfc6541f78ca36c3bb5d851d1b08"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "tests/rix_cards_black_red_advanced.rs::masterminds_acquisition_can_choose_a_private_card_or_a_reserve_card"
+  ]
 }
