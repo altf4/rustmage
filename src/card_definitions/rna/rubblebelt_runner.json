@@ -70,5 +70,6 @@
     "oracle_text_sha256": "67e17bfb053efe7b948776efdb76c9f0cfc03731382b26e44832a45ede8b42b7",
     "response_sha256": "c32ba147cdc32606cf3dd8e4599222016f0139bc4171817f979cfe95d258689e"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_guilds.rs::axebane_and_rubble_creatures_keep_printed_stats_and_blocking_rules"
 }

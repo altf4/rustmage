@@ -95,5 +95,6 @@
     "oracle_text_sha256": "7a37860801d6b8a2368cc74be64f411e1a3c65eca137d7b980bf28c7cec9adb5",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_guilds.rs::brushstrider_boar_and_stony_strength_use_current_entry_and_target_facts"
 }

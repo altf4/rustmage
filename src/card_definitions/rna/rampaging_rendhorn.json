@@ -50,5 +50,6 @@
     "oracle_text_sha256": "c51bd7e19057367c45f0e7deb2ebea707ccf11e80d03b39e66ca1aa9d86f4318",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_guilds.rs::riot_creatures_choose_either_mode_and_arynx_pumps"
 }

@@ -90,5 +90,6 @@
     "oracle_text_sha256": "7b70d79f55ebe8aff3c7c90660c8b86aa8c8857c82b139f6a65edbabf4f4c1fc",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_guilds.rs::forerunners_and_tower_defense_freeze_the_current_creature_sets"
 }

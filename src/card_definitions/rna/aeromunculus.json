@@ -55,5 +55,6 @@
     "oracle_text_sha256": "958c9475081ce5e4d281f1b42debec50a7cbd089d816eb41e9cf03fbbff1da14",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_guilds.rs::adapt_changes_the_exact_creature_and_trollbred_checks_live_recipient_counters"
 }

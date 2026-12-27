@@ -90,5 +90,6 @@
     "oracle_text_sha256": "5889208290921a24c6267e947850929d0ce61a528f86fcd1d5131039a87d2f45",
     "response_sha256": "c32ba147cdc32606cf3dd8e4599222016f0139bc4171817f979cfe95d258689e"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_guilds.rs::scuttlegator_keeps_defender_and_can_attack_with_a_plus_one_counter"
 }
