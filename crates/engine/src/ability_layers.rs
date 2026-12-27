@@ -254,6 +254,8 @@ pub enum StaticAbilityFragment {
     BasicLandTapManaBonus(u16),
     /// Multiply the original output when the controller taps a basic land for mana.
     ControlledBasicLandManaMultiplier(u16),
+    /// Replace a land ability's production of at least two mana with one colorless mana.
+    LimitLandManaToOneColorless,
     /// Multiply base mana from a tap ability without multiplying triggered additions.
     ControlledTapManaMultiplier(u16),
     /// Controlled instant and sorcery spells have split second.

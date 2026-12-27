@@ -97,6 +97,10 @@ pub mod mana_announcements;
 #[path = "engine_mana_tap_bonus.rs"]
 mod mana_tap_bonus;
 pub use mana_tap_bonus::ManaTapBonus;
+#[cfg(feature = "test-support")]
+pub use mana_tap_bonus::{
+    ManaTapReceipt, TapProductionChoice, TapProductionReplacement, TapProductionReplacementKind,
+};
 #[path = "engine_mana_output.rs"]
 pub mod mana_output;
 #[path = "engine_reflected_mana.rs"]
@@ -2944,6 +2948,9 @@ enum Pending {
     ManaExpiryReplacement {
         player: Player,
     },
+    ManaProductionReplacement {
+        player: Player,
+    },
     MeldOrdering {
         player: Player,
     },
@@ -5686,6 +5693,7 @@ impl Game {
             | Pending::LifeLossReplacement { player }
             | Pending::LifeGainReplacement { player }
             | Pending::ManaExpiryReplacement { player }
+            | Pending::ManaProductionReplacement { player }
             | Pending::MeldOrdering { player }
             | Pending::MergeOrdering { player }
             | Pending::ManaLotSpend { player }
@@ -6176,7 +6184,7 @@ impl Game {
                 if self.advance_entries() {
                     break;
                 }
-                if self.advance_mana_tap_bonus() {
+                if self.advance_tap_production_replacement() || self.advance_mana_tap_bonus() {
                     break;
                 }
                 // A cost can return a permanent whose trigger needs targets. Settle
@@ -6644,6 +6652,9 @@ impl Game {
                 if self.ordered_event_choice_actions(&mut emit) {
                     return true;
                 }
+            }
+            Pending::ManaProductionReplacement { .. } => {
+                return self.visit_tap_production_replacements(&mut emit);
             }
             Pending::ManaLotSpend { .. } => {
                 if let Some(range) = self.mana_lot_spend_range() {
@@ -9802,6 +9813,11 @@ impl Game {
             }
             Action::ChooseReplacement { source, ability } => {
                 if matches!(
+                    self.state.pending,
+                    Pending::ManaProductionReplacement { .. }
+                ) {
+                    self.choose_tap_production_replacement(source, ability);
+                } else if matches!(
                     self.state.pending,
                     Pending::LifeGainReplacement { .. } | Pending::LifeLossReplacement { .. }
                 ) {
@@ -17297,6 +17313,7 @@ impl Game {
                 Pending::LifeLossReplacement { .. } => "life_loss_replacement",
                 Pending::LifeGainReplacement { .. } => "life_gain_replacement",
                 Pending::ManaExpiryReplacement { .. } => "mana_expiry_replacement",
+                Pending::ManaProductionReplacement { .. } => "mana_production_replacement",
                 Pending::MeldOrdering { .. } => "meld_ordering",
                 Pending::MergeOrdering { .. } => "merge_ordering",
                 Pending::MutationPlacement { .. } => "mutation_placement",

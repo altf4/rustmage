@@ -164,7 +164,8 @@ impl ManaTapBonus {
             let copied = copied_triggers::tap_mana_triggers(world, source)
                 .filter(|_| query.printed_abilities_available(source))
                 .map(|fragment| (fragment, true));
-            for (fragment, acquired) in native.chain(acquired).chain(copied) {
+            for (ordinal, (fragment, acquired)) in native.chain(acquired).chain(copied).enumerate()
+            {
                 let available = || {
                     acquired
                         || query.continuous_fragment_available(source, |candidate| {
@@ -188,6 +189,25 @@ impl ManaTapBonus {
                                 .base
                                 .multiplier
                                 .saturating_mul(u64::from(factor.max(1)));
+                            if land_kind.is_some() && factor > 1 {
+                                receipt.production_effects.push(TapProductionReplacement {
+                                    source: world.reference(source),
+                                    ability: u16::try_from(ordinal)
+                                        .capacity("mana replacement count exhausted"),
+                                    kind: TapProductionReplacementKind::Multiply(factor),
+                                });
+                            }
+                        }
+                        continue;
+                    }
+                    StaticAbilityFragment::LimitLandManaToOneColorless if land_kind.is_some() => {
+                        if available() {
+                            receipt.production_effects.push(TapProductionReplacement {
+                                source: world.reference(source),
+                                ability: u16::try_from(ordinal)
+                                    .capacity("mana replacement count exhausted"),
+                                kind: TapProductionReplacementKind::OneColorless,
+                            });
                         }
                         continue;
                     }
@@ -317,9 +337,10 @@ impl ManaTapBonus {
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[derive(Default)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct ManaTapReceipt {
     base: ManaTapBonus,
+    production_effects: legality_work::Rows<TapProductionReplacement>,
     sources: legality_work::Rows<TapBonusSource>,
     choices: legality_work::Rows<TapBonusOption>,
 }
@@ -352,6 +373,59 @@ impl TapBonusOutput {
             && mana != [0; 6]
         {
             self.lots.push((quality, mana));
+        }
+    }
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum TapProductionReplacementKind {
+    Multiply(u16),
+    OneColorless,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) struct TapProductionReplacement {
+    pub(super) source: ObjectRef,
+    pub(super) ability: u16,
+    kind: TapProductionReplacementKind,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(super) struct TapProductionChoice {
+    actor: Player,
+    source: ObjectRef,
+    receipt: ManaTapReceipt,
+    production: [u128; 6],
+    quality: Option<mana_lots::Quality>,
+    previous: Option<Pending>,
+}
+
+impl TapProductionReplacement {
+    fn is_limit(self) -> bool {
+        self.kind == TapProductionReplacementKind::OneColorless
+    }
+
+    fn applies(self, output: &[u128; 6]) -> bool {
+        if self.is_limit() {
+            output.iter().any(|&amount| amount >= 2)
+                || output.iter().filter(|&&amount| amount != 0).take(2).count() == 2
+        } else {
+            output.iter().any(|&amount| amount != 0)
+        }
+    }
+
+    fn apply(self, output: &mut [u128; 6]) {
+        match self.kind {
+            TapProductionReplacementKind::Multiply(factor) => {
+                for amount in output {
+                    *amount = amount.saturating_mul(u128::from(factor));
+                }
+            }
+            TapProductionReplacementKind::OneColorless => *output = [0, 0, 0, 0, 0, 1],
         }
     }
 }
@@ -425,7 +499,105 @@ impl ManaTapReceipt {
     pub(super) fn has_trigger_bonuses(&self) -> bool {
         self.base.has_trigger_bonuses() || !self.sources.is_empty() || !self.choices.is_empty()
     }
-    pub(super) fn replace_production(&self, mut production: Mana) -> Option<Mana> {
+    fn limits_land_production(&self) -> bool {
+        self.production_effects
+            .iter()
+            .any(|effect| effect.is_limit())
+    }
+
+    pub(super) fn visit_replaced_production(
+        &self,
+        production: Mana,
+        mut emit: impl FnMut(Mana) -> bool,
+    ) -> bool {
+        let limits = self
+            .production_effects
+            .iter()
+            .filter(|effect| effect.is_limit())
+            .count();
+        let raw_amount = mana_amount(production);
+        if limits == 0 || raw_amount == 0 || (raw_amount == 1 && self.base.multiplier == 1) {
+            return self
+                .replace_unrestricted_production(production)
+                .is_some_and(emit);
+        }
+        if self.base.multiplier == 1 {
+            return emit([0, 0, 0, 0, 0, 1]);
+        }
+
+        // A cap collapses the event to one colorless. Any further mana must
+        // come from factors kept until every other cap has been applied.
+        let mut factors = self
+            .production_effects
+            .iter()
+            .filter_map(|effect| match effect.kind {
+                TapProductionReplacementKind::Multiply(factor) => Some(factor),
+                TapProductionReplacementKind::OneColorless => None,
+            })
+            .collect::<Vec<_>>();
+        let before_last_limit = limits - 1 + usize::from(raw_amount == 1);
+        let available = factors.len().saturating_sub(before_last_limit);
+        if available == 0 {
+            return emit([0, 0, 0, 0, 0, 1]);
+        }
+
+        auto_tap::limits::manual_only();
+        // Product values that fit a mana component are sparse. Keep the
+        // fewest factors needed to produce each value, never permutations.
+        factors.sort_unstable();
+        let mut products = std::collections::BTreeMap::from([(1u32, 0usize)]);
+        for factor in factors {
+            legality_work::charge(products.len());
+            auto_tap::limits::charge();
+            let additions = products
+                .iter()
+                .filter_map(|(&amount, &used)| {
+                    if used == available {
+                        None
+                    } else {
+                        amount
+                            .checked_mul(u32::from(factor))
+                            .map(|next| (next, used + 1))
+                    }
+                })
+                .collect::<Vec<_>>();
+            for (amount, used) in additions {
+                products
+                    .entry(amount)
+                    .and_modify(|previous| *previous = (*previous).min(used))
+                    .or_insert(used);
+            }
+        }
+        products
+            .keys()
+            .rev()
+            .any(|&amount| emit([0, 0, 0, 0, 0, amount]))
+    }
+
+    pub(super) fn replace_production(&self, production: Mana) -> Option<Mana> {
+        let mut result = None;
+        self.visit_replaced_production(production, |output| {
+            result = Some(output);
+            true
+        });
+        result
+    }
+
+    pub(super) fn singleton_replaced_production(&self, production: Mana) -> Option<Mana> {
+        let mut result = None;
+        let mut multiple = false;
+        self.visit_replaced_production(production, |output| {
+            if result.is_some() {
+                multiple = true;
+                return true;
+            }
+            result = Some(output);
+            false
+        });
+        if multiple { None } else { result }
+    }
+
+    fn replace_unrestricted_production(&self, mut production: Mana) -> Option<Mana> {
         if self.base.multiplier != 1 {
             for amount in &mut production {
                 *amount =
@@ -435,6 +607,9 @@ impl ManaTapReceipt {
         Some(production)
     }
     pub(super) fn unreplaced_capacity(&self, available: Mana) -> Mana {
+        if self.limits_land_production() && available[5] != 0 {
+            return [u32::MAX; 6];
+        }
         if self.base.multiplier == 1 {
             return available;
         }
@@ -605,15 +780,144 @@ impl Game {
         quality: Option<mana_lots::Quality>,
     ) {
         self.record_permanent_activation(source);
-        let replaced = receipt
-            .replace_production(production)
-            .capacity("mana representation exhausted");
+        if receipt.limits_land_production()
+            && receipt.base.multiplier != 1
+            && mana_amount(production) != 0
+        {
+            let state = self.state.mana_lots.get_or_insert_default();
+            assert!(
+                state.tap_production.is_none(),
+                "one mana production event at a time"
+            );
+            state.tap_production = Some(Box::new(TapProductionChoice {
+                actor,
+                source,
+                receipt,
+                production: production.map(u128::from),
+                quality,
+                previous: None,
+            }));
+        } else {
+            let replaced = receipt
+                .replace_production(production)
+                .capacity("mana representation exhausted");
+            self.finish_primary_tap_production(actor, source, receipt, replaced, quality);
+        }
+    }
+
+    fn finish_primary_tap_production(
+        &mut self,
+        actor: Player,
+        source: ObjectRef,
+        receipt: ManaTapReceipt,
+        replaced: Mana,
+        quality: Option<mana_lots::Quality>,
+    ) {
         self.add_quality_mana(actor, replaced, quality);
         let observing = self.state.activation_observers.is_some();
         if observing {
             self.mana_ability_resolved(source, mana_amount(replaced));
         }
-        self.finish_mana_tap_bonus(actor, receipt, production);
+        self.finish_mana_tap_bonus(actor, receipt, replaced);
+    }
+
+    pub(super) fn advance_tap_production_replacement(&mut self) -> bool {
+        let Some(mut choice) = self
+            .state
+            .mana_lots
+            .as_mut()
+            .and_then(|state| state.tap_production.take())
+        else {
+            return false;
+        };
+        loop {
+            let effects = &choice.receipt.production_effects;
+            let mut applicable = effects
+                .iter()
+                .enumerate()
+                .filter_map(|(index, effect)| effect.applies(&choice.production).then_some(index));
+            match (applicable.next(), applicable.next()) {
+                (Some(_), Some(_)) if effects.iter().any(|effect| effect.is_limit()) => {
+                    if choice.previous.is_none() {
+                        choice.previous = Some(self.state.pending.clone());
+                    }
+                    self.state.pending = Pending::ManaProductionReplacement {
+                        player: choice.actor,
+                    };
+                    self.state
+                        .mana_lots
+                        .as_mut()
+                        .or_rollback("active mana state")
+                        .tap_production = Some(choice);
+                    return true;
+                }
+                (Some(index), _) => choice
+                    .receipt
+                    .production_effects
+                    .remove(index)
+                    .apply(&mut choice.production),
+                (None, _) => break,
+            }
+        }
+        if let Some(previous) = choice.previous.take() {
+            self.state.pending = previous;
+        }
+        let replaced = choice
+            .production
+            .map(|amount| u32::try_from(amount).capacity("mana replacement output exhausted"));
+        self.finish_primary_tap_production(
+            choice.actor,
+            choice.source,
+            choice.receipt,
+            replaced,
+            choice.quality,
+        );
+        false
+    }
+
+    pub(super) fn visit_tap_production_replacements(
+        &self,
+        emit: &mut dyn FnMut(Action) -> bool,
+    ) -> bool {
+        let Some(choice) = self
+            .state
+            .mana_lots
+            .as_ref()
+            .and_then(|state| state.tap_production.as_ref())
+        else {
+            return false;
+        };
+        choice.receipt.production_effects.iter().any(|effect| {
+            effect.applies(&choice.production)
+                && emit(Action::ChooseReplacement {
+                    source: effect.source,
+                    ability: effect.ability,
+                })
+        })
+    }
+
+    pub(super) fn choose_tap_production_replacement(&mut self, source: ObjectRef, ability: u16) {
+        let choice = self
+            .state
+            .mana_lots
+            .as_mut()
+            .and_then(|state| state.tap_production.as_mut())
+            .or_rollback("pending mana production");
+        let index = choice
+            .receipt
+            .production_effects
+            .iter()
+            .position(|effect| {
+                effect.source == source
+                    && effect.ability == ability
+                    && effect.applies(&choice.production)
+            })
+            .or_rollback("legal mana replacement");
+        choice
+            .receipt
+            .production_effects
+            .remove(index)
+            .apply(&mut choice.production);
     }
 
     pub(super) fn finish_mana_tap_bonus(
@@ -650,7 +954,7 @@ impl Game {
         self.state
             .mana_lots
             .as_ref()
-            .is_some_and(|s| s.tap_bonus.is_some())
+            .is_some_and(|s| s.tap_production.is_some() || s.tap_bonus.is_some())
     }
     pub(super) fn mana_tap_bonus_active(&self) -> bool {
         self.state

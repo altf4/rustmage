@@ -3272,16 +3272,15 @@ impl<'g> FundingState<'g> {
         emit: &mut dyn FnMut(&Self) -> bool,
     ) -> bool {
         let mut finish = |production| {
-            let Some(replaced) = tap_bonus.replace_production(production) else {
-                return false;
-            };
-            tap_bonus.visit(production, |bonus| {
-                if !self.completed_mana_fits(replaced, bonus.total) {
-                    return false;
-                }
-                let mut next = self.clone();
-                next.add_funding_output(step, bonus, replaced);
-                next.visit_mana_followup(followup, emit)
+            tap_bonus.visit_replaced_production(production, |replaced| {
+                tap_bonus.visit(replaced, |bonus| {
+                    if !self.completed_mana_fits(replaced, bonus.total) {
+                        return false;
+                    }
+                    let mut next = self.clone();
+                    next.add_funding_output(step, bonus, replaced);
+                    next.visit_mana_followup(followup, emit)
+                })
             })
         };
         if let Some(output) = &step.output {
@@ -3345,6 +3344,11 @@ impl<'g> FundingState<'g> {
                 .chain(copied_triggers::tap_mana_triggers(self, id))
             {
                 match *fragment {
+                    LimitLandManaToOneColorless => {
+                        // The original producers can be colored; the cap may make them useful
+                        // for a colorless payment before the exact conditional route is tried.
+                        bonus[5] = bonus[5].saturating_add(u128::from(u32::MAX));
+                    }
                     ControlledBasicLandManaMultiplier(factor)
                     | ControlledTapManaMultiplier(factor)
                         if !fixed_control || self.object(id).controller == self.actor =>
@@ -8086,40 +8090,39 @@ impl FundingState<'_> {
             if selected.is_some_and(|chosen| chosen != production) {
                 return false;
             }
-            let Some(replaced) = bonus.replace_production(production) else {
-                return false;
-            };
-            bonus.visit(production, |bonus| {
-                if !self.completed_mana_fits(replaced, bonus.total) {
-                    return false;
-                }
-                let mut next = self.clone();
-                next.add_completed_mana(replaced, quality);
-                next.add_funding_tap_bonus(bonus);
-                if let Some(output) = &a.mana_output {
-                    next.project_mana_color_change(output, production);
-                }
-                next.project_paid_mana_use(&a.item);
-                let followup = match (a.item.kind, a.item.source) {
-                    (StackKind::ActivatedAbility { ability }, Some(source)) => source
-                        .card
-                        .activation(ability)
-                        .mana_followup()
-                        .map(|followup| {
-                            let lki = matches!(followup, ManaFollowup::DamageController(_))
-                                .then_some(DamageSource {
-                                    exile_damaged_if_dies_this_turn: false,
-                                    reference: source.object,
-                                    object: source.id,
-                                    controller: source.facts.controller,
-                                    facts: source.facts,
-                                    keywords: a.item.source_keywords,
-                                });
-                            (source.object, followup, lki)
-                        }),
-                    _ => None,
-                };
-                next.visit_mana_followup(followup, emit)
+            bonus.visit_replaced_production(production, |replaced| {
+                bonus.visit(replaced, |bonus| {
+                    if !self.completed_mana_fits(replaced, bonus.total) {
+                        return false;
+                    }
+                    let mut next = self.clone();
+                    next.add_completed_mana(replaced, quality);
+                    next.add_funding_tap_bonus(bonus);
+                    if let Some(output) = &a.mana_output {
+                        next.project_mana_color_change(output, production);
+                    }
+                    next.project_paid_mana_use(&a.item);
+                    let followup = match (a.item.kind, a.item.source) {
+                        (StackKind::ActivatedAbility { ability }, Some(source)) => source
+                            .card
+                            .activation(ability)
+                            .mana_followup()
+                            .map(|followup| {
+                                let lki = matches!(followup, ManaFollowup::DamageController(_))
+                                    .then_some(DamageSource {
+                                        exile_damaged_if_dies_this_turn: false,
+                                        reference: source.object,
+                                        object: source.id,
+                                        controller: source.facts.controller,
+                                        facts: source.facts,
+                                        keywords: a.item.source_keywords,
+                                    });
+                                (source.object, followup, lki)
+                            }),
+                        _ => None,
+                    };
+                    next.visit_mana_followup(followup, emit)
+                })
             })
         };
         if let Some(output) = &a.mana_output {

@@ -888,6 +888,7 @@ pub(super) struct ManaState {
     pub replay: Option<legality_work::Rows<Mana>>,
     pub choice: Option<Box<SpendChoice>>,
     pub tap_bonus: Option<Box<mana_tap_bonus::TapBonusChoice>>,
+    pub tap_production: Option<Box<mana_tap_bonus::TapProductionChoice>>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl ManaState {

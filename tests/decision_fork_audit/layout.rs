@@ -464,7 +464,7 @@ check_record!(
     replay [
         spec, defer_shuffle, entry_counters, minimum, different_names, include_graveyard,
         library_prohibited, distinct_colors, distinct_powers, paired_qualities, selected,
-        distributed, revealed_cohort, destination_pending
+        distributed, partition_cohort, destination_pending
     ]
 );
 
@@ -555,6 +555,27 @@ check_record!(
     replay [id, source, source_card, controller, recipient, player_and_permanents_this_turn]
 );
 
+check_record!(
+    mana_lots::ManaState,
+    switch [],
+    replay [pools, retained_colors_until_cleanup, inert_copy_sources, prepared, effect_quality,
+        announcement_quality, trace, replay, choice, tap_bonus, tap_production]
+);
+check_record!(
+    TapProductionChoice,
+    switch [],
+    replay [actor, source, receipt, production, quality, previous]
+);
+check_record!(
+    TapProductionReplacement,
+    switch [],
+    replay [source, ability, kind]
+);
+check_record!(
+    ManaTapReceipt,
+    switch [],
+    replay [base, production_effects, sources, choices]
+);
 check_record!(
     ManaTapBonus,
     switch [],

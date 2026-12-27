@@ -286,3 +286,58 @@ fn life_power_exchange_obeys_replacement_and_life_gain_prohibition() {
     assert_eq!(game.state.players[P.index()].life, 5);
     assert_eq!(stats(&game, source), (2, 4));
 }
+
+const GREEN_THREE: Mana = [0, 0, 0, 0, 3, 0];
+const GREEN_ONE: Mana = [0, 0, 0, 0, 1, 0];
+const RED_THREE: Mana = [0, 0, 0, 3, 0, 0];
+
+fn activate_output(game: &mut Game, source: CardId, output: Mana) {
+    choose(game, |action| match action {
+        Action::ActivateMana {
+            card, production, ..
+        } => *card == source && *production == output,
+        _ => false,
+    });
+}
+
+#[test]
+fn mana_replacement_order_is_per_source_and_only_changes_land_ability_output() {
+    let sphere = Card::from_name("Candy Trail").unwrap();
+    const RULE: CardRules = CardRules {
+        effect: Effect::Permanent,
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::LimitLandManaToOneColorless],
+        }],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(sphere, &RULE)]);
+    let mut game = scenario(P);
+    let sphere = spawn(&mut game, P.other(), sphere, Zone::Battlefield);
+    let lotus = put(&mut game, P, "Lotus Field", Zone::Battlefield);
+    let nylea = put(&mut game, P, "Nyxbloom Ancient", Zone::Battlefield);
+    let forest = put(&mut game, P, "Forest", Zone::Battlefield);
+    let gilded = put(&mut game, P, "Gilded Lotus", Zone::Battlefield);
+    game.state.players[P.index()].mana = [0; 6];
+
+    let mut minimum = game.clone();
+    let mut maximum = game.clone();
+    for (chosen, amount, state) in [(nylea, 1, &mut minimum), (sphere, 3, &mut maximum)] {
+        activate_output(state, lotus, GREEN_THREE);
+        choose(state, |action| {
+            matches!(action, Action::ChooseReplacement { source, .. }
+            if source.card == chosen)
+        });
+        assert_eq!(state.state.pending, Pending::Priority);
+        assert_eq!(state.state.players[P.index()].mana, [0, 0, 0, 0, 0, amount]);
+        assert!(state.object_view(lotus).tapped);
+    }
+    let mut ordinary = game.clone();
+    activate_output(&mut ordinary, forest, GREEN_ONE);
+    assert_eq!(ordinary.state.pending, Pending::Priority);
+    assert_eq!(ordinary.state.players[P.index()].mana, [0, 0, 0, 0, 0, 1]);
+    activate_output(&mut game, gilded, RED_THREE);
+    assert_eq!(game.state.pending, Pending::Priority);
+    assert_eq!(game.state.players[P.index()].mana, [0, 0, 0, 9, 0, 0]);
+}

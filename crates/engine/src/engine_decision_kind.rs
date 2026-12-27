@@ -59,6 +59,7 @@ decision_kinds! {
     LifeLossReplacement(player),
     LifeGainReplacement(player),
     ManaExpiryReplacement(player),
+    ManaProductionReplacement(player),
     MeldOrdering(player),
     MergeOrdering(player),
     MutationPlacement(choice),

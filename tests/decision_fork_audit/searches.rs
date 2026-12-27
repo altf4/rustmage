@@ -2,6 +2,7 @@ use super::*;
 use Instruction::*;
 
 pub(super) fn exercise(audit: &mut Audit) {
+    dom_black_red::exercise_search(audit);
     controlled_search(audit);
     {
         const EXILE_OR_OUTSIDE: CardRules = spell(&[
