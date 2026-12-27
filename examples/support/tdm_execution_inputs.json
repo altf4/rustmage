@@ -209,7 +209,7 @@
     "crates/engine/src/engine_cast_timing.rs": "bc39926e7f7021bcd10d152cbb0c839874f2feabf4d36cf9875d2823b9df515e",
     "crates/engine/src/engine_casualty.rs": "2646f1ad60c720350c80d31eeaef689ad4140bb12c90f36c176a5c74dc898903",
     "crates/engine/src/engine_characteristic_layers.rs": "27a8c4084893e3416ac8090975eb832618adc0541132d78856a84f74780f0492",
-    "crates/engine/src/engine_characteristic_query.rs": "ee062a953435476ea2aaf8f98ec5e29633fab519a0c254151e7222aa90a2acc2",
+    "crates/engine/src/engine_characteristic_query.rs": "1e219117687c11f7409dcac9b03dd6c5627b40099f65ccf8a21141f289db07d5",
     "crates/engine/src/engine_cloak_shuffle.rs": "223dd447c02ee8792887521f759817d5de74ebebd152b66fff7e520beebe4a34",
     "crates/engine/src/engine_color_sequences.rs": "470cc6814352ac7939b3831702990f02763af3fadc33ded0c752feffa6e0a230",
     "crates/engine/src/engine_combat_allocations.rs": "479089de76f5e597a316c4a6c978df17e20ae4ca04a577f1f2f60ab3ee23481c",
