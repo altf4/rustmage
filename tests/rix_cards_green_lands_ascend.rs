@@ -89,6 +89,7 @@ fn tendershoot_dryad_grows_its_own_saprolings_on_either_upkeep() {
 
     game.begin_step(Step::Upkeep);
     game.give_priority();
+    game.prepare_triggers();
     settle(&mut game);
     assert!(blessed(&game));
     let own = saprolings(&game, PLAYER);
@@ -101,6 +102,7 @@ fn tendershoot_dryad_grows_its_own_saprolings_on_either_upkeep() {
     game.state.active = PLAYER.other();
     game.begin_step(Step::Upkeep);
     game.give_priority();
+    game.prepare_triggers();
     settle(&mut game);
     let own = saprolings(&game, PLAYER);
     assert_eq!(own.len(), 2);
