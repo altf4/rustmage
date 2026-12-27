@@ -3,10 +3,13 @@ mod support;
 
 mod rix_ascend_engine;
 mod rix_black_engine_exile;
+mod rix_black_engine_prey;
+mod rix_black_engine_sun;
 mod rix_blue_engine;
 mod rix_blue_engine_combat;
 mod rix_blue_engine_linked_exile;
 mod rix_blue_engine_token_redirection;
+mod rix_blue_engine_transforms;
 mod rix_green_engine;
 mod rix_white_damage_engine;
 mod rix_white_engine;

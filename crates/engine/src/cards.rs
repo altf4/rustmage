@@ -4999,6 +4999,10 @@ pub enum Instruction {
         event: DelayedTargetEvent,
         ability: u16,
     },
+    /// Trigger once if this exact battlefield source dies this turn.
+    DelaySourceDiesThisTurn {
+        ability: u16,
+    },
     Meld(MeldPair),
     /// If both permanents meet the condition now, exile the pair and attempt to meld them.
     MeldIfOwned(MeldPair, MeldCondition),

@@ -7353,8 +7353,15 @@ impl Game {
                 Instruction::ExileTargetsLinkedToAbility(link) => {
                     self.exile_targets_linked_to_ability(&item, link);
                 }
-                Instruction::IfAbilityLinkedExileCountAtLeast { link, minimum, skip } => {
-                    if self.ability_linked_exiles(&item, link).take(usize::from(minimum)).count()
+                Instruction::IfAbilityLinkedExileCountAtLeast {
+                    link,
+                    minimum,
+                    skip,
+                } => {
+                    if self
+                        .ability_linked_exiles(&item, link)
+                        .take(usize::from(minimum))
+                        .count()
                         < usize::from(minimum)
                     {
                         self.state.active_resolution_mut().pc += skip;
@@ -7406,13 +7413,22 @@ impl Game {
                     use linked_exile_effects::LinkedExileMode;
                     let mode = match instruction {
                         Instruction::ChooseLinkedCreatureReturn => {
-                            LinkedExileMode::ReturnCreature { plus_one: 0, link: None }
+                            LinkedExileMode::ReturnCreature {
+                                plus_one: 0,
+                                link: None,
+                            }
                         }
                         Instruction::ChooseAbilityLinkedCreatureReturn(link) => {
-                            LinkedExileMode::ReturnCreature { plus_one: 0, link: Some(link) }
+                            LinkedExileMode::ReturnCreature {
+                                plus_one: 0,
+                                link: Some(link),
+                            }
                         }
                         Instruction::ChooseLinkedCreatureReturnWithCounters(plus_one) => {
-                            LinkedExileMode::ReturnCreature { plus_one, link: None }
+                            LinkedExileMode::ReturnCreature {
+                                plus_one,
+                                link: None,
+                            }
                         }
                         Instruction::ChooseLinkedCreatureAbilities => {
                             LinkedExileMode::BorrowCreatureAbilities
@@ -7553,6 +7569,9 @@ impl Game {
                 }
                 Instruction::DelayTargetEvent { event, ability } => {
                     self.delay_target_event(&item, event, ability);
+                }
+                Instruction::DelaySourceDiesThisTurn { ability } => {
+                    self.delay_source_dies_this_turn(&item, ability);
                 }
                 Instruction::Meld(pair) => {
                     if self.begin_meld(&item, pair, None) {
@@ -9470,8 +9489,17 @@ impl Game {
                         self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
-                Instruction::IfSubjectHasCounter { subject, kind, skip }
-                | Instruction::IfSubjectCounterAtLeast { subject, kind, skip, .. } => {
+                Instruction::IfSubjectHasCounter {
+                    subject,
+                    kind,
+                    skip,
+                }
+                | Instruction::IfSubjectCounterAtLeast {
+                    subject,
+                    kind,
+                    skip,
+                    ..
+                } => {
                     let minimum = match instruction {
                         Instruction::IfSubjectCounterAtLeast { minimum, .. } => minimum,
                         _ => 1,
@@ -10146,7 +10174,8 @@ impl Game {
                 Instruction::BlinkUntilEndStep { under_owner } => {
                     self.blink_group_until_end_step(&item, under_owner, false, false, None)
                 }
-                Instruction::BlinkSourceUntilEndStep | Instruction::BlinkSourceTappedUntilEndStep => {
+                Instruction::BlinkSourceUntilEndStep
+                | Instruction::BlinkSourceTappedUntilEndStep => {
                     self.blink_source_until_end_step(
                         &item,
                         instruction == Instruction::BlinkSourceTappedUntilEndStep,

@@ -299,3 +299,99 @@ fn an_attackers_live_power_ceiling_limits_only_its_own_blockers() {
     act(&mut game, Action::FinishBlockers);
     assert_eq!(game.state.blocks.len(), 2);
 }
+
+const DEATH_RETURN: CardRules = CardRules {
+    effect: Effect::Creature(4, 4),
+    keywords: Keywords::DEFENDER,
+    activated: &[ActivatedAbility {
+        cost: ActivationCost {
+            generic: 2,
+            mana_component: true,
+            ..ActivationCost::ZERO
+        },
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
+            base: &TargetRule::creature_you_control(),
+            predicate: &TargetPredicate::OtherThanSource,
+        })),
+        program: &[
+            Instruction::FightSource,
+            Instruction::DelaySourceDiesThisTurn { ability: 0 },
+        ],
+        ..ACTIVATE
+    }],
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::DelayedTargetEvent,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::ReturnDepartedSourceTransformedUnderControl],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn a_borrowed_source_that_dies_after_fighting_returns_under_the_activator() {
+    let front = card("Edgar, Charmed Groom");
+    let back = card("Edgar Markov's Coffin");
+    let _rules = fixture_rules::activate(&[(front, &DEATH_RETURN)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let source = spawn(&mut game, player.other(), front, Zone::Battlefield);
+    let owner = game.object_view(source).owner;
+    let original = game.object_ref(source);
+    let control = put(&mut game, player, "In Bolas's Clutches", Zone::Hand);
+    let enemy = put(&mut game, player.other(), "Unsummon", Zone::Hand);
+    let other = put(&mut game, player, "Gigantosaurus", Zone::Battlefield);
+    cast(&mut game, control, Some(Target::Card(source)));
+    settle(&mut game);
+    assert_eq!(game.object_view(source).controller, player);
+    activate_target(&mut game, source, Some(other));
+
+    let mut lost_target = game.clone();
+    act(&mut lost_target, Action::Pass);
+    cast(&mut lost_target, enemy, Some(Target::Card(other)));
+    settle(&mut lost_target);
+    assert_eq!(lost_target.object_view(source).card, front);
+    assert_eq!(lost_target.object_view(source).damage, 0);
+    assert!(lost_target.observe(player).delayed_target_events.is_none());
+
+    settle(&mut game);
+    assert_eq!(game.object_view(other).damage, 4);
+    let returned = game.object_view(source);
+    assert_eq!(returned.card, back);
+    assert_eq!(returned.zone, Zone::Battlefield);
+    assert_eq!(returned.owner, owner);
+    assert_eq!(returned.controller, player);
+    assert_ne!(returned.reference, original);
+}
+
+#[test]
+fn a_delayed_source_death_watches_only_the_resolving_incarnation() {
+    let front = card("Edgar, Charmed Groom");
+    let back = card("Edgar Markov's Coffin");
+    let _rules = fixture_rules::activate(&[(front, &DEATH_RETURN)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let source = spawn(&mut game, player, front, Zone::Battlefield);
+    let victim = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let bounce = put(&mut game, player, "Unsummon", Zone::Hand);
+    let destroy = put(&mut game, player, "Murder", Zone::Hand);
+    activate_target(&mut game, source, Some(victim));
+    settle(&mut game);
+    assert_eq!(game.object_view(victim).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(source).damage, 2);
+
+    let mut watched = game.clone();
+    cast(&mut watched, destroy, Some(Target::Card(source)));
+    settle(&mut watched);
+    assert_eq!(watched.object_view(source).card, back);
+
+    let original = game.object_ref(source);
+    cast(&mut game, bounce, Some(Target::Card(source)));
+    settle(&mut game);
+    cast(&mut game, source, None);
+    settle(&mut game);
+    assert_ne!(game.object_ref(source), original);
+    cast(&mut game, destroy, Some(Target::Card(source)));
+    settle(&mut game);
+    assert_eq!(game.object_view(source).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(source).card, front);
+}
