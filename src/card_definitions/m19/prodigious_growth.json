@@ -105,5 +105,6 @@
     "oracle_text_sha256": "6588400d59a0a7f3aef33460d9a95913e13d2427b06cb26e03711f15688e1679",
     "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_green_lands.rs::prodigious_growth_and_talons_grant_trample_and_talons_can_return"
 }

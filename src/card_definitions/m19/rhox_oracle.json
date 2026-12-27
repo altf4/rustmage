@@ -55,5 +55,6 @@
     "oracle_text_sha256": "954aa7dc40bb1cfe288d1c50e2bed4168dc38f089005949ad05df397a1145308",
     "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_green_lands.rs::highland_game_and_rhox_oracle_produce_their_separate_zone_trigger_outcomes"
 }

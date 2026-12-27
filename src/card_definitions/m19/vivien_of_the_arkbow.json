@@ -110,5 +110,6 @@
     "oracle_text_sha256": "b2b02235afb6ea7c088a69c016f8467b32cb575e52c8837f6f882d4f66ec7d75",
     "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_green_lands.rs::vivien_uses_all_three_loyalty_modes_and_the_jaguar_requires_a_vivien"
 }

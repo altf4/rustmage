@@ -45,5 +45,6 @@
     "oracle_text_sha256": "4c76bdf975e7b7cd45832b825bae31af4ef7750d6af1a8d3b6d73634b72c7580",
     "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_green_lands.rs::naturalize_destroys_either_printed_type_and_recollect_recovers_only_own_cards"
 }

@@ -85,5 +85,6 @@
     "oracle_text_sha256": "29e4b062a15e5607abc6def93bdec2f36cbc9afa7086388744888164dd70cba3",
     "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_green_lands.rs::thorn_lieutenant_creates_an_elf_for_opposing_targets_and_can_pump"
 }

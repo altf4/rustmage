@@ -100,5 +100,6 @@
     "oracle_text_sha256": "e99cc64864ae562fcb867cc54d643aea17ce39384b70dd8b380bf8212e0831f1",
     "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_green_lands.rs::druid_of_horns_reacts_to_its_controllers_aura_cast_on_the_exact_druid"
 }

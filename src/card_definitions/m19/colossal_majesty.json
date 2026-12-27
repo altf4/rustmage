@@ -55,5 +55,6 @@
     "oracle_text_sha256": "010246973b3e14a4219d188b82ccaec937859e0eeabeeea8b45c837ec4dc2e63",
     "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_green_lands.rs::colossal_majesty_checks_power_at_its_own_upkeep_and_again_at_resolution"
 }
