@@ -70,5 +70,6 @@
     "oracle_text_sha256": "08b86292ddac2e2bc96645ff901291cf3d8619ad9d2d95bab6d2afbb47358128",
     "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_green_lands_combat.rs::ursine_champion_replaces_its_creature_types_and_obeys_the_turn_limit"
 }

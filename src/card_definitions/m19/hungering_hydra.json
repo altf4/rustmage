@@ -105,5 +105,6 @@
     "oracle_text_sha256": "55a2260e99c30f10ab2e533e8b1a0a8111e2c3066e1fe12bdbf0f5e1b785c249",
     "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_green_lands_combat.rs::hungering_hydra_enters_with_x_and_grows_only_from_survived_damage"
 }

@@ -55,5 +55,6 @@
     "oracle_text_sha256": "c1febe3ee8db80d798974391ca2442571e657d2c05964dcc5dd5f070691625ba",
     "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_green_lands_combat.rs::ordinary_green_creatures_enter_with_their_printed_rules"
 }

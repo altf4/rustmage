@@ -55,5 +55,6 @@
     "oracle_text_sha256": "1cb2bb17061630fdad989d418b58694a41baaa2876c9290a6f15af814e8e3621",
     "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_green_lands_combat.rs::declare_dominance_requires_each_able_blocker_for_the_pumped_attacker"
 }

@@ -85,5 +85,6 @@
     "oracle_text_sha256": "19e957a1b4ee5c8c25b6f7688eaf52f2786c008ba682d2854a3cd0357811c13b",
     "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_green_lands_combat.rs::vine_mare_ignores_black_blockers_and_rejects_opposing_spell_targets"
 }

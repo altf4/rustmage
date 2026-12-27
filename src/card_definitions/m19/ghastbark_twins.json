@@ -65,5 +65,6 @@
     "oracle_text_sha256": "bdc55fa2ecb35a895c35d58487abb573d30dbb9671303adb9ba59d8449cbb374",
     "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_green_lands_combat.rs::ghastbark_twins_can_block_two_attackers_but_not_three"
 }

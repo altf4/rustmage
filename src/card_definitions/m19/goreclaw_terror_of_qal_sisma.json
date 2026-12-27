@@ -120,5 +120,6 @@
     "oracle_text_sha256": "ba041373ac39534b7f8a1c8481741d49bd7bf52b8ae373a33a39d4fd461550fd",
     "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_green_lands_combat.rs::goreclaw_reduces_cast_cost_and_pumps_only_the_qualified_attack_cohort"
 }

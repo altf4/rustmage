@@ -90,5 +90,6 @@
     "oracle_text_sha256": "84dea3a3af3e2e8bebf0350fb79d7e55b6f7e4793d777d8324fda660a6f5c7a8",
     "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_green_lands_combat.rs::ghirapur_guide_tests_the_blockers_current_power"
 }
