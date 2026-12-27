@@ -15225,6 +15225,9 @@ impl Game {
                 Instruction::PutRandomMissingCounter(kinds) => {
                     self.put_random_missing_counter(&item, kinds);
                 }
+                Instruction::MoveCounterBetweenTargets { from, to, kind } => {
+                    self.move_counter_between_targets(&item, from, to, kind);
+                }
                 Instruction::MoveCountersFromSource { kind, amount } => {
                     self.move_counters_from_source(&item, kind, amount)
                 }
@@ -18638,6 +18641,16 @@ impl Game {
                 }
                 Instruction::GrantNextNoncreatureArtifactAffinity => {
                     self.grant_next_noncreature_artifact_affinity(item.controller);
+                }
+                Instruction::GrantCreatureEntryCountersThisTurn(amount) => {
+                    let grant = &mut self
+                        .state
+                        .roles
+                        .get_or_insert_default()
+                        .creature_entry_counters_this_turn[item.controller.index()];
+                    *grant = grant
+                        .checked_add(u64::from(amount))
+                        .capacity("creature entry counter grant exhausted");
                 }
                 Instruction::CreatureFlashAndEntryCounterUntilNextTurn => {
                     let grant = &mut self

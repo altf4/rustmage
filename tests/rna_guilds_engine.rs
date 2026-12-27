@@ -43,15 +43,19 @@ const ADAPT_OVERRIDE_CREATURE: CardRules = CardRules {
 };
 
 fn activate(game: &mut Game, card: CardId, target: Option<Target>) {
+    activate_with_targets(game, card, 0, target.as_slice());
+}
+
+fn activate_with_targets(game: &mut Game, card: CardId, ability: u16, targets: &[Target]) {
     act(
         game,
         Action::AnnounceActivate {
             card,
-            ability: 0,
+            ability,
             counter_payment: Counters::default(),
         },
     );
-    if let Some(target) = target {
+    for &target in targets {
         act(game, Action::ChooseTarget { target });
     }
     if game.legal_actions().contains(&Action::FinishTargets) {
@@ -464,4 +468,183 @@ fn riot_mana_can_be_spent_normally_or_preserved_from_an_equal_color_payment() {
     pay_green(&mut game, other_elf);
     assert!(!game.keywords(other_elf).contains(Keywords::RIOT));
     settle(&mut game);
+}
+
+const OWN_CREATURE: TargetRule = TargetRule::Object {
+    zone: TargetZone::Battlefield,
+    kinds: 1,
+    relation: 0,
+    other: false,
+    nonland: false,
+    tapped: false,
+    min_mana: 0,
+    max_mana: u32::MAX,
+};
+
+const COUNTER_GUILDMAGE: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    activated: &[
+        ActivatedAbility {
+            guard: ActivationGuard::Always,
+            origin: ActivationOrigin::Battlefield,
+            cost: ActivationCost {
+                tap: true,
+                ..ActivationCost::ZERO
+            },
+            targets: TargetPlan::NONE,
+            program: &[Instruction::GrantCreatureEntryCountersThisTurn(1)],
+            sorcery: false,
+            once_per_turn: false,
+            cycling: false,
+            exhaust: false,
+        },
+        ActivatedAbility {
+            guard: ActivationGuard::Always,
+            origin: ActivationOrigin::Battlefield,
+            cost: ActivationCost {
+                tap: true,
+                ..ActivationCost::ZERO
+            },
+            targets: TargetPlan::Groups(&[
+                TargetSpec::one(OWN_CREATURE),
+                TargetSpec::one(TargetRule::Grouped {
+                    base: &OWN_CREATURE,
+                    constraint: TargetGroupConstraint::OtherThanGroup(0),
+                }),
+            ]),
+            program: &[Instruction::MoveCounterBetweenTargets {
+                from: 0,
+                to: 1,
+                kind: CounterKind::PlusOne,
+            }],
+            sorcery: false,
+            once_per_turn: false,
+            cycling: false,
+            exhaust: false,
+        },
+    ],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn creature_entry_counter_grants_stack_for_cast_and_token_entries_until_cleanup() {
+    let def = Card::from_name("Bear Cub").unwrap();
+    let _rules = fixture_rules::activate(&[(def, &COUNTER_GUILDMAGE)]);
+    for player in [Player::P0, Player::P1] {
+        let mut game = scenario(player);
+        let source_a = spawn(&mut game, player, def, Zone::Battlefield);
+        let source_b = spawn(&mut game, player, def, Zone::Battlefield);
+        let already_present = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+        let entrant = put(&mut game, player, "Mowu, Loyal Companion", Zone::Hand);
+        for source in [source_a, source_b] {
+            activate(&mut game, source, None);
+            settle(&mut game);
+            game.move_object(source, Zone::Exile);
+        }
+        for viewer in [player, player.other()] {
+            assert_eq!(
+                game.observe(viewer).players[player.index()].creature_entry_counters_this_turn,
+                2
+            );
+        }
+        assert_eq!(game.counter_count(already_present, CounterKind::PlusOne), 0);
+
+        cast(&mut game, entrant, None);
+        settle(&mut game);
+        assert_eq!(game.counter_count(entrant, CounterKind::PlusOne), 3);
+
+        let factory = Card::from_catalogue_id(5254);
+        game.create_tokens(player, factory, 1, false);
+        game.create_tokens(player.other(), factory, 1, false);
+        let own_token = game.controlled_token_ids(player).next().unwrap();
+        let enemy_token = game.controlled_token_ids(player.other()).next().unwrap();
+        assert_eq!(game.counter_count(own_token, CounterKind::PlusOne), 2);
+        assert_eq!(game.counter_count(enemy_token, CounterKind::PlusOne), 0);
+        let ordinary_artifact = put(&mut game, player, "Springleaf Drum", Zone::Hand);
+        cast(&mut game, ordinary_artifact, None);
+        settle(&mut game);
+        assert_eq!(
+            game.counter_count(ordinary_artifact, CounterKind::PlusOne),
+            0
+        );
+
+        let saved = game.snapshot();
+        game.finish_cleanup();
+        assert_eq!(
+            game.observe(player).players[player.index()].creature_entry_counters_this_turn,
+            0
+        );
+        game.create_tokens(player, factory, 1, false);
+        let late_token = game
+            .controlled_token_ids(player)
+            .find(|&object| object != own_token)
+            .unwrap();
+        assert_eq!(game.counter_count(late_token, CounterKind::PlusOne), 0);
+        game.restore(&saved).unwrap();
+        assert_eq!(
+            game.observe(player).players[player.index()].creature_entry_counters_this_turn,
+            2
+        );
+    }
+}
+
+#[test]
+fn moving_one_counter_requires_two_distinct_legal_targets_and_pays_before_the_award() {
+    let def = Card::from_name("Bear Cub").unwrap();
+    let _rules = fixture_rules::activate(&[(def, &COUNTER_GUILDMAGE)]);
+    for player in [Player::P0, Player::P1] {
+        let mut game = scenario(player);
+        let source = spawn(&mut game, player, def, Zone::Battlefield);
+        let donor = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+        let recipient = put(
+            &mut game,
+            player,
+            "Mowu, Loyal Companion",
+            Zone::Battlefield,
+        );
+        game.add_counter(donor, CounterKind::PlusOne, 1);
+        game.add_counter(donor, CounterKind::Charge, 1);
+        let targets = [Target::Card(donor), Target::Card(recipient)];
+        let start = game.snapshot();
+
+        act(
+            &mut game,
+            Action::AnnounceActivate {
+                card: source,
+                ability: 1,
+                counter_payment: Counters::default(),
+            },
+        );
+        act(&mut game, Action::ChooseTarget { target: targets[0] });
+        assert!(
+            !game
+                .legal_actions()
+                .contains(&Action::ChooseTarget { target: targets[0] })
+        );
+        act(&mut game, Action::ChooseTarget { target: targets[1] });
+        if game.legal_actions().contains(&Action::FinishTargets) {
+            act(&mut game, Action::FinishTargets);
+        }
+        if matches!(game.state.pending, Pending::PayCosts { .. }) {
+            pay(&mut game);
+        }
+        let announced = game.snapshot();
+        settle(&mut game);
+        assert_eq!(game.counter_count(donor, CounterKind::PlusOne), 0);
+        assert_eq!(game.counter_count(donor, CounterKind::Charge), 1);
+        assert_eq!(game.counter_count(recipient, CounterKind::PlusOne), 2);
+
+        game.restore(&announced).unwrap();
+        game.record_control(game.object_ref(recipient), player.other(), None);
+        settle(&mut game);
+        assert_eq!(game.counter_count(donor, CounterKind::PlusOne), 1);
+        assert_eq!(game.counter_count(recipient, CounterKind::PlusOne), 0);
+
+        game.restore(&start).unwrap();
+        put(&mut game, player.other(), "Blightbeetle", Zone::Battlefield);
+        activate_with_targets(&mut game, source, 1, &targets);
+        settle(&mut game);
+        assert_eq!(game.counter_count(donor, CounterKind::PlusOne), 1);
+        assert_eq!(game.counter_count(recipient, CounterKind::PlusOne), 0);
+    }
 }

@@ -6949,6 +6949,8 @@ pub enum Instruction {
     },
     /// Until the controller’s next turn, permit creature spells as though they had flash and add one counter to each creature entering under that player’s control.
     CreatureFlashAndEntryCounterUntilNextTurn,
+    /// Each creature that enters under this controller gets these additional +1/+1 counters.
+    GrantCreatureEntryCountersThisTurn(u16),
     /// This turn, the controller may cast from their graveyard and their
     /// cards that would enter it from anywhere are exiled instead.
     GrantGraveyardSpellsAndExileCardsThisTurn,
@@ -7934,6 +7936,12 @@ pub enum Instruction {
         base: AmountValue,
     },
     MoveAllCountersFromSource,
+    /// Move one counter only if both exact target groups remain legal.
+    MoveCounterBetweenTargets {
+        from: u16,
+        to: u16,
+        kind: CounterKind,
+    },
     /// Select uniformly among the specified kinds absent from the live source.
     PutRandomMissingCounter(&'static [CounterKind]),
     MoveCountersFromSource {

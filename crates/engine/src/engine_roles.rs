@@ -57,6 +57,8 @@ pub(super) struct RoleState {
     pub next_enchantment_creature_entry_counters: [u64; 2],
     pub next_entry_copies: Option<SharedVec<next_entry_copies::NextEntryCopyView>>,
     pub creature_flash_and_entry_counters: [u64; 2],
+    /// Controller-owned creature entry awards, cleared in cleanup.
+    pub creature_entry_counters_this_turn: [u64; 2],
     /// Each controller's rule lasts until that controller's next turn begins.
     pub prohibit_opponent_nonhand_casts: [bool; 2],
     /// Generic increases indexed by the controller whose turn ends them.

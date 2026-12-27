@@ -272,6 +272,30 @@ impl Game {
         );
     }
 
+    pub(super) fn move_counter_between_targets(
+        &mut self,
+        item: &SpellView,
+        from: u16,
+        to: u16,
+        kind: CounterKind,
+    ) {
+        let permanent = |group| {
+            item.targets.iter().find_map(|bound| {
+                let object = bound.object?;
+                (bound.group == group
+                    && self.on_battlefield(object.card)
+                    && self.same_target_object(*bound))
+                .then_some(object)
+            })
+        };
+        if let (Some(source), Some(recipient)) = (permanent(from), permanent(to))
+            && source != recipient
+            && self.counter_count(source.card, kind) != 0
+        {
+            self.move_permanent_counters(source, recipient, item.controller, Counters::of(kind, 1));
+        }
+    }
+
     pub(super) fn move_source_counter_inventory(&mut self, item: &SpellView) {
         let (Some(source), Some(target)) = (
             self.resolution_counter_subject(item, Subject::Source),

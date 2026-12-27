@@ -152,13 +152,16 @@ pub(super) fn apply_player_entry_counter_grants<W: ability_world::Characteristic
     let Some(roles) = world.roles() else { return };
     if roles.next_enchantment_creature_entry_counters == [0; 2]
         && roles.creature_flash_and_entry_counters == [0; 2]
+        && roles.creature_entry_counters_this_turn == [0; 2]
     {
         return;
     }
     for movement in moves {
         let index = movement.controller.index();
         let next_enchantment = roles.next_enchantment_creature_entry_counters[index];
-        let each_creature = roles.creature_flash_and_entry_counters[index];
+        let each_creature = roles.creature_flash_and_entry_counters[index]
+            .checked_add(roles.creature_entry_counters_this_turn[index])
+            .capacity("creature entry counter grant exhausted");
         if (next_enchantment == 0 && each_creature == 0)
             || movement.skipped
             || movement.destination != Zone::Battlefield
@@ -1710,6 +1713,7 @@ impl Game {
             || self.state.roles.as_ref().is_some_and(|r| {
                 r.next_enchantment_creature_entry_counters != [0; 2]
                     || r.creature_flash_and_entry_counters != [0; 2]
+                    || r.creature_entry_counters_this_turn != [0; 2]
             })
             || self.has_entry_counter_provider()
             || (card.enters_counters().total() > 0

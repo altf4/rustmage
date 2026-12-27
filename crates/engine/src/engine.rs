@@ -3923,6 +3923,9 @@ pub struct PlayerView {
     pub next_enchantment_creature_entry_counters: u64,
     #[serde(skip_serializing_if = "is_zero_u64")]
     pub creature_flash_and_entry_counters: u64,
+    /// Additional +1/+1 counters on creatures entering under this player until cleanup.
+    #[serde(skip_serializing_if = "is_zero_u64")]
+    pub creature_entry_counters_this_turn: u64,
     /// Current-turn card types of permanents put into this player’s graveyard from the battlefield.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub permanent_types_put_into_graveyard: Option<u16>,
@@ -15421,6 +15424,7 @@ impl Game {
             roles.toughness_combat_damage = [false; 2];
             roles.land_entry_tap_sources = None;
             roles.next_enchantment_creature_entry_counters = [0; 2];
+            roles.creature_entry_counters_this_turn = [0; 2];
             roles.next_entry_copies = None;
             roles
                 .creature_damage_shields
@@ -17145,6 +17149,10 @@ impl Game {
                     .roles
                     .as_ref()
                     .map_or(0, |r| r.creature_flash_and_entry_counters[i]),
+                creature_entry_counters_this_turn: s
+                    .roles
+                    .as_ref()
+                    .map_or(0, |r| r.creature_entry_counters_this_turn[i]),
                 next_enchantment_creature_entry_counters: s
                     .roles
                     .as_ref()
