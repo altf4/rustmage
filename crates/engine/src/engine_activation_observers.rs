@@ -15,6 +15,7 @@ impl Game {
                     | TriggerCondition::BoastActivatedBy(_)
                     | TriggerCondition::NonmanaAbilityActivated
                     | TriggerCondition::NonmanaAbilityActivatedBy(_)
+                    | TriggerCondition::NonmanaBattlefieldAbilityActivatedBy { .. }
                     | TriggerCondition::OpponentCastsOrActivatesChosenName
                     | TriggerCondition::ExhaustAbilityActivated
                     | TriggerCondition::LoyaltyAbilityActivated
@@ -274,6 +275,7 @@ impl Game {
                 .as_ref()
                 .is_some_and(|r| r.replay.is_some())
         {
+            let mut battlefield_kinds = None;
             let observers: Vec<_> = self
                 .state
                 .activation_observers
@@ -300,6 +302,28 @@ impl Game {
                         TriggerCondition::NonmanaAbilityActivatedBy(relation) => {
                             relation.matches(source.controller, item.controller)
                         }
+                        TriggerCondition::NonmanaBattlefieldAbilityActivatedBy {
+                            relation,
+                            kinds,
+                        } => {
+                            if !relation.matches(source.controller, item.controller) {
+                                continue;
+                            }
+                            let source_kinds = *battlefield_kinds.get_or_insert_with(|| {
+                                if !identity.facts.battlefield {
+                                    return 0;
+                                }
+                                if self.on_battlefield(identity.id)
+                                    && self.object_ref(identity.id) == identity.object
+                                {
+                                    self.current_kinds(identity.id)
+                                } else {
+                                    // The source may have moved while paying the costs.
+                                    identity.facts.kinds
+                                }
+                            });
+                            source_kinds & kinds != 0
+                        }
                         TriggerCondition::AbilityActivatedTargetingCreatureOrPlayer if own => {
                             item.targets.iter().any(|bound| match bound.target {
                                 Target::Player(_) => true,
@@ -318,6 +342,7 @@ impl Game {
                         if matches!(
                             event,
                             TriggerCondition::NonmanaAbilityActivatedBy(_)
+                                | TriggerCondition::NonmanaBattlefieldAbilityActivatedBy { .. }
                                 | TriggerCondition::BoastActivatedBy(_)
                         ) {
                             trigger.event_player = Some(item.controller);

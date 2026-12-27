@@ -1545,6 +1545,7 @@ impl Game {
                     | TriggerCondition::BoastActivatedBy(_)
                     | TriggerCondition::NonmanaAbilityActivated
                     | TriggerCondition::NonmanaAbilityActivatedBy(_)
+                    | TriggerCondition::NonmanaBattlefieldAbilityActivatedBy { .. }
                     | TriggerCondition::ManaAbilityResolved
                     | TriggerCondition::EnchantedPlayerCastsChosenName
                     | TriggerCondition::EnchantedPlayerCastsNonfirstOrCopiesSpell

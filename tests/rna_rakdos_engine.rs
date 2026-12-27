@@ -712,3 +712,166 @@ fn retained_mana_replays_life_payment_once_and_funding_quotes_emit_no_payment() 
         );
     }
 }
+
+const SHAMAN_NAME: &str = "Hill Giant";
+const SHAMAN: CardRules = CardRules {
+    effect: Effect::Creature(3, 3),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::NonmanaBattlefieldAbilityActivatedBy {
+            relation: CastRelation::Opponent,
+            kinds: 1 | 2 | 16,
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::DamagePlayers(PlayerSet::EventPlayer, 1)],
+    }],
+    ..CardRules::EMPTY
+};
+const LIFE_ABILITY: ActivatedAbility = ActivatedAbility {
+    guard: ActivationGuard::Always,
+    origin: ActivationOrigin::Battlefield,
+    cost: ActivationCost::ZERO,
+    targets: TargetPlan::NONE,
+    program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+    cycling: false,
+    exhaust: false,
+    sorcery: false,
+    once_per_turn: false,
+};
+const LAND_WITH_ABILITIES: CardRules = CardRules {
+    effect: Effect::Permanent,
+    activated: &[
+        LIFE_ABILITY,
+        ActivatedAbility {
+            origin: ActivationOrigin::Hand,
+            ..LIFE_ABILITY
+        },
+        ActivatedAbility {
+            origin: ActivationOrigin::Graveyard,
+            ..LIFE_ABILITY
+        },
+        ActivatedAbility {
+            targets: TargetPlan::Single(TargetSpec {
+                rule: TargetRule::Creature,
+                min: 0,
+                max: 1,
+            }),
+            program: &[Instruction::AddMana(ManaProduction::Fixed(BLACK))],
+            ..LIFE_ABILITY
+        },
+    ],
+    ..CardRules::EMPTY
+};
+const ANIMATING_WALKER: CardRules = CardRules {
+    effect: Effect::Permanent,
+    activated: &[
+        ActivatedAbility {
+            program: &[Instruction::AnimateSource(AnimationSpec {
+                artifact: false,
+                creature_types: AnimationCreatureTypes::Named(&["Elemental"]),
+                base: Some((3, 3)),
+                keywords: Keywords::NONE,
+                duration: AnimationDuration::EndOfTurn,
+            })],
+            ..LIFE_ABILITY
+        },
+        ActivatedAbility {
+            cost: ActivationCost {
+                sacrifice: true,
+                ..ActivationCost::ZERO
+            },
+            ..LIFE_ABILITY
+        },
+    ],
+    ..CardRules::EMPTY
+};
+
+fn activate_without_counters(card: CardId, ability: u16) -> Action {
+    Action::AnnounceActivate {
+        card,
+        ability,
+        counter_payment: Counters::default(),
+    }
+}
+
+#[test]
+fn filtered_nonmana_observers_use_battlefield_origin_and_fire_before_the_ability() {
+    let land_name = "Barren Moor";
+    let _fixture = fixture_rules::activate(&[
+        (Card::from_name(SHAMAN_NAME).unwrap(), &SHAMAN),
+        (Card::from_name(land_name).unwrap(), &LAND_WITH_ABILITIES),
+    ]);
+    for actor in [Player::P0, Player::P1] {
+        let mut game = scenario(actor);
+        let own = put(&mut game, actor, SHAMAN_NAME, Zone::Battlefield);
+        let observer = put(&mut game, actor.other(), SHAMAN_NAME, Zone::Battlefield);
+        let land = put(&mut game, actor, land_name, Zone::Battlefield);
+        let cycling_card = put(&mut game, actor, land_name, Zone::Hand);
+        let grave_card = put(&mut game, actor, land_name, Zone::Graveyard);
+        let forest = put(&mut game, actor, "Forest", Zone::Battlefield);
+        act(&mut game, Action::TapMana { card: forest });
+        assert!(game.state.stack.is_empty());
+
+        for (card, ability) in [(cycling_card, 1), (grave_card, 2)] {
+            act(&mut game, activate_without_counters(card, ability));
+            assert_eq!(game.state.stack.len(), 1);
+            settle(&mut game);
+        }
+        assert_eq!(game.state.players[actor.index()].life, 26);
+
+        act(&mut game, activate_without_counters(land, 0));
+        assert_eq!(game.state.stack.len(), 2);
+        assert_eq!(
+            game.state.stack.last().unwrap().source.unwrap().id,
+            observer
+        );
+        assert_ne!(game.state.stack.last().unwrap().source.unwrap().id, own);
+        pass_pair(&mut game);
+        assert_eq!(game.state.players[actor.index()].life, 25);
+        settle(&mut game);
+        assert_eq!(game.state.players[actor.index()].life, 28);
+
+        act(&mut game, activate_without_counters(land, 3));
+        if game.legal_actions().contains(&Action::FinishTargets) {
+            act(&mut game, Action::FinishTargets);
+        }
+        assert_eq!(game.state.stack.len(), 2);
+        assert_eq!(
+            game.state.stack.last().unwrap().source.unwrap().id,
+            observer
+        );
+        settle(&mut game);
+        assert_eq!(game.state.players[actor.index()].life, 27);
+    }
+}
+
+#[test]
+fn filtered_nonmana_observers_use_the_exact_departing_effective_source() {
+    let walker_name = "Ajani, Strength of the Pride";
+    let _fixture = fixture_rules::activate(&[
+        (Card::from_name(SHAMAN_NAME).unwrap(), &SHAMAN),
+        (Card::from_name(walker_name).unwrap(), &ANIMATING_WALKER),
+    ]);
+    let mut game = scenario(Player::P0);
+    let observer = put(&mut game, Player::P1, SHAMAN_NAME, Zone::Battlefield);
+    let walker = put(&mut game, Player::P0, walker_name, Zone::Battlefield);
+    game.add_counter(walker, CounterKind::Loyalty, 4);
+    assert!(!game.is_creature(walker));
+
+    act(&mut game, activate_without_counters(walker, 0));
+    assert_eq!(game.state.stack.len(), 1);
+    settle(&mut game);
+    assert!(game.is_creature(walker));
+
+    let departed = game.object_ref(walker);
+    act(&mut game, activate_without_counters(walker, 1));
+    assert_eq!(game.state.objects[walker as usize].zone, Zone::Graveyard);
+    assert_ne!(game.object_ref(walker), departed);
+    assert_eq!(game.state.stack.len(), 2);
+    assert_eq!(
+        game.state.stack.last().unwrap().source.unwrap().id,
+        observer
+    );
+    assert_eq!(game.state.stack[0].source.unwrap().object, departed);
+    settle(&mut game);
+    assert_eq!(game.state.players[0].life, 22);
+}

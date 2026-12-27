@@ -12802,6 +12802,11 @@ pub enum TriggerCondition {
     NonmanaAbilityActivated,
     /// Each completed nonmana activation by the specified player, in any legal origin.
     NonmanaAbilityActivatedBy(CastRelation),
+    /// Each completed nonmana activation of a battlefield source with any of these effective types.
+    NonmanaBattlefieldAbilityActivatedBy {
+        relation: CastRelation,
+        kinds: u16,
+    },
     /// An opposing cast or activation whose effective source name matches the
     /// nonland card name chosen as this exact permanent entered.
     OpponentCastsOrActivatesChosenName,
