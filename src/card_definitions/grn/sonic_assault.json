@@ -75,5 +75,6 @@
     "oracle_text_sha256": "c5354e02bb6f635861b9cadd71f6834843cce6e05b215e3affce37a68d6904cc",
     "response_sha256": "cf6ed10b2336ecd726b63acf56144e4fe072e5ed7a79829dd24e5e93be099c9c"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/grn_cards_dimir_izzet.rs::sonic_assault_damages_the_current_controller_even_if_already_tapped"
 }

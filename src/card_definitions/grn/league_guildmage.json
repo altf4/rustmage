@@ -100,5 +100,6 @@
     "oracle_text_sha256": "39ac89621d46f2a5bb32c7af9d1be2652bf497db29ab02e05eda893f00ce1a4d",
     "response_sha256": "cf6ed10b2336ecd726b63acf56144e4fe072e5ed7a79829dd24e5e93be099c9c"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/grn_cards_dimir_izzet.rs::guildmages_offer_both_printed_activations"
 }

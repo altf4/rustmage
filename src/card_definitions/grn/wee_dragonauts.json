@@ -70,5 +70,6 @@
     "oracle_text_sha256": "1b680f41e0dffcea5cdc5b9dc9159b20563227a4ca7f61438c61d0d6e0b60bfb",
     "response_sha256": "cf6ed10b2336ecd726b63acf56144e4fe072e5ed7a79829dd24e5e93be099c9c"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/grn_cards_dimir_izzet.rs::wee_dragonauts_grows_for_real_spells_from_its_controller"
 }

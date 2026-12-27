@@ -85,5 +85,6 @@
     "oracle_text_sha256": "d58efe3de34b0588f8b087e121de531e1763e717bbcce985f26ae09482a2d1cb",
     "response_sha256": "cf6ed10b2336ecd726b63acf56144e4fe072e5ed7a79829dd24e5e93be099c9c"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/grn_cards_dimir_izzet.rs::mnemonic_betrayal_casts_spells_and_returns_untouched_cards"
 }

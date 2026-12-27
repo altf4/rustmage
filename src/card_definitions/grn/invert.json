@@ -100,5 +100,6 @@
     "index": 0,
     "sha256": "6ee44d76598607238398086b3a489e299958ba6c86f0fb798ccca89d76542c92"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/grn_cards_dimir_izzet.rs::split_faces_use_exact_costs_and_independent_programs"
 }

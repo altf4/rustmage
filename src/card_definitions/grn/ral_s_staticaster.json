@@ -90,5 +90,6 @@
     "oracle_text_sha256": "8166038400eff13f8fdeeeb186ee64f9dca87cf362d83f6630095eaaf8ec46a6",
     "response_sha256": "cf6ed10b2336ecd726b63acf56144e4fe072e5ed7a79829dd24e5e93be099c9c"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/grn_cards_dimir_izzet.rs::ral_support_cards_find_or_check_the_printed_planeswalker"
 }

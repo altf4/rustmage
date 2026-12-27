@@ -1,1 +1,8 @@
-pub(in crate::cards) const RULES: CardRules = CardRules::EMPTY;
+pub(in crate::cards) const RULES: CardRules = CardRules {
+    effect: Effect::Spell(TargetPlan::NONE, &[]),
+    extras: &CardExtras {
+        split_faces: Some([Card(11525), Card(11526)]),
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};

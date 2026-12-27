@@ -90,5 +90,6 @@
     "oracle_text_sha256": "2b987eb2450d619b018641ba97803bcd8d9c6113862b8ddc8f4409d2262e8a3d",
     "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/grn_cards_dimir_izzet.rs::dimir_permanents_observe_real_surveil_and_its_turn_fact"
 }

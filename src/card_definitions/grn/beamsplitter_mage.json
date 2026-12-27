@@ -155,5 +155,6 @@
     "oracle_text_sha256": "5a40e5dd4d3b2582e876d60f76fcbaff74822ab09ffbbca323e2caacb5ded0bb",
     "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/grn_cards_dimir_izzet.rs::beamsplitter_mage_fixes_the_copys_target"
 }

@@ -60,5 +60,6 @@
     "oracle_text_sha256": "96018782c83bf7c3568006c05fb1dcecbc3c54b24c9136f3b9b8b6688ed7bcb8",
     "response_sha256": "cf6ed10b2336ecd726b63acf56144e4fe072e5ed7a79829dd24e5e93be099c9c"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/grn_cards_dimir_izzet.rs::notion_rain_and_whisper_agent_resolve_their_printed_surveil"
 }

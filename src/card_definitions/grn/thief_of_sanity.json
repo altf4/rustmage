@@ -80,5 +80,6 @@
     "oracle_text_sha256": "ff9ef1e9a6cdb0aea06c8b338321fbca87c387540234b603b91a58c1005d8b84",
     "response_sha256": "cf6ed10b2336ecd726b63acf56144e4fe072e5ed7a79829dd24e5e93be099c9c"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/grn_cards_dimir_izzet.rs::thief_of_sanity_keeps_the_look_and_cast_permission_private"
 }

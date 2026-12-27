@@ -120,5 +120,6 @@
     "oracle_text_sha256": "8f0aef7bc9cfb0dec39cff80211c6d4cb08fe322e58e719cea6dfa30ee4db25a",
     "response_sha256": "cf6ed10b2336ecd726b63acf56144e4fe072e5ed7a79829dd24e5e93be099c9c"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/grn_cards_dimir_izzet.rs::lazav_keeps_its_name_and_repeatedly_copies_a_graveyard_creature"
 }

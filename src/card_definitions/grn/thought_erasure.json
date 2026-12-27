@@ -55,5 +55,6 @@
     "oracle_text_sha256": "48098e75c7db15b1b8e07915f26b6579671e80e7816876f24a5d5cd7bf4c6993",
     "response_sha256": "cf6ed10b2336ecd726b63acf56144e4fe072e5ed7a79829dd24e5e93be099c9c"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/grn_cards_dimir_izzet.rs::thought_erasure_reveals_then_discards_only_a_nonland"
 }

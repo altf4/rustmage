@@ -65,5 +65,6 @@
     "oracle_text_sha256": "21f0132ffc0e70322a10e84b01f510fcf8221b9f43a6b10a7a1cdfcf1e32b0e6",
     "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/grn_cards_dimir_izzet.rs::beacon_and_drake_count_only_owned_graveyard_and_face_up_exile_spells"
 }

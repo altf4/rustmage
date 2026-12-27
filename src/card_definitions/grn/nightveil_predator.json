@@ -60,5 +60,6 @@
     "oracle_text_sha256": "9272d9131e38594df27e0230ede99a7a06c9dfe752758511d0162bd74c149adf",
     "response_sha256": "cf6ed10b2336ecd726b63acf56144e4fe072e5ed7a79829dd24e5e93be099c9c"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/grn_cards_dimir_izzet.rs::nightveil_predator_rejects_opposing_targets"
 }

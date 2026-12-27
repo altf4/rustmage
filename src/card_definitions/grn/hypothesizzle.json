@@ -70,5 +70,6 @@
     "oracle_text_sha256": "56ce85e1688bd3b444ae709b91b4647288926521ed85254d92d793b94da79223",
     "response_sha256": "cf6ed10b2336ecd726b63acf56144e4fe072e5ed7a79829dd24e5e93be099c9c"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/grn_cards_dimir_izzet.rs::hypothesizzle_draws_and_discard_creates_a_separate_damage_trigger"
 }

@@ -100,5 +100,6 @@
     "oracle_text_sha256": "12e801ace362c4ca1802883c5e3fde375eef75091fbfd1732b919fa6c675fc89",
     "response_sha256": "cf6ed10b2336ecd726b63acf56144e4fe072e5ed7a79829dd24e5e93be099c9c"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/grn_cards_dimir_izzet.rs::live_cast_history_changes_flying_and_defender_permission"
 }

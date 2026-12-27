@@ -70,5 +70,6 @@
     "oracle_text_sha256": "31ec75c7b1552be58c6878f379c6b6d5cc47a4c755272476d694e0ef6d815bfe",
     "response_sha256": "cf6ed10b2336ecd726b63acf56144e4fe072e5ed7a79829dd24e5e93be099c9c"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/grn_cards_dimir_izzet.rs::ionize_damages_the_controller_even_if_the_spell_cannot_be_countered"
 }

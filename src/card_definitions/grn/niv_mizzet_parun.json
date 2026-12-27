@@ -95,5 +95,6 @@
     "oracle_text_sha256": "3d20e8880dca28136abc7012541f8da9a23361d9220f92cd89320621f6b59662",
     "response_sha256": "cf6ed10b2336ecd726b63acf56144e4fe072e5ed7a79829dd24e5e93be099c9c"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/grn_cards_dimir_izzet.rs::niv_mizzet_responds_to_cast_and_draw_as_separate_events"
 }

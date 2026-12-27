@@ -90,5 +90,6 @@
     "oracle_text_sha256": "587bd30c7c9a4fe1bad1f1a8189df9be91fb5aaa7b50624d5021768294f0590b",
     "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/grn_cards_dimir_izzet.rs::fireminds_research_and_electromancer_apply_to_real_casts"
 }

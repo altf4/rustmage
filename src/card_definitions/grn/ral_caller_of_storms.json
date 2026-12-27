@@ -85,5 +85,6 @@
     "oracle_text_sha256": "7618feb682bd6260f9de5d18a40c9ad82d431b83f1647683fb9d758dc4a2503f",
     "response_sha256": "cf6ed10b2336ecd726b63acf56144e4fe072e5ed7a79829dd24e5e93be099c9c"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/grn_cards_dimir_izzet.rs::ral_planeswalkers_resolve_each_printed_loyalty_ability"
 }
