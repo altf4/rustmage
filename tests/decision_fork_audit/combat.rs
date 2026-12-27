@@ -268,9 +268,7 @@ fn capped_chosen_source(audit: &mut Audit) {
     assert_eq!(choice.limit.unwrap().recipient.target, Target::Player(P1));
     assert!(t.game().observe(P1).damage_source_choice.is_none());
     let source = t.game().object_ref(t.id("Grizzly Bears"));
-    t.act(Action::ChooseDamageSource {
-        source,
-    });
+    t.act(Action::ChooseDamageSource { source });
     let observation = t.game().observe(P0);
     let limit = observation.chosen_source_shields.unwrap()[0].limit.unwrap();
     assert_eq!(limit.remaining, 3);
