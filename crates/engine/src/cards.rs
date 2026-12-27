@@ -11279,6 +11279,8 @@ pub enum ReplacementSpec {
     /// The affected player may replace the whole creation event with one recipe.
     MayReplaceTokensWithOneOf(&'static [Card]),
     ReplaceArtifactTokens(Card),
+    /// Replace each token recipe that has the creature type as it would be created.
+    ReplaceCreatureTokens(Card),
     AddArtifactToken(Card),
     /// Add one token when at least one creature token would be created in this event.
     AddCreatureToken(Card),

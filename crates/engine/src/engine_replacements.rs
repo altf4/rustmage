@@ -711,6 +711,17 @@ impl TokenBatch {
         self.recipes.fill(None);
     }
 
+    fn replace_matching_token_recipes(&mut self, kinds: u16, token: Card) {
+        for index in 0..self.groups.len() {
+            if self.group_matches_kinds(index, kinds) {
+                self.groups[index].token = token;
+                if let Some(recipe) = self.recipes.get_mut(index) {
+                    *recipe = None;
+                }
+            }
+        }
+    }
+
     fn group_matches_kinds(&self, index: usize, kinds: u16) -> bool {
         kinds == 0
             || self
@@ -4267,6 +4278,7 @@ impl Game {
                         b.first_group_with_subtype(subtype).is_some()
                     }
                     ReplacementSpec::ReplaceTokens(_) => true,
+                    ReplacementSpec::ReplaceCreatureTokens(_) => b.has_matching_group(1),
                     ReplacementSpec::MayReplaceTokensWithOneOf(choices) => !choices.is_empty(),
                     ReplacementSpec::FirstTokensCopyAttached => {
                         b.first_this_turn == Some(true)
@@ -4364,14 +4376,10 @@ impl Game {
                 }
             }
             ReplacementSpec::ReplaceArtifactTokens(token) => {
-                for index in 0..b.groups.len() {
-                    if b.group_matches_kinds(index, 16) {
-                        b.groups[index].token = token;
-                        if let Some(recipe) = b.recipes.get_mut(index) {
-                            *recipe = None;
-                        }
-                    }
-                }
+                b.replace_matching_token_recipes(16, token);
+            }
+            ReplacementSpec::ReplaceCreatureTokens(token) => {
+                b.replace_matching_token_recipes(1, token);
             }
             ReplacementSpec::ReplaceTokens(token) => b.replace_token_recipes(token),
             _ => unreachable!(),
@@ -4764,7 +4772,8 @@ impl Game {
                             if *kinds == 0 || token.kind_mask() & *kinds != 0)
                             || matches!(s, ReplacementSpec::ReplaceArtifactTokens(_))
                                 && token.is_artifact()
-                            || matches!(s, ReplacementSpec::AddCreatureToken(_))
+                            || matches!(s, ReplacementSpec::AddCreatureToken(_)
+                                | ReplacementSpec::ReplaceCreatureTokens(_))
                                 && token.is_creature()
                             || matches!(s, ReplacementSpec::AddTokenForSubtype { subtype, .. }
                                 if token.has_subtype(subtype))
