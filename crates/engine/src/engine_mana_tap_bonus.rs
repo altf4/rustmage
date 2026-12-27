@@ -379,7 +379,6 @@ impl TapBonusOutput {
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum TapProductionReplacementKind {
     Multiply(u16),

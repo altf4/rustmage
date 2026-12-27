@@ -20,6 +20,7 @@ mod components;
 mod counters;
 mod departures;
 mod dom_black_red;
+mod dom_blue_gold;
 mod dom_green;
 mod effect_forms;
 mod entrants;
@@ -299,4 +300,16 @@ fn m19_white_artifact_forks() {
     let mut audit = Audit::default();
     m19_white_artifact::exercise(&mut audit);
     audit.check(&[K::Targets, K::ResolutionCasts]);
+}
+
+#[test]
+fn dom_blue_gold_forks() {
+    let mut audit = Audit::default();
+    dom_blue_gold::exercise(&mut audit);
+    audit.check(&[
+        K::EffectLibrarySelection,
+        K::EffectChoice,
+        K::ZoneReplacement,
+        K::EffectMana,
+    ]);
 }

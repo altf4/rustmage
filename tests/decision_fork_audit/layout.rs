@@ -547,7 +547,7 @@ check_record!(
     replacements::DamageBatch,
     switch [],
     replay [events, remembering, heals, damage_counters, damage_mills, prevention_triggers,
-        prevented_for_tokens, used_preventions, chosen_player_redirection, order, next, used]
+        prevented_for_tokens, used_preventions, chosen_player_redirection, order, next, used, from_white_spell]
 );
 
 check_record!(
