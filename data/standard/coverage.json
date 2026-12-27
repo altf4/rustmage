@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "7d0c5cc7e3531d3a88ab4fbb3421c74e111a29372e913235a4d5d3726198abb8",
+  "catalogue_version": "7fef83a94d2f6d30309cededaabb237aacd41f126ee3de33577b33377d6a0285",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 11172,
+  "implemented_total": 11187,
   "token_definitions": 403,
   "emblem_definitions": 49,
   "adventure_definitions": 105,
@@ -89194,8 +89194,8 @@
     {
       "name": "Blood Sun",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/blood_sun.rs",
       "set": "rix"
     },
@@ -89242,8 +89242,8 @@
     {
       "name": "Daring Buccaneer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/daring_buccaneer.rs",
       "set": "rix"
     },
@@ -89258,8 +89258,8 @@
     {
       "name": "Dead Man's Chest",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/dead_man_s_chest.rs",
       "set": "rix"
     },
@@ -89274,8 +89274,8 @@
     {
       "name": "Dire Fleet Daredevil",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/dire_fleet_daredevil.rs",
       "set": "rix"
     },
@@ -89314,8 +89314,8 @@
     {
       "name": "Forerunner of the Coalition",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/forerunner_of_the_coalition.rs",
       "set": "rix"
     },
@@ -89330,8 +89330,8 @@
     {
       "name": "Form of the Dinosaur",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/form_of_the_dinosaur.rs",
       "set": "rix"
     },
@@ -89354,8 +89354,8 @@
     {
       "name": "Golden Demise",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/golden_demise.rs",
       "set": "rix"
     },
@@ -89378,16 +89378,16 @@
     {
       "name": "Mastermind's Acquisition",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/mastermind_s_acquisition.rs",
       "set": "rix"
     },
     {
       "name": "Mausoleum Harpy",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/mausoleum_harpy.rs",
       "set": "rix"
     },
@@ -89410,8 +89410,8 @@
     {
       "name": "Oathsworn Vampire",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/oathsworn_vampire.rs",
       "set": "rix"
     },
@@ -89426,8 +89426,8 @@
     {
       "name": "Pirate's Pillage",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/pirate_s_pillage.rs",
       "set": "rix"
     },
@@ -89482,8 +89482,8 @@
     {
       "name": "Sadistic Skymarcher",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/sadistic_skymarcher.rs",
       "set": "rix"
     },
@@ -89578,8 +89578,8 @@
     {
       "name": "Tomb Robber",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/tomb_robber.rs",
       "set": "rix"
     },
@@ -89610,8 +89610,8 @@
     {
       "name": "Vona's Hunger",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/vona_s_hunger.rs",
       "set": "rix"
     },
@@ -89850,8 +89850,8 @@
     {
       "name": "Thunderherd Migration",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/thunderherd_migration.rs",
       "set": "rix"
     },
