@@ -421,8 +421,8 @@ fn chosen_type_vigilance_begins_with_the_blessing_and_follows_its_exact_source()
     act(&mut game, Action::Pass);
     act(
         &mut game,
-        Action::ChooseCreatureType {
-            creature_type: CreatureType::from_name("Elf").unwrap(),
+        Action::ChooseEntryValue {
+            value: EntryChoiceValue::CreatureType(CreatureType::from_name("Elf").unwrap()),
         },
     );
     settle(&mut game);
