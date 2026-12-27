@@ -251,20 +251,25 @@ fn precognition_and_rona_protect_top_information_and_authorize_only_linked_spell
     settle(&mut game);
     assert!(game.observe(P).known_library_top[P.index()].is_some());
     assert!(game.observe(O).known_library_top[P.index()].is_none());
-    assert!(
-        !game.legal_actions().iter().any(
-            |a| matches!(a, Action::AnnounceLibraryTop { object, .. } if object.card == unknown)
-        )
-    );
+    reject(&mut game, Action::AnnounceCast { card: unknown });
     announce_ability(&mut game, field, 0);
     pay(&mut game);
     settle(&mut game);
     assert_eq!(game.object_view(unknown).zone, Zone::Exile);
-    assert!(
-        game.legal_actions()
-            .iter()
-            .any(|a| matches!(a, Action::AnnounceLibraryTop { object, .. } if object.card == opt))
+    assert_eq!(
+        game.observe(P).known_library_top[P.index()]
+            .as_ref()
+            .map(|row| row.object),
+        Some(game.object_ref(opt)),
     );
+    let mut from_top = game.clone();
+    act(&mut from_top, Action::AnnounceCast { card: opt });
+    pay(&mut from_top);
+    assert_eq!(from_top.object_view(opt).zone, Zone::Stack);
+    assert_eq!(game.object_view(opt).zone, Zone::Library);
+    let mut field_gone = game.clone();
+    field_gone.move_object(field, Zone::Graveyard);
+    reject(&mut field_gone, Action::AnnounceCast { card: opt });
 
     let rona = put(&mut game, P, "Rona, Disciple of Gix", Zone::Hand);
     cast(&mut game, rona, None);

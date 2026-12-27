@@ -15,7 +15,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::AttachmentKeywords(Keywords::FLYING)],
+        fragments: &[
+            StaticAbilityFragment::AttachmentStats(Stats {
+                power: 1,
+                toughness: 1,
+            }),
+            StaticAbilityFragment::AttachmentKeywords(Keywords::FLYING),
+        ],
     }],
     ..CardRules::EMPTY
 };
