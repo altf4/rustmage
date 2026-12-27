@@ -59,6 +59,8 @@ pub(super) struct EntryMove {
     /// Physical card hidden behind face-down entry characteristics.
     pub face_down: Option<manifest::FaceDownEntry>,
     pub controller: Player,
+    /// This immutable as-entry effect can apply only once to the same entry.
+    pub opponent_controller_replaced: bool,
     /// Setting a basic land subtype removes the entrant's printed abilities.
     pub loses_printed_land_abilities: bool,
     /// Protector selected as this Battle enters, before replacement effects.
@@ -715,6 +717,7 @@ impl EntryMove {
             gift: None,
             face_down: None,
             controller: before.controller,
+            opponent_controller_replaced: false,
             loses_printed_land_abilities: false,
             battle_protector: None,
             before,
@@ -1037,6 +1040,57 @@ impl Game {
             target,
         )
     }
+    fn can_replace_entry_controller(movement: &EntryMove) -> bool {
+        movement.destination == Zone::Battlefield
+            && movement.before.zone != Zone::Battlefield
+            && !movement.skipped
+            && movement.face_down.is_none()
+            && !movement.opponent_controller_replaced
+            && movement
+                .intrinsic_entry_card()
+                .is_some_and(Card::enters_under_opponent_control)
+    }
+
+    fn replace_entry_controller(&self, movement: &mut EntryMove) {
+        if Self::can_replace_entry_controller(movement)
+            && self
+                .ghost_entry_preview(&movement.replacement_preview())
+                .is_none_or(|view| view.printed_abilities_available())
+        {
+            movement.controller = movement.controller.other();
+            movement.opponent_controller_replaced = true;
+        }
+    }
+
+    /// A new copy blueprint may acquire this earlier-priority replacement.
+    pub(super) fn replace_entry_controller_after_copy(&mut self, index: usize) {
+        let batch = self.state.entry_batch.as_ref().or_rollback("entry batch");
+        if Self::can_replace_entry_controller(&batch.moves[index]) {
+            let mut movement = batch.moves[index].clone();
+            self.replace_entry_controller(&mut movement);
+            self.state
+                .entry_batch
+                .as_mut()
+                .or_rollback("entry batch")
+                .moves[index] = movement;
+        }
+    }
+
+    pub(super) fn raw_entry_controller(
+        &self,
+        before: &ObjectView,
+        destination: Zone,
+        controller: Option<Player>,
+    ) -> Option<Player> {
+        if destination != Zone::Battlefield || !before.card.enters_under_opponent_control() {
+            return controller;
+        }
+        let mut movement = EntryMove::from_view(before.clone(), destination, false);
+        movement.controller = controller.unwrap_or(before.controller);
+        self.replace_entry_controller(&mut movement);
+        Some(movement.controller)
+    }
+
     pub(super) fn entry_move(&self, id: CardId, destination: Zone, tapped: bool) -> EntryMove {
         let mut movement = EntryMove::from_view(self.object_view(id), destination, tapped);
         if movement.before.zone == Zone::Stack && destination == Zone::Battlefield {
@@ -1201,6 +1255,7 @@ impl Game {
             movement.refresh_printed_land_abilities(self, |m| {
                 self.ghost_entry_preview(&m.replacement_preview())
             });
+            self.replace_entry_controller(movement);
         }
         let mut captures_result = false;
         if let Some(frame) = self
@@ -1320,6 +1375,12 @@ impl Game {
                         .is_none_or(|view| view.printed_abilities_available())
                 },
             );
+            if Self::can_replace_entry_controller(movement) {
+                movement.refresh_printed_land_abilities(self, |m| {
+                    self.ghost_entry_preview(&m.replacement_preview())
+                });
+                self.replace_entry_controller(movement);
+            }
             self.validate_specified_aura_attachment(movement);
             movement.prevent_battle_entry_attachment();
             if movement.skipped {

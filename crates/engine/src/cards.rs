@@ -16107,6 +16107,10 @@ impl Card {
         authored::extras(self).named_activation_lock
     }
     #[doc(hidden)]
+    pub fn enters_under_opponent_control(self) -> bool {
+        authored::extras(self).enters_under_opponent_control
+    }
+    #[doc(hidden)]
     pub fn notes_controller_life_as_enters(self) -> bool {
         authored::rules(self).is_some_and(|rules| rules.extras.note_controller_life_as_enters)
     }

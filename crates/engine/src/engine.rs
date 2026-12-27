@@ -13378,14 +13378,16 @@ impl Game {
                     }
                     BatchMoveCause::Discard(cause) => self.freeze_discard_rules(&view, cause),
                 };
-                let tapped = destination == Zone::Battlefield && self.enters_tapped(id);
+                let controller = self.raw_entry_controller(&view, destination, None);
+                let tapped = destination == Zone::Battlefield
+                    && self.enters_tapped_for(id, controller.unwrap_or(view.controller));
                 let (establishes_day, entry_emblem) =
-                    self.raw_entry_designations(&view, destination, None);
+                    self.raw_entry_designations(&view, destination, controller);
                 (
                     view,
                     destination,
                     rules,
-                    (tapped, counters, establishes_day, entry_emblem),
+                    (tapped, counters, establishes_day, entry_emblem, controller),
                 )
             })
             .collect();
@@ -13426,7 +13428,11 @@ impl Game {
         let events = planned
             .into_iter()
             .map(
-                |(before, mut plan, (tapped, counters, establishes_day, entry_emblem))| {
+                |(
+                    before,
+                    mut plan,
+                    (tapped, counters, establishes_day, entry_emblem, controller),
+                )| {
                     let insertion = &mut library_insertion[before.owner.index()];
                     if insertion.is_some() {
                         plan.library_index = *insertion;
@@ -13440,6 +13446,7 @@ impl Game {
                         EntryIdentity {
                             establishes_day,
                             entry_emblem,
+                            controller,
                             ..Default::default()
                         },
                         ZoneObservers {
@@ -13658,7 +13665,11 @@ impl Game {
     }
 
     fn move_object_raw(&mut self, id: CardId, destination: Zone) -> ZoneChange {
-        let tapped = destination == Zone::Battlefield && self.enters_tapped(id);
+        let tapped = destination == Zone::Battlefield
+            && !self.state.objects[id as usize]
+                .card
+                .enters_under_opponent_control()
+            && self.enters_tapped(id);
         self.move_object_raw_with_entry(id, destination, tapped)
     }
 
@@ -13898,6 +13909,13 @@ impl Game {
         let battlefield_departure = (before.zone == Zone::Battlefield)
             .then(|| self.freeze_battlefield_departure_observers([before.reference]))
             .flatten();
+        let entry_controller =
+            self.raw_entry_controller(&before, plan.destination, entry_controller);
+        let tapped = tapped
+            || (plan.destination == Zone::Battlefield
+                && before.card.enters_under_opponent_control()
+                && self
+                    .enters_tapped_for(before.id, entry_controller.unwrap_or(before.controller)));
         let (establishes_day, entry_emblem) =
             self.raw_entry_designations(&before, plan.destination, entry_controller);
         self.commit_planned_zone_move(

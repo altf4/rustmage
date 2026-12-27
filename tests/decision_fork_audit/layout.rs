@@ -104,6 +104,7 @@ check_record!(
     ]
 );
 
+// Replaying entry moves reconstructs the prospective controller and its once-only replacement.
 check_record!(
     entries::EntryBatch,
     switch [atomic_cost, resume_entry],

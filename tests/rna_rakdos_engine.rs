@@ -1445,3 +1445,153 @@ fn required_blocker_keyword_follows_effective_abilities_and_exact_attacker() {
             .is_empty()
     );
 }
+
+const CAPTIVE_ENTRY: CardRules = CardRules {
+    effect: Effect::Permanent,
+    extras: &CardExtras {
+        enters_under_opponent_control: true,
+        ..CardExtras::EMPTY
+    },
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfEnters,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn opponent_entry_replacement_uses_prospective_controller_for_spells_tokens_and_batches() {
+    use rustmage_core::engine::funding::{FundingGoal, FundingState};
+
+    let name = "Deeproot Pilgrimage";
+    let definition = Card::from_name(name).unwrap();
+    let _fixture = fixture_rules::activate(&[(definition, &CAPTIVE_ENTRY)]);
+    for player in [Player::P0, Player::P1] {
+        let mut game = scenario(player);
+        let opponent = player.other();
+        let enchantment = put(&mut game, player, name, Zone::Hand);
+        cast(&mut game, enchantment, None);
+        assert_eq!(game.state.stack.last().unwrap().controller, player);
+        settle(&mut game);
+        let entered = game.object_view(enchantment);
+        assert_eq!(entered.owner, player);
+        assert_eq!(entered.controller, opponent);
+        assert_eq!(entered.entry_controller_this_turn, Some(opponent));
+        assert_eq!(game.state.players[player.index()].life, 20);
+        assert_eq!(game.state.players[opponent.index()].life, 23);
+
+        let raw = put(&mut game, player, name, Zone::Hand);
+        game.move_object(raw, Zone::Battlefield);
+        assert_eq!(game.object_view(raw).controller, opponent);
+
+        game.stage_copy_creation(player, CopyRecipe::new(definition), 1);
+        game.advance_entries();
+        game.prepare_triggers();
+        order_rakdos_triggers(&mut game);
+        settle(&mut game);
+        let token = game.controlled_token_ids(opponent).next().unwrap();
+        assert_eq!(game.object_view(token).owner, player);
+        assert_eq!(
+            game.object_view(token).entry_controller_this_turn,
+            Some(opponent)
+        );
+
+        game.move_object(enchantment, Zone::Exile);
+        let another = put(&mut game, opponent, name, Zone::Graveyard);
+        let mut from_exile = game.entry_move(enchantment, Zone::Battlefield, false);
+        from_exile.controller = opponent;
+        let mut from_graveyard = game.entry_move(another, Zone::Battlefield, false);
+        from_graveyard.controller = player;
+        let moves = vec![from_exile, from_graveyard];
+        let goal = FundingGoal {
+            actor: player,
+            required: [0; 6],
+            generic: 0,
+            reserve: None,
+            source: None,
+        };
+        let world = FundingState::from_game(&game, &goal);
+        assert!(world.after_entries(moves.clone(), &[], &mut |next| {
+            let next = characteristic_query::CharacteristicQuery::in_world(next);
+            assert_eq!(
+                next.object_view(enchantment).entry_controller_this_turn,
+                Some(player)
+            );
+            assert_eq!(
+                next.object_view(another).entry_controller_this_turn,
+                Some(opponent)
+            );
+            true
+        }));
+        game.stage_entries(moves, None);
+        game.advance_entries();
+        assert_eq!(game.object_view(enchantment).controller, player);
+        assert_eq!(game.object_view(another).controller, opponent);
+    }
+}
+
+#[test]
+fn copied_opponent_entry_replacement_transfers_the_following_entry_choice() {
+    let name = "Deeproot Pilgrimage";
+    const CHOOSING: CardRules = CardRules {
+        extras: &CardExtras {
+            entry_choice: Some(EntryChoiceKind::Color),
+            ..*CAPTIVE_ENTRY.extras
+        },
+        ..CAPTIVE_ENTRY
+    };
+    let _fixture = fixture_rules::activate(&[(Card::from_name(name).unwrap(), &CHOOSING)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let model = put(&mut game, player, name, Zone::Battlefield);
+    let copy = put(&mut game, player, "Mirrormade", Zone::Hand);
+    cast(&mut game, copy, None);
+    pass_pair(&mut game);
+    assert_eq!(game.actor(), Some(player));
+    let model = game.object_ref(model);
+    act(
+        &mut game,
+        Action::ChooseEntryCopy {
+            object: Some(model),
+        },
+    );
+    assert_eq!(game.actor(), Some(opponent));
+    assert_eq!(
+        game.observe(opponent).entry_value.unwrap().object,
+        game.object_ref(copy)
+    );
+
+    let choice = Action::ChooseEntryValue {
+        value: EntryChoiceValue::Color(ChoiceColor::Red),
+    };
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|action| *action == choice)
+        .unwrap();
+    let checkpoint = game.snapshot();
+    let mut raw = game.clone();
+    act(&mut raw, choice);
+    game.apply_index(opponent, game.revision(), index).unwrap();
+    settle(&mut raw);
+    settle(&mut game);
+    assert_eq!(game.snapshot(), raw.snapshot());
+    assert_eq!(game.object_view(copy).controller, opponent);
+    assert_eq!(game.object_view(copy).owner, player);
+    assert_eq!(game.state.players[opponent.index()].life, 23);
+    game.restore(&checkpoint).unwrap();
+    assert_eq!(game.actor(), Some(opponent));
+    act(
+        &mut game,
+        Action::ChooseEntryValue {
+            value: EntryChoiceValue::Color(ChoiceColor::Blue),
+        },
+    );
+    settle(&mut game);
+    assert_eq!(
+        game.object_view(copy).entry_choice,
+        Some(EntryChoiceValue::Color(ChoiceColor::Blue))
+    );
+}

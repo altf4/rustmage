@@ -97,6 +97,7 @@ impl Game {
                         || card.x_complement_entry_counters().is_some()
                         || card.x_entry_counters()
                         || card.entry_choice().is_some()
+                        || card.enters_under_opponent_control()
                         || card.entry_copy().is_some()
                         || card.devour().is_some()
                         || card.entry_exile_counters().is_some()

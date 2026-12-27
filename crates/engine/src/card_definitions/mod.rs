@@ -556,6 +556,8 @@ pub struct CardExtras {
     pub bound_face: Option<DayNight>,
     /// If the game has no designation, it becomes day as this permanent enters.
     pub establishes_day_as_enters: bool,
+    /// A mandatory as-entry replacement granting control to the prospective controller's opponent.
+    pub enters_under_opponent_control: bool,
     /// Create this command-zone emblem as the permanent enters.
     pub linked_exile_emblem_as_enters: Option<Card>,
     pub dungeon_rooms: &'static [DungeonRoom],
@@ -799,6 +801,7 @@ impl CardExtras {
         as_transform: None,
         bound_face: None,
         establishes_day_as_enters: false,
+        enters_under_opponent_control: false,
         linked_exile_emblem_as_enters: None,
         dungeon_rooms: &[],
         room: None,
