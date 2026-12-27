@@ -7903,7 +7903,7 @@
     "src/card_definitions/grn/pause_for_reflection.json": "19ca188f3221f458bd9d3104e529fa319b26e9122bbb30a4ce1fbc64347c592f",
     "src/card_definitions/grn/pause_for_reflection.rs": "7bce9b31a065303e1ea0192848031c23b7c207a998fcdf3a51c583935c5a4fde",
     "src/card_definitions/grn/pelt_collector.json": "f9fc595e4cf0353774bd1d884b4d01312a0774101d0fe06d34f6ec6b20a91e27",
-    "src/card_definitions/grn/pelt_collector.rs": "2f176d7abf4429a3529609e226cd46b381e8670170b1bdaaa5dc705e12da26e7",
+    "src/card_definitions/grn/pelt_collector.rs": "5dc7ab7f39ff60293a65d5f042cb9dd49c4e6c9fd6ffabb7fdfbbeee9fdf4716",
     "src/card_definitions/grn/pilfering_imp.json": "fe9febb41cf4b7baaf428914be371e48dbdec8af9f4edd0ee81d3fbefc36d622",
     "src/card_definitions/grn/pilfering_imp.rs": "85128579be60e7e60839b1cd059c18f4a67086a24d3897a42ba850f994bae481",
     "src/card_definitions/grn/piston_fist_cyclops.json": "0d6471c5be096107c8e2e67a2d92795edbbbd246739d28f36d5385cc8c38964c",
@@ -23820,7 +23820,7 @@
     "src/card_definitions/znr/zulaport_duelist.rs": "e525d3d2263f311016d0cd29c60d60dada023d1f971206d29050835fc8ac303b",
     "src/catalogue.rs": "c4b3e7fcfaa6f5a43519943d2354cb20185d2f71e0f0545dd5fb7c53575a3c9a",
     "src/ffi.rs": "38832d555ba14fa50bab8179490a108c81fa01a74846ef1049fa90dc80c829b8",
-    "src/generated/catalogue.rs": "53cfb88f00a41a4f4e46bdf0182feb5e5a367a96bd145580363811838ef196ff",
+    "src/generated/catalogue.rs": "6e367474da36e70118fbee304835e2e3ed86ae9c516a4f64ad1e85f8f7296938",
     "src/lib.rs": "1461bf3ffffc2effe1f81b341d75ac60b2f00bad37969fd895b383ac7cfb55c2",
     "tests/tdm_complete_games.rs": "c32cb72ee1eaa343fa6b4dc350fb03a2fa5401c9fc10bb3f5ff14d705cb82173"
   },
