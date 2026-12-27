@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 one_or_more: false,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::LoseLife(PlayerSet::EventPlayer, 2)],
+            program: &[Instruction::LoseLife(PlayerSet::Opponent, 2)],
         },
     ],
     ..CardRules::EMPTY

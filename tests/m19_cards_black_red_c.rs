@@ -75,14 +75,10 @@ fn apex_of_power_from_hand_grants_seven_exact_exiles_and_one_color_of_ten_mana()
     settle(&mut game);
     assert_eq!(game.state.players[P.index()].mana[1], blue + 10);
     let actions = game.legal_actions();
-    let shock = game.object_ref(escaped);
-    let forest = game.object_ref(land);
     assert!(actions.iter().any(|action| matches!(
-        action, Action::AnnounceExileAllowance { object, .. } if *object == shock
+        action, Action::AnnounceExile { card } if *card == escaped
     )));
-    assert!(!actions.iter().any(|action| matches!(
-        action, Action::PlayExileAllowanceLand { object, .. } if *object == forest
-    )));
+    assert!(!actions.contains(&Action::PlayLand { card: land }));
 }
 
 #[test]

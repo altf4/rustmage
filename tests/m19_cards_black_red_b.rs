@@ -170,12 +170,7 @@ fn dark_dweller_oracle_can_pay_itself_and_play_the_exact_exiled_land() {
     settle(&mut game);
     assert_eq!(game.object_view(source).zone, Zone::Graveyard);
     assert_eq!(game.object_view(land).zone, Zone::Exile);
-    let exact = game.object_ref(land);
-    choose(&mut game, |action| {
-        matches!(
-            action, Action::PlayExileAllowanceLand { object, .. } if *object == exact
-        )
-    });
+    act(&mut game, Action::PlayLand { card: land });
     assert_eq!(game.object_view(land).zone, Zone::Battlefield);
 }
 
@@ -190,15 +185,12 @@ fn demanding_dragon_offers_the_target_opponent_the_sacrifice_or_damage() {
     assert_eq!(game.actor(), Some(Q));
     assert!(game.keywords(flying).contains(Keywords::FLYING));
     let mut declined = game.clone();
-    act(&mut declined, Action::DeclineEffectPayment);
+    act(&mut declined, Action::DeclineResolutionMana);
     settle(&mut declined);
     assert_eq!(declined.state.players[Q.index()].life, 15);
     assert_eq!(declined.object_view(victim).zone, Zone::Battlefield);
-    let accept = Action::ChooseOptional { accept: true };
-    if game.legal_actions().contains(&accept) {
-        act(&mut game, accept);
-    }
-    sacrifice(&mut game, victim);
+    choose_additional(&mut game, victim);
+    act(&mut game, Action::PayResolutionMana { payment: [0; 6] });
     settle(&mut game);
     assert_eq!(game.object_view(victim).zone, Zone::Graveyard);
     assert_eq!(game.state.players[Q.index()].life, 20);
