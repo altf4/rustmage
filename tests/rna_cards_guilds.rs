@@ -200,6 +200,7 @@ fn axebane_and_rubble_creatures_keep_printed_stats_and_blocking_rules() {
         settle(&mut hybrid);
         assert_eq!(stats(&hybrid, slinger), (2, 3));
         assert_eq!(hybrid.state.players[player.index()].mana[color.index()], 0);
+        hybrid.state.active = player.other();
         assert!(hybrid.can_block_pair(slinger, flier));
     }
 }
@@ -290,6 +291,7 @@ fn forerunners_and_tower_defense_freeze_the_current_creature_sets() {
     assert_eq!(stats(&game, late), (2, 7));
     assert_eq!(stats(&game, ally), (4, 9));
     assert_eq!(stats(&game, enemy), (2, 2));
+    game.state.active = player.other();
     assert!(game.can_block_pair(late, enemy));
     let later = put(&mut game, player, "Bear Cub", Zone::Battlefield);
     assert_eq!(stats(&game, later), (2, 2));
@@ -445,6 +447,8 @@ fn ascendancy_records_actual_counter_amounts_and_rechecks_its_upkeep() {
     game.add_counter(enchantment, CounterKind::Growth, 15);
     game.begin_step(Step::Upkeep);
     game.give_priority();
+    game.prepare_triggers();
+    assert_eq!(game.state.stack.len(), 1);
     let mut lost = game.clone();
     lost.pay_counters(enchantment, &Counters::of(CounterKind::Growth, 1));
     settle(&mut lost);
@@ -460,7 +464,7 @@ fn druid_gyre_and_nikya_use_actual_types_and_creature_spell_restrictions() {
     let mut game = scenario(p);
     let druid = put(&mut game, p, "Incubation Druid", Zone::Battlefield);
     let gyre = put(&mut game, p, "Gyre Engineer", Zone::Battlefield);
-    let land = put(&mut game, p, "Simic Growth Chamber", Zone::Battlefield);
+    let land = put(&mut game, p, "Simic Guildgate", Zone::Battlefield);
     game.state.objects[land as usize].tapped = true;
     tap_for(&mut game, druid, [0, 1, 0, 0, 0, 0]);
     tap_for(&mut game, gyre, [0, 1, 0, 0, 1, 0]);
@@ -472,7 +476,7 @@ fn druid_gyre_and_nikya_use_actual_types_and_creature_spell_restrictions() {
 
     let mut game = scenario(p);
     put(&mut game, p, "Nikya of the Old Ways", Zone::Battlefield);
-    let land = put(&mut game, p, "Simic Growth Chamber", Zone::Battlefield);
+    let land = put(&mut game, p, "Simic Guildgate", Zone::Battlefield);
     let forest = put(&mut game, p, "Forest", Zone::Hand);
     let own_creature = put(&mut game, p, "Bear Cub", Zone::Hand);
     let own_opt = put(&mut game, p, "Opt", Zone::Hand);
@@ -482,14 +486,17 @@ fn druid_gyre_and_nikya_use_actual_types_and_creature_spell_restrictions() {
     cast(&mut game, own_creature, None);
     settle(&mut game);
     game.state.players[p.index()].mana = [0; 6];
-    tap_for(&mut game, land, [0, 1, 0, 0, 1, 0]);
-    act(
-        &mut game,
-        Action::ChooseMana {
-            production: [0, 0, 0, 0, 1, 0],
-        },
+    tap_for(&mut game, land, [0, 0, 0, 0, 1, 0]);
+    assert_eq!(
+        game.available_mana(p, mana_lots::Purpose::Other),
+        [0, 0, 0, 0, 2, 0]
     );
-    assert_eq!(game.state.players[p.index()].mana, [0, 1, 0, 0, 2, 0]);
+    game.state.objects[land as usize].tapped = false;
+    tap_for(&mut game, land, [0, 1, 0, 0, 0, 0]);
+    assert_eq!(
+        game.available_mana(p, mana_lots::Purpose::Other),
+        [0, 2, 0, 0, 2, 0]
+    );
     act(&mut game, Action::Pass);
     cast(&mut game, their_opt, None);
     assert_eq!(game.object_view(their_opt).zone, Zone::Stack);
@@ -595,14 +602,9 @@ fn root_snare_prevents_damage_to_both_combatants_and_bypasses_noncombat() {
     }
     act(&mut game, Action::FinishAttackers);
     advance_until(&mut game, |game| game.state.pending == Pending::Blockers);
-    act(
-        &mut game,
-        Action::Block {
-            blocker: blocker,
-            attacker,
-        },
-    );
+    act(&mut game, Action::Block { blocker, attacker });
     act(&mut game, Action::FinishBlockers);
+    game.state.players[p.index()].mana = [0, 0, 0, 0, 1, 1];
     cast(&mut game, fog, None);
     settle(&mut game);
     advance_until(&mut game, |game| game.state.step == Step::Main2);
@@ -611,6 +613,7 @@ fn root_snare_prevents_damage_to_both_combatants_and_bypasses_noncombat() {
         assert_eq!(game.object_view(card).zone, Zone::Battlefield);
         assert_eq!(game.object_view(card).damage, 0);
     }
+    game.state.players[p.index()].mana = [0, 0, 0, 1, 0, 0];
     cast(&mut game, shock, Some(Target::Player(p.other())));
     settle(&mut game);
     assert_eq!(game.state.players[p.other().index()].life, 18);
@@ -655,6 +658,8 @@ fn regenesis_revalidates_each_retrieval_and_reclamation_untaps_only_own_lands() 
     }
     game.begin_step(Step::End);
     game.give_priority();
+    game.prepare_triggers();
+    assert_eq!(game.state.stack.len(), 1);
     game.move_object(nature, Zone::Exile);
     settle(&mut game);
     assert!(!game.object_view(own).tapped);
